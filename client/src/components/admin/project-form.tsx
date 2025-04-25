@@ -72,14 +72,17 @@ export default function ProjectForm({ initialData, onSuccess, onCancel }: Projec
   });
   
   // Filter users to get clients
-  const clients = users?.filter((user: any) => user.role === "client");
+  const clients = users?.filter((user: any) => user.role === "client") || [];
   
   // Get client profiles for more detailed information
-  const { data: clientProfiles } = useQuery({
+  const { data: clientProfilesData } = useQuery({
     queryKey: ["/api/admin/client-profiles"],
     staleTime: 1000 * 60 * 5, // 5 minutes
-    enabled: !!initialData, // Only fetch if we're editing an existing project
+    enabled: true, // Always fetch client profiles
   });
+  
+  // Ensure clientProfiles is always an array
+  const clientProfiles = Array.isArray(clientProfilesData) ? clientProfilesData : [];
   
   // Default form values
   const defaultValues: Partial<ProjectFormValues> = {
@@ -183,8 +186,7 @@ export default function ProjectForm({ initialData, onSuccess, onCancel }: Projec
                       const projectData = Array.isArray(initialData) ? initialData[0] : initialData;
                       const clientId = projectData?.clientId;
                       
-                      // First try to find client in the client profiles (which has more information)
-                      const clientProfiles = Array.isArray(clientProfiles) ? clientProfiles : [];
+                      // Find the client in the client profiles (which has more information)
                       const clientProfile = clientProfiles.find((c: any) => c.id === clientId);
                       
                       // As fallback, try to find in users list
