@@ -1,204 +1,110 @@
-import { useState } from "react";
 import { useLocation } from "wouter";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
-import { Button } from "@/components/ui/button";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { useToast } from "@/hooks/use-toast";
-import { useAuth } from "@/lib/auth";
-import { ROUTES } from "@/lib/constants";
-import { userRoles } from "@shared/schema";
+import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
-
-const registerSchema = z.object({
-  name: z.string().min(2, "Name must be at least 2 characters"),
-  email: z.string().email("Please enter a valid email address"),
-  password: z.string().min(8, "Password must be at least 8 characters"),
-  confirmPassword: z.string(),
-  role: z.enum(userRoles),
-}).refine((data) => data.password === data.confirmPassword, {
-  message: "Passwords do not match",
-  path: ["confirmPassword"],
-});
-
-type RegisterFormValues = z.infer<typeof registerSchema>;
+import { ROUTES } from "@/lib/constants";
+import { Film, Building2, ChevronRight } from "lucide-react";
 
 export default function Register() {
-  const { toast } = useToast();
-  const { register } = useAuth();
   const [, navigate] = useLocation();
-  const [isLoading, setIsLoading] = useState(false);
 
-  const form = useForm<RegisterFormValues>({
-    resolver: zodResolver(registerSchema),
-    defaultValues: {
-      name: "",
-      email: "",
-      password: "",
-      confirmPassword: "",
-      role: "client",
-    },
-  });
+  const navigateToDirectorRegister = () => {
+    navigate(ROUTES.REGISTER_DIRECTOR);
+  };
 
-  const onSubmit = async (data: RegisterFormValues) => {
-    try {
-      setIsLoading(true);
-      await register({
-        name: data.name,
-        email: data.email,
-        password: data.password,
-        role: data.role,
-      });
-      toast({
-        title: "Registration successful",
-        description: "Your account has been created. You can now log in.",
-      });
-      navigate(ROUTES.DASHBOARD);
-    } catch (error) {
-      toast({
-        title: "Registration failed",
-        description: error instanceof Error ? error.message : "There was an error creating your account.",
-        variant: "destructive",
-      });
-    } finally {
-      setIsLoading(false);
-    }
+  const navigateToClientRegister = () => {
+    navigate(ROUTES.REGISTER_CLIENT);
   };
 
   return (
-    <div className="flex items-center justify-center min-h-[calc(100vh-200px)] py-12 px-4 sm:px-6 lg:px-8 bg-gray-50">
-      <Card className="w-full max-w-md">
-        <CardHeader className="space-y-1">
-          <CardTitle className="text-2xl font-bold text-center">Create an account</CardTitle>
-          <CardDescription className="text-center">
-            Enter your information to create an account
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-              <FormField
-                control={form.control}
-                name="name"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Full Name</FormLabel>
-                    <FormControl>
-                      <Input placeholder="John Doe" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              
-              <FormField
-                control={form.control}
-                name="email"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Email</FormLabel>
-                    <FormControl>
-                      <Input 
-                        placeholder="name@example.com" 
-                        type="email" 
-                        {...field} 
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              
-              <FormField
-                control={form.control}
-                name="password"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Password</FormLabel>
-                    <FormControl>
-                      <Input 
-                        placeholder="••••••••" 
-                        type="password" 
-                        {...field} 
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              
-              <FormField
-                control={form.control}
-                name="confirmPassword"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Confirm Password</FormLabel>
-                    <FormControl>
-                      <Input 
-                        placeholder="••••••••" 
-                        type="password" 
-                        {...field} 
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              
-              <FormField
-                control={form.control}
-                name="role"
-                render={({ field }) => (
-                  <FormItem className="space-y-3">
-                    <FormLabel>Account Type</FormLabel>
-                    <FormControl>
-                      <RadioGroup
-                        onValueChange={field.onChange}
-                        defaultValue={field.value}
-                        className="flex flex-col space-y-1"
-                      >
-                        <FormItem className="flex items-center space-x-3 space-y-0">
-                          <FormControl>
-                            <RadioGroupItem value="client" />
-                          </FormControl>
-                          <FormLabel className="font-normal cursor-pointer">
-                            Client (Agency, Brand, Production Company)
-                          </FormLabel>
-                        </FormItem>
-                        <FormItem className="flex items-center space-x-3 space-y-0">
-                          <FormControl>
-                            <RadioGroupItem value="director" />
-                          </FormControl>
-                          <FormLabel className="font-normal cursor-pointer">
-                            Director
-                          </FormLabel>
-                        </FormItem>
-                      </RadioGroup>
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              
-              <Button type="submit" className="w-full mt-6" disabled={isLoading}>
-                {isLoading ? "Creating account..." : "Create account"}
+    <div className="flex items-center justify-center min-h-[calc(100vh-200px)] py-12 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-gray-50 to-gray-100">
+      <div className="w-full max-w-4xl">
+        <div className="text-center mb-10">
+          <h1 className="text-4xl font-bold tracking-tight text-gray-900 mb-3">Join the Distinkt.co Community</h1>
+          <p className="text-xl text-gray-600">Select the account type that best describes you</p>
+        </div>
+        
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <Card className="w-full transition-all duration-300 hover:shadow-lg border-2 border-transparent hover:border-primary">
+            <CardHeader className="text-center pb-2">
+              <Film className="h-16 w-16 mx-auto text-primary mb-2" />
+              <CardTitle className="text-2xl">I'm a Director</CardTitle>
+              <CardDescription>
+                Connect with clients, showcase your work, get matched to projects
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4 px-6">
+              <ul className="space-y-3">
+                <li className="flex items-start">
+                  <ChevronRight className="h-5 w-5 text-primary flex-shrink-0 mt-0.5 mr-2" />
+                  <span>Build a comprehensive profile showcasing your unique style and expertise</span>
+                </li>
+                <li className="flex items-start">
+                  <ChevronRight className="h-5 w-5 text-primary flex-shrink-0 mt-0.5 mr-2" />
+                  <span>Get matched with relevant commercial projects that align with your creative vision</span>
+                </li>
+                <li className="flex items-start">
+                  <ChevronRight className="h-5 w-5 text-primary flex-shrink-0 mt-0.5 mr-2" />
+                  <span>Connect directly with top brands and agencies worldwide</span>
+                </li>
+                <li className="flex items-start">
+                  <ChevronRight className="h-5 w-5 text-primary flex-shrink-0 mt-0.5 mr-2" />
+                  <span><strong>Profiles that are 100% complete are more likely to get on shortlists</strong></span>
+                </li>
+              </ul>
+            </CardContent>
+            <CardFooter>
+              <Button onClick={navigateToDirectorRegister} className="w-full mt-4" size="lg">
+                Create Director Account
               </Button>
-            </form>
-          </Form>
-        </CardContent>
-        <CardFooter>
-          <p className="text-sm text-center w-full">
+            </CardFooter>
+          </Card>
+
+          <Card className="w-full transition-all duration-300 hover:shadow-lg border-2 border-transparent hover:border-primary">
+            <CardHeader className="text-center pb-2">
+              <Building2 className="h-16 w-16 mx-auto text-primary mb-2" />
+              <CardTitle className="text-2xl">I'm a Client</CardTitle>
+              <CardDescription>
+                Find the perfect director for your project, manage production easily
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4 px-6">
+              <ul className="space-y-3">
+                <li className="flex items-start">
+                  <ChevronRight className="h-5 w-5 text-primary flex-shrink-0 mt-0.5 mr-2" />
+                  <span>Access our curated network of talented commercial directors</span>
+                </li>
+                <li className="flex items-start">
+                  <ChevronRight className="h-5 w-5 text-primary flex-shrink-0 mt-0.5 mr-2" />
+                  <span>Use AI-powered matching to find directors who align with your project needs</span>
+                </li>
+                <li className="flex items-start">
+                  <ChevronRight className="h-5 w-5 text-primary flex-shrink-0 mt-0.5 mr-2" />
+                  <span>Streamline your production process from brief to final delivery</span>
+                </li>
+                <li className="flex items-start">
+                  <ChevronRight className="h-5 w-5 text-primary flex-shrink-0 mt-0.5 mr-2" />
+                  <span>Receive personalized support throughout your project</span>
+                </li>
+              </ul>
+            </CardContent>
+            <CardFooter>
+              <Button onClick={navigateToClientRegister} className="w-full mt-4" size="lg">
+                Create Client Account
+              </Button>
+            </CardFooter>
+          </Card>
+        </div>
+
+        <div className="mt-8 text-center">
+          <p className="text-sm text-gray-600">
             Already have an account?{" "}
-            <Link href={ROUTES.LOGIN} className="text-primary hover:underline">
+            <Link href={ROUTES.LOGIN} className="text-primary hover:underline font-medium">
               Sign in
             </Link>
           </p>
-        </CardFooter>
-      </Card>
+        </div>
+      </div>
     </div>
   );
 }

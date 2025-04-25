@@ -8,6 +8,8 @@ import { AppHeader } from "@/components/layout/app-header";
 import { Footer } from "@/components/layout/footer";
 import Login from "@/pages/auth/login";
 import Register from "@/pages/auth/register";
+import DirectorRegistration from "@/pages/auth/register-director";
+import ClientRegistration from "@/pages/auth/register-client";
 import ClientDashboard from "@/pages/client/dashboard";
 import DirectorDiscovery from "@/pages/director/discovery";
 import DirectorProfile from "@/pages/director/profile";
@@ -32,6 +34,8 @@ function Router() {
       <Route path="/" component={Home} />
       <Route path="/login" component={Login} />
       <Route path="/register" component={Register} />
+      <Route path="/register/director" component={DirectorRegistration} />
+      <Route path="/register/client" component={ClientRegistration} />
       <ProtectedRoute path="/dashboard" component={ClientDashboard} />
       <Route path="/directors" component={DirectorDiscovery} />
       <Route path="/directors/:id" component={DirectorProfile} />
