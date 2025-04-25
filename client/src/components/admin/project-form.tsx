@@ -165,18 +165,32 @@ export default function ProjectForm({ initialData, onSuccess, onCancel }: Projec
             render={({ field }) => (
               <FormItem>
                 <FormLabel>Client</FormLabel>
-                {console.log("Client data:", clients, "Client ID:", field.value)}
                 <div className="bg-muted p-3 rounded-md flex items-center border">
                   <UserCircle className="h-5 w-5 mr-2 text-muted-foreground" />
                   <div>
-                    {clients?.find((c: any) => c.id === field.value)?.name || 
-                     clients?.find((c: any) => c.id === parseInt(field.value))?.name || 
-                     "Unknown Client"} 
-                    <span className="text-muted-foreground ml-1 text-sm">
-                      ({clients?.find((c: any) => c.id === field.value)?.email || 
-                       clients?.find((c: any) => c.id === parseInt(field.value))?.email || 
-                       "unknown@email.com"})
-                    </span>
+                    {/* Display client from project data */}
+                    {(() => {
+                      // Get the client ID from the project data directly
+                      const projectData = Array.isArray(initialData) ? initialData[0] : initialData;
+                      const clientId = projectData?.clientId;
+                      
+                      // Try to find client in the users list
+                      const client = clients?.find((c: any) => c.id === clientId);
+                      
+                      if (client) {
+                        return (
+                          <>
+                            {client.name} <span className="text-muted-foreground ml-1 text-sm">({client.email})</span>
+                          </>
+                        );
+                      } else {
+                        return (
+                          <>
+                            Client #{clientId} <span className="text-muted-foreground ml-1 text-sm">(ID may not match current user list)</span>
+                          </>
+                        );
+                      }
+                    })()}
                   </div>
                 </div>
                 <FormDescription>
