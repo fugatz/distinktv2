@@ -215,7 +215,7 @@ export default function UserManagement() {
         title: "Success",
         description: "User archived successfully",
       });
-      setIsDeleteDialogOpen(false);
+      setIsArchiveDialogOpen(false);
       setSelectedUser(null);
     },
     onError: (error: any) => {
@@ -553,7 +553,7 @@ export default function UserManagement() {
                         size="sm"
                         onClick={() => {
                           setSelectedUser(user);
-                          setIsDeleteDialogOpen(true);
+                          setIsArchiveDialogOpen(true);
                         }}
                       >
                         <Archive className="h-4 w-4" />
@@ -740,7 +740,7 @@ export default function UserManagement() {
       </Dialog>
       
       {/* Archive User Dialog */}
-      <Dialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
+      <Dialog open={isArchiveDialogOpen} onOpenChange={setIsArchiveDialogOpen}>
         <DialogContent className="sm:max-w-[425px]">
           <DialogHeader>
             <DialogTitle>Archive User</DialogTitle>
@@ -775,7 +775,7 @@ export default function UserManagement() {
               type="button" 
               variant="outline" 
               onClick={() => {
-                setIsDeleteDialogOpen(false);
+                setIsArchiveDialogOpen(false);
                 setSelectedUser(null);
               }}
             >
@@ -784,10 +784,10 @@ export default function UserManagement() {
             <Button 
               type="button" 
               variant="secondary" 
-              onClick={confirmDelete}
-              disabled={deleteUser.isPending}
+              onClick={confirmArchive}
+              disabled={archiveUser.isPending}
             >
-              {deleteUser.isPending ? "Archiving..." : "Archive User"}
+              {archiveUser.isPending ? "Archiving..." : "Archive User"}
             </Button>
           </DialogFooter>
         </DialogContent>
