@@ -1,32 +1,171 @@
-import React, { ReactNode } from "react";
+import { createContext, ReactNode, useContext, useState, useEffect } from "react";
+import {
+  useQuery,
+  useMutation,
+  UseMutationResult,
+} from "@tanstack/react-query";
+import { User, InsertUser } from "@shared/schema";
+import { getQueryFn, apiRequest, queryClient } from "./queryClient";
+import { useToast } from "@/hooks/use-toast";
 
-// This is a simplified placeholder implementation for the AuthProvider
-// We'll expand it once we get the app running
-
-interface AuthContextType {
-  user: any | null;
+type AuthContextType = {
+  user: User | null;
   isLoading: boolean;
   error: Error | null;
-  login: (email: string, password: string) => Promise<void>;
-  register: (userData: any) => Promise<void>;
+  loginMutation: UseMutationResult<User, Error, LoginData>;
+  logoutMutation: UseMutationResult<void, Error, void>;
+  registerMutation: UseMutationResult<User, Error, InsertUser>;
+  login: (credentials: LoginData) => Promise<void>;
   logout: () => Promise<void>;
-}
+  register: (userData: InsertUser) => Promise<void>;
+};
 
-// Create a React Context with a default value
-const AuthContext = React.createContext<AuthContextType>({
-  user: null,
-  isLoading: false,
-  error: null,
-  login: async () => {},
-  register: async () => {},
-  logout: async () => {},
-});
+type LoginData = {
+  email: string;
+  password: string;
+};
+
+export const AuthContext = createContext<AuthContextType | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  // For now, we're just passing through the children
-  return <>{children}</>;
+  const { toast } = useToast();
+  const [isInitialLoading, setIsInitialLoading] = useState(true);
+  
+  const {
+    data: user,
+    error,
+    isLoading: isUserLoading,
+    refetch: refetchUser
+  } = useQuery<User | null, Error>({
+    queryKey: ["/api/user"],
+    queryFn: getQueryFn({ on401: "returnNull" }),
+    retry: false,
+  });
+
+  useEffect(() => {
+    // When authentication query is done, remove initial loading state
+    if (!isUserLoading) {
+      setIsInitialLoading(false);
+    }
+  }, [isUserLoading]);
+
+  const loginMutation = useMutation({
+    mutationFn: async (credentials: LoginData) => {
+      const res = await apiRequest("POST", "/api/login", credentials);
+      return await res.json();
+    },
+    onSuccess: (user: User) => {
+      queryClient.setQueryData(["/api/user"], user);
+      toast({
+        title: "Login successful",
+        description: `Welcome back, ${user.name}!`,
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Login failed",
+        description: error.message || "Please check your credentials and try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const registerMutation = useMutation({
+    mutationFn: async (userData: InsertUser) => {
+      const res = await apiRequest("POST", "/api/register", userData);
+      return await res.json();
+    },
+    onSuccess: (user: User) => {
+      queryClient.setQueryData(["/api/user"], user);
+      toast({
+        title: "Registration successful",
+        description: `Welcome to Distinkt.co, ${user.name}!`,
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Registration failed",
+        description: error.message || "Please try again with different information.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const logoutMutation = useMutation({
+    mutationFn: async () => {
+      await apiRequest("POST", "/api/logout");
+    },
+    onSuccess: () => {
+      queryClient.setQueryData(["/api/user"], null);
+      toast({
+        title: "Logged out successfully",
+        description: "You have been logged out of your account.",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Logout failed",
+        description: error.message || "Please try again later.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Convenience methods for components that don't want to use mutations directly
+  const login = async (credentials: LoginData) => {
+    await loginMutation.mutateAsync(credentials);
+  };
+
+  const register = async (userData: InsertUser) => {
+    await registerMutation.mutateAsync(userData);
+  };
+
+  const logout = async () => {
+    await logoutMutation.mutateAsync();
+  };
+
+  // For development convenience, we'll auto-login with a mock admin
+  useEffect(() => {
+    const autoLogin = async () => {
+      if (!user && !isUserLoading && !loginMutation.isPending) {
+        try {
+          // Check if we have a mock admin
+          await login({
+            email: "admin@distinkt.co",
+            password: "admin123"
+          });
+        } catch (error) {
+          console.log("Auto-login failed, please login manually");
+        }
+      }
+    };
+
+    autoLogin();
+  }, [user, isUserLoading]);
+
+  return (
+    <AuthContext.Provider
+      value={{
+        user: user || null,
+        isLoading: isInitialLoading || isUserLoading,
+        error,
+        loginMutation,
+        logoutMutation,
+        registerMutation,
+        login,
+        logout,
+        register
+      }}
+    >
+      {children}
+    </AuthContext.Provider>
+  );
 }
 
 export function useAuth() {
-  return React.useContext(AuthContext);
+  const context = useContext(AuthContext);
+  if (!context) {
+    throw new Error("useAuth must be used within an AuthProvider");
+  }
+  return context;
 }
