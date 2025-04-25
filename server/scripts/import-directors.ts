@@ -22,8 +22,7 @@ interface DirectorCSVRow {
   mobileNumber: string;
   website: string;
   reel: string;
-  styleTags: string;
-  industryTags: string;
+  allTags: string; // All tags in a single field
   nationality: string;
   residence: string;
   immigrationStatus: string;
@@ -31,6 +30,7 @@ interface DirectorCSVRow {
   dayRate: string;
   passports: string;
   instagram: string;
+  facebook: string; // Added FB field
   // Note: Snap is a photo which won't be in the CSV
 }
 
@@ -90,6 +90,12 @@ async function importDirectorsFromCSV(filePath: string) {
   
   for (const record of records) {
     try {
+      // Skip empty rows (some Google Sheets exports have empty rows at the top)
+      if (!record['First Name'] && !record['Last Name'] && !record['email']) {
+        console.log('Skipping empty row');
+        continue;
+      }
+
       // Map CSV fields to our expected format
       const directorData: DirectorCSVRow = {
         firstName: record['First Name'] || '',
@@ -99,8 +105,7 @@ async function importDirectorsFromCSV(filePath: string) {
         mobileNumber: record['Mobile number'] || '',
         website: record['website'] || '',
         reel: record['reel'] || '',
-        styleTags: record['tags'] || '', // First tags column - assuming style tags
-        industryTags: record['tags.1'] || '', // Second tags column - assuming industry tags
+        allTags: record['tags'] || '', // All tags in one column
         nationality: record['Nationality'] || '',
         residence: record['residence'] || '',
         immigrationStatus: record['US Immigration status'] || '',
@@ -108,6 +113,7 @@ async function importDirectorsFromCSV(filePath: string) {
         dayRate: record['Day Rate (USD)'] || '0',
         passports: record['passports'] || '',
         instagram: record['instagram'] || '',
+        facebook: record['FB'] || '',
       };
       
       // Skip if no email (required field)
@@ -171,29 +177,28 @@ async function importDirectorsFromCSV(filePath: string) {
       
       console.log(`Created director profile with ID ${createdProfile.id}`);
       
-      // Process style tags
-      const styleTags = directorData.styleTags.split(',').map(tag => tag.trim()).filter(tag => tag);
-      for (const tagName of styleTags) {
-        const tagId = await findOrCreateTag(tagName, 'Style');
-        if (tagId) {
-          await db.insert(directorTags).values({
-            directorId: createdProfile.id,
-            tagId
-          });
-          console.log(`Added style tag "${tagName}" to director ${fullName}`);
-        }
-      }
+      // Process all tags - in your data format, all tags are in a single column
+      const allTags = directorData.allTags.split(',').map(tag => tag.trim()).filter(tag => tag);
       
-      // Process industry tags
-      const industryTags = directorData.industryTags.split(',').map(tag => tag.trim()).filter(tag => tag);
-      for (const tagName of industryTags) {
-        const tagId = await findOrCreateTag(tagName, 'Industry');
+      // Parse the tags and determine their category
+      for (const tagName of allTags) {
+        // Categorize tags based on their content
+        // In this example we'll apply some logic to determine if it's a Style or Industry tag
+        // We can add more sophisticated categorization later
+        let tagCategory = 'Style'; // Default category
+        
+        // Example categorization logic based on common tags in the dataset
+        if (['Cars', 'Beauty', 'Action', 'Comedy', 'Doc', 'Documentary', 'Visual Storytelling', 'VFX/Animation', 'Table Top'].includes(tagName)) {
+          tagCategory = 'Genre';
+        }
+        
+        const tagId = await findOrCreateTag(tagName, tagCategory);
         if (tagId) {
           await db.insert(directorTags).values({
             directorId: createdProfile.id,
             tagId
           });
-          console.log(`Added industry tag "${tagName}" to director ${fullName}`);
+          console.log(`Added ${tagCategory} tag "${tagName}" to director ${fullName}`);
         }
       }
       
