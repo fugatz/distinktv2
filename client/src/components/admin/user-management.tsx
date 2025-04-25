@@ -150,10 +150,11 @@ export default function UserManagement() {
         updateData.password = data.password;
       }
       
-      return apiRequest(`/api/admin/users/${data.id}`, {
-        method: 'PATCH',
-        data: updateData
-      });
+      return apiRequest(
+        'PATCH',
+        `/api/admin/users/${data.id}`,
+        updateData
+      );
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/admin/users'] });
@@ -177,10 +178,11 @@ export default function UserManagement() {
   // Toggle user verification mutation
   const toggleUserVerification = useMutation({
     mutationFn: ({ id, verified }: { id: number, verified: boolean }) => {
-      return apiRequest(`/api/admin/users/${id}/verify`, {
-        method: 'PATCH',
-        data: { verified }
-      });
+      return apiRequest(
+        'PATCH',
+        `/api/admin/users/${id}/verify`, 
+        { verified }
+      );
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/admin/users'] });
@@ -201,9 +203,10 @@ export default function UserManagement() {
   // Delete user mutation
   const deleteUser = useMutation({
     mutationFn: (id: number) => {
-      return apiRequest(`/api/admin/users/${id}`, {
-        method: 'DELETE'
-      });
+      return apiRequest(
+        'DELETE',
+        `/api/admin/users/${id}`
+      );
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/admin/users'] });
@@ -226,9 +229,10 @@ export default function UserManagement() {
   // Create user mutation
   const createUser = useMutation({
     mutationFn: (data: UserFormValues) => {
-      return apiRequest('/api/admin/users', {
-        method: 'POST',
-        data: {
+      return apiRequest(
+        'POST',
+        '/api/admin/users', 
+        {
           name: data.name,
           email: data.email,
           password: data.password,
@@ -236,7 +240,7 @@ export default function UserManagement() {
           verified: data.verified,
           status: data.status || "active"
         }
-      });
+      );
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/admin/users'] });
