@@ -8,6 +8,13 @@ export const ROUTES = {
   DIRECTORS: '/directors',
   DIRECTOR_PROFILE: (id: string | number) => `/directors/${id}`,
   HOW_IT_WORKS: '/how-it-works',
+  
+  // Admin routes
+  ADMIN: '/admin',
+  ADMIN_USERS: '/admin/users',
+  ADMIN_TAGS: '/admin/tags',
+  ADMIN_PROJECTS: '/admin/projects',
+  ADMIN_SETTINGS: '/admin/settings',
 };
 
 export const API_ROUTES = {
@@ -21,6 +28,17 @@ export const API_ROUTES = {
   PROJECT: (id: string | number) => `${API_BASE_URL}/projects/${id}`,
   SHORTLIST: (projectId: string | number) => `${API_BASE_URL}/projects/${projectId}/shortlist`,
   TAGS: `${API_BASE_URL}/tags`,
+  
+  // Admin endpoints
+  ADMIN_USERS: `${API_BASE_URL}/admin/users`,
+  ADMIN_USER: (id: string | number) => `${API_BASE_URL}/admin/users/${id}`,
+  ADMIN_VERIFY_USER: (id: string | number) => `${API_BASE_URL}/admin/users/${id}/verify`,
+  ADMIN_TAGS: `${API_BASE_URL}/admin/tags`,
+  ADMIN_TAG: (id: string | number) => `${API_BASE_URL}/admin/tags/${id}`,
+  ADMIN_PROJECTS: `${API_BASE_URL}/admin/projects`,
+  ADMIN_PROJECT: (id: string | number) => `${API_BASE_URL}/admin/projects/${id}`,
+  ADMIN_STATS: `${API_BASE_URL}/admin/stats`,
+  ADMIN_SETTINGS: `${API_BASE_URL}/admin/settings`,
 };
 
 export const INDUSTRY_OPTIONS = [
