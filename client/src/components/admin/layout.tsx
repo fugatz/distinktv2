@@ -73,7 +73,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
   };
 
   return (
-    <div className="flex h-screen w-full bg-background">
+    <div className="flex min-h-screen w-full bg-background pb-32">
       {/* Mobile sidebar toggle */}
       <Button
         variant="ghost"
@@ -142,6 +142,8 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
         <div className="max-w-7xl mx-auto">
           {children}
         </div>
+        {/* Spacer to ensure content doesn't get covered by footer */}
+        <div className="h-48"></div>
       </div>
     </div>
   );
