@@ -168,7 +168,7 @@ export default function ProjectForm({ initialData, onSuccess, onCancel }: Projec
   
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 mb-6">
         {initialData ? (
           // Display client info as read-only when editing a project
           <FormField
@@ -526,7 +526,7 @@ export default function ProjectForm({ initialData, onSuccess, onCancel }: Projec
           )}
         />
         
-        <div className="flex justify-end gap-2">
+        <div className="flex justify-end gap-2 pt-8 pb-4">
           <Button
             type="button"
             variant="outline"
@@ -535,7 +535,7 @@ export default function ProjectForm({ initialData, onSuccess, onCancel }: Projec
           >
             Cancel
           </Button>
-          <Button type="submit" disabled={mutation.isPending}>
+          <Button type="submit" disabled={mutation.isPending} size="lg" className="px-6">
             {mutation.isPending ? "Saving..." : initialData ? "Update Project" : "Create Project"}
           </Button>
         </div>

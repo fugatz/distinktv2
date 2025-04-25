@@ -110,7 +110,7 @@ export default function ProjectEditPage() {
           </Button>
         </div>
 
-        <div className="bg-white dark:bg-gray-950 rounded-lg border p-6">
+        <div className="bg-white dark:bg-gray-950 rounded-lg border p-6 pb-16">
           <ProjectForm 
             initialData={isCreating ? null : project} 
             onCancel={handleCancel} 
