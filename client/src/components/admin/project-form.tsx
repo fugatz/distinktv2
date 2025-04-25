@@ -526,16 +526,23 @@ export default function ProjectForm({ initialData, onSuccess, onCancel }: Projec
           )}
         />
         
-        <div className="flex justify-end gap-2 mt-8">
+        {/* Increased top margin and made the button area sticky to bottom with a background */}
+        <div className="flex justify-end gap-4 mt-12 sticky bottom-0 pt-6 pb-6 bg-white dark:bg-gray-950 border-t">
           <Button
             type="button"
             variant="outline"
             onClick={onCancel}
             disabled={mutation.isPending}
+            size="lg"
           >
             Cancel
           </Button>
-          <Button type="submit" disabled={mutation.isPending}>
+          <Button 
+            type="submit" 
+            disabled={mutation.isPending}
+            size="lg"
+            className="px-8"
+          >
             {mutation.isPending ? "Saving..." : initialData ? "Update Project" : "Create Project"}
           </Button>
         </div>

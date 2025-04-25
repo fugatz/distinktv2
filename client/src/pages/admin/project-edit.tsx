@@ -90,7 +90,8 @@ export default function ProjectEditPage() {
 
   return (
     <Layout>
-      <div className="space-y-6 mb-32"> {/* Added bottom margin to entire page */}
+      {/* Increased bottom margin to 48 (12rem) and added bottom padding */}
+      <div className="space-y-6 mb-48 pb-32">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <h1 className="text-3xl font-bold">
@@ -110,7 +111,8 @@ export default function ProjectEditPage() {
           </Button>
         </div>
 
-        <div className="bg-white dark:bg-gray-950 rounded-lg border p-6 pb-20"> {/* Extra bottom padding */}
+        {/* Increased bottom padding to 32 (8rem) */}
+        <div className="bg-white dark:bg-gray-950 rounded-lg border p-6 pb-32">
           <ProjectForm 
             initialData={isCreating ? null : project} 
             onCancel={handleCancel} 
