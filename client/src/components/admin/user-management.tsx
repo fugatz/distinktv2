@@ -86,6 +86,7 @@ export default function UserManagement() {
   const [roleFilter, setRoleFilter] = useState<string>("all");
   const [verifiedFilter, setVerifiedFilter] = useState<string>("any");
   const [activeTab, setActiveTab] = useState("all");
+  const [includeArchived, setIncludeArchived] = useState(false);
 
   // Fetch users
   const { 
@@ -227,6 +228,31 @@ export default function UserManagement() {
     }
   });
 
+  // Unarchive user mutation
+  const unarchiveUser = useMutation({
+    mutationFn: (id: number) => {
+      return apiRequest(
+        'PATCH',
+        `/api/admin/users/${id}/unarchive`
+      );
+    },
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/users'] });
+      toast({
+        title: "Success",
+        description: "User unarchived successfully",
+      });
+      setSelectedUser(null);
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to unarchive user",
+        variant: "destructive",
+      });
+    }
+  });
+
   // Create user mutation
   const createUser = useMutation({
     mutationFn: (data: UserFormValues) => {
@@ -296,7 +322,8 @@ export default function UserManagement() {
         const matchesTab = activeTab === "all" || 
           (activeTab === "directors" && user.role === "director") ||
           (activeTab === "clients" && user.role === "client") ||
-          (activeTab === "admins" && user.role === "admin");
+          (activeTab === "admins" && user.role === "admin") ||
+          (activeTab === "archived" && user.status === "inactive");
         
         return matchesSearch && matchesRole && matchesVerified && matchesTab;
       })
@@ -308,13 +335,14 @@ export default function UserManagement() {
 
   // Get user counts for tabs
   const getUserCounts = () => {
-    if (!users) return { all: 0, directors: 0, clients: 0, admins: 0 };
+    if (!users) return { all: 0, directors: 0, clients: 0, admins: 0, archived: 0 };
     
     return {
       all: users.length,
       directors: users.filter((u: User) => u.role === "director").length,
       clients: users.filter((u: User) => u.role === "client").length,
       admins: users.filter((u: User) => u.role === "admin").length,
+      archived: users.filter((u: User) => u.status === "inactive").length,
     };
   };
   
@@ -373,6 +401,10 @@ export default function UserManagement() {
           <TabsTrigger value="admins">
             Admins
             <Badge variant="outline" className="ml-2">{userCounts.admins}</Badge>
+          </TabsTrigger>
+          <TabsTrigger value="archived">
+            Archived
+            <Badge variant="outline" className="ml-2">{userCounts.archived}</Badge>
           </TabsTrigger>
         </TabsList>
       
@@ -548,17 +580,30 @@ export default function UserManagement() {
                           {user.verified ? "Revoke Verification" : "Verify User"}
                         </span>
                       </Button>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => {
-                          setSelectedUser(user);
-                          setIsArchiveDialogOpen(true);
-                        }}
-                      >
-                        <Archive className="h-4 w-4" />
-                        <span className="sr-only">Archive</span>
-                      </Button>
+                      {user.status === "inactive" ? (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => {
+                            unarchiveUser.mutate(user.id);
+                          }}
+                        >
+                          <ArchiveRestore className="h-4 w-4" />
+                          <span className="sr-only">Unarchive</span>
+                        </Button>
+                      ) : (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => {
+                            setSelectedUser(user);
+                            setIsArchiveDialogOpen(true);
+                          }}
+                        >
+                          <Archive className="h-4 w-4" />
+                          <span className="sr-only">Archive</span>
+                        </Button>
+                      )}
                     </TableCell>
                   </TableRow>
                 ))
