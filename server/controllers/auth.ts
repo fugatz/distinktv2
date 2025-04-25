@@ -67,10 +67,15 @@ export async function login(req: Request, res: Response) {
     }
     
     // Verify password
+    console.log("Login attempt for:", email);
+    console.log("Password format in DB:", user.password);
+    
     const passwordMatch = compareSync(password, user.password);
     if (!passwordMatch) {
+      console.log("Password verification failed");
       return res.status(401).json({ message: "Invalid email or password" });
     }
+    console.log("Password verification succeeded");
     
     // Set user session
     req.session.userId = user.id;
