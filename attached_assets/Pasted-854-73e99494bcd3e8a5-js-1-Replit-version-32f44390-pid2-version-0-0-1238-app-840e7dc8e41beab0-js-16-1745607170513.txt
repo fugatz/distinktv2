@@ -1,0 +1,226 @@
+854-73e99494bcd3e8a5.js:1 Replit version 32f44390, pid2 version 0.0.1238
+_app-840e7dc8e41beab0.js:16 
+      /////////////////////
+   ///////////////////////////
+  ////////@@@@@@@//////////////
+  ////////@@@@@@@//////////////
+  ////////@@@@@@@//////////////        Curious and driven?
+  ///////////////@@@@@@@///////        Work with us!
+  ///////////////@@@@@@@///////
+  ///////////////@@@@@@@///////        https://join.replit.com/hack.with.us
+  ////////@@@@@@@//////////////
+  ////////@@@@@@@//////////////
+  ////////@@@@@@#//////////////
+   ///////////////////////////
+      /////////////////////
+      
+_app-840e7dc8e41beab0.js:16 [LaunchDarkly] LaunchDarkly client initialized
+ProductPro:1 Banner not shown: beforeinstallpromptevent.preventDefault() called. The page must call beforeinstallpromptevent.prompt() to show the banner.
+Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+Unrecognized feature: 'ambient-light-sensor'.
+Unrecognized feature: 'ambient-light-sensor'.
+Unrecognized feature: 'ambient-light-sensor'.
+Unrecognized feature: 'ambient-light-sensor'.
+Unrecognized feature: 'ambient-light-sensor'.
+Unrecognized feature: 'battery'.
+Unrecognized feature: 'battery'.
+Unrecognized feature: 'battery'.
+Unrecognized feature: 'battery'.
+Unrecognized feature: 'battery'.
+Unrecognized feature: 'execution-while-not-rendered'.
+Unrecognized feature: 'execution-while-not-rendered'.
+Unrecognized feature: 'execution-while-not-rendered'.
+Unrecognized feature: 'execution-while-not-rendered'.
+Unrecognized feature: 'execution-while-not-rendered'.
+Unrecognized feature: 'execution-while-out-of-viewport'.
+Unrecognized feature: 'execution-while-out-of-viewport'.
+Unrecognized feature: 'execution-while-out-of-viewport'.
+Unrecognized feature: 'execution-while-out-of-viewport'.
+Unrecognized feature: 'execution-while-out-of-viewport'.
+Unrecognized feature: 'layout-animations'.
+Unrecognized feature: 'layout-animations'.
+Unrecognized feature: 'layout-animations'.
+Unrecognized feature: 'layout-animations'.
+Unrecognized feature: 'layout-animations'.
+Unrecognized feature: 'legacy-image-formats'.
+Unrecognized feature: 'legacy-image-formats'.
+Unrecognized feature: 'legacy-image-formats'.
+Unrecognized feature: 'legacy-image-formats'.
+Unrecognized feature: 'legacy-image-formats'.
+Unrecognized feature: 'navigation-override'.
+Unrecognized feature: 'navigation-override'.
+Unrecognized feature: 'navigation-override'.
+Unrecognized feature: 'navigation-override'.
+Unrecognized feature: 'navigation-override'.
+Unrecognized feature: 'oversized-images'.
+Unrecognized feature: 'oversized-images'.
+Unrecognized feature: 'oversized-images'.
+Unrecognized feature: 'oversized-images'.
+Unrecognized feature: 'oversized-images'.
+Unrecognized feature: 'publickey-credentials'.
+Unrecognized feature: 'publickey-credentials'.
+Unrecognized feature: 'publickey-credentials'.
+Unrecognized feature: 'publickey-credentials'.
+Unrecognized feature: 'publickey-credentials'.
+Unrecognized feature: 'speaker-selection'.
+Unrecognized feature: 'speaker-selection'.
+Unrecognized feature: 'speaker-selection'.
+Unrecognized feature: 'speaker-selection'.
+Unrecognized feature: 'speaker-selection'.
+Unrecognized feature: 'unoptimized-images'.
+Unrecognized feature: 'unoptimized-images'.
+Unrecognized feature: 'unoptimized-images'.
+Unrecognized feature: 'unoptimized-images'.
+Unrecognized feature: 'unoptimized-images'.
+Unrecognized feature: 'unsized-media'.
+Unrecognized feature: 'unsized-media'.
+Unrecognized feature: 'unsized-media'.
+Unrecognized feature: 'unsized-media'.
+Unrecognized feature: 'unsized-media'.
+framework-aa81bf5878882057.js:1 Unrecognized feature: 'pointer-lock'.
+_ @ framework-aa81bf5878882057.js:1
+Allow attribute will take precedence over 'allowfullscreen'.
+Allow attribute will take precedence over 'allowfullscreen'.
+Allow attribute will take precedence over 'allowfullscreen'.
+Allow attribute will take precedence over 'allowfullscreen'.
+Allow attribute will take precedence over 'allowfullscreen'.
+Allow attribute will take precedence over 'allowpaymentrequest'.
+Allow attribute will take precedence over 'allowpaymentrequest'.
+Allow attribute will take precedence over 'allowpaymentrequest'.
+Allow attribute will take precedence over 'allowpaymentrequest'.
+Allow attribute will take precedence over 'allowpaymentrequest'.
+eruda.js:2 Setting form values from project data: [object Object]
+eruda.js:2 Setting form values from project data: [object Object]
+eruda.js:2 Setting form values from project data: Object
+
+                
+          
+          
+          
+         Chrome is moving towards a new experience that allows users to choose to browse without third-party cookies.
+
+                
+          
+          
+          
+         Chrome is moving towards a new experience that allows users to choose to browse without third-party cookies.
+ProductPro:1 Access to fetch at 'https://sp.replit.com/v1/t' from origin 'https://replit.com' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource. If an opaque response serves your needs, set the request's mode to 'no-cors' to fetch the resource with CORS disabled.
+_app-840e7dc8e41beab0.js:16 
+            
+            
+           POST https://sp.replit.com/v1/t net::ERR_FAILED 502 (Bad Gateway)
+(anonymous) @ _app-840e7dc8e41beab0.js:16
+o @ sdk.min.js:1
+dispatch @ fetch-dispatcher.ts:11
+(anonymous) @ index.ts:117
+(anonymous) @ tslib.es6.js:103
+(anonymous) @ tslib.es6.js:108
+(anonymous) @ tslib.es6.js:80
+u @ tslib.es6.js:72
+g @ index.ts:93
+(anonymous) @ delivery.js:28
+(anonymous) @ delivery.js:11
+(anonymous) @ tslib.es6.js:103
+(anonymous) @ tslib.es6.js:108
+(anonymous) @ tslib.es6.js:80
+u @ tslib.es6.js:72
+(anonymous) @ delivery.js:4
+o @ delivery.js:27
+(anonymous) @ event-queue.js:325
+(anonymous) @ event-queue.js:323
+r @ _app-840e7dc8e41beab0.js:16
+setTimeout
+(anonymous) @ _app-840e7dc8e41beab0.js:16
+(anonymous) @ event-queue.js:321
+(anonymous) @ event-queue.js:320
+(anonymous) @ tslib.es6.js:103
+(anonymous) @ tslib.es6.js:108
+s @ tslib.es6.js:73
+Promise.then
+a @ tslib.es6.js:76
+s @ tslib.es6.js:73
+Promise.then
+a @ tslib.es6.js:76
+(anonymous) @ tslib.es6.js:76
+u @ tslib.es6.js:72
+n.flushOne @ event-queue.js:273
+(anonymous) @ event-queue.js:181
+(anonymous) @ tslib.es6.js:103
+(anonymous) @ tslib.es6.js:108
+s @ tslib.es6.js:73
+Promise.then
+a @ tslib.es6.js:76
+(anonymous) @ tslib.es6.js:76
+u @ tslib.es6.js:72
+n.deliver @ event-queue.js:169
+(anonymous) @ event-queue.js:135
+(anonymous) @ tslib.es6.js:103
+(anonymous) @ tslib.es6.js:108
+(anonymous) @ tslib.es6.js:80
+u @ tslib.es6.js:72
+n.dispatchSingle @ event-queue.js:128
+(anonymous) @ dispatch.js:25
+(anonymous) @ tslib.es6.js:103
+(anonymous) @ tslib.es6.js:108
+(anonymous) @ tslib.es6.js:80
+u @ tslib.es6.js:72
+h @ dispatch.js:18
+(anonymous) @ index.ts:460
+(anonymous) @ tslib.es6.js:103
+(anonymous) @ tslib.es6.js:108
+(anonymous) @ tslib.es6.js:80
+u @ tslib.es6.js:72
+n._dispatch @ index.ts:454
+(anonymous) @ index.ts:253
+(anonymous) @ tslib.es6.js:103
+(anonymous) @ tslib.es6.js:108
+(anonymous) @ tslib.es6.js:80
+u @ tslib.es6.js:72
+n.track @ index.ts:241
+A @ _app-840e7dc8e41beab0.js:4
+d @ 8202-7b9e59cb57bde6fd.js:1
+onAutoAttachedLargePaste @ 3199-7621e24f8d6c0c63.js:1
+paste @ 8202-7b9e59cb57bde6fd.js:1
+(anonymous) @ _app-840e7dc8e41beab0.js:35
+runHandlers @ _app-840e7dc8e41beab0.js:35
+handleEvent @ _app-840e7dc8e41beab0.js:35
+r @ _app-840e7dc8e41beab0.js:16
+eruda.js:2 [vite] server connection lost. Polling for restart...
+eruda.js:2 
+            
+            
+           GET https://9782f7cc-02a3-47b1-a6c1-30c1928d89ee-00-1jebm5xwo1yui.picard.replit.dev/api/auth/me 401 (Unauthorized)
+window.fetch @ Network.js:219
+(anonymous) @ queryClient.ts:33
+fetchFn @ @tanstack_react-query.js?v=1af47fbf:840
+run @ @tanstack_react-query.js?v=1af47fbf:494
+start @ @tanstack_react-query.js?v=1af47fbf:536
+fetch @ @tanstack_react-query.js?v=1af47fbf:926
+executeFetch_fn @ @tanstack_react-query.js?v=1af47fbf:2211
+onSubscribe @ @tanstack_react-query.js?v=1af47fbf:1898
+subscribe @ @tanstack_react-query.js?v=1af47fbf:24
+(anonymous) @ @tanstack_react-query.js?v=1af47fbf:3022
+subscribeToStore @ chunk-RPCDYKBN.js?v=1af47fbf:11984
+commitHookEffectListMount @ chunk-RPCDYKBN.js?v=1af47fbf:16915
+commitPassiveMountOnFiber @ chunk-RPCDYKBN.js?v=1af47fbf:18156
+commitPassiveMountEffects_complete @ chunk-RPCDYKBN.js?v=1af47fbf:18129
+commitPassiveMountEffects_begin @ chunk-RPCDYKBN.js?v=1af47fbf:18119
+commitPassiveMountEffects @ chunk-RPCDYKBN.js?v=1af47fbf:18109
+flushPassiveEffectsImpl @ chunk-RPCDYKBN.js?v=1af47fbf:19490
+flushPassiveEffects @ chunk-RPCDYKBN.js?v=1af47fbf:19447
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js?v=1af47fbf:18868
+flushSyncCallbacks @ chunk-RPCDYKBN.js?v=1af47fbf:9119
+commitRootImpl @ chunk-RPCDYKBN.js?v=1af47fbf:19432
+commitRoot @ chunk-RPCDYKBN.js?v=1af47fbf:19277
+finishConcurrentRender @ chunk-RPCDYKBN.js?v=1af47fbf:18805
+performConcurrentWorkOnRoot @ chunk-RPCDYKBN.js?v=1af47fbf:18718
+workLoop @ chunk-RPCDYKBN.js?v=1af47fbf:197
+flushWork @ chunk-RPCDYKBN.js?v=1af47fbf:176
+performWorkUntilDeadline @ chunk-RPCDYKBN.js?v=1af47fbf:384
