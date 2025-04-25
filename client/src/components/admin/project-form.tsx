@@ -262,8 +262,8 @@ export default function ProjectForm({ initialData, onSuccess, onCancel }: Projec
                 <FormLabel>Project Type</FormLabel>
                 <Select
                   disabled={mutation.isPending}
-                  onValueChange={field.onChange}
-                  value={field.value || ""}
+                  onValueChange={(value) => field.onChange(value === "none" ? null : value)}
+                  value={field.value || "none"}
                 >
                   <FormControl>
                     <SelectTrigger>
@@ -271,7 +271,7 @@ export default function ProjectForm({ initialData, onSuccess, onCancel }: Projec
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>
-                    <SelectItem value="">Not specified</SelectItem>
+                    <SelectItem value="none">Not specified</SelectItem>
                     <SelectItem value="Commercial">Commercial</SelectItem>
                     <SelectItem value="Documentary">Documentary</SelectItem>
                     <SelectItem value="Fashion">Fashion</SelectItem>
