@@ -596,7 +596,10 @@ class MemStorage implements IStorage {
   }
 }
 
-// This will eventually be replaced with the DBStorage once our database is properly set up
+// Database Storage implementation using our Postgres database
+import { eq, and, sql, desc } from "drizzle-orm";
+import { db } from "./db";
+
 export class DBStorage implements IStorage {
   // User methods
   async getUser(id: number): Promise<User | undefined> {
@@ -1067,5 +1070,5 @@ export class DBStorage implements IStorage {
 }
 
 // Initialize with DB storage
-// Use MemStorage for now until we properly set up our database
-export const storage: IStorage = new MemStorage();
+// Now that our database tables are set up, we can use the database storage
+export const storage: IStorage = new DBStorage();
