@@ -173,8 +173,25 @@ class MemStorage implements IStorage {
   private directorProfiles: DirectorProfile[] = [];
   private nextDirectorId = 1;
   
-  private clientProfiles: ClientProfile[] = [];
-  private nextClientId = 1;
+  private clientProfiles: ClientProfile[] = [
+    {
+      id: 1,                // This matches the ID used in projects
+      userId: 5,            // Alice's user ID = 5
+      companyName: "Acme Corporation",
+      industry: "Technology",
+      website: "https://www.acme-example.com",
+      companySize: "Medium"
+    },
+    {
+      id: 2,                // Client ID 2 
+      userId: 3,            // Jane's user ID = 3
+      companyName: "Global Media LLC",
+      industry: "Entertainment",
+      website: "https://www.globalmedia-example.com",
+      companySize: "Large"
+    }
+  ];
+  private nextClientId = 3;
   
   // Initialize with some sample tags
   private tagsList: Tag[] = [
@@ -196,8 +213,69 @@ class MemStorage implements IStorage {
   private directorTagsList: DirectorTag[] = [];
   private nextDirectorTagId = 1;
   
-  private projectsList: Project[] = [];
-  private nextProjectId = 1;
+  private projectsList: Project[] = [
+    {
+      id: 1,
+      clientId: 1,  // Acme Corporation (Alice's company)
+      title: "Product Launch Video",
+      description: "Create a promotional video for our new tech product launch",
+      budgetMin: 40000,
+      budgetMax: 60000,
+      projectType: "Commercial",
+      deadline: new Date("2025-08-15"),
+      status: "matching",
+      createdAt: new Date("2025-03-20")
+    },
+    {
+      id: 2,
+      clientId: 1,  // Acme Corporation (Alice's company)
+      title: "Brand Identity Film",
+      description: "Create a short film showcasing our company values and culture",
+      budgetMin: 30000,
+      budgetMax: 45000,
+      projectType: "Corporate",
+      deadline: new Date("2025-07-10"),
+      status: "shortlisting",
+      createdAt: new Date("2025-03-25")
+    },
+    {
+      id: 3,
+      clientId: 2,  // Global Media LLC (Jane's company)
+      title: "Music Video Production",
+      description: "Produce a music video for an upcoming artist",
+      budgetMin: 20000,
+      budgetMax: 35000,
+      projectType: "Music Video",
+      deadline: new Date("2025-06-15"),
+      status: "draft",
+      createdAt: new Date("2025-04-01")
+    },
+    {
+      id: 4,
+      clientId: 2,  // Global Media LLC (Jane's company)
+      title: "Festival Promotional Film",
+      description: "Create a promotional film for our annual media festival",
+      budgetMin: 25000,
+      budgetMax: 40000,
+      projectType: "Documentary",
+      deadline: new Date("2025-09-01"),
+      status: "draft",
+      createdAt: new Date("2025-04-10")
+    },
+    {
+      id: 5,
+      clientId: 1,  // Acme Corporation (Alice's company)
+      title: "Customer Testimonial Videos",
+      description: "Create testimonial videos with our top customers",
+      budgetMin: 25000,
+      budgetMax: 40000,
+      projectType: "Documentary",
+      deadline: new Date("2025-09-10"),
+      status: "selection",
+      createdAt: new Date("2025-04-25")
+    }
+  ];
+  private nextProjectId = 6;
   
   private projectTagsList: ProjectTag[] = [];
   private nextProjectTagId = 1;
