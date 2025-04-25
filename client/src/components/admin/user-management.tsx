@@ -47,6 +47,7 @@ import {
   CheckCircle, XCircle, UserPlus, AlertTriangle, Power, UserCog,
   Archive, ArchiveRestore, Image
 } from "lucide-react";
+import DirectorPhotoDialog from "./director-photo-dialog";
 import { Separator } from "@/components/ui/separator";
 import { 
   Table, 
@@ -61,7 +62,6 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { format } from "date-fns";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import DirectorPhotoDialog from "./director-photo-dialog";
 
 // Form schema for editing user
 const userFormSchema = z.object({

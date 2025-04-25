@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { useQuery, useMutation } from "@tanstack/react-query";
-import { queryClient, apiRequest } from "@/lib/queryClient";
+import { useMutation } from "@tanstack/react-query";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
 import { useForm } from "react-hook-form";
-import * as z from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
+
 import {
   Dialog,
   DialogContent,
@@ -22,16 +23,17 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Separator } from "@/components/ui/separator";
+import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Image, Upload } from "lucide-react";
+import { Loader2, Image as ImageIcon } from "lucide-react";
 
-// Define the form schema
+// Photo form schema
 const photoFormSchema = z.object({
-  photoUrl: z.string().url("Please enter a valid URL").or(z.string().length(0))
+  photoUrl: z
+    .string()
+    .url({message: "Please enter a valid URL"})
+    .or(z.string().length(0, {message: "Clear the field to remove the photo"}))
 });
 
 type PhotoFormValues = z.infer<typeof photoFormSchema>;
@@ -49,10 +51,10 @@ export default function DirectorPhotoDialog({
   onOpenChange,
   directorId,
   directorName,
-  currentPhotoUrl
+  currentPhotoUrl,
 }: DirectorPhotoDialogProps) {
   const { toast } = useToast();
-  const [activeTab, setActiveTab] = useState<string>("url");
+  const [photoPreview, setPhotoPreview] = useState<string | null>(currentPhotoUrl || null);
 
   // Form setup
   const form = useForm<PhotoFormValues>({
@@ -62,6 +64,24 @@ export default function DirectorPhotoDialog({
     },
   });
 
+  // Update photo preview when URL changes
+  const watchPhotoUrl = form.watch("photoUrl");
+  const handlePreviewChange = () => {
+    if (watchPhotoUrl && watchPhotoUrl.trim() !== "") {
+      setPhotoPreview(watchPhotoUrl);
+    } else {
+      setPhotoPreview(null);
+    }
+  };
+
+  // Reset form when dialog closes
+  const resetForm = () => {
+    form.reset({
+      photoUrl: currentPhotoUrl || "",
+    });
+    setPhotoPreview(currentPhotoUrl);
+  };
+
   // Update photo mutation
   const updatePhoto = useMutation({
     mutationFn: async (data: PhotoFormValues) => {
@@ -69,7 +89,7 @@ export default function DirectorPhotoDialog({
       
       return apiRequest(
         'PATCH',
-        `/api/directors/${directorId}`,
+        `/api/directors/${directorId}/photo`,
         { photoUrl: data.photoUrl }
       );
     },
@@ -96,47 +116,32 @@ export default function DirectorPhotoDialog({
     updatePhoto.mutate(data);
   };
 
-  // Get initials for avatar fallback
-  const getInitials = (name: string) => {
-    return name
-      .split(' ')
-      .map(n => n[0])
-      .join('')
-      .toUpperCase();
-  };
-
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={(isOpen) => {
+      if (!isOpen) resetForm();
+      onOpenChange(isOpen);
+    }}>
       <DialogContent className="sm:max-w-[500px]">
         <DialogHeader>
           <DialogTitle>Update Director Photo</DialogTitle>
           <DialogDescription>
-            Add or update the photo for {directorName}
+            Add or update the profile photo for {directorName}.
           </DialogDescription>
         </DialogHeader>
 
-        <div className="flex justify-center py-4">
-          <Avatar className="h-24 w-24">
-            <AvatarImage src={form.watch("photoUrl") || currentPhotoUrl || ""} />
-            <AvatarFallback>{getInitials(directorName)}</AvatarFallback>
-          </Avatar>
-        </div>
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+            <div className="flex flex-col md:flex-row gap-6 items-center">
+              <div className="flex-shrink-0">
+                <Avatar className="h-24 w-24">
+                  <AvatarImage src={photoPreview || ""} />
+                  <AvatarFallback className="text-lg">
+                    {directorName.substring(0, 2).toUpperCase()}
+                  </AvatarFallback>
+                </Avatar>
+              </div>
 
-        <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="url">
-              <Image className="h-4 w-4 mr-2" />
-              URL
-            </TabsTrigger>
-            <TabsTrigger value="upload" disabled>
-              <Upload className="h-4 w-4 mr-2" />
-              Upload
-            </TabsTrigger>
-          </TabsList>
-          
-          <TabsContent value="url" className="space-y-4 py-4">
-            <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+              <div className="flex-1 space-y-4">
                 <FormField
                   control={form.control}
                   name="photoUrl"
@@ -144,45 +149,53 @@ export default function DirectorPhotoDialog({
                     <FormItem>
                       <FormLabel>Photo URL</FormLabel>
                       <FormControl>
-                        <Input
-                          placeholder="https://example.com/photo.jpg"
-                          {...field}
-                        />
+                        <div className="flex gap-2">
+                          <Input 
+                            placeholder="https://example.com/photo.jpg" 
+                            {...field} 
+                          />
+                          <Button 
+                            type="button" 
+                            variant="outline" 
+                            onClick={handlePreviewChange}
+                          >
+                            <ImageIcon className="h-4 w-4 mr-2" />
+                            Preview
+                          </Button>
+                        </div>
                       </FormControl>
                       <FormDescription>
-                        Enter a URL to an image that will be displayed as the director's photo.
+                        Enter a URL to a publicly accessible image file.
                       </FormDescription>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
-
-                <DialogFooter>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => onOpenChange(false)}
-                  >
-                    Cancel
-                  </Button>
-                  <Button
-                    type="submit"
-                    disabled={updatePhoto.isPending}
-                  >
-                    {updatePhoto.isPending ? "Saving..." : "Save Photo"}
-                  </Button>
-                </DialogFooter>
-              </form>
-            </Form>
-          </TabsContent>
-          
-          <TabsContent value="upload" className="space-y-4 py-4">
-            <div className="text-center text-muted-foreground">
-              <p>Direct file uploads will be available in a future update.</p>
-              <p>Please use the URL option for now.</p>
+              </div>
             </div>
-          </TabsContent>
-        </Tabs>
+
+            <DialogFooter>
+              <Button 
+                type="button" 
+                variant="outline" 
+                onClick={() => onOpenChange(false)}
+              >
+                Cancel
+              </Button>
+              <Button 
+                type="submit" 
+                disabled={updatePhoto.isPending}
+              >
+                {updatePhoto.isPending ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Updating...
+                  </>
+                ) : "Update Photo"}
+              </Button>
+            </DialogFooter>
+          </form>
+        </Form>
       </DialogContent>
     </Dialog>
   );

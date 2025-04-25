@@ -174,6 +174,55 @@ export async function updateDirector(req: Request, res: Response) {
   }
 }
 
+// Update a director's photo
+export async function updateDirectorPhoto(req: Request, res: Response) {
+  try {
+    const userId = req.session.userId!;
+    const directorId = parseInt(req.params.id);
+    
+    if (isNaN(directorId)) {
+      return res.status(400).json({ message: "Invalid director ID" });
+    }
+    
+    // Validate photo URL data
+    const photoSchema = z.object({
+      photoUrl: z.string().url("Invalid photo URL").or(z.string().length(0))
+    });
+    
+    const { photoUrl } = photoSchema.parse(req.body);
+    
+    // Get existing profile
+    const profile = await storage.getDirectorProfile(directorId);
+    if (!profile) {
+      return res.status(404).json({ message: "Director profile not found" });
+    }
+    
+    // Check if the profile belongs to the user
+    if (profile.userId !== userId) {
+      // Check if the user is an admin
+      const user = await storage.getUser(userId);
+      if (!user || user.role !== "admin") {
+        return res.status(403).json({ message: "Not authorized to update this profile photo" });
+      }
+    }
+    
+    // Update profile photo
+    const updatedProfile = await storage.updateDirectorProfile(directorId, { photoUrl });
+    
+    return res.status(200).json({ 
+      id: updatedProfile.id,
+      photoUrl: updatedProfile.photoUrl 
+    });
+  } catch (error) {
+    if (error instanceof ZodError) {
+      const validationError = fromZodError(error);
+      return res.status(400).json({ message: validationError.message });
+    }
+    console.error("Error updating director photo:", error);
+    return res.status(500).json({ message: "Failed to update director photo" });
+  }
+}
+
 // Add portfolio item to director
 export async function addPortfolioItem(req: Request, res: Response) {
   try {
@@ -289,5 +338,26 @@ export async function createTag(req: Request, res: Response) {
     }
     console.error("Error creating tag:", error);
     return res.status(500).json({ message: "Failed to create tag" });
+  }
+}
+
+// Get director profile by user ID
+export async function getDirectorProfileByUserId(req: Request, res: Response) {
+  try {
+    const userId = parseInt(req.params.userId);
+    
+    if (isNaN(userId)) {
+      return res.status(400).json({ message: "Invalid user ID" });
+    }
+    
+    const profile = await storage.getDirectorProfileByUserId(userId);
+    if (!profile) {
+      return res.status(404).json({ message: "Director profile not found" });
+    }
+    
+    return res.status(200).json(profile);
+  } catch (error) {
+    console.error("Error getting director profile by user ID:", error);
+    return res.status(500).json({ message: "Failed to get director profile" });
   }
 }

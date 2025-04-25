@@ -22,8 +22,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/directors/:id", directorsController.getDirectorById);
   app.post("/api/directors", authController.requireAuth, directorsController.createDirector);
   app.put("/api/directors/:id", authController.requireAuth, directorsController.updateDirector);
+  app.patch("/api/directors/:id", authController.requireAuth, directorsController.updateDirector);
+  app.patch("/api/directors/:id/photo", authController.requireAuth, directorsController.updateDirectorPhoto);
   app.post("/api/directors/:id/portfolio", authController.requireAuth, directorsController.addPortfolioItem);
   app.delete("/api/directors/:id/portfolio/:itemId", authController.requireAuth, directorsController.removePortfolioItem);
+  app.get("/api/users/:userId/director-profile", authController.requireAuth, authController.requireAdmin, directorsController.getDirectorProfileByUserId);
 
   // Project routes
   app.get("/api/projects", authController.requireAuth, projectsController.getProjects);
