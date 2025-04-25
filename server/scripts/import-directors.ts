@@ -147,9 +147,21 @@ async function importDirectorsFromCSV(filePath: string) {
       const [createdUser] = await db.insert(users).values(newUser).returning();
       console.log(`Created user ${fullName} with ID ${createdUser.id}`);
       
-      // Convert day rate to integer (removing currency symbols, etc.)
-      const dayRateString = directorData.dayRate.replace(/[^0-9.]/g, '');
-      const dayRate = dayRateString ? parseInt(dayRateString, 10) : 0;
+      // Handle day rate ranges (e.g., "15-25k") by taking the average
+      let dayRate = 0;
+      if (directorData.dayRate) {
+        // Remove 'k' and any other non-numeric characters except hyphen and numbers
+        const dayRateClean = directorData.dayRate.replace(/[^0-9\-]/g, '');
+        
+        if (dayRateClean.includes('-')) {
+          // Handle range (e.g. "15-25")
+          const [min, max] = dayRateClean.split('-').map(n => parseInt(n, 10));
+          dayRate = Math.floor((min + max) / 2) * 1000; // Convert to full value (assuming 'k' means thousand)
+        } else {
+          // Single value
+          dayRate = parseInt(dayRateClean, 10) * 1000; // Convert to full value
+        }
+      }
       
       // Parse passports as array
       const passports = directorData.passports.split(',').map(p => p.trim()).filter(p => p);
