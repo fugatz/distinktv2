@@ -177,56 +177,100 @@ export default function ProjectForm({ initialData, onSuccess, onCancel }: Projec
             render={({ field }) => (
               <FormItem>
                 <FormLabel>Client</FormLabel>
-                <div className="bg-muted p-3 rounded-md flex items-center border">
-                  <UserCircle className="h-5 w-5 mr-2 text-muted-foreground" />
-                  <div>
-                    {/* Display client from project data with enhanced information */}
-                    {(() => {
-                      // Get the client ID from the project data directly
-                      const projectData = Array.isArray(initialData) ? initialData[0] : initialData;
-                      const clientId = projectData?.clientId;
-                      
-                      // Find the client profile for this project
-                      // Note: client profile ID should match the clientId in the project
-                      // If not found by ID, we'll also check if any profile matches the project's clientId
-                      const clientProfile = clientProfiles.find((c: any) => 
-                        c.id === clientId || 
-                        (c.userId && clients?.some((client: any) => client.id === clientId && client.id === c.userId))
-                      );
-                      
-                      // As fallback, try to find in users list
-                      const client = clients?.find((c: any) => c.id === clientId);
-                      
-                      if (clientProfile) {
-                        return (
-                          <>
-                            <strong>{clientProfile.companyName || clientProfile.name}</strong>
-                            <div className="text-sm text-muted-foreground mt-1">
-                              <div>Contact: {clientProfile.name} ({clientProfile.email})</div>
-                              {clientProfile.industry && <div>Industry: {clientProfile.industry}</div>}
-                              {clientProfile.website && (
-                                <div>Website: <a href={clientProfile.website} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">{clientProfile.website}</a></div>
-                              )}
-                            </div>
-                          </>
+                <div className="bg-muted p-4 rounded-md border border-border">
+                  <div className="flex items-start">
+                    <div className="bg-primary/10 p-2 rounded-full mr-3">
+                      <UserCircle className="h-7 w-7 text-primary" />
+                    </div>
+                    <div className="flex-1">
+                      {/* Display client from project data with enhanced information */}
+                      {(() => {
+                        // Get the client ID from the project data directly
+                        const projectData = Array.isArray(initialData) ? initialData[0] : initialData;
+                        const clientId = projectData?.clientId;
+                        
+                        // Find the client profile for this project
+                        // Note: client profile ID should match the clientId in the project
+                        // If not found by ID, we'll also check if any profile matches the project's clientId
+                        const clientProfile = clientProfiles.find((c: any) => 
+                          c.id === clientId || 
+                          (c.userId && clients?.some((client: any) => client.id === clientId && client.id === c.userId))
                         );
-                      } else if (client) {
-                        return (
-                          <>
-                            {client.name} <span className="text-muted-foreground ml-1 text-sm">({client.email})</span>
-                          </>
-                        );
-                      } else {
-                        return (
-                          <>
-                            <strong>Client #{clientId}</strong> <span className="text-muted-foreground ml-1 text-sm">(ID may not match current user list)</span>
-                            <div className="text-xs text-muted-foreground mt-1">
-                              Note: This client information is not available in the current user list but is linked in the database.
-                            </div>
-                          </>
-                        );
-                      }
-                    })()}
+                        
+                        // As fallback, try to find in users list
+                        const client = clients?.find((c: any) => c.id === clientId);
+                        
+                        if (clientProfile) {
+                          // Find matching user for the client profile
+                          const user = clients?.find((c: any) => c.id === clientProfile.userId);
+                          
+                          return (
+                            <>
+                              <h3 className="font-semibold text-lg">{clientProfile.companyName || clientProfile.name}</h3>
+                              <div className="grid gap-2 mt-2">
+                                <div className="flex items-center text-sm">
+                                  <span className="font-medium mr-2">Contact:</span>
+                                  <span>{user ? user.name : clientProfile.name}</span>
+                                  <span className="text-muted-foreground ml-2">({user ? user.email : 'No email'})</span>
+                                </div>
+                                {clientProfile.industry && (
+                                  <div className="flex items-center text-sm">
+                                    <span className="font-medium mr-2">Industry:</span>
+                                    <span className="px-2 py-1 rounded-full bg-primary/10 text-primary text-xs">
+                                      {clientProfile.industry}
+                                    </span>
+                                  </div>
+                                )}
+                                {clientProfile.companySize && (
+                                  <div className="flex items-center text-sm">
+                                    <span className="font-medium mr-2">Company size:</span>
+                                    <span>{clientProfile.companySize}</span>
+                                  </div>
+                                )}
+                                {clientProfile.website && (
+                                  <div className="flex items-center text-sm">
+                                    <span className="font-medium mr-2">Website:</span>
+                                    <a 
+                                      href={clientProfile.website} 
+                                      target="_blank" 
+                                      rel="noopener noreferrer" 
+                                      className="text-primary hover:underline"
+                                    >
+                                      {clientProfile.website}
+                                    </a>
+                                  </div>
+                                )}
+                              </div>
+                            </>
+                          );
+                        } else if (client) {
+                          return (
+                            <>
+                              <h3 className="font-semibold text-lg">{client.name}</h3>
+                              <div className="text-sm text-muted-foreground mt-1">
+                                <div>Email: {client.email}</div>
+                                <div className="mt-2">
+                                  <div className="text-amber-600 text-xs font-medium">
+                                    Note: This user doesn't have a complete client profile
+                                  </div>
+                                </div>
+                              </div>
+                            </>
+                          );
+                        } else {
+                          return (
+                            <>
+                              <h3 className="font-semibold text-lg">Unknown Client (ID: {clientId})</h3>
+                              <div className="text-sm text-muted-foreground mt-2">
+                                <div className="bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 p-2 rounded text-xs">
+                                  This client information is not available in the current system. The client may have been removed or the ID doesn't match any current records.
+                                </div>
+                              </div>
+                            </>
+                          );
+                        }
+                      })()}
+                    </div>
                   </div>
                 </div>
                 <FormDescription>
@@ -257,11 +301,18 @@ export default function ProjectForm({ initialData, onSuccess, onCancel }: Projec
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>
-                    {clients?.filter((client: any) => client.role === "client").map((client: any) => (
-                      <SelectItem key={client.id} value={client.id.toString()}>
-                        {client.name} ({client.email})
-                      </SelectItem>
-                    ))}
+                    {clients?.filter((client: any) => client.role === "client").map((client: any) => {
+                      // Find matching client profile to get company info
+                      const clientProfile = clientProfiles.find((cp: any) => cp.userId === client.id);
+                      return (
+                        <SelectItem key={client.id} value={client.id.toString()}>
+                          {clientProfile ? 
+                            `${clientProfile.companyName || client.name} (${client.name} - ${clientProfile.industry || 'No industry'})` : 
+                            `${client.name} (${client.email})`
+                          }
+                        </SelectItem>
+                      );
+                    })}
                   </SelectContent>
                 </Select>
                 <FormDescription>
