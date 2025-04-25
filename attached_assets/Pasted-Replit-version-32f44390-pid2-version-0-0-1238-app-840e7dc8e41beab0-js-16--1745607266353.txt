@@ -1,0 +1,71 @@
+Replit version 32f44390, pid2 version 0.0.1238
+_app-840e7dc8e41beab0.js:16 
+      /////////////////////
+   ///////////////////////////
+  ////////@@@@@@@//////////////
+  ////////@@@@@@@//////////////
+  ////////@@@@@@@//////////////        Curious and driven?
+  ///////////////@@@@@@@///////        Work with us!
+  ///////////////@@@@@@@///////
+  ///////////////@@@@@@@///////        https://join.replit.com/hack.with.us
+  ////////@@@@@@@//////////////
+  ////////@@@@@@@//////////////
+  ////////@@@@@@#//////////////
+   ///////////////////////////
+      /////////////////////
+      
+_app-840e7dc8e41beab0.js:16 [LaunchDarkly] LaunchDarkly client initialized
+ProductPro:1 Banner not shown: beforeinstallpromptevent.preventDefault() called. The page must call beforeinstallpromptevent.prompt() to show the banner.
+framework-aa81bf5878882057.js:1 Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+_ @ framework-aa81bf5878882057.js:1Understand this error
+framework-aa81bf5878882057.js:1 Unrecognized feature: 'ambient-light-sensor'.
+_ @ framework-aa81bf5878882057.js:1Understand this warning
+framework-aa81bf5878882057.js:1 Unrecognized feature: 'battery'.
+_ @ framework-aa81bf5878882057.js:1Understand this warning
+framework-aa81bf5878882057.js:1 Unrecognized feature: 'execution-while-not-rendered'.
+_ @ framework-aa81bf5878882057.js:1Understand this warning
+framework-aa81bf5878882057.js:1 Unrecognized feature: 'execution-while-out-of-viewport'.
+_ @ framework-aa81bf5878882057.js:1Understand this warning
+framework-aa81bf5878882057.js:1 Unrecognized feature: 'layout-animations'.
+_ @ framework-aa81bf5878882057.js:1Understand this warning
+framework-aa81bf5878882057.js:1 Unrecognized feature: 'legacy-image-formats'.
+_ @ framework-aa81bf5878882057.js:1Understand this warning
+framework-aa81bf5878882057.js:1 Unrecognized feature: 'navigation-override'.
+_ @ framework-aa81bf5878882057.js:1Understand this warning
+framework-aa81bf5878882057.js:1 Unrecognized feature: 'oversized-images'.
+_ @ framework-aa81bf5878882057.js:1Understand this warning
+framework-aa81bf5878882057.js:1 Unrecognized feature: 'publickey-credentials'.
+_ @ framework-aa81bf5878882057.js:1Understand this warning
+framework-aa81bf5878882057.js:1 Unrecognized feature: 'speaker-selection'.
+_ @ framework-aa81bf5878882057.js:1Understand this warning
+framework-aa81bf5878882057.js:1 Unrecognized feature: 'unoptimized-images'.
+_ @ framework-aa81bf5878882057.js:1Understand this warning
+framework-aa81bf5878882057.js:1 Unrecognized feature: 'unsized-media'.
+_ @ framework-aa81bf5878882057.js:1Understand this warning
+framework-aa81bf5878882057.js:1 Unrecognized feature: 'pointer-lock'.
+_ @ framework-aa81bf5878882057.js:1Understand this warning
+framework-aa81bf5878882057.js:1 Allow attribute will take precedence over 'allowfullscreen'.
+_ @ framework-aa81bf5878882057.js:1Understand this warning
+framework-aa81bf5878882057.js:1 Allow attribute will take precedence over 'allowpaymentrequest'.
+_ @ framework-aa81bf5878882057.js:1Understand this warning
+workspace_iframe.html:32 Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.Understand this error
+workspace_iframe.html:32 Unrecognized feature: 'ambient-light-sensor'.Understand this warning
+workspace_iframe.html:32 Unrecognized feature: 'battery'.Understand this warning
+workspace_iframe.html:32 Unrecognized feature: 'execution-while-not-rendered'.Understand this warning
+workspace_iframe.html:32 Unrecognized feature: 'execution-while-out-of-viewport'.Understand this warning
+workspace_iframe.html:32 Unrecognized feature: 'layout-animations'.Understand this warning
+workspace_iframe.html:32 Unrecognized feature: 'legacy-image-formats'.Understand this warning
+workspace_iframe.html:32 Unrecognized feature: 'navigation-override'.Understand this warning
+workspace_iframe.html:32 Unrecognized feature: 'oversized-images'.Understand this warning
+workspace_iframe.html:32 Unrecognized feature: 'publickey-credentials'.Understand this warning
+workspace_iframe.html:32 Unrecognized feature: 'speaker-selection'.Understand this warning
+workspace_iframe.html:32 Unrecognized feature: 'unoptimized-images'.Understand this warning
+workspace_iframe.html:32 Unrecognized feature: 'unsized-media'.Understand this warning
+workspace_iframe.html:32 Allow attribute will take precedence over 'allowfullscreen'.Understand this warning
+workspace_iframe.html:32 Allow attribute will take precedence over 'allowpaymentrequest'.Understand this warning
+2
+                
+          
+          
+          
+         Chrome is moving towards a new experience that allows users to choose to browse without third-party cookies.Understand this warning
