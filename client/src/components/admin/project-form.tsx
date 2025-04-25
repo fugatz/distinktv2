@@ -74,14 +74,14 @@ export default function ProjectForm({ initialData, onSuccess, onCancel }: Projec
   
   // Default form values
   const defaultValues: Partial<ProjectFormValues> = {
-    clientId: initialData?.clientId || undefined,
-    title: initialData?.title || "",
-    description: initialData?.description || "",
-    budgetMin: initialData?.budgetMin || null,
-    budgetMax: initialData?.budgetMax || null,
-    projectType: initialData?.projectType || null,
-    deadline: initialData?.deadline ? new Date(initialData.deadline) : null,
-    status: initialData?.status || "draft",
+    clientId: undefined,
+    title: "",
+    description: "",
+    budgetMin: null,
+    budgetMax: null,
+    projectType: null,
+    deadline: null,
+    status: "draft",
   };
   
   // Initialize form
@@ -89,6 +89,23 @@ export default function ProjectForm({ initialData, onSuccess, onCancel }: Projec
     resolver: zodResolver(projectFormSchema),
     defaultValues,
   });
+  
+  // Update form when initialData changes
+  React.useEffect(() => {
+    if (initialData) {
+      console.log("Setting form values from initialData:", initialData);
+      form.reset({
+        clientId: initialData.clientId,
+        title: initialData.title,
+        description: initialData.description,
+        budgetMin: initialData.budgetMin,
+        budgetMax: initialData.budgetMax,
+        projectType: initialData.projectType,
+        deadline: initialData.deadline ? new Date(initialData.deadline) : null,
+        status: initialData.status,
+      });
+    }
+  }, [initialData, form]);
   
   // Create or update project mutation
   const mutation = useMutation({

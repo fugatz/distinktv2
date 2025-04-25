@@ -29,6 +29,7 @@ export default function ProjectEditPage() {
   const { data: project, isLoading, error } = useQuery({
     queryKey: ["/api/admin/projects", projectId],
     enabled: projectId !== null,
+    refetchOnMount: true,
   });
 
   const handleSuccess = () => {
