@@ -18,8 +18,8 @@ import { AuthProvider } from "./lib/auth";
 
 // Admin Pages
 import AdminDashboardPage from "@/pages/admin/index";
-// Import other admin pages as they are created
-
+import AdminProjectsPage from "@/pages/admin/projects";
+import ProjectEditPage from "@/pages/admin/project-edit";
 import { ProtectedRoute } from "./lib/protected-route";
 
 function Router() {
@@ -36,6 +36,9 @@ function Router() {
       
       {/* Admin Routes - protected and admin only */}
       <ProtectedRoute path="/admin" component={AdminDashboardPage} adminOnly={true} />
+      <ProtectedRoute path="/admin/projects" component={AdminProjectsPage} adminOnly={true} />
+      <ProtectedRoute path="/admin/projects/new" component={ProjectEditPage} adminOnly={true} />
+      <ProtectedRoute path="/admin/projects/:id" component={ProjectEditPage} adminOnly={true} />
       
       <Route component={NotFound} />
     </Switch>

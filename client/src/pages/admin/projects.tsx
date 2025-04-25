@@ -121,26 +121,14 @@ export default function AdminProjects() {
     setSelectedProject(null);
   };
 
-  // Open edit project dialog
-  const openEditDialog = (project: any) => {
-    setProjectToEdit(project);
-    setEditProjectDialogOpen(true);
+  // Navigate to edit project page
+  const navigateToEdit = (project: any) => {
+    window.location.href = `/admin/projects/${project.id}`;
   };
 
-  // Close edit project dialog
-  const closeEditDialog = () => {
-    setProjectToEdit(null);
-    setEditProjectDialogOpen(false);
-  };
-
-  // Open add project dialog
-  const openAddDialog = () => {
-    setAddProjectDialogOpen(true);
-  };
-
-  // Close add project dialog
-  const closeAddDialog = () => {
-    setAddProjectDialogOpen(false);
+  // Navigate to add project page
+  const navigateToAdd = () => {
+    window.location.href = "/admin/projects/new";
   };
 
   // Delete project
@@ -207,7 +195,7 @@ export default function AdminProjects() {
           </div>
           <Button 
             className="w-full md:w-auto"
-            onClick={openAddDialog}
+            onClick={navigateToAdd}
           >
             <Plus className="mr-2 h-4 w-4" />
             Add Project
@@ -294,7 +282,7 @@ export default function AdminProjects() {
                             <Button 
                               size="icon" 
                               variant="ghost"
-                              onClick={() => openEditDialog(project)}
+                              onClick={() => navigateToEdit(project)}
                             >
                               <Pencil className="h-4 w-4" />
                             </Button>
