@@ -7,6 +7,8 @@ import * as projectsController from "./controllers/projects";
 import * as aiMatchingController from "./controllers/ai-matching";
 import * as tagsController from "./controllers/tags";
 import * as adminController from "./controllers/admin";
+import * as uploadsController from "./controllers/uploads";
+import { photoUpload } from "./services/uploads";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Authentication is already set up in server/index.ts via setupAuth()
@@ -24,6 +26,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.put("/api/directors/:id", authController.requireAuth, directorsController.updateDirector);
   app.patch("/api/directors/:id", authController.requireAuth, directorsController.updateDirector);
   app.patch("/api/directors/:id/photo", authController.requireAuth, directorsController.updateDirectorPhoto);
+  // File upload endpoint for director photos
+  app.post("/api/directors/:id/photo/upload", authController.requireAuth, photoUpload.single('photo'), uploadsController.uploadDirectorPhoto);
   app.post("/api/directors/:id/portfolio", authController.requireAuth, directorsController.addPortfolioItem);
   app.delete("/api/directors/:id/portfolio/:itemId", authController.requireAuth, directorsController.removePortfolioItem);
   app.get("/api/users/:userId/director-profile", authController.requireAuth, authController.requireAdmin, directorsController.getDirectorProfileByUserId);
