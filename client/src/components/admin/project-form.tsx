@@ -180,12 +180,15 @@ export default function ProjectForm({ initialData, onSuccess, onCancel }: Projec
                   {clients?.filter((client: any) => client.role === "client").map((client: any) => (
                     <SelectItem key={client.id} value={client.id.toString()}>
                       {client.name} ({client.email})
+                      {initialData && field.value === client.id && " (Current)"}
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
               <FormDescription>
-                Select a client user account
+                {initialData 
+                  ? "You can reassign this project to a different client if needed"
+                  : "Select a client user account"}
               </FormDescription>
               <FormMessage />
             </FormItem>
