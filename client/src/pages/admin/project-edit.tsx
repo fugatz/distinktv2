@@ -110,12 +110,13 @@ export default function ProjectEditPage() {
           </Button>
         </div>
 
-        <div className="bg-white dark:bg-gray-950 rounded-lg border p-6 pb-16">
+        <div className="bg-white dark:bg-gray-950 rounded-lg border p-6">
           <ProjectForm 
             initialData={isCreating ? null : project} 
             onCancel={handleCancel} 
             onSuccess={handleSuccess} 
           />
+          <div className="h-12"></div> {/* Extra space at the bottom */}
         </div>
       </div>
     </Layout>
