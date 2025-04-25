@@ -23,6 +23,7 @@ import AdminUsersPage from "@/pages/admin/users";
 import AdminTagsPage from "@/pages/admin/tags";
 import AdminSettingsPage from "@/pages/admin/settings";
 import ProjectEditPage from "@/pages/admin/project-edit";
+import ProjectViewPage from "@/pages/admin/projects/[id]/view";
 import { ProtectedRoute } from "./lib/protected-route";
 
 function Router() {
@@ -44,6 +45,7 @@ function Router() {
       <ProtectedRoute path="/admin/settings" component={AdminSettingsPage} adminOnly={true} />
       <ProtectedRoute path="/admin/projects" component={AdminProjectsPage} adminOnly={true} />
       <ProtectedRoute path="/admin/projects/new" component={ProjectEditPage} adminOnly={true} />
+      <ProtectedRoute path="/admin/projects/:id/view" component={ProjectViewPage} adminOnly={true} />
       <ProtectedRoute path="/admin/projects/:id" component={ProjectEditPage} adminOnly={true} />
       
       <Route component={NotFound} />

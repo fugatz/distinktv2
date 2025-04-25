@@ -123,6 +123,11 @@ export default function AdminProjects() {
     window.location.href = `/admin/projects/${project.id}`;
   };
 
+  // Navigate to view project page
+  const navigateToView = (project: any) => {
+    window.location.href = `/admin/projects/${project.id}/view`;
+  };
+
   // Navigate to add project page
   const navigateToAdd = () => {
     window.location.href = "/admin/projects/new";
@@ -273,7 +278,11 @@ export default function AdminProjects() {
                         <TableCell>{formatDate(project.createdAt)}</TableCell>
                         <TableCell className="text-right">
                           <div className="flex justify-end gap-2">
-                            <Button size="icon" variant="ghost">
+                            <Button 
+                              size="icon" 
+                              variant="ghost"
+                              onClick={() => navigateToView(project)}
+                            >
                               <Eye className="h-4 w-4" />
                             </Button>
                             <Button 
