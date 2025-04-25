@@ -6,6 +6,7 @@ import * as directorsController from "./controllers/directors";
 import * as projectsController from "./controllers/projects";
 import * as aiMatchingController from "./controllers/ai-matching";
 import * as tagsController from "./controllers/tags";
+import * as adminController from "./controllers/admin";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Authentication is already set up in server/index.ts via setupAuth()

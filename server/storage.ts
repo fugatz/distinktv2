@@ -18,6 +18,9 @@ export interface IStorage {
   getUser(id: number): Promise<User | undefined>;
   getUserByEmail(email: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
+  getAllUsers(): Promise<User[]>;
+  updateUser(id: number, userData: Partial<User>): Promise<User>;
+  deleteUser(id: number): Promise<void>;
   
   // Director profile methods
   getDirectorProfile(id: number): Promise<DirectorProfile | undefined>;
@@ -180,6 +183,35 @@ class MemStorage implements IStorage {
     
     this.users.push(user);
     return user;
+  }
+  
+  async getAllUsers(): Promise<User[]> {
+    return this.users;
+  }
+  
+  async updateUser(id: number, userData: Partial<User>): Promise<User> {
+    const userIndex = this.users.findIndex(u => u.id === id);
+    
+    if (userIndex === -1) {
+      throw new Error(`User with id ${id} not found`);
+    }
+    
+    this.users[userIndex] = {
+      ...this.users[userIndex],
+      ...userData,
+    };
+    
+    return this.users[userIndex];
+  }
+  
+  async deleteUser(id: number): Promise<void> {
+    const userIndex = this.users.findIndex(u => u.id === id);
+    
+    if (userIndex === -1) {
+      throw new Error(`User with id ${id} not found`);
+    }
+    
+    this.users.splice(userIndex, 1);
   }
   
   // Director profile methods
