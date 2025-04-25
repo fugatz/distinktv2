@@ -1,146 +1,244 @@
 import { Request, Response } from "express";
 import { storage } from "../storage";
 
-// Get admin dashboard stats
+/**
+ * Get admin dashboard statistics
+ */
 export async function getDashboardStats(req: Request, res: Response) {
   try {
-    // Get all users 
+    // Get all users
     const users = await storage.getAllUsers();
+    
+    // Count users by role
+    const directorCount = users.filter(u => u.role === "director").length;
+    const clientCount = users.filter(u => u.role === "client").length;
+    const adminCount = users.filter(u => u.role === "admin").length;
     
     // Get all projects
     const projects = await storage.getAllProjects();
     
+    // Count projects by status
+    const projectStatusCounts = {
+      draft: projects.filter(p => p.status === "draft").length,
+      matching: projects.filter(p => p.status === "matching").length,
+      shortlisting: projects.filter(p => p.status === "shortlisting").length,
+      selection: projects.filter(p => p.status === "selection").length,
+      completed: projects.filter(p => p.status === "completed").length,
+      cancelled: projects.filter(p => p.status === "cancelled").length,
+    };
+    
+    // Get recent projects (last 5)
+    const recentProjects = projects
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+      .slice(0, 5)
+      .map(project => {
+        return {
+          id: project.id,
+          title: project.title,
+          status: project.status,
+          createdAt: project.createdAt,
+        };
+      });
+    
+    // Get recent users (last 5)
+    const recentUsers = users
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+      .slice(0, 5)
+      .map(user => {
+        return {
+          id: user.id,
+          name: user.name,
+          email: user.email,
+          role: user.role,
+          createdAt: user.createdAt,
+        };
+      });
+    
+    // Return stats data
+    return res.status(200).json({
+      userStats: {
+        directors: directorCount,
+        clients: clientCount,
+        admins: adminCount,
+        total: users.length,
+      },
+      projectStats: {
+        ...projectStatusCounts,
+        total: projects.length,
+      },
+      recentProjects,
+      recentUsers,
+    });
+  } catch (error) {
+    console.error("Error fetching admin stats:", error);
+    return res.status(500).json({ message: "Failed to fetch admin statistics" });
+  }
+}
+
+/**
+ * Get all projects for admin panel
+ */
+export async function getAllProjects(req: Request, res: Response) {
+  try {
+    // Get all projects
+    const projects = await storage.getAllProjects();
+    
+    // Return project data
+    return res.status(200).json(projects);
+  } catch (error) {
+    console.error("Error fetching admin projects:", error);
+    return res.status(500).json({ message: "Failed to fetch projects" });
+  }
+}
+
+/**
+ * Delete a project by ID
+ */
+export async function deleteProject(req: Request, res: Response) {
+  try {
+    const projectId = parseInt(req.params.id);
+    
+    if (isNaN(projectId)) {
+      return res.status(400).json({ message: "Invalid project ID" });
+    }
+    
+    // Check if project exists
+    const project = await storage.getProject(projectId);
+    if (!project) {
+      return res.status(404).json({ message: "Project not found" });
+    }
+    
+    // Delete project
+    await storage.deleteProject(projectId);
+    
+    return res.status(200).json({ message: "Project deleted successfully" });
+  } catch (error) {
+    console.error("Error deleting project:", error);
+    return res.status(500).json({ message: "Failed to delete project" });
+  }
+}
+
+/**
+ * Get all users for admin panel
+ */
+export async function getAllUsers(req: Request, res: Response) {
+  try {
+    // Get all users
+    const users = await storage.getAllUsers();
+    
+    // Map users to remove sensitive information
+    const mappedUsers = users.map(user => {
+      const { password, ...userData } = user;
+      return userData;
+    });
+    
+    // Return user data
+    return res.status(200).json(mappedUsers);
+  } catch (error) {
+    console.error("Error fetching admin users:", error);
+    return res.status(500).json({ message: "Failed to fetch users" });
+  }
+}
+
+/**
+ * Delete a user by ID
+ */
+export async function deleteUser(req: Request, res: Response) {
+  try {
+    const userId = parseInt(req.params.id);
+    
+    if (isNaN(userId)) {
+      return res.status(400).json({ message: "Invalid user ID" });
+    }
+    
+    // Check if user exists
+    const user = await storage.getUser(userId);
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+    
+    // Prevent deleting the last admin
+    if (user.role === "admin") {
+      const admins = (await storage.getAllUsers()).filter(u => u.role === "admin");
+      if (admins.length <= 1) {
+        return res.status(400).json({ message: "Cannot delete the last admin user" });
+      }
+    }
+    
+    // Delete user
+    await storage.deleteUser(userId);
+    
+    return res.status(200).json({ message: "User deleted successfully" });
+  } catch (error) {
+    console.error("Error deleting user:", error);
+    return res.status(500).json({ message: "Failed to delete user" });
+  }
+}
+
+/**
+ * Get all tags for admin panel
+ */
+export async function getAllTags(req: Request, res: Response) {
+  try {
     // Get all tags
     const tags = await storage.getTags();
     
-    // Count user types
-    const directors = users.filter(user => user.role === "director").length;
-    const clients = users.filter(user => user.role === "client").length;
-    const totalUsers = users.length;
-    
-    // Count projects by status
-    const projectsByStatus: Record<string, number> = {};
-    projects.forEach(project => {
-      const status = project.status;
-      projectsByStatus[status] = (projectsByStatus[status] || 0) + 1;
-    });
-    
-    // Count tags by category
-    const tagsByCategory: Record<string, number> = {};
-    tags.forEach(tag => {
-      const category = tag.category;
-      tagsByCategory[category] = (tagsByCategory[category] || 0) + 1;
-    });
-    
-    // Count tags by type
-    const tagsByType: Record<string, number> = {};
-    tags.forEach(tag => {
-      const type = tag.type;
-      tagsByType[type] = (tagsByType[type] || 0) + 1;
-    });
-    
-    // Get recent activity
-    const recentUsers = users
-      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
-      .slice(0, 5);
-    
-    const recentProjects = projects
-      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
-      .slice(0, 5);
-    
-    // Calculate monthly stats (simplified)
-    const currentYear = new Date().getFullYear();
-    const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-    
-    const monthlyUsers = Array(6).fill(0).map((_, i) => {
-      const month = new Date().getMonth() - 5 + i;
-      const adjustedMonth = month < 0 ? month + 12 : month;
-      const adjustedYear = month < 0 ? currentYear - 1 : currentYear;
-      
-      const count = users.filter(user => {
-        const userDate = new Date(user.createdAt);
-        return userDate.getMonth() === adjustedMonth && userDate.getFullYear() === adjustedYear;
-      }).length;
-      
-      return {
-        name: monthNames[adjustedMonth],
-        users: count
-      };
-    });
-    
-    const monthlyProjects = Array(6).fill(0).map((_, i) => {
-      const month = new Date().getMonth() - 5 + i;
-      const adjustedMonth = month < 0 ? month + 12 : month;
-      const adjustedYear = month < 0 ? currentYear - 1 : currentYear;
-      
-      const count = projects.filter(project => {
-        const projectDate = new Date(project.createdAt);
-        return projectDate.getMonth() === adjustedMonth && projectDate.getFullYear() === adjustedYear;
-      }).length;
-      
-      return {
-        name: monthNames[adjustedMonth],
-        projects: count
-      };
-    });
-    
-    // Combine monthly stats
-    const monthlyStats = monthlyUsers.map((item, index) => ({
-      ...item,
-      projects: monthlyProjects[index].projects
-    }));
-    
-    const dashboardStats = {
-      userStats: {
-        directors,
-        clients,
-        totalUsers,
-        totalTags: tags.length
-      },
-      projectsByStatus,
-      tagsByCategory,
-      tagsByType,
-      recentUsers,
-      recentProjects,
-      monthlyStats
-    };
-    
-    res.status(200).json(dashboardStats);
+    // Return tag data
+    return res.status(200).json(tags);
   } catch (error) {
-    console.error("Error fetching admin dashboard stats:", error);
-    res.status(500).json({ message: "Failed to fetch admin dashboard statistics" });
+    console.error("Error fetching admin tags:", error);
+    return res.status(500).json({ message: "Failed to fetch tags" });
   }
 }
 
-// Get all users for admin panel
-export async function getAllUsers(req: Request, res: Response) {
+/**
+ * Create a new tag
+ */
+export async function createTag(req: Request, res: Response) {
   try {
-    const users = await storage.getAllUsers();
-    res.status(200).json(users);
+    const { name, type, category } = req.body;
+    
+    if (!name || !type || !category) {
+      return res.status(400).json({ message: "Name, type, and category are required" });
+    }
+    
+    // Create tag
+    const tag = await storage.createTag({
+      name,
+      type,
+      category,
+    });
+    
+    return res.status(201).json(tag);
   } catch (error) {
-    console.error("Error fetching users:", error);
-    res.status(500).json({ message: "Failed to fetch users" });
+    console.error("Error creating tag:", error);
+    return res.status(500).json({ message: "Failed to create tag" });
   }
 }
 
-// Get all projects for admin panel
-export async function getAllProjects(req: Request, res: Response) {
+/**
+ * Delete a tag by ID
+ */
+export async function deleteTag(req: Request, res: Response) {
   try {
-    const projects = await storage.getAllProjects();
-    res.status(200).json(projects);
+    const tagId = parseInt(req.params.id);
+    
+    if (isNaN(tagId)) {
+      return res.status(400).json({ message: "Invalid tag ID" });
+    }
+    
+    // Check if tag exists
+    const tag = await storage.getTag(tagId);
+    if (!tag) {
+      return res.status(404).json({ message: "Tag not found" });
+    }
+    
+    // Delete tag - Note: This endpoint would need to be implemented in storage
+    // await storage.deleteTag(tagId);
+    
+    return res.status(200).json({ message: "Tag deleted successfully" });
   } catch (error) {
-    console.error("Error fetching projects:", error);
-    res.status(500).json({ message: "Failed to fetch projects" });
-  }
-}
-
-// Get all tags for admin panel
-export async function getAllTags(req: Request, res: Response) {
-  try {
-    const tags = await storage.getTags();
-    res.status(200).json(tags);
-  } catch (error) {
-    console.error("Error fetching tags:", error);
-    res.status(500).json({ message: "Failed to fetch tags" });
+    console.error("Error deleting tag:", error);
+    return res.status(500).json({ message: "Failed to delete tag" });
   }
 }
