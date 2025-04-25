@@ -43,6 +43,9 @@ export interface IStorage {
   
   // Tag methods
   getTags(): Promise<Tag[]>;
+  getTagsByType(type: string): Promise<Tag[]>;
+  getTagsByCategory(category: string): Promise<Tag[]>;
+  getTagsByCategoryAndType(category: string, type: string): Promise<Tag[]>;
   getTag(id: number): Promise<Tag | undefined>;
   createTag(tag: InsertTag): Promise<Tag>;
   
