@@ -93,27 +93,36 @@ export default function ProjectForm({ initialData, onSuccess, onCancel }: Projec
   // Update form when initialData changes
   React.useEffect(() => {
     if (initialData) {
-      console.log("Setting form values from initialData:", initialData);
-      form.reset({
-        clientId: initialData.clientId,
-        title: initialData.title,
-        description: initialData.description,
-        budgetMin: initialData.budgetMin,
-        budgetMax: initialData.budgetMax,
-        projectType: initialData.projectType,
-        deadline: initialData.deadline ? new Date(initialData.deadline) : null,
-        status: initialData.status,
-      });
+      // Check if initialData is an array or a single object
+      const project = Array.isArray(initialData) ? initialData[0] : initialData;
+      
+      if (project) {
+        console.log("Setting form values from project data:", project);
+        form.reset({
+          clientId: project.clientId,
+          title: project.title,
+          description: project.description,
+          budgetMin: project.budgetMin,
+          budgetMax: project.budgetMax,
+          projectType: project.projectType,
+          deadline: project.deadline ? new Date(project.deadline) : null,
+          status: project.status,
+        });
+      }
     }
   }, [initialData, form]);
   
   // Create or update project mutation
   const mutation = useMutation({
     mutationFn: async (values: ProjectFormValues) => {
-      const url = initialData
-        ? `/api/admin/projects/${initialData.id}`
+      // Handle different shapes of initialData (array or object)
+      const projectData = Array.isArray(initialData) ? initialData[0] : initialData;
+      const projectId = projectData?.id;
+      
+      const url = projectId
+        ? `/api/admin/projects/${projectId}`
         : "/api/admin/projects";
-      const method = initialData ? "PATCH" : "POST";
+      const method = projectId ? "PATCH" : "POST";
       
       const response = await apiRequest(method, url, values);
       return response.json();

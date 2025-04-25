@@ -27,7 +27,15 @@ export default function ProjectEditPage() {
 
   // Fetch project data if editing existing project
   const { data: project, isLoading, error } = useQuery({
-    queryKey: ["/api/admin/projects", projectId],
+    queryKey: ["/api/admin/projects/detail", projectId],
+    queryFn: async () => {
+      if (!projectId) return null;
+      const response = await fetch(`/api/admin/projects/${projectId}`);
+      if (!response.ok) {
+        throw new Error('Failed to fetch project');
+      }
+      return response.json();
+    },
     enabled: projectId !== null,
     refetchOnMount: true,
   });
