@@ -8,22 +8,20 @@ async function throwIfResNotOk(res: Response) {
 }
 
 export async function apiRequest(
+  method: string,
   url: string,
-  options?: {
-    method?: string;
-    body?: string;
-  }
-): Promise<any> {
-  const method = options?.method || 'GET';
-  const res = await fetch(url, {
+  data?: any
+): Promise<Response> {
+  const options: RequestInit = {
     method,
-    headers: options?.body ? { "Content-Type": "application/json" } : {},
-    body: options?.body,
+    headers: data ? { "Content-Type": "application/json" } : {},
+    body: data ? JSON.stringify(data) : undefined,
     credentials: "include",
-  });
-
+  };
+  
+  const res = await fetch(url, options);
   await throwIfResNotOk(res);
-  return res.json();
+  return res;
 }
 
 type UnauthorizedBehavior = "returnNull" | "throw";
