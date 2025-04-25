@@ -65,11 +65,20 @@ interface ProjectFormProps {
 export default function ProjectForm({ initialData, onSuccess, onCancel }: ProjectFormProps) {
   const { toast } = useToast();
   
-  // Fetch clients for the select dropdown
-  const { data: clients } = useQuery({
+  // Fetch all users (for client selection)
+  const { data: users } = useQuery({
     queryKey: ["/api/admin/users"],
-    select: (data) => data.filter((user: any) => user.role === "client"),
     staleTime: 1000 * 60 * 5, // 5 minutes
+  });
+  
+  // Filter users to get clients
+  const clients = users?.filter((user: any) => user.role === "client");
+  
+  // Get client profiles for more detailed information
+  const { data: clientProfiles } = useQuery({
+    queryKey: ["/api/admin/client-profiles"],
+    staleTime: 1000 * 60 * 5, // 5 minutes
+    enabled: !!initialData, // Only fetch if we're editing an existing project
   });
   
   // Default form values
@@ -168,16 +177,33 @@ export default function ProjectForm({ initialData, onSuccess, onCancel }: Projec
                 <div className="bg-muted p-3 rounded-md flex items-center border">
                   <UserCircle className="h-5 w-5 mr-2 text-muted-foreground" />
                   <div>
-                    {/* Display client from project data */}
+                    {/* Display client from project data with enhanced information */}
                     {(() => {
                       // Get the client ID from the project data directly
                       const projectData = Array.isArray(initialData) ? initialData[0] : initialData;
                       const clientId = projectData?.clientId;
                       
-                      // Try to find client in the users list
+                      // First try to find client in the client profiles (which has more information)
+                      const clientProfiles = Array.isArray(clientProfiles) ? clientProfiles : [];
+                      const clientProfile = clientProfiles.find((c: any) => c.id === clientId);
+                      
+                      // As fallback, try to find in users list
                       const client = clients?.find((c: any) => c.id === clientId);
                       
-                      if (client) {
+                      if (clientProfile) {
+                        return (
+                          <>
+                            <strong>{clientProfile.companyName || clientProfile.name}</strong>
+                            <div className="text-sm text-muted-foreground mt-1">
+                              <div>Contact: {clientProfile.name} ({clientProfile.email})</div>
+                              {clientProfile.industry && <div>Industry: {clientProfile.industry}</div>}
+                              {clientProfile.website && (
+                                <div>Website: <a href={clientProfile.website} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">{clientProfile.website}</a></div>
+                              )}
+                            </div>
+                          </>
+                        );
+                      } else if (client) {
                         return (
                           <>
                             {client.name} <span className="text-muted-foreground ml-1 text-sm">({client.email})</span>
@@ -186,7 +212,10 @@ export default function ProjectForm({ initialData, onSuccess, onCancel }: Projec
                       } else {
                         return (
                           <>
-                            Client #{clientId} <span className="text-muted-foreground ml-1 text-sm">(ID may not match current user list)</span>
+                            <strong>Client #{clientId}</strong> <span className="text-muted-foreground ml-1 text-sm">(ID may not match current user list)</span>
+                            <div className="text-xs text-muted-foreground mt-1">
+                              Note: This client information is not available in the current user list but is linked in the database.
+                            </div>
                           </>
                         );
                       }

@@ -69,6 +69,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.delete("/api/admin/projects/:id", authController.requireAuth, authController.requireAdmin, adminController.deleteProject);
   app.get("/api/admin/tags", authController.requireAuth, authController.requireAdmin, adminController.getAllTags);
   app.get("/api/admin/stats", authController.requireAuth, authController.requireAdmin, adminController.getDashboardStats);
+  app.get("/api/admin/client-profiles", authController.requireAuth, authController.requireAdmin, adminController.getClientProfiles);
 
   const httpServer = createServer(app);
 

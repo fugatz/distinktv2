@@ -425,3 +425,38 @@ export async function deleteTag(req: Request, res: Response) {
     return res.status(500).json({ message: "Failed to delete tag" });
   }
 }
+
+/**
+ * Get client profiles with additional user information
+ */
+export async function getClientProfiles(req: Request, res: Response) {
+  try {
+    // Get all users
+    const users = await storage.getAllUsers();
+    const clientUsers = users.filter(user => user.role === "client");
+    
+    // Get all client profiles
+    const allClientProfiles = [];
+    
+    for (const user of clientUsers) {
+      // Get client profile for this user
+      const clientProfile = await storage.getClientProfileByUserId(user.id);
+      
+      if (clientProfile) {
+        // Combine client profile with user data
+        allClientProfiles.push({
+          ...clientProfile,
+          name: user.name,
+          email: user.email,
+          userId: user.id,
+          companyName: clientProfile.companyName || user.name
+        });
+      }
+    }
+    
+    return res.status(200).json(allClientProfiles);
+  } catch (error) {
+    console.error("Error getting client profiles:", error);
+    return res.status(500).json({ message: "Failed to get client profiles" });
+  }
+}
