@@ -36,7 +36,7 @@ export function TagsDemo() {
                   onTagsChange={setDirectorTags}
                   canAddCuratorTags={false}
                   allowCustomTags={true}
-                  categories={["style", "industry", "expertise", "location"]}
+                  categories={["style", "industry", "expertise", "location", "Years of Experience", "Awards", "UNION"]}
                 />
               </TabsContent>
               
@@ -48,7 +48,7 @@ export function TagsDemo() {
                   onTagsChange={setProjectTags}
                   canAddCuratorTags={false}
                   allowCustomTags={true}
-                  categories={["style", "industry", "deliverable", "budget"]}
+                  categories={["style", "industry", "deliverable", "budget", "Years of Experience", "Awards", "UNION"]}
                 />
               </TabsContent>
             </Tabs>
@@ -87,6 +87,30 @@ export function TagsDemo() {
                 <TagList 
                   tags={directorTags} 
                   category="industry" 
+                  size="sm"
+                  showType={true}
+                />
+                
+                <h5 className="font-medium text-sm mt-3 mb-1">Awards</h5>
+                <TagList 
+                  tags={directorTags} 
+                  category="Awards" 
+                  size="sm"
+                  showType={true}
+                />
+                
+                <h5 className="font-medium text-sm mt-3 mb-1">Years of Experience</h5>
+                <TagList 
+                  tags={directorTags} 
+                  category="Years of Experience" 
+                  size="sm"
+                  showType={true}
+                />
+                
+                <h5 className="font-medium text-sm mt-3 mb-1">UNION Status</h5>
+                <TagList 
+                  tags={directorTags} 
+                  category="UNION" 
                   size="sm"
                   showType={true}
                 />
