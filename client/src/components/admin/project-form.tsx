@@ -165,12 +165,17 @@ export default function ProjectForm({ initialData, onSuccess, onCancel }: Projec
             render={({ field }) => (
               <FormItem>
                 <FormLabel>Client</FormLabel>
+                {console.log("Client data:", clients, "Client ID:", field.value)}
                 <div className="bg-muted p-3 rounded-md flex items-center border">
                   <UserCircle className="h-5 w-5 mr-2 text-muted-foreground" />
                   <div>
-                    {clients?.find((c: any) => c.id === field.value)?.name || "Unknown Client"} 
+                    {clients?.find((c: any) => c.id === field.value)?.name || 
+                     clients?.find((c: any) => c.id === parseInt(field.value))?.name || 
+                     "Unknown Client"} 
                     <span className="text-muted-foreground ml-1 text-sm">
-                      ({clients?.find((c: any) => c.id === field.value)?.email})
+                      ({clients?.find((c: any) => c.id === field.value)?.email || 
+                       clients?.find((c: any) => c.id === parseInt(field.value))?.email || 
+                       "unknown@email.com"})
                     </span>
                   </div>
                 </div>
