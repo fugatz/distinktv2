@@ -200,7 +200,7 @@ export default function UserManagement() {
     }
   });
 
-  // Delete user mutation
+  // Archive user mutation (soft delete)
   const deleteUser = useMutation({
     mutationFn: (id: number) => {
       return apiRequest(
@@ -208,11 +208,11 @@ export default function UserManagement() {
         `/api/admin/users/${id}`
       );
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['/api/admin/users'] });
       toast({
         title: "Success",
-        description: "User deleted successfully",
+        description: "User archived successfully",
       });
       setIsDeleteDialogOpen(false);
       setSelectedUser(null);
@@ -220,7 +220,7 @@ export default function UserManagement() {
     onError: (error: any) => {
       toast({
         title: "Error",
-        description: error.message || "Failed to delete user",
+        description: error.message || "Failed to archive user",
         variant: "destructive",
       });
     }

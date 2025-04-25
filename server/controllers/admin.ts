@@ -512,7 +512,7 @@ export async function updateUserVerification(req: Request, res: Response) {
 }
 
 /**
- * Delete a user by ID
+ * Archive a user by ID (soft delete)
  */
 export async function deleteUser(req: Request, res: Response) {
   try {
@@ -528,21 +528,34 @@ export async function deleteUser(req: Request, res: Response) {
       return res.status(404).json({ message: "User not found" });
     }
     
-    // Prevent deleting the last admin
+    // Prevent archiving the last admin
     if (user.role === "admin") {
       const admins = (await storage.getAllUsers()).filter(u => u.role === "admin");
       if (admins.length <= 1) {
-        return res.status(400).json({ message: "Cannot delete the last admin user" });
+        return res.status(400).json({ message: "Cannot archive the last admin user" });
       }
     }
     
-    // Delete user
-    await storage.deleteUser(userId);
+    // Instead of deleting, set status to "inactive" (soft delete)
+    const updatedUser = await storage.updateUser(userId, {
+      ...user,
+      status: "inactive"
+    });
     
-    return res.status(200).json({ message: "User deleted successfully" });
+    return res.status(200).json({ 
+      message: "User archived successfully",
+      user: {
+        id: updatedUser.id,
+        name: updatedUser.name,
+        email: updatedUser.email,
+        role: updatedUser.role,
+        status: updatedUser.status,
+        verified: updatedUser.verified
+      }
+    });
   } catch (error) {
-    console.error("Error deleting user:", error);
-    return res.status(500).json({ message: "Failed to delete user" });
+    console.error("Error archiving user:", error);
+    return res.status(500).json({ message: "Failed to archive user" });
   }
 }
 
