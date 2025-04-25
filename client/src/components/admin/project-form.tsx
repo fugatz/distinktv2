@@ -139,7 +139,10 @@ export default function ProjectForm({ initialData, onSuccess, onCancel }: Projec
               <FormLabel>Client</FormLabel>
               <Select
                 disabled={mutation.isPending}
-                onValueChange={field.onChange}
+                onValueChange={(value) => {
+                  const clientId = parseInt(value);
+                  field.onChange(clientId);
+                }}
                 value={field.value?.toString()}
               >
                 <FormControl>
@@ -148,13 +151,16 @@ export default function ProjectForm({ initialData, onSuccess, onCancel }: Projec
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
-                  {clients?.map((client: any) => (
+                  {clients?.filter((client: any) => client.role === "client").map((client: any) => (
                     <SelectItem key={client.id} value={client.id.toString()}>
                       {client.name} ({client.email})
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
+              <FormDescription>
+                Select a client user account
+              </FormDescription>
               <FormMessage />
             </FormItem>
           )}

@@ -152,10 +152,39 @@ export async function createProject(req: Request, res: Response) {
       return res.status(400).json({ message: "Client ID, title, and description are required" });
     }
     
-    // Check if client exists
-    const clientProfile = await storage.getClientProfile(clientId);
+    // Check if client exists - first check for client user to help with debugging
+    const user = await storage.getUser(clientId);
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+    
+    // Check for client profile or create one if it doesn't exist
+    let clientProfile = await storage.getClientProfile(clientId);
+    
+    // If client profile doesn't exist but the user is a client, create profile
+    if (!clientProfile && user) {
+      if (user.role === "client") {
+        try {
+          // Create a basic client profile for the user
+          clientProfile = await storage.createClientProfile({
+            userId: user.id,
+            companyName: user.name || "Company",
+            industry: null,
+            website: null,
+            companySize: null
+          });
+          console.log(`Created client profile for user ${user.id}`);
+        } catch (err) {
+          console.error("Error creating client profile:", err);
+          return res.status(500).json({ message: "Failed to create client profile" });
+        }
+      } else {
+        return res.status(400).json({ message: "User is not a client" });
+      }
+    }
+    
     if (!clientProfile) {
-      return res.status(404).json({ message: "Client not found" });
+      return res.status(404).json({ message: "Client profile not found and could not be created" });
     }
     
     // Parse deadline if it's provided
@@ -169,7 +198,7 @@ export async function createProject(req: Request, res: Response) {
     
     // Create project
     const project = await storage.createProject({
-      clientId,
+      clientId: clientProfile.id, // Use the clientProfile.id - not the user.id
       title,
       description,
       budgetMin: budgetMin || null,
