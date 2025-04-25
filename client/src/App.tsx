@@ -16,6 +16,13 @@ import HowItWorks from "@/pages/how-it-works";
 import { TagsDemo } from "@/pages/tags-demo";
 import { AuthProvider } from "./lib/auth";
 
+// Admin Pages
+import AdminDashboardPage from "@/pages/admin";
+import AdminUsersPage from "@/pages/admin/users";
+import AdminTagsPage from "@/pages/admin/tags";
+import AdminProjectsPage from "@/pages/admin/projects";
+import AdminSettingsPage from "@/pages/admin/settings";
+
 function Router() {
   return (
     <Switch>
@@ -27,6 +34,14 @@ function Router() {
       <Route path="/directors/:id" component={DirectorProfile} />
       <Route path="/how-it-works" component={HowItWorks} />
       <Route path="/tags-demo" component={TagsDemo} />
+      
+      {/* Admin Routes */}
+      <Route path="/admin" component={AdminDashboardPage} />
+      <Route path="/admin/users" component={AdminUsersPage} />
+      <Route path="/admin/tags" component={AdminTagsPage} />
+      <Route path="/admin/projects" component={AdminProjectsPage} />
+      <Route path="/admin/settings" component={AdminSettingsPage} />
+      
       <Route component={NotFound} />
     </Switch>
   );
