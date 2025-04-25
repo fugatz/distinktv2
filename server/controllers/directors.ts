@@ -209,6 +209,13 @@ export async function updateDirectorPhoto(req: Request, res: Response) {
     // Update profile photo
     const updatedProfile = await storage.updateDirectorProfile(directorId, { photoUrl });
     
+    // Also update the user record with the same photo URL for consistency
+    if (profile.userId) {
+      await storage.updateUser(profile.userId, {
+        profileImageUrl: photoUrl
+      });
+    }
+    
     return res.status(200).json({ 
       id: updatedProfile.id,
       photoUrl: updatedProfile.photoUrl 
