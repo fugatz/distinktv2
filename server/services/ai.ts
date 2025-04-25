@@ -179,7 +179,7 @@ PROJECT DETAILS:
 
 DIRECTOR DETAILS:
 - Name: ${director.name}
-- Experience Level: ${director.experienceLevel || 'Not specified'}
+- Experience Level: ${director.experienceLevel !== null ? director.experienceLevel : 'Not specified'}
 - Director Tags: ${directorTags.map(tag => tag.name).join(', ')}
 - Bio: ${director.bio !== null ? director.bio : 'Not provided'}
 - Available for Work: ${director.availableForWork === true ? 'Yes' : 'No or Unspecified'}
@@ -236,10 +236,10 @@ Please analyze this director's profile and provide specific recommendations for 
 
 DIRECTOR PROFILE:
 - Name: ${user.name}
-- Experience Level: ${director.experienceLevel || 'Not specified'}
-- Bio: ${director.bio || 'None provided'}
-- Location: ${director.location || 'Not specified'}
-- Website: ${director.website || 'None provided'}
+- Experience Level: ${director.experienceLevel !== null ? director.experienceLevel : 'Not specified'}
+- Bio: ${director.bio !== null ? director.bio : 'None provided'}
+- Location: ${director.location !== null ? director.location : 'Not specified'}
+- Website: ${director.website !== null ? director.website : 'None provided'}
 - Portfolio Items: ${portfolio.length}
 - Tags/Keywords: ${directorTags.map(tag => tag.name).join(', ')}
 
@@ -304,8 +304,8 @@ Please analyze this project brief and provide suggestions for improvement:
 PROJECT DETAILS:
 - Title: ${project.title}
 - Description: ${project.description}
-- Budget Range: ${project.budgetMin || 'Not specified'} - ${project.budgetMax || 'Not specified'}
-- Project Type: ${project.projectType || 'Not specified'}
+- Budget Range: ${project.budgetMin !== null ? project.budgetMin : 'Not specified'} - ${project.budgetMax !== null ? project.budgetMax : 'Not specified'}
+- Project Type: ${project.projectType !== null ? project.projectType : 'Not specified'}
 - Deadline: ${project.deadline ? new Date(project.deadline).toLocaleDateString() : 'Not specified'}
 - Tags/Keywords: ${projectTags.map(tag => tag.name).join(', ')}
 
