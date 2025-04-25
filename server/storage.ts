@@ -111,6 +111,492 @@ export interface ShortlistItem extends Shortlist {
   };
 }
 
+// We'll use a memory storage for now since our database tables aren't properly set up yet
+class MemStorage implements IStorage {
+  private users: User[] = [];
+  private nextUserId = 1;
+  
+  private directorProfiles: DirectorProfile[] = [];
+  private nextDirectorId = 1;
+  
+  private clientProfiles: ClientProfile[] = [];
+  private nextClientId = 1;
+  
+  // Initialize with some sample tags
+  private tagsList: Tag[] = [
+    { id: 1, name: "Documentary", type: "style", category: "self" },
+    { id: 2, name: "Narrative", type: "style", category: "self" },
+    { id: 3, name: "Commercial", type: "style", category: "self" },
+    { id: 4, name: "Music Video", type: "style", category: "self" },
+    { id: 5, name: "Automotive", type: "industry", category: "self" },
+    { id: 6, name: "Fashion", type: "industry", category: "self" },
+    { id: 7, name: "Tech", type: "industry", category: "self" },
+    { id: 8, name: "Food & Beverage", type: "industry", category: "self" },
+    { id: 9, name: "Cinematic", type: "style", category: "curator" },
+    { id: 10, name: "Experimental", type: "style", category: "curator" },
+    { id: 11, name: "Luxury", type: "industry", category: "curator" },
+    { id: 12, name: "Sports", type: "industry", category: "curator" }
+  ];
+  private nextTagId = 13;
+  
+  private directorTagsList: DirectorTag[] = [];
+  private nextDirectorTagId = 1;
+  
+  private projectsList: Project[] = [];
+  private nextProjectId = 1;
+  
+  private projectTagsList: ProjectTag[] = [];
+  private nextProjectTagId = 1;
+  
+  private shortlistsList: Shortlist[] = [];
+  private nextShortlistId = 1;
+  
+  private messagesList: Message[] = [];
+  private nextMessageId = 1;
+  
+  private portfolioItems: PortfolioItem[] = [];
+  private nextPortfolioId = 1;
+  
+  // User methods
+  async getUser(id: number): Promise<User | undefined> {
+    return this.users.find(user => user.id === id);
+  }
+  
+  async getUserByEmail(email: string): Promise<User | undefined> {
+    return this.users.find(user => user.email === email);
+  }
+  
+  async createUser(userData: InsertUser): Promise<User> {
+    const id = this.nextUserId++;
+    const createdAt = new Date();
+    const verified = false;
+    
+    const user: User = {
+      id,
+      ...userData,
+      createdAt,
+      verified,
+    };
+    
+    this.users.push(user);
+    return user;
+  }
+  
+  // Director profile methods
+  async getDirectorProfile(id: number): Promise<DirectorProfile | undefined> {
+    return this.directorProfiles.find(profile => profile.id === id);
+  }
+  
+  async getDirectorProfileByUserId(userId: number): Promise<DirectorProfile | undefined> {
+    return this.directorProfiles.find(profile => profile.userId === userId);
+  }
+  
+  async createDirectorProfile(profile: InsertDirectorProfile): Promise<DirectorProfile> {
+    const id = this.nextDirectorId++;
+    
+    const directorProfile: DirectorProfile = {
+      id,
+      ...profile,
+    };
+    
+    this.directorProfiles.push(directorProfile);
+    return directorProfile;
+  }
+  
+  async updateDirectorProfile(id: number, profileData: Partial<DirectorProfile>): Promise<DirectorProfile> {
+    const profileIndex = this.directorProfiles.findIndex(p => p.id === id);
+    
+    if (profileIndex === -1) {
+      throw new Error(`Director profile with id ${id} not found`);
+    }
+    
+    this.directorProfiles[profileIndex] = {
+      ...this.directorProfiles[profileIndex],
+      ...profileData,
+    };
+    
+    return this.directorProfiles[profileIndex];
+  }
+  
+  async getDirectors(options: DirectorFilterOptions): Promise<{ directors: (DirectorProfile & { name: string, tags: Tag[] })[], totalPages: number }> {
+    const { page, limit, style, industry, experience } = options;
+    const offset = (page - 1) * limit;
+    
+    // Get all director profiles
+    let filteredDirectors = [...this.directorProfiles];
+    
+    // Apply filters
+    if (experience && experience !== "any") {
+      filteredDirectors = filteredDirectors.filter(director => director.experienceLevel === experience);
+    }
+    
+    // Get usernames for directors
+    const directorsWithNames = await Promise.all(
+      filteredDirectors.map(async (director) => {
+        const user = await this.getUser(director.userId);
+        const directorTags = await this.getDirectorTags(director.id);
+        
+        return {
+          ...director,
+          name: user?.name || "Unknown",
+          profileImageUrl: user?.profileImageUrl,
+          tags: directorTags,
+        };
+      })
+    );
+    
+    // Filter by tags if specified (in memory since it requires joins)
+    let result = directorsWithNames;
+    
+    if (style && style.length > 0) {
+      result = result.filter(director => 
+        director.tags.some(tag => style.includes(tag.name))
+      );
+    }
+    
+    if (industry && industry.length > 0) {
+      result = result.filter(director => 
+        director.tags.some(tag => industry.includes(tag.name))
+      );
+    }
+    
+    // Apply pagination
+    const paginatedDirectors = result.slice(offset, offset + limit);
+    const totalPages = Math.ceil(result.length / limit);
+    
+    return {
+      directors: paginatedDirectors,
+      totalPages,
+    };
+  }
+  
+  async getDirectorTags(directorId: number): Promise<Tag[]> {
+    const directorTagIds = this.directorTagsList
+      .filter(dt => dt.directorId === directorId)
+      .map(dt => dt.tagId);
+    
+    return this.tagsList.filter(tag => directorTagIds.includes(tag.id));
+  }
+  
+  async addDirectorTag(directorId: number, tagId: number): Promise<DirectorTag> {
+    const id = this.nextDirectorTagId++;
+    
+    const directorTag: DirectorTag = {
+      id,
+      directorId,
+      tagId,
+    };
+    
+    this.directorTagsList.push(directorTag);
+    return directorTag;
+  }
+  
+  async removeDirectorTag(directorId: number, tagId: number): Promise<void> {
+    this.directorTagsList = this.directorTagsList.filter(
+      dt => !(dt.directorId === directorId && dt.tagId === tagId)
+    );
+  }
+  
+  async getDirectorPortfolio(directorId: number): Promise<PortfolioItem[]> {
+    return this.portfolioItems.filter(item => item.directorId === directorId);
+  }
+  
+  async addDirectorPortfolioItem(directorId: number, item: PortfolioItemData): Promise<PortfolioItem> {
+    const newItem: PortfolioItem = {
+      id: this.nextPortfolioId++,
+      directorId,
+      ...item,
+    };
+    
+    this.portfolioItems.push(newItem);
+    return newItem;
+  }
+  
+  async removeDirectorPortfolioItem(itemId: number): Promise<void> {
+    this.portfolioItems = this.portfolioItems.filter(item => item.id !== itemId);
+  }
+  
+  async getPortfolioItem(itemId: number): Promise<PortfolioItem | undefined> {
+    return this.portfolioItems.find(item => item.id === itemId);
+  }
+  
+  // Client profile methods
+  async getClientProfile(id: number): Promise<ClientProfile | undefined> {
+    return this.clientProfiles.find(profile => profile.id === id);
+  }
+  
+  async getClientProfileByUserId(userId: number): Promise<ClientProfile | undefined> {
+    return this.clientProfiles.find(profile => profile.userId === userId);
+  }
+  
+  async createClientProfile(profile: InsertClientProfile): Promise<ClientProfile> {
+    const id = this.nextClientId++;
+    
+    const clientProfile: ClientProfile = {
+      id,
+      ...profile,
+    };
+    
+    this.clientProfiles.push(clientProfile);
+    return clientProfile;
+  }
+  
+  async updateClientProfile(id: number, profileData: Partial<ClientProfile>): Promise<ClientProfile> {
+    const profileIndex = this.clientProfiles.findIndex(p => p.id === id);
+    
+    if (profileIndex === -1) {
+      throw new Error(`Client profile with id ${id} not found`);
+    }
+    
+    this.clientProfiles[profileIndex] = {
+      ...this.clientProfiles[profileIndex],
+      ...profileData,
+    };
+    
+    return this.clientProfiles[profileIndex];
+  }
+  
+  // Tag methods
+  async getTags(): Promise<Tag[]> {
+    return this.tagsList;
+  }
+  
+  async getTagsByType(type: string): Promise<Tag[]> {
+    return this.tagsList.filter(tag => tag.type === type);
+  }
+  
+  async getTagsByCategory(category: string): Promise<Tag[]> {
+    return this.tagsList.filter(tag => tag.category === category);
+  }
+  
+  async getTagsByCategoryAndType(category: string, type: string): Promise<Tag[]> {
+    return this.tagsList.filter(tag => tag.category === category && tag.type === type);
+  }
+  
+  async getTag(id: number): Promise<Tag | undefined> {
+    return this.tagsList.find(tag => tag.id === id);
+  }
+  
+  async createTag(tagData: InsertTag): Promise<Tag> {
+    const id = this.nextTagId++;
+    
+    const tag: Tag = {
+      id,
+      ...tagData,
+    };
+    
+    this.tagsList.push(tag);
+    return tag;
+  }
+  
+  // Project methods
+  async getProject(id: number): Promise<Project | undefined> {
+    return this.projectsList.find(project => project.id === id);
+  }
+  
+  async getAllProjects(): Promise<Project[]> {
+    return this.projectsList;
+  }
+  
+  async getClientProjects(clientId: number): Promise<Project[]> {
+    return this.projectsList.filter(project => project.clientId === clientId);
+  }
+  
+  async getDirectorProjects(directorId: number): Promise<Project[]> {
+    const shortlistedProjectIds = this.shortlistsList
+      .filter(s => s.directorId === directorId)
+      .map(s => s.projectId);
+    
+    return this.projectsList.filter(project => shortlistedProjectIds.includes(project.id));
+  }
+  
+  async createProject(projectData: InsertProject): Promise<Project> {
+    const id = this.nextProjectId++;
+    const createdAt = new Date();
+    
+    const project: Project = {
+      id,
+      ...projectData,
+      createdAt,
+    };
+    
+    this.projectsList.push(project);
+    return project;
+  }
+  
+  async updateProject(id: number, projectData: Partial<Project>): Promise<Project> {
+    const projectIndex = this.projectsList.findIndex(p => p.id === id);
+    
+    if (projectIndex === -1) {
+      throw new Error(`Project with id ${id} not found`);
+    }
+    
+    this.projectsList[projectIndex] = {
+      ...this.projectsList[projectIndex],
+      ...projectData,
+    };
+    
+    return this.projectsList[projectIndex];
+  }
+  
+  async deleteProject(id: number): Promise<void> {
+    this.projectsList = this.projectsList.filter(project => project.id !== id);
+    
+    // Also remove associated shortlists and tags
+    this.shortlistsList = this.shortlistsList.filter(s => s.projectId !== id);
+    this.projectTagsList = this.projectTagsList.filter(pt => pt.projectId !== id);
+  }
+  
+  // Project tag methods
+  async getProjectTags(projectId: number): Promise<Tag[]> {
+    const projectTagIds = this.projectTagsList
+      .filter(pt => pt.projectId === projectId)
+      .map(pt => pt.tagId);
+    
+    return this.tagsList.filter(tag => projectTagIds.includes(tag.id));
+  }
+  
+  async addProjectTag(projectId: number, tagId: number): Promise<ProjectTag> {
+    const id = this.nextProjectTagId++;
+    
+    const projectTag: ProjectTag = {
+      id,
+      projectId,
+      tagId,
+    };
+    
+    this.projectTagsList.push(projectTag);
+    return projectTag;
+  }
+  
+  async removeProjectTags(projectId: number): Promise<void> {
+    this.projectTagsList = this.projectTagsList.filter(pt => pt.projectId !== projectId);
+  }
+  
+  // Shortlist methods
+  async getProjectShortlist(projectId: number): Promise<ShortlistItem[]> {
+    const shortlist = this.shortlistsList.filter(s => s.projectId === projectId);
+    
+    const shortlistItems = await Promise.all(
+      shortlist.map(async (item) => {
+        const director = await this.getDirectorProfile(item.directorId);
+        const user = director ? await this.getUser(director.userId) : null;
+        
+        return {
+          ...item,
+          director: {
+            id: item.directorId,
+            name: user?.name || "Unknown",
+            profileImageUrl: user?.profileImageUrl,
+          },
+        };
+      })
+    );
+    
+    return shortlistItems;
+  }
+  
+  async getShortlistItem(projectId: number, directorId: number): Promise<Shortlist | undefined> {
+    return this.shortlistsList.find(
+      s => s.projectId === projectId && s.directorId === directorId
+    );
+  }
+  
+  async addToShortlist(shortlistData: InsertShortlist): Promise<Shortlist> {
+    const id = this.nextShortlistId++;
+    const createdAt = new Date();
+    
+    const shortlist: Shortlist = {
+      id,
+      ...shortlistData,
+      createdAt,
+    };
+    
+    this.shortlistsList.push(shortlist);
+    return shortlist;
+  }
+  
+  async removeFromShortlist(projectId: number, directorId: number): Promise<void> {
+    this.shortlistsList = this.shortlistsList.filter(
+      s => !(s.projectId === projectId && s.directorId === directorId)
+    );
+  }
+  
+  async resetSelectedDirectors(projectId: number): Promise<void> {
+    this.shortlistsList = this.shortlistsList.map(s => 
+      s.projectId === projectId ? { ...s, selected: false } : s
+    );
+  }
+  
+  async updateShortlistSelection(projectId: number, directorId: number, selected: boolean): Promise<Shortlist> {
+    const shortlistIndex = this.shortlistsList.findIndex(
+      s => s.projectId === projectId && s.directorId === directorId
+    );
+    
+    if (shortlistIndex === -1) {
+      throw new Error(`Shortlist item not found for project ${projectId} and director ${directorId}`);
+    }
+    
+    this.shortlistsList[shortlistIndex] = {
+      ...this.shortlistsList[shortlistIndex],
+      selected,
+    };
+    
+    return this.shortlistsList[shortlistIndex];
+  }
+  
+  // Message methods
+  async getMessages(userId: number): Promise<Message[]> {
+    return this.messagesList.filter(
+      m => m.toUserId === userId || m.fromUserId === userId
+    );
+  }
+  
+  async getConversation(userId1: number, userId2: number, projectId?: number): Promise<Message[]> {
+    let messages = this.messagesList.filter(
+      m => (m.fromUserId === userId1 && m.toUserId === userId2) ||
+           (m.fromUserId === userId2 && m.toUserId === userId1)
+    );
+    
+    if (projectId !== undefined) {
+      messages = messages.filter(m => m.projectId === projectId);
+    }
+    
+    return messages.sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
+  }
+  
+  async createMessage(messageData: InsertMessage): Promise<Message> {
+    const id = this.nextMessageId++;
+    const createdAt = new Date();
+    
+    const message: Message = {
+      id,
+      ...messageData,
+      createdAt,
+      read: false,
+    };
+    
+    this.messagesList.push(message);
+    return message;
+  }
+  
+  async markMessageAsRead(messageId: number): Promise<Message> {
+    const messageIndex = this.messagesList.findIndex(m => m.id === messageId);
+    
+    if (messageIndex === -1) {
+      throw new Error(`Message with id ${messageId} not found`);
+    }
+    
+    this.messagesList[messageIndex] = {
+      ...this.messagesList[messageIndex],
+      read: true,
+    };
+    
+    return this.messagesList[messageIndex];
+  }
+}
+
+// This will eventually be replaced with the DBStorage once our database is properly set up
 export class DBStorage implements IStorage {
   // User methods
   async getUser(id: number): Promise<User | undefined> {
@@ -581,4 +1067,5 @@ export class DBStorage implements IStorage {
 }
 
 // Initialize with DB storage
-export const storage: IStorage = new DBStorage();
+// Use MemStorage for now until we properly set up our database
+export const storage: IStorage = new MemStorage();
