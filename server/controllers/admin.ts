@@ -324,6 +324,194 @@ export async function getAllUsers(req: Request, res: Response) {
 }
 
 /**
+ * Get a specific user by ID
+ */
+export async function getUserById(req: Request, res: Response) {
+  try {
+    const userId = parseInt(req.params.id);
+    
+    if (isNaN(userId)) {
+      return res.status(400).json({ message: "Invalid user ID" });
+    }
+    
+    // Get user
+    const user = await storage.getUser(userId);
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+    
+    // Remove sensitive information
+    const { password, ...userData } = user;
+    
+    return res.status(200).json(userData);
+  } catch (error) {
+    console.error("Error fetching user:", error);
+    return res.status(500).json({ message: "Failed to fetch user" });
+  }
+}
+
+/**
+ * Create a new user
+ */
+export async function createUser(req: Request, res: Response) {
+  try {
+    const { name, email, password, role, verified, status } = req.body;
+    
+    if (!name || !email || !password) {
+      return res.status(400).json({ message: "Name, email, and password are required" });
+    }
+    
+    // Check if email is already in use
+    const existingUser = await storage.getUserByEmail(email);
+    if (existingUser) {
+      return res.status(400).json({ message: "Email is already in use" });
+    }
+    
+    // Create user
+    const user = await storage.createUser({
+      name,
+      email,
+      password, // This would be hashed by the storage layer
+      role: role || "client",
+      verified: verified || false,
+      status: status || "active"
+    });
+    
+    // Remove sensitive information
+    const { password: _, ...userData } = user;
+    
+    return res.status(201).json(userData);
+  } catch (error) {
+    console.error("Error creating user:", error);
+    return res.status(500).json({ message: "Failed to create user" });
+  }
+}
+
+/**
+ * Update a user by ID
+ */
+export async function updateUser(req: Request, res: Response) {
+  try {
+    const userId = parseInt(req.params.id);
+    
+    if (isNaN(userId)) {
+      return res.status(400).json({ message: "Invalid user ID" });
+    }
+    
+    // Check if user exists
+    const user = await storage.getUser(userId);
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+    
+    const { name, email, role, verified, status } = req.body;
+    
+    // Prevent changing the role of the last admin
+    if (user.role === "admin" && role && role !== "admin") {
+      const admins = (await storage.getAllUsers()).filter(u => u.role === "admin");
+      if (admins.length <= 1) {
+        return res.status(400).json({ message: "Cannot change the role of the last admin user" });
+      }
+    }
+    
+    // Update user
+    const updatedUser = await storage.updateUser(userId, {
+      name: name !== undefined ? name : user.name,
+      email: email !== undefined ? email : user.email,
+      role: role !== undefined ? role : user.role,
+      verified: verified !== undefined ? verified : user.verified,
+      status: status !== undefined ? status : user.status
+    });
+    
+    // Remove sensitive information
+    const { password, ...userData } = updatedUser;
+    
+    return res.status(200).json(userData);
+  } catch (error) {
+    console.error("Error updating user:", error);
+    return res.status(500).json({ message: "Failed to update user" });
+  }
+}
+
+/**
+ * Update a user's status
+ */
+export async function updateUserStatus(req: Request, res: Response) {
+  try {
+    const userId = parseInt(req.params.id);
+    
+    if (isNaN(userId)) {
+      return res.status(400).json({ message: "Invalid user ID" });
+    }
+    
+    // Check if user exists
+    const user = await storage.getUser(userId);
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+    
+    const { status } = req.body;
+    
+    if (!status) {
+      return res.status(400).json({ message: "Status is required" });
+    }
+    
+    // Update user status
+    const updatedUser = await storage.updateUser(userId, {
+      ...user,
+      status
+    });
+    
+    // Remove sensitive information
+    const { password, ...userData } = updatedUser;
+    
+    return res.status(200).json(userData);
+  } catch (error) {
+    console.error("Error updating user status:", error);
+    return res.status(500).json({ message: "Failed to update user status" });
+  }
+}
+
+/**
+ * Update a user's verification status
+ */
+export async function updateUserVerification(req: Request, res: Response) {
+  try {
+    const userId = parseInt(req.params.id);
+    
+    if (isNaN(userId)) {
+      return res.status(400).json({ message: "Invalid user ID" });
+    }
+    
+    // Check if user exists
+    const user = await storage.getUser(userId);
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+    
+    const { verified } = req.body;
+    
+    if (verified === undefined) {
+      return res.status(400).json({ message: "Verified status is required" });
+    }
+    
+    // Update user verification status
+    const updatedUser = await storage.updateUser(userId, {
+      ...user,
+      verified
+    });
+    
+    // Remove sensitive information
+    const { password, ...userData } = updatedUser;
+    
+    return res.status(200).json(userData);
+  } catch (error) {
+    console.error("Error updating user verification:", error);
+    return res.status(500).json({ message: "Failed to update user verification" });
+  }
+}
+
+/**
  * Delete a user by ID
  */
 export async function deleteUser(req: Request, res: Response) {

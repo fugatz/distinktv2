@@ -6,6 +6,10 @@ import { z } from "zod";
 export const userRoles = ["director", "client", "admin"] as const;
 export type UserRole = typeof userRoles[number];
 
+// User status types
+export const userStatuses = ["active", "inactive", "suspended"] as const;
+export type UserStatus = typeof userStatuses[number];
+
 // User table
 export const users = pgTable("users", {
   id: serial("id").primaryKey(),
@@ -16,6 +20,7 @@ export const users = pgTable("users", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
   profileImageUrl: text("profile_image_url"),
   verified: boolean("verified").default(false),
+  status: text("status").$type<UserStatus>().notNull().default("active"),
 });
 
 export const insertUserSchema = createInsertSchema(users).pick({
@@ -24,6 +29,8 @@ export const insertUserSchema = createInsertSchema(users).pick({
   role: true,
   name: true,
   profileImageUrl: true,
+  verified: true,
+  status: true,
 });
 
 export type InsertUser = z.infer<typeof insertUserSchema>;

@@ -40,9 +40,12 @@ import { useToast } from "@/hooks/use-toast";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { User, userRoles } from "@shared/schema";
+import { User, userRoles, userStatuses } from "@shared/schema";
 import { Badge } from "@/components/ui/badge";
-import { Search, Plus, Edit, Trash2, Filter, Lock, Unlock, CheckCircle, XCircle } from "lucide-react";
+import { 
+  Search, Plus, Edit, Trash2, Filter, Lock, Unlock, 
+  CheckCircle, XCircle, UserPlus, AlertTriangle, Power, UserCog 
+} from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { 
   Table, 
@@ -64,6 +67,11 @@ const userFormSchema = z.object({
   email: z.string().email("Invalid email address."),
   role: z.enum(userRoles),
   verified: z.boolean().optional(),
+  status: z.enum(userStatuses).optional(),
+  password: z.string().optional().refine(
+    (val) => !val || val.length >= 6,
+    "Password must be at least 6 characters."
+  ),
 });
 
 type UserFormValues = z.infer<typeof userFormSchema>;
@@ -117,6 +125,8 @@ export default function UserManagement() {
       email: user.email,
       role: user.role as any,
       verified: user.verified as boolean,
+      status: (user.status as any) || "active",
+      password: "",
     });
     setSelectedUser(user);
     setIsEditDialogOpen(true);
@@ -125,14 +135,22 @@ export default function UserManagement() {
   // Update user mutation
   const updateUser = useMutation({
     mutationFn: (data: UserFormValues & { id: number }) => {
+      const updateData: any = {
+        name: data.name,
+        email: data.email,
+        role: data.role,
+        verified: data.verified,
+        status: data.status,
+      };
+      
+      // Only include password if it was provided
+      if (data.password) {
+        updateData.password = data.password;
+      }
+      
       return apiRequest(`/api/admin/users/${data.id}`, {
         method: 'PATCH',
-        data: {
-          name: data.name,
-          email: data.email,
-          role: data.role,
-          verified: data.verified,
-        }
+        data: updateData
       });
     },
     onSuccess: () => {

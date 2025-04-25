@@ -61,12 +61,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/projects/:projectId/generate-shortlist", authController.requireAuth, aiMatchingController.generateShortlist);
 
   // Admin routes - protected and admin only
+  // User management routes
   app.get("/api/admin/users", authController.requireAuth, authController.requireAdmin, adminController.getAllUsers);
+  app.get("/api/admin/users/:id", authController.requireAuth, authController.requireAdmin, adminController.getUserById);
+  app.post("/api/admin/users", authController.requireAuth, authController.requireAdmin, adminController.createUser);
+  app.patch("/api/admin/users/:id", authController.requireAuth, authController.requireAdmin, adminController.updateUser);
+  app.patch("/api/admin/users/:id/status", authController.requireAuth, authController.requireAdmin, adminController.updateUserStatus);
+  app.patch("/api/admin/users/:id/verify", authController.requireAuth, authController.requireAdmin, adminController.updateUserVerification);
+  app.delete("/api/admin/users/:id", authController.requireAuth, authController.requireAdmin, adminController.deleteUser);
+  
+  // Project management routes
   app.get("/api/admin/projects", authController.requireAuth, authController.requireAdmin, adminController.getAllProjects);
   app.get("/api/admin/projects/:id", authController.requireAuth, authController.requireAdmin, adminController.getProjectById);
   app.post("/api/admin/projects", authController.requireAuth, authController.requireAdmin, adminController.createProject);
   app.patch("/api/admin/projects/:id", authController.requireAuth, authController.requireAdmin, adminController.updateProject);
   app.delete("/api/admin/projects/:id", authController.requireAuth, authController.requireAdmin, adminController.deleteProject);
+  
+  // Other admin routes
   app.get("/api/admin/tags", authController.requireAuth, authController.requireAdmin, adminController.getAllTags);
   app.get("/api/admin/stats", authController.requireAuth, authController.requireAdmin, adminController.getDashboardStats);
   app.get("/api/admin/client-profiles", authController.requireAuth, authController.requireAdmin, adminController.getClientProfiles);
