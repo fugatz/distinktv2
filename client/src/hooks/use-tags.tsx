@@ -17,6 +17,7 @@ export function useTags() {
     error: tagsError,
   } = useQuery({
     queryKey: ["/api/tags"],
+    queryFn: () => apiRequest("/api/tags"),
     refetchOnWindowFocus: false,
   });
 
