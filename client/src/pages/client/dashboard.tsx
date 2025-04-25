@@ -4,7 +4,7 @@ import { PageContainer } from "@/components/layout/page-container";
 import { StatsCard } from "@/components/dashboard/stats-card";
 import { ProjectCard } from "@/components/dashboard/project-card";
 import { Button } from "@/components/ui/button";
-import { CreateProjectModal } from "@/components/modals/create-project-modal";
+
 import { useToast } from "@/hooks/use-toast";
 import { API_ROUTES } from "@/lib/constants";
 import { useAuth } from "@/lib/auth";
@@ -17,8 +17,8 @@ export default function ClientDashboard() {
   const { user } = useAuth();
   const [, navigate] = useLocation();
   const { toast } = useToast();
-  const queryClient = useQueryClient();
-  const [createModalOpen, setCreateModalOpen] = useState(false);
+
+
 
   // Fetch client projects
   const { data: projects = [], isLoading } = useQuery<Project[]>({
@@ -56,10 +56,7 @@ export default function ClientDashboard() {
     navigate(`/projects/${projectId}/shortlist`);
   };
 
-  // Handle create project success
-  const handleCreateSuccess = () => {
-    queryClient.invalidateQueries({ queryKey: [API_ROUTES.PROJECTS] });
-  };
+
 
   if (!user) {
     navigate(ROUTES.LOGIN);
@@ -70,7 +67,7 @@ export default function ClientDashboard() {
     <PageContainer title="Dashboard">
       <div className="pb-5 border-b border-gray-200 mb-8 flex justify-between items-center">
         <h1 className="text-3xl font-bold leading-tight text-gray-900">Dashboard</h1>
-        <Button onClick={() => setCreateModalOpen(true)}>
+        <Button onClick={() => navigate("/admin/projects/new")}>
           <Plus className="-ml-1 mr-2 h-5 w-5" />
           New Project
         </Button>
@@ -86,7 +83,7 @@ export default function ClientDashboard() {
         <div className="bg-white shadow overflow-hidden sm:rounded-lg p-6 text-center">
           <h3 className="text-lg font-medium text-gray-900 mb-2">No projects yet</h3>
           <p className="text-gray-500 mb-4">Get started by creating your first project.</p>
-          <Button onClick={() => setCreateModalOpen(true)}>
+          <Button onClick={() => navigate("/admin/projects/new")}>
             <Plus className="-ml-1 mr-2 h-5 w-5" />
             Create New Project
           </Button>
@@ -151,11 +148,7 @@ export default function ClientDashboard() {
         </>
       )}
 
-      <CreateProjectModal
-        isOpen={createModalOpen}
-        onClose={() => setCreateModalOpen(false)}
-        onSuccess={handleCreateSuccess}
-      />
+
     </PageContainer>
   );
 }
