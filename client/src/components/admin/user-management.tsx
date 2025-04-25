@@ -45,7 +45,7 @@ import { Badge } from "@/components/ui/badge";
 import { 
   Search, Plus, Edit, Trash2, Filter, Lock, Unlock, 
   CheckCircle, XCircle, UserPlus, AlertTriangle, Power, UserCog,
-  Archive
+  Archive, ArchiveRestore
 } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { 
