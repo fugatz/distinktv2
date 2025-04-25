@@ -1,6 +1,5 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
-import session from "express-session";
 import { storage } from "./storage";
 import * as authController from "./controllers/auth";
 import * as directorsController from "./controllers/directors";
@@ -9,18 +8,7 @@ import * as aiMatchingController from "./controllers/ai-matching";
 import * as tagsController from "./controllers/tags";
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // Configure session middleware
-  app.use(
-    session({
-      secret: process.env.SESSION_SECRET || "distinkt-session-secret",
-      resave: false,
-      saveUninitialized: false,
-      cookie: {
-        secure: process.env.NODE_ENV === "production",
-        maxAge: 1000 * 60 * 60 * 24, // 1 day
-      },
-    })
-  );
+  // Authentication is already set up in server/index.ts via setupAuth()
 
   // Authentication routes
   app.post("/api/auth/register", authController.register);

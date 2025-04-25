@@ -21,9 +21,9 @@ type LoginFormValues = z.infer<typeof loginSchema>;
 
 export default function Login() {
   const { toast } = useToast();
-  const { loginMutation } = useAuth();
+  const { login } = useAuth();
   const [, navigate] = useLocation();
-  const isLoading = loginMutation.isPending;
+  const [isLoading, setIsLoading] = useState(false);
 
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
@@ -35,11 +35,21 @@ export default function Login() {
 
   const onSubmit = async (data: LoginFormValues) => {
     try {
-      await loginMutation.mutateAsync(data);
+      setIsLoading(true);
+      await login(data);
+      toast({
+        title: "Login successful",
+        description: "You have been logged in successfully.",
+      });
       navigate(ROUTES.DASHBOARD);
     } catch (error) {
-      // Error will be handled in the mutation's onError callback
-      console.error("Login error:", error);
+      toast({
+        title: "Login failed",
+        description: error instanceof Error ? error.message : "Please check your credentials and try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
     }
   };
 
