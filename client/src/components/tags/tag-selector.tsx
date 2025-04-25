@@ -1,0 +1,355 @@
+import { useState } from "react";
+import { useTags, type Tag } from "@/hooks/use-tags";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Separator } from "@/components/ui/separator";
+import { useToast } from "@/hooks/use-toast";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+
+interface TagSelectorProps {
+  entityId: number;
+  entityType: "director" | "project";
+  selectedTags: Tag[];
+  onTagsChange?: (tags: Tag[]) => void;
+  canAddCuratorTags?: boolean;
+  allowCustomTags?: boolean;
+  categories?: string[];
+}
+
+export function TagSelector({
+  entityId,
+  entityType,
+  selectedTags = [],
+  onTagsChange,
+  canAddCuratorTags = false,
+  allowCustomTags = true,
+  categories = ["style", "industry", "expertise", "location"]
+}: TagSelectorProps) {
+  const { toast } = useToast();
+  const [newTagName, setNewTagName] = useState("");
+  const [newTagCategory, setNewTagCategory] = useState(categories[0]);
+  const [newTagType, setNewTagType] = useState("self");
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  
+  const {
+    tags,
+    isLoadingTags,
+    tagsError,
+    createTag,
+    isCreatingTag,
+    addDirectorTag,
+    addProjectTag,
+    removeDirectorTag,
+    removeProjectTags
+  } = useTags();
+  
+  // Filter available tags to show only those not already selected
+  const availableTags = tags?.filter(
+    (tag: Tag) => !selectedTags.some((selected) => selected.id === tag.id)
+  ) || [];
+  
+  // Group tags by category for display
+  const selectedTagsByCategory = categories.map(category => ({
+    category,
+    tags: selectedTags.filter(tag => tag.category === category)
+  }));
+  
+  // Handle adding a pre-existing tag
+  const handleAddExistingTag = (tagId: number) => {
+    const tagToAdd = tags?.find((tag: Tag) => tag.id === tagId);
+    
+    if (!tagToAdd) return;
+    
+    if (entityType === "director") {
+      addDirectorTag({ directorId: entityId, tagId });
+    } else {
+      addProjectTag({ projectId: entityId, tagId });
+    }
+    
+    // Update local state if callback provided
+    if (onTagsChange) {
+      onTagsChange([...selectedTags, tagToAdd]);
+    }
+  };
+  
+  // Handle creating and adding a new tag
+  const handleCreateTag = () => {
+    if (!newTagName.trim()) {
+      toast({
+        title: "Error",
+        description: "Tag name cannot be empty",
+        variant: "destructive"
+      });
+      return;
+    }
+    
+    // Check if curator tag and has permission
+    if (newTagType === "curator" && !canAddCuratorTags) {
+      toast({
+        title: "Permission denied",
+        description: "Only admins can create curator tags",
+        variant: "destructive"
+      });
+      return;
+    }
+    
+    createTag(
+      { 
+        name: newTagName.trim(), 
+        category: newTagCategory, 
+        type: newTagType 
+      },
+      {
+        onSuccess: (newTag: Tag) => {
+          // Add the new tag to the entity
+          if (entityType === "director") {
+            addDirectorTag({ directorId: entityId, tagId: newTag.id });
+          } else {
+            addProjectTag({ projectId: entityId, tagId: newTag.id });
+          }
+          
+          // Update local state if callback provided
+          if (onTagsChange) {
+            onTagsChange([...selectedTags, newTag]);
+          }
+          
+          // Reset form
+          setNewTagName("");
+          setIsDialogOpen(false);
+          
+          toast({
+            title: "Success",
+            description: "Tag created and added successfully",
+          });
+        },
+        onError: (error) => {
+          toast({
+            title: "Error creating tag",
+            description: error.message || "Failed to create new tag",
+            variant: "destructive"
+          });
+        }
+      }
+    );
+  };
+  
+  // Handle removing a tag
+  const handleRemoveTag = (tagId: number) => {
+    if (entityType === "director") {
+      removeDirectorTag({ directorId: entityId, tagId });
+    } else {
+      // For projects, we don't have a specific endpoint to remove a single tag
+      // so we would need to remove all and re-add the ones we want to keep
+      const tagsToKeep = selectedTags.filter(tag => tag.id !== tagId);
+      removeProjectTags(entityId);
+      
+      // Re-add the remaining tags
+      tagsToKeep.forEach(tag => {
+        addProjectTag({ projectId: entityId, tagId: tag.id });
+      });
+    }
+    
+    // Update local state if callback provided
+    if (onTagsChange) {
+      onTagsChange(selectedTags.filter(tag => tag.id !== tagId));
+    }
+  };
+  
+  if (isLoadingTags) {
+    return <div className="p-4 text-center">Loading tags...</div>;
+  }
+  
+  if (tagsError) {
+    return (
+      <div className="p-4 text-center text-red-500">
+        Error loading tags: {(tagsError as Error).message}
+      </div>
+    );
+  }
+  
+  return (
+    <div className="w-full space-y-4">
+      {/* Existing Selected Tags Display */}
+      <div className="space-y-2">
+        <h3 className="text-lg font-medium">Current Tags</h3>
+        
+        {selectedTagsByCategory.map(({ category, tags }) => (
+          <div key={category} className="space-y-2">
+            <h4 className="text-sm font-medium capitalize">{category}</h4>
+            <div className="flex flex-wrap gap-2">
+              {tags.length > 0 ? (
+                tags.map((tag) => (
+                  <div 
+                    key={tag.id} 
+                    className={`flex items-center gap-1 rounded-full px-3 py-1 text-sm 
+                      ${tag.type === 'curator' 
+                        ? 'bg-blue-100 text-blue-800 border border-blue-300'
+                        : 'bg-gray-100 text-gray-800 border border-gray-300'
+                      }`}
+                  >
+                    <span>{tag.name}</span>
+                    <button
+                      onClick={() => handleRemoveTag(tag.id)}
+                      className="text-gray-500 hover:text-gray-800 ml-1"
+                    >
+                      ×
+                    </button>
+                  </div>
+                ))
+              ) : (
+                <p className="text-sm text-gray-500">No {category} tags added</p>
+              )}
+            </div>
+            <Separator className="my-2" />
+          </div>
+        ))}
+      </div>
+      
+      {/* Available Tags & Add Tag Options */}
+      <div className="space-y-2">
+        <div className="flex items-center justify-between">
+          <h3 className="text-lg font-medium">Add Tags</h3>
+          
+          {allowCustomTags && (
+            <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+              <DialogTrigger asChild>
+                <Button variant="outline" size="sm">
+                  Create New Tag
+                </Button>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Create a new tag</DialogTitle>
+                  <DialogDescription>
+                    Add a new tag to categorize this {entityType}.
+                  </DialogDescription>
+                </DialogHeader>
+                
+                <div className="grid gap-4 py-4">
+                  <div className="grid gap-2">
+                    <label htmlFor="tagName" className="text-sm font-medium">
+                      Tag Name
+                    </label>
+                    <Input
+                      id="tagName"
+                      placeholder="Enter tag name"
+                      value={newTagName}
+                      onChange={(e) => setNewTagName(e.target.value)}
+                    />
+                  </div>
+                  
+                  <div className="grid gap-2">
+                    <label htmlFor="tagCategory" className="text-sm font-medium">
+                      Category
+                    </label>
+                    <Select 
+                      value={newTagCategory} 
+                      onValueChange={setNewTagCategory}
+                    >
+                      <SelectTrigger id="tagCategory">
+                        <SelectValue placeholder="Select category" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {categories.map((category) => (
+                          <SelectItem key={category} value={category}>
+                            {category.charAt(0).toUpperCase() + category.slice(1)}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  
+                  {canAddCuratorTags && (
+                    <div className="grid gap-2">
+                      <label htmlFor="tagType" className="text-sm font-medium">
+                        Tag Type
+                      </label>
+                      <Select 
+                        value={newTagType} 
+                        onValueChange={setNewTagType}
+                      >
+                        <SelectTrigger id="tagType">
+                          <SelectValue placeholder="Select type" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="self">Self-assigned</SelectItem>
+                          <SelectItem value="curator">Curator (verified)</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  )}
+                </div>
+                
+                <DialogFooter>
+                  <Button variant="outline" onClick={() => setIsDialogOpen(false)}>
+                    Cancel
+                  </Button>
+                  <Button 
+                    onClick={handleCreateTag}
+                    disabled={isCreatingTag || !newTagName.trim()}
+                  >
+                    {isCreatingTag ? "Creating..." : "Create and Add"}
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
+          )}
+        </div>
+        
+        {/* Available tags by category */}
+        {categories.map((category) => {
+          const tagsInCategory = availableTags.filter(
+            (tag: Tag) => tag.category === category
+          );
+          
+          if (tagsInCategory.length === 0) {
+            return null;
+          }
+          
+          return (
+            <div key={category} className="space-y-2">
+              <h4 className="text-sm font-medium capitalize">{category}</h4>
+              <div className="flex flex-wrap gap-2">
+                {tagsInCategory.map((tag: Tag) => (
+                  <button
+                    key={tag.id}
+                    onClick={() => handleAddExistingTag(tag.id)}
+                    className={`rounded-full px-3 py-1 text-sm border 
+                      ${tag.type === 'curator' 
+                        ? 'border-blue-300 text-blue-800 bg-white hover:bg-blue-50'
+                        : 'border-gray-300 text-gray-800 bg-white hover:bg-gray-50'
+                      }`}
+                  >
+                    {tag.name} {tag.type === 'curator' && '✓'}
+                  </button>
+                ))}
+              </div>
+              <Separator className="my-2" />
+            </div>
+          );
+        })}
+        
+        {availableTags.length === 0 && (
+          <p className="text-sm text-gray-500">
+            No more tags available. {allowCustomTags && "Create a new tag to add more."}
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}

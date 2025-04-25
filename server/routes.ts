@@ -6,6 +6,7 @@ import * as authController from "./controllers/auth";
 import * as directorsController from "./controllers/directors";
 import * as projectsController from "./controllers/projects";
 import * as aiMatchingController from "./controllers/ai-matching";
+import * as tagsController from "./controllers/tags";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Configure session middleware
@@ -49,8 +50,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.put("/api/projects/:id/shortlist/:directorId/select", authController.requireAuth, projectsController.selectDirector);
 
   // Tag routes
-  app.get("/api/tags", directorsController.getTags);
-  app.post("/api/tags", authController.requireAuth, authController.requireAdmin, directorsController.createTag);
+  app.get("/api/tags", tagsController.getAllTags);
+  app.get("/api/tags/type/:type", tagsController.getTagsByType);
+  app.get("/api/tags/category/:category", tagsController.getTagsByCategory);
+  app.get("/api/tags/category/:category/type/:type", tagsController.getTagsByCategoryAndType);
+  app.post("/api/tags", authController.requireAuth, tagsController.createTag);
+  
+  // Director tag routes
+  app.post("/api/directors/:directorId/tags", authController.requireAuth, tagsController.addDirectorTag);
+  app.delete("/api/directors/:directorId/tags/:tagId", authController.requireAuth, tagsController.removeDirectorTag);
+  
+  // Project tag routes
+  app.post("/api/projects/:projectId/tags", authController.requireAuth, tagsController.addProjectTag);
+  app.delete("/api/projects/:projectId/tags", authController.requireAuth, tagsController.removeProjectTags);
 
   // AI Matching routes
   app.get("/api/projects/:projectId/matches", authController.requireAuth, aiMatchingController.findMatchesForProject);

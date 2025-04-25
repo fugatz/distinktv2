@@ -319,6 +319,23 @@ export class DBStorage implements IStorage {
     return db.select().from(tags);
   }
   
+  async getTagsByType(type: string): Promise<Tag[]> {
+    return db.select().from(tags).where(eq(tags.type, type));
+  }
+  
+  async getTagsByCategory(category: string): Promise<Tag[]> {
+    return db.select().from(tags).where(eq(tags.category, category));
+  }
+  
+  async getTagsByCategoryAndType(category: string, type: string): Promise<Tag[]> {
+    return db.select().from(tags).where(
+      and(
+        eq(tags.category, category),
+        eq(tags.type, type)
+      )
+    );
+  }
+  
   async getTag(id: number): Promise<Tag | undefined> {
     const result = await db.select().from(tags).where(eq(tags.id, id));
     return result[0];
