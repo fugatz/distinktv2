@@ -588,6 +588,25 @@ export default function ProjectForm({ initialData, onSuccess, onCancel }: Projec
               </FormItem>
             )}
           />
+
+          <FormField
+            control={form.control}
+            name="location"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Location</FormLabel>
+                <FormControl>
+                  <Input
+                    disabled={mutation.isPending}
+                    placeholder="Enter shoot location"
+                    {...field}
+                    value={field.value || ""}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
           
           <FormField
             control={form.control}
@@ -626,6 +645,124 @@ export default function ProjectForm({ initialData, onSuccess, onCancel }: Projec
                 </Popover>
                 <FormDescription>
                   The deadline for project completion
+                </FormDescription>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </div>
+        
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <FormField
+            control={form.control}
+            name="buildRequired"
+            render={({ field }) => (
+              <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
+                <FormControl>
+                  <input
+                    type="checkbox"
+                    className="h-4 w-4 mt-1 rounded border-gray-300 text-primary focus:ring-primary"
+                    checked={field.value}
+                    onChange={field.onChange}
+                    disabled={mutation.isPending}
+                  />
+                </FormControl>
+                <div className="space-y-1 leading-none">
+                  <FormLabel>Build Required</FormLabel>
+                  <FormDescription>
+                    Check if the project requires set building
+                  </FormDescription>
+                </div>
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="fullProductionBid"
+            render={({ field }) => (
+              <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
+                <FormControl>
+                  <input
+                    type="checkbox"
+                    className="h-4 w-4 mt-1 rounded border-gray-300 text-primary focus:ring-primary"
+                    checked={field.value}
+                    onChange={field.onChange}
+                    disabled={mutation.isPending}
+                  />
+                </FormControl>
+                <div className="space-y-1 leading-none">
+                  <FormLabel>Full Production Bid</FormLabel>
+                  <FormDescription>
+                    Check if you would like to bid the entire production
+                  </FormDescription>
+                </div>
+              </FormItem>
+            )}
+          />
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <FormField
+            control={form.control}
+            name="prelightDays"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Prelight Days</FormLabel>
+                <FormControl>
+                  <Input
+                    type="number"
+                    disabled={mutation.isPending}
+                    placeholder="Enter number of prelight days"
+                    {...field}
+                    value={field.value === null ? "" : field.value}
+                    onChange={e => field.onChange(e.target.value === "" ? null : parseInt(e.target.value))}
+                  />
+                </FormControl>
+                <FormDescription>
+                  Number of days required for prelight setup
+                </FormDescription>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="awardDate"
+            render={({ field }) => (
+              <FormItem className="flex flex-col">
+                <FormLabel>Award Date</FormLabel>
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <FormControl>
+                      <Button
+                        variant={"outline"}
+                        className={`w-full pl-3 text-left font-normal ${
+                          !field.value ? "text-muted-foreground" : ""
+                        }`}
+                        disabled={mutation.isPending}
+                      >
+                        {field.value ? (
+                          format(field.value, "PPP")
+                        ) : (
+                          <span>Pick a date</span>
+                        )}
+                        <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                      </Button>
+                    </FormControl>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-auto p-0" align="start">
+                    <Calendar
+                      mode="single"
+                      selected={field.value || undefined}
+                      onSelect={field.onChange}
+                      initialFocus
+                    />
+                  </PopoverContent>
+                </Popover>
+                <FormDescription>
+                  The date when the project will be awarded
                 </FormDescription>
                 <FormMessage />
               </FormItem>
