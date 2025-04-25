@@ -1,5 +1,12 @@
 import { type Tag } from "@/hooks/use-tags";
 
+// Define size classes outside of components for reuse
+const sizeClasses = {
+  sm: "px-2 py-0.5 text-xs",
+  md: "px-3 py-1 text-sm",
+  lg: "px-4 py-1.5 text-base"
+};
+
 interface TagBadgeProps {
   tag: Tag;
   onRemove?: () => void;
@@ -13,13 +20,6 @@ export function TagBadge({
   size = "md", 
   showType = false 
 }: TagBadgeProps) {
-  // Size classes
-  const sizeClasses = {
-    sm: "px-2 py-0.5 text-xs",
-    md: "px-3 py-1 text-sm",
-    lg: "px-4 py-1.5 text-base"
-  };
-  
   return (
     <div
       className={`flex items-center gap-1 rounded-full 

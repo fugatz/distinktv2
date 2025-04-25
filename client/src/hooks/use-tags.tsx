@@ -21,7 +21,7 @@ export function useTags() {
   });
 
   // Get tags by type (self or curator)
-  const getTagsByType = (type: string) => {
+  const useTagsByType = (type: string) => {
     return useQuery({
       queryKey: ["/api/tags/type", type],
       queryFn: () => apiRequest(`/api/tags/type/${type}`),
@@ -31,7 +31,7 @@ export function useTags() {
   };
 
   // Get tags by category
-  const getTagsByCategory = (category: string) => {
+  const useTagsByCategory = (category: string) => {
     return useQuery({
       queryKey: ["/api/tags/category", category],
       queryFn: () => apiRequest(`/api/tags/category/${category}`),
@@ -41,7 +41,7 @@ export function useTags() {
   };
 
   // Get tags by category and type
-  const getTagsByCategoryAndType = (category: string, type: string) => {
+  const useTagsByCategoryAndType = (category: string, type: string) => {
     return useQuery({
       queryKey: ["/api/tags/category", category, "type", type],
       queryFn: () => apiRequest(`/api/tags/category/${category}/type/${type}`),
@@ -131,9 +131,9 @@ export function useTags() {
     tags,
     isLoadingTags,
     tagsError,
-    getTagsByType,
-    getTagsByCategory,
-    getTagsByCategoryAndType,
+    useTagsByType,
+    useTagsByCategory,
+    useTagsByCategoryAndType,
     
     // Mutations
     createTag: createTagMutation.mutate,
@@ -153,7 +153,7 @@ export function useTags() {
     addProjectTagError: addProjectTagMutation.error,
     
     removeProjectTags: removeProjectTagsMutation.mutate,
-    isRemovingProjectTags: removeProjectTagMutation.isPending,
-    removeProjectTagsError: removeProjectTagMutation.error,
+    isRemovingProjectTags: removeProjectTagsMutation.isPending,
+    removeProjectTagsError: removeProjectTagsMutation.error,
   };
 }

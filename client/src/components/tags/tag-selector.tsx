@@ -47,7 +47,7 @@ export function TagSelector({
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   
   const {
-    tags,
+    tags = [],
     isLoadingTags,
     tagsError,
     createTag,
