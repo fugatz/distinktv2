@@ -45,7 +45,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import ProjectForm from "@/components/admin/project-form";
 
 // Gets status badge variant based on project status
 const getStatusBadge = (status: string): "default" | "destructive" | "secondary" | "outline" | "blue" | "amber" | "emerald" | "indigo" | "gray" | "red" | null | undefined => {
@@ -84,9 +83,7 @@ export default function AdminProjects() {
   const [statusFilter, setStatusFilter] = useState<string | null>(null);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [selectedProject, setSelectedProject] = useState<number | null>(null);
-  const [addProjectDialogOpen, setAddProjectDialogOpen] = useState(false);
-  const [editProjectDialogOpen, setEditProjectDialogOpen] = useState(false);
-  const [projectToEdit, setProjectToEdit] = useState<any>(null);
+  // We don't need the dialog state anymore since we're using dedicated pages
 
   // Fetch all projects
   const { data: projects, isLoading, error, refetch } = useQuery({
@@ -331,41 +328,7 @@ export default function AdminProjects() {
         </DialogContent>
       </Dialog>
 
-      {/* Add Project Dialog */}
-      <Dialog open={addProjectDialogOpen} onOpenChange={setAddProjectDialogOpen}>
-        <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto sm:max-h-[90vh]">
-          <DialogHeader>
-            <DialogTitle>Add New Project</DialogTitle>
-            <DialogDescription>
-              Create a new project on the platform.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="overflow-y-auto pr-1 max-h-[calc(80vh-180px)] sm:max-h-[calc(90vh-180px)]">
-            <ProjectForm onCancel={closeAddDialog} onSuccess={closeAddDialog} />
-          </div>
-        </DialogContent>
-      </Dialog>
-
-      {/* Edit Project Dialog */}
-      <Dialog open={editProjectDialogOpen} onOpenChange={setEditProjectDialogOpen}>
-        <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto sm:max-h-[90vh]">
-          <DialogHeader>
-            <DialogTitle>Edit Project</DialogTitle>
-            <DialogDescription>
-              Update project information.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="overflow-y-auto pr-1 max-h-[calc(80vh-180px)] sm:max-h-[calc(90vh-180px)]">
-            {projectToEdit && (
-              <ProjectForm 
-                initialData={projectToEdit} 
-                onCancel={closeEditDialog} 
-                onSuccess={closeEditDialog} 
-              />
-            )}
-          </div>
-        </DialogContent>
-      </Dialog>
+      {/* Project dialogs removed in favor of dedicated pages */}
     </Layout>
   );
 }
