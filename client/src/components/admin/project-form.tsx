@@ -5,7 +5,7 @@ import { z } from "zod";
 import { useQuery, useMutation, QueryClient } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { CalendarIcon } from "lucide-react";
+import { CalendarIcon, UserCircle } from "lucide-react";
 import { format } from "date-fns";
 
 import { Button } from "@/components/ui/button";
@@ -157,43 +157,66 @@ export default function ProjectForm({ initialData, onSuccess, onCancel }: Projec
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-        <FormField
-          control={form.control}
-          name="clientId"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Client</FormLabel>
-              <Select
-                disabled={mutation.isPending}
-                onValueChange={(value) => {
-                  const clientId = parseInt(value);
-                  field.onChange(clientId);
-                }}
-                value={field.value?.toString()}
-              >
-                <FormControl>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select a client" />
-                  </SelectTrigger>
-                </FormControl>
-                <SelectContent>
-                  {clients?.filter((client: any) => client.role === "client").map((client: any) => (
-                    <SelectItem key={client.id} value={client.id.toString()}>
-                      {client.name} ({client.email})
-                      {initialData && field.value === client.id && " (Current)"}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <FormDescription>
-                {initialData 
-                  ? "You can reassign this project to a different client if needed"
-                  : "Select a client user account"}
-              </FormDescription>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+        {initialData ? (
+          // Display client info as read-only when editing a project
+          <FormField
+            control={form.control}
+            name="clientId"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Client</FormLabel>
+                <div className="bg-muted p-3 rounded-md flex items-center border">
+                  <UserCircle className="h-5 w-5 mr-2 text-muted-foreground" />
+                  <div>
+                    {clients?.find((c: any) => c.id === field.value)?.name || "Unknown Client"} 
+                    <span className="text-muted-foreground ml-1 text-sm">
+                      ({clients?.find((c: any) => c.id === field.value)?.email})
+                    </span>
+                  </div>
+                </div>
+                <FormDescription>
+                  Project is assigned to this client and cannot be reassigned
+                </FormDescription>
+              </FormItem>
+            )}
+          />
+        ) : (
+          // Allow client selection when creating a new project
+          <FormField
+            control={form.control}
+            name="clientId"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Client</FormLabel>
+                <Select
+                  disabled={mutation.isPending}
+                  onValueChange={(value) => {
+                    const clientId = parseInt(value);
+                    field.onChange(clientId);
+                  }}
+                  value={field.value?.toString()}
+                >
+                  <FormControl>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select a client" />
+                    </SelectTrigger>
+                  </FormControl>
+                  <SelectContent>
+                    {clients?.filter((client: any) => client.role === "client").map((client: any) => (
+                      <SelectItem key={client.id} value={client.id.toString()}>
+                        {client.name} ({client.email})
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <FormDescription>
+                  Select a client user account for this project
+                </FormDescription>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        )}
         
         <FormField
           control={form.control}
