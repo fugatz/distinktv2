@@ -45,7 +45,7 @@ import { Badge } from "@/components/ui/badge";
 import { 
   Search, Plus, Edit, Trash2, Filter, Lock, Unlock, 
   CheckCircle, XCircle, UserPlus, AlertTriangle, Power, UserCog,
-  Archive, ArchiveRestore
+  Archive, ArchiveRestore, Image
 } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { 
@@ -61,6 +61,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { format } from "date-fns";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import DirectorPhotoDialog from "./director-photo-dialog";
 
 // Form schema for editing user
 const userFormSchema = z.object({
@@ -81,7 +82,11 @@ export default function UserManagement() {
   const { toast } = useToast();
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [isArchiveDialogOpen, setIsArchiveDialogOpen] = useState(false);
+  const [isPhotoDialogOpen, setIsPhotoDialogOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
+  const [selectedDirectorId, setSelectedDirectorId] = useState<number | null>(null);
+  const [selectedDirectorName, setSelectedDirectorName] = useState<string>("");
+  const [currentPhotoUrl, setCurrentPhotoUrl] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [roleFilter, setRoleFilter] = useState<string>("all");
   const [verifiedFilter, setVerifiedFilter] = useState<string>("any");
@@ -580,6 +585,38 @@ export default function UserManagement() {
                           {user.verified ? "Revoke Verification" : "Verify User"}
                         </span>
                       </Button>
+                      
+                      {user.role === "director" && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => {
+                            // Fetch director profile
+                            const fetchDirectorProfile = async () => {
+                              try {
+                                const response = await fetch(`/api/users/${user.id}/director-profile`);
+                                if (!response.ok) throw new Error("Failed to fetch profile");
+                                
+                                const profile = await response.json();
+                                setSelectedDirectorId(profile.id);
+                                setSelectedDirectorName(user.name);
+                                setCurrentPhotoUrl(profile.photoUrl);
+                                setIsPhotoDialogOpen(true);
+                              } catch (error) {
+                                toast({
+                                  title: "Error",
+                                  description: "Could not load director profile",
+                                  variant: "destructive",
+                                });
+                              }
+                            };
+                            fetchDirectorProfile();
+                          }}
+                        >
+                          <Image className="h-4 w-4" />
+                          <span className="sr-only">Update Photo</span>
+                        </Button>
+                      )}
                       {user.status === "inactive" ? (
                         <Button
                           variant="ghost"
@@ -783,6 +820,15 @@ export default function UserManagement() {
           </Form>
         </DialogContent>
       </Dialog>
+      
+      {/* Director Photo Dialog */}
+      <DirectorPhotoDialog
+        open={isPhotoDialogOpen}
+        onOpenChange={setIsPhotoDialogOpen}
+        directorId={selectedDirectorId}
+        directorName={selectedDirectorName}
+        currentPhotoUrl={currentPhotoUrl}
+      />
       
       {/* Archive User Dialog */}
       <Dialog open={isArchiveDialogOpen} onOpenChange={setIsArchiveDialogOpen}>
