@@ -1,11 +1,11 @@
-import React from "react";
+import React, { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { useQuery, useMutation, QueryClient } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { CalendarIcon, UserCircle } from "lucide-react";
+import { CalendarIcon, UserCircle, Plus, X, Link2 } from "lucide-react";
 import { format } from "date-fns";
 
 import { Button } from "@/components/ui/button";
@@ -33,6 +33,8 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent } from "@/components/ui/card";
 
 // Extend the insertProjectSchema with validation rules
 const projectFormSchema = z.object({
@@ -45,6 +47,8 @@ const projectFormSchema = z.object({
   description: z.string().min(10, {
     message: "Description must be at least 10 characters",
   }),
+  brief: z.string().optional(),
+  creativeLinks: z.array(z.string().url({ message: "Please enter valid URLs" })).optional(),
   budgetMin: z.coerce.number().nullable().optional(),
   budgetMax: z.coerce.number().nullable().optional(),
   projectType: z.string().nullable().optional(),
@@ -64,6 +68,7 @@ interface ProjectFormProps {
 
 export default function ProjectForm({ initialData, onSuccess, onCancel }: ProjectFormProps) {
   const { toast } = useToast();
+  const [newLink, setNewLink] = useState("");
   
   // Fetch all users (for client selection)
   const { data: users } = useQuery({
@@ -89,6 +94,8 @@ export default function ProjectForm({ initialData, onSuccess, onCancel }: Projec
     clientId: undefined,
     title: "",
     description: "",
+    brief: "",
+    creativeLinks: [],
     budgetMin: null,
     budgetMax: null,
     projectType: null,
@@ -114,6 +121,8 @@ export default function ProjectForm({ initialData, onSuccess, onCancel }: Projec
           clientId: project.clientId,
           title: project.title,
           description: project.description,
+          brief: project.brief || "",
+          creativeLinks: project.creativeLinks || [],
           budgetMin: project.budgetMin,
           budgetMax: project.budgetMax,
           projectType: project.projectType,
@@ -361,6 +370,122 @@ export default function ProjectForm({ initialData, onSuccess, onCancel }: Projec
               </FormControl>
               <FormDescription>
                 Detailed description of the project requirements
+              </FormDescription>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        
+        <FormField
+          control={form.control}
+          name="brief"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Project Brief</FormLabel>
+              <FormControl>
+                <Textarea
+                  disabled={mutation.isPending}
+                  placeholder="Paste or enter the full project brief here (including format, creative references, budget details, timeline, etc.)"
+                  className="min-h-[200px] font-mono text-sm"
+                  {...field}
+                />
+              </FormControl>
+              <FormDescription>
+                The complete project brief provided by the client. This will be used by AI and curators for director matching.
+              </FormDescription>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        
+        <FormField
+          control={form.control}
+          name="creativeLinks"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Creative Reference Links</FormLabel>
+              <Card>
+                <CardContent className="p-4 space-y-4">
+                  <div className="flex flex-wrap gap-2">
+                    {field.value?.map((link, index) => (
+                      <Badge 
+                        key={index} 
+                        variant="secondary" 
+                        className="flex items-center gap-1 px-3 py-1.5"
+                      >
+                        <Link2 className="h-3.5 w-3.5" />
+                        <span className="text-xs max-w-[300px] truncate">{link}</span>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          className="h-5 w-5 p-0 rounded-full"
+                          onClick={() => {
+                            const updatedLinks = [...field.value];
+                            updatedLinks.splice(index, 1);
+                            field.onChange(updatedLinks);
+                          }}
+                        >
+                          <X className="h-3 w-3" />
+                        </Button>
+                      </Badge>
+                    ))}
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Input
+                      disabled={mutation.isPending}
+                      placeholder="Add creative reference URL"
+                      className="flex-1"
+                      value={newLink}
+                      onChange={(e) => setNewLink(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' && newLink) {
+                          e.preventDefault();
+                          const isValidUrl = newLink.match(/^(http|https):\/\/[^ "]+$/);
+                          
+                          if (isValidUrl) {
+                            const updatedLinks = [...(field.value || []), newLink];
+                            field.onChange(updatedLinks);
+                            setNewLink("");
+                          } else {
+                            toast({
+                              title: "Invalid URL",
+                              description: "Please enter a valid URL starting with http:// or https://",
+                              variant: "destructive",
+                            });
+                          }
+                        }
+                      }}
+                    />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      disabled={!newLink || mutation.isPending}
+                      onClick={() => {
+                        const isValidUrl = newLink.match(/^(http|https):\/\/[^ "]+$/);
+                        
+                        if (isValidUrl) {
+                          const updatedLinks = [...(field.value || []), newLink];
+                          field.onChange(updatedLinks);
+                          setNewLink("");
+                        } else {
+                          toast({
+                            title: "Invalid URL",
+                            description: "Please enter a valid URL starting with http:// or https://",
+                            variant: "destructive",
+                          });
+                        }
+                      }}
+                    >
+                      <Plus className="h-4 w-4 mr-1" />
+                      Add
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+              <FormDescription>
+                Add links to creative references, mood boards, or visual inspiration for the project
               </FormDescription>
               <FormMessage />
             </FormItem>
