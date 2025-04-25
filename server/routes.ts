@@ -5,6 +5,7 @@ import { storage } from "./storage";
 import * as authController from "./controllers/auth";
 import * as directorsController from "./controllers/directors";
 import * as projectsController from "./controllers/projects";
+import * as aiMatchingController from "./controllers/ai-matching";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Configure session middleware
@@ -50,6 +51,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Tag routes
   app.get("/api/tags", directorsController.getTags);
   app.post("/api/tags", authController.requireAuth, authController.requireAdmin, directorsController.createTag);
+
+  // AI Matching routes
+  app.get("/api/projects/:projectId/matches", authController.requireAuth, aiMatchingController.findMatchesForProject);
+  app.get("/api/projects/:projectId/directors/:directorId/match-details", authController.requireAuth, aiMatchingController.getMatchDetails);
+  app.get("/api/directors/:directorId/recommendations", authController.requireAuth, aiMatchingController.getProfileRecommendations);
+  app.get("/api/projects/:projectId/suggestions", authController.requireAuth, aiMatchingController.getProjectSuggestions);
+  app.post("/api/projects/:projectId/generate-shortlist", authController.requireAuth, aiMatchingController.generateShortlist);
 
   const httpServer = createServer(app);
 
