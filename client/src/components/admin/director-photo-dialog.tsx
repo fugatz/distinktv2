@@ -79,7 +79,7 @@ export default function DirectorPhotoDialog({
     form.reset({
       photoUrl: currentPhotoUrl || "",
     });
-    setPhotoPreview(currentPhotoUrl);
+    setPhotoPreview(currentPhotoUrl || null);
   };
 
   // Update photo mutation
