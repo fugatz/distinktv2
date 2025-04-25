@@ -18,30 +18,28 @@ export function AppHeader() {
   };
 
   const NavLink = ({ href, children }: { href: string; children: React.ReactNode }) => (
-    <Link href={href}>
-      <a
-        className={`inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium ${
-          isActive(href)
-            ? "border-primary text-gray-900"
-            : "border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700"
-        }`}
-      >
-        {children}
-      </a>
+    <Link 
+      href={href}
+      className={`inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium ${
+        isActive(href)
+          ? "border-primary text-gray-900"
+          : "border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700"
+      }`}
+    >
+      {children}
     </Link>
   );
 
   const MobileNavLink = ({ href, children }: { href: string; children: React.ReactNode }) => (
-    <Link href={href}>
-      <a
-        className={`block px-3 py-2 rounded-md text-base font-medium ${
-          isActive(href)
-            ? "bg-primary text-white"
-            : "text-gray-700 hover:bg-gray-100"
-        }`}
-      >
-        {children}
-      </a>
+    <Link 
+      href={href}
+      className={`block px-3 py-2 rounded-md text-base font-medium ${
+        isActive(href)
+          ? "bg-primary text-white"
+          : "text-gray-700 hover:bg-gray-100"
+      }`}
+    >
+      {children}
     </Link>
   );
 
@@ -51,10 +49,8 @@ export function AppHeader() {
         <div className="flex justify-between h-16">
           <div className="flex">
             <div className="flex-shrink-0 flex items-center">
-              <Link href={ROUTES.HOME}>
-                <a className="font-bold text-2xl text-primary">
-                  distinkt<span className="text-amber-500">.</span>co
-                </a>
+              <Link href={ROUTES.HOME} className="font-bold text-2xl text-primary">
+                distinkt<span className="text-amber-500">.</span>co
               </Link>
             </div>
             <nav className="hidden sm:ml-6 sm:flex sm:space-x-8">
@@ -106,10 +102,8 @@ export function AppHeader() {
                 <div className="pt-5 pb-6 px-2 space-y-6">
                   <div className="flex items-center justify-between">
                     <div>
-                      <Link href={ROUTES.HOME}>
-                        <a className="font-bold text-xl text-primary">
+                      <Link href={ROUTES.HOME} className="font-bold text-xl text-primary">
                           distinkt<span className="text-amber-500">.</span>co
-                        </a>
                       </Link>
                     </div>
                   </div>
