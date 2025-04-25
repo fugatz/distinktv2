@@ -60,6 +60,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/projects/:projectId/suggestions", authController.requireAuth, aiMatchingController.getProjectSuggestions);
   app.post("/api/projects/:projectId/generate-shortlist", authController.requireAuth, aiMatchingController.generateShortlist);
 
+  // Admin routes - protected and admin only
+  app.get("/api/admin/users", authController.requireAuth, authController.requireAdmin, adminController.getAllUsers);
+  app.get("/api/admin/users/:id", authController.requireAuth, authController.requireAdmin, adminController.getUserById);
+  app.put("/api/admin/users/:id", authController.requireAuth, authController.requireAdmin, adminController.updateUser);
+  app.delete("/api/admin/users/:id", authController.requireAuth, authController.requireAdmin, adminController.deleteUser);
+  app.get("/api/admin/stats", authController.requireAuth, authController.requireAdmin, adminController.getDashboardStats);
+  app.get("/api/admin/settings", authController.requireAuth, authController.requireAdmin, adminController.getSettings);
+  app.put("/api/admin/settings", authController.requireAuth, authController.requireAdmin, adminController.updateSettings);
+
   const httpServer = createServer(app);
 
   return httpServer;

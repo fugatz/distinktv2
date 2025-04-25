@@ -116,8 +116,59 @@ export interface ShortlistItem extends Shortlist {
 
 // We'll use a memory storage for now since our database tables aren't properly set up yet
 class MemStorage implements IStorage {
-  private users: User[] = [];
-  private nextUserId = 1;
+  private users: User[] = [
+    {
+      id: 1,
+      name: "Admin User",
+      email: "admin@distinkt.co",
+      password: "$2b$10$6Bnl5XLn2TuHiSRXZpGtZ.H.L.QX1xvXYcSlCXIKCBIOkxtHvdl6y", // admin123
+      role: "admin",
+      createdAt: new Date("2024-01-15"),
+      profileImageUrl: null,
+      verified: true
+    },
+    {
+      id: 2,
+      name: "John Director",
+      email: "john@example.com",
+      password: "$2b$10$6Bnl5XLn2TuHiSRXZpGtZ.H.L.QX1xvXYcSlCXIKCBIOkxtHvdl6y", // admin123
+      role: "director",
+      createdAt: new Date("2024-01-20"),
+      profileImageUrl: null,
+      verified: true
+    },
+    {
+      id: 3,
+      name: "Jane Client",
+      email: "jane@example.com",
+      password: "$2b$10$6Bnl5XLn2TuHiSRXZpGtZ.H.L.QX1xvXYcSlCXIKCBIOkxtHvdl6y", // admin123
+      role: "client",
+      createdAt: new Date("2024-02-10"),
+      profileImageUrl: null,
+      verified: true
+    },
+    {
+      id: 4,
+      name: "Bob Director",
+      email: "bob@example.com",
+      password: "$2b$10$6Bnl5XLn2TuHiSRXZpGtZ.H.L.QX1xvXYcSlCXIKCBIOkxtHvdl6y", // admin123
+      role: "director",
+      createdAt: new Date("2024-03-05"),
+      profileImageUrl: null,
+      verified: false
+    },
+    {
+      id: 5,
+      name: "Alice Client",
+      email: "alice@example.com",
+      password: "$2b$10$6Bnl5XLn2TuHiSRXZpGtZ.H.L.QX1xvXYcSlCXIKCBIOkxtHvdl6y", // admin123
+      role: "client",
+      createdAt: new Date("2024-03-15"),
+      profileImageUrl: null,
+      verified: false
+    }
+  ];
+  private nextUserId = 6;
   
   private directorProfiles: DirectorProfile[] = [];
   private nextDirectorId = 1;
@@ -647,6 +698,30 @@ export class DBStorage implements IStorage {
   async createUser(userData: InsertUser): Promise<User> {
     const result = await db.insert(users).values(userData).returning();
     return result[0];
+  }
+  
+  async getAllUsers(): Promise<User[]> {
+    return await db.select().from(users);
+  }
+  
+  async updateUser(id: number, userData: Partial<User>): Promise<User> {
+    const result = await db
+      .update(users)
+      .set(userData)
+      .where(eq(users.id, id))
+      .returning();
+    
+    if (!result[0]) {
+      throw new Error(`User with id ${id} not found`);
+    }
+    
+    return result[0];
+  }
+  
+  async deleteUser(id: number): Promise<void> {
+    await db
+      .delete(users)
+      .where(eq(users.id, id));
   }
   
   // Director profile methods
