@@ -100,7 +100,7 @@ export default function AdminProjects() {
         project.title.toLowerCase().includes(searchQuery.toLowerCase()) || 
         project.description.toLowerCase().includes(searchQuery.toLowerCase());
       
-      const matchesStatus = statusFilter === null || project.status === statusFilter;
+      const matchesStatus = statusFilter === null || statusFilter === "all" || project.status === statusFilter;
       
       return matchesSearch && matchesStatus;
     });
@@ -218,12 +218,12 @@ export default function AdminProjects() {
                   onChange={(e) => setSearchQuery(e.target.value)}
                 />
               </div>
-              <Select value={statusFilter || ""} onValueChange={(value) => setStatusFilter(value || null)}>
+              <Select value={statusFilter || "all"} onValueChange={(value) => setStatusFilter(value === "all" ? null : value)}>
                 <SelectTrigger className="w-full md:w-[180px]">
                   <SelectValue placeholder="All Statuses" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">All Statuses</SelectItem>
+                  <SelectItem value="all">All Statuses</SelectItem>
                   <SelectItem value="draft">Draft</SelectItem>
                   <SelectItem value="matching">Matching</SelectItem>
                   <SelectItem value="shortlisting">Shortlisting</SelectItem>
