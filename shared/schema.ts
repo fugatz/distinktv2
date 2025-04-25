@@ -47,6 +47,15 @@ export const directorProfiles = pgTable("director_profiles", {
   experienceLevel: text("experience_level"),
   portfolioUrls: jsonb("portfolio_urls").$type<string[]>(),
   reelUrl: text("reel_url"),
+  gender: text("gender"),
+  nationality: text("nationality"),
+  territories: text("territories"),
+  dayRate: integer("day_rate"),
+  passports: jsonb("passports").$type<string[]>(),
+  instagramUrl: text("instagram_url"),
+  snapchatUrl: text("snapchat_url"),
+  phoneNumber: text("phone_number"),
+  immigrationStatus: text("immigration_status"),
 });
 
 export const insertDirectorProfileSchema = createInsertSchema(directorProfiles).pick({
@@ -58,6 +67,15 @@ export const insertDirectorProfileSchema = createInsertSchema(directorProfiles).
   experienceLevel: true,
   portfolioUrls: true,
   reelUrl: true,
+  gender: true,
+  nationality: true,
+  territories: true,
+  dayRate: true,
+  passports: true,
+  instagramUrl: true,
+  snapchatUrl: true,
+  phoneNumber: true,
+  immigrationStatus: true,
 });
 
 export type InsertDirectorProfile = z.infer<typeof insertDirectorProfileSchema>;
