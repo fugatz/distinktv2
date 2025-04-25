@@ -82,8 +82,8 @@ export default function UserManagement() {
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
-  const [roleFilter, setRoleFilter] = useState<string>("");
-  const [verifiedFilter, setVerifiedFilter] = useState<string>("");
+  const [roleFilter, setRoleFilter] = useState<string>("all");
+  const [verifiedFilter, setVerifiedFilter] = useState<string>("any");
   const [activeTab, setActiveTab] = useState("all");
 
   // Fetch users
@@ -281,9 +281,9 @@ export default function UserManagement() {
         user.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
         user.email.toLowerCase().includes(searchQuery.toLowerCase());
         
-      const matchesRole = roleFilter === "" || user.role === roleFilter;
+      const matchesRole = roleFilter === "all" || user.role === roleFilter;
       
-      const matchesVerified = verifiedFilter === "" || 
+      const matchesVerified = verifiedFilter === "any" || 
         (verifiedFilter === "verified" && user.verified) ||
         (verifiedFilter === "unverified" && !user.verified);
       
