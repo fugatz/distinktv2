@@ -1,0 +1,96 @@
+854-73e99494bcd3e8a5.js:1 Replit version 32f44390, pid2 version 0.0.1238
+_app-840e7dc8e41beab0.js:16 
+      /////////////////////
+   ///////////////////////////
+  ////////@@@@@@@//////////////
+  ////////@@@@@@@//////////////
+  ////////@@@@@@@//////////////        Curious and driven?
+  ///////////////@@@@@@@///////        Work with us!
+  ///////////////@@@@@@@///////
+  ///////////////@@@@@@@///////        https://join.replit.com/hack.with.us
+  ////////@@@@@@@//////////////
+  ////////@@@@@@@//////////////
+  ////////@@@@@@#//////////////
+   ///////////////////////////
+      /////////////////////
+      
+_app-840e7dc8e41beab0.js:16 [LaunchDarkly] LaunchDarkly client initialized
+ProductPro:1 Banner not shown: beforeinstallpromptevent.preventDefault() called. The page must call beforeinstallpromptevent.prompt() to show the banner.
+framework-aa81bf5878882057.js:1 Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+_ @ framework-aa81bf5878882057.js:1
+framework-aa81bf5878882057.js:1 Unrecognized feature: 'ambient-light-sensor'.
+_ @ framework-aa81bf5878882057.js:1
+framework-aa81bf5878882057.js:1 Unrecognized feature: 'battery'.
+_ @ framework-aa81bf5878882057.js:1
+framework-aa81bf5878882057.js:1 Unrecognized feature: 'execution-while-not-rendered'.
+_ @ framework-aa81bf5878882057.js:1
+framework-aa81bf5878882057.js:1 Unrecognized feature: 'execution-while-out-of-viewport'.
+_ @ framework-aa81bf5878882057.js:1
+framework-aa81bf5878882057.js:1 Unrecognized feature: 'layout-animations'.
+_ @ framework-aa81bf5878882057.js:1
+framework-aa81bf5878882057.js:1 Unrecognized feature: 'legacy-image-formats'.
+_ @ framework-aa81bf5878882057.js:1
+framework-aa81bf5878882057.js:1 Unrecognized feature: 'navigation-override'.
+_ @ framework-aa81bf5878882057.js:1
+framework-aa81bf5878882057.js:1 Unrecognized feature: 'oversized-images'.
+_ @ framework-aa81bf5878882057.js:1
+framework-aa81bf5878882057.js:1 Unrecognized feature: 'publickey-credentials'.
+_ @ framework-aa81bf5878882057.js:1
+framework-aa81bf5878882057.js:1 Unrecognized feature: 'speaker-selection'.
+_ @ framework-aa81bf5878882057.js:1
+framework-aa81bf5878882057.js:1 Unrecognized feature: 'unoptimized-images'.
+_ @ framework-aa81bf5878882057.js:1
+framework-aa81bf5878882057.js:1 Unrecognized feature: 'unsized-media'.
+_ @ framework-aa81bf5878882057.js:1
+framework-aa81bf5878882057.js:1 Unrecognized feature: 'pointer-lock'.
+_ @ framework-aa81bf5878882057.js:1
+framework-aa81bf5878882057.js:1 Allow attribute will take precedence over 'allowfullscreen'.
+_ @ framework-aa81bf5878882057.js:1
+framework-aa81bf5878882057.js:1 Allow attribute will take precedence over 'allowpaymentrequest'.
+_ @ framework-aa81bf5878882057.js:1
+workspace_iframe.html:32 Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+9782f7cc-02a3-47b1-a6c1-30c1928d89ee-00-1jebm5xwo1yui.picard.replit.dev/__replco/workspace_iframe.html?initialPath=%2F&id=%3Ar1s%3A:32 Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+workspace_iframe.html:32 Unrecognized feature: 'ambient-light-sensor'.
+9782f7cc-02a3-47b1-a6c1-30c1928d89ee-00-1jebm5xwo1yui.picard.replit.dev/__replco/workspace_iframe.html?initialPath=%2F&id=%3Ar1s%3A:32 Unrecognized feature: 'ambient-light-sensor'.
+workspace_iframe.html:32 Unrecognized feature: 'battery'.
+9782f7cc-02a3-47b1-a6c1-30c1928d89ee-00-1jebm5xwo1yui.picard.replit.dev/__replco/workspace_iframe.html?initialPath=%2F&id=%3Ar1s%3A:32 Unrecognized feature: 'battery'.
+workspace_iframe.html:32 Unrecognized feature: 'execution-while-not-rendered'.
+9782f7cc-02a3-47b1-a6c1-30c1928d89ee-00-1jebm5xwo1yui.picard.replit.dev/__replco/workspace_iframe.html?initialPath=%2F&id=%3Ar1s%3A:32 Unrecognized feature: 'execution-while-not-rendered'.
+workspace_iframe.html:32 Unrecognized feature: 'execution-while-out-of-viewport'.
+9782f7cc-02a3-47b1-a6c1-30c1928d89ee-00-1jebm5xwo1yui.picard.replit.dev/__replco/workspace_iframe.html?initialPath=%2F&id=%3Ar1s%3A:32 Unrecognized feature: 'execution-while-out-of-viewport'.
+workspace_iframe.html:32 Unrecognized feature: 'layout-animations'.
+9782f7cc-02a3-47b1-a6c1-30c1928d89ee-00-1jebm5xwo1yui.picard.replit.dev/__replco/workspace_iframe.html?initialPath=%2F&id=%3Ar1s%3A:32 Unrecognized feature: 'layout-animations'.
+workspace_iframe.html:32 Unrecognized feature: 'legacy-image-formats'.
+9782f7cc-02a3-47b1-a6c1-30c1928d89ee-00-1jebm5xwo1yui.picard.replit.dev/__replco/workspace_iframe.html?initialPath=%2F&id=%3Ar1s%3A:32 Unrecognized feature: 'legacy-image-formats'.
+workspace_iframe.html:32 Unrecognized feature: 'navigation-override'.
+9782f7cc-02a3-47b1-a6c1-30c1928d89ee-00-1jebm5xwo1yui.picard.replit.dev/__replco/workspace_iframe.html?initialPath=%2F&id=%3Ar1s%3A:32 Unrecognized feature: 'navigation-override'.
+workspace_iframe.html:32 Unrecognized feature: 'oversized-images'.
+9782f7cc-02a3-47b1-a6c1-30c1928d89ee-00-1jebm5xwo1yui.picard.replit.dev/__replco/workspace_iframe.html?initialPath=%2F&id=%3Ar1s%3A:32 Unrecognized feature: 'oversized-images'.
+workspace_iframe.html:32 Unrecognized feature: 'publickey-credentials'.
+9782f7cc-02a3-47b1-a6c1-30c1928d89ee-00-1jebm5xwo1yui.picard.replit.dev/__replco/workspace_iframe.html?initialPath=%2F&id=%3Ar1s%3A:32 Unrecognized feature: 'publickey-credentials'.
+workspace_iframe.html:32 Unrecognized feature: 'speaker-selection'.
+9782f7cc-02a3-47b1-a6c1-30c1928d89ee-00-1jebm5xwo1yui.picard.replit.dev/__replco/workspace_iframe.html?initialPath=%2F&id=%3Ar1s%3A:32 Unrecognized feature: 'speaker-selection'.
+workspace_iframe.html:32 Unrecognized feature: 'unoptimized-images'.
+9782f7cc-02a3-47b1-a6c1-30c1928d89ee-00-1jebm5xwo1yui.picard.replit.dev/__replco/workspace_iframe.html?initialPath=%2F&id=%3Ar1s%3A:32 Unrecognized feature: 'unoptimized-images'.
+workspace_iframe.html:32 Unrecognized feature: 'unsized-media'.
+9782f7cc-02a3-47b1-a6c1-30c1928d89ee-00-1jebm5xwo1yui.picard.replit.dev/__replco/workspace_iframe.html?initialPath=%2F&id=%3Ar1s%3A:32 Unrecognized feature: 'unsized-media'.
+workspace_iframe.html:32 Allow attribute will take precedence over 'allowfullscreen'.
+9782f7cc-02a3-47b1-a6c1-30c1928d89ee-00-1jebm5xwo1yui.picard.replit.dev/__replco/workspace_iframe.html?initialPath=%2F&id=%3Ar1s%3A:32 Allow attribute will take precedence over 'allowfullscreen'.
+workspace_iframe.html:32 Allow attribute will take precedence over 'allowpaymentrequest'.
+9782f7cc-02a3-47b1-a6c1-30c1928d89ee-00-1jebm5xwo1yui.picard.replit.dev/__replco/workspace_iframe.html?initialPath=%2F&id=%3Ar1s%3A:32 Allow attribute will take precedence over 'allowpaymentrequest'.
+Console.js:61 Setting form values from project data: [object Object]
+Console.js:61 Setting form values from project data: [object Object]
+Console.js:61 Setting form values from project data: Object
+
+                
+          
+          
+          
+         Chrome is moving towards a new experience that allows users to choose to browse without third-party cookies.
+
+                
+          
+          
+          
+         Chrome is moving towards a new experience that allows users to choose to browse without third-party cookies.
+workspace_iframe.html:32 Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.

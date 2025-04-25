@@ -109,7 +109,7 @@ export default function ProjectForm({ initialData, onSuccess, onCancel }: Projec
       const project = Array.isArray(initialData) ? initialData[0] : initialData;
       
       if (project) {
-        console.log("Setting form values from project data:", project);
+        // No longer needed - removed console.log to clean up console output
         form.reset({
           clientId: project.clientId,
           title: project.title,
