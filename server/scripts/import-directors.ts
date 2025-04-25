@@ -18,7 +18,6 @@ interface DirectorCSVRow {
   firstName: string;
   lastName: string;
   sex: string;
-  snap: string;
   email: string;
   mobileNumber: string;
   website: string;
@@ -32,6 +31,7 @@ interface DirectorCSVRow {
   dayRate: string;
   passports: string;
   instagram: string;
+  // Note: Snap is a photo which won't be in the CSV
 }
 
 async function hashPassword(password: string): Promise<string> {
@@ -95,7 +95,6 @@ async function importDirectorsFromCSV(filePath: string) {
         firstName: record['First Name'] || '',
         lastName: record['Last Name'] || '',
         sex: record['Sex'] || '',
-        snap: record['Snap'] || '',
         email: record['email'] || '',
         mobileNumber: record['Mobile number'] || '',
         website: record['website'] || '',
@@ -165,7 +164,7 @@ async function importDirectorsFromCSV(filePath: string) {
         dayRate: dayRate,
         passports: passports,
         instagramUrl: directorData.instagram,
-        snapchatUrl: directorData.snap,
+        snapchatUrl: null, // We don't have this data in the CSV
         phoneNumber: directorData.mobileNumber,
         immigrationStatus: directorData.immigrationStatus,
       }).returning();
@@ -208,27 +207,25 @@ async function importDirectorsFromCSV(filePath: string) {
   console.log('Import completed');
 }
 
-// Check if we're running this script directly
-if (require.main === module) {
-  // Get file path from command line arguments
-  const args = process.argv.slice(2);
-  if (args.length < 1) {
-    console.error('Usage: npm run import:directors -- ./path/to/directors.csv');
-    process.exit(1);
-  }
-  
-  const csvPath = path.resolve(args[0]);
-  
-  // Run the import
-  importDirectorsFromCSV(csvPath)
-    .then(() => {
-      console.log('CSV import complete');
-      process.exit(0);
-    })
-    .catch(err => {
-      console.error('Error in CSV import:', err);
-      process.exit(1);
-    });
+// For ES modules, we can use this approach
+// Get file path from command line arguments
+const args = process.argv.slice(2);
+if (args.length < 1) {
+  console.error('Usage: npm run import:directors -- ./path/to/directors.csv');
+  process.exit(1);
 }
+
+const csvPath = path.resolve(args[0]);
+
+// Run the import
+importDirectorsFromCSV(csvPath)
+  .then(() => {
+    console.log('CSV import complete');
+    process.exit(0);
+  })
+  .catch(err => {
+    console.error('Error in CSV import:', err);
+    process.exit(1);
+  });
 
 export { importDirectorsFromCSV };
