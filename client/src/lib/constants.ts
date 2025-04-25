@@ -4,6 +4,8 @@ export const ROUTES = {
   HOME: '/',
   LOGIN: '/login',
   REGISTER: '/register',
+  REGISTER_DIRECTOR: '/register/director',
+  REGISTER_CLIENT: '/register/client',
   DASHBOARD: '/dashboard',
   DIRECTORS: '/directors',
   DIRECTOR_PROFILE: (id: string | number) => `/directors/${id}`,
