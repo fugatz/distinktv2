@@ -63,6 +63,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Admin routes - protected and admin only
   app.get("/api/admin/users", authController.requireAuth, authController.requireAdmin, adminController.getAllUsers);
   app.get("/api/admin/projects", authController.requireAuth, authController.requireAdmin, adminController.getAllProjects);
+  app.get("/api/admin/projects/:id", authController.requireAuth, authController.requireAdmin, adminController.getProjectById);
+  app.post("/api/admin/projects", authController.requireAuth, authController.requireAdmin, adminController.createProject);
+  app.patch("/api/admin/projects/:id", authController.requireAuth, authController.requireAdmin, adminController.updateProject);
+  app.delete("/api/admin/projects/:id", authController.requireAuth, authController.requireAdmin, adminController.deleteProject);
   app.get("/api/admin/tags", authController.requireAuth, authController.requireAdmin, adminController.getAllTags);
   app.get("/api/admin/stats", authController.requireAuth, authController.requireAdmin, adminController.getDashboardStats);
 
