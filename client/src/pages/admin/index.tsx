@@ -322,7 +322,12 @@ export default function AdminDashboardPage() {
                           <span className="font-medium">{stats.projectBreakdown.completed}</span>
                           <span>{calculatePercentage(stats.projectBreakdown.completed, totalProjects)}%</span>
                         </div>
-                        <Progress value={calculatePercentage(stats.projectBreakdown.completed, totalProjects)} className="h-2 bg-emerald-100" indicatorColor="bg-emerald-500" />
+                        <div className="h-2 bg-emerald-100 rounded-full overflow-hidden">
+                          <div 
+                            className="h-full bg-emerald-500" 
+                            style={{ width: `${calculatePercentage(stats.projectBreakdown.completed, totalProjects)}%` }}
+                          ></div>
+                        </div>
                       </div>
                     </div>
                     
@@ -333,7 +338,12 @@ export default function AdminDashboardPage() {
                           <span className="font-medium">{stats.projectBreakdown.cancelled}</span>
                           <span>{calculatePercentage(stats.projectBreakdown.cancelled, totalProjects)}%</span>
                         </div>
-                        <Progress value={calculatePercentage(stats.projectBreakdown.cancelled, totalProjects)} className="h-2 bg-red-100" indicatorColor="bg-red-500" />
+                        <div className="h-2 bg-red-100 rounded-full overflow-hidden">
+                          <div 
+                            className="h-full bg-red-500" 
+                            style={{ width: `${calculatePercentage(stats.projectBreakdown.cancelled, totalProjects)}%` }}
+                          ></div>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -358,7 +368,12 @@ export default function AdminDashboardPage() {
                             <span className="font-medium">{category.count}</span>
                             <span>{calculatePercentage(category.count, stats.totalTags)}%</span>
                           </div>
-                          <Progress value={calculatePercentage(category.count, stats.totalTags)} className="h-2" />
+                          <div className="h-2 bg-muted rounded-full overflow-hidden">
+                            <div 
+                              className="h-full bg-primary" 
+                              style={{ width: `${calculatePercentage(category.count, stats.totalTags)}%` }}
+                            ></div>
+                          </div>
                         </div>
                       </div>
                     ))}
