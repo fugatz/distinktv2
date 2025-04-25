@@ -1,0 +1,154 @@
+import { Request, Response, NextFunction } from "express";
+import { storage } from "../storage";
+import { compareSync, hashSync } from "bcrypt";
+import { insertUserSchema } from "@shared/schema";
+import { z, ZodError } from "zod";
+import { fromZodError } from "zod-validation-error";
+
+// Custom type for the session with user
+declare module "express-session" {
+  interface SessionData {
+    userId: number;
+  }
+}
+
+// Login validation schema
+const loginSchema = z.object({
+  email: z.string().email("Valid email is required"),
+  password: z.string().min(6, "Password must be at least 6 characters"),
+});
+
+// Registration handler
+export async function register(req: Request, res: Response) {
+  try {
+    // Validate request data
+    const userData = insertUserSchema.parse(req.body);
+    
+    // Check if user already exists
+    const existingUser = await storage.getUserByEmail(userData.email);
+    if (existingUser) {
+      return res.status(400).json({ message: "User with this email already exists" });
+    }
+    
+    // Hash password
+    const hashedPassword = hashSync(userData.password, 10);
+    
+    // Create user with hashed password
+    const user = await storage.createUser({
+      ...userData,
+      password: hashedPassword,
+    });
+    
+    // Set user session
+    req.session.userId = user.id;
+    
+    // Send back user without password
+    const { password, ...userWithoutPassword } = user;
+    return res.status(201).json(userWithoutPassword);
+  } catch (error) {
+    if (error instanceof ZodError) {
+      const validationError = fromZodError(error);
+      return res.status(400).json({ message: validationError.message });
+    }
+    return res.status(500).json({ message: "Failed to register user" });
+  }
+}
+
+// Login handler
+export async function login(req: Request, res: Response) {
+  try {
+    // Validate request data
+    const { email, password } = loginSchema.parse(req.body);
+    
+    // Find user by email
+    const user = await storage.getUserByEmail(email);
+    if (!user) {
+      return res.status(401).json({ message: "Invalid email or password" });
+    }
+    
+    // Verify password
+    const passwordMatch = compareSync(password, user.password);
+    if (!passwordMatch) {
+      return res.status(401).json({ message: "Invalid email or password" });
+    }
+    
+    // Set user session
+    req.session.userId = user.id;
+    
+    // Send back user without password
+    const { password: _, ...userWithoutPassword } = user;
+    return res.status(200).json(userWithoutPassword);
+  } catch (error) {
+    if (error instanceof ZodError) {
+      const validationError = fromZodError(error);
+      return res.status(400).json({ message: validationError.message });
+    }
+    return res.status(500).json({ message: "Failed to login" });
+  }
+}
+
+// Logout handler
+export async function logout(req: Request, res: Response) {
+  req.session.destroy((err) => {
+    if (err) {
+      return res.status(500).json({ message: "Failed to logout" });
+    }
+    res.clearCookie("connect.sid");
+    return res.status(200).json({ message: "Logged out successfully" });
+  });
+}
+
+// Get current user handler
+export async function getCurrentUser(req: Request, res: Response) {
+  try {
+    const userId = req.session.userId;
+    
+    if (!userId) {
+      return res.status(401).json({ message: "Not authenticated" });
+    }
+    
+    const user = await storage.getUser(userId);
+    if (!user) {
+      req.session.destroy(() => {});
+      return res.status(401).json({ message: "User not found" });
+    }
+    
+    // Send back user without password
+    const { password, ...userWithoutPassword } = user;
+    return res.status(200).json(userWithoutPassword);
+  } catch (error) {
+    return res.status(500).json({ message: "Failed to get current user" });
+  }
+}
+
+// Middleware to require authentication
+export function requireAuth(req: Request, res: Response, next: NextFunction) {
+  if (!req.session.userId) {
+    return res.status(401).json({ message: "Authentication required" });
+  }
+  next();
+}
+
+// Middleware to require admin role
+export async function requireAdmin(req: Request, res: Response, next: NextFunction) {
+  try {
+    const userId = req.session.userId;
+    
+    if (!userId) {
+      return res.status(401).json({ message: "Authentication required" });
+    }
+    
+    const user = await storage.getUser(userId);
+    if (!user) {
+      return res.status(401).json({ message: "User not found" });
+    }
+    
+    if (user.role !== "admin") {
+      return res.status(403).json({ message: "Admin access required" });
+    }
+    
+    next();
+  } catch (error) {
+    return res.status(500).json({ message: "Server error" });
+  }
+}

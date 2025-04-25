@@ -1,0 +1,57 @@
+import type { Express } from "express";
+import { createServer, type Server } from "http";
+import session from "express-session";
+import { storage } from "./storage";
+import * as authController from "./controllers/auth";
+import * as directorsController from "./controllers/directors";
+import * as projectsController from "./controllers/projects";
+
+export async function registerRoutes(app: Express): Promise<Server> {
+  // Configure session middleware
+  app.use(
+    session({
+      secret: process.env.SESSION_SECRET || "distinkt-session-secret",
+      resave: false,
+      saveUninitialized: false,
+      cookie: {
+        secure: process.env.NODE_ENV === "production",
+        maxAge: 1000 * 60 * 60 * 24, // 1 day
+      },
+    })
+  );
+
+  // Authentication routes
+  app.post("/api/auth/register", authController.register);
+  app.post("/api/auth/login", authController.login);
+  app.post("/api/auth/logout", authController.logout);
+  app.get("/api/auth/me", authController.getCurrentUser);
+
+  // Director routes
+  app.get("/api/directors", directorsController.getDirectors);
+  app.get("/api/directors/:id", directorsController.getDirectorById);
+  app.post("/api/directors", authController.requireAuth, directorsController.createDirector);
+  app.put("/api/directors/:id", authController.requireAuth, directorsController.updateDirector);
+  app.post("/api/directors/:id/portfolio", authController.requireAuth, directorsController.addPortfolioItem);
+  app.delete("/api/directors/:id/portfolio/:itemId", authController.requireAuth, directorsController.removePortfolioItem);
+
+  // Project routes
+  app.get("/api/projects", authController.requireAuth, projectsController.getProjects);
+  app.get("/api/projects/:id", authController.requireAuth, projectsController.getProjectById);
+  app.post("/api/projects", authController.requireAuth, projectsController.createProject);
+  app.put("/api/projects/:id", authController.requireAuth, projectsController.updateProject);
+  app.delete("/api/projects/:id", authController.requireAuth, projectsController.deleteProject);
+  
+  // Shortlist routes
+  app.get("/api/projects/:id/shortlist", authController.requireAuth, projectsController.getShortlist);
+  app.post("/api/projects/:id/shortlist", authController.requireAuth, projectsController.addToShortlist);
+  app.delete("/api/projects/:id/shortlist/:directorId", authController.requireAuth, projectsController.removeFromShortlist);
+  app.put("/api/projects/:id/shortlist/:directorId/select", authController.requireAuth, projectsController.selectDirector);
+
+  // Tag routes
+  app.get("/api/tags", directorsController.getTags);
+  app.post("/api/tags", authController.requireAuth, authController.requireAdmin, directorsController.createTag);
+
+  const httpServer = createServer(app);
+
+  return httpServer;
+}

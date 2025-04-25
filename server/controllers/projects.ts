@@ -1,0 +1,511 @@
+import { Request, Response } from "express";
+import { storage } from "../storage";
+import { insertProjectSchema, insertShortlistSchema, projectStatuses } from "@shared/schema";
+import { z, ZodError } from "zod";
+import { fromZodError } from "zod-validation-error";
+
+// Get projects for current user
+export async function getProjects(req: Request, res: Response) {
+  try {
+    const userId = req.session.userId!;
+    
+    // Get user and check role
+    const user = await storage.getUser(userId);
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+    
+    let projects = [];
+    
+    if (user.role === "client") {
+      // Get client profile
+      const clientProfile = await storage.getClientProfileByUserId(userId);
+      if (!clientProfile) {
+        return res.status(404).json({ message: "Client profile not found" });
+      }
+      
+      // Get projects for client
+      projects = await storage.getClientProjects(clientProfile.id);
+    } else if (user.role === "director") {
+      // Get director profile
+      const directorProfile = await storage.getDirectorProfileByUserId(userId);
+      if (!directorProfile) {
+        return res.status(404).json({ message: "Director profile not found" });
+      }
+      
+      // Get projects where director is shortlisted
+      projects = await storage.getDirectorProjects(directorProfile.id);
+    } else if (user.role === "admin") {
+      // Admins can see all projects
+      projects = await storage.getAllProjects();
+    }
+    
+    return res.status(200).json(projects);
+  } catch (error) {
+    console.error("Error getting projects:", error);
+    return res.status(500).json({ message: "Failed to get projects" });
+  }
+}
+
+// Get a single project by ID
+export async function getProjectById(req: Request, res: Response) {
+  try {
+    const userId = req.session.userId!;
+    const projectId = parseInt(req.params.id);
+    
+    if (isNaN(projectId)) {
+      return res.status(400).json({ message: "Invalid project ID" });
+    }
+    
+    // Get project
+    const project = await storage.getProject(projectId);
+    if (!project) {
+      return res.status(404).json({ message: "Project not found" });
+    }
+    
+    // Check authorization
+    const user = await storage.getUser(userId);
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+    
+    let authorized = false;
+    
+    if (user.role === "admin") {
+      authorized = true;
+    } else if (user.role === "client") {
+      // Get client profile
+      const clientProfile = await storage.getClientProfileByUserId(userId);
+      if (clientProfile && clientProfile.id === project.clientId) {
+        authorized = true;
+      }
+    } else if (user.role === "director") {
+      // Get director profile
+      const directorProfile = await storage.getDirectorProfileByUserId(userId);
+      if (directorProfile) {
+        // Check if director is shortlisted for this project
+        const shortlist = await storage.getShortlistItem(projectId, directorProfile.id);
+        if (shortlist) {
+          authorized = true;
+        }
+      }
+    }
+    
+    if (!authorized) {
+      return res.status(403).json({ message: "Not authorized to view this project" });
+    }
+    
+    // Get project tags
+    const tags = await storage.getProjectTags(projectId);
+    
+    // Combine data
+    const projectData = {
+      ...project,
+      tags,
+    };
+    
+    return res.status(200).json(projectData);
+  } catch (error) {
+    console.error("Error getting project:", error);
+    return res.status(500).json({ message: "Failed to get project" });
+  }
+}
+
+// Create a new project
+export async function createProject(req: Request, res: Response) {
+  try {
+    const userId = req.session.userId!;
+    
+    // Check if user is a client
+    const user = await storage.getUser(userId);
+    if (!user || user.role !== "client") {
+      return res.status(403).json({ message: "Only clients can create projects" });
+    }
+    
+    // Get client profile
+    const clientProfile = await storage.getClientProfileByUserId(userId);
+    if (!clientProfile) {
+      return res.status(404).json({ message: "Client profile not found" });
+    }
+    
+    // Validate project data
+    const projectData = insertProjectSchema.parse({
+      ...req.body,
+      clientId: clientProfile.id,
+    });
+    
+    // Create project
+    const project = await storage.createProject(projectData);
+    
+    // If tags are provided, add them to the project
+    if (req.body.tags && Array.isArray(req.body.tags) && req.body.tags.length > 0) {
+      for (const tagId of req.body.tags) {
+        await storage.addProjectTag(project.id, tagId);
+      }
+    }
+    
+    return res.status(201).json(project);
+  } catch (error) {
+    if (error instanceof ZodError) {
+      const validationError = fromZodError(error);
+      return res.status(400).json({ message: validationError.message });
+    }
+    console.error("Error creating project:", error);
+    return res.status(500).json({ message: "Failed to create project" });
+  }
+}
+
+// Update a project
+export async function updateProject(req: Request, res: Response) {
+  try {
+    const userId = req.session.userId!;
+    const projectId = parseInt(req.params.id);
+    
+    if (isNaN(projectId)) {
+      return res.status(400).json({ message: "Invalid project ID" });
+    }
+    
+    // Get project
+    const project = await storage.getProject(projectId);
+    if (!project) {
+      return res.status(404).json({ message: "Project not found" });
+    }
+    
+    // Check authorization
+    const user = await storage.getUser(userId);
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+    
+    let authorized = false;
+    
+    if (user.role === "admin") {
+      authorized = true;
+    } else if (user.role === "client") {
+      // Get client profile
+      const clientProfile = await storage.getClientProfileByUserId(userId);
+      if (clientProfile && clientProfile.id === project.clientId) {
+        authorized = true;
+      }
+    }
+    
+    if (!authorized) {
+      return res.status(403).json({ message: "Not authorized to update this project" });
+    }
+    
+    // Validate status if it's being updated
+    if (req.body.status && !projectStatuses.includes(req.body.status)) {
+      return res.status(400).json({ 
+        message: `Invalid status. Must be one of: ${projectStatuses.join(", ")}` 
+      });
+    }
+    
+    // Update project
+    const updatedProject = await storage.updateProject(projectId, req.body);
+    
+    // If tags are provided, update them
+    if (req.body.tags && Array.isArray(req.body.tags)) {
+      // Remove existing tags
+      await storage.removeProjectTags(projectId);
+      
+      // Add new tags
+      for (const tagId of req.body.tags) {
+        await storage.addProjectTag(projectId, tagId);
+      }
+    }
+    
+    return res.status(200).json(updatedProject);
+  } catch (error) {
+    console.error("Error updating project:", error);
+    return res.status(500).json({ message: "Failed to update project" });
+  }
+}
+
+// Delete a project
+export async function deleteProject(req: Request, res: Response) {
+  try {
+    const userId = req.session.userId!;
+    const projectId = parseInt(req.params.id);
+    
+    if (isNaN(projectId)) {
+      return res.status(400).json({ message: "Invalid project ID" });
+    }
+    
+    // Get project
+    const project = await storage.getProject(projectId);
+    if (!project) {
+      return res.status(404).json({ message: "Project not found" });
+    }
+    
+    // Check authorization
+    const user = await storage.getUser(userId);
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+    
+    let authorized = false;
+    
+    if (user.role === "admin") {
+      authorized = true;
+    } else if (user.role === "client") {
+      // Get client profile
+      const clientProfile = await storage.getClientProfileByUserId(userId);
+      if (clientProfile && clientProfile.id === project.clientId) {
+        authorized = true;
+      }
+    }
+    
+    if (!authorized) {
+      return res.status(403).json({ message: "Not authorized to delete this project" });
+    }
+    
+    // Delete project
+    await storage.deleteProject(projectId);
+    
+    return res.status(200).json({ message: "Project deleted successfully" });
+  } catch (error) {
+    console.error("Error deleting project:", error);
+    return res.status(500).json({ message: "Failed to delete project" });
+  }
+}
+
+// Get shortlist for a project
+export async function getShortlist(req: Request, res: Response) {
+  try {
+    const userId = req.session.userId!;
+    const projectId = parseInt(req.params.id);
+    
+    if (isNaN(projectId)) {
+      return res.status(400).json({ message: "Invalid project ID" });
+    }
+    
+    // Get project
+    const project = await storage.getProject(projectId);
+    if (!project) {
+      return res.status(404).json({ message: "Project not found" });
+    }
+    
+    // Check authorization
+    const user = await storage.getUser(userId);
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+    
+    let authorized = false;
+    
+    if (user.role === "admin") {
+      authorized = true;
+    } else if (user.role === "client") {
+      // Get client profile
+      const clientProfile = await storage.getClientProfileByUserId(userId);
+      if (clientProfile && clientProfile.id === project.clientId) {
+        authorized = true;
+      }
+    }
+    
+    if (!authorized) {
+      return res.status(403).json({ message: "Not authorized to view this shortlist" });
+    }
+    
+    // Get shortlist
+    const shortlist = await storage.getProjectShortlist(projectId);
+    
+    return res.status(200).json(shortlist);
+  } catch (error) {
+    console.error("Error getting shortlist:", error);
+    return res.status(500).json({ message: "Failed to get shortlist" });
+  }
+}
+
+// Add a director to the shortlist
+export async function addToShortlist(req: Request, res: Response) {
+  try {
+    const userId = req.session.userId!;
+    const projectId = parseInt(req.params.id);
+    
+    if (isNaN(projectId)) {
+      return res.status(400).json({ message: "Invalid project ID" });
+    }
+    
+    // Get project
+    const project = await storage.getProject(projectId);
+    if (!project) {
+      return res.status(404).json({ message: "Project not found" });
+    }
+    
+    // Check authorization
+    const user = await storage.getUser(userId);
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+    
+    let authorized = false;
+    
+    if (user.role === "admin") {
+      authorized = true;
+    } else if (user.role === "client") {
+      // Get client profile
+      const clientProfile = await storage.getClientProfileByUserId(userId);
+      if (clientProfile && clientProfile.id === project.clientId) {
+        authorized = true;
+      }
+    }
+    
+    if (!authorized) {
+      return res.status(403).json({ message: "Not authorized to modify this shortlist" });
+    }
+    
+    // Validate shortlist data
+    const shortlistSchema = z.object({
+      directorId: z.number().int().positive(),
+      matchScore: z.number().min(0).max(1).optional(),
+    });
+    
+    const { directorId, matchScore } = shortlistSchema.parse(req.body);
+    
+    // Check if director exists
+    const directorProfile = await storage.getDirectorProfile(directorId);
+    if (!directorProfile) {
+      return res.status(404).json({ message: "Director not found" });
+    }
+    
+    // Check if already in shortlist
+    const existingShortlist = await storage.getShortlistItem(projectId, directorId);
+    if (existingShortlist) {
+      return res.status(400).json({ message: "Director already in shortlist" });
+    }
+    
+    // Add to shortlist
+    const shortlistItem = await storage.addToShortlist({
+      projectId,
+      directorId,
+      matchScore: matchScore || 0.8, // Default match score if not provided
+      selected: false,
+    });
+    
+    return res.status(201).json(shortlistItem);
+  } catch (error) {
+    if (error instanceof ZodError) {
+      const validationError = fromZodError(error);
+      return res.status(400).json({ message: validationError.message });
+    }
+    console.error("Error adding to shortlist:", error);
+    return res.status(500).json({ message: "Failed to add to shortlist" });
+  }
+}
+
+// Remove a director from the shortlist
+export async function removeFromShortlist(req: Request, res: Response) {
+  try {
+    const userId = req.session.userId!;
+    const projectId = parseInt(req.params.id);
+    const directorId = parseInt(req.params.directorId);
+    
+    if (isNaN(projectId) || isNaN(directorId)) {
+      return res.status(400).json({ message: "Invalid ID parameter" });
+    }
+    
+    // Get project
+    const project = await storage.getProject(projectId);
+    if (!project) {
+      return res.status(404).json({ message: "Project not found" });
+    }
+    
+    // Check authorization
+    const user = await storage.getUser(userId);
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+    
+    let authorized = false;
+    
+    if (user.role === "admin") {
+      authorized = true;
+    } else if (user.role === "client") {
+      // Get client profile
+      const clientProfile = await storage.getClientProfileByUserId(userId);
+      if (clientProfile && clientProfile.id === project.clientId) {
+        authorized = true;
+      }
+    }
+    
+    if (!authorized) {
+      return res.status(403).json({ message: "Not authorized to modify this shortlist" });
+    }
+    
+    // Check if in shortlist
+    const shortlistItem = await storage.getShortlistItem(projectId, directorId);
+    if (!shortlistItem) {
+      return res.status(404).json({ message: "Director not found in shortlist" });
+    }
+    
+    // Remove from shortlist
+    await storage.removeFromShortlist(projectId, directorId);
+    
+    return res.status(200).json({ message: "Director removed from shortlist successfully" });
+  } catch (error) {
+    console.error("Error removing from shortlist:", error);
+    return res.status(500).json({ message: "Failed to remove from shortlist" });
+  }
+}
+
+// Select a director for a project
+export async function selectDirector(req: Request, res: Response) {
+  try {
+    const userId = req.session.userId!;
+    const projectId = parseInt(req.params.id);
+    const directorId = parseInt(req.params.directorId);
+    
+    if (isNaN(projectId) || isNaN(directorId)) {
+      return res.status(400).json({ message: "Invalid ID parameter" });
+    }
+    
+    // Get project
+    const project = await storage.getProject(projectId);
+    if (!project) {
+      return res.status(404).json({ message: "Project not found" });
+    }
+    
+    // Check authorization
+    const user = await storage.getUser(userId);
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+    
+    let authorized = false;
+    
+    if (user.role === "admin") {
+      authorized = true;
+    } else if (user.role === "client") {
+      // Get client profile
+      const clientProfile = await storage.getClientProfileByUserId(userId);
+      if (clientProfile && clientProfile.id === project.clientId) {
+        authorized = true;
+      }
+    }
+    
+    if (!authorized) {
+      return res.status(403).json({ message: "Not authorized to select director for this project" });
+    }
+    
+    // Check if in shortlist
+    const shortlistItem = await storage.getShortlistItem(projectId, directorId);
+    if (!shortlistItem) {
+      return res.status(404).json({ message: "Director not found in shortlist" });
+    }
+    
+    // Reset all selected directors
+    await storage.resetSelectedDirectors(projectId);
+    
+    // Select this director
+    const updatedShortlistItem = await storage.updateShortlistSelection(projectId, directorId, true);
+    
+    // Update project status to "selection"
+    await storage.updateProject(projectId, { status: "selection" });
+    
+    return res.status(200).json(updatedShortlistItem);
+  } catch (error) {
+    console.error("Error selecting director:", error);
+    return res.status(500).json({ message: "Failed to select director" });
+  }
+}

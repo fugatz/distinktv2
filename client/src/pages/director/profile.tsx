@@ -1,0 +1,278 @@
+import { useQuery } from "@tanstack/react-query";
+import { useParams } from "wouter";
+import { PageContainer } from "@/components/layout/page-container";
+import { Button } from "@/components/ui/button";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { getInitials } from "@/lib/utils";
+import { API_ROUTES } from "@/lib/constants";
+import { Play, Mail, Link as LinkIcon, MapPin, Award } from "lucide-react";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { useToast } from "@/hooks/use-toast";
+import { useState } from "react";
+
+interface DirectorProfile {
+  id: number;
+  name: string;
+  bio: string;
+  location: string;
+  website?: string;
+  profileImageUrl?: string;
+  availableForWork: boolean;
+  experienceLevel: string;
+  tags: { id: number; name: string; category: string }[];
+  reelUrl?: string;
+  reelThumbnail?: string;
+  portfolio: {
+    id: number;
+    title: string;
+    description?: string;
+    thumbnailUrl: string;
+    videoUrl?: string;
+    clientName?: string;
+    year?: number;
+  }[];
+  clients: string[];
+  awards?: { name: string; year: number }[];
+}
+
+export default function DirectorProfile() {
+  const { id } = useParams<{ id: string }>();
+  const { toast } = useToast();
+  const [videoModalOpen, setVideoModalOpen] = useState(false);
+  const [currentVideo, setCurrentVideo] = useState("");
+
+  // Fetch director profile
+  const { data: director, isLoading } = useQuery<DirectorProfile>({
+    queryKey: [API_ROUTES.DIRECTOR(id)],
+  });
+
+  const handleContactClick = () => {
+    toast({
+      title: "Contact request sent",
+      description: "The director will be notified of your interest.",
+    });
+  };
+
+  const handleShortlistClick = () => {
+    toast({
+      title: "Director shortlisted",
+      description: "The director has been added to your shortlist.",
+    });
+  };
+
+  const openVideoModal = (videoUrl: string) => {
+    setCurrentVideo(videoUrl);
+    setVideoModalOpen(true);
+  };
+
+  if (isLoading) {
+    return (
+      <PageContainer>
+        <div className="py-12 text-center">Loading director profile...</div>
+      </PageContainer>
+    );
+  }
+
+  if (!director) {
+    return (
+      <PageContainer>
+        <div className="py-12 text-center">Director not found</div>
+      </PageContainer>
+    );
+  }
+
+  return (
+    <PageContainer>
+      <div className="bg-white shadow overflow-hidden sm:rounded-lg">
+        <div className="px-4 py-5 sm:px-6 flex flex-col md:flex-row md:items-center">
+          <div className="flex items-center space-x-4 flex-grow">
+            <Avatar className="h-16 w-16">
+              <AvatarImage src={director.profileImageUrl} alt={director.name} />
+              <AvatarFallback>{getInitials(director.name)}</AvatarFallback>
+            </Avatar>
+            <div>
+              <h1 className="text-2xl font-bold text-gray-900">{director.name}</h1>
+              <div className="flex items-center text-gray-500 mt-1">
+                <MapPin className="h-4 w-4 mr-1" />
+                <span>{director.location}</span>
+              </div>
+            </div>
+          </div>
+          <div className="mt-4 md:mt-0 flex space-x-3">
+            <Button variant="outline" onClick={handleContactClick}>
+              <Mail className="h-4 w-4 mr-2" />
+              Contact
+            </Button>
+            <Button onClick={handleShortlistClick}>
+              <Plus className="h-4 w-4 mr-2" />
+              Shortlist
+            </Button>
+          </div>
+        </div>
+
+        {director.reelUrl && (
+          <div className="relative aspect-video">
+            <img
+              src={director.reelThumbnail || "https://via.placeholder.com/1280x720?text=Demo+Reel"}
+              alt="Director reel thumbnail"
+              className="w-full h-full object-cover"
+            />
+            <div className="absolute inset-0 flex items-center justify-center">
+              <button
+                type="button"
+                onClick={() => openVideoModal(director.reelUrl!)}
+                className="bg-white bg-opacity-75 p-4 rounded-full hover:bg-opacity-100 transition-all duration-200"
+              >
+                <Play className="h-10 w-10 text-primary" />
+              </button>
+            </div>
+          </div>
+        )}
+
+        <div className="px-4 py-5 sm:px-6">
+          <div className="flex flex-wrap gap-2 mb-4">
+            {director.tags.map((tag) => (
+              <Badge key={tag.id} variant="gray" size="lg">
+                {tag.name}
+              </Badge>
+            ))}
+          </div>
+          <div className="mt-4 space-y-4">
+            <p className="text-gray-700 whitespace-pre-line">{director.bio}</p>
+            <div className="flex flex-wrap items-center gap-4">
+              {director.website && (
+                <a
+                  href={director.website}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center text-primary hover:text-primary/80"
+                >
+                  <LinkIcon className="h-4 w-4 mr-1" />
+                  Website
+                </a>
+              )}
+              {director.availableForWork && (
+                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                  Available for work
+                </span>
+              )}
+              <span className="inline-flex items-center text-gray-500">
+                <Award className="h-4 w-4 mr-1" />
+                {director.experienceLevel}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <Tabs defaultValue="portfolio" className="w-full">
+          <div className="px-4 sm:px-6 border-b">
+            <TabsList className="w-full justify-start">
+              <TabsTrigger value="portfolio">Portfolio</TabsTrigger>
+              <TabsTrigger value="clients">Clients</TabsTrigger>
+              {director.awards && director.awards.length > 0 && (
+                <TabsTrigger value="awards">Awards</TabsTrigger>
+              )}
+            </TabsList>
+          </div>
+          <TabsContent value="portfolio" className="p-4 sm:p-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {director.portfolio.map((item) => (
+                <Card key={item.id} className="overflow-hidden">
+                  <div className="relative aspect-video">
+                    <img
+                      src={item.thumbnailUrl}
+                      alt={item.title}
+                      className="w-full h-full object-cover"
+                    />
+                    {item.videoUrl && (
+                      <div className="absolute inset-0 flex items-center justify-center">
+                        <button
+                          type="button"
+                          onClick={() => openVideoModal(item.videoUrl!)}
+                          className="bg-white bg-opacity-75 p-3 rounded-full hover:bg-opacity-100 transition-all duration-200"
+                        >
+                          <Play className="h-6 w-6 text-primary" />
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                  <CardContent className="p-4">
+                    <h3 className="font-medium text-gray-900">{item.title}</h3>
+                    {item.clientName && (
+                      <p className="text-sm text-gray-500 mt-1">
+                        {item.clientName} {item.year && `• ${item.year}`}
+                      </p>
+                    )}
+                    {item.description && (
+                      <p className="text-sm text-gray-600 mt-2">{item.description}</p>
+                    )}
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </TabsContent>
+          <TabsContent value="clients" className="p-4 sm:p-6">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+              {director.clients.map((client, index) => (
+                <div key={index} className="bg-gray-50 rounded-md p-4 text-center">
+                  <span className="font-medium text-gray-800">{client}</span>
+                </div>
+              ))}
+            </div>
+          </TabsContent>
+          {director.awards && (
+            <TabsContent value="awards" className="p-4 sm:p-6">
+              <div className="space-y-4">
+                {director.awards.map((award, index) => (
+                  <div key={index} className="flex items-center">
+                    <Award className="h-5 w-5 text-amber-500 mr-2" />
+                    <div>
+                      <span className="font-medium text-gray-900">{award.name}</span>
+                      <span className="ml-2 text-gray-500">{award.year}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </TabsContent>
+          )}
+        </Tabs>
+      </div>
+
+      <Dialog open={videoModalOpen} onOpenChange={setVideoModalOpen}>
+        <DialogContent className="sm:max-w-[800px] p-0 overflow-hidden bg-black">
+          <div className="aspect-video w-full">
+            <iframe
+              src={`${currentVideo}?autoplay=1`}
+              allow="autoplay; fullscreen; picture-in-picture"
+              allowFullScreen
+              className="w-full h-full"
+              title="Video"
+            ></iframe>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </PageContainer>
+  );
+}
+
+function Plus(props: React.SVGProps<SVGSVGElement>) {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      {...props}
+    >
+      <path d="M12 4v16m8-8H4" />
+    </svg>
+  );
+}
