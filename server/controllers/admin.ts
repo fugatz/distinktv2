@@ -54,6 +54,27 @@ export async function getDashboardStats(req: Request, res: Response) {
         };
       });
     
+    // Get all tags for stats
+    const tags = await storage.getTags();
+    
+    // Group tags by category
+    const tagsByCategory = tags.reduce((acc, tag) => {
+      if (!acc[tag.category]) {
+        acc[tag.category] = 0;
+      }
+      acc[tag.category]++;
+      return acc;
+    }, {});
+
+    // Group tags by type (self/curator)
+    const tagsByType = tags.reduce((acc, tag) => {
+      if (!acc[tag.type]) {
+        acc[tag.type] = 0;
+      }
+      acc[tag.type]++;
+      return acc;
+    }, {});
+    
     // Return stats data
     return res.status(200).json({
       userStats: {
@@ -65,6 +86,11 @@ export async function getDashboardStats(req: Request, res: Response) {
       projectStats: {
         ...projectStatusCounts,
         total: projects.length,
+      },
+      tagStats: {
+        byCategory: tagsByCategory,
+        byType: tagsByType,
+        total: tags.length,
       },
       recentProjects,
       recentUsers,

@@ -45,29 +45,35 @@ export default function AdminDashboard() {
   // Create stat cards data
   const getStatCards = () => {
     if (!dashboardData) return [];
-    const { userStats } = dashboardData;
+    const { userStats, tagStats } = dashboardData;
     
     return [
       { name: "Directors", value: userStats.directors, icon: <Film className="h-5 w-5" /> },
       { name: "Clients", value: userStats.clients, icon: <Briefcase className="h-5 w-5" /> },
-      { name: "Total Users", value: userStats.totalUsers, icon: <Users className="h-5 w-5" /> },
-      { name: "Total Tags", value: userStats.totalTags, icon: <Tag className="h-5 w-5" /> },
+      { name: "Total Users", value: userStats.total, icon: <Users className="h-5 w-5" /> },
+      { name: "Total Tags", value: tagStats?.total || 0, icon: <Tag className="h-5 w-5" /> },
     ];
   };
 
   // Transform project status data for chart
   const getProjectStatusData = () => {
-    if (!dashboardData?.projectsByStatus) return [];
-    return Object.entries(dashboardData.projectsByStatus).map(([name, value]) => ({
-      name: name.charAt(0).toUpperCase() + name.slice(1),
-      value: value as number
-    }));
+    if (!dashboardData?.projectStats) return [];
+    
+    // Filter out the 'total' property which isn't a status
+    const statusEntries = Object.entries(dashboardData.projectStats)
+      .filter(([key]) => key !== 'total')
+      .map(([name, value]) => ({
+        name: name.charAt(0).toUpperCase() + name.slice(1),
+        value: value as number
+      }));
+      
+    return statusEntries;
   };
 
   // Transform tag category data for chart
   const getTagCategoryData = () => {
-    if (!dashboardData?.tagsByCategory) return [];
-    return Object.entries(dashboardData.tagsByCategory).map(([name, value]) => ({
+    if (!dashboardData?.tagStats?.byCategory) return [];
+    return Object.entries(dashboardData.tagStats.byCategory).map(([name, value]) => ({
       name: name.charAt(0).toUpperCase() + name.slice(1),
       value: value as number
     }));
