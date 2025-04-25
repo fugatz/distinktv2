@@ -115,6 +115,8 @@ export default function UserManagement() {
       email: "",
       role: "client",
       verified: false,
+      status: "active",
+      password: "",
     });
   };
 
@@ -221,10 +223,45 @@ export default function UserManagement() {
     }
   });
 
-  // Handle edit form submission
+  // Create user mutation
+  const createUser = useMutation({
+    mutationFn: (data: UserFormValues) => {
+      return apiRequest('/api/admin/users', {
+        method: 'POST',
+        data: {
+          name: data.name,
+          email: data.email,
+          password: data.password,
+          role: data.role,
+          verified: data.verified,
+          status: data.status || "active"
+        }
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/users'] });
+      toast({
+        title: "Success",
+        description: "User created successfully",
+      });
+      setIsEditDialogOpen(false);
+      resetForm();
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to create user",
+        variant: "destructive",
+      });
+    }
+  });
+
+  // Handle form submission (edit or create)
   const onEditSubmit = (data: UserFormValues) => {
     if (selectedUser) {
       updateUser.mutate({ ...data, id: selectedUser.id });
+    } else {
+      createUser.mutate(data);
     }
   };
 
@@ -293,9 +330,19 @@ export default function UserManagement() {
         <div>
           <h2 className="text-2xl font-bold">User Management</h2>
           <p className="text-muted-foreground">
-            Manage users, their roles, and verification status.
+            Manage users, their roles, and account status.
           </p>
         </div>
+        <Button
+          onClick={() => {
+            resetForm();
+            setSelectedUser(null);
+            setIsEditDialogOpen(true);
+          }}
+        >
+          <UserPlus className="h-4 w-4 mr-2" />
+          Add New User
+        </Button>
       </div>
 
       <Separator />
@@ -413,18 +460,51 @@ export default function UserManagement() {
                       </Badge>
                     </TableCell>
                     <TableCell>
-                      <div className="flex items-center gap-2">
-                        {user.verified ? (
-                          <>
-                            <CheckCircle className="h-4 w-4 text-green-500" />
-                            <span>Verified</span>
-                          </>
-                        ) : (
-                          <>
-                            <XCircle className="h-4 w-4 text-red-500" />
-                            <span>Unverified</span>
-                          </>
-                        )}
+                      <div className="flex flex-col gap-1">
+                        <div className="flex items-center gap-2">
+                          {user.verified ? (
+                            <>
+                              <CheckCircle className="h-4 w-4 text-green-500" />
+                              <span>Verified</span>
+                            </>
+                          ) : (
+                            <>
+                              <XCircle className="h-4 w-4 text-red-500" />
+                              <span>Unverified</span>
+                            </>
+                          )}
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Badge 
+                            variant={
+                              user.status === "active" 
+                                ? "default" 
+                                : user.status === "inactive" 
+                                ? "secondary" 
+                                : "destructive"
+                            }
+                            className="text-xs py-0 px-2"
+                          >
+                            {user.status === "active" && (
+                              <>
+                                <span className="mr-1 h-1.5 w-1.5 rounded-full bg-green-500 inline-block"></span>
+                                Active
+                              </>
+                            )}
+                            {user.status === "inactive" && (
+                              <>
+                                <span className="mr-1 h-1.5 w-1.5 rounded-full bg-gray-400 inline-block"></span>
+                                Inactive
+                              </>
+                            )}
+                            {user.status === "suspended" && (
+                              <>
+                                <span className="mr-1 h-1.5 w-1.5 rounded-full bg-red-500 inline-block"></span>
+                                Suspended
+                              </>
+                            )}
+                          </Badge>
+                        </div>
                       </div>
                     </TableCell>
                     <TableCell>
@@ -484,9 +564,11 @@ export default function UserManagement() {
       <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
         <DialogContent className="sm:max-w-[425px]">
           <DialogHeader>
-            <DialogTitle>Edit User</DialogTitle>
+            <DialogTitle>{selectedUser ? "Edit User" : "Create New User"}</DialogTitle>
             <DialogDescription>
-              Update user information and permissions.
+              {selectedUser 
+                ? "Update user information and permissions." 
+                : "Fill out the form below to create a new user."}
             </DialogDescription>
           </DialogHeader>
           <Form {...form}>
@@ -521,6 +603,27 @@ export default function UserManagement() {
               
               <FormField
                 control={form.control}
+                name="password"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Password</FormLabel>
+                    <FormControl>
+                      <Input 
+                        placeholder="Leave blank to keep current password" 
+                        type="password" 
+                        {...field} 
+                      />
+                    </FormControl>
+                    <FormDescription>
+                      Only enter a password if you want to change it.
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
                 name="role"
                 render={({ field }) => (
                   <FormItem>
@@ -544,6 +647,37 @@ export default function UserManagement() {
                     </Select>
                     <FormDescription>
                       Determines what actions the user can perform on the platform.
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              
+              <FormField
+                control={form.control}
+                name="status"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Account Status</FormLabel>
+                    <Select 
+                      onValueChange={field.onChange} 
+                      value={field.value || "active"}
+                    >
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select account status" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {userStatuses.map((status) => (
+                          <SelectItem key={status} value={status}>
+                            {status.charAt(0).toUpperCase() + status.slice(1)}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormDescription>
+                      Inactive accounts cannot log in, suspended accounts are under review.
                     </FormDescription>
                     <FormMessage />
                   </FormItem>
@@ -584,9 +718,12 @@ export default function UserManagement() {
                 </Button>
                 <Button 
                   type="submit" 
-                  disabled={updateUser.isPending}
+                  disabled={selectedUser ? updateUser.isPending : createUser.isPending}
                 >
-                  {updateUser.isPending ? "Updating..." : "Update User"}
+                  {selectedUser 
+                    ? (updateUser.isPending ? "Updating..." : "Update User")
+                    : (createUser.isPending ? "Creating..." : "Create User")
+                  }
                 </Button>
               </DialogFooter>
             </form>
