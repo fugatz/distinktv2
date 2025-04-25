@@ -44,7 +44,8 @@ import { User, userRoles, userStatuses } from "@shared/schema";
 import { Badge } from "@/components/ui/badge";
 import { 
   Search, Plus, Edit, Trash2, Filter, Lock, Unlock, 
-  CheckCircle, XCircle, UserPlus, AlertTriangle, Power, UserCog 
+  CheckCircle, XCircle, UserPlus, AlertTriangle, Power, UserCog,
+  Archive
 } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { 
@@ -79,7 +80,7 @@ type UserFormValues = z.infer<typeof userFormSchema>;
 export default function UserManagement() {
   const { toast } = useToast();
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
-  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [isArchiveDialogOpen, setIsArchiveDialogOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [roleFilter, setRoleFilter] = useState<string>("all");
@@ -201,7 +202,7 @@ export default function UserManagement() {
   });
 
   // Archive user mutation (soft delete)
-  const deleteUser = useMutation({
+  const archiveUser = useMutation({
     mutationFn: (id: number) => {
       return apiRequest(
         'DELETE',
@@ -269,10 +270,10 @@ export default function UserManagement() {
     }
   };
 
-  // Handle delete confirmation
-  const confirmDelete = () => {
+  // Handle archive confirmation
+  const confirmArchive = () => {
     if (selectedUser) {
-      deleteUser.mutate(selectedUser.id);
+      archiveUser.mutate(selectedUser.id);
     }
   };
 
@@ -555,8 +556,8 @@ export default function UserManagement() {
                           setIsDeleteDialogOpen(true);
                         }}
                       >
-                        <Trash2 className="h-4 w-4" />
-                        <span className="sr-only">Delete</span>
+                        <Archive className="h-4 w-4" />
+                        <span className="sr-only">Archive</span>
                       </Button>
                     </TableCell>
                   </TableRow>
@@ -738,19 +739,19 @@ export default function UserManagement() {
         </DialogContent>
       </Dialog>
       
-      {/* Delete Confirmation Dialog */}
+      {/* Archive User Dialog */}
       <Dialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
         <DialogContent className="sm:max-w-[425px]">
           <DialogHeader>
-            <DialogTitle>Delete User</DialogTitle>
+            <DialogTitle>Archive User</DialogTitle>
             <DialogDescription>
-              Are you sure you want to delete this user? This action cannot be undone.
+              This will set the user's status to "inactive". They will no longer be able to log in, but their data will be preserved.
             </DialogDescription>
           </DialogHeader>
           
           {selectedUser && (
             <div className="py-4">
-              <p className="mb-2">You are about to delete:</p>
+              <p className="mb-2">You are about to archive:</p>
               <div className="flex items-center gap-3 p-2 border rounded-md">
                 <Avatar>
                   <AvatarImage src={selectedUser.profileImageUrl || ""} />
@@ -763,8 +764,8 @@ export default function UserManagement() {
                   <div className="text-sm text-muted-foreground">{selectedUser.email}</div>
                 </div>
               </div>
-              <p className="mt-4 text-sm text-destructive">
-                Deleting this user will permanently remove their account and all associated data from the platform.
+              <p className="mt-4 text-sm">
+                Archiving maintains all relationships with projects, tags, and other data. The user will not be able to log in until reactivated by an admin.
               </p>
             </div>
           )}
@@ -782,11 +783,11 @@ export default function UserManagement() {
             </Button>
             <Button 
               type="button" 
-              variant="destructive" 
+              variant="secondary" 
               onClick={confirmDelete}
               disabled={deleteUser.isPending}
             >
-              {deleteUser.isPending ? "Deleting..." : "Delete User"}
+              {deleteUser.isPending ? "Archiving..." : "Archive User"}
             </Button>
           </DialogFooter>
         </DialogContent>
