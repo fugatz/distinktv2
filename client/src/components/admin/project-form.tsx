@@ -186,8 +186,13 @@ export default function ProjectForm({ initialData, onSuccess, onCancel }: Projec
                       const projectData = Array.isArray(initialData) ? initialData[0] : initialData;
                       const clientId = projectData?.clientId;
                       
-                      // Find the client in the client profiles (which has more information)
-                      const clientProfile = clientProfiles.find((c: any) => c.id === clientId);
+                      // Find the client profile for this project
+                      // Note: client profile ID should match the clientId in the project
+                      // If not found by ID, we'll also check if any profile matches the project's clientId
+                      const clientProfile = clientProfiles.find((c: any) => 
+                        c.id === clientId || 
+                        (c.userId && clients?.some((client: any) => client.id === clientId && client.id === c.userId))
+                      );
                       
                       // As fallback, try to find in users list
                       const client = clients?.find((c: any) => c.id === clientId);
