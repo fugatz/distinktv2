@@ -1,0 +1,634 @@
+import { useState } from "react";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { queryClient, apiRequest } from "@/lib/queryClient";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import {
+  Form,
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { useToast } from "@/hooks/use-toast";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import * as z from "zod";
+import { User, userRoles } from "@shared/schema";
+import { Badge } from "@/components/ui/badge";
+import { Search, Plus, Edit, Trash2, Filter, Lock, Unlock, CheckCircle, XCircle } from "lucide-react";
+import { Separator } from "@/components/ui/separator";
+import { 
+  Table, 
+  TableBody, 
+  TableCaption, 
+  TableCell, 
+  TableHead, 
+  TableHeader, 
+  TableRow 
+} from "@/components/ui/table";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { format } from "date-fns";
+import { Switch } from "@/components/ui/switch";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+
+// Form schema for editing user
+const userFormSchema = z.object({
+  name: z.string().min(2, "Name must be at least 2 characters."),
+  email: z.string().email("Invalid email address."),
+  role: z.enum(userRoles),
+  verified: z.boolean().optional(),
+});
+
+type UserFormValues = z.infer<typeof userFormSchema>;
+
+export default function UserManagement() {
+  const { toast } = useToast();
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [selectedUser, setSelectedUser] = useState<User | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [roleFilter, setRoleFilter] = useState<string>("");
+  const [verifiedFilter, setVerifiedFilter] = useState<string>("");
+  const [activeTab, setActiveTab] = useState("all");
+
+  // Fetch users
+  const { 
+    data: users, 
+    isLoading,
+    isError,
+    error 
+  } = useQuery({
+    queryKey: ['/api/admin/users'],
+    retry: 1
+  });
+
+  // Form for editing users
+  const form = useForm<UserFormValues>({
+    resolver: zodResolver(userFormSchema),
+    defaultValues: {
+      name: "",
+      email: "",
+      role: "client",
+      verified: false,
+    }
+  });
+
+  // Reset form when dialog closes
+  const resetForm = () => {
+    form.reset({
+      name: "",
+      email: "",
+      role: "client",
+      verified: false,
+    });
+  };
+
+  // Set form values for editing
+  const setupEditForm = (user: User) => {
+    form.reset({
+      name: user.name,
+      email: user.email,
+      role: user.role as any,
+      verified: user.verified as boolean,
+    });
+    setSelectedUser(user);
+    setIsEditDialogOpen(true);
+  };
+
+  // Update user mutation
+  const updateUser = useMutation({
+    mutationFn: (data: UserFormValues & { id: number }) => {
+      return apiRequest(`/api/admin/users/${data.id}`, {
+        method: 'PATCH',
+        data: {
+          name: data.name,
+          email: data.email,
+          role: data.role,
+          verified: data.verified,
+        }
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/users'] });
+      toast({
+        title: "Success",
+        description: "User updated successfully",
+      });
+      setIsEditDialogOpen(false);
+      resetForm();
+      setSelectedUser(null);
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to update user",
+        variant: "destructive",
+      });
+    }
+  });
+
+  // Toggle user verification mutation
+  const toggleUserVerification = useMutation({
+    mutationFn: ({ id, verified }: { id: number, verified: boolean }) => {
+      return apiRequest(`/api/admin/users/${id}/verify`, {
+        method: 'PATCH',
+        data: { verified }
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/users'] });
+      toast({
+        title: "Success",
+        description: "User verification updated",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to update user verification",
+        variant: "destructive",
+      });
+    }
+  });
+
+  // Delete user mutation
+  const deleteUser = useMutation({
+    mutationFn: (id: number) => {
+      return apiRequest(`/api/admin/users/${id}`, {
+        method: 'DELETE'
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/users'] });
+      toast({
+        title: "Success",
+        description: "User deleted successfully",
+      });
+      setIsDeleteDialogOpen(false);
+      setSelectedUser(null);
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to delete user",
+        variant: "destructive",
+      });
+    }
+  });
+
+  // Handle edit form submission
+  const onEditSubmit = (data: UserFormValues) => {
+    if (selectedUser) {
+      updateUser.mutate({ ...data, id: selectedUser.id });
+    }
+  };
+
+  // Handle delete confirmation
+  const confirmDelete = () => {
+    if (selectedUser) {
+      deleteUser.mutate(selectedUser.id);
+    }
+  };
+
+  // Filter users based on search and filters
+  const getFilteredUsers = () => {
+    if (!users) return [];
+
+    return users.filter((user: User) => {
+      const matchesSearch = searchQuery === "" || 
+        user.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        user.email.toLowerCase().includes(searchQuery.toLowerCase());
+        
+      const matchesRole = roleFilter === "" || user.role === roleFilter;
+      
+      const matchesVerified = verifiedFilter === "" || 
+        (verifiedFilter === "verified" && user.verified) ||
+        (verifiedFilter === "unverified" && !user.verified);
+      
+      const matchesTab = activeTab === "all" || 
+        (activeTab === "directors" && user.role === "director") ||
+        (activeTab === "clients" && user.role === "client") ||
+        (activeTab === "admins" && user.role === "admin");
+      
+      return matchesSearch && matchesRole && matchesVerified && matchesTab;
+    });
+  };
+
+  const filteredUsers = getFilteredUsers();
+
+  // Get user counts for tabs
+  const getUserCounts = () => {
+    if (!users) return { all: 0, directors: 0, clients: 0, admins: 0 };
+    
+    return {
+      all: users.length,
+      directors: users.filter((u: User) => u.role === "director").length,
+      clients: users.filter((u: User) => u.role === "client").length,
+      admins: users.filter((u: User) => u.role === "admin").length,
+    };
+  };
+  
+  const userCounts = getUserCounts();
+
+  if (isLoading) {
+    return <div className="flex justify-center items-center h-64">Loading users...</div>;
+  }
+
+  if (isError) {
+    return (
+      <div className="text-center text-red-500">
+        Error loading users: {(error as Error).message}
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <div>
+          <h2 className="text-2xl font-bold">User Management</h2>
+          <p className="text-muted-foreground">
+            Manage users, their roles, and verification status.
+          </p>
+        </div>
+      </div>
+
+      <Separator />
+      
+      {/* Tabs */}
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+        <TabsList className="mb-4">
+          <TabsTrigger value="all">
+            All Users
+            <Badge variant="outline" className="ml-2">{userCounts.all}</Badge>
+          </TabsTrigger>
+          <TabsTrigger value="directors">
+            Directors
+            <Badge variant="outline" className="ml-2">{userCounts.directors}</Badge>
+          </TabsTrigger>
+          <TabsTrigger value="clients">
+            Clients
+            <Badge variant="outline" className="ml-2">{userCounts.clients}</Badge>
+          </TabsTrigger>
+          <TabsTrigger value="admins">
+            Admins
+            <Badge variant="outline" className="ml-2">{userCounts.admins}</Badge>
+          </TabsTrigger>
+        </TabsList>
+      
+        {/* Search and Filters */}
+        <div className="flex flex-col md:flex-row gap-4 mb-4">
+          <div className="flex-1 relative">
+            <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+            <Input
+              placeholder="Search users by name or email..."
+              className="pl-8"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+          </div>
+          
+          <div className="flex gap-4">
+            <Select value={roleFilter} onValueChange={setRoleFilter}>
+              <SelectTrigger className="w-40">
+                <SelectValue placeholder="All Roles" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="">All Roles</SelectItem>
+                {userRoles.map((role) => (
+                  <SelectItem key={role} value={role}>
+                    {role.charAt(0).toUpperCase() + role.slice(1)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            
+            <Select value={verifiedFilter} onValueChange={setVerifiedFilter}>
+              <SelectTrigger className="w-40">
+                <SelectValue placeholder="Any Status" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="">Any Status</SelectItem>
+                <SelectItem value="verified">Verified</SelectItem>
+                <SelectItem value="unverified">Unverified</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+        
+        {/* Users Table */}
+        <div className="rounded-md border">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead className="w-[300px]">User</TableHead>
+                <TableHead>Role</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Joined</TableHead>
+                <TableHead className="text-right">Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {filteredUsers.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={5} className="text-center py-8 text-muted-foreground">
+                    {searchQuery || roleFilter || verifiedFilter
+                      ? "No users match your filters"
+                      : "No users found"}
+                  </TableCell>
+                </TableRow>
+              ) : (
+                filteredUsers.map((user: User) => (
+                  <TableRow key={user.id}>
+                    <TableCell>
+                      <div className="flex items-center gap-3">
+                        <Avatar>
+                          <AvatarImage src={user.profileImageUrl || ""} />
+                          <AvatarFallback>
+                            {user.name.substring(0, 2).toUpperCase()}
+                          </AvatarFallback>
+                        </Avatar>
+                        <div>
+                          <div className="font-medium">{user.name}</div>
+                          <div className="text-sm text-muted-foreground">{user.email}</div>
+                        </div>
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <Badge 
+                        variant={
+                          user.role === "admin"
+                            ? "destructive"
+                            : user.role === "director"
+                            ? "default"
+                            : "outline"
+                        }
+                      >
+                        {user.role}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex items-center gap-2">
+                        {user.verified ? (
+                          <>
+                            <CheckCircle className="h-4 w-4 text-green-500" />
+                            <span>Verified</span>
+                          </>
+                        ) : (
+                          <>
+                            <XCircle className="h-4 w-4 text-red-500" />
+                            <span>Unverified</span>
+                          </>
+                        )}
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      {user.createdAt 
+                        ? format(new Date(user.createdAt), 'MMM d, yyyy') 
+                        : "Unknown"}
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setupEditForm(user)}
+                      >
+                        <Edit className="h-4 w-4" />
+                        <span className="sr-only">Edit</span>
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => {
+                          toggleUserVerification.mutate({ 
+                            id: user.id, 
+                            verified: !user.verified
+                          });
+                        }}
+                      >
+                        {user.verified ? (
+                          <Lock className="h-4 w-4" />
+                        ) : (
+                          <Unlock className="h-4 w-4" />
+                        )}
+                        <span className="sr-only">
+                          {user.verified ? "Revoke Verification" : "Verify User"}
+                        </span>
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => {
+                          setSelectedUser(user);
+                          setIsDeleteDialogOpen(true);
+                        }}
+                      >
+                        <Trash2 className="h-4 w-4" />
+                        <span className="sr-only">Delete</span>
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
+            </TableBody>
+          </Table>
+        </div>
+      </Tabs>
+      
+      {/* Edit User Dialog */}
+      <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+        <DialogContent className="sm:max-w-[425px]">
+          <DialogHeader>
+            <DialogTitle>Edit User</DialogTitle>
+            <DialogDescription>
+              Update user information and permissions.
+            </DialogDescription>
+          </DialogHeader>
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onEditSubmit)} className="space-y-4">
+              <FormField
+                control={form.control}
+                name="name"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Name</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Enter user name" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              
+              <FormField
+                control={form.control}
+                name="email"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Email</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Enter email address" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              
+              <FormField
+                control={form.control}
+                name="role"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Role</FormLabel>
+                    <Select 
+                      onValueChange={field.onChange} 
+                      value={field.value}
+                    >
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select a role" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {userRoles.map((role) => (
+                          <SelectItem key={role} value={role}>
+                            {role.charAt(0).toUpperCase() + role.slice(1)}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormDescription>
+                      Determines what actions the user can perform on the platform.
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              
+              <FormField
+                control={form.control}
+                name="verified"
+                render={({ field }) => (
+                  <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
+                    <div className="space-y-0.5">
+                      <FormLabel>Verified Status</FormLabel>
+                      <FormDescription>
+                        Mark this user as verified on the platform.
+                      </FormDescription>
+                    </div>
+                    <FormControl>
+                      <Switch
+                        checked={field.value}
+                        onCheckedChange={field.onChange}
+                      />
+                    </FormControl>
+                  </FormItem>
+                )}
+              />
+              
+              <DialogFooter>
+                <Button 
+                  type="button" 
+                  variant="outline" 
+                  onClick={() => {
+                    setIsEditDialogOpen(false);
+                    resetForm();
+                  }}
+                >
+                  Cancel
+                </Button>
+                <Button 
+                  type="submit" 
+                  disabled={updateUser.isPending}
+                >
+                  {updateUser.isPending ? "Updating..." : "Update User"}
+                </Button>
+              </DialogFooter>
+            </form>
+          </Form>
+        </DialogContent>
+      </Dialog>
+      
+      {/* Delete Confirmation Dialog */}
+      <Dialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
+        <DialogContent className="sm:max-w-[425px]">
+          <DialogHeader>
+            <DialogTitle>Delete User</DialogTitle>
+            <DialogDescription>
+              Are you sure you want to delete this user? This action cannot be undone.
+            </DialogDescription>
+          </DialogHeader>
+          
+          {selectedUser && (
+            <div className="py-4">
+              <p className="mb-2">You are about to delete:</p>
+              <div className="flex items-center gap-3 p-2 border rounded-md">
+                <Avatar>
+                  <AvatarImage src={selectedUser.profileImageUrl || ""} />
+                  <AvatarFallback>
+                    {selectedUser.name.substring(0, 2).toUpperCase()}
+                  </AvatarFallback>
+                </Avatar>
+                <div>
+                  <div className="font-medium">{selectedUser.name}</div>
+                  <div className="text-sm text-muted-foreground">{selectedUser.email}</div>
+                </div>
+              </div>
+              <p className="mt-4 text-sm text-destructive">
+                Deleting this user will permanently remove their account and all associated data from the platform.
+              </p>
+            </div>
+          )}
+          
+          <DialogFooter>
+            <Button 
+              type="button" 
+              variant="outline" 
+              onClick={() => {
+                setIsDeleteDialogOpen(false);
+                setSelectedUser(null);
+              }}
+            >
+              Cancel
+            </Button>
+            <Button 
+              type="button" 
+              variant="destructive" 
+              onClick={confirmDelete}
+              disabled={deleteUser.isPending}
+            >
+              {deleteUser.isPending ? "Deleting..." : "Delete User"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
