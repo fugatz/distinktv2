@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import Layout from "@/components/admin/layout";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import {
   Table,
   TableBody,
@@ -44,6 +44,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import ProjectForm from "@/components/admin/project-form";
 
 // Gets status badge variant based on project status
 const getStatusBadge = (status: string): "default" | "destructive" | "secondary" | "outline" | "blue" | "amber" | "emerald" | "indigo" | "gray" | "red" | null | undefined => {
@@ -82,6 +84,9 @@ export default function AdminProjects() {
   const [statusFilter, setStatusFilter] = useState<string | null>(null);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [selectedProject, setSelectedProject] = useState<number | null>(null);
+  const [addProjectDialogOpen, setAddProjectDialogOpen] = useState(false);
+  const [editProjectDialogOpen, setEditProjectDialogOpen] = useState(false);
+  const [projectToEdit, setProjectToEdit] = useState<any>(null);
 
   // Fetch all projects
   const { data: projects, isLoading, error, refetch } = useQuery({
@@ -116,23 +121,50 @@ export default function AdminProjects() {
     setSelectedProject(null);
   };
 
+  // Open edit project dialog
+  const openEditDialog = (project: any) => {
+    setProjectToEdit(project);
+    setEditProjectDialogOpen(true);
+  };
+
+  // Close edit project dialog
+  const closeEditDialog = () => {
+    setProjectToEdit(null);
+    setEditProjectDialogOpen(false);
+  };
+
+  // Open add project dialog
+  const openAddDialog = () => {
+    setAddProjectDialogOpen(true);
+  };
+
+  // Close add project dialog
+  const closeAddDialog = () => {
+    setAddProjectDialogOpen(false);
+  };
+
   // Delete project
   const deleteProject = async () => {
     try {
-      // Here we would call the API to delete the project
-      // For now, we'll just show a success toast
+      const response = await apiRequest("DELETE", `/api/admin/projects/${selectedProject}`);
       
-      toast({
-        title: "Project deleted",
-        description: "The project has been deleted successfully.",
-      });
+      if (response.ok) {
+        toast({
+          title: "Project deleted",
+          description: "The project has been deleted successfully.",
+        });
+        
+        queryClient.invalidateQueries({ queryKey: ["/api/admin/projects"] });
+        queryClient.invalidateQueries({ queryKey: ["/api/admin/stats"] });
+      } else {
+        throw new Error("Failed to delete project");
+      }
       
       closeDeleteDialog();
-      refetch();
-    } catch (error) {
+    } catch (error: any) {
       toast({
         title: "Error",
-        description: "Failed to delete project. Please try again.",
+        description: error.message || "Failed to delete project. Please try again.",
         variant: "destructive",
       });
     }
@@ -173,7 +205,10 @@ export default function AdminProjects() {
               Manage all projects on the platform
             </p>
           </div>
-          <Button className="w-full md:w-auto">
+          <Button 
+            className="w-full md:w-auto"
+            onClick={openAddDialog}
+          >
             <Plus className="mr-2 h-4 w-4" />
             Add Project
           </Button>
@@ -256,7 +291,11 @@ export default function AdminProjects() {
                             <Button size="icon" variant="ghost">
                               <Eye className="h-4 w-4" />
                             </Button>
-                            <Button size="icon" variant="ghost">
+                            <Button 
+                              size="icon" 
+                              variant="ghost"
+                              onClick={() => openEditDialog(project)}
+                            >
                               <Pencil className="h-4 w-4" />
                             </Button>
                             <Button
@@ -301,6 +340,38 @@ export default function AdminProjects() {
               Delete
             </Button>
           </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Add Project Dialog */}
+      <Dialog open={addProjectDialogOpen} onOpenChange={setAddProjectDialogOpen}>
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Add New Project</DialogTitle>
+            <DialogDescription>
+              Create a new project on the platform.
+            </DialogDescription>
+          </DialogHeader>
+          <ProjectForm onCancel={closeAddDialog} onSuccess={closeAddDialog} />
+        </DialogContent>
+      </Dialog>
+
+      {/* Edit Project Dialog */}
+      <Dialog open={editProjectDialogOpen} onOpenChange={setEditProjectDialogOpen}>
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Edit Project</DialogTitle>
+            <DialogDescription>
+              Update project information.
+            </DialogDescription>
+          </DialogHeader>
+          {projectToEdit && (
+            <ProjectForm 
+              initialData={projectToEdit} 
+              onCancel={closeEditDialog} 
+              onSuccess={closeEditDialog} 
+            />
+          )}
         </DialogContent>
       </Dialog>
     </Layout>

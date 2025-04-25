@@ -1,0 +1,381 @@
+import React from "react";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+import { useQuery, useMutation, QueryClient } from "@tanstack/react-query";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
+import { CalendarIcon } from "lucide-react";
+import { format } from "date-fns";
+
+import { Button } from "@/components/ui/button";
+import {
+  Form,
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { Calendar } from "@/components/ui/calendar";
+
+// Extend the insertProjectSchema with validation rules
+const projectFormSchema = z.object({
+  clientId: z.coerce.number({
+    required_error: "Please select a client",
+  }),
+  title: z.string().min(3, {
+    message: "Title must be at least 3 characters",
+  }),
+  description: z.string().min(10, {
+    message: "Description must be at least 10 characters",
+  }),
+  budgetMin: z.coerce.number().nullable().optional(),
+  budgetMax: z.coerce.number().nullable().optional(),
+  projectType: z.string().nullable().optional(),
+  deadline: z.date().nullable().optional(),
+  status: z.enum(["draft", "matching", "shortlisting", "selection", "completed", "cancelled"], {
+    required_error: "Please select a project status",
+  }),
+});
+
+type ProjectFormValues = z.infer<typeof projectFormSchema>;
+
+interface ProjectFormProps {
+  initialData?: any;
+  onSuccess?: () => void;
+  onCancel?: () => void;
+}
+
+export default function ProjectForm({ initialData, onSuccess, onCancel }: ProjectFormProps) {
+  const { toast } = useToast();
+  
+  // Fetch clients for the select dropdown
+  const { data: clients } = useQuery({
+    queryKey: ["/api/admin/users"],
+    select: (data) => data.filter((user: any) => user.role === "client"),
+    staleTime: 1000 * 60 * 5, // 5 minutes
+  });
+  
+  // Default form values
+  const defaultValues: Partial<ProjectFormValues> = {
+    clientId: initialData?.clientId || undefined,
+    title: initialData?.title || "",
+    description: initialData?.description || "",
+    budgetMin: initialData?.budgetMin || null,
+    budgetMax: initialData?.budgetMax || null,
+    projectType: initialData?.projectType || null,
+    deadline: initialData?.deadline ? new Date(initialData.deadline) : null,
+    status: initialData?.status || "draft",
+  };
+  
+  // Initialize form
+  const form = useForm<ProjectFormValues>({
+    resolver: zodResolver(projectFormSchema),
+    defaultValues,
+  });
+  
+  // Create or update project mutation
+  const mutation = useMutation({
+    mutationFn: async (values: ProjectFormValues) => {
+      const url = initialData
+        ? `/api/admin/projects/${initialData.id}`
+        : "/api/admin/projects";
+      const method = initialData ? "PATCH" : "POST";
+      
+      const response = await apiRequest(method, url, values);
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/projects"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/stats"] });
+      
+      toast({
+        title: initialData ? "Project updated" : "Project created",
+        description: initialData
+          ? "The project has been updated successfully"
+          : "New project has been created successfully",
+      });
+      
+      if (onSuccess) onSuccess();
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to save project. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+  
+  // Form submission handler
+  function onSubmit(values: ProjectFormValues) {
+    mutation.mutate(values);
+  }
+  
+  return (
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+        <FormField
+          control={form.control}
+          name="clientId"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Client</FormLabel>
+              <Select
+                disabled={mutation.isPending}
+                onValueChange={field.onChange}
+                value={field.value?.toString()}
+              >
+                <FormControl>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select a client" />
+                  </SelectTrigger>
+                </FormControl>
+                <SelectContent>
+                  {clients?.map((client: any) => (
+                    <SelectItem key={client.id} value={client.id.toString()}>
+                      {client.name} ({client.email})
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        
+        <FormField
+          control={form.control}
+          name="title"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Project Title</FormLabel>
+              <FormControl>
+                <Input
+                  disabled={mutation.isPending}
+                  placeholder="Enter project title"
+                  {...field}
+                />
+              </FormControl>
+              <FormDescription>
+                A clear and descriptive title for the project
+              </FormDescription>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        
+        <FormField
+          control={form.control}
+          name="description"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Project Description</FormLabel>
+              <FormControl>
+                <Textarea
+                  disabled={mutation.isPending}
+                  placeholder="Enter project description"
+                  className="min-h-[100px]"
+                  {...field}
+                />
+              </FormControl>
+              <FormDescription>
+                Detailed description of the project requirements
+              </FormDescription>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <FormField
+            control={form.control}
+            name="budgetMin"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Minimum Budget</FormLabel>
+                <FormControl>
+                  <Input
+                    disabled={mutation.isPending}
+                    type="number"
+                    placeholder="Min budget (USD)"
+                    {...field}
+                    value={field.value === null ? "" : field.value}
+                    onChange={(e) => {
+                      const value = e.target.value === "" ? null : parseInt(e.target.value);
+                      field.onChange(value);
+                    }}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          
+          <FormField
+            control={form.control}
+            name="budgetMax"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Maximum Budget</FormLabel>
+                <FormControl>
+                  <Input
+                    disabled={mutation.isPending}
+                    type="number"
+                    placeholder="Max budget (USD)"
+                    {...field}
+                    value={field.value === null ? "" : field.value}
+                    onChange={(e) => {
+                      const value = e.target.value === "" ? null : parseInt(e.target.value);
+                      field.onChange(value);
+                    }}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </div>
+        
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <FormField
+            control={form.control}
+            name="projectType"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Project Type</FormLabel>
+                <Select
+                  disabled={mutation.isPending}
+                  onValueChange={field.onChange}
+                  value={field.value || ""}
+                >
+                  <FormControl>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select type" />
+                    </SelectTrigger>
+                  </FormControl>
+                  <SelectContent>
+                    <SelectItem value="">Not specified</SelectItem>
+                    <SelectItem value="Commercial">Commercial</SelectItem>
+                    <SelectItem value="Documentary">Documentary</SelectItem>
+                    <SelectItem value="Fashion">Fashion</SelectItem>
+                    <SelectItem value="Corporate">Corporate</SelectItem>
+                    <SelectItem value="Music Video">Music Video</SelectItem>
+                    <SelectItem value="Social Media">Social Media</SelectItem>
+                  </SelectContent>
+                </Select>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          
+          <FormField
+            control={form.control}
+            name="deadline"
+            render={({ field }) => (
+              <FormItem className="flex flex-col">
+                <FormLabel>Deadline</FormLabel>
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <FormControl>
+                      <Button
+                        variant={"outline"}
+                        className={`w-full pl-3 text-left font-normal ${
+                          !field.value ? "text-muted-foreground" : ""
+                        }`}
+                        disabled={mutation.isPending}
+                      >
+                        {field.value ? (
+                          format(field.value, "PPP")
+                        ) : (
+                          <span>Pick a date</span>
+                        )}
+                        <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                      </Button>
+                    </FormControl>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-auto p-0" align="start">
+                    <Calendar
+                      mode="single"
+                      selected={field.value || undefined}
+                      onSelect={field.onChange}
+                      disabled={(date) => date < new Date()}
+                      initialFocus
+                    />
+                  </PopoverContent>
+                </Popover>
+                <FormDescription>
+                  The deadline for project completion
+                </FormDescription>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </div>
+        
+        <FormField
+          control={form.control}
+          name="status"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Project Status</FormLabel>
+              <Select
+                disabled={mutation.isPending}
+                onValueChange={field.onChange}
+                value={field.value}
+              >
+                <FormControl>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select status" />
+                  </SelectTrigger>
+                </FormControl>
+                <SelectContent>
+                  <SelectItem value="draft">Draft</SelectItem>
+                  <SelectItem value="matching">Matching</SelectItem>
+                  <SelectItem value="shortlisting">Shortlisting</SelectItem>
+                  <SelectItem value="selection">Selection</SelectItem>
+                  <SelectItem value="completed">Completed</SelectItem>
+                  <SelectItem value="cancelled">Cancelled</SelectItem>
+                </SelectContent>
+              </Select>
+              <FormDescription>
+                Current status of the project
+              </FormDescription>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        
+        <div className="flex justify-end gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={onCancel}
+            disabled={mutation.isPending}
+          >
+            Cancel
+          </Button>
+          <Button type="submit" disabled={mutation.isPending}>
+            {mutation.isPending ? "Saving..." : initialData ? "Update Project" : "Create Project"}
+          </Button>
+        </div>
+      </form>
+    </Form>
+  );
+}

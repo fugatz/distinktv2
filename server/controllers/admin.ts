@@ -118,6 +118,134 @@ export async function getAllProjects(req: Request, res: Response) {
 }
 
 /**
+ * Get a project by ID
+ */
+export async function getProjectById(req: Request, res: Response) {
+  try {
+    const projectId = parseInt(req.params.id);
+    
+    if (isNaN(projectId)) {
+      return res.status(400).json({ message: "Invalid project ID" });
+    }
+    
+    // Check if project exists
+    const project = await storage.getProject(projectId);
+    if (!project) {
+      return res.status(404).json({ message: "Project not found" });
+    }
+    
+    return res.status(200).json(project);
+  } catch (error) {
+    console.error("Error fetching project:", error);
+    return res.status(500).json({ message: "Failed to fetch project" });
+  }
+}
+
+/**
+ * Create a new project
+ */
+export async function createProject(req: Request, res: Response) {
+  try {
+    const { clientId, title, description, budgetMin, budgetMax, projectType, deadline, status } = req.body;
+    
+    if (!clientId || !title || !description) {
+      return res.status(400).json({ message: "Client ID, title, and description are required" });
+    }
+    
+    // Check if client exists
+    const clientProfile = await storage.getClientProfile(clientId);
+    if (!clientProfile) {
+      return res.status(404).json({ message: "Client not found" });
+    }
+    
+    // Parse deadline if it's provided
+    let parsedDeadline = null;
+    if (deadline) {
+      parsedDeadline = new Date(deadline);
+      if (isNaN(parsedDeadline.getTime())) {
+        return res.status(400).json({ message: "Invalid deadline format" });
+      }
+    }
+    
+    // Create project
+    const project = await storage.createProject({
+      clientId,
+      title,
+      description,
+      budgetMin: budgetMin || null,
+      budgetMax: budgetMax || null,
+      projectType: projectType || null,
+      deadline: parsedDeadline,
+      status: status || "draft",
+    });
+    
+    return res.status(201).json(project);
+  } catch (error) {
+    console.error("Error creating project:", error);
+    return res.status(500).json({ message: "Failed to create project" });
+  }
+}
+
+/**
+ * Update a project by ID
+ */
+export async function updateProject(req: Request, res: Response) {
+  try {
+    const projectId = parseInt(req.params.id);
+    
+    if (isNaN(projectId)) {
+      return res.status(400).json({ message: "Invalid project ID" });
+    }
+    
+    // Check if project exists
+    const project = await storage.getProject(projectId);
+    if (!project) {
+      return res.status(404).json({ message: "Project not found" });
+    }
+    
+    const { clientId, title, description, budgetMin, budgetMax, projectType, deadline, status } = req.body;
+    
+    // Check if client exists if clientId is provided
+    if (clientId && clientId !== project.clientId) {
+      const clientProfile = await storage.getClientProfile(clientId);
+      if (!clientProfile) {
+        return res.status(404).json({ message: "Client not found" });
+      }
+    }
+    
+    // Parse deadline if it's provided
+    let parsedDeadline = project.deadline;
+    if (deadline !== undefined) {
+      if (deadline === null) {
+        parsedDeadline = null;
+      } else {
+        parsedDeadline = new Date(deadline);
+        if (isNaN(parsedDeadline.getTime())) {
+          return res.status(400).json({ message: "Invalid deadline format" });
+        }
+      }
+    }
+    
+    // Update project
+    const updatedProject = await storage.updateProject(projectId, {
+      clientId: clientId || project.clientId,
+      title: title || project.title,
+      description: description || project.description,
+      budgetMin: budgetMin !== undefined ? budgetMin : project.budgetMin,
+      budgetMax: budgetMax !== undefined ? budgetMax : project.budgetMax,
+      projectType: projectType !== undefined ? projectType : project.projectType,
+      deadline: parsedDeadline,
+      status: status || project.status,
+    });
+    
+    return res.status(200).json(updatedProject);
+  } catch (error) {
+    console.error("Error updating project:", error);
+    return res.status(500).json({ message: "Failed to update project" });
+  }
+}
+
+/**
  * Delete a project by ID
  */
 export async function deleteProject(req: Request, res: Response) {
