@@ -30,7 +30,7 @@ export const uploadDirectorPhoto = async (req: Request, res: Response) => {
     
     // Update the director profile with the new photo URL
     const updatedProfile = await storage.updateDirectorProfile(directorId, {
-      profileImageUrl: photoUrl
+      photoUrl: photoUrl
     });
     
     return res.status(200).json({ 
