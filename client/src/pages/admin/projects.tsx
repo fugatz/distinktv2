@@ -345,33 +345,37 @@ export default function AdminProjects() {
 
       {/* Add Project Dialog */}
       <Dialog open={addProjectDialogOpen} onOpenChange={setAddProjectDialogOpen}>
-        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto sm:max-h-[90vh]">
           <DialogHeader>
             <DialogTitle>Add New Project</DialogTitle>
             <DialogDescription>
               Create a new project on the platform.
             </DialogDescription>
           </DialogHeader>
-          <ProjectForm onCancel={closeAddDialog} onSuccess={closeAddDialog} />
+          <div className="overflow-y-auto pr-1 max-h-[calc(80vh-180px)] sm:max-h-[calc(90vh-180px)]">
+            <ProjectForm onCancel={closeAddDialog} onSuccess={closeAddDialog} />
+          </div>
         </DialogContent>
       </Dialog>
 
       {/* Edit Project Dialog */}
       <Dialog open={editProjectDialogOpen} onOpenChange={setEditProjectDialogOpen}>
-        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto sm:max-h-[90vh]">
           <DialogHeader>
             <DialogTitle>Edit Project</DialogTitle>
             <DialogDescription>
               Update project information.
             </DialogDescription>
           </DialogHeader>
-          {projectToEdit && (
-            <ProjectForm 
-              initialData={projectToEdit} 
-              onCancel={closeEditDialog} 
-              onSuccess={closeEditDialog} 
-            />
-          )}
+          <div className="overflow-y-auto pr-1 max-h-[calc(80vh-180px)] sm:max-h-[calc(90vh-180px)]">
+            {projectToEdit && (
+              <ProjectForm 
+                initialData={projectToEdit} 
+                onCancel={closeEditDialog} 
+                onSuccess={closeEditDialog} 
+              />
+            )}
+          </div>
         </DialogContent>
       </Dialog>
     </Layout>
