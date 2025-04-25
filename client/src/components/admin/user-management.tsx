@@ -280,24 +280,27 @@ export default function UserManagement() {
   const getFilteredUsers = () => {
     if (!users) return [];
 
-    return users.filter((user: User) => {
-      const matchesSearch = searchQuery === "" || 
-        user.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        user.email.toLowerCase().includes(searchQuery.toLowerCase());
+    return users
+      .filter((user: User) => {
+        const matchesSearch = searchQuery === "" || 
+          user.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          user.email.toLowerCase().includes(searchQuery.toLowerCase());
+          
+        const matchesRole = roleFilter === "all" || user.role === roleFilter;
         
-      const matchesRole = roleFilter === "all" || user.role === roleFilter;
-      
-      const matchesVerified = verifiedFilter === "any" || 
-        (verifiedFilter === "verified" && user.verified) ||
-        (verifiedFilter === "unverified" && !user.verified);
-      
-      const matchesTab = activeTab === "all" || 
-        (activeTab === "directors" && user.role === "director") ||
-        (activeTab === "clients" && user.role === "client") ||
-        (activeTab === "admins" && user.role === "admin");
-      
-      return matchesSearch && matchesRole && matchesVerified && matchesTab;
-    });
+        const matchesVerified = verifiedFilter === "any" || 
+          (verifiedFilter === "verified" && user.verified) ||
+          (verifiedFilter === "unverified" && !user.verified);
+        
+        const matchesTab = activeTab === "all" || 
+          (activeTab === "directors" && user.role === "director") ||
+          (activeTab === "clients" && user.role === "client") ||
+          (activeTab === "admins" && user.role === "admin");
+        
+        return matchesSearch && matchesRole && matchesVerified && matchesTab;
+      })
+      // Sort users by ID to ensure consistent ordering
+      .sort((a, b) => a.id - b.id);
   };
 
   const filteredUsers = getFilteredUsers();
