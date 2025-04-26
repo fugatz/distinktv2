@@ -952,6 +952,90 @@ class MemStorage implements IStorage {
     const activeStatuses: ProjectStatus[] = ["matching", "shortlisting", "selection", "in_progress"];
     return this.projectsList.filter(project => activeStatuses.includes(project.status)).length;
   }
+  
+  // Treatment methods
+  async getTreatmentsByShortlistId(shortlistId: number): Promise<Treatment[]> {
+    return this.treatments.filter(treatment => treatment.shortlistId === shortlistId);
+  }
+  
+  async createTreatment(treatmentData: InsertTreatment): Promise<Treatment> {
+    const id = this.nextTreatmentId++;
+    const createdAt = new Date();
+    
+    const treatment: Treatment = {
+      id,
+      createdAt,
+      ...treatmentData,
+    };
+    
+    this.treatments.push(treatment);
+    return treatment;
+  }
+  
+  async updateTreatment(id: number, treatmentData: Partial<Treatment>): Promise<Treatment> {
+    const treatmentIndex = this.treatments.findIndex(t => t.id === id);
+    
+    if (treatmentIndex === -1) {
+      throw new Error(`Treatment with id ${id} not found`);
+    }
+    
+    this.treatments[treatmentIndex] = {
+      ...this.treatments[treatmentIndex],
+      ...treatmentData,
+    };
+    
+    return this.treatments[treatmentIndex];
+  }
+  
+  // Director dashboard methods
+  async getDirectorShortlistProjects(directorProfileId: number): Promise<{
+    project: Project;
+    shortlist: Shortlist;
+    client: { id: number; name: string; companyName: string; profileImageUrl: string | null };
+    treatments: Treatment[];
+  }[]> {
+    // Get all shortlists for this director
+    const shortlists = this.shortlistsList.filter(s => s.directorId === directorProfileId);
+    
+    // Get all corresponding projects, client info, and treatments
+    const result = await Promise.all(
+      shortlists.map(async (shortlist) => {
+        const project = await this.getProject(shortlist.projectId);
+        
+        if (!project) {
+          throw new Error(`Project with id ${shortlist.projectId} not found`);
+        }
+        
+        const clientProfile = await this.getClientProfile(project.clientId);
+        
+        if (!clientProfile) {
+          throw new Error(`Client profile with id ${project.clientId} not found`);
+        }
+        
+        const user = await this.getUser(clientProfile.userId);
+        
+        if (!user) {
+          throw new Error(`User with id ${clientProfile.userId} not found`);
+        }
+        
+        const treatments = await this.getTreatmentsByShortlistId(shortlist.id);
+        
+        return {
+          project,
+          shortlist,
+          client: {
+            id: clientProfile.id,
+            name: user.name,
+            companyName: clientProfile.companyName,
+            profileImageUrl: user.profileImageUrl,
+          },
+          treatments,
+        };
+      })
+    );
+    
+    return result;
+  }
 }
 
 // Database Storage implementation using our Postgres database

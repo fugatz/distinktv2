@@ -10,6 +10,7 @@ import * as adminController from "./controllers/admin";
 import * as uploadsController from "./controllers/uploads";
 import * as contactController from "./controllers/contact";
 import * as messagingController from "./controllers/messaging";
+import * as directorDashboardController from "./controllers/director-dashboard";
 import { photoUpload } from "./services/uploads";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -112,6 +113,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Admin message moderation routes
   app.put("/api/admin/messages/:messageId/moderate", authController.requireAuth, authController.requireAdmin, messagingController.moderateMessage);
   app.get("/api/admin/conversations", authController.requireAuth, authController.requireAdmin, messagingController.getAllConversations);
+  
+  // Director dashboard routes
+  app.get("/api/director/projects", authController.requireAuth, directorDashboardController.getDirectorProjects);
+  app.get("/api/shortlist/:shortlistId/treatments", authController.requireAuth, directorDashboardController.getTreatments);
+  app.post("/api/treatments", authController.requireAuth, directorDashboardController.submitTreatment);
+  app.patch("/api/treatments/:id", authController.requireAuth, directorDashboardController.updateTreatment);
 
   const httpServer = createServer(app);
 
