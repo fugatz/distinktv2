@@ -1,0 +1,539 @@
+import { db } from "../db";
+import { eq, and } from "drizzle-orm";
+import { OpenAI } from "openai";
+import { 
+  directorProfiles, 
+  directorQuestionnaires,
+  directorCreativeStyles,
+  directorProjectPreferences,
+  directorWorkingStyles,
+  directorCareerFocus,
+  directorOpenEndedResponses,
+  directorTags,
+  tags,
+  projects,
+  projectTags
+} from "@shared/schema";
+
+// Initialize OpenAI client
+const openai = new OpenAI({
+  apiKey: process.env.OPENAI_API_KEY,
+});
+
+/**
+ * Director Questionnaire data structure matching the JSON format
+ * we designed for passing to OpenAI
+ */
+interface DirectorQuestionnaireData {
+  directorId: number;
+  profile: {
+    creativeStyle: {
+      visualStyles: string[];
+      influences: {
+        directors: string[];
+        influenceAspects: string[];
+      };
+    };
+    projectPreferences: {
+      projectTypeRankings: Record<string, number>;
+      projectTypesAvoid: string[];
+      productionScenarios: string[];
+    };
+    workingStyle: {
+      directingStyle: string;
+      nonProfessionalTalentApproach: string;
+      clientCollaboration: string;
+    };
+    careerFocus: {
+      developmentAreas: string[];
+      projectScalePreference: string;
+    };
+    openEndedResponses: {
+      directorMotivation: string;
+      commercialSuccessDefinition: string;
+      reelSelectionCriteria: string;
+      problemSolvingExample: string;
+      preferredBriefType: string;
+      visualStorytellingApproach: string;
+      uniqueDirectorialQuality: string;
+    };
+  };
+}
+
+/**
+ * Basic project data structure for matching
+ */
+interface ProjectData {
+  id: number;
+  title: string;
+  description: string;
+  brief: string | null;
+  creativeLinks: string[] | null;
+  budgetMin: number | null;
+  budgetMax: number | null;
+  projectType: string | null;
+  location: string | null;
+  buildRequired: boolean | null;
+  tags: string[];
+}
+
+/**
+ * Fetch complete questionnaire data for a director
+ */
+export async function getDirectorQuestionnaireData(directorId: number): Promise<DirectorQuestionnaireData | null> {
+  // First, check if the questionnaire exists
+  const [questionnaireRecord] = await db
+    .select()
+    .from(directorQuestionnaires)
+    .where(eq(directorQuestionnaires.directorId, directorId));
+
+  if (!questionnaireRecord) {
+    return null;
+  }
+
+  // Get creative style data
+  const [creativeStyle] = await db
+    .select()
+    .from(directorCreativeStyles)
+    .where(eq(directorCreativeStyles.id, questionnaireRecord.creativeStyleId!));
+
+  // Get project preferences data
+  const [projectPreferences] = await db
+    .select()
+    .from(directorProjectPreferences)
+    .where(eq(directorProjectPreferences.id, questionnaireRecord.projectPreferenceId!));
+
+  // Get working style data
+  const [workingStyle] = await db
+    .select()
+    .from(directorWorkingStyles)
+    .where(eq(directorWorkingStyles.id, questionnaireRecord.workingStyleId!));
+
+  // Get career focus data
+  const [careerFocus] = await db
+    .select()
+    .from(directorCareerFocus)
+    .where(eq(directorCareerFocus.id, questionnaireRecord.careerFocusId!));
+
+  // Get open-ended responses
+  const [openEndedResponses] = await db
+    .select()
+    .from(directorOpenEndedResponses)
+    .where(eq(directorOpenEndedResponses.id, questionnaireRecord.openEndedResponseId!));
+
+  if (!creativeStyle || !projectPreferences || !workingStyle || !careerFocus || !openEndedResponses) {
+    return null;
+  }
+
+  // Format the data in our JSON structure
+  return {
+    directorId,
+    profile: {
+      creativeStyle: {
+        visualStyles: creativeStyle.visualStyles,
+        influences: {
+          directors: creativeStyle.influencingDirectors,
+          influenceAspects: creativeStyle.influenceAspects,
+        },
+      },
+      projectPreferences: {
+        projectTypeRankings: projectPreferences.projectTypeRankings,
+        projectTypesAvoid: projectPreferences.projectTypesAvoid,
+        productionScenarios: projectPreferences.productionScenarios,
+      },
+      workingStyle: {
+        directingStyle: workingStyle.directingStyle,
+        nonProfessionalTalentApproach: workingStyle.talentApproach,
+        clientCollaboration: workingStyle.clientCollaboration,
+      },
+      careerFocus: {
+        developmentAreas: careerFocus.developmentAreas,
+        projectScalePreference: careerFocus.projectScalePreference,
+      },
+      openEndedResponses: {
+        directorMotivation: openEndedResponses.directorMotivation,
+        commercialSuccessDefinition: openEndedResponses.commercialSuccessDefinition,
+        reelSelectionCriteria: openEndedResponses.reelSelectionCriteria,
+        problemSolvingExample: openEndedResponses.problemSolvingExample,
+        preferredBriefType: openEndedResponses.preferredBriefType,
+        visualStorytellingApproach: openEndedResponses.visualStorytellingApproach,
+        uniqueDirectorialQuality: openEndedResponses.uniqueDirectorialQuality,
+      },
+    },
+  };
+}
+
+/**
+ * Get project data with tags for matching
+ */
+export async function getProjectData(projectId: number): Promise<ProjectData | null> {
+  // Get project details
+  const [project] = await db
+    .select()
+    .from(projects)
+    .where(eq(projects.id, projectId));
+
+  if (!project) {
+    return null;
+  }
+
+  // Get project tags
+  const projectTagsData = await db
+    .select({
+      tagName: tags.name,
+    })
+    .from(projectTags)
+    .innerJoin(tags, eq(projectTags.tagId, tags.id))
+    .where(eq(projectTags.projectId, projectId));
+
+  return {
+    id: project.id,
+    title: project.title,
+    description: project.description,
+    brief: project.brief,
+    creativeLinks: project.creativeLinks,
+    budgetMin: project.budgetMin,
+    budgetMax: project.budgetMax,
+    projectType: project.projectType,
+    location: project.location,
+    buildRequired: project.buildRequired,
+    tags: projectTagsData.map(tag => tag.tagName),
+  };
+}
+
+/**
+ * Get all available directors with their tags
+ */
+export async function getAllDirectorsWithTags() {
+  // Simplified version without aggregation - we'll handle the grouping in JS
+  const result = await db
+    .select({
+      id: directorProfiles.id,
+      userId: directorProfiles.userId,
+      tagId: tags.id,
+      tagName: tags.name,
+      tagType: tags.type,
+      tagCategory: tags.category,
+    })
+    .from(directorProfiles)
+    .leftJoin(directorTags, eq(directorProfiles.id, directorTags.directorId))
+    .leftJoin(tags, eq(directorTags.tagId, tags.id));
+    
+  // Group results by director
+  const directorsMap = new Map();
+  
+  for (const row of result) {
+    if (!directorsMap.has(row.id)) {
+      directorsMap.set(row.id, {
+        id: row.id,
+        userId: row.userId,
+        tags: [],
+      });
+    }
+    
+    // Only add tag if it exists
+    if (row.tagId) {
+      const director = directorsMap.get(row.id);
+      director.tags.push({
+        id: row.tagId,
+        name: row.tagName,
+        type: row.tagType,
+        category: row.tagCategory,
+      });
+    }
+  }
+  
+  return Array.from(directorsMap.values());
+}
+
+/**
+ * Traditional tag-based matching algorithm
+ * Calculates a match score based on overlapping tags
+ */
+export async function calculateTagMatchScore(projectId: number, directorId: number): Promise<number> {
+  // Get project tags
+  const projectTagsData = await db
+    .select({
+      tagId: projectTags.tagId,
+      tagName: tags.name,
+      tagCategory: tags.category,
+    })
+    .from(projectTags)
+    .innerJoin(tags, eq(projectTags.tagId, tags.id))
+    .where(eq(projectTags.projectId, projectId));
+
+  // Get director tags
+  const directorTagsData = await db
+    .select({
+      tagId: directorTags.tagId,
+      tagName: tags.name,
+      tagCategory: tags.category,
+    })
+    .from(directorTags)
+    .innerJoin(tags, eq(directorTags.tagId, tags.id))
+    .where(eq(directorTags.directorId, directorId));
+
+  // If either has no tags, return 0 match
+  if (projectTagsData.length === 0 || directorTagsData.length === 0) {
+    return 0;
+  }
+
+  // Calculate match score by category with weights
+  const categoryWeights = {
+    style: 3,
+    industry: 2,
+    experience: 2,
+    location: 1.5,
+    awards: 1,
+  };
+
+  let totalScore = 0;
+  let maxPossibleScore = 0;
+
+  // Group project tags by category
+  const projectTagsByCategory: Record<string, string[]> = {};
+  for (const tag of projectTagsData) {
+    if (!projectTagsByCategory[tag.tagCategory]) {
+      projectTagsByCategory[tag.tagCategory] = [];
+    }
+    projectTagsByCategory[tag.tagCategory].push(tag.tagName);
+  }
+
+  // Group director tags by category
+  const directorTagsByCategory: Record<string, string[]> = {};
+  for (const tag of directorTagsData) {
+    if (!directorTagsByCategory[tag.tagCategory]) {
+      directorTagsByCategory[tag.tagCategory] = [];
+    }
+    directorTagsByCategory[tag.tagCategory].push(tag.tagName);
+  }
+
+  // Calculate score by category
+  for (const category in projectTagsByCategory) {
+    const weight = categoryWeights[category as keyof typeof categoryWeights] || 1;
+    const projectTags = projectTagsByCategory[category];
+    const directorTags = directorTagsByCategory[category] || [];
+    
+    // Count matching tags
+    let matchingTags = 0;
+    for (const tag of projectTags) {
+      if (directorTags.includes(tag)) {
+        matchingTags++;
+      }
+    }
+    
+    // Calculate category score
+    const categoryMaxScore = projectTags.length * weight;
+    const categoryActualScore = matchingTags * weight;
+    
+    totalScore += categoryActualScore;
+    maxPossibleScore += categoryMaxScore;
+  }
+
+  // Calculate final percentage (0-100)
+  const matchPercentage = maxPossibleScore > 0 
+    ? Math.round((totalScore / maxPossibleScore) * 100) 
+    : 0;
+
+  return matchPercentage;
+}
+
+/**
+ * AI-powered semantic matching using OpenAI's API
+ */
+export async function calculateAIMatchScore(projectId: number, directorId: number): Promise<number> {
+  // Get project data
+  const projectData = await getProjectData(projectId);
+  if (!projectData) {
+    throw new Error(`Project with ID ${projectId} not found`);
+  }
+
+  // Get director questionnaire data
+  const directorData = await getDirectorQuestionnaireData(directorId);
+  if (!directorData) {
+    // Fall back to tag matching if questionnaire not available
+    return calculateTagMatchScore(projectId, directorId);
+  }
+
+  // Create a prompt for OpenAI
+  const prompt = `
+You are an expert in matching film directors with commercial projects based on their styles, preferences, and experience.
+
+Here is a project brief:
+Project Title: ${projectData.title}
+Project Description: ${projectData.description}
+Brief: ${projectData.brief || 'Not provided'}
+Project Type: ${projectData.projectType || 'Not specified'}
+Budget Range: ${projectData.budgetMin ? '$' + projectData.budgetMin.toLocaleString() : 'N/A'} - ${projectData.budgetMax ? '$' + projectData.budgetMax.toLocaleString() : 'N/A'}
+Location: ${projectData.location || 'Not specified'}
+Build Required: ${projectData.buildRequired ? 'Yes' : 'No'}
+Tags: ${projectData.tags.join(', ')}
+
+And here is information about a director:
+${JSON.stringify(directorData.profile, null, 2)}
+
+Based on this information, calculate a match score from 0-100 that represents how well this director matches the project needs.
+
+In your analysis, consider:
+1. How well the director's visual style aligns with the project requirements
+2. Whether the project type matches the director's preferences and rankings
+3. If the director's working style is appropriate for this specific project
+4. Whether the director's responses to open-ended questions suggest they would be successful with this project
+5. Any potential red flags or mismatches (e.g., the project falls into categories the director avoids)
+
+Provide your match score as a JSON object with this structure:
+{
+  "matchScore": [numeric score between 0-100],
+  "rationale": [explanation of the score],
+  "strengths": [array of matching strengths],
+  "weaknesses": [array of potential concerns]
+}
+`;
+
+  try {
+    // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
+    const response = await openai.chat.completions.create({
+      model: "gpt-4o",
+      messages: [
+        { role: "system", content: "You are an AI specializing in matching film directors to commercial projects. Always be objective and analytical." },
+        { role: "user", content: prompt }
+      ],
+      response_format: { type: "json_object" },
+      temperature: 0.2,
+    });
+
+    // Extract the JSON response
+    const content = response.choices[0].message.content;
+    if (!content) {
+      throw new Error("No content in response from OpenAI");
+    }
+
+    const matchResult = JSON.parse(content);
+    
+    // Return just the match score
+    return matchResult.matchScore;
+  } catch (error) {
+    console.error("Error with OpenAI API:", error);
+    // Fall back to tag matching if AI matching fails
+    return calculateTagMatchScore(projectId, directorId);
+  }
+}
+
+/**
+ * Get detailed AI match analysis with explanation
+ */
+export async function getDetailedAIMatchAnalysis(projectId: number, directorId: number) {
+  // Get project data
+  const projectData = await getProjectData(projectId);
+  if (!projectData) {
+    throw new Error(`Project with ID ${projectId} not found`);
+  }
+
+  // Get director questionnaire data
+  const directorData = await getDirectorQuestionnaireData(directorId);
+  if (!directorData) {
+    throw new Error(`Director questionnaire data not found for director ID ${directorId}`);
+  }
+
+  // Create a prompt for OpenAI
+  const prompt = `
+You are an expert in matching film directors with commercial projects based on their styles, preferences, and experience.
+
+Here is a project brief:
+Project Title: ${projectData.title}
+Project Description: ${projectData.description}
+Brief: ${projectData.brief || 'Not provided'}
+Project Type: ${projectData.projectType || 'Not specified'}
+Budget Range: ${projectData.budgetMin ? '$' + projectData.budgetMin.toLocaleString() : 'N/A'} - ${projectData.budgetMax ? '$' + projectData.budgetMax.toLocaleString() : 'N/A'}
+Location: ${projectData.location || 'Not specified'}
+Build Required: ${projectData.buildRequired ? 'Yes' : 'No'}
+Tags: ${projectData.tags.join(', ')}
+
+And here is information about a director:
+${JSON.stringify(directorData.profile, null, 2)}
+
+Analyze in detail how well this director matches this project. Provide a thorough analysis with the following structure:
+
+1. Overall match score (0-100)
+2. Key strengths - why this director would be good for the project
+3. Potential concerns - areas where there might not be alignment
+4. Specific project elements that align with the director's questionnaire responses
+5. Summary of fit
+
+Return your analysis as a JSON object with the following structure:
+{
+  "matchScore": [numeric score between 0-100],
+  "summary": [1-2 sentence overall assessment],
+  "strengths": [array of 3-5 key strengths],
+  "concerns": [array of 0-3 potential concerns],
+  "alignmentDetails": {
+    "creativeStyle": [assessment of creative style match],
+    "projectType": [assessment of project type match],
+    "workingStyle": [assessment of working style match],
+    "expertise": [assessment of expertise match]
+  },
+  "detailedRationale": [paragraph explaining the match in detail]
+}
+`;
+
+  try {
+    // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
+    const response = await openai.chat.completions.create({
+      model: "gpt-4o",
+      messages: [
+        { role: "system", content: "You are an AI specializing in matching film directors to commercial projects. Provide detailed, nuanced analysis." },
+        { role: "user", content: prompt }
+      ],
+      response_format: { type: "json_object" },
+      temperature: 0.3,
+    });
+
+    // Extract the JSON response
+    const content = response.choices[0].message.content;
+    if (!content) {
+      throw new Error("No content in response from OpenAI");
+    }
+
+    return JSON.parse(content);
+  } catch (error) {
+    console.error("Error with OpenAI API:", error);
+    throw new Error("Failed to generate AI match analysis");
+  }
+}
+
+/**
+ * Find the best director matches for a project
+ */
+export async function findBestDirectorMatches(projectId: number, limit: number = 10) {
+  // Get all available directors
+  const availableDirectors = await getAllDirectorsWithTags();
+  
+  // Calculate match scores for each director
+  const matchResults = await Promise.all(
+    availableDirectors.map(async (director) => {
+      try {
+        // Try AI matching first, fall back to tag matching
+        const matchScore = await calculateAIMatchScore(projectId, director.id);
+        
+        return {
+          directorId: director.id,
+          userId: director.userId,
+          matchScore,
+        };
+      } catch (error) {
+        console.error(`Error matching director ${director.id}:`, error);
+        // If anything fails, return a zero score
+        return {
+          directorId: director.id,
+          userId: director.userId,
+          matchScore: 0,
+        };
+      }
+    })
+  );
+  
+  // Sort by match score (descending) and return top matches
+  return matchResults
+    .sort((a, b) => b.matchScore - a.matchScore)
+    .slice(0, limit);
+}

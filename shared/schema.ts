@@ -427,3 +427,239 @@ export const insertProjectMetricsSchema = createInsertSchema(projectMetrics).pic
 
 export type InsertProjectMetrics = z.infer<typeof insertProjectMetricsSchema>;
 export type ProjectMetrics = typeof projectMetrics.$inferSelect;
+
+// Director Questionnaire Tables
+
+// Creative style and influences
+export const visualStyleOptions = [
+  "Cinematic/filmic",
+  "Documentary/observational",
+  "Highly stylized/design-focused",
+  "Naturalistic/authentic",
+  "Experimental/avant-garde",
+  "Comedy/humorous",
+  "Emotionally driven",
+  "Narrative-focused",
+  "VFX/technically innovative",
+  "Minimalist/simple"
+] as const;
+export type VisualStyle = typeof visualStyleOptions[number];
+
+export const influenceAspectOptions = [
+  "Visual composition",
+  "Storytelling approach",
+  "Working with actors",
+  "Editing style",
+  "Use of music/sound",
+  "Production design",
+  "Technical innovation",
+  "Conceptual thinking"
+] as const;
+export type InfluenceAspect = typeof influenceAspectOptions[number];
+
+export const directorCreativeStyles = pgTable("director_creative_styles", {
+  id: serial("id").primaryKey(),
+  directorId: integer("director_id").notNull().references(() => directorProfiles.id),
+  visualStyles: jsonb("visual_styles").$type<VisualStyle[]>().notNull(),
+  influencingDirectors: jsonb("influencing_directors").$type<string[]>().notNull(),
+  influenceAspects: jsonb("influence_aspects").$type<InfluenceAspect[]>().notNull(),
+});
+
+export const insertDirectorCreativeStyleSchema = createInsertSchema(directorCreativeStyles).pick({
+  directorId: true,
+  visualStyles: true,
+  influencingDirectors: true,
+  influenceAspects: true,
+});
+
+export type InsertDirectorCreativeStyle = z.infer<typeof insertDirectorCreativeStyleSchema>;
+export type DirectorCreativeStyle = typeof directorCreativeStyles.$inferSelect;
+
+// Project preferences
+export const projectTypeOptions = [
+  "Character-driven narratives",
+  "Visually striking/design-focused",
+  "Documentary/interview-based",
+  "Comedy/humorous",
+  "Product demonstration",
+  "Celebrity/talent-focused"
+] as const;
+export type ProjectType = typeof projectTypeOptions[number];
+
+export const projectAvoidanceOptions = [
+  "Those with unrealistic timelines",
+  "Those with insufficient budget for the concept",
+  "Those requiring capabilities outside my expertise",
+  "Those with creative direction I disagree with",
+  "Those for brands/products I don't support",
+  "Those that feel too similar to work I've already done"
+] as const;
+export type ProjectAvoidance = typeof projectAvoidanceOptions[number];
+
+export const productionScenarioOptions = [
+  "Large crew productions",
+  "Small, nimble team setups",
+  "Studio-controlled environments",
+  "Location shooting with natural elements",
+  "Working with professional actors",
+  "Working with non-actors/real people",
+  "Technical/VFX-heavy productions",
+  "Spontaneous/reactive shooting situations"
+] as const;
+export type ProductionScenario = typeof productionScenarioOptions[number];
+
+export const directorProjectPreferences = pgTable("director_project_preferences", {
+  id: serial("id").primaryKey(),
+  directorId: integer("director_id").notNull().references(() => directorProfiles.id),
+  projectTypeRankings: jsonb("project_type_rankings").$type<Record<ProjectType, number>>().notNull(),
+  projectTypesAvoid: jsonb("project_types_avoid").$type<ProjectAvoidance[]>().notNull(),
+  productionScenarios: jsonb("production_scenarios").$type<ProductionScenario[]>().notNull(),
+});
+
+export const insertDirectorProjectPreferenceSchema = createInsertSchema(directorProjectPreferences).pick({
+  directorId: true,
+  projectTypeRankings: true,
+  projectTypesAvoid: true,
+  productionScenarios: true,
+});
+
+export type InsertDirectorProjectPreference = z.infer<typeof insertDirectorProjectPreferenceSchema>;
+export type DirectorProjectPreference = typeof directorProjectPreferences.$inferSelect;
+
+// Working style
+export const directingStyleOptions = [
+  "Highly preparatory - extensive storyboarding and planning",
+  "Balanced - planned but open to organic discoveries",
+  "Improvisational - minimal pre-planning, discover on set",
+  "Collaborative - heavily involve crew and talent in creative decisions",
+  "Visionary - strong predetermined vision I execute precisely"
+] as const;
+export type DirectingStyle = typeof directingStyleOptions[number];
+
+export const talentApproachOptions = [
+  "I prefer avoiding non-professionals when possible",
+  "I use careful casting and minimal dialogue",
+  "I spend extensive time making them comfortable",
+  "I create controlled environments for authentic moments",
+  "I thrive capturing authentic moments with real people"
+] as const;
+export type TalentApproach = typeof talentApproachOptions[number];
+
+export const clientCollaborationOptions = [
+  "I prefer clear boundaries - they define goals, I execute creative",
+  "I invite deep collaboration throughout the process",
+  "I present options and guide them to the best solution",
+  "I educate clients and manage expectations actively",
+  "I adapt my approach based on the client's experience"
+] as const;
+export type ClientCollaboration = typeof clientCollaborationOptions[number];
+
+export const directorWorkingStyles = pgTable("director_working_styles", {
+  id: serial("id").primaryKey(),
+  directorId: integer("director_id").notNull().references(() => directorProfiles.id),
+  directingStyle: text("directing_style").$type<DirectingStyle>().notNull(),
+  talentApproach: text("talent_approach").$type<TalentApproach>().notNull(),
+  clientCollaboration: text("client_collaboration").$type<ClientCollaboration>().notNull(),
+});
+
+export const insertDirectorWorkingStyleSchema = createInsertSchema(directorWorkingStyles).pick({
+  directorId: true,
+  directingStyle: true,
+  talentApproach: true,
+  clientCollaboration: true,
+});
+
+export type InsertDirectorWorkingStyle = z.infer<typeof insertDirectorWorkingStyleSchema>;
+export type DirectorWorkingStyle = typeof directorWorkingStyles.$inferSelect;
+
+// Career Focus
+export const careerFocusOptions = [
+  "Expanding into new commercial genres",
+  "Refining my unique visual style",
+  "Building relationships with higher-tier agencies/brands",
+  "Incorporating new technology/techniques",
+  "Improving storytelling capabilities",
+  "Expanding into longer-form content"
+] as const;
+export type CareerFocus = typeof careerFocusOptions[number];
+
+export const projectScaleOptions = [
+  "Social media/digital content (smaller budgets, faster turnaround)",
+  "Mid-range commercials (moderate budgets, standard production)",
+  "High-end commercials (larger budgets, extensive production)",
+  "Any scale - I adjust my approach to the project needs"
+] as const;
+export type ProjectScale = typeof projectScaleOptions[number];
+
+export const directorCareerFocus = pgTable("director_career_focus", {
+  id: serial("id").primaryKey(),
+  directorId: integer("director_id").notNull().references(() => directorProfiles.id),
+  developmentAreas: jsonb("development_areas").$type<CareerFocus[]>().notNull(),
+  projectScalePreference: text("project_scale_preference").$type<ProjectScale>().notNull(),
+});
+
+export const insertDirectorCareerFocusSchema = createInsertSchema(directorCareerFocus).pick({
+  directorId: true,
+  developmentAreas: true,
+  projectScalePreference: true,
+});
+
+export type InsertDirectorCareerFocus = z.infer<typeof insertDirectorCareerFocusSchema>;
+export type DirectorCareerFocus = typeof directorCareerFocus.$inferSelect;
+
+// Open-ended responses
+export const directorOpenEndedResponses = pgTable("director_open_ended_responses", {
+  id: serial("id").primaryKey(),
+  directorId: integer("director_id").notNull().references(() => directorProfiles.id),
+  directorMotivation: text("director_motivation").notNull(),
+  commercialSuccessDefinition: text("commercial_success_definition").notNull(),
+  reelSelectionCriteria: text("reel_selection_criteria").notNull(),
+  problemSolvingExample: text("problem_solving_example").notNull(),
+  preferredBriefType: text("preferred_brief_type").notNull(),
+  visualStorytellingApproach: text("visual_storytelling_approach").notNull(),
+  uniqueDirectorialQuality: text("unique_directorial_quality").notNull(),
+});
+
+export const insertDirectorOpenEndedResponseSchema = createInsertSchema(directorOpenEndedResponses).pick({
+  directorId: true,
+  directorMotivation: true,
+  commercialSuccessDefinition: true,
+  reelSelectionCriteria: true,
+  problemSolvingExample: true,
+  preferredBriefType: true,
+  visualStorytellingApproach: true,
+  uniqueDirectorialQuality: true,
+});
+
+export type InsertDirectorOpenEndedResponse = z.infer<typeof insertDirectorOpenEndedResponseSchema>;
+export type DirectorOpenEndedResponse = typeof directorOpenEndedResponses.$inferSelect;
+
+// Main questionnaire table linking all responses
+export const directorQuestionnaires = pgTable("director_questionnaires", {
+  id: serial("id").primaryKey(),
+  directorId: integer("director_id").notNull().references(() => directorProfiles.id),
+  creativeStyleId: integer("creative_style_id").references(() => directorCreativeStyles.id),
+  projectPreferenceId: integer("project_preference_id").references(() => directorProjectPreferences.id),
+  workingStyleId: integer("working_style_id").references(() => directorWorkingStyles.id),
+  careerFocusId: integer("career_focus_id").references(() => directorCareerFocus.id),
+  openEndedResponseId: integer("open_ended_response_id").references(() => directorOpenEndedResponses.id),
+  completedAt: timestamp("completed_at"),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  completionPercentage: integer("completion_percentage").default(0),
+  embeddings: jsonb("embeddings"), // Store the vector embeddings from OpenAI
+});
+
+export const insertDirectorQuestionnaireSchema = createInsertSchema(directorQuestionnaires).pick({
+  directorId: true,
+  creativeStyleId: true,
+  projectPreferenceId: true,
+  workingStyleId: true,
+  careerFocusId: true,
+  openEndedResponseId: true,
+  completedAt: true,
+  completionPercentage: true,
+  embeddings: true,
+});
+
+export type InsertDirectorQuestionnaire = z.infer<typeof insertDirectorQuestionnaireSchema>;
+export type DirectorQuestionnaire = typeof directorQuestionnaires.$inferSelect;

@@ -72,11 +72,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.delete("/api/projects/:projectId/tags", authController.requireAuth, tagsController.removeProjectTags);
 
   // AI Matching routes
-  app.get("/api/projects/:projectId/matches", authController.requireAuth, aiMatchingController.findMatchesForProject);
-  app.get("/api/projects/:projectId/directors/:directorId/match-details", authController.requireAuth, aiMatchingController.getMatchDetails);
-  app.get("/api/directors/:directorId/recommendations", authController.requireAuth, aiMatchingController.getProfileRecommendations);
-  app.get("/api/projects/:projectId/suggestions", authController.requireAuth, aiMatchingController.getProjectSuggestions);
-  app.post("/api/projects/:projectId/generate-shortlist", authController.requireAuth, aiMatchingController.generateShortlist);
+  app.get("/api/projects/:projectId/top-matches", authController.requireAuth, aiMatchingController.findTopMatches);
+  app.get("/api/projects/:projectId/directors/:directorId/match-score", authController.requireAuth, aiMatchingController.calculateMatchScore);
+  app.get("/api/projects/:projectId/directors/:directorId/match-analysis", authController.requireAuth, aiMatchingController.getMatchAnalysis);
+  app.post("/api/projects/:projectId/generate-shortlist", authController.requireAuth, authController.requireAdmin, aiMatchingController.generateShortlist);
   
   // Contact form route
   app.post("/api/contact", contactController.handleContactForm);
