@@ -11,6 +11,7 @@ export const ROUTES = {
   DIRECTOR_PROFILE: (id: string | number) => `/directors/${id}`,
   HOW_IT_WORKS: '/how-it-works',
   SERVICES: '/services',
+  CONTACT: '/contact',
   
   // Admin routes
   ADMIN: '/admin',
@@ -31,6 +32,7 @@ export const API_ROUTES = {
   PROJECT: (id: string | number) => `${API_BASE_URL}/projects/${id}`,
   SHORTLIST: (projectId: string | number) => `${API_BASE_URL}/projects/${projectId}/shortlist`,
   TAGS: `${API_BASE_URL}/tags`,
+  CONTACT: `${API_BASE_URL}/contact`,
   
   // Admin endpoints
   ADMIN_USERS: `${API_BASE_URL}/admin/users`,

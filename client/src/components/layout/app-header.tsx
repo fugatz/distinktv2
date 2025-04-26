@@ -58,6 +58,7 @@ export function AppHeader() {
               {user && <NavLink href={ROUTES.DASHBOARD}>Projects</NavLink>}
               {user && user.role === "admin" && <NavLink href={ROUTES.ADMIN}>Admin</NavLink>}
               <NavLink href={ROUTES.HOW_IT_WORKS}>How It Works</NavLink>
+              <NavLink href={ROUTES.CONTACT}>Contact</NavLink>
             </nav>
           </div>
           
@@ -125,6 +126,9 @@ export function AppHeader() {
                       )}
                       <MobileNavLink href={ROUTES.HOW_IT_WORKS}>
                         How It Works
+                      </MobileNavLink>
+                      <MobileNavLink href={ROUTES.CONTACT}>
+                        Contact
                       </MobileNavLink>
                     </div>
                   </div>

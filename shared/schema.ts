@@ -2,6 +2,17 @@ import { pgTable, text, serial, integer, boolean, jsonb, timestamp, real } from 
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
+// Contact form schema (not stored in database)
+export const contactFormSchema = z.object({
+  name: z.string().min(2, { message: "Name must be at least 2 characters." }),
+  email: z.string().email({ message: "Please enter a valid email address." }),
+  subject: z.string().min(5, { message: "Subject must be at least 5 characters." }),
+  message: z.string().min(10, { message: "Message must be at least 10 characters." }),
+  recaptchaToken: z.string().min(1, { message: "Please complete the reCAPTCHA verification." }),
+});
+
+export type ContactFormData = z.infer<typeof contactFormSchema>;
+
 // User types and roles
 export const userRoles = ["director", "client", "admin"] as const;
 export type UserRole = typeof userRoles[number];
