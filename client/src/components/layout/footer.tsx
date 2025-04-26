@@ -1,5 +1,4 @@
 import { Link } from "wouter";
-import { Facebook, Instagram, Twitter, Linkedin } from "lucide-react";
 
 export function Footer() {
   return (
@@ -42,27 +41,7 @@ export function Footer() {
             </Link>
           </div>
         </nav>
-        <div className="mt-8 flex justify-center space-x-6">
-          <a href="#" className="text-gray-400 hover:text-gray-500">
-            <span className="sr-only">Facebook</span>
-            <Facebook className="h-6 w-6" />
-          </a>
 
-          <a href="#" className="text-gray-400 hover:text-gray-500">
-            <span className="sr-only">Instagram</span>
-            <Instagram className="h-6 w-6" />
-          </a>
-
-          <a href="#" className="text-gray-400 hover:text-gray-500">
-            <span className="sr-only">Twitter</span>
-            <Twitter className="h-6 w-6" />
-          </a>
-
-          <a href="#" className="text-gray-400 hover:text-gray-500">
-            <span className="sr-only">LinkedIn</span>
-            <Linkedin className="h-6 w-6" />
-          </a>
-        </div>
         <p className="mt-8 text-center text-base text-gray-400">
           &copy; {new Date().getFullYear()} Distinkt.co, Inc. All rights reserved.
         </p>

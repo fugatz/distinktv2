@@ -192,15 +192,7 @@ export default function Home() {
                 Get started
               </Button>
             </div>
-            <div className="ml-3 inline-flex rounded-md shadow">
-              <Button 
-                variant="outline"
-                onClick={() => navigate(ROUTES.DIRECTORS)}
-                className="text-white border-white hover:bg-white hover:text-primary"
-              >
-                Discover Directors
-              </Button>
-            </div>
+
           </div>
         </div>
       </div>
