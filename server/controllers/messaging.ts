@@ -34,9 +34,10 @@ export const sendMessage = async (req: Request, res: Response) => {
 // Get messages for current user
 export const getMyMessages = async (req: Request, res: Response) => {
   try {
-    const userId = req.user?.id;
+    // Get user from session instead of req.user
+    const userId = req.session.userId;
     if (!userId) {
-      return res.status(401).json({ message: "User not authenticated" });
+      return res.status(401).json({ message: "Authentication required" });
     }
     
     const messages = await storage.getMessages(userId);
@@ -50,9 +51,10 @@ export const getMyMessages = async (req: Request, res: Response) => {
 // Get conversation between two users
 export const getConversation = async (req: Request, res: Response) => {
   try {
-    const userId = req.user?.id;
+    // Get user from session instead of req.user
+    const userId = req.session.userId;
     if (!userId) {
-      return res.status(401).json({ message: "User not authenticated" });
+      return res.status(401).json({ message: "Authentication required" });
     }
     
     const otherUserId = parseInt(req.params.userId);
@@ -69,9 +71,10 @@ export const getConversation = async (req: Request, res: Response) => {
 // Mark message as read
 export const markMessageAsRead = async (req: Request, res: Response) => {
   try {
-    const userId = req.user?.id;
+    // Get user from session instead of req.user
+    const userId = req.session.userId;
     if (!userId) {
-      return res.status(401).json({ message: "User not authenticated" });
+      return res.status(401).json({ message: "Authentication required" });
     }
     
     const messageId = parseInt(req.params.messageId);
@@ -101,9 +104,10 @@ export const markMessageAsRead = async (req: Request, res: Response) => {
 // Flag message (admin or recipient can flag)
 export const flagMessage = async (req: Request, res: Response) => {
   try {
-    const userId = req.user?.id;
+    // Get user from session instead of req.user
+    const userId = req.session.userId;
     if (!userId) {
-      return res.status(401).json({ message: "User not authenticated" });
+      return res.status(401).json({ message: "Authentication required" });
     }
     
     const messageId = parseInt(req.params.messageId);
@@ -117,8 +121,11 @@ export const flagMessage = async (req: Request, res: Response) => {
       return res.status(404).json({ message: "Message not found or you don't have access" });
     }
     
+    // Get user role from storage
+    const user = await storage.getUser(userId);
+    
     // Only the recipient or an admin can flag a message
-    if (message.toUserId !== userId && req.user?.role !== "admin") {
+    if (message.toUserId !== userId && user?.role !== "admin") {
       return res.status(403).json({ message: "Permission denied" });
     }
     
@@ -133,7 +140,16 @@ export const flagMessage = async (req: Request, res: Response) => {
 // Moderate message (admin only)
 export const moderateMessage = async (req: Request, res: Response) => {
   try {
-    if (req.user?.role !== "admin") {
+    // Get user from session instead of req.user
+    const userId = req.session.userId;
+    if (!userId) {
+      return res.status(401).json({ message: "Authentication required" });
+    }
+    
+    // Get user role from storage
+    const user = await storage.getUser(userId);
+    
+    if (!user || user.role !== "admin") {
       return res.status(403).json({ message: "Admin access required" });
     }
     
