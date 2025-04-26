@@ -1,5 +1,15 @@
 import { Request, Response } from "express";
 import { storage } from "../storage";
+import { scrypt, randomBytes, timingSafeEqual } from "crypto";
+import { promisify } from "util";
+
+const scryptAsync = promisify(scrypt);
+
+async function hashPassword(password: string) {
+  const salt = randomBytes(16).toString("hex");
+  const buf = (await scryptAsync(password, salt, 64)) as Buffer;
+  return `${buf.toString("hex")}.${salt}`;
+}
 
 export async function getAllUsers(req: Request, res: Response) {
   try {
@@ -40,10 +50,13 @@ export async function createUser(req: Request, res: Response) {
       return res.status(400).json({ message: "Email already in use" });
     }
     
+    // Hash the password
+    const hashedPassword = await hashPassword(password);
+    
     // Create the user
     const user = await storage.createUser({
       email,
-      password,
+      password: hashedPassword,
       name,
       role: role || "client",
       status: "active",
@@ -69,7 +82,13 @@ export async function updateUser(req: Request, res: Response) {
       return res.status(404).json({ message: "User not found" });
     }
     
-    const updatedUser = await storage.updateUser(id, req.body);
+    // If password is being updated, hash it
+    const updateData = { ...req.body };
+    if (updateData.password) {
+      updateData.password = await hashPassword(updateData.password);
+    }
+    
+    const updatedUser = await storage.updateUser(id, updateData);
     res.json(updatedUser);
   } catch (error) {
     console.error("Error updating user:", error);
