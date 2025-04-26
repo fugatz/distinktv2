@@ -2027,6 +2027,188 @@ export class DBStorage implements IStorage {
     
     return result;
   }
+
+  // Director questionnaire methods
+  async getDirectorQuestionnaire(directorId: number): Promise<DirectorQuestionnaire | undefined> {
+    const result = await db.select().from(directorQuestionnaires).where(eq(directorQuestionnaires.directorId, directorId));
+    return result[0];
+  }
+  
+  async getDirectorCreativeStyle(directorId: number): Promise<DirectorCreativeStyle | undefined> {
+    const result = await db.select().from(directorCreativeStyles).where(eq(directorCreativeStyles.directorId, directorId));
+    return result[0];
+  }
+  
+  async getDirectorProjectPreference(directorId: number): Promise<DirectorProjectPreference | undefined> {
+    const result = await db.select().from(directorProjectPreferences).where(eq(directorProjectPreferences.directorId, directorId));
+    return result[0];
+  }
+  
+  async getDirectorWorkingStyle(directorId: number): Promise<DirectorWorkingStyle | undefined> {
+    const result = await db.select().from(directorWorkingStyles).where(eq(directorWorkingStyles.directorId, directorId));
+    return result[0];
+  }
+  
+  async getDirectorCareerFocus(directorId: number): Promise<DirectorCareerFocus | undefined> {
+    const result = await db.select().from(directorCareerFocus).where(eq(directorCareerFocus.directorId, directorId));
+    return result[0];
+  }
+  
+  async getDirectorOpenEndedResponses(directorId: number): Promise<DirectorOpenEndedResponse | undefined> {
+    const result = await db.select().from(directorOpenEndedResponses).where(eq(directorOpenEndedResponses.directorId, directorId));
+    return result[0];
+  }
+  
+  // Create methods
+  async createDirectorCreativeStyle(data: InsertDirectorCreativeStyle): Promise<DirectorCreativeStyle> {
+    const result = await db.insert(directorCreativeStyles).values(data).returning();
+    return result[0];
+  }
+  
+  async createDirectorProjectPreference(data: InsertDirectorProjectPreference): Promise<DirectorProjectPreference> {
+    const result = await db.insert(directorProjectPreferences).values(data).returning();
+    return result[0];
+  }
+  
+  async createDirectorWorkingStyle(data: InsertDirectorWorkingStyle): Promise<DirectorWorkingStyle> {
+    const result = await db.insert(directorWorkingStyles).values(data).returning();
+    return result[0];
+  }
+  
+  async createDirectorCareerFocus(data: InsertDirectorCareerFocus): Promise<DirectorCareerFocus> {
+    const result = await db.insert(directorCareerFocus).values(data).returning();
+    return result[0];
+  }
+  
+  async createDirectorOpenEndedResponses(data: InsertDirectorOpenEndedResponse): Promise<DirectorOpenEndedResponse> {
+    const result = await db.insert(directorOpenEndedResponses).values(data).returning();
+    return result[0];
+  }
+  
+  async createDirectorQuestionnaire(data: InsertDirectorQuestionnaire): Promise<DirectorQuestionnaire> {
+    const result = await db.insert(directorQuestionnaires).values(data).returning();
+    return result[0];
+  }
+  
+  // Update methods
+  async updateDirectorCreativeStyle(id: number, data: Partial<DirectorCreativeStyle>): Promise<DirectorCreativeStyle> {
+    const result = await db
+      .update(directorCreativeStyles)
+      .set(data)
+      .where(eq(directorCreativeStyles.id, id))
+      .returning();
+    
+    if (!result[0]) {
+      throw new Error(`DirectorCreativeStyle with id ${id} not found`);
+    }
+    
+    return result[0];
+  }
+  
+  async updateDirectorProjectPreference(id: number, data: Partial<DirectorProjectPreference>): Promise<DirectorProjectPreference> {
+    const result = await db
+      .update(directorProjectPreferences)
+      .set(data)
+      .where(eq(directorProjectPreferences.id, id))
+      .returning();
+    
+    if (!result[0]) {
+      throw new Error(`DirectorProjectPreference with id ${id} not found`);
+    }
+    
+    return result[0];
+  }
+  
+  async updateDirectorWorkingStyle(id: number, data: Partial<DirectorWorkingStyle>): Promise<DirectorWorkingStyle> {
+    const result = await db
+      .update(directorWorkingStyles)
+      .set(data)
+      .where(eq(directorWorkingStyles.id, id))
+      .returning();
+    
+    if (!result[0]) {
+      throw new Error(`DirectorWorkingStyle with id ${id} not found`);
+    }
+    
+    return result[0];
+  }
+  
+  async updateDirectorCareerFocus(id: number, data: Partial<DirectorCareerFocus>): Promise<DirectorCareerFocus> {
+    const result = await db
+      .update(directorCareerFocus)
+      .set(data)
+      .where(eq(directorCareerFocus.id, id))
+      .returning();
+    
+    if (!result[0]) {
+      throw new Error(`DirectorCareerFocus with id ${id} not found`);
+    }
+    
+    return result[0];
+  }
+  
+  async updateDirectorOpenEndedResponses(id: number, data: Partial<DirectorOpenEndedResponse>): Promise<DirectorOpenEndedResponse> {
+    const result = await db
+      .update(directorOpenEndedResponses)
+      .set(data)
+      .where(eq(directorOpenEndedResponses.id, id))
+      .returning();
+    
+    if (!result[0]) {
+      throw new Error(`DirectorOpenEndedResponse with id ${id} not found`);
+    }
+    
+    return result[0];
+  }
+  
+  async updateDirectorQuestionnaire(id: number, data: Partial<DirectorQuestionnaire>): Promise<DirectorQuestionnaire> {
+    const result = await db
+      .update(directorQuestionnaires)
+      .set(data)
+      .where(eq(directorQuestionnaires.id, id))
+      .returning();
+    
+    if (!result[0]) {
+      throw new Error(`DirectorQuestionnaire with id ${id} not found`);
+    }
+    
+    return result[0];
+  }
+  
+  // Method to get all questionnaire data for a director in one call
+  async getCompleteQuestionnaireData(directorId: number): Promise<{
+    questionnaire: DirectorQuestionnaire | null;
+    creativeStyle: DirectorCreativeStyle | null;
+    projectPreference: DirectorProjectPreference | null;
+    workingStyle: DirectorWorkingStyle | null;
+    careerFocus: DirectorCareerFocus | null;
+    openEndedResponses: DirectorOpenEndedResponse | null;
+  }> {
+    const [
+      questionnaire,
+      creativeStyle,
+      projectPreference,
+      workingStyle,
+      careerFocus,
+      openEndedResponses
+    ] = await Promise.all([
+      this.getDirectorQuestionnaire(directorId).then(result => result || null),
+      this.getDirectorCreativeStyle(directorId).then(result => result || null),
+      this.getDirectorProjectPreference(directorId).then(result => result || null),
+      this.getDirectorWorkingStyle(directorId).then(result => result || null),
+      this.getDirectorCareerFocus(directorId).then(result => result || null),
+      this.getDirectorOpenEndedResponses(directorId).then(result => result || null)
+    ]);
+    
+    return {
+      questionnaire,
+      creativeStyle,
+      projectPreference,
+      workingStyle,
+      careerFocus,
+      openEndedResponses
+    };
+  }
 }
 
 // Initialize with DB storage
