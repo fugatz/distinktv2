@@ -41,6 +41,11 @@ export default function AdminDashboard() {
     queryKey: ["/api/admin/stats"],
     staleTime: 1000 * 60 * 5, // 5 minutes
   });
+  
+  // Fetch tags data
+  const { data: tagsData } = useQuery({
+    queryKey: ["/api/tags"],
+  });
 
   // Create stat cards data
   const getStatCards = () => {
@@ -54,16 +59,40 @@ export default function AdminDashboard() {
     ];
   };
 
-  // Transform project status data for chart - returning placeholder data for now
-  const getProjectStatusData = () => {
-    // For now, we'll return an empty array as we don't have project status data structured this way
-    return [];
+  // Transform tag type data for chart
+  const getTagTypeData = () => {
+    if (!tagsData) return [];
+    
+    // Count tags by type
+    const typeCount = tagsData.reduce((acc: Record<string, number>, tag: any) => {
+      const type = tag.type.charAt(0).toUpperCase() + tag.type.slice(1);
+      acc[type] = (acc[type] || 0) + 1;
+      return acc;
+    }, {});
+    
+    // Convert to chart format
+    return Object.entries(typeCount).map(([name, value]) => ({
+      name,
+      value: value as number
+    }));
   };
 
-  // Transform tag category data for chart - returning placeholder data for now
+  // Transform tag category data for chart
   const getTagCategoryData = () => {
-    // For now, we'll return an empty array as we don't have tag category data structured this way
-    return [];
+    if (!tagsData) return [];
+    
+    // Count tags by category
+    const categoryCount = tagsData.reduce((acc: Record<string, number>, tag: any) => {
+      const category = tag.category.charAt(0).toUpperCase() + tag.category.slice(1);
+      acc[category] = (acc[category] || 0) + 1;
+      return acc;
+    }, {});
+    
+    // Convert to chart format
+    return Object.entries(categoryCount).map(([name, value]) => ({
+      name,
+      value: value as number
+    }));
   };
 
   // Loading state
@@ -125,15 +154,15 @@ export default function AdminDashboard() {
         <div className="grid gap-4 md:grid-cols-2">
           <Card className="col-span-1">
             <CardHeader>
-              <CardTitle>Project Status</CardTitle>
+              <CardTitle>Tag Types</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="h-[300px]">
-                {getProjectStatusData().length > 0 ? (
+                {getTagTypeData().length > 0 ? (
                   <ResponsiveContainer width="100%" height="100%">
                     <PieChart>
                       <Pie
-                        data={getProjectStatusData()}
+                        data={getTagTypeData()}
                         cx="50%"
                         cy="50%"
                         labelLine={false}
@@ -142,7 +171,7 @@ export default function AdminDashboard() {
                         fill="#8884d8"
                         dataKey="value"
                       >
-                        {getProjectStatusData().map((entry, index) => (
+                        {getTagTypeData().map((entry, index) => (
                           <Cell
                             key={`cell-${index}`}
                             fill={COLORS[index % COLORS.length]}
@@ -155,7 +184,7 @@ export default function AdminDashboard() {
                   </ResponsiveContainer>
                 ) : (
                   <div className="flex items-center justify-center h-full">
-                    <p className="text-muted-foreground">No project data available</p>
+                    <p className="text-muted-foreground">No tag type data available</p>
                   </div>
                 )}
               </div>
