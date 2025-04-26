@@ -1,370 +1,316 @@
 import { Request, Response } from "express";
 import { storage } from "../storage";
-import { insertDirectorProfileSchema, insertTagSchema } from "@shared/schema";
-import { z, ZodError } from "zod";
-import { fromZodError } from "zod-validation-error";
+import { eq } from "drizzle-orm";
+import { insertDirectorProfileSchema } from "@shared/schema";
 
-// Get all directors with filtering
 export async function getDirectors(req: Request, res: Response) {
   try {
-    // Parse query parameters for filtering
     const page = parseInt(req.query.page as string) || 1;
-    const limit = parseInt(req.query.limit as string) || 9;
-    const style = req.query.style ? (Array.isArray(req.query.style) ? req.query.style : [req.query.style]) : [];
-    const industry = req.query.industry ? (Array.isArray(req.query.industry) ? req.query.industry : [req.query.industry]) : [];
-    const experience = req.query.experience as string || "any";
-    const budgetMin = parseInt(req.query.budgetMin as string) || 0;
-    const budgetMax = req.query.budgetMax ? parseInt(req.query.budgetMax as string) : null;
+    const limit = parseInt(req.query.limit as string) || 10;
+    const style = req.query.style as string[] || [];
+    const industry = req.query.industry as string[] || [];
+    const experience = req.query.experience as string;
+    const budgetMin = req.query.budgetMin ? parseInt(req.query.budgetMin as string) : undefined;
+    const budgetMax = req.query.budgetMax ? parseInt(req.query.budgetMax as string) : undefined;
     
-    // Get directors
     const result = await storage.getDirectors({
       page,
       limit,
-      style: style as string[],
-      industry: industry as string[],
+      style,
+      industry,
       experience,
       budgetMin,
-      budgetMax,
+      budgetMax
     });
     
-    // Calculate match scores based on filter criteria
-    const directors = result.directors.map(director => {
-      return {
-        ...director,
-        // Simple mock match score based on tag matching
-        // In a real implementation, this would use more sophisticated algorithms
-        matchScore: Math.random() * 0.3 + 0.7, // Random score between 0.7 and 1.0
-      };
-    });
-    
-    return res.status(200).json({
-      directors,
-      totalPages: result.totalPages,
-      currentPage: page,
-    });
+    return res.json(result);
   } catch (error) {
-    console.error("Error getting directors:", error);
-    return res.status(500).json({ message: "Failed to get directors" });
+    console.error('Error fetching directors:', error);
+    return res.status(500).json({ message: 'An error occurred while fetching directors' });
   }
 }
 
-// Get a single director by ID
 export async function getDirectorById(req: Request, res: Response) {
   try {
-    const directorId = parseInt(req.params.id);
+    const id = parseInt(req.params.id);
     
-    if (isNaN(directorId)) {
-      return res.status(400).json({ message: "Invalid director ID" });
+    if (isNaN(id)) {
+      return res.status(400).json({ message: 'Invalid director ID' });
     }
     
-    const director = await storage.getDirectorProfile(directorId);
+    const director = await storage.getDirectorProfile(id);
+    
     if (!director) {
-      return res.status(404).json({ message: "Director not found" });
+      return res.status(404).json({ message: 'Director not found' });
     }
     
-    // Get director's user profile for name, etc.
+    // Get the user data to include name
     const user = await storage.getUser(director.userId);
+    
     if (!user) {
-      return res.status(404).json({ message: "Director user not found" });
+      return res.status(404).json({ message: 'User not found' });
     }
     
-    // Get director's tags
-    const tags = await storage.getDirectorTags(directorId);
+    // Get tags for this director
+    const tags = await storage.getDirectorTags(id);
     
-    // Get director's portfolio
-    const portfolio = await storage.getDirectorPortfolio(directorId);
+    // Get portfolio items
+    const portfolio = await storage.getDirectorPortfolio(id);
     
-    // Mock data for clients and awards
-    // In a real implementation, this would come from the database
-    const clients = ["Nike", "Apple", "Coca-Cola", "Samsung", "Adidas"];
-    const awards = [
-      { name: "Cannes Lions Award", year: 2022 },
-      { name: "D&AD Pencil", year: 2021 },
-      { name: "One Show Award", year: 2020 }
-    ];
-    
-    // Combine all data
-    const directorProfile = {
-      id: director.id,
+    return res.json({
+      ...director,
       name: user.name,
-      bio: director.bio || "",
-      location: director.location || "",
-      website: director.website,
-      profileImageUrl: user.profileImageUrl,
-      availableForWork: director.availableForWork,
-      experienceLevel: director.experienceLevel || "Established",
+      email: user.email,
       tags,
-      reelUrl: director.reelUrl,
-      reelThumbnail: "https://images.unsplash.com/photo-1536240478700-b869070f9279?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80",
       portfolio,
-      clients,
-      awards,
-    };
-    
-    return res.status(200).json(directorProfile);
+    });
   } catch (error) {
-    console.error("Error getting director:", error);
-    return res.status(500).json({ message: "Failed to get director" });
+    console.error('Error fetching director:', error);
+    return res.status(500).json({ message: 'An error occurred while fetching director data' });
   }
 }
 
-// Create a director profile
 export async function createDirector(req: Request, res: Response) {
   try {
-    const userId = req.session.userId!; // Already checked in requireAuth middleware
+    // Make sure the user is not already a director
+    const existingDirector = await storage.getDirectorProfileByUserId(req.user!.id);
     
-    // Check if user already has a director profile
-    const existingProfile = await storage.getDirectorProfileByUserId(userId);
-    if (existingProfile) {
-      return res.status(400).json({ message: "Director profile already exists for this user" });
+    if (existingDirector) {
+      return res.status(400).json({ message: 'You already have a director profile' });
     }
     
-    // Validate director profile data
-    const profileData = insertDirectorProfileSchema.parse({
+    // Validate the request body
+    const validatedData = insertDirectorProfileSchema.parse({
       ...req.body,
-      userId,
+      userId: req.user!.id,
     });
     
-    // Create director profile
-    const profile = await storage.createDirectorProfile(profileData);
+    const director = await storage.createDirectorProfile(validatedData);
     
-    return res.status(201).json(profile);
+    return res.status(201).json(director);
   } catch (error) {
-    if (error instanceof ZodError) {
-      const validationError = fromZodError(error);
-      return res.status(400).json({ message: validationError.message });
+    console.error('Error creating director:', error);
+    if (error.name === 'ZodError') {
+      return res.status(400).json({ message: 'Invalid director data', errors: error.errors });
     }
-    console.error("Error creating director:", error);
-    return res.status(500).json({ message: "Failed to create director profile" });
+    return res.status(500).json({ message: 'An error occurred while creating director profile' });
   }
 }
 
-// Update a director profile
 export async function updateDirector(req: Request, res: Response) {
   try {
-    const userId = req.session.userId!;
-    const directorId = parseInt(req.params.id);
+    const id = parseInt(req.params.id);
     
-    if (isNaN(directorId)) {
-      return res.status(400).json({ message: "Invalid director ID" });
+    if (isNaN(id)) {
+      return res.status(400).json({ message: 'Invalid director ID' });
     }
     
-    // Get existing profile
-    const profile = await storage.getDirectorProfile(directorId);
-    if (!profile) {
-      return res.status(404).json({ message: "Director profile not found" });
+    // Get the director profile to check ownership
+    const director = await storage.getDirectorProfile(id);
+    
+    if (!director) {
+      return res.status(404).json({ message: 'Director not found' });
     }
     
-    // Check if the profile belongs to the user
-    if (profile.userId !== userId) {
-      // Check if the user is an admin
-      const user = await storage.getUser(userId);
-      if (!user || user.role !== "admin") {
-        return res.status(403).json({ message: "Not authorized to update this profile" });
-      }
+    // Check if the current user is the owner of this profile or an admin
+    if (director.userId !== req.user!.id && req.user!.role !== 'admin') {
+      return res.status(403).json({ message: 'Unauthorized' });
     }
     
-    // Update profile
-    const updatedProfile = await storage.updateDirectorProfile(directorId, req.body);
+    // Update the director profile
+    const updatedDirector = await storage.updateDirectorProfile(id, req.body);
     
-    return res.status(200).json(updatedProfile);
+    return res.json(updatedDirector);
   } catch (error) {
-    console.error("Error updating director:", error);
-    return res.status(500).json({ message: "Failed to update director profile" });
+    console.error('Error updating director:', error);
+    return res.status(500).json({ message: 'An error occurred while updating director profile' });
   }
 }
 
-// Update a director's photo
 export async function updateDirectorPhoto(req: Request, res: Response) {
   try {
-    const userId = req.session.userId!;
-    const directorId = parseInt(req.params.id);
+    const id = parseInt(req.params.id);
     
-    if (isNaN(directorId)) {
-      return res.status(400).json({ message: "Invalid director ID" });
+    if (isNaN(id)) {
+      return res.status(400).json({ message: 'Invalid director ID' });
     }
     
-    // Validate photo URL data
-    const photoSchema = z.object({
-      photoUrl: z.string().url("Invalid photo URL").or(z.string().length(0))
-    });
+    // Get the director profile to check ownership
+    const director = await storage.getDirectorProfile(id);
     
-    const { photoUrl } = photoSchema.parse(req.body);
-    
-    // Get existing profile
-    const profile = await storage.getDirectorProfile(directorId);
-    if (!profile) {
-      return res.status(404).json({ message: "Director profile not found" });
+    if (!director) {
+      return res.status(404).json({ message: 'Director not found' });
     }
     
-    // Check if the profile belongs to the user
-    if (profile.userId !== userId) {
-      // Check if the user is an admin
-      const user = await storage.getUser(userId);
-      if (!user || user.role !== "admin") {
-        return res.status(403).json({ message: "Not authorized to update this profile photo" });
-      }
+    // Check if the current user is the owner of this profile or an admin
+    if (director.userId !== req.user!.id && req.user!.role !== 'admin') {
+      return res.status(403).json({ message: 'Unauthorized' });
     }
     
-    // Update profile photo
-    const updatedProfile = await storage.updateDirectorProfile(directorId, { photoUrl });
+    // Update the director photo
+    const { photoUrl } = req.body;
     
-    // Also update the user record with the same photo URL for consistency
-    if (profile.userId) {
-      await storage.updateUser(profile.userId, {
-        profileImageUrl: photoUrl
-      });
+    if (!photoUrl) {
+      return res.status(400).json({ message: 'Photo URL is required' });
     }
     
-    return res.status(200).json({ 
-      id: updatedProfile.id,
-      photoUrl: updatedProfile.photoUrl 
-    });
+    const updatedDirector = await storage.updateDirectorProfile(id, { photoUrl });
+    
+    return res.json(updatedDirector);
   } catch (error) {
-    if (error instanceof ZodError) {
-      const validationError = fromZodError(error);
-      return res.status(400).json({ message: validationError.message });
-    }
-    console.error("Error updating director photo:", error);
-    return res.status(500).json({ message: "Failed to update director photo" });
+    console.error('Error updating director photo:', error);
+    return res.status(500).json({ message: 'An error occurred while updating director photo' });
   }
 }
 
-// Add portfolio item to director
 export async function addPortfolioItem(req: Request, res: Response) {
   try {
-    const userId = req.session.userId!;
     const directorId = parseInt(req.params.id);
     
     if (isNaN(directorId)) {
-      return res.status(400).json({ message: "Invalid director ID" });
+      return res.status(400).json({ message: 'Invalid director ID' });
     }
     
-    // Check if the profile belongs to the user
-    const profile = await storage.getDirectorProfile(directorId);
-    if (!profile) {
-      return res.status(404).json({ message: "Director profile not found" });
+    // Get the director profile to check ownership
+    const director = await storage.getDirectorProfile(directorId);
+    
+    if (!director) {
+      return res.status(404).json({ message: 'Director not found' });
     }
     
-    if (profile.userId !== userId) {
-      return res.status(403).json({ message: "Not authorized to add portfolio items to this profile" });
+    // Check if the current user is the owner of this profile or an admin
+    if (director.userId !== req.user!.id && req.user!.role !== 'admin') {
+      return res.status(403).json({ message: 'Unauthorized' });
     }
     
-    // Validate portfolio item data
-    const portfolioSchema = z.object({
-      title: z.string().min(1, "Title is required"),
-      description: z.string().optional(),
-      thumbnailUrl: z.string().min(1, "Thumbnail URL is required"),
-      videoUrl: z.string().optional(),
-      clientName: z.string().optional(),
-      year: z.number().optional(),
-    });
+    // Add the portfolio item
+    const portfolioItem = await storage.addDirectorPortfolioItem(directorId, req.body);
     
-    const itemData = portfolioSchema.parse(req.body);
-    
-    // Add portfolio item
-    const item = await storage.addDirectorPortfolioItem(directorId, itemData);
-    
-    return res.status(201).json(item);
+    return res.status(201).json(portfolioItem);
   } catch (error) {
-    if (error instanceof ZodError) {
-      const validationError = fromZodError(error);
-      return res.status(400).json({ message: validationError.message });
-    }
-    console.error("Error adding portfolio item:", error);
-    return res.status(500).json({ message: "Failed to add portfolio item" });
+    console.error('Error adding portfolio item:', error);
+    return res.status(500).json({ message: 'An error occurred while adding portfolio item' });
   }
 }
 
-// Remove portfolio item from director
 export async function removePortfolioItem(req: Request, res: Response) {
   try {
-    const userId = req.session.userId!;
     const directorId = parseInt(req.params.id);
     const itemId = parseInt(req.params.itemId);
     
     if (isNaN(directorId) || isNaN(itemId)) {
-      return res.status(400).json({ message: "Invalid ID parameter" });
+      return res.status(400).json({ message: 'Invalid IDs' });
     }
     
-    // Check if the profile belongs to the user
-    const profile = await storage.getDirectorProfile(directorId);
-    if (!profile) {
-      return res.status(404).json({ message: "Director profile not found" });
+    // Get the director profile to check ownership
+    const director = await storage.getDirectorProfile(directorId);
+    
+    if (!director) {
+      return res.status(404).json({ message: 'Director not found' });
     }
     
-    if (profile.userId !== userId) {
-      // Check if the user is an admin
-      const user = await storage.getUser(userId);
-      if (!user || user.role !== "admin") {
-        return res.status(403).json({ message: "Not authorized to remove portfolio items from this profile" });
-      }
+    // Check if the current user is the owner of this profile or an admin
+    if (director.userId !== req.user!.id && req.user!.role !== 'admin') {
+      return res.status(403).json({ message: 'Unauthorized' });
     }
     
-    // Check if the item exists
-    const item = await storage.getPortfolioItem(itemId);
-    if (!item || item.directorId !== directorId) {
-      return res.status(404).json({ message: "Portfolio item not found" });
+    // Get the portfolio item to make sure it belongs to this director
+    const portfolioItem = await storage.getPortfolioItem(itemId);
+    
+    if (!portfolioItem) {
+      return res.status(404).json({ message: 'Portfolio item not found' });
     }
     
-    // Remove portfolio item
+    if (portfolioItem.directorId !== directorId) {
+      return res.status(403).json({ message: 'This portfolio item does not belong to the specified director' });
+    }
+    
+    // Remove the portfolio item
     await storage.removeDirectorPortfolioItem(itemId);
     
-    return res.status(200).json({ message: "Portfolio item removed successfully" });
+    return res.status(204).send();
   } catch (error) {
-    console.error("Error removing portfolio item:", error);
-    return res.status(500).json({ message: "Failed to remove portfolio item" });
+    console.error('Error removing portfolio item:', error);
+    return res.status(500).json({ message: 'An error occurred while removing portfolio item' });
   }
 }
 
-// Get all tags
-export async function getTags(req: Request, res: Response) {
-  try {
-    const tags = await storage.getTags();
-    return res.status(200).json(tags);
-  } catch (error) {
-    console.error("Error getting tags:", error);
-    return res.status(500).json({ message: "Failed to get tags" });
-  }
-}
-
-// Create a new tag (admin only)
-export async function createTag(req: Request, res: Response) {
-  try {
-    // Validate tag data
-    const tagData = insertTagSchema.parse(req.body);
-    
-    // Create tag
-    const tag = await storage.createTag(tagData);
-    
-    return res.status(201).json(tag);
-  } catch (error) {
-    if (error instanceof ZodError) {
-      const validationError = fromZodError(error);
-      return res.status(400).json({ message: validationError.message });
-    }
-    console.error("Error creating tag:", error);
-    return res.status(500).json({ message: "Failed to create tag" });
-  }
-}
-
-// Get director profile by user ID
 export async function getDirectorProfileByUserId(req: Request, res: Response) {
   try {
     const userId = parseInt(req.params.userId);
     
     if (isNaN(userId)) {
-      return res.status(400).json({ message: "Invalid user ID" });
+      return res.status(400).json({ message: 'Invalid user ID' });
     }
     
-    const profile = await storage.getDirectorProfileByUserId(userId);
-    if (!profile) {
+    const directorProfile = await storage.getDirectorProfileByUserId(userId);
+    
+    if (!directorProfile) {
+      return res.status(404).json({ message: 'Director profile not found' });
+    }
+    
+    return res.json(directorProfile);
+  } catch (error) {
+    console.error('Error fetching director profile by user ID:', error);
+    return res.status(500).json({ message: 'An error occurred while fetching director profile' });
+  }
+}
+
+export async function acceptDirectorAgreement(req: Request, res: Response) {
+  try {
+    const directorId = parseInt(req.params.id);
+    
+    if (isNaN(directorId)) {
+      return res.status(400).json({ message: "Invalid director ID" });
+    }
+    
+    // Get the director profile
+    const director = await storage.getDirectorProfile(directorId);
+    
+    if (!director) {
       return res.status(404).json({ message: "Director profile not found" });
     }
     
-    return res.status(200).json(profile);
+    // Verify that the requesting user is the owner of this director profile
+    if (req.user?.id !== director.userId) {
+      return res.status(403).json({ message: "Unauthorized" });
+    }
+    
+    // Update the director profile to mark the agreement as accepted
+    const updatedDirector = await storage.updateDirectorProfile(directorId, {
+      agreementAccepted: true,
+      agreementAcceptedDate: new Date(),
+    });
+    
+    return res.status(200).json(updatedDirector);
   } catch (error) {
-    console.error("Error getting director profile by user ID:", error);
-    return res.status(500).json({ message: "Failed to get director profile" });
+    console.error("Error accepting director agreement:", error);
+    return res.status(500).json({ message: "An error occurred while accepting the agreement" });
+  }
+}
+
+export async function getDirectorAgreementStatus(req: Request, res: Response) {
+  try {
+    const directorId = parseInt(req.params.id);
+    
+    if (isNaN(directorId)) {
+      return res.status(400).json({ message: "Invalid director ID" });
+    }
+    
+    // Get the director profile
+    const director = await storage.getDirectorProfile(directorId);
+    
+    if (!director) {
+      return res.status(404).json({ message: "Director profile not found" });
+    }
+    
+    // Return the agreement status
+    return res.status(200).json({
+      agreementAccepted: director.agreementAccepted,
+      agreementAcceptedDate: director.agreementAcceptedDate,
+    });
+  } catch (error) {
+    console.error("Error getting director agreement status:", error);
+    return res.status(500).json({ message: "An error occurred while fetching agreement status" });
   }
 }

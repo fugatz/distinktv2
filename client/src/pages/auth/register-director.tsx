@@ -33,9 +33,8 @@ const directorRegisterSchema = z.object({
   agreeToTerms: z.boolean().refine(value => value === true, {
     message: "You must agree to the terms of service",
   }),
-  agreeToDirectorAgreement: z.boolean().refine(value => value === true, {
-    message: "You must agree to the director agreement",
-  }),
+  // Director agreement is no longer mandatory at registration, but we still track it
+  agreeToDirectorAgreement: z.boolean().default(false),
 }).refine((data) => data.password === data.confirmPassword, {
   message: "Passwords do not match",
   path: ["confirmPassword"],
@@ -125,14 +124,8 @@ export default function DirectorRegistration() {
       return;
     }
     
-    if (!data.agreeToDirectorAgreement) {
-      toast({
-        title: "Director Agreement Required",
-        description: "You must agree to the director agreement to continue.",
-        variant: "destructive",
-      });
-      return;
-    }
+    // The Director Agreement is no longer required for initial registration
+    // but it will be required before directors can be marketed/matched
 
     try {
       setIsLoading(true);
@@ -517,9 +510,13 @@ export default function DirectorRegistration() {
                             />
                           </FormControl>
                           <div className="space-y-1 leading-none">
-                            <FormLabel>Accept Director Agreement</FormLabel>
+                            <FormLabel>Director Agreement</FormLabel>
                             <p className="text-sm text-gray-500">
                               I agree to Distinkt.co's <Link href={ROUTES.DIRECTOR_AGREEMENT} target="_blank" className="text-primary hover:underline">Director Agreement</Link>
+                              <span className="block text-amber-600 mt-1">
+                                <InfoIcon className="h-4 w-4 inline mr-1" />
+                                Optional now, but required before your profile can be marketed to clients
+                              </span>
                             </p>
                           </div>
                         </FormItem>

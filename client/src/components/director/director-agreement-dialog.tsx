@@ -1,0 +1,324 @@
+import { useState } from "react";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogFooter,
+  DialogClose,
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { useAuth } from "@/hooks/use-auth";
+import { useToast } from "@/hooks/use-toast";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Loader2, Printer, FileText, Check } from "lucide-react";
+import { apiRequest } from "@/lib/queryClient";
+
+export interface DirectorAgreementDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onAgreementAccepted?: () => void;
+  directorId: number;
+}
+
+export function DirectorAgreementDialog({ 
+  open, 
+  onOpenChange, 
+  onAgreementAccepted,
+  directorId 
+}: DirectorAgreementDialogProps) {
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Fetch agreement status
+  const { 
+    data: agreementStatus,
+    isLoading: isStatusLoading 
+  } = useQuery({
+    queryKey: ['/api/directors', directorId, 'agreement-status'],
+    queryFn: async () => {
+      const res = await apiRequest("GET", `/api/directors/${directorId}/agreement-status`);
+      return await res.json();
+    },
+    enabled: open && !!directorId,
+  });
+  
+  // Mutation to accept agreement
+  const acceptAgreement = useMutation({
+    mutationFn: async () => {
+      const res = await apiRequest("PATCH", `/api/directors/${directorId}/accept-agreement`);
+      return await res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/directors', directorId, 'agreement-status'] });
+      toast({
+        title: "Agreement Accepted",
+        description: "Thank you for accepting the Director Agreement.",
+      });
+      if (onAgreementAccepted) {
+        onAgreementAccepted();
+      }
+      setIsSubmitting(false);
+      onOpenChange(false);
+    },
+    onError: (error) => {
+      console.error("Error accepting agreement:", error);
+      toast({
+        title: "Error",
+        description: "There was an error accepting the agreement. Please try again.",
+        variant: "destructive",
+      });
+      setIsSubmitting(false);
+    }
+  });
+
+  const handleAcceptAgreement = () => {
+    setIsSubmitting(true);
+    acceptAgreement.mutate();
+  };
+
+  const handlePrintAgreement = () => {
+    // Create a printable version of the agreement
+    const printWindow = window.open('', '_blank');
+    if (printWindow) {
+      const documentContent = document.getElementById('agreement-content')?.innerHTML;
+      
+      printWindow.document.write(`
+        <!DOCTYPE html>
+        <html>
+          <head>
+            <title>Distinkt.co Director Agreement</title>
+            <style>
+              body {
+                font-family: Arial, sans-serif;
+                line-height: 1.6;
+                color: #333;
+                padding: 20px;
+              }
+              h1 {
+                text-align: center;
+                margin-bottom: 30px;
+              }
+              .content {
+                max-width: 800px;
+                margin: 0 auto;
+              }
+              @media print {
+                .no-print {
+                  display: none;
+                }
+              }
+            </style>
+          </head>
+          <body>
+            <div class="content">
+              <h1>Distinkt.co Director Agreement</h1>
+              <div>${documentContent}</div>
+              <div class="no-print" style="text-align: center; margin-top: 30px;">
+                <button onclick="window.print()">Print Agreement</button>
+              </div>
+            </div>
+          </body>
+        </html>
+      `);
+      
+      printWindow.document.close();
+    }
+  };
+  
+  const handleDownloadAgreement = () => {
+    // Create a downloadable PDF-like document
+    const element = document.createElement('a');
+    const agreementText = document.getElementById('agreement-content')?.innerText;
+    
+    if (agreementText) {
+      const file = new Blob([agreementText], {type: 'text/plain'});
+      element.href = URL.createObjectURL(file);
+      element.download = 'distinkt-director-agreement.txt';
+      document.body.appendChild(element);
+      element.click();
+      document.body.removeChild(element);
+    }
+  };
+
+  if (isStatusLoading) {
+    return (
+      <Dialog open={open} onOpenChange={onOpenChange}>
+        <DialogContent className="sm:max-w-[750px]">
+          <div className="flex justify-center items-center py-12">
+            <Loader2 className="h-8 w-8 animate-spin text-primary" />
+          </div>
+        </DialogContent>
+      </Dialog>
+    );
+  }
+
+  // If the agreement is already accepted, show a confirmation
+  if (agreementStatus?.agreementAccepted) {
+    return (
+      <Dialog open={open} onOpenChange={onOpenChange}>
+        <DialogContent className="sm:max-w-[750px]">
+          <DialogHeader>
+            <DialogTitle>Agreement Already Accepted</DialogTitle>
+            <DialogDescription>
+              You have already accepted the Director Agreement on {new Date(agreementStatus.agreementAcceptedDate).toLocaleDateString()}.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex flex-col items-center justify-center py-8">
+            <div className="rounded-full bg-green-100 p-3 mb-4">
+              <Check className="h-8 w-8 text-green-600" />
+            </div>
+            <p className="text-center text-gray-600">
+              Your profile is ready to be matched with clients.
+            </p>
+          </div>
+          <DialogFooter>
+            <div className="flex justify-between w-full">
+              <div>
+                <Button variant="outline" size="sm" className="mr-2" onClick={handlePrintAgreement}>
+                  <Printer className="h-4 w-4 mr-2" />
+                  Print
+                </Button>
+                <Button variant="outline" size="sm" onClick={handleDownloadAgreement}>
+                  <FileText className="h-4 w-4 mr-2" />
+                  Download
+                </Button>
+              </div>
+              <DialogClose asChild>
+                <Button>Close</Button>
+              </DialogClose>
+            </div>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    );
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-[750px]">
+        <DialogHeader>
+          <DialogTitle>Distinkt.co Director Agreement</DialogTitle>
+          <DialogDescription>
+            Please read the following agreement carefully before accepting. This agreement outlines the terms and conditions for directors on the Distinkt.co platform.
+          </DialogDescription>
+        </DialogHeader>
+        
+        <ScrollArea className="h-[400px] rounded-md border p-4">
+          <div id="agreement-content">
+            <h3 className="text-lg font-bold mb-4 text-center">DIRECTOR AGREEMENT</h3>
+            <p className="mb-4">This Director Agreement (the "Agreement") is entered into between Distinkt.co ("Distinkt") and the Director ("you" or "Director") who registers for the Distinkt.co platform.</p>
+
+            <h4 className="font-bold mt-6 mb-2">1. Services</h4>
+            <p className="mb-4">Director agrees to provide commercial directing services to clients ("Clients") matched through the Distinkt.co platform, according to the specific project requirements and agreed-upon terms for each engagement.</p>
+
+            <h4 className="font-bold mt-6 mb-2">2. Platform Participation</h4>
+            <p className="mb-4">By registering as a Director on Distinkt.co, you agree to:</p>
+            <ul className="list-disc pl-6 mb-4">
+              <li>Maintain an accurate and up-to-date profile on the platform</li>
+              <li>Respond to project inquiries and communications in a timely manner</li>
+              <li>Provide high-quality services consistent with the skills, experience, and portfolio presented on your profile</li>
+              <li>Comply with all platform policies, terms of service, and applicable laws and regulations</li>
+            </ul>
+
+            <h4 className="font-bold mt-6 mb-2">3. Compensation</h4>
+            <p className="mb-4">
+              3.1 Director's compensation for services rendered will be negotiated directly with Clients for each project.
+            </p>
+            <p className="mb-4">
+              3.2 Distinkt.co charges a platform fee of 15% of the total project budget, which will be transparently communicated during the project negotiation phase.
+            </p>
+            <p className="mb-4">
+              3.3 Payment processing and disbursement will be handled through the platform's secure payment system, with payments released according to the agreed-upon project milestones.
+            </p>
+
+            <h4 className="font-bold mt-6 mb-2">4. Intellectual Property</h4>
+            <p className="mb-4">
+              4.1 Director retains ownership of all pre-existing intellectual property brought to any client project.
+            </p>
+            <p className="mb-4">
+              4.2 Intellectual property rights for work created during a client project will be governed by the specific client agreement for each project.
+            </p>
+            <p className="mb-4">
+              4.3 Director grants Distinkt.co a non-exclusive license to use Director's name, likeness, portfolio items, and project outcomes for promotional purposes on the platform and in Distinkt.co marketing materials.
+            </p>
+
+            <h4 className="font-bold mt-6 mb-2">5. Confidentiality</h4>
+            <p className="mb-4">
+              Director agrees to maintain strict confidentiality regarding client information, project details, and proprietary information accessed through the platform, both during and after project completion.
+            </p>
+
+            <h4 className="font-bold mt-6 mb-2">6. Term and Termination</h4>
+            <p className="mb-4">
+              6.1 This Agreement remains in effect as long as Director maintains an active account on the Distinkt.co platform.
+            </p>
+            <p className="mb-4">
+              6.2 Either party may terminate this Agreement with 30 days' written notice.
+            </p>
+            <p className="mb-4">
+              6.3 Distinkt.co reserves the right to suspend or terminate Director's account for violations of this Agreement, the platform's Terms of Service, or applicable laws.
+            </p>
+            <p className="mb-4">
+              6.4 Upon termination, Director remains obligated to complete any active projects and maintain confidentiality obligations.
+            </p>
+
+            <h4 className="font-bold mt-6 mb-2">7. Independent Contractor Status</h4>
+            <p className="mb-4">
+              Director acknowledges that they are acting as an independent contractor and not an employee of Distinkt.co or its Clients. Director is responsible for their own taxes, insurance, and business expenses.
+            </p>
+
+            <h4 className="font-bold mt-6 mb-2">8. Dispute Resolution</h4>
+            <p className="mb-4">
+              Any disputes arising from this Agreement shall first be attempted to be resolved through good faith negotiation. If unsuccessful, disputes will be subject to binding arbitration in accordance with the rules of the American Arbitration Association.
+            </p>
+
+            <h4 className="font-bold mt-6 mb-2">9. Governing Law</h4>
+            <p className="mb-4">
+              This Agreement shall be governed by and construed in accordance with the laws of the State of Delaware, without giving effect to any choice of law or conflict of law provisions.
+            </p>
+
+            <h4 className="font-bold mt-6 mb-2">10. Acknowledgment</h4>
+            <p className="mb-4">
+              By accepting this Agreement, Director acknowledges that they have read, understood, and agree to be bound by all terms and conditions contained herein.
+            </p>
+          </div>
+        </ScrollArea>
+        
+        <DialogFooter>
+          <div className="flex justify-between w-full">
+            <div>
+              <Button variant="outline" size="sm" className="mr-2" onClick={handlePrintAgreement}>
+                <Printer className="h-4 w-4 mr-2" />
+                Print
+              </Button>
+              <Button variant="outline" size="sm" onClick={handleDownloadAgreement}>
+                <FileText className="h-4 w-4 mr-2" />
+                Download
+              </Button>
+            </div>
+            <div>
+              <Button 
+                variant="default" 
+                onClick={handleAcceptAgreement}
+                disabled={isSubmitting}
+              >
+                {isSubmitting ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Processing...
+                  </>
+                ) : (
+                  "Accept Agreement"
+                )}
+              </Button>
+            </div>
+          </div>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}

@@ -68,6 +68,9 @@ export const directorProfiles = pgTable("director_profiles", {
   snapchatUrl: text("snapchat_url"),
   phoneNumber: text("phone_number"),
   immigrationStatus: text("immigration_status"),
+  agreementAccepted: boolean("agreement_accepted").default(false),
+  agreementAcceptedDate: timestamp("agreement_accepted_date"),
+  lastAgreementReminderSent: timestamp("last_agreement_reminder_sent"),
 });
 
 export const insertDirectorProfileSchema = createInsertSchema(directorProfiles).pick({
@@ -89,6 +92,9 @@ export const insertDirectorProfileSchema = createInsertSchema(directorProfiles).
   snapchatUrl: true,
   phoneNumber: true,
   immigrationStatus: true,
+  agreementAccepted: true,
+  agreementAcceptedDate: true,
+  lastAgreementReminderSent: true,
 });
 
 export type InsertDirectorProfile = z.infer<typeof insertDirectorProfileSchema>;
