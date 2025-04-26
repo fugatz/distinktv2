@@ -127,11 +127,26 @@ export async function getCurrentUser(req: Request, res: Response) {
 }
 
 // Middleware to require authentication
-export function requireAuth(req: Request, res: Response, next: NextFunction) {
-  if (!req.session.userId) {
-    return res.status(401).json({ message: "Authentication required" });
+export async function requireAuth(req: Request, res: Response, next: NextFunction) {
+  try {
+    if (!req.session.userId) {
+      return res.status(401).json({ message: "Authentication required" });
+    }
+    
+    // Set req.user based on session userId for compatibility with other middleware
+    const user = await storage.getUser(req.session.userId);
+    if (!user) {
+      return res.status(401).json({ message: "User not found" });
+    }
+    
+    // Attach the user to the request
+    req.user = user;
+    
+    next();
+  } catch (error) {
+    console.error("Error in requireAuth middleware:", error);
+    return res.status(500).json({ message: "Server error" });
   }
-  next();
 }
 
 // Middleware to require admin role
@@ -148,12 +163,16 @@ export async function requireAdmin(req: Request, res: Response, next: NextFuncti
       return res.status(401).json({ message: "User not found" });
     }
     
+    // Set req.user for compatibility with other middleware
+    req.user = user;
+    
     if (user.role !== "admin") {
       return res.status(403).json({ message: "Admin access required" });
     }
     
     next();
   } catch (error) {
+    console.error("Error in requireAdmin middleware:", error);
     return res.status(500).json({ message: "Server error" });
   }
 }
