@@ -1049,6 +1049,76 @@ export class DBStorage implements IStorage {
     return result[0];
   }
   
+  // Method to get all projects where a director is shortlisted
+  async getDirectorShortlistProjects(directorProfileId: number): Promise<{
+    project: Project;
+    shortlist: ShortlistItem;
+    client: {
+      id: number;
+      name: string;
+      companyName: string;
+      profileImageUrl: string | null;
+    };
+    treatments: Treatment[];
+  }[]> {
+    // Get all shortlists for this director
+    const shortlistResults = await db.select()
+      .from(shortlists)
+      .where(eq(shortlists.directorId, directorProfileId));
+    
+    // Get all corresponding projects, client info, and treatments
+    const result = await Promise.all(
+      shortlistResults.map(async (shortlist) => {
+        // Get project details
+        const projectResult = await db.select()
+          .from(projects)
+          .where(eq(projects.id, shortlist.projectId));
+        
+        const project = projectResult[0];
+        if (!project) {
+          throw new Error(`Project with id ${shortlist.projectId} not found`);
+        }
+        
+        // Get client profile
+        const clientProfileResult = await db.select()
+          .from(clientProfiles)
+          .where(eq(clientProfiles.id, project.clientId));
+        
+        const clientProfile = clientProfileResult[0];
+        if (!clientProfile) {
+          throw new Error(`Client profile with id ${project.clientId} not found`);
+        }
+        
+        // Get client user details
+        const userResult = await db.select()
+          .from(users)
+          .where(eq(users.id, clientProfile.userId));
+        
+        const user = userResult[0];
+        if (!user) {
+          throw new Error(`User with id ${clientProfile.userId} not found`);
+        }
+        
+        // Get treatments for this shortlist
+        const treatmentsResult = await this.getTreatmentsByShortlistId(shortlist.id);
+        
+        return {
+          project,
+          shortlist,
+          client: {
+            id: clientProfile.id,
+            name: user.name,
+            companyName: clientProfile.companyName,
+            profileImageUrl: user.profileImageUrl,
+          },
+          treatments: treatmentsResult || [],
+        };
+      })
+    );
+    
+    return result;
+  }
+  
   async getUserByEmail(email: string): Promise<User | undefined> {
     const result = await db.select().from(users).where(eq(users.email, email));
     return result[0];
