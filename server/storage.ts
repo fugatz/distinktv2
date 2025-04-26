@@ -37,6 +37,38 @@ export interface IStorage {
   addDirectorTag(directorId: number, tagId: number): Promise<DirectorTag>;
   removeDirectorTag(directorId: number, tagId: number): Promise<void>;
   
+  // Director questionnaire methods
+  getDirectorQuestionnaire(directorId: number): Promise<DirectorQuestionnaire | undefined>;
+  getDirectorCreativeStyle(directorId: number): Promise<DirectorCreativeStyle | undefined>;
+  getDirectorProjectPreference(directorId: number): Promise<DirectorProjectPreference | undefined>;
+  getDirectorWorkingStyle(directorId: number): Promise<DirectorWorkingStyle | undefined>;
+  getDirectorCareerFocus(directorId: number): Promise<DirectorCareerFocus | undefined>;
+  getDirectorOpenEndedResponses(directorId: number): Promise<DirectorOpenEndedResponse | undefined>;
+  
+  createDirectorCreativeStyle(data: InsertDirectorCreativeStyle): Promise<DirectorCreativeStyle>;
+  createDirectorProjectPreference(data: InsertDirectorProjectPreference): Promise<DirectorProjectPreference>;
+  createDirectorWorkingStyle(data: InsertDirectorWorkingStyle): Promise<DirectorWorkingStyle>;
+  createDirectorCareerFocus(data: InsertDirectorCareerFocus): Promise<DirectorCareerFocus>;
+  createDirectorOpenEndedResponses(data: InsertDirectorOpenEndedResponse): Promise<DirectorOpenEndedResponse>;
+  createDirectorQuestionnaire(data: InsertDirectorQuestionnaire): Promise<DirectorQuestionnaire>;
+  
+  updateDirectorCreativeStyle(id: number, data: Partial<DirectorCreativeStyle>): Promise<DirectorCreativeStyle>;
+  updateDirectorProjectPreference(id: number, data: Partial<DirectorProjectPreference>): Promise<DirectorProjectPreference>;
+  updateDirectorWorkingStyle(id: number, data: Partial<DirectorWorkingStyle>): Promise<DirectorWorkingStyle>;
+  updateDirectorCareerFocus(id: number, data: Partial<DirectorCareerFocus>): Promise<DirectorCareerFocus>;
+  updateDirectorOpenEndedResponses(id: number, data: Partial<DirectorOpenEndedResponse>): Promise<DirectorOpenEndedResponse>;
+  updateDirectorQuestionnaire(id: number, data: Partial<DirectorQuestionnaire>): Promise<DirectorQuestionnaire>;
+  
+  // Get full questionnaire data with all related sections
+  getCompleteQuestionnaireData(directorId: number): Promise<{
+    questionnaire: DirectorQuestionnaire | null;
+    creativeStyle: DirectorCreativeStyle | null;
+    projectPreference: DirectorProjectPreference | null;
+    workingStyle: DirectorWorkingStyle | null;
+    careerFocus: DirectorCareerFocus | null;
+    openEndedResponses: DirectorOpenEndedResponse | null;
+  }>;
+  
   // Director portfolio methods
   getDirectorPortfolio(directorId: number): Promise<PortfolioItem[]>;
   addDirectorPortfolioItem(directorId: number, item: PortfolioItemData): Promise<PortfolioItem>;
