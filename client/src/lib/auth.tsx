@@ -124,7 +124,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await logoutMutation.mutateAsync();
   };
 
-  // For development convenience, we'll auto-login with a mock admin
+  // Auto-login is disabled to allow normal login with different accounts
+  // If you need to auto-login for development, uncomment the code below
+  /*
   useEffect(() => {
     const autoLogin = async () => {
       if (!user && !isUserLoading && !loginMutation.isPending) {
@@ -142,6 +144,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     autoLogin();
   }, [user, isUserLoading]);
+  */
 
   return (
     <AuthContext.Provider
