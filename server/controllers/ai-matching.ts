@@ -261,21 +261,27 @@ export async function generateShortlist(req: Request, res: Response) {
 
         if (existingShortlist) {
           // Update existing shortlist entry
-          const updatedShortlist = await storage.updateShortlist(
-            existingShortlist.id,
-            {
-              matchScore: match.matchScore,
-            }
-          );
-          return updatedShortlist;
+          await db.update(shortlists)
+            .set({
+              matchScore: match.matchScore
+            })
+            .where(eq(shortlists.id, existingShortlist.id));
+            
+          return {
+            ...existingShortlist,
+            matchScore: match.matchScore
+          };
         } else {
           // Create new shortlist entry
-          const newShortlist = await storage.createShortlist({
-            projectId: parseInt(projectId),
-            directorId: match.directorId,
-            matchScore: match.matchScore,
-            selected: false,
-          });
+          const [newShortlist] = await db.insert(shortlists)
+            .values({
+              projectId: parseInt(projectId),
+              directorId: match.directorId,
+              matchScore: match.matchScore,
+              selected: false
+            })
+            .returning();
+            
           return newShortlist;
         }
       })
@@ -283,9 +289,9 @@ export async function generateShortlist(req: Request, res: Response) {
 
     // Update project status to shortlisting if currently in matching stage
     if (project.status === "matching") {
-      await storage.updateProject(parseInt(projectId), {
-        status: "shortlisting",
-      });
+      await db.update(projects)
+        .set({ status: "shortlisting" })
+        .where(eq(projects.id, parseInt(projectId)));
     }
 
     // Update metrics
