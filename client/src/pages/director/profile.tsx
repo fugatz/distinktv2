@@ -87,10 +87,13 @@ export default function DirectorProfile() {
     );
   }
 
+  // Check if the current user is the owner of this director profile
+  const isOwnProfile = user && user.id === director.userId;
+  
   return (
     <PageContainer>
       {/* Show the banner only to the director viewing their own profile */}
-      {user && user.role === 'director' && parseInt(id) === user.directorProfileId && (
+      {isOwnProfile && user?.role === 'director' && (
         <DirectorAgreementBanner directorId={parseInt(id)} />
       )}
       

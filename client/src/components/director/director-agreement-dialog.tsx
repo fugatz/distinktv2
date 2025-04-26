@@ -40,10 +40,17 @@ export function DirectorAgreementDialog({
   } = useQuery({
     queryKey: ['/api/directors', directorId, 'agreement-status'],
     queryFn: async () => {
-      const res = await apiRequest("GET", `/api/directors/${directorId}/agreement-status`);
-      return await res.json();
+      try {
+        const res = await apiRequest("GET", `/api/directors/${directorId}/agreement-status`);
+        const data = await res.json();
+        return data;
+      } catch (error) {
+        console.error("Error fetching agreement status:", error);
+        return { agreementAccepted: false, agreementAcceptedDate: null };
+      }
     },
     enabled: open && !!directorId,
+    retry: false // Don't retry if the request fails
   });
   
   // Mutation to accept agreement
@@ -81,66 +88,120 @@ export function DirectorAgreementDialog({
   };
 
   const handlePrintAgreement = () => {
-    // Create a printable version of the agreement
-    const printWindow = window.open('', '_blank');
-    if (printWindow) {
-      const documentContent = document.getElementById('agreement-content')?.innerHTML;
+    try {
+      // Get the content safely
+      const contentElement = document.getElementById('agreement-content');
+      if (!contentElement) {
+        toast({
+          title: "Error",
+          description: "Could not find agreement content for printing.",
+          variant: "destructive",
+        });
+        return;
+      }
       
-      printWindow.document.write(`
-        <!DOCTYPE html>
-        <html>
-          <head>
-            <title>Distinkt.co Director Agreement</title>
-            <style>
-              body {
-                font-family: Arial, sans-serif;
-                line-height: 1.6;
-                color: #333;
-                padding: 20px;
-              }
-              h1 {
-                text-align: center;
-                margin-bottom: 30px;
-              }
-              .content {
-                max-width: 800px;
-                margin: 0 auto;
-              }
-              @media print {
-                .no-print {
-                  display: none;
+      const documentContent = contentElement.innerHTML;
+      
+      // Use a timeout to avoid browser popup blockers
+      setTimeout(() => {
+        const printWindow = window.open('', '_blank');
+        if (!printWindow) {
+          toast({
+            title: "Error",
+            description: "Could not open print window. Please allow popups for this site.",
+            variant: "destructive",
+          });
+          return;
+        }
+        
+        printWindow.document.write(`
+          <!DOCTYPE html>
+          <html>
+            <head>
+              <title>Distinkt.co Director Agreement</title>
+              <style>
+                body {
+                  font-family: Arial, sans-serif;
+                  line-height: 1.6;
+                  color: #333;
+                  padding: 20px;
                 }
-              }
-            </style>
-          </head>
-          <body>
-            <div class="content">
-              <h1>Distinkt.co Director Agreement</h1>
-              <div>${documentContent}</div>
-              <div class="no-print" style="text-align: center; margin-top: 30px;">
-                <button onclick="window.print()">Print Agreement</button>
+                h1 {
+                  text-align: center;
+                  margin-bottom: 30px;
+                }
+                .content {
+                  max-width: 800px;
+                  margin: 0 auto;
+                }
+                @media print {
+                  .no-print {
+                    display: none;
+                  }
+                }
+              </style>
+            </head>
+            <body>
+              <div class="content">
+                <h1>Distinkt.co Director Agreement</h1>
+                <div>${documentContent}</div>
+                <div class="no-print" style="text-align: center; margin-top: 30px;">
+                  <button onclick="window.print()">Print Agreement</button>
+                </div>
               </div>
-            </div>
-          </body>
-        </html>
-      `);
-      
-      printWindow.document.close();
+            </body>
+          </html>
+        `);
+        
+        printWindow.document.close();
+      }, 100);
+    } catch (error) {
+      console.error("Error printing agreement:", error);
+      toast({
+        title: "Error",
+        description: "There was an error printing the agreement. Please try again.",
+        variant: "destructive",
+      });
     }
   };
   
   const handleDownloadAgreement = () => {
-    // Create a downloadable PDF-like document
-    const element = document.createElement('a');
-    const agreementText = document.getElementById('agreement-content')?.innerText;
-    
-    if (agreementText) {
+    try {
+      // Get the content safely
+      const contentElement = document.getElementById('agreement-content');
+      if (!contentElement) {
+        toast({
+          title: "Error",
+          description: "Could not find agreement content for download.",
+          variant: "destructive",
+        });
+        return;
+      }
+      
+      const agreementText = contentElement.innerText;
+      
+      // Create the downloadable file
       const file = new Blob([agreementText], {type: 'text/plain'});
+      const element = document.createElement('a');
       element.href = URL.createObjectURL(file);
       element.download = 'distinkt-director-agreement.txt';
+      
+      // Append, click, and remove
       document.body.appendChild(element);
       element.click();
-      document.body.removeChild(element);
+      
+      // Use a timeout to ensure the click is processed
+      setTimeout(() => {
+        document.body.removeChild(element);
+        URL.revokeObjectURL(element.href); // Clean up the object URL
+      }, 100);
+    } catch (error) {
+      console.error("Error downloading agreement:", error);
+      toast({
+        title: "Error",
+        description: "There was an error downloading the agreement. Please try again.",
+        variant: "destructive",
+      });
     }
   };
 
