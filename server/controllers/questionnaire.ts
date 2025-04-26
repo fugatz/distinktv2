@@ -7,8 +7,48 @@ import {
   insertDirectorCareerFocusSchema,
   insertDirectorOpenEndedResponseSchema,
   insertDirectorQuestionnaireSchema,
+  insertDirectorProfileSchema,
 } from "@shared/schema";
 import { z } from "zod";
+
+// Initialize director profile if it doesn't exist
+export async function initDirectorProfile(req: Request, res: Response) {
+  try {
+    const directorId = parseInt(req.params.directorId);
+    if (isNaN(directorId)) {
+      return res.status(400).json({ message: "Invalid director ID" });
+    }
+    
+    // Check if profile already exists
+    const existingProfile = await storage.getDirectorProfileById(directorId);
+    if (existingProfile) {
+      return res.status(200).json({ message: "Director profile already exists", profile: existingProfile });
+    }
+    
+    // Find the user associated with this director ID
+    const user = await storage.getUserById(directorId);
+    if (!user || user.role !== "director") {
+      return res.status(404).json({ message: "No director user found with this ID" });
+    }
+    
+    // Create a minimal director profile
+    const profile = await storage.createDirectorProfile({
+      id: directorId,
+      userId: user.id,
+      bio: "",
+      location: "",
+      experienceLevel: "",
+      availableForWork: true,
+      createdAt: new Date(),
+      updatedAt: new Date()
+    });
+    
+    return res.status(201).json({ message: "Director profile created", profile });
+  } catch (error) {
+    console.error("Error initializing director profile:", error);
+    return res.status(500).json({ message: "Failed to initialize director profile" });
+  }
+}
 
 // Get a director's full questionnaire
 export async function getDirectorQuestionnaire(req: Request, res: Response) {
@@ -300,6 +340,33 @@ export async function calculateCompletionPercentage(req: Request, res: Response)
 // Helper function to create or update the main questionnaire record
 async function updateQuestionnaireRecord(directorId: number, data: any) {
   try {
+    // First ensure the director profile exists
+    const directorProfile = await storage.getDirectorProfile(directorId);
+    
+    if (!directorProfile) {
+      // We need to find the director's user ID to create a profile
+      // This assumes we have an API where userId = directorId
+      // Check for user ID linked to this director
+      const user = await storage.getUser(directorId);
+      
+      if (user && user.role === "director") {
+        console.log(`Creating director profile for user ${user.id}`);
+        // Create a minimal director profile
+        await storage.createDirectorProfile({
+          userId: directorId, // In our system, userId = directorId for director users
+          bio: "",
+          location: "",
+          experienceLevel: "",
+          availableForWork: true,
+          createdAt: new Date(),
+          updatedAt: new Date()
+        });
+      } else {
+        console.error(`No user found for directorId ${directorId}`);
+        throw new Error(`Could not create director profile for ID ${directorId}`);
+      }
+    }
+  
     // Check if a questionnaire record already exists
     const existingQuestionnaire = await storage.getDirectorQuestionnaire(directorId);
     
