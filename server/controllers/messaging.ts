@@ -151,10 +151,13 @@ export const moderateMessage = async (req: Request, res: Response) => {
 // Get all conversations (admin only)
 export const getAllConversations = async (req: Request, res: Response) => {
   try {
+    console.log("Auth check - user:", req.user);
+    
     if (req.user?.role !== "admin") {
       return res.status(403).json({ message: "Admin access required" });
     }
     
+    console.log("Admin check passed, getting conversations");
     const conversations = await storage.getAllConversations();
     
     // Enhance data with user details

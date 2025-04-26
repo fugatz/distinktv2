@@ -114,16 +114,16 @@ const MessagesPage = () => {
                 <TabsList className="grid grid-cols-4 w-full">
                   <TabsTrigger value="all">All</TabsTrigger>
                   <TabsTrigger value="flagged">
-                    <AlertTriangle className="w-4 h-4 mr-1" />
-                    Flagged
+                    <AlertTriangle className="w-4 h-4" />
+                    <span className="sr-only">Flagged</span>
                   </TabsTrigger>
                   <TabsTrigger value="moderated">
-                    <Shield className="w-4 h-4 mr-1" />
-                    Moderated
+                    <Shield className="w-4 h-4" />
+                    <span className="sr-only">Moderated</span>
                   </TabsTrigger>
                   <TabsTrigger value="unread">
-                    <MessageSquare className="w-4 h-4 mr-1" />
-                    Unread
+                    <MessageSquare className="w-4 h-4" />
+                    <span className="sr-only">Unread</span>
                   </TabsTrigger>
                 </TabsList>
               </Tabs>
