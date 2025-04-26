@@ -45,38 +45,25 @@ export default function AdminDashboard() {
   // Create stat cards data
   const getStatCards = () => {
     if (!dashboardData) return [];
-    const { userStats, tagStats } = dashboardData;
     
     return [
-      { name: "Directors", value: userStats.directors, icon: <Film className="h-5 w-5" /> },
-      { name: "Clients", value: userStats.clients, icon: <Briefcase className="h-5 w-5" /> },
-      { name: "Total Users", value: userStats.total, icon: <Users className="h-5 w-5" /> },
-      { name: "Total Tags", value: tagStats?.total || 0, icon: <Tag className="h-5 w-5" /> },
+      { name: "Directors", value: dashboardData.directorCount, icon: <Film className="h-5 w-5" /> },
+      { name: "Clients", value: dashboardData.clientCount, icon: <Briefcase className="h-5 w-5" /> },
+      { name: "Total Users", value: dashboardData.userCount, icon: <Users className="h-5 w-5" /> },
+      { name: "Active Projects", value: dashboardData.activeProjectCount, icon: <Tag className="h-5 w-5" /> },
     ];
   };
 
-  // Transform project status data for chart
+  // Transform project status data for chart - returning placeholder data for now
   const getProjectStatusData = () => {
-    if (!dashboardData?.projectStats) return [];
-    
-    // Filter out the 'total' property which isn't a status
-    const statusEntries = Object.entries(dashboardData.projectStats)
-      .filter(([key]) => key !== 'total')
-      .map(([name, value]) => ({
-        name: name.charAt(0).toUpperCase() + name.slice(1),
-        value: value as number
-      }));
-      
-    return statusEntries;
+    // For now, we'll return an empty array as we don't have project status data structured this way
+    return [];
   };
 
-  // Transform tag category data for chart
+  // Transform tag category data for chart - returning placeholder data for now
   const getTagCategoryData = () => {
-    if (!dashboardData?.tagStats?.byCategory) return [];
-    return Object.entries(dashboardData.tagStats.byCategory).map(([name, value]) => ({
-      name: name.charAt(0).toUpperCase() + name.slice(1),
-      value: value as number
-    }));
+    // For now, we'll return an empty array as we don't have tag category data structured this way
+    return [];
   };
 
   // Loading state
@@ -215,96 +202,35 @@ export default function AdminDashboard() {
           </Card>
         </div>
 
+        {/* Monthly Growth section - currently disabled */}
+        {/* 
         <Card>
           <CardHeader>
             <CardTitle>Monthly Growth</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="h-[300px]">
-              {dashboardData?.monthlyStats?.length > 0 ? (
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart
-                    data={dashboardData.monthlyStats}
-                    margin={{
-                      top: 20,
-                      right: 30,
-                      left: 20,
-                      bottom: 5,
-                    }}
-                  >
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="name" />
-                    <YAxis />
-                    <Tooltip />
-                    <Legend />
-                    <Bar
-                      dataKey="users"
-                      name="New Users"
-                      fill="#8884d8"
-                      barSize={20}
-                    />
-                    <Bar
-                      dataKey="projects"
-                      name="New Projects"
-                      fill="#82ca9d"
-                      barSize={20}
-                    />
-                  </BarChart>
-                </ResponsiveContainer>
-              ) : (
-                <div className="flex items-center justify-center h-full">
-                  <p className="text-muted-foreground">No monthly data available</p>
-                </div>
-              )}
+              <div className="flex items-center justify-center h-full">
+                <p className="text-muted-foreground">No monthly data available</p>
+              </div>
             </div>
           </CardContent>
         </Card>
+        */}
 
+        {/* Recent Activity section - commented out until API serves recent users and projects */}
+        {/*
         <div>
           <h2 className="text-2xl font-bold mb-4">Recent Activity</h2>
           <Card>
             <CardContent className="p-0">
-              {dashboardData?.recentUsers?.length > 0 || dashboardData?.recentProjects?.length > 0 ? (
-                <div className="divide-y">
-                  {dashboardData.recentUsers?.slice(0, 3).map((user, i) => (
-                    <div key={`user-${i}`} className="p-4 flex items-center">
-                      <div className="bg-primary/10 p-2 rounded-full mr-4">
-                        <Users className="h-5 w-5 text-primary" />
-                      </div>
-                      <div>
-                        <p className="font-medium">
-                          New {user.role} registered: {user.name}
-                        </p>
-                        <p className="text-sm text-muted-foreground">
-                          {new Date(user.createdAt).toLocaleString()}
-                        </p>
-                      </div>
-                    </div>
-                  ))}
-                  {dashboardData.recentProjects?.slice(0, 3).map((project, i) => (
-                    <div key={`project-${i}`} className="p-4 flex items-center">
-                      <div className="bg-primary/10 p-2 rounded-full mr-4">
-                        <Briefcase className="h-5 w-5 text-primary" />
-                      </div>
-                      <div>
-                        <p className="font-medium">
-                          New project created: {project.title}
-                        </p>
-                        <p className="text-sm text-muted-foreground">
-                          {new Date(project.createdAt).toLocaleString()}
-                        </p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <div className="p-6 text-center">
-                  <p className="text-muted-foreground">No recent activity available</p>
-                </div>
-              )}
+              <div className="p-6 text-center">
+                <p className="text-muted-foreground">No recent activity available</p>
+              </div>
             </CardContent>
           </Card>
         </div>
+        */}
       </div>
     </Layout>
   );
