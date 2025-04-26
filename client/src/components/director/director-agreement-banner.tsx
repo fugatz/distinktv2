@@ -67,7 +67,7 @@ export function DirectorAgreementBanner({ directorId }: DirectorAgreementBannerP
         open={showDialog}
         onOpenChange={setShowDialog}
         directorId={directorId}
-        onAgreementAccepted={() => refetch()}
+        onAccept={() => refetch()}
       />
     </>
   );

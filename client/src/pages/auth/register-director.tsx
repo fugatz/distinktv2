@@ -600,6 +600,7 @@ export default function DirectorRegistration() {
           form.setValue("agreeToDirectorAgreement", true);
           setAgreementDialogOpen(false);
         }}
+        isRegistrationFlow={true}
       />
     </div>
   );

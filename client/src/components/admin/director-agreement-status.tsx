@@ -180,7 +180,7 @@ export function DirectorAgreementStatus() {
           open={showDialog}
           onOpenChange={setShowDialog}
           directorId={selectedDirectorId}
-          onAgreementAccepted={() => refetch()}
+          onAccept={() => refetch()}
         />
       )}
     </>

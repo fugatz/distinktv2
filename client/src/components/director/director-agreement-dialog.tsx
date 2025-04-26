@@ -19,21 +19,23 @@ import { apiRequest } from "@/lib/queryClient";
 export interface DirectorAgreementDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onAgreementAccepted?: () => void;
-  directorId: number;
+  onAccept?: () => void;
+  directorId?: number;
+  isRegistrationFlow?: boolean;
 }
 
 export function DirectorAgreementDialog({ 
   open, 
   onOpenChange, 
-  onAgreementAccepted,
-  directorId 
+  onAccept,
+  directorId,
+  isRegistrationFlow = false
 }: DirectorAgreementDialogProps) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Fetch agreement status
+  // Fetch agreement status (only for existing directors, not during registration)
   const { 
     data: agreementStatus,
     isLoading: isStatusLoading 
@@ -49,25 +51,36 @@ export function DirectorAgreementDialog({
         return { agreementAccepted: false, agreementAcceptedDate: null };
       }
     },
-    enabled: open && !!directorId,
+    enabled: open && !!directorId && !isRegistrationFlow,
     retry: false // Don't retry if the request fails
   });
   
-  // Mutation to accept agreement
+  // Mutation to accept agreement (only for existing directors)
   const acceptAgreement = useMutation({
     mutationFn: async () => {
+      if (!directorId || isRegistrationFlow) {
+        // For registration flow or without a directorId, we don't call the API
+        return { success: true };
+      }
+      
       const res = await apiRequest("PATCH", `/api/directors/${directorId}/accept-agreement`);
       return await res.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/directors', directorId, 'agreement-status'] });
+      if (directorId && !isRegistrationFlow) {
+        // Only invalidate queries if this is not the registration flow
+        queryClient.invalidateQueries({ queryKey: ['/api/directors', directorId, 'agreement-status'] });
+      }
+      
       toast({
         title: "Agreement Accepted",
         description: "Thank you for accepting the Director Agreement.",
       });
-      if (onAgreementAccepted) {
-        onAgreementAccepted();
+      
+      if (onAccept) {
+        onAccept();
       }
+      
       setIsSubmitting(false);
       onOpenChange(false);
     },
