@@ -14,14 +14,29 @@ export function DirectorAgreementBanner({ directorId }: DirectorAgreementBannerP
   const [showDialog, setShowDialog] = useState(false);
   
   // Fetch the agreement status
-  const { data, isLoading, refetch } = useQuery({
+  const { data, isLoading, refetch, error } = useQuery({
     queryKey: ['/api/directors', directorId, 'agreement-status'],
     queryFn: async () => {
-      const res = await apiRequest("GET", `/api/directors/${directorId}/agreement-status`);
-      return await res.json();
+      try {
+        console.log("Fetching agreement status for director ID:", directorId);
+        const res = await apiRequest("GET", `/api/directors/${directorId}/agreement-status`);
+        const data = await res.json();
+        console.log("Agreement status response:", data);
+        return data;
+      } catch (err) {
+        console.error("Error fetching agreement status:", err);
+        // Return a default value to prevent UI errors
+        return { agreementAccepted: false, agreementAcceptedDate: null };
+      }
     },
     enabled: !!directorId,
+    retry: false, // Don't retry if the request fails
   });
+  
+  // Log any errors
+  if (error) {
+    console.error("Agreement status query error:", error);
+  }
 
   // If loading or the agreement is accepted, don't show the banner
   if (isLoading || (data && data.agreementAccepted)) {

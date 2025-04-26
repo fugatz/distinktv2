@@ -14,9 +14,11 @@ import { useToast } from "@/hooks/use-toast";
 import { useState } from "react";
 import { DirectorAgreementBanner } from "@/components/director/director-agreement-banner";
 import { useAuth } from "@/lib/auth";
+import { User } from "@shared/schema";
 
 interface DirectorProfile {
   id: number;
+  userId: number; // Add userId to the interface
   name: string;
   bio: string;
   location: string;
@@ -38,6 +40,9 @@ interface DirectorProfile {
   }[];
   clients: string[];
   awards?: { name: string; year: number }[];
+  // Add the agreement fields from the schema
+  agreementAccepted?: boolean;
+  agreementAcceptedDate?: Date;
 }
 
 export default function DirectorProfile() {
