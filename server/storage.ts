@@ -36,6 +36,7 @@ export interface IStorage {
   // Director profile methods
   getDirectorProfile(id: number): Promise<DirectorProfile | undefined>;
   getDirectorProfileByUserId(userId: number): Promise<DirectorProfile | undefined>;
+  getAllDirectorProfiles(): Promise<DirectorProfile[]>;
   createDirectorProfile(profile: InsertDirectorProfile): Promise<DirectorProfile>;
   updateDirectorProfile(id: number, profileData: Partial<DirectorProfile>): Promise<DirectorProfile>;
   getDirectors(options: DirectorFilterOptions): Promise<{ directors: (DirectorProfile & { name: string, tags: Tag[] })[], totalPages: number }>;
