@@ -28,24 +28,31 @@ export async function initDirectorProfile(req: Request, res: Response) {
     // Find the user associated with this director ID
     const user = await storage.getUser(directorId);
     if (!user || user.role !== "director") {
-      return res.status(404).json({ message: "No director user found with this ID" });
+      return res.status(404).json({ message: "No director user found with this ID", userId: directorId });
     }
     
-    // Create a minimal director profile
+    console.log(`Creating director profile for user ID ${directorId}`);
+    
+    // Create a minimal director profile with only required fields
     const profile = await storage.createDirectorProfile({
       userId: directorId, // In this system userId = directorId for directors
       bio: "",
       location: "",
       experienceLevel: "",
-      availableForWork: true,
-      createdAt: new Date(),
-      updatedAt: new Date()
+      availableForWork: true
     });
+    
+    console.log(`Successfully created director profile:`, profile);
     
     return res.status(201).json({ message: "Director profile created", profile });
   } catch (error) {
     console.error("Error initializing director profile:", error);
-    return res.status(500).json({ message: "Failed to initialize director profile" });
+    // Send more detailed error info for debugging
+    return res.status(500).json({ 
+      message: "Failed to initialize director profile", 
+      error: error instanceof Error ? error.message : String(error),
+      directorId: req.params.directorId
+    });
   }
 }
 
@@ -73,6 +80,18 @@ export async function saveCreativeStyle(req: Request, res: Response) {
       return res.status(400).json({ message: "Invalid director ID" });
     }
 
+    // First ensure the director profile exists
+    try {
+      const profileReq = { params: { directorId: directorId.toString() } } as unknown as Request;
+      const profileRes = {
+        status: () => ({ json: () => ({}) })
+      } as unknown as Response;
+      
+      await initDirectorProfile(profileReq, profileRes);
+    } catch (profileError) {
+      console.warn("Profile init warning (continuing):", profileError);
+    }
+
     // Validate request body against schema
     const validationResult = insertDirectorCreativeStyleSchema.safeParse(req.body);
     if (!validationResult.success) {
@@ -97,7 +116,10 @@ export async function saveCreativeStyle(req: Request, res: Response) {
     return res.status(200).json(result);
   } catch (error) {
     console.error("Error saving creative style:", error);
-    return res.status(500).json({ message: "Failed to save creative style data" });
+    return res.status(500).json({ 
+      message: "Failed to save creative style data",
+      error: error instanceof Error ? error.message : String(error)
+    });
   }
 }
 
@@ -107,6 +129,18 @@ export async function saveProjectPreferences(req: Request, res: Response) {
     const directorId = parseInt(req.params.directorId);
     if (isNaN(directorId)) {
       return res.status(400).json({ message: "Invalid director ID" });
+    }
+    
+    // First ensure the director profile exists
+    try {
+      const profileReq = { params: { directorId: directorId.toString() } } as unknown as Request;
+      const profileRes = {
+        status: () => ({ json: () => ({}) })
+      } as unknown as Response;
+      
+      await initDirectorProfile(profileReq, profileRes);
+    } catch (profileError) {
+      console.warn("Profile init warning (continuing):", profileError);
     }
 
     // Validate request body against schema
@@ -133,7 +167,10 @@ export async function saveProjectPreferences(req: Request, res: Response) {
     return res.status(200).json(result);
   } catch (error) {
     console.error("Error saving project preferences:", error);
-    return res.status(500).json({ message: "Failed to save project preferences data" });
+    return res.status(500).json({ 
+      message: "Failed to save project preferences data",
+      error: error instanceof Error ? error.message : String(error)
+    });
   }
 }
 
@@ -143,6 +180,18 @@ export async function saveWorkingStyle(req: Request, res: Response) {
     const directorId = parseInt(req.params.directorId);
     if (isNaN(directorId)) {
       return res.status(400).json({ message: "Invalid director ID" });
+    }
+    
+    // First ensure the director profile exists
+    try {
+      const profileReq = { params: { directorId: directorId.toString() } } as unknown as Request;
+      const profileRes = {
+        status: () => ({ json: () => ({}) })
+      } as unknown as Response;
+      
+      await initDirectorProfile(profileReq, profileRes);
+    } catch (profileError) {
+      console.warn("Profile init warning (continuing):", profileError);
     }
 
     // Validate request body against schema
@@ -169,7 +218,10 @@ export async function saveWorkingStyle(req: Request, res: Response) {
     return res.status(200).json(result);
   } catch (error) {
     console.error("Error saving working style:", error);
-    return res.status(500).json({ message: "Failed to save working style data" });
+    return res.status(500).json({ 
+      message: "Failed to save working style data",
+      error: error instanceof Error ? error.message : String(error)
+    });
   }
 }
 
@@ -179,6 +231,18 @@ export async function saveCareerFocus(req: Request, res: Response) {
     const directorId = parseInt(req.params.directorId);
     if (isNaN(directorId)) {
       return res.status(400).json({ message: "Invalid director ID" });
+    }
+    
+    // First ensure the director profile exists
+    try {
+      const profileReq = { params: { directorId: directorId.toString() } } as unknown as Request;
+      const profileRes = {
+        status: () => ({ json: () => ({}) })
+      } as unknown as Response;
+      
+      await initDirectorProfile(profileReq, profileRes);
+    } catch (profileError) {
+      console.warn("Profile init warning (continuing):", profileError);
     }
 
     // Validate request body against schema
@@ -205,7 +269,10 @@ export async function saveCareerFocus(req: Request, res: Response) {
     return res.status(200).json(result);
   } catch (error) {
     console.error("Error saving career focus:", error);
-    return res.status(500).json({ message: "Failed to save career focus data" });
+    return res.status(500).json({ 
+      message: "Failed to save career focus data",
+      error: error instanceof Error ? error.message : String(error)
+    });
   }
 }
 
@@ -215,6 +282,18 @@ export async function saveOpenEndedResponses(req: Request, res: Response) {
     const directorId = parseInt(req.params.directorId);
     if (isNaN(directorId)) {
       return res.status(400).json({ message: "Invalid director ID" });
+    }
+    
+    // First ensure the director profile exists
+    try {
+      const profileReq = { params: { directorId: directorId.toString() } } as unknown as Request;
+      const profileRes = {
+        status: () => ({ json: () => ({}) })
+      } as unknown as Response;
+      
+      await initDirectorProfile(profileReq, profileRes);
+    } catch (profileError) {
+      console.warn("Profile init warning (continuing):", profileError);
     }
 
     // Validate request body against schema
@@ -241,7 +320,10 @@ export async function saveOpenEndedResponses(req: Request, res: Response) {
     return res.status(200).json(result);
   } catch (error) {
     console.error("Error saving open-ended responses:", error);
-    return res.status(500).json({ message: "Failed to save open-ended responses data" });
+    return res.status(500).json({ 
+      message: "Failed to save open-ended responses data",
+      error: error instanceof Error ? error.message : String(error)
+    });
   }
 }
 
@@ -343,26 +425,53 @@ async function updateQuestionnaireRecord(directorId: number, data: any) {
     const directorProfile = await storage.getDirectorProfile(directorId);
     
     if (!directorProfile) {
-      // We need to find the director's user ID to create a profile
-      // This assumes we have an API where userId = directorId
-      // Check for user ID linked to this director
-      const user = await storage.getUser(directorId);
+      console.log(`No director profile found for ID ${directorId}, creating one...`);
       
-      if (user && user.role === "director") {
-        console.log(`Creating director profile for user ${user.id}`);
-        // Create a minimal director profile
-        await storage.createDirectorProfile({
-          userId: directorId, // In our system, userId = directorId for director users
-          bio: "",
-          location: "",
-          experienceLevel: "",
-          availableForWork: true,
-          createdAt: new Date(),
-          updatedAt: new Date()
-        });
-      } else {
-        console.error(`No user found for directorId ${directorId}`);
-        throw new Error(`Could not create director profile for ID ${directorId}`);
+      // Try initializing through the proper endpoint
+      try {
+        // Construct a mock request and response
+        const mockReq = { params: { directorId: directorId.toString() } } as unknown as Request;
+        let responseData: any = null;
+        
+        const mockRes = {
+          status: (code: number) => ({
+            json: (data: any) => {
+              responseData = data;
+              return mockRes;
+            }
+          })
+        } as unknown as Response;
+        
+        // Call the init function directly
+        await initDirectorProfile(mockReq, mockRes);
+        
+        if (!responseData || (responseData.error && !responseData.profile)) {
+          throw new Error(responseData?.error || "Failed to create director profile");
+        }
+        
+        console.log(`Successfully created director profile through init endpoint`);
+      } catch (initError) {
+        console.error(`Error initializing through endpoint:`, initError);
+        
+        // Fallback to direct creation
+        // We need to find the director's user ID to create a profile
+        // This assumes we have an API where userId = directorId
+        const user = await storage.getUser(directorId);
+        
+        if (user && user.role === "director") {
+          console.log(`Creating director profile for user ${user.id} (fallback method)`);
+          // Create a minimal director profile
+          await storage.createDirectorProfile({
+            userId: directorId, // In our system, userId = directorId for director users
+            bio: "",
+            location: "",
+            experienceLevel: "",
+            availableForWork: true
+          });
+        } else {
+          console.error(`No user found for directorId ${directorId} or user is not a director`);
+          throw new Error(`Could not create director profile for ID ${directorId}`);
+        }
       }
     }
   
