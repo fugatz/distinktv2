@@ -32,15 +32,22 @@ export async function getDirectorProjects(req: Request, res: Response) {
       return res.status(403).json({ message: "Only directors can access this endpoint" });
     }
     
+    console.log("Getting projects for director with user ID:", req.user.id);
+    
     // Get the director profile for the logged-in user
     const directorProfile = await storage.getDirectorProfileByUserId(req.user.id);
     
     if (!directorProfile) {
+      console.log("Director profile not found for user ID:", req.user.id);
       return res.status(404).json({ message: "Director profile not found" });
     }
     
+    console.log("Found director profile with ID:", directorProfile.id);
+    
     // Get all projects where the director is shortlisted
     const projects = await storage.getDirectorShortlistProjects(directorProfile.id);
+    
+    console.log("Retrieved projects:", JSON.stringify(projects, null, 2));
     
     return res.status(200).json(projects);
   } catch (error) {
