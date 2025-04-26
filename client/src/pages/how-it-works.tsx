@@ -22,12 +22,7 @@ export default function HowItWorks() {
             <h1 className="text-4xl font-extrabold text-gray-900 sm:text-5xl sm:tracking-tight lg:text-6xl">
               How Distinkt.co Works
             </h1>
-            <p className="max-w-3xl mx-auto mt-5 text-xl text-gray-500">
-              Our AI-powered platform makes it easy to connect the right directors with the right projects.
-              Select your path below to learn more.
-            </p>
-            
-            <div className="max-w-4xl mx-auto mt-8 text-gray-600">
+            <div className="max-w-4xl mx-auto mt-5 text-gray-600">
               <p className="text-base leading-relaxed text-justify">
                 In today's production landscape, an unprecedented number of directors are seeking creative opportunities, while commercial demands from brands have reached an all-time high. This convergence stems from technological evolution—digital filmmaking equipment and editing software have democratized the once-exclusive world of directing, dramatically lowering barriers to entry. Simultaneously, the fragmentation of the media ecosystem through platforms like YouTube, TikTok, and streaming services has transformed how brands reach consumers, creating demand for more diverse and specialized content.
               </p>
@@ -39,7 +34,12 @@ export default function HowItWorks() {
               </p>
             </div>
             
-            <div className="mt-10">
+            <p className="max-w-3xl mx-auto mt-10 text-xl text-gray-500">
+              Our AI-powered platform makes it easy to connect the right directors with the right projects.
+              Select your path below to learn more.
+            </p>
+            
+            <div className="mt-6">
               <Tabs defaultValue="client" onValueChange={setActiveTab} className="max-w-md mx-auto">
                 <TabsList className="grid w-full grid-cols-2 mb-8">
                   <TabsTrigger value="client" className="text-base">
