@@ -1,0 +1,253 @@
+import { useEffect, useState } from "react";
+import { useAuth } from "@/lib/auth";
+import { useQuery } from "@tanstack/react-query";
+import { Loader2, FileText, Calendar, DollarSign, Clock, Building, CheckCircle, XCircle, Edit } from "lucide-react";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Separator } from "@/components/ui/separator";
+import { useToast } from "@/hooks/use-toast";
+import { useNavigate } from "wouter";
+import PageContainer from "@/components/layout/page-container";
+import TreatmentSubmissionForm from "@/components/director/treatment-submission-form";
+
+// Define project status color mapping
+const statusColors: Record<string, string> = {
+  draft: "bg-gray-200 text-gray-700",
+  matching: "bg-blue-100 text-blue-700",
+  shortlisting: "bg-purple-100 text-purple-700",
+  selection: "bg-amber-100 text-amber-700",
+  completed: "bg-green-100 text-green-700",
+  cancelled: "bg-red-100 text-red-700",
+};
+
+// Define project type mapping for small icons
+const projectTypeIcons: Record<string, JSX.Element> = {
+  Commercial: <FileText className="h-4 w-4" />,
+  Corporate: <Building className="h-4 w-4" />,
+  "Music Video": <FileText className="h-4 w-4" />,
+  Documentary: <FileText className="h-4 w-4" />,
+};
+
+export default function DirectorDashboard() {
+  const { user, isLoading: authLoading } = useAuth();
+  const [activeTab, setActiveTab] = useState("projects");
+  const [selectedProject, setSelectedProject] = useState<number | null>(null);
+  const [isSubmittingTreatment, setIsSubmittingTreatment] = useState(false);
+  const { toast } = useToast();
+  const navigate = useNavigate();
+  
+  // Fetch director projects from the API
+  const { 
+    data: projects,
+    isLoading: projectsLoading,
+    error: projectsError,
+    refetch: refetchProjects
+  } = useQuery({
+    queryKey: ["/api/director/projects"],
+    enabled: !!user && user.role === "director",
+  });
+  
+  useEffect(() => {
+    if (user && user.role !== "director") {
+      toast({
+        title: "Access Denied",
+        description: "You need to be logged in as a director to access this page.",
+        variant: "destructive",
+      });
+      navigate("/");
+    }
+  }, [user, navigate, toast]);
+  
+  const handleTreatmentSubmit = () => {
+    setIsSubmittingTreatment(false);
+    refetchProjects();
+    toast({
+      title: "Treatment Submitted",
+      description: "Your treatment has been successfully submitted.",
+    });
+  };
+  
+  const getShortlistById = (shortlistId: number) => {
+    if (!projects) return null;
+    
+    for (const project of projects) {
+      if (project.shortlist.id === shortlistId) {
+        return project;
+      }
+    }
+    
+    return null;
+  };
+  
+  const formatDate = (dateString: string) => {
+    const date = new Date(dateString);
+    return date.toLocaleDateString("en-US", {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+    });
+  };
+  
+  const formatBudgetRange = (min: number, max: number | null) => {
+    return max 
+      ? `$${min.toLocaleString()} - $${max.toLocaleString()}`
+      : `$${min.toLocaleString()}+`;
+  };
+  
+  if (authLoading || !user) {
+    return (
+      <PageContainer>
+        <div className="flex justify-center items-center h-[60vh]">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        </div>
+      </PageContainer>
+    );
+  }
+  
+  return (
+    <PageContainer>
+      <div className="space-y-6 pb-8">
+        <div className="flex justify-between items-center">
+          <h1 className="text-3xl font-bold tracking-tight">Director Dashboard</h1>
+        </div>
+        
+        <Tabs defaultValue="projects" value={activeTab} onValueChange={setActiveTab}>
+          <TabsList className="mb-6">
+            <TabsTrigger value="projects">Projects</TabsTrigger>
+            <TabsTrigger value="insights">Insights</TabsTrigger>
+          </TabsList>
+          
+          <TabsContent value="projects" className="space-y-6">
+            {projectsLoading ? (
+              <div className="flex justify-center py-10">
+                <Loader2 className="h-8 w-8 animate-spin text-primary" />
+              </div>
+            ) : projectsError ? (
+              <div className="bg-destructive/10 rounded-lg p-4 text-destructive">
+                Error loading projects. Please try again later.
+              </div>
+            ) : projects && projects.length > 0 ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {projects.map((project) => (
+                  <Card key={project.shortlist.id} className="overflow-hidden transition-all hover:shadow-md">
+                    <CardHeader className="pb-2">
+                      <div className="flex justify-between items-start mb-1">
+                        <Badge className={statusColors[project.project.status]}>
+                          {project.project.status.charAt(0).toUpperCase() + project.project.status.slice(1)}
+                        </Badge>
+                        {project.treatments && project.treatments.length > 0 ? (
+                          <Badge variant="outline" className="bg-green-50 border-green-200 text-green-700">
+                            <CheckCircle className="h-3 w-3 mr-1" />
+                            Treatment Submitted
+                          </Badge>
+                        ) : (
+                          <Badge variant="outline" className="bg-amber-50 border-amber-200 text-amber-700">
+                            <Clock className="h-3 w-3 mr-1" />
+                            Awaiting Treatment
+                          </Badge>
+                        )}
+                      </div>
+                      <CardTitle className="text-lg">{project.project.title}</CardTitle>
+                      <CardDescription>
+                        <span className="flex items-center gap-1">
+                          <Building className="h-3 w-3" /> 
+                          {project.client.companyName}
+                        </span>
+                      </CardDescription>
+                    </CardHeader>
+                    <CardContent className="pb-2">
+                      <div className="space-y-2 text-sm">
+                        <div className="flex justify-between">
+                          <span className="flex items-center gap-1 text-muted-foreground">
+                            <Calendar className="h-4 w-4" /> Deadline
+                          </span>
+                          <span className="font-medium">{formatDate(project.project.deadline)}</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="flex items-center gap-1 text-muted-foreground">
+                            <DollarSign className="h-4 w-4" /> Budget
+                          </span>
+                          <span className="font-medium">
+                            {formatBudgetRange(project.project.budgetMin, project.project.budgetMax)}
+                          </span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="flex items-center gap-1 text-muted-foreground">
+                            <FileText className="h-4 w-4" /> Type
+                          </span>
+                          <span className="font-medium">{project.project.projectType}</span>
+                        </div>
+                      </div>
+                    </CardContent>
+                    <CardFooter className="flex justify-between pt-2">
+                      <Button 
+                        variant="outline" 
+                        className="text-sm"
+                        onClick={() => {
+                          setSelectedProject(project.shortlist.id);
+                          setIsSubmittingTreatment(true);
+                        }}
+                      >
+                        {project.treatments && project.treatments.length > 0 
+                          ? (
+                            <>
+                              <Edit className="h-4 w-4 mr-2" />
+                              Edit Treatment
+                            </>
+                          ) : (
+                            <>
+                              <FileText className="h-4 w-4 mr-2" />
+                              Submit Treatment
+                            </>
+                          )
+                        }
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        className="text-sm"
+                        onClick={() => {
+                          // Project details view
+                        }}
+                      >
+                        View Details
+                      </Button>
+                    </CardFooter>
+                  </Card>
+                ))}
+              </div>
+            ) : (
+              <div className="bg-muted rounded-lg p-8 text-center">
+                <h3 className="font-medium text-lg mb-2">No Projects Yet</h3>
+                <p className="text-muted-foreground mb-6">
+                  You haven't been shortlisted for any projects yet. We'll notify you when you're selected for a project.
+                </p>
+              </div>
+            )}
+          </TabsContent>
+          
+          <TabsContent value="insights">
+            <div className="bg-muted rounded-lg p-8 text-center">
+              <h3 className="font-medium text-lg mb-2">Coming Soon</h3>
+              <p className="text-muted-foreground">
+                Director insights and analytics will be available in a future update.
+              </p>
+            </div>
+          </TabsContent>
+        </Tabs>
+      </div>
+      
+      {isSubmittingTreatment && selectedProject && (
+        <TreatmentSubmissionForm
+          shortlistId={selectedProject}
+          existingTreatment={
+            getShortlistById(selectedProject)?.treatments?.[0] || null
+          }
+          onClose={() => setIsSubmittingTreatment(false)}
+          onSubmit={handleTreatmentSubmit}
+        />
+      )}
+    </PageContainer>
+  );
+}

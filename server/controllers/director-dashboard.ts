@@ -1,39 +1,199 @@
 import { Request, Response } from "express";
 import { storage } from "../storage";
-import { z } from "zod";
 import { insertTreatmentSchema } from "@shared/schema";
 
+/**
+ * Get projects where the director is shortlisted
+ */
 export async function getDirectorProjects(req: Request, res: Response) {
   try {
-    const userId = req.session.user?.id;
-    
-    if (!userId) {
+    if (!req.user) {
       return res.status(401).json({ message: "Not authenticated" });
     }
     
-    // Get director profile by user ID
-    const directorProfile = await storage.getDirectorProfileByUserId(userId);
-    
-    if (!directorProfile) {
-      return res.status(400).json({ message: "Director profile not found" });
+    if (req.user.role !== "director") {
+      return res.status(403).json({ message: "Only directors can access this endpoint" });
     }
     
-    // Get all projects this director is shortlisted for
-    const shortlistedProjects = await storage.getDirectorShortlistProjects(directorProfile.id);
+    // Get the director profile for the logged-in user
+    const directorProfile = await storage.getDirectorProfileByUserId(req.user.id);
     
-    return res.status(200).json(shortlistedProjects);
+    if (!directorProfile) {
+      return res.status(404).json({ message: "Director profile not found" });
+    }
+    
+    // Get all projects where the director is shortlisted
+    const projects = await storage.getDirectorShortlistProjects(directorProfile.id);
+    
+    return res.status(200).json(projects);
   } catch (error) {
-    console.error("Error fetching director projects:", error);
-    return res.status(500).json({ message: "Failed to fetch director projects" });
+    console.error("Error getting director projects:", error);
+    return res.status(500).json({ message: "Internal server error" });
   }
 }
 
+/**
+ * Submit a treatment for a shortlisted project
+ */
+export async function submitTreatment(req: Request, res: Response) {
+  try {
+    if (!req.user) {
+      return res.status(401).json({ message: "Not authenticated" });
+    }
+    
+    if (req.user.role !== "director") {
+      return res.status(403).json({ message: "Only directors can submit treatments" });
+    }
+    
+    // Get the director profile for the logged-in user
+    const directorProfile = await storage.getDirectorProfileByUserId(req.user.id);
+    
+    if (!directorProfile) {
+      return res.status(404).json({ message: "Director profile not found" });
+    }
+    
+    // Validate the treatment data
+    const treatmentData = req.body;
+    
+    const parsedData = insertTreatmentSchema.safeParse(treatmentData);
+    
+    if (!parsedData.success) {
+      return res.status(400).json({ 
+        message: "Invalid treatment data", 
+        errors: parsedData.error.format() 
+      });
+    }
+    
+    // Verify that the director is shortlisted for this project
+    const shortlist = await storage.getShortlist(treatmentData.shortlistId);
+    
+    if (!shortlist) {
+      return res.status(404).json({ message: "Shortlist not found" });
+    }
+    
+    if (shortlist.directorId !== directorProfile.id) {
+      return res.status(403).json({ message: "You are not allowed to submit a treatment for this shortlist" });
+    }
+    
+    // Create the treatment
+    const treatment = await storage.createTreatment({
+      ...parsedData.data,
+      submittedAt: new Date(),
+      updatedAt: new Date(),
+    });
+    
+    return res.status(201).json(treatment);
+  } catch (error) {
+    console.error("Error submitting treatment:", error);
+    return res.status(500).json({ message: "Internal server error" });
+  }
+}
+
+/**
+ * Update an existing treatment
+ */
+export async function updateTreatment(req: Request, res: Response) {
+  try {
+    if (!req.user) {
+      return res.status(401).json({ message: "Not authenticated" });
+    }
+    
+    if (req.user.role !== "director") {
+      return res.status(403).json({ message: "Only directors can update treatments" });
+    }
+    
+    const treatmentId = parseInt(req.params.id);
+    
+    if (isNaN(treatmentId)) {
+      return res.status(400).json({ message: "Invalid treatment ID" });
+    }
+    
+    // Get the director profile for the logged-in user
+    const directorProfile = await storage.getDirectorProfileByUserId(req.user.id);
+    
+    if (!directorProfile) {
+      return res.status(404).json({ message: "Director profile not found" });
+    }
+    
+    // Get the treatment
+    const treatments = await storage.getTreatmentsByShortlistId(req.body.shortlistId);
+    const treatment = treatments.find(t => t.id === treatmentId);
+    
+    if (!treatment) {
+      return res.status(404).json({ message: "Treatment not found" });
+    }
+    
+    // Get the shortlist
+    const shortlist = await storage.getShortlist(treatment.shortlistId);
+    
+    if (!shortlist) {
+      return res.status(404).json({ message: "Shortlist not found" });
+    }
+    
+    // Verify that the director owns this treatment
+    if (shortlist.directorId !== directorProfile.id) {
+      return res.status(403).json({ message: "You are not allowed to update this treatment" });
+    }
+    
+    // Update the treatment
+    const updatedTreatment = await storage.updateTreatment(treatmentId, {
+      ...req.body,
+      updatedAt: new Date(),
+    });
+    
+    return res.status(200).json(updatedTreatment);
+  } catch (error) {
+    console.error("Error updating treatment:", error);
+    return res.status(500).json({ message: "Internal server error" });
+  }
+}
+
+/**
+ * Get treatments for a specific shortlist
+ */
 export async function getTreatments(req: Request, res: Response) {
   try {
-    const shortlistId = Number(req.params.shortlistId);
+    if (!req.user) {
+      return res.status(401).json({ message: "Not authenticated" });
+    }
+    
+    const shortlistId = parseInt(req.params.shortlistId);
     
     if (isNaN(shortlistId)) {
       return res.status(400).json({ message: "Invalid shortlist ID" });
+    }
+    
+    // Get the shortlist
+    const shortlist = await storage.getShortlist(shortlistId);
+    
+    if (!shortlist) {
+      return res.status(404).json({ message: "Shortlist not found" });
+    }
+    
+    // Check if the user is authorized to access this shortlist
+    // Admin can access any shortlist
+    // Client can access if they own the project
+    // Director can access if they are the shortlisted director
+    if (req.user.role !== "admin") {
+      if (req.user.role === "director") {
+        const directorProfile = await storage.getDirectorProfileByUserId(req.user.id);
+        
+        if (!directorProfile || directorProfile.id !== shortlist.directorId) {
+          return res.status(403).json({ message: "You are not authorized to access this shortlist" });
+        }
+      } else if (req.user.role === "client") {
+        const clientProfile = await storage.getClientProfileByUserId(req.user.id);
+        
+        if (!clientProfile) {
+          return res.status(403).json({ message: "Client profile not found" });
+        }
+        
+        const project = await storage.getProject(shortlist.projectId);
+        
+        if (!project || project.clientId !== clientProfile.id) {
+          return res.status(403).json({ message: "You are not authorized to access this shortlist" });
+        }
+      }
     }
     
     // Get treatments for this shortlist
@@ -41,55 +201,7 @@ export async function getTreatments(req: Request, res: Response) {
     
     return res.status(200).json(treatments);
   } catch (error) {
-    console.error("Error fetching treatments:", error);
-    return res.status(500).json({ message: "Failed to fetch treatments" });
-  }
-}
-
-export async function submitTreatment(req: Request, res: Response) {
-  try {
-    const userId = req.session.user?.id;
-    
-    if (!userId) {
-      return res.status(401).json({ message: "Not authenticated" });
-    }
-    
-    // Validate the request body
-    const validatedData = insertTreatmentSchema.parse(req.body);
-    
-    // Create the treatment
-    const treatment = await storage.createTreatment(validatedData);
-    
-    return res.status(201).json(treatment);
-  } catch (error) {
-    if (error instanceof z.ZodError) {
-      return res.status(400).json({ message: "Invalid treatment data", errors: error.errors });
-    }
-    
-    console.error("Error submitting treatment:", error);
-    return res.status(500).json({ message: "Failed to submit treatment" });
-  }
-}
-
-export async function updateTreatment(req: Request, res: Response) {
-  try {
-    const userId = req.session.user?.id;
-    const treatmentId = Number(req.params.id);
-    
-    if (!userId) {
-      return res.status(401).json({ message: "Not authenticated" });
-    }
-    
-    if (isNaN(treatmentId)) {
-      return res.status(400).json({ message: "Invalid treatment ID" });
-    }
-    
-    // Update the treatment
-    const treatment = await storage.updateTreatment(treatmentId, req.body);
-    
-    return res.status(200).json(treatment);
-  } catch (error) {
-    console.error("Error updating treatment:", error);
-    return res.status(500).json({ message: "Failed to update treatment" });
+    console.error("Error getting treatments:", error);
+    return res.status(500).json({ message: "Internal server error" });
   }
 }

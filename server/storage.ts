@@ -1631,6 +1631,99 @@ export class DBStorage implements IStorage {
       .where(inArray(projects.status, activeStatuses));
     return result[0]?.count || 0;
   }
+  
+  // Treatment methods
+  async getTreatmentsByShortlistId(shortlistId: number): Promise<Treatment[]> {
+    return await db.select()
+      .from(treatments)
+      .where(eq(treatments.shortlistId, shortlistId))
+      .orderBy(desc(treatments.createdAt));
+  }
+  
+  async createTreatment(treatmentData: InsertTreatment): Promise<Treatment> {
+    const result = await db.insert(treatments)
+      .values(treatmentData)
+      .returning();
+    return result[0];
+  }
+  
+  async updateTreatment(id: number, treatmentData: Partial<Treatment>): Promise<Treatment> {
+    const result = await db.update(treatments)
+      .set(treatmentData)
+      .where(eq(treatments.id, id))
+      .returning();
+    
+    if (!result[0]) {
+      throw new Error(`Treatment with id ${id} not found`);
+    }
+    
+    return result[0];
+  }
+  
+  // Director dashboard methods
+  async getDirectorShortlistProjects(directorProfileId: number): Promise<{
+    project: Project;
+    shortlist: Shortlist;
+    client: { id: number; name: string; companyName: string; profileImageUrl: string | null };
+    treatments: Treatment[];
+  }[]> {
+    // Get all shortlists for this director
+    const shortlistResults = await db.select()
+      .from(shortlists)
+      .where(eq(shortlists.directorId, directorProfileId));
+    
+    // Get all corresponding projects, client info, and treatments
+    const result = await Promise.all(
+      shortlistResults.map(async (shortlist) => {
+        // Get project details
+        const projectResult = await db.select()
+          .from(projects)
+          .where(eq(projects.id, shortlist.projectId));
+        
+        const project = projectResult[0];
+        if (!project) {
+          throw new Error(`Project with id ${shortlist.projectId} not found`);
+        }
+        
+        // Get client profile
+        const clientProfileResult = await db.select()
+          .from(clientProfiles)
+          .where(eq(clientProfiles.id, project.clientId));
+        
+        const clientProfile = clientProfileResult[0];
+        if (!clientProfile) {
+          throw new Error(`Client profile with id ${project.clientId} not found`);
+        }
+        
+        // Get client user details
+        const userResult = await db.select()
+          .from(users)
+          .where(eq(users.id, clientProfile.userId));
+        
+        const user = userResult[0];
+        if (!user) {
+          throw new Error(`User with id ${clientProfile.userId} not found`);
+        }
+        
+        // Get treatments for this shortlist
+        const treatmentsResult = await this.getTreatmentsByShortlistId(shortlist.id);
+        
+        return {
+          project,
+          shortlist,
+          client: {
+            id: clientProfile.id,
+            name: user.name,
+            companyName: clientProfile.companyName,
+            profileImageUrl: user.profileImageUrl,
+          },
+          treatments: treatmentsResult,
+        };
+      })
+    );
+    
+    return result;
+  }
 }
 
 // Initialize with DB storage
