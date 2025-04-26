@@ -9,6 +9,7 @@ import * as tagsController from "./controllers/tags";
 import * as adminController from "./controllers/admin";
 import * as uploadsController from "./controllers/uploads";
 import * as contactController from "./controllers/contact";
+import * as messagingController from "./controllers/messaging";
 import { photoUpload } from "./services/uploads";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -99,6 +100,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Director agreement admin routes
   app.get("/api/admin/directors/agreement-status", authController.requireAuth, authController.requireAdmin, adminController.getDirectorAgreementStatuses);
   app.post("/api/admin/directors/:id/send-agreement-reminder", authController.requireAuth, authController.requireAdmin, adminController.sendAgreementReminder);
+
+  // Messaging routes
+  app.post("/api/messages", authController.requireAuth, messagingController.sendMessage);
+  app.get("/api/messages", authController.requireAuth, messagingController.getMyMessages);
+  app.get("/api/messages/conversation/:userId", authController.requireAuth, messagingController.getConversation);
+  app.put("/api/messages/:messageId/read", authController.requireAuth, messagingController.markMessageAsRead);
+  app.put("/api/messages/:messageId/flag", authController.requireAuth, messagingController.flagMessage);
+  
+  // Admin message moderation routes
+  app.put("/api/admin/messages/:messageId/moderate", authController.requireAuth, authController.requireAdmin, messagingController.moderateMessage);
+  app.get("/api/admin/conversations", authController.requireAuth, authController.requireAdmin, messagingController.getAllConversations);
 
   const httpServer = createServer(app);
 

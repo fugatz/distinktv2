@@ -1354,6 +1354,70 @@ export class DBStorage implements IStorage {
     
     return result[0];
   }
+  
+  async flagMessage(messageId: number, flagged: boolean): Promise<Message> {
+    const result = await db
+      .update(messages)
+      .set({ flagged })
+      .where(eq(messages.id, messageId))
+      .returning();
+    
+    return result[0];
+  }
+  
+  async moderateMessage(messageId: number, moderated: boolean): Promise<Message> {
+    const result = await db
+      .update(messages)
+      .set({ moderated })
+      .where(eq(messages.id, messageId))
+      .returning();
+    
+    return result[0];
+  }
+  
+  async getAllConversations(): Promise<any[]> {
+    // This is a complex query that could be optimized with a SQL view
+    // For now, we'll get all messages and process them in memory
+    const allMessages = await db
+      .select()
+      .from(messages)
+      .orderBy(desc(messages.createdAt));
+    
+    // Create a map of unique conversations
+    const conversations = new Map<string, {
+      participants: number[],
+      lastMessage: Message,
+      projectId: number | null,
+      unreadCount: number,
+      messageCount: number
+    }>();
+    
+    // Count messages by conversation
+    for (const message of allMessages) {
+      const participants = [message.fromUserId, message.toUserId].sort();
+      const key = `${participants[0]}-${participants[1]}-${message.projectId || 0}`;
+      
+      if (!conversations.has(key)) {
+        // Find all messages in this conversation
+        const convoMessages = allMessages.filter(m => 
+          (m.fromUserId === participants[0] && m.toUserId === participants[1] && m.projectId === message.projectId) || 
+          (m.fromUserId === participants[1] && m.toUserId === participants[0] && m.projectId === message.projectId)
+        );
+        
+        const unreadCount = convoMessages.filter(m => !m.read).length;
+        
+        conversations.set(key, {
+          participants,
+          lastMessage: convoMessages[0], // First message is the latest due to ordering
+          projectId: message.projectId,
+          unreadCount,
+          messageCount: convoMessages.length
+        });
+      }
+    }
+    
+    return Array.from(conversations.values());
+  }
 
   // Statistics methods
   async countUsers(): Promise<number> {

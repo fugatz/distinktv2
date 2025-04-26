@@ -1,0 +1,181 @@
+import { Request, Response } from "express";
+import { storage } from "../storage";
+import { z } from "zod";
+import { insertMessageSchema } from "@shared/schema";
+
+// User authentication check middleware
+export const requireAuth = (req: Request, res: Response, next: Function) => {
+  if (!req.isAuthenticated()) {
+    return res.status(401).json({ message: "Not authenticated" });
+  }
+  next();
+};
+
+// Send a message
+export const sendMessage = async (req: Request, res: Response) => {
+  try {
+    const messageData = insertMessageSchema.parse(req.body);
+    
+    // Check permissions - should be from the authenticated user
+    if (req.user?.id !== messageData.fromUserId) {
+      return res.status(403).json({ 
+        message: "Cannot send messages on behalf of other users" 
+      });
+    }
+    
+    const message = await storage.createMessage(messageData);
+    res.status(201).json(message);
+  } catch (error) {
+    console.error("Error sending message:", error);
+    res.status(400).json({ message: "Invalid message data", error });
+  }
+};
+
+// Get messages for current user
+export const getMyMessages = async (req: Request, res: Response) => {
+  try {
+    const userId = req.user?.id;
+    if (!userId) {
+      return res.status(401).json({ message: "User not authenticated" });
+    }
+    
+    const messages = await storage.getMessages(userId);
+    res.json(messages);
+  } catch (error) {
+    console.error("Error getting messages:", error);
+    res.status(500).json({ message: "Server error" });
+  }
+};
+
+// Get conversation between two users
+export const getConversation = async (req: Request, res: Response) => {
+  try {
+    const userId = req.user?.id;
+    if (!userId) {
+      return res.status(401).json({ message: "User not authenticated" });
+    }
+    
+    const otherUserId = parseInt(req.params.userId);
+    const projectId = req.query.projectId ? parseInt(req.query.projectId as string) : undefined;
+    
+    const messages = await storage.getConversation(userId, otherUserId, projectId);
+    res.json(messages);
+  } catch (error) {
+    console.error("Error getting conversation:", error);
+    res.status(500).json({ message: "Server error" });
+  }
+};
+
+// Mark message as read
+export const markMessageAsRead = async (req: Request, res: Response) => {
+  try {
+    const userId = req.user?.id;
+    if (!userId) {
+      return res.status(401).json({ message: "User not authenticated" });
+    }
+    
+    const messageId = parseInt(req.params.messageId);
+    
+    // Get the message first to verify the user has access to it
+    const messages = await storage.getMessages(userId);
+    const message = messages.find(m => m.id === messageId);
+    
+    if (!message) {
+      return res.status(404).json({ message: "Message not found or you don't have access" });
+    }
+    
+    // Only the recipient can mark a message as read
+    if (message.toUserId !== userId) {
+      return res.status(403).json({ message: "You can only mark messages sent to you as read" });
+    }
+    
+    const updatedMessage = await storage.markMessageAsRead(messageId);
+    res.json(updatedMessage);
+  } catch (error) {
+    console.error("Error marking message as read:", error);
+    res.status(500).json({ message: "Server error" });
+  }
+};
+
+// Admin-only endpoints
+// Flag message (admin or recipient can flag)
+export const flagMessage = async (req: Request, res: Response) => {
+  try {
+    const userId = req.user?.id;
+    if (!userId) {
+      return res.status(401).json({ message: "User not authenticated" });
+    }
+    
+    const messageId = parseInt(req.params.messageId);
+    const { flagged } = req.body;
+    
+    // Get the message first to verify the user has access to it
+    const messages = await storage.getMessages(userId);
+    const message = messages.find(m => m.id === messageId);
+    
+    if (!message) {
+      return res.status(404).json({ message: "Message not found or you don't have access" });
+    }
+    
+    // Only the recipient or an admin can flag a message
+    if (message.toUserId !== userId && req.user?.role !== "admin") {
+      return res.status(403).json({ message: "Permission denied" });
+    }
+    
+    const updatedMessage = await storage.flagMessage(messageId, flagged);
+    res.json(updatedMessage);
+  } catch (error) {
+    console.error("Error flagging message:", error);
+    res.status(500).json({ message: "Server error" });
+  }
+};
+
+// Moderate message (admin only)
+export const moderateMessage = async (req: Request, res: Response) => {
+  try {
+    if (req.user?.role !== "admin") {
+      return res.status(403).json({ message: "Admin access required" });
+    }
+    
+    const messageId = parseInt(req.params.messageId);
+    const { moderated } = req.body;
+    
+    const updatedMessage = await storage.moderateMessage(messageId, moderated);
+    res.json(updatedMessage);
+  } catch (error) {
+    console.error("Error moderating message:", error);
+    res.status(500).json({ message: "Server error" });
+  }
+};
+
+// Get all conversations (admin only)
+export const getAllConversations = async (req: Request, res: Response) => {
+  try {
+    if (req.user?.role !== "admin") {
+      return res.status(403).json({ message: "Admin access required" });
+    }
+    
+    const conversations = await storage.getAllConversations();
+    
+    // Enhance data with user details
+    const enhancedConversations = await Promise.all(
+      conversations.map(async (convo) => {
+        const [user1, user2] = await Promise.all([
+          storage.getUser(convo.participants[0]),
+          storage.getUser(convo.participants[1])
+        ]);
+        
+        return {
+          ...convo,
+          user1: user1 ? { id: user1.id, name: user1.name, role: user1.role } : null,
+          user2: user2 ? { id: user2.id, name: user2.name, role: user2.role } : null,
+        };
+      })
+    );
+    
+    res.json(enhancedConversations);
+  } catch (error) {
+    console.error("Error getting conversations:", error);
+    res.status(500).json({ message: "Server error" });
+  }
+};
