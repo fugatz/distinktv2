@@ -15,6 +15,7 @@ import DirectorDiscovery from "@/pages/director/discovery";
 import DirectorProfile from "@/pages/director/profile";
 import Home from "@/pages/home";
 import HowItWorks from "@/pages/how-it-works";
+import Services from "./pages/services";
 import { TagsDemo } from "@/pages/tags-demo";
 import { AuthProvider } from "./lib/auth";
 
@@ -40,6 +41,7 @@ function Router() {
       <Route path="/directors" component={DirectorDiscovery} />
       <Route path="/directors/:id" component={DirectorProfile} />
       <Route path="/how-it-works" component={HowItWorks} />
+      <Route path="/services" component={Services} />
       <Route path="/tags-demo" component={TagsDemo} />
       
       {/* Admin Routes - protected and admin only */}

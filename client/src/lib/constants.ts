@@ -10,6 +10,7 @@ export const ROUTES = {
   DIRECTORS: '/directors',
   DIRECTOR_PROFILE: (id: string | number) => `/directors/${id}`,
   HOW_IT_WORKS: '/how-it-works',
+  SERVICES: '/services',
   
   // Admin routes
   ADMIN: '/admin',
