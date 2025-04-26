@@ -12,6 +12,8 @@ import { Play, Mail, Link as LinkIcon, MapPin, Award } from "lucide-react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { useState } from "react";
+import { DirectorAgreementBanner } from "@/components/director/director-agreement-banner";
+import { useAuth } from "@/lib/auth";
 
 interface DirectorProfile {
   id: number;
@@ -41,6 +43,7 @@ interface DirectorProfile {
 export default function DirectorProfile() {
   const { id } = useParams<{ id: string }>();
   const { toast } = useToast();
+  const { user } = useAuth();
   const [videoModalOpen, setVideoModalOpen] = useState(false);
   const [currentVideo, setCurrentVideo] = useState("");
 
@@ -86,6 +89,11 @@ export default function DirectorProfile() {
 
   return (
     <PageContainer>
+      {/* Show the banner only to the director viewing their own profile */}
+      {user && user.role === 'director' && parseInt(id) === user.directorProfileId && (
+        <DirectorAgreementBanner directorId={parseInt(id)} />
+      )}
+      
       <div className="bg-white shadow overflow-hidden sm:rounded-lg">
         <div className="px-4 py-5 sm:px-6 flex flex-col md:flex-row md:items-center">
           <div className="flex items-center space-x-4 flex-grow">

@@ -3,6 +3,7 @@ import { useLocation } from "wouter";
 import { DirectorAgreementStatus } from "@/components/admin/director-agreement-status";
 import { useAuth } from "@/lib/auth";
 import { ROUTES } from "@/lib/constants";
+import AdminLayout from "@/components/admin/layout";
 
 export default function DirectorAgreementsPage() {
   const { user, isLoading } = useAuth();
@@ -25,7 +26,7 @@ export default function DirectorAgreementsPage() {
   }
   
   return (
-    <div className="container mx-auto px-4 py-8">
+    <AdminLayout>
       <div className="space-y-6">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Director Agreements</h1>
@@ -36,6 +37,6 @@ export default function DirectorAgreementsPage() {
         
         <DirectorAgreementStatus />
       </div>
-    </div>
+    </AdminLayout>
   );
 }
