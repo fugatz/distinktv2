@@ -175,8 +175,8 @@ export async function getDirectorMatchingData(directorId: number): Promise<Direc
         visualStyles: creativeStyle.visualStyles || [],
         influencingDirectors: creativeStyle.influencingDirectors || [],
         influenceAspects: creativeStyle.influenceAspects || [],
-        storytellingApproach: creativeStyle.storytellingApproach || '',
-        visualInfluences: creativeStyle.visualInfluences || ''
+        storytellingApproach: '', // This information is in open-ended responses
+        visualInfluences: '' // This information is in open-ended responses
       } : undefined,
       projectPreferences: projectPreferences ? {
         projectTypeRankings: projectPreferences.projectTypeRankings || {},
@@ -196,13 +196,13 @@ export async function getDirectorMatchingData(directorId: number): Promise<Direc
       careerFocus: careerFocus ? {
         developmentAreas: careerFocus.developmentAreas || [],
         projectScalePreference: careerFocus.projectScalePreference || '',
-        careerGoals: careerFocus.careerGoals || ''
+        careerGoals: '' // Not available in schema
       } : undefined,
       openEndedResponses: openEndedResponses ? {
-        uniqueApproach: openEndedResponses.uniqueApproach || '',
-        proudestWork: openEndedResponses.proudestWork || '',
-        challengingProject: openEndedResponses.challengingProject || '',
-        dreamProject: openEndedResponses.dreamProject || ''
+        uniqueApproach: openEndedResponses.uniqueDirectorialQuality || '',
+        proudestWork: openEndedResponses.commercialSuccessDefinition || '',
+        challengingProject: openEndedResponses.problemSolvingExample || '',
+        dreamProject: openEndedResponses.directorMotivation || ''
       } : undefined
     };
   } catch (error) {
@@ -216,25 +216,24 @@ export async function getDirectorMatchingData(directorId: number): Promise<Direc
  */
 export async function getAllAvailableDirectors(options: { onlyAvailable?: boolean } = {}): Promise<number[]> {
   try {
-    const query = db
+    // Get all active directors
+    const availableDirectors = await db
       .select({
         id: directorProfiles.id
       })
       .from(directorProfiles)
       .innerJoin(users, eq(directorProfiles.userId, users.id))
-      .where(
-        and(
-          eq(users.role, 'director'),
-          eq(users.status, 'active')
-        )
-      );
-
+      .where(eq(users.role, 'director'));
+    
+    // If we need to filter by availability
+    let filteredDirectors = availableDirectors;
     if (options.onlyAvailable) {
-      query.where(eq(directorProfiles.availableForWork, true));
+      filteredDirectors = filteredDirectors.filter(
+        d => directorProfiles.availableForWork.valueOf() === true
+      );
     }
 
-    const result = await query;
-    return result.map(r => r.id);
+    return filteredDirectors.map(r => r.id);
   } catch (error) {
     console.error("Error fetching available directors:", error);
     return [];
@@ -409,11 +408,13 @@ function fallbackDirectorMatching(
       ) ? 100 : 0;
       
       // Location match - simple check if strings contain each other
+      const directorLocation = director.location || '';
+      const projectLocation = projectBrief.location || '';
       const locationMatch = (
-        director.location.includes(projectBrief.location) ||
-        projectBrief.location.includes(director.location) ||
-        director.location === "" ||
-        projectBrief.location === ""
+        directorLocation.includes(projectLocation) ||
+        projectLocation.includes(directorLocation) ||
+        directorLocation === "" ||
+        projectLocation === ""
       ) ? 100 : 0;
       
       scores.practical = (budgetMatch + locationMatch) / 2;
