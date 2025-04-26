@@ -73,7 +73,7 @@ export default function DirectorRegistration() {
   // Calculate profile completion percentage based on field completion
   const calculateCompletion = () => {
     const formValues = form.getValues();
-    const requiredFields = ['name', 'email', 'password', 'confirmPassword', 'bio', 'location', 'experienceLevel', 'agreeToTerms'];
+    const requiredFields = ['name', 'email', 'password', 'confirmPassword', 'bio', 'location', 'experienceLevel', 'agreeToTerms', 'agreeToDirectorAgreement'];
     const optionalFields = ['website', 'reelUrl'];
     
     // Required fields count more toward completion
@@ -120,6 +120,15 @@ export default function DirectorRegistration() {
       toast({
         title: "Terms of Service Required",
         description: "You must agree to the terms of service to continue.",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    if (!data.agreeToDirectorAgreement) {
+      toast({
+        title: "Director Agreement Required",
+        description: "You must agree to the director agreement to continue.",
         variant: "destructive",
       });
       return;
@@ -489,7 +498,28 @@ export default function DirectorRegistration() {
                           <div className="space-y-1 leading-none">
                             <FormLabel>Accept Terms of Service</FormLabel>
                             <p className="text-sm text-gray-500">
-                              I agree to Distinkt.co's <Link href="#" className="text-primary hover:underline">Terms of Service</Link> and <Link href="#" className="text-primary hover:underline">Privacy Policy</Link>
+                              I agree to Distinkt.co's <Link href={ROUTES.TERMS} target="_blank" className="text-primary hover:underline">Terms of Service</Link> and <Link href="#" className="text-primary hover:underline">Privacy Policy</Link>
+                            </p>
+                          </div>
+                        </FormItem>
+                      )}
+                    />
+                    
+                    <FormField
+                      control={form.control}
+                      name="agreeToDirectorAgreement"
+                      render={({ field }) => (
+                        <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
+                          <FormControl>
+                            <Checkbox
+                              checked={field.value}
+                              onCheckedChange={field.onChange}
+                            />
+                          </FormControl>
+                          <div className="space-y-1 leading-none">
+                            <FormLabel>Accept Director Agreement</FormLabel>
+                            <p className="text-sm text-gray-500">
+                              I agree to Distinkt.co's <Link href={ROUTES.DIRECTOR_AGREEMENT} target="_blank" className="text-primary hover:underline">Director Agreement</Link>
                             </p>
                           </div>
                         </FormItem>

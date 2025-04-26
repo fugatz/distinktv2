@@ -12,6 +12,8 @@ export const ROUTES = {
   HOW_IT_WORKS: '/how-it-works',
   SERVICES: '/services',
   CONTACT: '/contact',
+  TERMS: '/terms',
+  DIRECTOR_AGREEMENT: '/director-agreement',
   
   // Admin routes
   ADMIN: '/admin',
