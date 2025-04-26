@@ -1709,31 +1709,50 @@ export class DBStorage implements IStorage {
   
   // Treatment methods
   async getTreatmentsByShortlistId(shortlistId: number): Promise<Treatment[]> {
-    // Use SQL directly to avoid issues with desc function
-    return await db.select()
-      .from(treatments)
-      .where(eq(treatments.shortlistId, shortlistId))
-      .orderBy(sql`${treatments.createdAt} DESC`);
+    // Check if the treatments table exists
+    try {
+      // This will return an empty array if the table exists but no treatments for this shortlist
+      // It will throw an error if the table doesn't exist, which we catch below
+      return await db.select()
+        .from(treatments)
+        .where(eq(treatments.shortlistId, shortlistId));
+    } catch (error: any) {
+      console.log("Error getting treatments:", error.message);
+      // If table doesn't exist, return empty array
+      return [];
+    }
   }
   
   async createTreatment(treatmentData: InsertTreatment): Promise<Treatment> {
-    const result = await db.insert(treatments)
-      .values(treatmentData)
-      .returning();
-    return result[0];
+    try {
+      const result = await db.insert(treatments)
+        .values(treatmentData)
+        .returning();
+      return result[0];
+    } catch (error: any) {
+      console.log("Error creating treatment:", error.message);
+      // Rethrow the error after logging
+      throw new Error(`Failed to create treatment: ${error.message}`);
+    }
   }
   
   async updateTreatment(id: number, treatmentData: Partial<Treatment>): Promise<Treatment> {
-    const result = await db.update(treatments)
-      .set(treatmentData)
-      .where(eq(treatments.id, id))
-      .returning();
-    
-    if (!result[0]) {
-      throw new Error(`Treatment with id ${id} not found`);
+    try {
+      const result = await db.update(treatments)
+        .set(treatmentData)
+        .where(eq(treatments.id, id))
+        .returning();
+      
+      if (!result[0]) {
+        throw new Error(`Treatment with id ${id} not found`);
+      }
+      
+      return result[0];
+    } catch (error: any) {
+      console.log("Error updating treatment:", error.message);
+      // Rethrow the error after logging
+      throw new Error(`Failed to update treatment: ${error.message}`);
     }
-    
-    return result[0];
   }
   
   // Director dashboard methods
