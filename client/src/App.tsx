@@ -13,6 +13,7 @@ import ClientRegistration from "@/pages/auth/register-client";
 import ClientDashboard from "@/pages/client/dashboard";
 import DirectorDiscovery from "@/pages/director/discovery";
 import DirectorProfile from "@/pages/director/profile";
+import DirectorDashboard from "@/pages/director-dashboard";
 import Home from "@/pages/home";
 import HowItWorks from "@/pages/how-it-works";
 import Services from "./pages/services";
@@ -44,6 +45,7 @@ function Router() {
       <Route path="/register/director" component={DirectorRegistration} />
       <Route path="/register/client" component={ClientRegistration} />
       <ProtectedRoute path="/dashboard" component={ClientDashboard} />
+      <ProtectedRoute path="/director-dashboard" component={DirectorDashboard} />
       <ProtectedRoute path="/directors/:id" component={DirectorProfile} />
       <Route path="/how-it-works" component={HowItWorks} />
       <Route path="/services" component={Services} />

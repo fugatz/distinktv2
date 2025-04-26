@@ -56,6 +56,13 @@ export const AppHeader: React.FC = () => {
                   Messages
                 </a>
               </Link>
+              {user.role === 'director' && (
+                <Link href="/director-dashboard">
+                  <a className="text-sm font-medium transition-colors hover:text-primary">
+                    My Projects
+                  </a>
+                </Link>
+              )}
               {user.role === 'admin' && (
                 <Link href="/admin">
                   <a className="text-sm font-medium transition-colors hover:text-primary">
@@ -116,6 +123,17 @@ export const AppHeader: React.FC = () => {
                       <a className="flex w-full cursor-pointer items-center">
                         <FilePlus className="mr-2 h-4 w-4" />
                         <span>Create Project</span>
+                      </a>
+                    </Link>
+                  </DropdownMenuItem>
+                )}
+                
+                {user.role === 'director' && (
+                  <DropdownMenuItem asChild>
+                    <Link href="/director-dashboard">
+                      <a className="flex w-full cursor-pointer items-center">
+                        <GanttChart className="mr-2 h-4 w-4" />
+                        <span>My Projects</span>
                       </a>
                     </Link>
                   </DropdownMenuItem>

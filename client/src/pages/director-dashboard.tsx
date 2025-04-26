@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/hooks/use-toast";
-import { useNavigate } from "wouter";
+import { useLocation } from "wouter";
 import PageContainer from "@/components/layout/page-container";
 import TreatmentSubmissionForm from "@/components/director/treatment-submission-form";
 
@@ -36,7 +36,7 @@ export default function DirectorDashboard() {
   const [selectedProject, setSelectedProject] = useState<number | null>(null);
   const [isSubmittingTreatment, setIsSubmittingTreatment] = useState(false);
   const { toast } = useToast();
-  const navigate = useNavigate();
+  const [_, setLocation] = useLocation();
   
   // Fetch director projects from the API
   const { 
@@ -56,9 +56,9 @@ export default function DirectorDashboard() {
         description: "You need to be logged in as a director to access this page.",
         variant: "destructive",
       });
-      navigate("/");
+      setLocation("/");
     }
-  }, [user, navigate, toast]);
+  }, [user, setLocation, toast]);
   
   const handleTreatmentSubmit = () => {
     setIsSubmittingTreatment(false);
