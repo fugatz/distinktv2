@@ -337,8 +337,26 @@ export async function generateDirectorMatchExplanation(
       matchWeaknesses: ["Placeholder weakness"]
     };
 
-    // Generate explanation using OpenAI
-    return await generateMatchExplanation(projectBrief, directorProfile, matchResult);
+    // Create a timeout promise that rejects after 5 seconds
+    const timeoutPromise = new Promise<string>((_, reject) => {
+      setTimeout(() => {
+        reject(new Error("OpenAI explanation request timed out after 5 seconds"));
+      }, 5000);
+    });
+
+    try {
+      // Race between OpenAI explanation and timeout
+      return await Promise.race([
+        generateMatchExplanation(projectBrief, directorProfile, matchResult),
+        timeoutPromise
+      ]);
+    } catch (error) {
+      console.error("Error or timeout in OpenAI explanation:", error);
+      return "The AI explanation service is currently busy. Here's a basic analysis: " +
+        `Director ${directorProfile.name} has been identified as a potential match for project "${projectBrief.title}". ` +
+        "Our system considers factors like creative style, technical capabilities, practical considerations, and personal working style. " +
+        "For a more detailed analysis, please try again in a few moments.";
+    }
   } catch (error) {
     console.error("Error generating match explanation:", error);
     return "Unable to generate match explanation. Please try again later.";
