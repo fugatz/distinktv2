@@ -1,0 +1,88 @@
+# Technical Requirements Document: Director-Client Brief Matching AI
+
+## System Overview
+You will develop an AI matching system that analyzes client briefs and matches them with appropriate directors from our existing database. The system will utilize director profile data from completed questionnaires and both self-assigned and curator-assigned tags to make optimal matches.
+
+## Data Sources
+1. Director profiles containing:
+   - Responses to structured questionnaire (multiple-choice and ranking questions)
+   - Responses to open-ended questions
+   - Self-assigned tags (e.g., Auto, Comedy, Pharma)
+   - Curator-assigned tags
+
+2. Client briefs (format to be determined, but should extract similar parameters)
+
+## Core Functionality Requirements
+
+### 1. Brief Analysis Module
+- Implement natural language processing to extract key requirements from client briefs
+- Identify project parameters including:
+  - Visual style preferences
+  - Project type (narrative, documentary, product demo, etc.)
+  - Budget constraints
+  - Timeline requirements
+  - Industry/sector
+  - Talent needs (professional actors vs. real people)
+
+### 2. Director Profile Processing Module
+- Create a structured representation of each director profile
+- Process questionnaire responses (both structured and free-text)
+- Implement a weighting system for tags based on recency and relevance
+- Generate vector embeddings for open-ended responses to enable semantic matching
+
+### 3. Matching Algorithm Module
+- Develop a scoring system that matches brief requirements against director attributes
+- Weight different factors according to their importance:
+  - Primary weight: Style compatibility and genre experience
+  - Secondary weight: Working preferences and project type alignment
+  - Tertiary weight: Career aspirations and availability
+- Implement configurable matching parameters that can be adjusted by users
+
+### 4. Results Generation Module
+- Create ranked list of recommended directors with match percentages
+- Generate explanations for each match highlighting relevant factors
+- Include relevant excerpts from director profiles that aligned with brief needs
+
+## Technical Implementation Guidelines
+
+### Database Integration
+- Connect to existing director profile database
+- Design schema for storing processed profile data optimized for matching
+- Implement efficient query mechanisms for filtering directors by multiple criteria
+
+### NLP Processing
+- Use embedding models to transform text responses into vector representations
+- Implement named entity recognition to identify key elements in briefs
+- Develop a domain-specific taxonomy for the commercial directing industry
+
+### API Development
+- Create RESTful API endpoints for:
+  - Submitting new briefs
+  - Retrieving match results
+  - Updating director profiles
+  - Providing feedback on match quality
+
+### User Interface Integration (if applicable)
+- Develop data structures compatible with the existing UI
+- Ensure response format supports explanation display
+- Implement progressive loading for match results
+
+## Testing Requirements
+- Develop a test suite using real historical brief-director pairings
+- Implement A/B testing capability to compare algorithm variations
+- Create metrics for match quality assessment
+
+## Data Privacy Considerations
+- Ensure all processing complies with relevant data protection regulations
+- Implement appropriate access controls for sensitive director information
+- Design logging system that maintains audit trail without exposing personal data
+
+## Performance Requirements
+- Brief analysis and matching should complete within [X] seconds
+- System should handle concurrent requests from multiple users
+- Results should be cached appropriately to improve performance
+
+## Future Expansion Considerations
+- Design the system to eventually incorporate video asset analysis
+- Allow for the addition of new questionnaire fields without requiring code changes
+- Support integration with scheduling/availability systems
