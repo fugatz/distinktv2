@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Command,
@@ -34,16 +34,22 @@ interface UserSearchProps {
 export function UserSearch({ users, value, onChange, placeholder = "Select a user..." }: UserSearchProps) {
   const [open, setOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [internalUsers, setInternalUsers] = useState<UserOption[]>(users);
+  
+  // Update internal users when the external users prop changes
+  useEffect(() => {
+    setInternalUsers(users);
+  }, [users]);
   
   // Filter users based on search query
   const filteredUsers = searchQuery 
-    ? users.filter(user => 
+    ? internalUsers.filter(user => 
         user.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
         (user.role && user.role.toLowerCase().includes(searchQuery.toLowerCase()))
       )
-    : users;
+    : internalUsers;
 
-  const selectedUser = users.find(user => user.id.toString() === value);
+  const selectedUser = internalUsers.find(user => user.id.toString() === value);
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -84,8 +90,8 @@ export function UserSearch({ users, value, onChange, placeholder = "Select a use
               <CommandItem
                 key={user.id}
                 value={user.id.toString()}
-                onSelect={(currentValue) => {
-                  onChange(currentValue);
+                onSelect={() => {
+                  onChange(user.id.toString());
                   setOpen(false);
                   setSearchQuery("");
                 }}
