@@ -1,5 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
+import path from "path";
+import express from "express";
 import { storage } from "./storage";
 import * as authController from "./controllers/auth";
 import * as directorsController from "./controllers/directors";
@@ -11,7 +13,9 @@ import * as uploadsController from "./controllers/uploads";
 import * as contactController from "./controllers/contact";
 import * as messagingController from "./controllers/messaging";
 import * as directorDashboardController from "./controllers/director-dashboard";
+import { handleFileUpload, getFile } from "./controllers/upload";
 import { photoUpload } from "./services/uploads";
+import treatmentsRoutes from "./routes/treatments";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Authentication is already set up in server/index.ts via setupAuth()
@@ -119,6 +123,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/shortlist/:shortlistId/treatments", authController.requireAuth, directorDashboardController.getTreatments);
   app.post("/api/treatments", authController.requireAuth, directorDashboardController.submitTreatment);
   app.patch("/api/treatments/:id", authController.requireAuth, directorDashboardController.updateTreatment);
+
+  // Treatment routes
+  app.use("/api/treatments", authController.requireAuth, treatmentsRoutes);
+
+  // File upload routes
+  app.post("/api/upload", authController.requireAuth, handleFileUpload);
+  app.get("/api/upload/:filename", getFile);
+
+  // Serve uploaded files statically
+  const uploadDir = path.join(process.cwd(), "uploads");
+  app.use("/uploads", express.static(uploadDir));
 
   const httpServer = createServer(app);
 

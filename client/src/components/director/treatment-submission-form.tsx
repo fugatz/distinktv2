@@ -1,169 +1,179 @@
 import { useState } from "react";
-import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import * as z from "zod";
-import { useMutation } from "@tanstack/react-query";
-import { X, Loader2, Upload, Check } from "lucide-react";
-import { apiRequest, queryClient } from "@/lib/queryClient";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Button } from "@/components/ui/button";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { z } from "zod";
+import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Form,
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Loader2, Upload, X, FileText, Check } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { insertTreatmentSchema, type InsertTreatment, type Shortlist, type Project } from "@shared/schema";
 
-// Define the form schema with zod
-const treatmentFormSchema = z.object({
-  content: z.string().min(100, {
-    message: "Treatment content must be at least 100 characters",
-  }),
-  attachments: z.array(z.string()).optional(),
-});
+// Create a custom treatment form schema
+const treatmentFormSchema = insertTreatmentSchema.extend({
+  files: z.instanceof(FileList).optional(),
+}).omit({ createdAt: true });
 
 type TreatmentFormValues = z.infer<typeof treatmentFormSchema>;
 
-// Define the props for the component
 interface TreatmentSubmissionFormProps {
   shortlistId: number;
-  existingTreatment: any | null; // Use the actual Treatment type when available
-  onClose: () => void;
-  onSubmit: () => void;
+  project: Project;
+  shortlist: Shortlist;
+  onSuccess?: () => void;
 }
 
-export default function TreatmentSubmissionForm({
+export function TreatmentSubmissionForm({ 
   shortlistId,
-  existingTreatment,
-  onClose,
-  onSubmit,
+  project,
+  shortlist,
+  onSuccess
 }: TreatmentSubmissionFormProps) {
   const { toast } = useToast();
-  const [files, setFiles] = useState<File[]>([]);
-  const [uploadStatus, setUploadStatus] = useState<Record<string, boolean>>({});
-  
-  // Initialize form with existing treatment data if available
+  const queryClient = useQueryClient();
+  const [isUploading, setIsUploading] = useState(false);
+  const [uploadedFiles, setUploadedFiles] = useState<{name: string, url: string}[]>([]);
+
+  // Define form with validation
   const form = useForm<TreatmentFormValues>({
     resolver: zodResolver(treatmentFormSchema),
     defaultValues: {
-      content: existingTreatment?.content || "",
-      attachments: existingTreatment?.attachments || [],
+      content: "",
+      shortlistId: shortlistId,
+      status: "submitted"
     },
   });
 
-  // Handle file selection
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files.length > 0) {
-      const newFiles = Array.from(e.target.files);
-      setFiles(prev => [...prev, ...newFiles]);
-    }
-  };
-  
   // Handle file upload
-  const uploadFile = async (file: File): Promise<string> => {
-    const formData = new FormData();
-    formData.append('file', file);
+  const handleFileUpload = async (files: FileList | null) => {
+    if (!files || files.length === 0) return;
+    
+    setIsUploading(true);
     
     try {
-      setUploadStatus(prev => ({ ...prev, [file.name]: false }));
-      const response = await apiRequest('POST', '/api/upload', formData, true);
-      const data = await response.json();
-      setUploadStatus(prev => ({ ...prev, [file.name]: true }));
-      return data.url;
-    } catch (error) {
+      const uploadedFileUrls: {name: string, url: string}[] = [];
+      
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        const formData = new FormData();
+        formData.append("file", file);
+        
+        const response = await fetch("/api/upload", {
+          method: "POST",
+          body: formData,
+          credentials: "include"
+        });
+        
+        if (!response.ok) {
+          throw new Error(`Failed to upload file: ${file.name}`);
+        }
+        
+        const data = await response.json();
+        uploadedFileUrls.push({
+          name: file.name,
+          url: data.url
+        });
+      }
+      
+      setUploadedFiles(prev => [...prev, ...uploadedFileUrls]);
+      
       toast({
-        title: "Upload Failed",
-        description: `Failed to upload ${file.name}. Please try again.`,
+        title: "Files uploaded successfully",
+        description: `Uploaded ${files.length} file(s)`,
+      });
+    } catch (error) {
+      console.error("Error uploading files:", error);
+      toast({
+        title: "Upload failed",
+        description: error instanceof Error ? error.message : "Unknown error occurred",
         variant: "destructive",
       });
-      setUploadStatus(prev => ({ ...prev, [file.name]: false }));
-      throw error;
+    } finally {
+      setIsUploading(false);
     }
   };
-  
-  // Submit mutation
+
+  // Remove file from the list
+  const removeFile = (index: number) => {
+    setUploadedFiles(prev => prev.filter((_, i) => i !== index));
+  };
+
+  // Submit treatment to API
   const submitMutation = useMutation({
     mutationFn: async (data: TreatmentFormValues) => {
-      // Upload any new files first
-      let allAttachments = [...(data.attachments || [])];
-      
-      if (files.length > 0) {
-        const uploadPromises = files.map(uploadFile);
-        const uploadedUrls = await Promise.all(uploadPromises);
-        allAttachments = [...allAttachments, ...uploadedUrls];
-      }
-      
-      // Prepare the treatment data
-      const treatmentData = {
+      // Prepare treatment data to submit
+      const treatmentData: Partial<InsertTreatment> = {
         content: data.content,
-        shortlistId,
-        attachments: allAttachments,
-        status: "submitted",
+        shortlistId: data.shortlistId,
+        status: data.status,
+        attachments: uploadedFiles.map(file => file.url),
+        directorId: shortlist.directorId,
+        createdAt: new Date()
       };
       
-      // Send to the API
-      if (existingTreatment) {
-        const response = await apiRequest('PATCH', `/api/treatments/${existingTreatment.id}`, treatmentData);
-        return response.json();
-      } else {
-        const response = await apiRequest('POST', '/api/treatments', treatmentData);
-        return response.json();
-      }
+      const response = await apiRequest("POST", "/api/treatments", treatmentData);
+      return await response.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/director/projects'] });
       toast({
-        title: "Success",
-        description: existingTreatment 
-          ? "Your treatment has been updated successfully." 
-          : "Your treatment has been submitted successfully.",
+        title: "Treatment submitted",
+        description: "Your treatment has been submitted successfully",
       });
-      onSubmit();
+      
+      // Clear the form
+      form.reset({
+        content: "",
+        shortlistId: shortlistId,
+        status: "submitted",
+      });
+      setUploadedFiles([]);
+      
+      // Invalidate the treatments query to refetch the data
+      queryClient.invalidateQueries({ queryKey: [`/api/shortlist/${shortlistId}/treatments`] });
+      
+      // Call onSuccess callback if provided
+      if (onSuccess) {
+        onSuccess();
+      }
     },
-    onError: (error: any) => {
+    onError: (error: Error) => {
       toast({
-        title: "Submission Failed",
-        description: error.message || "There was an error submitting your treatment. Please try again.",
+        title: "Submission failed",
+        description: error.message,
         variant: "destructive",
       });
     },
   });
-  
-  // Handle form submission
-  const onFormSubmit = async (data: TreatmentFormValues) => {
-    await submitMutation.mutateAsync(data);
+
+  // Form submission handler
+  const onSubmit = (values: TreatmentFormValues) => {
+    submitMutation.mutate(values);
   };
-  
-  // Remove a file from the list
-  const removeFile = (index: number) => {
-    setFiles(prev => prev.filter((_, i) => i !== index));
-  };
-  
-  // Remove an existing attachment
-  const removeAttachment = (index: number) => {
-    const currentAttachments = form.getValues("attachments") || [];
-    const newAttachments = currentAttachments.filter((_, i) => i !== index);
-    form.setValue("attachments", newAttachments, { shouldValidate: true });
-  };
-  
-  // Extract filename from URL
-  const getFilenameFromUrl = (url: string) => {
-    const parts = url.split('/');
-    return parts[parts.length - 1];
-  };
-  
+
   return (
-    <Dialog open={true} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle>
-            {existingTreatment ? "Edit Treatment" : "Submit Treatment"}
-          </DialogTitle>
-          <DialogDescription>
-            Provide your creative approach for this project. Be detailed and specific about how you would execute the client's vision.
-          </DialogDescription>
-        </DialogHeader>
-        
+    <Card className="w-full shadow-md">
+      <CardHeader>
+        <CardTitle>Submit Treatment</CardTitle>
+        <CardDescription>
+          Provide your treatment for project "{project.title}"
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onFormSubmit)} className="space-y-6">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
             <FormField
               control={form.control}
               name="content"
@@ -171,128 +181,132 @@ export default function TreatmentSubmissionForm({
                 <FormItem>
                   <FormLabel>Treatment Content</FormLabel>
                   <FormControl>
-                    <Textarea 
-                      placeholder="Describe your creative vision, approach, and execution plan..." 
-                      className="min-h-[200px]"
-                      {...field} 
+                    <Textarea
+                      placeholder="Provide your treatment content here..."
+                      className="min-h-[300px]"
+                      {...field}
                     />
                   </FormControl>
                   <FormDescription>
-                    Include your creative vision, technical approach, and how you plan to execute the project.
+                    Describe your vision, approach, and execution plan for this project.
                   </FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
             />
             
-            <div>
+            <div className="space-y-4">
               <FormLabel>Attachments</FormLabel>
-              <div className="mt-2">
-                <div className="flex items-center justify-center w-full">
-                  <label
-                    htmlFor="file-upload"
-                    className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed rounded-lg cursor-pointer bg-muted/50 hover:bg-muted transition-colors"
-                  >
-                    <div className="flex flex-col items-center justify-center pt-5 pb-6">
-                      <Upload className="w-8 h-8 text-muted-foreground mb-2" />
-                      <p className="mb-2 text-sm text-muted-foreground">
-                        <span className="font-semibold">Click to upload</span> or drag and drop
-                      </p>
-                      <p className="text-xs text-muted-foreground">
-                        PDF, images, or video (max 50MB)
-                      </p>
-                    </div>
+              <div className="grid gap-4">
+                {/* File list */}
+                {uploadedFiles.length > 0 && (
+                  <div className="border rounded-md p-4 space-y-2">
+                    <p className="text-sm font-medium mb-2">Uploaded Files:</p>
+                    {uploadedFiles.map((file, index) => (
+                      <div key={index} className="flex items-center justify-between bg-muted/50 p-2 rounded">
+                        <div className="flex items-center gap-2">
+                          <FileText className="h-4 w-4 text-muted-foreground" />
+                          <span className="text-sm truncate max-w-[250px]">{file.name}</span>
+                        </div>
+                        <Button 
+                          variant="ghost" 
+                          size="icon" 
+                          onClick={() => removeFile(index)} 
+                          className="h-8 w-8"
+                        >
+                          <X className="h-4 w-4" />
+                          <span className="sr-only">Remove file</span>
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                
+                {/* Upload button */}
+                <div className="flex items-center gap-4">
+                  <div className="relative">
                     <Input
-                      id="file-upload"
+                      id="fileUpload"
                       type="file"
                       multiple
-                      className="hidden"
-                      onChange={handleFileChange}
+                      className="absolute inset-0 opacity-0 cursor-pointer"
+                      onChange={(e) => handleFileUpload(e.target.files)}
+                      disabled={isUploading}
                     />
-                  </label>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className={cn("gap-2", isUploading && "opacity-70 cursor-not-allowed")}
+                      disabled={isUploading}
+                    >
+                      {isUploading ? (
+                        <>
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                          Uploading...
+                        </>
+                      ) : (
+                        <>
+                          <Upload className="h-4 w-4" />
+                          Upload Files
+                        </>
+                      )}
+                    </Button>
+                  </div>
+                  <FormDescription>
+                    Attach any supporting documents, mockups, or reference materials.
+                  </FormDescription>
                 </div>
               </div>
-              
-              {/* Existing attachments */}
-              {form.getValues("attachments")?.length > 0 && (
-                <div className="mt-4">
-                  <h4 className="text-sm font-medium mb-2">Existing Attachments</h4>
-                  <ul className="space-y-2">
-                    {form.getValues("attachments")?.map((attachment, index) => (
-                      <li
-                        key={`existing-${index}`}
-                        className="flex items-center justify-between bg-muted p-2 rounded-md text-sm"
-                      >
-                        <span className="truncate max-w-[85%]">
-                          {getFilenameFromUrl(attachment)}
-                        </span>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon"
-                          onClick={() => removeAttachment(index)}
-                        >
-                          <X className="h-4 w-4" />
-                        </Button>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-              
-              {/* New files to upload */}
-              {files.length > 0 && (
-                <div className="mt-4">
-                  <h4 className="text-sm font-medium mb-2">Files to Upload</h4>
-                  <ul className="space-y-2">
-                    {files.map((file, index) => (
-                      <li
-                        key={`file-${index}`}
-                        className="flex items-center justify-between bg-muted p-2 rounded-md text-sm"
-                      >
-                        <div className="flex items-center space-x-2 truncate max-w-[85%]">
-                          {uploadStatus[file.name] === true ? (
-                            <Check className="h-4 w-4 text-green-500" />
-                          ) : uploadStatus[file.name] === false ? (
-                            <Loader2 className="h-4 w-4 animate-spin" />
-                          ) : null}
-                          <span className="truncate">{file.name}</span>
-                        </div>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon"
-                          onClick={() => removeFile(index)}
-                          disabled={uploadStatus[file.name] === false}
-                        >
-                          <X className="h-4 w-4" />
-                        </Button>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
             </div>
             
-            <DialogFooter>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={onClose}
-                disabled={submitMutation.isPending}
-              >
-                Cancel
-              </Button>
-              <Button type="submit" disabled={submitMutation.isPending}>
-                {submitMutation.isPending && (
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                )}
-                {existingTreatment ? "Update Treatment" : "Submit Treatment"}
-              </Button>
-            </DialogFooter>
+            <FormField
+              control={form.control}
+              name="shortlistId"
+              render={({ field }) => (
+                <FormItem className="hidden">
+                  <FormControl>
+                    <Input type="hidden" {...field} value={shortlistId} />
+                  </FormControl>
+                </FormItem>
+              )}
+            />
+            
+            <FormField
+              control={form.control}
+              name="status"
+              render={({ field }) => (
+                <FormItem className="hidden">
+                  <FormControl>
+                    <Input type="hidden" {...field} value="submitted" />
+                  </FormControl>
+                </FormItem>
+              )}
+            />
           </form>
         </Form>
-      </DialogContent>
-    </Dialog>
+      </CardContent>
+      <CardFooter className="flex justify-between">
+        <div className="text-sm text-muted-foreground">
+          Submission deadline: {shortlist.treatmentDeadline ? new Date(shortlist.treatmentDeadline).toLocaleDateString() : "Not specified"}
+        </div>
+        <Button 
+          onClick={form.handleSubmit(onSubmit)} 
+          disabled={submitMutation.isPending || isUploading}
+          className="gap-2"
+        >
+          {submitMutation.isPending ? (
+            <>
+              <Loader2 className="h-4 w-4 animate-spin" />
+              Submitting...
+            </>
+          ) : (
+            <>
+              <Check className="h-4 w-4" />
+              Submit Treatment
+            </>
+          )}
+        </Button>
+      </CardFooter>
+    </Card>
   );
 }
