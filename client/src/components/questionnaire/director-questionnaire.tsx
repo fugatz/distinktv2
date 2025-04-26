@@ -1,321 +1,351 @@
 import { useState, useEffect } from "react";
-import { useParams, useLocation, useRoute } from "wouter";
-import { useAuth } from "@/hooks/use-auth";
-import { useToast } from "@/hooks/use-toast";
 import { useQuery, useMutation } from "@tanstack/react-query";
+import { useParams, useLocation } from "wouter";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Loader2, CheckCircle, AlertCircle } from "lucide-react";
+import { Progress } from "@/components/ui/progress";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { AlertCircle, CheckCircle2, ArrowRight } from "lucide-react";
+import { useAuth } from "@/lib/auth";
+import { useToast } from "@/hooks/use-toast";
+
+// Import all questionnaire forms
 import CreativeStyleForm from "./creative-style-form";
 import ProjectPreferencesForm from "./project-preferences-form";
 import WorkingStyleForm from "./working-style-form";
 import CareerFocusForm from "./career-focus-form";
 import OpenEndedForm from "./open-ended-form";
-import { apiRequest, queryClient } from "@/lib/queryClient";
 
 export default function DirectorQuestionnaire() {
   const { user } = useAuth();
   const { toast } = useToast();
   const [, setLocation] = useLocation();
-  const [isAdmin] = useRoute("/admin/directors/:directorId/questionnaire");
-  const { directorId: paramDirectorId } = useParams();
+  const params = useParams();
   
-  // Use the directorId from URL if admin route, otherwise use current user's directorId
-  const directorId = isAdmin ? paramDirectorId : user?.directorProfile?.id;
+  // Extract director ID from params or from the user object
+  const directorId = params?.id ? parseInt(params.id) : user?.id;
   
+  // State for active tab
   const [activeTab, setActiveTab] = useState("creative-style");
-  const [saving, setSaving] = useState(false);
   
-  // Fetch director profile if necessary
-  const {
-    data: directorProfile,
-    isLoading: profileLoading,
-  } = useQuery({
-    queryKey: ["/api/directors", directorId],
-    queryFn: async () => {
-      if (!directorId) return null;
-      const res = await apiRequest("GET", `/api/directors/${directorId}`);
-      return await res.json();
-    },
-    enabled: !!directorId,
-  });
+  // State to track completion
+  const [completedSections, setCompletedSections] = useState<string[]>([]);
+  const [progress, setProgress] = useState(0);
   
-  // Fetch questionnaire data and completion status
-  const {
-    data: questionnaireData,
-    isLoading: questionnaireLoading,
-    error: questionnaireError,
-  } = useQuery({
+  // Get questionnaire data
+  const { data: questionnaireData, isLoading } = useQuery({
     queryKey: ["/api/directors", directorId, "questionnaire"],
     queryFn: async () => {
-      if (!directorId) return null;
       const res = await apiRequest("GET", `/api/directors/${directorId}/questionnaire`);
-      return await res.json();
+      if (!res.ok) {
+        throw new Error("Failed to load questionnaire data");
+      }
+      return res.json();
     },
     enabled: !!directorId,
+    refetchOnWindowFocus: false,
   });
-
-  const {
-    data: completionData,
-    isLoading: completionLoading,
-    refetch: refetchCompletion,
-  } = useQuery({
-    queryKey: ["/api/directors", directorId, "questionnaire", "completion"],
-    queryFn: async () => {
-      if (!directorId) return { completionPercentage: 0, completedSections: {} };
-      const res = await apiRequest("GET", `/api/directors/${directorId}/questionnaire/completion`);
-      return await res.json();
-    },
-    enabled: !!directorId,
-  });
-
-  // Mutation to mark questionnaire as complete
-  const completeQuestionnaireMutation = useMutation({
+  
+  // Skip questionnaire mutation
+  const skipMutation = useMutation({
     mutationFn: async () => {
-      const res = await apiRequest("POST", `/api/directors/${directorId}/questionnaire/complete`);
-      return await res.json();
+      const res = await apiRequest(
+        "POST", 
+        `/api/directors/${directorId}/questionnaire/skip`,
+        {}
+      );
+      return res.json();
     },
     onSuccess: () => {
       toast({
-        title: "Questionnaire completed",
-        description: "Your director profile is now complete!",
-        variant: "success",
+        title: "Questionnaire skipped",
+        description: "You can complete it later from your dashboard",
+        variant: "default",
       });
-      
-      // Refetch relevant data
-      queryClient.invalidateQueries({ queryKey: ["/api/directors", directorId] });
-      refetchCompletion();
+      // Redirect to dashboard
+      setLocation("/director-dashboard");
     },
-    onError: (error: any) => {
+    onError: (error) => {
       toast({
-        title: "Error completing questionnaire",
-        description: error.message || "All sections must be completed before marking as complete.",
+        title: "Error",
+        description: error.message,
         variant: "destructive",
       });
     },
   });
-
-  // Handle tab change
-  const handleTabChange = (value: string) => {
-    setActiveTab(value);
+  
+  // Calculate progress when data loads or sections complete
+  useEffect(() => {
+    if (questionnaireData) {
+      const newCompletedSections = [];
+      
+      if (questionnaireData.creativeStyle) newCompletedSections.push("creative-style");
+      if (questionnaireData.projectPreferences) newCompletedSections.push("project-preferences");
+      if (questionnaireData.workingStyle) newCompletedSections.push("working-style");
+      if (questionnaireData.careerFocus) newCompletedSections.push("career-focus");
+      if (questionnaireData.openEndedResponses) newCompletedSections.push("open-ended");
+      
+      setCompletedSections(newCompletedSections);
+      setProgress(Math.round((newCompletedSections.length / 5) * 100));
+    }
+  }, [questionnaireData, completedSections.length]);
+  
+  // Handle section completion
+  const handleSectionComplete = (section: string) => {
+    if (!completedSections.includes(section)) {
+      const newCompletedSections = [...completedSections, section];
+      setCompletedSections(newCompletedSections);
+      
+      // Auto-advance to next tab
+      const sections = ["creative-style", "project-preferences", "working-style", "career-focus", "open-ended"];
+      const currentIndex = sections.indexOf(section);
+      
+      if (currentIndex < sections.length - 1) {
+        setActiveTab(sections[currentIndex + 1]);
+      }
+      
+      // Invalidate query to refresh data
+      queryClient.invalidateQueries({
+        queryKey: ["/api/directors", directorId, "questionnaire"],
+      });
+      
+      // Show success toast
+      toast({
+        title: "Section completed",
+        description: "Your responses have been saved",
+        variant: "default",
+      });
+    }
   };
-
-  // Skip questionnaire for now
+  
+  // Handle skipping the questionnaire
   const handleSkip = () => {
-    setLocation("/director-dashboard");
-    toast({
-      title: "Questionnaire skipped",
-      description: "You can complete your profile later from your dashboard.",
-    });
+    skipMutation.mutate();
   };
-
-  // Mark questionnaire as complete
-  const handleComplete = () => {
-    completeQuestionnaireMutation.mutate();
-  };
-
-  // If director profile is not found
-  if (!profileLoading && !directorProfile && directorId) {
+  
+  // If it's loading, show a loading state
+  if (isLoading) {
     return (
-      <Card className="w-full max-w-4xl mx-auto my-8">
-        <CardHeader>
-          <CardTitle className="text-center">Director Profile Not Found</CardTitle>
-          <CardDescription className="text-center">
-            The requested director profile could not be found.
-          </CardDescription>
-        </CardHeader>
-        <CardFooter className="flex justify-center">
-          <Button onClick={() => setLocation(isAdmin ? "/admin/directors" : "/")}>
-            Go Back
-          </Button>
-        </CardFooter>
-      </Card>
-    );
-  }
-
-  // Loading state
-  if (profileLoading || questionnaireLoading || completionLoading) {
-    return (
-      <div className="flex flex-col items-center justify-center min-h-[50vh]">
-        <Loader2 className="h-12 w-12 animate-spin text-primary mb-4" />
-        <p className="text-lg">Loading questionnaire...</p>
+      <div className="flex justify-center items-center min-h-[300px]">
+        <div className="animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full"></div>
       </div>
     );
   }
-
-  const completionPercentage = completionData?.completionPercentage || 0;
-  const completedSections = completionData?.completedSections || {};
+  
+  // If no director ID, show an error
+  if (!directorId) {
+    return (
+      <Alert variant="destructive">
+        <AlertCircle className="h-4 w-4" />
+        <AlertTitle>Error</AlertTitle>
+        <AlertDescription>
+          Could not determine director ID. Please try again.
+        </AlertDescription>
+      </Alert>
+    );
+  }
   
   return (
-    <Card className="w-full max-w-4xl mx-auto my-8">
-      <CardHeader>
-        <CardTitle className="text-2xl">Director Questionnaire</CardTitle>
-        <CardDescription>
-          Complete this questionnaire to help us better match you with projects that align with your
-          style and preferences. The more details you provide, the better we can match you with suitable projects.
-        </CardDescription>
-        
-        <div className="mt-4">
-          <div className="flex justify-between mb-2">
-            <span className="text-sm">Profile Completion</span>
-            <span className="text-sm font-medium">{completionPercentage}%</span>
-          </div>
-          <Progress value={completionPercentage} className="h-2" />
+    <div className="space-y-6">
+      <div className="flex justify-between items-center">
+        <div>
+          <h1 className="text-2xl font-bold">Director Questionnaire</h1>
+          <p className="text-muted-foreground">
+            Help us understand your creative approach and preferences
+          </p>
         </div>
-      </CardHeader>
+        {progress < 100 && (
+          <Button variant="outline" onClick={handleSkip}>
+            Skip for now
+          </Button>
+        )}
+      </div>
       
-      <CardContent>
-        <Tabs 
-          defaultValue="creative-style" 
-          value={activeTab} 
-          onValueChange={handleTabChange}
-          className="w-full"
-        >
-          <TabsList className="grid grid-cols-5 w-full">
-            <TabsTrigger value="creative-style" className="relative">
-              Creative Style
-              {completedSections.creativeStyle && (
-                <CheckCircle className="h-4 w-4 text-green-500 absolute -top-1 -right-1" />
-              )}
-            </TabsTrigger>
-            <TabsTrigger value="project-preferences" className="relative">
-              Project Types
-              {completedSections.projectPreference && (
-                <CheckCircle className="h-4 w-4 text-green-500 absolute -top-1 -right-1" />
-              )}
-            </TabsTrigger>
-            <TabsTrigger value="working-style" className="relative">
-              Working Style
-              {completedSections.workingStyle && (
-                <CheckCircle className="h-4 w-4 text-green-500 absolute -top-1 -right-1" />
-              )}
-            </TabsTrigger>
-            <TabsTrigger value="career-focus" className="relative">
-              Career Focus
-              {completedSections.careerFocus && (
-                <CheckCircle className="h-4 w-4 text-green-500 absolute -top-1 -right-1" />
-              )}
-            </TabsTrigger>
-            <TabsTrigger value="open-responses" className="relative">
-              Open Responses
-              {completedSections.openEndedResponses && (
-                <CheckCircle className="h-4 w-4 text-green-500 absolute -top-1 -right-1" />
-              )}
-            </TabsTrigger>
-          </TabsList>
-          
-          <div className="mt-6">
-            <TabsContent value="creative-style">
-              <CreativeStyleForm 
-                directorId={directorId} 
-                initialData={questionnaireData?.creativeStyle}
-                onComplete={() => {
-                  refetchCompletion();
-                  toast({
-                    title: "Section saved",
-                    description: "Your creative style preferences have been saved.",
-                  });
-                }}
-              />
-            </TabsContent>
-            
-            <TabsContent value="project-preferences">
-              <ProjectPreferencesForm 
+      {/* Progress indicator */}
+      <div className="space-y-2">
+        <div className="flex justify-between items-center">
+          <span className="text-sm">Profile completion</span>
+          <span className="text-sm font-medium">{progress}%</span>
+        </div>
+        <Progress value={progress} className="h-2" />
+      </div>
+      
+      {progress === 100 && (
+        <Alert className="bg-green-50 border-green-200">
+          <CheckCircle2 className="h-4 w-4 text-green-600" />
+          <AlertTitle>Questionnaire Complete</AlertTitle>
+          <AlertDescription>
+            Thank you for completing your director profile. This will help us match you with the right projects.
+          </AlertDescription>
+        </Alert>
+      )}
+      
+      {/* Questionnaire tabs */}
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+        <TabsList className="grid grid-cols-5 mb-8">
+          <TabsTrigger value="creative-style" className="relative">
+            Creative Style
+            {completedSections.includes("creative-style") && (
+              <CheckCircle2 className="h-4 w-4 text-green-600 absolute -top-1 -right-1" />
+            )}
+          </TabsTrigger>
+          <TabsTrigger value="project-preferences" className="relative">
+            Project Preferences
+            {completedSections.includes("project-preferences") && (
+              <CheckCircle2 className="h-4 w-4 text-green-600 absolute -top-1 -right-1" />
+            )}
+          </TabsTrigger>
+          <TabsTrigger value="working-style" className="relative">
+            Working Style
+            {completedSections.includes("working-style") && (
+              <CheckCircle2 className="h-4 w-4 text-green-600 absolute -top-1 -right-1" />
+            )}
+          </TabsTrigger>
+          <TabsTrigger value="career-focus" className="relative">
+            Career Focus
+            {completedSections.includes("career-focus") && (
+              <CheckCircle2 className="h-4 w-4 text-green-600 absolute -top-1 -right-1" />
+            )}
+          </TabsTrigger>
+          <TabsTrigger value="open-ended" className="relative">
+            Open-Ended
+            {completedSections.includes("open-ended") && (
+              <CheckCircle2 className="h-4 w-4 text-green-600 absolute -top-1 -right-1" />
+            )}
+          </TabsTrigger>
+        </TabsList>
+        
+        {/* Tab content */}
+        <TabsContent value="creative-style">
+          <Card>
+            <CardHeader>
+              <CardTitle>Creative Style & Visual Influences</CardTitle>
+              <CardDescription>
+                Tell us about your creative approach and visual influences
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <CreativeStyleForm
                 directorId={directorId}
-                initialData={questionnaireData?.projectPreference}
-                onComplete={() => {
-                  refetchCompletion();
-                  toast({
-                    title: "Section saved",
-                    description: "Your project preferences have been saved.",
-                  });
-                }}
+                initialData={questionnaireData?.creativeStyle}
+                onComplete={() => handleSectionComplete("creative-style")}
               />
-            </TabsContent>
-            
-            <TabsContent value="working-style">
-              <WorkingStyleForm 
+            </CardContent>
+          </Card>
+        </TabsContent>
+        
+        <TabsContent value="project-preferences">
+          <Card>
+            <CardHeader>
+              <CardTitle>Project Preferences</CardTitle>
+              <CardDescription>
+                Tell us about the types of projects you prefer to work on
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <ProjectPreferencesForm
+                directorId={directorId}
+                initialData={questionnaireData?.projectPreferences}
+                onComplete={() => handleSectionComplete("project-preferences")}
+              />
+            </CardContent>
+          </Card>
+        </TabsContent>
+        
+        <TabsContent value="working-style">
+          <Card>
+            <CardHeader>
+              <CardTitle>Working Style</CardTitle>
+              <CardDescription>
+                Tell us how you prefer to work with clients, talent, and on set
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <WorkingStyleForm
                 directorId={directorId}
                 initialData={questionnaireData?.workingStyle}
-                onComplete={() => {
-                  refetchCompletion();
-                  toast({
-                    title: "Section saved",
-                    description: "Your working style preferences have been saved.",
-                  });
-                }}
+                onComplete={() => handleSectionComplete("working-style")}
               />
-            </TabsContent>
-            
-            <TabsContent value="career-focus">
-              <CareerFocusForm 
+            </CardContent>
+          </Card>
+        </TabsContent>
+        
+        <TabsContent value="career-focus">
+          <Card>
+            <CardHeader>
+              <CardTitle>Career Focus</CardTitle>
+              <CardDescription>
+                Tell us about your career goals and project scale preferences
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <CareerFocusForm
                 directorId={directorId}
                 initialData={questionnaireData?.careerFocus}
-                onComplete={() => {
-                  refetchCompletion();
-                  toast({
-                    title: "Section saved",
-                    description: "Your career focus has been saved.",
-                  });
-                }}
+                onComplete={() => handleSectionComplete("career-focus")}
               />
-            </TabsContent>
-            
-            <TabsContent value="open-responses">
-              <OpenEndedForm 
+            </CardContent>
+          </Card>
+        </TabsContent>
+        
+        <TabsContent value="open-ended">
+          <Card>
+            <CardHeader>
+              <CardTitle>Open-Ended Responses</CardTitle>
+              <CardDescription>
+                Tell us more about your creative philosophy and approach
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <OpenEndedForm
                 directorId={directorId}
                 initialData={questionnaireData?.openEndedResponses}
-                onComplete={() => {
-                  refetchCompletion();
-                  toast({
-                    title: "Section saved",
-                    description: "Your responses have been saved.",
-                  });
-                }}
+                onComplete={() => handleSectionComplete("open-ended")}
               />
-            </TabsContent>
-          </div>
-        </Tabs>
-      </CardContent>
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
       
-      <CardFooter className="flex justify-between border-t p-6">
-        {completionPercentage < 100 ? (
-          <>
-            <Button variant="outline" onClick={handleSkip}>
-              Skip for now
-            </Button>
-            <div className="flex items-center gap-2">
-              <Button 
-                onClick={handleComplete} 
-                disabled={completeQuestionnaireMutation.isPending || completionPercentage < 100}
-              >
-                {completeQuestionnaireMutation.isPending && (
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                )}
-                Mark as Complete
-              </Button>
-              {completionPercentage < 100 && (
-                <div className="flex items-center text-amber-500 text-sm">
-                  <AlertCircle className="h-4 w-4 mr-1" />
-                  Complete all sections first
-                </div>
-              )}
-            </div>
-          </>
-        ) : (
-          <>
-            <Button variant="outline" onClick={() => setLocation("/director-dashboard")}>
-              Return to Dashboard
-            </Button>
-            <span className="text-green-500 flex items-center">
-              <CheckCircle className="h-4 w-4 mr-2" />
-              Questionnaire Complete
-            </span>
-          </>
-        )}
-      </CardFooter>
-    </Card>
+      {/* Navigation buttons */}
+      <div className="flex justify-between pt-4">
+        <Button 
+          variant="outline" 
+          onClick={() => {
+            const sections = ["creative-style", "project-preferences", "working-style", "career-focus", "open-ended"];
+            const currentIndex = sections.indexOf(activeTab);
+            if (currentIndex > 0) {
+              setActiveTab(sections[currentIndex - 1]);
+            }
+          }}
+          disabled={activeTab === "creative-style"}
+        >
+          Previous
+        </Button>
+        <Button 
+          onClick={() => {
+            const sections = ["creative-style", "project-preferences", "working-style", "career-focus", "open-ended"];
+            const currentIndex = sections.indexOf(activeTab);
+            if (currentIndex < sections.length - 1) {
+              setActiveTab(sections[currentIndex + 1]);
+            } else if (progress === 100) {
+              // If all sections complete, go to dashboard
+              setLocation("/director-dashboard");
+            }
+          }}
+          disabled={skipMutation.isPending}
+        >
+          {activeTab === "open-ended" && progress === 100 ? (
+            <>
+              Finish <ArrowRight className="ml-2 h-4 w-4" />
+            </>
+          ) : (
+            "Next"
+          )}
+        </Button>
+      </div>
+    </div>
   );
 }

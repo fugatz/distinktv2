@@ -1,18 +1,18 @@
 import DirectorQuestionnaire from "@/components/questionnaire/director-questionnaire";
-import { useAuth } from "@/hooks/use-auth";
-import { Navigate } from "wouter";
+import { useAuth } from "@/lib/auth";
+import { Redirect } from "wouter";
 
 export default function DirectorQuestionnairePage() {
   const { user } = useAuth();
 
   // Redirect to login if not authenticated
   if (!user) {
-    return <Navigate to="/auth" />;
+    return <Redirect to="/auth" />;
   }
 
   // Redirect to login if not a director
   if (user.role !== "director") {
-    return <Navigate to="/" />;
+    return <Redirect to="/" />;
   }
 
   return (

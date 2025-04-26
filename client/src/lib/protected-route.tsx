@@ -6,12 +6,14 @@ interface ProtectedRouteProps {
   path: string;
   component: () => React.JSX.Element;
   adminOnly?: boolean;
+  directorOnly?: boolean;
 }
 
 export function ProtectedRoute({
   path,
   component: Component,
   adminOnly = false,
+  directorOnly = false,
 }: ProtectedRouteProps) {
   const { user, isLoading } = useAuth();
 
@@ -37,6 +39,19 @@ export function ProtectedRoute({
 
   // If admin-only route and user is not an admin, redirect to dashboard
   if (adminOnly && user.role !== "admin") {
+    return (
+      <Route path={path}>
+        <div className="flex flex-col items-center justify-center min-h-screen">
+          <h1 className="text-2xl font-bold mb-4">Access Denied</h1>
+          <p className="mb-6">You do not have permission to access this page.</p>
+          <Redirect to="/" />
+        </div>
+      </Route>
+    );
+  }
+  
+  // If director-only route and user is not a director, redirect to dashboard
+  if (directorOnly && user.role !== "director") {
     return (
       <Route path={path}>
         <div className="flex flex-col items-center justify-center min-h-screen">

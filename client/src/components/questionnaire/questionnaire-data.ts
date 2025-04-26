@@ -1,102 +1,152 @@
-// Visual Style Options
+// Visual Styles
 export const visualStyleOptions = [
-  "Cinematic/filmic",
-  "Documentary/observational",
-  "Highly stylized/design-focused",
-  "Naturalistic/authentic",
-  "Experimental/avant-garde",
-  "Comedy/humorous",
-  "Emotionally driven",
-  "Narrative-focused",
-  "VFX/technically innovative",
-  "Minimalist/simple"
+  "Cinematic",
+  "Authentic/Documentary",
+  "Stylized",
+  "Minimalist",
+  "Abstract/Experimental",
+  "Comedy/Humorous",
+  "Narrative-driven",
+  "Technical/VFX-heavy",
+  "Fashion/Beauty",
+  "Performance-focused"
 ];
 
-// Influence Aspects
-export const influenceAspectOptions = [
-  "Visual composition",
-  "Storytelling approach",
-  "Working with actors",
-  "Editing style",
-  "Use of music/sound",
-  "Production design",
-  "Technical innovation",
-  "Conceptual thinking"
+// Visual Influences
+export const visualInfluenceOptions = [
+  "Classic Cinema",
+  "Contemporary Art",
+  "Photography",
+  "Fashion",
+  "Architecture",
+  "Animation",
+  "Documentary",
+  "Music Videos",
+  "Social Media",
+  "Gaming/VR",
+  "Nature/Urban Environments"
 ];
 
-// Project Type Options
+// Narrative Approaches
+export const narrativeApproachOptions = [
+  "Character-driven",
+  "Emotional/Evocative",
+  "Conceptual",
+  "Product-focused",
+  "Dialogue-heavy",
+  "Visual storytelling (minimal dialogue)",
+  "Non-linear",
+  "Surreal/Abstract",
+  "Performance-centered",
+  "Testimonial/Interview-based"
+];
+
+// Color Palettes
+export const colorPaletteOptions = [
+  "Bold/Vibrant",
+  "Muted/Desaturated",
+  "High contrast",
+  "Monochromatic",
+  "Warm tones",
+  "Cool tones",
+  "Nostalgic/Vintage",
+  "Natural/Organic",
+  "Neon/Futuristic",
+  "Black & White"
+];
+
+// Project Types
 export const projectTypeOptions = [
-  "Character-driven narratives",
-  "Visually striking/design-focused",
-  "Documentary/interview-based",
-  "Comedy/humorous",
-  "Product demonstration",
-  "Celebrity/talent-focused"
+  "Brand Films",
+  "TV Commercials",
+  "Social Media Content",
+  "Music Videos",
+  "Short Films/Narratives",
+  "Documentary",
+  "Fashion Films",
+  "Product Demonstrations",
+  "Event Coverage",
+  "Corporate/Internal Communications"
 ];
 
-// Project Avoidance Options
+// Project Types to Avoid
 export const projectAvoidanceOptions = [
-  "Those with unrealistic timelines",
-  "Those with insufficient budget for the concept",
-  "Those requiring capabilities outside my expertise",
-  "Those with creative direction I disagree with",
-  "Those for brands/products I don't support",
-  "Those that feel too similar to work I've already done"
+  "Political Campaigns",
+  "Controversial Products",
+  "Alcohol/Tobacco",
+  "Gambling",
+  "Pharmaceuticals",
+  "Low-Budget Quick Turnarounds",
+  "Testimonial-Only Content",
+  "Fast Food",
+  "Non-Creative Briefs",
+  "Product-Only Focus (No Narrative)"
 ];
 
-// Production Scenario Options
+// Production Scenarios
 export const productionScenarioOptions = [
-  "Large crew productions",
-  "Small, nimble team setups",
-  "Studio-controlled environments",
-  "Location shooting with natural elements",
-  "Working with professional actors",
-  "Working with non-actors/real people",
-  "Technical/VFX-heavy productions",
-  "Spontaneous/reactive shooting situations"
+  "Studio-Controlled Environments",
+  "Location Shooting",
+  "Working with Non-Professional Talent",
+  "Celebrity/Professional Talent Direction",
+  "Lifestyle/Documentary Approach",
+  "Technical/VFX Heavy",
+  "Small Crew/Nimble Production",
+  "Large-Scale Productions",
+  "Mixed Media (Animation/Live Action)",
+  "Remote/Virtual Production"
 ];
 
-// Directing Style Options
+// Directing Styles
 export const directingStyleOptions = [
-  "Highly preparatory - extensive storyboarding and planning",
-  "Balanced - planned but open to organic discoveries",
-  "Improvisational - minimal pre-planning, discover on set",
-  "Collaborative - heavily involve crew and talent in creative decisions",
-  "Visionary - strong predetermined vision I execute precisely"
+  "Highly planned and storyboarded",
+  "Flexible and adaptive on set",
+  "Performance-focused with actor collaboration",
+  "Technical perfectionist",
+  "Documentary/responsive approach",
+  "Conceptual with extensive pre-visualization",
+  "Collaborative with creative team input"
 ];
 
-// Talent Approach Options
+// Talent Approaches
 export const talentApproachOptions = [
-  "I prefer avoiding non-professionals when possible",
-  "I use careful casting and minimal dialogue",
-  "I spend extensive time making them comfortable",
-  "I create controlled environments for authentic moments",
-  "I thrive capturing authentic moments with real people"
+  "Detailed direction with specific guidance",
+  "Creating an environment for authentic moments",
+  "Collaborative improvisation",
+  "Technical direction with precise positioning",
+  "Psychological approach to elicit genuine emotion",
+  "Minimal intervention/documentary style"
 ];
 
-// Client Collaboration Options
+// Client Collaboration
 export const clientCollaborationOptions = [
-  "I prefer clear boundaries - they define goals, I execute creative",
-  "I invite deep collaboration throughout the process",
-  "I present options and guide them to the best solution",
-  "I educate clients and manage expectations actively",
-  "I adapt my approach based on the client's experience"
+  "Highly collaborative throughout the process",
+  "Strong vision with well-defined concepts",
+  "Open to client input during pre-production only",
+  "Focused on realizing agency/client creative",
+  "Educational approach with creative guidance",
+  "Flexible with on-set adjustments and client feedback"
 ];
 
-// Career Focus Options
+// Career Focus Areas
 export const careerFocusOptions = [
-  "Expanding into new commercial genres",
-  "Refining my unique visual style",
-  "Building relationships with higher-tier agencies/brands",
-  "Incorporating new technology/techniques",
-  "Improving storytelling capabilities",
-  "Expanding into longer-form content"
+  "Moving to higher-budget productions",
+  "Building a signature visual style",
+  "Expanding into new commercial categories",
+  "Developing long-form/narrative work",
+  "Focusing on specific industry sectors",
+  "Building international client base",
+  "Developing technical skills",
+  "Increasing creative awards recognition",
+  "Moving from commercial to film/TV",
+  "Broadening network with agencies/clients"
 ];
 
-// Project Scale Options
+// Project Scale Preferences
 export const projectScaleOptions = [
-  "Social media/digital content (smaller budgets, faster turnaround)",
-  "Mid-range commercials (moderate budgets, standard production)",
-  "High-end commercials (larger budgets, extensive production)",
-  "Any scale - I adjust my approach to the project needs"
+  "Small, nimble productions with creative freedom",
+  "Mid-range productions with reasonable resources",
+  "High-end productions with substantial budgets",
+  "Mix of project scales for variety",
+  "Focused on concept quality regardless of budget"
 ];
