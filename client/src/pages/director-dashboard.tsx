@@ -239,14 +239,26 @@ export default function DirectorDashboard() {
       </div>
       
       {isSubmittingTreatment && selectedProject && (
-        <TreatmentSubmissionForm
-          shortlistId={selectedProject}
-          existingTreatment={
-            getShortlistById(selectedProject)?.treatments?.[0] || null
-          }
-          onClose={() => setIsSubmittingTreatment(false)}
-          onSubmit={handleTreatmentSubmit}
-        />
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+          <div className="bg-background rounded-lg w-full max-w-3xl max-h-[90vh] overflow-auto">
+            <div className="p-4 flex justify-between items-center border-b">
+              <h2 className="text-xl font-semibold">Submit Treatment</h2>
+              <Button variant="ghost" size="icon" onClick={() => setIsSubmittingTreatment(false)}>
+                <XCircle className="h-5 w-5" />
+              </Button>
+            </div>
+            <div className="p-6">
+              {getShortlistById(selectedProject) && (
+                <TreatmentSubmissionForm
+                  shortlistId={selectedProject}
+                  project={getShortlistById(selectedProject)!.project}
+                  shortlist={getShortlistById(selectedProject)!.shortlist}
+                  onSuccess={handleTreatmentSubmit}
+                />
+              )}
+            </div>
+          </div>
+        </div>
       )}
     </PageContainer>
   );

@@ -36,7 +36,7 @@ interface TreatmentSubmissionFormProps {
   onSuccess?: () => void;
 }
 
-export function TreatmentSubmissionForm({ 
+export default function TreatmentSubmissionForm({ 
   shortlistId,
   project,
   shortlist,
