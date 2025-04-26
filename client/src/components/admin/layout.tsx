@@ -48,6 +48,11 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
       icon: <FileText className="h-5 w-5" />,
     },
     {
+      title: "Director Agreements",
+      href: "/admin/director-agreements",
+      icon: <CheckCircle className="h-5 w-5" />,
+    },
+    {
       title: "Messages",
       href: "/admin/messages",
       icon: <MessageSquare className="h-5 w-5" />,

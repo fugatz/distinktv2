@@ -25,11 +25,7 @@ export default function DirectorAgreementsPage() {
   }
   
   return (
-    <AdminLayout>
-      <Helmet>
-        <title>Director Agreements | Distinkt.co Admin</title>
-      </Helmet>
-      
+    <div className="container mx-auto px-4 py-8">
       <div className="space-y-6">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Director Agreements</h1>
@@ -40,6 +36,6 @@ export default function DirectorAgreementsPage() {
         
         <DirectorAgreementStatus />
       </div>
-    </AdminLayout>
+    </div>
   );
 }
