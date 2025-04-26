@@ -1,4 +1,4 @@
-import { pgTable, text, serial, integer, boolean, jsonb, timestamp, real } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, boolean, jsonb, timestamp, real, date } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -221,6 +221,46 @@ export const insertProjectTagSchema = createInsertSchema(projectTags).pick({
 export type InsertProjectTag = z.infer<typeof insertProjectTagSchema>;
 export type ProjectTag = typeof projectTags.$inferSelect;
 
+// Director Interest/Availability Status types
+export const availabilityStatuses = ["available", "unavailable", "tentative"] as const;
+export type AvailabilityStatus = typeof availabilityStatuses[number];
+
+export const interestStatuses = ["interested", "not_interested", "no_response"] as const;
+export type InterestStatus = typeof interestStatuses[number];
+
+// Director Project Interests table (Step 4)
+export const directorProjectInterests = pgTable("director_project_interests", {
+  id: serial("id").primaryKey(),
+  projectId: integer("project_id").notNull().references(() => projects.id),
+  directorId: integer("director_id").notNull().references(() => directorProfiles.id),
+  availabilityStatus: text("availability_status").$type<AvailabilityStatus>().default("tentative"),
+  interestStatus: text("interest_status").$type<InterestStatus>().default("no_response"),
+  responseDate: timestamp("response_date"),
+  invitationSentDate: timestamp("invitation_sent_date"),
+  followUpSentDate: timestamp("follow_up_sent_date"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  // Additional timeframe information
+  availableFrom: date("available_from"),
+  availableTo: date("available_to"),
+  additionalNotes: text("additional_notes"),
+});
+
+export const insertDirectorProjectInterestSchema = createInsertSchema(directorProjectInterests).pick({
+  projectId: true,
+  directorId: true,
+  availabilityStatus: true,
+  interestStatus: true,
+  responseDate: true,
+  invitationSentDate: true,
+  followUpSentDate: true,
+  availableFrom: true,
+  availableTo: true,
+  additionalNotes: true,
+});
+
+export type InsertDirectorProjectInterest = z.infer<typeof insertDirectorProjectInterestSchema>;
+export type DirectorProjectInterest = typeof directorProjectInterests.$inferSelect;
+
 // Shortlist table
 export const shortlists = pgTable("shortlists", {
   id: serial("id").primaryKey(),
@@ -229,6 +269,18 @@ export const shortlists = pgTable("shortlists", {
   matchScore: real("match_score"),
   selected: boolean("selected").default(false),
   createdAt: timestamp("created_at").defaultNow().notNull(),
+  // New fields for tracking director notification and commitment (Step 8)
+  notificationSentDate: timestamp("notification_sent_date"),
+  commitmentConfirmed: boolean("commitment_confirmed").default(false),
+  commitmentDate: timestamp("commitment_date"),
+  treatmentDeadline: timestamp("treatment_deadline"),
+  // Selection process fields (Step 12-13)
+  isWinner: boolean("is_winner").default(false),
+  selectionDate: timestamp("selection_date"),
+  notifiedOfSelection: boolean("notified_of_selection").default(false),
+  notificationDate: timestamp("notification_date"),
+  feedbackProvided: boolean("feedback_provided").default(false),
+  selectionRationale: text("selection_rationale"),
 });
 
 export const insertShortlistSchema = createInsertSchema(shortlists).pick({
@@ -236,6 +288,16 @@ export const insertShortlistSchema = createInsertSchema(shortlists).pick({
   directorId: true,
   matchScore: true,
   selected: true,
+  notificationSentDate: true,
+  commitmentConfirmed: true,
+  commitmentDate: true,
+  treatmentDeadline: true,
+  isWinner: true,
+  selectionDate: true,
+  notifiedOfSelection: true,
+  notificationDate: true,
+  feedbackProvided: true,
+  selectionRationale: true,
 });
 
 export type InsertShortlist = z.infer<typeof insertShortlistSchema>;
@@ -274,6 +336,10 @@ export const treatments = pgTable("treatments", {
   feedback: text("feedback"),
   submittedAt: timestamp("submitted_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  // Additional fields for client review process (Step 11)
+  reviewedByClient: boolean("reviewed_by_client").default(false),
+  reviewDate: timestamp("review_date"),
+  clientNotes: text("client_notes"),
 });
 
 export const insertTreatmentSchema = createInsertSchema(treatments).pick({
@@ -282,7 +348,82 @@ export const insertTreatmentSchema = createInsertSchema(treatments).pick({
   attachments: true,
   status: true,
   feedback: true,
+  reviewedByClient: true,
+  reviewDate: true,
+  clientNotes: true,
 });
 
 export type InsertTreatment = z.infer<typeof insertTreatmentSchema>;
 export type Treatment = typeof treatments.$inferSelect;
+
+// Treatment Evaluation table (Step 11)
+export const treatmentEvaluations = pgTable("treatment_evaluations", {
+  id: serial("id").primaryKey(),
+  treatmentId: integer("treatment_id").notNull().references(() => treatments.id),
+  userId: integer("user_id").notNull().references(() => users.id), // who submitted the evaluation (client or admin)
+  creativeScore: integer("creative_score"), // 1-10 rating
+  feasibilityScore: integer("feasibility_score"), // 1-10 rating
+  alignmentScore: integer("alignment_score"), // 1-10 rating
+  overallScore: integer("overall_score"), // 1-10 rating
+  comments: text("comments"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertTreatmentEvaluationSchema = createInsertSchema(treatmentEvaluations).pick({
+  treatmentId: true,
+  userId: true,
+  creativeScore: true,
+  feasibilityScore: true,
+  alignmentScore: true,
+  overallScore: true,
+  comments: true,
+});
+
+export type InsertTreatmentEvaluation = z.infer<typeof insertTreatmentEvaluationSchema>;
+export type TreatmentEvaluation = typeof treatmentEvaluations.$inferSelect;
+
+// Project Timeline Metrics table (Step 14)
+export const projectMetrics = pgTable("project_metrics", {
+  id: serial("id").primaryKey(),
+  projectId: integer("project_id").notNull().references(() => projects.id),
+  // Timeline metrics
+  briefSubmissionDate: timestamp("brief_submission_date"),
+  aiMatchingDate: timestamp("ai_matching_date"),
+  adminReviewDate: timestamp("admin_review_date"),
+  clientShortlistDate: timestamp("client_shortlist_date"),
+  treatmentsReceivedDate: timestamp("treatments_received_date"),
+  winnerSelectedDate: timestamp("winner_selected_date"),
+  projectCompletedDate: timestamp("project_completed_date"),
+  // Process metrics
+  totalDirectorsMatched: integer("total_directors_matched"),
+  totalDirectorsInterested: integer("total_directors_interested"),
+  totalDirectorsShortlisted: integer("total_directors_shortlisted"),
+  totalTreatmentsSubmitted: integer("total_treatments_submitted"),
+  // Outcome metrics
+  clientSatisfactionScore: integer("client_satisfaction_score"), // 1-10 rating
+  directorSatisfactionScore: integer("director_satisfaction_score"), // 1-10 rating
+  projectSuccessNotes: text("project_success_notes"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const insertProjectMetricsSchema = createInsertSchema(projectMetrics).pick({
+  projectId: true,
+  briefSubmissionDate: true,
+  aiMatchingDate: true,
+  adminReviewDate: true,
+  clientShortlistDate: true,
+  treatmentsReceivedDate: true,
+  winnerSelectedDate: true,
+  projectCompletedDate: true,
+  totalDirectorsMatched: true,
+  totalDirectorsInterested: true,
+  totalDirectorsShortlisted: true,
+  totalTreatmentsSubmitted: true,
+  clientSatisfactionScore: true,
+  directorSatisfactionScore: true,
+  projectSuccessNotes: true,
+});
+
+export type InsertProjectMetrics = z.infer<typeof insertProjectMetricsSchema>;
+export type ProjectMetrics = typeof projectMetrics.$inferSelect;
