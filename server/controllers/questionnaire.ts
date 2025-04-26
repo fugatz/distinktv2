@@ -1,0 +1,325 @@
+import { Request, Response } from "express";
+import { storage } from "../storage";
+import {
+  insertDirectorCreativeStyleSchema,
+  insertDirectorProjectPreferenceSchema,
+  insertDirectorWorkingStyleSchema,
+  insertDirectorCareerFocusSchema,
+  insertDirectorOpenEndedResponseSchema,
+  insertDirectorQuestionnaireSchema,
+} from "@shared/schema";
+import { z } from "zod";
+
+// Get a director's full questionnaire
+export async function getDirectorQuestionnaire(req: Request, res: Response) {
+  try {
+    const directorId = parseInt(req.params.directorId);
+    if (isNaN(directorId)) {
+      return res.status(400).json({ message: "Invalid director ID" });
+    }
+
+    const questionnaire = await storage.getCompleteQuestionnaireData(directorId);
+    return res.status(200).json(questionnaire);
+  } catch (error) {
+    console.error("Error fetching director questionnaire:", error);
+    return res.status(500).json({ message: "Failed to fetch questionnaire data" });
+  }
+}
+
+// Save or update creative style section
+export async function saveCreativeStyle(req: Request, res: Response) {
+  try {
+    const directorId = parseInt(req.params.directorId);
+    if (isNaN(directorId)) {
+      return res.status(400).json({ message: "Invalid director ID" });
+    }
+
+    // Validate request body against schema
+    const validationResult = insertDirectorCreativeStyleSchema.safeParse(req.body);
+    if (!validationResult.success) {
+      return res.status(400).json({ errors: validationResult.error.format() });
+    }
+
+    // Check if entry already exists
+    const existingStyle = await storage.getDirectorCreativeStyle(directorId);
+    
+    let result;
+    if (existingStyle) {
+      // Update existing record
+      result = await storage.updateDirectorCreativeStyle(existingStyle.id, validationResult.data);
+    } else {
+      // Create new record
+      result = await storage.createDirectorCreativeStyle(validationResult.data);
+    }
+
+    // Update the questionnaire record to link to this section
+    await updateQuestionnaireRecord(directorId, { creativeStyleId: result.id });
+
+    return res.status(200).json(result);
+  } catch (error) {
+    console.error("Error saving creative style:", error);
+    return res.status(500).json({ message: "Failed to save creative style data" });
+  }
+}
+
+// Save or update project preferences section
+export async function saveProjectPreferences(req: Request, res: Response) {
+  try {
+    const directorId = parseInt(req.params.directorId);
+    if (isNaN(directorId)) {
+      return res.status(400).json({ message: "Invalid director ID" });
+    }
+
+    // Validate request body against schema
+    const validationResult = insertDirectorProjectPreferenceSchema.safeParse(req.body);
+    if (!validationResult.success) {
+      return res.status(400).json({ errors: validationResult.error.format() });
+    }
+
+    // Check if entry already exists
+    const existingPrefs = await storage.getDirectorProjectPreference(directorId);
+    
+    let result;
+    if (existingPrefs) {
+      // Update existing record
+      result = await storage.updateDirectorProjectPreference(existingPrefs.id, validationResult.data);
+    } else {
+      // Create new record
+      result = await storage.createDirectorProjectPreference(validationResult.data);
+    }
+
+    // Update the questionnaire record to link to this section
+    await updateQuestionnaireRecord(directorId, { projectPreferenceId: result.id });
+
+    return res.status(200).json(result);
+  } catch (error) {
+    console.error("Error saving project preferences:", error);
+    return res.status(500).json({ message: "Failed to save project preferences data" });
+  }
+}
+
+// Save or update working style section
+export async function saveWorkingStyle(req: Request, res: Response) {
+  try {
+    const directorId = parseInt(req.params.directorId);
+    if (isNaN(directorId)) {
+      return res.status(400).json({ message: "Invalid director ID" });
+    }
+
+    // Validate request body against schema
+    const validationResult = insertDirectorWorkingStyleSchema.safeParse(req.body);
+    if (!validationResult.success) {
+      return res.status(400).json({ errors: validationResult.error.format() });
+    }
+
+    // Check if entry already exists
+    const existingStyle = await storage.getDirectorWorkingStyle(directorId);
+    
+    let result;
+    if (existingStyle) {
+      // Update existing record
+      result = await storage.updateDirectorWorkingStyle(existingStyle.id, validationResult.data);
+    } else {
+      // Create new record
+      result = await storage.createDirectorWorkingStyle(validationResult.data);
+    }
+
+    // Update the questionnaire record to link to this section
+    await updateQuestionnaireRecord(directorId, { workingStyleId: result.id });
+
+    return res.status(200).json(result);
+  } catch (error) {
+    console.error("Error saving working style:", error);
+    return res.status(500).json({ message: "Failed to save working style data" });
+  }
+}
+
+// Save or update career focus section
+export async function saveCareerFocus(req: Request, res: Response) {
+  try {
+    const directorId = parseInt(req.params.directorId);
+    if (isNaN(directorId)) {
+      return res.status(400).json({ message: "Invalid director ID" });
+    }
+
+    // Validate request body against schema
+    const validationResult = insertDirectorCareerFocusSchema.safeParse(req.body);
+    if (!validationResult.success) {
+      return res.status(400).json({ errors: validationResult.error.format() });
+    }
+
+    // Check if entry already exists
+    const existingFocus = await storage.getDirectorCareerFocus(directorId);
+    
+    let result;
+    if (existingFocus) {
+      // Update existing record
+      result = await storage.updateDirectorCareerFocus(existingFocus.id, validationResult.data);
+    } else {
+      // Create new record
+      result = await storage.createDirectorCareerFocus(validationResult.data);
+    }
+
+    // Update the questionnaire record to link to this section
+    await updateQuestionnaireRecord(directorId, { careerFocusId: result.id });
+
+    return res.status(200).json(result);
+  } catch (error) {
+    console.error("Error saving career focus:", error);
+    return res.status(500).json({ message: "Failed to save career focus data" });
+  }
+}
+
+// Save or update open-ended responses section
+export async function saveOpenEndedResponses(req: Request, res: Response) {
+  try {
+    const directorId = parseInt(req.params.directorId);
+    if (isNaN(directorId)) {
+      return res.status(400).json({ message: "Invalid director ID" });
+    }
+
+    // Validate request body against schema
+    const validationResult = insertDirectorOpenEndedResponseSchema.safeParse(req.body);
+    if (!validationResult.success) {
+      return res.status(400).json({ errors: validationResult.error.format() });
+    }
+
+    // Check if entry already exists
+    const existingResponses = await storage.getDirectorOpenEndedResponses(directorId);
+    
+    let result;
+    if (existingResponses) {
+      // Update existing record
+      result = await storage.updateDirectorOpenEndedResponses(existingResponses.id, validationResult.data);
+    } else {
+      // Create new record
+      result = await storage.createDirectorOpenEndedResponses(validationResult.data);
+    }
+
+    // Update the questionnaire record to link to this section
+    await updateQuestionnaireRecord(directorId, { openEndedResponseId: result.id });
+
+    return res.status(200).json(result);
+  } catch (error) {
+    console.error("Error saving open-ended responses:", error);
+    return res.status(500).json({ message: "Failed to save open-ended responses data" });
+  }
+}
+
+// Mark questionnaire as complete
+export async function completeQuestionnaire(req: Request, res: Response) {
+  try {
+    const directorId = parseInt(req.params.directorId);
+    if (isNaN(directorId)) {
+      return res.status(400).json({ message: "Invalid director ID" });
+    }
+
+    // Get the current questionnaire
+    const questionnaire = await storage.getDirectorQuestionnaire(directorId);
+    if (!questionnaire) {
+      return res.status(404).json({ message: "Questionnaire not found" });
+    }
+
+    // Check if all sections are complete
+    if (!questionnaire.creativeStyleId || 
+        !questionnaire.projectPreferenceId || 
+        !questionnaire.workingStyleId || 
+        !questionnaire.careerFocusId || 
+        !questionnaire.openEndedResponseId) {
+      return res.status(400).json({ 
+        message: "Cannot mark as complete - some sections are missing",
+        completedSections: {
+          creativeStyle: !!questionnaire.creativeStyleId,
+          projectPreference: !!questionnaire.projectPreferenceId,
+          workingStyle: !!questionnaire.workingStyleId,
+          careerFocus: !!questionnaire.careerFocusId,
+          openEndedResponses: !!questionnaire.openEndedResponseId
+        }
+      });
+    }
+
+    // Update the questionnaire with completion status
+    const updatedQuestionnaire = await storage.updateDirectorQuestionnaire(questionnaire.id, { 
+      completedAt: new Date(),
+      completionPercentage: 100
+    });
+
+    return res.status(200).json(updatedQuestionnaire);
+  } catch (error) {
+    console.error("Error completing questionnaire:", error);
+    return res.status(500).json({ message: "Failed to complete questionnaire" });
+  }
+}
+
+// Calculate completion percentage
+export async function calculateCompletionPercentage(req: Request, res: Response) {
+  try {
+    const directorId = parseInt(req.params.directorId);
+    if (isNaN(directorId)) {
+      return res.status(400).json({ message: "Invalid director ID" });
+    }
+
+    // Get the full questionnaire data
+    const questionnaireData = await storage.getCompleteQuestionnaireData(directorId);
+    
+    // Calculate percentage based on completed sections
+    let completedSections = 0;
+    const totalSections = 5; // Five sections in total
+    
+    if (questionnaireData.creativeStyle) completedSections++;
+    if (questionnaireData.projectPreference) completedSections++;
+    if (questionnaireData.workingStyle) completedSections++;
+    if (questionnaireData.careerFocus) completedSections++;
+    if (questionnaireData.openEndedResponses) completedSections++;
+    
+    const completionPercentage = Math.round((completedSections / totalSections) * 100);
+    
+    // Update the questionnaire record with the new percentage
+    if (questionnaireData.questionnaire) {
+      await storage.updateDirectorQuestionnaire(questionnaireData.questionnaire.id, { 
+        completionPercentage 
+      });
+    }
+    
+    return res.status(200).json({ 
+      completionPercentage,
+      completedSections: {
+        creativeStyle: !!questionnaireData.creativeStyle,
+        projectPreference: !!questionnaireData.projectPreference,
+        workingStyle: !!questionnaireData.workingStyle,
+        careerFocus: !!questionnaireData.careerFocus,
+        openEndedResponses: !!questionnaireData.openEndedResponses
+      }
+    });
+  } catch (error) {
+    console.error("Error calculating completion percentage:", error);
+    return res.status(500).json({ message: "Failed to calculate completion percentage" });
+  }
+}
+
+// Helper function to create or update the main questionnaire record
+async function updateQuestionnaireRecord(directorId: number, data: any) {
+  try {
+    // Check if a questionnaire record already exists
+    const existingQuestionnaire = await storage.getDirectorQuestionnaire(directorId);
+    
+    if (existingQuestionnaire) {
+      // Update existing record
+      return await storage.updateDirectorQuestionnaire(existingQuestionnaire.id, {
+        ...data,
+        updatedAt: new Date()
+      });
+    } else {
+      // Create new record
+      return await storage.createDirectorQuestionnaire({
+        directorId,
+        ...data,
+        updatedAt: new Date(),
+        completionPercentage: 0
+      });
+    }
+  } catch (error) {
+    console.error("Error updating questionnaire record:", error);
+    throw error;
+  }
+}

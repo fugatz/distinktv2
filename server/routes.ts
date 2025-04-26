@@ -13,6 +13,7 @@ import * as uploadsController from "./controllers/uploads";
 import * as contactController from "./controllers/contact";
 import * as messagingController from "./controllers/messaging";
 import * as directorDashboardController from "./controllers/director-dashboard";
+import * as questionnaireController from "./controllers/questionnaire";
 import { handleFileUpload, getFile } from "./controllers/upload";
 import { photoUpload } from "./services/uploads";
 import treatmentsRoutes from "./routes/treatments";
@@ -122,6 +123,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/shortlist/:shortlistId/treatments", authController.requireAuth, directorDashboardController.getTreatments);
   app.post("/api/treatments", authController.requireAuth, directorDashboardController.submitTreatment);
   app.patch("/api/treatments/:id", authController.requireAuth, directorDashboardController.updateTreatment);
+
+  // Director questionnaire routes
+  app.get("/api/directors/:directorId/questionnaire", authController.requireAuth, questionnaireController.getDirectorQuestionnaire);
+  app.post("/api/directors/:directorId/questionnaire/creative-style", authController.requireAuth, questionnaireController.saveCreativeStyle);
+  app.post("/api/directors/:directorId/questionnaire/project-preferences", authController.requireAuth, questionnaireController.saveProjectPreferences);
+  app.post("/api/directors/:directorId/questionnaire/working-style", authController.requireAuth, questionnaireController.saveWorkingStyle);
+  app.post("/api/directors/:directorId/questionnaire/career-focus", authController.requireAuth, questionnaireController.saveCareerFocus);
+  app.post("/api/directors/:directorId/questionnaire/open-ended-responses", authController.requireAuth, questionnaireController.saveOpenEndedResponses);
+  app.post("/api/directors/:directorId/questionnaire/complete", authController.requireAuth, questionnaireController.completeQuestionnaire);
+  app.get("/api/directors/:directorId/questionnaire/completion", authController.requireAuth, questionnaireController.calculateCompletionPercentage);
 
   // Treatment routes
   app.use("/api/treatments", authController.requireAuth, treatmentsRoutes);

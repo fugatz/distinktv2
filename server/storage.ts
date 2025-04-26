@@ -14,6 +14,12 @@ import {
   directorProjectInterests, type DirectorProjectInterest, type InsertDirectorProjectInterest,
   treatmentEvaluations, type TreatmentEvaluation, type InsertTreatmentEvaluation,
   projectMetrics, type ProjectMetrics, type InsertProjectMetrics,
+  directorQuestionnaires, type DirectorQuestionnaire, type InsertDirectorQuestionnaire,
+  directorCreativeStyles, type DirectorCreativeStyle, type InsertDirectorCreativeStyle,
+  directorProjectPreferences, type DirectorProjectPreference, type InsertDirectorProjectPreference,
+  directorWorkingStyles, type DirectorWorkingStyle, type InsertDirectorWorkingStyle,
+  directorCareerFocus, type DirectorCareerFocus, type InsertDirectorCareerFocus,
+  directorOpenEndedResponses, type DirectorOpenEndedResponse, type InsertDirectorOpenEndedResponse,
   type AvailabilityStatus, type InterestStatus,
 } from "@shared/schema";
 
