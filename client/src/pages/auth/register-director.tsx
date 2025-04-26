@@ -514,7 +514,17 @@ export default function DirectorRegistration() {
                           <div className="space-y-1 leading-none">
                             <FormLabel>Director Agreement</FormLabel>
                             <p className="text-sm text-gray-500">
-                              I agree to Distinkt.co's <Link href={ROUTES.DIRECTOR_AGREEMENT} target="_blank" className="text-primary hover:underline">Director Agreement</Link>
+                              I agree to Distinkt.co's{" "}
+                              <Button 
+                                variant="link" 
+                                className="p-0 h-auto text-primary font-normal hover:underline"
+                                onClick={(e) => {
+                                  e.preventDefault();
+                                  setAgreementDialogOpen(true);
+                                }}
+                              >
+                                Director Agreement
+                              </Button>
                               <span className="block text-amber-600 mt-1">
                                 <InfoIcon className="h-4 w-4 inline mr-1" />
                                 Optional now, but required before your profile can be marketed to clients
@@ -581,6 +591,16 @@ export default function DirectorRegistration() {
           </div>
         </div>
       </div>
+      
+      {/* Director Agreement Dialog */}
+      <DirectorAgreementDialog 
+        open={agreementDialogOpen}
+        onOpenChange={setAgreementDialogOpen}
+        onAccept={() => {
+          form.setValue("agreeToDirectorAgreement", true);
+          setAgreementDialogOpen(false);
+        }}
+      />
     </div>
   );
 }
