@@ -15,13 +15,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { UserSearch } from "@/components/messaging/user-search";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
@@ -129,24 +123,12 @@ const MessagesPage = () => {
               <div className="grid gap-4 py-4">
                 <div className="grid gap-2">
                   <Label htmlFor="recipient">Select Recipient</Label>
-                  <Select
+                  <UserSearch
+                    users={potentialRecipients}
                     value={recipientId}
-                    onValueChange={setRecipientId}
-                  >
-                    <SelectTrigger id="recipient">
-                      <SelectValue placeholder="Select a recipient" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {potentialRecipients.map((recipient) => (
-                        <SelectItem 
-                          key={recipient.id} 
-                          value={recipient.id.toString()}
-                        >
-                          {recipient.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                    onChange={setRecipientId}
+                    placeholder="Search for a user..."
+                  />
                 </div>
                 
                 <div className="grid gap-2">
