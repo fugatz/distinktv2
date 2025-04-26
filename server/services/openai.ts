@@ -217,6 +217,12 @@ export async function generateDirectorMatches(
           return result.results.slice(0, topN);
         }
         
+        // Check if the result itself is a single match (has directorId property)
+        if (result.directorId && typeof result.matchScore === 'number') {
+          console.log("Found a single match result - wrapping in array");
+          return [result];
+        }
+        
         console.log("No valid matches found in AI response");
         return []; // Return empty array if data format is unexpected
       }
