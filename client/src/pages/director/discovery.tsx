@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { PageContainer } from "@/components/layout/page-container";
+import PageContainer from "@/components/layout/page-container";
 import { DirectorCard } from "@/components/directors/director-card";
 import { DirectorFilters, type FiltersState } from "@/components/directors/director-filters";
 import { Pagination } from "@/components/directors/pagination";
