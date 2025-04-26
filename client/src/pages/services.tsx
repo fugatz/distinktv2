@@ -1,4 +1,4 @@
-import { PageContainer } from "@/components/layout/page-container";
+import PageContainer from "@/components/layout/page-container";
 import { Button } from "@/components/ui/button";
 import { useLocation } from "wouter";
 import { ROUTES } from "@/lib/constants";

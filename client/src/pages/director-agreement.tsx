@@ -1,5 +1,5 @@
 import React from "react";
-import { PageContainer } from "@/components/layout/page-container";
+import PageContainer from "@/components/layout/page-container";
 
 export default function DirectorAgreementPage() {
   const currentDate = new Date().toLocaleDateString("en-US", {

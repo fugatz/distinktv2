@@ -1,153 +1,188 @@
-import { Link, useLocation } from "wouter";
-import { useState } from "react";
-import { Menu, Bell, X } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import React from 'react';
+import { Link } from 'wouter';
+import { useAuth } from '@/lib/auth';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
-import { ROUTES } from "@/lib/constants";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { useAuth } from "@/lib/auth";
-import { getInitials } from "@/lib/utils";
+import { getInitials } from '@/lib/utils';
+import { Button } from "@/components/ui/button";
+import { 
+  User, 
+  LogOut, 
+  MessageSquare, 
+  FilePlus, 
+  GanttChart, 
+  Users,
+  Settings
+} from 'lucide-react';
 
-export function AppHeader() {
-  const { user } = useAuth();
-  const [location] = useLocation();
-  
-  const isActive = (path: string) => {
-    return location === path;
+export const AppHeader: React.FC = () => {
+  const { user, logoutMutation } = useAuth();
+
+  const handleLogout = () => {
+    logoutMutation.mutate();
   };
 
-  const NavLink = ({ href, children }: { href: string; children: React.ReactNode }) => (
-    <Link 
-      href={href}
-      className={`inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium ${
-        isActive(href)
-          ? "border-primary text-gray-900"
-          : "border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700"
-      }`}
-    >
-      {children}
-    </Link>
-  );
-
-  const MobileNavLink = ({ href, children }: { href: string; children: React.ReactNode }) => (
-    <Link 
-      href={href}
-      className={`block px-3 py-2 rounded-md text-base font-medium ${
-        isActive(href)
-          ? "bg-primary text-white"
-          : "text-gray-700 hover:bg-gray-100"
-      }`}
-    >
-      {children}
-    </Link>
-  );
-
   return (
-    <header className="bg-white shadow-sm">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between h-16">
-          <div className="flex">
-            <div className="flex-shrink-0 flex items-center">
-              <Link href={ROUTES.HOME} className="font-bold text-2xl text-primary">
-                distinkt<span className="text-amber-500">.</span>co
+    <header className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+      <div className="container flex h-16 items-center justify-between">
+        <div className="flex items-center gap-6">
+          <Link href="/">
+            <a className="flex items-center space-x-2">
+              <span className="font-bold text-xl">Distinkt.co</span>
+            </a>
+          </Link>
+
+          {user && (
+            <nav className="hidden md:flex items-center gap-6">
+              <Link href="/projects">
+                <a className="text-sm font-medium transition-colors hover:text-primary">
+                  Projects
+                </a>
+              </Link>
+              <Link href="/directors">
+                <a className="text-sm font-medium transition-colors hover:text-primary">
+                  Directors
+                </a>
+              </Link>
+              <Link href="/messages">
+                <a className="text-sm font-medium transition-colors hover:text-primary">
+                  Messages
+                </a>
+              </Link>
+              {user.role === 'admin' && (
+                <Link href="/admin">
+                  <a className="text-sm font-medium transition-colors hover:text-primary">
+                    Admin
+                  </a>
+                </Link>
+              )}
+            </nav>
+          )}
+        </div>
+
+        <div className="flex items-center gap-4">
+          {user ? (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" className="relative h-10 w-10 rounded-full">
+                  <Avatar>
+                    <AvatarImage 
+                      src={user.profileImageUrl || undefined} 
+                      alt={user.name} 
+                    />
+                    <AvatarFallback>{getInitials(user.name)}</AvatarFallback>
+                  </Avatar>
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuLabel>
+                  <div className="flex flex-col space-y-1">
+                    <p className="text-sm font-medium leading-none">{user.name}</p>
+                    <p className="text-xs leading-none text-muted-foreground">
+                      {user.email}
+                    </p>
+                  </div>
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                
+                <DropdownMenuItem asChild>
+                  <Link href="/profile">
+                    <a className="flex w-full cursor-pointer items-center">
+                      <User className="mr-2 h-4 w-4" />
+                      <span>Profile</span>
+                    </a>
+                  </Link>
+                </DropdownMenuItem>
+                
+                <DropdownMenuItem asChild>
+                  <Link href="/messages">
+                    <a className="flex w-full cursor-pointer items-center">
+                      <MessageSquare className="mr-2 h-4 w-4" />
+                      <span>Messages</span>
+                    </a>
+                  </Link>
+                </DropdownMenuItem>
+                
+                {user.role === 'client' && (
+                  <DropdownMenuItem asChild>
+                    <Link href="/projects/new">
+                      <a className="flex w-full cursor-pointer items-center">
+                        <FilePlus className="mr-2 h-4 w-4" />
+                        <span>Create Project</span>
+                      </a>
+                    </Link>
+                  </DropdownMenuItem>
+                )}
+                
+                {user.role === 'admin' && (
+                  <>
+                    <DropdownMenuItem asChild>
+                      <Link href="/admin/projects">
+                        <a className="flex w-full cursor-pointer items-center">
+                          <GanttChart className="mr-2 h-4 w-4" />
+                          <span>Manage Projects</span>
+                        </a>
+                      </Link>
+                    </DropdownMenuItem>
+                    
+                    <DropdownMenuItem asChild>
+                      <Link href="/admin/users">
+                        <a className="flex w-full cursor-pointer items-center">
+                          <Users className="mr-2 h-4 w-4" />
+                          <span>Manage Users</span>
+                        </a>
+                      </Link>
+                    </DropdownMenuItem>
+                    
+                    <DropdownMenuItem asChild>
+                      <Link href="/admin/settings">
+                        <a className="flex w-full cursor-pointer items-center">
+                          <Settings className="mr-2 h-4 w-4" />
+                          <span>Settings</span>
+                        </a>
+                      </Link>
+                    </DropdownMenuItem>
+                  </>
+                )}
+                
+                <DropdownMenuSeparator />
+                
+                <DropdownMenuItem
+                  className="text-destructive cursor-pointer"
+                  onClick={handleLogout}
+                >
+                  <LogOut className="mr-2 h-4 w-4" />
+                  <span>Log out</span>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : (
+            <div className="flex gap-2">
+              <Link href="/auth">
+                <a>
+                  <Button variant="outline" size="sm">
+                    Log in
+                  </Button>
+                </a>
+              </Link>
+              <Link href="/auth?register=true">
+                <a>
+                  <Button size="sm">
+                    Sign up
+                  </Button>
+                </a>
               </Link>
             </div>
-            <nav className="hidden sm:ml-6 sm:flex sm:space-x-8">
-              <NavLink href={ROUTES.SERVICES}>Services</NavLink>
-              {user && <NavLink href={ROUTES.DASHBOARD}>Projects</NavLink>}
-              {user && user.role === "admin" && <NavLink href={ROUTES.ADMIN}>Admin</NavLink>}
-              <NavLink href={ROUTES.HOW_IT_WORKS}>How It Works</NavLink>
-              <NavLink href={ROUTES.CONTACT}>Contact</NavLink>
-            </nav>
-          </div>
-          
-          <div className="hidden sm:ml-6 sm:flex sm:items-center">
-            {user ? (
-              <div className="flex items-center space-x-4">
-                <Badge variant={user.role === "director" ? "blue" : "amber"} size="lg">
-                  {user.role === "director" ? "Director" : user.role === "client" ? "Client" : "Admin"}
-                </Badge>
-                <Button variant="ghost" size="icon">
-                  <Bell className="h-6 w-6 text-gray-400 hover:text-gray-500" />
-                </Button>
-                <Avatar>
-                  <AvatarImage src={user.profileImageUrl || undefined} alt={user.name} />
-                  <AvatarFallback>{getInitials(user.name)}</AvatarFallback>
-                </Avatar>
-              </div>
-            ) : (
-              <div className="flex items-center space-x-2">
-                <Link href={ROUTES.LOGIN}>
-                  <Button variant="outline">Log in</Button>
-                </Link>
-                <Link href={ROUTES.REGISTER}>
-                  <Button>Sign up</Button>
-                </Link>
-              </div>
-            )}
-          </div>
-          
-          <div className="-mr-2 flex items-center sm:hidden">
-            <Sheet>
-              <SheetTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary"
-                >
-                  <span className="sr-only">Open main menu</span>
-                  <Menu className="h-6 w-6" />
-                </Button>
-              </SheetTrigger>
-              <SheetContent side="left" className="sm:hidden">
-                <div className="pt-5 pb-6 px-2 space-y-6">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <Link href={ROUTES.HOME} className="font-bold text-xl text-primary">
-                          distinkt<span className="text-amber-500">.</span>co
-                      </Link>
-                    </div>
-                  </div>
-                  <div className="mt-6">
-                    <div className="space-y-1">
-                      <MobileNavLink href={ROUTES.SERVICES}>
-                        Services
-                      </MobileNavLink>
-                      {user && (
-                        <MobileNavLink href={ROUTES.DASHBOARD}>
-                          Projects
-                        </MobileNavLink>
-                      )}
-                      {user && user.role === "admin" && (
-                        <MobileNavLink href={ROUTES.ADMIN}>
-                          Admin
-                        </MobileNavLink>
-                      )}
-                      <MobileNavLink href={ROUTES.HOW_IT_WORKS}>
-                        How It Works
-                      </MobileNavLink>
-                      <MobileNavLink href={ROUTES.CONTACT}>
-                        Contact
-                      </MobileNavLink>
-                    </div>
-                  </div>
-                  {!user && (
-                    <div className="pt-4 flex flex-col space-y-2">
-                      <Link href={ROUTES.LOGIN}>
-                        <Button variant="outline" className="w-full">Log in</Button>
-                      </Link>
-                      <Link href={ROUTES.REGISTER}>
-                        <Button className="w-full">Sign up</Button>
-                      </Link>
-                    </div>
-                  )}
-                </div>
-              </SheetContent>
-            </Sheet>
-          </div>
+          )}
         </div>
       </div>
     </header>
   );
-}
+};

@@ -1,51 +1,106 @@
-import { Link } from "wouter";
+import React from 'react';
+import { Link } from 'wouter';
 
-export function Footer() {
+export const Footer: React.FC = () => {
   return (
-    <footer className="bg-white">
-      <div className="max-w-7xl mx-auto py-12 px-4 overflow-hidden sm:px-6 lg:px-8">
-        <nav className="-mx-5 -my-2 flex flex-wrap justify-center" aria-label="Footer">
-          <div className="px-5 py-2">
-            <Link href="/about" className="text-base text-gray-500 hover:text-gray-900">
-              About
-            </Link>
+    <footer className="border-t py-8 md:py-12">
+      <div className="container">
+        <div className="flex flex-col md:flex-row justify-between gap-8">
+          <div className="space-y-4">
+            <h3 className="text-lg font-bold">Distinkt.co</h3>
+            <p className="text-sm text-muted-foreground max-w-sm">
+              Connecting commercial directors with clients through intelligent project matching.
+            </p>
           </div>
-
-          <div className="px-5 py-2">
-            <Link href="/blog" className="text-base text-gray-500 hover:text-gray-900">
-              Blog
-            </Link>
+          
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-8">
+            <div className="space-y-4">
+              <h4 className="text-sm font-medium">Platform</h4>
+              <ul className="space-y-2 text-sm">
+                <li>
+                  <Link href="/how-it-works">
+                    <a className="text-muted-foreground hover:text-foreground transition-colors">
+                      How it works
+                    </a>
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/services">
+                    <a className="text-muted-foreground hover:text-foreground transition-colors">
+                      Services
+                    </a>
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/pricing">
+                    <a className="text-muted-foreground hover:text-foreground transition-colors">
+                      Pricing
+                    </a>
+                  </Link>
+                </li>
+              </ul>
+            </div>
+            
+            <div className="space-y-4">
+              <h4 className="text-sm font-medium">Company</h4>
+              <ul className="space-y-2 text-sm">
+                <li>
+                  <Link href="/about">
+                    <a className="text-muted-foreground hover:text-foreground transition-colors">
+                      About us
+                    </a>
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/blog">
+                    <a className="text-muted-foreground hover:text-foreground transition-colors">
+                      Blog
+                    </a>
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/contact">
+                    <a className="text-muted-foreground hover:text-foreground transition-colors">
+                      Contact
+                    </a>
+                  </Link>
+                </li>
+              </ul>
+            </div>
+            
+            <div className="space-y-4">
+              <h4 className="text-sm font-medium">Legal</h4>
+              <ul className="space-y-2 text-sm">
+                <li>
+                  <Link href="/terms">
+                    <a className="text-muted-foreground hover:text-foreground transition-colors">
+                      Terms of Service
+                    </a>
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/privacy">
+                    <a className="text-muted-foreground hover:text-foreground transition-colors">
+                      Privacy Policy
+                    </a>
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/director-agreement">
+                    <a className="text-muted-foreground hover:text-foreground transition-colors">
+                      Director Agreement
+                    </a>
+                  </Link>
+                </li>
+              </ul>
+            </div>
           </div>
-
-          <div className="px-5 py-2">
-            <Link href="/services" className="text-base text-gray-500 hover:text-gray-900">
-              Services
-            </Link>
-          </div>
-
-          <div className="px-5 py-2">
-            <Link href="/contact" className="text-base text-gray-500 hover:text-gray-900">
-              Contact
-            </Link>
-          </div>
-
-          <div className="px-5 py-2">
-            <Link href="/terms" className="text-base text-gray-500 hover:text-gray-900">
-              Terms
-            </Link>
-          </div>
-
-          <div className="px-5 py-2">
-            <Link href="/privacy" className="text-base text-gray-500 hover:text-gray-900">
-              Privacy
-            </Link>
-          </div>
-        </nav>
-
-        <p className="mt-8 text-center text-base text-gray-400">
-          &copy; {new Date().getFullYear()} Distinkt.co, Inc. All rights reserved.
-        </p>
+        </div>
+        
+        <div className="mt-8 pt-8 border-t text-center md:text-left text-sm text-muted-foreground">
+          <p>&copy; {new Date().getFullYear()} Distinkt.co. All rights reserved.</p>
+        </div>
       </div>
     </footer>
   );
-}
+};

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { PageContainer } from "@/components/layout/page-container";
+import PageContainer from "@/components/layout/page-container";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { contactFormSchema, type ContactFormData } from "@shared/schema";

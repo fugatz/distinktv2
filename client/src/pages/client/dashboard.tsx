@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { PageContainer } from "@/components/layout/page-container";
+import PageContainer from "@/components/layout/page-container";
 import { StatsCard } from "@/components/dashboard/stats-card";
 import { ProjectCard } from "@/components/dashboard/project-card";
 import { Button } from "@/components/ui/button";

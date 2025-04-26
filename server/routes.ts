@@ -20,6 +20,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/auth/login", authController.login);
   app.post("/api/auth/logout", authController.logout);
   app.get("/api/auth/me", authController.getCurrentUser);
+  app.get("/api/auth/users", authController.requireAuth, authController.getUsers);
 
   // Director routes
   app.get("/api/directors", directorsController.getDirectors);

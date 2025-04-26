@@ -157,3 +157,29 @@ export async function requireAdmin(req: Request, res: Response, next: NextFuncti
     return res.status(500).json({ message: "Server error" });
   }
 }
+
+// Get all users (limited data for UI purposes)
+export async function getUsers(req: Request, res: Response) {
+  try {
+    const userId = req.session.userId;
+    
+    if (!userId) {
+      return res.status(401).json({ message: "Authentication required" });
+    }
+    
+    const users = await storage.getAllUsers();
+    
+    // Return limited user data without sensitive information
+    const limitedUsers = users.map(user => ({
+      id: user.id,
+      name: user.name,
+      role: user.role,
+      profileImageUrl: user.profileImageUrl
+    }));
+    
+    return res.status(200).json(limitedUsers);
+  } catch (error) {
+    console.error("Error fetching users:", error);
+    return res.status(500).json({ message: "Failed to fetch users" });
+  }
+}

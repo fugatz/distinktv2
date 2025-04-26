@@ -1,29 +1,38 @@
-import React from "react";
+import React from 'react';
 
 interface PageContainerProps {
   children: React.ReactNode;
-  title?: string;
-  description?: string;
+  maxWidth?: 'sm' | 'md' | 'lg' | 'xl' | '2xl' | 'full';
   className?: string;
+  title?: string;
 }
 
-export function PageContainer({
-  children,
+const PageContainer: React.FC<PageContainerProps> = ({ 
+  children, 
+  maxWidth = 'lg',
+  className = '',
   title,
-  description,
-  className = "",
-}: PageContainerProps) {
+}) => {
+  const getMaxWidthClass = () => {
+    switch (maxWidth) {
+      case 'sm': return 'max-w-screen-sm';
+      case 'md': return 'max-w-screen-md';
+      case 'lg': return 'max-w-screen-lg';
+      case 'xl': return 'max-w-screen-xl';
+      case '2xl': return 'max-w-screen-2xl';
+      case 'full': return 'max-w-full';
+      default: return 'max-w-screen-lg';
+    }
+  };
+
   return (
-    <div className="py-10 bg-gray-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {(title || description) && (
-          <div className="pb-5 border-b border-gray-200 mb-8">
-            {title && <h1 className="text-3xl font-bold leading-tight text-gray-900">{title}</h1>}
-            {description && <p className="mt-2 text-sm text-gray-600">{description}</p>}
-          </div>
-        )}
-        <div className={className}>{children}</div>
-      </div>
+    <div className={`container mx-auto px-4 py-8 ${getMaxWidthClass()} ${className}`}>
+      {title && (
+        <h1 className="text-3xl font-bold mb-6">{title}</h1>
+      )}
+      {children}
     </div>
   );
-}
+};
+
+export default PageContainer;

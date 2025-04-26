@@ -1,15 +1,27 @@
-import React, { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import React from "react";
 import { useAuth } from "@/lib/auth";
+import { useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { Button } from "@/components/ui/button";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { MessageSquare, AlertTriangle, Check } from "lucide-react";
 import { format } from "date-fns";
+import { getInitials } from "@/lib/utils";
+import { 
+  Card, 
+  CardContent 
+} from "@/components/ui/card";
+import { 
+  Avatar, 
+  AvatarFallback, 
+  AvatarImage 
+} from "@/components/ui/avatar";
+import { 
+  ScrollArea 
+} from "@/components/ui/scroll-area";
+import { 
+  Loader2,
+  MessageSquare, 
+  AlertCircle 
+} from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Skeleton } from "@/components/ui/skeleton";
 
 interface User {
   id: number;
@@ -29,6 +41,12 @@ interface Message {
   moderated: boolean | null;
 }
 
+interface MessageWithUser {
+  user: User;
+  latestMessage: Message;
+  unreadCount: number;
+}
+
 interface MessageListProps {
   onSelectUser: (user: User) => void;
   projectId?: number;
@@ -37,195 +55,188 @@ interface MessageListProps {
 
 export const MessageList: React.FC<MessageListProps> = ({ 
   onSelectUser, 
-  projectId, 
+  projectId,
   className = "" 
 }) => {
   const { user } = useAuth();
-  const [selectedUserId, setSelectedUserId] = useState<number | null>(null);
-
-  // Query to fetch all messages for current user
-  const { data: messages, isLoading } = useQuery({
-    queryKey: ["/api/messages"],
+  
+  // Fetch all messages
+  const { 
+    data: messages = [], 
+    isLoading,
+    isError
+  } = useQuery({
+    queryKey: ["/api/messages", projectId],
     queryFn: async () => {
-      const res = await apiRequest("GET", "/api/messages");
+      const res = await apiRequest(
+        "GET",
+        `/api/messages${projectId ? `?projectId=${projectId}` : ""}`
+      );
       return await res.json() as Message[];
     },
     enabled: !!user,
-    refetchInterval: 15000, // Poll every 15 seconds for new messages
+    refetchInterval: 10000, // Refresh every 10 seconds
   });
-
-  // Get unique conversation partners
-  const getUniqueUsers = () => {
-    if (!messages || !user) return [];
+  
+  // Query to get all users
+  const { data: users = [] } = useQuery({
+    queryKey: ["/api/auth/users"],
+    queryFn: async () => {
+      const res = await apiRequest("GET", "/api/auth/users");
+      return await res.json() as User[];
+    },
+    enabled: !!user,
+  });
+  
+  // Get user details for a specific user ID
+  const getUserDetails = (userId: number): User => {
+    const foundUser = users.find(u => u.id === userId);
+    if (!foundUser) {
+      // Return a placeholder if user not found
+      return {
+        id: userId,
+        name: "Unknown User",
+        profileImageUrl: null,
+      };
+    }
+    return foundUser;
+  };
+  
+  // Group messages by conversation (by other user)
+  const conversations = React.useMemo(() => {
+    if (!user || !messages.length) return [];
     
-    const userMap = new Map<number, {
-      userId: number;
-      latestMessage: Message;
-      unreadCount: number;
-    }>();
+    const conversationMap = new Map<number, MessageWithUser>();
     
-    // Group by conversation partner and find latest message
+    // Process all messages to find latest per conversation
     messages.forEach(message => {
+      // Determine the other user in the conversation
       const otherUserId = message.fromUserId === user.id 
         ? message.toUserId 
         : message.fromUserId;
       
-      // Only include messages for this project if projectId is specified
-      if (projectId !== undefined && message.projectId !== projectId) {
-        return;
-      }
+      // Skip if it's a message to self
+      if (otherUserId === user.id) return;
       
-      if (!userMap.has(otherUserId) || 
-          new Date(message.createdAt) > new Date(userMap.get(otherUserId)!.latestMessage.createdAt)) {
-        
-        const unreadCount = messages.filter(m => 
-          m.toUserId === user.id && 
-          m.fromUserId === otherUserId && 
-          !m.read &&
-          (projectId === undefined || m.projectId === projectId)
-        ).length;
-        
-        userMap.set(otherUserId, {
-          userId: otherUserId,
+      // If project ID filter is applied, only include messages for that project
+      if (projectId !== undefined && message.projectId !== projectId) return;
+      
+      const existing = conversationMap.get(otherUserId);
+      const otherUser = getUserDetails(otherUserId);
+      
+      // Count unread messages where the other user is the sender
+      const isUnread = !message.read && message.fromUserId === otherUserId;
+      
+      if (!existing || new Date(message.createdAt) > new Date(existing.latestMessage.createdAt)) {
+        // This is a new conversation or a newer message
+        conversationMap.set(otherUserId, {
+          user: otherUser,
           latestMessage: message,
-          unreadCount
+          unreadCount: isUnread ? 1 : 0
+        });
+      } else if (isUnread) {
+        // Update unread count for existing conversation
+        conversationMap.set(otherUserId, {
+          ...existing,
+          unreadCount: existing.unreadCount + 1
         });
       }
     });
     
-    return Array.from(userMap.values());
+    // Convert map to array and sort by latest message date
+    return Array.from(conversationMap.values())
+      .sort((a, b) => 
+        new Date(b.latestMessage.createdAt).getTime() - 
+        new Date(a.latestMessage.createdAt).getTime()
+      );
+  }, [messages, user, users, projectId]);
+  
+  if (!user) return null;
+  
+  // Truncate message content for preview
+  const truncateMessage = (content: string, maxLength = 40) => {
+    if (content.length <= maxLength) return content;
+    return `${content.substring(0, maxLength)}...`;
   };
-
-  // Get user details by userId
-  const getUserDetails = (userId: number): User => {
-    // This would typically fetch user details from an API or cache
-    // For now, we'll create a simple placeholder
-    
-    // In a real implementation, you would use this from your user cache or make an API call
-    return {
-      id: userId,
-      name: `User ${userId}`, // Placeholder
-      profileImageUrl: null
-    };
-  };
-
-  // Format date for display
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    const today = new Date();
-    const yesterday = new Date(today);
-    yesterday.setDate(yesterday.getDate() - 1);
-    
-    if (date.toDateString() === today.toDateString()) {
-      return format(date, "h:mm a");
-    } else if (date.toDateString() === yesterday.toDateString()) {
-      return "Yesterday";
-    } else {
-      return format(date, "MMM d");
-    }
-  };
-
-  // Get initials for avatar
-  const getInitials = (name: string) => {
-    return name
-      .split(" ")
-      .map((n) => n[0])
-      .join("")
-      .toUpperCase();
-  };
-
-  const conversationUsers = getUniqueUsers();
-
+  
   return (
-    <Card className={className}>
-      <CardHeader>
-        <CardTitle>Messages</CardTitle>
-        <CardDescription>
-          {projectId 
-            ? "Project conversations" 
-            : "Your conversations with other users"}
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <ScrollArea className="h-[400px] pr-4">
-          {isLoading ? (
-            // Loading state
-            <div className="space-y-4">
-              {Array.from({ length: 5 }).map((_, i) => (
-                <div key={i} className="flex items-center space-x-4">
-                  <Skeleton className="h-12 w-12 rounded-full" />
-                  <div className="space-y-2">
-                    <Skeleton className="h-4 w-[250px]" />
-                    <Skeleton className="h-4 w-[200px]" />
-                  </div>
-                </div>
-              ))}
+    <Card className={`h-[600px] flex flex-col ${className}`}>
+      <CardContent className="p-0">
+        {isLoading ? (
+          <div className="flex justify-center items-center h-full">
+            <Loader2 className="h-8 w-8 animate-spin text-primary" />
+          </div>
+        ) : isError ? (
+          <div className="flex justify-center items-center h-full text-center p-6">
+            <div className="flex flex-col items-center">
+              <AlertCircle className="h-10 w-10 text-destructive mb-2" />
+              <p>Failed to load messages</p>
             </div>
-          ) : conversationUsers.length === 0 ? (
-            // Empty state
-            <div className="flex flex-col items-center justify-center h-[300px]">
-              <MessageSquare className="h-12 w-12 text-muted-foreground mb-2" />
-              <p className="text-muted-foreground">No messages yet</p>
-            </div>
-          ) : (
-            // List of conversations
-            <div className="space-y-2">
-              {conversationUsers.map(({ userId, latestMessage, unreadCount }) => {
-                const otherUser = getUserDetails(userId);
-                const isFromUser = latestMessage.fromUserId === user?.id;
+          </div>
+        ) : conversations.length === 0 ? (
+          <div className="flex flex-col justify-center items-center h-full text-center p-6">
+            <MessageSquare className="h-10 w-10 text-muted-foreground mb-2" />
+            <p className="text-muted-foreground">No conversations yet</p>
+          </div>
+        ) : (
+          <ScrollArea className="h-[600px]">
+            <div className="divide-y">
+              {conversations.map(({ user: otherUser, latestMessage, unreadCount }) => {
+                const messageTime = new Date(latestMessage.createdAt);
+                const isFromCurrentUser = latestMessage.fromUserId === user.id;
                 
                 return (
-                  <Button
-                    key={userId}
-                    variant={selectedUserId === userId ? "default" : "outline"}
-                    className="w-full justify-start h-auto py-3"
-                    onClick={() => {
-                      setSelectedUserId(userId);
-                      onSelectUser(otherUser);
-                    }}
+                  <div
+                    key={otherUser.id}
+                    className={`p-4 cursor-pointer hover:bg-accent/50 transition-colors ${
+                      unreadCount > 0 ? "bg-accent/20" : ""
+                    }`}
+                    onClick={() => onSelectUser(otherUser)}
                   >
-                    <div className="flex items-center w-full">
-                      <Avatar className="h-10 w-10 mr-3">
-                        {otherUser.profileImageUrl ? (
-                          <AvatarImage src={otherUser.profileImageUrl} alt={otherUser.name} />
-                        ) : (
-                          <AvatarFallback>{getInitials(otherUser.name)}</AvatarFallback>
-                        )}
+                    <div className="flex items-start gap-3">
+                      <Avatar className="h-10 w-10">
+                        <AvatarImage src={otherUser.profileImageUrl || undefined} />
+                        <AvatarFallback>{getInitials(otherUser.name)}</AvatarFallback>
                       </Avatar>
-                      <div className="flex-1 overflow-hidden">
-                        <div className="flex justify-between items-center">
-                          <span className="font-medium truncate">{otherUser.name}</span>
-                          <span className="text-xs text-muted-foreground">
-                            {formatDate(latestMessage.createdAt)}
+                      
+                      <div className="flex-1 min-w-0">
+                        <div className="flex justify-between items-start mb-1">
+                          <span className="font-medium truncate">
+                            {otherUser.name}
+                          </span>
+                          <span className="text-xs text-muted-foreground whitespace-nowrap ml-2">
+                            {format(messageTime, "MMM d, h:mm a")}
                           </span>
                         </div>
-                        <div className="flex justify-between items-center mt-1">
-                          <span className="text-sm text-muted-foreground truncate max-w-[180px]">
-                            {isFromUser && <span className="text-xs text-muted-foreground mr-1">You: </span>}
-                            {latestMessage.content}
-                          </span>
-                          <div className="flex items-center space-x-1">
+                        
+                        <div className="flex justify-between items-center">
+                          <p className="text-sm text-muted-foreground truncate">
+                            {isFromCurrentUser && <span className="text-xs mr-1 opacity-70">You: </span>}
+                            {truncateMessage(latestMessage.content)}
+                          </p>
+                          
+                          <div className="flex gap-1 ml-2">
                             {unreadCount > 0 && (
-                              <Badge variant="destructive" className="text-xs">
+                              <Badge variant="default" className="h-5 text-xs">
                                 {unreadCount}
                               </Badge>
                             )}
-                            {latestMessage.read && isFromUser && (
-                              <Check className="h-3 w-3 text-primary" />
-                            )}
+                            
                             {latestMessage.flagged && (
-                              <AlertTriangle className="h-3 w-3 text-destructive" />
+                              <span className="text-xs bg-red-100 text-red-800 px-1.5 py-0.5 rounded-full">
+                                Flagged
+                              </span>
                             )}
                           </div>
                         </div>
                       </div>
                     </div>
-                  </Button>
+                  </div>
                 );
               })}
             </div>
-          )}
-        </ScrollArea>
+          </ScrollArea>
+        )}
       </CardContent>
     </Card>
   );

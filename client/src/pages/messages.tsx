@@ -1,13 +1,34 @@
 import React, { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/lib/auth";
+import Layout from "@/components/layout/index";
+import PageContainer from "@/components/layout/page-container";
 import { MessageList } from "@/components/messaging/message-list";
 import { MessageInterface } from "@/components/messaging/message-interface";
-import Layout from "@/components/layout";
-import { MessageSquare } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { MessageSquare, User, Users, Plus } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
-interface User {
+interface UserOption {
   id: number;
   name: string;
   profileImageUrl: string | null;
@@ -15,70 +36,176 @@ interface User {
 
 const MessagesPage = () => {
   const { user } = useAuth();
-  const [selectedUser, setSelectedUser] = useState<User | null>(null);
-
-  // Query to fetch user details for conversation partners
-  // This would typically fetch all users or recent contacts
-  const { data: userDetails } = useQuery({
-    queryKey: ["/api/users"],
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const [selectedUser, setSelectedUser] = useState<UserOption | null>(null);
+  const [composeOpen, setComposeOpen] = useState(false);
+  const [recipientId, setRecipientId] = useState<string>("");
+  const [newMessage, setNewMessage] = useState("");
+  
+  // Fetch all users for the recipient dropdown
+  const { data: users = [] } = useQuery({
+    queryKey: ["/api/auth/users"],
     queryFn: async () => {
-      const res = await apiRequest("GET", "/api/users");
+      const res = await apiRequest("GET", "/api/auth/users");
+      return await res.json() as UserOption[];
+    },
+    enabled: !!user,
+  });
+  
+  // Filter out current user from recipients
+  const potentialRecipients = users.filter(u => u.id !== user?.id);
+  
+  // Mutation to send a message
+  const sendMessageMutation = useMutation({
+    mutationFn: async () => {
+      if (!recipientId || !newMessage.trim()) {
+        throw new Error("Recipient and message are required");
+      }
+      
+      const res = await apiRequest("POST", "/api/messages", {
+        fromUserId: user?.id,
+        toUserId: parseInt(recipientId),
+        content: newMessage.trim(),
+        projectId: null,
+      });
+      
       return await res.json();
     },
-    enabled: !!user && !!selectedUser,
+    onSuccess: () => {
+      setNewMessage("");
+      setRecipientId("");
+      setComposeOpen(false);
+      queryClient.invalidateQueries({ queryKey: ["/api/messages"] });
+      
+      toast({
+        title: "Message sent",
+        description: "Your message has been sent successfully.",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Failed to send message",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
   });
-
-  // Update user details from server data if available
-  const getUpdatedUserDetails = (userId: number): User => {
-    if (userDetails && userDetails.find((u: any) => u.id === userId)) {
-      const userData = userDetails.find((u: any) => u.id === userId);
-      return {
-        id: userId,
-        name: userData.name,
-        profileImageUrl: userData.profileImageUrl
-      };
-    }
-    
-    // Return the basic user info we have
-    return selectedUser && selectedUser.id === userId
-      ? selectedUser
-      : { id: userId, name: `User ${userId}`, profileImageUrl: null };
+  
+  const handleSendMessage = () => {
+    sendMessageMutation.mutate();
   };
   
-  const handleSelectUser = (user: User) => {
+  const handleSelectUser = (user: UserOption) => {
     setSelectedUser(user);
   };
-
+  
   return (
     <Layout>
-      <div className="container max-w-7xl mx-auto py-8 px-4">
-        <h1 className="text-3xl font-bold mb-6">Messages</h1>
-        
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="md:col-span-1">
-            <MessageList 
-              onSelectUser={handleSelectUser} 
-              className="h-full"
-            />
+      <PageContainer>
+        <div className="flex justify-between items-center mb-6">
+          <div>
+            <h1 className="text-2xl font-bold">Messages</h1>
+            <p className="text-muted-foreground">
+              View and manage your conversations
+            </p>
           </div>
           
-          <div className="md:col-span-2">
+          <Dialog open={composeOpen} onOpenChange={setComposeOpen}>
+            <DialogTrigger asChild>
+              <Button>
+                <Plus className="h-4 w-4 mr-2" />
+                New Message
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-[500px]">
+              <DialogHeader>
+                <DialogTitle>Compose New Message</DialogTitle>
+                <DialogDescription>
+                  Send a message to start a new conversation
+                </DialogDescription>
+              </DialogHeader>
+              
+              <div className="grid gap-4 py-4">
+                <div className="grid gap-2">
+                  <Label htmlFor="recipient">Select Recipient</Label>
+                  <Select
+                    value={recipientId}
+                    onValueChange={setRecipientId}
+                  >
+                    <SelectTrigger id="recipient">
+                      <SelectValue placeholder="Select a recipient" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {potentialRecipients.map((recipient) => (
+                        <SelectItem 
+                          key={recipient.id} 
+                          value={recipient.id.toString()}
+                        >
+                          {recipient.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                
+                <div className="grid gap-2">
+                  <Label htmlFor="message">Message</Label>
+                  <Textarea
+                    id="message"
+                    value={newMessage}
+                    onChange={(e) => setNewMessage(e.target.value)}
+                    placeholder="Type your message here"
+                    className="min-h-[120px]"
+                  />
+                </div>
+              </div>
+              
+              <DialogFooter>
+                <Button variant="outline" onClick={() => setComposeOpen(false)}>
+                  Cancel
+                </Button>
+                <Button 
+                  onClick={handleSendMessage}
+                  disabled={!recipientId || !newMessage.trim() || sendMessageMutation.isPending}
+                >
+                  {sendMessageMutation.isPending ? (
+                    <div className="animate-spin h-4 w-4 mr-2 border-2 border-primary-foreground border-t-transparent rounded-full" />
+                  ) : (
+                    <MessageSquare className="h-4 w-4 mr-2" />
+                  )}
+                  Send Message
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+        </div>
+        
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <MessageList onSelectUser={handleSelectUser} />
+          
+          <div className="col-span-1 md:col-span-2">
             {selectedUser ? (
-              <MessageInterface 
-                otherUser={getUpdatedUserDetails(selectedUser.id)}
-              />
+              <MessageInterface otherUser={selectedUser} />
             ) : (
-              <div className="flex flex-col items-center justify-center h-[600px] border rounded-lg bg-card">
+              <div className="flex flex-col items-center justify-center h-[500px] border rounded-lg p-8 text-center">
                 <MessageSquare className="h-16 w-16 text-muted-foreground mb-4" />
-                <h2 className="text-2xl font-medium mb-2">Your Messages</h2>
-                <p className="text-muted-foreground text-center max-w-md">
-                  Select a conversation from the list or start a new one to begin messaging.
+                <h3 className="text-xl font-medium mb-2">No Conversation Selected</h3>
+                <p className="text-muted-foreground max-w-md mb-6">
+                  Select a conversation from the list or start a new one by clicking the "New Message" button.
                 </p>
+                <Button
+                  variant="outline"
+                  onClick={() => setComposeOpen(true)}
+                >
+                  <Plus className="h-4 w-4 mr-2" />
+                  New Message
+                </Button>
               </div>
             )}
           </div>
         </div>
-      </div>
+      </PageContainer>
     </Layout>
   );
 };
