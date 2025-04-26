@@ -518,6 +518,10 @@ class MemStorage implements IStorage {
     return this.directorProfiles.find(profile => profile.userId === userId);
   }
   
+  async getAllDirectorProfiles(): Promise<DirectorProfile[]> {
+    return this.directorProfiles;
+  }
+  
   async createDirectorProfile(profile: InsertDirectorProfile): Promise<DirectorProfile> {
     const id = this.nextDirectorId++;
     
@@ -1228,6 +1232,10 @@ export class DBStorage implements IStorage {
   async getDirectorProfileByUserId(userId: number): Promise<DirectorProfile | undefined> {
     const result = await db.select().from(directorProfiles).where(eq(directorProfiles.userId, userId));
     return result[0];
+  }
+  
+  async getAllDirectorProfiles(): Promise<DirectorProfile[]> {
+    return await db.select().from(directorProfiles);
   }
   
   async createDirectorProfile(profile: InsertDirectorProfile): Promise<DirectorProfile> {
