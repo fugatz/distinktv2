@@ -1,5 +1,5 @@
 import { db } from "./services/supabase";
-import { eq, and, like, or, inArray, sql } from "drizzle-orm";
+import { eq, and, like, or, inArray, sql, desc } from "drizzle-orm";
 import {
   users, type User, type InsertUser,
   directorProfiles, type DirectorProfile, type InsertDirectorProfile,
