@@ -33,6 +33,9 @@ const directorRegisterSchema = z.object({
   agreeToTerms: z.boolean().refine(value => value === true, {
     message: "You must agree to the terms of service",
   }),
+  agreeToDirectorAgreement: z.boolean().refine(value => value === true, {
+    message: "You must agree to the director agreement",
+  }),
 }).refine((data) => data.password === data.confirmPassword, {
   message: "Passwords do not match",
   path: ["confirmPassword"],
@@ -63,6 +66,7 @@ export default function DirectorRegistration() {
       reelUrl: "",
       availableForWork: true,
       agreeToTerms: false,
+      agreeToDirectorAgreement: false,
     },
   });
 
