@@ -1709,10 +1709,11 @@ export class DBStorage implements IStorage {
   
   // Treatment methods
   async getTreatmentsByShortlistId(shortlistId: number): Promise<Treatment[]> {
+    // Use SQL directly to avoid issues with desc function
     return await db.select()
       .from(treatments)
       .where(eq(treatments.shortlistId, shortlistId))
-      .orderBy(desc(treatments.createdAt));
+      .orderBy(sql`${treatments.createdAt} DESC`);
   }
   
   async createTreatment(treatmentData: InsertTreatment): Promise<Treatment> {
