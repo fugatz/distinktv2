@@ -293,8 +293,86 @@ class MemStorage implements IStorage {
   private shortlistsList: Shortlist[] = [];
   private nextShortlistId = 1;
   
-  private messagesList: Message[] = [];
-  private nextMessageId = 1;
+  private messagesList: Message[] = [
+    {
+      id: 1,
+      projectId: 1,
+      fromUserId: 3,
+      toUserId: 1,
+      content: "Hello admin, could you provide more information about the platform?",
+      createdAt: new Date("2025-04-20T10:00:00Z"),
+      read: true,
+      flagged: false,
+      moderated: false
+    },
+    {
+      id: 2,
+      projectId: 1,
+      fromUserId: 1,
+      toUserId: 3,
+      content: "Of course! What specific information would you like to know?",
+      createdAt: new Date("2025-04-20T10:15:00Z"),
+      read: true,
+      flagged: false,
+      moderated: false
+    },
+    {
+      id: 3,
+      projectId: null,
+      fromUserId: 2,
+      toUserId: 1,
+      content: "I've just joined as a director. How can I improve my profile?",
+      createdAt: new Date("2025-04-21T09:30:00Z"),
+      read: false,
+      flagged: false,
+      moderated: false
+    },
+    {
+      id: 4,
+      projectId: 2,
+      fromUserId: 4,
+      toUserId: 2,
+      content: "Your work looks great! I'd like to discuss a potential project.",
+      createdAt: new Date("2025-04-22T14:20:00Z"),
+      read: true,
+      flagged: false,
+      moderated: false
+    },
+    {
+      id: 5,
+      projectId: 2,
+      fromUserId: 2,
+      toUserId: 4,
+      content: "Thank you! I'd be happy to discuss your project. What's the concept?",
+      createdAt: new Date("2025-04-22T15:05:00Z"),
+      read: false,
+      flagged: false,
+      moderated: false
+    },
+    {
+      id: 6,
+      projectId: null,
+      fromUserId: 3,
+      toUserId: 2,
+      content: "Hey there, I noticed you're new on the platform. Welcome!",
+      createdAt: new Date("2025-04-23T11:45:00Z"),
+      read: true,
+      flagged: true,
+      moderated: false
+    },
+    {
+      id: 7,
+      projectId: null,
+      fromUserId: 2,
+      toUserId: 3,
+      content: "Thanks for the welcome! Looking forward to collaborating.",
+      createdAt: new Date("2025-04-23T12:10:00Z"),
+      read: true,
+      flagged: false,
+      moderated: false
+    }
+  ];
+  private nextMessageId = 8;
   
   private portfolioItems: PortfolioItem[] = [];
   private nextPortfolioId = 1;
