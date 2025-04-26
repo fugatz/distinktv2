@@ -542,12 +542,9 @@ export default function HowItWorks() {
         <p className="mt-4 max-w-2xl mx-auto text-xl text-gray-500">
           Join the Distinkt.co community today and revolutionize your creative process.
         </p>
-        <div className="mt-8 flex justify-center space-x-4">
+        <div className="mt-8 flex justify-center">
           <Button onClick={() => navigate(ROUTES.REGISTER)} size="lg">
             Create an Account
-          </Button>
-          <Button variant="outline" onClick={() => navigate(ROUTES.DIRECTORS)} size="lg">
-            Browse Directors
           </Button>
         </div>
       </div>

@@ -54,7 +54,6 @@ export function AppHeader() {
               </Link>
             </div>
             <nav className="hidden sm:ml-6 sm:flex sm:space-x-8">
-              <NavLink href={ROUTES.DIRECTORS}>Discover Directors</NavLink>
               <NavLink href={ROUTES.SERVICES}>Services</NavLink>
               {user && <NavLink href={ROUTES.DASHBOARD}>Projects</NavLink>}
               {user && user.role === "admin" && <NavLink href={ROUTES.ADMIN}>Admin</NavLink>}
@@ -111,9 +110,6 @@ export function AppHeader() {
                   </div>
                   <div className="mt-6">
                     <div className="space-y-1">
-                      <MobileNavLink href={ROUTES.DIRECTORS}>
-                        Discover Directors
-                      </MobileNavLink>
                       <MobileNavLink href={ROUTES.SERVICES}>
                         Services
                       </MobileNavLink>
