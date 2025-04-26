@@ -183,14 +183,14 @@ export const AppHeader: React.FC = () => {
             </DropdownMenu>
           ) : (
             <div className="flex gap-2">
-              <Link href="/auth">
+              <Link href="/login">
                 <a>
                   <Button variant="outline" size="sm">
                     Log in
                   </Button>
                 </a>
               </Link>
-              <Link href="/auth?register=true">
+              <Link href="/register">
                 <a>
                   <Button size="sm">
                     Sign up
