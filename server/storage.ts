@@ -11,6 +11,10 @@ import {
   shortlists, type Shortlist, type InsertShortlist,
   messages, type Message, type InsertMessage,
   treatments, type Treatment, type InsertTreatment,
+  directorProjectInterests, type DirectorProjectInterest, type InsertDirectorProjectInterest,
+  treatmentEvaluations, type TreatmentEvaluation, type InsertTreatmentEvaluation,
+  projectMetrics, type ProjectMetrics, type InsertProjectMetrics,
+  type AvailabilityStatus, type InterestStatus,
 } from "@shared/schema";
 
 // Extend this interface as needed
@@ -96,12 +100,28 @@ export interface IStorage {
   createTreatment(treatment: InsertTreatment): Promise<Treatment>;
   updateTreatment(id: number, treatment: Partial<Treatment>): Promise<Treatment>;
   
+  // Treatment Evaluation methods
+  createTreatmentEvaluation(evaluation: InsertTreatmentEvaluation): Promise<TreatmentEvaluation>;
+  getTreatmentEvaluations(treatmentId: number): Promise<TreatmentEvaluation[]>;
+  
+  // Director Project Interest methods
+  getDirectorProjectInterests(projectId: number): Promise<DirectorProjectInterest[]>;
+  getDirectorProjectInterest(projectId: number, directorId: number): Promise<DirectorProjectInterest | undefined>;
+  createDirectorProjectInterest(interest: InsertDirectorProjectInterest): Promise<DirectorProjectInterest>;
+  updateDirectorProjectInterest(id: number, interest: Partial<DirectorProjectInterest>): Promise<DirectorProjectInterest>;
+  
+  // Project Metrics methods
+  getProjectMetrics(projectId: number): Promise<ProjectMetrics | undefined>;
+  createProjectMetrics(metrics: InsertProjectMetrics): Promise<ProjectMetrics>;
+  updateProjectMetrics(id: number, metrics: Partial<ProjectMetrics>): Promise<ProjectMetrics>;
+  
   // Director dashboard methods
   getDirectorShortlistProjects(directorProfileId: number): Promise<{
     project: Project;
     shortlist: Shortlist;
     client: { id: number; name: string; companyName: string; profileImageUrl: string | null };
     treatments: Treatment[];
+    interest?: DirectorProjectInterest;
   }[]>;
 }
 
@@ -1755,12 +1775,129 @@ export class DBStorage implements IStorage {
     }
   }
   
+  // Director Project Interest methods
+  async getDirectorProjectInterests(projectId: number): Promise<DirectorProjectInterest[]> {
+    try {
+      return await db.select()
+        .from(directorProjectInterests)
+        .where(eq(directorProjectInterests.projectId, projectId));
+    } catch (error: any) {
+      console.log("Error getting director project interests:", error.message);
+      return [];
+    }
+  }
+  
+  async getDirectorProjectInterest(projectId: number, directorId: number): Promise<DirectorProjectInterest | undefined> {
+    try {
+      const results = await db.select()
+        .from(directorProjectInterests)
+        .where(
+          and(
+            eq(directorProjectInterests.projectId, projectId),
+            eq(directorProjectInterests.directorId, directorId)
+          )
+        );
+      return results[0];
+    } catch (error: any) {
+      console.log("Error getting director project interest:", error.message);
+      return undefined;
+    }
+  }
+  
+  async createDirectorProjectInterest(interest: InsertDirectorProjectInterest): Promise<DirectorProjectInterest> {
+    try {
+      const result = await db.insert(directorProjectInterests)
+        .values(interest)
+        .returning();
+      return result[0];
+    } catch (error: any) {
+      console.log("Error creating director project interest:", error.message);
+      throw error;
+    }
+  }
+  
+  async updateDirectorProjectInterest(id: number, interest: Partial<DirectorProjectInterest>): Promise<DirectorProjectInterest> {
+    try {
+      const result = await db.update(directorProjectInterests)
+        .set(interest)
+        .where(eq(directorProjectInterests.id, id))
+        .returning();
+      return result[0];
+    } catch (error: any) {
+      console.log("Error updating director project interest:", error.message);
+      throw error;
+    }
+  }
+  
+  // Treatment Evaluation methods
+  async createTreatmentEvaluation(evaluation: InsertTreatmentEvaluation): Promise<TreatmentEvaluation> {
+    try {
+      const result = await db.insert(treatmentEvaluations)
+        .values(evaluation)
+        .returning();
+      return result[0];
+    } catch (error: any) {
+      console.log("Error creating treatment evaluation:", error.message);
+      throw error;
+    }
+  }
+  
+  async getTreatmentEvaluations(treatmentId: number): Promise<TreatmentEvaluation[]> {
+    try {
+      return await db.select()
+        .from(treatmentEvaluations)
+        .where(eq(treatmentEvaluations.treatmentId, treatmentId));
+    } catch (error: any) {
+      console.log("Error getting treatment evaluations:", error.message);
+      return [];
+    }
+  }
+  
+  // Project Metrics methods
+  async getProjectMetrics(projectId: number): Promise<ProjectMetrics | undefined> {
+    try {
+      const results = await db.select()
+        .from(projectMetrics)
+        .where(eq(projectMetrics.projectId, projectId));
+      return results[0];
+    } catch (error: any) {
+      console.log("Error getting project metrics:", error.message);
+      return undefined;
+    }
+  }
+  
+  async createProjectMetrics(metrics: InsertProjectMetrics): Promise<ProjectMetrics> {
+    try {
+      const result = await db.insert(projectMetrics)
+        .values(metrics)
+        .returning();
+      return result[0];
+    } catch (error: any) {
+      console.log("Error creating project metrics:", error.message);
+      throw error;
+    }
+  }
+  
+  async updateProjectMetrics(id: number, metrics: Partial<ProjectMetrics>): Promise<ProjectMetrics> {
+    try {
+      const result = await db.update(projectMetrics)
+        .set(metrics)
+        .where(eq(projectMetrics.id, id))
+        .returning();
+      return result[0];
+    } catch (error: any) {
+      console.log("Error updating project metrics:", error.message);
+      throw error;
+    }
+  }
+  
   // Director dashboard methods
   async getDirectorShortlistProjects(directorProfileId: number): Promise<{
     project: Project;
     shortlist: Shortlist;
     client: { id: number; name: string; companyName: string; profileImageUrl: string | null };
     treatments: Treatment[];
+    interest?: DirectorProjectInterest;
   }[]> {
     // Get all shortlists for this director
     const shortlistResults = await db.select()
@@ -1803,6 +1940,16 @@ export class DBStorage implements IStorage {
         // Get treatments for this shortlist
         const treatmentsResult = await this.getTreatmentsByShortlistId(shortlist.id);
         
+        // Get director's interest/availability status for this project
+        let interest;
+        try {
+          const interestResult = await this.getDirectorProjectInterest(project.id, directorProfileId);
+          interest = interestResult;
+        } catch (error) {
+          console.log("Could not get director interest (may not exist yet):", error);
+          // No interest record exists yet, which is fine
+        }
+        
         return {
           project,
           shortlist,
@@ -1813,6 +1960,7 @@ export class DBStorage implements IStorage {
             profileImageUrl: user.profileImageUrl,
           },
           treatments: treatmentsResult,
+          interest,
         };
       })
     );
