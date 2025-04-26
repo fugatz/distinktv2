@@ -20,6 +20,13 @@ app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 setupAuth(app);
 
 app.use((req, res, next) => {
+  // Debug admin conversations access
+  if (req.path.includes('/api/admin/conversations')) {
+    console.log('Debug admin/conversations access:');
+    console.log('- User in session:', req.session?.userId || 'No session');
+    console.log('- User in request:', req.user || 'No user object');
+  }
+  
   const start = Date.now();
   const path = req.path;
   let capturedJsonResponse: Record<string, any> | undefined = undefined;
