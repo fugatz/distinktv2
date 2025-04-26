@@ -27,7 +27,19 @@ export default function HowItWorks() {
               Select your path below to learn more.
             </p>
             
-            <div className="mt-8">
+            <div className="max-w-4xl mx-auto mt-8 text-gray-600">
+              <p className="text-base leading-relaxed text-justify">
+                In today's production landscape, an unprecedented number of directors are seeking creative opportunities, while commercial demands from brands have reached an all-time high. This convergence stems from technological evolution—digital filmmaking equipment and editing software have democratized the once-exclusive world of directing, dramatically lowering barriers to entry. Simultaneously, the fragmentation of the media ecosystem through platforms like YouTube, TikTok, and streaming services has transformed how brands reach consumers, creating demand for more diverse and specialized content.
+              </p>
+              <p className="text-base leading-relaxed text-justify mt-4">
+                Yet despite these fundamental shifts, the process for connecting creative talent with commercial projects remains stubbornly outdated—relying on personal networks, traditional agencies, and inefficient discovery methods. This disconnect creates a paradox: abundant talent and opportunity exist in the same industry, yet struggle to find each other.
+              </p>
+              <p className="text-base leading-relaxed text-justify mt-4">
+                Enter Distinkt.co—founded by award-winning commercial producers with over 40 years of industry experience, our team brings unparalleled expertise to this challenge. We've built a comprehensive platform that handles projects of every scale—from quick social media assets to high-end broadcast commercials and everything in between. By combining advanced AI matching technology with our decades of production wisdom, we've created a revolutionary service that seamlessly connects visionary directors with brands seeking their perfect creative partner, regardless of project scope or budget.
+              </p>
+            </div>
+            
+            <div className="mt-10">
               <Tabs defaultValue="client" onValueChange={setActiveTab} className="max-w-md mx-auto">
                 <TabsList className="grid w-full grid-cols-2 mb-8">
                   <TabsTrigger value="client" className="text-base">
