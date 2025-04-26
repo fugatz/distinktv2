@@ -16,6 +16,7 @@ import { useAuth } from "@/lib/auth";
 import { ROUTES, EXPERIENCE_LEVELS } from "@/lib/constants";
 import { Link } from "wouter";
 import { ArrowLeft, Film, CheckCircle, Circle, ChevronRight, InfoIcon } from "lucide-react";
+import { DirectorAgreementDialog } from "@/components/director/director-agreement-dialog";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 // Define the form schema
@@ -49,6 +50,7 @@ export default function DirectorRegistration() {
   const [isLoading, setIsLoading] = useState(false);
   const [step, setStep] = useState(1);
   const totalSteps = 3;
+  const [agreementDialogOpen, setAgreementDialogOpen] = useState(false);
 
   const form = useForm<DirectorRegisterFormValues>({
     resolver: zodResolver(directorRegisterSchema),
