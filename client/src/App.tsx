@@ -17,6 +17,7 @@ import Home from "@/pages/home";
 import HowItWorks from "@/pages/how-it-works";
 import Services from "./pages/services";
 import Contact from "./pages/contact";
+import Terms from "./pages/terms";
 import { TagsDemo } from "@/pages/tags-demo";
 import { AuthProvider } from "./lib/auth";
 
@@ -43,6 +44,7 @@ function Router() {
       <Route path="/how-it-works" component={HowItWorks} />
       <Route path="/services" component={Services} />
       <Route path="/contact" component={Contact} />
+      <Route path="/terms" component={Terms} />
       <Route path="/tags-demo" component={TagsDemo} />
       
       {/* Admin Routes - protected and admin only */}

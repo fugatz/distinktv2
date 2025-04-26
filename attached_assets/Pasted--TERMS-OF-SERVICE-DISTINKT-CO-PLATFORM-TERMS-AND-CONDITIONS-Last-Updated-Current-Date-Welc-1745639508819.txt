@@ -1,0 +1,224 @@
+# TERMS OF SERVICE
+
+## DISTINKT.CO PLATFORM TERMS AND CONDITIONS
+
+Last Updated: [Current Date]
+
+Welcome to Distinkt.co ("we," "us," "our," "Distinkt.co"), an AI-powered platform that connects commercial directors ("Directors") with clients ("Clients") such as agencies, brands, and production companies. These Terms of Service ("Terms") govern your access to and use of Distinkt.co's website, applications, and services (collectively, the "Platform").
+
+PLEASE READ THESE TERMS CAREFULLY BEFORE USING THE PLATFORM. BY ACCESSING OR USING THE PLATFORM, YOU ACKNOWLEDGE THAT YOU HAVE READ, UNDERSTOOD, AND AGREE TO BE BOUND BY THESE TERMS. IF YOU DO NOT AGREE TO THESE TERMS, YOU MAY NOT ACCESS OR USE THE PLATFORM.
+
+## 1. ACCOUNT REGISTRATION AND ELIGIBILITY
+
+### 1.1 Account Creation
+To access certain features of the Platform, you must register for an account. You agree to provide accurate, current, and complete information during the registration process and to update such information to keep it accurate, current, and complete.
+
+### 1.2 Eligibility
+You must be at least 18 years old and able to form legally binding contracts to use the Platform. By using the Platform, you represent and warrant that you meet these requirements.
+
+### 1.3 Account Security
+You are responsible for maintaining the confidentiality of your account credentials and for all activities that occur under your account. You agree to notify us immediately of any unauthorized use of your account.
+
+## 2. PLATFORM SERVICES
+
+### 2.1 Director Services
+If you register as a Director, you may:
+- Create and maintain a professional profile
+- Upload and showcase your portfolio and credentials
+- Apply tags to describe your work and expertise
+- Receive invitations to pitch for Client projects
+- Submit treatments and proposals for Client consideration
+- Communicate with Clients through the Platform
+
+Directors must sign a separate Director Agreement that will govern their specific relationship with Distinkt.co and outline additional terms regarding project participation, compensation, and representation.
+
+### 2.2 Client Services
+If you register as a Client, you may:
+- Create and submit project briefs
+- Review Director profiles and portfolios
+- Receive AI-matched and curated Director recommendations
+- Create shortlists of potential Directors
+- Review Director treatments and proposals
+- Select Directors for your projects
+- Communicate with Directors through the Platform
+
+Clients must sign a separate Client Agreement that will govern their specific relationship with Distinkt.co and outline additional terms regarding project postings, director selection, and payment obligations.
+
+### 2.3 Separate Agreements Required
+You acknowledge and understand that these Terms of Service constitute the general terms for Platform access and usage. However, to actively participate in the Platform's core services (posting projects as a Client or being considered for projects as a Director), you must review and sign the separate agreements applicable to your user type. These separate agreements contain specific provisions related to:
+
+- Project engagement terms
+- Payment and commission structures
+- Intellectual property rights for produced content
+- Confidentiality requirements for specific projects
+- Service level expectations
+- Dispute resolution for project-specific issues
+
+### 2.4 Agency
+You acknowledge and agree that Distinkt.co acts solely as an intermediary between Directors and Clients. We do not guarantee the quality, safety, or legality of any Director's work or any Client's project. Distinkt.co is not a party to any agreement between Directors and Clients, nor are we an agent, representative, or employer of either party.
+
+## 3. DATA USAGE AND AI PROCESSING
+
+### 3.1 Data Collection and Processing
+By using the Platform, you acknowledge and agree that:
+
+- We collect and process personal and professional information you provide, including but not limited to your identity, contact information, portfolio materials, project briefs, and communications.
+- Information you share on the Platform may be processed by artificial intelligence systems for the purpose of matching Directors with Client projects and improving our services.
+- The data you provide will be used for AI training purposes to enhance our matching algorithms and Platform functionality.
+- Your information may be analyzed to generate insights about industry trends, creative preferences, and market conditions.
+
+### 3.2 AI Training and Improvement
+You expressly grant Distinkt.co permission to:
+
+- Use your portfolio materials, project briefs, and other content for training our AI systems
+- Analyze your usage patterns to improve Platform functionality
+- Develop and enhance the accuracy of our matching algorithms based on your interactions and feedback
+- Generate anonymized data sets for research and development purposes
+
+## 4. CONTENT AND INTELLECTUAL PROPERTY
+
+### 4.1 Your Content
+You retain all rights to the content you upload, share, or create on the Platform ("Your Content"). By uploading or sharing Your Content, you grant Distinkt.co a worldwide, non-exclusive, royalty-free license to use, reproduce, modify, distribute, and display Your Content for the purposes of:
+
+- Operating and improving the Platform
+- Marketing your services to potential Clients
+- Training and enhancing our AI systems
+- Creating curated Director recommendations
+
+### 4.2 Marketing and Promotion
+You grant Distinkt.co permission to:
+
+- Feature your profile and portfolio materials in search results
+- Share your work with potential Clients as part of our curation service
+- Include your information in marketing campaigns to promote the Platform
+- Analyze and categorize your work to optimize matching capabilities
+
+### 4.3 Platform Content
+All content provided by Distinkt.co, including but not limited to text, graphics, logos, icons, images, audio clips, digital downloads, and software, is the property of Distinkt.co or its content suppliers and is protected by international copyright, trademark, and other intellectual property laws.
+
+## 5. ACCOUNT TERMINATION AND DATA RETENTION
+
+### 5.1 Voluntary Termination
+You may request to terminate your account at any time by submitting a request through our contact form. Upon receiving your termination request:
+
+- If you have not completed any projects through the Platform, we will deactivate your account and cease marketing your services.
+- If you have completed one or more projects through the Platform, we will mark your account as inactive and cease marketing your services, but we will retain your records for legal, financial, and business purposes.
+
+### 5.2 Data Retention After Termination
+You acknowledge and agree that:
+
+- We cannot delete records of completed projects due to legal, tax, and business requirements.
+- Information about your completed projects will be retained in our systems even after account termination.
+- We may continue to use anonymized data derived from your account for AI training purposes even after termination.
+- Copies of your content that have been shared with other users may remain accessible to those users.
+
+### 5.3 Involuntary Termination
+We reserve the right to suspend or terminate your account at any time for any reason, including but not limited to:
+
+- Violation of these Terms
+- Engaging in fraudulent or illegal activities
+- Providing false or misleading information
+- Failing to maintain professional standards
+- Receiving consistent negative feedback
+
+## 6. FEES AND PAYMENT
+
+### 6.1 Commission Structure
+Distinkt.co charges a commission on projects facilitated through the Platform. The specific commission rates will be disclosed before you enter into any project agreement.
+
+### 6.2 Payment Processing
+We use third-party payment processors to facilitate payments between Directors and Clients. You agree to comply with the terms and conditions of these payment processors.
+
+### 6.3 Taxes
+You are responsible for paying all taxes associated with your use of the Platform. Directors are considered independent contractors, and Distinkt.co does not withhold taxes on their behalf.
+
+## 7. CONFIDENTIALITY
+
+### 7.1 Confidential Information
+You may receive confidential information from other users, including project briefs, creative concepts, business strategies, and personal information. You agree to:
+
+- Maintain the confidentiality of such information
+- Use confidential information only for purposes related to the Platform
+- Not disclose confidential information to third parties without express permission
+- Implement reasonable measures to protect confidential information
+
+### 7.2 Distinkt.co Confidentiality
+We will protect the confidentiality of your information in accordance with our Privacy Policy. However, you acknowledge that we may share your information with:
+
+- Clients seeking Directors with your qualifications
+- Directors who match a Client's project requirements
+- Our staff for curation and matching purposes
+- Our AI systems for processing and training purposes
+
+## 8. PROHIBITED ACTIVITIES
+
+You agree not to:
+
+- Violate any applicable laws or regulations
+- Infringe on the intellectual property rights of others
+- Harass, abuse, or harm other users
+- Impersonate any person or entity
+- Upload viruses or malicious code
+- Attempt to gain unauthorized access to the Platform
+- Use the Platform for any illegal or unauthorized purpose
+- Interfere with the proper functioning of the Platform
+- Engage in false advertising or misrepresentation of your services or qualifications
+
+## 9. DISCLAIMERS AND LIMITATIONS OF LIABILITY
+
+### 9.1 Disclaimer of Warranties
+THE PLATFORM IS PROVIDED "AS IS" AND "AS AVAILABLE" WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT.
+
+### 9.2 Limitation of Liability
+TO THE MAXIMUM EXTENT PERMITTED BY LAW, DISTINKT.CO SHALL NOT BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES, OR ANY LOSS OF PROFITS OR REVENUES, WHETHER INCURRED DIRECTLY OR INDIRECTLY, OR ANY LOSS OF DATA, USE, GOODWILL, OR OTHER INTANGIBLE LOSSES, RESULTING FROM:
+
+- YOUR ACCESS TO OR USE OF OR INABILITY TO ACCESS OR USE THE PLATFORM
+- ANY CONDUCT OR CONTENT OF ANY THIRD PARTY ON THE PLATFORM
+- ANY CONTENT OBTAINED FROM THE PLATFORM
+- UNAUTHORIZED ACCESS, USE, OR ALTERATION OF YOUR TRANSMISSIONS OR CONTENT
+
+### 9.3 Director-Client Disputes
+Distinkt.co is not responsible for disputes between Directors and Clients. You release Distinkt.co from any claims, demands, and damages arising out of disputes with other users.
+
+## 10. INDEMNIFICATION
+
+You agree to indemnify, defend, and hold harmless Distinkt.co and its officers, directors, employees, agents, and affiliates from and against any claims, liabilities, damages, losses, and expenses, including, without limitation, reasonable legal and accounting fees, arising out of or in any way connected with:
+
+- Your access to or use of the Platform
+- Your violation of these Terms
+- Your violation of any third-party right
+- Your conduct in connection with the Platform
+
+## 11. MODIFICATIONS TO TERMS
+
+We may modify these Terms at any time by posting the revised Terms on the Platform. Your continued use of the Platform after the posting of revised Terms constitutes your acceptance of such changes.
+
+## 12. GOVERNING LAW AND DISPUTE RESOLUTION
+
+These Terms shall be governed by and construed in accordance with the laws of the State of California, without regard to its conflict of law provisions.
+
+Any dispute arising from or relating to these Terms or the Platform shall be resolved through binding arbitration in accordance with the rules of the American Arbitration Association in Los Angeles, CA, USA. The arbitration shall be conducted in English, and judgment on the award rendered by the arbitrator(s) may be entered in any court having jurisdiction thereof.
+
+## 13. MISCELLANEOUS
+
+### 13.1 Entire Agreement
+These Terms constitute the entire agreement between you and Distinkt.co regarding the Platform and supersede all prior agreements and understandings.
+
+### 13.2 Severability
+If any provision of these Terms is found to be unenforceable or invalid, that provision shall be limited or eliminated to the minimum extent necessary so that these Terms shall otherwise remain in full force and effect.
+
+### 13.3 Waiver
+No waiver of any term of these Terms shall be deemed a further or continuing waiver of such term or any other term, and Distinkt.co's failure to assert any right or provision under these Terms shall not constitute a waiver of such right or provision.
+
+### 13.4 Assignment
+You may not assign or transfer these Terms or your rights under these Terms, in whole or in part, by operation of law or otherwise, without our prior written consent. We may assign these Terms at any time without notice or consent.
+
+### 13.5 Contact Information
+If you have any questions about these Terms, please contact us at:
+
+Distinkt.co
+Los Angeles, CA, USA
+info@distinkt.co
+(310) 555-1234
+
+By using the Distinkt.co Platform, you acknowledge that you have read, understood, and agree to be bound by these Terms of Service.
