@@ -79,6 +79,13 @@ export interface IStorage {
   getConversation(userId1: number, userId2: number, projectId?: number): Promise<Message[]>;
   createMessage(message: InsertMessage): Promise<Message>;
   markMessageAsRead(messageId: number): Promise<Message>;
+  
+  // Statistics methods
+  countUsers(): Promise<number>;
+  countDirectors(): Promise<number>;
+  countClients(): Promise<number>;
+  countProjects(): Promise<number>;
+  countActiveProjects(): Promise<number>;
 }
 
 // Additional interfaces for complex types
@@ -755,6 +762,29 @@ class MemStorage implements IStorage {
     
     return this.messagesList[messageIndex];
   }
+
+  // Statistics methods
+  async countUsers(): Promise<number> {
+    return this.users.length;
+  }
+
+  async countDirectors(): Promise<number> {
+    return this.users.filter(user => user.role === "director").length;
+  }
+
+  async countClients(): Promise<number> {
+    return this.users.filter(user => user.role === "client").length;
+  }
+
+  async countProjects(): Promise<number> {
+    return this.projectsList.length;
+  }
+
+  async countActiveProjects(): Promise<number> {
+    // Consider projects in these statuses as active
+    const activeStatuses: ProjectStatus[] = ["matching", "shortlisting", "selection", "in_progress"];
+    return this.projectsList.filter(project => activeStatuses.includes(project.status)).length;
+  }
 }
 
 // Database Storage implementation using our Postgres database
@@ -1251,6 +1281,40 @@ export class DBStorage implements IStorage {
       .returning();
     
     return result[0];
+  }
+
+  // Statistics methods
+  async countUsers(): Promise<number> {
+    const result = await db.select({ count: sql<number>`count(*)` }).from(users);
+    return result[0]?.count || 0;
+  }
+
+  async countDirectors(): Promise<number> {
+    const result = await db.select({ count: sql<number>`count(*)` })
+      .from(users)
+      .where(eq(users.role, "director"));
+    return result[0]?.count || 0;
+  }
+
+  async countClients(): Promise<number> {
+    const result = await db.select({ count: sql<number>`count(*)` })
+      .from(users)
+      .where(eq(users.role, "client"));
+    return result[0]?.count || 0;
+  }
+
+  async countProjects(): Promise<number> {
+    const result = await db.select({ count: sql<number>`count(*)` }).from(projects);
+    return result[0]?.count || 0;
+  }
+
+  async countActiveProjects(): Promise<number> {
+    // Consider projects in these statuses as active
+    const activeStatuses: ProjectStatus[] = ["matching", "shortlisting", "selection", "in_progress"];
+    const result = await db.select({ count: sql<number>`count(*)` })
+      .from(projects)
+      .where(inArray(projects.status, activeStatuses));
+    return result[0]?.count || 0;
   }
 }
 
