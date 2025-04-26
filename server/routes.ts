@@ -95,6 +95,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/admin/tags", authController.requireAuth, authController.requireAdmin, adminController.getAllTags);
   app.get("/api/admin/stats", authController.requireAuth, authController.requireAdmin, adminController.getDashboardStats);
   app.get("/api/admin/client-profiles", authController.requireAuth, authController.requireAdmin, adminController.getClientProfiles);
+  
+  // Director agreement admin routes
+  app.get("/api/admin/directors/agreement-status", authController.requireAuth, authController.requireAdmin, adminController.getDirectorAgreementStatuses);
+  app.post("/api/admin/directors/:id/send-agreement-reminder", authController.requireAuth, authController.requireAdmin, adminController.sendAgreementReminder);
 
   const httpServer = createServer(app);
 
