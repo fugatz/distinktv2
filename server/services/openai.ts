@@ -193,17 +193,36 @@ export async function generateDirectorMatches(
     }
 
     try {
+      console.log("OpenAI response content:", content);
+      
       const result = JSON.parse(content);
+      console.log("Parsed result:", JSON.stringify(result, null, 2));
+      
       // Ensure the expected format
       if (!result.matches || !Array.isArray(result.matches)) {
         // If OpenAI didn't use the matches property, check if it returned an array directly
         if (Array.isArray(result) && result.length > 0 && 'directorId' in result[0]) {
+          console.log("Found array of director matches directly in result");
           return result.slice(0, topN);
         }
+        
+        // Check for other common formats OpenAI might return
+        if (result.directors && Array.isArray(result.directors)) {
+          console.log("Found matches in 'directors' property");
+          return result.directors.slice(0, topN);
+        }
+        
+        if (result.results && Array.isArray(result.results)) {
+          console.log("Found matches in 'results' property");
+          return result.results.slice(0, topN);
+        }
+        
+        console.log("No valid matches found in AI response");
         return []; // Return empty array if data format is unexpected
       }
       
       // Return up to topN matches
+      console.log(`Found ${result.matches.length} matches in 'matches' property`);
       return result.matches.slice(0, topN);
     } catch (parseError) {
       console.error("Error parsing OpenAI response:", parseError);
