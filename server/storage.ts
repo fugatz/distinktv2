@@ -77,8 +77,11 @@ export interface IStorage {
   // Message methods
   getMessages(userId: number): Promise<Message[]>;
   getConversation(userId1: number, userId2: number, projectId?: number): Promise<Message[]>;
+  getAllConversations(): Promise<any[]>;
   createMessage(message: InsertMessage): Promise<Message>;
   markMessageAsRead(messageId: number): Promise<Message>;
+  flagMessage(messageId: number, flagged: boolean): Promise<Message>;
+  moderateMessage(messageId: number, moderated: boolean): Promise<Message>;
   
   // Statistics methods
   countUsers(): Promise<number>;
@@ -742,6 +745,8 @@ class MemStorage implements IStorage {
       ...messageData,
       createdAt,
       read: false,
+      flagged: false,
+      moderated: false,
     };
     
     this.messagesList.push(message);
@@ -761,6 +766,73 @@ class MemStorage implements IStorage {
     };
     
     return this.messagesList[messageIndex];
+  }
+  
+  async flagMessage(messageId: number, flagged: boolean): Promise<Message> {
+    const messageIndex = this.messagesList.findIndex(m => m.id === messageId);
+    
+    if (messageIndex === -1) {
+      throw new Error(`Message with id ${messageId} not found`);
+    }
+    
+    this.messagesList[messageIndex] = {
+      ...this.messagesList[messageIndex],
+      flagged,
+    };
+    
+    return this.messagesList[messageIndex];
+  }
+  
+  async moderateMessage(messageId: number, moderated: boolean): Promise<Message> {
+    const messageIndex = this.messagesList.findIndex(m => m.id === messageId);
+    
+    if (messageIndex === -1) {
+      throw new Error(`Message with id ${messageId} not found`);
+    }
+    
+    this.messagesList[messageIndex] = {
+      ...this.messagesList[messageIndex],
+      moderated,
+    };
+    
+    return this.messagesList[messageIndex];
+  }
+  
+  async getAllConversations(): Promise<any[]> {
+    // Get unique conversation pairs
+    const conversations = new Map<string, {
+      participants: number[],
+      lastMessage: Message,
+      projectId: number | null,
+      unreadCount: number,
+      messageCount: number
+    }>();
+    
+    // Group messages by conversation
+    for (const message of this.messagesList) {
+      const participants = [message.fromUserId, message.toUserId].sort();
+      const key = `${participants[0]}-${participants[1]}-${message.projectId || 0}`;
+      
+      if (!conversations.has(key)) {
+        const convoMessages = this.messagesList.filter(m => 
+          (m.fromUserId === participants[0] && m.toUserId === participants[1] && m.projectId === message.projectId) || 
+          (m.fromUserId === participants[1] && m.toUserId === participants[0] && m.projectId === message.projectId)
+        );
+        
+        const unreadCount = convoMessages.filter(m => !m.read).length;
+        const lastMessage = convoMessages.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())[0];
+        
+        conversations.set(key, {
+          participants,
+          lastMessage,
+          projectId: message.projectId,
+          unreadCount,
+          messageCount: convoMessages.length
+        });
+      }
+    }
+    
+    return Array.from(conversations.values());
   }
 
   // Statistics methods

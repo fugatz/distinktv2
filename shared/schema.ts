@@ -250,6 +250,8 @@ export const messages = pgTable("messages", {
   content: text("content").notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   read: boolean("read").default(false),
+  flagged: boolean("flagged").default(false),
+  moderated: boolean("moderated").default(false),
 });
 
 export const insertMessageSchema = createInsertSchema(messages).pick({
