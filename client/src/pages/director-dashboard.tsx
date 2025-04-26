@@ -111,7 +111,36 @@ export default function DirectorDashboard() {
       <div className="space-y-6 pb-8">
         <div className="flex justify-between items-center">
           <h1 className="text-3xl font-bold tracking-tight">Director Dashboard</h1>
+          <Button 
+            variant="outline" 
+            onClick={() => setLocation("/director-questionnaire")}
+          >
+            Complete Profile Questionnaire
+          </Button>
         </div>
+        
+        <Card className="bg-muted/50 border-dashed">
+          <CardContent className="pt-6">
+            <div className="flex items-center gap-4">
+              <div className="bg-primary/10 p-3 rounded-full">
+                <FileText className="h-6 w-6 text-primary" />
+              </div>
+              <div className="flex-1">
+                <h3 className="font-medium">Complete Your Director Profile</h3>
+                <p className="text-sm text-muted-foreground">
+                  Fill out your profile questionnaire to help us match you with the right projects. Directors with complete profiles are more likely to be shortlisted.
+                </p>
+              </div>
+              <Button
+                variant="default" 
+                size="sm"
+                onClick={() => setLocation("/director-questionnaire")}
+              >
+                Complete Profile
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
         
         <Tabs defaultValue="projects" value={activeTab} onValueChange={setActiveTab}>
           <TabsList className="mb-6">

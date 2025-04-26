@@ -142,10 +142,25 @@ export default function DirectorRegistration() {
       // Then we would create the director profile, but for now, we'll just show success
       toast({
         title: "Registration successful",
-        description: "Your director account has been created. You can now complete your profile.",
+        description: "Complete your director questionnaire to enhance your matching potential.",
+        duration: 5000,
       });
       
-      navigate(ROUTES.DASHBOARD);
+      // Ask if they want to complete the questionnaire now
+      const shouldCompleteQuestionnaire = window.confirm(
+        "Would you like to complete your director profile questionnaire now? Directors with complete profiles are more likely to be matched with projects."
+      );
+      
+      if (shouldCompleteQuestionnaire) {
+        navigate("/director-questionnaire");
+      } else {
+        toast({
+          title: "You can complete your profile later",
+          description: "You can access the questionnaire anytime from your dashboard.",
+          duration: 5000,
+        });
+        navigate(ROUTES.DASHBOARD);
+      }
     } catch (error) {
       toast({
         title: "Registration failed",
