@@ -10,6 +10,7 @@ import {
   projectTags, type ProjectTag, type InsertProjectTag,
   shortlists, type Shortlist, type InsertShortlist,
   messages, type Message, type InsertMessage,
+  treatments, type Treatment, type InsertTreatment,
 } from "@shared/schema";
 
 // Extend this interface as needed
@@ -89,6 +90,19 @@ export interface IStorage {
   countClients(): Promise<number>;
   countProjects(): Promise<number>;
   countActiveProjects(): Promise<number>;
+  
+  // Treatment methods
+  getTreatmentsByShortlistId(shortlistId: number): Promise<Treatment[]>;
+  createTreatment(treatment: InsertTreatment): Promise<Treatment>;
+  updateTreatment(id: number, treatment: Partial<Treatment>): Promise<Treatment>;
+  
+  // Director dashboard methods
+  getDirectorShortlistProjects(directorProfileId: number): Promise<{
+    project: Project;
+    shortlist: Shortlist;
+    client: { id: number; name: string; companyName: string; profileImageUrl: string | null };
+    treatments: Treatment[];
+  }[]>;
 }
 
 // Additional interfaces for complex types
@@ -376,6 +390,9 @@ class MemStorage implements IStorage {
   
   private portfolioItems: PortfolioItem[] = [];
   private nextPortfolioId = 1;
+  
+  private treatments: Treatment[] = [];
+  private nextTreatmentId = 1;
   
   // User methods
   async getUser(id: number): Promise<User | undefined> {

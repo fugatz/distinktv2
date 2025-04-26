@@ -263,3 +263,26 @@ export const insertMessageSchema = createInsertSchema(messages).pick({
 
 export type InsertMessage = z.infer<typeof insertMessageSchema>;
 export type Message = typeof messages.$inferSelect;
+
+// Treatment submission table
+export const treatments = pgTable("treatments", {
+  id: serial("id").primaryKey(),
+  shortlistId: integer("shortlist_id").notNull().references(() => shortlists.id),
+  content: text("content").notNull(),
+  attachments: jsonb("attachments").$type<string[]>(),
+  status: text("status").notNull().default("submitted"), // submitted, approved, rejected
+  feedback: text("feedback"),
+  submittedAt: timestamp("submitted_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const insertTreatmentSchema = createInsertSchema(treatments).pick({
+  shortlistId: true,
+  content: true,
+  attachments: true,
+  status: true,
+  feedback: true,
+});
+
+export type InsertTreatment = z.infer<typeof insertTreatmentSchema>;
+export type Treatment = typeof treatments.$inferSelect;
