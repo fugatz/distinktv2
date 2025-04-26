@@ -8,6 +8,7 @@ import * as aiMatchingController from "./controllers/ai-matching";
 import * as tagsController from "./controllers/tags";
 import * as adminController from "./controllers/admin";
 import * as uploadsController from "./controllers/uploads";
+import * as contactController from "./controllers/contact";
 import { photoUpload } from "./services/uploads";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -66,6 +67,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/directors/:directorId/recommendations", authController.requireAuth, aiMatchingController.getProfileRecommendations);
   app.get("/api/projects/:projectId/suggestions", authController.requireAuth, aiMatchingController.getProjectSuggestions);
   app.post("/api/projects/:projectId/generate-shortlist", authController.requireAuth, aiMatchingController.generateShortlist);
+  
+  // Contact form route
+  app.post("/api/contact", contactController.handleContactForm);
 
   // Admin routes - protected and admin only
   // User management routes
