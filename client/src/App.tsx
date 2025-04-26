@@ -38,8 +38,7 @@ function Router() {
       <Route path="/register/director" component={DirectorRegistration} />
       <Route path="/register/client" component={ClientRegistration} />
       <ProtectedRoute path="/dashboard" component={ClientDashboard} />
-      <Route path="/directors" component={DirectorDiscovery} />
-      <Route path="/directors/:id" component={DirectorProfile} />
+      <ProtectedRoute path="/directors/:id" component={DirectorProfile} />
       <Route path="/how-it-works" component={HowItWorks} />
       <Route path="/services" component={Services} />
       <Route path="/tags-demo" component={TagsDemo} />
