@@ -1049,6 +1049,11 @@ export class DBStorage implements IStorage {
     return result[0];
   }
   
+  // Treatment methods
+  async getTreatmentsByShortlistId(shortlistId: number): Promise<Treatment[]> {
+    return db.select().from(treatments).where(eq(treatments.shortlistId, shortlistId));
+  }
+  
   // Method to get all projects where a director is shortlisted
   async getDirectorShortlistProjects(directorProfileId: number): Promise<{
     project: Project;

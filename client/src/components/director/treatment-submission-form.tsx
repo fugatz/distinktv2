@@ -61,15 +61,18 @@ export default function TreatmentSubmissionForm({
       if (existingTreatment) {
         const response = await apiRequest(
           "PATCH",
-          `/api/director/treatments/${existingTreatment.id}`,
-          values
+          `/api/treatments/${existingTreatment.id}`,
+          {
+            ...values,
+            shortlistId,
+          }
         );
         return await response.json();
       } else {
         // Otherwise create a new treatment
         const response = await apiRequest(
           "POST",
-          `/api/director/treatments`,
+          `/api/treatments`,
           {
             ...values,
             shortlistId,

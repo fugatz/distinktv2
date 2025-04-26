@@ -1,6 +1,23 @@
 import { Request, Response } from "express";
 import { storage } from "../storage";
-import { insertTreatmentSchema } from "@shared/schema";
+import { insertTreatmentSchema, shortlists } from "@shared/schema";
+import { db } from "../db";
+import { eq } from "drizzle-orm";
+
+/**
+ * Helper function to get the project ID from a shortlist ID
+ */
+async function getProjectIdFromShortlistId(shortlistId: number): Promise<number | null> {
+  const result = await db.select({ projectId: shortlists.projectId })
+    .from(shortlists)
+    .where(eq(shortlists.id, shortlistId));
+  
+  if (result.length === 0) {
+    return null;
+  }
+  
+  return result[0].projectId;
+}
 
 /**
  * Get projects where the director is shortlisted
@@ -65,7 +82,7 @@ export async function submitTreatment(req: Request, res: Response) {
     }
     
     // Verify that the director is shortlisted for this project
-    const shortlist = await storage.getShortlist(treatmentData.shortlistId);
+    const shortlist = await storage.getShortlistItem(treatmentData.projectId, directorProfile.id);
     
     if (!shortlist) {
       return res.status(404).json({ message: "Shortlist not found" });
@@ -124,7 +141,9 @@ export async function updateTreatment(req: Request, res: Response) {
     }
     
     // Get the shortlist
-    const shortlist = await storage.getShortlist(treatment.shortlistId);
+    // Since we don't have projectId, we need to query by ID and then verify
+    const shortlists = await storage.getProjectShortlist(treatment.shortlistId);
+    const shortlist = shortlists.find(s => s.id === treatment.shortlistId);
     
     if (!shortlist) {
       return res.status(404).json({ message: "Shortlist not found" });
@@ -163,8 +182,14 @@ export async function getTreatments(req: Request, res: Response) {
       return res.status(400).json({ message: "Invalid shortlist ID" });
     }
     
-    // Get the shortlist
-    const shortlist = await storage.getShortlist(shortlistId);
+    // Get the shortlist items for the project
+    const projectId = await getProjectIdFromShortlistId(shortlistId);
+    if (!projectId) {
+      return res.status(404).json({ message: "Shortlist not found" });
+    }
+    
+    const shortlistItems = await storage.getProjectShortlist(projectId);
+    const shortlist = shortlistItems.find(s => s.id === shortlistId);
     
     if (!shortlist) {
       return res.status(404).json({ message: "Shortlist not found" });
