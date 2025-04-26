@@ -97,8 +97,10 @@ export interface IStorage {
   
   // Treatment methods
   getTreatmentsByShortlistId(shortlistId: number): Promise<Treatment[]>;
+  getTreatmentById(id: number): Promise<Treatment | undefined>;
   createTreatment(treatment: InsertTreatment): Promise<Treatment>;
   updateTreatment(id: number, treatment: Partial<Treatment>): Promise<Treatment>;
+  getShortlistById(id: number): Promise<Shortlist | undefined>;
   
   // Treatment Evaluation methods
   createTreatmentEvaluation(evaluation: InsertTreatmentEvaluation): Promise<TreatmentEvaluation>;
@@ -1740,6 +1742,32 @@ export class DBStorage implements IStorage {
       console.log("Error getting treatments:", error.message);
       // If table doesn't exist, return empty array
       return [];
+    }
+  }
+  
+  async getTreatmentById(id: number): Promise<Treatment | undefined> {
+    try {
+      const result = await db.select()
+        .from(treatments)
+        .where(eq(treatments.id, id));
+      
+      return result[0];
+    } catch (error: any) {
+      console.log("Error getting treatment by ID:", error.message);
+      return undefined;
+    }
+  }
+  
+  async getShortlistById(id: number): Promise<Shortlist | undefined> {
+    try {
+      const result = await db.select()
+        .from(shortlists)
+        .where(eq(shortlists.id, id));
+      
+      return result[0];
+    } catch (error: any) {
+      console.log("Error getting shortlist by ID:", error.message);
+      return undefined;
     }
   }
   
