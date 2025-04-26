@@ -3,21 +3,21 @@ import { storage } from "../storage";
 import { z } from "zod";
 import { insertMessageSchema } from "@shared/schema";
 
-// User authentication check middleware
-export const requireAuth = (req: Request, res: Response, next: Function) => {
-  if (!req.isAuthenticated()) {
-    return res.status(401).json({ message: "Not authenticated" });
-  }
-  next();
-};
+// User authentication check middleware - no longer needed, using from auth.ts
 
 // Send a message
 export const sendMessage = async (req: Request, res: Response) => {
   try {
     const messageData = insertMessageSchema.parse(req.body);
     
+    // Get user from session instead of req.user
+    const userId = req.session.userId;
+    if (!userId) {
+      return res.status(401).json({ message: "Authentication required" });
+    }
+    
     // Check permissions - should be from the authenticated user
-    if (req.user?.id !== messageData.fromUserId) {
+    if (userId !== messageData.fromUserId) {
       return res.status(403).json({ 
         message: "Cannot send messages on behalf of other users" 
       });
@@ -151,9 +151,18 @@ export const moderateMessage = async (req: Request, res: Response) => {
 // Get all conversations (admin only)
 export const getAllConversations = async (req: Request, res: Response) => {
   try {
-    console.log("Auth check - user:", req.user);
+    // Get user from session instead of relying on req.user
+    const userId = req.session.userId;
+    console.log("Auth check - userId in session:", userId);
     
-    if (req.user?.role !== "admin") {
+    if (!userId) {
+      return res.status(401).json({ message: "Authentication required" });
+    }
+    
+    const user = await storage.getUser(userId);
+    console.log("Auth check - user from storage:", user);
+    
+    if (!user || user.role !== "admin") {
       return res.status(403).json({ message: "Admin access required" });
     }
     
