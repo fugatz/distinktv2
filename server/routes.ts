@@ -125,6 +125,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.patch("/api/treatments/:id", authController.requireAuth, directorDashboardController.updateTreatment);
 
   // Director questionnaire routes
+  app.post("/api/directors/:directorId/profile/init", authController.requireAuth, questionnaireController.initDirectorProfile);
   app.get("/api/directors/:directorId/questionnaire", authController.requireAuth, questionnaireController.getDirectorQuestionnaire);
   app.post("/api/directors/:directorId/questionnaire/creative-style", authController.requireAuth, questionnaireController.saveCreativeStyle);
   app.post("/api/directors/:directorId/questionnaire/project-preferences", authController.requireAuth, questionnaireController.saveProjectPreferences);

@@ -34,10 +34,29 @@ export default function DirectorQuestionnaire() {
   const [completedSections, setCompletedSections] = useState<string[]>([]);
   const [progress, setProgress] = useState(0);
   
+  // Initialize director profile if needed
+  const { mutateAsync: initProfile, isPending: isInitializing } = useMutation({
+    mutationFn: async () => {
+      const res = await apiRequest("POST", `/api/directors/${directorId}/profile/init`);
+      if (!res.ok) {
+        throw new Error("Failed to initialize director profile");
+      }
+      return res.json();
+    },
+  });
+
   // Get questionnaire data
   const { data: questionnaireData, isLoading } = useQuery({
     queryKey: ["/api/directors", directorId, "questionnaire"],
     queryFn: async () => {
+      // First ensure the director profile exists to avoid foreign key constraint errors
+      try {
+        await initProfile();
+      } catch (error) {
+        console.error("Profile initialization error:", error);
+        // Continue anyway as the profile might already exist
+      }
+      
       const res = await apiRequest("GET", `/api/directors/${directorId}/questionnaire`);
       if (!res.ok) {
         throw new Error("Failed to load questionnaire data");
@@ -125,11 +144,14 @@ export default function DirectorQuestionnaire() {
     skipMutation.mutate();
   };
   
-  // If it's loading, show a loading state
-  if (isLoading) {
+  // If it's loading or initializing, show a loading state
+  if (isLoading || isInitializing) {
     return (
-      <div className="flex justify-center items-center min-h-[300px]">
+      <div className="flex flex-col justify-center items-center min-h-[300px] gap-4">
         <div className="animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full"></div>
+        <p className="text-muted-foreground">
+          {isInitializing ? "Initializing your profile..." : "Loading questionnaire data..."}
+        </p>
       </div>
     );
   }

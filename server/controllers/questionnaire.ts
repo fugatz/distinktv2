@@ -20,21 +20,20 @@ export async function initDirectorProfile(req: Request, res: Response) {
     }
     
     // Check if profile already exists
-    const existingProfile = await storage.getDirectorProfileById(directorId);
+    const existingProfile = await storage.getDirectorProfile(directorId);
     if (existingProfile) {
       return res.status(200).json({ message: "Director profile already exists", profile: existingProfile });
     }
     
     // Find the user associated with this director ID
-    const user = await storage.getUserById(directorId);
+    const user = await storage.getUser(directorId);
     if (!user || user.role !== "director") {
       return res.status(404).json({ message: "No director user found with this ID" });
     }
     
     // Create a minimal director profile
     const profile = await storage.createDirectorProfile({
-      id: directorId,
-      userId: user.id,
+      userId: directorId, // In this system userId = directorId for directors
       bio: "",
       location: "",
       experienceLevel: "",
