@@ -31,6 +31,8 @@ import AdminSettingsPage from "@/pages/admin/settings";
 import DirectorAgreementsPage from "@/pages/admin/director-agreements";
 import ProjectEditPage from "@/pages/admin/project-edit";
 import ProjectViewPage from "@/pages/admin/projects/[id]/view";
+import AdminMessagesPage from "@/pages/admin/messages";
+import MessagesPage from "@/pages/messages";
 import { ProtectedRoute } from "./lib/protected-route";
 
 function Router() {
@@ -60,6 +62,10 @@ function Router() {
       <ProtectedRoute path="/admin/projects/new" component={ProjectEditPage} adminOnly={true} />
       <ProtectedRoute path="/admin/projects/:id/view" component={ProjectViewPage} adminOnly={true} />
       <ProtectedRoute path="/admin/projects/:id" component={ProjectEditPage} adminOnly={true} />
+      <ProtectedRoute path="/admin/messages" component={AdminMessagesPage} adminOnly={true} />
+      
+      {/* User messaging */}
+      <ProtectedRoute path="/messages" component={MessagesPage} />
       
       <Route component={NotFound} />
     </Switch>

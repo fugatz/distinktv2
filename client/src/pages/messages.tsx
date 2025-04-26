@@ -1,11 +1,11 @@
 import React, { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { useAuth } from "@/hooks/use-auth";
+import { useAuth } from "@/lib/auth";
 import { MessageList } from "@/components/messaging/message-list";
 import { MessageInterface } from "@/components/messaging/message-interface";
 import Layout from "@/components/layout";
 import { MessageSquare } from "lucide-react";
-import { apiRequest } from "@/lib/query-client";
+import { apiRequest } from "@/lib/queryClient";
 
 interface User {
   id: number;
