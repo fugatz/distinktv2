@@ -16,7 +16,7 @@ import CreativeStyleForm, { CreativeStyleFormRef } from "./creative-style-form";
 import ProjectPreferencesForm, { ProjectPreferencesFormRef } from "./project-preferences-form";
 import WorkingStyleForm from "./working-style-form";
 import CareerFocusForm from "./career-focus-form";
-import OpenEndedForm from "./open-ended-form";
+import OpenEndedForm, { OpenEndedFormRef } from "./open-ended-form";
 
 export default function DirectorQuestionnaire() {
   const { user } = useAuth();
@@ -37,6 +37,7 @@ export default function DirectorQuestionnaire() {
   // Form refs for programmatic submission
   const creativeStyleFormRef = useRef<CreativeStyleFormRef>(null);
   const projectPreferencesFormRef = useRef<ProjectPreferencesFormRef>(null);
+  const openEndedFormRef = useRef<OpenEndedFormRef>(null);
   
   // Initialize director profile if needed
   const { mutateAsync: initProfile, isPending: isInitializing } = useMutation({
@@ -457,27 +458,42 @@ export default function DirectorQuestionnaire() {
             </CardHeader>
             <CardContent>
               <OpenEndedForm
+                ref={openEndedFormRef}
                 directorId={directorId}
                 initialData={questionnaireData?.openEndedResponses || null}
                 onComplete={() => handleSectionComplete("open-ended")}
               />
             </CardContent>
             <CardFooter className="flex justify-between">
+              <div>
+                {progress === 100 && !completeMutation.isPending && (
+                  <Button 
+                    onClick={() => completeMutation.mutate()} 
+                    variant="default"
+                  >
+                    Complete Questionnaire
+                  </Button>
+                )}
+                
+                {completeMutation.isPending && (
+                  <Button disabled>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Completing...
+                  </Button>
+                )}
+              </div>
+              
               <Button 
-                variant="outline" 
-                onClick={() => {
-                  if (progress === 100 && completedSections.length === 5) {
-                    // If all sections are complete, mark the questionnaire as complete
-                    completeMutation.mutate();
+                variant="default" 
+                onClick={async () => {
+                  // Programmatically submit the form and advance if valid
+                  const isValid = await openEndedFormRef.current?.submitForm();
+                  if (isValid) {
+                    console.log("Open-ended form submitted successfully");
                   }
                 }}
-                disabled={completeMutation.isPending || completedSections.length < 5}
               >
-                {completeMutation.isPending ? (
-                  <>Completing... <Loader2 className="ml-2 h-4 w-4 animate-spin" /></>
-                ) : (
-                  <>Complete Questionnaire</>
-                )}
+                Save and Continue <ArrowRight className="ml-2 h-4 w-4" />
               </Button>
             </CardFooter>
           </Card>
