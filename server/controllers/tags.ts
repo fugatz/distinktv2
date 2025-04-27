@@ -4,6 +4,31 @@ import { insertTagSchema } from "@shared/schema";
 import { z, ZodError } from "zod";
 import { fromZodError } from "zod-validation-error";
 
+// Get all tags for a director
+export async function getDirectorTags(req: Request, res: Response) {
+  try {
+    const directorId = parseInt(req.params.directorId);
+    
+    if (isNaN(directorId)) {
+      return res.status(400).json({ message: "Valid directorId required" });
+    }
+    
+    // Check if the director profile exists
+    const profile = await storage.getDirectorProfile(directorId);
+    if (!profile) {
+      return res.status(404).json({ message: "Director profile not found" });
+    }
+    
+    // Get the tags
+    const tags = await storage.getDirectorTags(directorId);
+    
+    return res.status(200).json(tags);
+  } catch (error) {
+    console.error("Error getting director tags:", error);
+    return res.status(500).json({ message: "Failed to get director tags" });
+  }
+}
+
 // Get all tags
 export async function getAllTags(req: Request, res: Response) {
   try {

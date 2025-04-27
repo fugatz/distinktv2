@@ -65,6 +65,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/tags", authController.requireAuth, tagsController.createTag);
   
   // Director tag routes
+  app.get("/api/directors/:directorId/tags", tagsController.getDirectorTags);
   app.post("/api/directors/:directorId/tags", authController.requireAuth, tagsController.addDirectorTag);
   app.delete("/api/directors/:directorId/tags/:tagId", authController.requireAuth, tagsController.removeDirectorTag);
   
