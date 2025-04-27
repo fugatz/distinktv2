@@ -13,7 +13,7 @@ import { useToast } from "@/hooks/use-toast";
 
 // Import all questionnaire forms
 import CreativeStyleForm, { CreativeStyleFormRef } from "./creative-style-form";
-import ProjectPreferencesForm from "./project-preferences-form";
+import ProjectPreferencesForm, { ProjectPreferencesFormRef } from "./project-preferences-form";
 import WorkingStyleForm from "./working-style-form";
 import CareerFocusForm from "./career-focus-form";
 import OpenEndedForm from "./open-ended-form";
@@ -36,6 +36,7 @@ export default function DirectorQuestionnaire() {
   
   // Form refs for programmatic submission
   const creativeStyleFormRef = useRef<CreativeStyleFormRef>(null);
+  const projectPreferencesFormRef = useRef<ProjectPreferencesFormRef>(null);
   
   // Initialize director profile if needed
   const { mutateAsync: initProfile, isPending: isInitializing } = useMutation({
@@ -94,15 +95,21 @@ export default function DirectorQuestionnaire() {
         // Continue for other errors as the profile might already exist
       }
       
-      const res = await apiRequest("GET", `/api/directors/${directorId}/questionnaire`);
+      // Add cache-busting timestamp to prevent 304 Not Modified responses
+      const timestamp = new Date().getTime();
+      const res = await apiRequest("GET", `/api/directors/${directorId}/questionnaire?t=${timestamp}`);
       if (!res.ok) {
         throw new Error("Failed to load questionnaire data");
       }
-      return res.json();
+      const data = await res.json();
+      console.log("Loaded questionnaire data:", data);
+      return data;
     },
     enabled: !!directorId,
     refetchOnWindowFocus: false,
     retry: false, // Don't retry on error for duplicate profiles
+    staleTime: 0, // Consider data immediately stale
+    gcTime: 0, // Disable garbage collection (don't keep in cache)
   });
   
   // Skip questionnaire mutation
@@ -352,11 +359,27 @@ export default function DirectorQuestionnaire() {
             </CardHeader>
             <CardContent>
               <ProjectPreferencesForm
+                ref={projectPreferencesFormRef}
                 directorId={directorId}
                 initialData={questionnaireData?.projectPreference || null}
                 onComplete={() => handleSectionComplete("project-preferences")}
               />
             </CardContent>
+            <CardFooter className="flex justify-end">
+              <Button 
+                variant="default" 
+                onClick={async () => {
+                  // Programmatically submit the form and advance if valid
+                  const isValid = await projectPreferencesFormRef.current?.submitForm();
+                  if (isValid) {
+                    // Form submission handled by the form's onComplete callback
+                    console.log("Project preferences form submitted and advancing to next section");
+                  }
+                }}
+              >
+                Save and Continue <ArrowRight className="ml-2 h-4 w-4" />
+              </Button>
+            </CardFooter>
           </Card>
         </TabsContent>
         

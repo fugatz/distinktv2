@@ -109,6 +109,12 @@ export async function getDirectorQuestionnaire(req: Request, res: Response) {
       return res.status(400).json({ message: "Invalid director ID" });
     }
 
+    // Set cache-control headers to prevent browser caching
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
+    res.setHeader('Surrogate-Control', 'no-store');
+
     const questionnaire = await storage.getCompleteQuestionnaireData(directorId);
     return res.status(200).json(questionnaire);
   } catch (error) {
