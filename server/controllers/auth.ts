@@ -24,13 +24,36 @@ export async function register(req: Request, res: Response) {
     // Validate request data
     const userData = insertUserSchema.parse(req.body);
     
-    // Check if user already exists
-    const existingUser = await storage.getUserByEmail(userData.email);
+    // Check if user already exists (including archived users)
+    const existingUser = await storage.getUserByEmail(userData.email, true);
+    
     if (existingUser) {
-      return res.status(400).json({ message: "User with this email already exists" });
+      // Check if this is an archived user trying to re-register
+      if (existingUser.status === "archived") {
+        // Reactivate the account by updating the status to active
+        const updatedUser = await storage.updateUser(existingUser.id, {
+          status: "active",
+          password: hashSync(userData.password, 10), // Update password
+          name: userData.name, // Update name if it changed
+          role: userData.role, // Update role if it changed
+        });
+        
+        // Set user session
+        req.session.userId = updatedUser.id;
+        
+        // Send back user without password
+        const { password, ...userWithoutPassword } = updatedUser;
+        return res.status(200).json({
+          ...userWithoutPassword,
+          reactivated: true // Signal that this was a reactivation
+        });
+      } else {
+        // Regular active user with this email already exists
+        return res.status(400).json({ message: "User with this email already exists" });
+      }
     }
     
-    // Hash password
+    // Hash password for new user
     const hashedPassword = hashSync(userData.password, 10);
     
     // Create user with hashed password

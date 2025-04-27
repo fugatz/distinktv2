@@ -27,7 +27,7 @@ import {
 export interface IStorage {
   // User methods
   getUser(id: number): Promise<User | undefined>;
-  getUserByEmail(email: string): Promise<User | undefined>;
+  getUserByEmail(email: string, includeArchived?: boolean): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
   getAllUsers(): Promise<User[]>;
   updateUser(id: number, userData: Partial<User>): Promise<User>;
@@ -460,8 +460,11 @@ class MemStorage implements IStorage {
     return this.users.find(user => user.id === id);
   }
   
-  async getUserByEmail(email: string): Promise<User | undefined> {
-    return this.users.find(user => user.email === email);
+  async getUserByEmail(email: string, includeArchived: boolean = false): Promise<User | undefined> {
+    if (includeArchived) {
+      return this.users.find(user => user.email === email);
+    }
+    return this.users.find(user => user.email === email && user.status !== "archived");
   }
   
   async createUser(userData: InsertUser): Promise<User> {
@@ -1189,8 +1192,15 @@ export class DBStorage implements IStorage {
     return result;
   }
   
-  async getUserByEmail(email: string): Promise<User | undefined> {
-    const result = await db.select().from(users).where(eq(users.email, email));
+  async getUserByEmail(email: string, includeArchived: boolean = false): Promise<User | undefined> {
+    let query = db.select().from(users).where(eq(users.email, email));
+    
+    // Only include non-archived users by default
+    if (!includeArchived) {
+      query = query.where(sql`${users.status} != 'archived'`);
+    }
+    
+    const result = await query;
     return result[0];
   }
   
