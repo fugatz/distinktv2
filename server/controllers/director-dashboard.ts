@@ -39,7 +39,7 @@ export async function getDirectorProjects(req: Request, res: Response) {
     
     if (!directorProfile) {
       console.log("Director profile not found for user ID:", req.user.id);
-      return res.status(404).json({ message: "Director profile not found" });
+      return res.status(200).json([]); // Return empty array instead of error
     }
     
     console.log("Found director profile with ID:", directorProfile.id);

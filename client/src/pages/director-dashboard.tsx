@@ -154,8 +154,17 @@ export default function DirectorDashboard() {
                 <Loader2 className="h-8 w-8 animate-spin text-primary" />
               </div>
             ) : projectsError ? (
-              <div className="bg-destructive/10 rounded-lg p-4 text-destructive">
-                Error loading projects. Please try again later.
+              <div className="flex flex-col items-center justify-center py-10 px-4 border border-dashed rounded-lg bg-muted/20">
+                <div className="flex h-20 w-20 items-center justify-center rounded-full bg-muted">
+                  <FileText className="h-10 w-10 text-muted-foreground" />
+                </div>
+                <h3 className="mt-4 text-lg font-semibold">No Projects Yet</h3>
+                <p className="mt-2 text-center text-muted-foreground max-w-md">
+                  You don't have any projects assigned to you yet. When you're added to a project shortlist, it will appear here.
+                </p>
+                <p className="mt-2 text-center text-muted-foreground max-w-md text-sm">
+                  Complete your profile questionnaire to increase your chances of being matched with projects.
+                </p>
               </div>
             ) : !projects || projects.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-10 px-4 border border-dashed rounded-lg bg-muted/20">
