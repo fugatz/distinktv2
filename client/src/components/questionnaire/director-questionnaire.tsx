@@ -154,11 +154,11 @@ export default function DirectorQuestionnaire() {
     onSuccess: () => {
       toast({
         title: "Questionnaire Completed!",
-        description: "Your director profile is now complete and your information will be used to match you with projects.",
+        description: "Your director profile is now 100% complete.",
         variant: "default",
       });
-      // Redirect to dashboard
-      setLocation("/director-dashboard");
+      // No longer redirect here - will show completion page instead
+      setProgress(100);
     },
     onError: (error) => {
       toast({
