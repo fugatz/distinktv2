@@ -4,7 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Check, X, Mail, Eye, AlertTriangle, Loader2 } from "lucide-react";
+import { Check, X, Mail, Eye, AlertTriangle, Loader2, Info } from "lucide-react";
 import { DirectorAgreementDialog } from "../director/director-agreement-dialog";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
