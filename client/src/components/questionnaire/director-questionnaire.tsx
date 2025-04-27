@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Progress } from "@/components/ui/progress";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { AlertCircle, AlertTriangle, CheckCircle2, ArrowRight } from "lucide-react";
+import { AlertCircle, AlertTriangle, CheckCircle2, ArrowRight, Loader2 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useToast } from "@/hooks/use-toast";
 
@@ -462,6 +462,24 @@ export default function DirectorQuestionnaire() {
                 onComplete={() => handleSectionComplete("open-ended")}
               />
             </CardContent>
+            <CardFooter className="flex justify-between">
+              <Button 
+                variant="outline" 
+                onClick={() => {
+                  if (progress === 100 && completedSections.length === 5) {
+                    // If all sections are complete, mark the questionnaire as complete
+                    completeMutation.mutate();
+                  }
+                }}
+                disabled={completeMutation.isPending || completedSections.length < 5}
+              >
+                {completeMutation.isPending ? (
+                  <>Completing... <Loader2 className="ml-2 h-4 w-4 animate-spin" /></>
+                ) : (
+                  <>Complete Questionnaire</>
+                )}
+              </Button>
+            </CardFooter>
           </Card>
         </TabsContent>
       </Tabs>
