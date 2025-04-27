@@ -14,28 +14,32 @@ import { z } from "zod";
 // Initialize director profile if it doesn't exist
 export async function initDirectorProfile(req: Request, res: Response) {
   try {
-    const directorId = parseInt(req.params.directorId);
-    if (isNaN(directorId)) {
-      return res.status(400).json({ message: "Invalid director ID" });
+    const directorUserId = parseInt(req.params.directorId);
+    if (isNaN(directorUserId)) {
+      return res.status(400).json({ message: "Invalid director user ID" });
     }
     
-    // Check if profile already exists
-    const existingProfile = await storage.getDirectorProfile(directorId);
+    // First, check if a profile already exists for this user
+    const existingProfile = await storage.getDirectorProfileByUserId(directorUserId);
     if (existingProfile) {
-      return res.status(200).json({ message: "Director profile already exists", profile: existingProfile });
+      return res.status(200).json({ 
+        message: "Director profile already exists", 
+        profile: existingProfile,
+        directorId: existingProfile.id // Return the actual director profile ID
+      });
     }
     
-    // Find the user associated with this director ID
-    const user = await storage.getUser(directorId);
+    // Find the user associated with this user ID
+    const user = await storage.getUser(directorUserId);
     if (!user || user.role !== "director") {
-      return res.status(404).json({ message: "No director user found with this ID", userId: directorId });
+      return res.status(404).json({ message: "No director user found with this ID", userId: directorUserId });
     }
     
-    console.log(`Creating director profile for user ID ${directorId}`);
+    console.log(`Creating director profile for user ID ${directorUserId}`);
     
     // Create a minimal director profile with only required fields
     const profile = await storage.createDirectorProfile({
-      userId: directorId, // In this system userId = directorId for directors
+      userId: directorUserId,
       bio: "",
       location: "",
       experienceLevel: "",
@@ -44,14 +48,18 @@ export async function initDirectorProfile(req: Request, res: Response) {
     
     console.log(`Successfully created director profile:`, profile);
     
-    return res.status(201).json({ message: "Director profile created", profile });
+    return res.status(201).json({ 
+      message: "Director profile created", 
+      profile: profile,
+      directorId: profile.id // Return the actual director profile ID 
+    });
   } catch (error) {
     console.error("Error initializing director profile:", error);
     // Send more detailed error info for debugging
     return res.status(500).json({ 
       message: "Failed to initialize director profile", 
       error: error instanceof Error ? error.message : String(error),
-      directorId: req.params.directorId
+      directorUserId: req.params.directorId
     });
   }
 }
@@ -75,22 +83,49 @@ export async function getDirectorQuestionnaire(req: Request, res: Response) {
 // Save or update creative style section
 export async function saveCreativeStyle(req: Request, res: Response) {
   try {
-    const directorId = parseInt(req.params.directorId);
-    if (isNaN(directorId)) {
-      return res.status(400).json({ message: "Invalid director ID" });
+    const directorUserId = parseInt(req.params.directorId);
+    if (isNaN(directorUserId)) {
+      return res.status(400).json({ message: "Invalid director user ID" });
     }
 
     // First ensure the director profile exists
+    let directorProfileId;
     try {
-      const profileReq = { params: { directorId: directorId.toString() } } as unknown as Request;
+      const profileReq = { params: { directorId: directorUserId.toString() } } as unknown as Request;
       const profileRes = {
-        status: () => ({ json: () => ({}) })
+        status: () => ({ 
+          json: (data: any) => {
+            // Capture the director profile ID from the response
+            if (data && data.profile && data.profile.id) {
+              directorProfileId = data.profile.id;
+            } else if (data && data.directorId) {
+              directorProfileId = data.directorId;
+            }
+          } 
+        })
       } as unknown as Response;
       
       await initDirectorProfile(profileReq, profileRes);
+      
+      // If no profile was found or created, get it directly
+      if (!directorProfileId) {
+        const profile = await storage.getDirectorProfileByUserId(directorUserId);
+        if (profile) {
+          directorProfileId = profile.id;
+        } else {
+          throw new Error("Failed to get director profile ID");
+        }
+      }
     } catch (profileError) {
-      console.warn("Profile init warning (continuing):", profileError);
+      console.error("Profile init error:", profileError);
+      return res.status(500).json({ 
+        message: "Failed to initialize or retrieve director profile", 
+        error: profileError instanceof Error ? profileError.message : String(profileError)
+      });
     }
+
+    // Update the directorId in the request body to use the profile ID, not user ID
+    req.body.directorId = directorProfileId;
 
     // Validate request body against schema
     const validationResult = insertDirectorCreativeStyleSchema.safeParse(req.body);
@@ -99,7 +134,7 @@ export async function saveCreativeStyle(req: Request, res: Response) {
     }
 
     // Check if entry already exists
-    const existingStyle = await storage.getDirectorCreativeStyle(directorId);
+    const existingStyle = await storage.getDirectorCreativeStyle(directorProfileId);
     
     let result;
     if (existingStyle) {
@@ -111,9 +146,13 @@ export async function saveCreativeStyle(req: Request, res: Response) {
     }
 
     // Update the questionnaire record to link to this section
-    await updateQuestionnaireRecord(directorId, { creativeStyleId: result.id });
+    await updateQuestionnaireRecord(directorProfileId, { creativeStyleId: result.id });
 
-    return res.status(200).json(result);
+    return res.status(200).json({
+      ...result,
+      success: true,
+      message: "Creative style saved successfully"
+    });
   } catch (error) {
     console.error("Error saving creative style:", error);
     return res.status(500).json({ 
