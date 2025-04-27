@@ -104,7 +104,7 @@ export async function updateUserStatus(req: Request, res: Response) {
     }
     
     const { status } = req.body;
-    if (!status || !["active", "inactive", "suspended"].includes(status)) {
+    if (!status || !["active", "inactive", "suspended", "archived"].includes(status)) {
       return res.status(400).json({ message: "Invalid status" });
     }
     
@@ -117,6 +117,32 @@ export async function updateUserStatus(req: Request, res: Response) {
     res.json(updatedUser);
   } catch (error) {
     console.error("Error updating user status:", error);
+    res.status(500).json({ message: "Server error" });
+  }
+}
+
+export async function unarchiveUser(req: Request, res: Response) {
+  try {
+    const id = parseInt(req.params.id);
+    if (isNaN(id)) {
+      return res.status(400).json({ message: "Invalid user ID" });
+    }
+    
+    // Get the user regardless of status
+    const user = await storage.getUserById(id, true);
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+    
+    if (user.status !== "archived") {
+      return res.status(400).json({ message: "User is not archived" });
+    }
+    
+    // Update the user status to "active"
+    const updatedUser = await storage.updateUser(id, { status: "active" });
+    res.json(updatedUser);
+  } catch (error) {
+    console.error("Error unarchiving user:", error);
     res.status(500).json({ message: "Server error" });
   }
 }
@@ -158,10 +184,11 @@ export async function deleteUser(req: Request, res: Response) {
       return res.status(404).json({ message: "User not found" });
     }
     
-    await storage.deleteUser(id);
-    res.status(204).send();
+    // Update the user status to "archived" instead of deleting
+    const updatedUser = await storage.updateUser(id, { status: "archived" });
+    res.status(200).json(updatedUser);
   } catch (error) {
-    console.error("Error deleting user:", error);
+    console.error("Error archiving user:", error);
     res.status(500).json({ message: "Server error" });
   }
 }

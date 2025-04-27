@@ -27,6 +27,7 @@ import {
 export interface IStorage {
   // User methods
   getUser(id: number): Promise<User | undefined>;
+  getUserById(id: number, includeArchived?: boolean): Promise<User | undefined>;
   getUserByEmail(email: string, includeArchived?: boolean): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
   getAllUsers(): Promise<User[]>;
