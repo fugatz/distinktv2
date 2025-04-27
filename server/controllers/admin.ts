@@ -128,19 +128,20 @@ export async function unarchiveUser(req: Request, res: Response) {
       return res.status(400).json({ message: "Invalid user ID" });
     }
     
-    // Get the user regardless of status
+    // Use getUserById with includeArchived=true to find the user regardless of status
     const user = await storage.getUserById(id, true);
     if (!user) {
       return res.status(404).json({ message: "User not found" });
     }
     
+    // If user is not archived, notify the client
     if (user.status !== "archived") {
-      return res.status(400).json({ message: "User is not archived" });
+      return res.status(400).json({ message: "User is not archived", user });
     }
     
     // Update the user status to "active"
     const updatedUser = await storage.updateUser(id, { status: "active" });
-    res.json(updatedUser);
+    res.status(200).json({ message: "User successfully unarchived", user: updatedUser });
   } catch (error) {
     console.error("Error unarchiving user:", error);
     res.status(500).json({ message: "Server error" });
@@ -179,9 +180,15 @@ export async function deleteUser(req: Request, res: Response) {
       return res.status(400).json({ message: "Invalid user ID" });
     }
     
-    const user = await storage.getUser(id);
+    // Use getUserById with includeArchived=true to find the user even if already archived
+    const user = await storage.getUserById(id, true);
     if (!user) {
       return res.status(404).json({ message: "User not found" });
+    }
+    
+    // If user is already archived, notify the client
+    if (user.status === "archived") {
+      return res.status(200).json({ message: "User is already archived", user });
     }
     
     // Update the user status to "archived" instead of deleting
@@ -256,7 +263,7 @@ export async function sendAgreementReminder(req: Request, res: Response) {
     }
     
     // Get the user information
-    const user = await storage.getUser(directorProfile.userId);
+    const user = await storage.getUserById(directorProfile.userId, true);
     
     if (!user) {
       return res.status(404).json({ message: 'User not found' });

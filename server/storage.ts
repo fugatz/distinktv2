@@ -1118,6 +1118,18 @@ export class DBStorage implements IStorage {
     return result[0];
   }
   
+  async getUserById(id: number, includeArchived: boolean = false): Promise<User | undefined> {
+    let query = db.select().from(users).where(eq(users.id, id));
+    
+    // Only include non-archived users by default
+    if (!includeArchived) {
+      query = query.where(sql`${users.status} != 'archived'`);
+    }
+    
+    const result = await query;
+    return result[0];
+  }
+  
   // Treatment methods
   async getTreatmentsByShortlistId(shortlistId: number): Promise<Treatment[]> {
     return db.select().from(treatments).where(eq(treatments.shortlistId, shortlistId));

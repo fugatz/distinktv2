@@ -91,6 +91,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.patch("/api/admin/users/:id/status", authController.requireAuth, authController.requireAdmin, adminController.updateUserStatus);
   app.patch("/api/admin/users/:id/verify", authController.requireAuth, authController.requireAdmin, adminController.updateUserVerification);
   app.delete("/api/admin/users/:id", authController.requireAuth, authController.requireAdmin, adminController.deleteUser);
+  app.post("/api/admin/users/:id/unarchive", authController.requireAuth, authController.requireAdmin, adminController.unarchiveUser);
   
   // Project management routes
   app.get("/api/admin/projects", authController.requireAuth, authController.requireAdmin, adminController.getAllProjects);
