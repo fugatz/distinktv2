@@ -104,9 +104,9 @@ export async function initDirectorProfile(req: Request, res: Response) {
 // Get a director's full questionnaire
 export async function getDirectorQuestionnaire(req: Request, res: Response) {
   try {
-    const directorId = parseInt(req.params.directorId);
-    if (isNaN(directorId)) {
-      return res.status(400).json({ message: "Invalid director ID" });
+    const directorUserId = parseInt(req.params.directorId);
+    if (isNaN(directorUserId)) {
+      return res.status(400).json({ message: "Invalid director user ID" });
     }
 
     // Set cache-control headers to prevent browser caching
@@ -115,7 +115,22 @@ export async function getDirectorQuestionnaire(req: Request, res: Response) {
     res.setHeader('Expires', '0');
     res.setHeader('Surrogate-Control', 'no-store');
 
-    const questionnaire = await storage.getCompleteQuestionnaireData(directorId);
+    // Get director profile ID from user ID
+    const directorProfile = await storage.getDirectorProfileByUserId(directorUserId);
+    if (!directorProfile) {
+      console.log(`No director profile found for user ID ${directorUserId}`);
+      return res.status(200).json({
+        questionnaire: null,
+        creativeStyle: null,
+        projectPreference: null,
+        workingStyle: null,
+        careerFocus: null,
+        openEndedResponses: null
+      });
+    }
+
+    console.log(`Found director profile ID ${directorProfile.id} for user ID ${directorUserId}`);
+    const questionnaire = await storage.getCompleteQuestionnaireData(directorProfile.id);
     return res.status(200).json(questionnaire);
   } catch (error) {
     console.error("Error fetching director questionnaire:", error);
