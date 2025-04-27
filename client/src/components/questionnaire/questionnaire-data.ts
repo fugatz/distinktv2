@@ -150,3 +150,15 @@ export const projectScaleOptions = [
   "Mix of project scales for variety",
   "Focused on concept quality regardless of budget"
 ];
+
+// Influence Aspects
+export const influenceAspectOptions = [
+  "Visual composition",
+  "Storytelling approach",
+  "Working with actors",
+  "Editing style",
+  "Use of music/sound",
+  "Production design",
+  "Technical innovation",
+  "Conceptual thinking"
+];
