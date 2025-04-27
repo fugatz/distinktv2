@@ -140,6 +140,34 @@ export default function DirectorQuestionnaire() {
     },
   });
   
+  // Complete questionnaire mutation
+  const completeMutation = useMutation({
+    mutationFn: async () => {
+      const res = await apiRequest(
+        "POST", 
+        `/api/directors/${directorId}/questionnaire/complete`,
+        {}
+      );
+      return res.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Questionnaire Completed!",
+        description: "Your director profile is now complete and your information will be used to match you with projects.",
+        variant: "default",
+      });
+      // Redirect to dashboard
+      setLocation("/director-dashboard");
+    },
+    onError: (error) => {
+      toast({
+        title: "Error",
+        description: error instanceof Error ? error.message : "Failed to complete questionnaire",
+        variant: "destructive",
+      });
+    },
+  });
+  
   // Calculate progress when data loads or sections complete
   useEffect(() => {
     if (questionnaireData) {
@@ -460,11 +488,11 @@ export default function DirectorQuestionnaire() {
             if (currentIndex < sections.length - 1) {
               setActiveTab(sections[currentIndex + 1]);
             } else if (progress === 100) {
-              // If all sections complete, go to dashboard
-              setLocation("/director-dashboard");
+              // If all sections are complete, mark the questionnaire as complete
+              completeMutation.mutate();
             }
           }}
-          disabled={skipMutation.isPending}
+          disabled={skipMutation.isPending || completeMutation.isPending}
         >
           {activeTab === "open-ended" && progress === 100 ? (
             <>
