@@ -347,10 +347,18 @@ const CreativeStyleForm = forwardRef<CreativeStyleFormRef, CreativeStyleFormProp
                       placeholder="Stanley Kubrick, Wes Anderson, Spike Jonze"
                       value={field.value.join(", ")}
                       onChange={(e) => {
+                        // Store the raw text value directly to allow typing with spaces
                         const value = e.target.value;
-                        field.onChange(
-                          value.split(",").map(item => item.trim()).filter(Boolean)
-                        );
+                        
+                        // Only split by commas when submitting
+                        if (value.includes(",")) {
+                          field.onChange(
+                            value.split(",").map(item => item.trim()).filter(Boolean)
+                          );
+                        } else {
+                          // When no commas, treat as a single name or a name being typed
+                          field.onChange(value ? [value] : []);
+                        }
                       }}
                     />
                   </FormControl>
