@@ -652,7 +652,7 @@ export async function calculateCompletionPercentage(req: Request, res: Response)
     const totalSections = 5; // Five sections in total
     
     if (questionnaireData.creativeStyle) completedSections++;
-    if (questionnaireData.projectPreference) completedSections++;
+    if (questionnaireData.projectPreference || questionnaireData.projectPreferences) completedSections++;
     if (questionnaireData.workingStyle) completedSections++;
     if (questionnaireData.careerFocus) completedSections++;
     if (questionnaireData.openEndedResponses) completedSections++;
@@ -670,10 +670,10 @@ export async function calculateCompletionPercentage(req: Request, res: Response)
       completionPercentage,
       completedSections: {
         creativeStyle: !!questionnaireData.creativeStyle,
-        projectPreference: !!questionnaireData.projectPreference,
+        projectPreferences: !!(questionnaireData.projectPreference || questionnaireData.projectPreferences),
         workingStyle: !!questionnaireData.workingStyle,
         careerFocus: !!questionnaireData.careerFocus,
-        openEndedResponses: !!questionnaireData.openEndedResponses
+        openEnded: !!questionnaireData.openEndedResponses
       }
     });
   } catch (error) {

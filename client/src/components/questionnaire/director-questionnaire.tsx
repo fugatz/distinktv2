@@ -175,7 +175,7 @@ export default function DirectorQuestionnaire() {
       const newCompletedSections = [];
       
       if (questionnaireData.creativeStyle) newCompletedSections.push("creative-style");
-      if (questionnaireData.projectPreferences) newCompletedSections.push("project-preferences");
+      if (questionnaireData.projectPreferences || questionnaireData.projectPreference) newCompletedSections.push("project-preferences");
       if (questionnaireData.workingStyle) newCompletedSections.push("working-style");
       if (questionnaireData.careerFocus) newCompletedSections.push("career-focus");
       if (questionnaireData.openEndedResponses) newCompletedSections.push("open-ended");
@@ -513,8 +513,9 @@ export default function DirectorQuestionnaire() {
                 if (currentIndex < sections.length - 1) {
                   // Move to the next section
                   setActiveTab(sections[currentIndex + 1]);
-                } else if (progress === 100) {
-                  // If this is the last section and all sections are complete, mark the questionnaire as complete
+                } else if (completedSections.length >= 4) {
+                  // If this is the last section and at least 4 other sections are complete,
+                  // mark the questionnaire as complete and show completion page
                   completeMutation.mutate();
                   
                   // Create and navigate to a completion page
@@ -524,7 +525,7 @@ export default function DirectorQuestionnaire() {
             }}
             disabled={skipMutation.isPending || completeMutation.isPending}
           >
-            {activeTab === "open-ended" && progress === 100 ? (
+            {activeTab === "open-ended" && completedSections.length >= 4 ? (
               <>
                 Finish <ArrowRight className="ml-2 h-4 w-4" />
               </>
