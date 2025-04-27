@@ -213,7 +213,7 @@ export async function getDirectorAgreementStatuses(req: Request, res: Response) 
     // For each director profile, get the user information
     const directorsWithDetails = await Promise.all(
       directorProfiles.map(async (profile) => {
-        const user = await storage.getUser(profile.userId);
+        const user = await storage.getUserById(profile.userId, true);
         
         if (!user) {
           return null;

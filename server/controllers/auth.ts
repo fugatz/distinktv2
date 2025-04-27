@@ -83,10 +83,18 @@ export async function login(req: Request, res: Response) {
     // Validate request data
     const { email, password } = loginSchema.parse(req.body);
     
-    // Find user by email
-    const user = await storage.getUserByEmail(email);
+    // Find user by email - we pass true to getUserByEmail to include archived users
+    const user = await storage.getUserByEmail(email, true);
     if (!user) {
       return res.status(401).json({ message: "Invalid email or password" });
+    }
+    
+    // Check if user is archived
+    if (user.status === "archived") {
+      return res.status(403).json({ 
+        message: "This account has been archived. Please contact support for assistance.",
+        archived: true
+      });
     }
     
     // Verify password
@@ -135,10 +143,10 @@ export async function getCurrentUser(req: Request, res: Response) {
       return res.status(401).json({ message: "Not authenticated" });
     }
     
-    const user = await storage.getUser(userId);
-    if (!user) {
+    const user = await storage.getUserById(userId);
+    if (!user || user.status === "archived") {
       req.session.destroy(() => {});
-      return res.status(401).json({ message: "User not found" });
+      return res.status(401).json({ message: user?.status === "archived" ? "Account archived" : "User not found" });
     }
     
     // Send back user without password
@@ -157,9 +165,17 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
     }
     
     // Set req.user based on session userId for compatibility with other middleware
-    const user = await storage.getUser(req.session.userId);
+    const user = await storage.getUserById(req.session.userId);
     if (!user) {
       return res.status(401).json({ message: "User not found" });
+    }
+    
+    // Check if user is archived
+    if (user.status === "archived") {
+      return res.status(403).json({ 
+        message: "This account has been archived. Please contact support for assistance.",
+        archived: true
+      });
     }
     
     // Attach the user to the request
@@ -181,9 +197,17 @@ export async function requireAdmin(req: Request, res: Response, next: NextFuncti
       return res.status(401).json({ message: "Authentication required" });
     }
     
-    const user = await storage.getUser(userId);
+    const user = await storage.getUserById(userId);
     if (!user) {
       return res.status(401).json({ message: "User not found" });
+    }
+    
+    // Check if user is archived
+    if (user.status === "archived") {
+      return res.status(403).json({ 
+        message: "This account has been archived. Please contact support for assistance.",
+        archived: true
+      });
     }
     
     // Set req.user for compatibility with other middleware
