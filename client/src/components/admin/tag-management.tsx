@@ -89,8 +89,8 @@ export default function TagManagement() {
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [selectedTag, setSelectedTag] = useState<Tag | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
-  const [categoryFilter, setCategoryFilter] = useState<string>("");
-  const [typeFilter, setTypeFilter] = useState<string>("");
+  const [categoryFilter, setCategoryFilter] = useState<string>("all-categories");
+  const [typeFilter, setTypeFilter] = useState<string>("all-types");
 
   // Fetch tags
   const { 
@@ -238,9 +238,9 @@ export default function TagManagement() {
   const filteredTags = tags ? tags.filter((tag: Tag) => {
     const matchesSearch = searchQuery === "" || 
       tag.name.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesCategory = categoryFilter === "" || 
+    const matchesCategory = categoryFilter === "all-categories" || categoryFilter === "" || 
       tag.category === categoryFilter;
-    const matchesType = typeFilter === "" || 
+    const matchesType = typeFilter === "all-types" || typeFilter === "" || 
       tag.type === typeFilter;
     
     return matchesSearch && matchesCategory && matchesType;
@@ -294,7 +294,7 @@ export default function TagManagement() {
               <SelectValue placeholder="All Categories" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="">All Categories</SelectItem>
+              <SelectItem value="all-categories">All Categories</SelectItem>
               {TAG_CATEGORIES.map((category) => (
                 <SelectItem key={category} value={category}>
                   {category}
@@ -308,7 +308,7 @@ export default function TagManagement() {
               <SelectValue placeholder="All Types" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="">All Types</SelectItem>
+              <SelectItem value="all-types">All Types</SelectItem>
               {TAG_TYPES.map((type) => (
                 <SelectItem key={type} value={type}>
                   {type === 'self' ? 'Self-assigned' : 'Curator'}
@@ -335,7 +335,7 @@ export default function TagManagement() {
             {filteredTags.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={5} className="text-center py-8 text-muted-foreground">
-                  {searchQuery || categoryFilter || typeFilter
+                  {searchQuery || (categoryFilter !== "all-categories") || (typeFilter !== "all-types")
                     ? "No tags match your filters"
                     : "No tags found"}
                 </TableCell>
