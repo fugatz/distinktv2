@@ -165,10 +165,15 @@ export async function saveCreativeStyle(req: Request, res: Response) {
     req.body.directorId = directorProfileId;
 
     // Validate request body against schema
+    console.log("Creative style submission body:", JSON.stringify(req.body, null, 2));
+    
     const validationResult = insertDirectorCreativeStyleSchema.safeParse(req.body);
     if (!validationResult.success) {
+      console.error("Creative style validation error:", validationResult.error.format());
       return res.status(400).json({ errors: validationResult.error.format() });
     }
+    
+    console.log("Validated creative style data:", JSON.stringify(validationResult.data, null, 2));
 
     // Check if entry already exists
     const existingStyle = await storage.getDirectorCreativeStyle(directorProfileId);
@@ -659,6 +664,8 @@ export async function calculateCompletionPercentage(req: Request, res: Response)
 // Helper function to create or update the main questionnaire record
 async function updateQuestionnaireRecord(directorId: number, data: any) {
   try {
+    console.log(`Updating questionnaire record for director ID ${directorId} with data:`, JSON.stringify(data, null, 2));
+    
     // First ensure the director profile exists
     const directorProfile = await storage.getDirectorProfile(directorId);
     
