@@ -1,13 +1,13 @@
 import { useState, useEffect, useRef } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { useParams, useLocation } from "wouter";
+import { useParams, useLocation, Link } from "wouter";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Progress } from "@/components/ui/progress";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { AlertCircle, AlertTriangle, CheckCircle2, ArrowRight, Loader2 } from "lucide-react";
+import { AlertCircle, AlertTriangle, CheckCircle, CheckCircle2, ArrowRight, Loader2 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useToast } from "@/hooks/use-toast";
 
@@ -359,22 +359,7 @@ export default function DirectorQuestionnaire() {
                 onComplete={() => handleSectionComplete("creative-style")}
               />
             </CardContent>
-            <CardFooter className="flex justify-end">
-              <Button 
-                variant="default" 
-                onClick={async () => {
-                  // Programmatically submit the form and advance if valid
-                  const isValid = await creativeStyleFormRef.current?.submitForm();
-                  if (isValid) {
-                    // Form submission handled by the form's onComplete callback
-                    // which calls handleSectionComplete("creative-style")
-                    console.log("Form submitted and advancing to next section");
-                  }
-                }}
-              >
-                Save and Continue <ArrowRight className="ml-2 h-4 w-4" />
-              </Button>
-            </CardFooter>
+            {/* Remove the card footer to prevent duplicate buttons */}
           </Card>
         </TabsContent>
         
@@ -394,21 +379,7 @@ export default function DirectorQuestionnaire() {
                 onComplete={() => handleSectionComplete("project-preferences")}
               />
             </CardContent>
-            <CardFooter className="flex justify-end">
-              <Button 
-                variant="default" 
-                onClick={async () => {
-                  // Programmatically submit the form and advance if valid
-                  const isValid = await projectPreferencesFormRef.current?.submitForm();
-                  if (isValid) {
-                    // Form submission handled by the form's onComplete callback
-                    console.log("Project preferences form submitted and advancing to next section");
-                  }
-                }}
-              >
-                Save and Continue <ArrowRight className="ml-2 h-4 w-4" />
-              </Button>
-            </CardFooter>
+            {/* Remove the card footer to prevent duplicate buttons */}
           </Card>
         </TabsContent>
         
@@ -464,38 +435,34 @@ export default function DirectorQuestionnaire() {
                 onComplete={() => handleSectionComplete("open-ended")}
               />
             </CardContent>
-            <CardFooter className="flex justify-between">
-              <div>
-                {progress === 100 && !completeMutation.isPending && (
-                  <Button 
-                    onClick={() => completeMutation.mutate()} 
-                    variant="default"
-                  >
-                    Complete Questionnaire
+            {/* Remove the card footer to prevent duplicate buttons */}
+          </Card>
+        </TabsContent>
+        
+        <TabsContent value="completion">
+          <Card>
+            <CardHeader>
+              <CardTitle>Profile Complete!</CardTitle>
+              <CardDescription>
+                Thank you for completing your director profile
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="flex flex-col items-center justify-center py-8 space-y-4">
+                <CheckCircle2 className="h-16 w-16 text-green-500" />
+                <div className="text-center space-y-2">
+                  <h3 className="text-xl font-bold">Your profile is now 100% complete</h3>
+                  <p className="text-gray-500">
+                    All your information has been saved to our database. You'll now have greater visibility to clients looking for directors with your skills and style.
+                  </p>
+                </div>
+                <div className="pt-4">
+                  <Button onClick={() => setLocation("/director-dashboard")}>
+                    Go to Dashboard <ArrowRight className="ml-2 h-4 w-4" />
                   </Button>
-                )}
-                
-                {completeMutation.isPending && (
-                  <Button disabled>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Completing...
-                  </Button>
-                )}
+                </div>
               </div>
-              
-              <Button 
-                variant="default" 
-                onClick={async () => {
-                  // Programmatically submit the form and advance if valid
-                  const isValid = await openEndedFormRef.current?.submitForm();
-                  if (isValid) {
-                    console.log("Open-ended form submitted successfully");
-                  }
-                }}
-              >
-                Save and Continue <ArrowRight className="ml-2 h-4 w-4" />
-              </Button>
-            </CardFooter>
+            </CardContent>
           </Card>
         </TabsContent>
       </Tabs>
@@ -516,14 +483,38 @@ export default function DirectorQuestionnaire() {
           Previous
         </Button>
         <Button 
-          onClick={() => {
+          onClick={async () => {
             const sections = ["creative-style", "project-preferences", "working-style", "career-focus", "open-ended"];
             const currentIndex = sections.indexOf(activeTab);
-            if (currentIndex < sections.length - 1) {
-              setActiveTab(sections[currentIndex + 1]);
-            } else if (progress === 100) {
-              // If all sections are complete, mark the questionnaire as complete
-              completeMutation.mutate();
+            
+            // First save the current form data
+            let isValid = false;
+            
+            if (activeTab === "creative-style" && creativeStyleFormRef.current) {
+              isValid = await creativeStyleFormRef.current.submitForm();
+            } else if (activeTab === "project-preferences" && projectPreferencesFormRef.current) {
+              isValid = await projectPreferencesFormRef.current.submitForm();
+            } else if (activeTab === "working-style") {
+              // Working style form doesn't have a ref, consider it always valid for progression
+              isValid = true; 
+            } else if (activeTab === "career-focus") {
+              // Career focus form doesn't have a ref, consider it always valid for progression
+              isValid = true;
+            } else if (activeTab === "open-ended" && openEndedFormRef.current) {
+              isValid = await openEndedFormRef.current.submitForm();
+            }
+            
+            if (isValid) {
+              if (currentIndex < sections.length - 1) {
+                // Move to the next section
+                setActiveTab(sections[currentIndex + 1]);
+              } else if (progress === 100) {
+                // If this is the last section and all sections are complete, mark the questionnaire as complete
+                completeMutation.mutate();
+                
+                // Create and navigate to a completion page
+                setActiveTab("completion");
+              }
             }
           }}
           disabled={skipMutation.isPending || completeMutation.isPending}
