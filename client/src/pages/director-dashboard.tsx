@@ -122,7 +122,7 @@ export default function DirectorDashboard() {
           <h1 className="text-3xl font-bold tracking-tight">Director Dashboard</h1>
           <Button 
             variant="outline" 
-            onClick={() => setLocation("/director-questionnaire")}
+            onClick={() => setLocation(questionnaireData?.questionnaire?.completedAt ? "/director-profile-edit" : "/director-questionnaire")}
           >
             {questionnaireData?.questionnaire?.completedAt ? (
               <>
@@ -177,7 +177,7 @@ export default function DirectorDashboard() {
                   <Button
                     variant="outline" 
                     size="sm"
-                    onClick={() => setLocation("/director-questionnaire")}
+                    onClick={() => setLocation("/director-profile-edit")}
                   >
                     <Edit className="h-4 w-4 mr-2" />
                     Edit Profile

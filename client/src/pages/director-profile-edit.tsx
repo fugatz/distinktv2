@@ -1,0 +1,729 @@
+import { useState, useEffect } from "react";
+import { useAuth } from "@/lib/auth";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { useLocation } from "wouter";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+import { queryClient, apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
+
+import PageContainer from "@/components/layout/page-container";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Switch } from "@/components/ui/switch";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Separator } from "@/components/ui/separator";
+import { Loader2, Save, ArrowLeft, Tag } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+
+// Define the form schema
+const directProfileSchema = z.object({
+  bio: z.string().optional(),
+  location: z.string().optional(),
+  website: z.string().url({ message: "Please enter a valid URL" }).optional().or(z.literal("")),
+  availableForWork: z.boolean().optional(),
+  experienceLevel: z.string().optional(),
+  reelUrl: z.string().url({ message: "Please enter a valid URL" }).optional().or(z.literal("")),
+  gender: z.string().optional(),
+  nationality: z.string().optional(),
+  territories: z.string().optional(),
+  dayRate: z.coerce.number().optional(),
+  instagramUrl: z.string().url({ message: "Please enter a valid URL" }).optional().or(z.literal("")),
+  snapchatUrl: z.string().url({ message: "Please enter a valid URL" }).optional().or(z.literal("")),
+  phoneNumber: z.string().optional(),
+  immigrationStatus: z.string().optional(),
+});
+
+type DirectorProfileFormValues = z.infer<typeof directProfileSchema>;
+
+export default function DirectorProfileEdit() {
+  const { user, isLoading: authLoading } = useAuth();
+  const [selectedTags, setSelectedTags] = useState<any[]>([]);
+  const [availableTags, setAvailableTags] = useState<any[]>([]);
+  const [activeTab, setActiveTab] = useState("basic");
+  const [_location, setLocation] = useLocation();
+  const { toast } = useToast();
+
+  // Fetch director profile data
+  const {
+    data: directorProfile,
+    isLoading: profileLoading,
+    error: profileError,
+  } = useQuery({
+    queryKey: ["/api/directors", user?.id, "profile"],
+    enabled: !!user && user.role === "director",
+  });
+
+  // Fetch tags data
+  const {
+    data: tagsData,
+    isLoading: tagsLoading,
+    error: tagsError,
+  } = useQuery({
+    queryKey: ["/api/directors", user?.id, "tags"],
+    enabled: !!user && user.role === "director",
+  });
+
+  // Fetch all available tags for selection
+  const {
+    data: allTags,
+    isLoading: allTagsLoading,
+  } = useQuery({
+    queryKey: ["/api/tags"],
+    enabled: !!user && user.role === "director",
+  });
+
+  // Set up form with default values from the director profile
+  const form = useForm<DirectorProfileFormValues>({
+    resolver: zodResolver(directProfileSchema),
+    defaultValues: {
+      bio: "",
+      location: "",
+      website: "",
+      availableForWork: true,
+      experienceLevel: "",
+      reelUrl: "",
+      gender: "",
+      nationality: "",
+      territories: "",
+      dayRate: undefined,
+      instagramUrl: "",
+      snapchatUrl: "",
+      phoneNumber: "",
+      immigrationStatus: "",
+    },
+  });
+
+  // Initialize form values when director profile data is loaded
+  useEffect(() => {
+    if (directorProfile) {
+      form.reset({
+        bio: directorProfile.bio || "",
+        location: directorProfile.location || "",
+        website: directorProfile.website || "",
+        availableForWork: directorProfile.availableForWork !== undefined ? directorProfile.availableForWork : true,
+        experienceLevel: directorProfile.experienceLevel || "",
+        reelUrl: directorProfile.reelUrl || "",
+        gender: directorProfile.gender || "",
+        nationality: directorProfile.nationality || "",
+        territories: directorProfile.territories || "",
+        dayRate: directorProfile.dayRate || undefined,
+        instagramUrl: directorProfile.instagramUrl || "",
+        snapchatUrl: directorProfile.snapchatUrl || "",
+        phoneNumber: directorProfile.phoneNumber || "",
+        immigrationStatus: directorProfile.immigrationStatus || "",
+      });
+    }
+  }, [directorProfile, form]);
+
+  // Initialize selected tags when tags data is loaded
+  useEffect(() => {
+    if (tagsData) {
+      setSelectedTags(tagsData);
+    }
+  }, [tagsData]);
+
+  // Update available tags when all tags are loaded
+  useEffect(() => {
+    if (allTags && tagsData) {
+      // Filter out tags that are already selected
+      const selectedTagIds = tagsData.map((tag: any) => tag.id);
+      const available = allTags.filter((tag: any) => !selectedTagIds.includes(tag.id));
+      setAvailableTags(available);
+    }
+  }, [allTags, tagsData]);
+
+  // Update profile mutation
+  const updateProfileMutation = useMutation({
+    mutationFn: async (data: DirectorProfileFormValues) => {
+      const res = await apiRequest(
+        "PATCH",
+        `/api/directors/${user?.id}`,
+        data
+      );
+      if (!res.ok) {
+        const errorData = await res.json();
+        throw new Error(errorData.message || "Failed to update profile");
+      }
+      return await res.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Profile Updated",
+        description: "Your profile has been successfully updated.",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/directors", user?.id, "profile"] });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Add tag mutation
+  const addTagMutation = useMutation({
+    mutationFn: async (tagId: number) => {
+      const res = await apiRequest(
+        "POST",
+        `/api/directors/${directorProfile.id}/tags`,
+        { tagId }
+      );
+      if (!res.ok) {
+        const errorData = await res.json();
+        throw new Error(errorData.message || "Failed to add tag");
+      }
+      return await res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/directors", user?.id, "tags"] });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Remove tag mutation
+  const removeTagMutation = useMutation({
+    mutationFn: async (tagId: number) => {
+      const res = await apiRequest(
+        "DELETE",
+        `/api/directors/${directorProfile.id}/tags/${tagId}`,
+        {}
+      );
+      if (!res.ok) {
+        const errorData = await res.json();
+        throw new Error(errorData.message || "Failed to remove tag");
+      }
+      return await res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/directors", user?.id, "tags"] });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Handle form submission
+  const onSubmit = (data: DirectorProfileFormValues) => {
+    updateProfileMutation.mutate(data);
+  };
+
+  // Handle adding a tag
+  const handleAddTag = (tagId: number) => {
+    addTagMutation.mutate(tagId);
+  };
+
+  // Handle removing a tag
+  const handleRemoveTag = (tagId: number) => {
+    removeTagMutation.mutate(tagId);
+  };
+
+  // Group tags by category for display
+  const groupTagsByCategory = (tags: any[]) => {
+    return tags.reduce((acc, tag) => {
+      if (!acc[tag.category]) {
+        acc[tag.category] = [];
+      }
+      acc[tag.category].push(tag);
+      return acc;
+    }, {} as Record<string, any[]>);
+  };
+
+  if (authLoading || profileLoading || !user) {
+    return (
+      <PageContainer>
+        <div className="flex justify-center items-center h-[60vh]">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        </div>
+      </PageContainer>
+    );
+  }
+
+  if (profileError) {
+    return (
+      <PageContainer>
+        <div className="flex flex-col items-center justify-center h-[60vh]">
+          <h1 className="text-2xl font-bold text-red-500">Error loading profile</h1>
+          <p className="text-muted-foreground">
+            {profileError instanceof Error ? profileError.message : "Unknown error occurred"}
+          </p>
+          <Button onClick={() => setLocation("/director-dashboard")} className="mt-4">
+            Return to Dashboard
+          </Button>
+        </div>
+      </PageContainer>
+    );
+  }
+
+  // Group the tags by category
+  const groupedSelectedTags = selectedTags ? groupTagsByCategory(selectedTags) : {};
+  const groupedAvailableTags = availableTags ? groupTagsByCategory(availableTags) : {};
+
+  return (
+    <PageContainer>
+      <div className="space-y-6 pb-8">
+        <div className="flex justify-between items-center">
+          <div className="flex items-center gap-2">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setLocation("/director-dashboard")}
+            >
+              <ArrowLeft className="h-5 w-5" />
+            </Button>
+            <h1 className="text-3xl font-bold tracking-tight">Edit Director Profile</h1>
+          </div>
+          <Button
+            type="submit"
+            onClick={form.handleSubmit(onSubmit)}
+            disabled={updateProfileMutation.isPending}
+          >
+            {updateProfileMutation.isPending ? (
+              <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+            ) : (
+              <Save className="h-4 w-4 mr-2" />
+            )}
+            Save Changes
+          </Button>
+        </div>
+
+        <Tabs value={activeTab} onValueChange={setActiveTab}>
+          <TabsList className="mb-6">
+            <TabsTrigger value="basic">Basic Information</TabsTrigger>
+            <TabsTrigger value="professional">Professional Details</TabsTrigger>
+            <TabsTrigger value="tags">Tags & Categories</TabsTrigger>
+          </TabsList>
+
+          <Form {...form}>
+            <TabsContent value="basic">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Basic Information</CardTitle>
+                  <CardDescription>
+                    Update your basic profile information.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  <FormField
+                    control={form.control}
+                    name="bio"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Biography</FormLabel>
+                        <FormControl>
+                          <Textarea
+                            placeholder="Tell clients about yourself, your style, and your approach to directing..."
+                            className="min-h-32"
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormDescription>
+                          A concise biography that highlights your unique directing style and approach.
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <FormField
+                      control={form.control}
+                      name="location"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Location</FormLabel>
+                          <FormControl>
+                            <Input placeholder="e.g. Los Angeles, CA" {...field} />
+                          </FormControl>
+                          <FormDescription>
+                            Your primary location or base of operations.
+                          </FormDescription>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={form.control}
+                      name="nationality"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Nationality</FormLabel>
+                          <FormControl>
+                            <Input placeholder="e.g. United States" {...field} />
+                          </FormControl>
+                          <FormDescription>
+                            Your country of origin.
+                          </FormDescription>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <FormField
+                      control={form.control}
+                      name="gender"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Gender</FormLabel>
+                          <Select
+                            onValueChange={field.onChange}
+                            defaultValue={field.value}
+                            value={field.value}
+                          >
+                            <FormControl>
+                              <SelectTrigger>
+                                <SelectValue placeholder="Select gender" />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              <SelectItem value="male">Male</SelectItem>
+                              <SelectItem value="female">Female</SelectItem>
+                              <SelectItem value="non-binary">Non-binary</SelectItem>
+                              <SelectItem value="prefer-not-to-say">Prefer not to say</SelectItem>
+                            </SelectContent>
+                          </Select>
+                          <FormDescription>
+                            Optional information for diversity tracking.
+                          </FormDescription>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={form.control}
+                      name="phoneNumber"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Phone Number</FormLabel>
+                          <FormControl>
+                            <Input placeholder="e.g. +1 (555) 123-4567" {...field} />
+                          </FormControl>
+                          <FormDescription>
+                            Your contact phone number.
+                          </FormDescription>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+
+                  <FormField
+                    control={form.control}
+                    name="territories"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Territories</FormLabel>
+                        <FormControl>
+                          <Input placeholder="e.g. North America, Europe" {...field} />
+                        </FormControl>
+                        <FormDescription>
+                          The territories you're able to work in.
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="immigrationStatus"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Immigration Status</FormLabel>
+                        <FormControl>
+                          <Input placeholder="e.g. US Citizen, EU Work Permit" {...field} />
+                        </FormControl>
+                        <FormDescription>
+                          Your work authorization status for international projects.
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            <TabsContent value="professional">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Professional Details</CardTitle>
+                  <CardDescription>
+                    Update your professional information and social media links.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <FormField
+                      control={form.control}
+                      name="website"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Website</FormLabel>
+                          <FormControl>
+                            <Input placeholder="https://yourwebsite.com" {...field} />
+                          </FormControl>
+                          <FormDescription>
+                            Your professional website or portfolio.
+                          </FormDescription>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={form.control}
+                      name="reelUrl"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Reel URL</FormLabel>
+                          <FormControl>
+                            <Input placeholder="https://vimeo.com/yourreel" {...field} />
+                          </FormControl>
+                          <FormDescription>
+                            Link to your director's reel.
+                          </FormDescription>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <FormField
+                      control={form.control}
+                      name="instagramUrl"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Instagram</FormLabel>
+                          <FormControl>
+                            <Input placeholder="https://instagram.com/username" {...field} />
+                          </FormControl>
+                          <FormDescription>
+                            Link to your Instagram profile.
+                          </FormDescription>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={form.control}
+                      name="snapchatUrl"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Snapchat</FormLabel>
+                          <FormControl>
+                            <Input placeholder="https://snapchat.com/add/username" {...field} />
+                          </FormControl>
+                          <FormDescription>
+                            Link to your Snapchat profile.
+                          </FormDescription>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <FormField
+                      control={form.control}
+                      name="experienceLevel"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Experience Level</FormLabel>
+                          <Select
+                            onValueChange={field.onChange}
+                            defaultValue={field.value}
+                            value={field.value}
+                          >
+                            <FormControl>
+                              <SelectTrigger>
+                                <SelectValue placeholder="Select experience level" />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              <SelectItem value="emerging">Emerging (1-3 years)</SelectItem>
+                              <SelectItem value="established">Established (4-10 years)</SelectItem>
+                              <SelectItem value="veteran">Veteran (10+ years)</SelectItem>
+                            </SelectContent>
+                          </Select>
+                          <FormDescription>
+                            Your level of professional directing experience.
+                          </FormDescription>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={form.control}
+                      name="dayRate"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Day Rate (USD)</FormLabel>
+                          <FormControl>
+                            <Input type="number" placeholder="e.g. 2500" {...field} />
+                          </FormControl>
+                          <FormDescription>
+                            Your standard day rate for directing (USD).
+                          </FormDescription>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+
+                  <FormField
+                    control={form.control}
+                    name="availableForWork"
+                    render={({ field }) => (
+                      <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+                        <div className="space-y-0.5">
+                          <FormLabel className="text-base">Available for Work</FormLabel>
+                          <FormDescription>
+                            Whether you're currently available for new directing opportunities.
+                          </FormDescription>
+                        </div>
+                        <FormControl>
+                          <Switch
+                            checked={field.value}
+                            onCheckedChange={field.onChange}
+                          />
+                        </FormControl>
+                      </FormItem>
+                    )}
+                  />
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            <TabsContent value="tags">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Tags & Categories</CardTitle>
+                  <CardDescription>
+                    Manage the tags that help clients find and match with you.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  {tagsLoading || allTagsLoading ? (
+                    <div className="flex justify-center py-10">
+                      <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                    </div>
+                  ) : tagsError ? (
+                    <div className="bg-red-50 text-red-500 rounded-md p-4">
+                      Error loading tags. Please try refreshing the page.
+                    </div>
+                  ) : (
+                    <div className="space-y-8">
+                      <div>
+                        <h3 className="font-medium mb-2 flex items-center">
+                          <Tag className="h-4 w-4 mr-2" />
+                          Your Current Tags
+                        </h3>
+                        <p className="text-sm text-muted-foreground mb-4">
+                          These tags are associated with your profile. Click on a tag to remove it.
+                        </p>
+                        
+                        <div className="space-y-6">
+                          {Object.entries(groupedSelectedTags).map(([category, tags]) => (
+                            <div key={category}>
+                              <h4 className="text-sm font-semibold mb-2 capitalize">{category}</h4>
+                              <div className="flex flex-wrap gap-2 mb-4">
+                                {tags.map((tag) => (
+                                  <Badge
+                                    key={tag.id}
+                                    variant="secondary"
+                                    className="cursor-pointer hover:bg-destructive hover:text-destructive-foreground transition-colors"
+                                    onClick={() => handleRemoveTag(tag.id)}
+                                  >
+                                    {tag.name}
+                                  </Badge>
+                                ))}
+                              </div>
+                              <Separator className="my-2" />
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                      
+                      <div>
+                        <h3 className="font-medium mb-2 flex items-center">
+                          <Tag className="h-4 w-4 mr-2" />
+                          Available Tags
+                        </h3>
+                        <p className="text-sm text-muted-foreground mb-4">
+                          Click on a tag to add it to your profile.
+                        </p>
+                        
+                        <div className="space-y-6">
+                          {Object.entries(groupedAvailableTags).map(([category, tags]) => (
+                            <div key={category}>
+                              <h4 className="text-sm font-semibold mb-2 capitalize">{category}</h4>
+                              <div className="flex flex-wrap gap-2 mb-4">
+                                {tags.map((tag) => (
+                                  <Badge
+                                    key={tag.id}
+                                    variant="outline"
+                                    className="cursor-pointer hover:bg-primary hover:text-primary-foreground transition-colors"
+                                    onClick={() => handleAddTag(tag.id)}
+                                  >
+                                    {tag.name}
+                                  </Badge>
+                                ))}
+                              </div>
+                              <Separator className="my-2" />
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </CardContent>
+                <CardFooter className="flex justify-between">
+                  <Button variant="outline" onClick={() => setActiveTab("professional")}>
+                    Previous
+                  </Button>
+                  <Button
+                    type="submit"
+                    onClick={form.handleSubmit(onSubmit)}
+                    disabled={updateProfileMutation.isPending}
+                  >
+                    {updateProfileMutation.isPending ? (
+                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                    ) : (
+                      <Save className="h-4 w-4 mr-2" />
+                    )}
+                    Save Changes
+                  </Button>
+                </CardFooter>
+              </Card>
+            </TabsContent>
+          </Form>
+        </Tabs>
+      </div>
+    </PageContainer>
+  );
+}

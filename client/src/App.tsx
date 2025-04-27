@@ -15,6 +15,7 @@ import DirectorDiscovery from "@/pages/director/discovery";
 import DirectorProfile from "@/pages/director/profile";
 import DirectorDashboard from "@/pages/director-dashboard";
 import DirectorQuestionnairePage from "@/pages/director-questionnaire-page";
+import DirectorProfileEdit from "@/pages/director-profile-edit";
 import Home from "@/pages/home";
 import HowItWorks from "@/pages/how-it-works";
 import Services from "./pages/services";
@@ -71,6 +72,7 @@ function Router() {
       
       {/* Director Routes - protected and director only */}
       <ProtectedRoute path="/director-questionnaire" component={DirectorQuestionnairePage} directorOnly={true} />
+      <ProtectedRoute path="/director-profile-edit" component={DirectorProfileEdit} directorOnly={true} />
       
       {/* User messaging */}
       <ProtectedRoute path="/messages" component={MessagesPage} />
