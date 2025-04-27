@@ -18,7 +18,7 @@ export const userRoles = ["director", "client", "admin"] as const;
 export type UserRole = typeof userRoles[number];
 
 // User status types
-export const userStatuses = ["active", "inactive", "suspended"] as const;
+export const userStatuses = ["active", "inactive", "suspended", "archived"] as const;
 export type UserStatus = typeof userStatuses[number];
 
 // User table
