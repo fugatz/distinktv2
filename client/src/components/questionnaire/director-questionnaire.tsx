@@ -340,6 +340,10 @@ export default function DirectorQuestionnaire() {
               <CheckCircle2 className="h-4 w-4 text-green-600 absolute -top-1 -right-1" />
             )}
           </TabsTrigger>
+          {/* Hidden tab for completion page */}
+          <TabsTrigger value="completion" className="hidden">
+            Completion
+          </TabsTrigger>
         </TabsList>
         
         {/* Tab content */}
@@ -467,67 +471,69 @@ export default function DirectorQuestionnaire() {
         </TabsContent>
       </Tabs>
       
-      {/* Navigation buttons */}
-      <div className="flex justify-between pt-4">
-        <Button 
-          variant="outline" 
-          onClick={() => {
-            const sections = ["creative-style", "project-preferences", "working-style", "career-focus", "open-ended"];
-            const currentIndex = sections.indexOf(activeTab);
-            if (currentIndex > 0) {
-              setActiveTab(sections[currentIndex - 1]);
-            }
-          }}
-          disabled={activeTab === "creative-style"}
-        >
-          Previous
-        </Button>
-        <Button 
-          onClick={async () => {
-            const sections = ["creative-style", "project-preferences", "working-style", "career-focus", "open-ended"];
-            const currentIndex = sections.indexOf(activeTab);
-            
-            // First save the current form data
-            let isValid = false;
-            
-            if (activeTab === "creative-style" && creativeStyleFormRef.current) {
-              isValid = await creativeStyleFormRef.current.submitForm();
-            } else if (activeTab === "project-preferences" && projectPreferencesFormRef.current) {
-              isValid = await projectPreferencesFormRef.current.submitForm();
-            } else if (activeTab === "working-style") {
-              // Working style form doesn't have a ref, consider it always valid for progression
-              isValid = true; 
-            } else if (activeTab === "career-focus") {
-              // Career focus form doesn't have a ref, consider it always valid for progression
-              isValid = true;
-            } else if (activeTab === "open-ended" && openEndedFormRef.current) {
-              isValid = await openEndedFormRef.current.submitForm();
-            }
-            
-            if (isValid) {
-              if (currentIndex < sections.length - 1) {
-                // Move to the next section
-                setActiveTab(sections[currentIndex + 1]);
-              } else if (progress === 100) {
-                // If this is the last section and all sections are complete, mark the questionnaire as complete
-                completeMutation.mutate();
-                
-                // Create and navigate to a completion page
-                setActiveTab("completion");
+      {/* Navigation buttons - only show when not on completion page */}
+      {activeTab !== "completion" && (
+        <div className="flex justify-between pt-4">
+          <Button 
+            variant="outline" 
+            onClick={() => {
+              const sections = ["creative-style", "project-preferences", "working-style", "career-focus", "open-ended"];
+              const currentIndex = sections.indexOf(activeTab);
+              if (currentIndex > 0) {
+                setActiveTab(sections[currentIndex - 1]);
               }
-            }
-          }}
-          disabled={skipMutation.isPending || completeMutation.isPending}
-        >
-          {activeTab === "open-ended" && progress === 100 ? (
-            <>
-              Finish <ArrowRight className="ml-2 h-4 w-4" />
-            </>
-          ) : (
-            "Next"
-          )}
-        </Button>
-      </div>
+            }}
+            disabled={activeTab === "creative-style"}
+          >
+            Previous
+          </Button>
+          <Button 
+            onClick={async () => {
+              const sections = ["creative-style", "project-preferences", "working-style", "career-focus", "open-ended"];
+              const currentIndex = sections.indexOf(activeTab);
+              
+              // First save the current form data
+              let isValid = false;
+              
+              if (activeTab === "creative-style" && creativeStyleFormRef.current) {
+                isValid = await creativeStyleFormRef.current.submitForm();
+              } else if (activeTab === "project-preferences" && projectPreferencesFormRef.current) {
+                isValid = await projectPreferencesFormRef.current.submitForm();
+              } else if (activeTab === "working-style") {
+                // Working style form doesn't have a ref, consider it always valid for progression
+                isValid = true; 
+              } else if (activeTab === "career-focus") {
+                // Career focus form doesn't have a ref, consider it always valid for progression
+                isValid = true;
+              } else if (activeTab === "open-ended" && openEndedFormRef.current) {
+                isValid = await openEndedFormRef.current.submitForm();
+              }
+              
+              if (isValid) {
+                if (currentIndex < sections.length - 1) {
+                  // Move to the next section
+                  setActiveTab(sections[currentIndex + 1]);
+                } else if (progress === 100) {
+                  // If this is the last section and all sections are complete, mark the questionnaire as complete
+                  completeMutation.mutate();
+                  
+                  // Create and navigate to a completion page
+                  setActiveTab("completion");
+                }
+              }
+            }}
+            disabled={skipMutation.isPending || completeMutation.isPending}
+          >
+            {activeTab === "open-ended" && progress === 100 ? (
+              <>
+                Finish <ArrowRight className="ml-2 h-4 w-4" />
+              </>
+            ) : (
+              "Next"
+            )}
+          </Button>
+        </div>
+      )}
     </div>
   );
 }
