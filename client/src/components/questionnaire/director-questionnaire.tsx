@@ -319,7 +319,7 @@ export default function DirectorQuestionnaire() {
               <CreativeStyleForm
                 ref={creativeStyleFormRef}
                 directorId={directorId}
-                initialData={questionnaireData?.creativeStyle}
+                initialData={questionnaireData?.creativeStyle || null}
                 onComplete={() => handleSectionComplete("creative-style")}
               />
             </CardContent>
@@ -353,7 +353,7 @@ export default function DirectorQuestionnaire() {
             <CardContent>
               <ProjectPreferencesForm
                 directorId={directorId}
-                initialData={questionnaireData?.projectPreferences}
+                initialData={questionnaireData?.projectPreference || null}
                 onComplete={() => handleSectionComplete("project-preferences")}
               />
             </CardContent>
@@ -371,7 +371,7 @@ export default function DirectorQuestionnaire() {
             <CardContent>
               <WorkingStyleForm
                 directorId={directorId}
-                initialData={questionnaireData?.workingStyle}
+                initialData={questionnaireData?.workingStyle || null}
                 onComplete={() => handleSectionComplete("working-style")}
               />
             </CardContent>
@@ -389,7 +389,7 @@ export default function DirectorQuestionnaire() {
             <CardContent>
               <CareerFocusForm
                 directorId={directorId}
-                initialData={questionnaireData?.careerFocus}
+                initialData={questionnaireData?.careerFocus || null}
                 onComplete={() => handleSectionComplete("career-focus")}
               />
             </CardContent>
@@ -407,7 +407,7 @@ export default function DirectorQuestionnaire() {
             <CardContent>
               <OpenEndedForm
                 directorId={directorId}
-                initialData={questionnaireData?.openEndedResponses}
+                initialData={questionnaireData?.openEndedResponses || null}
                 onComplete={() => handleSectionComplete("open-ended")}
               />
             </CardContent>
