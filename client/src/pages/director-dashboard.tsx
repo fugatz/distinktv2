@@ -49,6 +49,15 @@ export default function DirectorDashboard() {
     enabled: !!user && user.role === "director",
   });
   
+  // Fetch director questionnaire completion status
+  const { 
+    data: questionnaireData,
+    isLoading: questionnaireLoading,
+  } = useQuery({
+    queryKey: ["/api/directors", user?.id, "questionnaire"],
+    enabled: !!user && user.role === "director",
+  });
+  
   useEffect(() => {
     if (user && user.role !== "director") {
       toast({
@@ -115,32 +124,69 @@ export default function DirectorDashboard() {
             variant="outline" 
             onClick={() => setLocation("/director-questionnaire")}
           >
-            Complete Profile Questionnaire
+            {questionnaireData?.questionnaire?.completedAt ? (
+              <>
+                <Edit className="h-4 w-4 mr-2" />
+                Edit Profile
+              </>
+            ) : (
+              "Complete Profile Questionnaire"
+            )}
           </Button>
         </div>
         
-        <Card className="bg-muted/50 border-dashed">
-          <CardContent className="pt-6">
-            <div className="flex items-center gap-4">
-              <div className="bg-primary/10 p-3 rounded-full">
-                <FileText className="h-6 w-6 text-primary" />
+        {(!questionnaireData?.questionnaire?.completedAt) && (
+          <Card className="bg-muted/50 border-dashed">
+            <CardContent className="pt-6">
+              <div className="flex items-center gap-4">
+                <div className="bg-primary/10 p-3 rounded-full">
+                  <FileText className="h-6 w-6 text-primary" />
+                </div>
+                <div className="flex-1">
+                  <h3 className="font-medium">Complete Your Director Profile</h3>
+                  <p className="text-sm text-muted-foreground">
+                    Fill out your profile questionnaire to help us match you with the right projects. Directors with complete profiles are more likely to be shortlisted.
+                  </p>
+                </div>
+                <Button
+                  variant="default" 
+                  size="sm"
+                  onClick={() => setLocation("/director-questionnaire")}
+                >
+                  Complete Profile
+                </Button>
               </div>
-              <div className="flex-1">
-                <h3 className="font-medium">Complete Your Director Profile</h3>
-                <p className="text-sm text-muted-foreground">
-                  Fill out your profile questionnaire to help us match you with the right projects. Directors with complete profiles are more likely to be shortlisted.
-                </p>
+            </CardContent>
+          </Card>
+        )}
+        
+        {questionnaireData?.questionnaire?.completedAt && (
+          <Card className="bg-green-50 border-green-200">
+            <CardContent className="pt-6">
+              <div className="flex items-center gap-4">
+                <div className="bg-green-100 p-3 rounded-full">
+                  <CheckCircle className="h-6 w-6 text-green-600" />
+                </div>
+                <div className="flex-1">
+                  <h3 className="font-medium">Director Profile Complete</h3>
+                  <p className="text-sm text-muted-foreground">
+                    Your profile is complete and ready for matching. You can edit your profile at any time.
+                  </p>
+                </div>
+                <div className="flex gap-2">
+                  <Button
+                    variant="outline" 
+                    size="sm"
+                    onClick={() => setLocation("/director-questionnaire")}
+                  >
+                    <Edit className="h-4 w-4 mr-2" />
+                    Edit Profile
+                  </Button>
+                </div>
               </div>
-              <Button
-                variant="default" 
-                size="sm"
-                onClick={() => setLocation("/director-questionnaire")}
-              >
-                Complete Profile
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
+            </CardContent>
+          </Card>
+        )}
         
         <Tabs defaultValue="projects" value={activeTab} onValueChange={setActiveTab}>
           <TabsList className="mb-6">
