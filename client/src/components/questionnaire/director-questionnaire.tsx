@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useParams, useLocation } from "wouter";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -12,7 +12,7 @@ import { useAuth } from "@/lib/auth";
 import { useToast } from "@/hooks/use-toast";
 
 // Import all questionnaire forms
-import CreativeStyleForm from "./creative-style-form";
+import CreativeStyleForm, { CreativeStyleFormRef } from "./creative-style-form";
 import ProjectPreferencesForm from "./project-preferences-form";
 import WorkingStyleForm from "./working-style-form";
 import CareerFocusForm from "./career-focus-form";
@@ -33,6 +33,9 @@ export default function DirectorQuestionnaire() {
   // State to track completion
   const [completedSections, setCompletedSections] = useState<string[]>([]);
   const [progress, setProgress] = useState(0);
+  
+  // Form refs for programmatic submission
+  const creativeStyleFormRef = useRef<CreativeStyleFormRef>(null);
   
   // Initialize director profile if needed
   const { mutateAsync: initProfile, isPending: isInitializing } = useMutation({
@@ -314,11 +317,28 @@ export default function DirectorQuestionnaire() {
             </CardHeader>
             <CardContent>
               <CreativeStyleForm
+                ref={creativeStyleFormRef}
                 directorId={directorId}
                 initialData={questionnaireData?.creativeStyle}
                 onComplete={() => handleSectionComplete("creative-style")}
               />
             </CardContent>
+            <CardFooter className="flex justify-end">
+              <Button 
+                variant="default" 
+                onClick={async () => {
+                  // Programmatically submit the form and advance if valid
+                  const isValid = await creativeStyleFormRef.current?.submitForm();
+                  if (isValid) {
+                    // Form submission handled by the form's onComplete callback
+                    // which calls handleSectionComplete("creative-style")
+                    console.log("Form submitted and advancing to next section");
+                  }
+                }}
+              >
+                Save and Continue <ArrowRight className="ml-2 h-4 w-4" />
+              </Button>
+            </CardFooter>
           </Card>
         </TabsContent>
         
