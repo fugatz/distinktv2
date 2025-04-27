@@ -301,12 +301,7 @@ const ProjectPreferencesForm = forwardRef<ProjectPreferencesFormRef, ProjectPref
             />
           </div>
 
-          <div className="flex justify-end">
-            <Button type="submit" disabled={mutation.isPending}>
-              {mutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Save
-            </Button>
-          </div>
+          {/* Removed Save button - using parent component navigation */}
         </form>
       </Form>
     );

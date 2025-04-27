@@ -260,12 +260,7 @@ const OpenEndedForm = forwardRef<OpenEndedFormRef, OpenEndedFormProps>(
             />
           </div>
 
-          <div className="flex justify-end space-x-4">
-            <Button type="submit" disabled={mutation.isPending}>
-              {mutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Save and Continue
-            </Button>
-          </div>
+          {/* Removed Save and Continue button - using parent component navigation */}
         </form>
       </Form>
     );
