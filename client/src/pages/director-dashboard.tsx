@@ -157,7 +157,17 @@ export default function DirectorDashboard() {
               <div className="bg-destructive/10 rounded-lg p-4 text-destructive">
                 Error loading projects. Please try again later.
               </div>
-            ) : projects && projects.length > 0 ? (
+            ) : !projects || projects.length === 0 ? (
+              <div className="flex flex-col items-center justify-center py-10 px-4 border border-dashed rounded-lg bg-muted/20">
+                <div className="flex h-20 w-20 items-center justify-center rounded-full bg-muted">
+                  <FileText className="h-10 w-10 text-muted-foreground" />
+                </div>
+                <h3 className="mt-4 text-lg font-semibold">No Projects Yet</h3>
+                <p className="mt-2 text-center text-muted-foreground max-w-md">
+                  You don't have any projects assigned to you yet. When you're added to a project shortlist, it will appear here.
+                </p>
+              </div>
+            ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {projects.map((project) => (
                   <Card key={project.shortlist.id} className="overflow-hidden transition-all hover:shadow-md">
@@ -245,13 +255,6 @@ export default function DirectorDashboard() {
                     </CardFooter>
                   </Card>
                 ))}
-              </div>
-            ) : (
-              <div className="bg-muted rounded-lg p-8 text-center">
-                <h3 className="font-medium text-lg mb-2">No Projects Yet</h3>
-                <p className="text-muted-foreground mb-6">
-                  You haven't been shortlisted for any projects yet. We'll notify you when you're selected for a project.
-                </p>
               </div>
             )}
           </TabsContent>
