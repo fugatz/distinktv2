@@ -165,22 +165,49 @@ export async function saveCreativeStyle(req: Request, res: Response) {
 // Save or update project preferences section
 export async function saveProjectPreferences(req: Request, res: Response) {
   try {
-    const directorId = parseInt(req.params.directorId);
-    if (isNaN(directorId)) {
-      return res.status(400).json({ message: "Invalid director ID" });
+    const directorUserId = parseInt(req.params.directorId);
+    if (isNaN(directorUserId)) {
+      return res.status(400).json({ message: "Invalid director user ID" });
     }
-    
+
     // First ensure the director profile exists
+    let directorProfileId;
     try {
-      const profileReq = { params: { directorId: directorId.toString() } } as unknown as Request;
+      const profileReq = { params: { directorId: directorUserId.toString() } } as unknown as Request;
       const profileRes = {
-        status: () => ({ json: () => ({}) })
+        status: () => ({ 
+          json: (data: any) => {
+            // Capture the director profile ID from the response
+            if (data && data.profile && data.profile.id) {
+              directorProfileId = data.profile.id;
+            } else if (data && data.directorId) {
+              directorProfileId = data.directorId;
+            }
+          } 
+        })
       } as unknown as Response;
       
       await initDirectorProfile(profileReq, profileRes);
+      
+      // If no profile was found or created, get it directly
+      if (!directorProfileId) {
+        const profile = await storage.getDirectorProfileByUserId(directorUserId);
+        if (profile) {
+          directorProfileId = profile.id;
+        } else {
+          throw new Error("Failed to get director profile ID");
+        }
+      }
     } catch (profileError) {
-      console.warn("Profile init warning (continuing):", profileError);
+      console.error("Profile init error:", profileError);
+      return res.status(500).json({ 
+        message: "Failed to initialize or retrieve director profile", 
+        error: profileError instanceof Error ? profileError.message : String(profileError)
+      });
     }
+
+    // Update the directorId in the request body to use the profile ID, not user ID
+    req.body.directorId = directorProfileId;
 
     // Validate request body against schema
     const validationResult = insertDirectorProjectPreferenceSchema.safeParse(req.body);
@@ -189,7 +216,7 @@ export async function saveProjectPreferences(req: Request, res: Response) {
     }
 
     // Check if entry already exists
-    const existingPrefs = await storage.getDirectorProjectPreference(directorId);
+    const existingPrefs = await storage.getDirectorProjectPreference(directorProfileId);
     
     let result;
     if (existingPrefs) {
@@ -201,9 +228,13 @@ export async function saveProjectPreferences(req: Request, res: Response) {
     }
 
     // Update the questionnaire record to link to this section
-    await updateQuestionnaireRecord(directorId, { projectPreferenceId: result.id });
+    await updateQuestionnaireRecord(directorProfileId, { projectPreferenceId: result.id });
 
-    return res.status(200).json(result);
+    return res.status(200).json({
+      ...result,
+      success: true,
+      message: "Project preferences saved successfully"
+    });
   } catch (error) {
     console.error("Error saving project preferences:", error);
     return res.status(500).json({ 
@@ -216,22 +247,49 @@ export async function saveProjectPreferences(req: Request, res: Response) {
 // Save or update working style section
 export async function saveWorkingStyle(req: Request, res: Response) {
   try {
-    const directorId = parseInt(req.params.directorId);
-    if (isNaN(directorId)) {
-      return res.status(400).json({ message: "Invalid director ID" });
+    const directorUserId = parseInt(req.params.directorId);
+    if (isNaN(directorUserId)) {
+      return res.status(400).json({ message: "Invalid director user ID" });
     }
-    
+
     // First ensure the director profile exists
+    let directorProfileId;
     try {
-      const profileReq = { params: { directorId: directorId.toString() } } as unknown as Request;
+      const profileReq = { params: { directorId: directorUserId.toString() } } as unknown as Request;
       const profileRes = {
-        status: () => ({ json: () => ({}) })
+        status: () => ({ 
+          json: (data: any) => {
+            // Capture the director profile ID from the response
+            if (data && data.profile && data.profile.id) {
+              directorProfileId = data.profile.id;
+            } else if (data && data.directorId) {
+              directorProfileId = data.directorId;
+            }
+          } 
+        })
       } as unknown as Response;
       
       await initDirectorProfile(profileReq, profileRes);
+      
+      // If no profile was found or created, get it directly
+      if (!directorProfileId) {
+        const profile = await storage.getDirectorProfileByUserId(directorUserId);
+        if (profile) {
+          directorProfileId = profile.id;
+        } else {
+          throw new Error("Failed to get director profile ID");
+        }
+      }
     } catch (profileError) {
-      console.warn("Profile init warning (continuing):", profileError);
+      console.error("Profile init error:", profileError);
+      return res.status(500).json({ 
+        message: "Failed to initialize or retrieve director profile", 
+        error: profileError instanceof Error ? profileError.message : String(profileError)
+      });
     }
+
+    // Update the directorId in the request body to use the profile ID, not user ID
+    req.body.directorId = directorProfileId;
 
     // Validate request body against schema
     const validationResult = insertDirectorWorkingStyleSchema.safeParse(req.body);
@@ -240,7 +298,7 @@ export async function saveWorkingStyle(req: Request, res: Response) {
     }
 
     // Check if entry already exists
-    const existingStyle = await storage.getDirectorWorkingStyle(directorId);
+    const existingStyle = await storage.getDirectorWorkingStyle(directorProfileId);
     
     let result;
     if (existingStyle) {
@@ -252,9 +310,13 @@ export async function saveWorkingStyle(req: Request, res: Response) {
     }
 
     // Update the questionnaire record to link to this section
-    await updateQuestionnaireRecord(directorId, { workingStyleId: result.id });
+    await updateQuestionnaireRecord(directorProfileId, { workingStyleId: result.id });
 
-    return res.status(200).json(result);
+    return res.status(200).json({
+      ...result,
+      success: true,
+      message: "Working style saved successfully"
+    });
   } catch (error) {
     console.error("Error saving working style:", error);
     return res.status(500).json({ 
@@ -267,22 +329,49 @@ export async function saveWorkingStyle(req: Request, res: Response) {
 // Save or update career focus section
 export async function saveCareerFocus(req: Request, res: Response) {
   try {
-    const directorId = parseInt(req.params.directorId);
-    if (isNaN(directorId)) {
-      return res.status(400).json({ message: "Invalid director ID" });
+    const directorUserId = parseInt(req.params.directorId);
+    if (isNaN(directorUserId)) {
+      return res.status(400).json({ message: "Invalid director user ID" });
     }
-    
+
     // First ensure the director profile exists
+    let directorProfileId;
     try {
-      const profileReq = { params: { directorId: directorId.toString() } } as unknown as Request;
+      const profileReq = { params: { directorId: directorUserId.toString() } } as unknown as Request;
       const profileRes = {
-        status: () => ({ json: () => ({}) })
+        status: () => ({ 
+          json: (data: any) => {
+            // Capture the director profile ID from the response
+            if (data && data.profile && data.profile.id) {
+              directorProfileId = data.profile.id;
+            } else if (data && data.directorId) {
+              directorProfileId = data.directorId;
+            }
+          } 
+        })
       } as unknown as Response;
       
       await initDirectorProfile(profileReq, profileRes);
+      
+      // If no profile was found or created, get it directly
+      if (!directorProfileId) {
+        const profile = await storage.getDirectorProfileByUserId(directorUserId);
+        if (profile) {
+          directorProfileId = profile.id;
+        } else {
+          throw new Error("Failed to get director profile ID");
+        }
+      }
     } catch (profileError) {
-      console.warn("Profile init warning (continuing):", profileError);
+      console.error("Profile init error:", profileError);
+      return res.status(500).json({ 
+        message: "Failed to initialize or retrieve director profile", 
+        error: profileError instanceof Error ? profileError.message : String(profileError)
+      });
     }
+
+    // Update the directorId in the request body to use the profile ID, not user ID
+    req.body.directorId = directorProfileId;
 
     // Validate request body against schema
     const validationResult = insertDirectorCareerFocusSchema.safeParse(req.body);
@@ -291,7 +380,7 @@ export async function saveCareerFocus(req: Request, res: Response) {
     }
 
     // Check if entry already exists
-    const existingFocus = await storage.getDirectorCareerFocus(directorId);
+    const existingFocus = await storage.getDirectorCareerFocus(directorProfileId);
     
     let result;
     if (existingFocus) {
@@ -303,9 +392,13 @@ export async function saveCareerFocus(req: Request, res: Response) {
     }
 
     // Update the questionnaire record to link to this section
-    await updateQuestionnaireRecord(directorId, { careerFocusId: result.id });
+    await updateQuestionnaireRecord(directorProfileId, { careerFocusId: result.id });
 
-    return res.status(200).json(result);
+    return res.status(200).json({
+      ...result,
+      success: true,
+      message: "Career focus saved successfully"
+    });
   } catch (error) {
     console.error("Error saving career focus:", error);
     return res.status(500).json({ 
@@ -318,22 +411,49 @@ export async function saveCareerFocus(req: Request, res: Response) {
 // Save or update open-ended responses section
 export async function saveOpenEndedResponses(req: Request, res: Response) {
   try {
-    const directorId = parseInt(req.params.directorId);
-    if (isNaN(directorId)) {
-      return res.status(400).json({ message: "Invalid director ID" });
+    const directorUserId = parseInt(req.params.directorId);
+    if (isNaN(directorUserId)) {
+      return res.status(400).json({ message: "Invalid director user ID" });
     }
-    
+
     // First ensure the director profile exists
+    let directorProfileId;
     try {
-      const profileReq = { params: { directorId: directorId.toString() } } as unknown as Request;
+      const profileReq = { params: { directorId: directorUserId.toString() } } as unknown as Request;
       const profileRes = {
-        status: () => ({ json: () => ({}) })
+        status: () => ({ 
+          json: (data: any) => {
+            // Capture the director profile ID from the response
+            if (data && data.profile && data.profile.id) {
+              directorProfileId = data.profile.id;
+            } else if (data && data.directorId) {
+              directorProfileId = data.directorId;
+            }
+          } 
+        })
       } as unknown as Response;
       
       await initDirectorProfile(profileReq, profileRes);
+      
+      // If no profile was found or created, get it directly
+      if (!directorProfileId) {
+        const profile = await storage.getDirectorProfileByUserId(directorUserId);
+        if (profile) {
+          directorProfileId = profile.id;
+        } else {
+          throw new Error("Failed to get director profile ID");
+        }
+      }
     } catch (profileError) {
-      console.warn("Profile init warning (continuing):", profileError);
+      console.error("Profile init error:", profileError);
+      return res.status(500).json({ 
+        message: "Failed to initialize or retrieve director profile", 
+        error: profileError instanceof Error ? profileError.message : String(profileError)
+      });
     }
+
+    // Update the directorId in the request body to use the profile ID, not user ID
+    req.body.directorId = directorProfileId;
 
     // Validate request body against schema
     const validationResult = insertDirectorOpenEndedResponseSchema.safeParse(req.body);
@@ -342,7 +462,7 @@ export async function saveOpenEndedResponses(req: Request, res: Response) {
     }
 
     // Check if entry already exists
-    const existingResponses = await storage.getDirectorOpenEndedResponses(directorId);
+    const existingResponses = await storage.getDirectorOpenEndedResponses(directorProfileId);
     
     let result;
     if (existingResponses) {
@@ -354,9 +474,13 @@ export async function saveOpenEndedResponses(req: Request, res: Response) {
     }
 
     // Update the questionnaire record to link to this section
-    await updateQuestionnaireRecord(directorId, { openEndedResponseId: result.id });
+    await updateQuestionnaireRecord(directorProfileId, { openEndedResponseId: result.id });
 
-    return res.status(200).json(result);
+    return res.status(200).json({
+      ...result,
+      success: true,
+      message: "Open-ended responses saved successfully"
+    });
   } catch (error) {
     console.error("Error saving open-ended responses:", error);
     return res.status(500).json({ 
@@ -369,13 +493,30 @@ export async function saveOpenEndedResponses(req: Request, res: Response) {
 // Mark questionnaire as complete
 export async function completeQuestionnaire(req: Request, res: Response) {
   try {
-    const directorId = parseInt(req.params.directorId);
-    if (isNaN(directorId)) {
-      return res.status(400).json({ message: "Invalid director ID" });
+    const directorUserId = parseInt(req.params.directorId);
+    if (isNaN(directorUserId)) {
+      return res.status(400).json({ message: "Invalid director user ID" });
+    }
+
+    // Get the director profile ID first
+    let directorProfileId;
+    try {
+      const profile = await storage.getDirectorProfileByUserId(directorUserId);
+      if (profile) {
+        directorProfileId = profile.id;
+      } else {
+        return res.status(404).json({ message: "Director profile not found. Please complete your profile first." });
+      }
+    } catch (profileError) {
+      console.error("Profile lookup error:", profileError);
+      return res.status(500).json({ 
+        message: "Failed to retrieve director profile", 
+        error: profileError instanceof Error ? profileError.message : String(profileError)
+      });
     }
 
     // Get the current questionnaire
-    const questionnaire = await storage.getDirectorQuestionnaire(directorId);
+    const questionnaire = await storage.getDirectorQuestionnaire(directorProfileId);
     if (!questionnaire) {
       return res.status(404).json({ message: "Questionnaire not found" });
     }
@@ -404,7 +545,11 @@ export async function completeQuestionnaire(req: Request, res: Response) {
       completionPercentage: 100
     });
 
-    return res.status(200).json(updatedQuestionnaire);
+    return res.status(200).json({
+      ...updatedQuestionnaire,
+      success: true,
+      message: "Questionnaire marked as complete"
+    });
   } catch (error) {
     console.error("Error completing questionnaire:", error);
     return res.status(500).json({ message: "Failed to complete questionnaire" });
@@ -414,13 +559,30 @@ export async function completeQuestionnaire(req: Request, res: Response) {
 // Calculate completion percentage
 export async function calculateCompletionPercentage(req: Request, res: Response) {
   try {
-    const directorId = parseInt(req.params.directorId);
-    if (isNaN(directorId)) {
-      return res.status(400).json({ message: "Invalid director ID" });
+    const directorUserId = parseInt(req.params.directorId);
+    if (isNaN(directorUserId)) {
+      return res.status(400).json({ message: "Invalid director user ID" });
+    }
+
+    // Get the director profile ID first
+    let directorProfileId;
+    try {
+      const profile = await storage.getDirectorProfileByUserId(directorUserId);
+      if (profile) {
+        directorProfileId = profile.id;
+      } else {
+        return res.status(404).json({ message: "Director profile not found. Please complete your profile first." });
+      }
+    } catch (profileError) {
+      console.error("Profile lookup error:", profileError);
+      return res.status(500).json({ 
+        message: "Failed to retrieve director profile", 
+        error: profileError instanceof Error ? profileError.message : String(profileError)
+      });
     }
 
     // Get the full questionnaire data
-    const questionnaireData = await storage.getCompleteQuestionnaireData(directorId);
+    const questionnaireData = await storage.getCompleteQuestionnaireData(directorProfileId);
     
     // Calculate percentage based on completed sections
     let completedSections = 0;
