@@ -1,0 +1,125 @@
+# PRIVACY POLICY FOR [YOUR COMPANY NAME]
+
+## 1. Personal Data We Collect
+
+We collect personal data relating to you ("Personal Data") as follows:
+
+### Personal Data You Provide:
+- **Account Information**: When you create an account, we collect information including your name, contact information, account credentials, payment information, and transaction history.
+- **Profile Content**: For directors, we collect responses to our questionnaire, self-assigned tags, portfolio materials, and work examples. For brands and agencies, we collect project briefs, requirements, and preferences.
+- **Communication Information**: If you communicate with us via email or social media, we may collect your name, contact information, and message contents.
+- **Other Information**: We collect other information you provide, such as when you participate in events or surveys.
+
+### Personal Data We Receive from Your Use of the Services:
+- **Log Data**: Information your browser or device automatically sends when using our services, including IP address, browser type, date and time of requests.
+- **Usage Data**: Information about how you use our services, including features used, actions taken, and time spent.
+- **Device Information**: Information about the device you use to access our services, such as operating system and browser type.
+- **Location Information**: General location data based on IP address to secure your account and improve service.
+- **Cookies and Similar Technologies**: Used to operate and administer our services and improve your experience.
+
+## 2. How We Use Personal Data
+
+We may use Personal Data for the following purposes:
+- To provide, analyze, and maintain our services, including matching directors with appropriate projects
+- To improve and develop our services and matching algorithms
+- To communicate with you about our services and potential opportunities
+- To prevent fraud, illegal activity, or misuses of our services
+- To comply with legal obligations and protect the rights, privacy, safety, or property of users, our company, or third parties
+
+**AI Training and Data Processing**: By using our service, you acknowledge and consent that the information you provide, including profile data, questionnaire responses, and portfolio information, may be used to train, improve, and develop our artificial intelligence matching systems. This allows us to continually enhance the quality and accuracy of matches between directors and brands.
+
+**Incorporation of Third-Party Information**: To improve our matching service and provide comprehensive profiles, we may:
+- Collect publicly available information about directors from legitimate sources such as industry publications, news articles, interviews, and awards databases
+- Combine this third-party information with data you provide directly to create more accurate and complete profiles
+- Process and analyze this combined information using our AI systems
+- Retain this enriched data according to our retention policies
+- Allow you to review and request corrections to third-party information associated with your profile
+
+We may also aggregate or de-identify Personal Data so that it no longer identifies you and use this information to analyze service usage, improve features, and conduct research.
+
+## 3. Disclosure of Personal Data
+
+We may disclose your Personal Data in the following circumstances:
+
+- **Vendors and Service Providers**: To assist us in meeting business operations needs and performing services and functions.
+- **Business Transfers**: If we are involved in a merger, acquisition, or sale of assets, your Personal Data may be transferred as part of that transaction.
+- **Government Authorities or Other Third Parties**: To comply with legal obligations or protect rights and safety.
+- **Affiliates**: We may disclose Personal Data to our affiliated companies.
+- **Business Account Administrators**: If you use our service through a business account, administrators may access and control your account information.
+- **Other Users**: Certain information is shared between matched directors and brands/agencies to facilitate the matching process.
+
+## 4. Retention
+
+We'll retain your Personal Data only as long as necessary to provide our services, or for other legitimate business purposes such as resolving disputes, security reasons, or complying with legal obligations. How long we retain Personal Data depends on factors such as:
+- Our purpose for processing the data
+- The amount, nature, and sensitivity of the information
+- Potential risk of harm from unauthorized use or disclosure
+- Legal requirements
+
+**For Directors Who Leave Our Service**: If you are a director who has completed projects through our service and later decide to leave, we will:
+- Archive your profile so it is no longer visible or marketed for new work
+- Retain information related to completed projects indefinitely for contractual, legal, accounting, administrative, and historical business purposes
+- Maintain comprehensive records of past collaborations, creative works, and professional relationships to preserve our company's institutional knowledge
+- Consider requests for deletion of specific information on a case-by-case basis, balancing your privacy interests against our legitimate business needs, legal obligations, and technical capabilities
+- Reserve the right to retain any information we deem necessary for our business operations, even after account closure
+
+This approach allows us to maintain our business records, fulfill obligations to clients, and preserve valuable historical data while still acknowledging your privacy concerns when you choose to discontinue using our service.
+
+## 5. Your Rights
+
+Depending on where you live, you may have certain statutory rights in relation to your Personal Data, including:
+- Access your Personal Data and information about how it's processed
+- Delete your Personal Data from our records
+- Update or correct your Personal Data
+- Transfer your Personal Data to a third party (data portability)
+- Restrict how we process your Personal Data
+- Withdraw your consent at any time
+- Object to how we process your Personal Data
+- Lodge a complaint with your local data protection authority
+
+You can exercise some of these rights through your account. For other requests, please contact us at [privacy@yourcompany.com].
+
+## 6. Children
+
+Our services are not directed to, or intended for, children under 13. We do not knowingly collect Personal Data from children under 13. Users under 18 must have permission from their parent or guardian to use our services.
+
+## 7. Security
+
+We implement commercially reasonable technical, administrative, and organizational measures to protect Personal Data from loss, misuse, and unauthorized access or disclosure. However, no Internet transmission is ever fully secure or error-free. We are not responsible for circumvention of any privacy settings or security measures contained in the service.
+
+## 8. Additional U.S. State Disclosures
+
+Some U.S. state privacy laws require specific disclosures. We collect identifiers, commercial information, network activity information, communication information, and geolocation data as described above.
+
+We do not "sell" Personal Data or "share" Personal Data for cross-contextual behavioral advertising, and we do not process Personal Data for "targeted advertising" purposes.
+
+**Exercising Your Rights**: Submit requests through [privacy@yourcompany.com].
+
+**Verification**: We may require you to verify your identity before processing rights requests.
+
+**Authorized Agents**: You may submit rights requests through an authorized agent with proper documentation.
+
+**Appeals**: To appeal a decision regarding your rights request, please contact [privacy@yourcompany.com].
+
+## 9. Changes to the Privacy Policy
+
+We may update this Privacy Policy from time to time. When we do, we will publish an updated version and effective date on this page, unless another type of notice is required by applicable law.
+
+## 10. How to Contact Us
+
+Please contact [support@yourcompany.com] if you have any questions or concerns not already addressed in this Privacy Policy.
+
+## 11. Licenses and Content Rights
+
+**License to Your Content**: By submitting information to our service, you grant us a non-exclusive, worldwide, royalty-free, sublicensable, transferable license to use, reproduce, distribute, prepare derivative works of, display, and perform your content in connection with providing and improving our services. This license continues even if you stop using our services.
+
+**For Director Profiles and Portfolio Materials**: When you upload profile information, portfolios, reels, or other creative materials, you:
+- Represent that you own or have the necessary rights to grant us this license
+- Understand that while you retain ownership of your original content, we need these rights to operate our matching service
+- Grant us permission to share relevant portfolio materials with potential clients as part of the matching process
+- Authorize us to analyze your content using automated systems to improve our matching algorithms
+- Allow us to maintain historical records of your content indefinitely for business purposes
+
+This license does not transfer ownership of your content to us, but gives us the permissions needed to operate, improve, and maintain our services.
+
+Last Updated: [Date]

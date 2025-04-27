@@ -79,7 +79,7 @@ export const Footer: React.FC = () => {
                   </Link>
                 </li>
                 <li>
-                  <Link href="/privacy">
+                  <Link href="/privacy-policy">
                     <a className="text-muted-foreground hover:text-foreground transition-colors">
                       Privacy Policy
                     </a>
