@@ -64,7 +64,8 @@ const TAG_CATEGORIES = [
   "budget",
   "Years of Experience",
   "Awards",
-  "UNION"
+  "UNION",
+  "Brand"
 ];
 
 // Tag types
