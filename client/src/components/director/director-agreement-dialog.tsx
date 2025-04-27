@@ -13,8 +13,9 @@ import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useToast } from "@/hooks/use-toast";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Loader2, Printer, FileText, Check } from "lucide-react";
+import { Loader2, Printer, FileText, Check, Info } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
+import { Badge } from "@/components/ui/badge";
 
 export interface DirectorAgreementDialogProps {
   open: boolean;
@@ -34,6 +35,22 @@ export function DirectorAgreementDialog({
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  
+  // Fetch the current user info to determine if they're an admin
+  const { data: currentUser } = useQuery({
+    queryKey: ['/api/auth/me'],
+    queryFn: async () => {
+      try {
+        const res = await apiRequest("GET", "/api/auth/me");
+        return await res.json();
+      } catch (error) {
+        console.error("Error fetching current user:", error);
+        return null;
+      }
+    },
+  });
+  
+  const isAdmin = currentUser?.role === 'admin';
 
   // Fetch agreement status (only for existing directors, not during registration)
   const { 
@@ -48,7 +65,11 @@ export function DirectorAgreementDialog({
         return data;
       } catch (error) {
         console.error("Error fetching agreement status:", error);
-        return { agreementAccepted: false, agreementAcceptedDate: null };
+        return { 
+          agreementAccepted: false, 
+          agreementAcceptedDate: null,
+          agreementAcceptedByAdmin: false
+        };
       }
     },
     enabled: open && !!directorId && !isRegistrationFlow,
@@ -66,7 +87,7 @@ export function DirectorAgreementDialog({
       const res = await apiRequest("PATCH", `/api/directors/${directorId}/accept-agreement`);
       return await res.json();
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
       if (directorId && !isRegistrationFlow) {
         // Only invalidate queries if this is not the registration flow
         queryClient.invalidateQueries({ queryKey: ['/api/directors', directorId, 'agreement-status'] });
@@ -74,7 +95,9 @@ export function DirectorAgreementDialog({
       
       toast({
         title: "Agreement Accepted",
-        description: "Thank you for accepting the Director Agreement.",
+        description: isAdmin 
+          ? "You have accepted the agreement on behalf of the director." 
+          : "Thank you for accepting the Director Agreement.",
       });
       
       if (onAccept) {
@@ -232,22 +255,42 @@ export function DirectorAgreementDialog({
 
   // If the agreement is already accepted, show a confirmation
   if (agreementStatus?.agreementAccepted) {
+    const acceptedDate = new Date(agreementStatus.agreementAcceptedDate).toLocaleDateString();
+    const acceptedByAdmin = agreementStatus.agreementAcceptedByAdmin;
+    
     return (
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent className="sm:max-w-[750px]">
           <DialogHeader>
             <DialogTitle>Agreement Already Accepted</DialogTitle>
             <DialogDescription>
-              You have already accepted the Director Agreement on {new Date(agreementStatus.agreementAcceptedDate).toLocaleDateString()}.
+              {isAdmin ? (
+                acceptedByAdmin ? 
+                  `This agreement was accepted by an admin on ${acceptedDate}.` :
+                  `This agreement was accepted by the director on ${acceptedDate}.`
+              ) : (
+                acceptedByAdmin ?
+                  `This agreement was accepted on your behalf by an admin on ${acceptedDate}.` :
+                  `You accepted this agreement on ${acceptedDate}.`
+              )}
             </DialogDescription>
           </DialogHeader>
-          <div className="flex flex-col items-center justify-center py-8">
+          <div className="flex flex-col items-center justify-center py-6">
             <div className="rounded-full bg-green-100 p-3 mb-4">
               <Check className="h-8 w-8 text-green-600" />
             </div>
-            <p className="text-center text-gray-600">
-              Your profile is ready to be matched with clients.
+            <p className="text-center text-gray-600 mb-2">
+              The director profile is ready to be matched with clients.
             </p>
+            
+            {acceptedByAdmin && (
+              <div className="flex items-center gap-2 text-amber-600 bg-amber-50 p-2 rounded-md mt-2">
+                <Info className="h-4 w-4" />
+                <span className="text-sm">
+                  This agreement was accepted by an admin on behalf of the director.
+                </span>
+              </div>
+            )}
           </div>
           <DialogFooter>
             <div className="flex justify-between w-full">

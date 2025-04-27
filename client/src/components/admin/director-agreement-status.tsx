@@ -15,6 +15,7 @@ interface DirectorWithAgreementStatus {
   email: string;
   agreementAccepted: boolean;
   agreementAcceptedDate: string | null;
+  agreementAcceptedByAdmin: boolean;
   userId: number;
 }
 
@@ -125,9 +126,16 @@ export function DirectorAgreementStatus() {
                     </TableCell>
                     <TableCell>
                       {director.agreementAccepted ? (
-                        <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200">
-                          <Check className="mr-1 h-3 w-3" /> Accepted
-                        </Badge>
+                        <div className="flex flex-col gap-1">
+                          <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200 w-fit">
+                            <Check className="mr-1 h-3 w-3" /> Accepted
+                          </Badge>
+                          {director.agreementAcceptedByAdmin && (
+                            <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200 w-fit">
+                              <Info className="mr-1 h-3 w-3" /> By Admin
+                            </Badge>
+                          )}
+                        </div>
                       ) : (
                         <Badge variant="outline" className="bg-amber-50 text-amber-700 border-amber-200">
                           <AlertTriangle className="mr-1 h-3 w-3" /> Pending
