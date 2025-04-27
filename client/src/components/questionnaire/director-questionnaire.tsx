@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Progress } from "@/components/ui/progress";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { AlertCircle, CheckCircle2, ArrowRight } from "lucide-react";
+import { AlertCircle, AlertTriangle, CheckCircle2, ArrowRight } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useToast } from "@/hooks/use-toast";
 
@@ -38,15 +38,32 @@ export default function DirectorQuestionnaire() {
   const { mutateAsync: initProfile, isPending: isInitializing } = useMutation({
     mutationFn: async () => {
       const res = await apiRequest("POST", `/api/directors/${directorId}/profile/init`);
+      
+      // Get the response details, even if it's an error
+      const data = await res.json();
+      
       if (!res.ok) {
-        throw new Error("Failed to initialize director profile");
+        // Special handling for duplicate profile error (409 Conflict)
+        if (res.status === 409) {
+          toast({
+            title: "Profile Already Exists",
+            description: "We found another account with your email address that already has a director profile. Please contact support for assistance.",
+            variant: "destructive",
+            duration: 10000, // Show for longer time as this is an important message
+          });
+          
+          throw new Error(`Duplicate profile: ${data.message}`);
+        }
+        
+        throw new Error("Failed to initialize director profile: " + (data.message || "Unknown error"));
       }
-      return res.json();
+      
+      return data;
     },
   });
 
   // Get questionnaire data
-  const { data: questionnaireData, isLoading } = useQuery({
+  const { data: questionnaireData, isLoading, error: questionnaireError } = useQuery({
     queryKey: ["/api/directors", directorId, "questionnaire"],
     queryFn: async () => {
       // First ensure the director profile exists to avoid foreign key constraint errors
@@ -54,7 +71,24 @@ export default function DirectorQuestionnaire() {
         await initProfile();
       } catch (error) {
         console.error("Profile initialization error:", error);
-        // Continue anyway as the profile might already exist
+        
+        // If this is a duplicate profile error, redirect to dashboard
+        if (error instanceof Error && error.message && error.message.includes("Duplicate profile")) {
+          toast({
+            title: "Redirecting to Dashboard",
+            description: "You'll be redirected to your dashboard. Please contact support for help with your account.",
+            duration: 5000,
+          });
+          
+          // Redirect after a short delay to show the toast
+          setTimeout(() => {
+            setLocation("/director-dashboard");
+          }, 3000);
+          
+          throw error; // Rethrow to prevent further processing
+        }
+        
+        // Continue for other errors as the profile might already exist
       }
       
       const res = await apiRequest("GET", `/api/directors/${directorId}/questionnaire`);
@@ -65,6 +99,7 @@ export default function DirectorQuestionnaire() {
     },
     enabled: !!directorId,
     refetchOnWindowFocus: false,
+    retry: false, // Don't retry on error for duplicate profiles
   });
   
   // Skip questionnaire mutation
@@ -152,6 +187,32 @@ export default function DirectorQuestionnaire() {
         <p className="text-muted-foreground">
           {isInitializing ? "Initializing your profile..." : "Loading questionnaire data..."}
         </p>
+      </div>
+    );
+  }
+  
+  // If there's a duplicate profile error, show a special error message
+  if (questionnaireError && questionnaireError.message && questionnaireError.message.includes("Duplicate profile")) {
+    return (
+      <div className="space-y-6">
+        <Alert variant="destructive" className="mb-6">
+          <AlertTriangle className="h-5 w-5" />
+          <AlertTitle>Duplicate Profile Detected</AlertTitle>
+          <AlertDescription>
+            <p className="mb-2">We found that you have multiple accounts with the same email address.</p>
+            <p className="mb-2">This can cause issues with your director profile and questionnaire data.</p>
+            <p>Please contact admin support to resolve this issue.</p>
+          </AlertDescription>
+        </Alert>
+        
+        <div className="flex justify-center">
+          <Button 
+            onClick={() => setLocation("/director-dashboard")}
+            variant="outline"
+          >
+            Return to Dashboard
+          </Button>
+        </div>
       </div>
     );
   }

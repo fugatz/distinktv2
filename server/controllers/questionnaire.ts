@@ -19,9 +19,12 @@ export async function initDirectorProfile(req: Request, res: Response) {
       return res.status(400).json({ message: "Invalid director user ID" });
     }
     
+    console.log(`Checking for existing profile for user ID ${directorUserId}`);
+    
     // First, check if a profile already exists for this user
     const existingProfile = await storage.getDirectorProfileByUserId(directorUserId);
     if (existingProfile) {
+      console.log(`Found existing profile with ID ${existingProfile.id} for user ID ${directorUserId}`);
       return res.status(200).json({ 
         message: "Director profile already exists", 
         profile: existingProfile,
@@ -31,8 +34,42 @@ export async function initDirectorProfile(req: Request, res: Response) {
     
     // Find the user associated with this user ID
     const user = await storage.getUser(directorUserId);
-    if (!user || user.role !== "director") {
-      return res.status(404).json({ message: "No director user found with this ID", userId: directorUserId });
+    if (!user) {
+      return res.status(404).json({ message: "No user found with this ID", userId: directorUserId });
+    }
+    
+    if (user.role !== "director") {
+      return res.status(403).json({ 
+        message: "This user is not a director and cannot have a director profile", 
+        userId: directorUserId,
+        userRole: user.role
+      });
+    }
+    
+    // Double-check for any existing profiles with this user's email to prevent duplicates
+    const email = user.email;
+    const allUsers = await storage.getAllUsers();
+    
+    // Get all users with the same email
+    const usersWithSameEmail = allUsers.filter(u => u.email === email);
+    
+    if (usersWithSameEmail.length > 1) {
+      console.log(`Found ${usersWithSameEmail.length} users with the same email ${email}`);
+      
+      // Check if any of these users already have a director profile
+      for (const userWithSameEmail of usersWithSameEmail) {
+        if (userWithSameEmail.id !== directorUserId) { // Skip the current user
+          const existingProfileForEmail = await storage.getDirectorProfileByUserId(userWithSameEmail.id);
+          if (existingProfileForEmail) {
+            console.log(`Found existing profile with ID ${existingProfileForEmail.id} for another user ID ${userWithSameEmail.id} with the same email ${email}`);
+            return res.status(409).json({ 
+              message: "A director profile with this email already exists", 
+              existingProfileId: existingProfileForEmail.id,
+              email
+            });
+          }
+        }
+      }
     }
     
     console.log(`Creating director profile for user ID ${directorUserId}`);
