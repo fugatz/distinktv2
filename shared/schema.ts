@@ -70,6 +70,7 @@ export const directorProfiles = pgTable("director_profiles", {
   immigrationStatus: text("immigration_status"),
   agreementAccepted: boolean("agreement_accepted").default(false),
   agreementAcceptedDate: timestamp("agreement_accepted_date"),
+  agreementAcceptedByAdmin: boolean("agreement_accepted_by_admin").default(false),
   lastAgreementReminderSent: timestamp("last_agreement_reminder_sent"),
 });
 
@@ -94,6 +95,7 @@ export const insertDirectorProfileSchema = createInsertSchema(directorProfiles).
   immigrationStatus: true,
   agreementAccepted: true,
   agreementAcceptedDate: true,
+  agreementAcceptedByAdmin: true,
   lastAgreementReminderSent: true,
 });
 

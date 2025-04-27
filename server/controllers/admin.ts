@@ -192,6 +192,7 @@ export async function getDirectorAgreementStatuses(req: Request, res: Response) 
           email: user.email,
           agreementAccepted: profile.agreementAccepted,
           agreementAcceptedDate: profile.agreementAcceptedDate,
+          agreementAcceptedByAdmin: profile.agreementAcceptedByAdmin || false,
         };
       })
     );

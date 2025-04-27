@@ -271,18 +271,32 @@ export async function acceptDirectorAgreement(req: Request, res: Response) {
       return res.status(404).json({ message: "Director profile not found" });
     }
     
-    // Verify that the requesting user is the owner of this director profile
-    if (req.user?.id !== director.userId) {
+    // Allow the user to accept if they are:
+    // 1. The director themselves (owner of the profile)
+    // 2. An admin user (can accept on behalf of any director)
+    const isProfileOwner = req.user?.id === director.userId;
+    const isAdmin = req.user?.role === 'admin';
+    
+    if (!isProfileOwner && !isAdmin) {
       return res.status(403).json({ message: "Unauthorized" });
     }
+    
+    // Record who accepted the agreement (the director or an admin)
+    const acceptedByAdmin = isAdmin && !isProfileOwner;
     
     // Update the director profile to mark the agreement as accepted
     const updatedDirector = await storage.updateDirectorProfile(directorId, {
       agreementAccepted: true,
       agreementAcceptedDate: new Date(),
+      agreementAcceptedByAdmin: acceptedByAdmin,
     });
     
-    return res.status(200).json(updatedDirector);
+    return res.status(200).json({
+      ...updatedDirector,
+      message: acceptedByAdmin 
+        ? "Agreement accepted by admin on behalf of director" 
+        : "Agreement accepted successfully"
+    });
   } catch (error) {
     console.error("Error accepting director agreement:", error);
     return res.status(500).json({ message: "An error occurred while accepting the agreement" });
@@ -308,6 +322,7 @@ export async function getDirectorAgreementStatus(req: Request, res: Response) {
     return res.status(200).json({
       agreementAccepted: director.agreementAccepted,
       agreementAcceptedDate: director.agreementAcceptedDate,
+      agreementAcceptedByAdmin: director.agreementAcceptedByAdmin || false,
     });
   } catch (error) {
     console.error("Error getting director agreement status:", error);
