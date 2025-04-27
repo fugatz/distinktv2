@@ -48,6 +48,9 @@ export default function CreativeStyleForm({
   initialData,
   onComplete,
 }: CreativeStyleFormProps) {
+  // Debug initial data
+  console.log("Creative Style initialData:", initialData);
+  
   // Form initialization
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),

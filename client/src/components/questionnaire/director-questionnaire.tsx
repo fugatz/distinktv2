@@ -191,6 +191,13 @@ export default function DirectorQuestionnaire() {
     );
   }
   
+  // Debug questionnaire data
+  useEffect(() => {
+    if (questionnaireData) {
+      console.log("Loaded questionnaire data:", questionnaireData);
+    }
+  }, [questionnaireData]);
+
   // If there's a duplicate profile error, show a special error message
   if (questionnaireError && questionnaireError.message && questionnaireError.message.includes("Duplicate profile")) {
     return (
