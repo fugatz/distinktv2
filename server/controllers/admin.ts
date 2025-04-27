@@ -89,6 +89,21 @@ export async function updateUser(req: Request, res: Response) {
     }
     
     const updatedUser = await storage.updateUser(id, updateData);
+    
+    // If the user is updating their own account and they're currently logged in,
+    // update the session to reflect any changes
+    if (req.session.userId === id) {
+      // We need to refresh the session if the user has updated their own account
+      // This prevents losing admin status after updating password
+      req.session.touch();
+      
+      // If the updated user is the currently logged-in user, update req.user
+      // so that subsequent middleware calls in the same request still work
+      if (req.user && req.user.id === id) {
+        req.user = updatedUser;
+      }
+    }
+    
     res.json(updatedUser);
   } catch (error) {
     console.error("Error updating user:", error);
@@ -114,6 +129,18 @@ export async function updateUserStatus(req: Request, res: Response) {
     }
     
     const updatedUser = await storage.updateUser(id, { status });
+    
+    // If the user is updating their own account and they're currently logged in,
+    // update the session to reflect any changes
+    if (req.session.userId === id) {
+      req.session.touch();
+      
+      // If the updated user is the currently logged-in user, update req.user
+      if (req.user && req.user.id === id) {
+        req.user = updatedUser;
+      }
+    }
+    
     res.json(updatedUser);
   } catch (error) {
     console.error("Error updating user status:", error);
@@ -166,6 +193,18 @@ export async function updateUserVerification(req: Request, res: Response) {
     }
     
     const updatedUser = await storage.updateUser(id, { verified });
+    
+    // If the user is updating their own account and they're currently logged in,
+    // update the session to reflect any changes
+    if (req.session.userId === id) {
+      req.session.touch();
+      
+      // If the updated user is the currently logged-in user, update req.user
+      if (req.user && req.user.id === id) {
+        req.user = updatedUser;
+      }
+    }
+    
     res.json(updatedUser);
   } catch (error) {
     console.error("Error updating user verification:", error);
@@ -189,6 +228,11 @@ export async function deleteUser(req: Request, res: Response) {
     // If user is already archived, notify the client
     if (user.status === "archived") {
       return res.status(200).json({ message: "User is already archived", user });
+    }
+    
+    // Don't allow users to archive themselves
+    if (req.session.userId === id) {
+      return res.status(400).json({ message: "You cannot archive your own account" });
     }
     
     // Update the user status to "archived" instead of deleting
