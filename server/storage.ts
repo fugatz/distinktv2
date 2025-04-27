@@ -1119,11 +1119,13 @@ export class DBStorage implements IStorage {
   }
   
   async getUserById(id: number, includeArchived: boolean = false): Promise<User | undefined> {
-    let query = db.select().from(users).where(eq(users.id, id));
+    let query;
     
     // Only include non-archived users by default
     if (!includeArchived) {
-      query = query.where(sql`${users.status} != 'archived'`);
+      query = db.select().from(users).where(and(eq(users.id, id), sql`${users.status} != 'archived'`));
+    } else {
+      query = db.select().from(users).where(eq(users.id, id));
     }
     
     const result = await query;
