@@ -158,7 +158,8 @@ const ProjectDetailsPage: React.FC = () => {
         </div>
         
         <div className="flex gap-2 mt-4 md:mt-0">
-          {project.status === 'draft' && (
+          {/* Allow editing for draft projects and projects in matching stage */}
+          {(project.status === 'draft' || project.status === 'matching') && (
             <Button asChild>
               <Link href={`/projects/${project.id}/edit`}>
                 <Pencil className="mr-2 h-4 w-4" /> Edit Project
@@ -315,9 +316,9 @@ const ProjectDetailsPage: React.FC = () => {
                   ) : (
                     <div className="text-center py-8">
                       <p className="text-muted-foreground">No directors have been shortlisted for this project yet.</p>
-                      {project.status === 'draft' && (
+                      {(project.status === 'draft' || project.status === 'matching') && (
                         <Button className="mt-4" onClick={() => setLocation(`/projects/${project.id}/edit`)}>
-                          <Pencil className="mr-2 h-4 w-4" /> Complete Project Details
+                          <Pencil className="mr-2 h-4 w-4" /> {project.status === 'draft' ? 'Complete Project Details' : 'Edit Project Details'}
                         </Button>
                       )}
                     </div>
