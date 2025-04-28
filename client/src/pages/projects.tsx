@@ -81,6 +81,17 @@ const ProjectsPage: React.FC = () => {
           </CardHeader>
           <CardContent>
             <p>Failed to load projects. Please try again later.</p>
+            {error.message === 'Client profile not found' && user?.role === 'client' && (
+              <div className="mt-4">
+                <p className="text-muted-foreground">You need to create a client profile before you can view and create projects.</p>
+                <Button 
+                  className="mt-2"
+                  onClick={() => setLocation('/client-profile/create')}
+                >
+                  Create Client Profile
+                </Button>
+              </div>
+            )}
             {user?.role !== 'client' && (
               <div className="mt-4">
                 <p className="text-muted-foreground">You need a client profile to view and create projects.</p>
@@ -89,7 +100,7 @@ const ProjectsPage: React.FC = () => {
                   className="mt-2"
                   onClick={() => setLocation('/register/client')}
                 >
-                  Create Client Profile
+                  Register as Client
                 </Button>
               </div>
             )}

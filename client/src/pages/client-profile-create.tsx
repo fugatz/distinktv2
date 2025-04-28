@@ -1,0 +1,203 @@
+import React from 'react';
+import { useLocation } from 'wouter';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { useMutation } from '@tanstack/react-query';
+import { useToast } from '@/hooks/use-toast';
+import { apiRequest, queryClient } from '@/lib/queryClient';
+import { INDUSTRY_OPTIONS } from '@/lib/constants';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Loader2 } from 'lucide-react';
+import { useAuth } from '@/lib/auth';
+
+// Client profile schema
+const clientProfileSchema = z.object({
+  companyName: z.string().min(2, 'Company name must be at least 2 characters'),
+  industry: z.string().optional(),
+  website: z.string().url('Please enter a valid URL').optional().or(z.literal('')),
+  companySize: z.string().optional(),
+});
+
+type ClientProfileFormValues = z.infer<typeof clientProfileSchema>;
+
+const ClientProfileCreate: React.FC = () => {
+  const [location, setLocation] = useLocation();
+  const { toast } = useToast();
+  const { user } = useAuth();
+
+  const form = useForm<ClientProfileFormValues>({
+    resolver: zodResolver(clientProfileSchema),
+    defaultValues: {
+      companyName: '',
+      industry: undefined,
+      website: '',
+      companySize: '',
+    },
+  });
+
+  const createClientProfile = useMutation({
+    mutationFn: async (data: ClientProfileFormValues) => {
+      const response = await apiRequest('POST', '/api/client-profiles', data);
+      return await response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: 'Profile created',
+        description: 'Your client profile has been created successfully.',
+      });
+      queryClient.invalidateQueries({ queryKey: ['/api/auth/me'] });
+      setLocation('/projects');
+    },
+    onError: (error) => {
+      toast({
+        title: 'Error',
+        description: 'Failed to create client profile. Please try again.',
+        variant: 'destructive',
+      });
+      console.error('Error creating client profile:', error);
+    },
+  });
+
+  const onSubmit = (values: ClientProfileFormValues) => {
+    createClientProfile.mutate(values);
+  };
+
+  // If user is not a client, redirect to home
+  if (user && user.role !== 'client') {
+    setLocation('/');
+    return null;
+  }
+
+  return (
+    <div className="container py-10">
+      <div className="max-w-3xl mx-auto">
+        <div className="mb-8 text-center">
+          <h1 className="text-3xl font-bold tracking-tight">Complete Your Client Profile</h1>
+          <p className="text-muted-foreground mt-2">
+            Create your client profile to start connecting with directors
+          </p>
+        </div>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Client Information</CardTitle>
+            <CardDescription>
+              Please provide your company details to help us match you with the right directors.
+            </CardDescription>
+          </CardHeader>
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)}>
+              <CardContent className="space-y-4">
+                <FormField
+                  control={form.control}
+                  name="companyName"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Company Name*</FormLabel>
+                      <FormControl>
+                        <Input placeholder="Enter your company name" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="industry"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Industry</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select your industry" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {INDUSTRY_OPTIONS.map((industry) => (
+                            <SelectItem key={industry} value={industry}>
+                              {industry}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormDescription>
+                        Select the industry that best represents your company.
+                      </FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="website"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Company Website</FormLabel>
+                      <FormControl>
+                        <Input placeholder="https://yourcompany.com" {...field} />
+                      </FormControl>
+                      <FormDescription>
+                        Enter your company website URL.
+                      </FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="companySize"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Company Size</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select company size" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="1-10">1-10 employees</SelectItem>
+                          <SelectItem value="11-50">11-50 employees</SelectItem>
+                          <SelectItem value="51-200">51-200 employees</SelectItem>
+                          <SelectItem value="201-1000">201-1000 employees</SelectItem>
+                          <SelectItem value="1000+">1000+ employees</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormDescription>
+                        Select the approximate size of your company.
+                      </FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </CardContent>
+              <CardFooter className="border-t pt-6">
+                <Button type="submit" className="ml-auto" disabled={createClientProfile.isPending}>
+                  {createClientProfile.isPending ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      Creating...
+                    </>
+                  ) : (
+                    'Create Profile'
+                  )}
+                </Button>
+              </CardFooter>
+            </form>
+          </Form>
+        </Card>
+      </div>
+    </div>
+  );
+};
+
+export default ClientProfileCreate;

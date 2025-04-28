@@ -15,6 +15,7 @@ import * as messagingController from "./controllers/messaging";
 import * as directorDashboardController from "./controllers/director-dashboard";
 import * as questionnaireController from "./controllers/questionnaire";
 import * as teamController from "./controllers/team";
+import * as clientProfilesController from "./controllers/client-profiles";
 import { handleFileUpload, getFile } from "./controllers/upload";
 import { photoUpload } from "./services/uploads";
 import treatmentsRoutes from "./routes/treatments";
@@ -152,6 +153,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Team member dashboard
   app.get("/api/team/dashboard", authController.requireAuth, teamController.getTeamMemberDashboard);
   app.get("/api/team/dashboard/:teamMemberId", authController.requireAuth, teamController.getTeamMemberDashboard);
+  
+  // Client profile routes
+  app.post("/api/client-profiles", authController.requireAuth, clientProfilesController.createClientProfile);
+  app.get("/api/client-profile", authController.requireAuth, clientProfilesController.getClientProfile);
+  app.patch("/api/client-profile", authController.requireAuth, clientProfilesController.updateClientProfile);
   
   // Feedback routes
   app.get("/api/directors/:directorProfileId/feedback", authController.requireAuth, teamController.getReelFeedbackByDirector);

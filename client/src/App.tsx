@@ -31,6 +31,7 @@ import { AuthProvider } from "./lib/auth";
 import ProjectsPage from "@/pages/projects";
 import ProjectDetailsPage from "@/pages/project-details";
 import CreateProjectPage from "@/pages/create-project";
+import ClientProfileCreate from "@/pages/client-profile-create";
 
 // Admin Pages
 import AdminDashboardPage from "@/pages/admin/index";
@@ -90,6 +91,9 @@ function Router() {
       
       {/* Team collaboration */}
       <ProtectedRoute path={ROUTES.TEAM_DASHBOARD} component={TeamDashboard} />
+      
+      {/* Client profile */}
+      <ProtectedRoute path="/client-profile/create" component={ClientProfileCreate} />
       
       {/* Projects management */}
       <ProtectedRoute path="/projects" component={ProjectsPage} />
