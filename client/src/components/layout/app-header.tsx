@@ -46,11 +46,13 @@ export const AppHeader: React.FC = () => {
                   Projects
                 </a>
               </Link>
-              <Link href="/directors">
-                <a className="text-sm font-medium transition-colors hover:text-primary">
-                  Directors
-                </a>
-              </Link>
+              {user.role !== 'director' && (
+                <Link href="/directors">
+                  <a className="text-sm font-medium transition-colors hover:text-primary">
+                    Directors
+                  </a>
+                </Link>
+              )}
               <Link href="/messages">
                 <a className="text-sm font-medium transition-colors hover:text-primary">
                   Messages
