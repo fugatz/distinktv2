@@ -1,11 +1,11 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useParams, Link } from 'wouter';
 import { useQuery } from '@tanstack/react-query';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/hooks/use-toast';
-import { ExternalLink } from 'lucide-react';
+import { ExternalLink, Play } from 'lucide-react';
 import PageContainer from '@/components/layout/page-container';
 import { getQueryFn } from '@/lib/queryClient';
 
@@ -67,6 +67,7 @@ const PortfolioItem = ({ item }: { item: DirectorPortfolioItem }) => (
 const DirectorShowcase = () => {
   const { id } = useParams();
   const { toast } = useToast();
+  const [activeVideoIndex, setActiveVideoIndex] = useState<number | null>(null);
 
   const {
     data: director,
@@ -115,6 +116,20 @@ const DirectorShowcase = () => {
 
   // Create portfolio items
   const portfolioItems = director.portfolio || [];
+  
+  // Hero video thumbnails - Using existing portfolio items or adding placeholders when needed
+  const heroItems = [...portfolioItems];
+  if (heroItems.length < 5) {
+    // Fill with placeholder items
+    const placeholderCount = 5 - heroItems.length;
+    for (let i = 0; i < placeholderCount; i++) {
+      heroItems.push({
+        id: 1000 + i,
+        title: `Project ${i+1}`,
+        imageUrl: director.profileImageUrl || undefined
+      });
+    }
+  }
 
   return (
     <PageContainer>
@@ -123,9 +138,49 @@ const DirectorShowcase = () => {
           {/* Director Name as page title */}
           <h1 className="text-5xl md:text-6xl font-bold tracking-wider uppercase text-center mb-16">{director.name}</h1>
           
-          {/* Featured Reel if available */}
-          {director.reelUrl && (
-            <div className="mb-16">
+          {/* Hero Section with Image Grid and Video */}
+          <div className="mb-20">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-4">
+              {heroItems.slice(0, 6).map((item, index) => (
+                <div 
+                  key={item.id}
+                  onClick={() => setActiveVideoIndex(index)}
+                  className="aspect-video bg-black overflow-hidden relative cursor-pointer group"
+                >
+                  {item.imageUrl ? (
+                    <>
+                      <img 
+                        src={item.imageUrl} 
+                        alt={item.title} 
+                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
+                      <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                        <Play className="w-12 h-12 text-white" />
+                      </div>
+                    </>
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center bg-gray-900 group-hover:bg-gray-800 transition-colors">
+                      <Play className="w-10 h-10 text-white/30 group-hover:text-white/50 transition-colors" />
+                    </div>
+                  )}
+                  <div className="absolute bottom-0 left-0 right-0 p-2 bg-gradient-to-t from-black/80 to-black/0">
+                    <p className="text-white text-xs text-center uppercase tracking-wider">{item.title}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+            
+            {activeVideoIndex !== null ? (
+              <div className="aspect-video w-full overflow-hidden bg-black">
+                <iframe
+                  src={(heroItems[activeVideoIndex]?.videoUrl || director.reelUrl || '').replace('vimeo.com', 'player.vimeo.com/video')}
+                  className="w-full h-full"
+                  frameBorder="0"
+                  allow="autoplay; fullscreen; picture-in-picture"
+                  allowFullScreen
+                ></iframe>
+              </div>
+            ) : director.reelUrl ? (
               <div className="aspect-video w-full overflow-hidden bg-black">
                 <iframe
                   src={director.reelUrl.replace('vimeo.com', 'player.vimeo.com/video')}
@@ -135,12 +190,16 @@ const DirectorShowcase = () => {
                   allowFullScreen
                 ></iframe>
               </div>
-            </div>
-          )}
+            ) : (
+              <div className="aspect-video w-full flex items-center justify-center bg-gray-900">
+                <p className="text-white/50">Select a video to play</p>
+              </div>
+            )}
+          </div>
           
-          {/* Portfolio Grid */}
+          {/* Portfolio Grid - Additional Works */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-12 mb-16">
-            {portfolioItems.map((item) => (
+            {portfolioItems.slice(6).map((item) => (
               <PortfolioItem key={item.id} item={item} />
             ))}
           </div>
