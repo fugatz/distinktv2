@@ -132,7 +132,9 @@ export default function DirectorProfileEdit() {
   useEffect(() => {
     if (allTags && tagsData) {
       // Filter out tags that are already selected
-      const selectedTagIds = tagsData.map((tag: any) => tag.id);
+      // Ensure tagsData is an array before using map
+      const directorTags = Array.isArray(tagsData) ? tagsData : [];
+      const selectedTagIds = directorTags.map((tag: any) => tag.id);
       const available = allTags.filter((tag: any) => !selectedTagIds.includes(tag.id));
       setAvailableTags(available);
     }
