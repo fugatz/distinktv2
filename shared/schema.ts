@@ -172,8 +172,21 @@ export const projects = pgTable("projects", {
   clientId: integer("client_id").notNull().references(() => clientProfiles.id),
   title: text("title").notNull(),
   description: text("description").notNull(),
+  
+  // Main brief fields
   brief: text("brief"),
+  background: text("background"),
+  businessChallenge: text("business_challenge"),
+  campaignObjectives: text("campaign_objectives"),
+  targetAudience: text("target_audience"),
+  keyInsights: text("key_insights"),
+  campaignProposition: text("campaign_proposition"),
+  toneAndManner: text("tone_and_manner"),
+  
+  // Technical details
   creativeLinks: jsonb("creative_links").$type<string[]>(),
+  deliverables: jsonb("deliverables").$type<string[]>(),
+  timing: text("timing"),
   budgetMin: integer("budget_min"),
   budgetMax: integer("budget_max"),
   projectType: text("project_type"),
@@ -181,6 +194,10 @@ export const projects = pgTable("projects", {
   buildRequired: boolean("build_required").default(false),
   prelightDays: integer("prelight_days"),
   fullProductionBid: boolean("full_production_bid").default(false),
+  
+  // Project tracking
+  measurementCriteria: text("measurement_criteria"),
+  additionalConsiderations: text("additional_considerations"),
   awardDate: timestamp("award_date"),
   deadline: timestamp("deadline"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
@@ -191,8 +208,21 @@ export const insertProjectSchema = createInsertSchema(projects).pick({
   clientId: true,
   title: true,
   description: true,
+  
+  // Main brief fields
   brief: true,
+  background: true,
+  businessChallenge: true,
+  campaignObjectives: true,
+  targetAudience: true,
+  keyInsights: true,
+  campaignProposition: true,
+  toneAndManner: true,
+  
+  // Technical details
   creativeLinks: true,
+  deliverables: true,
+  timing: true,
   budgetMin: true,
   budgetMax: true,
   projectType: true,
@@ -200,6 +230,10 @@ export const insertProjectSchema = createInsertSchema(projects).pick({
   buildRequired: true,
   prelightDays: true,
   fullProductionBid: true,
+  
+  // Project tracking
+  measurementCriteria: true,
+  additionalConsiderations: true,
   awardDate: true,
   deadline: true,
   status: true,

@@ -22,12 +22,30 @@ import { Loader2 } from 'lucide-react';
 const projectFormSchema = insertProjectSchema.extend({
   title: z.string().min(3, 'Title must be at least 3 characters'),
   description: z.string().min(10, 'Description must be at least 10 characters'),
+  
+  // Main brief fields
   brief: z.string().optional(),
+  background: z.string().optional(),
+  businessChallenge: z.string().optional(),
+  campaignObjectives: z.string().optional(),
+  targetAudience: z.string().optional(),
+  keyInsights: z.string().optional(),
+  campaignProposition: z.string().optional(),
+  toneAndManner: z.string().optional(),
+  
+  // Technical details
   creativeLinks: z.array(z.string().url()).optional(),
+  deliverables: z.array(z.string()).optional(),
+  deliverablesString: z.string().optional(),
+  timing: z.string().optional(),
   budgetMin: z.number().optional(),
   budgetMax: z.number().optional(),
   projectType: z.string().optional(),
   location: z.string().optional(),
+  
+  // Project tracking
+  measurementCriteria: z.string().optional(),
+  additionalConsiderations: z.string().optional(),
   deadline: z.string().optional(),
   creativeLinksString: z.string().optional(),
 });
@@ -43,14 +61,34 @@ const CreateProjectPage: React.FC = () => {
     defaultValues: {
       title: '',
       description: '',
+      
+      // Main brief fields
       brief: '',
+      background: '',
+      businessChallenge: '',
+      campaignObjectives: '',
+      targetAudience: '',
+      keyInsights: '',
+      campaignProposition: '',
+      toneAndManner: '',
+      
+      // Technical details
       creativeLinks: [],
+      deliverables: [],
+      deliverablesString: '',
+      timing: '',
       budgetMin: undefined,
       budgetMax: undefined,
       projectType: undefined,
       location: '',
+      
+      // Build requirements
       buildRequired: false,
       fullProductionBid: false,
+      
+      // Project tracking
+      measurementCriteria: '',
+      additionalConsiderations: '',
       deadline: '',
       creativeLinksString: '',
       status: 'draft'
@@ -71,6 +109,16 @@ const CreateProjectPage: React.FC = () => {
         projectData.creativeLinks = links;
       }
       delete projectData.creativeLinksString;
+      
+      // Convert deliverables from string to array
+      if (data.deliverablesString) {
+        const items = data.deliverablesString
+          .split('\n')
+          .map(item => item.trim())
+          .filter(Boolean);
+        projectData.deliverables = items;
+      }
+      delete projectData.deliverablesString;
       
       const response = await apiRequest('POST', API_ROUTES.PROJECTS, projectData);
       return await response.json();
