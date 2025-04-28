@@ -134,12 +134,25 @@ const CreateProjectPage: React.FC = () => {
   const saveProject = useMutation({
     mutationFn: async (data: ProjectFormValues) => {
       // Prepare data for submission
-      const projectData = { ...data };
+      const projectData: Record<string, any> = {};
+      
+      // Copy only defined values and convert empty strings to null
+      Object.entries(data).forEach(([key, value]) => {
+        // Skip the string fields we'll handle separately
+        if (key === 'creativeLinksString' || key === 'deliverablesString') {
+          return;
+        }
+        
+        // Convert empty strings to null for the database
+        if (value === '') {
+          projectData[key] = null;
+        } else {
+          projectData[key] = value;
+        }
+      });
       
       // Make sure creativeLinks exists and is an array
-      if (!projectData.creativeLinks) {
-        projectData.creativeLinks = [];
-      }
+      projectData.creativeLinks = [];
       
       // Convert creative links from string to array
       if (data.creativeLinksString) {
@@ -149,12 +162,9 @@ const CreateProjectPage: React.FC = () => {
           .filter(Boolean);
         projectData.creativeLinks = links;
       }
-      delete projectData.creativeLinksString;
       
       // Make sure deliverables exists and is an array
-      if (!projectData.deliverables) {
-        projectData.deliverables = [];
-      }
+      projectData.deliverables = [];
       
       // Convert deliverables from string to array
       if (data.deliverablesString) {
@@ -164,7 +174,6 @@ const CreateProjectPage: React.FC = () => {
           .filter(Boolean);
         projectData.deliverables = items;
       }
-      delete projectData.deliverablesString;
       
       console.log('Submitting data:', projectData);
       
@@ -172,7 +181,7 @@ const CreateProjectPage: React.FC = () => {
         let response;
         if (isEditMode) {
           // Update existing project
-          response = await apiRequest('PATCH', API_ROUTES.PROJECT(projectId || ''), projectData);
+          response = await apiRequest('PUT', API_ROUTES.PROJECT(projectId || ''), projectData);
         } else {
           // Create new project
           response = await apiRequest('POST', API_ROUTES.PROJECTS, projectData);
