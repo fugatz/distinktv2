@@ -261,9 +261,9 @@ const CreateProjectPage: React.FC = () => {
 
               <Card>
                 <CardHeader>
-                  <CardTitle>Creative Brief</CardTitle>
+                  <CardTitle>Creative Brief Overview</CardTitle>
                   <CardDescription>
-                    Provide details about your creative vision
+                    Provide an overview of your creative brief
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
@@ -272,16 +272,176 @@ const CreateProjectPage: React.FC = () => {
                     name="brief"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Creative Brief</FormLabel>
+                        <FormLabel>Brief Summary</FormLabel>
                         <FormControl>
                           <Textarea 
-                            placeholder="Describe your creative vision, audience, and objectives in detail" 
-                            className="min-h-[200px]"
+                            placeholder="Provide a general overview of your brief" 
+                            className="min-h-[120px]"
                             {...field} 
                           />
                         </FormControl>
                         <FormDescription>
-                          Be as specific as possible about your creative vision, style references, target audience, and project goals.
+                          This will be the main summary of your brief that directors will see first.
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  
+                  <FormField
+                    control={form.control}
+                    name="background"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Background</FormLabel>
+                        <FormControl>
+                          <Textarea 
+                            placeholder="Provide relevant company/brand background" 
+                            {...field} 
+                          />
+                        </FormControl>
+                        <FormDescription>
+                          Include company information, brand values, and relevant history.
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </CardContent>
+              </Card>
+              
+              <Card>
+                <CardHeader>
+                  <CardTitle>Campaign Details</CardTitle>
+                  <CardDescription>
+                    Define the goals and specifics of your campaign
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <FormField
+                    control={form.control}
+                    name="businessChallenge"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Business Challenge</FormLabel>
+                        <FormControl>
+                          <Textarea 
+                            placeholder="What business challenge does this project address?" 
+                            {...field} 
+                          />
+                        </FormControl>
+                        <FormDescription>
+                          Describe the specific challenge or problem this project aims to solve.
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  
+                  <FormField
+                    control={form.control}
+                    name="campaignObjectives"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Campaign Objectives</FormLabel>
+                        <FormControl>
+                          <Textarea 
+                            placeholder="What are the key objectives of this campaign?" 
+                            {...field} 
+                          />
+                        </FormControl>
+                        <FormDescription>
+                          Define specific, measurable goals for this campaign/project.
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  
+                  <FormField
+                    control={form.control}
+                    name="targetAudience"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Target Audience</FormLabel>
+                        <FormControl>
+                          <Textarea 
+                            placeholder="Who is this campaign's primary and secondary audience?" 
+                            {...field} 
+                          />
+                        </FormControl>
+                        <FormDescription>
+                          Include demographics, psychographics, and audience insights.
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  
+                  <FormField
+                    control={form.control}
+                    name="keyInsights"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Key Insights</FormLabel>
+                        <FormControl>
+                          <Textarea 
+                            placeholder="What key customer or market insights inform this campaign?" 
+                            {...field} 
+                          />
+                        </FormControl>
+                        <FormDescription>
+                          Share research findings or observations that influenced the project direction.
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </CardContent>
+              </Card>
+              
+              <Card>
+                <CardHeader>
+                  <CardTitle>Creative Direction</CardTitle>
+                  <CardDescription>
+                    Define the creative approach and style for your project
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <FormField
+                    control={form.control}
+                    name="campaignProposition"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Campaign Proposition</FormLabel>
+                        <FormControl>
+                          <Textarea 
+                            placeholder="What is the core proposition or message?" 
+                            {...field} 
+                          />
+                        </FormControl>
+                        <FormDescription>
+                          Define the central message or value proposition of the campaign.
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  
+                  <FormField
+                    control={form.control}
+                    name="toneAndManner"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Tone and Manner</FormLabel>
+                        <FormControl>
+                          <Textarea 
+                            placeholder="What tone, style, and approach should the director take?" 
+                            {...field} 
+                          />
+                        </FormControl>
+                        <FormDescription>
+                          Describe the creative style, mood, and emotional tone of the project.
                         </FormDescription>
                         <FormMessage />
                       </FormItem>
@@ -302,6 +462,56 @@ const CreateProjectPage: React.FC = () => {
                         </FormControl>
                         <FormDescription>
                           Add one reference link per line. These can be videos, images, or other websites that inspire your vision.
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </CardContent>
+              </Card>
+              
+              <Card>
+                <CardHeader>
+                  <CardTitle>Production Requirements</CardTitle>
+                  <CardDescription>
+                    Specify deliverables and project timing
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <FormField
+                    control={form.control}
+                    name="deliverablesString"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Deliverables</FormLabel>
+                        <FormControl>
+                          <Textarea 
+                            placeholder="List one deliverable per line (e.g., '30-second TVC', '15-second cutdown', etc.)" 
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormDescription>
+                          Specify all required deliverables. Add one per line.
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  
+                  <FormField
+                    control={form.control}
+                    name="timing"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Project Timeline</FormLabel>
+                        <FormControl>
+                          <Textarea 
+                            placeholder="Describe key milestones and dates for the production" 
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormDescription>
+                          Include key milestone dates and the overall production schedule.
                         </FormDescription>
                         <FormMessage />
                       </FormItem>
@@ -401,6 +611,78 @@ const CreateProjectPage: React.FC = () => {
                       )}
                     />
                   </div>
+                  
+                  <FormField
+                    control={form.control}
+                    name="prelightDays"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Pre-Light Days</FormLabel>
+                        <FormControl>
+                          <Input 
+                            type="number" 
+                            placeholder="e.g., 1" 
+                            {...field}
+                            onChange={e => field.onChange(e.target.value ? parseInt(e.target.value) : undefined)}
+                          />
+                        </FormControl>
+                        <FormDescription>
+                          Number of days needed for pre-lighting (if applicable)
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </CardContent>
+              </Card>
+              
+              <Card>
+                <CardHeader>
+                  <CardTitle>Success Metrics & Additional Info</CardTitle>
+                  <CardDescription>
+                    Define how project success will be measured
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <FormField
+                    control={form.control}
+                    name="measurementCriteria"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Success Metrics</FormLabel>
+                        <FormControl>
+                          <Textarea 
+                            placeholder="How will the success of this project be measured?" 
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormDescription>
+                          Define KPIs and how you'll measure the project's success.
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  
+                  <FormField
+                    control={form.control}
+                    name="additionalConsiderations"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Additional Considerations</FormLabel>
+                        <FormControl>
+                          <Textarea 
+                            placeholder="Any other important details directors should know" 
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormDescription>
+                          Include any other relevant information, constraints, or special requirements.
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
                 </CardContent>
                 <CardFooter className="border-t pt-6 flex justify-between">
                   <Button
