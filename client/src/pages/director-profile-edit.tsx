@@ -49,22 +49,22 @@ export default function DirectorProfileEdit() {
   const [_location, setLocation] = useLocation();
   const { toast } = useToast();
 
-  // Fetch director profile data by user ID first
+  // Let's fetch the director profile ID from the questionnaire endpoint
   const {
     data: userDirectorProfile,
     isLoading: userProfileLoading,
     error: userProfileError,
   } = useQuery({
-    queryKey: ["/api/directors/user-profile"],
+    queryKey: ["/api/director/profile"],
     queryFn: async () => {
       // Check if we're a director first
       if (!user || user.role !== "director") {
         throw new Error("User is not a director");
       }
       
-      // Make a custom call to get director profile by user ID
+      // Use the questionnaire endpoint which has the director ID, since it works in the dashboard
       const res = await fetch(
-        `/api/users/${user.id}/director-profile`, 
+        `/api/directors/${user.id}/questionnaire`, 
         { credentials: "include" }
       );
       
@@ -73,7 +73,14 @@ export default function DirectorProfileEdit() {
         throw new Error(errorData.message || "Failed to fetch director profile");
       }
       
-      return await res.json();
+      const data = await res.json();
+      
+      // Extract the director ID from the questionnaire data
+      if (!data.questionnaire || !data.questionnaire.directorId) {
+        throw new Error("Could not find director profile ID");
+      }
+      
+      return { id: data.questionnaire.directorId };
     },
     enabled: !!user && user.role === "director",
   });
@@ -216,7 +223,7 @@ export default function DirectorProfileEdit() {
       });
       // Invalidate both profile queries to ensure everything is updated
       queryClient.invalidateQueries({ queryKey: ["/api/directors", userDirectorProfile?.id] });
-      queryClient.invalidateQueries({ queryKey: ["/api/directors/user-profile"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/director/profile"] });
     },
     onError: (error: Error) => {
       toast({
