@@ -28,9 +28,19 @@ import {
   Pencil, 
   User
 } from 'lucide-react';
-import { formatCurrency, formatDate } from '@/lib/utils';
+import { formatCurrency, formatDate, cn } from '@/lib/utils';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { getInitials } from '@/lib/utils';
+
+// Function to get badge classes based on status
+const getBadgeClasses = (status: string) => {
+  const color = PROJECT_STATUS_COLORS[status as keyof typeof PROJECT_STATUS_COLORS] || 'gray';
+  return cn(
+    `bg-${color}-100`,
+    `text-${color}-800`,
+    `border-${color}-200`
+  );
+};
 
 interface ProjectWithRelations {
   id: number;
@@ -137,9 +147,9 @@ const ProjectDetailsPage: React.FC = () => {
             <h1 className="text-3xl font-bold tracking-tight">{project.title}</h1>
             <Badge 
               variant="outline" 
-              className={`bg-${PROJECT_STATUS_COLORS[project.status]}-100 text-${PROJECT_STATUS_COLORS[project.status]}-800 border-${PROJECT_STATUS_COLORS[project.status]}-200`}
+              className={getBadgeClasses(project.status || 'draft')}
             >
-              {PROJECT_STATUS_LABELS[project.status as keyof typeof PROJECT_STATUS_LABELS]}
+              {project.status ? PROJECT_STATUS_LABELS[project.status as keyof typeof PROJECT_STATUS_LABELS] || project.status : 'Draft'}
             </Badge>
           </div>
           <p className="text-muted-foreground mt-1">
@@ -444,12 +454,15 @@ const ProjectDetailsPage: React.FC = () => {
             <CardContent>
               <div className="flex items-center">
                 <Avatar className="h-10 w-10 mr-4">
-                  <AvatarImage src={project.client.profileImageUrl || undefined} alt={project.client.name} />
-                  <AvatarFallback>{getInitials(project.client.name)}</AvatarFallback>
+                  <AvatarImage 
+                    src={project.client?.profileImageUrl || undefined} 
+                    alt={project.client?.name || 'Client'} 
+                  />
+                  <AvatarFallback>{getInitials(project.client?.name || 'Client')}</AvatarFallback>
                 </Avatar>
                 <div>
-                  <p className="font-medium">{project.client.name}</p>
-                  <p className="text-sm text-muted-foreground">{project.client.companyName}</p>
+                  <p className="font-medium">{project.client?.name || 'Client Name'}</p>
+                  <p className="text-sm text-muted-foreground">{project.client?.companyName || 'Company'}</p>
                 </div>
               </div>
             </CardContent>
