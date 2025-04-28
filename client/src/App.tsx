@@ -14,6 +14,7 @@ import ClientRegistration from "@/pages/auth/register-client";
 import ClientDashboard from "@/pages/client/dashboard";
 import DirectorDiscovery from "@/pages/director/discovery";
 import DirectorProfile from "@/pages/director/profile";
+import DirectorShowcase from "@/pages/director-showcase";
 import DirectorDashboard from "@/pages/director-dashboard";
 import DirectorQuestionnairePage from "@/pages/director-questionnaire-page";
 import DirectorProfileEdit from "@/pages/director-profile-edit";
@@ -59,6 +60,7 @@ function Router() {
       <ProtectedRoute path={ROUTES.DASHBOARD} component={ClientDashboard} />
       <ProtectedRoute path={ROUTES.DIRECTOR_DASHBOARD} component={DirectorDashboard} />
       <ProtectedRoute path="/directors/:id" component={DirectorProfile} />
+      <Route path="/d/:id" component={DirectorShowcase} />
       <Route path={ROUTES.HOW_IT_WORKS} component={HowItWorks} />
       <Route path={ROUTES.SERVICES} component={Services} />
       <Route path={ROUTES.CONTACT} component={Contact} />
