@@ -1541,40 +1541,84 @@ export class DBStorage implements IStorage {
   }
   
   async updateProject(id: number, projectData: Partial<Project>): Promise<Project> {
-    // Special handling for date fields
+    // Create a new sanitized object to avoid reference issues
     const sanitizedData = { ...projectData };
+    console.log('Project data received in storage:', sanitizedData);
     
-    // Handle timestamp fields with proper SQL formatting
-    if ('deadline' in sanitizedData && sanitizedData.deadline !== null) {
-      if (typeof sanitizedData.deadline === 'string') {
+    // Process date fields with explicit Date object conversion
+    if ('deadline' in sanitizedData) {
+      if (sanitizedData.deadline === null || sanitizedData.deadline === undefined || sanitizedData.deadline === '') {
+        // Handle null case
+        console.log('Setting deadline to null');
+        sanitizedData.deadline = null;
+      } else if (typeof sanitizedData.deadline === 'string') {
         try {
-          // Convert to a proper formatted timestamp string
-          sanitizedData.deadline = new Date(sanitizedData.deadline).toISOString();
+          // Convert string to a proper JavaScript Date object
+          console.log(`Converting deadline string "${sanitizedData.deadline}" to Date`);
+          sanitizedData.deadline = new Date(sanitizedData.deadline);
+          
+          // Validate the Date object is valid
+          if (isNaN(sanitizedData.deadline.getTime())) {
+            console.error(`Invalid date format for deadline: ${projectData.deadline}`);
+            delete sanitizedData.deadline;
+          } else {
+            console.log('Converted deadline to valid Date object:', sanitizedData.deadline);
+          }
         } catch (e) {
-          console.error('Error formatting deadline date:', e);
+          console.error('Error converting deadline to Date:', e);
           delete sanitizedData.deadline;
         }
+      } else if (!(sanitizedData.deadline instanceof Date)) {
+        // If it's neither a string nor a Date, remove it
+        console.error(`Deadline is not a string or Date: ${typeof sanitizedData.deadline}`);
+        delete sanitizedData.deadline;
       }
     }
     
-    // Handle awardDate similarly
-    if ('awardDate' in sanitizedData && sanitizedData.awardDate !== null) {
-      if (typeof sanitizedData.awardDate === 'string') {
+    // Handle awardDate similarly with explicit Date object conversion
+    if ('awardDate' in sanitizedData) {
+      if (sanitizedData.awardDate === null || sanitizedData.awardDate === undefined || sanitizedData.awardDate === '') {
+        // Handle null case
+        console.log('Setting awardDate to null');
+        sanitizedData.awardDate = null;
+      } else if (typeof sanitizedData.awardDate === 'string') {
         try {
-          sanitizedData.awardDate = new Date(sanitizedData.awardDate).toISOString();
+          // Convert string to Date
+          console.log(`Converting awardDate string "${sanitizedData.awardDate}" to Date`);
+          sanitizedData.awardDate = new Date(sanitizedData.awardDate);
+          
+          if (isNaN(sanitizedData.awardDate.getTime())) {
+            console.error(`Invalid date format for awardDate: ${projectData.awardDate}`);
+            delete sanitizedData.awardDate;
+          } else {
+            console.log('Converted awardDate to valid Date object:', sanitizedData.awardDate);
+          }
         } catch (e) {
-          console.error('Error formatting awardDate:', e);
+          console.error('Error converting awardDate to Date:', e);
           delete sanitizedData.awardDate;
         }
+      } else if (!(sanitizedData.awardDate instanceof Date)) {
+        console.error(`AwardDate is not a string or Date: ${typeof sanitizedData.awardDate}`);
+        delete sanitizedData.awardDate;
       }
     }
     
-    console.log('Sanitized project data in storage before DB update:', sanitizedData);
+    console.log('Sanitized project data before DB update:', 
+      Object.entries(sanitizedData).map(([k, v]) => 
+        `${k}: ${v instanceof Date ? v.toISOString() : v} (${typeof v}${v instanceof Date ? ' [Date]' : ''})`
+      )
+    );
     
-    // For debugging, construct a raw SQL query
+    // For debugging, show what the SQL query would look like
     if ('deadline' in sanitizedData) {
+      const formattedDeadline = sanitizedData.deadline instanceof Date
+        ? sanitizedData.deadline.toISOString().replace('T', ' ').substring(0, 19)
+        : (typeof sanitizedData.deadline === 'string' 
+          ? sanitizedData.deadline.replace('T', ' ').substring(0, 19) 
+          : null);
+      
       console.log(`For debugging: Direct SQL would be: 
-        UPDATE projects SET deadline = '${sanitizedData.deadline ? sanitizedData.deadline.replace('T', ' ').substring(0, 19) : null}' 
+        UPDATE projects SET deadline = '${formattedDeadline}' 
         WHERE id = ${id}`);
     }
     
