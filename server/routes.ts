@@ -14,6 +14,7 @@ import * as contactController from "./controllers/contact";
 import * as messagingController from "./controllers/messaging";
 import * as directorDashboardController from "./controllers/director-dashboard";
 import * as questionnaireController from "./controllers/questionnaire";
+import * as teamController from "./controllers/team";
 import { handleFileUpload, getFile } from "./controllers/upload";
 import { photoUpload } from "./services/uploads";
 import treatmentsRoutes from "./routes/treatments";
@@ -140,6 +141,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Treatment routes
   app.use("/api/treatments", authController.requireAuth, treatmentsRoutes);
+  
+  // Team member routes
+  app.get("/api/client/:clientProfileId/team-members", authController.requireAuth, teamController.getTeamMembers);
+  app.get("/api/team-members/:id", authController.requireAuth, teamController.getTeamMember);
+  app.post("/api/team-members", authController.requireAuth, teamController.createTeamMember);
+  app.put("/api/team-members/:id", authController.requireAuth, teamController.updateTeamMember);
+  app.delete("/api/team-members/:id", authController.requireAuth, teamController.deleteTeamMember);
+  
+  // Team member dashboard
+  app.get("/api/team/dashboard", authController.requireAuth, teamController.getTeamMemberDashboard);
+  app.get("/api/team/dashboard/:teamMemberId", authController.requireAuth, teamController.getTeamMemberDashboard);
+  
+  // Feedback routes
+  app.get("/api/directors/:directorProfileId/feedback", authController.requireAuth, teamController.getReelFeedbackByDirector);
+  app.post("/api/feedback/reel", authController.requireAuth, teamController.createReelFeedback);
+  app.get("/api/treatments/:treatmentId/feedback", authController.requireAuth, teamController.getTreatmentFeedbackByTreatment);
+  app.post("/api/feedback/treatment", authController.requireAuth, teamController.createTreatmentFeedback);
 
   // File upload routes
   app.post("/api/upload", authController.requireAuth, handleFileUpload);
