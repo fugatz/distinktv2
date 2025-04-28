@@ -43,6 +43,11 @@ const projectFormSchema = insertProjectSchema.extend({
   projectType: z.string().optional(),
   location: z.string().optional(),
   
+  // Build requirements
+  buildRequired: z.boolean().optional(),
+  fullProductionBid: z.boolean().optional(),
+  prelightDays: z.number().optional(),
+  
   // Project tracking
   measurementCriteria: z.string().optional(),
   additionalConsiderations: z.string().optional(),
@@ -143,7 +148,17 @@ const CreateProjectPage: React.FC = () => {
   });
 
   const onSubmit = (values: ProjectFormValues) => {
-    createProject.mutate(values);
+    console.log('Form submitted with values:', values);
+    try {
+      createProject.mutate(values);
+    } catch (error) {
+      console.error('Error submitting form:', error);
+      toast({
+        title: 'Error',
+        description: 'Failed to submit form. See console for details.',
+        variant: 'destructive',
+      });
+    }
   };
 
   return (
