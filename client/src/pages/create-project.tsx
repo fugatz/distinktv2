@@ -19,7 +19,7 @@ import { insertProjectSchema } from '@shared/schema';
 import { Loader2 } from 'lucide-react';
 
 // Extend the project schema with validation
-const projectFormSchema = insertProjectSchema.extend({
+const projectFormSchema = z.object({
   title: z.string().min(3, 'Title must be at least 3 characters'),
   description: z.string().min(10, 'Description must be at least 10 characters'),
   
@@ -34,7 +34,7 @@ const projectFormSchema = insertProjectSchema.extend({
   toneAndManner: z.string().optional(),
   
   // Technical details
-  creativeLinks: z.array(z.string().url()).optional(),
+  creativeLinks: z.array(z.string()).optional(),
   deliverables: z.array(z.string()).optional(),
   deliverablesString: z.string().optional(),
   timing: z.string().optional(),
@@ -53,6 +53,7 @@ const projectFormSchema = insertProjectSchema.extend({
   additionalConsiderations: z.string().optional(),
   deadline: z.string().optional(),
   creativeLinksString: z.string().optional(),
+  status: z.string().optional(),
 });
 
 type ProjectFormValues = z.infer<typeof projectFormSchema>;
@@ -106,6 +107,11 @@ const CreateProjectPage: React.FC = () => {
       // Prepare data for submission
       const projectData = { ...data };
       
+      // Make sure creativeLinks exists and is an array
+      if (!projectData.creativeLinks) {
+        projectData.creativeLinks = [];
+      }
+      
       // Convert creative links from string to array
       if (data.creativeLinksString) {
         const links = data.creativeLinksString
@@ -115,6 +121,11 @@ const CreateProjectPage: React.FC = () => {
         projectData.creativeLinks = links;
       }
       delete projectData.creativeLinksString;
+      
+      // Make sure deliverables exists and is an array
+      if (!projectData.deliverables) {
+        projectData.deliverables = [];
+      }
       
       // Convert deliverables from string to array
       if (data.deliverablesString) {
@@ -126,8 +137,16 @@ const CreateProjectPage: React.FC = () => {
       }
       delete projectData.deliverablesString;
       
-      const response = await apiRequest('POST', API_ROUTES.PROJECTS, projectData);
-      return await response.json();
+      console.log('Submitting data:', projectData);
+      
+      try {
+        const response = await apiRequest('POST', API_ROUTES.PROJECTS, projectData);
+        const responseData = await response.json();
+        return responseData;
+      } catch (error) {
+        console.error('API request error:', error);
+        throw error;
+      }
     },
     onSuccess: (data) => {
       toast({
@@ -708,16 +727,37 @@ const CreateProjectPage: React.FC = () => {
                   >
                     Cancel
                   </Button>
-                  <Button type="submit" disabled={createProject.isPending}>
-                    {createProject.isPending ? (
-                      <>
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                        Creating...
-                      </>
-                    ) : (
-                      'Create Project'
-                    )}
-                  </Button>
+                  <div className="flex gap-2">
+                    <Button 
+                      type="button" 
+                      variant="secondary"
+                      onClick={() => {
+                        const testValues = {
+                          title: "Test Project " + Date.now(),
+                          description: "This is a test project for debugging form submission",
+                          brief: "Test brief content",
+                          projectType: PROJECT_TYPES[0] || "Commercial",
+                          status: "draft",
+                          creativeLinks: [],
+                          deliverables: []
+                        };
+                        console.log('Submitting test data:', testValues);
+                        createProject.mutate(testValues as any);
+                      }}
+                    >
+                      Create Test Project
+                    </Button>
+                    <Button type="submit" disabled={createProject.isPending}>
+                      {createProject.isPending ? (
+                        <>
+                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                          Creating...
+                        </>
+                      ) : (
+                        'Create Project'
+                      )}
+                    </Button>
+                  </div>
                 </CardFooter>
               </Card>
             </form>
