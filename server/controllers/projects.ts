@@ -206,7 +206,7 @@ export async function updateProject(req: Request, res: Response) {
     // Remove or properly format timestamp fields to prevent database errors
     const timestampFields = ['deadline', 'awardDate', 'createdAt', 'updatedAt'];
     
-    // Remove timestamp fields if they exist but are invalid
+    // Process timestamp fields
     timestampFields.forEach(field => {
       if (field in projectData) {
         // If it's a string, try to convert to a valid date
@@ -216,18 +216,29 @@ export async function updateProject(req: Request, res: Response) {
             // Check if valid date
             if (!isNaN(date.getTime())) {
               projectData[field] = date;
+              console.log(`Converted ${field} to Date object:`, date);
             } else {
               // Invalid date string, remove the field
+              console.log(`Invalid date string for ${field}, removing field:`, projectData[field]);
               delete projectData[field];
             }
           } catch (e) {
             // Error parsing date, remove the field
+            console.log(`Error parsing date for ${field}, removing field:`, e);
             delete projectData[field];
           }
-        } else if (projectData[field] === null || projectData[field] === undefined) {
-          // Null or undefined values are ok for timestamps in Drizzle
+        } else if (projectData[field] === null) {
+          // Allow explicit nulls for editable date fields (deadline, awardDate)
+          if (field === 'deadline' || field === 'awardDate') {
+            console.log(`Setting ${field} to null explicitly`);
+            projectData[field] = null;
+          }
+        } else if (projectData[field] === undefined) {
+          // Remove undefined values
+          delete projectData[field];
         } else if (!(projectData[field] instanceof Date)) {
           // Neither string nor Date nor null, remove it
+          console.log(`Invalid type for ${field}, expected Date but got ${typeof projectData[field]}`);
           delete projectData[field];
         }
       }

@@ -197,15 +197,27 @@ const CreateProjectPage: React.FC = () => {
           : [],
       };
       
-      // CRITICAL: For update operations, do NOT include any date/timestamp fields
-      // This is to prevent database type errors with timestamp fields
+      // CRITICAL: Only exclude auto-generated timestamp fields
+      // but DO include user-editable date fields like deadline
       if (isEditMode) {
-        delete projectData.deadline;
-        delete projectData.awardDate;
+        // Only exclude auto timestamps, not user-editable deadline
         delete projectData.createdAt;
         delete projectData.updatedAt;
+        
+        // Keep deadline for updates if it exists
+        if (data.deadline) {
+          try {
+            projectData.deadline = data.deadline;
+            console.log("Using deadline for update:", projectData.deadline);
+          } catch (e) {
+            console.error('Failed to parse deadline for update:', e);
+          }
+        } else {
+          // If deadline is empty or null in the form, set it to null in the database
+          projectData.deadline = null;
+        }
       } 
-      // Only for create operations, include the deadline if it exists
+      // For create operations 
       else if (data.deadline) {
         try {
           // The date should already be in ISO format from our enhanced date picker
