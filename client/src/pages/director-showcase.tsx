@@ -149,8 +149,18 @@ const DirectorShowcase = () => {
     <PageContainer>
       <div className="py-12">
         <div className="max-w-6xl mx-auto px-4">
-          {/* Director Name as page title */}
-          <h1 className="text-5xl md:text-6xl font-bold tracking-wider uppercase text-center mb-16">{director.name}</h1>
+          {/* Director Name and Brief Bio */}
+          <div className="text-center mb-16">
+            <h1 className="text-5xl md:text-6xl font-bold tracking-wider uppercase mb-6">{director.name}</h1>
+            {director.location && (
+              <p className="text-muted-foreground text-sm uppercase tracking-wider mb-4">{director.location}</p>
+            )}
+            {director.bio && (
+              <div className="max-w-2xl mx-auto">
+                <p className="text-base leading-relaxed">{director.bio.split('.')[0]}.</p>
+              </div>
+            )}
+          </div>
           
           {/* Hero Section with Image Grid and Video */}
           <div className="mb-20">
@@ -246,16 +256,10 @@ const DirectorShowcase = () => {
             })}
           </div>
           
-          {/* Bio and Specialties */}
+          {/* Specialties */}
           <div className="max-w-3xl mx-auto mb-16">
-            {director.bio && (
-              <div className="prose prose-lg mx-auto mb-10">
-                <p className="text-lg leading-relaxed text-center">{director.bio}</p>
-              </div>
-            )}
-            
             {director.tags && director.tags.length > 0 && (
-              <div className="mt-10">
+              <div>
                 <h3 className="text-sm uppercase tracking-wide text-muted-foreground text-center mb-4">Specialties</h3>
                 <div className="flex flex-wrap justify-center gap-2">
                   {director.tags.map((tag) => (
