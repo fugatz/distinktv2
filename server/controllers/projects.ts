@@ -206,17 +206,40 @@ export async function updateProject(req: Request, res: Response) {
     // Remove or properly format timestamp fields to prevent database errors
     const timestampFields = ['deadline', 'awardDate', 'createdAt', 'updatedAt'];
     
+    // CRITICAL: Special handling for the Drizzle ORM - we need actual Date objects
+    console.log("Project data before timestamp processing:", 
+      Object.entries(projectData)
+        .filter(([k]) => timestampFields.includes(k))
+        .map(([k, v]) => `${k}: ${v} (${typeof v})`)
+    );
+    
     // Process timestamp fields
     timestampFields.forEach(field => {
       if (field in projectData) {
-        // If it's a string, try to convert to a valid date
-        if (typeof projectData[field] === 'string') {
+        // Handle null explicitly - important to set null directly, not undefined
+        if (projectData[field] === null || projectData[field] === undefined || projectData[field] === '') {
+          // Keep null values for explicitly nullable fields
+          if (field === 'deadline' || field === 'awardDate') {
+            console.log(`Setting ${field} to null explicitly`);
+            projectData[field] = null;
+          } else {
+            // For system fields like createdAt, just remove them
+            console.log(`Removing ${field} field as it's null/undefined`);
+            delete projectData[field];
+          }
+        } 
+        // Convert strings to Date objects
+        else if (typeof projectData[field] === 'string') {
           try {
-            const date = new Date(projectData[field]);
+            const dateStr = projectData[field];
+            // Create a proper JavaScript Date object
+            const date = new Date(dateStr);
+            
             // Check if valid date
             if (!isNaN(date.getTime())) {
+              console.log(`Converting ${field} from ${dateStr} to Date object: ${date}`);
+              // Replace the string with the actual Date object
               projectData[field] = date;
-              console.log(`Converted ${field} to Date object:`, date);
             } else {
               // Invalid date string, remove the field
               console.log(`Invalid date string for ${field}, removing field:`, projectData[field]);
@@ -227,17 +250,13 @@ export async function updateProject(req: Request, res: Response) {
             console.log(`Error parsing date for ${field}, removing field:`, e);
             delete projectData[field];
           }
-        } else if (projectData[field] === null) {
-          // Allow explicit nulls for editable date fields (deadline, awardDate)
-          if (field === 'deadline' || field === 'awardDate') {
-            console.log(`Setting ${field} to null explicitly`);
-            projectData[field] = null;
-          }
-        } else if (projectData[field] === undefined) {
-          // Remove undefined values
-          delete projectData[field];
-        } else if (!(projectData[field] instanceof Date)) {
-          // Neither string nor Date nor null, remove it
+        } 
+        // Already a Date object, leave it alone
+        else if (projectData[field] instanceof Date) {
+          console.log(`${field} is already a Date object:`, projectData[field]);
+        } 
+        // Unknown type, remove it
+        else {
           console.log(`Invalid type for ${field}, expected Date but got ${typeof projectData[field]}`);
           delete projectData[field];
         }
