@@ -146,7 +146,52 @@ const CreateProjectPage: React.FC = () => {
         // Convert empty strings to null for the database
         if (value === '') {
           projectData[key] = null;
-        } else {
+        } 
+        // Special date handling to prevent 'toISOString is not a function' error
+        else if (key === 'deadline' || key === 'awardDate' || key.toLowerCase().includes('date')) {
+          // If it's a string that looks like a date, make sure it's properly formatted
+          if (typeof value === 'string' && value) {
+            try {
+              // Convert to ISO string for database compatibility
+              const dateValue = new Date(value);
+              // Check if it's a valid date
+              if (!isNaN(dateValue.getTime())) {
+                projectData[key] = dateValue.toISOString();
+              } else {
+                // If not a valid date, store as null
+                projectData[key] = null;
+              }
+            } catch (e) {
+              // If there's an error parsing the date, store as null
+              projectData[key] = null;
+            }
+          } else {
+            // Not a string or empty, pass as is
+            projectData[key] = value;
+          }
+        }
+        // Handle numeric fields
+        else if (key === 'budgetMin' || key === 'budgetMax' || key === 'prelightDays' || 
+                key.includes('budget') || key.includes('days') || key.includes('count')) {
+          if (value === null || value === undefined || value === '') {
+            projectData[key] = null;
+          } else {
+            // Try to convert to a number
+            const numValue = Number(value);
+            if (!isNaN(numValue)) {
+              projectData[key] = numValue;
+            } else {
+              // If can't be converted to a number, set to null
+              projectData[key] = null;
+            }
+          }
+        }
+        // Handle boolean fields
+        else if (typeof value === 'boolean') {
+          // Pass booleans directly
+          projectData[key] = value;
+        }
+        else {
           projectData[key] = value;
         }
       });
