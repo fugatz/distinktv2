@@ -58,6 +58,25 @@ export default function DirectorProfileEdit() {
     queryKey: ["/api/directors", user?.id, "profile"],
     enabled: !!user && user.role === "director",
   });
+  
+  // Create a typed version of directorProfile to satisfy TypeScript
+  const typedDirectorProfile = directorProfile as { 
+    id: number,
+    bio?: string,
+    location?: string,
+    website?: string,
+    availableForWork?: boolean,
+    experienceLevel?: string,
+    reelUrl?: string,
+    gender?: string,
+    nationality?: string,
+    territories?: string,
+    dayRate?: number,
+    instagramUrl?: string,
+    snapchatUrl?: string,
+    phoneNumber?: string,
+    immigrationStatus?: string
+  } | undefined;
 
   // Fetch tags data
   const {
@@ -145,9 +164,14 @@ export default function DirectorProfileEdit() {
   // Update profile mutation
   const updateProfileMutation = useMutation({
     mutationFn: async (data: DirectorProfileFormValues) => {
+      // Make sure we have a valid directorProfile with ID
+      if (!typedDirectorProfile || !typedDirectorProfile.id) {
+        throw new Error("Director profile not found. Please refresh and try again.");
+      }
+      
       const res = await apiRequest(
         "PATCH",
-        `/api/directors/${user?.id}`,
+        `/api/directors/${typedDirectorProfile.id}`,
         data
       );
       if (!res.ok) {
@@ -175,9 +199,14 @@ export default function DirectorProfileEdit() {
   // Add tag mutation
   const addTagMutation = useMutation({
     mutationFn: async (tagId: number) => {
+      // Make sure we have a valid directorProfile with ID
+      if (!typedDirectorProfile || !typedDirectorProfile.id) {
+        throw new Error("Director profile not found. Please refresh and try again.");
+      }
+      
       const res = await apiRequest(
         "POST",
-        `/api/directors/${directorProfile.id}/tags`,
+        `/api/directors/${typedDirectorProfile.id}/tags`,
         { tagId }
       );
       if (!res.ok) {
@@ -188,6 +217,10 @@ export default function DirectorProfileEdit() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/directors", user?.id, "tags"] });
+      toast({
+        title: "Tag Added",
+        description: "The tag has been added to your profile.",
+      });
     },
     onError: (error: Error) => {
       toast({
@@ -201,9 +234,14 @@ export default function DirectorProfileEdit() {
   // Remove tag mutation
   const removeTagMutation = useMutation({
     mutationFn: async (tagId: number) => {
+      // Make sure we have a valid directorProfile with ID
+      if (!typedDirectorProfile || !typedDirectorProfile.id) {
+        throw new Error("Director profile not found. Please refresh and try again.");
+      }
+      
       const res = await apiRequest(
         "DELETE",
-        `/api/directors/${directorProfile.id}/tags/${tagId}`,
+        `/api/directors/${typedDirectorProfile.id}/tags/${tagId}`,
         {}
       );
       if (!res.ok) {
@@ -214,6 +252,10 @@ export default function DirectorProfileEdit() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/directors", user?.id, "tags"] });
+      toast({
+        title: "Tag Removed",
+        description: "The tag has been removed from your profile.",
+      });
     },
     onError: (error: Error) => {
       toast({
