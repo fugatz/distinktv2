@@ -133,91 +133,81 @@ const CreateProjectPage: React.FC = () => {
 
   const saveProject = useMutation({
     mutationFn: async (data: ProjectFormValues) => {
-      // Prepare data for submission
+      // This approach is simplified to avoid any timestamp/date issues or field mismatches
+      
+      // Extract deliverables and creative links and handle them separately - don't modify the original data
+      const { creativeLinksString, deliverablesString, ...cleanedData } = data;
+      
+      // Create a new clean object for submission - ONLY include values that are defined in the schema
+      // and handle any conversions needed
       const projectData: Record<string, any> = {};
       
-      // Copy only defined values and convert empty strings to null
-      Object.entries(data).forEach(([key, value]) => {
-        // Skip the string fields we'll handle separately
-        if (key === 'creativeLinksString' || key === 'deliverablesString') {
-          return;
-        }
-        
-        // Convert empty strings to null for the database
-        if (value === '') {
-          projectData[key] = null;
-        } 
-        // Special date handling to prevent 'toISOString is not a function' error
-        else if (key === 'deadline' || key === 'awardDate' || key.toLowerCase().includes('date')) {
-          // If it's a string that looks like a date, make sure it's properly formatted
-          if (typeof value === 'string' && value) {
-            try {
-              // Convert to ISO string for database compatibility
-              const dateValue = new Date(value);
-              // Check if it's a valid date
-              if (!isNaN(dateValue.getTime())) {
-                projectData[key] = dateValue.toISOString();
-              } else {
-                // If not a valid date, store as null
-                projectData[key] = null;
-              }
-            } catch (e) {
-              // If there's an error parsing the date, store as null
-              projectData[key] = null;
-            }
-          } else {
-            // Not a string or empty, pass as is
-            projectData[key] = value;
-          }
-        }
-        // Handle numeric fields
-        else if (key === 'budgetMin' || key === 'budgetMax' || key === 'prelightDays' || 
-                key.includes('budget') || key.includes('days') || key.includes('count')) {
-          if (value === null || value === undefined || value === '') {
-            projectData[key] = null;
-          } else {
-            // Try to convert to a number
-            const numValue = Number(value);
-            if (!isNaN(numValue)) {
-              projectData[key] = numValue;
-            } else {
-              // If can't be converted to a number, set to null
-              projectData[key] = null;
-            }
-          }
-        }
-        // Handle boolean fields
-        else if (typeof value === 'boolean') {
-          // Pass booleans directly
-          projectData[key] = value;
-        }
-        else {
-          projectData[key] = value;
-        }
-      });
+      // Project basics - text fields
+      projectData.title = cleanedData.title || '';
+      projectData.description = cleanedData.description || '';
+      projectData.brief = cleanedData.brief || null;
+      projectData.background = cleanedData.background || null;
+      projectData.businessChallenge = cleanedData.businessChallenge || null;
+      projectData.campaignObjectives = cleanedData.campaignObjectives || null;
+      projectData.targetAudience = cleanedData.targetAudience || null;
+      projectData.keyInsights = cleanedData.keyInsights || null;
+      projectData.campaignProposition = cleanedData.campaignProposition || null;
+      projectData.toneAndManner = cleanedData.toneAndManner || null;
+      projectData.timing = cleanedData.timing || null;
+      projectData.projectType = cleanedData.projectType || null;
+      projectData.location = cleanedData.location || null;
+      projectData.measurementCriteria = cleanedData.measurementCriteria || null;
+      projectData.additionalConsiderations = cleanedData.additionalConsiderations || null;
       
-      // Make sure creativeLinks exists and is an array
-      projectData.creativeLinks = [];
+      // Boolean fields - convert to actual booleans
+      projectData.buildRequired = Boolean(cleanedData.buildRequired);
+      projectData.fullProductionBid = Boolean(cleanedData.fullProductionBid);
       
-      // Convert creative links from string to array
+      // Numeric fields - ensure they're valid numbers or null
+      projectData.budgetMin = cleanedData.budgetMin ? Number(cleanedData.budgetMin) : null;
+      projectData.budgetMax = cleanedData.budgetMax ? Number(cleanedData.budgetMax) : null;
+      projectData.prelightDays = cleanedData.prelightDays ? Number(cleanedData.prelightDays) : null;
+      
+      // Date fields - convert strings to ISO date strings or null
+      if (cleanedData.deadline) {
+        try {
+          const deadlineDate = new Date(cleanedData.deadline);
+          // Ensure it's a valid date
+          if (!isNaN(deadlineDate.getTime())) {
+            projectData.deadline = deadlineDate.toISOString();
+          } else {
+            projectData.deadline = null;
+          }
+        } catch (e) {
+          projectData.deadline = null;
+        }
+      } else {
+        projectData.deadline = null;
+      }
+      
+      // Status field - default to draft if not specified
+      projectData.status = cleanedData.status || 'draft';
+      
+      // Handle arrays and convert string inputs to proper arrays
+      
+      // Process creative links
       if (data.creativeLinksString) {
-        const links = data.creativeLinksString
+        projectData.creativeLinks = data.creativeLinksString
           .split('\n')
           .map(link => link.trim())
           .filter(Boolean);
-        projectData.creativeLinks = links;
+      } else {
+        projectData.creativeLinks = [];
       }
       
-      // Make sure deliverables exists and is an array
-      projectData.deliverables = [];
-      
-      // Convert deliverables from string to array
+      // Process deliverables
       if (data.deliverablesString) {
-        const items = data.deliverablesString
+        projectData.deliverables = data.deliverablesString
           .split('\n')
           .map(item => item.trim())
           .filter(Boolean);
-        projectData.deliverables = items;
+      } else {
+        projectData.deliverables = [];
       }
       
       console.log('Submitting data:', projectData);
