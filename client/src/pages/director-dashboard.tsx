@@ -132,19 +132,7 @@ export default function DirectorDashboard() {
       <div className="space-y-6 pb-8">
         <div className="flex justify-between items-center">
           <h1 className="text-3xl font-bold tracking-tight">Director Dashboard</h1>
-          <Button 
-            variant="outline" 
-            onClick={() => setLocation((questionnaireData?.questionnaire?.completedAt || questionnaireData?.questionnaire?.completionPercentage === 100) ? "/director-profile-edit" : "/director-questionnaire")}
-          >
-            {(questionnaireData?.questionnaire?.completedAt || questionnaireData?.questionnaire?.completionPercentage === 100) ? (
-              <>
-                <Edit className="h-4 w-4 mr-2" />
-                Edit Profile
-              </>
-            ) : (
-              "Complete Profile Questionnaire"
-            )}
-          </Button>
+          {/* Top-level button removed to avoid duplication */}
         </div>
         
         {(!questionnaireData?.questionnaire?.completedAt && (!questionnaireData?.questionnaire?.completionPercentage || questionnaireData?.questionnaire?.completionPercentage < 100)) && (
@@ -182,7 +170,7 @@ export default function DirectorDashboard() {
                 <div className="flex-1">
                   <h3 className="font-medium">Director Profile Complete</h3>
                   <p className="text-sm text-muted-foreground">
-                    Your profile is complete and ready for matching. You can edit your profile at any time.
+                    Your profile is complete and ready for matching. You can edit both your profile and questionnaire responses at any time to ensure your information stays current.
                   </p>
                 </div>
                 <div className="flex gap-2">
@@ -193,6 +181,14 @@ export default function DirectorDashboard() {
                   >
                     <Edit className="h-4 w-4 mr-2" />
                     Edit Profile
+                  </Button>
+                  <Button
+                    variant="outline" 
+                    size="sm"
+                    onClick={() => setLocation("/director-questionnaire")}
+                  >
+                    <FileText className="h-4 w-4 mr-2" />
+                    Edit Questionnaire
                   </Button>
                 </div>
               </div>
