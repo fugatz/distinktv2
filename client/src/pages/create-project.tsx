@@ -122,11 +122,27 @@ const CreateProjectPage: React.FC = () => {
       const deliverablesString = existingProject.deliverables ? 
         existingProject.deliverables.join('\n') : '';
       
+      // Format deadline properly if it exists
+      let formattedDeadline = existingProject.deadline;
+      if (existingProject.deadline) {
+        try {
+          // Ensure the deadline is in ISO format
+          const deadlineDate = new Date(existingProject.deadline);
+          if (!isNaN(deadlineDate.getTime())) {
+            formattedDeadline = deadlineDate.toISOString();
+            console.log("Loading deadline from DB:", formattedDeadline);
+          }
+        } catch (e) {
+          console.error("Failed to parse deadline from database:", e);
+        }
+      }
+      
       // Reset form with existing values
       form.reset({
         ...existingProject,
         creativeLinksString,
         deliverablesString,
+        deadline: formattedDeadline,
       });
     }
   }, [isEditMode, existingProject, form]);
@@ -192,10 +208,9 @@ const CreateProjectPage: React.FC = () => {
       // Only for create operations, include the deadline if it exists
       else if (data.deadline) {
         try {
-          const deadlineDate = new Date(data.deadline);
-          if (!isNaN(deadlineDate.getTime())) {
-            projectData.deadline = deadlineDate.toISOString();
-          }
+          // The date should already be in ISO format from our enhanced date picker
+          projectData.deadline = data.deadline;
+          console.log("Using deadline from form data:", projectData.deadline);
         } catch (e) {
           // If there's an error, don't include the deadline
           console.error('Failed to parse deadline:', e);
@@ -376,11 +391,37 @@ const CreateProjectPage: React.FC = () => {
                       control={form.control}
                       name="deadline"
                       render={({ field }) => (
-                        <FormItem>
+                        <FormItem className="flex flex-col">
                           <FormLabel>Project Deadline</FormLabel>
                           <FormControl>
-                            <Input type="date" {...field} />
+                            <div className="relative">
+                              <Input 
+                                type="date" 
+                                {...field} 
+                                value={field.value ? 
+                                  // Convert to YYYY-MM-DD format needed by input[type="date"]
+                                  new Date(field.value).toISOString().split('T')[0] 
+                                  : ''
+                                }
+                                onChange={(e) => {
+                                  const value = e.target.value;
+                                  if (value) {
+                                    // Set the time to noon to avoid timezone issues
+                                    const date = new Date(value + 'T12:00:00');
+                                    console.log("Date selected:", date, "ISO:", date.toISOString());
+                                    field.onChange(date.toISOString());
+                                  } else {
+                                    field.onChange('');
+                                  }
+                                }}
+                              />
+                            </div>
                           </FormControl>
+                          {field.value && (
+                            <div className="text-xs text-muted-foreground mt-1">
+                              Selected: {field.value ? new Date(field.value).toLocaleDateString() : 'No date set'}
+                            </div>
+                          )}
                           <FormMessage />
                         </FormItem>
                       )}
