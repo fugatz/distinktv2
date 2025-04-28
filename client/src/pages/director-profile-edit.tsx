@@ -124,7 +124,9 @@ export default function DirectorProfileEdit() {
   // Initialize selected tags when tags data is loaded
   useEffect(() => {
     if (tagsData) {
-      setSelectedTags(tagsData);
+      // Ensure tagsData is an array
+      const directorTags = Array.isArray(tagsData) ? tagsData : [];
+      setSelectedTags(directorTags);
     }
   }, [tagsData]);
 
@@ -238,12 +240,20 @@ export default function DirectorProfileEdit() {
   };
 
   // Group tags by category for display
-  const groupTagsByCategory = (tags: any[]) => {
+  const groupTagsByCategory = (tags: any[] | null | undefined) => {
+    // Return empty object if tags is null, undefined or not an array
+    if (!tags || !Array.isArray(tags)) {
+      return {} as Record<string, any[]>;
+    }
+    
     return tags.reduce((acc, tag) => {
-      if (!acc[tag.category]) {
-        acc[tag.category] = [];
+      // Make sure tag and tag.category exist
+      if (tag && tag.category) {
+        if (!acc[tag.category]) {
+          acc[tag.category] = [];
+        }
+        acc[tag.category].push(tag);
       }
-      acc[tag.category].push(tag);
       return acc;
     }, {} as Record<string, any[]>);
   };
