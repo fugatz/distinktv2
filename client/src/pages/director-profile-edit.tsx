@@ -7,6 +7,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { ROUTES, API_ROUTES } from "@/lib/constants";
 
 import PageContainer from "@/components/layout/page-container";
 import { Button } from "@/components/ui/button";
@@ -81,7 +82,7 @@ export default function DirectorProfileEdit() {
     isLoading: userProfileLoading,
     error: userProfileError,
   } = useQuery({
-    queryKey: ["/api/directors", user?.id, "questionnaire"],
+    queryKey: [API_ROUTES.DIRECTOR_QUESTIONNAIRE(user?.id || 0)],
     queryFn: async () => {
       // Check if we're a director first
       if (!user || user.role !== "director") {
@@ -90,7 +91,7 @@ export default function DirectorProfileEdit() {
       
       // Use the questionnaire endpoint which has the director profile ID
       const res = await fetch(
-        `/api/directors/${user.id}/questionnaire`, 
+        API_ROUTES.DIRECTOR_QUESTIONNAIRE(user.id), 
         { credentials: "include" }
       );
       
@@ -118,7 +119,7 @@ export default function DirectorProfileEdit() {
     isLoading: profileLoading,
     error: profileError,
   } = useQuery({
-    queryKey: ["/api/directors", userDirectorProfile?.id],
+    queryKey: [API_ROUTES.DIRECTOR(userDirectorProfile?.id || 0)],
     enabled: !!userDirectorProfile?.id,
   });
   
@@ -131,7 +132,7 @@ export default function DirectorProfileEdit() {
     isLoading: tagsLoading,
     error: tagsError,
   } = useQuery({
-    queryKey: ["/api/directors", userDirectorProfile?.id, "tags"],
+    queryKey: [API_ROUTES.DIRECTOR_TAGS(userDirectorProfile?.id || 0)],
     enabled: !!userDirectorProfile?.id,
   });
 
@@ -140,7 +141,7 @@ export default function DirectorProfileEdit() {
     data: allTags,
     isLoading: allTagsLoading,
   } = useQuery({
-    queryKey: ["/api/tags"],
+    queryKey: [API_ROUTES.TAGS],
     enabled: !!user && user.role === "director",
   });
 
@@ -218,7 +219,7 @@ export default function DirectorProfileEdit() {
       
       const res = await apiRequest(
         "PATCH",
-        `/api/directors/${typedDirectorProfile.id}`,
+        API_ROUTES.DIRECTOR(typedDirectorProfile.id),
         data
       );
       if (!res.ok) {
@@ -233,8 +234,8 @@ export default function DirectorProfileEdit() {
         description: "Your profile has been successfully updated.",
       });
       // Invalidate both profile queries to ensure everything is updated
-      queryClient.invalidateQueries({ queryKey: ["/api/directors", userDirectorProfile?.id] });
-      queryClient.invalidateQueries({ queryKey: ["/api/directors", user?.id, "questionnaire"] });
+      queryClient.invalidateQueries({ queryKey: [API_ROUTES.DIRECTOR(userDirectorProfile?.id || 0)] });
+      queryClient.invalidateQueries({ queryKey: [API_ROUTES.DIRECTOR_QUESTIONNAIRE(user?.id || 0)] });
     },
     onError: (error: Error) => {
       toast({
@@ -255,7 +256,7 @@ export default function DirectorProfileEdit() {
       
       const res = await apiRequest(
         "POST",
-        `/api/directors/${typedDirectorProfile.id}/tags`,
+        API_ROUTES.DIRECTOR_TAGS(typedDirectorProfile.id),
         { tagId }
       );
       if (!res.ok) {
@@ -265,7 +266,7 @@ export default function DirectorProfileEdit() {
       return await res.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/directors", userDirectorProfile?.id, "tags"] });
+      queryClient.invalidateQueries({ queryKey: [API_ROUTES.DIRECTOR_TAGS(userDirectorProfile?.id || 0)] });
       toast({
         title: "Tag Added",
         description: "The tag has been added to your profile.",
@@ -288,12 +289,9 @@ export default function DirectorProfileEdit() {
         throw new Error("Director profile not found. Please refresh and try again.");
       }
       
-      const res = await fetch(
-        `/api/directors/${typedDirectorProfile.id}/tags/${tagId}`,
-        {
-          method: "DELETE",
-          credentials: "include"
-        }
+      const res = await apiRequest(
+        "DELETE",
+        API_ROUTES.DIRECTOR_TAG(typedDirectorProfile.id, tagId)
       );
       if (!res.ok) {
         const errorData = await res.json();
@@ -302,7 +300,7 @@ export default function DirectorProfileEdit() {
       return await res.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/directors", userDirectorProfile?.id, "tags"] });
+      queryClient.invalidateQueries({ queryKey: [API_ROUTES.DIRECTOR_TAGS(userDirectorProfile?.id || 0)] });
       toast({
         title: "Tag Removed",
         description: "The tag has been removed from your profile.",
@@ -369,7 +367,7 @@ export default function DirectorProfileEdit() {
           <p className="text-muted-foreground">
             {userProfileError instanceof Error ? userProfileError.message : "Unknown error occurred"}
           </p>
-          <Button onClick={() => setLocation("/director-dashboard")} className="mt-4">
+          <Button onClick={() => setLocation(ROUTES.DIRECTOR_DASHBOARD)} className="mt-4">
             Return to Dashboard
           </Button>
         </div>
