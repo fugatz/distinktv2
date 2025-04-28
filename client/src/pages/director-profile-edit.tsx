@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useAuth } from "@/lib/auth";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useLocation } from "wouter";
@@ -43,26 +43,33 @@ type DirectorProfileFormValues = z.infer<typeof directProfileSchema>;
 
 export default function DirectorProfileEdit() {
   const { user, isLoading: authLoading } = useAuth();
-  const [selectedTags, setSelectedTags] = useState<any[]>([]);
-  const [availableTags, setAvailableTags] = useState<any[]>([]);
+  // Define a type for tags (moved to the top for better organization)
+  type Tag = {
+    id: number;
+    name: string;
+    category: string;
+  };
+  
+  const [selectedTags, setSelectedTags] = useState<Tag[]>([]);
+  const [availableTags, setAvailableTags] = useState<Tag[]>([]);
   const [activeTab, setActiveTab] = useState("basic");
   const [_location, setLocation] = useLocation();
   const { toast } = useToast();
 
-  // Let's fetch the director profile ID from the questionnaire endpoint
+  // Fetch the director profile ID directly from the questionnaire endpoint
   const {
-    data: userDirectorProfile,
+    data: directorQuestionnaireData,
     isLoading: userProfileLoading,
     error: userProfileError,
   } = useQuery({
-    queryKey: ["/api/director/profile"],
+    queryKey: ["/api/directors", user?.id, "questionnaire"],
     queryFn: async () => {
       // Check if we're a director first
       if (!user || user.role !== "director") {
         throw new Error("User is not a director");
       }
       
-      // Use the questionnaire endpoint which has the director ID, since it works in the dashboard
+      // Use the questionnaire endpoint which has the director profile ID
       const res = await fetch(
         `/api/directors/${user.id}/questionnaire`, 
         { credentials: "include" }
@@ -73,17 +80,18 @@ export default function DirectorProfileEdit() {
         throw new Error(errorData.message || "Failed to fetch director profile");
       }
       
-      const data = await res.json();
-      
-      // Extract the director ID from the questionnaire data
-      if (!data.questionnaire || !data.questionnaire.directorId) {
-        throw new Error("Could not find director profile ID");
-      }
-      
-      return { id: data.questionnaire.directorId };
+      return await res.json();
     },
     enabled: !!user && user.role === "director",
   });
+  
+  // Extract the profile ID from the questionnaire data
+  const userDirectorProfile = useMemo(() => {
+    if (directorQuestionnaireData?.questionnaire) {
+      return { id: directorQuestionnaireData.questionnaire.directorId };
+    }
+    return null;
+  }, [directorQuestionnaireData]);
   
   // Now fetch the detailed director profile using the profile ID
   const {
@@ -95,24 +103,27 @@ export default function DirectorProfileEdit() {
     enabled: !!userDirectorProfile?.id,
   });
   
+  // Define a proper type for the director profile
+  type DirectorProfileType = { 
+    id: number;
+    bio?: string;
+    location?: string;
+    website?: string;
+    availableForWork?: boolean;
+    experienceLevel?: string;
+    reelUrl?: string;
+    gender?: string;
+    nationality?: string;
+    territories?: string;
+    dayRate?: number;
+    instagramUrl?: string;
+    snapchatUrl?: string;
+    phoneNumber?: string;
+    immigrationStatus?: string;
+  };
+  
   // Create a typed version of directorProfile to satisfy TypeScript
-  const typedDirectorProfile = directorProfile as { 
-    id: number,
-    bio?: string,
-    location?: string,
-    website?: string,
-    availableForWork?: boolean,
-    experienceLevel?: string,
-    reelUrl?: string,
-    gender?: string,
-    nationality?: string,
-    territories?: string,
-    dayRate?: number,
-    instagramUrl?: string,
-    snapchatUrl?: string,
-    phoneNumber?: string,
-    immigrationStatus?: string
-  } | undefined;
+  const typedDirectorProfile = directorProfile as DirectorProfileType | undefined;
 
   // Fetch tags data
   const {
@@ -156,25 +167,25 @@ export default function DirectorProfileEdit() {
 
   // Initialize form values when director profile data is loaded
   useEffect(() => {
-    if (directorProfile) {
+    if (typedDirectorProfile) {
       form.reset({
-        bio: directorProfile.bio || "",
-        location: directorProfile.location || "",
-        website: directorProfile.website || "",
-        availableForWork: directorProfile.availableForWork !== undefined ? directorProfile.availableForWork : true,
-        experienceLevel: directorProfile.experienceLevel || "",
-        reelUrl: directorProfile.reelUrl || "",
-        gender: directorProfile.gender || "",
-        nationality: directorProfile.nationality || "",
-        territories: directorProfile.territories || "",
-        dayRate: directorProfile.dayRate || undefined,
-        instagramUrl: directorProfile.instagramUrl || "",
-        snapchatUrl: directorProfile.snapchatUrl || "",
-        phoneNumber: directorProfile.phoneNumber || "",
-        immigrationStatus: directorProfile.immigrationStatus || "",
+        bio: typedDirectorProfile.bio || "",
+        location: typedDirectorProfile.location || "",
+        website: typedDirectorProfile.website || "",
+        availableForWork: typedDirectorProfile.availableForWork !== undefined ? typedDirectorProfile.availableForWork : true,
+        experienceLevel: typedDirectorProfile.experienceLevel || "",
+        reelUrl: typedDirectorProfile.reelUrl || "",
+        gender: typedDirectorProfile.gender || "",
+        nationality: typedDirectorProfile.nationality || "",
+        territories: typedDirectorProfile.territories || "",
+        dayRate: typedDirectorProfile.dayRate || undefined,
+        instagramUrl: typedDirectorProfile.instagramUrl || "",
+        snapchatUrl: typedDirectorProfile.snapchatUrl || "",
+        phoneNumber: typedDirectorProfile.phoneNumber || "",
+        immigrationStatus: typedDirectorProfile.immigrationStatus || "",
       });
     }
-  }, [directorProfile, form]);
+  }, [typedDirectorProfile, form]);
 
   // Initialize selected tags when tags data is loaded
   useEffect(() => {
@@ -223,7 +234,7 @@ export default function DirectorProfileEdit() {
       });
       // Invalidate both profile queries to ensure everything is updated
       queryClient.invalidateQueries({ queryKey: ["/api/directors", userDirectorProfile?.id] });
-      queryClient.invalidateQueries({ queryKey: ["/api/director/profile"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/directors", user?.id, "questionnaire"] });
     },
     onError: (error: Error) => {
       toast({
@@ -322,10 +333,10 @@ export default function DirectorProfileEdit() {
   };
 
   // Group tags by category for display
-  const groupTagsByCategory = (tags: any[] | null | undefined) => {
+  const groupTagsByCategory = (tags: Tag[] | null | undefined) => {
     // Return empty object if tags is null, undefined or not an array
     if (!tags || !Array.isArray(tags)) {
-      return {} as Record<string, any[]>;
+      return {} as Record<string, Tag[]>;
     }
     
     return tags.reduce((acc, tag) => {
@@ -337,7 +348,7 @@ export default function DirectorProfileEdit() {
         acc[tag.category].push(tag);
       }
       return acc;
-    }, {} as Record<string, any[]>);
+    }, {} as Record<string, Tag[]>);
   };
 
   if (authLoading || profileLoading || userProfileLoading || !user) {
