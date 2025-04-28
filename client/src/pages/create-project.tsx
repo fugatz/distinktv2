@@ -1,6 +1,6 @@
 import React from 'react';
-import { useLocation } from 'wouter';
-import { useMutation } from '@tanstack/react-query';
+import { useLocation, useParams } from 'wouter';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -60,49 +60,78 @@ type ProjectFormValues = z.infer<typeof projectFormSchema>;
 
 const CreateProjectPage: React.FC = () => {
   const [location, setLocation] = useLocation();
+  const params = useParams<{ id: string }>();
+  const projectId = params?.id;
+  const isEditMode = Boolean(projectId);
   const { toast } = useToast();
+
+  const defaultValues = {
+    title: '',
+    description: '',
+    
+    // Main brief fields
+    brief: '',
+    background: '',
+    businessChallenge: '',
+    campaignObjectives: '',
+    targetAudience: '',
+    keyInsights: '',
+    campaignProposition: '',
+    toneAndManner: '',
+    
+    // Technical details
+    creativeLinks: [],
+    deliverables: [],
+    deliverablesString: '',
+    timing: '',
+    budgetMin: 0,
+    budgetMax: 0,
+    projectType: '',
+    location: '',
+    
+    // Build requirements
+    buildRequired: false as boolean,
+    fullProductionBid: false as boolean,
+    prelightDays: 0,
+    
+    // Project tracking
+    measurementCriteria: '',
+    additionalConsiderations: '',
+    deadline: '',
+    creativeLinksString: '',
+    status: 'draft'
+  };
 
   const form = useForm<ProjectFormValues>({
     resolver: zodResolver(projectFormSchema),
-    defaultValues: {
-      title: '',
-      description: '',
-      
-      // Main brief fields
-      brief: '',
-      background: '',
-      businessChallenge: '',
-      campaignObjectives: '',
-      targetAudience: '',
-      keyInsights: '',
-      campaignProposition: '',
-      toneAndManner: '',
-      
-      // Technical details
-      creativeLinks: [],
-      deliverables: [],
-      deliverablesString: '',
-      timing: '',
-      budgetMin: 0,
-      budgetMax: 0,
-      projectType: '',
-      location: '',
-      
-      // Build requirements
-      buildRequired: false as boolean,
-      fullProductionBid: false as boolean,
-      prelightDays: 0,
-      
-      // Project tracking
-      measurementCriteria: '',
-      additionalConsiderations: '',
-      deadline: '',
-      creativeLinksString: '',
-      status: 'draft'
-    },
+    defaultValues,
   });
 
-  const createProject = useMutation({
+  // Query to fetch existing project data when in edit mode
+  const { data: existingProject, isLoading: isLoadingProject } = useQuery({
+    queryKey: [API_ROUTES.PROJECT(projectId || '')],
+    enabled: isEditMode,
+  });
+
+  // Update form with existing project data when available
+  React.useEffect(() => {
+    if (isEditMode && existingProject) {
+      // Convert arrays back to strings for form display
+      const creativeLinksString = existingProject.creativeLinks ? 
+        existingProject.creativeLinks.join('\n') : '';
+      const deliverablesString = existingProject.deliverables ? 
+        existingProject.deliverables.join('\n') : '';
+      
+      // Reset form with existing values
+      form.reset({
+        ...existingProject,
+        creativeLinksString,
+        deliverablesString,
+      });
+    }
+  }, [isEditMode, existingProject, form]);
+
+  const saveProject = useMutation({
     mutationFn: async (data: ProjectFormValues) => {
       // Prepare data for submission
       const projectData = { ...data };
@@ -140,7 +169,15 @@ const CreateProjectPage: React.FC = () => {
       console.log('Submitting data:', projectData);
       
       try {
-        const response = await apiRequest('POST', API_ROUTES.PROJECTS, projectData);
+        let response;
+        if (isEditMode) {
+          // Update existing project
+          response = await apiRequest('PATCH', API_ROUTES.PROJECT(projectId || ''), projectData);
+        } else {
+          // Create new project
+          response = await apiRequest('POST', API_ROUTES.PROJECTS, projectData);
+        }
+        
         const responseData = await response.json();
         return responseData;
       } catch (error) {
@@ -150,19 +187,24 @@ const CreateProjectPage: React.FC = () => {
     },
     onSuccess: (data) => {
       toast({
-        title: 'Project Created',
-        description: 'Your project has been created successfully.',
+        title: isEditMode ? 'Project Updated' : 'Project Created',
+        description: isEditMode 
+          ? 'Your project has been updated successfully.' 
+          : 'Your project has been created successfully.',
       });
       queryClient.invalidateQueries({ queryKey: [API_ROUTES.PROJECTS] });
+      queryClient.invalidateQueries({ queryKey: [API_ROUTES.PROJECT(data.id)] });
       setLocation(`/projects/${data.id}`);
     },
     onError: (error) => {
       toast({
         title: 'Error',
-        description: 'Failed to create project. Please try again.',
+        description: isEditMode 
+          ? 'Failed to update project. Please try again.' 
+          : 'Failed to create project. Please try again.',
         variant: 'destructive',
       });
-      console.error('Error creating project:', error);
+      console.error(`Error ${isEditMode ? 'updating' : 'creating'} project:`, error);
     },
   });
 

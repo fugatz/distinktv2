@@ -49,6 +49,7 @@ export const API_ROUTES = {
     `${API_BASE_URL}/directors/${userId}/questionnaire`,
   PROJECTS: `${API_BASE_URL}/projects`,
   PROJECT: (id: string | number) => `${API_BASE_URL}/projects/${id}`,
+  PROJECT_EDIT: (id: string | number) => `/projects/${id}/edit`,
   SHORTLIST: (projectId: string | number) => `${API_BASE_URL}/projects/${projectId}/shortlist`,
   TAGS: `${API_BASE_URL}/tags`,
   CONTACT: `${API_BASE_URL}/contact`,

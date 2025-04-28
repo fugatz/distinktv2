@@ -98,6 +98,7 @@ function Router() {
       {/* Projects management */}
       <ProtectedRoute path="/projects" component={ProjectsPage} />
       <ProtectedRoute path="/projects/new" component={CreateProjectPage} />
+      <ProtectedRoute path="/projects/:id/edit" component={CreateProjectPage} />
       <ProtectedRoute path="/projects/:id" component={ProjectDetailsPage} />
       
       <Route component={NotFound} />
