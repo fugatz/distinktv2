@@ -1,0 +1,286 @@
+import React, { useState } from 'react';
+import { Link, useLocation } from 'wouter';
+import { useQuery } from '@tanstack/react-query';
+import { 
+  Card, 
+  CardContent, 
+  CardDescription, 
+  CardFooter, 
+  CardHeader, 
+  CardTitle 
+} from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Badge } from '@/components/ui/badge';
+import { 
+  FilePlus, 
+  Briefcase, 
+  FileText, 
+  Users, 
+  Clock, 
+  Calendar, 
+  MapPin, 
+  DollarSign, 
+  Film,
+  Loader2
+} from 'lucide-react';
+import { API_ROUTES, PROJECT_STATUS_LABELS, PROJECT_STATUS_COLORS } from '@/lib/constants';
+import { Project } from '@shared/schema';
+import { formatCurrency, formatDate } from '@/lib/utils';
+import { useAuth } from '@/lib/auth';
+
+interface ProjectWithRelations extends Project {
+  shortlists?: any[];
+  treatments?: any[];
+}
+
+const ProjectsPage: React.FC = () => {
+  const [location, setLocation] = useLocation();
+  const [activeTab, setActiveTab] = useState<string>('all');
+  const { user } = useAuth();
+
+  const { data: projects, isLoading, error } = useQuery<ProjectWithRelations[]>({
+    queryKey: [API_ROUTES.PROJECTS],
+    enabled: Boolean(user?.role === 'client')
+  });
+
+  // Filter projects based on active tab
+  const filteredProjects = projects?.filter(project => {
+    if (activeTab === 'all') return true;
+    return project.status === activeTab;
+  });
+
+  const renderStatusBadge = (status: string) => {
+    const color = PROJECT_STATUS_COLORS[status as keyof typeof PROJECT_STATUS_COLORS] || 'gray';
+    const label = PROJECT_STATUS_LABELS[status as keyof typeof PROJECT_STATUS_LABELS] || status;
+    
+    return (
+      <Badge 
+        variant={color === 'gray' ? 'outline' : 'secondary'} 
+        className={`bg-${color}-100 text-${color}-800 border-${color}-200`}
+      >
+        {label}
+      </Badge>
+    );
+  };
+
+  if (isLoading) {
+    return (
+      <div className="container py-10 flex justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="container py-10">
+        <Card>
+          <CardHeader>
+            <CardTitle>Error</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p>Failed to load projects. Please try again later.</p>
+            {user?.role !== 'client' && (
+              <div className="mt-4">
+                <p className="text-muted-foreground">You need a client profile to view and create projects.</p>
+                <Button 
+                  variant="outline" 
+                  className="mt-2"
+                  onClick={() => setLocation('/register/client')}
+                >
+                  Create Client Profile
+                </Button>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  return (
+    <div className="container py-10">
+      <div className="flex flex-col md:flex-row items-start md:items-center justify-between mb-8">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight">Projects</h1>
+          <p className="text-muted-foreground mt-1">
+            Manage your projects and connect with directors
+          </p>
+        </div>
+        
+        <Button className="mt-4 md:mt-0" size="default" asChild>
+          <Link href="/projects/new">
+            <FilePlus className="mr-2 h-4 w-4" /> Create New Project
+          </Link>
+        </Button>
+      </div>
+
+      <Tabs 
+        defaultValue="all" 
+        className="w-full mb-8"
+        value={activeTab}
+        onValueChange={setActiveTab}
+      >
+        <TabsList className="mb-6">
+          <TabsTrigger value="all">All Projects</TabsTrigger>
+          <TabsTrigger value="draft">Drafts</TabsTrigger>
+          <TabsTrigger value="matching">Matching</TabsTrigger>
+          <TabsTrigger value="shortlisting">Shortlisting</TabsTrigger>
+          <TabsTrigger value="selection">Selection</TabsTrigger>
+          <TabsTrigger value="completed">Completed</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value={activeTab} className="space-y-4">
+          {filteredProjects && filteredProjects.length > 0 ? (
+            filteredProjects.map((project) => (
+              <ProjectCard key={project.id} project={project} />
+            ))
+          ) : (
+            <div className="text-center py-12 border rounded-lg bg-muted/20">
+              <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-muted mb-4">
+                <Briefcase className="w-6 h-6 text-muted-foreground" />
+              </div>
+              <h3 className="text-lg font-medium mb-2">No projects found</h3>
+              <p className="text-muted-foreground mb-4">
+                {activeTab === 'all' 
+                  ? "You haven't created any projects yet."
+                  : `You don't have any projects in the ${PROJECT_STATUS_LABELS[activeTab as keyof typeof PROJECT_STATUS_LABELS]} stage.`
+                }
+              </p>
+              <Button asChild>
+                <Link href="/projects/new">
+                  <FilePlus className="mr-2 h-4 w-4" /> Create New Project
+                </Link>
+              </Button>
+            </div>
+          )}
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
+};
+
+const ProjectCard: React.FC<{ project: ProjectWithRelations }> = ({ project }) => {
+  return (
+    <Card>
+      <CardHeader className="pb-3">
+        <div className="flex items-start justify-between">
+          <div>
+            <CardTitle className="text-xl">{project.title}</CardTitle>
+            <CardDescription className="mt-1 text-sm line-clamp-2">
+              {project.description}
+            </CardDescription>
+          </div>
+          <div>{renderStatusBadge(project.status)}</div>
+        </div>
+      </CardHeader>
+      <CardContent>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
+          <div className="flex items-center">
+            <Calendar className="h-4 w-4 mr-2 text-muted-foreground" />
+            <span className="text-sm">
+              {project.deadline ? formatDate(new Date(project.deadline)) : 'No deadline set'}
+            </span>
+          </div>
+          <div className="flex items-center">
+            <MapPin className="h-4 w-4 mr-2 text-muted-foreground" />
+            <span className="text-sm">{project.location || 'No location set'}</span>
+          </div>
+          <div className="flex items-center">
+            <DollarSign className="h-4 w-4 mr-2 text-muted-foreground" />
+            <span className="text-sm">
+              {project.budgetMin && project.budgetMax 
+                ? `${formatCurrency(project.budgetMin)} - ${formatCurrency(project.budgetMax)}`
+                : 'Budget not specified'}
+            </span>
+          </div>
+          <div className="flex items-center">
+            <Film className="h-4 w-4 mr-2 text-muted-foreground" />
+            <span className="text-sm">{project.projectType || 'Type not specified'}</span>
+          </div>
+        </div>
+
+        {project.status !== 'draft' && (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4 pt-4 border-t">
+            <div>
+              <p className="text-sm font-medium mb-1 flex items-center">
+                <Users className="h-4 w-4 mr-1 text-muted-foreground" /> 
+                Directors
+              </p>
+              <p className="text-sm">
+                {project.shortlists?.length || 0} shortlisted
+              </p>
+            </div>
+            <div>
+              <p className="text-sm font-medium mb-1 flex items-center">
+                <FileText className="h-4 w-4 mr-1 text-muted-foreground" />
+                Treatments
+              </p>
+              <p className="text-sm">
+                {project.treatments?.length || 0} received
+              </p>
+            </div>
+            <div>
+              <p className="text-sm font-medium mb-1 flex items-center">
+                <Clock className="h-4 w-4 mr-1 text-muted-foreground" />
+                Stage Timeline
+              </p>
+              <p className="text-sm">
+                {project.status === 'matching' && 'Matching directors to your brief'}
+                {project.status === 'shortlisting' && 'Review and select directors'}
+                {project.status === 'selection' && 'Reviewing treatments'}
+                {project.status === 'completed' && 'Project completed'}
+              </p>
+            </div>
+          </div>
+        )}
+      </CardContent>
+      <CardFooter className="flex justify-between border-t pt-4">
+        <Button variant="outline" asChild>
+          <Link href={`/projects/${project.id}`}>View Details</Link>
+        </Button>
+        <div className="flex gap-2">
+          {project.status === 'shortlisting' && (
+            <Button asChild>
+              <Link href={`/projects/${project.id}/shortlist`}>
+                View Shortlist
+              </Link>
+            </Button>
+          )}
+          {project.status === 'selection' && (
+            <Button asChild>
+              <Link href={`/projects/${project.id}/treatments`}>
+                Review Treatments
+              </Link>
+            </Button>
+          )}
+          {project.status === 'draft' && (
+            <Button asChild>
+              <Link href={`/projects/${project.id}/edit`}>
+                Continue Editing
+              </Link>
+            </Button>
+          )}
+        </div>
+      </CardFooter>
+    </Card>
+  );
+};
+
+// Helper function to render status badges
+const renderStatusBadge = (status: string) => {
+  const color = PROJECT_STATUS_COLORS[status as keyof typeof PROJECT_STATUS_COLORS] || 'gray';
+  const label = PROJECT_STATUS_LABELS[status as keyof typeof PROJECT_STATUS_LABELS] || status;
+  
+  return (
+    <Badge 
+      variant={color === 'gray' ? 'outline' : 'secondary'} 
+      className={`bg-${color}-100 text-${color}-800 border-${color}-200`}
+    >
+      {label}
+    </Badge>
+  );
+};
+
+export default ProjectsPage;

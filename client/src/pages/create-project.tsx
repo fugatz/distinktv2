@@ -1,0 +1,437 @@
+import React from 'react';
+import { useLocation } from 'wouter';
+import { useMutation } from '@tanstack/react-query';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm } from 'react-hook-form';
+import { z } from 'zod';
+import { useToast } from '@/hooks/use-toast';
+import { apiRequest, queryClient } from '@/lib/queryClient';
+import { API_ROUTES, INDUSTRY_OPTIONS, PROJECT_TYPES, BUDGET_RANGES } from '@/lib/constants';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
+import { Separator } from '@/components/ui/separator';
+import { Checkbox } from '@/components/ui/checkbox';
+import { insertProjectSchema } from '@shared/schema';
+import { Loader2 } from 'lucide-react';
+
+// Extend the project schema with validation
+const projectFormSchema = insertProjectSchema.extend({
+  title: z.string().min(3, 'Title must be at least 3 characters'),
+  description: z.string().min(10, 'Description must be at least 10 characters'),
+  brief: z.string().optional(),
+  creativeLinks: z.array(z.string().url()).optional(),
+  budgetMin: z.number().optional(),
+  budgetMax: z.number().optional(),
+  projectType: z.string().optional(),
+  location: z.string().optional(),
+  deadline: z.string().optional(),
+  creativeLinksString: z.string().optional(),
+});
+
+type ProjectFormValues = z.infer<typeof projectFormSchema>;
+
+const CreateProjectPage: React.FC = () => {
+  const [location, setLocation] = useLocation();
+  const { toast } = useToast();
+
+  const form = useForm<ProjectFormValues>({
+    resolver: zodResolver(projectFormSchema),
+    defaultValues: {
+      title: '',
+      description: '',
+      brief: '',
+      creativeLinks: [],
+      budgetMin: undefined,
+      budgetMax: undefined,
+      projectType: undefined,
+      location: '',
+      buildRequired: false,
+      fullProductionBid: false,
+      deadline: '',
+      creativeLinksString: '',
+      status: 'draft'
+    },
+  });
+
+  const createProject = useMutation({
+    mutationFn: async (data: ProjectFormValues) => {
+      // Prepare data for submission
+      const projectData = { ...data };
+      
+      // Convert creative links from string to array
+      if (data.creativeLinksString) {
+        const links = data.creativeLinksString
+          .split('\n')
+          .map(link => link.trim())
+          .filter(Boolean);
+        projectData.creativeLinks = links;
+      }
+      delete projectData.creativeLinksString;
+      
+      const response = await apiRequest('POST', API_ROUTES.PROJECTS, projectData);
+      return await response.json();
+    },
+    onSuccess: (data) => {
+      toast({
+        title: 'Project Created',
+        description: 'Your project has been created successfully.',
+      });
+      queryClient.invalidateQueries({ queryKey: [API_ROUTES.PROJECTS] });
+      setLocation(`/projects/${data.id}`);
+    },
+    onError: (error) => {
+      toast({
+        title: 'Error',
+        description: 'Failed to create project. Please try again.',
+        variant: 'destructive',
+      });
+      console.error('Error creating project:', error);
+    },
+  });
+
+  const onSubmit = (values: ProjectFormValues) => {
+    createProject.mutate(values);
+  };
+
+  return (
+    <div className="container py-10">
+      <div className="flex flex-col md:flex-row items-start md:items-center justify-between mb-8">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight">Create New Project</h1>
+          <p className="text-muted-foreground mt-1">
+            Enter the details of your project to find the perfect director
+          </p>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="lg:col-span-2">
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Basic Information</CardTitle>
+                  <CardDescription>
+                    Provide the essential details about your project
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <FormField
+                    control={form.control}
+                    name="title"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Project Title</FormLabel>
+                        <FormControl>
+                          <Input placeholder="e.g., Summer Campaign Commercial" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  
+                  <FormField
+                    control={form.control}
+                    name="description"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Short Description</FormLabel>
+                        <FormControl>
+                          <Textarea 
+                            placeholder="A brief summary of your project (1-2 sentences)" 
+                            {...field} 
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  
+                  <FormField
+                    control={form.control}
+                    name="projectType"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Project Type</FormLabel>
+                        <Select 
+                          onValueChange={field.onChange} 
+                          defaultValue={field.value}
+                        >
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Select a project type" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            {PROJECT_TYPES.map((type) => (
+                              <SelectItem key={type} value={type}>
+                                {type}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <FormField
+                      control={form.control}
+                      name="location"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Shooting Location</FormLabel>
+                          <FormControl>
+                            <Input placeholder="e.g., New York, NY" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    
+                    <FormField
+                      control={form.control}
+                      name="deadline"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Project Deadline</FormLabel>
+                          <FormControl>
+                            <Input type="date" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle>Creative Brief</CardTitle>
+                  <CardDescription>
+                    Provide details about your creative vision
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <FormField
+                    control={form.control}
+                    name="brief"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Creative Brief</FormLabel>
+                        <FormControl>
+                          <Textarea 
+                            placeholder="Describe your creative vision, audience, and objectives in detail" 
+                            className="min-h-[200px]"
+                            {...field} 
+                          />
+                        </FormControl>
+                        <FormDescription>
+                          Be as specific as possible about your creative vision, style references, target audience, and project goals.
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  
+                  <FormField
+                    control={form.control}
+                    name="creativeLinksString"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Reference Links</FormLabel>
+                        <FormControl>
+                          <Textarea 
+                            placeholder="Add one reference link per line (videos, images, websites, etc.)" 
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormDescription>
+                          Add one reference link per line. These can be videos, images, or other websites that inspire your vision.
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle>Budget & Requirements</CardTitle>
+                  <CardDescription>
+                    Specify your budget range and production requirements
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <FormField
+                      control={form.control}
+                      name="budgetMin"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Minimum Budget</FormLabel>
+                          <FormControl>
+                            <Input 
+                              type="number" 
+                              placeholder="e.g., 50000" 
+                              {...field}
+                              onChange={e => field.onChange(e.target.value ? parseInt(e.target.value) : undefined)}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    
+                    <FormField
+                      control={form.control}
+                      name="budgetMax"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Maximum Budget</FormLabel>
+                          <FormControl>
+                            <Input 
+                              type="number" 
+                              placeholder="e.g., 75000" 
+                              {...field}
+                              onChange={e => field.onChange(e.target.value ? parseInt(e.target.value) : undefined)}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                  
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <FormField
+                      control={form.control}
+                      name="buildRequired"
+                      render={({ field }) => (
+                        <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
+                          <FormControl>
+                            <Checkbox
+                              checked={field.value}
+                              onCheckedChange={field.onChange}
+                            />
+                          </FormControl>
+                          <div className="space-y-1 leading-none">
+                            <FormLabel>Build Required</FormLabel>
+                            <FormDescription>
+                              Check if your project requires set building
+                            </FormDescription>
+                          </div>
+                        </FormItem>
+                      )}
+                    />
+                    
+                    <FormField
+                      control={form.control}
+                      name="fullProductionBid"
+                      render={({ field }) => (
+                        <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
+                          <FormControl>
+                            <Checkbox
+                              checked={field.value}
+                              onCheckedChange={field.onChange}
+                            />
+                          </FormControl>
+                          <div className="space-y-1 leading-none">
+                            <FormLabel>Full Production Bid</FormLabel>
+                            <FormDescription>
+                              Check if you need full production services
+                            </FormDescription>
+                          </div>
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                </CardContent>
+                <CardFooter className="border-t pt-6 flex justify-between">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setLocation('/projects')}
+                  >
+                    Cancel
+                  </Button>
+                  <Button type="submit" disabled={createProject.isPending}>
+                    {createProject.isPending ? (
+                      <>
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        Creating...
+                      </>
+                    ) : (
+                      'Create Project'
+                    )}
+                  </Button>
+                </CardFooter>
+              </Card>
+            </form>
+          </Form>
+        </div>
+        
+        <div>
+          <Card>
+            <CardHeader>
+              <CardTitle>How It Works</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-5">
+              <div className="space-y-2">
+                <h3 className="font-medium">1. Create Your Project</h3>
+                <p className="text-sm text-muted-foreground">
+                  Fill out the details of your project including the brief, budget, and requirements.
+                </p>
+              </div>
+              
+              <Separator />
+              
+              <div className="space-y-2">
+                <h3 className="font-medium">2. Match with Directors</h3>
+                <p className="text-sm text-muted-foreground">
+                  Our AI will match your project with the most suitable directors based on your requirements.
+                </p>
+              </div>
+              
+              <Separator />
+              
+              <div className="space-y-2">
+                <h3 className="font-medium">3. Review Shortlist</h3>
+                <p className="text-sm text-muted-foreground">
+                  Review the shortlisted directors and their portfolios to find the perfect match.
+                </p>
+              </div>
+              
+              <Separator />
+              
+              <div className="space-y-2">
+                <h3 className="font-medium">4. Select Directors</h3>
+                <p className="text-sm text-muted-foreground">
+                  Invite your selected directors to create treatments for your project.
+                </p>
+              </div>
+              
+              <Separator />
+              
+              <div className="space-y-2">
+                <h3 className="font-medium">5. Review Treatments</h3>
+                <p className="text-sm text-muted-foreground">
+                  Review the treatments and select the winning director to produce your project.
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default CreateProjectPage;

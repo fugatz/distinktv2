@@ -28,6 +28,9 @@ import DirectorAgreement from "./pages/director-agreement";
 import Pricing from "./pages/pricing";
 import { TagsDemo } from "@/pages/tags-demo";
 import { AuthProvider } from "./lib/auth";
+import ProjectsPage from "@/pages/projects";
+import ProjectDetailsPage from "@/pages/project-details";
+import CreateProjectPage from "@/pages/create-project";
 
 // Admin Pages
 import AdminDashboardPage from "@/pages/admin/index";
@@ -87,6 +90,11 @@ function Router() {
       
       {/* Team collaboration */}
       <ProtectedRoute path={ROUTES.TEAM_DASHBOARD} component={TeamDashboard} />
+      
+      {/* Projects management */}
+      <ProtectedRoute path="/projects" component={ProjectsPage} />
+      <ProtectedRoute path="/projects/new" component={CreateProjectPage} />
+      <ProtectedRoute path="/projects/:id" component={ProjectDetailsPage} />
       
       <Route component={NotFound} />
     </Switch>
