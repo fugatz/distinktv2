@@ -63,10 +63,9 @@ export default function DirectorProfileEdit() {
       }
       
       // Make a custom call to get director profile by user ID
-      const res = await apiRequest(
-        "GET",
-        `/api/users/${user.id}/director-profile`,
-        {}
+      const res = await fetch(
+        `/api/users/${user.id}/director-profile`, 
+        { credentials: "include" }
       );
       
       if (!res.ok) {
@@ -271,10 +270,12 @@ export default function DirectorProfileEdit() {
         throw new Error("Director profile not found. Please refresh and try again.");
       }
       
-      const res = await apiRequest(
-        "DELETE",
+      const res = await fetch(
         `/api/directors/${typedDirectorProfile.id}/tags/${tagId}`,
-        {}
+        {
+          method: "DELETE",
+          credentials: "include"
+        }
       );
       if (!res.ok) {
         const errorData = await res.json();
