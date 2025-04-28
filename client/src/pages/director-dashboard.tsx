@@ -53,8 +53,9 @@ export default function DirectorDashboard() {
   const { 
     data: questionnaireData,
     isLoading: questionnaireLoading,
+    refetch: refetchQuestionnaire
   } = useQuery({
-    queryKey: ["/api/directors", user?.id, "questionnaire"],
+    queryKey: [`/api/directors/${user?.id}/questionnaire`],
     enabled: !!user && user.role === "director",
   });
   
@@ -62,6 +63,10 @@ export default function DirectorDashboard() {
   useEffect(() => {
     if (questionnaireData) {
       console.log("Questionnaire data:", questionnaireData);
+      // More detailed logging of questionnaire data structure
+      console.log("Questionnaire object:", questionnaireData?.questionnaire);
+      console.log("completedAt:", questionnaireData?.questionnaire?.completedAt);
+      console.log("completionPercentage:", questionnaireData?.questionnaire?.completionPercentage);
     }
   }, [questionnaireData]);
   
