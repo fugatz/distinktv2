@@ -200,8 +200,43 @@ export async function updateProject(req: Request, res: Response) {
       });
     }
     
+    // Sanitize data before updating
+    const projectData = { ...req.body };
+    
+    // Remove or properly format timestamp fields to prevent database errors
+    const timestampFields = ['deadline', 'awardDate', 'createdAt', 'updatedAt'];
+    
+    // Remove timestamp fields if they exist but are invalid
+    timestampFields.forEach(field => {
+      if (field in projectData) {
+        // If it's a string, try to convert to a valid date
+        if (typeof projectData[field] === 'string') {
+          try {
+            const date = new Date(projectData[field]);
+            // Check if valid date
+            if (!isNaN(date.getTime())) {
+              projectData[field] = date;
+            } else {
+              // Invalid date string, remove the field
+              delete projectData[field];
+            }
+          } catch (e) {
+            // Error parsing date, remove the field
+            delete projectData[field];
+          }
+        } else if (projectData[field] === null || projectData[field] === undefined) {
+          // Null or undefined values are ok for timestamps in Drizzle
+        } else if (!(projectData[field] instanceof Date)) {
+          // Neither string nor Date nor null, remove it
+          delete projectData[field];
+        }
+      }
+    });
+    
+    console.log('Sanitized project data for update:', projectData);
+    
     // Update project
-    const updatedProject = await storage.updateProject(projectId, req.body);
+    const updatedProject = await storage.updateProject(projectId, projectData);
     
     // If tags are provided, update them
     if (req.body.tags && Array.isArray(req.body.tags)) {

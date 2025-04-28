@@ -133,81 +133,73 @@ const CreateProjectPage: React.FC = () => {
 
   const saveProject = useMutation({
     mutationFn: async (data: ProjectFormValues) => {
-      // This approach is simplified to avoid any timestamp/date issues or field mismatches
+      // Create a simplified object with only the bare minimum fields to avoid any update issues
+      const baseProjectData: Record<string, any> = {
+        title: data.title || '',
+        description: data.description || '',
+        brief: data.brief || null,
+        background: data.background || null,
+        businessChallenge: data.businessChallenge || null,
+        campaignObjectives: data.campaignObjectives || null,
+        targetAudience: data.targetAudience || null,
+        keyInsights: data.keyInsights || null,
+        campaignProposition: data.campaignProposition || null,
+        toneAndManner: data.toneAndManner || null,
+        timing: data.timing || null,
+        projectType: data.projectType || null,
+        location: data.location || null,
+        measurementCriteria: data.measurementCriteria || null,
+        additionalConsiderations: data.additionalConsiderations || null,
+        
+        // Boolean fields as booleans
+        buildRequired: Boolean(data.buildRequired),
+        fullProductionBid: Boolean(data.fullProductionBid),
+        
+        // Convert numeric fields
+        budgetMin: data.budgetMin ? Number(data.budgetMin) : null,
+        budgetMax: data.budgetMax ? Number(data.budgetMax) : null,
+        prelightDays: data.prelightDays ? Number(data.prelightDays) : null,
+        
+        // Status field
+        status: data.status || 'draft'
+      };
       
-      // Extract deliverables and creative links and handle them separately - don't modify the original data
-      const { creativeLinksString, deliverablesString, ...cleanedData } = data;
+      // Handle arrays for creative links and deliverables
+      const projectData = {
+        ...baseProjectData,
+        creativeLinks: data.creativeLinksString 
+          ? data.creativeLinksString
+              .split('\n')
+              .map(link => link.trim())
+              .filter(Boolean)
+          : [],
+        deliverables: data.deliverablesString
+          ? data.deliverablesString
+              .split('\n')
+              .map(item => item.trim())
+              .filter(Boolean)
+          : [],
+      };
       
-      // Create a new clean object for submission - ONLY include values that are defined in the schema
-      // and handle any conversions needed
-      const projectData: Record<string, any> = {};
-      
-      // Project basics - text fields
-      projectData.title = cleanedData.title || '';
-      projectData.description = cleanedData.description || '';
-      projectData.brief = cleanedData.brief || null;
-      projectData.background = cleanedData.background || null;
-      projectData.businessChallenge = cleanedData.businessChallenge || null;
-      projectData.campaignObjectives = cleanedData.campaignObjectives || null;
-      projectData.targetAudience = cleanedData.targetAudience || null;
-      projectData.keyInsights = cleanedData.keyInsights || null;
-      projectData.campaignProposition = cleanedData.campaignProposition || null;
-      projectData.toneAndManner = cleanedData.toneAndManner || null;
-      projectData.timing = cleanedData.timing || null;
-      projectData.projectType = cleanedData.projectType || null;
-      projectData.location = cleanedData.location || null;
-      projectData.measurementCriteria = cleanedData.measurementCriteria || null;
-      projectData.additionalConsiderations = cleanedData.additionalConsiderations || null;
-      
-      // Boolean fields - convert to actual booleans
-      projectData.buildRequired = Boolean(cleanedData.buildRequired);
-      projectData.fullProductionBid = Boolean(cleanedData.fullProductionBid);
-      
-      // Numeric fields - ensure they're valid numbers or null
-      projectData.budgetMin = cleanedData.budgetMin ? Number(cleanedData.budgetMin) : null;
-      projectData.budgetMax = cleanedData.budgetMax ? Number(cleanedData.budgetMax) : null;
-      projectData.prelightDays = cleanedData.prelightDays ? Number(cleanedData.prelightDays) : null;
-      
-      // Date fields - convert strings to ISO date strings or null
-      if (cleanedData.deadline) {
+      // CRITICAL: For update operations, do NOT include any date/timestamp fields
+      // This is to prevent database type errors with timestamp fields
+      if (isEditMode) {
+        delete projectData.deadline;
+        delete projectData.awardDate;
+        delete projectData.createdAt;
+        delete projectData.updatedAt;
+      } 
+      // Only for create operations, include the deadline if it exists
+      else if (data.deadline) {
         try {
-          const deadlineDate = new Date(cleanedData.deadline);
-          // Ensure it's a valid date
+          const deadlineDate = new Date(data.deadline);
           if (!isNaN(deadlineDate.getTime())) {
             projectData.deadline = deadlineDate.toISOString();
-          } else {
-            projectData.deadline = null;
           }
         } catch (e) {
-          projectData.deadline = null;
+          // If there's an error, don't include the deadline
+          console.error('Failed to parse deadline:', e);
         }
-      } else {
-        projectData.deadline = null;
-      }
-      
-      // Status field - default to draft if not specified
-      projectData.status = cleanedData.status || 'draft';
-      
-      // Handle arrays and convert string inputs to proper arrays
-      
-      // Process creative links
-      if (data.creativeLinksString) {
-        projectData.creativeLinks = data.creativeLinksString
-          .split('\n')
-          .map(link => link.trim())
-          .filter(Boolean);
-      } else {
-        projectData.creativeLinks = [];
-      }
-      
-      // Process deliverables
-      if (data.deliverablesString) {
-        projectData.deliverables = data.deliverablesString
-          .split('\n')
-          .map(item => item.trim())
-          .filter(Boolean);
-      } else {
-        projectData.deliverables = [];
       }
       
       console.log('Submitting data:', projectData);
