@@ -77,14 +77,15 @@ const CreateProjectPage: React.FC = () => {
       deliverables: [],
       deliverablesString: '',
       timing: '',
-      budgetMin: undefined,
-      budgetMax: undefined,
-      projectType: undefined,
+      budgetMin: 0,
+      budgetMax: 0,
+      projectType: '',
       location: '',
       
       // Build requirements
-      buildRequired: false,
-      fullProductionBid: false,
+      buildRequired: false as boolean,
+      fullProductionBid: false as boolean,
+      prelightDays: 0,
       
       // Project tracking
       measurementCriteria: '',
@@ -539,8 +540,8 @@ const CreateProjectPage: React.FC = () => {
                             <Input 
                               type="number" 
                               placeholder="e.g., 50000" 
-                              {...field}
-                              onChange={e => field.onChange(e.target.value ? parseInt(e.target.value) : undefined)}
+                              value={field.value === 0 ? "0" : field.value || ""}
+                              onChange={e => field.onChange(e.target.value ? parseInt(e.target.value) : 0)}
                             />
                           </FormControl>
                           <FormMessage />
@@ -558,8 +559,8 @@ const CreateProjectPage: React.FC = () => {
                             <Input 
                               type="number" 
                               placeholder="e.g., 75000" 
-                              {...field}
-                              onChange={e => field.onChange(e.target.value ? parseInt(e.target.value) : undefined)}
+                              value={field.value === 0 ? "0" : field.value || ""}
+                              onChange={e => field.onChange(e.target.value ? parseInt(e.target.value) : 0)}
                             />
                           </FormControl>
                           <FormMessage />
@@ -622,8 +623,8 @@ const CreateProjectPage: React.FC = () => {
                           <Input 
                             type="number" 
                             placeholder="e.g., 1" 
-                            {...field}
-                            onChange={e => field.onChange(e.target.value ? parseInt(e.target.value) : undefined)}
+                            value={field.value === 0 ? "0" : field.value || ""}
+                            onChange={e => field.onChange(e.target.value ? parseInt(e.target.value) : 0)}
                           />
                         </FormControl>
                         <FormDescription>
