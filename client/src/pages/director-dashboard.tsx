@@ -58,6 +58,13 @@ export default function DirectorDashboard() {
     enabled: !!user && user.role === "director",
   });
   
+  // Debug questionnaire data
+  useEffect(() => {
+    if (questionnaireData) {
+      console.log("Questionnaire data:", questionnaireData);
+    }
+  }, [questionnaireData]);
+  
   useEffect(() => {
     if (user && user.role !== "director") {
       toast({
@@ -122,9 +129,9 @@ export default function DirectorDashboard() {
           <h1 className="text-3xl font-bold tracking-tight">Director Dashboard</h1>
           <Button 
             variant="outline" 
-            onClick={() => setLocation(questionnaireData?.questionnaire?.completedAt ? "/director-profile-edit" : "/director-questionnaire")}
+            onClick={() => setLocation((questionnaireData?.questionnaire?.completedAt || questionnaireData?.questionnaire?.completionPercentage === 100) ? "/director-profile-edit" : "/director-questionnaire")}
           >
-            {questionnaireData?.questionnaire?.completedAt ? (
+            {(questionnaireData?.questionnaire?.completedAt || questionnaireData?.questionnaire?.completionPercentage === 100) ? (
               <>
                 <Edit className="h-4 w-4 mr-2" />
                 Edit Profile
@@ -135,7 +142,7 @@ export default function DirectorDashboard() {
           </Button>
         </div>
         
-        {(!questionnaireData?.questionnaire?.completedAt) && (
+        {(!questionnaireData?.questionnaire?.completedAt && (!questionnaireData?.questionnaire?.completionPercentage || questionnaireData?.questionnaire?.completionPercentage < 100)) && (
           <Card className="bg-muted/50 border-dashed">
             <CardContent className="pt-6">
               <div className="flex items-center gap-4">
@@ -160,7 +167,7 @@ export default function DirectorDashboard() {
           </Card>
         )}
         
-        {questionnaireData?.questionnaire?.completedAt && (
+        {(questionnaireData?.questionnaire?.completedAt || questionnaireData?.questionnaire?.completionPercentage === 100) && (
           <Card className="bg-green-50 border-green-200">
             <CardContent className="pt-6">
               <div className="flex items-center gap-4">
