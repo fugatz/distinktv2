@@ -38,6 +38,7 @@ import ProjectViewPage from "@/pages/admin/projects/[id]/view";
 import AdminMessagesPage from "@/pages/admin/messages";
 import DirectorQuestionnaireAdminPage from "@/pages/admin/director-questionnaire-admin";
 import MessagesPage from "@/pages/messages";
+import TeamDashboard from "@/pages/team-dashboard";
 import { ProtectedRoute } from "./lib/protected-route";
 
 function Router() {
@@ -78,6 +79,9 @@ function Router() {
       
       {/* User messaging */}
       <ProtectedRoute path="/messages" component={MessagesPage} />
+      
+      {/* Team collaboration */}
+      <ProtectedRoute path="/team-dashboard" component={TeamDashboard} />
       
       <Route component={NotFound} />
     </Switch>

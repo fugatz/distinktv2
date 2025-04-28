@@ -11,9 +11,10 @@ import { ThumbsUp, ThumbsDown, Loader2, Calendar, AlertCircle, FileText, Film, U
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/lib/auth";
 import { useTeam } from "@/hooks/use-team";
-import { ApiError } from "@/lib/queryClient";
+// Using Error instead of a custom ApiError class
+import { apiRequest } from "@/lib/queryClient";
 import { Helmet } from "react-helmet";
-import { useNavigate } from "wouter";
+import { useLocation } from "wouter";
 
 interface Project {
   id: number;
@@ -60,7 +61,7 @@ export default function TeamDashboard() {
   const [activeTab, setActiveTab] = useState("projects");
   const [projects, setProjects] = useState<TeamDashboardData[]>([]);
   const [loading, setLoading] = useState(true);
-  const navigate = useNavigate();
+  const [, setLocation] = useLocation();
   const [selectedProjectIndex, setSelectedProjectIndex] = useState<number | null>(null);
   const [selectedDirectorId, setSelectedDirectorId] = useState<number | null>(null);
   const [selectedTreatmentId, setSelectedTreatmentId] = useState<number | null>(null);
@@ -99,9 +100,9 @@ export default function TeamDashboard() {
   // If user is not a team member, redirect them
   useEffect(() => {
     if (user && user.role !== "team_member" && user.role !== "client" && user.role !== "admin") {
-      navigate("/");
+      setLocation("/");
     }
-  }, [user, navigate]);
+  }, [user, setLocation]);
   
   // Handle feedback submission for director reels
   const handleReelFeedbackSubmit = async (directorProfileId: number, projectId: number) => {
@@ -123,7 +124,7 @@ export default function TeamDashboard() {
       console.error("Error submitting reel feedback:", error);
       toast({
         title: "Error",
-        description: error instanceof ApiError 
+        description: error instanceof Error 
           ? error.message 
           : "Failed to submit feedback. Please try again.",
         variant: "destructive",
@@ -150,7 +151,7 @@ export default function TeamDashboard() {
       console.error("Error submitting treatment feedback:", error);
       toast({
         title: "Error",
-        description: error instanceof ApiError 
+        description: error instanceof Error 
           ? error.message 
           : "Failed to submit feedback. Please try again.",
         variant: "destructive",
