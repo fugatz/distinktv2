@@ -21,6 +21,9 @@ import {
   directorCareerFocus, type DirectorCareerFocus, type InsertDirectorCareerFocus,
   directorOpenEndedResponses, type DirectorOpenEndedResponse, type InsertDirectorOpenEndedResponse,
   type AvailabilityStatus, type InterestStatus,
+  teamMembers, type TeamMember, type InsertTeamMember,
+  reelFeedback, type ReelFeedback, type InsertReelFeedback,
+  treatmentFeedback, type TreatmentFeedback, type InsertTreatmentFeedback,
 } from "@shared/schema";
 
 // Extend this interface as needed
@@ -164,6 +167,33 @@ export interface IStorage {
     client: { id: number; name: string; companyName: string; profileImageUrl: string | null };
     treatments: Treatment[];
     interest?: DirectorProjectInterest;
+  }[]>;
+  
+  // Team member methods
+  getTeamMembers(clientProfileId: number): Promise<TeamMember[]>;
+  getTeamMember(id: number): Promise<TeamMember | undefined>;
+  getTeamMemberByUserId(userId: number): Promise<TeamMember | undefined>;
+  createTeamMember(teamMember: InsertTeamMember): Promise<TeamMember>;
+  updateTeamMember(id: number, teamMember: Partial<TeamMember>): Promise<TeamMember>;
+  deleteTeamMember(id: number): Promise<void>;
+  
+  // Feedback methods
+  getReelFeedbackByDirector(directorProfileId: number, projectId?: number): Promise<ReelFeedback[]>;
+  createReelFeedback(feedback: InsertReelFeedback): Promise<ReelFeedback>;
+  updateReelFeedback(id: number, feedback: Partial<ReelFeedback>): Promise<ReelFeedback>;
+  deleteReelFeedback(id: number): Promise<void>;
+  
+  getTreatmentFeedbackByTreatment(treatmentId: number): Promise<TreatmentFeedback[]>;
+  createTreatmentFeedback(feedback: InsertTreatmentFeedback): Promise<TreatmentFeedback>;
+  updateTreatmentFeedback(id: number, feedback: Partial<TreatmentFeedback>): Promise<TreatmentFeedback>;
+  deleteTreatmentFeedback(id: number): Promise<void>;
+  
+  // Team member dashboard methods
+  getTeamMemberProjectsData(teamMemberId: number): Promise<{
+    project: Project;
+    client: { id: number; name: string; companyName: string; profileImageUrl: string | null };
+    shortlists: ShortlistItem[];
+    treatments: Treatment[];
   }[]>;
 }
 

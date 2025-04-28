@@ -14,7 +14,7 @@ export const contactFormSchema = z.object({
 export type ContactFormData = z.infer<typeof contactFormSchema>;
 
 // User types and roles
-export const userRoles = ["director", "client", "admin"] as const;
+export const userRoles = ["director", "client", "admin", "team_member"] as const;
 export type UserRole = typeof userRoles[number];
 
 // User status types
@@ -665,3 +665,73 @@ export const insertDirectorQuestionnaireSchema = createInsertSchema(directorQues
 
 export type InsertDirectorQuestionnaire = z.infer<typeof insertDirectorQuestionnaireSchema>;
 export type DirectorQuestionnaire = typeof directorQuestionnaires.$inferSelect;
+
+// Team Member tables for client organization collaboration
+export const teamMembers = pgTable("team_members", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id),
+  clientProfileId: integer("client_profile_id").notNull().references(() => clientProfiles.id),
+  role: text("role").notNull(),
+  permissions: jsonb("permissions").$type<string[]>().default([]),
+  invitedBy: integer("invited_by").references(() => users.id),
+  invitedAt: timestamp("invited_at").defaultNow().notNull(),
+  invitationAccepted: boolean("invitation_accepted").default(false),
+  invitationAcceptedAt: timestamp("invitation_accepted_at"),
+});
+
+export const insertTeamMemberSchema = createInsertSchema(teamMembers).pick({
+  userId: true,
+  clientProfileId: true,
+  role: true,
+  permissions: true,
+  invitedBy: true,
+});
+
+export type InsertTeamMember = z.infer<typeof insertTeamMemberSchema>;
+export type TeamMember = typeof teamMembers.$inferSelect;
+
+// Feedback types
+export const feedbackTypes = ["thumbs_up", "thumbs_down", "neutral"] as const;
+export type FeedbackType = typeof feedbackTypes[number];
+
+// Director Reel Feedback table
+export const reelFeedback = pgTable("reel_feedback", {
+  id: serial("id").primaryKey(),
+  directorProfileId: integer("director_profile_id").notNull().references(() => directorProfiles.id),
+  userId: integer("user_id").notNull().references(() => users.id),
+  projectId: integer("project_id").references(() => projects.id),
+  feedbackType: text("feedback_type").$type<FeedbackType>().notNull(),
+  notes: text("notes"),
+  timestamp: timestamp("timestamp").defaultNow().notNull(),
+});
+
+export const insertReelFeedbackSchema = createInsertSchema(reelFeedback).pick({
+  directorProfileId: true,
+  userId: true,
+  projectId: true,
+  feedbackType: true, 
+  notes: true,
+});
+
+export type InsertReelFeedback = z.infer<typeof insertReelFeedbackSchema>;
+export type ReelFeedback = typeof reelFeedback.$inferSelect;
+
+// Treatment Feedback table
+export const treatmentFeedback = pgTable("treatment_feedback", {
+  id: serial("id").primaryKey(),
+  treatmentId: integer("treatment_id").notNull().references(() => treatments.id),
+  userId: integer("user_id").notNull().references(() => users.id),
+  feedbackType: text("feedback_type").$type<FeedbackType>().notNull(),
+  notes: text("notes"),
+  timestamp: timestamp("timestamp").defaultNow().notNull(),
+});
+
+export const insertTreatmentFeedbackSchema = createInsertSchema(treatmentFeedback).pick({
+  treatmentId: true,
+  userId: true,
+  feedbackType: true,
+  notes: true,
+});
+
+export type InsertTreatmentFeedback = z.infer<typeof insertTreatmentFeedbackSchema>;
+export type TreatmentFeedback = typeof treatmentFeedback.$inferSelect;
