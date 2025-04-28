@@ -1,14 +1,11 @@
-import React, { useState } from 'react';
-import { useParams } from 'wouter';
+import React from 'react';
+import { useParams, Link } from 'wouter';
 import { useQuery } from '@tanstack/react-query';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Separator } from '@/components/ui/separator';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/hooks/use-toast';
-import { Mail, MapPin, Award, Play, Instagram, ExternalLink, Calendar, ArrowRight, Download } from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
 import PageContainer from '@/components/layout/page-container';
 import { getQueryFn } from '@/lib/queryClient';
 
@@ -47,10 +44,29 @@ type DirectorTag = {
   type: string;
 };
 
+const PortfolioItem = ({ item }: { item: DirectorPortfolioItem }) => (
+  <div className="group cursor-pointer">
+    <div className="aspect-video overflow-hidden bg-black">
+      {item.imageUrl ? (
+        <img 
+          src={item.imageUrl} 
+          alt={item.title} 
+          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" 
+        />
+      ) : (
+        <div className="w-full h-full flex items-center justify-center bg-gray-900">
+        </div>
+      )}
+    </div>
+    <div className="mt-3 text-center">
+      <h3 className="uppercase tracking-wider text-sm font-medium">{item.title}</h3>
+    </div>
+  </div>
+);
+
 const DirectorShowcase = () => {
   const { id } = useParams();
   const { toast } = useToast();
-  const [activeTab, setActiveTab] = useState('portfolio');
 
   const {
     data: director,
@@ -58,7 +74,7 @@ const DirectorShowcase = () => {
     error,
   } = useQuery<DirectorProfile>({
     queryKey: [`/api/directors/${id}`],
-    queryFn: getQueryFn({}),
+    queryFn: getQueryFn({ on401: 'returnNull' }),
   });
 
   if (isLoading) {
@@ -66,24 +82,12 @@ const DirectorShowcase = () => {
       <PageContainer>
         <div className="py-12">
           <div className="max-w-6xl mx-auto px-4">
-            <div className="flex flex-col md:flex-row gap-8">
-              <div className="w-full md:w-1/3">
-                <Skeleton className="h-64 w-full rounded-xl" />
-                <Skeleton className="h-8 w-3/4 mt-4" />
-                <Skeleton className="h-4 w-1/2 mt-2" />
-                <Skeleton className="h-4 w-5/6 mt-2" />
-                <Skeleton className="h-4 w-2/3 mt-2" />
-              </div>
-              <div className="w-full md:w-2/3">
-                <Skeleton className="h-12 w-2/3" />
-                <Skeleton className="h-4 w-full mt-4" />
-                <Skeleton className="h-4 w-full mt-2" />
-                <Skeleton className="h-4 w-3/4 mt-2" />
-                <div className="grid grid-cols-2 gap-4 mt-6">
-                  <Skeleton className="h-32 w-full rounded-lg" />
-                  <Skeleton className="h-32 w-full rounded-lg" />
-                </div>
-              </div>
+            <Skeleton className="h-20 w-3/4 mx-auto mb-12" />
+            <div className="grid grid-cols-2 gap-6">
+              <Skeleton className="aspect-video w-full" />
+              <Skeleton className="aspect-video w-full" />
+              <Skeleton className="aspect-video w-full" />
+              <Skeleton className="aspect-video w-full" />
             </div>
           </div>
         </div>
@@ -109,270 +113,100 @@ const DirectorShowcase = () => {
     );
   }
 
-  // Group tags by category
-  const tagsByCategory: Record<string, DirectorTag[]> = director.tags.reduce(
-    (acc: Record<string, DirectorTag[]>, tag: DirectorTag) => {
-      const category = tag.category.toLowerCase();
-      if (!acc[category]) {
-        acc[category] = [];
-      }
-      acc[category].push(tag);
-      return acc;
-    },
-    {}
-  );
-
-  const getInitials = (name: string) => {
-    return name
-      .split(' ')
-      .map((n) => n[0])
-      .join('')
-      .toUpperCase();
-  };
+  // Create portfolio items
+  const portfolioItems = director.portfolio || [];
 
   return (
     <PageContainer>
       <div className="py-12">
         <div className="max-w-6xl mx-auto px-4">
-          {/* Hero section */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
-            {/* Left column - Profile Photo & Contact */}
-            <div className="space-y-6">
-              <div className="aspect-square w-full overflow-hidden rounded-xl bg-muted flex items-center justify-center relative group">
-                {director.profileImageUrl ? (
-                  <Avatar className="w-full h-full rounded-xl">
-                    <AvatarImage src={director.profileImageUrl} alt={director.name} className="object-cover" />
-                    <AvatarFallback className="text-5xl">{getInitials(director.name)}</AvatarFallback>
-                  </Avatar>
-                ) : (
-                  <div className="w-full h-full flex items-center justify-center bg-muted rounded-xl">
-                    <span className="text-6xl font-semibold text-muted-foreground">{getInitials(director.name)}</span>
-                  </div>
-                )}
-              </div>
-
-              <div>
-                <h1 className="text-3xl font-bold">{director.name}</h1>
-                {director.location && (
-                  <div className="flex items-center mt-2 text-muted-foreground">
-                    <MapPin className="h-4 w-4 mr-1" />
-                    <span>{director.location}</span>
-                  </div>
-                )}
-              </div>
-
-              <div className="space-y-3">
-                {tagsByCategory.style && (
-                  <div>
-                    <h3 className="text-sm font-medium text-muted-foreground mb-2">Visual Style</h3>
-                    <div className="flex flex-wrap gap-2">
-                      {tagsByCategory.style.map((tag) => (
-                        <Badge key={tag.id} variant="secondary">
-                          {tag.name}
-                        </Badge>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {tagsByCategory.industry && (
-                  <div>
-                    <h3 className="text-sm font-medium text-muted-foreground mb-2">Industry Experience</h3>
-                    <div className="flex flex-wrap gap-2">
-                      {tagsByCategory.industry.map((tag) => (
-                        <Badge key={tag.id} variant="secondary">
-                          {tag.name}
-                        </Badge>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              <div className="space-y-2">
-                <Button className="w-full" size="lg">
-                  <Mail className="h-4 w-4 mr-2" />
-                  Contact for Booking
-                </Button>
-                <Button variant="outline" className="w-full">
-                  <Download className="h-4 w-4 mr-2" />
-                  Download Press Kit
-                </Button>
-              </div>
-
-              {/* Links and social media */}
-              <div className="space-y-3">
-                {director.website && (
-                  <a
-                    href={director.website}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center text-sm hover:underline text-muted-foreground hover:text-foreground"
-                  >
-                    <ExternalLink className="h-4 w-4 mr-2" />
-                    Portfolio Website
-                  </a>
-                )}
-                {director.instagramUrl && (
-                  <a
-                    href={director.instagramUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center text-sm hover:underline text-muted-foreground hover:text-foreground"
-                  >
-                    <Instagram className="h-4 w-4 mr-2" />
-                    Instagram
-                  </a>
-                )}
+          {/* Director Name as page title */}
+          <h1 className="text-5xl md:text-6xl font-bold tracking-wider uppercase text-center mb-16">{director.name}</h1>
+          
+          {/* Featured Reel if available */}
+          {director.reelUrl && (
+            <div className="mb-16">
+              <div className="aspect-video w-full overflow-hidden bg-black">
+                <iframe
+                  src={director.reelUrl.replace('vimeo.com', 'player.vimeo.com/video')}
+                  className="w-full h-full"
+                  frameBorder="0"
+                  allow="autoplay; fullscreen; picture-in-picture"
+                  allowFullScreen
+                ></iframe>
               </div>
             </div>
-
-            {/* Right column - Main Content */}
-            <div className="md:col-span-2">
-              {director.reelUrl && (
-                <div className="mb-8">
-                  <div className="aspect-video w-full rounded-xl overflow-hidden bg-black relative group">
-                    <iframe
-                      src={director.reelUrl.replace('vimeo.com', 'player.vimeo.com/video')}
-                      className="absolute inset-0 w-full h-full"
-                      frameBorder="0"
-                      allow="autoplay; fullscreen; picture-in-picture"
-                      allowFullScreen
-                    ></iframe>
-                  </div>
+          )}
+          
+          {/* Portfolio Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-12 mb-16">
+            {portfolioItems.map((item) => (
+              <PortfolioItem key={item.id} item={item} />
+            ))}
+          </div>
+          
+          {/* Bio and Specialties */}
+          <div className="max-w-3xl mx-auto mb-16">
+            {director.bio && (
+              <div className="prose prose-lg mx-auto mb-10">
+                <p className="text-lg leading-relaxed text-center">{director.bio}</p>
+              </div>
+            )}
+            
+            {director.tags && director.tags.length > 0 && (
+              <div className="mt-10">
+                <h3 className="text-sm uppercase tracking-wide text-muted-foreground text-center mb-4">Specialties</h3>
+                <div className="flex flex-wrap justify-center gap-2">
+                  {director.tags.map((tag) => (
+                    <Badge key={tag.id} variant="secondary" className="text-xs">
+                      {tag.name}
+                    </Badge>
+                  ))}
                 </div>
+              </div>
+            )}
+          </div>
+          
+          {/* Contact */}
+          <div className="text-center max-w-xl mx-auto mb-20">
+            <h2 className="text-2xl font-medium mb-6">Work with {director.name}</h2>
+            <p className="text-muted-foreground mb-8">
+              For booking inquiries or more information about {director.name}'s work, 
+              please contact our representation team.
+            </p>
+            
+            <div className="space-y-6">
+              <div>
+                <Button size="lg" className="min-w-[200px]">Contact for Booking</Button>
+              </div>
+              
+              {director.website && (
+                <p className="text-sm">
+                  <a 
+                    href={director.website} 
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                    className="text-muted-foreground hover:text-foreground transition-colors flex items-center justify-center"
+                  >
+                    Visit Director's Website
+                    <ExternalLink className="h-3 w-3 ml-1" />
+                  </a>
+                </p>
               )}
-
-              {/* Biography */}
-              <div className="mt-8">
-                <h2 className="text-2xl font-bold mb-4">About {director.name}</h2>
-                <div className="prose prose-sm max-w-none">
-                  {director.bio ? (
-                    <p>{director.bio}</p>
-                  ) : (
-                    <p className="text-muted-foreground italic">Biography information not available.</p>
-                  )}
-                </div>
-
-                {director.experienceLevel && (
-                  <div className="flex items-center mt-4 px-4 py-3 bg-muted rounded-lg">
-                    <Award className="h-5 w-5 text-primary mr-2" />
-                    <span className="font-medium">{director.experienceLevel} Director</span>
-                  </div>
-                )}
-              </div>
-
-              {/* Portfolio Tabs */}
-              <div className="mt-12">
-                <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-                  <TabsList className="w-full grid grid-cols-3 mb-8">
-                    <TabsTrigger value="portfolio">Portfolio</TabsTrigger>
-                    <TabsTrigger value="featured">Featured Work</TabsTrigger>
-                    <TabsTrigger value="clients">Clients</TabsTrigger>
-                  </TabsList>
-
-                  <TabsContent value="portfolio" className="space-y-6">
-                    {director.portfolio && director.portfolio.length > 0 ? (
-                      <div className="grid grid-cols-2 gap-6">
-                        {director.portfolio.map((item: DirectorPortfolioItem) => (
-                          <div key={item.id} className="group cursor-pointer">
-                            <div className="aspect-video rounded-lg overflow-hidden bg-muted">
-                              {item.imageUrl ? (
-                                <img
-                                  src={item.imageUrl}
-                                  alt={item.title}
-                                  className="w-full h-full object-cover transition-all group-hover:scale-105"
-                                />
-                              ) : (
-                                <div className="w-full h-full flex items-center justify-center">
-                                  <Play className="h-12 w-12 text-muted-foreground/50" />
-                                </div>
-                              )}
-                            </div>
-                            <h3 className="font-medium mt-3">{item.title}</h3>
-                            {item.clientName && (
-                              <p className="text-sm text-muted-foreground">
-                                {item.clientName} {item.year && <span>• {item.year}</span>}
-                              </p>
-                            )}
-                          </div>
-                        ))}
-                      </div>
-                    ) : (
-                      <div className="text-center py-12">
-                        <p className="text-muted-foreground">No portfolio items available.</p>
-                      </div>
-                    )}
-                  </TabsContent>
-
-                  <TabsContent value="featured" className="space-y-8">
-                    {director.portfolio && director.portfolio.length > 0 ? (
-                      <div className="space-y-12">
-                        {director.portfolio.slice(0, 2).map((item: DirectorPortfolioItem) => (
-                          <div key={item.id} className="space-y-4">
-                            <div className="aspect-video rounded-lg overflow-hidden bg-muted">
-                              {item.imageUrl ? (
-                                <img src={item.imageUrl} alt={item.title} className="w-full h-full object-cover" />
-                              ) : (
-                                <div className="w-full h-full flex items-center justify-center">
-                                  <Play className="h-16 w-16 text-muted-foreground/50" />
-                                </div>
-                              )}
-                            </div>
-                            <div>
-                              <h3 className="text-xl font-bold">{item.title}</h3>
-                              {item.clientName && (
-                                <p className="text-sm text-muted-foreground">
-                                  {item.clientName} {item.year && <span>• {item.year}</span>}
-                                </p>
-                              )}
-                              {item.description && <p className="mt-2">{item.description}</p>}
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    ) : (
-                      <div className="text-center py-12">
-                        <p className="text-muted-foreground">No featured works available.</p>
-                      </div>
-                    )}
-                  </TabsContent>
-
-                  <TabsContent value="clients">
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-                      {director.clients ? (
-                        director.clients.map((client: string, index: number) => (
-                          <div key={index} className="bg-muted rounded-md p-4 text-center">
-                            <span className="font-medium">{client}</span>
-                          </div>
-                        ))
-                      ) : (
-                        <div className="col-span-3 text-center py-12">
-                          <p className="text-muted-foreground">No client information available.</p>
-                        </div>
-                      )}
-                    </div>
-                  </TabsContent>
-                </Tabs>
-              </div>
+              
+              {director.location && (
+                <p className="text-sm text-muted-foreground">Based in {director.location}</p>
+              )}
             </div>
           </div>
-
-          {/* Call to action */}
-          <div className="mt-20 text-center">
-            <h2 className="text-2xl font-bold">Ready to work with {director.name}?</h2>
-            <p className="mt-2 text-muted-foreground max-w-xl mx-auto">
-              Start your project today and bring your vision to life with one of our exceptional directors.
-            </p>
-            <div className="mt-6 flex flex-col sm:flex-row justify-center gap-4">
-              <Button size="lg" className="font-medium">
-                Contact for Booking
-                <ArrowRight className="ml-2 h-4 w-4" />
-              </Button>
-              <Button variant="outline" size="lg">
-                View All Directors
-              </Button>
-            </div>
+          
+          {/* Back to Directors Link */}
+          <div className="text-center">
+            <Link href="/">
+              <a className="text-sm text-muted-foreground hover:text-foreground transition-colors inline-block">
+                ← Back to All Directors
+              </a>
+            </Link>
           </div>
         </div>
       </div>
