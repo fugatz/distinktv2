@@ -1,6 +1,7 @@
 import { useAuth } from "@/lib/auth";
 import { Loader2 } from "lucide-react";
 import { Redirect, Route } from "wouter";
+import { ROUTES } from "@/lib/constants";
 
 interface ProtectedRouteProps {
   path: string;
@@ -21,9 +22,11 @@ export function ProtectedRoute({
   if (isLoading) {
     return (
       <Route path={path}>
-        <div className="flex items-center justify-center min-h-screen">
-          <Loader2 className="h-8 w-8 animate-spin text-border" />
-        </div>
+        {() => (
+          <div className="flex items-center justify-center min-h-screen">
+            <Loader2 className="h-8 w-8 animate-spin text-border" />
+          </div>
+        )}
       </Route>
     );
   }
@@ -32,7 +35,7 @@ export function ProtectedRoute({
   if (!user) {
     return (
       <Route path={path}>
-        <Redirect to="/login" />
+        {() => <Redirect to={ROUTES.LOGIN} />}
       </Route>
     );
   }
@@ -41,11 +44,13 @@ export function ProtectedRoute({
   if (adminOnly && user.role !== "admin") {
     return (
       <Route path={path}>
-        <div className="flex flex-col items-center justify-center min-h-screen">
-          <h1 className="text-2xl font-bold mb-4">Access Denied</h1>
-          <p className="mb-6">You do not have permission to access this page.</p>
-          <Redirect to="/" />
-        </div>
+        {() => (
+          <div className="flex flex-col items-center justify-center min-h-screen">
+            <h1 className="text-2xl font-bold mb-4">Access Denied</h1>
+            <p className="mb-6">You do not have permission to access this page.</p>
+            <Redirect to={ROUTES.HOME} />
+          </div>
+        )}
       </Route>
     );
   }
@@ -54,15 +59,17 @@ export function ProtectedRoute({
   if (directorOnly && user.role !== "director") {
     return (
       <Route path={path}>
-        <div className="flex flex-col items-center justify-center min-h-screen">
-          <h1 className="text-2xl font-bold mb-4">Access Denied</h1>
-          <p className="mb-6">You do not have permission to access this page.</p>
-          <Redirect to="/" />
-        </div>
+        {() => (
+          <div className="flex flex-col items-center justify-center min-h-screen">
+            <h1 className="text-2xl font-bold mb-4">Access Denied</h1>
+            <p className="mb-6">You do not have permission to access this page.</p>
+            <Redirect to={ROUTES.HOME} />
+          </div>
+        )}
       </Route>
     );
   }
 
   // Otherwise render the protected component
-  return <Route path={path} component={Component} />;
+  return <Route path={path}>{() => <Component />}</Route>;
 }

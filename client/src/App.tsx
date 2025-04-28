@@ -3,6 +3,7 @@ import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { ROUTES } from "@/lib/constants";
 import NotFound from "@/pages/not-found";
 import { AppHeader } from "@/components/layout/app-header";
 import { Footer } from "@/components/layout/footer";
@@ -46,46 +47,46 @@ import { ProtectedRoute } from "./lib/protected-route";
 function Router() {
   return (
     <Switch>
-      <Route path="/" component={Home} />
-      <Route path="/login" component={Login} />
-      <Route path="/register" component={Register} />
-      <Route path="/register/director" component={DirectorRegistration} />
-      <Route path="/register/client" component={ClientRegistration} />
-      <ProtectedRoute path="/dashboard" component={ClientDashboard} />
-      <ProtectedRoute path="/director-dashboard" component={DirectorDashboard} />
+      <Route path={ROUTES.HOME} component={Home} />
+      <Route path={ROUTES.LOGIN} component={Login} />
+      <Route path={ROUTES.REGISTER} component={Register} />
+      <Route path={ROUTES.REGISTER_DIRECTOR} component={DirectorRegistration} />
+      <Route path={ROUTES.REGISTER_CLIENT} component={ClientRegistration} />
+      <ProtectedRoute path={ROUTES.DASHBOARD} component={ClientDashboard} />
+      <ProtectedRoute path={ROUTES.DIRECTOR_DASHBOARD} component={DirectorDashboard} />
       <ProtectedRoute path="/directors/:id" component={DirectorProfile} />
-      <Route path="/how-it-works" component={HowItWorks} />
-      <Route path="/services" component={Services} />
-      <Route path="/contact" component={Contact} />
-      <Route path="/about" component={AboutPage} />
-      <Route path="/pricing" component={Pricing} />
-      <Route path="/terms" component={Terms} />
-      <Route path="/privacy-policy" component={PrivacyPolicy} />
-      <Route path="/director-agreement" component={DirectorAgreement} />
+      <Route path={ROUTES.HOW_IT_WORKS} component={HowItWorks} />
+      <Route path={ROUTES.SERVICES} component={Services} />
+      <Route path={ROUTES.CONTACT} component={Contact} />
+      <Route path={ROUTES.ABOUT} component={AboutPage} />
+      <Route path={ROUTES.PRICING} component={Pricing} />
+      <Route path={ROUTES.TERMS} component={Terms} />
+      <Route path={ROUTES.PRIVACY_POLICY} component={PrivacyPolicy} />
+      <Route path={ROUTES.DIRECTOR_AGREEMENT} component={DirectorAgreement} />
       <Route path="/tags-demo" component={TagsDemo} />
       
       {/* Admin Routes - protected and admin only */}
-      <ProtectedRoute path="/admin" component={AdminDashboardPage} adminOnly={true} />
-      <ProtectedRoute path="/admin/users" component={AdminUsersPage} adminOnly={true} />
-      <ProtectedRoute path="/admin/tags" component={AdminTagsPage} adminOnly={true} />
-      <ProtectedRoute path="/admin/settings" component={AdminSettingsPage} adminOnly={true} />
-      <ProtectedRoute path="/admin/director-agreements" component={DirectorAgreementsPage} adminOnly={true} />
-      <ProtectedRoute path="/admin/projects" component={AdminProjectsPage} adminOnly={true} />
+      <ProtectedRoute path={ROUTES.ADMIN} component={AdminDashboardPage} adminOnly={true} />
+      <ProtectedRoute path={ROUTES.ADMIN_USERS} component={AdminUsersPage} adminOnly={true} />
+      <ProtectedRoute path={ROUTES.ADMIN_TAGS} component={AdminTagsPage} adminOnly={true} />
+      <ProtectedRoute path={ROUTES.ADMIN_SETTINGS} component={AdminSettingsPage} adminOnly={true} />
+      <ProtectedRoute path={ROUTES.ADMIN_DIRECTOR_AGREEMENTS} component={DirectorAgreementsPage} adminOnly={true} />
+      <ProtectedRoute path={ROUTES.ADMIN_PROJECTS} component={AdminProjectsPage} adminOnly={true} />
       <ProtectedRoute path="/admin/projects/new" component={ProjectEditPage} adminOnly={true} />
       <ProtectedRoute path="/admin/projects/:id/view" component={ProjectViewPage} adminOnly={true} />
       <ProtectedRoute path="/admin/projects/:id" component={ProjectEditPage} adminOnly={true} />
-      <ProtectedRoute path="/admin/messages" component={AdminMessagesPage} adminOnly={true} />
+      <ProtectedRoute path={ROUTES.ADMIN_MESSAGES} component={AdminMessagesPage} adminOnly={true} />
       <ProtectedRoute path="/admin/director-questionnaire/:id?" component={DirectorQuestionnaireAdminPage} adminOnly={true} />
       
       {/* Director Routes - protected and director only */}
-      <ProtectedRoute path="/director-questionnaire" component={DirectorQuestionnairePage} directorOnly={true} />
-      <ProtectedRoute path="/director-profile-edit" component={DirectorProfileEdit} directorOnly={true} />
+      <ProtectedRoute path={ROUTES.DIRECTOR_QUESTIONNAIRE} component={DirectorQuestionnairePage} directorOnly={true} />
+      <ProtectedRoute path={ROUTES.DIRECTOR_PROFILE_EDIT} component={DirectorProfileEdit} directorOnly={true} />
       
       {/* User messaging */}
-      <ProtectedRoute path="/messages" component={MessagesPage} />
+      <ProtectedRoute path={ROUTES.MESSAGES} component={MessagesPage} />
       
       {/* Team collaboration */}
-      <ProtectedRoute path="/team-dashboard" component={TeamDashboard} />
+      <ProtectedRoute path={ROUTES.TEAM_DASHBOARD} component={TeamDashboard} />
       
       <Route component={NotFound} />
     </Switch>

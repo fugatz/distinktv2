@@ -383,7 +383,7 @@ export default function DirectorProfileEdit() {
           <p className="text-muted-foreground">
             {profileError instanceof Error ? profileError.message : "Unknown error occurred"}
           </p>
-          <Button onClick={() => setLocation("/director-dashboard")} className="mt-4">
+          <Button onClick={() => setLocation(ROUTES.DIRECTOR_DASHBOARD)} className="mt-4">
             Return to Dashboard
           </Button>
         </div>
@@ -403,7 +403,7 @@ export default function DirectorProfileEdit() {
             <Button
               variant="ghost"
               size="icon"
-              onClick={() => setLocation("/director-dashboard")}
+              onClick={() => setLocation(ROUTES.DIRECTOR_DASHBOARD)}
             >
               <ArrowLeft className="h-5 w-5" />
             </Button>
