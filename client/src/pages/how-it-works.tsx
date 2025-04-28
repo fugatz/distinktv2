@@ -39,9 +39,9 @@ export default function HowItWorks() {
               Select your path below to learn more.
             </p>
             
-            <div className="mt-6">
+            <div className="mt-4">
               <Tabs defaultValue="client" onValueChange={setActiveTab} className="max-w-md mx-auto">
-                <TabsList className="grid w-full grid-cols-2 mb-8">
+                <TabsList className="grid w-full grid-cols-2">
                   <TabsTrigger value="client" className="text-base">
                     <Building2 className="w-4 h-4 mr-2" />
                     I'm a Client
@@ -58,13 +58,13 @@ export default function HowItWorks() {
       </div>
 
       {/* Timeline Process Section - Both Paths */}
-      <div className="mt-8 bg-white rounded-lg shadow-sm overflow-hidden">
-        <div className="px-4 py-12 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
+      <div className="mt-4 bg-white rounded-lg shadow-sm overflow-hidden">
+        <div className="px-4 py-10 sm:px-6 lg:px-8">
+          <div className="text-center mb-8">
             <h2 className="text-base text-primary font-semibold tracking-wide uppercase">
               {activeTab === "client" ? "For Clients" : "For Directors"}
             </h2>
-            <p className="mt-2 text-3xl font-extrabold text-gray-900 sm:text-4xl">
+            <p className="mt-1 text-3xl font-extrabold text-gray-900 sm:text-4xl">
               Simple, Effective Process
             </p>
           </div>
