@@ -88,6 +88,11 @@ export default function DirectorProfileEdit() {
   const [activeTab, setActiveTab] = useState("basic");
   const [_location, setLocation] = useLocation();
   const { toast } = useToast();
+  
+  // Portfolio state management
+  const [portfolioItems, setPortfolioItems] = useState<PortfolioItem[]>([]);
+  const [editingPortfolioItem, setEditingPortfolioItem] = useState<PortfolioItem | null>(null);
+  const [isPortfolioDialogOpen, setIsPortfolioDialogOpen] = useState(false);
 
   // Fetch the director profile ID directly from the questionnaire endpoint
   const {
@@ -198,6 +203,11 @@ export default function DirectorProfileEdit() {
         phoneNumber: typedDirectorProfile.phoneNumber || "",
         immigrationStatus: typedDirectorProfile.immigrationStatus || "",
       });
+      
+      // Load portfolio items if available
+      if (typedDirectorProfile.portfolio && Array.isArray(typedDirectorProfile.portfolio)) {
+        setPortfolioItems(typedDirectorProfile.portfolio);
+      }
     }
   }, [typedDirectorProfile, form]);
 
@@ -341,6 +351,84 @@ export default function DirectorProfileEdit() {
   // Handle removing a tag
   const handleRemoveTag = (tagId: number) => {
     removeTagMutation.mutate(tagId);
+  };
+  
+  // Update portfolio item mutation
+  const updatePortfolioMutation = useMutation({
+    mutationFn: async (portfolio: PortfolioItem[]) => {
+      // Make sure we have a valid directorProfile with ID
+      if (!typedDirectorProfile || !typedDirectorProfile.id) {
+        throw new Error("Director profile not found. Please refresh and try again.");
+      }
+      
+      const res = await apiRequest(
+        "PATCH",
+        API_ROUTES.DIRECTOR(typedDirectorProfile.id),
+        { portfolio }
+      );
+      if (!res.ok) {
+        const errorData = await res.json();
+        throw new Error(errorData.message || "Failed to update portfolio");
+      }
+      return await res.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Portfolio Updated",
+        description: "Your portfolio has been successfully updated.",
+      });
+      // Invalidate profile query to ensure everything is updated
+      queryClient.invalidateQueries({ queryKey: [API_ROUTES.DIRECTOR(userDirectorProfile?.id || 0)] });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Handle adding a portfolio item
+  const handleAddPortfolioItem = (item: Omit<PortfolioItem, "id">) => {
+    const newItem: PortfolioItem = {
+      ...item,
+      id: Date.now(), // Generate a temporary ID
+    };
+    
+    const updatedItems = [...portfolioItems, newItem];
+    setPortfolioItems(updatedItems);
+    updatePortfolioMutation.mutate(updatedItems);
+    setIsPortfolioDialogOpen(false);
+  };
+  
+  // Handle editing a portfolio item
+  const handleUpdatePortfolioItem = (item: PortfolioItem) => {
+    const updatedItems = portfolioItems.map(existing => 
+      existing.id === item.id ? item : existing
+    );
+    setPortfolioItems(updatedItems);
+    updatePortfolioMutation.mutate(updatedItems);
+    setIsPortfolioDialogOpen(false);
+  };
+  
+  // Handle removing a portfolio item
+  const handleRemovePortfolioItem = (id: number) => {
+    const updatedItems = portfolioItems.filter(item => item.id !== id);
+    setPortfolioItems(updatedItems);
+    updatePortfolioMutation.mutate(updatedItems);
+  };
+  
+  // Open the dialog for adding a new portfolio item
+  const openAddPortfolioDialog = () => {
+    setEditingPortfolioItem(null);
+    setIsPortfolioDialogOpen(true);
+  };
+  
+  // Open the dialog for editing an existing portfolio item
+  const openEditPortfolioDialog = (item: PortfolioItem) => {
+    setEditingPortfolioItem(item);
+    setIsPortfolioDialogOpen(true);
   };
 
   // Group tags by category for display
@@ -786,6 +874,310 @@ export default function DirectorProfileEdit() {
                   </Button>
                 </CardFooter>
               </Card>
+            </TabsContent>
+            
+            <TabsContent value="portfolio">
+              <Card>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <div>
+                    <CardTitle>Portfolio</CardTitle>
+                    <CardDescription>
+                      Add and manage your portfolio items to showcase your work to clients.
+                    </CardDescription>
+                  </div>
+                  <Button onClick={openAddPortfolioDialog}>
+                    <PlusCircle className="h-4 w-4 mr-2" />
+                    Add Item
+                  </Button>
+                </CardHeader>
+                <CardContent>
+                  {portfolioItems.length > 0 ? (
+                    <div className="space-y-4">
+                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        {portfolioItems.map((item) => (
+                          <div key={item.id} className="group relative rounded-md border overflow-hidden">
+                            <div className={`${item.videoUrl?.toLowerCase().includes('vertical') || item.title?.toLowerCase().includes('vertical') ? 'aspect-[9/16]' : 'aspect-video'} bg-black relative overflow-hidden`}>
+                              {item.imageUrl ? (
+                                <img 
+                                  src={item.imageUrl} 
+                                  alt={item.title} 
+                                  className="w-full h-full object-cover"
+                                />
+                              ) : (
+                                <div className="w-full h-full flex items-center justify-center bg-gray-900">
+                                  {item.videoUrl ? (
+                                    <FileVideo className="h-8 w-8 text-white/30" />
+                                  ) : (
+                                    <ImageIcon className="h-8 w-8 text-white/30" />
+                                  )}
+                                </div>
+                              )}
+                              
+                              {/* Overlay with actions */}
+                              <div className="absolute inset-0 bg-black/60 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                                <div className="flex gap-2">
+                                  <Button 
+                                    size="sm" 
+                                    variant="secondary"
+                                    onClick={() => openEditPortfolioDialog(item)}
+                                  >
+                                    <Edit className="h-4 w-4 mr-1" />
+                                    Edit
+                                  </Button>
+                                  <Button 
+                                    size="sm" 
+                                    variant="destructive"
+                                    onClick={() => handleRemovePortfolioItem(item.id)}
+                                  >
+                                    <Trash2 className="h-4 w-4 mr-1" />
+                                    Delete
+                                  </Button>
+                                </div>
+                              </div>
+                            </div>
+                            
+                            <div className="p-3">
+                              <h3 className="font-medium">{item.title}</h3>
+                              {item.clientName && (
+                                <p className="text-sm text-muted-foreground">
+                                  Client: {item.clientName}
+                                </p>
+                              )}
+                              {item.year && (
+                                <p className="text-sm text-muted-foreground">
+                                  Year: {item.year}
+                                </p>
+                              )}
+                              {item.description && (
+                                <p className="text-sm mt-2 line-clamp-2">
+                                  {item.description}
+                                </p>
+                              )}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="text-center py-12 border rounded-md bg-muted/20">
+                      <FileVideo className="h-10 w-10 mx-auto text-muted-foreground mb-3" />
+                      <h3 className="text-lg font-medium mb-1">No Portfolio Items</h3>
+                      <p className="text-muted-foreground mb-4 max-w-md mx-auto">
+                        Add videos, images, and work samples to showcase your directing style and abilities.
+                      </p>
+                      <Button onClick={openAddPortfolioDialog}>
+                        <PlusCircle className="h-4 w-4 mr-2" />
+                        Add Your First Item
+                      </Button>
+                    </div>
+                  )}
+                </CardContent>
+                <CardFooter className="flex justify-end">
+                  <Button
+                    type="button"
+                    onClick={openAddPortfolioDialog}
+                  >
+                    <PlusCircle className="h-4 w-4 mr-2" />
+                    Add Item
+                  </Button>
+                </CardFooter>
+              </Card>
+              
+              {/* Portfolio Item Dialog */}
+              <Dialog open={isPortfolioDialogOpen} onOpenChange={setIsPortfolioDialogOpen}>
+                <DialogContent className="sm:max-w-[550px]">
+                  <DialogHeader>
+                    <DialogTitle>
+                      {editingPortfolioItem?.id !== 0 ? "Edit Portfolio Item" : "Add Portfolio Item"}
+                    </DialogTitle>
+                    <DialogDescription>
+                      {editingPortfolioItem?.id !== 0
+                        ? "Update the details of your existing portfolio item" 
+                        : "Add a new video, image, or work sample to your portfolio"}
+                    </DialogDescription>
+                  </DialogHeader>
+                  
+                  <div className="grid gap-4 py-4">
+                    <div className="grid gap-2">
+                      <label htmlFor="title" className="text-sm font-medium">
+                        Title <span className="text-red-500">*</span>
+                      </label>
+                      <Input 
+                        id="title"
+                        placeholder="e.g. Apple - iPhone 15 Commercial"
+                        value={editingPortfolioItem?.title || ""}
+                        onChange={(e) => {
+                          if (editingPortfolioItem) {
+                            setEditingPortfolioItem({
+                              ...editingPortfolioItem,
+                              title: e.target.value,
+                            });
+                          } else {
+                            setEditingPortfolioItem({
+                              id: 0, // Temporary ID, will be set upon saving
+                              title: e.target.value,
+                            });
+                          }
+                        }}
+                      />
+                    </div>
+                    
+                    <div className="grid gap-2">
+                      <label htmlFor="description" className="text-sm font-medium">
+                        Description
+                      </label>
+                      <Textarea 
+                        id="description"
+                        placeholder="Briefly describe this piece"
+                        value={editingPortfolioItem?.description || ""}
+                        onChange={(e) => {
+                          if (editingPortfolioItem) {
+                            setEditingPortfolioItem({
+                              ...editingPortfolioItem,
+                              description: e.target.value,
+                            });
+                          } else {
+                            setEditingPortfolioItem({
+                              ...(editingPortfolioItem || { id: 0, title: "" }),
+                              description: e.target.value,
+                            });
+                          }
+                        }}
+                      />
+                    </div>
+                    
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="grid gap-2">
+                        <label htmlFor="clientName" className="text-sm font-medium">
+                          Client Name
+                        </label>
+                        <Input 
+                          id="clientName"
+                          placeholder="e.g. Apple"
+                          value={editingPortfolioItem?.clientName || ""}
+                          onChange={(e) => {
+                            if (editingPortfolioItem) {
+                              setEditingPortfolioItem({
+                                ...editingPortfolioItem,
+                                clientName: e.target.value,
+                              });
+                            } else {
+                              setEditingPortfolioItem({
+                                ...(editingPortfolioItem || { id: 0, title: "" }),
+                                clientName: e.target.value,
+                              });
+                            }
+                          }}
+                        />
+                      </div>
+                      
+                      <div className="grid gap-2">
+                        <label htmlFor="year" className="text-sm font-medium">
+                          Year
+                        </label>
+                        <Input 
+                          id="year"
+                          type="number"
+                          placeholder="e.g. 2024"
+                          value={editingPortfolioItem?.year || ""}
+                          onChange={(e) => {
+                            const year = parseInt(e.target.value);
+                            if (editingPortfolioItem) {
+                              setEditingPortfolioItem({
+                                ...editingPortfolioItem,
+                                year: isNaN(year) ? undefined : year,
+                              });
+                            } else {
+                              setEditingPortfolioItem({
+                                ...(editingPortfolioItem || { id: 0, title: "" }),
+                                year: isNaN(year) ? undefined : year,
+                              });
+                            }
+                          }}
+                        />
+                      </div>
+                    </div>
+                    
+                    <div className="grid gap-2">
+                      <label htmlFor="videoUrl" className="text-sm font-medium">
+                        Video URL (Vimeo or YouTube)
+                      </label>
+                      <Input 
+                        id="videoUrl"
+                        placeholder="e.g. https://vimeo.com/123456789"
+                        value={editingPortfolioItem?.videoUrl || ""}
+                        onChange={(e) => {
+                          if (editingPortfolioItem) {
+                            setEditingPortfolioItem({
+                              ...editingPortfolioItem,
+                              videoUrl: e.target.value,
+                            });
+                          } else {
+                            setEditingPortfolioItem({
+                              ...(editingPortfolioItem || { id: 0, title: "" }),
+                              videoUrl: e.target.value,
+                            });
+                          }
+                        }}
+                      />
+                      <p className="text-sm text-muted-foreground">
+                        To indicate a vertical video, include "vertical" in the title or URL
+                      </p>
+                    </div>
+                    
+                    <div className="grid gap-2">
+                      <label htmlFor="imageUrl" className="text-sm font-medium">
+                        Thumbnail Image URL
+                      </label>
+                      <Input 
+                        id="imageUrl"
+                        placeholder="e.g. https://example.com/thumbnail.jpg"
+                        value={editingPortfolioItem?.imageUrl || ""}
+                        onChange={(e) => {
+                          if (editingPortfolioItem) {
+                            setEditingPortfolioItem({
+                              ...editingPortfolioItem,
+                              imageUrl: e.target.value,
+                            });
+                          } else {
+                            setEditingPortfolioItem({
+                              ...(editingPortfolioItem || { id: 0, title: "" }),
+                              imageUrl: e.target.value,
+                            });
+                          }
+                        }}
+                      />
+                    </div>
+                  </div>
+                  
+                  <DialogFooter>
+                    <Button 
+                      variant="outline" 
+                      onClick={() => setIsPortfolioDialogOpen(false)}
+                    >
+                      Cancel
+                    </Button>
+                    <Button 
+                      type="submit"
+                      disabled={!editingPortfolioItem?.title}
+                      onClick={() => {
+                        if (!editingPortfolioItem?.title) return;
+                        
+                        if (editingPortfolioItem.id === 0) {
+                          // Adding a new item
+                          const { id, ...newItem } = editingPortfolioItem;
+                          handleAddPortfolioItem(newItem);
+                        } else {
+                          // Updating existing item
+                          handleUpdatePortfolioItem(editingPortfolioItem);
+                        }
+                      }}
+                    >
+                      {editingPortfolioItem?.id !== 0 ? "Update" : "Add"}
+                    </Button>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
             </TabsContent>
 
             <TabsContent value="tags">
