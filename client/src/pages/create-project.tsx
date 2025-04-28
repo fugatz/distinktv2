@@ -211,7 +211,7 @@ const CreateProjectPage: React.FC = () => {
   const onSubmit = (values: ProjectFormValues) => {
     console.log('Form submitted with values:', values);
     try {
-      createProject.mutate(values);
+      saveProject.mutate(values);
     } catch (error) {
       console.error('Error submitting form:', error);
       toast({
@@ -222,13 +222,30 @@ const CreateProjectPage: React.FC = () => {
     }
   };
 
+  // Show loading state when in edit mode and data is being fetched
+  if (isEditMode && isLoadingProject) {
+    return (
+      <div className="container py-10 flex items-center justify-center">
+        <div className="text-center">
+          <Loader2 className="h-10 w-10 animate-spin mx-auto mb-4" />
+          <h2 className="text-xl">Loading project data...</h2>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="container py-10">
       <div className="flex flex-col md:flex-row items-start md:items-center justify-between mb-8">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Create New Project</h1>
+          <h1 className="text-3xl font-bold tracking-tight">
+            {isEditMode ? 'Edit Project' : 'Create New Project'}
+          </h1>
           <p className="text-muted-foreground mt-1">
-            Enter the details of your project to find the perfect director
+            {isEditMode 
+              ? 'Update your project details' 
+              : 'Enter the details of your project to find the perfect director'
+            }
           </p>
         </div>
       </div>
@@ -784,19 +801,19 @@ const CreateProjectPage: React.FC = () => {
                           deliverables: []
                         };
                         console.log('Submitting test data:', testValues);
-                        createProject.mutate(testValues as any);
+                        saveProject.mutate(testValues as any);
                       }}
                     >
                       Create Test Project
                     </Button>
-                    <Button type="submit" disabled={createProject.isPending}>
-                      {createProject.isPending ? (
+                    <Button type="submit" disabled={saveProject.isPending}>
+                      {saveProject.isPending ? (
                         <>
                           <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                          Creating...
+                          {isEditMode ? 'Updating...' : 'Creating...'}
                         </>
                       ) : (
-                        'Create Project'
+                        isEditMode ? 'Update Project' : 'Create Project'
                       )}
                     </Button>
                   </div>
