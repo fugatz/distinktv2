@@ -1541,11 +1541,49 @@ export class DBStorage implements IStorage {
   }
   
   async updateProject(id: number, projectData: Partial<Project>): Promise<Project> {
+    // Special handling for date fields
+    const sanitizedData = { ...projectData };
+    
+    // Handle timestamp fields with proper SQL formatting
+    if ('deadline' in sanitizedData && sanitizedData.deadline !== null) {
+      if (typeof sanitizedData.deadline === 'string') {
+        try {
+          // Convert to a proper formatted timestamp string
+          sanitizedData.deadline = new Date(sanitizedData.deadline).toISOString();
+        } catch (e) {
+          console.error('Error formatting deadline date:', e);
+          delete sanitizedData.deadline;
+        }
+      }
+    }
+    
+    // Handle awardDate similarly
+    if ('awardDate' in sanitizedData && sanitizedData.awardDate !== null) {
+      if (typeof sanitizedData.awardDate === 'string') {
+        try {
+          sanitizedData.awardDate = new Date(sanitizedData.awardDate).toISOString();
+        } catch (e) {
+          console.error('Error formatting awardDate:', e);
+          delete sanitizedData.awardDate;
+        }
+      }
+    }
+    
+    console.log('Sanitized project data in storage before DB update:', sanitizedData);
+    
+    // For debugging, construct a raw SQL query
+    if ('deadline' in sanitizedData) {
+      console.log(`For debugging: Direct SQL would be: 
+        UPDATE projects SET deadline = '${sanitizedData.deadline ? sanitizedData.deadline.replace('T', ' ').substring(0, 19) : null}' 
+        WHERE id = ${id}`);
+    }
+    
     const result = await db
       .update(projects)
-      .set(projectData)
+      .set(sanitizedData)
       .where(eq(projects.id, id))
       .returning();
+    
     return result[0];
   }
   

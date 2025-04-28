@@ -238,7 +238,7 @@ export async function updateProject(req: Request, res: Response) {
             // Check if valid date
             if (!isNaN(date.getTime())) {
               console.log(`Converting ${field} from ${dateStr} to Date object: ${date}`);
-              // Replace the string with the actual Date object
+              // Replace the string with the actual Date object that Drizzle needs
               projectData[field] = date;
             } else {
               // Invalid date string, remove the field
