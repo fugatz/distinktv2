@@ -18,7 +18,7 @@ import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Separator } from "@/components/ui/separator";
-import { Loader2, Save, ArrowLeft, Tag } from "lucide-react";
+import { Loader2, Save, ArrowLeft, Tag as TagIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
 // Define the form schema
@@ -41,15 +41,34 @@ const directProfileSchema = z.object({
 
 type DirectorProfileFormValues = z.infer<typeof directProfileSchema>;
 
+// Define a type for the tag
+type Tag = {
+  id: number;
+  name: string;
+  category: string;
+};
+
+// Define a type for the director profile
+type DirectorProfileType = { 
+  id: number;
+  bio?: string;
+  location?: string;
+  website?: string;
+  availableForWork?: boolean;
+  experienceLevel?: string;
+  reelUrl?: string;
+  gender?: string;
+  nationality?: string;
+  territories?: string;
+  dayRate?: number;
+  instagramUrl?: string;
+  snapchatUrl?: string;
+  phoneNumber?: string;
+  immigrationStatus?: string;
+};
+
 export default function DirectorProfileEdit() {
   const { user, isLoading: authLoading } = useAuth();
-  // Define a type for tags (moved to the top for better organization)
-  type Tag = {
-    id: number;
-    name: string;
-    category: string;
-  };
-  
   const [selectedTags, setSelectedTags] = useState<Tag[]>([]);
   const [availableTags, setAvailableTags] = useState<Tag[]>([]);
   const [activeTab, setActiveTab] = useState("basic");
@@ -102,25 +121,6 @@ export default function DirectorProfileEdit() {
     queryKey: ["/api/directors", userDirectorProfile?.id],
     enabled: !!userDirectorProfile?.id,
   });
-  
-  // Define a proper type for the director profile
-  type DirectorProfileType = { 
-    id: number;
-    bio?: string;
-    location?: string;
-    website?: string;
-    availableForWork?: boolean;
-    experienceLevel?: string;
-    reelUrl?: string;
-    gender?: string;
-    nationality?: string;
-    territories?: string;
-    dayRate?: number;
-    instagramUrl?: string;
-    snapchatUrl?: string;
-    phoneNumber?: string;
-    immigrationStatus?: string;
-  };
   
   // Create a typed version of directorProfile to satisfy TypeScript
   const typedDirectorProfile = directorProfile as DirectorProfileType | undefined;
@@ -191,19 +191,19 @@ export default function DirectorProfileEdit() {
   useEffect(() => {
     if (tagsData) {
       // Ensure tagsData is an array
-      const directorTags = Array.isArray(tagsData) ? tagsData : [];
+      const directorTags = Array.isArray(tagsData) ? tagsData as Tag[] : [];
       setSelectedTags(directorTags);
     }
   }, [tagsData]);
 
   // Update available tags when all tags are loaded
   useEffect(() => {
-    if (allTags && tagsData) {
+    if (allTags && Array.isArray(allTags) && tagsData) {
       // Filter out tags that are already selected
       // Ensure tagsData is an array before using map
-      const directorTags = Array.isArray(tagsData) ? tagsData : [];
-      const selectedTagIds = directorTags.map((tag: any) => tag.id);
-      const available = allTags.filter((tag: any) => !selectedTagIds.includes(tag.id));
+      const directorTags = Array.isArray(tagsData) ? tagsData as Tag[] : [];
+      const selectedTagIds = directorTags.map(tag => tag.id);
+      const available = allTags.filter(tag => !selectedTagIds.includes(tag.id)) as Tag[];
       setAvailableTags(available);
     }
   }, [allTags, tagsData]);
@@ -623,7 +623,7 @@ export default function DirectorProfileEdit() {
                             <Input placeholder="https://vimeo.com/yourreel" {...field} />
                           </FormControl>
                           <FormDescription>
-                            Link to your director's reel.
+                            Link to your director's reel or showreel.
                           </FormDescription>
                           <FormMessage />
                         </FormItem>
@@ -639,10 +639,10 @@ export default function DirectorProfileEdit() {
                         <FormItem>
                           <FormLabel>Instagram</FormLabel>
                           <FormControl>
-                            <Input placeholder="https://instagram.com/username" {...field} />
+                            <Input placeholder="https://instagram.com/yourhandle" {...field} />
                           </FormControl>
                           <FormDescription>
-                            Link to your Instagram profile.
+                            Your Instagram profile.
                           </FormDescription>
                           <FormMessage />
                         </FormItem>
@@ -656,10 +656,10 @@ export default function DirectorProfileEdit() {
                         <FormItem>
                           <FormLabel>Snapchat</FormLabel>
                           <FormControl>
-                            <Input placeholder="https://snapchat.com/add/username" {...field} />
+                            <Input placeholder="https://snapchat.com/add/yourhandle" {...field} />
                           </FormControl>
                           <FormDescription>
-                            Link to your Snapchat profile.
+                            Your Snapchat profile.
                           </FormDescription>
                           <FormMessage />
                         </FormItem>
@@ -691,7 +691,7 @@ export default function DirectorProfileEdit() {
                             </SelectContent>
                           </Select>
                           <FormDescription>
-                            Your level of professional directing experience.
+                            Your level of professional experience.
                           </FormDescription>
                           <FormMessage />
                         </FormItem>
@@ -705,10 +705,18 @@ export default function DirectorProfileEdit() {
                         <FormItem>
                           <FormLabel>Day Rate (USD)</FormLabel>
                           <FormControl>
-                            <Input type="number" placeholder="e.g. 2500" {...field} />
+                            <Input
+                              type="number"
+                              placeholder="e.g. 5000"
+                              {...field}
+                              onChange={(e) => {
+                                const value = e.target.value;
+                                field.onChange(value === "" ? undefined : Number(value));
+                              }}
+                            />
                           </FormControl>
                           <FormDescription>
-                            Your standard day rate for directing (USD).
+                            Your average day rate for directing services.
                           </FormDescription>
                           <FormMessage />
                         </FormItem>
@@ -724,7 +732,7 @@ export default function DirectorProfileEdit() {
                         <div className="space-y-0.5">
                           <FormLabel className="text-base">Available for Work</FormLabel>
                           <FormDescription>
-                            Whether you're currently available for new directing opportunities.
+                            Set your availability status for new projects.
                           </FormDescription>
                         </div>
                         <FormControl>
@@ -741,106 +749,109 @@ export default function DirectorProfileEdit() {
             </TabsContent>
 
             <TabsContent value="tags">
-              <Card>
-                <CardHeader>
-                  <CardTitle>Tags & Categories</CardTitle>
-                  <CardDescription>
-                    Manage the tags that help clients find and match with you.
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  {tagsLoading || allTagsLoading ? (
-                    <div className="flex justify-center py-10">
-                      <Loader2 className="h-8 w-8 animate-spin text-primary" />
-                    </div>
-                  ) : tagsError ? (
-                    <div className="bg-red-50 text-red-500 rounded-md p-4">
-                      Error loading tags. Please try refreshing the page.
-                    </div>
-                  ) : (
-                    <div className="space-y-8">
-                      <div>
-                        <h3 className="font-medium mb-2 flex items-center">
-                          <Tag className="h-4 w-4 mr-2" />
-                          Your Current Tags
-                        </h3>
-                        <p className="text-sm text-muted-foreground mb-4">
-                          These tags are associated with your profile. Click on a tag to remove it.
-                        </p>
-                        
-                        <div className="space-y-6">
-                          {Object.entries(groupedSelectedTags).map(([category, tags]) => (
-                            <div key={category}>
-                              <h4 className="text-sm font-semibold mb-2 capitalize">{category}</h4>
-                              <div className="flex flex-wrap gap-2 mb-4">
-                                {tags.map((tag) => (
-                                  <Badge
-                                    key={tag.id}
-                                    variant="secondary"
-                                    className="cursor-pointer hover:bg-destructive hover:text-destructive-foreground transition-colors"
-                                    onClick={() => handleRemoveTag(tag.id)}
-                                  >
-                                    {tag.name}
-                                  </Badge>
-                                ))}
-                              </div>
-                              <Separator className="my-2" />
-                            </div>
-                          ))}
-                        </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <Card>
+                  <CardHeader>
+                    <CardTitle>Your Tags</CardTitle>
+                    <CardDescription>
+                      These tags help clients find your profile and match you with relevant projects.
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent className="space-y-6">
+                    {tagsLoading ? (
+                      <div className="flex justify-center py-8">
+                        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
                       </div>
-                      
-                      <div>
-                        <h3 className="font-medium mb-2 flex items-center">
-                          <Tag className="h-4 w-4 mr-2" />
-                          Available Tags
-                        </h3>
-                        <p className="text-sm text-muted-foreground mb-4">
-                          Click on a tag to add it to your profile.
-                        </p>
-                        
-                        <div className="space-y-6">
-                          {Object.entries(groupedAvailableTags).map(([category, tags]) => (
-                            <div key={category}>
-                              <h4 className="text-sm font-semibold mb-2 capitalize">{category}</h4>
-                              <div className="flex flex-wrap gap-2 mb-4">
-                                {tags.map((tag) => (
-                                  <Badge
-                                    key={tag.id}
-                                    variant="outline"
-                                    className="cursor-pointer hover:bg-primary hover:text-primary-foreground transition-colors"
-                                    onClick={() => handleAddTag(tag.id)}
-                                  >
-                                    {tag.name}
-                                  </Badge>
-                                ))}
-                              </div>
-                              <Separator className="my-2" />
-                            </div>
-                          ))}
-                        </div>
+                    ) : selectedTags.length === 0 ? (
+                      <div className="text-center py-8 text-muted-foreground">
+                        <TagIcon className="h-12 w-12 mx-auto mb-2 opacity-20" />
+                        <p>You haven't added any tags yet.</p>
+                        <p className="text-sm">Tags help clients discover your profile.</p>
                       </div>
-                    </div>
-                  )}
-                </CardContent>
-                <CardFooter className="flex justify-between">
-                  <Button variant="outline" onClick={() => setActiveTab("professional")}>
-                    Previous
-                  </Button>
-                  <Button
-                    type="submit"
-                    onClick={form.handleSubmit(onSubmit)}
-                    disabled={updateProfileMutation.isPending}
-                  >
-                    {updateProfileMutation.isPending ? (
-                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
                     ) : (
-                      <Save className="h-4 w-4 mr-2" />
+                      Object.entries(groupedSelectedTags).map(([category, tags]) => (
+                        <div key={category} className="space-y-2">
+                          <h3 className="text-sm font-medium text-muted-foreground capitalize">{category}</h3>
+                          <div className="flex flex-wrap gap-2">
+                            {tags.map((tag) => (
+                              <Badge 
+                                key={tag.id} 
+                                variant="outline"
+                                className="flex items-center gap-1 group"
+                              >
+                                {tag.name}
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="icon"
+                                  className="h-4 w-4 rounded-full opacity-50 group-hover:opacity-100"
+                                  onClick={() => handleRemoveTag(tag.id)}
+                                >
+                                  <span className="sr-only">Remove</span>
+                                  <svg
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    fill="none"
+                                    viewBox="0 0 24 24"
+                                    strokeWidth={1.5}
+                                    stroke="currentColor"
+                                    className="h-3 w-3"
+                                  >
+                                    <path
+                                      strokeLinecap="round"
+                                      strokeLinejoin="round"
+                                      d="M6 18L18 6M6 6l12 12"
+                                    />
+                                  </svg>
+                                </Button>
+                              </Badge>
+                            ))}
+                          </div>
+                        </div>
+                      ))
                     )}
-                    Save Changes
-                  </Button>
-                </CardFooter>
-              </Card>
+                  </CardContent>
+                </Card>
+
+                <Card>
+                  <CardHeader>
+                    <CardTitle>Available Tags</CardTitle>
+                    <CardDescription>
+                      Add relevant tags to your profile to improve your matching.
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent className="space-y-6">
+                    {allTagsLoading ? (
+                      <div className="flex justify-center py-8">
+                        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+                      </div>
+                    ) : availableTags.length === 0 ? (
+                      <div className="text-center py-8 text-muted-foreground">
+                        <TagIcon className="h-12 w-12 mx-auto mb-2 opacity-20" />
+                        <p>No more tags available.</p>
+                        <p className="text-sm">You've added all available tags.</p>
+                      </div>
+                    ) : (
+                      Object.entries(groupedAvailableTags).map(([category, tags]) => (
+                        <div key={category} className="space-y-2">
+                          <h3 className="text-sm font-medium text-muted-foreground capitalize">{category}</h3>
+                          <div className="flex flex-wrap gap-2">
+                            {tags.map((tag) => (
+                              <Badge 
+                                key={tag.id} 
+                                variant="secondary"
+                                className="cursor-pointer hover:bg-secondary/80"
+                                onClick={() => handleAddTag(tag.id)}
+                              >
+                                {tag.name}
+                              </Badge>
+                            ))}
+                          </div>
+                        </div>
+                      ))
+                    )}
+                  </CardContent>
+                </Card>
+              </div>
             </TabsContent>
           </Form>
         </Tabs>
