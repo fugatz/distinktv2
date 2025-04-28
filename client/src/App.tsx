@@ -22,6 +22,7 @@ import Services from "./pages/services";
 import Contact from "./pages/contact";
 import Terms from "./pages/terms";
 import PrivacyPolicy from "./pages/privacy-policy";
+import AboutPage from "./pages/about";
 import DirectorAgreement from "./pages/director-agreement";
 import { TagsDemo } from "@/pages/tags-demo";
 import { AuthProvider } from "./lib/auth";
@@ -55,6 +56,7 @@ function Router() {
       <Route path="/how-it-works" component={HowItWorks} />
       <Route path="/services" component={Services} />
       <Route path="/contact" component={Contact} />
+      <Route path="/about" component={AboutPage} />
       <Route path="/terms" component={Terms} />
       <Route path="/privacy-policy" component={PrivacyPolicy} />
       <Route path="/director-agreement" component={DirectorAgreement} />
