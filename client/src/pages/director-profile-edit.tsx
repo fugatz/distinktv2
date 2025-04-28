@@ -49,14 +49,44 @@ export default function DirectorProfileEdit() {
   const [_location, setLocation] = useLocation();
   const { toast } = useToast();
 
-  // Fetch director profile data
+  // Fetch director profile data by user ID first
+  const {
+    data: userDirectorProfile,
+    isLoading: userProfileLoading,
+    error: userProfileError,
+  } = useQuery({
+    queryKey: ["/api/directors/user-profile"],
+    queryFn: async () => {
+      // Check if we're a director first
+      if (!user || user.role !== "director") {
+        throw new Error("User is not a director");
+      }
+      
+      // Make a custom call to get director profile by user ID
+      const res = await apiRequest(
+        "GET",
+        `/api/users/${user.id}/director-profile`,
+        {}
+      );
+      
+      if (!res.ok) {
+        const errorData = await res.json();
+        throw new Error(errorData.message || "Failed to fetch director profile");
+      }
+      
+      return await res.json();
+    },
+    enabled: !!user && user.role === "director",
+  });
+  
+  // Now fetch the detailed director profile using the profile ID
   const {
     data: directorProfile,
     isLoading: profileLoading,
     error: profileError,
   } = useQuery({
-    queryKey: ["/api/directors", user?.id, "profile"],
-    enabled: !!user && user.role === "director",
+    queryKey: ["/api/directors", userDirectorProfile?.id],
+    enabled: !!userDirectorProfile?.id,
   });
   
   // Create a typed version of directorProfile to satisfy TypeScript
@@ -84,8 +114,8 @@ export default function DirectorProfileEdit() {
     isLoading: tagsLoading,
     error: tagsError,
   } = useQuery({
-    queryKey: ["/api/directors", user?.id, "tags"],
-    enabled: !!user && user.role === "director",
+    queryKey: ["/api/directors", userDirectorProfile?.id, "tags"],
+    enabled: !!userDirectorProfile?.id,
   });
 
   // Fetch all available tags for selection
@@ -185,7 +215,9 @@ export default function DirectorProfileEdit() {
         title: "Profile Updated",
         description: "Your profile has been successfully updated.",
       });
-      queryClient.invalidateQueries({ queryKey: ["/api/directors", user?.id, "profile"] });
+      // Invalidate both profile queries to ensure everything is updated
+      queryClient.invalidateQueries({ queryKey: ["/api/directors", userDirectorProfile?.id] });
+      queryClient.invalidateQueries({ queryKey: ["/api/directors/user-profile"] });
     },
     onError: (error: Error) => {
       toast({
@@ -216,7 +248,7 @@ export default function DirectorProfileEdit() {
       return await res.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/directors", user?.id, "tags"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/directors", userDirectorProfile?.id, "tags"] });
       toast({
         title: "Tag Added",
         description: "The tag has been added to your profile.",
@@ -251,7 +283,7 @@ export default function DirectorProfileEdit() {
       return await res.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/directors", user?.id, "tags"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/directors", userDirectorProfile?.id, "tags"] });
       toast({
         title: "Tag Removed",
         description: "The tag has been removed from your profile.",
@@ -300,7 +332,7 @@ export default function DirectorProfileEdit() {
     }, {} as Record<string, any[]>);
   };
 
-  if (authLoading || profileLoading || !user) {
+  if (authLoading || profileLoading || userProfileLoading || !user) {
     return (
       <PageContainer>
         <div className="flex justify-center items-center h-[60vh]">
@@ -310,6 +342,22 @@ export default function DirectorProfileEdit() {
     );
   }
 
+  if (userProfileError) {
+    return (
+      <PageContainer>
+        <div className="flex flex-col items-center justify-center h-[60vh]">
+          <h1 className="text-2xl font-bold text-red-500">Error loading user profile</h1>
+          <p className="text-muted-foreground">
+            {userProfileError instanceof Error ? userProfileError.message : "Unknown error occurred"}
+          </p>
+          <Button onClick={() => setLocation("/director-dashboard")} className="mt-4">
+            Return to Dashboard
+          </Button>
+        </div>
+      </PageContainer>
+    );
+  }
+  
   if (profileError) {
     return (
       <PageContainer>
