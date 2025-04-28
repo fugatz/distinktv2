@@ -19,7 +19,8 @@ import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Separator } from "@/components/ui/separator";
-import { Loader2, Save, ArrowLeft, Tag as TagIcon } from "lucide-react";
+import { Loader2, Save, ArrowLeft, Tag as TagIcon, PlusCircle, X, Edit, Trash2, FileVideo, Image as ImageIcon } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogTrigger } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 
 // Define the form schema
@@ -49,6 +50,17 @@ type Tag = {
   category: string;
 };
 
+// Define a type for portfolio items
+type PortfolioItem = {
+  id: number;
+  title: string;
+  description?: string;
+  imageUrl?: string;
+  videoUrl?: string;
+  clientName?: string;
+  year?: number;
+};
+
 // Define a type for the director profile
 type DirectorProfileType = { 
   id: number;
@@ -66,6 +78,7 @@ type DirectorProfileType = {
   snapchatUrl?: string;
   phoneNumber?: string;
   immigrationStatus?: string;
+  portfolio?: PortfolioItem[];
 };
 
 export default function DirectorProfileEdit() {
@@ -427,6 +440,7 @@ export default function DirectorProfileEdit() {
           <TabsList className="mb-6">
             <TabsTrigger value="basic">Basic Information</TabsTrigger>
             <TabsTrigger value="professional">Professional Details</TabsTrigger>
+            <TabsTrigger value="portfolio">Portfolio</TabsTrigger>
             <TabsTrigger value="tags">Tags & Categories</TabsTrigger>
           </TabsList>
 
