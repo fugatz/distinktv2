@@ -276,12 +276,18 @@ export default function DirectorQuestionnaire() {
     <div className="space-y-6">
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-2xl font-bold">Director Questionnaire</h1>
+          <h1 className="text-2xl font-bold">
+            {questionnaireData?.questionnaire?.completedAt 
+              ? "Edit Director Questionnaire" 
+              : "Director Questionnaire"}
+          </h1>
           <p className="text-muted-foreground">
-            Help us understand your creative approach and preferences
+            {questionnaireData?.questionnaire?.completedAt 
+              ? "Update your questionnaire responses to keep your profile current" 
+              : "Help us understand your creative approach and preferences"}
           </p>
         </div>
-        {progress < 100 && (
+        {progress < 100 && !questionnaireData?.questionnaire?.completedAt && (
           <Button variant="outline" onClick={handleSkip}>
             Skip for now
           </Button>
@@ -302,7 +308,15 @@ export default function DirectorQuestionnaire() {
           <CheckCircle2 className="h-4 w-4 text-green-600" />
           <AlertTitle>Questionnaire Complete</AlertTitle>
           <AlertDescription>
-            Thank you for completing your director profile. This will help us match you with the right projects.
+            {questionnaireData?.questionnaire?.completedAt ? (
+              <>
+                You are editing your questionnaire responses. Feel free to make changes to any section to keep your profile current and accurately reflect your skills and preferences.
+              </>
+            ) : (
+              <>
+                Thank you for completing your director profile. This will help us match you with the right projects.
+              </>
+            )}
           </AlertDescription>
         </Alert>
       )}
@@ -446,18 +460,28 @@ export default function DirectorQuestionnaire() {
         <TabsContent value="completion">
           <Card>
             <CardHeader>
-              <CardTitle>Profile Complete!</CardTitle>
+              <CardTitle>
+                {questionnaireData?.questionnaire?.completedAt ? "Changes Saved!" : "Profile Complete!"}
+              </CardTitle>
               <CardDescription>
-                Thank you for completing your director profile
+                {questionnaireData?.questionnaire?.completedAt 
+                  ? "Your questionnaire edits have been successfully saved" 
+                  : "Thank you for completing your director profile"}
               </CardDescription>
             </CardHeader>
             <CardContent>
               <div className="flex flex-col items-center justify-center py-8 space-y-4">
                 <CheckCircle2 className="h-16 w-16 text-green-500" />
                 <div className="text-center space-y-2">
-                  <h3 className="text-xl font-bold">Your profile is now 100% complete</h3>
+                  <h3 className="text-xl font-bold">
+                    {questionnaireData?.questionnaire?.completedAt 
+                      ? "Your questionnaire changes have been saved"
+                      : "Your profile is now 100% complete"}
+                  </h3>
                   <p className="text-gray-500">
-                    All your information has been saved to our database. You'll now have greater visibility to clients looking for directors with your skills and style.
+                    {questionnaireData?.questionnaire?.completedAt 
+                      ? "Your updated information has been saved to our database. Keeping your questionnaire responses current ensures the AI matching system can find the best projects for your skills and style."
+                      : "All your information has been saved to our database. You'll now have greater visibility to clients looking for directors with your skills and style."}
                   </p>
                 </div>
                 <div className="pt-4">
@@ -527,7 +551,11 @@ export default function DirectorQuestionnaire() {
           >
             {activeTab === "open-ended" && completedSections.length >= 4 ? (
               <>
-                Finish <ArrowRight className="ml-2 h-4 w-4" />
+                {questionnaireData?.questionnaire?.completedAt ? (
+                  <>Save Changes <ArrowRight className="ml-2 h-4 w-4" /></>
+                ) : (
+                  <>Finish <ArrowRight className="ml-2 h-4 w-4" /></>
+                )}
               </>
             ) : (
               "Next"
