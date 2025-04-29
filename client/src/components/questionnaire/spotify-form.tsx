@@ -1,17 +1,19 @@
-import { useState, useImperativeHandle, forwardRef, useRef } from "react";
+import { useState, useImperativeHandle, forwardRef, useRef, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest } from "../../lib/queryClient";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from "../../components/ui/form";
 import { Input } from "../../components/ui/input";
 import { Checkbox } from "../../components/ui/checkbox";
 import { Button } from "../../components/ui/button";
 import { SiSpotify } from "react-icons/si";
-import { AlertTriangle, Loader2 } from "lucide-react";
+import { AlertTriangle, Loader2, CheckCircle, XCircle } from "lucide-react";
 import { FeatureConfig } from "../../lib/feature-flags";
 import { useFeatureFlag } from "../../hooks/use-feature-flag";
+import { useDebouncedCallback } from "@/hooks/use-debounced-callback";
+import { useToast } from "../../hooks/use-toast";
 
 // Define the form schema
 const spotifyFormSchema = z.object({
@@ -38,8 +40,11 @@ export interface SpotifyFormRef {
 const SpotifyForm = forwardRef<SpotifyFormRef, SpotifyFormProps>(
   ({ directorId, initialData, onComplete }, ref) => {
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [isValidating, setIsValidating] = useState(false);
+    const [isValid, setIsValid] = useState<boolean | null>(null);
     const formRef = useRef<HTMLFormElement>(null);
     const { isEnabled: musicMatchingEnabled } = useFeatureFlag(FeatureConfig.MusicMatching);
+    const { toast } = useToast();
 
     // Initialize the form with existing data if available
     const form = useForm<SpotifyFormValues>({
@@ -49,6 +54,50 @@ const SpotifyForm = forwardRef<SpotifyFormRef, SpotifyFormProps>(
         allowPlaylistAnalysis: initialData?.allowPlaylistAnalysis || false,
       },
     });
+
+    // Validate the Spotify username
+    const validateSpotifyUsername = useDebouncedCallback(async (username: string) => {
+      if (!username || username.length < 3) return;
+      
+      setIsValidating(true);
+      setIsValid(null);
+      
+      try {
+        const response = await fetch(`/api/spotify/check-username/${username}`);
+        const result = await response.json();
+        
+        if (response.ok) {
+          setIsValid(result.exists);
+          if (!result.exists) {
+            toast({
+              title: "Spotify Username Not Found",
+              description: "We couldn't find this Spotify username. Please check and try again.",
+              variant: "destructive",
+            });
+          }
+        } else {
+          setIsValid(null);
+          toast({
+            title: "Validation Error",
+            description: result.message || "Failed to validate Spotify username",
+            variant: "destructive",
+          });
+        }
+      } catch (error) {
+        console.error("Error validating Spotify username:", error);
+        setIsValid(null);
+      } finally {
+        setIsValidating(false);
+      }
+    }, 500);
+    
+    // Watch for username changes to trigger validation
+    useEffect(() => {
+      const username = form.watch("spotifyUsername");
+      if (username && username !== initialData?.spotifyUsername) {
+        validateSpotifyUsername(username);
+      }
+    }, [form.watch("spotifyUsername")]);
 
     // Mutation for saving the form data
     const mutation = useMutation({
@@ -66,10 +115,20 @@ const SpotifyForm = forwardRef<SpotifyFormRef, SpotifyFormProps>(
         }
       },
       onSuccess: () => {
+        toast({
+          title: "Spotify Connection Successful",
+          description: "Your Spotify preferences have been saved successfully.",
+          variant: "default",
+        });
         onComplete();
       },
       onError: (error) => {
         console.error("Failed to save Spotify preferences:", error);
+        toast({
+          title: "Save Failed",
+          description: "Failed to save your Spotify preferences. Please try again.",
+          variant: "destructive",
+        });
       },
     });
 
@@ -141,15 +200,38 @@ const SpotifyForm = forwardRef<SpotifyFormRef, SpotifyFormProps>(
             render={({ field }) => (
               <FormItem>
                 <FormLabel>Spotify Username</FormLabel>
-                <FormControl>
-                  <Input 
-                    placeholder="your_spotify_username" 
-                    {...field} 
-                  />
-                </FormControl>
+                <div className="relative">
+                  <FormControl>
+                    <Input 
+                      placeholder="your_spotify_username" 
+                      {...field} 
+                      className={isValid !== null ? (isValid ? "pr-10 border-green-500 focus-visible:ring-green-500" : "pr-10 border-red-500 focus-visible:ring-red-500") : ""}
+                    />
+                  </FormControl>
+                  {isValidating && (
+                    <div className="absolute right-3 top-1/2 -translate-y-1/2">
+                      <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+                    </div>
+                  )}
+                  {!isValidating && isValid === true && field.value && (
+                    <div className="absolute right-3 top-1/2 -translate-y-1/2">
+                      <CheckCircle className="h-5 w-5 text-green-500" />
+                    </div>
+                  )}
+                  {!isValidating && isValid === false && field.value && (
+                    <div className="absolute right-3 top-1/2 -translate-y-1/2">
+                      <XCircle className="h-5 w-5 text-red-500" />
+                    </div>
+                  )}
+                </div>
                 <FormDescription>
                   Enter your Spotify username to enable music-based project matching
                 </FormDescription>
+                {isValid === false && field.value && (
+                  <p className="text-sm font-medium text-red-500 mt-1">
+                    This Spotify username could not be found. Please check and try again.
+                  </p>
+                )}
                 <FormMessage />
               </FormItem>
             )}
