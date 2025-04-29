@@ -72,6 +72,9 @@ export const directorProfiles = pgTable("director_profiles", {
   agreementAcceptedDate: timestamp("agreement_accepted_date"),
   agreementAcceptedByAdmin: boolean("agreement_accepted_by_admin").default(false),
   lastAgreementReminderSent: timestamp("last_agreement_reminder_sent"),
+  // Spotify integration fields
+  spotifyUsername: text("spotify_username"),
+  allowPlaylistAnalysis: boolean("allow_playlist_analysis").default(false),
 });
 
 export const insertDirectorProfileSchema = createInsertSchema(directorProfiles).pick({
@@ -97,6 +100,9 @@ export const insertDirectorProfileSchema = createInsertSchema(directorProfiles).
   agreementAcceptedDate: true,
   agreementAcceptedByAdmin: true,
   lastAgreementReminderSent: true,
+  // Spotify fields
+  spotifyUsername: true,
+  allowPlaylistAnalysis: true,
 });
 
 export type InsertDirectorProfile = z.infer<typeof insertDirectorProfileSchema>;

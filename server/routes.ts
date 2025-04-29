@@ -20,6 +20,7 @@ import { handleFileUpload, getFile } from "./controllers/upload";
 import { photoUpload } from "./services/uploads";
 import treatmentsRoutes from "./routes/treatments";
 import { musicMatchingRouter } from "./routes/music-matching-routes";
+import spotifyRoutes from "./routes/spotify-routes";
 import * as featureFlagsController from "./controllers/feature-flags-controller";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -150,6 +151,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   // Music matching routes
   app.use("/api/music", authController.requireAuth, musicMatchingRouter);
+  
+  // Spotify integration routes
+  app.use("/api", authController.requireAuth, spotifyRoutes);
   
   // Team member routes
   app.get("/api/client/:clientProfileId/team-members", authController.requireAuth, teamController.getTeamMembers);
