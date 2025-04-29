@@ -20,6 +20,7 @@ import { handleFileUpload, getFile } from "./controllers/upload";
 import { photoUpload } from "./services/uploads";
 import treatmentsRoutes from "./routes/treatments";
 import { musicMatchingRouter } from "./routes/music-matching-routes";
+import * as featureFlagsController from "./controllers/feature-flags-controller";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Authentication is already set up in server/index.ts via setupAuth()
@@ -172,6 +173,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // File upload routes
   app.post("/api/upload", authController.requireAuth, handleFileUpload);
   app.get("/api/upload/:filename", getFile);
+  
+  // Feature flag routes
+  app.get("/api/feature-flags", featureFlagsController.getAllFeatureFlags);
+  app.get("/api/feature-flags/:flag", featureFlagsController.getFeatureFlag);
 
   // Serve uploaded files statically
   const uploadDir = path.join(process.cwd(), "uploads");
