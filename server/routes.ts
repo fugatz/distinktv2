@@ -25,6 +25,39 @@ import * as featureFlagsController from "./controllers/feature-flags-controller"
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Authentication is already set up in server/index.ts via setupAuth()
+  
+  // Unprotected test routes for API verification
+  app.get("/api/test/spotify", async (req, res) => {
+    try {
+      const { spotifyService } = await import('./services/spotify-service');
+      // Try to get the official Spotify user profile to test credentials
+      const profile = await spotifyService.getSpotifyProfile('spotify');
+      
+      if (profile) {
+        res.status(200).json({
+          success: true,
+          message: 'Successfully connected to Spotify API',
+          profile: {
+            id: profile.id,
+            displayName: profile.display_name,
+            followers: profile.followers?.total,
+            images: profile.images
+          }
+        });
+      } else {
+        res.status(400).json({
+          success: false,
+          message: 'Failed to get Spotify profile'
+        });
+      }
+    } catch (error) {
+      console.error('Spotify test connection error:', error);
+      res.status(500).json({
+        success: false,
+        message: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
 
   // Authentication routes
   app.post("/api/auth/register", authController.register);
@@ -184,6 +217,39 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Feature flag routes
   app.get("/api/feature-flags", featureFlagsController.getAllFeatureFlags);
   app.get("/api/feature-flags/:flag", featureFlagsController.getFeatureFlag);
+  
+  // Test routes for Spotify integration (not auth protected for testing)
+  app.get("/api/test/spotify", async (req, res) => {
+    try {
+      const { spotifyService } = await import('./services/spotify-service');
+      // Try to get the official Spotify user profile to test credentials
+      const profile = await spotifyService.getSpotifyProfile('spotify');
+      
+      if (profile) {
+        res.status(200).json({
+          success: true,
+          message: 'Successfully connected to Spotify API',
+          profile: {
+            id: profile.id,
+            displayName: profile.display_name,
+            followers: profile.followers?.total,
+            images: profile.images
+          }
+        });
+      } else {
+        res.status(400).json({
+          success: false,
+          message: 'Failed to get Spotify profile'
+        });
+      }
+    } catch (error) {
+      console.error('Spotify test connection error:', error);
+      res.status(500).json({
+        success: false,
+        message: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
 
   // Serve uploaded files statically
   const uploadDir = path.join(process.cwd(), "uploads");

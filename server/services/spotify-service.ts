@@ -119,8 +119,35 @@ export class SpotifyService {
   }
 
   /**
+   * Gets recently played tracks for a user - requires OAuth token with user-read-recently-played scope
+   * Currently not implemented since we're using client credentials flow
+   * This would be used with a proper user OAuth authorization flow
+   */
+  async getRecentlyPlayedTracks(accessToken: string, limit: number = 20): Promise<any[]> {
+    try {
+      const response = await fetch(`https://api.spotify.com/v1/me/player/recently-played?limit=${limit}`, {
+        headers: {
+          'Authorization': `Bearer ${accessToken}`
+        }
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json() as { error?: { message: string } };
+        throw new Error(`Failed to get recently played tracks: ${errorData.error?.message || 'Unknown error'}`);
+      }
+
+      const data = await response.json() as { items: any[] };
+      return data.items.map(item => item.track);
+    } catch (error) {
+      console.error('Error fetching recently played tracks:', error);
+      return [];
+    }
+  }
+
+  /**
    * Get a director's recent songs based on their playlists
    * This is a simplified version that gets tracks from their most recent playlist
+   * Note: In a future version, we could implement OAuth to get their recently played tracks directly
    */
   async getDirectorRecentSongs(directorId: number): Promise<any[]> {
     try {
@@ -181,7 +208,7 @@ export class SpotifyService {
         if (response.status === 404) {
           return null; // User not found
         }
-        const errorData = await response.json();
+        const errorData = await response.json() as { error?: { message: string } };
         throw new Error(`Failed to get Spotify profile: ${errorData.error?.message || 'Unknown error'}`);
       }
 
