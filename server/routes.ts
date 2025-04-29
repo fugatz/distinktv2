@@ -19,7 +19,7 @@ import * as clientProfilesController from "./controllers/client-profiles";
 import { handleFileUpload, getFile } from "./controllers/upload";
 import { photoUpload } from "./services/uploads";
 import treatmentsRoutes from "./routes/treatments";
-import musicMatchingRoutes from "./routes/music-matching-routes";
+import { musicMatchingRouter } from "./routes/music-matching-routes";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Authentication is already set up in server/index.ts via setupAuth()
@@ -145,7 +145,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.use("/api/treatments", authController.requireAuth, treatmentsRoutes);
   
   // Music matching routes
-  app.use("/api/music-matching", authController.requireAuth, musicMatchingRoutes);
+  app.use("/api/music", authController.requireAuth, musicMatchingRouter);
   
   // Team member routes
   app.get("/api/client/:clientProfileId/team-members", authController.requireAuth, teamController.getTeamMembers);
