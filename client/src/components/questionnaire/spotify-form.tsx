@@ -3,15 +3,15 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
-import { apiRequest } from "@/lib/queryClient";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Button } from "@/components/ui/button";
+import { apiRequest } from "../../lib/queryClient";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from "../../components/ui/form";
+import { Input } from "../../components/ui/input";
+import { Checkbox } from "../../components/ui/checkbox";
+import { Button } from "../../components/ui/button";
 import { SiSpotify } from "react-icons/si";
 import { AlertTriangle, Loader2 } from "lucide-react";
-import { FeatureConfig } from "@/lib/feature-flags";
-import { useFeatureFlag } from "@/hooks/use-feature-flag";
+import { FeatureConfig } from "../../lib/feature-flags";
+import { useFeatureFlag } from "../../hooks/use-feature-flag";
 
 // Define the form schema
 const spotifyFormSchema = z.object({
