@@ -21,6 +21,7 @@ import { photoUpload } from "./services/uploads";
 import treatmentsRoutes from "./routes/treatments";
 import { musicMatchingRouter } from "./routes/music-matching-routes";
 import spotifyRoutes from "./routes/spotify-routes";
+import publicRoutes from "./routes/public-routes";
 import * as featureFlagsController from "./controllers/feature-flags-controller";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -354,6 +355,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Serve uploaded files statically
   const uploadDir = path.join(process.cwd(), "uploads");
   app.use("/uploads", express.static(uploadDir));
+  
+  // Register public routes
+  app.use("/api/public", publicRoutes);
 
   const httpServer = createServer(app);
 
