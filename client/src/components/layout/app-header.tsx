@@ -23,17 +23,13 @@ import {
   Settings
 } from 'lucide-react';
 
-// Type definition for director profile
-interface DirectorProfile {
-  id: number;
-  userId: number;
-  // Add other properties as needed
-}
+import { API_ROUTES } from '@/lib/constants';
 
 // Component to fetch director profile ID and render My Profile link in the navbar
 const MyProfileLink: React.FC<{ userId: number }> = ({ userId }) => {
-  const { data: directorProfile, isLoading } = useQuery<DirectorProfile>({
-    queryKey: [`/api/directors/user/${userId}`],
+  // Use the questionnaire endpoint to get the director profile ID
+  const { data: directorData, isLoading } = useQuery({
+    queryKey: [API_ROUTES.DIRECTOR_QUESTIONNAIRE(userId)],
     enabled: !!userId,
   });
 
@@ -41,12 +37,14 @@ const MyProfileLink: React.FC<{ userId: number }> = ({ userId }) => {
     return <span className="text-sm font-medium text-muted-foreground">Loading...</span>;
   }
 
-  if (!directorProfile) {
+  if (!directorData?.questionnaire?.directorId) {
     return null;
   }
 
+  const directorId = directorData.questionnaire.directorId;
+
   return (
-    <Link href={`/directors/${directorProfile.id}`}>
+    <Link href={`/directors/${directorId}`}>
       <a className="text-sm font-medium transition-colors hover:text-primary">
         My Profile
       </a>
@@ -56,17 +54,20 @@ const MyProfileLink: React.FC<{ userId: number }> = ({ userId }) => {
 
 // Component to fetch director profile ID and render My Profile link in the dropdown menu
 const DirectorProfileLink: React.FC<{ userId: number }> = ({ userId }) => {
-  const { data: directorProfile, isLoading } = useQuery<DirectorProfile>({
-    queryKey: [`/api/directors/user/${userId}`],
+  // Use the questionnaire endpoint to get the director profile ID
+  const { data: directorData, isLoading } = useQuery({
+    queryKey: [API_ROUTES.DIRECTOR_QUESTIONNAIRE(userId)],
     enabled: !!userId,
   });
 
-  if (isLoading || !directorProfile) {
+  if (isLoading || !directorData?.questionnaire?.directorId) {
     return null;
   }
 
+  const directorId = directorData.questionnaire.directorId;
+
   return (
-    <Link href={`/directors/${directorProfile.id}`}>
+    <Link href={`/directors/${directorId}`}>
       <a className="flex w-full cursor-pointer items-center">
         <User className="mr-2 h-4 w-4" />
         <span>My Profile</span>
