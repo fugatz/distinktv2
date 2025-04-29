@@ -19,6 +19,7 @@ import * as clientProfilesController from "./controllers/client-profiles";
 import { handleFileUpload, getFile } from "./controllers/upload";
 import { photoUpload } from "./services/uploads";
 import treatmentsRoutes from "./routes/treatments";
+import musicMatchingRoutes from "./routes/music-matching-routes";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Authentication is already set up in server/index.ts via setupAuth()
