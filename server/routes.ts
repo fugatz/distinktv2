@@ -26,6 +26,42 @@ import * as featureFlagsController from "./controllers/feature-flags-controller"
 export async function registerRoutes(app: Express): Promise<Server> {
   // Authentication is already set up in server/index.ts via setupAuth()
   
+  // Public Spotify validation endpoint (must be defined BEFORE auth middleware)
+  app.get("/api/public/spotify/validate-username/:username", async (req, res) => {
+    try {
+      const { username } = req.params;
+      
+      if (!username) {
+        return res.status(400).json({ exists: false, message: "Username is required" });
+      }
+
+      const { spotifyService } = await import('./services/spotify-service');
+      const profile = await spotifyService.getSpotifyProfile(username);
+      
+      if (!profile) {
+        return res.status(200).json({ exists: false, message: "Spotify username not found" });
+      }
+
+      return res.status(200).json({ 
+        exists: true,
+        profile: {
+          id: profile.id,
+          displayName: profile.display_name,
+          followers: profile.followers?.total,
+          images: profile.images,
+          externalUrl: profile.external_urls?.spotify
+        }
+      });
+    } catch (error) {
+      console.error("Error checking Spotify username:", error);
+      return res.status(500).json({ 
+        exists: false, 
+        message: "Failed to verify Spotify username",
+        error: error instanceof Error ? error.message : "Unknown error" 
+      });
+    }
+  });
+  
   // Unprotected test routes for API verification
   app.get("/api/test/spotify", async (req, res) => {
     try {

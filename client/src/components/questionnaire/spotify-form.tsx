@@ -69,10 +69,8 @@ const SpotifyForm = forwardRef<SpotifyFormRef, SpotifyFormProps>(
       setIsValid(null);
       
       try {
-        const response = await apiRequest(
-          "GET",
-          `/api/spotify/check-username/${username}`
-        );
+        // Using public endpoint that doesn't require authentication
+        const response = await fetch(`/api/public/spotify/validate-username/${username}`);
         const result = await response.json();
         
         if (response.ok) {
