@@ -39,6 +39,9 @@ const directProfileSchema = z.object({
   snapchatUrl: z.string().url({ message: "Please enter a valid URL" }).optional().or(z.literal("")),
   phoneNumber: z.string().optional(),
   immigrationStatus: z.string().optional(),
+  // Spotify fields
+  spotifyUsername: z.string().optional().or(z.literal("")),
+  allowPlaylistAnalysis: z.boolean().optional(),
 });
 
 type DirectorProfileFormValues = z.infer<typeof directProfileSchema>;
@@ -184,6 +187,9 @@ export default function DirectorProfileEdit() {
       snapchatUrl: "",
       phoneNumber: "",
       immigrationStatus: "",
+      // Spotify fields
+      spotifyUsername: "",
+      allowPlaylistAnalysis: false,
     },
   });
 
@@ -205,6 +211,9 @@ export default function DirectorProfileEdit() {
         snapchatUrl: typedDirectorProfile.snapchatUrl || "",
         phoneNumber: typedDirectorProfile.phoneNumber || "",
         immigrationStatus: typedDirectorProfile.immigrationStatus || "",
+        // Spotify fields
+        spotifyUsername: typedDirectorProfile.spotifyUsername || "",
+        allowPlaylistAnalysis: typedDirectorProfile.allowPlaylistAnalysis || false,
       });
       
       // Load portfolio items if available
@@ -594,6 +603,7 @@ export default function DirectorProfileEdit() {
             <TabsTrigger value="professional">Professional Details</TabsTrigger>
             <TabsTrigger value="portfolio">Portfolio</TabsTrigger>
             <TabsTrigger value="tags">Tags & Categories</TabsTrigger>
+            <TabsTrigger value="spotify">Spotify</TabsTrigger>
           </TabsList>
 
           <Form {...form}>
@@ -1365,6 +1375,101 @@ export default function DirectorProfileEdit() {
                   Save Changes
                 </Button>
               </div>
+            </TabsContent>
+
+            <TabsContent value="spotify">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Spotify Integration</CardTitle>
+                  <CardDescription>
+                    Connect your Spotify account for music-based project matching.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  <div className="flex items-center gap-3 mb-6">
+                    <div className="h-10 w-10 rounded-full bg-green-500 flex items-center justify-center">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
+                        <path d="M9 18V5l12-2v13"></path>
+                        <circle cx="6" cy="18" r="3"></circle>
+                        <circle cx="18" cy="16" r="3"></circle>
+                      </svg>
+                    </div>
+                    <div>
+                      <h3 className="text-lg font-semibold">Music-based Matching</h3>
+                      <p className="text-sm text-muted-foreground">
+                        Share your musical taste to enhance our AI-powered director matching
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="bg-slate-50 p-4 rounded-lg border border-slate-200 mb-6">
+                    <p className="text-sm mb-2">
+                      <strong>Why connect Spotify?</strong>
+                    </p>
+                    <p className="text-sm text-slate-700 mb-4">
+                      By sharing your Spotify username and allowing playlist analysis, our AI can better understand your music taste and match you with projects that align with your aesthetic sensibilities. Music is a powerful way to communicate creative vision.
+                    </p>
+                    <p className="text-xs text-slate-500">
+                      We never access your private Spotify data without permission, and you can revoke access at any time.
+                    </p>
+                  </div>
+
+                  <FormField
+                    control={form.control}
+                    name="spotifyUsername"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Spotify Username</FormLabel>
+                        <FormControl>
+                          <Input 
+                            placeholder="your_spotify_username" 
+                            {...field} 
+                          />
+                        </FormControl>
+                        <FormDescription>
+                          Enter your Spotify username to enable music-based project matching
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="allowPlaylistAnalysis"
+                    render={({ field }) => (
+                      <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
+                        <FormControl>
+                          <Checkbox
+                            checked={field.value}
+                            onCheckedChange={field.onChange}
+                          />
+                        </FormControl>
+                        <div className="space-y-1 leading-none">
+                          <FormLabel>Allow Playlist Analysis</FormLabel>
+                          <FormDescription>
+                            Permit our AI to analyze your public playlists for better creative matching. This helps us understand your musical preferences and aesthetic sensibilities.
+                          </FormDescription>
+                        </div>
+                      </FormItem>
+                    )}
+                  />
+                </CardContent>
+                <CardFooter className="flex justify-end">
+                  <Button
+                    type="submit"
+                    onClick={form.handleSubmit(onSubmit)}
+                    disabled={updateProfileMutation.isPending}
+                  >
+                    {updateProfileMutation.isPending ? (
+                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                    ) : (
+                      <Save className="h-4 w-4 mr-2" />
+                    )}
+                    Save Changes
+                  </Button>
+                </CardFooter>
+              </Card>
             </TabsContent>
           </Form>
         </Tabs>
