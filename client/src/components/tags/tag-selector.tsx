@@ -58,10 +58,15 @@ export function TagSelector({
     removeProjectTags
   } = useTags();
   
+  // Add debugging to see what's coming from the tags hook
+  console.log('Tags from hook:', tags);
+  console.log('Type of tags:', typeof tags);
+  console.log('Is array?', Array.isArray(tags));
+  
   // Filter available tags to show only those not already selected
-  const availableTags = tags?.filter(
-    (tag: Tag) => !selectedTags.some((selected) => selected.id === tag.id)
-  ) || [];
+  const availableTags = Array.isArray(tags) 
+    ? tags.filter((tag: Tag) => !selectedTags.some((selected) => selected.id === tag.id))
+    : [];
   
   // Group tags by category for display
   const selectedTagsByCategory = categories.map(category => ({
@@ -71,7 +76,10 @@ export function TagSelector({
   
   // Handle adding a pre-existing tag
   const handleAddExistingTag = (tagId: number) => {
-    const tagToAdd = tags?.find((tag: Tag) => tag.id === tagId);
+    // Ensure tags is an array before using array methods
+    const tagToAdd = Array.isArray(tags) 
+      ? tags.find((tag: Tag) => tag.id === tagId)
+      : undefined;
     
     if (!tagToAdd) return;
     
