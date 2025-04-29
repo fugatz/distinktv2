@@ -121,6 +121,20 @@ const CreateProjectPage: React.FC = () => {
     enabled: isEditMode,
   });
 
+  // Query to fetch project tags if in edit mode
+  const { data: projectTagsData } = useQuery({
+    queryKey: ['/api/projects', projectId, 'tags'],
+    queryFn: () => apiRequest('GET', `/api/projects/${projectId}/tags`),
+    enabled: isEditMode && !!projectId,
+  });
+
+  // Update project tags when data is loaded
+  React.useEffect(() => {
+    if (projectTagsData && Array.isArray(projectTagsData)) {
+      setProjectTags(projectTagsData);
+    }
+  }, [projectTagsData]);
+
   // Update form with existing project data when available
   React.useEffect(() => {
     if (isEditMode && existingProject) {
@@ -151,9 +165,10 @@ const CreateProjectPage: React.FC = () => {
         creativeLinksString,
         deliverablesString,
         deadline: formattedDeadline,
+        projectTags: projectTags,
       });
     }
-  }, [isEditMode, existingProject, form]);
+  }, [isEditMode, existingProject, form, projectTags]);
 
   const saveProject = useMutation({
     mutationFn: async (data: ProjectFormValues) => {
@@ -250,6 +265,30 @@ const CreateProjectPage: React.FC = () => {
         }
         
         const responseData = await response.json();
+        
+        // Handle saving tags after project is created/updated
+        if (projectTags.length > 0) {
+          try {
+            // First, remove all existing tags for the project
+            await apiRequest(
+              'DELETE',
+              `/api/projects/${responseData.id}/tags`
+            );
+            
+            // Then add each tag
+            for (const tag of projectTags) {
+              await apiRequest(
+                'POST',
+                `/api/projects/${responseData.id}/tags`,
+                { tagId: tag.id }
+              );
+            }
+          } catch (tagError) {
+            console.error('Error saving project tags:', tagError);
+            // Don't fail the whole operation if tags fail
+          }
+        }
+        
         return responseData;
       } catch (error) {
         console.error('API request error:', error);
@@ -263,8 +302,11 @@ const CreateProjectPage: React.FC = () => {
           ? 'Your project has been updated successfully.' 
           : 'Your project has been created successfully.',
       });
+      // Invalidate all relevant queries
       queryClient.invalidateQueries({ queryKey: [API_ROUTES.PROJECTS] });
       queryClient.invalidateQueries({ queryKey: [API_ROUTES.PROJECT(data.id)] });
+      queryClient.invalidateQueries({ queryKey: ['/api/projects', data.id, 'tags'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/tags'] });
       setLocation(`/projects/${data.id}`);
     },
     onError: (error) => {
@@ -442,6 +484,46 @@ const CreateProjectPage: React.FC = () => {
                               Selected: {field.value ? new Date(field.value).toLocaleDateString() : 'No date set'}
                             </div>
                           )}
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle>Project Tags</CardTitle>
+                  <CardDescription>
+                    Add tags to help us match your project with the right directors
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-4">
+                    <FormField
+                      control={form.control}
+                      name="projectTags"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Project Tags</FormLabel>
+                          <FormDescription>
+                            Select tags that best describe your project's style, industry, and requirements
+                          </FormDescription>
+                          <FormControl>
+                            <TagSelector
+                              entityId={projectId || 0}
+                              entityType="project"
+                              selectedTags={projectTags}
+                              onTagsChange={tags => {
+                                setProjectTags(tags);
+                                form.setValue('projectTags', tags);
+                              }}
+                              canAddCuratorTags={false}
+                              allowCustomTags={true}
+                              categories={["style", "industry", "deliverable", "budget"]}
+                            />
+                          </FormControl>
                           <FormMessage />
                         </FormItem>
                       )}
