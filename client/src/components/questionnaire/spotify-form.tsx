@@ -3,17 +3,17 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { apiRequest } from "../../lib/queryClient";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from "../../components/ui/form";
-import { Input } from "../../components/ui/input";
-import { Checkbox } from "../../components/ui/checkbox";
-import { Button } from "../../components/ui/button";
+import { apiRequest } from "@/lib/queryClient";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Button } from "@/components/ui/button";
 import { SiSpotify } from "react-icons/si";
 import { AlertTriangle, Loader2, CheckCircle, XCircle } from "lucide-react";
-import { FeatureConfig } from "../../lib/feature-flags";
-import { useFeatureFlag } from "../../hooks/use-feature-flag";
+import { FeatureConfig } from "@/lib/feature-flags";
+import { useFeatureFlag } from "@/hooks/use-feature-flag";
 import { useDebouncedCallback } from "@/hooks/use-debounced-callback";
-import { useToast } from "../../hooks/use-toast";
+import { useToast } from "@/hooks/use-toast";
 
 // Define the form schema
 const spotifyFormSchema = z.object({
@@ -59,6 +59,12 @@ const SpotifyForm = forwardRef<SpotifyFormRef, SpotifyFormProps>(
     const validateSpotifyUsername = useDebouncedCallback(async (username: string) => {
       if (!username || username.length < 3) return;
       
+      // Skip validation if username is the same as initialData
+      if (username === initialData?.spotifyUsername && initialData?.spotifyUsername) {
+        setIsValid(true);
+        return;
+      }
+      
       setIsValidating(true);
       setIsValid(null);
       
@@ -92,12 +98,13 @@ const SpotifyForm = forwardRef<SpotifyFormRef, SpotifyFormProps>(
     }, 500);
     
     // Watch for username changes to trigger validation
+    const spotifyUsername = form.watch("spotifyUsername");
+    
     useEffect(() => {
-      const username = form.watch("spotifyUsername");
-      if (username && username !== initialData?.spotifyUsername) {
-        validateSpotifyUsername(username);
+      if (spotifyUsername && spotifyUsername !== initialData?.spotifyUsername) {
+        validateSpotifyUsername(spotifyUsername);
       }
-    }, [form.watch("spotifyUsername")]);
+    }, [spotifyUsername, validateSpotifyUsername, initialData?.spotifyUsername]);
 
     // Mutation for saving the form data
     const mutation = useMutation({
@@ -259,7 +266,10 @@ const SpotifyForm = forwardRef<SpotifyFormRef, SpotifyFormProps>(
           />
 
           <div className="flex justify-end pt-4">
-            <Button type="submit" disabled={isSubmitting}>
+            <Button 
+              type="submit" 
+              disabled={isSubmitting || isValidating || (spotifyUsername && spotifyUsername.length > 0 && isValid === false)}
+            >
               {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               Save Spotify Preferences
             </Button>

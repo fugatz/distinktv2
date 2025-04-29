@@ -84,11 +84,11 @@ export async function checkSpotifyUsername(req: Request, res: Response) {
     const profile = await spotifyService.getSpotifyProfile(username);
     
     if (!profile) {
-      return res.status(404).json({ valid: false, message: "Spotify username not found" });
+      return res.status(200).json({ exists: false, message: "Spotify username not found" });
     }
 
     return res.status(200).json({ 
-      valid: true,
+      exists: true,
       profile: {
         id: profile.id,
         displayName: profile.display_name,
@@ -100,7 +100,7 @@ export async function checkSpotifyUsername(req: Request, res: Response) {
   } catch (error) {
     console.error("Error checking Spotify username:", error);
     return res.status(500).json({ 
-      valid: false, 
+      exists: false, 
       message: "Failed to verify Spotify username",
       error: error instanceof Error ? error.message : "Unknown error" 
     });
