@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useLocation, useParams } from 'wouter';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -17,6 +17,8 @@ import { Separator } from '@/components/ui/separator';
 import { Checkbox } from '@/components/ui/checkbox';
 import { insertProjectSchema } from '@shared/schema';
 import { Loader2 } from 'lucide-react';
+import { TagSelector } from '@/components/tags/tag-selector';
+import { useTags, type Tag } from '@/hooks/use-tags';
 
 // Extend the project schema with validation
 const projectFormSchema = z.object({
@@ -54,6 +56,9 @@ const projectFormSchema = z.object({
   deadline: z.string().optional(),
   creativeLinksString: z.string().optional(),
   status: z.string().optional(),
+  
+  // Tags
+  projectTags: z.array(z.any()).optional(),
 });
 
 type ProjectFormValues = z.infer<typeof projectFormSchema>;
@@ -61,9 +66,12 @@ type ProjectFormValues = z.infer<typeof projectFormSchema>;
 const CreateProjectPage: React.FC = () => {
   const [location, setLocation] = useLocation();
   const params = useParams<{ id: string }>();
-  const projectId = params?.id;
+  const projectId = params?.id ? parseInt(params.id) : 0;
   const isEditMode = Boolean(projectId);
   const { toast } = useToast();
+  
+  // State for managing project tags
+  const [projectTags, setProjectTags] = useState<Tag[]>([]);
 
   const defaultValues = {
     title: '',
