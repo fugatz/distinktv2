@@ -12,6 +12,9 @@ export const FeatureFlags = {
   // Music preference-based director matching
   ENABLE_MUSIC_MATCHING: true,
   
+  // Spotify integration for director music preferences
+  ENABLE_SPOTIFY_INTEGRATION: true,
+  
   // Automated compatibility scoring
   ENABLE_COMPATIBILITY_SCORING: true,
 }
