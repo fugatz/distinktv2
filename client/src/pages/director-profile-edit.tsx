@@ -207,6 +207,10 @@ export default function DirectorProfileEdit() {
       // Load portfolio items if available
       if (typedDirectorProfile.portfolio && Array.isArray(typedDirectorProfile.portfolio)) {
         setPortfolioItems(typedDirectorProfile.portfolio);
+      } else {
+        // If no portfolio is included in the profile data, 
+        // we could add a dedicated fetch for portfolio items here if needed in future
+        setPortfolioItems([]);
       }
     }
   }, [typedDirectorProfile, form]);
@@ -469,7 +473,16 @@ export default function DirectorProfileEdit() {
   
   // Open the dialog for adding a new portfolio item
   const openAddPortfolioDialog = () => {
-    setEditingPortfolioItem(null);
+    // Initialize with an empty portfolio item
+    setEditingPortfolioItem({
+      id: 0, // Temporary ID for new items
+      title: '',
+      description: '',
+      imageUrl: '',
+      videoUrl: '',
+      clientName: '',
+      year: new Date().getFullYear()
+    });
     setIsPortfolioDialogOpen(true);
   };
   
@@ -1207,13 +1220,13 @@ export default function DirectorProfileEdit() {
                     </Button>
                     <Button 
                       type="submit"
-                      disabled={!editingPortfolioItem?.title}
+                      disabled={!editingPortfolioItem?.title || addPortfolioItemMutation.isPending || removePortfolioItemMutation.isPending}
                       onClick={() => {
                         if (!editingPortfolioItem?.title) return;
                         
-                        if (editingPortfolioItem.id === 0) {
+                        if (!editingPortfolioItem.id) {
                           // Adding a new item
-                          const { id, ...newItem } = editingPortfolioItem;
+                          const newItem = { ...editingPortfolioItem, id: undefined };
                           handleAddPortfolioItem(newItem);
                         } else {
                           // Updating existing item
@@ -1221,7 +1234,10 @@ export default function DirectorProfileEdit() {
                         }
                       }}
                     >
-                      {editingPortfolioItem?.id !== 0 ? "Update" : "Add"}
+                      {addPortfolioItemMutation.isPending || removePortfolioItemMutation.isPending ? (
+                        <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                      ) : null}
+                      {editingPortfolioItem?.id ? "Update" : "Add"}
                     </Button>
                   </DialogFooter>
                 </DialogContent>
