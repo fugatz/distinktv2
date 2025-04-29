@@ -84,13 +84,11 @@ export function TagSelector({
     if (!tagToAdd) return;
     
     try {
-      // For the demo, we'll just simulate the API call
+      // Call the appropriate API based on entity type
       if (entityType === "director") {
-        // In a real application, this would be called
-        // addDirectorTag({ directorId: entityId, tagId });
+        addDirectorTag({ directorId: entityId, tagId });
       } else {
-        // In a real application, this would be called
-        // addProjectTag({ projectId: entityId, tagId });
+        addProjectTag({ projectId: entityId, tagId });
       }
       
       // Update local state if callback provided
@@ -100,7 +98,7 @@ export function TagSelector({
       
       // Show success message
       toast({
-        title: "Success",
+        title: "Tag Added",
         description: "Tag added successfully",
       });
     } catch (error: any) {
@@ -174,29 +172,34 @@ export function TagSelector({
   // Handle removing a tag
   const handleRemoveTag = (tagId: number) => {
     try {
-      // For the demo, we'll just simulate the API calls
+      // Call appropriate API based on entity type
       if (entityType === "director") {
-        // In a real application, this would be called
-        // removeDirectorTag({ directorId: entityId, tagId });
+        removeDirectorTag({ directorId: entityId, tagId });
       } else {
-        // In a real application, we'd remove all tags and re-add those we want to keep
-        // const tagsToKeep = selectedTags.filter(tag => tag.id !== tagId);
-        // removeProjectTags(entityId);
-        // 
-        // // Re-add the remaining tags
-        // tagsToKeep.forEach(tag => {
-        //   addProjectTag({ projectId: entityId, tagId: tag.id });
-        // });
-      }
-      
-      // Update local state if callback provided
-      if (onTagsChange) {
-        onTagsChange(selectedTags.filter(tag => tag.id !== tagId));
+        // For projects, we need a more complex approach to maintain tags
+        // First, update local state to remove the tag
+        const updatedTags = selectedTags.filter(tag => tag.id !== tagId);
+        
+        // For an existing project (with non-zero ID), make the API call
+        if (entityId > 0) {
+          // Remove all tags and re-add the ones we want to keep
+          removeProjectTags(entityId);
+          
+          // Re-add the remaining tags
+          updatedTags.forEach(tag => {
+            addProjectTag({ projectId: entityId, tagId: tag.id });
+          });
+        }
+        
+        // Update local state with the updated tags list
+        if (onTagsChange) {
+          onTagsChange(updatedTags);
+        }
       }
       
       // Show success message
       toast({
-        title: "Success",
+        title: "Tag Removed",
         description: "Tag removed successfully",
       });
     } catch (error: any) {

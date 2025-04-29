@@ -511,18 +511,80 @@ const CreateProjectPage: React.FC = () => {
                             Select tags that best describe your project's style, industry, and requirements
                           </FormDescription>
                           <FormControl>
-                            <TagSelector
-                              entityId={projectId || 0}
-                              entityType="project"
-                              selectedTags={projectTags}
-                              onTagsChange={tags => {
-                                setProjectTags(tags);
-                                form.setValue('projectTags', tags);
-                              }}
-                              canAddCuratorTags={false}
-                              allowCustomTags={true}
-                              categories={["style", "industry", "deliverable", "budget"]}
-                            />
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                              <Card>
+                                <CardHeader className="pb-3">
+                                  <CardTitle className="text-lg">Your Selected Tags</CardTitle>
+                                  <CardDescription>
+                                    These tags help us find the perfect director match
+                                  </CardDescription>
+                                </CardHeader>
+                                <CardContent className="space-y-4">
+                                  {projectTags.length === 0 ? (
+                                    <div className="text-center py-4 text-muted-foreground">
+                                      <p>You haven't added any tags yet.</p>
+                                      <p className="text-sm">Tags help us match your project with the right directors.</p>
+                                    </div>
+                                  ) : (
+                                    ["style", "industry", "deliverable", "budget"].map((category) => {
+                                      const tagsInCategory = projectTags.filter(tag => tag.category === category);
+                                      if (tagsInCategory.length === 0) return null;
+                                      
+                                      return (
+                                        <div key={category} className="space-y-2">
+                                          <h3 className="text-sm font-medium text-muted-foreground capitalize">{category}</h3>
+                                          <div className="flex flex-wrap gap-2">
+                                            {tagsInCategory.map((tag) => (
+                                              <div 
+                                                key={tag.id} 
+                                                className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-sm
+                                                bg-gray-100 text-gray-800 border border-gray-300"
+                                              >
+                                                <span>{tag.name}</span>
+                                                <button
+                                                  type="button"
+                                                  onClick={() => {
+                                                    const updatedTags = projectTags.filter(t => t.id !== tag.id);
+                                                    setProjectTags(updatedTags);
+                                                    form.setValue('projectTags', updatedTags);
+                                                  }}
+                                                  className="text-gray-500 hover:text-gray-800 ml-1"
+                                                >
+                                                  ×
+                                                </button>
+                                              </div>
+                                            ))}
+                                          </div>
+                                        </div>
+                                      );
+                                    })
+                                  )}
+                                </CardContent>
+                              </Card>
+                              
+                              <Card>
+                                <CardHeader className="pb-3">
+                                  <CardTitle className="text-lg">Available Tags</CardTitle>
+                                  <CardDescription>
+                                    Click tags to add them to your project
+                                  </CardDescription>
+                                </CardHeader>
+                                <CardContent>
+                                  <TagSelector
+                                    entityId={projectId || 0}
+                                    entityType="project"
+                                    selectedTags={projectTags}
+                                    onTagsChange={tags => {
+                                      setProjectTags(tags);
+                                      form.setValue('projectTags', tags);
+                                    }}
+                                    canAddCuratorTags={false}
+                                    allowCustomTags={true}
+                                    categories={["style", "industry", "deliverable", "budget"]}
+                                  />
+                                </CardContent>
+                              </Card>
+                            </div>
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -530,6 +592,22 @@ const CreateProjectPage: React.FC = () => {
                     />
                   </div>
                 </CardContent>
+                <CardFooter>
+                  <Button 
+                    type="submit" 
+                    className="ml-auto" 
+                    disabled={saveProject.isPending}
+                  >
+                    {saveProject.isPending ? (
+                      <>
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        Saving...
+                      </>
+                    ) : (
+                      'Save Project'
+                    )}
+                  </Button>
+                </CardFooter>
               </Card>
 
               <Card>
