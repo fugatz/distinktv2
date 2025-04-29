@@ -11,7 +11,7 @@ router.use(checkFeatureEnabled('ENABLE_SPOTIFY_INTEGRATION'));
 // Get recent songs from a director's Spotify playlists
 router.get('/directors/:directorId/spotify/recent-songs', getDirectorRecentSongs);
 
-// Verify if a Spotify username is valid
+// Verify if a Spotify username is valid (auth protected)
 router.get('/spotify/check-username/:username', checkSpotifyUsername);
 
 // Test route to verify Spotify API connection

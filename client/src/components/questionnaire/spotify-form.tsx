@@ -18,7 +18,7 @@ import { useToast } from "@/hooks/use-toast";
 // Define the form schema
 const spotifyFormSchema = z.object({
   spotifyUsername: z.string().min(1, "Username is required").max(100, "Username is too long"),
-  allowPlaylistAnalysis: z.boolean().default(false).optional(),
+  allowPlaylistAnalysis: z.boolean().default(false),
 });
 
 // Define the form values type
@@ -69,17 +69,24 @@ const SpotifyForm = forwardRef<SpotifyFormRef, SpotifyFormProps>(
       setIsValid(null);
       
       try {
-        const response = await fetch(`/api/spotify/check-username/${username}`);
+        const response = await apiRequest(
+          "GET",
+          `/api/spotify/check-username/${username}`
+        );
         const result = await response.json();
         
         if (response.ok) {
           setIsValid(result.exists);
           if (!result.exists) {
-            toast({
-              title: "Spotify Username Not Found",
-              description: "We couldn't find this Spotify username. Please check and try again.",
-              variant: "destructive",
-            });
+            // Only show error toast for usernames longer than 3 characters to avoid 
+            // showing errors too early while user is still typing
+            if (username.length > 3) {
+              toast({
+                title: "Spotify Username Not Found",
+                description: "We couldn't find this Spotify username. Please check and try again.",
+                variant: "destructive",
+              });
+            }
           }
         } else {
           setIsValid(null);
@@ -251,8 +258,10 @@ const SpotifyForm = forwardRef<SpotifyFormRef, SpotifyFormProps>(
               <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
                 <FormControl>
                   <Checkbox
-                    checked={field.value}
-                    onCheckedChange={field.onChange}
+                    checked={Boolean(field.value)}
+                    onCheckedChange={(checked) => {
+                      field.onChange(checked === true);
+                    }}
                   />
                 </FormControl>
                 <div className="space-y-1 leading-none">
@@ -268,7 +277,7 @@ const SpotifyForm = forwardRef<SpotifyFormRef, SpotifyFormProps>(
           <div className="flex justify-end pt-4">
             <Button 
               type="submit" 
-              disabled={isSubmitting || isValidating || (spotifyUsername && spotifyUsername.length > 0 && isValid === false)}
+              disabled={isSubmitting || isValidating || (spotifyUsername.length > 0 && isValid === false)}
             >
               {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               Save Spotify Preferences
