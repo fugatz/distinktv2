@@ -426,32 +426,45 @@ export default function DirectorProfileEdit() {
 
   // Handle adding a portfolio item
   const handleAddPortfolioItem = (item: Omit<PortfolioItem, "id">) => {
-    const newItem: PortfolioItem = {
-      ...item,
-      id: Date.now(), // Generate a temporary ID
-    };
-    
-    const updatedItems = [...portfolioItems, newItem];
-    setPortfolioItems(updatedItems);
-    updatePortfolioMutation.mutate(updatedItems);
-    setIsPortfolioDialogOpen(false);
+    addPortfolioItemMutation.mutate(item, {
+      onSuccess: (newItem) => {
+        const updatedItems = [...portfolioItems, newItem];
+        setPortfolioItems(updatedItems);
+        setIsPortfolioDialogOpen(false);
+      }
+    });
   };
   
   // Handle editing a portfolio item
   const handleUpdatePortfolioItem = (item: PortfolioItem) => {
-    const updatedItems = portfolioItems.map(existing => 
-      existing.id === item.id ? item : existing
-    );
-    setPortfolioItems(updatedItems);
-    updatePortfolioMutation.mutate(updatedItems);
-    setIsPortfolioDialogOpen(false);
+    // For now, we'll handle edits by removing and re-adding
+    // In the future, we could add a proper PUT endpoint
+    removePortfolioItemMutation.mutate(item.id, {
+      onSuccess: () => {
+        // Remove the item
+        const itemsWithoutEdited = portfolioItems.filter(existing => existing.id !== item.id);
+        setPortfolioItems(itemsWithoutEdited);
+        
+        // Then add the edited version
+        const { id, ...itemData } = item;
+        addPortfolioItemMutation.mutate(itemData, {
+          onSuccess: (newItem) => {
+            setPortfolioItems([...itemsWithoutEdited, newItem]);
+            setIsPortfolioDialogOpen(false);
+          }
+        });
+      }
+    });
   };
   
   // Handle removing a portfolio item
   const handleRemovePortfolioItem = (id: number) => {
-    const updatedItems = portfolioItems.filter(item => item.id !== id);
-    setPortfolioItems(updatedItems);
-    updatePortfolioMutation.mutate(updatedItems);
+    removePortfolioItemMutation.mutate(id, {
+      onSuccess: () => {
+        const updatedItems = portfolioItems.filter(item => item.id !== id);
+        setPortfolioItems(updatedItems);
+      }
+    });
   };
   
   // Open the dialog for adding a new portfolio item
