@@ -62,6 +62,56 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
+  // Public endpoint for getting a specific director's recent songs (not auth protected for testing)
+  app.get("/api/public/directors/:directorId/spotify/recent-songs", async (req, res) => {
+    try {
+      const { directorId } = req.params;
+      
+      // Get the director profile with the Spotify username
+      const { default: storage } = await import('./storage');
+      const directorProfile = await storage.getDirectorProfile(parseInt(directorId));
+      
+      if (!directorProfile || !directorProfile.spotifyUsername) {
+        return res.status(404).json({ 
+          success: false, 
+          message: "Director not found or no Spotify username set"
+        });
+      }
+      
+      // Check if playlist analysis is allowed
+      if (!directorProfile.allowPlaylistAnalysis) {
+        return res.status(403).json({ 
+          success: false, 
+          message: "Playlist analysis not permitted by this director"
+        });
+      }
+      
+      const { spotifyService } = await import('./services/spotify-service');
+      const recentSongs = await spotifyService.getRecentSongs(directorProfile.spotifyUsername);
+      
+      if (!recentSongs || recentSongs.length === 0) {
+        return res.status(200).json({
+          success: true,
+          message: "No recent songs found",
+          songs: []
+        });
+      }
+      
+      return res.status(200).json({
+        success: true,
+        directorSpotifyUsername: directorProfile.spotifyUsername,
+        songs: recentSongs
+      });
+    } catch (error) {
+      console.error('Error getting recent Spotify songs:', error);
+      return res.status(500).json({
+        success: false,
+        message: 'Failed to retrieve recent songs',
+        error: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+  
   // Unprotected test routes for API verification
   app.get("/api/test/spotify", async (req, res) => {
     try {
@@ -283,6 +333,56 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({
         success: false,
         message: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+  
+  // Test endpoint for getting a specific director's recent songs (not auth protected for testing)
+  app.get("/api/test/directors/:directorId/spotify/recent-songs", async (req, res) => {
+    try {
+      const { directorId } = req.params;
+      
+      // Get the director profile with the Spotify username
+      const { default: storage } = await import('./storage');
+      const directorProfile = await storage.getDirectorProfile(parseInt(directorId));
+      
+      if (!directorProfile || !directorProfile.spotifyUsername) {
+        return res.status(404).json({ 
+          success: false, 
+          message: "Director not found or no Spotify username set"
+        });
+      }
+      
+      // Check if playlist analysis is allowed
+      if (!directorProfile.allowPlaylistAnalysis) {
+        return res.status(403).json({ 
+          success: false, 
+          message: "Playlist analysis not permitted by this director"
+        });
+      }
+      
+      const { spotifyService } = await import('./services/spotify-service');
+      const recentSongs = await spotifyService.getRecentSongs(directorProfile.spotifyUsername);
+      
+      if (!recentSongs || recentSongs.length === 0) {
+        return res.status(200).json({
+          success: true,
+          message: "No recent songs found",
+          songs: []
+        });
+      }
+      
+      return res.status(200).json({
+        success: true,
+        directorSpotifyUsername: directorProfile.spotifyUsername,
+        songs: recentSongs
+      });
+    } catch (error) {
+      console.error('Error getting recent Spotify songs:', error);
+      return res.status(500).json({
+        success: false,
+        message: 'Failed to retrieve recent songs',
+        error: error instanceof Error ? error.message : 'Unknown error'
       });
     }
   });
