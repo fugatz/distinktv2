@@ -59,11 +59,18 @@ export const AppHeader: React.FC = () => {
                 </a>
               </Link>
               {user.role === 'director' && (
-                <Link href="/director-dashboard">
-                  <a className="text-sm font-medium transition-colors hover:text-primary">
-                    My Projects
-                  </a>
-                </Link>
+                <>
+                  <Link href="/director-dashboard">
+                    <a className="text-sm font-medium transition-colors hover:text-primary">
+                      My Projects
+                    </a>
+                  </Link>
+                  <Link href={`/directors/${user.directorProfileId}`}>
+                    <a className="text-sm font-medium transition-colors hover:text-primary">
+                      My Profile
+                    </a>
+                  </Link>
+                </>
               )}
               {user.role === 'admin' && (
                 <Link href="/admin">
