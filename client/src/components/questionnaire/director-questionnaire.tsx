@@ -180,9 +180,10 @@ export default function DirectorQuestionnaire() {
       if (questionnaireData.workingStyle) newCompletedSections.push("working-style");
       if (questionnaireData.careerFocus) newCompletedSections.push("career-focus");
       if (questionnaireData.openEndedResponses) newCompletedSections.push("open-ended");
+      if (questionnaireData.musicPreferences) newCompletedSections.push("spotify");
       
       setCompletedSections(newCompletedSections);
-      setProgress(Math.round((newCompletedSections.length / 5) * 100));
+      setProgress(Math.round((newCompletedSections.length / 6) * 100));
       
       // Debug logging
       console.log("Loaded questionnaire data:", questionnaireData);
@@ -196,7 +197,7 @@ export default function DirectorQuestionnaire() {
       setCompletedSections(newCompletedSections);
       
       // Auto-advance to next tab
-      const sections = ["creative-style", "project-preferences", "working-style", "career-focus", "open-ended"];
+      const sections = ["creative-style", "project-preferences", "working-style", "career-focus", "open-ended", "spotify"];
       const currentIndex = sections.indexOf(section);
       
       if (currentIndex < sections.length - 1) {
@@ -556,6 +557,9 @@ export default function DirectorQuestionnaire() {
                 isValid = true;
               } else if (activeTab === "open-ended" && openEndedFormRef.current) {
                 isValid = await openEndedFormRef.current.submitForm();
+              } else if (activeTab === "spotify") {
+                // Spotify form validation - since it's optional, we can consider it valid for progression
+                isValid = true;
               }
               
               if (isValid) {
@@ -574,7 +578,7 @@ export default function DirectorQuestionnaire() {
             }}
             disabled={skipMutation.isPending || completeMutation.isPending}
           >
-            {activeTab === "open-ended" && completedSections.length >= 4 ? (
+            {(activeTab === "open-ended" || activeTab === "spotify") && completedSections.length >= 4 ? (
               <>
                 {questionnaireData?.questionnaire?.completedAt ? (
                   <>Save Changes <ArrowRight className="ml-2 h-4 w-4" /></>
