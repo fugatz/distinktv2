@@ -946,3 +946,22 @@ export const insertMusicCompatibilityScoreSchema = createInsertSchema(musicCompa
 
 export type InsertMusicCompatibilityScore = z.infer<typeof insertMusicCompatibilityScoreSchema>;
 export type MusicCompatibilityScore = typeof musicCompatibilityScores.$inferSelect;
+
+// Feature flags table
+export const featureFlags = pgTable("feature_flags", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull().unique(),
+  enabled: boolean("enabled").default(false),
+  description: text("description"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const insertFeatureFlagSchema = createInsertSchema(featureFlags).pick({
+  name: true,
+  enabled: true,
+  description: true,
+});
+
+export type InsertFeatureFlag = z.infer<typeof insertFeatureFlagSchema>;
+export type FeatureFlag = typeof featureFlags.$inferSelect;
