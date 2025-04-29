@@ -17,7 +17,7 @@ export function useTags() {
     error: tagsError,
   } = useQuery({
     queryKey: ["/api/tags"],
-    queryFn: () => apiRequest("/api/tags"),
+    queryFn: () => apiRequest("GET", "/api/tags"),
     refetchOnWindowFocus: false,
   });
 
@@ -25,7 +25,7 @@ export function useTags() {
   const useTagsByType = (type: string) => {
     return useQuery({
       queryKey: ["/api/tags/type", type],
-      queryFn: () => apiRequest(`/api/tags/type/${type}`),
+      queryFn: () => apiRequest("GET", `/api/tags/type/${type}`),
       enabled: type === "self" || type === "curator",
       refetchOnWindowFocus: false,
     });
@@ -35,7 +35,7 @@ export function useTags() {
   const useTagsByCategory = (category: string) => {
     return useQuery({
       queryKey: ["/api/tags/category", category],
-      queryFn: () => apiRequest(`/api/tags/category/${category}`),
+      queryFn: () => apiRequest("GET", `/api/tags/category/${category}`),
       enabled: !!category,
       refetchOnWindowFocus: false,
     });
@@ -45,7 +45,7 @@ export function useTags() {
   const useTagsByCategoryAndType = (category: string, type: string) => {
     return useQuery({
       queryKey: ["/api/tags/category", category, "type", type],
-      queryFn: () => apiRequest(`/api/tags/category/${category}/type/${type}`),
+      queryFn: () => apiRequest("GET", `/api/tags/category/${category}/type/${type}`),
       enabled: !!category && (type === "self" || type === "curator"),
       refetchOnWindowFocus: false,
     });
@@ -54,10 +54,7 @@ export function useTags() {
   // Create a new tag
   const createTagMutation = useMutation({
     mutationFn: (tagData: { name: string; category: string; type: string }) => 
-      apiRequest("/api/tags", {
-        method: "POST",
-        body: JSON.stringify(tagData),
-      }),
+      apiRequest("POST", "/api/tags", tagData),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/tags"] });
     },
@@ -72,10 +69,11 @@ export function useTags() {
       directorId: number;
       tagId: number;
     }) =>
-      apiRequest(`/api/directors/${directorId}/tags`, {
-        method: "POST",
-        body: JSON.stringify({ tagId }),
-      }),
+      apiRequest(
+        "POST", 
+        `/api/directors/${directorId}/tags`, 
+        { tagId }
+      ),
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ["/api/directors", variables.directorId] });
     },
@@ -90,9 +88,10 @@ export function useTags() {
       directorId: number;
       tagId: number;
     }) =>
-      apiRequest(`/api/directors/${directorId}/tags/${tagId}`, {
-        method: "DELETE",
-      }),
+      apiRequest(
+        "DELETE", 
+        `/api/directors/${directorId}/tags/${tagId}`
+      ),
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ["/api/directors", variables.directorId] });
     },
@@ -107,10 +106,11 @@ export function useTags() {
       projectId: number;
       tagId: number;
     }) =>
-      apiRequest(`/api/projects/${projectId}/tags`, {
-        method: "POST",
-        body: JSON.stringify({ tagId }),
-      }),
+      apiRequest(
+        "POST", 
+        `/api/projects/${projectId}/tags`, 
+        { tagId }
+      ),
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ["/api/projects", variables.projectId] });
     },
@@ -119,9 +119,10 @@ export function useTags() {
   // Remove all tags from a project
   const removeProjectTagsMutation = useMutation({
     mutationFn: (projectId: number) =>
-      apiRequest(`/api/projects/${projectId}/tags`, {
-        method: "DELETE",
-      }),
+      apiRequest(
+        "DELETE", 
+        `/api/projects/${projectId}/tags`
+      ),
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ["/api/projects", variables] });
     },
