@@ -51,6 +51,8 @@ export const API_ROUTES = {
     `${API_BASE_URL}/directors/${directorId}/portfolio`,
   DIRECTOR_PORTFOLIO_ITEM: (directorId: string | number, itemId: string | number) => 
     `${API_BASE_URL}/directors/${directorId}/portfolio/${itemId}`,
+  DIRECTOR_MUSIC_PREFERENCES: (directorId: string | number) => 
+    `${API_BASE_URL}/directors/${directorId}/music-preferences`,
   PROJECTS: `${API_BASE_URL}/projects`,
   PROJECT: (id: string | number) => `${API_BASE_URL}/projects/${id}`,
   PROJECT_EDIT: (id: string | number) => `/projects/${id}/edit`,

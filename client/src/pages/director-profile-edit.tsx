@@ -79,6 +79,9 @@ type DirectorProfileType = {
   phoneNumber?: string;
   immigrationStatus?: string;
   portfolio?: PortfolioItem[];
+  // Spotify-related fields
+  spotifyUsername?: string;
+  allowPlaylistAnalysis?: boolean;
 };
 
 export default function DirectorProfileEdit() {
