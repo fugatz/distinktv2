@@ -353,29 +353,64 @@ export default function DirectorProfileEdit() {
     removeTagMutation.mutate(tagId);
   };
   
-  // Update portfolio item mutation
-  const updatePortfolioMutation = useMutation({
-    mutationFn: async (portfolio: PortfolioItem[]) => {
+  // Add portfolio item mutation
+  const addPortfolioItemMutation = useMutation({
+    mutationFn: async (item: Omit<PortfolioItem, "id">) => {
       // Make sure we have a valid directorProfile with ID
       if (!typedDirectorProfile || !typedDirectorProfile.id) {
         throw new Error("Director profile not found. Please refresh and try again.");
       }
       
       const res = await apiRequest(
-        "PATCH",
-        API_ROUTES.DIRECTOR(typedDirectorProfile.id),
-        { portfolio }
+        "POST",
+        API_ROUTES.DIRECTOR_PORTFOLIO(typedDirectorProfile.id),
+        item
       );
       if (!res.ok) {
         const errorData = await res.json();
-        throw new Error(errorData.message || "Failed to update portfolio");
+        throw new Error(errorData.message || "Failed to add portfolio item");
       }
       return await res.json();
     },
     onSuccess: () => {
       toast({
-        title: "Portfolio Updated",
-        description: "Your portfolio has been successfully updated.",
+        title: "Portfolio Item Added",
+        description: "Your portfolio item has been successfully added.",
+      });
+      // Invalidate profile query to ensure everything is updated
+      queryClient.invalidateQueries({ queryKey: [API_ROUTES.DIRECTOR(userDirectorProfile?.id || 0)] });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+  
+  // Remove portfolio item mutation
+  const removePortfolioItemMutation = useMutation({
+    mutationFn: async (itemId: number) => {
+      // Make sure we have a valid directorProfile with ID
+      if (!typedDirectorProfile || !typedDirectorProfile.id) {
+        throw new Error("Director profile not found. Please refresh and try again.");
+      }
+      
+      const res = await apiRequest(
+        "DELETE",
+        API_ROUTES.DIRECTOR_PORTFOLIO_ITEM(typedDirectorProfile.id, itemId)
+      );
+      if (!res.ok) {
+        const errorData = await res.json();
+        throw new Error(errorData.message || "Failed to remove portfolio item");
+      }
+      return true;
+    },
+    onSuccess: () => {
+      toast({
+        title: "Portfolio Item Removed",
+        description: "Your portfolio item has been successfully removed.",
       });
       // Invalidate profile query to ensure everything is updated
       queryClient.invalidateQueries({ queryKey: [API_ROUTES.DIRECTOR(userDirectorProfile?.id || 0)] });
