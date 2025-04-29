@@ -1,29 +1,36 @@
-import { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 
-/**
- * Hook to check if a feature flag is enabled
- * @param flagName - The name of the feature flag to check
- * @returns boolean - Whether the feature flag is enabled
- */
-export function useFeatureFlag(flagName: string): boolean {
-  const { data } = useQuery({
-    queryKey: [`/api/feature-flags/${flagName}`],
-    enabled: !!flagName,
-  });
-
-  // Default to false if the data is not available yet
-  return data?.enabled ?? false;
+interface FeatureFlag {
+  key: string;
+  enabled: boolean;
+  description: string;
 }
 
-/**
- * Hook to get all feature flags
- * @returns object - An object with all feature flags
- */
 export function useFeatureFlags() {
-  const { data } = useQuery({
-    queryKey: ['/api/feature-flags'],
+  const { data, isLoading, error } = useQuery<{ flags: FeatureFlag[] }>({
+    queryKey: ['/api/public/feature-flags'],
   });
 
-  return data?.flags ?? {};
+  return {
+    flags: data?.flags || [],
+    isLoading,
+    error,
+  };
+}
+
+export function useFeatureFlag(flagKey: string): boolean {
+  const { data, isLoading } = useQuery<{ enabled: boolean }>({
+    queryKey: ['/api/public/feature-flags', flagKey],
+    // If the feature flag endpoint returns a 404, consider the flag disabled
+    retry: (failureCount, error: any) => {
+      return !(error?.response?.status === 404) && failureCount < 3;
+    },
+  });
+
+  // If we're still loading or there was an error, default to false
+  if (isLoading || !data) {
+    return false;
+  }
+
+  return data.enabled;
 }

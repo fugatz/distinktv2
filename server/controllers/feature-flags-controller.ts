@@ -1,33 +1,61 @@
-import { Request, Response } from "express";
-import FeatureFlags from "../config/feature-flags";
-import { isFeatureEnabled } from "../middleware/feature-flags";
+import { Request, Response } from 'express';
 
-export const getFeatureFlag = (req: Request, res: Response) => {
-  const flagName = req.params.flag;
-  
-  // Convert kebab-case to SNAKE_CASE for feature flag lookups
-  const formattedFlag = flagName
-    .toUpperCase()
-    .replace(/-/g, '_');
-  
-  // Check if the flag exists in our configuration
-  if (formattedFlag in FeatureFlags) {
-    const enabled = isFeatureEnabled(formattedFlag as keyof typeof FeatureFlags);
-    return res.status(200).json({ flag: flagName, enabled });
+// Define feature flags with default values
+const featureFlags: Record<string, boolean> = {
+  'ENABLE_SPOTIFY_INTEGRATION': true,  // Set to true to enable Spotify integration
+  'ENABLE_MUSIC_MATCHING': true,      // Set to true to enable music matching
+  'ENABLE_AI_RECOMMENDATIONS': false,  // Future feature
+};
+
+// Get all feature flags
+export const getAllFeatureFlags = async (req: Request, res: Response) => {
+  try {
+    const flags = Object.entries(featureFlags).map(([key, enabled]) => ({
+      key,
+      enabled,
+      description: getFeatureFlagDescription(key),
+    }));
+    
+    return res.json({ flags });
+  } catch (error) {
+    console.error('Error getting all feature flags:', error);
+    return res.status(500).json({
+      error: 'Failed to retrieve feature flags',
+      message: error instanceof Error ? error.message : 'Unknown error'
+    });
   }
-  
-  // If the flag doesn't exist, return a 404
-  return res.status(404).json({ 
-    error: "Feature flag not found",
-    message: `The feature flag '${flagName}' does not exist`
-  });
 };
 
-export const getAllFeatureFlags = (_req: Request, res: Response) => {
-  const flags = Object.entries(FeatureFlags).map(([key, value]) => ({
-    flag: key.toLowerCase().replace(/_/g, '-'),
-    enabled: value
-  }));
-  
-  return res.status(200).json(flags);
+// Get a specific feature flag
+export const getFeatureFlag = async (req: Request, res: Response) => {
+  try {
+    const { flag } = req.params;
+    
+    if (flag in featureFlags) {
+      return res.json({
+        key: flag,
+        enabled: featureFlags[flag],
+        description: getFeatureFlagDescription(flag),
+      });
+    } else {
+      return res.status(404).json({ error: 'Feature flag not found' });
+    }
+  } catch (error) {
+    console.error(`Error getting feature flag ${req.params.flag}:`, error);
+    return res.status(500).json({
+      error: `Failed to retrieve feature flag ${req.params.flag}`,
+      message: error instanceof Error ? error.message : 'Unknown error'
+    });
+  }
 };
+
+// Helper function to get feature flag descriptions
+function getFeatureFlagDescription(key: string): string {
+  const descriptions: Record<string, string> = {
+    'ENABLE_SPOTIFY_INTEGRATION': 'Enables Spotify integration for director music preferences',
+    'ENABLE_MUSIC_MATCHING': 'Enables music matching between directors and projects',
+    'ENABLE_AI_RECOMMENDATIONS': 'Enables AI-powered director recommendations',
+  };
+  
+  return descriptions[key] || 'No description available';
+}
