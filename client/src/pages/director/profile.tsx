@@ -8,13 +8,15 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { getInitials } from "@/lib/utils";
 import { API_ROUTES } from "@/lib/constants";
-import { Play, Mail, Link as LinkIcon, MapPin, Award } from "lucide-react";
+import { Play, Mail, Link as LinkIcon, MapPin, Award, Music } from "lucide-react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { useState } from "react";
 import { DirectorAgreementBanner } from "@/components/director/director-agreement-banner";
 import { useAuth } from "@/lib/auth";
 import { User } from "@shared/schema";
+import RecentSongs from "@/components/music-matching/recent-songs";
+import { useFeatureFlag } from "@/hooks/use-feature-flags";
 
 interface DirectorProfile {
   id: number;
@@ -51,6 +53,7 @@ export default function DirectorProfile() {
   const { user } = useAuth();
   const [videoModalOpen, setVideoModalOpen] = useState(false);
   const [currentVideo, setCurrentVideo] = useState("");
+  const spotifyEnabled = useFeatureFlag('ENABLE_SPOTIFY_INTEGRATION');
 
   // Fetch director profile
   const { data: director, isLoading } = useQuery<DirectorProfile>({
@@ -191,6 +194,14 @@ export default function DirectorProfile() {
               {director.awards && director.awards.length > 0 && (
                 <TabsTrigger value="awards">Awards</TabsTrigger>
               )}
+              {spotifyEnabled && (
+                <TabsTrigger value="music">
+                  <div className="flex items-center space-x-1">
+                    <Music className="h-4 w-4" />
+                    <span>Music</span>
+                  </div>
+                </TabsTrigger>
+              )}
             </TabsList>
           </div>
           <TabsContent value="portfolio" className="p-4 sm:p-6">
@@ -252,6 +263,13 @@ export default function DirectorProfile() {
                   </div>
                 ))}
               </div>
+            </TabsContent>
+          )}
+          
+          {/* Music tab with Spotify integration */}
+          {spotifyEnabled && (
+            <TabsContent value="music" className="p-4 sm:p-6">
+              <RecentSongs directorId={director.id} />
             </TabsContent>
           )}
         </Tabs>

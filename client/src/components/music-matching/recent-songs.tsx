@@ -42,13 +42,19 @@ export default function RecentSongs({ directorId }: RecentSongsProps) {
   const spotifyEnabled = useFeatureFlag('ENABLE_SPOTIFY_INTEGRATION');
   const [isPublic, setIsPublic] = useState(false);
   
-  const { data, isLoading, error } = useQuery({
+  const { data, isLoading, error } = useQuery<{
+    songs: SongData[];
+    spotifyProfile?: SpotifyProfileData;
+  }>({
     queryKey: ['/api/directors', directorId, 'spotify', 'recent-songs'],
     // Only fetch if the feature is enabled
     enabled: !!directorId && spotifyEnabled,
-    onError: () => {
-      // If we get an error with the protected endpoint, try the public one
-      setIsPublic(true);
+    retry: false,
+    onSettled: (data, error) => {
+      if (error) {
+        // If we get an error with the protected endpoint, try the public one
+        setIsPublic(true);
+      }
     }
   });
   
@@ -56,7 +62,11 @@ export default function RecentSongs({ directorId }: RecentSongsProps) {
   const { 
     data: publicData, 
     isLoading: isPublicLoading 
-  } = useQuery({
+  } = useQuery<{
+    success: boolean;
+    songs: SongData[];
+    spotifyProfile?: SpotifyProfileData;
+  }>({
     queryKey: ['/api/public/directors', directorId, 'spotify', 'recent-songs'],
     // Only fetch if the protected endpoint failed and we're in public mode
     enabled: !!directorId && isPublic && spotifyEnabled,
