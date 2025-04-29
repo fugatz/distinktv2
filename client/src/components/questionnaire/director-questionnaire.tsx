@@ -17,6 +17,7 @@ import ProjectPreferencesForm, { ProjectPreferencesFormRef } from "./project-pre
 import WorkingStyleForm from "./working-style-form";
 import CareerFocusForm from "./career-focus-form";
 import OpenEndedForm, { OpenEndedFormRef } from "./open-ended-form";
+import SpotifyForm, { SpotifyFormRef } from "./spotify-form";
 
 export default function DirectorQuestionnaire() {
   const { user } = useAuth();
@@ -323,7 +324,7 @@ export default function DirectorQuestionnaire() {
       
       {/* Questionnaire tabs */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="grid grid-cols-5 mb-8">
+        <TabsList className="grid grid-cols-6 mb-8">
           <TabsTrigger value="creative-style" className="relative">
             Creative Style
             {completedSections.includes("creative-style") && (
@@ -351,6 +352,12 @@ export default function DirectorQuestionnaire() {
           <TabsTrigger value="open-ended" className="relative">
             Open-Ended
             {completedSections.includes("open-ended") && (
+              <CheckCircle2 className="h-4 w-4 text-green-600 absolute -top-1 -right-1" />
+            )}
+          </TabsTrigger>
+          <TabsTrigger value="spotify" className="relative">
+            Spotify
+            {completedSections.includes("spotify") && (
               <CheckCircle2 className="h-4 w-4 text-green-600 absolute -top-1 -right-1" />
             )}
           </TabsTrigger>
@@ -457,6 +464,24 @@ export default function DirectorQuestionnaire() {
           </Card>
         </TabsContent>
         
+        <TabsContent value="spotify">
+          <Card>
+            <CardHeader>
+              <CardTitle>Spotify Integration</CardTitle>
+              <CardDescription>
+                Connect your Spotify account to help us match you with projects based on your music preferences
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <SpotifyForm
+                directorId={directorId}
+                initialData={questionnaireData?.musicPreferences || null}
+                onComplete={() => handleSectionComplete("spotify")}
+              />
+            </CardContent>
+          </Card>
+        </TabsContent>
+        
         <TabsContent value="completion">
           <Card>
             <CardHeader>
@@ -501,7 +526,7 @@ export default function DirectorQuestionnaire() {
           <Button 
             variant="outline" 
             onClick={() => {
-              const sections = ["creative-style", "project-preferences", "working-style", "career-focus", "open-ended"];
+              const sections = ["creative-style", "project-preferences", "working-style", "career-focus", "open-ended", "spotify"];
               const currentIndex = sections.indexOf(activeTab);
               if (currentIndex > 0) {
                 setActiveTab(sections[currentIndex - 1]);
@@ -513,7 +538,7 @@ export default function DirectorQuestionnaire() {
           </Button>
           <Button 
             onClick={async () => {
-              const sections = ["creative-style", "project-preferences", "working-style", "career-focus", "open-ended"];
+              const sections = ["creative-style", "project-preferences", "working-style", "career-focus", "open-ended", "spotify"];
               const currentIndex = sections.indexOf(activeTab);
               
               // First save the current form data
