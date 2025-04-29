@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'wouter';
 import { useAuth } from '@/lib/auth';
+import { useQuery } from '@tanstack/react-query';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -21,6 +22,58 @@ import {
   Users,
   Settings
 } from 'lucide-react';
+
+// Type definition for director profile
+interface DirectorProfile {
+  id: number;
+  userId: number;
+  // Add other properties as needed
+}
+
+// Component to fetch director profile ID and render My Profile link in the navbar
+const MyProfileLink: React.FC<{ userId: number }> = ({ userId }) => {
+  const { data: directorProfile, isLoading } = useQuery<DirectorProfile>({
+    queryKey: [`/api/directors/user/${userId}`],
+    enabled: !!userId,
+  });
+
+  if (isLoading) {
+    return <span className="text-sm font-medium text-muted-foreground">Loading...</span>;
+  }
+
+  if (!directorProfile) {
+    return null;
+  }
+
+  return (
+    <Link href={`/directors/${directorProfile.id}`}>
+      <a className="text-sm font-medium transition-colors hover:text-primary">
+        My Profile
+      </a>
+    </Link>
+  );
+};
+
+// Component to fetch director profile ID and render My Profile link in the dropdown menu
+const DirectorProfileLink: React.FC<{ userId: number }> = ({ userId }) => {
+  const { data: directorProfile, isLoading } = useQuery<DirectorProfile>({
+    queryKey: [`/api/directors/user/${userId}`],
+    enabled: !!userId,
+  });
+
+  if (isLoading || !directorProfile) {
+    return null;
+  }
+
+  return (
+    <Link href={`/directors/${directorProfile.id}`}>
+      <a className="flex w-full cursor-pointer items-center">
+        <User className="mr-2 h-4 w-4" />
+        <span>My Profile</span>
+      </a>
+    </Link>
+  );
+};
 
 export const AppHeader: React.FC = () => {
   const { user, logoutMutation } = useAuth();
@@ -65,11 +118,7 @@ export const AppHeader: React.FC = () => {
                       My Projects
                     </a>
                   </Link>
-                  <Link href={`/directors/${user.directorProfileId}`}>
-                    <a className="text-sm font-medium transition-colors hover:text-primary">
-                      My Profile
-                    </a>
-                  </Link>
+                  <MyProfileLink userId={user.id} />
                 </>
               )}
               {user.role === 'admin' && (
@@ -138,14 +187,19 @@ export const AppHeader: React.FC = () => {
                 )}
                 
                 {user.role === 'director' && (
-                  <DropdownMenuItem asChild>
-                    <Link href="/director-dashboard">
-                      <a className="flex w-full cursor-pointer items-center">
-                        <GanttChart className="mr-2 h-4 w-4" />
-                        <span>My Projects</span>
-                      </a>
-                    </Link>
-                  </DropdownMenuItem>
+                  <>
+                    <DropdownMenuItem asChild>
+                      <Link href="/director-dashboard">
+                        <a className="flex w-full cursor-pointer items-center">
+                          <GanttChart className="mr-2 h-4 w-4" />
+                          <span>My Projects</span>
+                        </a>
+                      </Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem asChild>
+                      <DirectorProfileLink userId={user.id} />
+                    </DropdownMenuItem>
+                  </>
                 )}
                 
                 {user.role === 'admin' && (
