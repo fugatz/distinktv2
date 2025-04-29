@@ -47,6 +47,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Director agreement routes
   app.patch("/api/directors/:id/accept-agreement", authController.requireAuth, directorsController.acceptDirectorAgreement);
   app.get("/api/directors/:id/agreement-status", authController.requireAuth, directorsController.getDirectorAgreementStatus);
+  // Director music preferences routes
+  app.get("/api/directors/:id/music-preferences", authController.requireAuth, directorsController.getMusicPreferences);
+  app.post("/api/directors/:id/music-preferences", authController.requireAuth, directorsController.saveMusicPreferences);
 
   // Project routes
   app.get("/api/projects", authController.requireAuth, projectsController.getProjects);

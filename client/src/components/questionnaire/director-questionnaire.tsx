@@ -39,6 +39,7 @@ export default function DirectorQuestionnaire() {
   const creativeStyleFormRef = useRef<CreativeStyleFormRef>(null);
   const projectPreferencesFormRef = useRef<ProjectPreferencesFormRef>(null);
   const openEndedFormRef = useRef<OpenEndedFormRef>(null);
+  const spotifyFormRef = useRef<SpotifyFormRef>(null);
   
   // Initialize director profile if needed
   const { mutateAsync: initProfile, isPending: isInitializing } = useMutation({

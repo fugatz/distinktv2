@@ -329,3 +329,77 @@ export async function getDirectorAgreementStatus(req: Request, res: Response) {
     return res.status(500).json({ message: "An error occurred while fetching agreement status" });
   }
 }
+
+/**
+ * Get music preferences for a director
+ * Acts as a bridge to the music matching service
+ */
+export async function getMusicPreferences(req: Request, res: Response) {
+  try {
+    // Forward the request to the music matching service
+    res.redirect(`/api/music/director/${req.params.id}/preferences`);
+  } catch (error) {
+    console.error("Error getting director music preferences:", error);
+    res.status(500).json({ message: "Failed to get music preferences" });
+  }
+}
+
+/**
+ * Save Spotify music preferences for a director
+ * Processes form data from the Spotify form and forwards to the music matching service
+ */
+export async function saveMusicPreferences(req: Request, res: Response) {
+  try {
+    // Extract Spotify-specific form data from request
+    const { spotifyUsername, allowPlaylistAnalysis } = req.body;
+    const directorId = parseInt(req.params.id);
+    
+    if (isNaN(directorId)) {
+      return res.status(400).json({ message: "Invalid director ID" });
+    }
+    
+    // Get the director profile to check ownership
+    const director = await storage.getDirectorProfile(directorId);
+    
+    if (!director) {
+      return res.status(404).json({ message: "Director profile not found" });
+    }
+    
+    // Check if the current user is the owner of this profile or an admin
+    if (director.userId !== req.user!.id && req.user!.role !== 'admin') {
+      return res.status(403).json({ message: "Unauthorized" });
+    }
+    
+    // Prepare data to send to music matching API
+    const data = {
+      spotifyUserId: spotifyUsername,
+      spotifyConnected: Boolean(spotifyUsername && spotifyUsername.length > 0),
+      allowDataCollection: allowPlaylistAnalysis,
+      directorId
+    };
+    
+    // Forward to the music matching API
+    const apiUrl = `${req.protocol}://${req.get('host')}/api/music/director/${directorId}/preferences`;
+    
+    // Use node-fetch to forward the request
+    const response = await fetch(apiUrl, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Cookie': req.headers.cookie || '' // Forward authentication cookie
+      },
+      body: JSON.stringify(data),
+    });
+    
+    if (!response.ok) {
+      const errorData = await response.json();
+      return res.status(response.status).json(errorData);
+    }
+    
+    const result = await response.json();
+    return res.status(200).json(result);
+  } catch (error) {
+    console.error("Error saving director music preferences:", error);
+    res.status(500).json({ message: "Failed to save music preferences" });
+  }
+}
