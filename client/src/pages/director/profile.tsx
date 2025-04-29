@@ -251,11 +251,17 @@ export default function DirectorProfile() {
           </TabsContent>
           <TabsContent value="clients" className="p-4 sm:p-6">
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-              {director.clients.map((client, index) => (
-                <div key={index} className="bg-gray-50 rounded-md p-4 text-center">
-                  <span className="font-medium text-gray-800">{client}</span>
+              {director.clients && director.clients.length > 0 ? (
+                director.clients.map((client, index) => (
+                  <div key={index} className="bg-gray-50 rounded-md p-4 text-center">
+                    <span className="font-medium text-gray-800">{client}</span>
+                  </div>
+                ))
+              ) : (
+                <div className="col-span-full text-center py-8 text-gray-500">
+                  No client information available
                 </div>
-              ))}
+              )}
             </div>
           </TabsContent>
           {director.awards && (
