@@ -20,6 +20,195 @@ import { Loader2 } from 'lucide-react';
 import { TagSelector } from '@/components/tags/tag-selector';
 import { useTags, type Tag } from '@/hooks/use-tags';
 
+interface TagSelectorUIProps {
+  projectTags: Tag[];
+  setProjectTags: (tags: Tag[]) => void;
+  allTags: Tag[];
+  projectId: number;
+  saveProject: any;
+}
+
+const TagSelectorUI: React.FC<TagSelectorUIProps> = ({ 
+  projectTags, 
+  setProjectTags, 
+  allTags,
+  projectId,
+  saveProject
+}) => {
+  const { toast } = useToast();
+  
+  return (
+    <div className="space-y-4">
+      <p className="text-sm text-muted-foreground">
+        Select tags that best describe your project's style, industry, and requirements
+      </p>
+    
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="border rounded-lg p-4 h-full">
+          <h3 className="text-lg font-medium mb-2">Your Selected Tags</h3>
+          <p className="text-sm text-muted-foreground mb-4">
+            These tags help us find the perfect director match
+          </p>
+          
+          {projectTags.length === 0 ? (
+            <div className="text-center py-8 text-muted-foreground">
+              <p>You haven't added any tags yet.</p>
+              <p className="text-sm">Tags help us match your project with the right directors.</p>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {["style", "industry", "deliverable", "budget"].map((category) => {
+                const tagsInCategory = projectTags.filter(tag => 
+                  tag.category === category || tag.category.toLowerCase() === category
+                );
+                
+                return (
+                  <div key={category} className="space-y-2">
+                    <h4 className="text-sm font-medium capitalize">{category}</h4>
+                    
+                    {tagsInCategory.length > 0 ? (
+                      <div className="flex flex-wrap gap-2">
+                        {tagsInCategory.map((tag) => (
+                          <div 
+                            key={tag.id} 
+                            className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-sm
+                            bg-gray-100 text-gray-800 border border-gray-300"
+                          >
+                            <span>{tag.name}</span>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const updatedTags = projectTags.filter(t => t.id !== tag.id);
+                                setProjectTags(updatedTags);
+                                
+                                // Remove the tag via API if project exists
+                                if (projectId > 0) {
+                                  try {
+                                    apiRequest(
+                                      "DELETE", 
+                                      `/api/projects/${projectId}/tags/${tag.id}`
+                                    );
+                                  } catch (error) {
+                                    console.error("Failed to remove tag:", error);
+                                  }
+                                }
+                              }}
+                              className="text-gray-500 hover:text-gray-800 ml-1"
+                            >
+                              ×
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="text-sm text-muted-foreground">No {category} tags added</p>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+        
+        <div className="border rounded-lg p-4 h-full">
+          <h3 className="text-lg font-medium mb-2">Available Tags</h3>
+          <p className="text-sm text-muted-foreground mb-4">
+            Click tags to add them to your project
+          </p>
+          
+          <div className="space-y-6">
+            <div className="space-y-4">
+              <h4 className="text-sm font-medium">Current Tags</h4>
+              
+              {["style", "industry", "deliverable", "budget"].map((category) => {
+                // Get available tags that aren't already selected
+                const availableTags = Array.isArray(allTags) 
+                  ? allTags.filter((tag: Tag) => 
+                      (tag.category === category || tag.category.toLowerCase() === category) && 
+                      !projectTags.some(pt => pt.id === tag.id))
+                  : [];
+                  
+                if (availableTags.length === 0) {
+                  return null;
+                }
+                
+                return (
+                  <div key={category} className="space-y-2">
+                    <h5 className="text-sm font-medium capitalize">{category}</h5>
+                    
+                    <div className="flex flex-wrap gap-2">
+                      {availableTags.map((tag: Tag) => (
+                        <button
+                          key={tag.id}
+                          type="button"
+                          onClick={() => {
+                            // Add tag to local state
+                            setProjectTags([...projectTags, tag]);
+                            
+                            // Add tag via API if project exists
+                            if (projectId > 0) {
+                              try {
+                                apiRequest(
+                                  "POST", 
+                                  `/api/projects/${projectId}/tags`, 
+                                  { tagId: tag.id }
+                                );
+                              } catch (error) {
+                                console.error("Failed to add tag:", error);
+                              }
+                            }
+                          }}
+                          className="rounded-full px-3 py-1 text-sm border 
+                            border-gray-300 text-gray-800 bg-white hover:bg-gray-50"
+                        >
+                          {tag.name}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+            
+            {/* Create New Tag button */}
+            <div className="flex justify-end mt-4">
+              <Button 
+                type="button"
+                variant="outline" 
+                onClick={() => {
+                  // Dialog for creating new tag would go here
+                  toast({
+                    title: "Create tag",
+                    description: "Tag creation will be implemented soon",
+                  });
+                }}
+              >
+                Create New Tag
+              </Button>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div className="flex justify-end mt-6">
+        <Button 
+          type="submit" 
+          disabled={saveProject.isPending}
+        >
+          {saveProject.isPending ? (
+            <>
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              Saving...
+            </>
+          ) : (
+            'Save Project'
+          )}
+        </Button>
+      </div>
+    </div>
+  );
+};
+
 // Extend the project schema with validation
 const projectFormSchema = z.object({
   title: z.string().min(3, 'Title must be at least 3 characters'),
@@ -517,175 +706,17 @@ const CreateProjectPage: React.FC = () => {
                             Select tags that best describe your project's style, industry, and requirements
                           </FormDescription>
                           <FormControl>
-                            <div className="space-y-4">
-                              <p className="text-sm text-muted-foreground">
-                                Select tags that best describe your project's style, industry, and requirements
-                              </p>
-                            
-                              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                <div className="border rounded-lg p-4 h-full">
-                                  <h3 className="text-lg font-medium mb-2">Your Selected Tags</h3>
-                                  <p className="text-sm text-muted-foreground mb-4">
-                                    These tags help us find the perfect director match
-                                  </p>
-                                  
-                                  {projectTags.length === 0 ? (
-                                    <div className="text-center py-8 text-muted-foreground">
-                                      <p>You haven't added any tags yet.</p>
-                                      <p className="text-sm">Tags help us match your project with the right directors.</p>
-                                    </div>
-                                  ) : (
-                                    <div className="space-y-4">
-                                      {["style", "industry", "deliverable", "budget"].map((category) => {
-                                        const tagsInCategory = projectTags.filter(tag => 
-                                          tag.category === category || tag.category.toLowerCase() === category
-                                        );
-                                        
-                                        return (
-                                          <div key={category} className="space-y-2">
-                                            <h4 className="text-sm font-medium capitalize">{category}</h4>
-                                            
-                                            {tagsInCategory.length > 0 ? (
-                                              <div className="flex flex-wrap gap-2">
-                                                {tagsInCategory.map((tag) => (
-                                                  <div 
-                                                    key={tag.id} 
-                                                    className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-sm
-                                                    bg-gray-100 text-gray-800 border border-gray-300"
-                                                  >
-                                                    <span>{tag.name}</span>
-                                                    <button
-                                                      type="button"
-                                                      onClick={() => {
-                                                        const updatedTags = projectTags.filter(t => t.id !== tag.id);
-                                                        setProjectTags(updatedTags);
-                                                        form.setValue('projectTags', updatedTags);
-                                                        
-                                                        // Remove the tag via API if project exists
-                                                        if (projectId > 0) {
-                                                          try {
-                                                            apiRequest(
-                                                              "DELETE", 
-                                                              `/api/projects/${projectId}/tags/${tag.id}`
-                                                            );
-                                                          } catch (error) {
-                                                            console.error("Failed to remove tag:", error);
-                                                          }
-                                                        }
-                                                      }}
-                                                      className="text-gray-500 hover:text-gray-800 ml-1"
-                                                    >
-                                                      ×
-                                                    </button>
-                                                  </div>
-                                                ))}
-                                              </div>
-                                            ) : (
-                                              <p className="text-sm text-muted-foreground">No {category} tags added</p>
-                                            )}
-                                          </div>
-                                        );
-                                      })}
-                                    </div>
-                                  )}
-                                </div>
-                                
-                                <div className="border rounded-lg p-4 h-full">
-                                  <h3 className="text-lg font-medium mb-2">Available Tags</h3>
-                                  <p className="text-sm text-muted-foreground mb-4">
-                                    Click tags to add them to your project
-                                  </p>
-                                  
-                                  <div className="space-y-6">
-                                    <div className="space-y-4">
-                                      <h4 className="text-sm font-medium">Current Tags</h4>
-                                      
-                                      {["style", "industry", "deliverable", "budget"].map((category) => {
-                                        // Get available tags that aren't already selected
-                                        const availableTags = Array.isArray(allTags) 
-                                          ? allTags.filter((tag: Tag) => 
-                                              (tag.category === category || tag.category.toLowerCase() === category) && 
-                                              !projectTags.some(pt => pt.id === tag.id))
-                                          : [];
-                                          
-                                        if (availableTags.length === 0) {
-                                          return null;
-                                        }
-                                        
-                                        return (
-                                          <div key={category} className="space-y-2">
-                                            <h5 className="text-sm font-medium capitalize">{category}</h5>
-                                            
-                                            <div className="flex flex-wrap gap-2">
-                                              {availableTags.map((tag: Tag) => (
-                                                <button
-                                                  key={tag.id}
-                                                  type="button"
-                                                  onClick={() => {
-                                                    // Add tag to local state
-                                                    setProjectTags([...projectTags, tag]);
-                                                    form.setValue('projectTags', [...projectTags, tag]);
-                                                    
-                                                    // Add tag via API if project exists
-                                                    if (projectId > 0) {
-                                                      try {
-                                                        apiRequest(
-                                                          "POST", 
-                                                          `/api/projects/${projectId}/tags`, 
-                                                          { tagId: tag.id }
-                                                        );
-                                                      } catch (error) {
-                                                        console.error("Failed to add tag:", error);
-                                                      }
-                                                    }
-                                                  }}
-                                                  className="rounded-full px-3 py-1 text-sm border 
-                                                    border-gray-300 text-gray-800 bg-white hover:bg-gray-50"
-                                                >
-                                                  {tag.name}
-                                                </button>
-                                              ))}
-                                            </div>
-                                          </div>
-                                        );
-                                      })}
-                                    </div>
-                                    
-                                    {/* Create New Tag button */}
-                                    <div className="flex justify-end mt-4">
-                                      <Button 
-                                        type="button"
-                                        variant="outline" 
-                                        onClick={() => {
-                                          // Dialog for creating new tag would go here
-                                          toast({
-                                            title: "Create tag",
-                                            description: "Tag creation will be implemented soon",
-                                          });
-                                        }}
-                                      >
-                                        Create New Tag
-                                      </Button>
-                                    </div>
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-                            
-                            <div className="flex justify-end mt-6">
-                              <Button 
-                                type="submit" 
-                                disabled={saveProject.isPending}
-                              >
-                                {saveProject.isPending ? (
-                                  <>
-                                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                    Saving...
-                                  </>
-                                ) : (
-                                  'Save Project'
-                                )}
-                              </Button>
+                            <div className="w-full">
+                              <TagSelectorUI 
+                                projectTags={projectTags}
+                                setProjectTags={(tags) => {
+                                  setProjectTags(tags);
+                                  form.setValue('projectTags', tags);
+                                }}
+                                allTags={allTags}
+                                projectId={projectId}
+                                saveProject={saveProject}
+                              />
                             </div>
                           </FormControl>
                           <FormMessage />
