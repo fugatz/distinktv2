@@ -558,9 +558,12 @@ export default function DirectorQuestionnaire() {
                 isValid = true;
               } else if (activeTab === "open-ended" && openEndedFormRef.current) {
                 isValid = await openEndedFormRef.current.submitForm();
-              } else if (activeTab === "spotify") {
-                // Spotify form validation - since it's optional, we can consider it valid for progression
-                isValid = true;
+              } else if (activeTab === "spotify" && spotifyFormRef.current) {
+                isValid = await spotifyFormRef.current.submitForm();
+                // If submission is successful, mark the section as complete
+                if (isValid) {
+                  handleSectionComplete("spotify");
+                }
               }
               
               if (isValid) {
