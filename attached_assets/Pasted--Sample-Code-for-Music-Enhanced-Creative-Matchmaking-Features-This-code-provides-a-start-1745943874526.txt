@@ -1,0 +1,364 @@
+/**
+ * Sample Code for Music-Enhanced Creative Matchmaking Features
+ *
+ * This code provides a starting point for implementing the music-related functionalities within the existing application.
+ * It focuses on core logic and integration points, with comments indicating areas that require modifications to the
+ * database schema, middleware, and other system-wide components.
+ *
+ * Key Areas Covered:
+ * 1. Director Music & Creative Profile Module (Partial)
+ * 2. Music Taste Analysis Engine Enhancement (Partial)
+ * 3. Music-Inferred Creative Style & Tone Tags (Partial)
+ * 4. Music-Enhanced Creative Matching Parameters (Conceptual)
+ * 5. Client View of Music-Informed Creative Profile (Partial)
+ *
+ * Assumptions:
+ * - Existing user authentication and profile management system.
+ * - PostgreSQL database with Neon client.
+ * - Basic API structure in Node.js/TypeScript.
+ * - Integration with Spotify API (for demonstration).
+ * - Use of ChatGPT/OpenAI API for text analysis (lyrical interpretation).
+ *
+ * Notes:
+ * - This code is intended as a guide and may require adjustments to fit the specific application architecture.
+ * - Error handling, validation, and security considerations are included but may need further refinement.
+ * - Database interactions are simplified for brevity and clarity.
+ */
+
+import { Request, Response } from 'express';
+import { SpotifyApi } from '@types/spotify-api'; // Simplified type, install a proper one.
+import { Configuration, OpenAIApi } from 'openai'; // Import OpenAI types
+import { PoolClient } from 'pg'; // Import PoolClient from 'pg'
+//import { DirectorProfile } from '../types/director-profile'; // Example type (adjust as needed)
+
+// Mock database client (replace with actual Neon client)
+const dbClient: { query: (sql: string, params?: any[]) => Promise<any> } = {
+    query: async (sql, params) => {
+        console.log('Mock DB Query:', sql, params);
+        // Simulate database response
+        if (sql.includes('INSERT INTO director_music_preferences')) {
+            return { rows: [{ id: 123 }] }; // Mock inserted ID
+        } else if (sql.includes('SELECT * FROM director_music_preferences')) {
+          return {
+            rows: [{
+              spotify_connected: true,
+              genres: ['Indie Pop', 'Alternative Rock'],
+              artists: ['The National', 'Mitski'],
+              tracks: ['Fake Empire', 'Nobody']
+            }]
+          }
+        }
+        else if (sql.includes('UPDATE director_profiles')) {
+          return {rows: [{}]};
+        }
+        return { rows: [] };
+    },
+};
+
+// Mock Spotify API (replace with actual Spotify API client setup)
+const spotifyApi: SpotifyApi = {
+    //   setAccessToken: (token: string) => { }, // Removed setAccessToken
+    getMe: async () => {
+        return {
+            body: {
+                id: 'mockuser123',
+                display_name: 'Mock User',
+            },
+        };
+    },
+    getMyTopTracks: async () => {
+        return {
+            body: {
+                items: [
+                    { id: 'track1', name: 'Track 1', artists: [{ name: 'Artist A' }], album: {name: 'Album A'} },
+                    { id: 'track2', name: 'Track 2', artists: [{ name: 'Artist B' }], album: {name: 'Album B'} },
+                ],
+            },
+        };
+    },
+    getAudioFeaturesForTracks: async (tracks: string[]) => {
+      return {
+        body: {
+          audio_features: [
+            { track_id: tracks[0], tempo: 120, energy: 0.8, valence: 0.7, acousticness: 0.2 },
+            { track_id: tracks[1], tempo: 130, energy: 0.6, valence: 0.5, acousticness: 0.4 },
+          ]
+        }
+      }
+    }
+};
+
+// Mock OpenAI API client
+const openaiConfig = new Configuration({
+    apiKey: 'YOUR_OPENAI_API_KEY', // Replace with your actual API key
+});
+const openai = new OpenAIApi(openaiConfig);
+
+// 1. Director Music & Creative Profile Module
+export const connectSpotify = async (req: Request, res: Response) => {
+    try {
+        const directorId = req.params.directorId;
+        const { code } = req.body; // Authorization code from Spotify OAuth flow
+
+        // TODO: Exchange code for access token and refresh token (server-side)
+        // This is a crucial security step and should NOT be done in the client-side.
+        // const tokenResponse = await axios.post('https://accounts.spotify.com/api/token', { ... });
+        // const { access_token, refresh_token } = tokenResponse.data;
+        const accessToken = 'mock_access_token'; // Mocked for demonstration
+
+        // Mocked user info
+        // spotifyApi.setAccessToken(accessToken); // Removed setAccessToken
+        const me = await spotifyApi.getMe();
+        const spotifyUserId = me.body.id;
+
+        // TODO: Store access token, refresh token, and user ID securely in the database
+        //  - Add columns to the DirectorProfile table or create a new table for Spotify integration.
+        //  - Encrypt sensitive data.
+        //  - Handle token refresh logic.
+
+        // For this example, we'll just log the data
+        console.log(`Director ${directorId} connected to Spotify user: ${spotifyUserId}`);
+
+        // Store Spotify connection status
+        await dbClient.query(
+            'INSERT INTO director_music_preferences (director_id, spotify_connected, spotify_user_id) VALUES ($1, $2, $3) ON CONFLICT (director_id) DO UPDATE SET spotify_connected = $2, spotify_user_id = $3',
+            [directorId, true, spotifyUserId]
+        );
+
+        res.status(200).json({ message: 'Spotify connected successfully' });
+    } catch (error: any) {
+        console.error('Error connecting to Spotify:', error);
+        res.status(500).json({ error: 'Failed to connect to Spotify: ' + error.message });
+    }
+};
+
+export const saveManualMusicPreferences = async (req: Request, res: Response) => {
+    try {
+        const directorId = req.params.directorId;
+        const { genres, artists, tracks } = req.body;
+
+        // TODO: Validate input data
+
+        // TODO: Store manual music preferences in the database
+        //  - Add columns to the DirectorProfile table or create a new table.
+        const result = await dbClient.query(
+            'INSERT INTO director_music_preferences (director_id, genres, artists, tracks) VALUES ($1, $2, $3, $4) ON CONFLICT (director_id) DO UPDATE SET genres = $2, artists = $3, tracks = $4',
+            [directorId, genres, artists]
+        );
+
+        res.status(200).json({ message: 'Manual music preferences saved', result });
+    } catch (error: any) {
+        console.error('Error saving manual music preferences:', error);
+        res.status(500).json({ error: 'Failed to save preferences: ' + error.message });
+    }
+};
+
+// 2. Music Taste Analysis Engine Enhancement
+export const analyzeMusicPreferences = async (directorId: string, db: PoolClient) => {
+  try {
+      // 1. Fetch music preference data for the director.
+      const musicPreferencesResult = await db.query(
+          'SELECT spotify_connected, genres, artists, tracks, spotify_user_id FROM director_music_preferences WHERE director_id = $1',
+          [directorId]
+      );
+
+      if (!musicPreferencesResult.rows.length) {
+          return {
+              personalityTraits: {},
+              musicalDimensions: [],
+              audioFeatures: [],
+              lyricalThemes: [], // Added for lyrical analysis
+          }; // Return empty object if no music data
+      }
+      const musicPreferences = musicPreferencesResult.rows[0];
+
+
+      // 2. Analyze Spotify data if connected
+      let topTracks: any[] = [];
+      let audioFeatures: any[] = [];
+      if (musicPreferences.spotify_connected) {
+          //   spotifyApi.setAccessToken(getAccessTokenFromDatabase(directorId)); // TODO: Get from DB
+          try {
+              const topTracksResult = await spotifyApi.getMyTopTracks();
+              topTracks = topTracksResult.body.items;
+              const trackIds = topTracks.map(track => track.id);
+
+              const audioFeaturesResult = await spotifyApi.getAudioFeaturesForTracks(trackIds);
+              audioFeatures = audioFeaturesResult.body.audio_features;
+
+          } catch (error) {
+              console.error("Error fetching spotify data", error);
+              // Consider if this should fail the whole analysis, or just log and continue.
+          }
+      }
+
+      // 3. Combine and analyze all data (Spotify + manual)
+      const allTracks = [...(topTracks || []), ...(musicPreferences.tracks || [])];
+      const allArtists = [...new Set([...(topTracks?.map((t:any) => t.artists[0].name) || []), ...(musicPreferences.artists || [])])]; //unique artists
+      const allGenres = [...new Set([...(musicPreferences.genres || [])])];
+
+      // 4. Infer personality traits (Big Five) - using OpenAI
+      const personalityPrompt = `Infer the Big Five personality traits (Openness, Conscientiousness, Extraversion, Agreeableness, Neuroticism) of a person based on their music preferences.
+            Provide a JSON object with the trait names as keys and a score between 0 and 1 as values.  0 is low, 1 is high.
+            Music Preferences:
+            Artists: ${allArtists.join(', ')}
+            Genres: ${allGenres.join(', ')}
+            Tracks: ${allTracks.map((t:any) => t.name).join(', ')}
+            `;
+
+      let personalityTraits: any = {};
+      try {
+          const personalityResponse = await openai.createCompletion({
+              model: 'gpt-3.5-turbo-instruct', // Or another suitable model
+              prompt: personalityPrompt,
+              max_tokens: 100,
+              response_format: 'json_object'
+          });
+
+          personalityTraits = JSON.parse(personalityResponse.data.choices[0].text);
+      } catch (error) {
+          console.error('Error inferring personality traits:', error);
+          // Handle error, e.g., set default values or log the error
+          personalityTraits = {};
+      }
+
+        // 5. Identify musical dimensions and audio features
+        const musicalDimensions = extractMusicalDimensions(audioFeatures);
+
+
+        // 6. Lyrical Analysis (using OpenAI)
+        const lyricalThemes = await analyzeLyricalThemes(allTracks, openai);
+
+        return {
+            personalityTraits,
+            musicalDimensions,
+            audioFeatures,
+            lyricalThemes, // Return lyrical themes
+        };
+    } catch (error: any) {
+        console.error('Error analyzing music preferences:', error);
+        throw error; // Re-throw to be handled by the caller
+    }
+};
+
+// Helper function to extract musical dimensions
+const extractMusicalDimensions = (audioFeatures: any[]) => {
+    if (!audioFeatures || audioFeatures.length === 0) {
+      return [];
+    }
+    const avgTempo = audioFeatures.reduce((acc, curr) => acc + (curr.tempo || 0), 0) / audioFeatures.length;
+    const avgEnergy = audioFeatures.reduce((acc, curr) => acc + (curr.energy || 0), 0) / audioFeatures.length;
+    const avgValence = audioFeatures.reduce((acc, curr) => acc + (curr.valence || 0), 0) / audioFeatures.length;
+    const avgAcousticness = audioFeatures.reduce((acc, curr) => acc + (curr.acousticness || 0), 0) / audioFeatures.length;
+
+    const dimensions: string[] = [];
+
+    if (avgTempo > 120) dimensions.push('High Tempo');
+    else dimensions.push('Low Tempo');
+
+    if (avgEnergy > 0.7) dimensions.push('High Energy');
+    else dimensions.push('Low Energy');
+
+    if (avgValence > 0.6) dimensions.push('Positive Valence');
+    else dimensions.push('Negative Valence');
+
+    if (avgAcousticness > 0.5) dimensions.push('Acoustic');
+    else dimensions.push('Electronic');
+
+  return dimensions;
+};
+
+// Helper function to analyze lyrical themes using OpenAI
+const analyzeLyricalThemes = async (tracks: any[], openaiClient: OpenAIApi) => {
+    if (!tracks || tracks.length === 0) return [];
+
+    const trackNames = tracks.map((track: any) => track.name).join(', ');
+    const prompt = `Analyze the lyrical themes of the following songs: ${trackNames}.  Identify the main themes and return them as a comma-separated list.`;
+
+    try {
+        const response = await openaiClient.createCompletion({
+            model: 'gpt-3.5-turbo-instruct',
+            prompt: prompt,
+            max_tokens: 100,
+        });
+        const themes = response.data.choices[0].text.split(',').map((s: string) => s.trim());
+        return themes;
+    } catch (error) {
+        console.error('Error analyzing lyrical themes:', error);
+        return []; // Return empty array on error
+    }
+};
+
+// 3. Music-Inferred Creative Style & Tone Tags
+export const updateDirectorTags = async (req: Request, res: Response) => {
+    try {
+        const directorId = req.params.directorId;
+        const { tags } = req.body; // Array of tags, including music-inferred ones
+
+        // TODO: Validate tags
+
+        // TODO: Update director's profile with the new tags
+        //  - Add a 'tags' column (array of strings) to the DirectorProfile table.
+        await dbClient.query(
+            'UPDATE director_profiles SET tags = $1 WHERE director_id = $2',
+            [tags, directorId]
+        );
+
+        res.status(200).json({ message: 'Director tags updated successfully' });
+    } catch (error: any) {
+        console.error('Error updating director tags:', error);
+        res.status(500).json({ error: 'Failed to update tags: ' + error.message });
+    }
+};
+
+// 4. Music-Enhanced Creative Matching Parameters (Conceptual)
+// This section outlines the conceptual changes needed in the matching algorithm.
+// No code is provided here, as it involves modifying the core matching logic.
+//
+// Key Changes:
+// - Modify the AI matching algorithm to consider music-inferred personality traits,
+//   musical dimensions, and lyrical themes when comparing director profiles with
+//   project briefs.
+// - Add weights to the music-related factors to control their influence on the matching process.
+// - Ensure that the project brief data model can accommodate music-related criteria
+//   (e.g., desired mood, energy level, themes).
+// - Retrieve the music-inferred data from the database during the matching process.
+
+// 5. Client View of Music-Informed Creative Profile
+export const getDirectorMusicProfile = async (req: Request, res: Response) => {
+    try {
+        const directorId = req.params.directorId;
+
+        // TODO: Check if the director has consented to share their music profile
+        //  - Add a 'share_music_profile' boolean column to the DirectorProfile table.
+        const consentResult = await dbClient.query(
+            'SELECT share_music_profile FROM director_profiles WHERE director_id = $1',
+            [directorId]
+        );
+
+        if (!consentResult.rows.length || !consentResult.rows[0].share_music_profile) {
+            return res.status(403).json({ message: 'Director has not consented to share their music profile' });
+        }
+        // TODO: Fetch the director's music profile data from the database
+        // Include personality traits, musical dimensions, and lyrical themes.
+        const musicProfileResult = await dbClient.query(
+          'SELECT * FROM director_music_preferences WHERE director_id = $1',
+          [directorId]
+        );
+
+        const musicProfile = musicProfileResult.rows[0];
+        const analysis = await analyzeMusicPreferences(directorId, {query: dbClient.query});
+
+        const curatedProfile = {
+            personalityTraits: analysis.personalityTraits,
+            musicalDimensions: analysis.musicalDimensions,
+            lyricalThemes: analysis.lyricalThemes,
+            genres: musicProfile.genres,
+            artists: musicProfile.artists
+        };
+        res.status(200).json(curatedProfile);
+    } catch (error: any) {
+        console.error('Error getting director music profile:', error);
+        res.status(500).json({ error: 'Failed to get profile: ' + error.message });
+    }
+};
