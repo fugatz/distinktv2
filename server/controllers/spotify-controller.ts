@@ -71,8 +71,91 @@ export async function getDirectorRecentSongs(req: Request, res: Response) {
 }
 
 /**
- * Check if a Spotify username is valid
+ * Get director songs without authentication - public endpoint
  */
+export async function getPublicDirectorRecentSongs(req: Request, res: Response) {
+  try {
+    const directorId = parseInt(req.params.directorId);
+    
+    if (isNaN(directorId)) {
+      return res.status(400).json({ 
+        success: false,
+        message: "Invalid director ID" 
+      });
+    }
+
+    // Check if director has allowed playlist analysis
+    const [profile] = await db
+      .select({
+        allowPlaylistAnalysis: directorProfiles.allowPlaylistAnalysis,
+        spotifyUsername: directorProfiles.spotifyUsername
+      })
+      .from(directorProfiles)
+      .where(eq(directorProfiles.id, directorId));
+
+    if (!profile) {
+      return res.status(404).json({ 
+        success: false,
+        message: "Director profile not found" 
+      });
+    }
+
+    if (!profile.allowPlaylistAnalysis) {
+      return res.status(403).json({ 
+        success: false,
+        message: "This director has not enabled Spotify playlist analysis" 
+      });
+    }
+
+    if (!profile.spotifyUsername) {
+      return res.status(404).json({ 
+        success: false,
+        message: "This director has not connected their Spotify account" 
+      });
+    }
+
+    try {
+      // Verify the Spotify account exists
+      const spotifyProfile = await spotifyService.getSpotifyProfile(profile.spotifyUsername);
+      
+      if (!spotifyProfile) {
+        return res.status(200).json({ 
+          success: false,
+          message: "No Spotify data available" 
+        });
+      }
+      
+      // Get recent songs
+      const recentSongs = await spotifyService.getDirectorRecentSongs(directorId);
+      
+      return res.status(200).json({
+        success: true,
+        songs: recentSongs,
+        spotifyProfile: {
+          displayName: spotifyProfile.display_name || profile.spotifyUsername,
+          followers: spotifyProfile.followers?.total || 0,
+          images: spotifyProfile.images,
+          externalUrl: spotifyProfile.external_urls?.spotify
+        }
+      });
+    } catch (error) {
+      // Return a fallback response with sample data
+      console.error("Error in Spotify API, returning empty data:", error);
+      
+      return res.status(200).json({
+        success: false,
+        message: "Spotify data temporarily unavailable"
+      });
+    }
+  } catch (error) {
+    console.error("Error in public Spotify endpoint:", error);
+    return res.status(500).json({ 
+      success: false,
+      message: "Failed to get Spotify data" 
+    });
+  }
+}
+
 export async function checkSpotifyUsername(req: Request, res: Response) {
   try {
     const { username } = req.params;
