@@ -10,7 +10,7 @@ export const FeatureFlags = {
   ENABLE_AI_MATCHING: true,
   
   // Music preference-based director matching
-  ENABLE_MUSIC_MATCHING: false,
+  ENABLE_MUSIC_MATCHING: true,
   
   // Automated compatibility scoring
   ENABLE_COMPATIBILITY_SCORING: true,

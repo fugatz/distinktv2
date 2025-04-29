@@ -144,6 +144,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Treatment routes
   app.use("/api/treatments", authController.requireAuth, treatmentsRoutes);
   
+  // Music matching routes
+  app.use("/api/music-matching", authController.requireAuth, musicMatchingRoutes);
+  
   // Team member routes
   app.get("/api/client/:clientProfileId/team-members", authController.requireAuth, teamController.getTeamMembers);
   app.get("/api/team-members/:id", authController.requireAuth, teamController.getTeamMember);
