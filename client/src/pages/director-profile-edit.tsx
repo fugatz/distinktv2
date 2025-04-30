@@ -100,6 +100,7 @@ export default function DirectorProfileEdit() {
   const [portfolioItems, setPortfolioItems] = useState<PortfolioItem[]>([]);
   const [editingPortfolioItem, setEditingPortfolioItem] = useState<PortfolioItem | null>(null);
   const [isPortfolioDialogOpen, setIsPortfolioDialogOpen] = useState(false);
+  const [fetchingThumbnail, setFetchingThumbnail] = useState(false);
 
   // Fetch the director profile ID directly from the questionnaire endpoint
   const {
