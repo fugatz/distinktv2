@@ -29,7 +29,10 @@ export async function getVideoThumbnail(req: Request, res: Response) {
     
     console.log('Valid Vimeo ID extracted:', vimeoId);
     
-    const thumbnailUrl = await getVimeoThumbnail(url);
+    // For reel thumbnails, we want the play button version
+    // For portfolio items, we don't want the play button
+    const withPlayButton = req.query.type !== 'portfolio';
+    const thumbnailUrl = await getVimeoThumbnail(url, withPlayButton);
     
     if (!thumbnailUrl) {
       console.log('No thumbnail found for Vimeo ID:', vimeoId);

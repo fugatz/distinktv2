@@ -521,7 +521,11 @@ export default function DirectorProfileEdit() {
     setFetchingThumbnail(true);
     
     try {
-      const res = await fetch(`/api/vimeo/thumbnail?url=${encodeURIComponent(videoUrl)}`);
+      const params = new URLSearchParams({ 
+        url: videoUrl,
+        type: 'portfolio' // Specify this is for a portfolio thumbnail (no play button needed)
+      });
+      const res = await fetch(`/api/vimeo/thumbnail?${params.toString()}`);
       
       if (!res.ok) {
         const errorData = await res.json();
@@ -1074,7 +1078,10 @@ export default function DirectorProfileEdit() {
                               });
 
                               try {
-                                const params = new URLSearchParams({ url: field.value });
+                                const params = new URLSearchParams({ 
+                                  url: field.value,
+                                  type: 'reel' // Specify this is for a reel thumbnail
+                                });
                                 const response = await fetch(`/api/vimeo/thumbnail?${params.toString()}`);
                                 const data = await response.json();
                                 
