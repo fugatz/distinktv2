@@ -74,6 +74,7 @@ type DirectorProfileType = {
   availableForWork?: boolean;
   experienceLevel?: string;
   reelUrl?: string;
+  reelThumbnailUrl?: string;
   gender?: string;
   nationality?: string;
   territories?: string;
