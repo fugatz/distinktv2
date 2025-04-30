@@ -20,7 +20,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Separator } from "@/components/ui/separator";
-import { Loader2, Save, ArrowLeft, Tag as TagIcon, PlusCircle, X, Edit, Trash2, FileVideo, Image as ImageIcon } from "lucide-react";
+import { Loader2, Save, ArrowLeft, Tag as TagIcon, PlusCircle, X, Edit, Trash2, FileVideo, Image as ImageIcon, Download, Music } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogTrigger } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 
@@ -451,6 +451,65 @@ export default function DirectorProfileEdit() {
         setIsPortfolioDialogOpen(false);
       }
     });
+  };
+  
+  // Fetch thumbnail from Vimeo
+  const fetchVimeoThumbnail = async () => {
+    if (!editingPortfolioItem?.videoUrl) {
+      toast({
+        title: "Video URL Required",
+        description: "Please enter a Vimeo URL first",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    const videoUrl = editingPortfolioItem.videoUrl;
+    
+    if (!videoUrl.includes('vimeo.com')) {
+      toast({
+        title: "Invalid URL",
+        description: "This feature currently only supports Vimeo videos",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    setFetchingThumbnail(true);
+    
+    try {
+      const res = await fetch(`/api/vimeo/thumbnail?url=${encodeURIComponent(videoUrl)}`);
+      
+      if (!res.ok) {
+        const errorData = await res.json();
+        throw new Error(errorData.message || "Failed to fetch thumbnail");
+      }
+      
+      const data = await res.json();
+      
+      if (data.success && data.thumbnailUrl) {
+        // Update the editing portfolio item with the thumbnail URL
+        setEditingPortfolioItem({
+          ...editingPortfolioItem,
+          imageUrl: data.thumbnailUrl,
+        });
+        
+        toast({
+          title: "Thumbnail Retrieved",
+          description: "The video thumbnail has been successfully fetched from Vimeo.",
+        });
+      } else {
+        throw new Error("No thumbnail found for this video");
+      }
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: error instanceof Error ? error.message : "Failed to fetch thumbnail",
+        variant: "destructive",
+      });
+    } finally {
+      setFetchingThumbnail(false);
+    }
   };
   
   // Handle editing a portfolio item
@@ -1202,9 +1261,33 @@ export default function DirectorProfileEdit() {
                     </div>
                     
                     <div className="grid gap-2">
-                      <label htmlFor="imageUrl" className="text-sm font-medium">
-                        Thumbnail Image URL
-                      </label>
+                      <div className="flex justify-between items-center">
+                        <label htmlFor="imageUrl" className="text-sm font-medium">
+                          Thumbnail Image URL
+                        </label>
+                        {editingPortfolioItem?.videoUrl?.includes('vimeo.com') && (
+                          <Button 
+                            type="button" 
+                            variant="outline" 
+                            size="sm"
+                            onClick={fetchVimeoThumbnail}
+                            disabled={fetchingThumbnail}
+                            className="text-xs"
+                          >
+                            {fetchingThumbnail ? (
+                              <>
+                                <Loader2 className="h-3 w-3 mr-1 animate-spin" />
+                                Fetching...
+                              </>
+                            ) : (
+                              <>
+                                <Download className="h-3 w-3 mr-1" />
+                                Get from Vimeo
+                              </>
+                            )}
+                          </Button>
+                        )}
+                      </div>
                       <Input 
                         id="imageUrl"
                         placeholder="e.g. https://example.com/thumbnail.jpg"
@@ -1223,6 +1306,11 @@ export default function DirectorProfileEdit() {
                           }
                         }}
                       />
+                      {editingPortfolioItem?.videoUrl?.includes('vimeo.com') && !fetchingThumbnail && !editingPortfolioItem?.imageUrl && (
+                        <p className="text-xs text-muted-foreground mt-1">
+                          Click "Get from Vimeo" to automatically fetch the video thumbnail
+                        </p>
+                      )}
                     </div>
                   </div>
                   
