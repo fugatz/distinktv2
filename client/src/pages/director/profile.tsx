@@ -293,7 +293,7 @@ export default function DirectorProfile() {
         <DialogContent className="sm:max-w-[800px] p-0 overflow-hidden bg-black">
           <div className="aspect-video w-full">
             <iframe
-              src={`${currentVideo}?autoplay=1`}
+              src={`${currentVideo.replace('vimeo.com', 'player.vimeo.com/video')}?autoplay=1`}
               allow="autoplay; fullscreen; picture-in-picture"
               allowFullScreen
               className="w-full h-full"
