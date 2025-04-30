@@ -8,7 +8,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { getInitials } from "@/lib/utils";
 import { API_ROUTES, ROUTES } from "@/lib/constants";
-import { Play, Mail, Link as LinkIcon, MapPin, Award, Music, Edit, Pencil } from "lucide-react";
+import { Play, Mail, Link as LinkIcon, MapPin, Award, Music, Edit, Pencil, FileVideo } from "lucide-react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { useState } from "react";
@@ -151,12 +151,21 @@ export default function DirectorProfile() {
         </div>
 
         {director.reelUrl && (
-          <div className="relative aspect-video">
-            <img
-              src={director.reelThumbnail || "https://via.placeholder.com/1280x720?text=Demo+Reel"}
-              alt="Director reel thumbnail"
-              className="w-full h-full object-cover"
-            />
+          <div className="relative aspect-video bg-gray-100">
+            {director.reelThumbnail ? (
+              <img
+                src={director.reelThumbnail}
+                alt="Director reel thumbnail"
+                className="w-full h-full object-cover"
+                onError={(e) => {
+                  e.currentTarget.style.display = 'none';
+                }}
+              />
+            ) : (
+              <div className="w-full h-full flex items-center justify-center bg-gray-200">
+                <FileVideo className="h-20 w-20 text-gray-400" />
+              </div>
+            )}
             <div className="absolute inset-0 flex items-center justify-center">
               <button
                 type="button"
@@ -226,12 +235,21 @@ export default function DirectorProfile() {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {director.portfolio.map((item) => (
                 <Card key={item.id} className="overflow-hidden">
-                  <div className="relative aspect-video">
-                    <img
-                      src={item.thumbnailUrl}
-                      alt={item.title}
-                      className="w-full h-full object-cover"
-                    />
+                  <div className="relative aspect-video bg-gray-100">
+                    {item.thumbnailUrl ? (
+                      <img
+                        src={item.thumbnailUrl}
+                        alt={item.title}
+                        className="w-full h-full object-cover"
+                        onError={(e) => {
+                          e.currentTarget.style.display = 'none';
+                        }}
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center bg-gray-200">
+                        <FileVideo className="h-16 w-16 text-gray-400" />
+                      </div>
+                    )}
                     {item.videoUrl && (
                       <div className="absolute inset-0 flex items-center justify-center">
                         <button
