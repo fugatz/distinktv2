@@ -29,7 +29,7 @@ interface DirectorProfile {
   experienceLevel: string;
   tags: { id: number; name: string; category: string }[];
   reelUrl?: string;
-  reelThumbnail?: string;
+  reelThumbnailUrl?: string;
   portfolio: {
     id: number;
     title: string;
@@ -152,9 +152,9 @@ export default function DirectorProfile() {
 
         {director.reelUrl && (
           <div className="relative aspect-video bg-gray-100">
-            {director.reelThumbnail ? (
+            {director.reelThumbnailUrl ? (
               <img
-                src={director.reelThumbnail}
+                src={director.reelThumbnailUrl}
                 alt="Director reel thumbnail"
                 className="w-full h-full object-cover"
                 onError={(e) => {
