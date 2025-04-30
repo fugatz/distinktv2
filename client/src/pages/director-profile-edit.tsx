@@ -304,7 +304,7 @@ export default function DirectorProfileEdit() {
       
       const res = await apiRequest(
         "PATCH",
-        `/api/directors/${typedDirectorProfile.id}/reel-thumbnail`,
+        API_ROUTES.DIRECTOR_REEL_THUMBNAIL(typedDirectorProfile.id),
         { reelThumbnailUrl: thumbnailUrl }
       );
       if (!res.ok) {
