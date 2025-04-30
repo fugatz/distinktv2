@@ -16,6 +16,7 @@ import * as directorDashboardController from "./controllers/director-dashboard";
 import * as questionnaireController from "./controllers/questionnaire";
 import * as teamController from "./controllers/team";
 import * as clientProfilesController from "./controllers/client-profiles";
+import * as vimeoController from "./controllers/vimeo-controller";
 import { handleFileUpload, getFile } from "./controllers/upload";
 import { photoUpload } from "./services/uploads";
 import treatmentsRoutes from "./routes/treatments";
@@ -192,6 +193,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   // Contact form route
   app.post("/api/contact", contactController.handleContactForm);
+  
+  // Vimeo routes
+  app.get("/api/vimeo/thumbnail", vimeoController.getVideoThumbnail);
 
   // Admin routes - protected and admin only
   // User management routes
