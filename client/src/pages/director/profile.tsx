@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { useParams } from "wouter";
+import { useParams, useLocation } from "wouter";
 import PageContainer from "@/components/layout/page-container";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -7,8 +7,8 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { getInitials } from "@/lib/utils";
-import { API_ROUTES } from "@/lib/constants";
-import { Play, Mail, Link as LinkIcon, MapPin, Award, Music } from "lucide-react";
+import { API_ROUTES, ROUTES } from "@/lib/constants";
+import { Play, Mail, Link as LinkIcon, MapPin, Award, Music, Edit, Pencil } from "lucide-react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { useState } from "react";
@@ -59,6 +59,7 @@ export default function DirectorProfile() {
   const { id } = useParams<{ id: string }>();
   const { toast } = useToast();
   const { user } = useAuth();
+  const [_location, setLocation] = useLocation();
   const [videoModalOpen, setVideoModalOpen] = useState(false);
   const [currentVideo, setCurrentVideo] = useState("");
   const spotifyEnabled = useFeatureFlag('ENABLE_SPOTIFY_INTEGRATION');
@@ -129,14 +130,23 @@ export default function DirectorProfile() {
             </div>
           </div>
           <div className="mt-4 md:mt-0 flex space-x-3">
-            <Button variant="outline" onClick={handleContactClick}>
-              <Mail className="h-4 w-4 mr-2" />
-              Contact
-            </Button>
-            <Button onClick={handleShortlistClick}>
-              <Plus className="h-4 w-4 mr-2" />
-              Shortlist
-            </Button>
+            {isOwnProfile ? (
+              <Button variant="outline" onClick={() => setLocation(ROUTES.DIRECTOR_PROFILE_EDIT)}>
+                <Edit className="h-4 w-4 mr-2" />
+                Edit Profile
+              </Button>
+            ) : (
+              <>
+                <Button variant="outline" onClick={handleContactClick}>
+                  <Mail className="h-4 w-4 mr-2" />
+                  Contact
+                </Button>
+                <Button onClick={handleShortlistClick}>
+                  <Plus className="h-4 w-4 mr-2" />
+                  Shortlist
+                </Button>
+              </>
+            )}
           </div>
         </div>
 
