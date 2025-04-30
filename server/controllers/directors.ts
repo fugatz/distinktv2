@@ -1,7 +1,17 @@
 import { Request, Response } from "express";
 import { storage } from "../storage";
 import { eq } from "drizzle-orm";
-import { insertDirectorProfileSchema } from "@shared/schema";
+import { insertDirectorProfileSchema, User } from "@shared/schema";
+
+// Extend the Express.User interface
+declare global {
+  namespace Express {
+    interface User {
+      id: number;
+      role: string;
+    }
+  }
+}
 
 export async function getDirectors(req: Request, res: Response) {
   try {
@@ -88,9 +98,9 @@ export async function createDirector(req: Request, res: Response) {
     const director = await storage.createDirectorProfile(validatedData);
     
     return res.status(201).json(director);
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error creating director:', error);
-    if (error.name === 'ZodError') {
+    if (error && error.name === 'ZodError') {
       return res.status(400).json({ message: 'Invalid director data', errors: error.errors });
     }
     return res.status(500).json({ message: 'An error occurred while creating director profile' });
@@ -160,6 +170,45 @@ export async function updateDirectorPhoto(req: Request, res: Response) {
   } catch (error) {
     console.error('Error updating director photo:', error);
     return res.status(500).json({ message: 'An error occurred while updating director photo' });
+  }
+}
+
+/**
+ * Update reel thumbnail URL for a director
+ */
+export async function updateReelThumbnail(req: Request, res: Response) {
+  try {
+    const id = parseInt(req.params.id);
+    
+    if (isNaN(id)) {
+      return res.status(400).json({ message: 'Invalid director ID' });
+    }
+    
+    // Get the director profile to check ownership
+    const director = await storage.getDirectorProfile(id);
+    
+    if (!director) {
+      return res.status(404).json({ message: 'Director not found' });
+    }
+    
+    // Check if the current user is the owner of this profile or an admin
+    if (director.userId !== req.user!.id && req.user!.role !== 'admin') {
+      return res.status(403).json({ message: 'Unauthorized' });
+    }
+    
+    // Update the reel thumbnail
+    const { reelThumbnailUrl } = req.body;
+    
+    if (!reelThumbnailUrl) {
+      return res.status(400).json({ message: 'Thumbnail URL is required' });
+    }
+    
+    const updatedDirector = await storage.updateDirectorProfile(id, { reelThumbnailUrl });
+    
+    return res.json(updatedDirector);
+  } catch (error) {
+    console.error('Error updating reel thumbnail:', error);
+    return res.status(500).json({ message: 'An error occurred while updating reel thumbnail' });
   }
 }
 
