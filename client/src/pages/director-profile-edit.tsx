@@ -219,6 +219,11 @@ export default function DirectorProfileEdit() {
         allowPlaylistAnalysis: typedDirectorProfile.allowPlaylistAnalysis || false,
       });
       
+      // Load reel thumbnail if available
+      if (typedDirectorProfile.reelThumbnailUrl) {
+        setReelThumbnailUrl(typedDirectorProfile.reelThumbnailUrl);
+      }
+      
       // Load portfolio items if available
       if (typedDirectorProfile.portfolio && Array.isArray(typedDirectorProfile.portfolio)) {
         setPortfolioItems(typedDirectorProfile.portfolio);
@@ -278,6 +283,42 @@ export default function DirectorProfileEdit() {
       // Invalidate both profile queries to ensure everything is updated
       queryClient.invalidateQueries({ queryKey: [API_ROUTES.DIRECTOR(userDirectorProfile?.id || 0)] });
       queryClient.invalidateQueries({ queryKey: [API_ROUTES.DIRECTOR_QUESTIONNAIRE(user?.id || 0)] });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+  
+  // Update reel thumbnail mutation
+  const updateReelThumbnailMutation = useMutation({
+    mutationFn: async (thumbnailUrl: string) => {
+      // Make sure we have a valid directorProfile with ID
+      if (!typedDirectorProfile || !typedDirectorProfile.id) {
+        throw new Error("Director profile not found. Please refresh and try again.");
+      }
+      
+      const res = await apiRequest(
+        "PATCH",
+        API_ROUTES.DIRECTOR_REEL_THUMBNAIL(typedDirectorProfile.id),
+        { reelThumbnailUrl: thumbnailUrl }
+      );
+      if (!res.ok) {
+        const errorData = await res.json();
+        throw new Error(errorData.message || "Failed to update reel thumbnail");
+      }
+      return await res.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Thumbnail Saved",
+        description: "Your reel thumbnail has been successfully saved.",
+      });
+      // Invalidate profile query to reflect the updated thumbnail
+      queryClient.invalidateQueries({ queryKey: [API_ROUTES.DIRECTOR(userDirectorProfile?.id || 0)] });
     },
     onError: (error: Error) => {
       toast({
@@ -1039,9 +1080,13 @@ export default function DirectorProfileEdit() {
                                 if (data.success && data.thumbnailUrl) {
                                   // Set a state with the reel thumbnail URL
                                   setReelThumbnailUrl(data.thumbnailUrl);
+                                  
+                                  // Save the thumbnail URL to the database
+                                  updateReelThumbnailMutation.mutate(data.thumbnailUrl);
+                                  
                                   toast({
                                     title: "Success",
-                                    description: "Thumbnail fetched successfully!",
+                                    description: "Thumbnail fetched and saved successfully!",
                                   });
                                 } else {
                                   toast({
