@@ -52,18 +52,26 @@ export function extractVimeoId(url: string): string | null {
  */
 export async function getVimeoVideoInfo(url: string): Promise<VimeoOEmbedResponse | null> {
   const vimeoId = extractVimeoId(url);
-  if (!vimeoId) return null;
+  if (!vimeoId) {
+    console.error('Failed to extract Vimeo ID from URL:', url);
+    return null;
+  }
   
   try {
-    const oembedUrl = `https://vimeo.com/api/oembed.json?url=https://vimeo.com/${vimeoId}`;
+    // Use a more reliable oEmbed URL with maxwidth and maxheight parameters
+    const oembedUrl = `https://vimeo.com/api/oembed.json?url=https://vimeo.com/${vimeoId}&maxwidth=1280&maxheight=720`;
+    console.log('Requesting Vimeo oEmbed data from:', oembedUrl);
+    
     const response = await fetch(oembedUrl);
     
     if (!response.ok) {
-      console.error(`Error fetching Vimeo oEmbed data: ${response.statusText}`);
+      console.error(`Error fetching Vimeo oEmbed data: ${response.statusText}`, 
+        `Status code: ${response.status}`);
       return null;
     }
     
     const data = await response.json() as VimeoOEmbedResponse;
+    console.log('Successfully received Vimeo data for video ID:', vimeoId);
     return data;
   } catch (error) {
     console.error('Error fetching Vimeo video info:', error);
