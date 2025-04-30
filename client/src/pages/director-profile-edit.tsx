@@ -101,6 +101,7 @@ export default function DirectorProfileEdit() {
   const [editingPortfolioItem, setEditingPortfolioItem] = useState<PortfolioItem | null>(null);
   const [isPortfolioDialogOpen, setIsPortfolioDialogOpen] = useState(false);
   const [fetchingThumbnail, setFetchingThumbnail] = useState(false);
+  const [reelThumbnailUrl, setReelThumbnailUrl] = useState<string | null>(null);
 
   // Fetch the director profile ID directly from the questionnaire endpoint
   const {
@@ -1008,9 +1009,60 @@ export default function DirectorProfileEdit() {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>Reel URL</FormLabel>
-                        <FormControl>
-                          <Input placeholder="https://vimeo.com/yourreel" {...field} />
-                        </FormControl>
+                        <div className="flex space-x-2">
+                          <FormControl>
+                            <Input placeholder="https://vimeo.com/yourreel" {...field} />
+                          </FormControl>
+                          <Button 
+                            type="button" 
+                            variant="outline"
+                            onClick={async () => {
+                              if (!field.value) {
+                                toast({
+                                  title: "No video URL",
+                                  description: "Please enter a Vimeo URL first.",
+                                  variant: "destructive",
+                                });
+                                return;
+                              }
+
+                              toast({
+                                title: "Fetching thumbnail",
+                                description: "Getting thumbnail from Vimeo...",
+                              });
+
+                              try {
+                                const params = new URLSearchParams({ url: field.value });
+                                const response = await fetch(`/api/vimeo/thumbnail?${params.toString()}`);
+                                const data = await response.json();
+                                
+                                if (data.success && data.thumbnailUrl) {
+                                  // Set a state with the reel thumbnail URL
+                                  setReelThumbnailUrl(data.thumbnailUrl);
+                                  toast({
+                                    title: "Success",
+                                    description: "Thumbnail fetched successfully!",
+                                  });
+                                } else {
+                                  toast({
+                                    title: "Error",
+                                    description: data.message || "Failed to fetch thumbnail.",
+                                    variant: "destructive",
+                                  });
+                                }
+                              } catch (error) {
+                                console.error("Error fetching thumbnail:", error);
+                                toast({
+                                  title: "Error",
+                                  description: "Failed to fetch thumbnail. Please try again.",
+                                  variant: "destructive",
+                                });
+                              }
+                            }}
+                          >
+                            Get from Vimeo
+                          </Button>
+                        </div>
                         <FormDescription>
                           Link to your director's reel or showreel. This should be your best work that represents your style and capabilities.
                         </FormDescription>
@@ -1018,6 +1070,19 @@ export default function DirectorProfileEdit() {
                       </FormItem>
                     )}
                   />
+                  
+                  {reelThumbnailUrl && (
+                    <div className="mt-6">
+                      <h3 className="text-sm font-medium mb-2">Reel Thumbnail</h3>
+                      <div className="aspect-video bg-black rounded-md overflow-hidden relative">
+                        <img 
+                          src={reelThumbnailUrl} 
+                          alt="Reel thumbnail" 
+                          className="w-full h-full object-cover" 
+                        />
+                      </div>
+                    </div>
+                  )}
                   
                   {form.watch("reelUrl") && (
                     <div className="mt-6">
