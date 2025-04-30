@@ -662,6 +662,7 @@ export default function DirectorProfileEdit() {
           <TabsList className="mb-6">
             <TabsTrigger value="basic">Basic Information</TabsTrigger>
             <TabsTrigger value="professional">Professional Details</TabsTrigger>
+            <TabsTrigger value="reel">Demo Reel</TabsTrigger>
             <TabsTrigger value="portfolio">Portfolio</TabsTrigger>
             <TabsTrigger value="tags">Tags & Categories</TabsTrigger>
             <TabsTrigger value="spotify">Spotify</TabsTrigger>
@@ -844,41 +845,22 @@ export default function DirectorProfileEdit() {
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-6">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <FormField
-                      control={form.control}
-                      name="website"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Website</FormLabel>
-                          <FormControl>
-                            <Input placeholder="https://yourwebsite.com" {...field} />
-                          </FormControl>
-                          <FormDescription>
-                            Your professional website or portfolio.
-                          </FormDescription>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-
-                    <FormField
-                      control={form.control}
-                      name="reelUrl"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Reel URL</FormLabel>
-                          <FormControl>
-                            <Input placeholder="https://vimeo.com/yourreel" {...field} />
-                          </FormControl>
-                          <FormDescription>
-                            Link to your director's reel or showreel.
-                          </FormDescription>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  </div>
+                  <FormField
+                    control={form.control}
+                    name="website"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Website</FormLabel>
+                        <FormControl>
+                          <Input placeholder="https://yourwebsite.com" {...field} />
+                        </FormControl>
+                        <FormDescription>
+                          Your professional website or portfolio.
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <FormField
@@ -993,6 +975,63 @@ export default function DirectorProfileEdit() {
                       </FormItem>
                     )}
                   />
+                </CardContent>
+                <CardFooter className="flex justify-end">
+                  <Button
+                    type="submit"
+                    onClick={form.handleSubmit(onSubmit)}
+                    disabled={updateProfileMutation.isPending}
+                  >
+                    {updateProfileMutation.isPending ? (
+                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                    ) : (
+                      <Save className="h-4 w-4 mr-2" />
+                    )}
+                    Save Changes
+                  </Button>
+                </CardFooter>
+              </Card>
+            </TabsContent>
+
+            <TabsContent value="reel">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Demo Reel</CardTitle>
+                  <CardDescription>
+                    Set your main director's reel that will be featured prominently on your profile.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  <FormField
+                    control={form.control}
+                    name="reelUrl"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Reel URL</FormLabel>
+                        <FormControl>
+                          <Input placeholder="https://vimeo.com/yourreel" {...field} />
+                        </FormControl>
+                        <FormDescription>
+                          Link to your director's reel or showreel. This should be your best work that represents your style and capabilities.
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  
+                  {form.watch("reelUrl") && (
+                    <div className="mt-6">
+                      <h3 className="text-sm font-medium mb-2">Reel Preview</h3>
+                      <div className="aspect-video bg-black rounded-md overflow-hidden">
+                        <iframe 
+                          src={form.watch("reelUrl")?.replace("vimeo.com/", "player.vimeo.com/video/") || ""} 
+                          className="w-full h-full" 
+                          allow="autoplay; fullscreen" 
+                          allowFullScreen
+                        ></iframe>
+                      </div>
+                    </div>
+                  )}
                 </CardContent>
                 <CardFooter className="flex justify-end">
                   <Button
