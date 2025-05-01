@@ -69,7 +69,7 @@ const PortfolioItem = ({ item, onClick }: { item: PortfolioItem, onClick?: () =>
   
   return (
     <div className="group cursor-pointer" onClick={onClick}>
-      <div className={`overflow-hidden bg-black ${isVertical ? 'aspect-[9/16] md:aspect-[9/16]' : 'aspect-video'}`}>
+      <div className={`relative overflow-hidden bg-black ${isVertical ? 'aspect-[9/16] md:aspect-[9/16]' : 'aspect-video'}`}>
         {item.thumbnailUrl || item.imageUrl ? (
           <img 
             src={item.thumbnailUrl || item.imageUrl} 
@@ -83,6 +83,16 @@ const PortfolioItem = ({ item, onClick }: { item: PortfolioItem, onClick?: () =>
         {item.videoUrl && (
           <div className="absolute inset-0 bg-black/20 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
             <Play className="w-8 h-8 md:w-12 md:h-12 text-white" />
+          </div>
+        )}
+        
+        {/* Category Badge */}
+        {item.category && (
+          <div className="absolute top-2 left-2">
+            <Badge variant="secondary" className="bg-black/70 text-white border-none text-xs">
+              {item.category === 'music_videos' ? 'Music Video' : 
+               item.category.charAt(0).toUpperCase() + item.category.slice(1).replace(/_/g, ' ')}
+            </Badge>
           </div>
         )}
       </div>
