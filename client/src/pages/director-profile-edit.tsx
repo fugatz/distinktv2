@@ -7,6 +7,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { cn } from "@/lib/utils";
 import { ROUTES, API_ROUTES } from "@/lib/constants";
 
 import PageContainer from "@/components/layout/page-container";
@@ -20,7 +21,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Separator } from "@/components/ui/separator";
-import { Loader2, Save, ArrowLeft, Tag as TagIcon, PlusCircle, X, Edit, Trash2, FileVideo, Image as ImageIcon, Download, Music } from "lucide-react";
+import { Loader2, Save, ArrowLeft, Tag as TagIcon, PlusCircle, X, Edit, Trash2, FileVideo, Image as ImageIcon, Download, Music, Upload, User } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogTrigger } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 
@@ -75,6 +76,7 @@ type DirectorProfileType = {
   experienceLevel?: string;
   reelUrl?: string;
   reelThumbnailUrl?: string;
+  photoUrl?: string;
   gender?: string;
   nationality?: string;
   territories?: string;
@@ -103,6 +105,8 @@ export default function DirectorProfileEdit() {
   const [isPortfolioDialogOpen, setIsPortfolioDialogOpen] = useState(false);
   const [fetchingThumbnail, setFetchingThumbnail] = useState(false);
   const [reelThumbnailUrl, setReelThumbnailUrl] = useState<string | null>(null);
+  const [profilePhotoUrl, setProfilePhotoUrl] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
 
   // Fetch the director profile ID directly from the questionnaire endpoint
   const {
@@ -198,6 +202,113 @@ export default function DirectorProfileEdit() {
   });
 
   // Initialize form values when director profile data is loaded
+  // Initialize profile photo URL when profile data is loaded
+  useEffect(() => {
+    if (typedDirectorProfile && typedDirectorProfile.photoUrl) {
+      setProfilePhotoUrl(typedDirectorProfile.photoUrl);
+    }
+  }, [typedDirectorProfile]);
+  
+  // Update profile photo mutation
+  const updatePhotoMutation = useMutation({
+    mutationFn: async (photoUrl: string) => {
+      // Make sure we have a valid directorProfile with ID
+      if (!typedDirectorProfile || !typedDirectorProfile.id) {
+        throw new Error("Director profile not found. Please refresh and try again.");
+      }
+      
+      const res = await apiRequest(
+        "PATCH",
+        API_ROUTES.DIRECTOR_PHOTO(typedDirectorProfile.id),
+        { photoUrl }
+      );
+      if (!res.ok) {
+        const errorData = await res.json();
+        throw new Error(errorData.message || "Failed to update profile photo");
+      }
+      return await res.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Profile Photo Updated",
+        description: "Your profile photo has been successfully updated.",
+      });
+      // Invalidate profile query to reflect the updated photo
+      queryClient.invalidateQueries({ queryKey: [API_ROUTES.DIRECTOR(userDirectorProfile?.id || 0)] });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+  
+  // Handle profile photo upload
+  const handleProfilePhotoUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    
+    // Validate file is an image
+    if (!file.type.startsWith('image/')) {
+      toast({
+        title: "Invalid File Type",
+        description: "Please upload an image file (JPG, PNG, etc.)",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    // Make sure we have a valid directorProfile with ID
+    if (!typedDirectorProfile || !typedDirectorProfile.id) {
+      toast({
+        title: "Error",
+        description: "Director profile not found. Please refresh and try again.",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    try {
+      setUploading(true);
+      
+      // Create form data
+      const formData = new FormData();
+      formData.append('photo', file);
+      
+      // Upload the photo
+      const uploadResponse = await fetch(
+        API_ROUTES.DIRECTOR_PHOTO_UPLOAD(typedDirectorProfile.id),
+        {
+          method: 'POST',
+          credentials: 'include',
+          body: formData,
+        }
+      );
+      
+      if (!uploadResponse.ok) {
+        const errorData = await uploadResponse.json();
+        throw new Error(errorData.message || "Failed to upload photo");
+      }
+      
+      const { photoUrl } = await uploadResponse.json();
+      
+      // Update the profile with the new photo URL
+      setProfilePhotoUrl(photoUrl);
+      updatePhotoMutation.mutate(photoUrl);
+      
+    } catch (error: any) {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to upload photo",
+        variant: "destructive",
+      });
+    } finally {
+      setUploading(false);
+    }
+  };
+
   useEffect(() => {
     if (typedDirectorProfile) {
       form.reset({
