@@ -24,6 +24,7 @@ import {
   teamMembers, type TeamMember, type InsertTeamMember,
   reelFeedback, type ReelFeedback, type InsertReelFeedback,
   treatmentFeedback, type TreatmentFeedback, type InsertTreatmentFeedback,
+  portfolioItems, type PortfolioItem, type InsertPortfolioItem
 } from "@shared/schema";
 
 // Extend this interface as needed
@@ -1416,31 +1417,36 @@ export class DBStorage implements IStorage {
       );
   }
   
-  // Portfolio methods - for simplicity, we'll mock this in memory
-  private portfolioItems: PortfolioItem[] = [];
-  private nextPortfolioId = 1;
-  
+  // Portfolio methods - using the database
   async getDirectorPortfolio(directorId: number): Promise<PortfolioItem[]> {
-    return this.portfolioItems.filter(item => item.directorId === directorId);
+    return await db.select()
+      .from(portfolioItems)
+      .where(eq(portfolioItems.directorId, directorId))
+      .orderBy(portfolioItems.sortOrder);
   }
   
-  async addDirectorPortfolioItem(directorId: number, item: PortfolioItemData): Promise<PortfolioItem> {
-    const newItem: PortfolioItem = {
-      id: this.nextPortfolioId++,
-      directorId,
-      ...item,
-    };
+  async addDirectorPortfolioItem(directorId: number, item: InsertPortfolioItem): Promise<PortfolioItem> {
+    const [newItem] = await db.insert(portfolioItems)
+      .values({
+        ...item,
+        directorId
+      })
+      .returning();
     
-    this.portfolioItems.push(newItem);
     return newItem;
   }
   
   async removeDirectorPortfolioItem(itemId: number): Promise<void> {
-    this.portfolioItems = this.portfolioItems.filter(item => item.id !== itemId);
+    await db.delete(portfolioItems)
+      .where(eq(portfolioItems.id, itemId));
   }
   
   async getPortfolioItem(itemId: number): Promise<PortfolioItem | undefined> {
-    return this.portfolioItems.find(item => item.id === itemId);
+    const result = await db.select()
+      .from(portfolioItems)
+      .where(eq(portfolioItems.id, itemId));
+    
+    return result[0];
   }
   
   // Client profile methods

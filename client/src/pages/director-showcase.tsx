@@ -349,6 +349,9 @@ const DirectorShowcase = () => {
     return (portfolioByCategory[category]?.length || 0) > 0;
   };
   
+  // Define which tabs should always be visible
+  const alwaysVisibleTabs = [TABS.BIO, TABS.PRESS, TABS.CONTACT];
+  
   // List of tabs that should be shown
   const visibleTabs: { id: TabType; label: string }[] = [
     { id: TABS.FEATURES, label: 'FEATURES' },
@@ -361,7 +364,7 @@ const DirectorShowcase = () => {
     { id: TABS.CONTACT, label: 'CONTACT' },
   ].filter(tab => {
     // Always show BIO, PRESS, and CONTACT tabs
-    if ([TABS.BIO, TABS.PRESS, TABS.CONTACT].includes(tab.id)) return true;
+    if (alwaysVisibleTabs.indexOf(tab.id) >= 0) return true;
     // Only show portfolio category tabs if they have content
     return hasPortfolioItems(tab.id);
   });
@@ -438,9 +441,9 @@ const DirectorShowcase = () => {
           {/* Back Link */}
           <div className="text-center">
             <Link href="/">
-              <a className="text-sm text-muted-foreground hover:text-foreground transition-colors inline-block">
+              <div className="text-sm text-muted-foreground hover:text-foreground transition-colors inline-block cursor-pointer">
                 ← Back to Platform
-              </a>
+              </div>
             </Link>
           </div>
         </div>
