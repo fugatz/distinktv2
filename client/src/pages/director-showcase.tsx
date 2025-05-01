@@ -349,25 +349,23 @@ const DirectorShowcase = () => {
     return (portfolioByCategory[category]?.length || 0) > 0;
   };
   
-  // Define which tabs should always be visible
-  const alwaysVisibleTabs = [TABS.BIO, TABS.PRESS, TABS.CONTACT];
-  
   // List of tabs that should be shown
-  const visibleTabs: { id: TabType; label: string }[] = [
+  // First create portfolio category tabs
+  const portfolioCategoryTabs: { id: TabType; label: string }[] = [
     { id: TABS.FEATURES, label: 'FEATURES' },
     { id: TABS.COMMERCIALS, label: 'COMMERCIALS' },
     { id: TABS.MUSIC_VIDEOS, label: 'MUSIC VIDEOS' },
     { id: TABS.SHORT_FILMS, label: 'SHORT FILMS' },
     { id: TABS.DOCUMENTARIES, label: 'DOCUMENTARIES' },
+  ].filter(tab => hasPortfolioItems(tab.id));
+  
+  // Then add the non-portfolio tabs that should always be visible
+  const visibleTabs: { id: TabType; label: string }[] = [
+    ...portfolioCategoryTabs,
     { id: TABS.BIO, label: 'BIO' },
     { id: TABS.PRESS, label: 'PRESS' },
     { id: TABS.CONTACT, label: 'CONTACT' },
-  ].filter(tab => {
-    // Always show BIO, PRESS, and CONTACT tabs
-    if (alwaysVisibleTabs.indexOf(tab.id) >= 0) return true;
-    // Only show portfolio category tabs if they have content
-    return hasPortfolioItems(tab.id);
-  });
+  ];
 
   return (
     <PageContainer className="bg-white">

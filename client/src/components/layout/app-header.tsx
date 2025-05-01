@@ -45,9 +45,9 @@ const MyProfileLink: React.FC<{ userId: number }> = ({ userId }) => {
 
   return (
     <Link href={`/directors/${directorId}`}>
-      <a className="text-sm font-medium transition-colors hover:text-primary">
+      <div className="text-sm font-medium transition-colors hover:text-primary cursor-pointer">
         My Profile
-      </a>
+      </div>
     </Link>
   );
 };
@@ -68,10 +68,10 @@ const DirectorProfileLink: React.FC<{ userId: number }> = ({ userId }) => {
 
   return (
     <Link href={`/directors/${directorId}`}>
-      <a className="flex w-full cursor-pointer items-center">
+      <div className="flex w-full cursor-pointer items-center">
         <User className="mr-2 h-4 w-4" />
         <span>My Profile</span>
-      </a>
+      </div>
     </Link>
   );
 };
@@ -88,45 +88,45 @@ export const AppHeader: React.FC = () => {
       <div className="container flex h-16 items-center justify-between">
         <div className="flex items-center gap-6">
           <Link href="/">
-            <a className="flex items-center space-x-2">
+            <div className="flex items-center space-x-2">
               <span className="font-bold text-xl">Distinkt.co</span>
-            </a>
+            </div>
           </Link>
 
           {user && (
             <nav className="hidden md:flex items-center gap-6">
               <Link href="/projects">
-                <a className="text-sm font-medium transition-colors hover:text-primary">
+                <div className="text-sm font-medium transition-colors hover:text-primary cursor-pointer">
                   Projects
-                </a>
+                </div>
               </Link>
               {user.role !== 'director' && (
                 <Link href="/directors">
-                  <a className="text-sm font-medium transition-colors hover:text-primary">
+                  <div className="text-sm font-medium transition-colors hover:text-primary cursor-pointer">
                     Directors
-                  </a>
+                  </div>
                 </Link>
               )}
               <Link href="/messages">
-                <a className="text-sm font-medium transition-colors hover:text-primary">
+                <div className="text-sm font-medium transition-colors hover:text-primary cursor-pointer">
                   Messages
-                </a>
+                </div>
               </Link>
               {user.role === 'director' && (
                 <>
                   <Link href="/director-dashboard">
-                    <a className="text-sm font-medium transition-colors hover:text-primary">
+                    <div className="text-sm font-medium transition-colors hover:text-primary cursor-pointer">
                       My Projects
-                    </a>
+                    </div>
                   </Link>
                   <MyProfileLink userId={user.id} />
                 </>
               )}
               {user.role === 'admin' && (
                 <Link href="/admin">
-                  <a className="text-sm font-medium transition-colors hover:text-primary">
+                  <div className="text-sm font-medium transition-colors hover:text-primary cursor-pointer">
                     Admin
-                  </a>
+                  </div>
                 </Link>
               )}
             </nav>
@@ -160,29 +160,29 @@ export const AppHeader: React.FC = () => {
                 
                 <DropdownMenuItem asChild>
                   <Link href="/profile">
-                    <a className="flex w-full cursor-pointer items-center">
+                    <div className="flex w-full cursor-pointer items-center">
                       <User className="mr-2 h-4 w-4" />
                       <span>Profile</span>
-                    </a>
+                    </div>
                   </Link>
                 </DropdownMenuItem>
                 
                 <DropdownMenuItem asChild>
                   <Link href="/messages">
-                    <a className="flex w-full cursor-pointer items-center">
+                    <div className="flex w-full cursor-pointer items-center">
                       <MessageSquare className="mr-2 h-4 w-4" />
                       <span>Messages</span>
-                    </a>
+                    </div>
                   </Link>
                 </DropdownMenuItem>
                 
                 {user.role === 'client' && (
                   <DropdownMenuItem asChild>
                     <Link href="/projects/new">
-                      <a className="flex w-full cursor-pointer items-center">
+                      <div className="flex w-full cursor-pointer items-center">
                         <FilePlus className="mr-2 h-4 w-4" />
                         <span>Create Project</span>
-                      </a>
+                      </div>
                     </Link>
                   </DropdownMenuItem>
                 )}
@@ -191,10 +191,10 @@ export const AppHeader: React.FC = () => {
                   <>
                     <DropdownMenuItem asChild>
                       <Link href="/director-dashboard">
-                        <a className="flex w-full cursor-pointer items-center">
+                        <div className="flex w-full cursor-pointer items-center">
                           <GanttChart className="mr-2 h-4 w-4" />
                           <span>My Projects</span>
-                        </a>
+                        </div>
                       </Link>
                     </DropdownMenuItem>
                     <DropdownMenuItem asChild>
@@ -207,28 +207,28 @@ export const AppHeader: React.FC = () => {
                   <>
                     <DropdownMenuItem asChild>
                       <Link href="/admin/projects">
-                        <a className="flex w-full cursor-pointer items-center">
+                        <div className="flex w-full cursor-pointer items-center">
                           <GanttChart className="mr-2 h-4 w-4" />
                           <span>Manage Projects</span>
-                        </a>
+                        </div>
                       </Link>
                     </DropdownMenuItem>
                     
                     <DropdownMenuItem asChild>
                       <Link href="/admin/users">
-                        <a className="flex w-full cursor-pointer items-center">
+                        <div className="flex w-full cursor-pointer items-center">
                           <Users className="mr-2 h-4 w-4" />
                           <span>Manage Users</span>
-                        </a>
+                        </div>
                       </Link>
                     </DropdownMenuItem>
                     
                     <DropdownMenuItem asChild>
                       <Link href="/admin/settings">
-                        <a className="flex w-full cursor-pointer items-center">
+                        <div className="flex w-full cursor-pointer items-center">
                           <Settings className="mr-2 h-4 w-4" />
                           <span>Settings</span>
-                        </a>
+                        </div>
                       </Link>
                     </DropdownMenuItem>
                   </>
@@ -248,18 +248,18 @@ export const AppHeader: React.FC = () => {
           ) : (
             <div className="flex gap-2">
               <Link href="/login">
-                <a>
+                <div>
                   <Button variant="outline" size="sm">
                     Log in
                   </Button>
-                </a>
+                </div>
               </Link>
               <Link href="/register">
-                <a>
+                <div>
                   <Button size="sm">
                     Sign up
                   </Button>
-                </a>
+                </div>
               </Link>
             </div>
           )}
