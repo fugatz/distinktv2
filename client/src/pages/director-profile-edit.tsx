@@ -9,6 +9,7 @@ import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import { ROUTES, API_ROUTES } from "@/lib/constants";
+import { PortfolioCategory } from "@shared/schema";
 
 import PageContainer from "@/components/layout/page-container";
 import { Button } from "@/components/ui/button";
@@ -711,7 +712,9 @@ export default function DirectorProfileEdit() {
       description: '',
       imageUrl: '',
       videoUrl: '',
+      thumbnailUrl: '',
       clientName: '',
+      category: 'commercials', // Default category
       year: new Date().getFullYear()
     });
     setIsPortfolioDialogOpen(true);
@@ -1515,6 +1518,41 @@ export default function DirectorProfileEdit() {
                           }
                         }}
                       />
+                    </div>
+                    
+                    <div className="grid gap-2">
+                      <label htmlFor="category" className="text-sm font-medium">
+                        Category <span className="text-red-500">*</span>
+                      </label>
+                      <Select
+                        value={editingPortfolioItem?.category || "commercials"}
+                        onValueChange={(value) => {
+                          if (editingPortfolioItem) {
+                            setEditingPortfolioItem({
+                              ...editingPortfolioItem,
+                              category: value as PortfolioCategory,
+                            });
+                          } else {
+                            setEditingPortfolioItem({
+                              ...(editingPortfolioItem || { id: 0, title: "" }),
+                              category: value as PortfolioCategory,
+                            });
+                          }
+                        }}
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select a category" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="features">Features</SelectItem>
+                          <SelectItem value="commercials">Commercials</SelectItem>
+                          <SelectItem value="music_videos">Music Videos</SelectItem>
+                          <SelectItem value="short_films">Short Films</SelectItem>
+                          <SelectItem value="documentaries">Documentaries</SelectItem>
+                          <SelectItem value="press">Press</SelectItem>
+                          <SelectItem value="other">Other</SelectItem>
+                        </SelectContent>
+                      </Select>
                     </div>
                     
                     <div className="grid grid-cols-2 gap-4">
