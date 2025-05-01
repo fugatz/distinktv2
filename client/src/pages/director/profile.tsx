@@ -19,29 +19,37 @@ import { SpotifyPreview } from "@/components/music-matching/spotify-preview";
 
 interface DirectorProfile {
   id: number;
-  userId: number; // Add userId to the interface
+  userId: number;
   name: string;
   bio: string;
+  extendedBio: string | null;
+  pressContent: string | null;
+  contactInfo: string | null;
   location: string;
   website?: string;
   profileImageUrl?: string;
   availableForWork: boolean;
   experienceLevel: string;
-  tags: { id: number; name: string; category: string }[];
+  tags: { id: number; name: string; category: string; type: string }[];
   reelUrl?: string;
   reelThumbnailUrl?: string;
+  instagramUrl?: string;
+  phoneNumber?: string;
   portfolio: {
     id: number;
     title: string;
     description?: string;
+    category: "features" | "commercials" | "music_videos" | "short_films" | "documentaries" | "press" | "other";
     thumbnailUrl: string;
+    imageUrl?: string;
     videoUrl?: string;
     clientName?: string;
     year?: number;
+    featured?: boolean;
+    sortOrder?: number;
   }[];
   clients: string[];
   awards?: { name: string; year: number }[];
-  // Add the agreement fields from the schema
   agreementAccepted?: boolean;
   agreementAcceptedDate?: Date;
 }
@@ -55,6 +63,14 @@ function useFeatureFlag(flag: string): boolean {
   return false;
 }
 
+// Helper function to format category names for display
+function formatCategoryName(category: string): string {
+  return category
+    .split('_')
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ');
+}
+
 export default function DirectorProfile() {
   const { id } = useParams<{ id: string }>();
   const { toast } = useToast();
@@ -62,6 +78,7 @@ export default function DirectorProfile() {
   const [_location, setLocation] = useLocation();
   const [videoModalOpen, setVideoModalOpen] = useState(false);
   const [currentVideo, setCurrentVideo] = useState("");
+  const [activePortfolioCategory, setActivePortfolioCategory] = useState<string | null>(null);
   const spotifyEnabled = useFeatureFlag('ENABLE_SPOTIFY_INTEGRATION');
 
   // Fetch director profile
@@ -106,6 +123,15 @@ export default function DirectorProfile() {
 
   // Check if the current user is the owner of this director profile
   const isOwnProfile = user && user.id === director.userId;
+  
+  // Organize portfolio items by category
+  const portfolioByCategory = director.portfolio.reduce((acc, item) => {
+    if (!acc[item.category]) {
+      acc[item.category] = [];
+    }
+    acc[item.category].push(item);
+    return acc;
+  }, {} as Record<string, typeof director.portfolio>);
   
   return (
     <PageContainer>
@@ -232,8 +258,32 @@ export default function DirectorProfile() {
             </TabsList>
           </div>
           <TabsContent value="portfolio" className="p-4 sm:p-6">
+            {/* Portfolio tab navigation */}
+            <div className="mb-6 border-b">
+              <div className="flex space-x-6 overflow-x-auto hide-scrollbar">
+                <button 
+                  className={`pb-2 px-1 text-sm font-medium ${!activePortfolioCategory ? 'border-b-2 border-primary text-primary' : 'text-muted-foreground hover:text-foreground'}`}
+                  onClick={() => setActivePortfolioCategory(null)}
+                >
+                  All
+                </button>
+                {Object.keys(portfolioByCategory).map(category => 
+                  portfolioByCategory[category].length > 0 && (
+                    <button
+                      key={category}
+                      className={`pb-2 px-1 text-sm font-medium whitespace-nowrap ${activePortfolioCategory === category ? 'border-b-2 border-primary text-primary' : 'text-muted-foreground hover:text-foreground'}`}
+                      onClick={() => setActivePortfolioCategory(category)}
+                    >
+                      {formatCategoryName(category)}
+                    </button>
+                  )
+                )}
+              </div>
+            </div>
+            
+            {/* Portfolio grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {director.portfolio.map((item) => (
+              {(activePortfolioCategory ? portfolioByCategory[activePortfolioCategory] : director.portfolio).map((item) => (
                 <Card key={item.id} className="overflow-hidden">
                   <div className="relative aspect-video bg-gray-100">
                     {item.thumbnailUrl ? (
@@ -263,7 +313,12 @@ export default function DirectorProfile() {
                     )}
                   </div>
                   <CardContent className="p-4">
-                    <h3 className="font-medium text-gray-900">{item.title}</h3>
+                    <div className="flex justify-between items-start mb-2">
+                      <h3 className="font-medium text-gray-900">{item.title}</h3>
+                      <Badge variant="outline" className="text-xs">
+                        {formatCategoryName(item.category)}
+                      </Badge>
+                    </div>
                     {item.clientName && (
                       <p className="text-sm text-gray-500 mt-1">
                         {item.clientName} {item.year && `• ${item.year}`}
@@ -275,6 +330,18 @@ export default function DirectorProfile() {
                   </CardContent>
                 </Card>
               ))}
+              
+              {activePortfolioCategory && portfolioByCategory[activePortfolioCategory].length === 0 && (
+                <div className="col-span-full text-center py-8 text-gray-500">
+                  No items in this category
+                </div>
+              )}
+              
+              {!activePortfolioCategory && director.portfolio.length === 0 && (
+                <div className="col-span-full text-center py-8 text-gray-500">
+                  No portfolio items available
+                </div>
+              )}
             </div>
           </TabsContent>
           <TabsContent value="clients" className="p-4 sm:p-6">
