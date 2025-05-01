@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 import { ROUTES, API_ROUTES } from "@/lib/constants";
 
 import PageContainer from "@/components/layout/page-container";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
@@ -861,7 +861,7 @@ export default function DirectorProfileEdit() {
                         <div className="flex gap-2">
                           <label htmlFor="photo-upload" className="cursor-pointer">
                             <div className={cn(
-                              buttonVariants({ variant: "default", size: "sm" }),
+                              "inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-9 px-3 py-2",
                               uploading && "opacity-50 cursor-not-allowed"
                             )}>
                               {uploading ? (
