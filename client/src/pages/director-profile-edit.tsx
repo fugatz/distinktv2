@@ -63,8 +63,10 @@ type PortfolioItem = {
   description?: string;
   imageUrl?: string;
   videoUrl?: string;
+  thumbnailUrl?: string;
   clientName?: string;
   year?: number;
+  category?: PortfolioCategory;
 };
 
 // Define a type for the director profile
@@ -1384,6 +1386,16 @@ export default function DirectorProfileEdit() {
                                   ) : (
                                     <ImageIcon className="h-8 w-8 text-white/30" />
                                   )}
+                                </div>
+                              )}
+                              
+                              {/* Category Badge */}
+                              {item.category && (
+                                <div className="absolute top-2 left-2">
+                                  <Badge variant="secondary" className="bg-black/70 text-white border-none text-xs">
+                                    {item.category === 'music_videos' ? 'Music Video' : 
+                                     item.category.charAt(0).toUpperCase() + item.category.slice(1).replace(/_/g, ' ')}
+                                  </Badge>
                                 </div>
                               )}
                               
