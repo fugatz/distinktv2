@@ -5,36 +5,46 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/hooks/use-toast';
-import { ExternalLink, Play } from 'lucide-react';
+import { cn } from '@/lib/utils';
+import { ExternalLink, Play, ExternalLinkIcon, Instagram, Mail, Phone, MapPin } from 'lucide-react';
 import PageContainer from '@/components/layout/page-container';
 import { getQueryFn } from '@/lib/queryClient';
+import { PortfolioCategory } from '@shared/schema';
 
-// Define the director profile type based on our API response
+// Define the extended director profile type based on our API response
 type DirectorProfile = {
   id: number;
   userId: number;
   name: string;
   email: string;
   bio: string | null;
+  extendedBio: string | null;
+  pressContent: string | null;
+  contactInfo: string | null;
   location: string | null;
   website: string | null;
   reelUrl: string | null;
-  profileImageUrl: string | null;
+  photoUrl: string | null;
   experienceLevel: string | null;
   instagramUrl: string | null;
+  phoneNumber: string | null;
   clients?: string[];
-  portfolio: DirectorPortfolioItem[];
+  portfolio: PortfolioItem[];
   tags: DirectorTag[];
 };
 
-type DirectorPortfolioItem = {
+type PortfolioItem = {
   id: number;
   title: string;
   description?: string;
+  category: PortfolioCategory;
   imageUrl?: string;
   videoUrl?: string;
+  thumbnailUrl?: string;
   clientName?: string;
   year?: number;
+  featured?: boolean;
+  sortOrder?: number;
 };
 
 type DirectorTag = {
@@ -45,7 +55,7 @@ type DirectorTag = {
 };
 
 // Helper to determine if an item's image/video is vertical format
-const isVerticalFormat = (item: DirectorPortfolioItem): boolean => {
+const isVerticalFormat = (item: PortfolioItem): boolean => {
   // For real implementation, we'd check the actual dimensions or add a format flag to the schema
   // For now, using a simple logic check. This would typically be stored in the database.
   return item.title?.toLowerCase().includes('vertical') || 
@@ -54,15 +64,15 @@ const isVerticalFormat = (item: DirectorPortfolioItem): boolean => {
          false;
 };
 
-const PortfolioItem = ({ item, onClick }: { item: DirectorPortfolioItem, onClick?: () => void }) => {
+const PortfolioItem = ({ item, onClick }: { item: PortfolioItem, onClick?: () => void }) => {
   const isVertical = isVerticalFormat(item);
   
   return (
     <div className="group cursor-pointer" onClick={onClick}>
       <div className={`overflow-hidden bg-black ${isVertical ? 'aspect-[9/16] md:aspect-[9/16]' : 'aspect-video'}`}>
-        {item.imageUrl ? (
+        {item.thumbnailUrl || item.imageUrl ? (
           <img 
-            src={item.imageUrl} 
+            src={item.thumbnailUrl || item.imageUrl} 
             alt={item.title} 
             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" 
           />
@@ -70,18 +80,43 @@ const PortfolioItem = ({ item, onClick }: { item: DirectorPortfolioItem, onClick
           <div className="w-full h-full flex items-center justify-center bg-gray-900">
           </div>
         )}
+        {item.videoUrl && (
+          <div className="absolute inset-0 bg-black/20 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+            <Play className="w-8 h-8 md:w-12 md:h-12 text-white" />
+          </div>
+        )}
       </div>
-      <div className="mt-3 text-center">
+      <div className="mt-3">
         <h3 className="uppercase tracking-wider text-sm font-medium">{item.title}</h3>
+        {item.clientName && (
+          <p className="text-xs text-muted-foreground mt-1">
+            {item.clientName} {item.year ? `• ${item.year}` : ''}
+          </p>
+        )}
       </div>
     </div>
   );
 };
 
+// Define tabs available in the director showcase
+const TABS = {
+  FEATURES: 'features',
+  COMMERCIALS: 'commercials',
+  MUSIC_VIDEOS: 'music_videos',
+  SHORT_FILMS: 'short_films',
+  DOCUMENTARIES: 'documentaries',
+  BIO: 'bio',
+  PRESS: 'press',
+  CONTACT: 'contact'
+} as const;
+
+type TabType = typeof TABS[keyof typeof TABS];
+
 const DirectorShowcase = () => {
   const { id } = useParams();
   const { toast } = useToast();
-  const [activeVideoIndex, setActiveVideoIndex] = useState<number | null>(null);
+  const [activeTab, setActiveTab] = useState<TabType>('commercials');
+  const [activeVideoUrl, setActiveVideoUrl] = useState<string | null>(null);
 
   const {
     data: director,
@@ -96,9 +131,12 @@ const DirectorShowcase = () => {
     return (
       <PageContainer>
         <div className="py-12">
-          <div className="max-w-6xl mx-auto px-4">
+          <div className="max-w-7xl mx-auto px-4">
             <Skeleton className="h-20 w-3/4 mx-auto mb-12" />
-            <div className="grid grid-cols-2 gap-6">
+            <Skeleton className="h-10 w-full mx-auto mb-8" />
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-6">
+              <Skeleton className="aspect-video w-full" />
+              <Skeleton className="aspect-video w-full" />
               <Skeleton className="aspect-video w-full" />
               <Skeleton className="aspect-video w-full" />
               <Skeleton className="aspect-video w-full" />
@@ -128,135 +166,260 @@ const DirectorShowcase = () => {
     );
   }
 
-  // Create portfolio items
-  const portfolioItems = director.portfolio || [];
+  // Group portfolio items by category
+  const portfolioByCategory = director.portfolio.reduce((acc, item) => {
+    const category = item.category || 'other';
+    if (!acc[category]) {
+      acc[category] = [];
+    }
+    acc[category].push(item);
+    return acc;
+  }, {} as Record<string, PortfolioItem[]>);
   
-  // Hero video thumbnails - Using existing portfolio items or adding placeholders when needed
-  const heroItems = [...portfolioItems];
-  if (heroItems.length < 5) {
-    // Fill with placeholder items
-    const placeholderCount = 5 - heroItems.length;
-    for (let i = 0; i < placeholderCount; i++) {
-      heroItems.push({
-        id: 1000 + i,
-        title: `Project ${i+1}`,
-        imageUrl: director.profileImageUrl || undefined
-      });
+  // Sort each category by sortOrder or id
+  Object.keys(portfolioByCategory).forEach(category => {
+    portfolioByCategory[category].sort((a, b) => {
+      if (a.sortOrder !== undefined && b.sortOrder !== undefined) {
+        return a.sortOrder - b.sortOrder;
+      }
+      return a.id - b.id;
+    });
+  });
+  
+  // Get featured items for hero section
+  const featuredItems = director.portfolio.filter(item => item.featured).slice(0, 6);
+  
+  // If not enough featured items, use items from commercials category first, then other categories
+  let heroItems = [...featuredItems];
+  if (heroItems.length < 1 && portfolioByCategory.commercials?.length > 0) {
+    heroItems = portfolioByCategory.commercials.slice(0, 1);
+  } else if (heroItems.length < 1 && Object.values(portfolioByCategory).some(items => items.length > 0)) {
+    // Find first category with items
+    for (const category of ['features', 'music_videos', 'short_films', 'documentaries', 'other'] as const) {
+      if (portfolioByCategory[category]?.length > 0) {
+        heroItems = portfolioByCategory[category].slice(0, 1);
+        break;
+      }
     }
   }
 
-  return (
-    <PageContainer>
-      <div className="py-12">
-        <div className="max-w-6xl mx-auto px-4">
-          {/* Director Name and Brief Bio */}
-          <div className="text-center mb-16">
-            <h1 className="text-5xl md:text-6xl font-bold tracking-wider uppercase mb-6">{director.name}</h1>
-            {director.location && (
-              <p className="text-muted-foreground text-sm uppercase tracking-wider mb-4">{director.location}</p>
-            )}
-            {director.bio && (
-              <div className="max-w-2xl mx-auto">
-                <p className="text-base leading-relaxed">{director.bio.split('.')[0]}.</p>
-              </div>
-            )}
-          </div>
-          
-          {/* Hero Section with Image Grid and Video */}
-          <div className="mb-20">
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-4">
-              {heroItems.slice(0, 6).map((item, index) => {
-                const isVertical = isVerticalFormat(item);
-                return (
-                  <div 
-                    key={item.id}
-                    onClick={() => setActiveVideoIndex(index)}
-                    className={`${isVertical ? 'aspect-[9/16]' : 'aspect-video'} 
-                                bg-black overflow-hidden relative cursor-pointer group
-                                ${isVertical ? 'col-span-1' : 'col-span-1 md:col-span-1'}`}
-                  >
-                    {item.imageUrl ? (
-                      <>
-                        <img 
-                          src={item.imageUrl} 
-                          alt={item.title} 
-                          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                        />
-                        <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                          <Play className="w-8 h-8 md:w-12 md:h-12 text-white" />
-                        </div>
-                      </>
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center bg-gray-900 group-hover:bg-gray-800 transition-colors">
-                        <Play className="w-8 h-8 md:w-10 md:h-10 text-white/30 group-hover:text-white/50 transition-colors" />
-                      </div>
-                    )}
-                    <div className="absolute bottom-0 left-0 right-0 p-1 md:p-2 bg-gradient-to-t from-black/80 to-black/0">
-                      <p className="text-white text-[10px] md:text-xs text-center uppercase tracking-wider">{item.title}</p>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-            
-            {activeVideoIndex !== null ? (
-              <div className={`${isVerticalFormat(heroItems[activeVideoIndex]) ? 'mx-auto max-w-sm' : 'w-full'} overflow-hidden bg-black`}>
-                <div className={isVerticalFormat(heroItems[activeVideoIndex]) ? 'aspect-[9/16]' : 'aspect-video'}>
-                  <iframe
-                    src={(heroItems[activeVideoIndex]?.videoUrl || director.reelUrl || '').replace('vimeo.com', 'player.vimeo.com/video')}
-                    className="w-full h-full"
-                    frameBorder="0"
-                    allow="autoplay; fullscreen; picture-in-picture"
-                    allowFullScreen
-                  ></iframe>
-                </div>
-              </div>
-            ) : director.reelUrl ? (
-              <div className={`${isVerticalFormat(portfolioItems[0]) ? 'mx-auto max-w-sm' : 'w-full'} overflow-hidden bg-black`}>
-                <div className={isVerticalFormat(portfolioItems[0]) ? 'aspect-[9/16]' : 'aspect-video'}>
-                  <iframe
-                    src={director.reelUrl.replace('vimeo.com', 'player.vimeo.com/video')}
-                    className="w-full h-full"
-                    frameBorder="0"
-                    allow="autoplay; fullscreen; picture-in-picture"
-                    allowFullScreen
-                  ></iframe>
-                </div>
-              </div>
+  // Set the player's active video URL if null (use first hero item or reel)
+  if (activeVideoUrl === null) {
+    if (heroItems.length > 0 && heroItems[0].videoUrl) {
+      setActiveVideoUrl(heroItems[0].videoUrl);
+    } else if (director.reelUrl) {
+      setActiveVideoUrl(director.reelUrl);
+    }
+  }
+
+  const handleItemClick = (videoUrl: string) => {
+    setActiveVideoUrl(videoUrl);
+    // Scroll to player if necessary
+    const playerElement = document.getElementById('video-player');
+    if (playerElement) {
+      playerElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  };
+
+  // Function to render the content based on active tab
+  const renderTabContent = () => {
+    switch (activeTab) {
+      case 'bio':
+        return (
+          <div className="prose prose-lg max-w-3xl mx-auto px-4 py-8">
+            <h2 className="text-2xl font-semibold mb-4">Biography</h2>
+            {director.extendedBio ? (
+              <div className="whitespace-pre-line">{director.extendedBio}</div>
+            ) : director.bio ? (
+              <div className="whitespace-pre-line">{director.bio}</div>
             ) : (
-              <div className="aspect-video w-full flex items-center justify-center bg-gray-900">
-                <p className="text-white/50">Select a video to play</p>
-              </div>
+              <p className="text-muted-foreground">No biography available.</p>
             )}
           </div>
-          
-          {/* Portfolio Grid - Additional Works */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-x-8 gap-y-12 mb-16">
-            {portfolioItems.slice(6).map((item) => {
-              const isVertical = isVerticalFormat(item);
-              return (
-                <div key={item.id} className={isVertical ? 'col-span-1' : 'col-span-1 md:col-span-2'}>
-                  <PortfolioItem 
-                    item={item} 
-                    onClick={() => {
-                      // Find the index in the original array
-                      const idx = portfolioItems.findIndex(p => p.id === item.id);
-                      if (idx >= 0) {
-                        setActiveVideoIndex(idx);
-                        // Scroll to player
-                        window.scrollTo({
-                          top: 0,
-                          behavior: 'smooth'
-                        });
-                      }
-                    }}
-                  />
+        );
+      
+      case 'press':
+        return (
+          <div className="prose prose-lg max-w-3xl mx-auto px-4 py-8">
+            <h2 className="text-2xl font-semibold mb-4">Press</h2>
+            {director.pressContent ? (
+              <div className="whitespace-pre-line">{director.pressContent}</div>
+            ) : (
+              <p className="text-muted-foreground">No press information available.</p>
+            )}
+          </div>
+        );
+      
+      case 'contact':
+        return (
+          <div className="max-w-xl mx-auto px-4 py-8">
+            <h2 className="text-2xl font-semibold mb-6 text-center">Contact</h2>
+            
+            <div className="space-y-8">
+              {director.contactInfo && (
+                <div className="whitespace-pre-line text-center">
+                  {director.contactInfo}
                 </div>
-              );
-            })}
+              )}
+              
+              <div className="flex flex-col md:flex-row justify-center items-center gap-4 md:gap-8">
+                {director.phoneNumber && (
+                  <a href={`tel:${director.phoneNumber}`} className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors">
+                    <Phone size={18} />
+                    <span>{director.phoneNumber}</span>
+                  </a>
+                )}
+                
+                {director.email && (
+                  <a href={`mailto:${director.email}`} className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors">
+                    <Mail size={18} />
+                    <span>{director.email}</span>
+                  </a>
+                )}
+              </div>
+              
+              <div className="flex justify-center gap-6">
+                {director.website && (
+                  <a 
+                    href={director.website} 
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors"
+                  >
+                    <ExternalLinkIcon size={18} />
+                    <span>Website</span>
+                  </a>
+                )}
+                
+                {director.instagramUrl && (
+                  <a 
+                    href={director.instagramUrl} 
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors"
+                  >
+                    <Instagram size={18} />
+                    <span>Instagram</span>
+                  </a>
+                )}
+              </div>
+              
+              {director.location && (
+                <div className="flex justify-center items-center gap-2 text-muted-foreground">
+                  <MapPin size={18} />
+                  <span>Based in {director.location}</span>
+                </div>
+              )}
+              
+              <div className="pt-4 text-center">
+                <Button size="lg" className="min-w-[200px]">Contact for Representation</Button>
+              </div>
+            </div>
+          </div>
+        );
+      
+      default:
+        // Portfolio categories (features, commercials, etc.)
+        const items = portfolioByCategory[activeTab] || [];
+        if (items.length === 0) {
+          return (
+            <div className="text-center py-16">
+              <p className="text-muted-foreground">No {activeTab.replace('_', ' ')} available.</p>
+            </div>
+          );
+        }
+        
+        return (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 p-4">
+            {items.map((item) => (
+              <div key={item.id}>
+                <PortfolioItem 
+                  item={item} 
+                  onClick={() => item.videoUrl && handleItemClick(item.videoUrl)}
+                />
+              </div>
+            ))}
+          </div>
+        );
+    }
+  };
+
+  // For a sleeker design, we'll give tabs visible when they have content
+  const hasPortfolioItems = (category: string): boolean => {
+    return (portfolioByCategory[category]?.length || 0) > 0;
+  };
+  
+  // List of tabs that should be shown
+  const visibleTabs: { id: TabType; label: string }[] = [
+    { id: TABS.FEATURES, label: 'FEATURES' },
+    { id: TABS.COMMERCIALS, label: 'COMMERCIALS' },
+    { id: TABS.MUSIC_VIDEOS, label: 'MUSIC VIDEOS' },
+    { id: TABS.SHORT_FILMS, label: 'SHORT FILMS' },
+    { id: TABS.DOCUMENTARIES, label: 'DOCUMENTARIES' },
+    { id: TABS.BIO, label: 'BIO' },
+    { id: TABS.PRESS, label: 'PRESS' },
+    { id: TABS.CONTACT, label: 'CONTACT' },
+  ].filter(tab => {
+    // Always show BIO, PRESS, and CONTACT tabs
+    if ([TABS.BIO, TABS.PRESS, TABS.CONTACT].includes(tab.id)) return true;
+    // Only show portfolio category tabs if they have content
+    return hasPortfolioItems(tab.id);
+  });
+
+  return (
+    <PageContainer className="bg-white">
+      <div className="py-16">
+        <div className="max-w-7xl mx-auto px-4">
+          {/* Director Name */}
+          <div className="text-center mb-12">
+            <h1 className="text-5xl md:text-7xl font-bold tracking-wider uppercase">{director.name}</h1>
           </div>
           
-          {/* Specialties */}
+          {/* Main Navigation */}
+          <div className="mb-8 border-t border-b py-4">
+            <div className="flex justify-center overflow-x-auto hide-scrollbar">
+              <nav className="flex space-x-8 md:space-x-12">
+                {visibleTabs.map((tab) => (
+                  <button
+                    key={tab.id}
+                    onClick={() => setActiveTab(tab.id)}
+                    className={cn(
+                      "uppercase tracking-wider text-sm font-medium py-1 border-b-2 border-transparent transition-colors whitespace-nowrap",
+                      activeTab === tab.id
+                        ? "border-black text-black"
+                        : "text-gray-500 hover:text-gray-900 hover:border-gray-300"
+                    )}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </nav>
+            </div>
+          </div>
+          
+          {/* Hero Video */}
+          {activeVideoUrl && (
+            <div id="video-player" className="mb-16">
+              <div className="overflow-hidden bg-black">
+                <div className="aspect-video">
+                  <iframe
+                    src={activeVideoUrl.replace('vimeo.com', 'player.vimeo.com/video')}
+                    className="w-full h-full"
+                    frameBorder="0"
+                    allow="autoplay; fullscreen; picture-in-picture"
+                    allowFullScreen
+                  ></iframe>
+                </div>
+              </div>
+            </div>
+          )}
+          
+          {/* Tab Content */}
+          <div className="mb-16">
+            {renderTabContent()}
+          </div>
+          
+          {/* Specialties/Tags */}
           <div className="max-w-3xl mx-auto mb-16">
             {director.tags && director.tags.length > 0 && (
               <div>
@@ -272,44 +435,11 @@ const DirectorShowcase = () => {
             )}
           </div>
           
-          {/* Contact */}
-          <div className="text-center max-w-xl mx-auto mb-20">
-            <h2 className="text-2xl font-medium mb-6">Work with {director.name}</h2>
-            <p className="text-muted-foreground mb-8">
-              For booking inquiries or more information about {director.name}'s work, 
-              please contact our representation team.
-            </p>
-            
-            <div className="space-y-6">
-              <div>
-                <Button size="lg" className="min-w-[200px]">Contact for Booking</Button>
-              </div>
-              
-              {director.website && (
-                <p className="text-sm">
-                  <a 
-                    href={director.website} 
-                    target="_blank" 
-                    rel="noopener noreferrer"
-                    className="text-muted-foreground hover:text-foreground transition-colors flex items-center justify-center"
-                  >
-                    Visit Director's Website
-                    <ExternalLink className="h-3 w-3 ml-1" />
-                  </a>
-                </p>
-              )}
-              
-              {director.location && (
-                <p className="text-sm text-muted-foreground">Based in {director.location}</p>
-              )}
-            </div>
-          </div>
-          
-          {/* Back to Directors Link */}
+          {/* Back Link */}
           <div className="text-center">
             <Link href="/">
               <a className="text-sm text-muted-foreground hover:text-foreground transition-colors inline-block">
-                ← Back to All Directors
+                ← Back to Platform
               </a>
             </Link>
           </div>

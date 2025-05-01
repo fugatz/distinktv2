@@ -76,6 +76,10 @@ export const directorProfiles = pgTable("director_profiles", {
   // Spotify integration fields
   spotifyUsername: text("spotify_username"),
   allowPlaylistAnalysis: boolean("allow_playlist_analysis").default(false),
+  // Enhanced profile fields
+  pressContent: text("press_content"), // For storing press information
+  extendedBio: text("extended_bio"), // For the detailed BIO section
+  contactInfo: text("contact_info"), // Additional contact information
 });
 
 export const insertDirectorProfileSchema = createInsertSchema(directorProfiles).pick({
@@ -105,6 +109,10 @@ export const insertDirectorProfileSchema = createInsertSchema(directorProfiles).
   // Spotify fields
   spotifyUsername: true,
   allowPlaylistAnalysis: true,
+  // Enhanced profile fields
+  pressContent: true,
+  extendedBio: true,
+  contactInfo: true,
 });
 
 export type InsertDirectorProfile = z.infer<typeof insertDirectorProfileSchema>;
@@ -162,6 +170,53 @@ export const insertDirectorTagSchema = createInsertSchema(directorTags).pick({
 
 export type InsertDirectorTag = z.infer<typeof insertDirectorTagSchema>;
 export type DirectorTag = typeof directorTags.$inferSelect;
+
+// Portfolio item category enum
+export const portfolioCategories = [
+  "features",
+  "commercials",
+  "music_videos",
+  "short_films",
+  "documentaries",
+  "press",
+  "other"
+] as const;
+export type PortfolioCategory = typeof portfolioCategories[number];
+
+// Portfolio items table for directors
+export const portfolioItems = pgTable("portfolio_items", {
+  id: serial("id").primaryKey(),
+  directorId: integer("director_id").notNull().references(() => directorProfiles.id),
+  title: text("title").notNull(),
+  description: text("description"),
+  category: text("category").$type<PortfolioCategory>().notNull(),
+  imageUrl: text("image_url"),
+  videoUrl: text("video_url"),
+  thumbnailUrl: text("thumbnail_url"),
+  clientName: text("client_name"),
+  year: integer("year"),
+  sortOrder: integer("sort_order").default(0),
+  featured: boolean("featured").default(false),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const insertPortfolioItemSchema = createInsertSchema(portfolioItems).pick({
+  directorId: true,
+  title: true,
+  description: true,
+  category: true,
+  imageUrl: true,
+  videoUrl: true,
+  thumbnailUrl: true,
+  clientName: true,
+  year: true,
+  sortOrder: true,
+  featured: true,
+});
+
+export type InsertPortfolioItem = z.infer<typeof insertPortfolioItemSchema>;
+export type PortfolioItem = typeof portfolioItems.$inferSelect;
 
 // Project status enum
 export const projectStatuses = [
