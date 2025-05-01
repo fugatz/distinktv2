@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 import { ROUTES, API_ROUTES } from "@/lib/constants";
 
 import PageContainer from "@/components/layout/page-container";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
@@ -836,6 +836,74 @@ export default function DirectorProfileEdit() {
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-6">
+                  {/* Profile Photo Upload */}
+                  <div className="mb-6">
+                    <h3 className="text-lg font-medium mb-4">Profile Photo</h3>
+                    <div className="flex flex-col sm:flex-row items-center gap-6">
+                      <div className="relative w-32 h-32 rounded-full overflow-hidden border border-border bg-muted">
+                        {profilePhotoUrl ? (
+                          <img 
+                            src={profilePhotoUrl} 
+                            alt="Profile" 
+                            className="w-full h-full object-cover"
+                          />
+                        ) : (
+                          <div className="flex items-center justify-center w-full h-full text-muted-foreground">
+                            <User className="w-12 h-12" />
+                          </div>
+                        )}
+                      </div>
+                      <div className="flex flex-col gap-2">
+                        <p className="text-sm text-muted-foreground max-w-md">
+                          Upload a profile photo to make your profile more personable. 
+                          We recommend using a well-lit, professional headshot.
+                        </p>
+                        <div className="flex gap-2">
+                          <label htmlFor="photo-upload" className="cursor-pointer">
+                            <div className={cn(
+                              buttonVariants({ variant: "default", size: "sm" }),
+                              uploading && "opacity-50 cursor-not-allowed"
+                            )}>
+                              {uploading ? (
+                                <>
+                                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                                  Uploading...
+                                </>
+                              ) : (
+                                <>
+                                  <Upload className="w-4 h-4 mr-2" />
+                                  {profilePhotoUrl ? "Change Photo" : "Upload Photo"}
+                                </>
+                              )}
+                            </div>
+                            <input
+                              id="photo-upload"
+                              type="file"
+                              accept="image/*"
+                              className="hidden"
+                              onChange={handleProfilePhotoUpload}
+                              disabled={uploading}
+                            />
+                          </label>
+                          {profilePhotoUrl && (
+                            <Button 
+                              variant="outline" 
+                              size="sm"
+                              onClick={() => {
+                                setProfilePhotoUrl(null);
+                                updatePhotoMutation.mutate("");
+                              }}
+                              disabled={uploading}
+                            >
+                              <Trash2 className="w-4 h-4 mr-2" />
+                              Remove
+                            </Button>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <Separator className="my-6" />
                   <FormField
                     control={form.control}
                     name="bio"
