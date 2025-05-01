@@ -1,0 +1,50 @@
+I'll help you improve the directions for your AI code agent to enhance the director profile page. Let me break this down into clear instructions that focus on checking the database schema and implementing the new features.
+
+# Improved Instructions for AI Code Agent
+
+## Database and Schema Analysis
+- First, analyze the existing database schema for the director profile system
+- Identify current tables and fields related to director profiles
+- Determine what new tables or fields need to be added to support the enhanced features
+
+## Profile Page Enhancements
+As a logged-in director, the myprofile page needs additional information to serve as an effective sales tool:
+
+1. **Personal Information**
+   - Add fields for comprehensive biography/personal statement
+   - Include Instagram handle with clickable link
+   - Support for a static image gallery
+
+2. **Navigation Structure**
+   - Implement top navigation menu similar to Phedon Papamichael's page
+   - Add sections for: FEATURES, COMMERCIALS, BIO, PRESS, CONTACT
+   - Make this navigation visible to clients viewing the profile
+
+3. **Content Pages**
+   - For each navigation item, create corresponding display pages
+   - FEATURES page to showcase featured work
+   - COMMERCIALS page to display commercial projects
+   - BIO page with detailed biography
+   - PRESS page for press coverage
+   - CONTACT page with contact information
+
+4. **Media Support**
+   - Enable video reels for showcasing work
+   - Support static images for displaying stills
+   - Allow embedding of commercial clips
+
+## Profile Management Interface
+- Enhance the "Edit My Profile" interface to:
+  - Input and edit all new fields
+  - Upload and manage media content (images and videos)
+  - Arrange content in each section
+  - Edit navigation items if needed
+
+## Implementation Guidelines
+- Reference Phedon Papamichael's page for design and functionality inspiration
+- Ensure all new fields are properly connected to the existing database
+- Create a director dashboard that displays all content areas
+- Implement proper validation for all input fields
+- Ensure client-facing views properly display all content
+
+Would you like me to expand on any particular aspect of these enhanced instructions?
