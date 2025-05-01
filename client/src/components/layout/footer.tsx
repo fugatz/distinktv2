@@ -19,23 +19,23 @@ export const Footer: React.FC = () => {
               <ul className="space-y-2 text-sm">
                 <li>
                   <Link href="/how-it-works">
-                    <a className="text-muted-foreground hover:text-foreground transition-colors">
+                    <div className="text-muted-foreground hover:text-foreground transition-colors cursor-pointer">
                       How it works
-                    </a>
+                    </div>
                   </Link>
                 </li>
                 <li>
                   <Link href="/services">
-                    <a className="text-muted-foreground hover:text-foreground transition-colors">
+                    <div className="text-muted-foreground hover:text-foreground transition-colors cursor-pointer">
                       Services
-                    </a>
+                    </div>
                   </Link>
                 </li>
                 <li>
                   <Link href="/pricing">
-                    <a className="text-muted-foreground hover:text-foreground transition-colors">
+                    <div className="text-muted-foreground hover:text-foreground transition-colors cursor-pointer">
                       Pricing
-                    </a>
+                    </div>
                   </Link>
                 </li>
               </ul>
@@ -46,23 +46,23 @@ export const Footer: React.FC = () => {
               <ul className="space-y-2 text-sm">
                 <li>
                   <Link href="/about">
-                    <a className="text-muted-foreground hover:text-foreground transition-colors">
+                    <div className="text-muted-foreground hover:text-foreground transition-colors cursor-pointer">
                       About us
-                    </a>
+                    </div>
                   </Link>
                 </li>
                 <li>
                   <Link href="/blog">
-                    <a className="text-muted-foreground hover:text-foreground transition-colors">
+                    <div className="text-muted-foreground hover:text-foreground transition-colors cursor-pointer">
                       Blog
-                    </a>
+                    </div>
                   </Link>
                 </li>
                 <li>
                   <Link href="/contact">
-                    <a className="text-muted-foreground hover:text-foreground transition-colors">
+                    <div className="text-muted-foreground hover:text-foreground transition-colors cursor-pointer">
                       Contact
-                    </a>
+                    </div>
                   </Link>
                 </li>
               </ul>
@@ -73,23 +73,23 @@ export const Footer: React.FC = () => {
               <ul className="space-y-2 text-sm">
                 <li>
                   <Link href="/terms">
-                    <a className="text-muted-foreground hover:text-foreground transition-colors">
+                    <div className="text-muted-foreground hover:text-foreground transition-colors cursor-pointer">
                       Terms of Service
-                    </a>
+                    </div>
                   </Link>
                 </li>
                 <li>
                   <Link href="/privacy-policy">
-                    <a className="text-muted-foreground hover:text-foreground transition-colors">
+                    <div className="text-muted-foreground hover:text-foreground transition-colors cursor-pointer">
                       Privacy Policy
-                    </a>
+                    </div>
                   </Link>
                 </li>
                 <li>
                   <Link href="/director-agreement">
-                    <a className="text-muted-foreground hover:text-foreground transition-colors">
+                    <div className="text-muted-foreground hover:text-foreground transition-colors cursor-pointer">
                       Director Agreement
-                    </a>
+                    </div>
                   </Link>
                 </li>
               </ul>
