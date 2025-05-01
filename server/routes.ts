@@ -145,6 +145,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.patch("/api/directors/:id/photo", authController.requireAuth, directorsController.updateDirectorPhoto);
   // File upload endpoint for director photos
   app.post("/api/directors/:id/photo/upload", authController.requireAuth, photoUpload.single('photo'), uploadsController.uploadDirectorPhoto);
+  // Portfolio image upload endpoint
+  app.post("/api/directors/:id/portfolio/image/upload", authController.requireAuth, portfolioImageUpload.single('image'), uploadsController.uploadPortfolioImage);
   // Reel thumbnail endpoint
   app.patch("/api/directors/:id/reel-thumbnail", authController.requireAuth, directorsController.updateReelThumbnail);
   app.post("/api/directors/:id/portfolio", authController.requireAuth, directorsController.addPortfolioItem);

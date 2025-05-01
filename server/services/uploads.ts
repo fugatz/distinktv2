@@ -11,6 +11,7 @@ const __dirname = path.dirname(__filename);
 // Create uploads directory if it doesn't exist
 const uploadsDir = path.join(__dirname, '../../uploads');
 const photosDir = path.join(uploadsDir, 'photos');
+const portfolioDir = path.join(uploadsDir, 'portfolio');
 
 if (!fs.existsSync(uploadsDir)) {
   fs.mkdirSync(uploadsDir, { recursive: true });
@@ -20,8 +21,12 @@ if (!fs.existsSync(photosDir)) {
   fs.mkdirSync(photosDir, { recursive: true });
 }
 
-// Configure storage
-const storage = multer.diskStorage({
+if (!fs.existsSync(portfolioDir)) {
+  fs.mkdirSync(portfolioDir, { recursive: true });
+}
+
+// Configure storage for profile photos
+const photoStorage = multer.diskStorage({
   destination: function (req, file, cb) {
     cb(null, photosDir);
   },
@@ -33,8 +38,21 @@ const storage = multer.diskStorage({
   }
 });
 
+// Configure storage for portfolio images
+const portfolioStorage = multer.diskStorage({
+  destination: function (req, file, cb) {
+    cb(null, portfolioDir);
+  },
+  filename: function (req, file, cb) {
+    // Create a unique filename with original extension
+    const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
+    const ext = path.extname(file.originalname);
+    cb(null, 'portfolio-' + uniqueSuffix + ext);
+  }
+});
+
 // File filter to accept only images
-const fileFilter = (req: Request, file: Express.Multer.File, cb: multer.FileFilterCallback) => {
+const imageFileFilter = (req: Request, file: Express.Multer.File, cb: multer.FileFilterCallback) => {
   if (file.mimetype.startsWith('image/')) {
     cb(null, true);
   } else {
@@ -42,16 +60,30 @@ const fileFilter = (req: Request, file: Express.Multer.File, cb: multer.FileFilt
   }
 };
 
-// Create multer upload middleware
+// Create multer upload middleware for profile photos
 export const photoUpload = multer({
-  storage: storage,
+  storage: photoStorage,
   limits: {
     fileSize: 5 * 1024 * 1024, // 5MB max file size
   },
-  fileFilter: fileFilter
+  fileFilter: imageFileFilter
 });
 
-// Helper function to get the URL for the uploaded file
+// Create multer upload middleware for portfolio images
+export const portfolioImageUpload = multer({
+  storage: portfolioStorage,
+  limits: {
+    fileSize: 10 * 1024 * 1024, // 10MB max file size for portfolio images
+  },
+  fileFilter: imageFileFilter
+});
+
+// Helper function to get the URL for the uploaded profile photo
 export function getPhotoUrl(filename: string): string {
   return `/uploads/photos/${filename}`;
+}
+
+// Helper function to get the URL for the uploaded portfolio image
+export function getPortfolioImageUrl(filename: string): string {
+  return `/uploads/portfolio/${filename}`;
 }

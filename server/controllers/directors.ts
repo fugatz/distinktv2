@@ -397,6 +397,45 @@ export async function getMusicPreferences(req: Request, res: Response) {
  * Save Spotify music preferences for a director
  * Processes form data from the Spotify form and forwards to the music matching service
  */
+export async function uploadPortfolioImage(req: Request, res: Response) {
+  try {
+    const directorId = parseInt(req.params.id);
+    
+    if (isNaN(directorId)) {
+      return res.status(400).json({ message: 'Invalid director ID' });
+    }
+    
+    // Get the director profile to check ownership
+    const director = await storage.getDirectorProfile(directorId);
+    
+    if (!director) {
+      return res.status(404).json({ message: 'Director profile not found' });
+    }
+    
+    // Check if the current user is the owner of this profile or an admin
+    if (director.userId !== req.user!.id && req.user!.role !== 'admin') {
+      return res.status(403).json({ message: 'Unauthorized' });
+    }
+    
+    // Check if file was uploaded
+    if (!req.file) {
+      return res.status(400).json({ message: 'No image uploaded' });
+    }
+    
+    // Create a publicly accessible URL for the file
+    const baseUrl = `${req.protocol}://${req.get('host')}`;
+    const imageUrl = `${baseUrl}/uploads/${req.file.filename}`;
+    
+    return res.status(200).json({
+      message: 'Portfolio image uploaded successfully',
+      imageUrl: imageUrl
+    });
+  } catch (error) {
+    console.error('Error uploading portfolio image:', error);
+    return res.status(500).json({ message: 'An error occurred while uploading the image' });
+  }
+}
+
 export async function saveMusicPreferences(req: Request, res: Response) {
   try {
     // Extract Spotify-specific form data from request

@@ -1,6 +1,50 @@
 import { Request, Response } from 'express';
 import { storage } from '../storage';
-import { getPhotoUrl } from '../services/uploads';
+import { getPhotoUrl, getPortfolioImageUrl } from '../services/uploads';
+
+/**
+ * Upload an image for a director's portfolio item
+ * This endpoint handles file uploads for portfolio item images
+ */
+export const uploadPortfolioImage = async (req: Request, res: Response) => {
+  try {
+    const directorId = parseInt(req.params.id);
+    
+    if (!directorId) {
+      return res.status(400).json({ message: 'Director ID is required' });
+    }
+    
+    // Check if the file exists in the request
+    if (!req.file) {
+      return res.status(400).json({ message: 'No image uploaded' });
+    }
+    
+    // Get the director profile
+    const directorProfile = await storage.getDirectorProfile(directorId);
+    if (!directorProfile) {
+      return res.status(404).json({ message: 'Director profile not found' });
+    }
+    
+    // Check if the current user owns this profile or is an admin
+    if (directorProfile.userId !== req.user!.id && req.user!.role !== 'admin') {
+      return res.status(403).json({ message: 'Unauthorized' });
+    }
+    
+    // Generate the URL for the uploaded file
+    const imageUrl = getPortfolioImageUrl(req.file.filename);
+    
+    return res.status(200).json({ 
+      success: true,
+      imageUrl
+    });
+  } catch (error: any) {
+    console.error('Error uploading portfolio image:', error);
+    return res.status(500).json({ 
+      message: 'Failed to upload portfolio image',
+      error: error.message 
+    });
+  }
+};
 
 /**
  * Upload a photo for a director profile
