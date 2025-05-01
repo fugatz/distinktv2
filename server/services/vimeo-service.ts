@@ -132,7 +132,36 @@ export async function getVimeoVideoInfo(url: string): Promise<VimeoOEmbedRespons
 export async function getVimeoThumbnail(url: string, withPlayButton = true): Promise<string | null> {
   const videoInfo = await getVimeoVideoInfo(url);
   
-  if (!videoInfo) return null;
+  if (!videoInfo) {
+    // If we can't get the video info, try a fallback method to construct a thumbnail URL
+    const vimeoId = extractVimeoId(url);
+    if (vimeoId) {
+      try {
+        // Attempt to fetch the image information via legacy API first
+        console.log('Attempting to fetch video info from legacy Vimeo API');
+        const legacyApiUrl = `https://vimeo.com/api/v2/video/${vimeoId}.json`;
+        const response = await fetch(legacyApiUrl);
+        if (response.ok) {
+          const data = await response.json();
+          if (Array.isArray(data) && data.length > 0) {
+            console.log('Successfully fetched legacy Vimeo data');
+            const thumbnailUrl = data[0].thumbnail_large || data[0].thumbnail_medium || data[0].thumbnail_small;
+            if (thumbnailUrl) {
+              return thumbnailUrl;
+            }
+          }
+        }
+      } catch (error) {
+        console.error('Failed to fetch from legacy Vimeo API:', error);
+      }
+      
+      // Construct a thumbnail URL based on standard patterns
+      console.log('Using constructed thumbnail URL as last resort');
+      // Note: This is not the correct format for Vimeo thumbnails but keeping as last resort
+      return `https://vumbnail.com/${vimeoId}.jpg`;
+    }
+    return null;
+  }
   
   // For reels, we prefer the thumbnail with a play button
   if (withPlayButton && videoInfo.thumbnail_url_with_play_button) {
@@ -140,5 +169,16 @@ export async function getVimeoThumbnail(url: string, withPlayButton = true): Pro
     return videoInfo.thumbnail_url_with_play_button;
   }
   
-  return videoInfo.thumbnail_url || null;
+  if (videoInfo.thumbnail_url) {
+    return videoInfo.thumbnail_url;
+  }
+  
+  // If no thumbnail URL in the response, try to construct one
+  if (videoInfo.video_id) {
+    console.log('Constructing thumbnail URL for video ID:', videoInfo.video_id);
+    // Use vumbnail service which is more reliable for getting Vimeo thumbnails
+    return `https://vumbnail.com/${videoInfo.video_id}.jpg`;
+  }
+  
+  return null;
 }

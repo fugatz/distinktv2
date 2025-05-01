@@ -18,7 +18,7 @@ import * as teamController from "./controllers/team";
 import * as clientProfilesController from "./controllers/client-profiles";
 import * as vimeoController from "./controllers/vimeo-controller";
 import { handleFileUpload, getFile } from "./controllers/upload";
-import { photoUpload } from "./services/uploads";
+import { photoUpload, portfolioImageUpload } from "./services/uploads";
 import treatmentsRoutes from "./routes/treatments";
 import { musicMatchingRouter } from "./routes/music-matching-routes";
 import spotifyRoutes from "./routes/spotify-routes";
