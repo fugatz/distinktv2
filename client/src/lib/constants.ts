@@ -51,6 +51,8 @@ export const API_ROUTES = {
     `${API_BASE_URL}/directors/${directorId}/portfolio`,
   DIRECTOR_PORTFOLIO_ITEM: (directorId: string | number, itemId: string | number) => 
     `${API_BASE_URL}/directors/${directorId}/portfolio/${itemId}`,
+  DIRECTOR_PORTFOLIO_IMAGE_UPLOAD: (directorId: string | number) => 
+    `${API_BASE_URL}/directors/${directorId}/portfolio/image/upload`,
   DIRECTOR_REEL_THUMBNAIL: (directorId: string | number) => 
     `${API_BASE_URL}/directors/${directorId}/reel-thumbnail`,
   DIRECTOR_PHOTO: (directorId: string | number) => 

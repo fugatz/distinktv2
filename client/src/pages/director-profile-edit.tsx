@@ -1649,7 +1649,7 @@ export default function DirectorProfileEdit() {
                     <div className="grid gap-2">
                       <div className="flex justify-between items-center">
                         <label htmlFor="imageUrl" className="text-sm font-medium">
-                          Thumbnail Image URL
+                          Image or Thumbnail
                         </label>
                         {editingPortfolioItem?.videoUrl?.includes('vimeo.com') && (
                           <Button 
@@ -1674,9 +1674,38 @@ export default function DirectorProfileEdit() {
                           </Button>
                         )}
                       </div>
+
+                      {/* Image preview if exists */}
+                      {editingPortfolioItem?.imageUrl && (
+                        <div className="aspect-video bg-gray-100 rounded-md overflow-hidden relative mb-2">
+                          <img 
+                            src={editingPortfolioItem.imageUrl} 
+                            alt="Preview" 
+                            className="w-full h-full object-cover" 
+                          />
+                          <Button
+                            type="button"
+                            variant="destructive"
+                            size="icon"
+                            className="absolute top-2 right-2 h-7 w-7"
+                            onClick={() => {
+                              if (editingPortfolioItem) {
+                                setEditingPortfolioItem({
+                                  ...editingPortfolioItem,
+                                  imageUrl: "",
+                                });
+                              }
+                            }}
+                          >
+                            <X className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      )}
+                      
+                      {/* Option 1: Enter URL */}
                       <Input 
                         id="imageUrl"
-                        placeholder="e.g. https://example.com/thumbnail.jpg"
+                        placeholder="Enter image URL (e.g. https://example.com/image.jpg)"
                         value={editingPortfolioItem?.imageUrl || ""}
                         onChange={(e) => {
                           if (editingPortfolioItem) {
@@ -1692,6 +1721,114 @@ export default function DirectorProfileEdit() {
                           }
                         }}
                       />
+                      
+                      {/* Divider */}
+                      <div className="relative my-2">
+                        <div className="absolute inset-0 flex items-center">
+                          <span className="w-full border-t" />
+                        </div>
+                        <div className="relative flex justify-center text-xs">
+                          <span className="bg-background px-2 text-muted-foreground">OR</span>
+                        </div>
+                      </div>
+                      
+                      {/* Option 2: Upload file */}
+                      <div className="mt-1">
+                        <label 
+                          htmlFor="image-upload" 
+                          className="flex justify-center px-6 pt-5 pb-6 border-2 border-dashed rounded-md cursor-pointer hover:bg-muted/30 transition-colors"
+                        >
+                          <div className="space-y-1 text-center">
+                            <Upload className="mx-auto h-8 w-8 text-muted-foreground" />
+                            <div className="text-sm text-muted-foreground">
+                              <span>Upload an image</span>
+                              <p className="text-xs">PNG, JPG, WebP up to 10MB</p>
+                            </div>
+                          </div>
+                          <input
+                            id="image-upload"
+                            type="file"
+                            className="sr-only"
+                            accept="image/*"
+                            onChange={async (e) => {
+                              const file = e.target.files?.[0];
+                              if (!file) return;
+                              
+                              // Validate file is an image
+                              if (!file.type.startsWith('image/')) {
+                                toast({
+                                  title: "Invalid File Type",
+                                  description: "Please upload an image file (JPG, PNG, etc.)",
+                                  variant: "destructive",
+                                });
+                                return;
+                              }
+                              
+                              // Upload the image
+                              try {
+                                setFetchingThumbnail(true);
+                                
+                                // Create form data
+                                const formData = new FormData();
+                                formData.append('image', file);
+                                
+                                // Make sure we have a valid directorProfile with ID
+                                if (!typedDirectorProfile || !typedDirectorProfile.id) {
+                                  throw new Error("Director profile not found. Please refresh and try again.");
+                                }
+                                
+                                // Upload the photo
+                                const uploadResponse = await fetch(
+                                  API_ROUTES.DIRECTOR_PORTFOLIO_IMAGE_UPLOAD(typedDirectorProfile.id),
+                                  {
+                                    method: 'POST',
+                                    credentials: 'include',
+                                    body: formData,
+                                  }
+                                );
+                                
+                                if (!uploadResponse.ok) {
+                                  const errorData = await uploadResponse.json();
+                                  throw new Error(errorData.message || "Failed to upload image");
+                                }
+                                
+                                const { imageUrl } = await uploadResponse.json();
+                                
+                                // Update the portfolio item with the new image URL
+                                if (editingPortfolioItem) {
+                                  setEditingPortfolioItem({
+                                    ...editingPortfolioItem,
+                                    imageUrl: imageUrl,
+                                  });
+                                } else {
+                                  setEditingPortfolioItem({
+                                    ...(editingPortfolioItem || { id: 0, title: "" }),
+                                    imageUrl: imageUrl,
+                                  });
+                                }
+                                
+                                // Reset the file input
+                                e.target.value = '';
+                                
+                                toast({
+                                  title: "Image Uploaded",
+                                  description: "Your image has been uploaded successfully.",
+                                });
+                              } catch (error) {
+                                console.error('Error uploading image:', error);
+                                toast({
+                                  title: "Upload Failed",
+                                  description: error instanceof Error ? error.message : "Failed to upload image",
+                                  variant: "destructive",
+                                });
+                              } finally {
+                                setFetchingThumbnail(false);
+                              }
+                            }}
+                          />
+                        </label>
+                      </div>
+                      
                       {editingPortfolioItem?.videoUrl?.includes('vimeo.com') && !fetchingThumbnail && !editingPortfolioItem?.imageUrl && (
                         <p className="text-xs text-muted-foreground mt-1">
                           Click "Get from Vimeo" to automatically fetch the video thumbnail
