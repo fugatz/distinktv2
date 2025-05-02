@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useLocation } from "wouter";
+import { useState, useEffect } from "react";
+import { useLocation, Redirect } from "wouter";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -21,9 +21,29 @@ type LoginFormValues = z.infer<typeof loginSchema>;
 
 export default function Login() {
   const { toast } = useToast();
-  const { login } = useAuth();
+  const { login, user, isLoading: authLoading } = useAuth();
   const [, navigate] = useLocation();
   const [isLoading, setIsLoading] = useState(false);
+  
+  // If already logged in, redirect to appropriate dashboard
+  if (user) {
+    if (user.role === "admin") {
+      return <Redirect to={ROUTES.ADMIN} />;
+    } else if (user.role === "director") {
+      return <Redirect to={ROUTES.DIRECTOR_DASHBOARD} />;
+    } else {
+      return <Redirect to={ROUTES.DASHBOARD} />;
+    }
+  }
+  
+  // If still checking authentication, show a loading state
+  if (authLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="animate-spin h-8 w-8 border-t-2 border-b-2 border-primary rounded-full"></div>
+      </div>
+    );
+  }
 
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
