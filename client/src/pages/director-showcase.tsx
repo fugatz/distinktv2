@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
-import { ExternalLink, Play, ExternalLinkIcon, Instagram, Mail, Phone, MapPin } from 'lucide-react';
+import { ExternalLink, Play, ExternalLinkIcon, Instagram, Mail, Phone, MapPin, FileVideo } from 'lucide-react';
 import PageContainer from '@/components/layout/page-container';
 import { getQueryFn } from '@/lib/queryClient';
 import { PortfolioCategory } from '@shared/schema';
@@ -67,17 +67,40 @@ const isVerticalFormat = (item: PortfolioItem): boolean => {
 const PortfolioItem = ({ item, onClick }: { item: PortfolioItem, onClick?: () => void }) => {
   const isVertical = isVerticalFormat(item);
   
+  // Determine the image source with proper fallback
+  const getThumbnailSource = () => {
+    // First try the thumbnail URL
+    if (item.thumbnailUrl && item.thumbnailUrl.trim() !== '') {
+      return item.thumbnailUrl;
+    }
+    // Then try the image URL
+    if (item.imageUrl && item.imageUrl.trim() !== '') {
+      return item.imageUrl;
+    }
+    // Default to null if no valid images
+    return null;
+  };
+  
+  const thumbnailSource = getThumbnailSource();
+  const hasValidImage = !!thumbnailSource;
+  
   return (
     <div className="group cursor-pointer" onClick={onClick}>
       <div className={`relative overflow-hidden bg-black ${isVertical ? 'aspect-[9/16] md:aspect-[9/16]' : 'aspect-video'}`}>
-        {item.thumbnailUrl || item.imageUrl ? (
+        {hasValidImage ? (
           <img 
-            src={item.thumbnailUrl || item.imageUrl} 
-            alt={item.title} 
+            src={thumbnailSource} 
+            alt={item.title}
             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" 
+            onError={(e) => {
+              console.error("Image failed to load:", thumbnailSource);
+              e.currentTarget.src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='grey' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E";
+            }}
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center bg-gray-900">
+            {/* Placeholder for when no image is available */}
+            <FileVideo className="h-16 w-16 text-gray-700" />
           </div>
         )}
         {item.videoUrl && (
