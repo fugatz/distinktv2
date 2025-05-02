@@ -268,6 +268,7 @@ export const projects = pgTable("projects", {
   deadline: timestamp("deadline"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   status: text("status").$type<ProjectStatus>().notNull().default("draft"),
+  adminFeedback: text("admin_feedback"),
 });
 
 export const insertProjectSchema = createInsertSchema(projects).pick({
@@ -303,6 +304,7 @@ export const insertProjectSchema = createInsertSchema(projects).pick({
   awardDate: true,
   deadline: true,
   status: true,
+  adminFeedback: true,
 });
 
 export type InsertProject = z.infer<typeof insertProjectSchema>;
