@@ -244,7 +244,9 @@ const projectFormSchema = z.object({
   additionalConsiderations: z.string().optional(),
   deadline: z.string().optional(),
   creativeLinksString: z.string().optional(),
-  status: z.string().optional(),
+  status: z.enum(["draft", "pending_review", "matching", "shortlisting", "selection", "completed", "cancelled"], {
+    required_error: "Please select a project status",
+  }).default("draft"),
   
   // Tags
   projectTags: z.array(z.any()).optional(),
@@ -1161,25 +1163,47 @@ const CreateProjectPage: React.FC = () => {
                     Cancel
                   </Button>
                   <div className="flex gap-2">
-                    <Button 
-                      type="button" 
-                      variant="secondary"
-                      onClick={() => {
-                        const testValues = {
-                          title: "Test Project " + Date.now(),
-                          description: "This is a test project for debugging form submission",
-                          brief: "Test brief content",
-                          projectType: PROJECT_TYPES[0] || "Commercial",
-                          status: "draft",
-                          creativeLinks: [],
-                          deliverables: []
-                        };
-                        console.log('Submitting test data:', testValues);
-                        saveProject.mutate(testValues as any);
-                      }}
-                    >
-                      Create Test Project
-                    </Button>
+                    {/* Only show the submit for review button if the project is in draft status */}
+                    {isEditMode && existingProject?.status === 'draft' && (
+                      <Button 
+                        type="button"
+                        variant="secondary"
+                        onClick={() => {
+                          // Submit the current form data with the status set to pending_review
+                          const formData = form.getValues();
+                          saveProject.mutate({
+                            ...formData,
+                            status: 'pending_review'
+                          });
+                        }}
+                      >
+                        Submit for Review
+                      </Button>
+                    )}
+                    
+                    {/* Development testing button - not for production */}
+                    {process.env.NODE_ENV === 'development' && (
+                      <Button 
+                        type="button" 
+                        variant="secondary"
+                        onClick={() => {
+                          const testValues = {
+                            title: "Test Project " + Date.now(),
+                            description: "This is a test project for debugging form submission",
+                            brief: "Test brief content",
+                            projectType: PROJECT_TYPES[0] || "Commercial",
+                            status: "draft",
+                            creativeLinks: [],
+                            deliverables: []
+                          };
+                          console.log('Submitting test data:', testValues);
+                          saveProject.mutate(testValues as any);
+                        }}
+                      >
+                        Create Test Project
+                      </Button>
+                    )}
+                    
                     <Button type="submit" disabled={saveProject.isPending}>
                       {saveProject.isPending ? (
                         <>
