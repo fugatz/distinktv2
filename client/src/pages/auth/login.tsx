@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useLocation, Redirect } from "wouter";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -20,31 +20,11 @@ const loginSchema = z.object({
 type LoginFormValues = z.infer<typeof loginSchema>;
 
 export default function Login() {
+  const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
   const { login, user, isLoading: authLoading } = useAuth();
   const [, navigate] = useLocation();
-  const [isLoading, setIsLoading] = useState(false);
   
-  // If already logged in, redirect to appropriate dashboard
-  if (user) {
-    if (user.role === "admin") {
-      return <Redirect to={ROUTES.ADMIN} />;
-    } else if (user.role === "director") {
-      return <Redirect to={ROUTES.DIRECTOR_DASHBOARD} />;
-    } else {
-      return <Redirect to={ROUTES.DASHBOARD} />;
-    }
-  }
-  
-  // If still checking authentication, show a loading state
-  if (authLoading) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="animate-spin h-8 w-8 border-t-2 border-b-2 border-primary rounded-full"></div>
-      </div>
-    );
-  }
-
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
@@ -61,7 +41,7 @@ export default function Login() {
         title: "Login successful",
         description: "You have been logged in successfully.",
       });
-      navigate(ROUTES.DASHBOARD);
+      // Let useAuth handle the redirect based on user role
     } catch (error) {
       toast({
         title: "Login failed",
@@ -72,7 +52,30 @@ export default function Login() {
       setIsLoading(false);
     }
   };
+  
+  // Loading state while checking authentication
+  if (authLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="animate-spin h-8 w-8 border-t-2 border-b-2 border-primary rounded-full"></div>
+      </div>
+    );
+  }
+  
+  // Redirect if already authenticated
+  if (user) {
+    let redirectPath = ROUTES.DASHBOARD;
+    
+    if (user.role === "admin") {
+      redirectPath = ROUTES.ADMIN;
+    } else if (user.role === "director") {
+      redirectPath = ROUTES.DIRECTOR_DASHBOARD;
+    }
+    
+    return <Redirect to={redirectPath} />;
+  }
 
+  // Show login form if not authenticated
   return (
     <div className="flex items-center justify-center min-h-[calc(100vh-200px)] py-12 px-4 sm:px-6 lg:px-8 bg-gray-50">
       <Card className="w-full max-w-md">
