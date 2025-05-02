@@ -223,6 +223,7 @@ export type PortfolioItem = typeof portfolioItems.$inferSelect;
 // Project status enum
 export const projectStatuses = [
   "draft",
+  "pending_review",
   "matching",
   "shortlisting",
   "selection",

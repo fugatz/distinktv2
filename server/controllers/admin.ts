@@ -2,6 +2,7 @@ import { Request, Response } from "express";
 import { storage } from "../storage";
 import { scrypt, randomBytes, timingSafeEqual } from "crypto";
 import { promisify } from "util";
+import { eq } from "drizzle-orm";
 
 const scryptAsync = promisify(scrypt);
 
@@ -337,6 +338,130 @@ export async function getAllProjects(req: Request, res: Response) {
     res.json(projects);
   } catch (error) {
     console.error("Error getting all projects:", error);
+    res.status(500).json({ message: "Server error" });
+  }
+}
+
+// Get all pending projects (status=pending_review)
+export async function getPendingProjects(req: Request, res: Response) {
+  try {
+    const projects = await storage.getProjectsByStatus("pending_review");
+    
+    // Add client details to each project
+    const projectsWithClientDetails = await Promise.all(projects.map(async (project) => {
+      const client = await storage.getClientProfile(project.clientId);
+      const user = client ? await storage.getUser(client.userId) : null;
+      
+      return {
+        ...project,
+        clientName: user?.name || "Unknown",
+        clientEmail: user?.email || "Unknown",
+        clientCompany: client?.companyName || "Unknown"
+      };
+    }));
+    
+    res.json(projectsWithClientDetails);
+  } catch (error) {
+    console.error("Error getting pending projects:", error);
+    res.status(500).json({ message: "Server error" });
+  }
+}
+
+// Get count of pending projects
+export async function getPendingProjectsCount(req: Request, res: Response) {
+  try {
+    const projects = await storage.getProjectsByStatus("pending_review");
+    res.json({ count: projects.length });
+  } catch (error) {
+    console.error("Error getting pending projects count:", error);
+    res.status(500).json({ message: "Server error" });
+  }
+}
+
+// Approve a pending project (change status to matching)
+export async function approveProject(req: Request, res: Response) {
+  try {
+    const id = parseInt(req.params.id);
+    if (isNaN(id)) {
+      return res.status(400).json({ message: "Invalid project ID" });
+    }
+    
+    const project = await storage.getProject(id);
+    if (!project) {
+      return res.status(404).json({ message: "Project not found" });
+    }
+    
+    if (project.status !== "pending_review") {
+      return res.status(400).json({ message: "Project is not pending review" });
+    }
+    
+    // Update project status to matching
+    const updatedProject = await storage.updateProject(id, { 
+      status: "matching",
+      adminReviewDate: new Date() 
+    });
+    
+    // Record the admin review in the project metrics
+    const projectMetrics = await storage.getProjectMetricsByProjectId(id);
+    if (projectMetrics) {
+      await storage.updateProjectMetrics(projectMetrics.id, { 
+        adminReviewDate: new Date() 
+      });
+    } else {
+      await storage.createProjectMetrics({
+        projectId: id,
+        adminReviewDate: new Date()
+      });
+    }
+    
+    res.json(updatedProject);
+  } catch (error) {
+    console.error("Error approving project:", error);
+    res.status(500).json({ message: "Server error" });
+  }
+}
+
+// Reject a pending project (change status back to draft)
+export async function rejectProject(req: Request, res: Response) {
+  try {
+    const id = parseInt(req.params.id);
+    if (isNaN(id)) {
+      return res.status(400).json({ message: "Invalid project ID" });
+    }
+    
+    const { feedback } = req.body;
+    if (!feedback) {
+      return res.status(400).json({ message: "Feedback is required" });
+    }
+    
+    const project = await storage.getProject(id);
+    if (!project) {
+      return res.status(404).json({ message: "Project not found" });
+    }
+    
+    if (project.status !== "pending_review") {
+      return res.status(400).json({ message: "Project is not pending review" });
+    }
+    
+    // Update project status to draft
+    const updatedProject = await storage.updateProject(id, { 
+      status: "draft",
+      adminFeedback: feedback 
+    });
+    
+    // Get client profile to send notification
+    const clientProfile = await storage.getClientProfile(project.clientId);
+    if (clientProfile) {
+      const user = await storage.getUser(clientProfile.userId);
+      if (user) {
+        // In a real implementation, we would send an email here
+        console.log(`[MOCK] Sending project rejection notification to ${user.email} for project ID ${id}`);
+      }
+    }
+    
+    res.json(updatedProject);
+  } catch (error) {
+    console.error("Error rejecting project:", error);
     res.status(500).json({ message: "Server error" });
   }
 }
