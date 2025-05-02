@@ -178,6 +178,8 @@ export const portfolioCategories = [
   "music_videos",
   "short_films",
   "documentaries",
+  "social",
+  "stills",
   "press",
   "other"
 ] as const;

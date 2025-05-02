@@ -237,6 +237,8 @@ const TABS = {
   MUSIC_VIDEOS: 'music_videos',
   SHORT_FILMS: 'short_films',
   DOCUMENTARIES: 'documentaries',
+  SOCIAL: 'social',
+  STILLS: 'stills',
   BIO: 'bio',
   PRESS: 'press',
   CONTACT: 'contact'
@@ -509,6 +511,8 @@ const DirectorShowcase = () => {
     { id: TABS.MUSIC_VIDEOS, label: 'MUSIC VIDEOS' },
     { id: TABS.SHORT_FILMS, label: 'SHORT FILMS' },
     { id: TABS.DOCUMENTARIES, label: 'DOCUMENTARIES' },
+    { id: TABS.SOCIAL, label: 'SOCIAL' },
+    { id: TABS.STILLS, label: 'STILLS' },
   ].filter(tab => hasPortfolioItems(tab.id));
   
   // Then add the non-portfolio tabs that should always be visible
