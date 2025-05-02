@@ -104,6 +104,7 @@ export interface IStorage {
   // Project methods
   getProject(id: number): Promise<Project | undefined>;
   getAllProjects(): Promise<Project[]>;
+  getProjectsByStatus(status: ProjectStatus): Promise<Project[]>;
   getClientProjects(clientId: number): Promise<Project[]>;
   getDirectorProjects(directorId: number): Promise<Project[]>;
   createProject(project: InsertProject): Promise<Project>;
@@ -158,6 +159,7 @@ export interface IStorage {
   
   // Project Metrics methods
   getProjectMetrics(projectId: number): Promise<ProjectMetrics | undefined>;
+  getProjectMetricsByProjectId(projectId: number): Promise<ProjectMetrics | undefined>;
   createProjectMetrics(metrics: InsertProjectMetrics): Promise<ProjectMetrics>;
   updateProjectMetrics(id: number, metrics: Partial<ProjectMetrics>): Promise<ProjectMetrics>;
   
@@ -762,6 +764,10 @@ class MemStorage implements IStorage {
   
   async getAllProjects(): Promise<Project[]> {
     return this.projectsList;
+  }
+  
+  async getProjectsByStatus(status: ProjectStatus): Promise<Project[]> {
+    return this.projectsList.filter(project => project.status === status);
   }
   
   async getClientProjects(clientId: number): Promise<Project[]> {
@@ -2092,6 +2098,10 @@ export class DBStorage implements IStorage {
       console.log("Error getting project metrics:", error.message);
       return undefined;
     }
+  }
+  
+  async getProjectMetricsByProjectId(projectId: number): Promise<ProjectMetrics | undefined> {
+    return this.getProjectMetrics(projectId);
   }
   
   async createProjectMetrics(metrics: InsertProjectMetrics): Promise<ProjectMetrics> {
