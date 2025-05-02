@@ -271,41 +271,47 @@ export const projects = pgTable("projects", {
   adminFeedback: text("admin_feedback"),
 });
 
-export const insertProjectSchema = createInsertSchema(projects).pick({
-  clientId: true,
-  title: true,
-  description: true,
-  
-  // Main brief fields
-  brief: true,
-  background: true,
-  businessChallenge: true,
-  campaignObjectives: true,
-  targetAudience: true,
-  keyInsights: true,
-  campaignProposition: true,
-  toneAndManner: true,
-  
-  // Technical details
-  creativeLinks: true,
-  deliverables: true,
-  timing: true,
-  budgetMin: true,
-  budgetMax: true,
-  projectType: true,
-  location: true, 
-  buildRequired: true,
-  prelightDays: true,
-  fullProductionBid: true,
-  
-  // Project tracking
-  measurementCriteria: true,
-  additionalConsiderations: true,
-  awardDate: true,
-  deadline: true,
-  status: true,
-  adminFeedback: true,
-});
+export const insertProjectSchema = createInsertSchema(projects)
+  .pick({
+    clientId: true,
+    title: true,
+    description: true,
+    
+    // Main brief fields
+    brief: true,
+    background: true,
+    businessChallenge: true,
+    campaignObjectives: true,
+    targetAudience: true,
+    keyInsights: true,
+    campaignProposition: true,
+    toneAndManner: true,
+    
+    // Technical details
+    creativeLinks: true,
+    deliverables: true,
+    timing: true,
+    budgetMin: true,
+    budgetMax: true,
+    projectType: true,
+    location: true, 
+    buildRequired: true,
+    prelightDays: true,
+    fullProductionBid: true,
+    
+    // Project tracking
+    measurementCriteria: true,
+    additionalConsiderations: true,
+    awardDate: true,
+    deadline: true,
+    status: true,
+    adminFeedback: true,
+  })
+  .extend({
+    // Make deadline accept ISO string format as well
+    deadline: z.string().nullable().optional().or(z.date().nullable().optional()),
+    awardDate: z.string().nullable().optional().or(z.date().nullable().optional()),
+  });
 
 export type InsertProject = z.infer<typeof insertProjectSchema>;
 export type Project = typeof projects.$inferSelect;
