@@ -64,7 +64,7 @@ export default function ClientDashboard() {
   }
 
   return (
-    <PageContainer title="Dashboard">
+    <PageContainer>
       <div className="pb-5 border-b border-gray-200 mb-8 flex justify-between items-center">
         <h1 className="text-3xl font-bold leading-tight text-gray-900">Dashboard</h1>
         <Button onClick={() => navigate("/admin/projects/new")}>
