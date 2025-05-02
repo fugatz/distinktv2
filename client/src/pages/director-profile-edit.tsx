@@ -366,10 +366,25 @@ export default function DirectorProfileEdit() {
       // Ensure tagsData is an array before using map
       const directorTags = Array.isArray(tagsData) ? tagsData as Tag[] : [];
       const selectedTagIds = directorTags.map(tag => tag.id);
-      const available = allTags.filter(tag => !selectedTagIds.includes(tag.id)) as Tag[];
+      
+      // Filter available tags:
+      // 1. Remove tags that are already selected
+      // 2. For directors (non-admins), also remove curator tags
+      const available = allTags.filter(tag => {
+        const isNotSelected = !selectedTagIds.includes(tag.id);
+        
+        // If user is an admin, show all unselected tags
+        if (user?.role === "admin") {
+          return isNotSelected;
+        }
+        
+        // For directors, only show 'self' type tags that aren't already selected
+        return isNotSelected && tag.type === "self";
+      }) as Tag[];
+      
       setAvailableTags(available);
     }
-  }, [allTags, tagsData]);
+  }, [allTags, tagsData, user?.role]);
 
   // Update profile mutation
   const updateProfileMutation = useMutation({
