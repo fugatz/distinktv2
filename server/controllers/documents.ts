@@ -4,7 +4,7 @@ import path from 'path';
 import fs from 'fs';
 import { v4 as uuidv4 } from 'uuid';
 import { storage } from '../storage';
-import { DocumentType, insertProjectDocumentSchema } from '@shared/schema';
+import { DocumentType, documentTypes, insertProjectDocumentSchema } from '@shared/schema';
 
 // Create uploads directory if it doesn't exist
 const uploadsDir = path.join(process.cwd(), 'uploads');
@@ -30,12 +30,24 @@ const fileStorage = multer.diskStorage({
   }
 });
 
-// Define file filter to only allow PDFs
+// Define file filter to allow PDFs, Word docs, PPT, and text files
 const fileFilter = (_req: Request, file: Express.Multer.File, cb: FileFilterCallback) => {
-  if (file.mimetype === 'application/pdf') {
+  const allowedMimeTypes = [
+    'application/pdf',                     // PDF
+    'application/msword',                  // DOC
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document', // DOCX
+    'application/vnd.ms-powerpoint',       // PPT
+    'application/vnd.openxmlformats-officedocument.presentationml.presentation', // PPTX
+    'text/plain',                          // TXT
+    'image/jpeg',                          // JPEG, JPG
+    'image/png',                           // PNG
+    'application/zip'                      // ZIP
+  ];
+  
+  if (allowedMimeTypes.includes(file.mimetype)) {
     cb(null, true);
   } else {
-    cb(new Error('Only PDF files are allowed'));
+    cb(new Error('Only PDF, Word, PowerPoint, text, image, and ZIP files are allowed'));
   }
 };
 
@@ -51,14 +63,43 @@ const upload = multer({
 // Middleware to handle file upload with multer
 export const uploadDocumentMiddleware = upload.single('document');
 
-// Extract text from PDF for AI processing
-// For now, we'll return a simple placeholder until pdf-parse is properly configured
-async function extractTextFromPdf(filePath: string): Promise<string> {
+// Extract text from document for AI processing based on file type
+async function extractTextFromDocument(filePath: string, mimeType: string): Promise<string> {
   try {
-    // We'll implement actual PDF parsing later after fixing pdf-parse dependencies
-    return "Text content will be extracted in production environment";
+    // In a production environment, we would use different libraries for each file type:
+    // - pdf-parse for PDFs
+    // - mammoth for DOCX
+    // - textract for various document types
+    // - simple fs.readFile for TXT files
+    
+    // For now, return a placeholder message with the document type
+    const fileTypeMap: Record<string, string> = {
+      'application/pdf': 'PDF',
+      'application/msword': 'DOC',
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document': 'DOCX',
+      'application/vnd.ms-powerpoint': 'PPT',
+      'application/vnd.openxmlformats-officedocument.presentationml.presentation': 'PPTX',
+      'text/plain': 'TXT',
+      'image/jpeg': 'JPEG/JPG',
+      'image/png': 'PNG',
+      'application/zip': 'ZIP'
+    };
+
+    const fileType = fileTypeMap[mimeType] || 'Unknown';
+    
+    if (mimeType === 'text/plain') {
+      // For text files, we can directly read the content
+      try {
+        return fs.readFileSync(filePath, 'utf8');
+      } catch (err) {
+        console.error('Error reading text file:', err);
+        return `Text extraction will be implemented for ${fileType} files in production`;
+      }
+    }
+    
+    return `Text extraction will be implemented for ${fileType} files in production`;
   } catch (error) {
-    console.error("Failed to extract text from PDF:", error);
+    console.error("Failed to extract text from document:", error);
     return "";
   }
 }
@@ -76,13 +117,19 @@ export const uploadProjectDocument = async (req: Request, res: Response) => {
       return res.status(400).json({ error: 'Missing required fields' });
     }
 
+    // Import document types from the schema
+    const { documentTypes } = await import('@shared/schema');
+    
     // Check if document type is valid
-    if (!Object.values(documentType).includes(documentType)) {
-      return res.status(400).json({ error: 'Invalid document type' });
+    if (!documentTypes.includes(documentType as any)) {
+      return res.status(400).json({ 
+        error: 'Invalid document type', 
+        validTypes: documentTypes 
+      });
     }
 
-    // Extract text content from the PDF for AI processing
-    const textContent = await extractTextFromPdf(req.file.path);
+    // Extract text content from the document for AI processing
+    const textContent = await extractTextFromDocument(req.file.path, req.file.mimetype);
 
     // Create document record in database
     const document = await storage.createProjectDocument({
