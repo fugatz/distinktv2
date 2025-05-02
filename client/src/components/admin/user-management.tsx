@@ -50,7 +50,7 @@ import {
   Archive, ArchiveRestore, Image, Tag as TagIcon
 } from "lucide-react";
 import DirectorPhotoDialog from "./director-photo-dialog";
-import { TagSelector } from "@/components/tags/tag-selector";
+import TagManagement from "./tag-management";
 import { useTags, type Tag } from "@/hooks/use-tags";
 import { 
   Table, 
@@ -85,12 +85,11 @@ export default function UserManagement() {
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [isArchiveDialogOpen, setIsArchiveDialogOpen] = useState(false);
   const [isPhotoDialogOpen, setIsPhotoDialogOpen] = useState(false);
-  const [isTagsDialogOpen, setIsTagsDialogOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [selectedDirectorId, setSelectedDirectorId] = useState<number | null>(null);
   const [selectedDirectorName, setSelectedDirectorName] = useState<string>("");
   const [currentPhotoUrl, setCurrentPhotoUrl] = useState<string | null>(null);
-  const [directorTags, setDirectorTags] = useState<Tag[]>([]);
+  const [showTagManagement, setShowTagManagement] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [roleFilter, setRoleFilter] = useState<string>("all");
   const [verifiedFilter, setVerifiedFilter] = useState<string>("any");
@@ -296,32 +295,7 @@ export default function UserManagement() {
     }
   });
   
-  // Fetch director tags query
-  const {
-    data: directorTagsData,
-    refetch: refetchDirectorTags,
-    isLoading: isLoadingTags,
-    isError: isTagsError
-  } = useQuery<Tag[]>({
-    queryKey: ['/api/directors', selectedDirectorId, 'tags'],
-    queryFn: async () => {
-      if (!selectedDirectorId) return [];
-      const response = await apiRequest('GET', `/api/directors/${selectedDirectorId}/tags`);
-      return response.json();
-    },
-    enabled: false // We'll manually trigger this query
-  });
-  
-  // Update directorTags when data changes
-  useEffect(() => {
-    if (directorTagsData) {
-      if (Array.isArray(directorTagsData)) {
-        setDirectorTags(directorTagsData);
-      } else {
-        setDirectorTags([]);
-      }
-    }
-  }, [directorTagsData]);
+  // We don't need the tag query anymore as the TagManagement component handles this internally
 
   // Handle form submission (edit or create)
   const onEditSubmit = (data: UserFormValues) => {
@@ -405,316 +379,317 @@ export default function UserManagement() {
             Manage users, their roles, and account status.
           </p>
         </div>
-        <Button
-          onClick={() => {
-            resetForm();
-            setSelectedUser(null);
-            setIsEditDialogOpen(true);
-          }}
-        >
-          <UserPlus className="h-4 w-4 mr-2" />
-          Add New User
-        </Button>
+        {!showTagManagement && (
+          <Button
+            onClick={() => {
+              resetForm();
+              setSelectedUser(null);
+              setIsEditDialogOpen(true);
+            }}
+          >
+            <UserPlus className="h-4 w-4 mr-2" />
+            Add New User
+          </Button>
+        )}
       </div>
 
       <Separator />
       
-      {/* Tabs */}
-      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="mb-4">
-          <TabsTrigger value="all">
-            All Users
-            <Badge variant="outline" className="ml-2">{userCounts.all}</Badge>
-          </TabsTrigger>
-          <TabsTrigger value="directors">
-            Directors
-            <Badge variant="outline" className="ml-2">{userCounts.directors}</Badge>
-          </TabsTrigger>
-          <TabsTrigger value="clients">
-            Clients
-            <Badge variant="outline" className="ml-2">{userCounts.clients}</Badge>
-          </TabsTrigger>
-          <TabsTrigger value="admins">
-            Admins
-            <Badge variant="outline" className="ml-2">{userCounts.admins}</Badge>
-          </TabsTrigger>
-          <TabsTrigger value="archived">
-            Archived
-            <Badge variant="outline" className="ml-2">{userCounts.archived}</Badge>
-          </TabsTrigger>
-        </TabsList>
-      
-        {/* Search and Filters */}
-        <div className="flex flex-col md:flex-row gap-4 mb-4">
-          <div className="flex-1 relative">
-            <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-            <Input
-              placeholder="Search users by name or email..."
-              className="pl-8"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-            />
+      {/* User List */}
+      {!showTagManagement && (
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+          <TabsList className="mb-4">
+            <TabsTrigger value="all">
+              All Users
+              <Badge variant="outline" className="ml-2">{userCounts.all}</Badge>
+            </TabsTrigger>
+            <TabsTrigger value="directors">
+              Directors
+              <Badge variant="outline" className="ml-2">{userCounts.directors}</Badge>
+            </TabsTrigger>
+            <TabsTrigger value="clients">
+              Clients
+              <Badge variant="outline" className="ml-2">{userCounts.clients}</Badge>
+            </TabsTrigger>
+            <TabsTrigger value="admins">
+              Admins
+              <Badge variant="outline" className="ml-2">{userCounts.admins}</Badge>
+            </TabsTrigger>
+            <TabsTrigger value="archived">
+              Archived
+              <Badge variant="outline" className="ml-2">{userCounts.archived}</Badge>
+            </TabsTrigger>
+          </TabsList>
+        
+          {/* Search and Filters */}
+          <div className="flex flex-col md:flex-row gap-4 mb-4">
+            <div className="flex-1 relative">
+              <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+              <Input
+                placeholder="Search users by name or email..."
+                className="pl-8"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+              />
+            </div>
+            
+            <div className="flex gap-4">
+              <Select value={roleFilter} onValueChange={setRoleFilter}>
+                <SelectTrigger className="w-40">
+                  <SelectValue placeholder="All Roles" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Roles</SelectItem>
+                  {userRoles.map((role) => (
+                    <SelectItem key={role} value={role}>
+                      {role.charAt(0).toUpperCase() + role.slice(1)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              
+              <Select value={verifiedFilter} onValueChange={setVerifiedFilter}>
+                <SelectTrigger className="w-40">
+                  <SelectValue placeholder="Any Status" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="any">Any Status</SelectItem>
+                  <SelectItem value="verified">Verified</SelectItem>
+                  <SelectItem value="unverified">Unverified</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
           </div>
           
-          <div className="flex gap-4">
-            <Select value={roleFilter} onValueChange={setRoleFilter}>
-              <SelectTrigger className="w-40">
-                <SelectValue placeholder="All Roles" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Roles</SelectItem>
-                {userRoles.map((role) => (
-                  <SelectItem key={role} value={role}>
-                    {role.charAt(0).toUpperCase() + role.slice(1)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            
-            <Select value={verifiedFilter} onValueChange={setVerifiedFilter}>
-              <SelectTrigger className="w-40">
-                <SelectValue placeholder="Any Status" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="any">Any Status</SelectItem>
-                <SelectItem value="verified">Verified</SelectItem>
-                <SelectItem value="unverified">Unverified</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-        </div>
-        
-        {/* Users Table */}
-        <div className="rounded-md border">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead className="w-[300px]">User</TableHead>
-                <TableHead>Role</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Joined</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {filteredUsers.length === 0 ? (
+          {/* Users Table */}
+          <div className="rounded-md border">
+            <Table>
+              <TableHeader>
                 <TableRow>
-                  <TableCell colSpan={5} className="text-center py-8 text-muted-foreground">
-                    {searchQuery || roleFilter || verifiedFilter
-                      ? "No users match your filters"
-                      : "No users found"}
-                  </TableCell>
+                  <TableHead className="w-[300px]">User</TableHead>
+                  <TableHead>Role</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>Joined</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
-              ) : (
-                filteredUsers.map((user: User) => (
-                  <TableRow key={user.id}>
-                    <TableCell>
-                      <div className="flex items-center gap-3">
-                        <Avatar>
-                          <AvatarImage src={user.profileImageUrl || ""} />
-                          <AvatarFallback>
-                            {user.name.substring(0, 2).toUpperCase()}
-                          </AvatarFallback>
-                        </Avatar>
-                        <div>
-                          <div className="font-medium">{user.name}</div>
-                          <div className="text-sm text-muted-foreground">{user.email}</div>
-                        </div>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <Badge 
-                        variant={
-                          user.role === "admin"
-                            ? "destructive"
-                            : user.role === "director"
-                            ? "default"
-                            : "outline"
-                        }
-                      >
-                        {user.role}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex flex-col gap-1">
-                        <div className="flex items-center gap-2">
-                          {user.verified ? (
-                            <>
-                              <CheckCircle className="h-4 w-4 text-green-500" />
-                              <span>Verified</span>
-                            </>
-                          ) : (
-                            <>
-                              <XCircle className="h-4 w-4 text-red-500" />
-                              <span>Unverified</span>
-                            </>
-                          )}
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <Badge 
-                            variant={
-                              user.status === "active" 
-                                ? "default" 
-                                : user.status === "inactive" 
-                                ? "secondary" 
-                                : "destructive"
-                            }
-                            className="text-xs py-0 px-2"
-                          >
-                            {user.status === "active" && (
-                              <>
-                                <span className="mr-1 h-1.5 w-1.5 rounded-full bg-green-500 inline-block"></span>
-                                Active
-                              </>
-                            )}
-                            {user.status === "inactive" && (
-                              <>
-                                <span className="mr-1 h-1.5 w-1.5 rounded-full bg-gray-400 inline-block"></span>
-                                Inactive
-                              </>
-                            )}
-                            {user.status === "suspended" && (
-                              <>
-                                <span className="mr-1 h-1.5 w-1.5 rounded-full bg-red-500 inline-block"></span>
-                                Suspended
-                              </>
-                            )}
-                          </Badge>
-                        </div>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      {user.createdAt 
-                        ? format(new Date(user.createdAt), 'MMM d, yyyy') 
-                        : "Unknown"}
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => setupEditForm(user)}
-                      >
-                        <Edit className="h-4 w-4" />
-                        <span className="sr-only">Edit</span>
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => {
-                          toggleUserVerification.mutate({ 
-                            id: user.id, 
-                            verified: !user.verified
-                          });
-                        }}
-                      >
-                        {user.verified ? (
-                          <Lock className="h-4 w-4" />
-                        ) : (
-                          <Unlock className="h-4 w-4" />
-                        )}
-                        <span className="sr-only">
-                          {user.verified ? "Revoke Verification" : "Verify User"}
-                        </span>
-                      </Button>
-                      
-                      {user.role === "director" && (
-                        <>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => {
-                              // Fetch director profile
-                              const fetchDirectorProfile = async () => {
-                                try {
-                                  const response = await fetch(`/api/users/${user.id}/director-profile`);
-                                  if (!response.ok) throw new Error("Failed to fetch profile");
-                                  
-                                  const profile = await response.json();
-                                  setSelectedDirectorId(profile.id);
-                                  setSelectedDirectorName(user.name);
-                                  setCurrentPhotoUrl(profile.photoUrl);
-                                  setIsPhotoDialogOpen(true);
-                                } catch (error) {
-                                  toast({
-                                    title: "Error",
-                                    description: "Could not load director profile",
-                                    variant: "destructive",
-                                  });
-                                }
-                              };
-                              fetchDirectorProfile();
-                            }}
-                          >
-                            <Image className="h-4 w-4" />
-                            <span className="sr-only">Update Photo</span>
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => {
-                              // Fetch director profile for tag management
-                              const fetchDirectorProfile = async () => {
-                                try {
-                                  const response = await fetch(`/api/users/${user.id}/director-profile`);
-                                  if (!response.ok) throw new Error("Failed to fetch profile");
-                                  
-                                  const profile = await response.json();
-                                  setSelectedDirectorId(profile.id);
-                                  setSelectedDirectorName(user.name);
-                                  
-                                  // Set dialog open and fetch tags
-                                  setIsTagsDialogOpen(true);
-                                  
-                                  // Fetch the director's tags
-                                  refetchDirectorTags();
-                                } catch (error) {
-                                  toast({
-                                    title: "Error",
-                                    description: "Could not load director profile for tag management",
-                                    variant: "destructive",
-                                  });
-                                }
-                              };
-                              fetchDirectorProfile();
-                            }}
-                          >
-                            <TagIcon className="h-4 w-4" />
-                            <span className="sr-only">Manage Tags</span>
-                          </Button>
-                        </>
-                      )}
-                      {user.status === "inactive" ? (
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => {
-                            unarchiveUser.mutate(user.id);
-                          }}
-                        >
-                          <ArchiveRestore className="h-4 w-4" />
-                          <span className="sr-only">Unarchive</span>
-                        </Button>
-                      ) : (
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => {
-                            setSelectedUser(user);
-                            setIsArchiveDialogOpen(true);
-                          }}
-                        >
-                          <Archive className="h-4 w-4" />
-                          <span className="sr-only">Archive</span>
-                        </Button>
-                      )}
+              </TableHeader>
+              <TableBody>
+                {filteredUsers.length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={5} className="text-center py-8 text-muted-foreground">
+                      {searchQuery || roleFilter || verifiedFilter
+                        ? "No users match your filters"
+                        : "No users found"}
                     </TableCell>
                   </TableRow>
-                ))
-              )}
-            </TableBody>
-          </Table>
-        </div>
-      </Tabs>
+                ) : (
+                  filteredUsers.map((user: User) => (
+                    <TableRow key={user.id}>
+                      <TableCell>
+                        <div className="flex items-center gap-3">
+                          <Avatar>
+                            <AvatarImage src={user.profileImageUrl || ""} />
+                            <AvatarFallback>
+                              {user.name.substring(0, 2).toUpperCase()}
+                            </AvatarFallback>
+                          </Avatar>
+                          <div>
+                            <div className="font-medium">{user.name}</div>
+                            <div className="text-sm text-muted-foreground">{user.email}</div>
+                          </div>
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <Badge 
+                          variant={
+                            user.role === "admin"
+                              ? "destructive"
+                              : user.role === "director"
+                              ? "default"
+                              : "outline"
+                          }
+                        >
+                          {user.role}
+                        </Badge>
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex flex-col gap-1">
+                          <div className="flex items-center gap-2">
+                            {user.verified ? (
+                              <>
+                                <CheckCircle className="h-4 w-4 text-green-500" />
+                                <span>Verified</span>
+                              </>
+                            ) : (
+                              <>
+                                <XCircle className="h-4 w-4 text-red-500" />
+                                <span>Unverified</span>
+                              </>
+                            )}
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <Badge 
+                              variant={
+                                user.status === "active" 
+                                  ? "default" 
+                                  : user.status === "inactive" 
+                                  ? "secondary" 
+                                  : "destructive"
+                              }
+                              className="text-xs py-0 px-2"
+                            >
+                              {user.status === "active" && (
+                                <>
+                                  <span className="mr-1 h-1.5 w-1.5 rounded-full bg-green-500 inline-block"></span>
+                                  Active
+                                </>
+                              )}
+                              {user.status === "inactive" && (
+                                <>
+                                  <span className="mr-1 h-1.5 w-1.5 rounded-full bg-gray-400 inline-block"></span>
+                                  Inactive
+                                </>
+                              )}
+                              {user.status === "suspended" && (
+                                <>
+                                  <span className="mr-1 h-1.5 w-1.5 rounded-full bg-red-500 inline-block"></span>
+                                  Suspended
+                                </>
+                              )}
+                            </Badge>
+                          </div>
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        {user.createdAt 
+                          ? format(new Date(user.createdAt), 'MMM d, yyyy') 
+                          : "Unknown"}
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => setupEditForm(user)}
+                        >
+                          <Edit className="h-4 w-4" />
+                          <span className="sr-only">Edit</span>
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => {
+                            toggleUserVerification.mutate({ 
+                              id: user.id, 
+                              verified: !user.verified
+                            });
+                          }}
+                        >
+                          {user.verified ? (
+                            <Lock className="h-4 w-4" />
+                          ) : (
+                            <Unlock className="h-4 w-4" />
+                          )}
+                          <span className="sr-only">
+                            {user.verified ? "Revoke Verification" : "Verify User"}
+                          </span>
+                        </Button>
+                        
+                        {user.role === "director" && (
+                          <>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => {
+                                // Fetch director profile
+                                const fetchDirectorProfile = async () => {
+                                  try {
+                                    const response = await fetch(`/api/users/${user.id}/director-profile`);
+                                    if (!response.ok) throw new Error("Failed to fetch profile");
+                                    
+                                    const profile = await response.json();
+                                    setSelectedDirectorId(profile.id);
+                                    setSelectedDirectorName(user.name);
+                                    setCurrentPhotoUrl(profile.photoUrl);
+                                    setIsPhotoDialogOpen(true);
+                                  } catch (error) {
+                                    toast({
+                                      title: "Error",
+                                      description: "Could not load director profile",
+                                      variant: "destructive",
+                                    });
+                                  }
+                                };
+                                fetchDirectorProfile();
+                              }}
+                            >
+                              <Image className="h-4 w-4" />
+                              <span className="sr-only">Update Photo</span>
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => {
+                                // Fetch director profile for tag management
+                                const fetchDirectorProfile = async () => {
+                                  try {
+                                    const response = await fetch(`/api/users/${user.id}/director-profile`);
+                                    if (!response.ok) throw new Error("Failed to fetch profile");
+                                    
+                                    const profile = await response.json();
+                                    setSelectedDirectorId(profile.id);
+                                    setSelectedDirectorName(user.name);
+                                    
+                                    // Show the tag management section
+                                    setShowTagManagement(true);
+                                  } catch (error) {
+                                    toast({
+                                      title: "Error",
+                                      description: "Could not load director profile for tag management",
+                                      variant: "destructive",
+                                    });
+                                  }
+                                };
+                                fetchDirectorProfile();
+                              }}
+                            >
+                              <TagIcon className="h-4 w-4" />
+                              <span className="sr-only">Manage Tags</span>
+                            </Button>
+                          </>
+                        )}
+                        {user.status === "inactive" ? (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => {
+                              unarchiveUser.mutate(user.id);
+                            }}
+                          >
+                            <ArchiveRestore className="h-4 w-4" />
+                            <span className="sr-only">Unarchive</span>
+                          </Button>
+                        ) : (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => {
+                              setSelectedUser(user);
+                              setIsArchiveDialogOpen(true);
+                            }}
+                          >
+                            <Archive className="h-4 w-4" />
+                            <span className="sr-only">Archive</span>
+                          </Button>
+                        )}
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
+              </TableBody>
+            </Table>
+          </div>
+        </Tabs>
+      )}
       
       {/* Edit User Dialog */}
       <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
@@ -950,79 +925,31 @@ export default function UserManagement() {
         </DialogContent>
       </Dialog>
       
-      {/* Tag Management Dialog */}
-      <Dialog open={isTagsDialogOpen} onOpenChange={setIsTagsDialogOpen}>
-        <DialogContent className="sm:max-w-[600px]">
-          <DialogHeader>
-            <DialogTitle>Manage Director Tags</DialogTitle>
-            <DialogDescription>
-              These tags are used by the AI matching system but are not visible to the director.
-              Add or remove tags to help the AI find the right projects for this director.
-            </DialogDescription>
-          </DialogHeader>
-          
-          <div className="py-4">
-            <div className="mb-4">
-              <h3 className="text-lg font-medium">Director: {selectedDirectorName}</h3>
-              <p className="text-sm text-muted-foreground">
-                Configure how this director will be matched with potential projects
-              </p>
+      {/* Show tag management when a director is selected */}
+      {showTagManagement && selectedDirectorId && (
+        <div className="mt-8 space-y-4">
+          <div className="flex justify-between items-center">
+            <div>
+              <h3 className="text-xl font-bold">Managing Tags for {selectedDirectorName}</h3>
+              <p className="text-sm text-muted-foreground">Configure AI matching tags for this director</p>
             </div>
-            
-            {isLoadingTags ? (
-              <div className="py-8 text-center">
-                <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-gray-800"></div>
-                <p className="mt-2 text-sm text-muted-foreground">Loading tags...</p>
-              </div>
-            ) : isTagsError ? (
-              <div className="py-8 text-center text-red-500">
-                Error loading tags. Please try again.
-              </div>
-            ) : (
-              <div>
-                <TagSelector 
-                  entityId={selectedDirectorId || 0}
-                  entityType="director"
-                  selectedTags={directorTags} 
-                  onTagsChange={(newTags) => {
-                    // Update tags in state
-                    setDirectorTags(newTags);
-                    
-                    // No need to call API here, the TagSelector handles API calls internally
-                  }}
-                  canAddCuratorTags={true} // Admins can add curator tags
-                  allowCustomTags={true}
-                  categories={[
-                    "style", 
-                    "industry", 
-                    "expertise", 
-                    "location", 
-                    "deliverable", 
-                    "budget", 
-                    "experience", 
-                    "awards", 
-                    "union"
-                  ]}
-                />
-              </div>
-            )}
-          </div>
-          
-          <DialogFooter>
             <Button 
-              type="button" 
               onClick={() => {
-                setIsTagsDialogOpen(false);
+                setShowTagManagement(false);
                 setSelectedDirectorId(null);
                 setSelectedDirectorName("");
-                setDirectorTags([]);
               }}
             >
-              Close
+              Back to User List
             </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </div>
+          <Separator />
+          <TagManagement 
+            directorId={selectedDirectorId} 
+            directorName={selectedDirectorName} 
+          />
+        </div>
+      )}
     </div>
   );
 }

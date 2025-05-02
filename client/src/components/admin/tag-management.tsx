@@ -1,649 +1,261 @@
-import { useState } from "react";
-import { useQuery, useMutation } from "@tanstack/react-query";
-import { queryClient, apiRequest } from "@/lib/queryClient";
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
-import {
-  Form,
-  FormControl,
-  FormDescription,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { useState, useEffect } from "react";
+import { useTags, type Tag } from "@/hooks/use-tags";
 import { useToast } from "@/hooks/use-toast";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import * as z from "zod";
-import { Tag } from "@shared/schema";
+import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Search, Plus, Edit, Trash2, Filter } from "lucide-react";
-import { Separator } from "@/components/ui/separator";
-import { 
-  Table, 
-  TableBody, 
-  TableCaption, 
-  TableCell, 
-  TableHead, 
-  TableHeader, 
-  TableRow 
-} from "@/components/ui/table";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { apiRequest } from "@/lib/queryClient";
+import { X } from "lucide-react";
 
-// Tag categories
-const TAG_CATEGORIES = [
-  "style",
-  "industry",
-  "expertise",
-  "location",
-  "deliverable",
-  "budget",
-  "Years of Experience",
-  "Awards",
-  "UNION",
-  "Brand"
-];
+interface TagManagementProps {
+  directorId: number;
+  directorName: string;
+}
 
-// Tag types
-const TAG_TYPES = [
-  "self",
-  "curator"
-];
-
-// Form schema
-const tagFormSchema = z.object({
-  name: z.string().min(2, "Name must be at least 2 characters."),
-  category: z.string().min(1, "Please select a category."),
-  type: z.string().min(1, "Please select a type.")
-});
-
-type TagFormValues = z.infer<typeof tagFormSchema>;
-
-export default function TagManagement() {
+export default function TagManagement({ directorId, directorName }: TagManagementProps) {
   const { toast } = useToast();
-  const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
-  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
-  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
-  const [selectedTag, setSelectedTag] = useState<Tag | null>(null);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [categoryFilter, setCategoryFilter] = useState<string>("all-categories");
-  const [typeFilter, setTypeFilter] = useState<string>("all-types");
-
-  // Fetch tags
+  const [selectedTags, setSelectedTags] = useState<Tag[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [activeCategory, setActiveCategory] = useState("all");
+  
+  // Use the tags hook to get all available tags
   const { 
-    data: tags, 
-    isLoading,
-    isError,
-    error 
-  } = useQuery({
-    queryKey: ['/api/tags'],
-    retry: 1
-  });
+    tags = [],
+    isLoadingTags
+  } = useTags();
 
-  // Form for creating/editing tags
-  const form = useForm<TagFormValues>({
-    resolver: zodResolver(tagFormSchema),
-    defaultValues: {
-      name: "",
-      category: "",
-      type: "self",
-    }
-  });
-
-  // Reset form when dialog closes
-  const resetForm = () => {
-    form.reset({
-      name: "",
-      category: "",
-      type: "self",
-    });
-  };
-
-  // Set form values for editing
-  const setupEditForm = (tag: Tag) => {
-    form.reset({
-      name: tag.name,
-      category: tag.category,
-      type: tag.type,
-    });
-    setSelectedTag(tag);
-    setIsEditDialogOpen(true);
-  };
-
-  // Create tag mutation
-  const createTag = useMutation({
-    mutationFn: (data: TagFormValues) => {
-      return apiRequest('/api/tags', {
-        method: 'POST',
-        data
-      });
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/tags'] });
-      toast({
-        title: "Success",
-        description: "Tag created successfully",
-      });
-      setIsCreateDialogOpen(false);
-      resetForm();
-    },
-    onError: (error: any) => {
-      toast({
-        title: "Error",
-        description: error.message || "Failed to create tag",
-        variant: "destructive",
-      });
-    }
-  });
-
-  // Update tag mutation
-  const updateTag = useMutation({
-    mutationFn: (data: TagFormValues & { id: number }) => {
-      return apiRequest(`/api/tags/${data.id}`, {
-        method: 'PATCH',
-        data: {
-          name: data.name,
-          category: data.category,
-          type: data.type
+  // Fetch director's tags when component mounts
+  useEffect(() => {
+    const fetchDirectorTags = async () => {
+      if (!directorId) return;
+      
+      setIsLoading(true);
+      try {
+        const response = await apiRequest('GET', `/api/directors/${directorId}/tags`);
+        const data = await response.json();
+        if (Array.isArray(data)) {
+          setSelectedTags(data);
         }
-      });
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/tags'] });
-      toast({
-        title: "Success",
-        description: "Tag updated successfully",
-      });
-      setIsEditDialogOpen(false);
-      resetForm();
-      setSelectedTag(null);
-    },
-    onError: (error: any) => {
-      toast({
-        title: "Error",
-        description: error.message || "Failed to update tag",
-        variant: "destructive",
-      });
-    }
-  });
-
-  // Delete tag mutation
-  const deleteTag = useMutation({
-    mutationFn: (id: number) => {
-      return apiRequest(`/api/tags/${id}`, {
-        method: 'DELETE'
-      });
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/tags'] });
-      toast({
-        title: "Success",
-        description: "Tag deleted successfully",
-      });
-      setIsDeleteDialogOpen(false);
-      setSelectedTag(null);
-    },
-    onError: (error: any) => {
-      toast({
-        title: "Error",
-        description: error.message || "Failed to delete tag",
-        variant: "destructive",
-      });
-    }
-  });
-
-  // Handle create form submission
-  const onCreateSubmit = (data: TagFormValues) => {
-    createTag.mutate(data);
-  };
-
-  // Handle edit form submission
-  const onEditSubmit = (data: TagFormValues) => {
-    if (selectedTag) {
-      updateTag.mutate({ ...data, id: selectedTag.id });
-    }
-  };
-
-  // Handle delete confirmation
-  const confirmDelete = () => {
-    if (selectedTag) {
-      deleteTag.mutate(selectedTag.id);
-    }
-  };
-
-  // Filter tags based on search and filters
-  const filteredTags = tags ? tags.filter((tag: Tag) => {
-    const matchesSearch = searchQuery === "" || 
-      tag.name.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesCategory = categoryFilter === "all-categories" || categoryFilter === "" || 
-      tag.category === categoryFilter;
-    const matchesType = typeFilter === "all-types" || typeFilter === "" || 
-      tag.type === typeFilter;
+      } catch (error) {
+        toast({
+          title: "Error",
+          description: "Failed to load director tags",
+          variant: "destructive",
+        });
+      } finally {
+        setIsLoading(false);
+      }
+    };
     
-    return matchesSearch && matchesCategory && matchesType;
-  }) : [];
+    fetchDirectorTags();
+  }, [directorId, toast]);
 
-  if (isLoading) {
-    return <div className="flex justify-center items-center h-64">Loading tags...</div>;
-  }
+  // Add a tag to the director
+  const handleAddTag = async (tag: Tag) => {
+    if (!directorId) return;
+    
+    try {
+      await apiRequest(
+        'POST',
+        `/api/directors/${directorId}/tags`,
+        { tagId: tag.id }
+      );
+      
+      // Update local state
+      setSelectedTags(prev => [...prev, tag]);
+      
+      toast({
+        title: "Success",
+        description: "Tag added successfully",
+      });
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to add tag",
+        variant: "destructive",
+      });
+    }
+  };
 
-  if (isError) {
+  // Remove a tag from the director
+  const handleRemoveTag = async (tagId: number) => {
+    if (!directorId) return;
+    
+    try {
+      await apiRequest(
+        'DELETE',
+        `/api/directors/${directorId}/tags/${tagId}`
+      );
+      
+      // Update local state
+      setSelectedTags(prev => prev.filter(tag => tag.id !== tagId));
+      
+      toast({
+        title: "Success",
+        description: "Tag removed successfully",
+      });
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to remove tag",
+        variant: "destructive",
+      });
+    }
+  };
+
+  // Group tags by category for selected tags
+  const groupTagsByCategory = (tags: Tag[]) => {
+    return tags.reduce((acc, tag) => {
+      if (!acc[tag.category]) {
+        acc[tag.category] = [];
+      }
+      acc[tag.category].push(tag);
+      return acc;
+    }, {} as Record<string, Tag[]>);
+  };
+
+  // Filter available tags (ones not already selected)
+  const getAvailableTags = () => {
+    return tags.filter((tag: Tag) => !selectedTags.some(selected => selected.id === tag.id));
+  };
+
+  // Group available tags by category
+  const groupedAvailableTags = groupTagsByCategory(getAvailableTags());
+
+  // Get unique categories from available tags
+  const categories = Object.keys(groupedAvailableTags);
+
+  // Get selected tags grouped by category
+  const groupedSelectedTags = groupTagsByCategory(selectedTags);
+
+  if (isLoading || isLoadingTags) {
     return (
-      <div className="text-center text-red-500">
-        Error loading tags: {(error as Error).message}
+      <div className="py-8 text-center">
+        <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-gray-800"></div>
+        <p className="mt-2 text-sm text-muted-foreground">Loading tags...</p>
       </div>
     );
   }
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-        <div>
-          <h2 className="text-2xl font-bold">Tag Management</h2>
-          <p className="text-muted-foreground">
-            Create, edit and manage tags used throughout the platform.
-          </p>
-        </div>
-        
-        <Button onClick={() => setIsCreateDialogOpen(true)}>
-          <Plus className="mr-2 h-4 w-4" />
-          Create New Tag
-        </Button>
+      <div className="mb-6">
+        <h2 className="text-2xl font-bold mb-2">Manage Tags for {directorName}</h2>
+        <p className="text-muted-foreground">
+          These tags are used by the AI matching system but are not visible to the director.
+          Add or remove tags to help the AI find the right projects for this director.
+        </p>
       </div>
 
-      <Separator />
-      
-      {/* Search and Filters */}
-      <div className="flex flex-col md:flex-row gap-4">
-        <div className="flex-1 relative">
-          <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-          <Input
-            placeholder="Search tags..."
-            className="pl-8"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-          />
-        </div>
-        
-        <div className="flex gap-4">
-          <Select value={categoryFilter} onValueChange={setCategoryFilter}>
-            <SelectTrigger className="w-40">
-              <SelectValue placeholder="All Categories" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all-categories">All Categories</SelectItem>
-              {TAG_CATEGORIES.map((category) => (
-                <SelectItem key={category} value={category}>
-                  {category}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          
-          <Select value={typeFilter} onValueChange={setTypeFilter}>
-            <SelectTrigger className="w-40">
-              <SelectValue placeholder="All Types" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all-types">All Types</SelectItem>
-              {TAG_TYPES.map((type) => (
-                <SelectItem key={type} value={type}>
-                  {type === 'self' ? 'Self-assigned' : 'Curator'}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-      </div>
-      
-      {/* Tags Table */}
-      <div className="rounded-md border">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead className="w-[200px]">Name</TableHead>
-              <TableHead>Category</TableHead>
-              <TableHead>Type</TableHead>
-              <TableHead>Usage</TableHead>
-              <TableHead className="text-right">Actions</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {filteredTags.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={5} className="text-center py-8 text-muted-foreground">
-                  {searchQuery || (categoryFilter !== "all-categories") || (typeFilter !== "all-types")
-                    ? "No tags match your filters"
-                    : "No tags found"}
-                </TableCell>
-              </TableRow>
-            ) : (
-              filteredTags.map((tag: Tag) => (
-                <TableRow key={tag.id}>
-                  <TableCell className="font-medium">{tag.name}</TableCell>
-                  <TableCell>
-                    <Badge variant="outline" className="capitalize">
-                      {tag.category}
-                    </Badge>
-                  </TableCell>
-                  <TableCell>
-                    <Badge 
-                      variant={tag.type === 'curator' ? 'default' : 'secondary'}
-                    >
-                      {tag.type === 'self' ? 'Self-assigned' : 'Curator'}
-                    </Badge>
-                  </TableCell>
-                  <TableCell>
-                    {/* In a real app, we would show usage count here */}
-                    {Math.floor(Math.random() * 20)}
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => setupEditForm(tag)}
-                    >
-                      <Edit className="h-4 w-4" />
-                      <span className="sr-only">Edit</span>
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => {
-                        setSelectedTag(tag);
-                        setIsDeleteDialogOpen(true);
-                      }}
-                    >
-                      <Trash2 className="h-4 w-4" />
-                      <span className="sr-only">Delete</span>
-                    </Button>
-                  </TableCell>
-                </TableRow>
-              ))
-            )}
-          </TableBody>
-        </Table>
-      </div>
-      
-      {/* Create Tag Dialog */}
-      <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
-        <DialogContent className="sm:max-w-[425px]">
-          <DialogHeader>
-            <DialogTitle>Create New Tag</DialogTitle>
-            <DialogDescription>
-              Add a new tag to the platform. Tags can be associated with directors, projects, and other entities.
-            </DialogDescription>
-          </DialogHeader>
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onCreateSubmit)} className="space-y-4">
-              <FormField
-                control={form.control}
-                name="name"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Name</FormLabel>
-                    <FormControl>
-                      <Input placeholder="Enter tag name" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              
-              <FormField
-                control={form.control}
-                name="category"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Category</FormLabel>
-                    <Select 
-                      onValueChange={field.onChange} 
-                      value={field.value}
-                    >
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select a category" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        {TAG_CATEGORIES.map((category) => (
-                          <SelectItem key={category} value={category}>
-                            {category}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              
-              <FormField
-                control={form.control}
-                name="type"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Type</FormLabel>
-                    <Select
-                      onValueChange={field.onChange}
-                      value={field.value}
-                    >
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select a type" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        <SelectItem value="self">Self-assigned</SelectItem>
-                        <SelectItem value="curator">Curator (verified)</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <FormDescription>
-                      Curator tags can only be assigned by administrators.
-                    </FormDescription>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              
-              <DialogFooter>
-                <Button 
-                  type="button" 
-                  variant="outline" 
-                  onClick={() => {
-                    setIsCreateDialogOpen(false);
-                    resetForm();
-                  }}
-                >
-                  Cancel
-                </Button>
-                <Button 
-                  type="submit" 
-                  disabled={createTag.isPending}
-                >
-                  {createTag.isPending ? "Creating..." : "Create Tag"}
-                </Button>
-              </DialogFooter>
-            </form>
-          </Form>
-        </DialogContent>
-      </Dialog>
-      
-      {/* Edit Tag Dialog */}
-      <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
-        <DialogContent className="sm:max-w-[425px]">
-          <DialogHeader>
-            <DialogTitle>Edit Tag</DialogTitle>
-            <DialogDescription>
-              Update the properties of this tag.
-            </DialogDescription>
-          </DialogHeader>
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onEditSubmit)} className="space-y-4">
-              <FormField
-                control={form.control}
-                name="name"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Name</FormLabel>
-                    <FormControl>
-                      <Input placeholder="Enter tag name" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              
-              <FormField
-                control={form.control}
-                name="category"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Category</FormLabel>
-                    <Select 
-                      onValueChange={field.onChange} 
-                      value={field.value}
-                    >
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select a category" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        {TAG_CATEGORIES.map((category) => (
-                          <SelectItem key={category} value={category}>
-                            {category}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              
-              <FormField
-                control={form.control}
-                name="type"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Type</FormLabel>
-                    <Select
-                      onValueChange={field.onChange}
-                      value={field.value}
-                    >
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select a type" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        <SelectItem value="self">Self-assigned</SelectItem>
-                        <SelectItem value="curator">Curator (verified)</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <FormDescription>
-                      Curator tags can only be assigned by administrators.
-                    </FormDescription>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              
-              <DialogFooter>
-                <Button 
-                  type="button" 
-                  variant="outline" 
-                  onClick={() => {
-                    setIsEditDialogOpen(false);
-                    resetForm();
-                  }}
-                >
-                  Cancel
-                </Button>
-                <Button 
-                  type="submit" 
-                  disabled={updateTag.isPending}
-                >
-                  {updateTag.isPending ? "Updating..." : "Update Tag"}
-                </Button>
-              </DialogFooter>
-            </form>
-          </Form>
-        </DialogContent>
-      </Dialog>
-      
-      {/* Delete Confirmation Dialog */}
-      <Dialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
-        <DialogContent className="sm:max-w-[425px]">
-          <DialogHeader>
-            <DialogTitle>Delete Tag</DialogTitle>
-            <DialogDescription>
-              Are you sure you want to delete this tag? This action cannot be undone.
-            </DialogDescription>
-          </DialogHeader>
-          
-          {selectedTag && (
-            <div className="py-4">
-              <p className="mb-2">You are about to delete:</p>
-              <div className="flex items-center gap-2 p-2 border rounded-md">
-                <Badge 
-                  variant={selectedTag.type === 'curator' ? 'default' : 'secondary'}
-                  className="capitalize"
-                >
-                  {selectedTag.category}
-                </Badge>
-                <span className="font-medium">{selectedTag.name}</span>
-              </div>
+      <div className="grid md:grid-cols-2 gap-6">
+        {/* Selected Tags Section */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Director's Tags</CardTitle>
+            <CardDescription>
+              These tags help clients find your profile and match you with relevant projects.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-6">
+              {Object.keys(groupedSelectedTags).length === 0 ? (
+                <p className="text-sm text-muted-foreground">No tags have been added yet.</p>
+              ) : (
+                Object.entries(groupedSelectedTags).map(([category, tags]) => (
+                  <div key={category} className="space-y-2">
+                    <h3 className="text-sm font-medium capitalize">{category}</h3>
+                    <div className="flex flex-wrap gap-2">
+                      {tags.map((tag) => (
+                        <Badge 
+                          key={tag.id} 
+                          variant={tag.type === 'curator' ? 'default' : 'outline'}
+                          className="flex items-center gap-1"
+                        >
+                          {tag.name}
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="h-4 w-4 p-0 ml-1 hover:bg-transparent"
+                            onClick={() => handleRemoveTag(tag.id)}
+                          >
+                            <X className="h-3 w-3" />
+                            <span className="sr-only">Remove</span>
+                          </Button>
+                        </Badge>
+                      ))}
+                    </div>
+                  </div>
+                ))
+              )}
             </div>
-          )}
-          
-          <DialogFooter>
-            <Button 
-              type="button" 
-              variant="outline" 
-              onClick={() => {
-                setIsDeleteDialogOpen(false);
-                setSelectedTag(null);
-              }}
+          </CardContent>
+        </Card>
+
+        {/* Available Tags Section */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Available Tags</CardTitle>
+            <CardDescription>
+              Add relevant tags to improve matching with potential projects.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Tabs 
+              defaultValue="all" 
+              value={activeCategory}
+              onValueChange={setActiveCategory}
+              className="w-full"
             >
-              Cancel
-            </Button>
-            <Button 
-              type="button" 
-              variant="destructive" 
-              onClick={confirmDelete}
-              disabled={deleteTag.isPending}
-            >
-              {deleteTag.isPending ? "Deleting..." : "Delete Tag"}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+              <TabsList className="mb-4 flex flex-wrap h-auto">
+                <TabsTrigger value="all">All</TabsTrigger>
+                {categories.map(category => (
+                  <TabsTrigger key={category} value={category}>
+                    {category.charAt(0).toUpperCase() + category.slice(1)}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+              
+              <TabsContent value="all" className="space-y-6">
+                {categories.map(category => (
+                  <div key={category} className="space-y-2">
+                    <h3 className="text-sm font-medium capitalize">{category}</h3>
+                    <div className="flex flex-wrap gap-2">
+                      {groupedAvailableTags[category].map(tag => (
+                        <Badge 
+                          key={tag.id} 
+                          variant="outline"
+                          className="cursor-pointer hover:bg-primary hover:text-primary-foreground"
+                          onClick={() => handleAddTag(tag)}
+                        >
+                          {tag.name}
+                        </Badge>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </TabsContent>
+              
+              {categories.map(category => (
+                <TabsContent key={category} value={category} className="space-y-2">
+                  <div className="flex flex-wrap gap-2">
+                    {groupedAvailableTags[category].map(tag => (
+                      <Badge 
+                        key={tag.id} 
+                        variant="outline"
+                        className="cursor-pointer hover:bg-primary hover:text-primary-foreground"
+                        onClick={() => handleAddTag(tag)}
+                      >
+                        {tag.name}
+                      </Badge>
+                    ))}
+                  </div>
+                </TabsContent>
+              ))}
+            </Tabs>
+          </CardContent>
+        </Card>
+      </div>
     </div>
   );
 }
