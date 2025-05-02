@@ -155,13 +155,18 @@ export async function addDirectorTag(req: Request, res: Response) {
     const isAdmin = user && user.role === "admin";
     const isOwner = profile.userId === userId;
     
+    console.log(`User role: ${user?.role}, Tag type: ${tag.type}, isAdmin: ${isAdmin}, isOwner: ${isOwner}`);
+    
     // Admins can add any tag type
     // For non-admins: only profile owners can add self tags
     if (isAdmin) {
+      console.log("Admin is allowed to add any tag type");
       // Allow admin to add any tag
     } else if (tag.type === "curator") {
+      console.log("Non-admin attempting to add curator tag - denied");
       return res.status(403).json({ message: "Only admins can assign curator tags" });
     } else if (!isOwner) {
+      console.log("Non-owner attempting to add self tag - denied");
       return res.status(403).json({ message: "You can only add self tags to your own profile" });
     }
     
