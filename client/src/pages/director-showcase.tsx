@@ -69,6 +69,13 @@ const PortfolioItem = ({ item, onClick }: { item: PortfolioItem, onClick?: () =>
   
   // Determine the image source with proper fallback
   const getThumbnailSource = () => {
+    // Debug the thumbnail and image URLs
+    console.log(`Portfolio item ${item.id} - ${item.title}:`, {
+      thumbnailUrl: item.thumbnailUrl,
+      imageUrl: item.imageUrl,
+      videoUrl: item.videoUrl
+    });
+    
     // First try the thumbnail URL
     if (item.thumbnailUrl && item.thumbnailUrl.trim() !== '') {
       return item.thumbnailUrl;
