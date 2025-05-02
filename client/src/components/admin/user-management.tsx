@@ -42,13 +42,16 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { User, userRoles, userStatuses } from "@shared/schema";
 import { Badge } from "@/components/ui/badge";
+import { Separator } from "@/components/ui/separator";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { 
   Search, Plus, Edit, Trash2, Filter, Lock, Unlock, 
   CheckCircle, XCircle, UserPlus, AlertTriangle, Power, UserCog,
-  Archive, ArchiveRestore, Image
+  Archive, ArchiveRestore, Image, Tag as TagIcon
 } from "lucide-react";
 import DirectorPhotoDialog from "./director-photo-dialog";
-import { Separator } from "@/components/ui/separator";
+import { TagSelector } from "@/components/tags/tag-selector";
+import { useTags, type Tag } from "@/hooks/use-tags";
 import { 
   Table, 
   TableBody, 
@@ -61,7 +64,6 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { format } from "date-fns";
 import { Switch } from "@/components/ui/switch";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 // Form schema for editing user
 const userFormSchema = z.object({
@@ -83,10 +85,12 @@ export default function UserManagement() {
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [isArchiveDialogOpen, setIsArchiveDialogOpen] = useState(false);
   const [isPhotoDialogOpen, setIsPhotoDialogOpen] = useState(false);
+  const [isTagsDialogOpen, setIsTagsDialogOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [selectedDirectorId, setSelectedDirectorId] = useState<number | null>(null);
   const [selectedDirectorName, setSelectedDirectorName] = useState<string>("");
   const [currentPhotoUrl, setCurrentPhotoUrl] = useState<string | null>(null);
+  const [directorTags, setDirectorTags] = useState<Tag[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [roleFilter, setRoleFilter] = useState<string>("all");
   const [verifiedFilter, setVerifiedFilter] = useState<string>("any");
@@ -291,6 +295,33 @@ export default function UserManagement() {
       });
     }
   });
+  
+  // Fetch director tags query
+  const {
+    data: directorTagsData,
+    refetch: refetchDirectorTags,
+    isLoading: isLoadingTags,
+    isError: isTagsError
+  } = useQuery({
+    queryKey: ['/api/directors', selectedDirectorId, 'tags'],
+    queryFn: async () => {
+      if (!selectedDirectorId) return [];
+      const response = await apiRequest('GET', `/api/directors/${selectedDirectorId}/tags`);
+      return response.json();
+    },
+    enabled: false // We'll manually trigger this query
+  });
+  
+  // Update directorTags when data changes
+  useEffect(() => {
+    if (directorTagsData) {
+      if (Array.isArray(directorTagsData)) {
+        setDirectorTags(directorTagsData);
+      } else {
+        setDirectorTags([]);
+      }
+    }
+  }, [directorTagsData]);
 
   // Handle form submission (edit or create)
   const onEditSubmit = (data: UserFormValues) => {
@@ -630,7 +661,12 @@ export default function UserManagement() {
                                   const profile = await response.json();
                                   setSelectedDirectorId(profile.id);
                                   setSelectedDirectorName(user.name);
+                                  
+                                  // Set dialog open and fetch tags
                                   setIsTagsDialogOpen(true);
+                                  
+                                  // Fetch the director's tags
+                                  fetchDirectorTagsQuery.refetch();
                                 } catch (error) {
                                   toast({
                                     title: "Error",
