@@ -1532,6 +1532,10 @@ export class DBStorage implements IStorage {
     return db.select().from(projects);
   }
   
+  async getProjectsByStatus(status: ProjectStatus): Promise<Project[]> {
+    return db.select().from(projects).where(eq(projects.status, status));
+  }
+  
   async getClientProjects(clientId: number): Promise<Project[]> {
     return db.select().from(projects).where(eq(projects.clientId, clientId));
   }
