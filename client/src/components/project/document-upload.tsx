@@ -9,7 +9,6 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { FileText, Loader2, Paperclip, Trash2, Upload, X } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
-import { FormItem, FormLabel, FormDescription } from '@/components/ui/form';
 
 interface DocumentUploadProps {
   projectId: number;
@@ -111,8 +110,10 @@ export function DocumentUpload({ projectId, onUploadComplete }: DocumentUploadPr
   return (
     <div className="space-y-4">
       <form onSubmit={handleSubmit} className="space-y-4">
-        <FormItem>
-          <FormLabel>Document Type</FormLabel>
+        <div className="space-y-2">
+          <label className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
+            Document Type
+          </label>
           <Select
             value={documentType}
             onValueChange={(value) => setDocumentType(value as DocumentType)}
@@ -129,13 +130,15 @@ export function DocumentUpload({ projectId, onUploadComplete }: DocumentUploadPr
               ))}
             </SelectContent>
           </Select>
-          <FormDescription>
+          <p className="text-sm text-muted-foreground">
             Classify your document to help organize project materials
-          </FormDescription>
-        </FormItem>
+          </p>
+        </div>
 
-        <FormItem>
-          <FormLabel>Description (Optional)</FormLabel>
+        <div className="space-y-2">
+          <label className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
+            Description (Optional)
+          </label>
           <Textarea
             placeholder="Add a brief description of this document..."
             value={description}
@@ -143,10 +146,12 @@ export function DocumentUpload({ projectId, onUploadComplete }: DocumentUploadPr
             disabled={isUploading}
             className="resize-none"
           />
-        </FormItem>
+        </div>
 
-        <FormItem>
-          <FormLabel>Upload File</FormLabel>
+        <div className="space-y-2">
+          <label className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
+            Upload File
+          </label>
           <div className="flex items-center gap-4">
             <div className="relative flex-1">
               <Input
@@ -184,10 +189,10 @@ export function DocumentUpload({ projectId, onUploadComplete }: DocumentUploadPr
               )}
             </Button>
           </div>
-          <FormDescription>
+          <p className="text-sm text-muted-foreground">
             Supported formats: PDF, Word, PowerPoint, text files, images, and ZIP archives
-          </FormDescription>
-        </FormItem>
+          </p>
+        </div>
 
         {selectedFile && (
           <div className="bg-muted/30 p-3 rounded-md flex items-center justify-between">
