@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { Button } from "@/components/ui/button";
@@ -99,11 +99,11 @@ export default function UserManagement() {
 
   // Fetch users
   const { 
-    data: users, 
+    data: users = [], // Provide empty array as default value
     isLoading,
     isError,
     error 
-  } = useQuery({
+  } = useQuery<User[]>({
     queryKey: ['/api/admin/users'],
     retry: 1
   });
@@ -302,7 +302,7 @@ export default function UserManagement() {
     refetch: refetchDirectorTags,
     isLoading: isLoadingTags,
     isError: isTagsError
-  } = useQuery({
+  } = useQuery<Tag[]>({
     queryKey: ['/api/directors', selectedDirectorId, 'tags'],
     queryFn: async () => {
       if (!selectedDirectorId) return [];
@@ -364,7 +364,7 @@ export default function UserManagement() {
         return matchesSearch && matchesRole && matchesVerified && matchesTab;
       })
       // Sort users by ID to ensure consistent ordering
-      .sort((a, b) => a.id - b.id);
+      .sort((a: User, b: User) => a.id - b.id);
   };
 
   const filteredUsers = getFilteredUsers();
@@ -666,7 +666,7 @@ export default function UserManagement() {
                                   setIsTagsDialogOpen(true);
                                   
                                   // Fetch the director's tags
-                                  fetchDirectorTagsQuery.refetch();
+                                  refetchDirectorTags();
                                 } catch (error) {
                                   toast({
                                     title: "Error",
@@ -945,6 +945,80 @@ export default function UserManagement() {
               disabled={archiveUser.isPending}
             >
               {archiveUser.isPending ? "Archiving..." : "Archive User"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      
+      {/* Tag Management Dialog */}
+      <Dialog open={isTagsDialogOpen} onOpenChange={setIsTagsDialogOpen}>
+        <DialogContent className="sm:max-w-[600px]">
+          <DialogHeader>
+            <DialogTitle>Manage Director Tags</DialogTitle>
+            <DialogDescription>
+              These tags are used by the AI matching system but are not visible to the director.
+              Add or remove tags to help the AI find the right projects for this director.
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="py-4">
+            <div className="mb-4">
+              <h3 className="text-lg font-medium">Director: {selectedDirectorName}</h3>
+              <p className="text-sm text-muted-foreground">
+                Configure how this director will be matched with potential projects
+              </p>
+            </div>
+            
+            {isLoadingTags ? (
+              <div className="py-8 text-center">
+                <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-gray-800"></div>
+                <p className="mt-2 text-sm text-muted-foreground">Loading tags...</p>
+              </div>
+            ) : isTagsError ? (
+              <div className="py-8 text-center text-red-500">
+                Error loading tags. Please try again.
+              </div>
+            ) : (
+              <div>
+                <TagSelector 
+                  entityId={selectedDirectorId || 0}
+                  entityType="director"
+                  selectedTags={directorTags} 
+                  onTagsChange={(newTags) => {
+                    // Update tags in state
+                    setDirectorTags(newTags);
+                    
+                    // No need to call API here, the TagSelector handles API calls internally
+                  }}
+                  canAddCuratorTags={true} // Admins can add curator tags
+                  allowCustomTags={true}
+                  categories={[
+                    "style", 
+                    "industry", 
+                    "expertise", 
+                    "location", 
+                    "deliverable", 
+                    "budget", 
+                    "experience", 
+                    "awards", 
+                    "union"
+                  ]}
+                />
+              </div>
+            )}
+          </div>
+          
+          <DialogFooter>
+            <Button 
+              type="button" 
+              onClick={() => {
+                setIsTagsDialogOpen(false);
+                setSelectedDirectorId(null);
+                setSelectedDirectorName("");
+                setDirectorTags([]);
+              }}
+            >
+              Close
             </Button>
           </DialogFooter>
         </DialogContent>
