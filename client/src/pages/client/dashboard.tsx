@@ -38,6 +38,12 @@ export default function ClientDashboard() {
       textColor: "text-primary",
     },
     {
+      title: "Pending Review",
+      value: projects.filter((p) => p.status === "pending_review").length,
+      bgColor: "bg-indigo-50",
+      textColor: "text-indigo-500",
+    },
+    {
       title: "Needs Revision",
       value: projects.filter((p) => p.status === "draft" && p.adminFeedback).length,
       bgColor: "bg-amber-50",
@@ -125,13 +131,31 @@ export default function ClientDashboard() {
                 <div key={project.id} className="bg-amber-50 border border-amber-200 rounded-lg p-4 mb-4">
                   <div className="flex flex-col md:flex-row justify-between items-start mb-3">
                     <h3 className="text-lg font-medium text-gray-900">{project.title}</h3>
-                    <div className="mt-2 md:mt-0">
+                    <div className="mt-2 md:mt-0 flex gap-2">
                       <Button 
                         size="sm" 
                         variant="outline" 
                         onClick={() => navigate(`/projects/${project.id}/edit`)}
                       >
+                        <Pencil className="mr-1 h-3.5 w-3.5" />
                         Edit Project
+                      </Button>
+                      <Button 
+                        size="sm"
+                        disabled={resubmitMutation.isPending}
+                        onClick={() => handleResubmit(project.id)}
+                      >
+                        {resubmitMutation.isPending && resubmitMutation.variables === project.id ? (
+                          <div className="flex items-center">
+                            <span className="animate-spin mr-1 h-3.5 w-3.5 border-b-2 border-white rounded-full"></span>
+                            Resubmitting...
+                          </div>
+                        ) : (
+                          <>
+                            <ArrowRight className="mr-1 h-3.5 w-3.5" />
+                            Resubmit
+                          </>
+                        )}
                       </Button>
                     </div>
                   </div>
@@ -144,6 +168,41 @@ export default function ClientDashboard() {
                   </p>
                 </div>
               ))}
+          </div>
+        </>
+      )}
+
+      {/* Pending projects section */}
+      {projects.filter(p => p.status === "pending_review").length > 0 && (
+        <>
+          <h2 className="text-2xl font-semibold mb-4">Projects Awaiting Approval</h2>
+          <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-8">
+            <div className="flex items-start">
+              <div className="flex-shrink-0 pt-0.5">
+                <div className="h-10 w-10 rounded-full bg-blue-100 flex items-center justify-center">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                </div>
+              </div>
+              <div className="ml-3">
+                <h3 className="text-sm font-medium text-blue-800">
+                  You have {projects.filter(p => p.status === "pending_review").length} project{projects.filter(p => p.status === "pending_review").length > 1 ? 's' : ''} awaiting approval
+                </h3>
+                <div className="mt-2 text-sm text-blue-700">
+                  <p>
+                    Your project submission{projects.filter(p => p.status === "pending_review").length > 1 ? 's are' : ' is'} currently being reviewed by our team. Once approved, we'll match you with the perfect directors for your project. This usually takes 1-2 business days.
+                  </p>
+                </div>
+                <div className="mt-2">
+                  {projects.filter(p => p.status === "pending_review").map(project => (
+                    <div key={project.id} className="text-sm font-medium text-blue-700 mb-1">
+                      • {project.title}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
           </div>
         </>
       )}
