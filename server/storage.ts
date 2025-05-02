@@ -1426,14 +1426,24 @@ export class DBStorage implements IStorage {
   }
   
   async addDirectorPortfolioItem(directorId: number, item: InsertPortfolioItem): Promise<PortfolioItem> {
-    const [newItem] = await db.insert(portfolioItems)
-      .values({
-        ...item,
-        directorId
-      })
-      .returning();
-    
-    return newItem;
+    try {
+      // Make sure we don't try to manually set timestamps, let the database handle that
+      const { createdAt, updatedAt, ...cleanedItem } = (item as any);
+      
+      const [newItem] = await db.insert(portfolioItems)
+        .values({
+          ...cleanedItem,
+          directorId,
+          // Category is required, set a default if not provided
+          category: cleanedItem.category || 'commercials'
+        })
+        .returning();
+      
+      return newItem;
+    } catch (error) {
+      console.error("Error adding portfolio item:", error);
+      throw error;
+    }
   }
   
   async removeDirectorPortfolioItem(itemId: number): Promise<void> {
