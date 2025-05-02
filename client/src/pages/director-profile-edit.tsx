@@ -650,9 +650,10 @@ export default function DirectorProfileEdit() {
       
       if (data.success && data.thumbnailUrl) {
         // Update the editing portfolio item with the thumbnail URL
+        // Save to thumbnailUrl field to properly differentiate from manually uploaded images
         setEditingPortfolioItem({
           ...editingPortfolioItem,
-          imageUrl: data.thumbnailUrl,
+          thumbnailUrl: data.thumbnailUrl, // Use thumbnailUrl instead of imageUrl for Vimeo thumbnails
         });
         
         toast({
@@ -1373,11 +1374,15 @@ export default function DirectorProfileEdit() {
                         {portfolioItems.map((item) => (
                           <div key={item.id} className="group relative rounded-md border overflow-hidden">
                             <div className={`${item.videoUrl?.toLowerCase().includes('vertical') || item.title?.toLowerCase().includes('vertical') ? 'aspect-[9/16]' : 'aspect-video'} bg-black relative overflow-hidden`}>
-                              {item.imageUrl ? (
+                              {item.thumbnailUrl || item.imageUrl ? (
                                 <img 
-                                  src={item.imageUrl} 
+                                  src={item.thumbnailUrl || item.imageUrl} 
                                   alt={item.title} 
                                   className="w-full h-full object-cover"
+                                  onError={(e) => {
+                                    console.error("Image failed to load:", item.thumbnailUrl || item.imageUrl);
+                                    e.currentTarget.style.display = 'none';
+                                  }}
                                 />
                               ) : (
                                 <div className="w-full h-full flex items-center justify-center bg-gray-900">
