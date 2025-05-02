@@ -572,22 +572,6 @@ const DirectorShowcase = () => {
             {renderTabContent()}
           </div>
           
-          {/* Specialties/Tags */}
-          <div className="max-w-3xl mx-auto mb-16">
-            {director.tags && director.tags.length > 0 && (
-              <div>
-                <h3 className="text-sm uppercase tracking-wide text-muted-foreground text-center mb-4">Specialties</h3>
-                <div className="flex flex-wrap justify-center gap-2">
-                  {director.tags.map((tag) => (
-                    <Badge key={tag.id} variant="secondary" className="text-xs">
-                      {tag.name}
-                    </Badge>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-          
           {/* Back Link */}
           <div className="text-center">
             <Link href="/">
