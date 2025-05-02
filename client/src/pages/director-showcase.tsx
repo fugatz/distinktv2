@@ -67,6 +67,19 @@ const isVerticalFormat = (item: PortfolioItem): boolean => {
 const PortfolioItem = ({ item, onClick }: { item: PortfolioItem, onClick?: () => void }) => {
   const isVertical = isVerticalFormat(item);
   
+  // Special debug for Le Segarda 2
+  if (item.title?.includes("Le Segarda 2") || item.title?.includes("Segarda")) {
+    console.warn("FOUND LE SEGARDA 2:", {
+      id: item.id,
+      title: item.title,
+      imageUrl: item.imageUrl ? `[${typeof item.imageUrl}] ${item.imageUrl}` : "undefined",
+      thumbnailUrl: item.thumbnailUrl ? `[${typeof item.thumbnailUrl}] ${item.thumbnailUrl}` : "undefined",
+      videoUrl: item.videoUrl ? `[${typeof item.videoUrl}] ${item.videoUrl}` : "undefined",
+      clientName: item.clientName,
+      category: item.category
+    });
+  }
+  
   // Immediately log item info for debugging
   console.log(`ITEM DATA - Portfolio item ${item.id} - ${item.title}:`, {
     thumbnailUrl: item.thumbnailUrl,
@@ -77,6 +90,23 @@ const PortfolioItem = ({ item, onClick }: { item: PortfolioItem, onClick?: () =>
   
   // Determine the image source with proper fallback
   const getThumbnailSource = () => {
+    // Special case for Le Segarda 2 which has known issues
+    if (item.title?.includes("Le Segarda 2") || item.title?.includes("Segarda")) {
+      console.warn(`Applying special fix for Le Segarda 2 (${item.id})`);
+      
+      // Try to find any image URL to use
+      if (item.thumbnailUrl && item.thumbnailUrl.trim() !== '') {
+        return item.thumbnailUrl;
+      }
+      if (item.imageUrl && item.imageUrl.trim() !== '') {
+        return item.imageUrl;
+      }
+      
+      // If no image URL is found at all, handle by providing a hardcoded placeholder
+      // that indicates it's a static item and encourages the user to fix it
+      return "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='1' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='18' height='18' x='3' y='3' rx='2' ry='2' fill='%23333'%3E%3C/rect%3E%3Ctext x='12' y='12' font-family='system-ui' font-size='2' fill='white' text-anchor='middle'%3ELe Segarda 2%3C/text%3E%3C/svg%3E";
+    }
+    
     // First try the thumbnailUrl if it exists and is not empty
     if (item.thumbnailUrl && item.thumbnailUrl.trim() !== '') {
       console.log(`Using thumbnailUrl for item ${item.id}: ${item.thumbnailUrl}`);
@@ -117,6 +147,19 @@ const PortfolioItem = ({ item, onClick }: { item: PortfolioItem, onClick?: () =>
             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" 
             onError={(e) => {
               console.error("Image failed to load:", thumbnailSource);
+              
+              // Special case for Le Segarda 2 with known issues
+              if (item.title?.includes("Le Segarda 2") || item.title?.includes("Segarda")) {
+                console.warn(`Image error: Providing fixed fallback for Le Segarda 2 (${item.id})`);
+                
+                // Use a custom placeholder for Le Segarda 2
+                e.currentTarget.src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25' viewBox='0 0 800 450' fill='none'%3E%3Crect width='800' height='450' fill='%23333'/%3E%3Ctext x='400' y='200' font-family='Arial, sans-serif' font-size='32' font-weight='bold' fill='white' text-anchor='middle'%3ELe Segarda 2%3C/text%3E%3Ctext x='400' y='250' font-family='Arial, sans-serif' font-size='20' fill='white' text-anchor='middle'%3EStatic Image%3C/text%3E%3C/svg%3E";
+                
+                // Set appropriate styling
+                e.currentTarget.classList.add("bg-gray-800");
+                e.currentTarget.classList.remove("object-cover");
+                return;
+              }
               
               // For Vimeo videos, try a different fallback if the primary method fails
               if (item.videoUrl && item.videoUrl.includes('vimeo.com')) {
