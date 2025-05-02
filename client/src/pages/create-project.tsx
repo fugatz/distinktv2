@@ -424,14 +424,10 @@ const CreateProjectPage: React.FC = () => {
         delete projectData.createdAt;
         delete projectData.updatedAt;
         
-        // Keep deadline for updates if it exists
+        // Handle deadline for updates - send as string
         if (data.deadline) {
-          try {
-            projectData.deadline = data.deadline;
-            console.log("Using deadline for update:", projectData.deadline);
-          } catch (e) {
-            console.error('Failed to parse deadline for update:', e);
-          }
+          projectData.deadline = data.deadline; // Send as string
+          console.log("Using deadline for update:", projectData.deadline);
         } else {
           // If deadline is empty or null in the form, set it to null in the database
           projectData.deadline = null;
@@ -439,14 +435,9 @@ const CreateProjectPage: React.FC = () => {
       } 
       // For create operations 
       else if (data.deadline) {
-        try {
-          // The date should already be in ISO format from our enhanced date picker
-          projectData.deadline = data.deadline;
-          console.log("Using deadline from form data:", projectData.deadline);
-        } catch (e) {
-          // If there's an error, don't include the deadline
-          console.error('Failed to parse deadline:', e);
-        }
+        // Pass date as string directly - server will parse it
+        projectData.deadline = data.deadline;
+        console.log("Using deadline from form data:", projectData.deadline);
       }
       
       console.log('Submitting data:', projectData);
@@ -665,10 +656,9 @@ const CreateProjectPage: React.FC = () => {
                                 onChange={(e) => {
                                   const value = e.target.value;
                                   if (value) {
-                                    // Set the time to noon to avoid timezone issues
-                                    const date = new Date(value + 'T12:00:00');
-                                    console.log("Date selected:", date, "ISO:", date.toISOString());
-                                    field.onChange(date.toISOString());
+                                    // For date fields, we'll store as ISO string and handle parsing
+                                    // on the server side. This is more reliable across timezones.
+                                    field.onChange(value);
                                   } else {
                                     field.onChange('');
                                   }
@@ -678,7 +668,7 @@ const CreateProjectPage: React.FC = () => {
                           </FormControl>
                           {field.value && (
                             <div className="text-xs text-muted-foreground mt-1">
-                              Selected: {field.value ? new Date(field.value).toLocaleDateString() : 'No date set'}
+                              Selected: {field.value ? field.value : 'No date set'}
                             </div>
                           )}
                           <FormMessage />
