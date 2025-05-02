@@ -128,11 +128,27 @@ export async function createProject(req: Request, res: Response) {
       return res.status(404).json({ message: "Client profile not found" });
     }
     
-    // Validate project data
-    const projectData = insertProjectSchema.parse({
+    // Get data with client ID
+    const rawData = {
       ...req.body,
       clientId: clientProfile.id,
-    });
+    };
+    
+    // Handle date conversion for deadline if it's a string
+    if (typeof rawData.deadline === 'string' && rawData.deadline) {
+      try {
+        // Create a date object from the string
+        rawData.deadline = new Date(rawData.deadline);
+        console.log("Converted deadline string to Date:", rawData.deadline);
+      } catch (e) {
+        console.error("Failed to parse deadline string:", e);
+        // If conversion fails, set it to null
+        rawData.deadline = null;
+      }
+    }
+    
+    // Validate project data
+    const projectData = insertProjectSchema.parse(rawData);
     
     // Create project
     const project = await storage.createProject(projectData);
