@@ -1,0 +1,53 @@
+Client Section Implementation Priority
+
+FOCUS AREA: 
+This prompt is specifically for building out the CLIENT SECTION functionality. Other mentioned areas (director matching, AI selection, etc.) will be addressed in future development phases.
+
+DEVELOPMENT CONTEXT:
+- Review existing schema and database before beginning
+- Director section is 98% complete already
+- AI selection process is TBD (future development)
+- Client project creation exists but likely needs modifications 
+- Internal messaging system is working but specialized messaging solutions not yet implemented
+- External email is configured for contact form only
+
+CLIENT SECTION WORKFLOW TO IMPLEMENT:
+1. CLIENT ACCESS & AUTHENTICATION:
+   - Client logs into the platform
+
+2. PROJECT CREATION & SUBMISSION:
+   - Client creates new project with:
+     * Project brief/description
+     * Budget parameters
+     * Location requirements
+     * Additional specifications
+   - Client submits project for review
+   - System stores project pending approval
+
+3. ADMIN REVIEW INTERFACE:
+   - Admin capability to review submitted projects
+   - Approval/rejection functionality with feedback option
+   - Status tracking for client visibility
+
+4. DIRECTOR PRESENTATION TO CLIENTS:
+   - Interface for clients to view directors for their projects
+   - Directors should be filtered to show only those who:
+     * Have been matched via AI selection (placeholder for now)
+     * Have been approved by staff (interface connection needed)
+     * Have confirmed interest in pitching (placeholder for now)
+   - Directors organized by project for client viewing
+
+IMPLEMENTATION NOTES:
+- Make minimal necessary adjustments to other system components ONLY if required for client section functionality
+- Create appropriate placeholders/interfaces for future integration with AI selection process
+- Build with flexibility to accommodate future messaging solutions
+- No need to implement system-wide email notifications at this stage
+
+TECHNICAL APPROACH:
+1. Review database schema to understand existing client/project data structure
+2. Extend/modify client project creation as needed
+3. Build admin review interface for project approval
+4. Create director presentation interface for clients with appropriate filtering
+5. Implement any necessary connections to existing director section
+
+NOTE: If changes to other sections are absolutely necessary to make the client section work properly, you may implement those specific changes, but do not build out complete functionality for those areas.
