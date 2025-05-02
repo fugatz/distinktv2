@@ -1717,11 +1717,13 @@ export default function DirectorProfileEdit() {
                             setEditingPortfolioItem({
                               ...editingPortfolioItem,
                               imageUrl: e.target.value,
+                              thumbnailUrl: e.target.value, // Set both for consistency
                             });
                           } else {
                             setEditingPortfolioItem({
                               ...(editingPortfolioItem || { id: 0, title: "" }),
                               imageUrl: e.target.value,
+                              thumbnailUrl: e.target.value, // Set both for consistency
                             });
                           }
                         }}
@@ -1800,15 +1802,19 @@ export default function DirectorProfileEdit() {
                                 const { imageUrl } = await uploadResponse.json();
                                 
                                 // Update the portfolio item with the new image URL
+                                // For manually uploaded images, set both imageUrl and thumbnailUrl
+                                // for better compatibility and failover behavior
                                 if (editingPortfolioItem) {
                                   setEditingPortfolioItem({
                                     ...editingPortfolioItem,
                                     imageUrl: imageUrl,
+                                    thumbnailUrl: imageUrl,  // Set both for consistency
                                   });
                                 } else {
                                   setEditingPortfolioItem({
                                     ...(editingPortfolioItem || { id: 0, title: "" }),
                                     imageUrl: imageUrl,
+                                    thumbnailUrl: imageUrl,  // Set both for consistency
                                   });
                                 }
                                 
