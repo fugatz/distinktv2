@@ -337,6 +337,9 @@ const CreateProjectPage: React.FC = () => {
   // Update form with existing project data when available
   React.useEffect(() => {
     if (isEditMode && existingProject) {
+      // Also set the savedProject state to handle document uploads
+      setSavedProject(existingProject);
+      
       // Convert arrays back to strings for form display
       const creativeLinksString = existingProject.creativeLinks ? 
         existingProject.creativeLinks.join('\n') : '';
@@ -367,7 +370,7 @@ const CreateProjectPage: React.FC = () => {
         projectTags: projectTags,
       });
     }
-  }, [isEditMode, existingProject, form, projectTags]);
+  }, [isEditMode, existingProject, form, projectTags, setSavedProject]);
 
   const saveProject = useMutation({
     mutationFn: async (data: ProjectFormValues) => {
@@ -1214,6 +1217,33 @@ const CreateProjectPage: React.FC = () => {
               </Card>
             </form>
           </Form>
+          
+          {/* Document upload section - only shown when in edit mode or after successful save */}
+          {(isEditMode || savedProject) && (
+            <Card className="mt-8">
+              <CardHeader>
+                <CardTitle>Project Documents</CardTitle>
+                <CardDescription>
+                  Upload documents related to your project such as briefs, decks, mood boards, and references
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                <div className="border-b pb-6">
+                  <h3 className="text-lg font-medium mb-3">Upload New Document</h3>
+                  <DocumentUpload 
+                    projectId={isEditMode && existingProject?.id ? existingProject.id : (savedProject?.id || 0)} 
+                  />
+                </div>
+                
+                <div>
+                  <h3 className="text-lg font-medium mb-3">Project Documents</h3>
+                  <ProjectDocumentList 
+                    projectId={isEditMode && existingProject?.id ? existingProject.id : (savedProject?.id || 0)}
+                  />
+                </div>
+              </CardContent>
+            </Card>
+          )}
         </div>
         
         <div>
