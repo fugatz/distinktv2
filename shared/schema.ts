@@ -232,6 +232,18 @@ export const projectStatuses = [
 ] as const;
 export type ProjectStatus = typeof projectStatuses[number];
 
+// Document types for file uploads
+export const documentTypes = [
+  "brief",
+  "creative_deck",
+  "moodboard",
+  "schedule",
+  "nda",
+  "reference",
+  "other",
+] as const;
+export type DocumentType = typeof documentTypes[number];
+
 // Projects table
 export const projects = pgTable("projects", {
   id: serial("id").primaryKey(),
@@ -317,6 +329,36 @@ export type InsertProject = z.infer<typeof insertProjectSchema>;
 export type Project = typeof projects.$inferSelect;
 
 // Project Tags junction table
+// Project Documents table
+export const projectDocuments = pgTable("project_documents", {
+  id: serial("id").primaryKey(),
+  projectId: integer("project_id").notNull().references(() => projects.id),
+  fileName: text("file_name").notNull(),
+  filePath: text("file_path").notNull(),
+  fileSize: integer("file_size").notNull(),
+  fileType: text("file_type").notNull(),  // MIME type
+  documentType: text("document_type").$type<DocumentType>().notNull(),
+  description: text("description"),
+  uploadedAt: timestamp("uploaded_at").defaultNow().notNull(),
+  uploadedBy: integer("uploaded_by").notNull().references(() => users.id),
+  textContent: text("text_content"),  // Extracted text for AI processing
+});
+
+export const insertProjectDocumentSchema = createInsertSchema(projectDocuments).pick({
+  projectId: true,
+  fileName: true,
+  filePath: true,
+  fileSize: true,
+  fileType: true,
+  documentType: true,
+  description: true,
+  uploadedBy: true,
+  textContent: true,
+});
+
+export type InsertProjectDocument = z.infer<typeof insertProjectDocumentSchema>;
+export type ProjectDocument = typeof projectDocuments.$inferSelect;
+
 export const projectTags = pgTable("project_tags", {
   id: serial("id").primaryKey(),
   projectId: integer("project_id").notNull().references(() => projects.id),
