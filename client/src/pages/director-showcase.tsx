@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'wouter';
 import { useQuery } from '@tanstack/react-query';
 import { Badge } from '@/components/ui/badge';
@@ -166,6 +166,26 @@ const DirectorShowcase = () => {
     queryKey: [`/api/directors/${id}`],
     queryFn: getQueryFn({ on401: 'returnNull' }),
   });
+  
+  // Debug data once loaded
+  useEffect(() => {
+    if (director) {
+      console.log("DIRECTOR SHOWCASE - Director data loaded:", director);
+      console.log("DIRECTOR SHOWCASE - Portfolio items total:", director.portfolio.length);
+      
+      // Log the first few portfolio items to debug thumbnail URLs
+      director.portfolio.slice(0, 3).forEach((item, index) => {
+        console.log(`DIRECTOR SHOWCASE - Portfolio item ${index}:`, {
+          id: item.id,
+          title: item.title,
+          category: item.category,
+          imageUrl: item.imageUrl,
+          thumbnailUrl: item.thumbnailUrl,
+          videoUrl: item.videoUrl
+        });
+      });
+    }
+  }, [director]);
 
   if (isLoading) {
     return (
