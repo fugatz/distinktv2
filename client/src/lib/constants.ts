@@ -28,6 +28,7 @@ export const ROUTES = {
   ADMIN_USERS: '/admin/users',
   ADMIN_TAGS: '/admin/tags',
   ADMIN_PROJECTS: '/admin/projects',
+  ADMIN_PROJECTS_PENDING: '/admin/projects/pending',
   ADMIN_SETTINGS: '/admin/settings',
   ADMIN_MESSAGES: '/admin/messages',
   ADMIN_DIRECTOR_AGREEMENTS: '/admin/director-agreements',

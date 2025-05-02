@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 
 export default function AdminPendingProjects() {
   // Query to fetch pending projects count
-  const { data: countData, isLoading: isCountLoading } = useQuery({
+  const { data: countData, isLoading: isCountLoading } = useQuery<{ count: number }>({
     queryKey: [ADMIN_API_ROUTES.PENDING_PROJECTS_COUNT],
   });
 

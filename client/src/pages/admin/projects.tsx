@@ -33,6 +33,7 @@ import {
   Trash2,
   Loader2,
   ArrowUpDown,
+  ClipboardList,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
@@ -45,6 +46,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { apiRequest, queryClient } from "@/lib/queryClient";
+import { ROUTES, ADMIN_API_ROUTES } from "@/lib/constants";
 
 // Gets status badge variant based on project status
 const getStatusBadge = (status: string): "default" | "destructive" | "secondary" | "outline" | "blue" | "amber" | "emerald" | "indigo" | "gray" | "red" | null | undefined => {
@@ -90,10 +92,16 @@ export default function AdminProjects() {
     queryKey: ["/api/admin/projects"],
     staleTime: 1000 * 60 * 5, // 5 minutes
   });
+  
+  // Fetch pending projects count
+  const { data: pendingCountData } = useQuery<{ count: number }>({
+    queryKey: [ADMIN_API_ROUTES.PENDING_PROJECTS_COUNT],
+    staleTime: 1000 * 60 * 5, // 5 minutes
+  });
 
   // Filter projects based on search query and status filter
   const filteredProjects = React.useMemo(() => {
-    if (!projects) return [];
+    if (!projects || !Array.isArray(projects)) return [];
     
     return projects.filter((project: any) => {
       const matchesSearch = searchQuery === "" || 
@@ -195,13 +203,28 @@ export default function AdminProjects() {
               Manage all projects on the platform
             </p>
           </div>
-          <Button 
-            className="w-full md:w-auto"
-            onClick={navigateToAdd}
-          >
-            <Plus className="mr-2 h-4 w-4" />
-            Add Project
-          </Button>
+          <div className="flex gap-3">
+            <Button 
+              variant="outline"
+              className="w-full md:w-auto"
+              onClick={() => window.location.href = ROUTES.ADMIN_PROJECTS_PENDING}
+            >
+              <ClipboardList className="mr-2 h-4 w-4" />
+              Pending Review
+              {pendingCountData?.count > 0 && (
+                <Badge variant="secondary" className="ml-2">
+                  {pendingCountData.count}
+                </Badge>
+              )}
+            </Button>
+            <Button 
+              className="w-full md:w-auto"
+              onClick={navigateToAdd}
+            >
+              <Plus className="mr-2 h-4 w-4" />
+              Add Project
+            </Button>
+          </div>
         </div>
 
         <Card>
