@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { API_ROUTES } from "@/lib/constants";
+import { API_ROUTES, API_BASE_URL, ADMIN_API_ROUTES } from "@/lib/constants";
 import { useLocation } from "wouter";
 import { Loader2, Check, X, ArrowRight, Calendar, DollarSign, MapPin, Tag } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -28,9 +28,7 @@ export function ProjectReviewCard({ project, onRefresh }: ProjectReviewCardProps
   // Mutation for approving a project
   const approveProject = useMutation({
     mutationFn: async () => {
-      return await apiRequest("PUT", API_ROUTES.PROJECT(project.id.toString()), {
-        status: "matching"
-      });
+      return await apiRequest("POST", `${API_BASE_URL}/admin/projects/${project.id}/approve`);
     },
     onSuccess: () => {
       toast({
@@ -52,9 +50,8 @@ export function ProjectReviewCard({ project, onRefresh }: ProjectReviewCardProps
   // Mutation for rejecting a project
   const rejectProject = useMutation({
     mutationFn: async () => {
-      return await apiRequest("PUT", API_ROUTES.PROJECT(project.id.toString()), {
-        status: "draft",
-        adminFeedback: rejectionReason
+      return await apiRequest("POST", `${API_BASE_URL}/admin/projects/${project.id}/reject`, {
+        feedback: rejectionReason
       });
     },
     onSuccess: () => {
@@ -217,15 +214,10 @@ export function ProjectReviewCard({ project, onRefresh }: ProjectReviewCardProps
 export function PendingProjectsReview() {
   const { toast } = useToast();
   
-  // Query to fetch all projects
-  const { data: projects = [], isLoading, refetch } = useQuery<Project[]>({
-    queryKey: [API_ROUTES.ADMIN_PROJECTS],
+  // Query to fetch pending projects
+  const { data: pendingReviewProjects = [], isLoading, refetch } = useQuery<Project[]>({
+    queryKey: [ADMIN_API_ROUTES.PENDING_PROJECTS],
   });
-  
-  // Filter projects pending review
-  const pendingReviewProjects = projects.filter(
-    (project) => project.status === "pending_review"
-  );
   
   return (
     <div>
