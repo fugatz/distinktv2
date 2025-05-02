@@ -205,14 +205,7 @@ export default function DirectorProfile() {
         )}
 
         <div className="px-4 py-5 sm:px-6">
-          <div className="flex flex-wrap gap-2 mb-4">
-            {director.tags.map((tag) => (
-              <Badge key={tag.id} variant="gray" size="lg">
-                {tag.name}
-              </Badge>
-            ))}
-          </div>
-          <div className="mt-4 space-y-4">
+          <div className="space-y-4">
             <p className="text-gray-700 whitespace-pre-line">{director.bio}</p>
             <div className="flex flex-wrap items-center gap-4">
               {director.website && (
