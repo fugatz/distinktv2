@@ -24,7 +24,8 @@ import {
   teamMembers, type TeamMember, type InsertTeamMember,
   reelFeedback, type ReelFeedback, type InsertReelFeedback,
   treatmentFeedback, type TreatmentFeedback, type InsertTreatmentFeedback,
-  portfolioItems, type PortfolioItem, type InsertPortfolioItem
+  portfolioItems, type PortfolioItem, type InsertPortfolioItem,
+  projectDocuments, type ProjectDocument, type InsertProjectDocument
 } from "@shared/schema";
 
 // Extend this interface as needed
@@ -198,6 +199,13 @@ export interface IStorage {
     shortlists: ShortlistItem[];
     treatments: Treatment[];
   }[]>;
+  
+  // Project Documents methods
+  getProjectDocuments(projectId: number): Promise<ProjectDocument[]>;
+  getProjectDocument(id: number): Promise<ProjectDocument | undefined>;
+  createProjectDocument(document: InsertProjectDocument): Promise<ProjectDocument>;
+  updateProjectDocument(id: number, document: Partial<ProjectDocument>): Promise<ProjectDocument>;
+  deleteProjectDocument(id: number): Promise<void>;
 }
 
 // Additional interfaces for complex types
@@ -2390,6 +2398,54 @@ export class DBStorage implements IStorage {
       careerFocus,
       openEndedResponses
     };
+  }
+  
+  // Project Document methods
+  async getProjectDocuments(projectId: number): Promise<ProjectDocument[]> {
+    const documents = await db
+      .select()
+      .from(projectDocuments)
+      .where(eq(projectDocuments.projectId, projectId));
+    
+    return documents;
+  }
+  
+  async getProjectDocument(id: number): Promise<ProjectDocument | undefined> {
+    const [document] = await db
+      .select()
+      .from(projectDocuments)
+      .where(eq(projectDocuments.id, id));
+    
+    return document;
+  }
+  
+  async createProjectDocument(document: InsertProjectDocument): Promise<ProjectDocument> {
+    const [createdDocument] = await db
+      .insert(projectDocuments)
+      .values(document)
+      .returning();
+    
+    return createdDocument;
+  }
+  
+  async updateProjectDocument(id: number, document: Partial<ProjectDocument>): Promise<ProjectDocument> {
+    const [updatedDocument] = await db
+      .update(projectDocuments)
+      .set(document)
+      .where(eq(projectDocuments.id, id))
+      .returning();
+    
+    if (!updatedDocument) {
+      throw new Error(`Document with id ${id} not found`);
+    }
+    
+    return updatedDocument;
+  }
+  
+  async deleteProjectDocument(id: number): Promise<void> {
+    await db
+      .delete(projectDocuments)
+      .where(eq(projectDocuments.id, id));
   }
 }
 

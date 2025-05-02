@@ -17,6 +17,7 @@ import * as questionnaireController from "./controllers/questionnaire";
 import * as teamController from "./controllers/team";
 import * as clientProfilesController from "./controllers/client-profiles";
 import * as vimeoController from "./controllers/vimeo-controller";
+import * as documentsController from "./controllers/documents";
 import { handleFileUpload, getFile } from "./controllers/upload";
 import { photoUpload, portfolioImageUpload } from "./services/uploads";
 import treatmentsRoutes from "./routes/treatments";
@@ -171,6 +172,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/projects/:id/shortlist", authController.requireAuth, projectsController.addToShortlist);
   app.delete("/api/projects/:id/shortlist/:directorId", authController.requireAuth, projectsController.removeFromShortlist);
   app.put("/api/projects/:id/shortlist/:directorId/select", authController.requireAuth, projectsController.selectDirector);
+  
+  // Project document routes
+  app.post("/api/projects/:projectId/documents", authController.requireAuth, documentsController.uploadDocumentMiddleware, documentsController.uploadProjectDocument);
+  app.get("/api/projects/:projectId/documents", authController.requireAuth, documentsController.getProjectDocuments);
+  app.get("/api/documents/:id", authController.requireAuth, documentsController.getProjectDocument);
+  app.delete("/api/documents/:id", authController.requireAuth, documentsController.deleteProjectDocument);
 
   // Tag routes
   app.get("/api/tags", tagsController.getAllTags);
