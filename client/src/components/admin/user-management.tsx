@@ -587,35 +587,65 @@ export default function UserManagement() {
                       </Button>
                       
                       {user.role === "director" && (
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => {
-                            // Fetch director profile
-                            const fetchDirectorProfile = async () => {
-                              try {
-                                const response = await fetch(`/api/users/${user.id}/director-profile`);
-                                if (!response.ok) throw new Error("Failed to fetch profile");
-                                
-                                const profile = await response.json();
-                                setSelectedDirectorId(profile.id);
-                                setSelectedDirectorName(user.name);
-                                setCurrentPhotoUrl(profile.photoUrl);
-                                setIsPhotoDialogOpen(true);
-                              } catch (error) {
-                                toast({
-                                  title: "Error",
-                                  description: "Could not load director profile",
-                                  variant: "destructive",
-                                });
-                              }
-                            };
-                            fetchDirectorProfile();
-                          }}
-                        >
-                          <Image className="h-4 w-4" />
-                          <span className="sr-only">Update Photo</span>
-                        </Button>
+                        <>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => {
+                              // Fetch director profile
+                              const fetchDirectorProfile = async () => {
+                                try {
+                                  const response = await fetch(`/api/users/${user.id}/director-profile`);
+                                  if (!response.ok) throw new Error("Failed to fetch profile");
+                                  
+                                  const profile = await response.json();
+                                  setSelectedDirectorId(profile.id);
+                                  setSelectedDirectorName(user.name);
+                                  setCurrentPhotoUrl(profile.photoUrl);
+                                  setIsPhotoDialogOpen(true);
+                                } catch (error) {
+                                  toast({
+                                    title: "Error",
+                                    description: "Could not load director profile",
+                                    variant: "destructive",
+                                  });
+                                }
+                              };
+                              fetchDirectorProfile();
+                            }}
+                          >
+                            <Image className="h-4 w-4" />
+                            <span className="sr-only">Update Photo</span>
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => {
+                              // Fetch director profile for tag management
+                              const fetchDirectorProfile = async () => {
+                                try {
+                                  const response = await fetch(`/api/users/${user.id}/director-profile`);
+                                  if (!response.ok) throw new Error("Failed to fetch profile");
+                                  
+                                  const profile = await response.json();
+                                  setSelectedDirectorId(profile.id);
+                                  setSelectedDirectorName(user.name);
+                                  setIsTagsDialogOpen(true);
+                                } catch (error) {
+                                  toast({
+                                    title: "Error",
+                                    description: "Could not load director profile for tag management",
+                                    variant: "destructive",
+                                  });
+                                }
+                              };
+                              fetchDirectorProfile();
+                            }}
+                          >
+                            <TagIcon className="h-4 w-4" />
+                            <span className="sr-only">Manage Tags</span>
+                          </Button>
+                        </>
                       )}
                       {user.status === "inactive" ? (
                         <Button
