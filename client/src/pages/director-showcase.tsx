@@ -67,24 +67,40 @@ const isVerticalFormat = (item: PortfolioItem): boolean => {
 const PortfolioItem = ({ item, onClick }: { item: PortfolioItem, onClick?: () => void }) => {
   const isVertical = isVerticalFormat(item);
   
+  // Immediately log item info for debugging
+  console.log(`ITEM DATA - Portfolio item ${item.id} - ${item.title}:`, {
+    thumbnailUrl: item.thumbnailUrl,
+    imageUrl: item.imageUrl,
+    videoUrl: item.videoUrl,
+    category: item.category
+  });
+  
   // Determine the image source with proper fallback
   const getThumbnailSource = () => {
-    // Debug the thumbnail and image URLs
-    console.log(`Portfolio item ${item.id} - ${item.title}:`, {
-      thumbnailUrl: item.thumbnailUrl,
-      imageUrl: item.imageUrl,
-      videoUrl: item.videoUrl
-    });
-    
-    // First try the thumbnail URL
+    // First try the thumbnailUrl if it exists and is not empty
     if (item.thumbnailUrl && item.thumbnailUrl.trim() !== '') {
+      console.log(`Using thumbnailUrl for item ${item.id}: ${item.thumbnailUrl}`);
       return item.thumbnailUrl;
     }
-    // Then try the image URL
+    
+    // Then try the imageUrl if it exists and is not empty
     if (item.imageUrl && item.imageUrl.trim() !== '') {
+      console.log(`Using imageUrl for item ${item.id}: ${item.imageUrl}`);
       return item.imageUrl;
     }
-    // Default to null if no valid images
+    
+    // For Vimeo URLs, try a fallback to vumbnail.com if no thumbnails are available
+    if (item.videoUrl && item.videoUrl.includes('vimeo.com')) {
+      const vimeoId = item.videoUrl.split('/').pop();
+      if (vimeoId) {
+        const fallbackUrl = `https://vumbnail.com/${vimeoId}.jpg`;
+        console.log(`Using vumbnail fallback for item ${item.id}: ${fallbackUrl}`);
+        return fallbackUrl;
+      }
+    }
+    
+    // Default to null if no valid images are found
+    console.log(`No valid image source found for item ${item.id}`);
     return null;
   };
   
@@ -101,13 +117,46 @@ const PortfolioItem = ({ item, onClick }: { item: PortfolioItem, onClick?: () =>
             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" 
             onError={(e) => {
               console.error("Image failed to load:", thumbnailSource);
-              e.currentTarget.src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='grey' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E";
+              
+              // For Vimeo videos, try a different fallback if the primary method fails
+              if (item.videoUrl && item.videoUrl.includes('vimeo.com')) {
+                const vimeoId = item.videoUrl.split('/').pop();
+                if (vimeoId) {
+                  // Try alternative source if first one fails
+                  const alternativeUrl = `https://vumbnail.com/${vimeoId}_large.jpg`;
+                  console.log(`Trying alternative vumbnail URL: ${alternativeUrl}`);
+                  
+                  // Only set if it's different from the current source
+                  if (e.currentTarget.src !== alternativeUrl) {
+                    e.currentTarget.src = alternativeUrl;
+                    return; // Exit early, let the new source load
+                  }
+                }
+              }
+              
+              // If we get here, all fallbacks have failed
+              // Set default placeholder SVG
+              e.currentTarget.src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 24 24' fill='none' stroke='grey' stroke-width='1' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='18' height='18' x='3' y='3' rx='2' ry='2'%3E%3C/rect%3E%3Ccircle cx='9' cy='9' r='2'%3E%3C/circle%3E%3Cpath d='m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21'%3E%3C/path%3E%3C/svg%3E";
+              
+              // Also update styling to make the placeholder more obvious
+              e.currentTarget.classList.add("p-8", "bg-gray-800");
+              e.currentTarget.classList.remove("object-cover");
             }}
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center bg-gray-900">
-            {/* Placeholder for when no image is available */}
-            <FileVideo className="h-16 w-16 text-gray-700" />
+            {/* Placeholder when no image/thumbnail URL is available */}
+            {item.videoUrl ? (
+              <div className="flex flex-col items-center justify-center text-gray-600">
+                <FileVideo className="h-16 w-16 mb-2" />
+                <span className="text-xs">Video thumbnail unavailable</span>
+              </div>
+            ) : (
+              <div className="flex flex-col items-center justify-center text-gray-600">
+                <FileVideo className="h-16 w-16 mb-2" />
+                <span className="text-xs">No media available</span>
+              </div>
+            )}
           </div>
         )}
         {item.videoUrl && (
