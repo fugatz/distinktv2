@@ -12,6 +12,7 @@ import {
   FileText,
   MessageSquare,
   CheckCircle,
+  Inbox,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth";
@@ -46,6 +47,11 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
       title: "Projects",
       href: "/admin/projects",
       icon: <FileText className="h-5 w-5" />,
+    },
+    {
+      title: "Project Reviews",
+      href: "/admin/projects/review",
+      icon: <Inbox className="h-5 w-5" />,
     },
     {
       title: "Director Agreements",

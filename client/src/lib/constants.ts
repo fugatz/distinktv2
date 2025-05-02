@@ -140,6 +140,7 @@ export const PROJECT_TYPES = [
 
 export const PROJECT_STATUS_LABELS = {
   draft: "Draft",
+  pending_review: "Pending Review",
   matching: "Director Matching",
   shortlisting: "Shortlisting",
   selection: "Director Selection",
@@ -149,9 +150,15 @@ export const PROJECT_STATUS_LABELS = {
 
 export const PROJECT_STATUS_COLORS = {
   draft: "gray",
+  pending_review: "orange",
   matching: "amber",
   shortlisting: "indigo",
   selection: "blue",
   completed: "emerald",
   cancelled: "red",
+};
+
+export const ADMIN_API_ROUTES = {
+  PENDING_PROJECTS_COUNT: `${API_BASE_URL}/admin/projects/pending/count`,
+  PENDING_PROJECTS: `${API_BASE_URL}/admin/projects/pending`,
 };
