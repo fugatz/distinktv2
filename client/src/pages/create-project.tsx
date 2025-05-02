@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useLocation, useParams } from 'wouter';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -15,10 +15,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Textarea } from '@/components/ui/textarea';
 import { Separator } from '@/components/ui/separator';
 import { Checkbox } from '@/components/ui/checkbox';
-import { insertProjectSchema } from '@shared/schema';
-import { Loader2 } from 'lucide-react';
+import { insertProjectSchema, ProjectDocument } from '@shared/schema';
+import { Loader2, FileText, Upload } from 'lucide-react';
 import { TagSelector } from '@/components/tags/tag-selector';
 import { useTags, type Tag } from '@/hooks/use-tags';
+import { DocumentUpload, ProjectDocumentList } from '@/components/project/document-upload';
 
 interface TagSelectorUIProps {
   projectTags: Tag[];
@@ -263,6 +264,7 @@ const CreateProjectPage: React.FC = () => {
   
   // State for managing project tags
   const [projectTags, setProjectTags] = useState<Tag[]>([]);
+  const [savedProject, setSavedProject] = useState<any>(null);
   
   // Get all available tags
   const { tags: allTags = [], isLoadingTags, tagsError } = useTags();
@@ -484,6 +486,9 @@ const CreateProjectPage: React.FC = () => {
       }
     },
     onSuccess: (data) => {
+      // Set the saved project in state so we can use it for document uploads
+      setSavedProject(data);
+      
       toast({
         title: isEditMode ? 'Project Updated' : 'Project Created',
         description: isEditMode 
