@@ -1566,6 +1566,8 @@ export default function DirectorProfileEdit() {
                           <SelectItem value="music_videos">Music Videos</SelectItem>
                           <SelectItem value="short_films">Short Films</SelectItem>
                           <SelectItem value="documentaries">Documentaries</SelectItem>
+                          <SelectItem value="social">Social</SelectItem>
+                          <SelectItem value="stills">Stills</SelectItem>
                           <SelectItem value="press">Press</SelectItem>
                           <SelectItem value="other">Other</SelectItem>
                         </SelectContent>
