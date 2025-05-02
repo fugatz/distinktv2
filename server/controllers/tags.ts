@@ -150,14 +150,18 @@ export async function addDirectorTag(req: Request, res: Response) {
       return res.status(404).json({ message: "Tag not found" });
     }
     
-    // For curator tags, the user must be an admin
-    // For self tags, the profile must belong to the user
-    if (tag.type === "curator") {
-      const user = await storage.getUser(userId);
-      if (!user || user.role !== "admin") {
-        return res.status(403).json({ message: "Only admins can assign curator tags" });
-      }
-    } else if (profile.userId !== userId) {
+    // Check if user is admin or the owner of the profile
+    const user = await storage.getUser(userId);
+    const isAdmin = user && user.role === "admin";
+    const isOwner = profile.userId === userId;
+    
+    // Admins can add any tag type
+    // For non-admins: only profile owners can add self tags
+    if (isAdmin) {
+      // Allow admin to add any tag
+    } else if (tag.type === "curator") {
+      return res.status(403).json({ message: "Only admins can assign curator tags" });
+    } else if (!isOwner) {
       return res.status(403).json({ message: "You can only add self tags to your own profile" });
     }
     
@@ -194,14 +198,18 @@ export async function removeDirectorTag(req: Request, res: Response) {
       return res.status(404).json({ message: "Tag not found" });
     }
     
-    // For curator tags, the user must be an admin
-    // For self tags, the profile must belong to the user
-    if (tag.type === "curator") {
-      const user = await storage.getUser(userId);
-      if (!user || user.role !== "admin") {
-        return res.status(403).json({ message: "Only admins can remove curator tags" });
-      }
-    } else if (profile.userId !== userId) {
+    // Check if user is admin or the owner of the profile
+    const user = await storage.getUser(userId);
+    const isAdmin = user && user.role === "admin";
+    const isOwner = profile.userId === userId;
+    
+    // Admins can remove any tag type
+    // For non-admins: only profile owners can remove self tags
+    if (isAdmin) {
+      // Allow admin to remove any tag
+    } else if (tag.type === "curator") {
+      return res.status(403).json({ message: "Only admins can remove curator tags" });
+    } else if (!isOwner) {
       return res.status(403).json({ message: "You can only remove self tags from your own profile" });
     }
     
