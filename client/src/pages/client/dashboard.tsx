@@ -8,10 +8,11 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { API_ROUTES } from "@/lib/constants";
 import { useAuth } from "@/lib/auth";
-import { Plus } from "lucide-react";
+import { Plus, ArrowRight, Pencil } from "lucide-react";
 import { useLocation } from "wouter";
 import { ROUTES } from "@/lib/constants";
 import { type Project } from "@shared/schema";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 
 export default function ClientDashboard() {
   const { user } = useAuth();
@@ -37,10 +38,16 @@ export default function ClientDashboard() {
       textColor: "text-primary",
     },
     {
-      title: "Directors Shortlisted",
-      value: 12, // This would come from the API in a real implementation
+      title: "Needs Revision",
+      value: projects.filter((p) => p.status === "draft" && p.adminFeedback).length,
       bgColor: "bg-amber-50",
       textColor: "text-amber-500",
+    },
+    {
+      title: "Directors Shortlisted",
+      value: 12, // This would come from the API in a real implementation
+      bgColor: "bg-violet-50",
+      textColor: "text-violet-500",
     },
     {
       title: "Completed Projects",
@@ -56,7 +63,39 @@ export default function ClientDashboard() {
     navigate(`/projects/${projectId}/shortlist`);
   };
 
+  // Mutation for resubmitting a project
+  const resubmitMutation = useMutation({
+    mutationFn: async (projectId: number) => {
+      const response = await apiRequest(
+        "PATCH", 
+        `/api/projects/${projectId}`, 
+        { status: "pending_review" }
+      );
+      if (!response.ok) {
+        throw new Error("Failed to resubmit project");
+      }
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Project resubmitted",
+        description: "Your project has been resubmitted for review.",
+      });
+      queryClient.invalidateQueries({ queryKey: [API_ROUTES.PROJECTS] });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
 
+  // Handle resubmit project
+  const handleResubmit = (projectId: number) => {
+    resubmitMutation.mutate(projectId);
+  };
 
   if (!user) {
     navigate(ROUTES.LOGIN);
@@ -74,6 +113,40 @@ export default function ClientDashboard() {
       </div>
 
       <StatsCard stats={stats} />
+
+      {/* Projects that need attention (rejected projects with feedback) */}
+      {projects.filter(p => p.status === "draft" && p.adminFeedback).length > 0 && (
+        <>
+          <h2 className="text-2xl font-semibold mb-4">Projects Needing Attention</h2>
+          <div className="mb-8">
+            {projects
+              .filter(p => p.status === "draft" && p.adminFeedback)
+              .map(project => (
+                <div key={project.id} className="bg-amber-50 border border-amber-200 rounded-lg p-4 mb-4">
+                  <div className="flex flex-col md:flex-row justify-between items-start mb-3">
+                    <h3 className="text-lg font-medium text-gray-900">{project.title}</h3>
+                    <div className="mt-2 md:mt-0">
+                      <Button 
+                        size="sm" 
+                        variant="outline" 
+                        onClick={() => navigate(`/projects/${project.id}/edit`)}
+                      >
+                        Edit Project
+                      </Button>
+                    </div>
+                  </div>
+                  <div className="mb-2">
+                    <span className="font-medium text-gray-700">Admin Feedback:</span>
+                    <p className="mt-1 text-gray-600">{project.adminFeedback}</p>
+                  </div>
+                  <p className="text-sm text-amber-700">
+                    Please review the feedback above and update your project to address these points, then resubmit for review.
+                  </p>
+                </div>
+              ))}
+          </div>
+        </>
+      )}
 
       <h2 className="text-2xl font-semibold mb-4">Your Active Projects</h2>
       

@@ -211,7 +211,7 @@ export default function AdminProjects() {
             >
               <ClipboardList className="mr-2 h-4 w-4" />
               Pending Review
-              {pendingCountData?.count > 0 && (
+              {pendingCountData && pendingCountData.count > 0 && (
                 <Badge variant="secondary" className="ml-2">
                   {pendingCountData.count}
                 </Badge>
