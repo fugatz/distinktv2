@@ -322,11 +322,11 @@ export default function MatchingProjectsPage() {
                           />
                         ) : (
                           <span className="text-sm font-medium">
-                            {director.name.charAt(0)}
+                            {director.name ? director.name.charAt(0) : "?"}
                           </span>
                         )}
                       </div>
-                      {director.name}
+                      {director.name || "Unknown Director"}
                       <Badge className="ml-auto" variant={director.matchScore >= 75 ? "default" : "outline"}>
                         {director.matchScore}% Match
                       </Badge>
@@ -337,9 +337,13 @@ export default function MatchingProjectsPage() {
                       <div>
                         <h4 className="text-sm font-medium mb-1">Why This Director Matches:</h4>
                         <ul className="text-sm text-gray-600 list-disc pl-5 space-y-1">
-                          {director.matchReasons.map((reason, idx) => (
-                            <li key={idx}>{reason}</li>
-                          ))}
+                          {director.matchReasons && director.matchReasons.length > 0 ? (
+                            director.matchReasons.map((reason, idx) => (
+                              <li key={idx}>{reason}</li>
+                            ))
+                          ) : (
+                            <li>Matched based on project requirements and tags</li>
+                          )}
                         </ul>
                       </div>
                       
@@ -348,11 +352,15 @@ export default function MatchingProjectsPage() {
                       <div>
                         <h4 className="text-sm font-medium mb-1">Matching Tags:</h4>
                         <div className="flex flex-wrap gap-1">
-                          {director.tags?.map((tag) => (
-                            <Badge key={tag.id} variant="outline" className="text-xs">
-                              {tag.name}
-                            </Badge>
-                          ))}
+                          {director.tags && director.tags.length > 0 ? (
+                            director.tags.map((tag) => (
+                              <Badge key={tag.id} variant="outline" className="text-xs">
+                                {tag.name}
+                              </Badge>
+                            ))
+                          ) : (
+                            <span className="text-sm text-gray-500">No matching tags available</span>
+                          )}
                         </div>
                       </div>
                       
