@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useLocation, Link } from "wouter";
-import { ArrowUpDown, Search, RefreshCw, Brain, Clock, ThumbsUp, Zap } from "lucide-react";
+import { ArrowUpDown, Search, RefreshCw, Brain, Clock, ThumbsUp, Zap, Eye, X } from "lucide-react";
 
 import AdminLayout from "@/components/admin/layout";
 import { Button } from "@/components/ui/button";
@@ -18,6 +18,17 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { formatDate } from "@/lib/date-utils";
 import { PageHeader } from "@/components/page-header";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogClose,
+} from "@/components/ui/dialog";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 
@@ -187,6 +198,14 @@ export default function MatchingProjectsPage() {
                               {project.matchingStatus.totalDirectorsMatched} matches,{' '}
                               {project.matchingStatus.shortlistCount} shortlisted
                             </span>
+                            <Button 
+                              variant="ghost" 
+                              size="sm" 
+                              className="ml-2 h-6 text-xs"
+                              onClick={() => navigate(`/admin/projects/${project.id}/matching`)}
+                            >
+                              View Matches
+                            </Button>
                           </>
                         ) : (
                           <>
