@@ -347,17 +347,45 @@ export async function getPendingProjects(req: Request, res: Response) {
   try {
     const projects = await storage.getProjectsByStatus("pending_review");
     
+    if (!projects || !Array.isArray(projects)) {
+      return res.json([]);
+    }
+    
     // Add client details to each project
     const projectsWithClientDetails = await Promise.all(projects.map(async (project) => {
-      const client = await storage.getClientProfile(project.clientId);
-      const user = client ? await storage.getUser(client.userId) : null;
-      
-      return {
-        ...project,
-        clientName: user?.name || "Unknown",
-        clientEmail: user?.email || "Unknown",
-        clientCompany: client?.companyName || "Unknown"
-      };
+      try {
+        // Check if project has a valid clientId
+        if (!project.clientId || isNaN(project.clientId)) {
+          return {
+            ...project,
+            clientName: "Unknown",
+            clientEmail: "Unknown",
+            clientCompany: "Unknown"
+          };
+        }
+        
+        const client = await storage.getClientProfile(project.clientId);
+        let user = null;
+        
+        if (client && client.userId) {
+          user = await storage.getUser(client.userId);
+        }
+        
+        return {
+          ...project,
+          clientName: user?.name || "Unknown",
+          clientEmail: user?.email || "Unknown",
+          clientCompany: client?.companyName || "Unknown"
+        };
+      } catch (profileError) {
+        console.error(`Error getting client details for project ${project.id}:`, profileError);
+        return {
+          ...project,
+          clientName: "Unknown",
+          clientEmail: "Unknown",
+          clientCompany: "Unknown"
+        };
+      }
     }));
     
     res.json(projectsWithClientDetails);
@@ -371,6 +399,11 @@ export async function getPendingProjects(req: Request, res: Response) {
 export async function getPendingProjectsCount(req: Request, res: Response) {
   try {
     const projects = await storage.getProjectsByStatus("pending_review");
+    
+    if (!projects || !Array.isArray(projects)) {
+      return res.json({ count: 0 });
+    }
+    
     res.json({ count: projects.length });
   } catch (error) {
     console.error("Error getting pending projects count:", error);
