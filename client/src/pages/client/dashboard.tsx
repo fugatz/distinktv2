@@ -205,7 +205,7 @@ export default function ClientDashboard() {
             {projects
               .filter(p => p.status === "pending_review")
               .map((project) => (
-                <div key={project.id} className="border-2 border-blue-200 rounded-lg overflow-hidden">
+                <div key={project.id} className="bg-blue-50 border-2 border-blue-200 rounded-lg overflow-hidden mb-6">
                   <ClientProjectCard
                     project={{
                       ...project,
