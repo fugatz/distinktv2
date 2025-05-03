@@ -85,11 +85,19 @@ export default function MatchingProjectsPage() {
   });
   
   // Fetch matched directors for the selected project
+  // State for selecting matching algorithm
+  const [matchingAlgorithm, setMatchingAlgorithm] = useState<"ai" | "tags">("ai");
+  
   const {
     data: matchedDirectors = [],
     isLoading: isLoadingMatches,
   } = useQuery<DirectorMatchDetails[]>({
-    queryKey: [`/api/projects/${selectedProject}/top-matches`],
+    queryKey: [`/api/projects/${selectedProject}/top-matches`, matchingAlgorithm],
+    queryFn: async () => {
+      const response = await fetch(`/api/projects/${selectedProject}/top-matches?algorithm=${matchingAlgorithm}`);
+      if (!response.ok) throw new Error('Failed to fetch matches');
+      return response.json();
+    },
     enabled: !!selectedProject && isMatchesDialogOpen,
     throwOnError: false,
   });
