@@ -70,6 +70,12 @@ export default function ProjectViewPage() {
     queryKey: [`/api/admin/projects/${projectId}`],
   });
 
+  // Fetch project documents
+  const { data: projectDocuments = [], isLoading: documentsLoading } = useQuery({
+    queryKey: [`/api/projects/${projectId}/documents`],
+    enabled: !!projectId, // Only fetch when projectId is available
+  });
+
   // Fetch client profiles for more details
   const { data: clientProfilesData } = useQuery({
     queryKey: ["/api/admin/client-profiles"],
@@ -198,6 +204,58 @@ export default function ProjectViewPage() {
                   <p className="mt-2 text-muted-foreground">No creative links provided</p>
                 )}
               </div>
+
+              {/* Project Documents Section */}
+              {Array.isArray(projectDocuments) && projectDocuments.length > 0 && (
+                <>
+                  <Separator className="my-4" />
+                  <div>
+                    <h3 className="font-medium text-lg">Project Documents</h3>
+                    <div className="mt-4 space-y-3">
+                      {projectDocuments.map((document: any) => (
+                        <div 
+                          key={document.id} 
+                          className="flex items-center justify-between p-3 border rounded-md hover:bg-muted/50 transition-colors"
+                        >
+                          <div className="flex items-center">
+                            <File className="h-5 w-5 mr-3 text-primary" />
+                            <div>
+                              <p className="font-medium">{document.fileName}</p>
+                              <p className="text-sm text-muted-foreground">
+                                {document.documentType} • {(document.fileSize / 1024).toFixed(1)} KB
+                              </p>
+                              {document.description && (
+                                <p className="text-sm mt-1">{document.description}</p>
+                              )}
+                            </div>
+                          </div>
+                          <div className="flex gap-2">
+                            <a 
+                              href={`/api/documents/${document.id}`} 
+                              target="_blank" 
+                              rel="noopener noreferrer"
+                              title="View file"
+                            >
+                              <Button size="sm" variant="ghost">
+                                <ExternalLink className="h-4 w-4" />
+                              </Button>
+                            </a>
+                            <a 
+                              href={`/api/documents/${document.id}`} 
+                              download={document.fileName}
+                              title="Download file"
+                            >
+                              <Button size="sm" variant="ghost">
+                                <Download className="h-4 w-4" />
+                              </Button>
+                            </a>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </>
+              )}
             </CardContent>
           </Card>
 

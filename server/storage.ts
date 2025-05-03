@@ -706,6 +706,10 @@ class MemStorage implements IStorage {
     return this.clientProfiles.find(profile => profile.userId === userId);
   }
   
+  async getAllClientProfiles(): Promise<ClientProfile[]> {
+    return this.clientProfiles;
+  }
+  
   async createClientProfile(profile: InsertClientProfile): Promise<ClientProfile> {
     const id = this.nextClientId++;
     
@@ -731,10 +735,6 @@ class MemStorage implements IStorage {
     };
     
     return this.clientProfiles[profileIndex];
-  }
-  
-  async getAllClientProfiles(): Promise<ClientProfile[]> {
-    return this.clientProfiles;
   }
   
   // Tag methods
