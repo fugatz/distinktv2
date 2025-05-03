@@ -126,7 +126,7 @@ export function ProjectReviewCard({ project, onRefresh }: ProjectReviewCardProps
           <Button 
             variant="outline" 
             size="sm" 
-            onClick={() => navigate(`/admin/projects/${project.id}`)}
+            onClick={() => navigate(`/admin/projects/${project.id}/view`)}
           >
             View Full Details
             <ArrowRight className="ml-2 h-4 w-4" />

@@ -63,7 +63,9 @@ const formatDate = (date: string | null) => {
 
 export default function ProjectViewPage() {
   const [location, setLocation] = useLocation();
-  const projectId = location.split("/")[3]; // Extracts ID from /admin/projects/:id/view
+  // Extract project ID from URL, accounting for both /admin/projects/:id/view and /admin/projects/:id paths
+  const urlParts = location.split("/");
+  const projectId = urlParts[3] === "view" ? urlParts[2] : urlParts[3];
 
   // Fetch project data
   const { data: project, isLoading, error } = useQuery({
@@ -95,7 +97,7 @@ export default function ProjectViewPage() {
 
   // Navigate to edit page
   const navigateToEdit = () => {
-    setLocation(`/admin/projects/${projectId}`);
+    setLocation(`/admin/projects/${projectId}/edit`);
   };
 
   // Loading state
