@@ -127,30 +127,114 @@ export function ProjectCard({ project, onViewShortlist }: ProjectCardProps) {
     );
   };
 
+  // Calculate progress percentage based on project status
+  const getProgressPercentage = (status: ProjectStatus) => {
+    switch (status) {
+      case "draft": return 10;
+      case "pending_review": return 20;
+      case "matching": return 40;
+      case "shortlisting": return 60;
+      case "selection": return 80;
+      case "completed": return 100;
+      case "cancelled": return 0;
+      default: return 0;
+    }
+  };
+
+  // Get color for progress bar based on status
+  const getProgressColor = (status: ProjectStatus) => {
+    switch (status) {
+      case "draft": return "bg-gray-500";
+      case "pending_review": return "bg-blue-500";
+      case "matching": return "bg-blue-500";
+      case "shortlisting": return "bg-amber-500";
+      case "selection": return "bg-indigo-500";
+      case "completed": return "bg-emerald-500";
+      case "cancelled": return "bg-red-500";
+      default: return "bg-gray-500";
+    }
+  };
+
   return (
     <>
       <div className="bg-white shadow overflow-hidden sm:rounded-lg mb-6">
-        <div className="px-4 py-5 sm:px-6 flex justify-between items-center">
-          <div>
-            <h3 className="text-lg leading-6 font-medium text-gray-900">{project.title}</h3>
-            <p className="mt-1 max-w-2xl text-sm text-gray-500">
-              Created on {formatDate(project.createdAt)}
-              {project.deadline && ` • Due by ${formatDate(project.deadline)}`}
-            </p>
+        <div className="px-4 py-5 sm:px-6">
+          <div className="flex justify-between items-center mb-3">
+            <div>
+              <h3 className="text-lg leading-6 font-medium text-gray-900">{project.title}</h3>
+              <p className="mt-1 max-w-2xl text-sm text-gray-500">
+                Created on {formatDate(project.createdAt)}
+                {project.deadline && ` • Due by ${formatDate(project.deadline)}`}
+              </p>
+            </div>
+            <Badge variant={getStatusVariant(project.status)} size="lg">
+              {project.status === "matching"
+                ? "Director Matching"
+                : project.status === "shortlisting"
+                ? "Shortlisting"
+                : project.status === "selection"
+                ? "Director Selection"
+                : project.status === "completed"
+                ? "Completed"
+                : project.status === "cancelled"
+                ? "Cancelled"
+                : project.status === "pending_review"
+                ? "Pending Review"
+                : "Draft"}
+            </Badge>
           </div>
-          <Badge variant={getStatusVariant(project.status)} size="lg">
-            {project.status === "matching"
-              ? "Director Matching"
-              : project.status === "shortlisting"
-              ? "Shortlisting"
-              : project.status === "selection"
-              ? "Director Selection"
-              : project.status === "completed"
-              ? "Completed"
-              : project.status === "cancelled"
-              ? "Cancelled"
-              : "Draft"}
-          </Badge>
+          
+          {/* Horizontal progress bar */}
+          <div className="relative w-full h-6 mt-2">
+            <div className="flex items-center relative z-10">
+              {/* Draft stage */}
+              <div className="flex flex-col items-center">
+                <div className={`w-5 h-5 rounded-full border-2 border-white ${project.status === "draft" ? "bg-gray-500" : getProgressPercentage(project.status) >= 10 ? getProgressColor(project.status) : "bg-gray-200"}`}></div>
+                <span className="text-xs text-gray-500 mt-1">Draft</span>
+              </div>
+              <div className="flex-grow mx-1 h-1 bg-gray-200"></div>
+              
+              {/* Review stage */}
+              <div className="flex flex-col items-center">
+                <div className={`w-5 h-5 rounded-full border-2 border-white ${project.status === "pending_review" ? "bg-blue-500" : getProgressPercentage(project.status) >= 20 ? getProgressColor(project.status) : "bg-gray-200"}`}></div>
+                <span className="text-xs text-gray-500 mt-1">Review</span>
+              </div>
+              <div className="flex-grow mx-1 h-1 bg-gray-200"></div>
+              
+              {/* Matching stage */}
+              <div className="flex flex-col items-center">
+                <div className={`w-5 h-5 rounded-full border-2 border-white ${project.status === "matching" ? "bg-blue-500" : getProgressPercentage(project.status) >= 40 ? getProgressColor(project.status) : "bg-gray-200"}`}></div>
+                <span className="text-xs text-gray-500 mt-1">Matching</span>
+              </div>
+              <div className="flex-grow mx-1 h-1 bg-gray-200"></div>
+              
+              {/* Shortlisting stage */}
+              <div className="flex flex-col items-center">
+                <div className={`w-5 h-5 rounded-full border-2 border-white ${project.status === "shortlisting" ? "bg-amber-500" : getProgressPercentage(project.status) >= 60 ? getProgressColor(project.status) : "bg-gray-200"}`}></div>
+                <span className="text-xs text-gray-500 mt-1">Shortlist</span>
+              </div>
+              <div className="flex-grow mx-1 h-1 bg-gray-200"></div>
+              
+              {/* Selection stage */}
+              <div className="flex flex-col items-center">
+                <div className={`w-5 h-5 rounded-full border-2 border-white ${project.status === "selection" ? "bg-indigo-500" : getProgressPercentage(project.status) >= 80 ? getProgressColor(project.status) : "bg-gray-200"}`}></div>
+                <span className="text-xs text-gray-500 mt-1">Selection</span>
+              </div>
+              <div className="flex-grow mx-1 h-1 bg-gray-200"></div>
+              
+              {/* Completed stage */}
+              <div className="flex flex-col items-center">
+                <div className={`w-5 h-5 rounded-full border-2 border-white ${project.status === "completed" ? "bg-emerald-500" : getProgressPercentage(project.status) >= 100 ? getProgressColor(project.status) : "bg-gray-200"}`}></div>
+                <span className="text-xs text-gray-500 mt-1">Complete</span>
+              </div>
+            </div>
+            
+            {/* Colored progress line */}
+            <div 
+              className={`absolute top-[9px] left-[10px] h-1 ${getProgressColor(project.status)} rounded z-0`}
+              style={{ width: `${Math.min(getProgressPercentage(project.status), 100) * 0.982}%` }}
+            ></div>
+          </div>
         </div>
         <div className="border-t border-gray-200">{renderProjectDetails()}</div>
         {renderActions()}
