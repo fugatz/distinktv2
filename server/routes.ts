@@ -223,6 +223,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/admin/projects/pending", authController.requireAuth, authController.requireAdmin, adminController.getPendingProjects);
   app.get("/api/admin/projects/pending/count", authController.requireAuth, authController.requireAdmin, adminController.getPendingProjectsCount);
   
+  // Matching projects routes
+  app.get("/api/admin/projects/matching", authController.requireAuth, authController.requireAdmin, adminController.getMatchingProjects);
+  
   // Project management routes
   app.get("/api/admin/projects", authController.requireAuth, authController.requireAdmin, adminController.getAllProjects);
   app.get("/api/admin/projects/:id", authController.requireAuth, authController.requireAdmin, adminController.getProjectById);

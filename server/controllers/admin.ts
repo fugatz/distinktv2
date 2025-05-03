@@ -411,6 +411,67 @@ export async function getPendingProjectsCount(req: Request, res: Response) {
   }
 }
 
+// Get projects in matching phase
+export async function getMatchingProjects(req: Request, res: Response) {
+  try {
+    const projects = await storage.getProjectsByStatus("matching");
+    
+    if (!projects || !Array.isArray(projects)) {
+      return res.json([]);
+    }
+    
+    const projectsWithClientDetails = await Promise.all(projects.map(async (project) => {
+      try {
+        // Check if project has a valid clientId
+        if (!project.clientId || isNaN(project.clientId)) {
+          return {
+            ...project,
+            clientName: "Unknown",
+            clientEmail: "Unknown",
+            matchingProgress: 0
+          };
+        }
+        
+        const client = await storage.getClientProfile(project.clientId);
+        let user = null;
+        
+        if (client && client.userId) {
+          user = await storage.getUser(client.userId);
+        }
+        
+        // Get matching progress from project metrics if available
+        let matchingProgress = 0;
+        const metrics = await storage.getProjectMetrics(project.id);
+        
+        if (metrics && metrics.totalDirectorsMatched) {
+          // Calculate progress based on target of finding at least 10 potential matches
+          matchingProgress = Math.min(Math.round((metrics.totalDirectorsMatched / 10) * 100), 100);
+        }
+        
+        return {
+          ...project,
+          clientName: user?.name || "Unknown",
+          clientEmail: user?.email || "Unknown",
+          matchingProgress
+        };
+      } catch (profileError) {
+        console.error(`Error getting client details for project ${project.id}:`, profileError);
+        return {
+          ...project,
+          clientName: "Unknown",
+          clientEmail: "Unknown",
+          matchingProgress: 0
+        };
+      }
+    }));
+    
+    res.json(projectsWithClientDetails);
+  } catch (error) {
+    console.error("Error getting matching projects:", error);
+    res.status(500).json({ message: "Server error" });
+  }
+}
+
 // Approve a pending project (change status to matching)
 export async function approveProject(req: Request, res: Response) {
   try {

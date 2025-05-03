@@ -54,6 +54,11 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
       icon: <Inbox className="h-5 w-5" />,
     },
     {
+      title: "AI Matching",
+      href: "/admin/projects/matching",
+      icon: <Network className="h-5 w-5" />,
+    },
+    {
       title: "Director Agreements",
       href: "/admin/director-agreements",
       icon: <CheckCircle className="h-5 w-5" />,
