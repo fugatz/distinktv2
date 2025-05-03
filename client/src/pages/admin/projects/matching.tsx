@@ -58,10 +58,22 @@ type Project = {
   needsReview?: boolean;
 };
 
+// Additional type for director match details
+type DirectorMatchDetails = {
+  id: number;
+  name: string;
+  profileImageUrl: string | null;
+  matchScore: number;
+  matchReasons: string[];
+  tags: Tag[];
+};
+
 export default function MatchingProjectsPage() {
   const [, navigate] = useLocation();
   const [searchTerm, setSearchTerm] = useState("");
   const { toast } = useToast();
+  const [selectedProject, setSelectedProject] = useState<number | null>(null);
+  const [isMatchesDialogOpen, setIsMatchesDialogOpen] = useState(false);
   
   const {
     data: projects = [],
@@ -69,6 +81,16 @@ export default function MatchingProjectsPage() {
     refetch,
   } = useQuery<Project[]>({
     queryKey: ["/api/admin/projects/matching"],
+    throwOnError: false,
+  });
+  
+  // Fetch matched directors for the selected project
+  const {
+    data: matchedDirectors = [],
+    isLoading: isLoadingMatches,
+  } = useQuery<DirectorMatchDetails[]>({
+    queryKey: [`/api/projects/${selectedProject}/top-matches`],
+    enabled: !!selectedProject && isMatchesDialogOpen,
     throwOnError: false,
   });
 
@@ -202,7 +224,10 @@ export default function MatchingProjectsPage() {
                               variant="ghost" 
                               size="sm" 
                               className="ml-2 h-6 text-xs"
-                              onClick={() => navigate(`/admin/projects/${project.id}/matching`)}
+                              onClick={() => {
+                                setSelectedProject(project.id);
+                                setIsMatchesDialogOpen(true);
+                              }}
                             >
                               View Matches
                             </Button>
@@ -258,6 +283,104 @@ export default function MatchingProjectsPage() {
           </div>
         )}
       </div>
+
+      {/* Dialog for displaying matched directors */}
+      <Dialog open={isMatchesDialogOpen} onOpenChange={setIsMatchesDialogOpen}>
+        <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center justify-between">
+              <span>Matched Directors</span>
+              <DialogClose asChild>
+                <Button variant="ghost" size="icon">
+                  <X className="h-4 w-4" />
+                </Button>
+              </DialogClose>
+            </DialogTitle>
+            <DialogDescription>
+              {projects.find(p => p.id === selectedProject)?.title || "Project"} - AI-generated director matches
+            </DialogDescription>
+          </DialogHeader>
+
+          {isLoadingMatches ? (
+            <div className="space-y-4 py-4">
+              {Array.from({ length: 3 }).map((_, i) => (
+                <Skeleton key={i} className="h-32 w-full" />
+              ))}
+            </div>
+          ) : matchedDirectors.length > 0 ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 py-4">
+              {matchedDirectors.map((director) => (
+                <Card key={director.id} className="overflow-hidden">
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-lg flex items-center">
+                      <div className="h-8 w-8 rounded-full bg-gray-200 flex items-center justify-center overflow-hidden mr-2">
+                        {director.profileImageUrl ? (
+                          <img
+                            src={director.profileImageUrl}
+                            alt={director.name}
+                            className="h-full w-full object-cover"
+                          />
+                        ) : (
+                          <span className="text-sm font-medium">
+                            {director.name.charAt(0)}
+                          </span>
+                        )}
+                      </div>
+                      {director.name}
+                      <Badge className="ml-auto" variant={director.matchScore >= 75 ? "default" : "outline"}>
+                        {director.matchScore}% Match
+                      </Badge>
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="space-y-3">
+                      <div>
+                        <h4 className="text-sm font-medium mb-1">Why This Director Matches:</h4>
+                        <ul className="text-sm text-gray-600 list-disc pl-5 space-y-1">
+                          {director.matchReasons.map((reason, idx) => (
+                            <li key={idx}>{reason}</li>
+                          ))}
+                        </ul>
+                      </div>
+                      
+                      <Separator />
+                      
+                      <div>
+                        <h4 className="text-sm font-medium mb-1">Matching Tags:</h4>
+                        <div className="flex flex-wrap gap-1">
+                          {director.tags?.map((tag) => (
+                            <Badge key={tag.id} variant="outline" className="text-xs">
+                              {tag.name}
+                            </Badge>
+                          ))}
+                        </div>
+                      </div>
+                      
+                      <Button 
+                        size="sm" 
+                        className="w-full mt-2"
+                        onClick={() => navigate(`/admin/projects/${selectedProject}/matching`)}
+                      >
+                        View Full Profile
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          ) : (
+            <div className="py-8 text-center">
+              <p className="text-gray-500 mb-4">No matched directors found for this project.</p>
+              <Button 
+                variant="outline"
+                onClick={() => navigate(`/admin/projects/${selectedProject}/matching`)}
+              >
+                Go to Detailed Matching Page
+              </Button>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </AdminLayout>
   );
 }
