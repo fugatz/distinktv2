@@ -219,16 +219,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.delete("/api/admin/users/:id", authController.requireAuth, authController.requireAdmin, adminController.deleteUser);
   app.post("/api/admin/users/:id/unarchive", authController.requireAuth, authController.requireAdmin, adminController.unarchiveUser);
   
+  // Pending projects review routes - MUST come before wildcard routes
+  app.get("/api/admin/projects/pending", authController.requireAuth, authController.requireAdmin, adminController.getPendingProjects);
+  app.get("/api/admin/projects/pending/count", authController.requireAuth, authController.requireAdmin, adminController.getPendingProjectsCount);
+  
   // Project management routes
   app.get("/api/admin/projects", authController.requireAuth, authController.requireAdmin, adminController.getAllProjects);
   app.get("/api/admin/projects/:id", authController.requireAuth, authController.requireAdmin, adminController.getProjectById);
   app.post("/api/admin/projects", authController.requireAuth, authController.requireAdmin, adminController.createProject);
   app.patch("/api/admin/projects/:id", authController.requireAuth, authController.requireAdmin, adminController.updateProject);
   app.delete("/api/admin/projects/:id", authController.requireAuth, authController.requireAdmin, adminController.deleteProject);
-  
-  // Pending projects review routes
-  app.get("/api/admin/projects/pending", authController.requireAuth, authController.requireAdmin, adminController.getPendingProjects);
-  app.get("/api/admin/projects/pending/count", authController.requireAuth, authController.requireAdmin, adminController.getPendingProjectsCount);
   app.post("/api/admin/projects/:id/approve", authController.requireAuth, authController.requireAdmin, adminController.approveProject);
   app.post("/api/admin/projects/:id/reject", authController.requireAuth, authController.requireAdmin, adminController.rejectProject);
   
