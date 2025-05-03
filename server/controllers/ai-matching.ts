@@ -209,38 +209,60 @@ export async function findTopMatches(req: Request, res: Response) {
     // Get director details for each match
     const matchesWithDetails = await Promise.all(
       topMatches.map(async (match) => {
-        const [director] = await db
-          .select()
-          .from(directorProfiles)
-          .where(eq(directorProfiles.id, match.directorId));
-
-        if (!director) {
-          console.warn(`Director with ID ${match.directorId} not found`);
-          return null;
-        }
-
-        // Get user info
-        const userData = await storage.getUser(director.userId);
-
-        if (!userData) {
-          console.warn(`User with ID ${director.userId} not found`);
-          return null;
-        }
-
-        return {
-          ...match,
-          director: {
+        try {
+          const [director] = await db
+            .select()
+            .from(directorProfiles)
+            .where(eq(directorProfiles.id, match.directorId));
+  
+          if (!director) {
+            console.warn(`Director with ID ${match.directorId} not found`);
+            return {
+              ...match,
+              name: "Unknown Director",
+              profileImageUrl: null
+            };
+          }
+  
+          // Get user info
+          const userData = await storage.getUser(director.userId);
+  
+          if (!userData) {
+            console.warn(`User with ID ${director.userId} not found`);
+            return {
+              ...match,
+              name: `Director #${director.id}`,
+              profileImageUrl: null
+            };
+          }
+  
+          // Get director tags
+          const directorTags = await storage.getDirectorTags(director.id);
+  
+          // Map directly to the structure expected by the frontend
+          return {
             id: director.id,
             name: userData.name,
-            photoUrl: director.photoUrl || null,
-            location: director.location || "Not specified",
-            experienceLevel: director.experienceLevel || "Not specified"
-          }
-        };
+            profileImageUrl: userData.profileImageUrl,
+            matchScore: match.matchScore,
+            matchReasons: match.matchReasons || [],
+            tags: directorTags || []
+          };
+        } catch (error) {
+          console.error("Error processing director match:", error);
+          return {
+            id: match.directorId,
+            name: "Unknown Director",
+            profileImageUrl: null,
+            matchScore: match.matchScore,
+            matchReasons: match.matchReasons || [],
+            tags: []
+          };
+        }
       })
     );
 
-    // Filter out any null results
+    // Filter out any null results and ensure we have valid data
     const validMatches = matchesWithDetails.filter(Boolean);
 
     res.status(200).json(validMatches);
