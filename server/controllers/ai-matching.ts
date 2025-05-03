@@ -353,6 +353,94 @@ export async function generateShortlist(req: Request, res: Response) {
 }
 
 /**
+ * Generate AI matches for a project
+ * This is the core matching function used by the admin UI
+ */
+export async function generateMatches(req: Request, res: Response) {
+  try {
+    const { projectId } = req.params;
+    const { limit = 10, algorithm = "ai" } = req.body;
+
+    // Validate parameters
+    if (!projectId) {
+      return res.status(400).json({ 
+        error: "Missing required parameter: projectId" 
+      });
+    }
+
+    // Check if project exists
+    const [project] = await db
+      .select()
+      .from(projects)
+      .where(eq(projects.id, parseInt(projectId)));
+
+    if (!project) {
+      return res.status(404).json({ error: "Project not found" });
+    }
+
+    // Find best director matches using the AI service
+    const topMatches = await generateAIMatches(
+      parseInt(projectId),
+      {
+        limit: parseInt(String(limit)),
+        useAI: algorithm === "ai"
+      }
+    );
+
+    // Update the project metrics with matching data
+    await updateMatchingMetrics(parseInt(projectId), topMatches.length);
+
+    // Get director details for each match
+    const matchesWithDetails = await Promise.all(
+      topMatches.map(async (match) => {
+        const [director] = await db
+          .select()
+          .from(directorProfiles)
+          .where(eq(directorProfiles.id, match.directorId));
+
+        if (!director) {
+          console.warn(`Director with ID ${match.directorId} not found`);
+          return null;
+        }
+
+        // Get user info
+        const userData = await storage.getUser(director.userId);
+
+        if (!userData) {
+          console.warn(`User with ID ${director.userId} not found`);
+          return null;
+        }
+
+        return {
+          ...match,
+          director: {
+            id: director.id,
+            name: userData.name,
+            photoUrl: director.photoUrl || null,
+            location: director.location || "Not specified",
+            experienceLevel: director.experienceLevel || "Not specified"
+          }
+        };
+      })
+    );
+
+    // Filter out any null results
+    const validMatches = matchesWithDetails.filter(Boolean);
+
+    res.status(200).json({
+      message: "Matches generated successfully",
+      matches: validMatches,
+    });
+  } catch (error) {
+    console.error("Error generating matches:", error);
+    res.status(500).json({ 
+      error: "An error occurred while generating matches",
+      details: error instanceof Error ? error.message : String(error)
+    });
+  }
+}
+
+/**
  * Helper function to update project metrics after matching
  */
 async function updateMatchingMetrics(projectId: number, totalDirectorsMatched: number) {

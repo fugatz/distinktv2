@@ -79,12 +79,14 @@ function Router() {
       <ProtectedRoute path={ROUTES.ADMIN_TAGS} component={AdminTagsPage} adminOnly={true} />
       <ProtectedRoute path={ROUTES.ADMIN_SETTINGS} component={AdminSettingsPage} adminOnly={true} />
       <ProtectedRoute path={ROUTES.ADMIN_DIRECTOR_AGREEMENTS} component={DirectorAgreementsPage} adminOnly={true} />
-      <ProtectedRoute path={ROUTES.ADMIN_PROJECTS} component={AdminProjectsPage} adminOnly={true} />
       <ProtectedRoute path="/admin/projects/review" component={AdminProjectReviewPage} adminOnly={true} />
       <ProtectedRoute path="/admin/projects/pending" component={AdminPendingProjectsPage} adminOnly={true} />
+      <ProtectedRoute path="/admin/projects/matching" component={AdminProjectsPage} adminOnly={true} />
       <ProtectedRoute path="/admin/projects/new" component={ProjectEditPage} adminOnly={true} />
+      <ProtectedRoute path="/admin/projects/:id/matching" component={ProjectViewPage} adminOnly={true} />
       <ProtectedRoute path="/admin/projects/:id/view" component={ProjectViewPage} adminOnly={true} />
       <ProtectedRoute path="/admin/projects/:id" component={ProjectEditPage} adminOnly={true} />
+      <ProtectedRoute path={ROUTES.ADMIN_PROJECTS} component={AdminProjectsPage} adminOnly={true} />
       <ProtectedRoute path={ROUTES.ADMIN_MESSAGES} component={AdminMessagesPage} adminOnly={true} />
       <ProtectedRoute path="/admin/director-questionnaire/:id?" component={DirectorQuestionnaireAdminPage} adminOnly={true} />
       

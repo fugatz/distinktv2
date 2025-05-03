@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation, Link } from "wouter";
-import { ArrowUpDown, ExternalLink, Search, RefreshCw } from "lucide-react";
+import { ArrowUpDown, Search, RefreshCw, Brain, Clock } from "lucide-react";
 
 import AdminLayout from "@/components/admin/layout";
 import { Button } from "@/components/ui/button";
@@ -14,26 +14,34 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { formatDate } from "@/lib/date-utils";
 import { PageHeader } from "@/components/page-header";
 
+type Tag = {
+  id: number;
+  name: string;
+  type: string;
+  category: string;
+};
+
+type MatchingStatus = {
+  totalDirectorsMatched: number;
+  aiMatchingDate: string | null;
+  shortlistCount: number;
+};
+
 type Project = {
   id: number;
   title: string;
+  description: string;
   status: string;
   clientId: number;
   clientName: string;
+  tags: Tag[];
   createdAt: string;
-  matchingProgress?: number;
+  matchingStatus?: MatchingStatus;
 };
 
 export default function MatchingProjectsPage() {
@@ -94,11 +102,11 @@ export default function MatchingProjectsPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="w-[100px]">ID</TableHead>
+                  <TableHead className="w-[60px]">ID</TableHead>
                   <TableHead>Project</TableHead>
                   <TableHead>Client</TableHead>
-                  <TableHead>Created</TableHead>
-                  <TableHead>Matching Progress</TableHead>
+                  <TableHead>Tags</TableHead>
+                  <TableHead>Matching Status</TableHead>
                   <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
@@ -106,20 +114,43 @@ export default function MatchingProjectsPage() {
                 {filteredProjects.map((project) => (
                   <TableRow key={project.id}>
                     <TableCell className="font-medium">{project.id}</TableCell>
-                    <TableCell>{project.title}</TableCell>
+                    <TableCell>
+                      <div className="font-medium">{project.title}</div>
+                      <div className="text-sm text-muted-foreground">
+                        {formatDate(project.createdAt)}
+                      </div>
+                    </TableCell>
                     <TableCell>{project.clientName}</TableCell>
-                    <TableCell>{formatDate(project.createdAt)}</TableCell>
+                    <TableCell>
+                      <div className="flex flex-wrap gap-1">
+                        {project.tags?.slice(0, 3).map((tag) => (
+                          <Badge key={tag.id} variant="outline" className="text-xs">
+                            {tag.name}
+                          </Badge>
+                        ))}
+                        {project.tags?.length > 3 && (
+                          <Badge variant="outline" className="text-xs">
+                            +{project.tags.length - 3} more
+                          </Badge>
+                        )}
+                      </div>
+                    </TableCell>
                     <TableCell>
                       <div className="flex items-center gap-2">
-                        <div className="w-[100px] h-2 bg-gray-200 rounded-full overflow-hidden">
-                          <div 
-                            className="h-full bg-blue-500 rounded-full" 
-                            style={{ width: `${project.matchingProgress || 0}%` }}
-                          />
-                        </div>
-                        <span className="text-sm text-gray-600">
-                          {project.matchingProgress || 0}%
-                        </span>
+                        {project.matchingStatus?.totalDirectorsMatched ? (
+                          <>
+                            <Brain className="h-4 w-4 text-blue-500" />
+                            <span className="text-sm">
+                              {project.matchingStatus.totalDirectorsMatched} matches,{' '}
+                              {project.matchingStatus.shortlistCount} shortlisted
+                            </span>
+                          </>
+                        ) : (
+                          <>
+                            <Clock className="h-4 w-4 text-amber-500" />
+                            <span className="text-sm">Awaiting AI matching</span>
+                          </>
+                        )}
                       </div>
                     </TableCell>
                     <TableCell className="text-right">
@@ -140,8 +171,15 @@ export default function MatchingProjectsPage() {
           <div className="border rounded-md p-8 text-center">
             <h3 className="text-lg font-medium text-gray-900 mb-1">No matching projects</h3>
             <p className="text-gray-500 mb-4">
-              There are currently no projects in the matching phase.
+              There are currently no projects in the matching phase. Projects need to be approved from the 
+              "Project Reviews" section to move to the matching phase.
             </p>
+            <Button
+              variant="outline"
+              onClick={() => navigate('/admin/projects/review')}
+            >
+              Go to Project Reviews
+            </Button>
           </div>
         )}
       </div>
