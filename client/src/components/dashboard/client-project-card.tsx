@@ -88,9 +88,19 @@ export function ClientProjectCard({ project, onViewShortlist }: ClientProjectCar
           </Badge>
         </div>
 
-        {/* Simplified progress bar */}
-        <div className="mt-4 mb-6">
-          <div className="flex justify-between text-xs text-gray-500 mb-1">
+        {/* Super simplified progress bar with inline styles */}
+        <div style={{
+          margin: '16px 0 24px 0',
+          width: '100%',
+          position: 'relative'
+        }}>
+          <div style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            fontSize: '12px',
+            color: '#6b7280',
+            marginBottom: '4px'
+          }}>
             <span>Draft</span>
             <span>Review</span>
             <span>Matching</span>
@@ -99,14 +109,37 @@ export function ClientProjectCard({ project, onViewShortlist }: ClientProjectCar
             <span>Complete</span>
           </div>
           
-          <div className="w-full bg-gray-200 rounded-full h-2.5 mb-1">
+          {/* Base bar */}
+          <div style={{
+            width: '100%',
+            height: '8px',
+            backgroundColor: '#e5e7eb',
+            borderRadius: '9999px',
+            overflow: 'hidden'
+          }}>
+            {/* Progress indicator */}
             <div 
-              className={`h-2.5 rounded-full ${getProgressColor(project.status)}`} 
-              style={{width: `${getProgressPercentage(project.status)}%`}}
-            ></div>
+              style={{
+                height: '8px',
+                borderRadius: '9999px',
+                width: `${getProgressPercentage(project.status)}%`,
+                backgroundColor: 
+                  project.status === 'draft' ? '#6b7280' :
+                  project.status === 'pending_review' ? '#3b82f6' :
+                  project.status === 'matching' ? '#3b82f6' :
+                  project.status === 'shortlisting' ? '#f59e0b' :
+                  project.status === 'selection' ? '#6366f1' :
+                  project.status === 'completed' ? '#10b981' : '#ef4444'
+              }}
+            />
           </div>
           
-          <div className="text-xs text-gray-500 text-right mt-1">
+          <div style={{
+            fontSize: '12px',
+            color: '#6b7280',
+            textAlign: 'right',
+            marginTop: '4px'
+          }}>
             {getStatusText(project.status)} - {getProgressPercentage(project.status)}% Complete
           </div>
         </div>
