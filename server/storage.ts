@@ -93,6 +93,7 @@ export interface IStorage {
   getClientProfileByUserId(userId: number): Promise<ClientProfile | undefined>;
   createClientProfile(profile: InsertClientProfile): Promise<ClientProfile>;
   updateClientProfile(id: number, profileData: Partial<ClientProfile>): Promise<ClientProfile>;
+  getAllClientProfiles(): Promise<ClientProfile[]>;
   
   // Tag methods
   getTags(): Promise<Tag[]>;
@@ -730,6 +731,10 @@ class MemStorage implements IStorage {
     };
     
     return this.clientProfiles[profileIndex];
+  }
+  
+  async getAllClientProfiles(): Promise<ClientProfile[]> {
+    return this.clientProfiles;
   }
   
   // Tag methods
