@@ -88,60 +88,26 @@ export function ClientProjectCard({ project, onViewShortlist }: ClientProjectCar
           </Badge>
         </div>
 
-        {/* Horizontal progress bar */}
-        <div className="relative w-full h-6 mt-4 mb-6">
-          <div className="flex items-center relative z-10">
-            {/* Draft stage */}
-            <div className="flex flex-col items-center">
-              <div className={`w-5 h-5 rounded-full border-2 border-white ${project.status === "draft" ? "bg-gray-500" : getProgressPercentage(project.status) >= 10 ? getProgressColor(project.status) : "bg-gray-200"}`}></div>
-              <span className="text-xs text-gray-500 mt-1">Draft</span>
-            </div>
-            <div className="flex-grow mx-1 h-1 bg-gray-200"></div>
-            
-            {/* Review stage */}
-            <div className="flex flex-col items-center">
-              <div className={`w-5 h-5 rounded-full border-2 border-white ${project.status === "pending_review" ? "bg-blue-500" : getProgressPercentage(project.status) >= 20 ? getProgressColor(project.status) : "bg-gray-200"}`}></div>
-              <span className="text-xs text-gray-500 mt-1">Review</span>
-            </div>
-            <div className="flex-grow mx-1 h-1 bg-gray-200"></div>
-            
-            {/* Matching stage */}
-            <div className="flex flex-col items-center">
-              <div className={`w-5 h-5 rounded-full border-2 border-white ${project.status === "matching" ? "bg-blue-500" : getProgressPercentage(project.status) >= 40 ? getProgressColor(project.status) : "bg-gray-200"}`}></div>
-              <span className="text-xs text-gray-500 mt-1">Matching</span>
-            </div>
-            <div className="flex-grow mx-1 h-1 bg-gray-200"></div>
-            
-            {/* Shortlisting stage */}
-            <div className="flex flex-col items-center">
-              <div className={`w-5 h-5 rounded-full border-2 border-white ${project.status === "shortlisting" ? "bg-amber-500" : getProgressPercentage(project.status) >= 60 ? getProgressColor(project.status) : "bg-gray-200"}`}></div>
-              <span className="text-xs text-gray-500 mt-1">Shortlist</span>
-            </div>
-            <div className="flex-grow mx-1 h-1 bg-gray-200"></div>
-            
-            {/* Selection stage */}
-            <div className="flex flex-col items-center">
-              <div className={`w-5 h-5 rounded-full border-2 border-white ${project.status === "selection" ? "bg-indigo-500" : getProgressPercentage(project.status) >= 80 ? getProgressColor(project.status) : "bg-gray-200"}`}></div>
-              <span className="text-xs text-gray-500 mt-1">Selection</span>
-            </div>
-            <div className="flex-grow mx-1 h-1 bg-gray-200"></div>
-            
-            {/* Completed stage */}
-            <div className="flex flex-col items-center">
-              <div className={`w-5 h-5 rounded-full border-2 border-white ${project.status === "completed" ? "bg-emerald-500" : getProgressPercentage(project.status) >= 100 ? getProgressColor(project.status) : "bg-gray-200"}`}></div>
-              <span className="text-xs text-gray-500 mt-1">Complete</span>
-            </div>
+        {/* Simplified progress bar */}
+        <div className="mt-4 mb-6">
+          <div className="flex justify-between text-xs text-gray-500 mb-1">
+            <span>Draft</span>
+            <span>Review</span>
+            <span>Matching</span>
+            <span>Shortlist</span>
+            <span>Selection</span>
+            <span>Complete</span>
           </div>
           
-          {/* Colored progress line */}
-          <div 
-            className={`absolute top-[9px] left-[10px] h-1 ${getProgressColor(project.status)} rounded z-0`}
-            style={{ width: `${Math.min(getProgressPercentage(project.status), 100) * 0.982}%` }}
-          ></div>
+          <div className="w-full bg-gray-200 rounded-full h-2.5 mb-1">
+            <div 
+              className={`h-2.5 rounded-full ${getProgressColor(project.status)}`} 
+              style={{width: `${getProgressPercentage(project.status)}%`}}
+            ></div>
+          </div>
           
-          {/* Debug info */}
-          <div className="text-xs text-gray-500 mt-2 text-right">
-            Status: {project.status} | Progress: {getProgressPercentage(project.status)}% | Color: {getProgressColor(project.status)}
+          <div className="text-xs text-gray-500 text-right mt-1">
+            {getStatusText(project.status)} - {getProgressPercentage(project.status)}% Complete
           </div>
         </div>
 
