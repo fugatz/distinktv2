@@ -23,6 +23,10 @@ import {
   Wrench, // Using Wrench instead of Tool
   Medal, // Using Medal instead of Award
   Loader2,
+  File,
+  Download,
+  FileText,
+  ExternalLink,
 } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 
