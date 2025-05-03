@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useLocation, Link } from "wouter";
-import { ArrowUpDown, Search, RefreshCw, Brain, Clock, ThumbsUp, Zap, Eye, X } from "lucide-react";
+import { ArrowUpDown, Search, RefreshCw, Brain, Clock, ThumbsUp, Zap, Eye, Tags, X } from "lucide-react";
 
 import AdminLayout from "@/components/admin/layout";
 import { Button } from "@/components/ui/button";
@@ -102,22 +102,24 @@ export default function MatchingProjectsPage() {
     throwOnError: false,
   });
 
-  // Mutation for generating AI matches
+  // Mutation for generating matches
   const generateMatchesMutation = useMutation({
-    mutationFn: async (projectId: number) => {
-      const res = await apiRequest("POST", `/api/projects/${projectId}/generate-matches`);
+    mutationFn: async ({ projectId, algorithm = "ai" }: { projectId: number, algorithm?: "ai" | "tags" }) => {
+      const res = await apiRequest("POST", `/api/projects/${projectId}/generate-matches`, { algorithm });
       return await res.json();
     },
-    onSuccess: (data) => {
+    onSuccess: (data, variables) => {
+      const algorithmName = variables.algorithm === "tags" ? "Tag-based" : "AI";
       toast({
-        title: "AI Matching Started",
-        description: "The AI matching process has been initiated for this project.",
+        title: `${algorithmName} Matching Started`,
+        description: `The ${algorithmName.toLowerCase()} matching process has been initiated for this project.`,
       });
       queryClient.invalidateQueries({ queryKey: ["/api/admin/projects/matching"] });
     },
-    onError: (error: Error) => {
+    onError: (error: Error, variables) => {
+      const algorithmName = variables.algorithm === "tags" ? "Tag-based" : "AI";
       toast({
-        title: "AI Matching Failed",
+        title: `${algorithmName} Matching Failed`,
         description: error.message,
         variant: "destructive",
       });
@@ -140,8 +142,8 @@ export default function MatchingProjectsPage() {
     return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
   });
   
-  const handleGenerateMatches = (projectId: number) => {
-    generateMatchesMutation.mutate(projectId);
+  const handleGenerateMatches = (projectId: number, algorithm: "ai" | "tags" = "ai") => {
+    generateMatchesMutation.mutate({ projectId, algorithm });
   };
 
   return (
@@ -251,15 +253,31 @@ export default function MatchingProjectsPage() {
                     <TableCell className="text-right">
                       <div className="flex justify-end gap-2">
                         {!project.matchingStatus?.totalDirectorsMatched && (
-                          <Button
-                            variant="default"
-                            size="sm"
-                            onClick={() => handleGenerateMatches(project.id)}
-                            disabled={generateMatchesMutation.isPending}
-                          >
-                            <Zap className="h-4 w-4 mr-2" />
-                            Run AI Match
-                          </Button>
+                          <div className="flex">
+                            <Button
+                              variant="default"
+                              size="sm"
+                              className="rounded-r-none"
+                              onClick={() => handleGenerateMatches(project.id)}
+                              disabled={generateMatchesMutation.isPending}
+                            >
+                              <Zap className="h-4 w-4 mr-2" />
+                              Run AI Match
+                            </Button>
+                            <Button
+                              variant="default"
+                              size="sm"
+                              className="rounded-l-none border-l border-l-primary-foreground/20"
+                              disabled={generateMatchesMutation.isPending}
+                              onClick={() => {
+                                // Run tag-based matching
+                                generateMatchesMutation.mutate(project.id);
+                              }}
+                              title="Use tag-based matching algorithm"
+                            >
+                              <Tags className="h-4 w-4" />
+                            </Button>
+                          </div>
                         )}
                         <Button
                           variant="outline"
@@ -305,9 +323,33 @@ export default function MatchingProjectsPage() {
               </DialogClose>
             </DialogTitle>
             <DialogDescription>
-              {projects.find(p => p.id === selectedProject)?.title || "Project"} - AI-generated director matches
+              {projects.find(p => p.id === selectedProject)?.title || "Project"} - Director matches
             </DialogDescription>
           </DialogHeader>
+          
+          <div className="flex items-center justify-between mb-4 border-b pb-4">
+            <div className="text-sm text-muted-foreground">
+              Choose matching algorithm:
+            </div>
+            <div className="flex gap-2">
+              <Button
+                size="sm"
+                variant={matchingAlgorithm === "ai" ? "default" : "outline"}
+                onClick={() => setMatchingAlgorithm("ai")}
+              >
+                <Brain className="h-4 w-4 mr-2" />
+                AI Matching
+              </Button>
+              <Button
+                size="sm"
+                variant={matchingAlgorithm === "tags" ? "default" : "outline"}
+                onClick={() => setMatchingAlgorithm("tags")}
+              >
+                <Tags className="h-4 w-4 mr-2" />
+                Tag Matching
+              </Button>
+            </div>
+          </div>
 
           {isLoadingMatches ? (
             <div className="space-y-4 py-4">
