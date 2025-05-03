@@ -45,6 +45,7 @@ import ProjectEditPage from "@/pages/admin/project-edit";
 import ProjectViewPage from "@/pages/admin/projects/[id]/view";
 import AdminProjectReviewPage from "@/pages/admin/projects/review";
 import AdminPendingProjectsPage from "@/pages/admin/projects/pending-review";
+import AdminMatchingProjectsPage from "@/pages/admin/projects/matching";
 import AdminMessagesPage from "@/pages/admin/messages";
 import DirectorQuestionnaireAdminPage from "@/pages/admin/director-questionnaire-admin";
 import MessagesPage from "@/pages/messages";
@@ -81,7 +82,7 @@ function Router() {
       <ProtectedRoute path={ROUTES.ADMIN_DIRECTOR_AGREEMENTS} component={DirectorAgreementsPage} adminOnly={true} />
       <ProtectedRoute path="/admin/projects/review" component={AdminProjectReviewPage} adminOnly={true} />
       <ProtectedRoute path="/admin/projects/pending" component={AdminPendingProjectsPage} adminOnly={true} />
-      <ProtectedRoute path="/admin/projects/matching" component={AdminProjectsPage} adminOnly={true} />
+      <ProtectedRoute path="/admin/projects/matching" component={AdminMatchingProjectsPage} adminOnly={true} />
       <ProtectedRoute path="/admin/projects/new" component={ProjectEditPage} adminOnly={true} />
       <ProtectedRoute path="/admin/projects/:id/matching" component={ProjectViewPage} adminOnly={true} />
       <ProtectedRoute path="/admin/projects/:id/view" component={ProjectViewPage} adminOnly={true} />
