@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import PageContainer from "@/components/layout/page-container";
 import { StatsCard } from "@/components/dashboard/stats-card";
-import { ProjectCard } from "@/components/dashboard/project-card";
+import { ClientProjectCard } from "@/components/dashboard/client-project-card";
 import { Button } from "@/components/ui/button";
 
 import { useToast } from "@/hooks/use-toast";
@@ -229,7 +229,7 @@ export default function ClientDashboard() {
               p.status === "selection"
           )
           .map((project) => (
-            <ProjectCard
+            <ClientProjectCard
               key={project.id}
               project={{
                 ...project,
@@ -262,7 +262,7 @@ export default function ClientDashboard() {
           {projects
             .filter((p) => p.status === "completed")
             .map((project) => (
-              <ProjectCard
+              <ClientProjectCard
                 key={project.id}
                 project={{
                   ...project,
