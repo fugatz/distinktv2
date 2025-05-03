@@ -4,7 +4,10 @@ import { db } from "../db";
 import { eq, and } from "drizzle-orm";
 import { 
   generateAIMatches,
-  generateDirectorMatchExplanation
+  generateDirectorMatchExplanation,
+  getAllAvailableDirectors,
+  fallbackDirectorMatching,
+  getProjectMatchingData
 } from "../services/ai-matching-service";
 import { DirectorMatchResult } from "../services/openai";
 import { directorProfiles, shortlists, projects, projectMetrics } from "@shared/schema";

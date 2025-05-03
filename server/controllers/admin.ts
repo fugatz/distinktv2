@@ -411,7 +411,9 @@ export async function getPendingProjectsCount(req: Request, res: Response) {
   }
 }
 
-// Get projects in matching phase
+/**
+ * Get all projects in the matching stage for the admin matching dashboard
+ */
 export async function getMatchingProjects(req: Request, res: Response) {
   try {
     const projects = await storage.getProjectsByStatus("matching");
@@ -420,57 +422,60 @@ export async function getMatchingProjects(req: Request, res: Response) {
       return res.json([]);
     }
     
-    const projectsWithClientDetails = await Promise.all(projects.map(async (project) => {
+    // Add client details and metrics to each project
+    const projectsWithDetails = await Promise.all(projects.map(async (project) => {
       try {
-        // Check if project has a valid clientId
-        if (!project.clientId || isNaN(project.clientId)) {
-          return {
-            ...project,
-            clientName: "Unknown",
-            clientEmail: "Unknown",
-            matchingProgress: 0
-          };
-        }
+        // Get client details
+        const client = project.clientId ? await storage.getUser(project.clientId) : null;
         
-        const client = await storage.getClientProfile(project.clientId);
-        let user = null;
+        // Get project tags
+        const tags = await storage.getProjectTags(project.id);
         
-        if (client && client.userId) {
-          user = await storage.getUser(client.userId);
-        }
-        
-        // Get matching progress from project metrics if available
-        let matchingProgress = 0;
+        // Get project metrics
         const metrics = await storage.getProjectMetrics(project.id);
         
-        if (metrics && metrics.totalDirectorsMatched) {
-          // Calculate progress based on target of finding at least 10 potential matches
-          matchingProgress = Math.min(Math.round((metrics.totalDirectorsMatched / 10) * 100), 100);
-        }
+        // Get shortlist count - ensure we use the correct method name from IStorage
+        const shortlist = await storage.getProjectShortlist(project.id);
+        const shortlistCount = shortlist ? shortlist.length : 0;
+        
+        // Format the data for the frontend
+        const matchingStatus = {
+          totalDirectorsMatched: metrics?.totalDirectorsMatched || 0,
+          aiMatchingDate: metrics?.aiMatchingDate || null,
+          shortlistCount: shortlistCount
+        };
         
         return {
           ...project,
-          clientName: user?.name || "Unknown",
-          clientEmail: user?.email || "Unknown",
-          matchingProgress
+          clientName: client?.name || "Unknown Client",
+          tags: tags || [],
+          matchingStatus
         };
-      } catch (profileError) {
-        console.error(`Error getting client details for project ${project.id}:`, profileError);
+      } catch (err) {
+        console.error(`Error processing project ${project.id}:`, err);
         return {
           ...project,
-          clientName: "Unknown",
-          clientEmail: "Unknown",
-          matchingProgress: 0
+          clientName: "Error Loading",
+          tags: [],
+          matchingStatus: {
+            totalDirectorsMatched: 0,
+            aiMatchingDate: null,
+            shortlistCount: 0
+          }
         };
       }
     }));
     
-    res.json(projectsWithClientDetails);
+    res.json(projectsWithDetails);
   } catch (error) {
     console.error("Error getting matching projects:", error);
     res.status(500).json({ message: "Server error" });
   }
 }
+
+
+
+
 
 // Approve a pending project (change status to matching)
 export async function approveProject(req: Request, res: Response) {

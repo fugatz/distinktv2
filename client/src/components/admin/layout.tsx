@@ -13,6 +13,8 @@ import {
   MessageSquare,
   CheckCircle,
   Inbox,
+  Globe,
+  Brain,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth";
@@ -56,7 +58,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
     {
       title: "AI Matching",
       href: "/admin/projects/matching",
-      icon: <Network className="h-5 w-5" />,
+      icon: <Brain className="h-5 w-5" />,
     },
     {
       title: "Director Agreements",

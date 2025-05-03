@@ -1,63 +1,34 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useParams, useLocation } from "wouter";
-import { 
-  ArrowLeft, 
-  RefreshCw, 
-  Filter, 
-  CheckCircle, 
-  Info, 
-  User, 
-  Star,
-  ThumbsUp,
-  ThumbsDown,
-  PlayCircle
-} from "lucide-react";
+import { ArrowLeft, RefreshCw, Zap, UserCheck, Users, Brain, ListFilter } from "lucide-react";
 
 import AdminLayout from "@/components/admin/layout";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { 
-  Card, 
-  CardContent, 
-  CardDescription, 
-  CardFooter, 
-  CardHeader, 
-  CardTitle 
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
 } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
 import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from "@/components/ui/tabs";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
+import { Separator } from "@/components/ui/separator";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PageHeader } from "@/components/page-header";
+import { Skeleton } from "@/components/ui/skeleton";
+import { formatDate, formatDateTime } from "@/lib/date-utils";
+import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { apiRequest, queryClient } from "@/lib/queryClient";
 
 // Types
 type Project = {
@@ -67,441 +38,652 @@ type Project = {
   status: string;
   clientId: number;
   clientName: string;
+  tags: Tag[];
   createdAt: string;
-  matchingProgress?: number;
-  // Add other project fields as needed
+};
+
+type Tag = {
+  id: number;
+  name: string;
+  type: string;
+  category: string;
 };
 
 type DirectorMatch = {
-  directorId: number;
-  matchScore: number;
+  id: number;
   name: string;
-  photoUrl: string | null;
-  location: string;
-  experienceLevel: string;
-  strengths?: string[];
-  concerns?: string[];
+  score: number;
+  matchReason: string;
+  profileImageUrl: string | null;
+  tags: Tag[];
+  alreadyInShortlist?: boolean;
 };
 
-type MatchAnalysis = {
-  matchScore: number;
-  summary: string;
-  strengths: string[];
-  concerns: string[];
-  alignmentDetails: {
-    creativeStyle: string;
-    projectType: string;
-    workingStyle: string;
-    expertise: string;
-  };
-  detailedRationale: string;
+type MatchingMetrics = {
+  totalDirectorsMatched: number;
+  aiMatchingDate: string | null;
+  shortlistCount: number;
 };
 
 export default function ProjectMatchingPage() {
-  const { id } = useParams<{ id: string }>();
+  const { id } = useParams();
+  const projectId = parseInt(id);
   const [, navigate] = useLocation();
   const { toast } = useToast();
-  const [selectedDirectorId, setSelectedDirectorId] = useState<number | null>(null);
-  const [matchAnalysis, setMatchAnalysis] = useState<MatchAnalysis | null>(null);
-  const [isAnalysisLoading, setIsAnalysisLoading] = useState(false);
-  const [isGeneratingShortlist, setIsGeneratingShortlist] = useState(false);
-  
+  const queryClient = useQueryClient();
+  const [activeTab, setActiveTab] = useState("overview");
+
   // Fetch project details
   const {
     data: project,
-    isLoading: isProjectLoading
+    isLoading: isLoadingProject,
+    error: projectError,
   } = useQuery<Project>({
-    queryKey: [`/api/admin/projects/${id}`],
-    throwOnError: false,
-  });
-  
-  // Fetch director matches for this project
-  const {
-    data: matches = [],
-    isLoading: isMatchesLoading,
-    refetch: refetchMatches
-  } = useQuery<DirectorMatch[]>({
-    queryKey: [`/api/projects/${id}/top-matches`],
+    queryKey: [`/api/admin/projects/${projectId}`],
     throwOnError: false,
   });
 
-  // Mutation for generating shortlist
+  // Fetch top matching directors 
+  const {
+    data: matchingDirectors = [],
+    isLoading: isLoadingMatches,
+    refetch: refetchMatches,
+  } = useQuery<DirectorMatch[]>({
+    queryKey: [`/api/projects/${projectId}/top-matches`],
+    throwOnError: false,
+    enabled: !!projectId && activeTab === "matches",
+  });
+  
+  // Fetch current shortlist
+  const {
+    data: shortlistedDirectors = [],
+    isLoading: isLoadingShortlist,
+    refetch: refetchShortlist,
+  } = useQuery<DirectorMatch[]>({
+    queryKey: [`/api/projects/${projectId}/shortlist`],
+    throwOnError: false,
+    enabled: !!projectId && activeTab === "shortlist",
+  });
+
+  // Generate AI matches mutation
+  const generateMatchesMutation = useMutation({
+    mutationFn: async () => {
+      const response = await apiRequest(
+        "POST",
+        `/api/projects/${projectId}/generate-matches`,
+        {}
+      );
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Matches generated",
+        description: "Successfully generated new matches for this project",
+      });
+      refetchMatches();
+      queryClient.invalidateQueries({ queryKey: [`/api/admin/projects/${projectId}`] });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error generating matches",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Add to shortlist mutation
+  const addToShortlistMutation = useMutation({
+    mutationFn: async (directorId: number) => {
+      const response = await apiRequest(
+        "POST",
+        `/api/projects/${projectId}/shortlist/${directorId}`,
+        {}
+      );
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Added to shortlist",
+        description: "Director added to project shortlist",
+      });
+      refetchShortlist();
+      refetchMatches();
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error adding to shortlist",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+  
+  // Remove from shortlist mutation
+  const removeFromShortlistMutation = useMutation({
+    mutationFn: async (directorId: number) => {
+      const response = await apiRequest(
+        "DELETE",
+        `/api/projects/${projectId}/shortlist/${directorId}`,
+        {}
+      );
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Removed from shortlist",
+        description: "Director removed from project shortlist",
+      });
+      refetchShortlist();
+      refetchMatches();
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error removing from shortlist",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Generate automatic shortlist mutation
   const generateShortlistMutation = useMutation({
     mutationFn: async () => {
-      setIsGeneratingShortlist(true);
-      const res = await apiRequest("POST", `/api/projects/${id}/generate-shortlist`);
-      return await res.json();
+      const response = await apiRequest(
+        "POST",
+        `/api/projects/${projectId}/generate-shortlist`,
+        {}
+      );
+      return response.json();
     },
     onSuccess: () => {
       toast({
         title: "Shortlist generated",
-        description: "The shortlist has been generated and the project moved to shortlisting phase.",
+        description: "Successfully generated shortlist based on AI matching",
       });
-      // Redirect to the project view page
-      navigate(`/admin/projects/${id}/view`);
+      refetchShortlist();
+      queryClient.invalidateQueries({ queryKey: [`/api/admin/projects/${projectId}`] });
+      setActiveTab("shortlist");
     },
-    onError: (error) => {
+    onError: (error: Error) => {
       toast({
-        title: "Failed to generate shortlist",
+        title: "Error generating shortlist",
         description: error.message,
         variant: "destructive",
       });
-      setIsGeneratingShortlist(false);
     },
   });
 
-  // Load match analysis for a director
-  const loadMatchAnalysis = async (directorId: number) => {
-    setSelectedDirectorId(directorId);
-    setIsAnalysisLoading(true);
-    
-    try {
-      const response = await fetch(`/api/projects/${id}/directors/${directorId}/match-analysis`);
-      
-      if (!response.ok) {
-        throw new Error("Failed to fetch match analysis");
-      }
-      
-      const data = await response.json();
-      setMatchAnalysis(data);
-    } catch (error) {
-      toast({
-        title: "Error loading match analysis",
-        description: error.message,
-        variant: "destructive",
-      });
-      setMatchAnalysis(null);
-    } finally {
-      setIsAnalysisLoading(false);
-    }
-  };
-  
-  // Sort matches by score (highest first)
-  const sortedMatches = [...matches].sort((a, b) => b.matchScore - a.matchScore);
-  
-  // Calculate thresholds for color-coding
-  const highScoreThreshold = 80;
-  const mediumScoreThreshold = 60;
-  
+  if (isLoadingProject) {
+    return (
+      <AdminLayout>
+        <div className="space-y-6">
+          <Skeleton className="h-12 w-2/3" />
+          <Skeleton className="h-48 w-full" />
+          <Skeleton className="h-64 w-full" />
+        </div>
+      </AdminLayout>
+    );
+  }
+
+  if (!project) {
+    return (
+      <AdminLayout>
+        <div className="space-y-4">
+          <Button variant="ghost" onClick={() => navigate("/admin/projects/matching")}>
+            <ArrowLeft className="mr-2 h-4 w-4" />
+            Back to Matching Projects
+          </Button>
+          
+          <div className="border rounded-md p-8 text-center">
+            <h3 className="text-lg font-medium text-gray-900 mb-1">
+              Project not found
+            </h3>
+            <p className="text-gray-500 mb-4">
+              The project you're looking for doesn't exist or you don't have
+              permission to view it.
+            </p>
+          </div>
+        </div>
+      </AdminLayout>
+    );
+  }
+
   return (
     <AdminLayout>
       <div className="space-y-6">
-        <div className="flex items-center gap-4">
-          <Button
-            variant="outline"
-            size="icon"
-            onClick={() => navigate("/admin/projects/matching")}
-          >
-            <ArrowLeft className="h-4 w-4" />
-          </Button>
-          <PageHeader
-            heading={project?.title || "Loading Project..."}
-            description="Match this project with the most suitable directors"
-          />
-        </div>
+        <Button variant="ghost" onClick={() => navigate("/admin/projects/matching")}>
+          <ArrowLeft className="mr-2 h-4 w-4" />
+          Back to Matching Projects
+        </Button>
         
-        {isProjectLoading ? (
-          <div className="space-y-4">
-            <Skeleton className="h-8 w-full max-w-md" />
-            <Skeleton className="h-40 w-full" />
-          </div>
-        ) : (
+        <PageHeader
+          heading={`Matching: ${project.title}`}
+          description="Manage director matching and shortlisting for this project"
+        />
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {/* Project details card */}
+          <Card className="md:col-span-2">
+            <CardHeader>
+              <CardTitle className="text-xl">Project Details</CardTitle>
+              <CardDescription>
+                Created {formatDate(project.createdAt)} by {project.clientName}
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div>
+                <h3 className="font-medium mb-1">Description</h3>
+                <p className="text-sm text-gray-600">{project.description}</p>
+              </div>
+              
+              <div>
+                <h3 className="font-medium mb-2">Tags</h3>
+                <div className="flex flex-wrap gap-2">
+                  {project.tags?.map((tag) => (
+                    <Badge key={tag.id} variant="outline">
+                      {tag.name}
+                    </Badge>
+                  ))}
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Matching metrics card */}
           <Card>
             <CardHeader>
-              <div className="flex justify-between items-start">
-                <div>
-                  <CardTitle>Project Details</CardTitle>
-                  <CardDescription>Review the project details to make informed matching decisions</CardDescription>
-                </div>
-                <Badge variant={project?.status === "matching" ? "blue" : "outline"}>
-                  {project?.status === "matching" ? "Matching in Progress" : project?.status}
-                </Badge>
-              </div>
+              <CardTitle className="text-xl">Matching Metrics</CardTitle>
             </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
-                <div>
-                  <h3 className="text-sm font-medium">Description</h3>
-                  <p className="text-sm text-gray-600 mt-1">{project?.description}</p>
+            <CardContent className="space-y-4">
+              <div className="space-y-2">
+                <div className="flex justify-between">
+                  <span className="text-sm font-medium">Directors Matched:</span>
+                  <span className="font-semibold">
+                    {project.matchingStatus?.totalDirectorsMatched || 0}
+                  </span>
                 </div>
-                {/* Add more project details as needed */}
+                <div className="flex justify-between">
+                  <span className="text-sm font-medium">Shortlisted:</span>
+                  <span className="font-semibold">
+                    {project.matchingStatus?.shortlistCount || 0}
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-sm font-medium">Last AI Match:</span>
+                  <span className="text-sm text-gray-600">
+                    {project.matchingStatus?.aiMatchingDate
+                      ? formatDate(project.matchingStatus.aiMatchingDate)
+                      : "Never"}
+                  </span>
+                </div>
               </div>
             </CardContent>
-          </Card>
-        )}
-        
-        <div className="flex justify-between items-center">
-          <h2 className="text-xl font-semibold">Suggested Director Matches</h2>
-          <div className="flex gap-2">
-            <Button variant="outline" size="sm" onClick={() => refetchMatches()}>
-              <RefreshCw className="h-4 w-4 mr-2" />
-              Refresh Matches
-            </Button>
-            <Button 
-              onClick={() => generateShortlistMutation.mutate()}
-              disabled={isGeneratingShortlist || sortedMatches.length === 0}
-            >
-              {isGeneratingShortlist ? (
-                <>
-                  <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
-                  Generating...
-                </>
-              ) : (
-                <>
-                  <CheckCircle className="h-4 w-4 mr-2" />
-                  Generate Shortlist
-                </>
-              )}
-            </Button>
-          </div>
-        </div>
-        
-        {isMatchesLoading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {Array.from({ length: 6 }).map((_, i) => (
-              <Skeleton key={i} className="h-[320px] w-full" />
-            ))}
-          </div>
-        ) : sortedMatches.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {sortedMatches.map((match) => (
-              <Card 
-                key={match.directorId} 
-                className={`
-                  ${match.matchScore >= highScoreThreshold ? 'border-green-300' : 
-                    match.matchScore >= mediumScoreThreshold ? 'border-blue-300' : 'border-gray-300'}
-                  ${selectedDirectorId === match.directorId ? 'ring-2 ring-blue-500' : ''}
-                `}
+            <CardFooter className="flex-col space-y-2">
+              <Button 
+                className="w-full" 
+                onClick={() => generateMatchesMutation.mutate()}
+                disabled={generateMatchesMutation.isPending}
               >
-                <CardHeader className="p-4">
-                  <div className="flex justify-between items-start">
-                    <div className="flex gap-3 items-center">
-                      <div className="w-12 h-12 rounded-full bg-gray-200 overflow-hidden">
-                        {match.photoUrl ? (
-                          <img 
-                            src={match.photoUrl} 
-                            alt={match.name}
-                            className="w-full h-full object-cover" 
-                          />
-                        ) : (
-                          <div className="w-full h-full flex items-center justify-center">
-                            <User className="h-6 w-6 text-gray-400" />
-                          </div>
-                        )}
-                      </div>
-                      <div>
-                        <CardTitle className="text-base">{match.name}</CardTitle>
-                        <CardDescription className="flex items-center">
-                          {match.location || "Location not specified"}
-                        </CardDescription>
-                      </div>
-                    </div>
-                    <div className="flex flex-col items-end">
-                      <div className={`
-                        font-bold text-lg
-                        ${match.matchScore >= highScoreThreshold ? 'text-green-600' : 
-                          match.matchScore >= mediumScoreThreshold ? 'text-blue-600' : 'text-gray-600'}
-                      `}>
-                        {match.matchScore}%
-                      </div>
-                      <span className="text-xs text-gray-500">Match Score</span>
-                    </div>
-                  </div>
-                </CardHeader>
-                <CardContent className="p-4 pt-0">
-                  <div className="mt-2">
-                    <p className="text-sm text-gray-600 mb-1">Experience Level: {match.experienceLevel}</p>
-                    
-                    {/* Match Strengths */}
-                    {match.strengths && match.strengths.length > 0 && (
-                      <div className="mt-3">
-                        <h4 className="text-sm font-medium flex items-center gap-1 mb-1">
-                          <ThumbsUp className="h-3.5 w-3.5 text-green-600" />
-                          <span>Strengths</span>
-                        </h4>
-                        <ul className="text-xs space-y-1">
-                          {match.strengths.slice(0, 2).map((strength, idx) => (
-                            <li key={idx} className="text-gray-600 flex gap-1.5">
-                              <span className="text-green-600">•</span>
-                              {strength}
-                            </li>
-                          ))}
-                          {match.strengths.length > 2 && (
-                            <li className="text-gray-500 text-xs italic">
-                              +{match.strengths.length - 2} more strengths
-                            </li>
-                          )}
-                        </ul>
-                      </div>
-                    )}
-                    
-                    {/* Match Concerns */}
-                    {match.concerns && match.concerns.length > 0 && (
-                      <div className="mt-3">
-                        <h4 className="text-sm font-medium flex items-center gap-1 mb-1">
-                          <ThumbsDown className="h-3.5 w-3.5 text-amber-600" />
-                          <span>Concerns</span>
-                        </h4>
-                        <ul className="text-xs space-y-1">
-                          {match.concerns.map((concern, idx) => (
-                            <li key={idx} className="text-gray-600 flex gap-1.5">
-                              <span className="text-amber-600">•</span>
-                              {concern}
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-                  </div>
-                </CardContent>
-                <CardFooter className="p-4 pt-0 flex justify-between">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => loadMatchAnalysis(match.directorId)}
-                  >
-                    <Info className="h-4 w-4 mr-2" />
-                    View Analysis
-                  </Button>
-                  
-                  <TooltipProvider>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => window.open(`/admin/directors/${match.directorId}`, '_blank')}
-                        >
-                          <PlayCircle className="h-4 w-4" />
-                        </Button>
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        <p>View Director's Reel</p>
-                      </TooltipContent>
-                    </Tooltip>
-                  </TooltipProvider>
-                </CardFooter>
-              </Card>
-            ))}
-          </div>
-        ) : (
-          <Card>
-            <CardContent className="p-8 text-center">
-              <h3 className="text-lg font-medium text-gray-900 mb-1">No matches found</h3>
-              <p className="text-gray-500 mb-4">
-                No director matches have been generated for this project yet.
-              </p>
-              <Button onClick={() => refetchMatches()}>
-                <RefreshCw className="h-4 w-4 mr-2" />
-                Generate Matches
+                <Brain className="mr-2 h-4 w-4" />
+                {generateMatchesMutation.isPending ? "Processing..." : "Generate AI Matches"}
               </Button>
-            </CardContent>
+              <Button 
+                variant="outline" 
+                className="w-full"
+                onClick={() => generateShortlistMutation.mutate()}
+                disabled={generateShortlistMutation.isPending || (project.matchingStatus?.totalDirectorsMatched || 0) === 0}
+              >
+                <UserCheck className="mr-2 h-4 w-4" />
+                {generateShortlistMutation.isPending ? "Processing..." : "Auto-Generate Shortlist"}
+              </Button>
+            </CardFooter>
           </Card>
-        )}
-        
-        {/* Match Analysis Dialog */}
-        {selectedDirectorId && (
-          <Dialog open={!!selectedDirectorId} onOpenChange={(open) => !open && setSelectedDirectorId(null)}>
-            <DialogContent className="max-w-2xl">
-              <DialogHeader>
-                <DialogTitle>Match Analysis</DialogTitle>
-                <DialogDescription>
-                  Detailed analysis of the match between this project and director
-                </DialogDescription>
-              </DialogHeader>
-              
-              {isAnalysisLoading ? (
-                <div className="space-y-4 py-4">
-                  <Skeleton className="h-8 w-3/4" />
-                  <Skeleton className="h-32 w-full" />
-                  <Skeleton className="h-12 w-full" />
-                  <Skeleton className="h-24 w-full" />
-                </div>
-              ) : matchAnalysis ? (
-                <div className="space-y-4 py-4">
-                  <div className="flex justify-between items-center">
-                    <h3 className="text-lg font-medium">Match Score: {matchAnalysis.matchScore}%</h3>
-                    <Badge className={
-                      matchAnalysis.matchScore >= highScoreThreshold ? 'bg-green-500' : 
-                      matchAnalysis.matchScore >= mediumScoreThreshold ? 'bg-blue-500' : 'bg-amber-500'
-                    }>
-                      {matchAnalysis.matchScore >= highScoreThreshold ? 'High Match' : 
-                       matchAnalysis.matchScore >= mediumScoreThreshold ? 'Good Match' : 'Average Match'}
-                    </Badge>
-                  </div>
-                  
-                  <div>
-                    <h4 className="text-sm font-medium mb-1">Summary</h4>
-                    <p className="text-sm text-gray-600">{matchAnalysis.summary}</p>
-                  </div>
-                  
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                      <h4 className="text-sm font-medium mb-1 flex items-center gap-1">
-                        <ThumbsUp className="h-4 w-4 text-green-600" />
-                        <span>Strengths</span>
-                      </h4>
-                      <ul className="text-sm space-y-2">
-                        {matchAnalysis.strengths.map((strength, idx) => (
-                          <li key={idx} className="text-gray-600 flex gap-2">
-                            <span className="text-green-600">•</span>
-                            {strength}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                    
-                    <div>
-                      <h4 className="text-sm font-medium mb-1 flex items-center gap-1">
-                        <ThumbsDown className="h-4 w-4 text-amber-600" />
-                        <span>Concerns</span>
-                      </h4>
-                      {matchAnalysis.concerns.length > 0 ? (
-                        <ul className="text-sm space-y-2">
-                          {matchAnalysis.concerns.map((concern, idx) => (
-                            <li key={idx} className="text-gray-600 flex gap-2">
-                              <span className="text-amber-600">•</span>
-                              {concern}
-                            </li>
-                          ))}
-                        </ul>
-                      ) : (
-                        <p className="text-sm text-gray-600">No major concerns identified.</p>
-                      )}
-                    </div>
-                  </div>
-                  
-                  <div>
-                    <h4 className="text-sm font-medium mb-1">Alignment Details</h4>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div className="text-sm space-y-1">
-                        <p><span className="font-medium">Creative Style:</span> {matchAnalysis.alignmentDetails.creativeStyle}</p>
-                        <p><span className="font-medium">Project Type:</span> {matchAnalysis.alignmentDetails.projectType}</p>
-                      </div>
-                      <div className="text-sm space-y-1">
-                        <p><span className="font-medium">Working Style:</span> {matchAnalysis.alignmentDetails.workingStyle}</p>
-                        <p><span className="font-medium">Expertise:</span> {matchAnalysis.alignmentDetails.expertise}</p>
-                      </div>
-                    </div>
-                  </div>
-                  
-                  <div>
-                    <h4 className="text-sm font-medium mb-1">Detailed Rationale</h4>
-                    <p className="text-sm text-gray-600">{matchAnalysis.detailedRationale}</p>
-                  </div>
-                </div>
-              ) : (
-                <div className="py-4 text-center text-gray-500">
-                  Failed to load analysis. Please try again.
-                </div>
+        </div>
+
+        <Tabs value={activeTab} onValueChange={setActiveTab}>
+          <TabsList className="grid w-full grid-cols-2">
+            <TabsTrigger value="overview">Overview</TabsTrigger>
+            <TabsTrigger value="matches">
+              Director Matches
+              {matchingDirectors?.length > 0 && (
+                <Badge variant="secondary" className="ml-2">
+                  {matchingDirectors.length}
+                </Badge>
               )}
-              
-              <DialogFooter>
-                <Button variant="outline" onClick={() => setSelectedDirectorId(null)}>Close</Button>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
-        )}
+            </TabsTrigger>
+            <TabsTrigger value="shortlist">
+              Shortlist
+              {shortlistedDirectors?.length > 0 && (
+                <Badge variant="secondary" className="ml-2">
+                  {shortlistedDirectors.length}
+                </Badge>
+              )}
+            </TabsTrigger>
+          </TabsList>
+          
+          <TabsContent value="overview" className="space-y-4 mt-4">
+            <Card>
+              <CardHeader>
+                <CardTitle>Project Overview</CardTitle>
+                <CardDescription>
+                  A summary of project matching status and next steps
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="space-y-2">
+                  <h3 className="font-medium">Matching Status</h3>
+                  <p className="text-sm text-gray-600">
+                    {project.matchingStatus?.totalDirectorsMatched ? (
+                      `This project has been matched with ${project.matchingStatus.totalDirectorsMatched} potential directors.`
+                    ) : (
+                      "This project hasn't been processed by the AI matching algorithm yet."
+                    )}
+                  </p>
+                  
+                  <h3 className="font-medium mt-4">Shortlisting Status</h3>
+                  <p className="text-sm text-gray-600">
+                    {project.matchingStatus?.shortlistCount ? (
+                      `There are ${project.matchingStatus.shortlistCount} directors on the shortlist.`
+                    ) : (
+                      "No directors have been shortlisted yet."
+                    )}
+                  </p>
+                </div>
+                
+                <Separator />
+                
+                <div className="space-y-2">
+                  <h3 className="font-medium">Next Steps</h3>
+                  <ul className="space-y-2">
+                    {!project.matchingStatus?.totalDirectorsMatched && (
+                      <li className="flex items-start gap-2 text-sm">
+                        <Zap className="h-5 w-5 text-amber-500 shrink-0 mt-0.5" />
+                        <span>
+                          Use the <strong>Generate AI Matches</strong> button to find potential directors for this project
+                        </span>
+                      </li>
+                    )}
+                    
+                    {project.matchingStatus?.totalDirectorsMatched && !project.matchingStatus?.shortlistCount && (
+                      <li className="flex items-start gap-2 text-sm">
+                        <UserCheck className="h-5 w-5 text-amber-500 shrink-0 mt-0.5" />
+                        <span>
+                          Review matches and either manually add directors to the shortlist or use <strong>Auto-Generate Shortlist</strong>
+                        </span>
+                      </li>
+                    )}
+                    
+                    {project.matchingStatus?.shortlistCount > 0 && (
+                      <li className="flex items-start gap-2 text-sm">
+                        <Users className="h-5 w-5 text-green-500 shrink-0 mt-0.5" />
+                        <span>
+                          The shortlist is ready. You can now share it with the client or move to the selection phase.
+                        </span>
+                      </li>
+                    )}
+                  </ul>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+          
+          <TabsContent value="matches" className="space-y-4 mt-4">
+            <div className="flex justify-between">
+              <h3 className="text-lg font-semibold">
+                Top Matching Directors
+              </h3>
+              <Button variant="outline" size="sm" onClick={() => refetchMatches()}>
+                <RefreshCw className="h-4 w-4 mr-2" />
+                Refresh
+              </Button>
+            </div>
+            
+            {isLoadingMatches ? (
+              <div className="space-y-2">
+                {Array.from({ length: 5 }).map((_, i) => (
+                  <Skeleton key={i} className="h-20 w-full" />
+                ))}
+              </div>
+            ) : matchingDirectors.length > 0 ? (
+              <div className="border rounded-md">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Director</TableHead>
+                      <TableHead>Match Score</TableHead>
+                      <TableHead>Matching Tags</TableHead>
+                      <TableHead className="text-right">Actions</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {matchingDirectors.map((director) => (
+                      <TableRow key={director.id}>
+                        <TableCell>
+                          <div className="flex items-center gap-3">
+                            <div className="h-10 w-10 rounded-full bg-gray-200 flex items-center justify-center overflow-hidden">
+                              {director.profileImageUrl ? (
+                                <img
+                                  src={director.profileImageUrl}
+                                  alt={director.name}
+                                  className="h-full w-full object-cover"
+                                />
+                              ) : (
+                                <span className="text-sm font-medium">
+                                  {director.name.charAt(0)}
+                                </span>
+                              )}
+                            </div>
+                            <div>
+                              <p className="font-medium">{director.name}</p>
+                            </div>
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex items-center gap-2">
+                            <div className="w-[60px] h-2 bg-gray-200 rounded-full overflow-hidden">
+                              <div 
+                                className={`h-full rounded-full ${
+                                  director.score > 80 
+                                    ? "bg-green-500" 
+                                    : director.score > 60 
+                                    ? "bg-amber-500" 
+                                    : "bg-gray-400"
+                                }`}
+                                style={{ width: `${director.score}%` }}
+                              />
+                            </div>
+                            <span className="text-sm font-medium">
+                              {director.score}%
+                            </span>
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex flex-wrap gap-1">
+                            {director.tags.slice(0, 3).map((tag) => (
+                              <Badge key={tag.id} variant="outline" className="text-xs">
+                                {tag.name}
+                              </Badge>
+                            ))}
+                            {director.tags.length > 3 && (
+                              <Badge variant="outline" className="text-xs">
+                                +{director.tags.length - 3} more
+                              </Badge>
+                            )}
+                          </div>
+                        </TableCell>
+                        <TableCell className="text-right">
+                          {director.alreadyInShortlist ? (
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => removeFromShortlistMutation.mutate(director.id)}
+                              disabled={removeFromShortlistMutation.isPending}
+                            >
+                              Remove from Shortlist
+                            </Button>
+                          ) : (
+                            <Button
+                              size="sm"
+                              onClick={() => addToShortlistMutation.mutate(director.id)}
+                              disabled={addToShortlistMutation.isPending}
+                            >
+                              Add to Shortlist
+                            </Button>
+                          )}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            ) : (
+              <div className="border rounded-md p-8 text-center">
+                <h3 className="text-lg font-medium text-gray-900 mb-1">
+                  No matches found
+                </h3>
+                <p className="text-gray-500 mb-4">
+                  There are no director matches for this project yet.
+                </p>
+                <Button 
+                  onClick={() => generateMatchesMutation.mutate()}
+                  disabled={generateMatchesMutation.isPending}
+                >
+                  <Brain className="mr-2 h-4 w-4" />
+                  {generateMatchesMutation.isPending ? "Processing..." : "Generate AI Matches"}
+                </Button>
+              </div>
+            )}
+          </TabsContent>
+          
+          <TabsContent value="shortlist" className="space-y-4 mt-4">
+            <div className="flex justify-between">
+              <h3 className="text-lg font-semibold">
+                Shortlisted Directors
+              </h3>
+              <Button variant="outline" size="sm" onClick={() => refetchShortlist()}>
+                <RefreshCw className="h-4 w-4 mr-2" />
+                Refresh
+              </Button>
+            </div>
+            
+            {isLoadingShortlist ? (
+              <div className="space-y-2">
+                {Array.from({ length: 3 }).map((_, i) => (
+                  <Skeleton key={i} className="h-20 w-full" />
+                ))}
+              </div>
+            ) : shortlistedDirectors.length > 0 ? (
+              <div className="border rounded-md">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Director</TableHead>
+                      <TableHead>Match Score</TableHead>
+                      <TableHead>Matching Tags</TableHead>
+                      <TableHead className="text-right">Actions</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {shortlistedDirectors.map((director) => (
+                      <TableRow key={director.id}>
+                        <TableCell>
+                          <div className="flex items-center gap-3">
+                            <div className="h-10 w-10 rounded-full bg-gray-200 flex items-center justify-center overflow-hidden">
+                              {director.profileImageUrl ? (
+                                <img
+                                  src={director.profileImageUrl}
+                                  alt={director.name}
+                                  className="h-full w-full object-cover"
+                                />
+                              ) : (
+                                <span className="text-sm font-medium">
+                                  {director.name.charAt(0)}
+                                </span>
+                              )}
+                            </div>
+                            <div>
+                              <p className="font-medium">{director.name}</p>
+                            </div>
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex items-center gap-2">
+                            <div className="w-[60px] h-2 bg-gray-200 rounded-full overflow-hidden">
+                              <div 
+                                className={`h-full rounded-full ${
+                                  director.score > 80 
+                                    ? "bg-green-500" 
+                                    : director.score > 60 
+                                    ? "bg-amber-500" 
+                                    : "bg-gray-400"
+                                }`}
+                                style={{ width: `${director.score}%` }}
+                              />
+                            </div>
+                            <span className="text-sm font-medium">
+                              {director.score}%
+                            </span>
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex flex-wrap gap-1">
+                            {director.tags.slice(0, 3).map((tag) => (
+                              <Badge key={tag.id} variant="outline" className="text-xs">
+                                {tag.name}
+                              </Badge>
+                            ))}
+                            {director.tags.length > 3 && (
+                              <Badge variant="outline" className="text-xs">
+                                +{director.tags.length - 3} more
+                              </Badge>
+                            )}
+                          </div>
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => removeFromShortlistMutation.mutate(director.id)}
+                            disabled={removeFromShortlistMutation.isPending}
+                          >
+                            Remove
+                          </Button>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            ) : (
+              <div className="border rounded-md p-8 text-center">
+                <h3 className="text-lg font-medium text-gray-900 mb-1">
+                  No directors shortlisted
+                </h3>
+                <p className="text-gray-500 mb-4">
+                  There are no directors on the shortlist for this project yet.
+                </p>
+                {project.matchingStatus?.totalDirectorsMatched > 0 ? (
+                  <Button
+                    onClick={() => generateShortlistMutation.mutate()}
+                    disabled={generateShortlistMutation.isPending}
+                  >
+                    <UserCheck className="mr-2 h-4 w-4" />
+                    {generateShortlistMutation.isPending ? "Processing..." : "Auto-Generate Shortlist"}
+                  </Button>
+                ) : (
+                  <Button
+                    onClick={() => setActiveTab("matches")}
+                    disabled={!project.matchingStatus?.totalDirectorsMatched}
+                  >
+                    <Users className="mr-2 h-4 w-4" />
+                    View Available Matches
+                  </Button>
+                )}
+              </div>
+            )}
+          </TabsContent>
+        </Tabs>
       </div>
     </AdminLayout>
   );
