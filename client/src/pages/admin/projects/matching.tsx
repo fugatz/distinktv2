@@ -1,7 +1,7 @@
 import React, { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { useLocation, Link } from "wouter";
-import { ArrowUpDown, Search, RefreshCw, Brain, Clock } from "lucide-react";
+import { ArrowUpDown, Search, RefreshCw, Brain, Clock, ThumbsUp, Zap } from "lucide-react";
 
 import AdminLayout from "@/components/admin/layout";
 import { Button } from "@/components/ui/button";
@@ -18,6 +18,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { formatDate } from "@/lib/date-utils";
 import { PageHeader } from "@/components/page-header";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 
 type Tag = {
   id: number;
@@ -42,11 +44,13 @@ type Project = {
   tags: Tag[];
   createdAt: string;
   matchingStatus?: MatchingStatus;
+  needsReview?: boolean;
 };
 
 export default function MatchingProjectsPage() {
   const [, navigate] = useLocation();
   const [searchTerm, setSearchTerm] = useState("");
+  const { toast } = useToast();
   
   const {
     data: projects = [],
@@ -57,18 +61,54 @@ export default function MatchingProjectsPage() {
     throwOnError: false,
   });
 
+  // Mutation for generating AI matches
+  const generateMatchesMutation = useMutation({
+    mutationFn: async (projectId: number) => {
+      const res = await apiRequest("POST", `/api/projects/${projectId}/generate-matches`);
+      return await res.json();
+    },
+    onSuccess: (data) => {
+      toast({
+        title: "AI Matching Started",
+        description: "The AI matching process has been initiated for this project.",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/projects/matching"] });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "AI Matching Failed",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
   // Filter projects based on search term
   const filteredProjects = projects.filter((project) =>
     project.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
     project.clientName?.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
+  // Sort projects with those needing review first
+  const sortedProjects = [...filteredProjects].sort((a, b) => {
+    // Projects without matches come first
+    if (!a.matchingStatus?.totalDirectorsMatched && b.matchingStatus?.totalDirectorsMatched) return -1;
+    if (a.matchingStatus?.totalDirectorsMatched && !b.matchingStatus?.totalDirectorsMatched) return 1;
+    
+    // Then sort by newest first
+    return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+  });
+  
+  const handleGenerateMatches = (projectId: number) => {
+    generateMatchesMutation.mutate(projectId);
+  };
+
   return (
     <AdminLayout>
       <div className="space-y-6">
         <PageHeader
-          heading="Projects in Matching Phase"
-          description="View and manage projects that are currently being matched with directors"
+          heading="AI Director Matching"
+          description="Manage and generate AI-powered director matches for client projects"
         />
 
         <div className="flex items-center justify-between">
@@ -97,7 +137,7 @@ export default function MatchingProjectsPage() {
               <Skeleton key={i} className="h-12 w-full" />
             ))}
           </div>
-        ) : filteredProjects.length > 0 ? (
+        ) : sortedProjects.length > 0 ? (
           <div className="border rounded-md">
             <Table>
               <TableHeader>
@@ -111,8 +151,11 @@ export default function MatchingProjectsPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {filteredProjects.map((project) => (
-                  <TableRow key={project.id}>
+                {sortedProjects.map((project) => (
+                  <TableRow 
+                    key={project.id}
+                    className={!project.matchingStatus?.totalDirectorsMatched ? "bg-blue-50" : ""}
+                  >
                     <TableCell className="font-medium">{project.id}</TableCell>
                     <TableCell>
                       <div className="font-medium">{project.title}</div>
@@ -154,13 +197,26 @@ export default function MatchingProjectsPage() {
                       </div>
                     </TableCell>
                     <TableCell className="text-right">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => navigate(`/admin/projects/${project.id}/matching`)}
-                      >
-                        Manage Matches
-                      </Button>
+                      <div className="flex justify-end gap-2">
+                        {!project.matchingStatus?.totalDirectorsMatched && (
+                          <Button
+                            variant="default"
+                            size="sm"
+                            onClick={() => handleGenerateMatches(project.id)}
+                            disabled={generateMatchesMutation.isPending}
+                          >
+                            <Zap className="h-4 w-4 mr-2" />
+                            Run AI Match
+                          </Button>
+                        )}
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => navigate(`/admin/projects/${project.id}/matching`)}
+                        >
+                          Manage Matches
+                        </Button>
+                      </div>
                     </TableCell>
                   </TableRow>
                 ))}
