@@ -271,7 +271,7 @@ export default function MatchingProjectsPage() {
                               disabled={generateMatchesMutation.isPending}
                               onClick={() => {
                                 // Run tag-based matching
-                                generateMatchesMutation.mutate(project.id);
+                                handleGenerateMatches(project.id, "tags");
                               }}
                               title="Use tag-based matching algorithm"
                             >
