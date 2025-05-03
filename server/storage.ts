@@ -1489,6 +1489,10 @@ export class DBStorage implements IStorage {
     return result[0];
   }
   
+  async getAllClientProfiles(): Promise<ClientProfile[]> {
+    return await db.select().from(clientProfiles);
+  }
+  
   async createClientProfile(profile: InsertClientProfile): Promise<ClientProfile> {
     const result = await db.insert(clientProfiles).values(profile).returning();
     return result[0];
