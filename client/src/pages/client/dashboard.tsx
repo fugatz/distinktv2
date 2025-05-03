@@ -221,39 +221,73 @@ export default function ClientDashboard() {
           </Button>
         </div>
       ) : (
-        projects
-          .filter(
-            (p) =>
-              p.status === "matching" ||
-              p.status === "shortlisting" ||
-              p.status === "selection"
-          )
-          .map((project) => (
-            <ClientProjectCard
-              key={project.id}
-              project={{
-                ...project,
-                tags: [
-                  { id: 1, name: "Lifestyle" },
-                  { id: 2, name: "Fashion" },
-                  { id: 3, name: "Cinematic" },
-                  { id: 4, name: "Character-driven" },
-                ],
-                shortlistedDirectors: project.status === "shortlisting" || project.status === "selection"
-                  ? [
-                      { id: 1, name: "John Smith" },
-                      { id: 2, name: "Jane Doe" },
-                      { id: 3, name: "Mark Johnson" },
-                      { id: 4, name: "Sarah Williams" },
-                      { id: 5, name: "Michael Brown" },
-                      { id: 6, name: "Emily Davis" },
-                    ]
-                  : [],
-                matchingProgress: project.status === "matching" ? 75 : undefined,
-              }}
-              onViewShortlist={handleViewShortlist}
-            />
-          ))
+        <>
+          {/* Draft projects */}
+          {projects.filter(p => p.status === "draft" && !p.adminFeedback).length > 0 && (
+            <div className="mb-8">
+              <h3 className="text-xl font-medium mb-3">Draft Projects</h3>
+              {projects
+                .filter(p => p.status === "draft" && !p.adminFeedback)
+                .map((project) => (
+                  <ClientProjectCard
+                    key={project.id}
+                    project={{
+                      ...project,
+                      tags: [
+                        { id: 1, name: "Lifestyle" },
+                        { id: 2, name: "Fashion" }
+                      ]
+                    }}
+                  />
+                ))
+              }
+            </div>
+          )}
+          
+          {/* Active projects (Matching, Shortlisting, Selection) */}
+          {projects.filter(p => 
+            p.status === "matching" || 
+            p.status === "shortlisting" || 
+            p.status === "selection"
+          ).length > 0 && (
+            <div className="mb-8">
+              <h3 className="text-xl font-medium mb-3">In Progress</h3>
+              {projects
+                .filter(p => 
+                  p.status === "matching" || 
+                  p.status === "shortlisting" || 
+                  p.status === "selection"
+                )
+                .map((project) => (
+                  <ClientProjectCard
+                    key={project.id}
+                    project={{
+                      ...project,
+                      tags: [
+                        { id: 1, name: "Lifestyle" },
+                        { id: 2, name: "Fashion" },
+                        { id: 3, name: "Cinematic" },
+                        { id: 4, name: "Character-driven" },
+                      ],
+                      shortlistedDirectors: project.status === "shortlisting" || project.status === "selection"
+                        ? [
+                            { id: 1, name: "John Smith" },
+                            { id: 2, name: "Jane Doe" },
+                            { id: 3, name: "Mark Johnson" },
+                            { id: 4, name: "Sarah Williams" },
+                            { id: 5, name: "Michael Brown" },
+                            { id: 6, name: "Emily Davis" },
+                          ]
+                        : [],
+                      matchingProgress: project.status === "matching" ? 75 : undefined,
+                    }}
+                    onViewShortlist={handleViewShortlist}
+                  />
+                ))
+              }
+            </div>
+          )}
+        </>
       )}
 
       {projects.filter((p) => p.status === "completed").length > 0 && (

@@ -138,6 +138,11 @@ export function ClientProjectCard({ project, onViewShortlist }: ClientProjectCar
             className={`absolute top-[9px] left-[10px] h-1 ${getProgressColor(project.status)} rounded z-0`}
             style={{ width: `${Math.min(getProgressPercentage(project.status), 100) * 0.982}%` }}
           ></div>
+          
+          {/* Debug info */}
+          <div className="text-xs text-gray-500 mt-2 text-right">
+            Status: {project.status} | Progress: {getProgressPercentage(project.status)}% | Color: {getProgressColor(project.status)}
+          </div>
         </div>
 
         {/* Project brief summary */}
@@ -244,6 +249,16 @@ export function ClientProjectCard({ project, onViewShortlist }: ClientProjectCar
           >
             View Details
           </Button>
+          
+          {project.status === "draft" ? (
+            <Button 
+              size="sm"
+              className="bg-blue-500 hover:bg-blue-600" 
+              onClick={() => navigate(`/projects/${project.id}/edit`)}
+            >
+              Continue Editing
+            </Button>
+          ) : null}
           
           {project.status === "shortlisting" || project.status === "selection" ? (
             <Button 
