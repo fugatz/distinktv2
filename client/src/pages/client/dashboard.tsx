@@ -176,7 +176,9 @@ export default function ClientDashboard() {
       {projects.filter(p => p.status === "pending_review").length > 0 && (
         <>
           <h2 className="text-2xl font-semibold mb-4">Projects Awaiting Approval</h2>
-          <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-8">
+          
+          {/* Blue info box */}
+          <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4">
             <div className="flex items-start">
               <div className="flex-shrink-0 pt-0.5">
                 <div className="h-10 w-10 rounded-full bg-blue-100 flex items-center justify-center">
@@ -194,15 +196,28 @@ export default function ClientDashboard() {
                     Your project submission{projects.filter(p => p.status === "pending_review").length > 1 ? 's are' : ' is'} currently being reviewed by our team. Once approved, we'll match you with the perfect directors for your project. This usually takes 1-2 business days.
                   </p>
                 </div>
-                <div className="mt-2">
-                  {projects.filter(p => p.status === "pending_review").map(project => (
-                    <div key={project.id} className="text-sm font-medium text-blue-700 mb-1">
-                      • {project.title}
-                    </div>
-                  ))}
-                </div>
               </div>
             </div>
+          </div>
+          
+          {/* Pending review projects with ClientProjectCard */}
+          <div className="mb-8">
+            {projects
+              .filter(p => p.status === "pending_review")
+              .map((project) => (
+                <div key={project.id} className="border-2 border-blue-200 rounded-lg overflow-hidden">
+                  <ClientProjectCard
+                    project={{
+                      ...project,
+                      tags: [
+                        { id: 1, name: "Lifestyle" },
+                        { id: 2, name: "Fashion" }
+                      ]
+                    }}
+                  />
+                </div>
+              ))
+            }
           </div>
         </>
       )}
