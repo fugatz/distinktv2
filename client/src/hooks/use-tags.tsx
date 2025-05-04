@@ -25,12 +25,15 @@ export function useTags() {
 
   // Get tags by type (self or curator)
   const useTagsByType = (type: string) => {
+    // Standardize type to match our database format (Self or Curator)
+    const formattedType = type.toLowerCase() === "self" ? "Self" : "Curator";
+    
     return useQuery({
-      queryKey: ["/api/tags/type", type],
+      queryKey: ["/api/tags/type", formattedType],
       queryFn: async () => {
-        return apiRequest("GET", `/api/tags/type/${type}`);
+        return apiRequest("GET", `/api/tags/type/${formattedType}`);
       },
-      enabled: type === "self" || type === "curator",
+      enabled: type.toLowerCase() === "self" || type.toLowerCase() === "curator",
       refetchOnWindowFocus: false,
     });
   };
@@ -49,12 +52,15 @@ export function useTags() {
 
   // Get tags by category and type
   const useTagsByCategoryAndType = (category: string, type: string) => {
+    // Standardize type to match our database format (Self or Curator)
+    const formattedType = type.toLowerCase() === "self" ? "Self" : "Curator";
+    
     return useQuery({
-      queryKey: ["/api/tags/category", category, "type", type],
+      queryKey: ["/api/tags/category", category, "type", formattedType],
       queryFn: async () => {
-        return apiRequest("GET", `/api/tags/category/${category}/type/${type}`);
+        return apiRequest("GET", `/api/tags/category/${category}/type/${formattedType}`);
       },
-      enabled: !!category && (type === "self" || type === "curator"),
+      enabled: !!category && (type.toLowerCase() === "self" || type.toLowerCase() === "curator"),
       refetchOnWindowFocus: false,
     });
   };

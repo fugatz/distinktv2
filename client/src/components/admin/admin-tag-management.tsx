@@ -60,11 +60,23 @@ export default function AdminTagManagement() {
       return;
     }
 
+    // Format the category name to match our standardized format
+    let formattedCategory = newTagCategory.trim();
+    formattedCategory = formattedCategory.charAt(0).toUpperCase() + formattedCategory.slice(1).toLowerCase();
+    
+    // Handle multi-word categories special cases
+    if (formattedCategory.toLowerCase() === "years of experience") {
+      formattedCategory = "Years of Experience";
+    }
+
+    // Standardize tag type to match database format
+    const formattedType = newTagType === "self" ? "Self" : "Curator";
+
     createTag(
       {
-        name: newTagName,
-        category: newTagCategory.toLowerCase(),
-        type: newTagType,
+        name: newTagName.trim(),
+        category: formattedCategory,
+        type: formattedType,
       },
       {
         onSuccess: () => {
@@ -182,8 +194,8 @@ export default function AdminTagManagement() {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All Types</SelectItem>
-              <SelectItem value="self">Self-assigned</SelectItem>
-              <SelectItem value="curator">Curator-assigned</SelectItem>
+              <SelectItem value="Self">Self-assigned</SelectItem>
+              <SelectItem value="Curator">Curator-assigned</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -209,7 +221,7 @@ export default function AdminTagManagement() {
                   {tags.map((tag) => (
                     <Badge
                       key={tag.id}
-                      variant={tag.type === "curator" ? "default" : "outline"}
+                      variant={tag.type === "Curator" ? "default" : "outline"}
                       className="px-3 py-1"
                     >
                       {tag.name}
@@ -274,8 +286,8 @@ export default function AdminTagManagement() {
                   <SelectValue placeholder="Tag type" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="self">Self-assigned</SelectItem>
-                  <SelectItem value="curator">Curator-assigned</SelectItem>
+                  <SelectItem value="Self">Self-assigned</SelectItem>
+                  <SelectItem value="Curator">Curator-assigned</SelectItem>
                 </SelectContent>
               </Select>
             </div>
