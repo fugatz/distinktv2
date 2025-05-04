@@ -19,9 +19,15 @@ export default function HowItWorks() {
       <div className="bg-white rounded-lg shadow-sm overflow-hidden">
         <div className="px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
           <div className="text-center">
-            <h1 className="text-4xl font-extrabold text-gray-900 sm:text-5xl sm:tracking-tight lg:text-6xl">
-              Why Distinkt.co Works
-            </h1>
+            <div className="mb-6">
+              <h2 className="text-base text-primary font-semibold tracking-wide uppercase mb-2">
+                Our Approach
+              </h2>
+              <h1 className="text-4xl font-extrabold text-gray-900 sm:text-5xl sm:tracking-tight lg:text-6xl">
+                Why <span className="text-primary">Distinkt.co</span> Works
+              </h1>
+              <div className="h-1 w-24 bg-primary mx-auto mt-4"></div>
+            </div>
             
             <div className="max-w-5xl mx-auto mt-10 mb-10 relative">
               <img 
