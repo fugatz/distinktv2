@@ -51,8 +51,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const loginMutation = useMutation({
     mutationFn: async (credentials: LoginData) => {
-      const res = await apiRequest("POST", "/api/auth/login", credentials);
-      return await res.json();
+      return apiRequest<User>("/api/auth/login", {
+        method: "POST",
+        body: JSON.stringify(credentials)
+      });
     },
     onSuccess: (user: User) => {
       queryClient.setQueryData(["/api/auth/me"], user);
@@ -62,6 +64,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       });
     },
     onError: (error: Error) => {
+      console.error("Login error:", error);
       toast({
         title: "Login failed",
         description: error.message || "Please check your credentials and try again.",
@@ -72,8 +75,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const registerMutation = useMutation({
     mutationFn: async (userData: InsertUser) => {
-      const res = await apiRequest("POST", "/api/auth/register", userData);
-      return await res.json();
+      return apiRequest<User>("/api/auth/register", {
+        method: "POST",
+        body: JSON.stringify(userData)
+      });
     },
     onSuccess: (user: User) => {
       queryClient.setQueryData(["/api/auth/me"], user);
@@ -83,6 +88,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       });
     },
     onError: (error: Error) => {
+      console.error("Registration error:", error);
       toast({
         title: "Registration failed",
         description: error.message || "Please try again with different information.",
@@ -93,7 +99,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logoutMutation = useMutation({
     mutationFn: async () => {
-      await apiRequest("POST", "/api/auth/logout");
+      await apiRequest("/api/auth/logout", {
+        method: "POST"
+      });
     },
     onSuccess: () => {
       queryClient.setQueryData(["/api/auth/me"], null);
