@@ -32,8 +32,7 @@ export default function TagManagement({ directorId, directorName }: TagManagemen
       
       setIsLoading(true);
       try {
-        const response = await apiRequest('GET', `/api/directors/${directorId}/tags`);
-        const data = await response.json();
+        const data = await apiRequest('GET', `/api/directors/${directorId}/tags`);
         if (Array.isArray(data)) {
           setSelectedTags(data);
         }

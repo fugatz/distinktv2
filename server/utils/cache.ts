@@ -62,7 +62,9 @@ class Cache {
    * @param pattern String pattern to match against keys
    */
   invalidatePattern(pattern: string): void {
-    for (const key of this.cache.keys()) {
+    // Convert keys to array first to avoid iterator issues
+    const keys = Array.from(this.cache.keys());
+    for (const key of keys) {
       if (key.includes(pattern)) {
         this.cache.delete(key);
       }
@@ -82,9 +84,17 @@ class Cache {
       return cached;
     }
     
-    const data = await fn();
-    this.set(key, data, ttl);
-    return data;
+    try {
+      const data = await fn();
+      // Only cache valid data (not null or undefined)
+      if (data !== null && data !== undefined) {
+        this.set(key, data, ttl);
+      }
+      return data;
+    } catch (error) {
+      console.error(`Cache error for key ${key}:`, error);
+      throw error;
+    }
   }
 }
 
