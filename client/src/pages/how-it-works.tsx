@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import contactImage from "@/assets/contact.jpg";
 
 export default function HowItWorks() {
   const [, navigate] = useLocation();
@@ -437,7 +438,7 @@ export default function HowItWorks() {
                 </div>
                 <div className="mt-10 lg:mt-0 lg:w-1/2">
                   <img 
-                    src="/contact-comic.jpg" 
+                    src={contactImage} 
                     alt="Select and connect with directors" 
                     className="rounded-lg shadow-lg h-auto w-full"
                   />
