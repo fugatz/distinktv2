@@ -122,7 +122,7 @@ export default function Home() {
       <div 
         className="py-20 relative bg-no-repeat bg-cover bg-center" 
         style={{ 
-          backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)), url(/director-collage.png)`,
+          backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)), url(/director-collage.png)`,
           minHeight: '700px'
         }}
       >
@@ -141,7 +141,7 @@ export default function Home() {
 
           <div className="mt-10">
             <div className="space-y-10 md:space-y-0 md:grid md:grid-cols-3 md:gap-x-8 md:gap-y-10">
-              <div className="relative bg-black bg-opacity-40 p-6 rounded-lg">
+              <div className="relative bg-black bg-opacity-50 p-6 rounded-lg shadow-lg">
                 <div className="flex items-center justify-center h-12 w-12 rounded-full bg-primary text-white font-bold mb-4">
                   1
                 </div>
@@ -154,7 +154,7 @@ export default function Home() {
                 </div>
               </div>
 
-              <div className="relative bg-black bg-opacity-40 p-6 rounded-lg">
+              <div className="relative bg-black bg-opacity-50 p-6 rounded-lg shadow-lg">
                 <div className="flex items-center justify-center h-12 w-12 rounded-full bg-primary text-white font-bold mb-4">
                   2
                 </div>
@@ -167,7 +167,7 @@ export default function Home() {
                 </div>
               </div>
 
-              <div className="relative bg-black bg-opacity-40 p-6 rounded-lg">
+              <div className="relative bg-black bg-opacity-50 p-6 rounded-lg shadow-lg">
                 <div className="flex items-center justify-center h-12 w-12 rounded-full bg-primary text-white font-bold mb-4">
                   3
                 </div>
