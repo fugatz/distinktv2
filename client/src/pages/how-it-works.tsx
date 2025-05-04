@@ -17,10 +17,10 @@ export default function HowItWorks() {
     <PageContainer>
       {/* Hero Section */}
       <div className="bg-white rounded-lg shadow-sm overflow-hidden">
-        <div className="px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
+        <div className="px-4 py-2 sm:px-6 lg:px-8 lg:py-4">
           <div className="text-center">
-            <div className="mb-6">
-              <h2 className="text-base text-[#6A8D8D] font-semibold tracking-wide uppercase mb-2">
+            <div className="mb-2">
+              <h2 className="text-base text-[#6A8D8D] font-semibold tracking-wide uppercase mb-0">
                 Our Approach
               </h2>
               <h1 className="text-4xl font-extrabold text-gray-900 sm:text-5xl sm:tracking-tight lg:text-6xl flex items-center justify-center gap-3">
