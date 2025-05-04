@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { ChevronRight, Play, Users, Zap, Shield } from "lucide-react";
 import { ROUTES } from "@/lib/constants";
 import directorImage from "../assets/director-image.png";
+import directorCollage from "../assets/director-collage.png";
 
 export default function Home() {
   const [, navigate] = useLocation();
@@ -118,55 +119,65 @@ export default function Home() {
       </div>
 
       {/* How It Works Section */}
-      <div className="py-12 bg-gray-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="py-12 relative">
+        {/* Background image with overlay */}
+        <div className="absolute inset-0 z-0">
+          <img 
+            src={directorCollage} 
+            alt="Directors at work" 
+            className="w-full h-full object-cover"
+          />
+          <div className="absolute inset-0 bg-black bg-opacity-60"></div>
+        </div>
+        
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="lg:text-center">
-            <h2 className="text-base text-primary font-semibold tracking-wide uppercase">
+            <h2 className="text-base text-primary font-semibold tracking-wide uppercase text-white">
               Process
             </h2>
-            <p className="mt-2 text-3xl leading-8 font-extrabold tracking-tight text-gray-900 sm:text-4xl">
+            <p className="mt-2 text-3xl leading-8 font-extrabold tracking-tight text-white sm:text-4xl">
               How Distinkt.co Works
             </p>
-            <p className="mt-4 max-w-2xl text-xl text-gray-500 lg:mx-auto">
+            <p className="mt-4 max-w-2xl text-xl text-gray-200 lg:mx-auto">
               Our streamlined process makes finding the right director simple and efficient.
             </p>
           </div>
 
           <div className="mt-10">
             <div className="space-y-10 md:space-y-0 md:grid md:grid-cols-3 md:gap-x-8 md:gap-y-10">
-              <div className="relative">
-                <div className="absolute flex items-center justify-center h-10 w-10 rounded-full bg-primary text-white font-bold">
+              <div className="relative bg-black bg-opacity-40 p-6 rounded-lg">
+                <div className="flex items-center justify-center h-12 w-12 rounded-full bg-primary text-white font-bold mb-4">
                   1
                 </div>
-                <div className="ml-16">
-                  <h3 className="text-lg font-medium text-gray-900">Submit Your Brief</h3>
-                  <p className="mt-2 text-base text-gray-500">
+                <div>
+                  <h3 className="text-lg font-medium text-white">Submit Your Brief</h3>
+                  <p className="mt-2 text-base text-gray-200">
                     Create a detailed project brief with your requirements, budget,
                     and timeline.
                   </p>
                 </div>
               </div>
 
-              <div className="relative">
-                <div className="absolute flex items-center justify-center h-10 w-10 rounded-full bg-primary text-white font-bold">
+              <div className="relative bg-black bg-opacity-40 p-6 rounded-lg">
+                <div className="flex items-center justify-center h-12 w-12 rounded-full bg-primary text-white font-bold mb-4">
                   2
                 </div>
-                <div className="ml-16">
-                  <h3 className="text-lg font-medium text-gray-900">Get Matched</h3>
-                  <p className="mt-2 text-base text-gray-500">
+                <div>
+                  <h3 className="text-lg font-medium text-white">Get Matched</h3>
+                  <p className="mt-2 text-base text-gray-200">
                     Our AI analyzes your brief and matches you with the most
                     suitable directors.
                   </p>
                 </div>
               </div>
 
-              <div className="relative">
-                <div className="absolute flex items-center justify-center h-10 w-10 rounded-full bg-primary text-white font-bold">
+              <div className="relative bg-black bg-opacity-40 p-6 rounded-lg">
+                <div className="flex items-center justify-center h-12 w-12 rounded-full bg-primary text-white font-bold mb-4">
                   3
                 </div>
-                <div className="ml-16">
-                  <h3 className="text-lg font-medium text-gray-900">Select & Collaborate</h3>
-                  <p className="mt-2 text-base text-gray-500">
+                <div>
+                  <h3 className="text-lg font-medium text-white">Select & Collaborate</h3>
+                  <p className="mt-2 text-base text-gray-200">
                     Review shortlisted directors, connect with your favorites,
                     and choose the perfect match.
                   </p>
