@@ -18,7 +18,7 @@ export default function Home() {
               <div className="sm:text-center lg:text-left">
                 <h1 className="text-4xl tracking-tight font-extrabold text-gray-900 sm:text-5xl md:text-6xl">
                   <span className="block xl:inline">Find the perfect</span>{" "}
-                  <span className="block text-primary xl:inline">director for your project</span>
+                  <span className="block text-[#6A8D8D] xl:inline">director for your project</span>
                 </h1>
                 <p className="mt-3 text-base text-gray-500 sm:mt-5 sm:text-lg sm:max-w-xl sm:mx-auto md:mt-5 md:text-xl lg:mx-0">
                   Distinkt.co connects commercial directors with clients through
@@ -61,7 +61,7 @@ export default function Home() {
       <div className="py-12 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="lg:text-center">
-            <h2 className="text-base text-primary font-semibold tracking-wide uppercase">
+            <h2 className="text-base text-[#6A8D8D] font-semibold tracking-wide uppercase">
               Features
             </h2>
             <p className="mt-2 text-3xl leading-8 font-extrabold tracking-tight text-gray-900 sm:text-4xl">
@@ -76,7 +76,7 @@ export default function Home() {
           <div className="mt-10">
             <div className="space-y-10 md:space-y-0 md:grid md:grid-cols-3 md:gap-x-8 md:gap-y-10">
               <div className="flex flex-col items-center md:items-start">
-                <div className="flex items-center justify-center h-12 w-12 rounded-md bg-primary text-white">
+                <div className="flex items-center justify-center h-12 w-12 rounded-md bg-[#6A8D8D] text-white">
                   <Zap className="h-6 w-6" />
                 </div>
                 <div className="mt-5 md:ml-4 md:mt-0 lg:ml-0 lg:mt-5 text-center md:text-left">
@@ -89,7 +89,7 @@ export default function Home() {
               </div>
 
               <div className="flex flex-col items-center md:items-start">
-                <div className="flex items-center justify-center h-12 w-12 rounded-md bg-primary text-white">
+                <div className="flex items-center justify-center h-12 w-12 rounded-md bg-[#6A8D8D] text-white">
                   <Users className="h-6 w-6" />
                 </div>
                 <div className="mt-5 md:ml-4 md:mt-0 lg:ml-0 lg:mt-5 text-center md:text-left">
@@ -102,7 +102,7 @@ export default function Home() {
               </div>
 
               <div className="flex flex-col items-center md:items-start">
-                <div className="flex items-center justify-center h-12 w-12 rounded-md bg-primary text-white">
+                <div className="flex items-center justify-center h-12 w-12 rounded-md bg-[#6A8D8D] text-white">
                   <Shield className="h-6 w-6" />
                 </div>
                 <div className="mt-5 md:ml-4 md:mt-0 lg:ml-0 lg:mt-5 text-center md:text-left">
@@ -128,7 +128,7 @@ export default function Home() {
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="lg:text-center">
-            <h2 className="text-base text-primary font-semibold tracking-wide uppercase text-white">
+            <h2 className="text-base text-[#6A8D8D] font-semibold tracking-wide uppercase text-white">
               Process
             </h2>
             <p className="mt-2 text-3xl leading-8 font-extrabold tracking-tight text-white sm:text-4xl">
@@ -142,7 +142,7 @@ export default function Home() {
           <div className="mt-10">
             <div className="space-y-10 md:space-y-0 md:grid md:grid-cols-3 md:gap-x-8 md:gap-y-10">
               <div className="relative bg-black bg-opacity-50 p-6 rounded-lg shadow-lg">
-                <div className="flex items-center justify-center h-12 w-12 rounded-full bg-primary text-white font-bold mb-4">
+                <div className="flex items-center justify-center h-12 w-12 rounded-full bg-[#6A8D8D] text-white font-bold mb-4">
                   1
                 </div>
                 <div>
@@ -155,7 +155,7 @@ export default function Home() {
               </div>
 
               <div className="relative bg-black bg-opacity-50 p-6 rounded-lg shadow-lg">
-                <div className="flex items-center justify-center h-12 w-12 rounded-full bg-primary text-white font-bold mb-4">
+                <div className="flex items-center justify-center h-12 w-12 rounded-full bg-[#6A8D8D] text-white font-bold mb-4">
                   2
                 </div>
                 <div>
@@ -168,7 +168,7 @@ export default function Home() {
               </div>
 
               <div className="relative bg-black bg-opacity-50 p-6 rounded-lg shadow-lg">
-                <div className="flex items-center justify-center h-12 w-12 rounded-full bg-primary text-white font-bold mb-4">
+                <div className="flex items-center justify-center h-12 w-12 rounded-full bg-[#6A8D8D] text-white font-bold mb-4">
                   3
                 </div>
                 <div>
@@ -185,17 +185,17 @@ export default function Home() {
       </div>
 
       {/* CTA Section */}
-      <div className="bg-primary">
+      <div className="bg-[#6A8D8D]">
         <div className="max-w-7xl mx-auto py-12 px-4 sm:px-6 lg:py-16 lg:px-8 lg:flex lg:items-center lg:justify-between">
           <h2 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
             <span className="block">Ready to get started?</span>
-            <span className="block text-blue-100">Join Distinkt.co today.</span>
+            <span className="block text-blue-50">Join Distinkt.co today.</span>
           </h2>
           <div className="mt-8 flex lg:mt-0 lg:flex-shrink-0">
             <div className="inline-flex rounded-md shadow">
               <Button
                 onClick={() => navigate(ROUTES.REGISTER)}
-                className="text-primary bg-white hover:bg-gray-50 border-white"
+                className="text-[#6A8D8D] bg-white hover:bg-gray-50 border-white"
               >
                 Get started
               </Button>

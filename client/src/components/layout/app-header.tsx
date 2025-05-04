@@ -89,7 +89,11 @@ export const AppHeader: React.FC = () => {
         <div className="flex items-center gap-6">
           <Link href="/">
             <div className="flex items-center space-x-2">
-              <span className="font-bold text-xl">Distinkt.co</span>
+              <img 
+                src="/distinklogo.png" 
+                alt="Distinkt.co" 
+                className="h-7"
+              />
             </div>
           </Link>
 
