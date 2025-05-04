@@ -22,7 +22,16 @@ export default function HowItWorks() {
             <h1 className="text-4xl font-extrabold text-gray-900 sm:text-5xl sm:tracking-tight lg:text-6xl">
               Why Distinkt.co Works
             </h1>
-            <div className="max-w-4xl mx-auto mt-5 text-gray-600">
+            
+            <div className="max-w-5xl mx-auto mt-10 mb-10 relative">
+              <img 
+                src="/matching-visualization.png" 
+                alt="AI matching visualization with camera and storyboard" 
+                className="rounded-lg shadow-lg w-full max-w-4xl mx-auto"
+              />
+            </div>
+            
+            <div className="max-w-4xl mx-auto mt-8 text-gray-600">
               <p className="text-base leading-relaxed text-justify">
                 In today's production landscape, an unprecedented number of directors are seeking creative opportunities, while commercial demands from brands have reached an all-time high. This convergence stems from technological evolution—digital filmmaking equipment and editing software have democratized the once-exclusive world of directing, dramatically lowering barriers to entry. Simultaneously, the fragmentation of the media ecosystem through platforms like YouTube, TikTok, and streaming services has transformed how brands reach consumers, creating demand for more diverse and specialized content.
               </p>
