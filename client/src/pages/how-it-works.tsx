@@ -86,17 +86,69 @@ export default function HowItWorks() {
               {activeTab === "client" ? "For Clients" : "For Directors"}
             </h2>
             <p className="mt-1 text-3xl font-extrabold text-gray-900 sm:text-4xl">
-              Simple, Effective Process
+              The {activeTab === "client" ? "Director Match" : "Director"} Journey
             </p>
           </div>
 
           {activeTab === "client" ? (
-            <div className="flex justify-center">
-              <img 
-                src="/images/client-process-timeline.png" 
-                alt="Client Process Timeline" 
-                className="w-full max-w-5xl"
-              />
+            <div className="max-w-5xl mx-auto">
+              <div className="space-y-8">
+                {/* Step 1 */}
+                <div className="relative pl-14 pb-8 border-l-2 border-primary before:content-[''] before:absolute before:w-4 before:h-4 before:rounded-full before:bg-primary before:top-1.5 before:left-[-9px]">
+                  <h3 className="text-xl font-bold text-gray-900 mb-1">1. Submit Your Brief</h3>
+                  <p className="text-gray-600">
+                    Share your creative vision with us. Tell us about your project's creative direction, budget, timeline, and any specific preferences. Our smart brief form captures all the important details to find your perfect director match.
+                  </p>
+                </div>
+                
+                {/* Step 2 */}
+                <div className="relative pl-14 pb-8 border-l-2 border-primary before:content-[''] before:absolute before:w-4 before:h-4 before:rounded-full before:bg-primary before:top-1.5 before:left-[-9px]">
+                  <h3 className="text-xl font-bold text-gray-900 mb-1">2. AI Matching</h3>
+                  <p className="text-gray-600">
+                    Our intelligent matching system instantly analyzes your project requirements and identifies directors whose skills, style, and experience align with your vision. We look beyond basic credentials to find directors with the perfect creative sensibility for your specific project.
+                  </p>
+                </div>
+                
+                {/* Step 3 */}
+                <div className="relative pl-14 pb-8 border-l-2 border-primary before:content-[''] before:absolute before:w-4 before:h-4 before:rounded-full before:bg-primary before:top-1.5 before:left-[-9px]">
+                  <h3 className="text-xl font-bold text-gray-900 mb-1">3. Expert Curation</h3>
+                  <p className="text-gray-600">
+                    Our industry professionals review the AI-suggested matches and refine the selections. This human touch ensures that beyond the data points, we're considering nuanced factors that only experienced professionals can evaluate. We'll present you with only the most suitable candidates.
+                  </p>
+                </div>
+                
+                {/* Step 4 */}
+                <div className="relative pl-14 pb-8 border-l-2 border-primary before:content-[''] before:absolute before:w-4 before:h-4 before:rounded-full before:bg-primary before:top-1.5 before:left-[-9px]">
+                  <h3 className="text-xl font-bold text-gray-900 mb-1">4. Review Selected Directors</h3>
+                  <p className="text-gray-600">
+                    Explore our curated selection of directors tailored to your project. Browse their portfolios, compare their work styles, and discover which directors truly connect with your creative vision. Our intuitive interface makes it easy to evaluate each director's unique strengths.
+                  </p>
+                </div>
+                
+                {/* Step 5 */}
+                <div className="relative pl-14 pb-8 border-l-2 border-primary before:content-[''] before:absolute before:w-4 before:h-4 before:rounded-full before:bg-primary before:top-1.5 before:left-[-9px]">
+                  <h3 className="text-xl font-bold text-gray-900 mb-1">5. Create Shortlist</h3>
+                  <p className="text-gray-600">
+                    Choose your favorites from our recommended directors to create your shortlist. These selected directors will each prepare a custom treatment for your project. Our platform makes it simple to manage your shortlist and communicate your specific needs to each director.
+                  </p>
+                </div>
+                
+                {/* Step 6 */}
+                <div className="relative pl-14 pb-8 border-l-2 border-primary before:content-[''] before:absolute before:w-4 before:h-4 before:rounded-full before:bg-primary before:top-1.5 before:left-[-9px]">
+                  <h3 className="text-xl font-bold text-gray-900 mb-1">6. Pick Winning Treatment</h3>
+                  <p className="text-gray-600">
+                    Review the thoughtful treatments submitted by your shortlisted directors. Compare their creative approaches, evaluate how they've interpreted your brief, and select the winning treatment that best captures your vision. We provide tools to help you make this crucial decision with confidence.
+                  </p>
+                </div>
+                
+                {/* Step 7 */}
+                <div className="relative pl-14 border-l-2 border-primary before:content-[''] before:absolute before:w-4 before:h-4 before:rounded-full before:bg-primary before:top-1.5 before:left-[-9px]">
+                  <h3 className="text-xl font-bold text-gray-900 mb-1">7. Connect & Create</h3>
+                  <p className="text-gray-600">
+                    Begin your creative partnership with your chosen director. Our platform facilitates seamless communication, file sharing, and project tracking to ensure a smooth collaboration from kickoff to final delivery. We're here to support your creative journey every step of the way.
+                  </p>
+                </div>
+              </div>
             </div>
           ) : (
             <div className="flex justify-center">
