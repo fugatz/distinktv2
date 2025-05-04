@@ -59,10 +59,14 @@ export async function getAllTags(req: Request, res: Response) {
 // Get tags by type (self or curator)
 export async function getTagsByType(req: Request, res: Response) {
   try {
-    const { type } = req.params;
+    let { type } = req.params;
     
-    // Validate type param
-    if (type !== "self" && type !== "curator") {
+    // Convert type to standardized format
+    if (type.toLowerCase() === "self") {
+      type = "Self";
+    } else if (type.toLowerCase() === "curator") {
+      type = "Curator";
+    } else {
       return res.status(400).json({ message: "Type must be 'self' or 'curator'" });
     }
     
@@ -108,10 +112,15 @@ export async function getTagsByCategory(req: Request, res: Response) {
 // Get tags by category and type
 export async function getTagsByCategoryAndType(req: Request, res: Response) {
   try {
-    const { category, type } = req.params;
+    const { category } = req.params;
+    let { type } = req.params;
     
-    // Validate type param
-    if (type !== "self" && type !== "curator") {
+    // Convert type to standardized format
+    if (type.toLowerCase() === "self") {
+      type = "Self";
+    } else if (type.toLowerCase() === "curator") {
+      type = "Curator";
+    } else {
       return res.status(400).json({ message: "Type must be 'self' or 'curator'" });
     }
     
@@ -140,10 +149,32 @@ export async function getTagsByCategoryAndType(req: Request, res: Response) {
 export async function createTag(req: Request, res: Response) {
   try {
     const userId = req.session.userId!;
-    const tagData = insertTagSchema.parse(req.body);
+    let tagData = insertTagSchema.parse(req.body);
+    
+    // Standardize tag types to properly capitalized versions
+    if (tagData.type === "self" || tagData.type === "Self") {
+      tagData.type = "Self";
+    } else if (tagData.type === "curator" || tagData.type === "Curator") {
+      tagData.type = "Curator";
+    }
+    
+    // Standardize category capitalization for consistency
+    if (tagData.category) {
+      // Convert first letter to uppercase, rest lowercase
+      const formattedCategory = 
+        tagData.category.charAt(0).toUpperCase() + 
+        tagData.category.slice(1).toLowerCase();
+      
+      // Special case for multi-word categories with spaces
+      if (formattedCategory === "Years of experience") {
+        tagData.category = "Years of Experience";
+      } else {
+        tagData.category = formattedCategory;
+      }
+    }
     
     // If it's a curator tag, check if the user is an admin
-    if (tagData.type === "curator") {
+    if (tagData.type === "Curator") {
       const user = await storage.getUser(userId);
       if (!user || user.role !== "admin") {
         return res.status(403).json({ message: "Only admins can create curator tags" });
