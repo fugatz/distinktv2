@@ -151,12 +151,64 @@ export default function HowItWorks() {
               </div>
             </div>
           ) : (
-            <div className="flex justify-center">
-              <img 
-                src="/images/director-process-timeline.png" 
-                alt="Director Process Timeline" 
-                className="w-full max-w-5xl"
-              />
+            <div className="max-w-5xl mx-auto">
+              <div className="space-y-8">
+                {/* Step 1 */}
+                <div className="relative pl-14 pb-8 border-l-2 border-primary before:content-[''] before:absolute before:w-4 before:h-4 before:rounded-full before:bg-primary before:top-1.5 before:left-[-9px]">
+                  <h3 className="text-xl font-bold text-gray-900 mb-1">1. Create Your Profile</h3>
+                  <p className="text-gray-600">
+                    Showcase your unique directorial voice. Upload your portfolio, highlight your technical specialties, and share your creative approach. Our intelligent profile builder helps you stand out to clients seeking your specific talents.
+                  </p>
+                </div>
+                
+                {/* Step 2 */}
+                <div className="relative pl-14 pb-8 border-l-2 border-primary before:content-[''] before:absolute before:w-4 before:h-4 before:rounded-full before:bg-primary before:top-1.5 before:left-[-9px]">
+                  <h3 className="text-xl font-bold text-gray-900 mb-1">2. Be Discovered Through AI Matching</h3>
+                  <p className="text-gray-600">
+                    Our sophisticated matching system analyzes project briefs and connects you with clients whose creative needs align with your directorial strengths. Our technology goes beyond basic tagging to understand the nuance of your work, ensuring relevant opportunities come your way.
+                  </p>
+                </div>
+                
+                {/* Step 3 */}
+                <div className="relative pl-14 pb-8 border-l-2 border-primary before:content-[''] before:absolute before:w-4 before:h-4 before:rounded-full before:bg-primary before:top-1.5 before:left-[-9px]">
+                  <h3 className="text-xl font-bold text-gray-900 mb-1">3. Selected By Experts</h3>
+                  <p className="text-gray-600">
+                    Industry professionals review AI matches and refine selections based on their expertise. This human curation step ensures your work is properly understood and presented to the right clients for your specific creative sensibilities.
+                  </p>
+                </div>
+                
+                {/* Step 4 */}
+                <div className="relative pl-14 pb-8 border-l-2 border-primary before:content-[''] before:absolute before:w-4 before:h-4 before:rounded-full before:bg-primary before:top-1.5 before:left-[-9px]">
+                  <h3 className="text-xl font-bold text-gray-900 mb-1">4. Client Review</h3>
+                  <p className="text-gray-600">
+                    When your profile is presented to clients, they'll see a thoughtfully curated representation of your work that highlights why you're an excellent fit for their specific project. Your strengths and relevant experience are showcased to help clients understand your unique directorial approach.
+                  </p>
+                </div>
+                
+                {/* Step 5 */}
+                <div className="relative pl-14 pb-8 border-l-2 border-primary before:content-[''] before:absolute before:w-4 before:h-4 before:rounded-full before:bg-primary before:top-1.5 before:left-[-9px]">
+                  <h3 className="text-xl font-bold text-gray-900 mb-1">5. Shortlist Invitation</h3>
+                  <p className="text-gray-600">
+                    If a client is interested in your work, you'll receive an invitation to join their shortlist. You'll get access to their comprehensive brief and be invited to prepare a treatment. You can accept or decline based on your interest and availability.
+                  </p>
+                </div>
+                
+                {/* Step 6 */}
+                <div className="relative pl-14 pb-8 border-l-2 border-primary before:content-[''] before:absolute before:w-4 before:h-4 before:rounded-full before:bg-primary before:top-1.5 before:left-[-9px]">
+                  <h3 className="text-xl font-bold text-gray-900 mb-1">6. Submit Your Treatment</h3>
+                  <p className="text-gray-600">
+                    Share your creative vision for the project through our streamlined treatment submission process. Our platform makes it easy to present your ideas professionally and communicate how you'd bring the client's vision to life in your distinctive style.
+                  </p>
+                </div>
+                
+                {/* Step 7 */}
+                <div className="relative pl-14 border-l-2 border-primary before:content-[''] before:absolute before:w-4 before:h-4 before:rounded-full before:bg-primary before:top-1.5 before:left-[-9px]">
+                  <h3 className="text-xl font-bold text-gray-900 mb-1">7. Win Projects & Create</h3>
+                  <p className="text-gray-600">
+                    If your treatment is selected, you'll move forward with the client to bring the project to life. Our platform facilitates seamless communication, file sharing, and project tracking, allowing you to focus on what you do best—creating exceptional work.
+                  </p>
+                </div>
+              </div>
             </div>
           )}
         </div>
