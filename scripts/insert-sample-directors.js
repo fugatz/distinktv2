@@ -5,9 +5,10 @@
  * data for testing the AI matching functionality.
  */
 
-import { db } from '../server/db.js';
-import bcrypt from 'bcrypt';
-import { 
+// Use CommonJS requires instead of ES modules
+const { db } = require('../server/db');
+const bcrypt = require('bcrypt');
+const { 
   users, 
   directorProfiles, 
   directorCreativeStyles,
@@ -18,8 +19,8 @@ import {
   directorQuestionnaires,
   directorTags,
   tags
-} from '../shared/schema.js';
-import { eq } from 'drizzle-orm';
+} = require('../shared/schema');
+const { eq } = require('drizzle-orm');
 
 // Password hashing
 async function hashPassword(password) {
