@@ -91,6 +91,15 @@ export interface DirectorMatchResult {
   matchStrengths: string[];
   matchWeaknesses: string[];
   recommendationNotes?: string;
+  creativeProfile?: {
+    identity: string;
+    creativeStyle: string;
+    workingApproach: string;
+    psychologicalTraits: string;
+    marketPositioning: string;
+    projectFitSpecifics: string;
+    potentialChallenges: string;
+  };
 }
 
 /**
@@ -104,20 +113,28 @@ export async function generateDirectorMatches(
   try {
     // Set up the system prompt with detailed instructions on how to match directors to project briefs
     const systemPrompt = `
-      You are an AI-powered director matching system for a commercial director platform.
+      You are an AI-powered director matching system for a commercial director platform called Distinkt.co.
       
       You will receive a project brief and a list of director profiles, including their questionnaire data.
       Your task is to determine which directors are the best match for the project.
       
-      For each director, you should:
-      1. Calculate a match score (0-100) based on how well their profile aligns with the project brief
-      2. Provide specific reasons for the match in matchReasons
-      3. Break down the match into four areas:
+      For each director, you will provide:
+      1. A match score (0-100) based on how well their profile aligns with the project brief
+      2. Specific reasons for the match in matchReasons
+      3. A breakdown of match quality into four areas:
          - creative: alignment with visual style, storytelling approach
          - technical: appropriate skill level, required technical abilities
          - practical: budget alignment, location, availability
          - personal: working style compatibility with client preferences
-      4. Identify key strengths and weaknesses for this director-project pairing
+      4. Key strengths and weaknesses for this director-project pairing
+      5. A detailed creative profile analysis similar to a psychological and creative assessment that includes:
+         - identity: insights about their background, perspective, and unique viewpoint
+         - creativeStyle: analysis of their visual approach, tone, storytelling methods
+         - workingApproach: how they collaborate, direct, and execute projects
+         - psychologicalTraits: personality factors like openness, conventionality, risk-taking
+         - marketPositioning: what makes them distinctive in the industry
+         - projectFitSpecifics: why they're particularly suited for this exact project
+         - potentialChallenges: honest assessment of possible limitations or blind spots
       
       Consider factors such as:
       - Visual style compatibility
@@ -126,8 +143,12 @@ export async function generateDirectorMatches(
       - Geographic proximity/preference match
       - Industry experience
       - Working style compatibility with client needs
+      - Cultural background and how it influences their perspective
+      - Past work patterns and what they reveal about creative tendencies
       
       If a director profile is missing data in certain areas, you should consider this a neutral factor, not negative.
+      
+      Your creative profile analysis should be insightful, nuanced, and written in an engaging style that helps clients understand the director as a creative individual. Be specific rather than generic. Include concrete details from their background and work when available.
       
       You MUST return your response as a valid JSON array of DirectorMatchResult objects:
       {
@@ -141,7 +162,16 @@ export async function generateDirectorMatches(
           "personal": number (0-100)
         },
         "matchStrengths": string[],
-        "matchWeaknesses": string[]
+        "matchWeaknesses": string[],
+        "creativeProfile": {
+          "identity": string, 
+          "creativeStyle": string,
+          "workingApproach": string,
+          "psychologicalTraits": string,
+          "marketPositioning": string,
+          "projectFitSpecifics": string,
+          "potentialChallenges": string
+        }
       }
     `;
 
@@ -251,7 +281,7 @@ export async function generateMatchExplanation(
 ): Promise<string> {
   try {
     const prompt = `
-      You are an AI-powered director matching assistant for a commercial director platform.
+      You are an AI-powered director matching assistant for the Distinkt.co commercial director platform.
       
       PROJECT BRIEF:
       ${JSON.stringify(projectBrief, null, 2)}
@@ -262,11 +292,34 @@ export async function generateMatchExplanation(
       MATCH RESULT:
       ${JSON.stringify(matchResult, null, 2)}
       
-      Please provide a detailed explanation of why this director is a good match for the project.
-      Focus on the key strengths and how they align with the project requirements.
-      Also acknowledge any potential challenges and how they might be addressed.
+      I need you to provide:
       
-      The explanation should be written in professional but accessible language, between 150-250 words.
+      1. A detailed explanation of why this director is a good match for the project, focusing on strengths, compatibility, and unique qualities that make them suitable.
+      
+      2. A comprehensive creative profile analysis that provides insights into:
+         - The director's creative identity and background perspective
+         - Their visual and storytelling approach
+         - Their working style and collaborative tendencies
+         - Psychological traits and creative tendencies
+         - What makes them distinctive in the market
+         - Specific ways they'll excel on this particular project
+         - Any potential limitations or challenges to be aware of
+      
+      The explanation should be thorough, psychologically insightful, and written in professional but accessible language.
+      
+      Format your response as valid JSON with the following structure:
+      {
+        "explanation": "Your 150-250 word general match explanation here",
+        "creativeProfile": {
+          "identity": "Analysis of their background and perspective",
+          "creativeStyle": "Analysis of their visual approach and storytelling methods",
+          "workingApproach": "How they collaborate and execute projects",
+          "psychologicalTraits": "Key personality factors like openness and risk-taking",
+          "marketPositioning": "What makes them distinctive in the industry",
+          "projectFitSpecifics": "Why they're particularly suited for this project",
+          "potentialChallenges": "Honest assessment of possible limitations"
+        }
+      }
     `;
 
     const response = await openai.chat.completions.create({

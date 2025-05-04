@@ -6,7 +6,6 @@ import {
   generateAIMatches,
   generateDirectorMatchExplanation,
   getAllAvailableDirectors,
-  fallbackDirectorMatching,
   getProjectMatchingData
 } from "../services/ai-matching-service";
 import { DirectorMatchResult } from "../services/openai";
@@ -100,7 +99,7 @@ export async function getMatchAnalysis(req: Request, res: Response) {
     );
 
     // Create a timeout promise for the explanation
-    const explanationTimeoutPromise = new Promise(resolve => {
+    const explanationTimeoutPromise = new Promise<string>(resolve => {
       setTimeout(() => resolve("Detailed explanation is taking longer than expected. Please try again later."), 3000);
     });
 
@@ -142,9 +141,27 @@ export async function getMatchAnalysis(req: Request, res: Response) {
     };
 
     // Get the explanation with a timeout
-    const explanation = await Promise.race([explanationPromise, explanationTimeoutPromise]);
+    const explanationResult = await Promise.race([explanationPromise, explanationTimeoutPromise]);
 
-    // Return match analysis with the basic data
+    // Try to parse the explanation JSON if it's in JSON format
+    let parsedExplanation = null;
+    let creativeProfile = null;
+    let explanation = explanationResult as string;
+    
+    try {
+      if (typeof explanationResult === 'string') {
+        parsedExplanation = JSON.parse(explanationResult);
+        if (parsedExplanation && parsedExplanation.explanation && parsedExplanation.creativeProfile) {
+          creativeProfile = parsedExplanation.creativeProfile;
+          explanation = parsedExplanation.explanation;
+        }
+      }
+    } catch (e) {
+      // If parsing fails, use the explanation as-is (it's just text)
+      console.log("Explanation is not in JSON format, using as plain text");
+    }
+    
+    // Return match analysis with the enhanced data
     res.status(200).json({
       explanation,
       score: basicAnalysis.matchScore,
@@ -152,6 +169,7 @@ export async function getMatchAnalysis(req: Request, res: Response) {
       strengths: basicAnalysis.matchStrengths,
       weaknesses: basicAnalysis.matchWeaknesses,
       reasons: basicAnalysis.matchReasons,
+      creativeProfile,
       director: {
         id: director.id,
         name: userData.name,
@@ -246,6 +264,10 @@ export async function findTopMatches(req: Request, res: Response) {
             profileImageUrl: userData.profileImageUrl,
             matchScore: match.matchScore,
             matchReasons: match.matchReasons || [],
+            matchStrengths: match.matchStrengths || [],
+            matchWeaknesses: match.matchWeaknesses || [],
+            matchAreas: match.matchAreas || { creative: 0, technical: 0, practical: 0, personal: 0 },
+            creativeProfile: match.creativeProfile || null,
             tags: directorTags || []
           };
         } catch (error) {
