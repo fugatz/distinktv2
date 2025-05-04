@@ -45,7 +45,7 @@ const MyProfileLink: React.FC<{ userId: number }> = ({ userId }) => {
 
   return (
     <Link href={`/directors/${directorId}`}>
-      <div className="text-sm font-medium transition-colors hover:text-primary cursor-pointer">
+      <div className="text-sm font-medium transition-colors hover:text-[#6A8D8D] cursor-pointer">
         My Profile
       </div>
     </Link>
@@ -100,26 +100,26 @@ export const AppHeader: React.FC = () => {
           {user && (
             <nav className="hidden md:flex items-center gap-6">
               <Link href="/projects">
-                <div className="text-sm font-medium transition-colors hover:text-primary cursor-pointer">
+                <div className="text-sm font-medium transition-colors hover:text-[#6A8D8D] cursor-pointer">
                   Projects
                 </div>
               </Link>
               {user.role !== 'director' && (
                 <Link href="/directors">
-                  <div className="text-sm font-medium transition-colors hover:text-primary cursor-pointer">
+                  <div className="text-sm font-medium transition-colors hover:text-[#6A8D8D] cursor-pointer">
                     Directors
                   </div>
                 </Link>
               )}
               <Link href="/messages">
-                <div className="text-sm font-medium transition-colors hover:text-primary cursor-pointer">
+                <div className="text-sm font-medium transition-colors hover:text-[#6A8D8D] cursor-pointer">
                   Messages
                 </div>
               </Link>
               {user.role === 'director' && (
                 <>
                   <Link href="/director-dashboard">
-                    <div className="text-sm font-medium transition-colors hover:text-primary cursor-pointer">
+                    <div className="text-sm font-medium transition-colors hover:text-[#6A8D8D] cursor-pointer">
                       My Projects
                     </div>
                   </Link>
@@ -128,7 +128,7 @@ export const AppHeader: React.FC = () => {
               )}
               {user.role === 'admin' && (
                 <Link href="/admin">
-                  <div className="text-sm font-medium transition-colors hover:text-primary cursor-pointer">
+                  <div className="text-sm font-medium transition-colors hover:text-[#6A8D8D] cursor-pointer">
                     Admin
                   </div>
                 </Link>
