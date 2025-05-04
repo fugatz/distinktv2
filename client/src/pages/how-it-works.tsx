@@ -9,6 +9,7 @@ import {
 import { useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import contactImage from "@/assets/contact.jpg";
+import shortlistImage from "@/assets/shortlist.jpg";
 
 export default function HowItWorks() {
   const [, navigate] = useLocation();
@@ -537,11 +538,11 @@ export default function HowItWorks() {
                     </div>
                   </div>
                 </div>
-                <div className="mt-10 lg:mt-0 lg:w-1/2">
+                <div className="mt-10 lg:mt-0 lg:w-1/2 flex justify-center">
                   <img 
-                    src="https://images.unsplash.com/photo-1600880292203-757bb62b4baf?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" 
+                    src={shortlistImage} 
                     alt="Expert curation of director selection" 
-                    className="rounded-lg shadow-lg object-cover h-80 w-full"
+                    className="rounded-lg shadow-lg h-auto w-4/5"
                   />
                 </div>
               </div>
