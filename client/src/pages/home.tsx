@@ -119,17 +119,13 @@ export default function Home() {
       </div>
 
       {/* How It Works Section */}
-      <div className="py-12 relative">
-        {/* Background image with overlay */}
-        <div className="absolute inset-0 z-0">
-          <img 
-            src={directorCollage} 
-            alt="Directors at work" 
-            className="w-full h-full object-cover"
-          />
-          <div className="absolute inset-0 bg-black bg-opacity-60"></div>
-        </div>
-        
+      <div 
+        className="py-20 relative bg-no-repeat bg-cover bg-center" 
+        style={{ 
+          backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)), url(/director-collage.png)`,
+          minHeight: '700px'
+        }}
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="lg:text-center">
             <h2 className="text-base text-primary font-semibold tracking-wide uppercase text-white">
