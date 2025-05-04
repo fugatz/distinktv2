@@ -5,7 +5,7 @@ import {
   UseMutationResult,
 } from "@tanstack/react-query";
 import { User, InsertUser } from "@shared/schema";
-import { getQueryFn, apiRequest, queryClient } from "./queryClient";
+import { getQueryFn, queryClient } from "./queryClient";
 import { useToast } from "@/hooks/use-toast";
 
 type AuthContextType = {
@@ -25,12 +25,14 @@ type LoginData = {
   password: string;
 };
 
-export const AuthContext = createContext<AuthContextType | null>(null);
+// Create the context
+const AuthContext = createContext<AuthContextType | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const { toast } = useToast();
   const [isInitialLoading, setIsInitialLoading] = useState(true);
   
+  // Query to get the current logged-in user
   const {
     data: user,
     error,
@@ -42,28 +44,40 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     retry: false,
   });
 
+  // Remove loading state once user query completes
   useEffect(() => {
-    // When authentication query is done, remove initial loading state
     if (!isUserLoading) {
       setIsInitialLoading(false);
     }
   }, [isUserLoading]);
 
-  const loginMutation = useMutation({
-    mutationFn: async (credentials: LoginData) => {
-      return apiRequest<User>("/api/auth/login", {
+  // Login mutation
+  const loginMutation = useMutation<User, Error, LoginData>({
+    mutationFn: async (credentials) => {
+      const response = await fetch("/api/auth/login", {
         method: "POST",
-        body: JSON.stringify(credentials)
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(credentials),
+        credentials: "include",
       });
+      
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(errorText || "Login failed");
+      }
+      
+      return response.json();
     },
-    onSuccess: (user: User) => {
+    onSuccess: (user) => {
       queryClient.setQueryData(["/api/auth/me"], user);
       toast({
         title: "Login successful",
         description: `Welcome back, ${user.name}!`,
       });
     },
-    onError: (error: Error) => {
+    onError: (error) => {
       console.error("Login error:", error);
       toast({
         title: "Login failed",
@@ -73,21 +87,33 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     },
   });
 
-  const registerMutation = useMutation({
-    mutationFn: async (userData: InsertUser) => {
-      return apiRequest<User>("/api/auth/register", {
+  // Registration mutation
+  const registerMutation = useMutation<User, Error, InsertUser>({
+    mutationFn: async (userData) => {
+      const response = await fetch("/api/auth/register", {
         method: "POST",
-        body: JSON.stringify(userData)
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(userData),
+        credentials: "include",
       });
+      
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(errorText || "Registration failed");
+      }
+      
+      return response.json();
     },
-    onSuccess: (user: User) => {
+    onSuccess: (user) => {
       queryClient.setQueryData(["/api/auth/me"], user);
       toast({
         title: "Registration successful",
         description: `Welcome to Distinkt.co, ${user.name}!`,
       });
     },
-    onError: (error: Error) => {
+    onError: (error) => {
       console.error("Registration error:", error);
       toast({
         title: "Registration failed",
@@ -97,11 +123,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     },
   });
 
-  const logoutMutation = useMutation({
+  // Logout mutation
+  const logoutMutation = useMutation<void, Error, void>({
     mutationFn: async () => {
-      await apiRequest("/api/auth/logout", {
-        method: "POST"
+      const response = await fetch("/api/auth/logout", {
+        method: "POST",
+        credentials: "include",
       });
+      
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(errorText || "Logout failed");
+      }
     },
     onSuccess: () => {
       queryClient.setQueryData(["/api/auth/me"], null);
@@ -110,7 +143,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         description: "You have been logged out of your account.",
       });
     },
-    onError: (error: Error) => {
+    onError: (error) => {
       toast({
         title: "Logout failed",
         description: error.message || "Please try again later.",
@@ -119,7 +152,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     },
   });
 
-  // Convenience methods for components that don't want to use mutations directly
+  // Convenience methods for components
   const login = async (credentials: LoginData) => {
     await loginMutation.mutateAsync(credentials);
   };
@@ -131,28 +164,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const logout = async () => {
     await logoutMutation.mutateAsync();
   };
-
-  // Auto-login is disabled to allow normal login with different accounts
-  // If you need to auto-login for development, uncomment the code below
-  /*
-  useEffect(() => {
-    const autoLogin = async () => {
-      if (!user && !isUserLoading && !loginMutation.isPending) {
-        try {
-          // Check if we have a mock admin
-          await login({
-            email: "admin@distinkt.co",
-            password: "admin123"
-          });
-        } catch (error) {
-          console.log("Auto-login failed, please login manually");
-        }
-      }
-    };
-
-    autoLogin();
-  }, [user, isUserLoading]);
-  */
 
   return (
     <AuthContext.Provider
@@ -173,6 +184,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 }
 
+// Hook for accessing auth context
 export function useAuth() {
   const context = useContext(AuthContext);
   if (!context) {
@@ -180,3 +192,6 @@ export function useAuth() {
   }
   return context;
 }
+
+// Export the context for type declarations
+export { AuthContext };
