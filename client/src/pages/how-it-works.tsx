@@ -130,9 +130,16 @@ export default function HowItWorks() {
                 <div className="relative pl-16 pb-10 border-l-2 border-[#6A8D8D] before:content-[''] before:absolute before:w-6 before:h-6 before:rounded-full before:bg-[#6A8D8D] before:top-1.5 before:left-[-12px] before:shadow-md before:border-2 before:border-white">
                   <div className="absolute left-3 top-0 bg-[#6A8D8D] text-white font-bold h-10 w-10 flex items-center justify-center rounded-full shadow-md">4</div>
                   <h3 className="text-2xl font-bold text-gray-900 mb-2">Review Selected Directors</h3>
-                  <p className="text-gray-600 leading-relaxed">
+                  <p className="text-gray-600 leading-relaxed mb-6">
                     Explore our curated selection of directors tailored to your project. Browse their portfolios, compare their work styles, and discover which directors truly connect with your creative vision. Our intuitive interface makes it easy to evaluate each director's unique strengths.
                   </p>
+                  <div className="flex justify-center mt-4">
+                    <img 
+                      src={shortlistImage} 
+                      alt="Review and shortlist directors" 
+                      className="rounded-lg shadow-lg h-auto w-4/5 max-w-xl"
+                    />
+                  </div>
                 </div>
                 
                 {/* Step 5 */}
@@ -538,11 +545,11 @@ export default function HowItWorks() {
                     </div>
                   </div>
                 </div>
-                <div className="mt-10 lg:mt-0 lg:w-1/2 flex justify-center">
+                <div className="mt-10 lg:mt-0 lg:w-1/2">
                   <img 
-                    src={shortlistImage} 
+                    src="https://images.unsplash.com/photo-1600880292203-757bb62b4baf?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" 
                     alt="Expert curation of director selection" 
-                    className="rounded-lg shadow-lg h-auto w-4/5"
+                    className="rounded-lg shadow-lg object-cover h-80 w-full"
                   />
                 </div>
               </div>
