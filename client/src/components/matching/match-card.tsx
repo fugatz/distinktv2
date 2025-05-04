@@ -40,7 +40,18 @@ export function MatchCard({
   alreadyShortlisted = false
 }: MatchCardProps) {
   const [expanded, setExpanded] = useState(false);
-  const { data: matchDetails, isLoading: detailsLoading } = useMatchDetails(
+  const { data: matchDetails = { 
+    overallScore: 0, 
+    categoryScores: {
+      style: 0,
+      industry: 0,
+      experience: 0,
+      budget: 0,
+      availability: 0,
+      portfolio: 0,
+    },
+    explanation: "" 
+  }, isLoading: detailsLoading } = useMatchDetails(
     expanded ? projectId : undefined, 
     expanded ? directorId : undefined
   );
@@ -127,27 +138,48 @@ export function MatchCard({
         {expanded && (
           <div className="mt-4 space-y-4">
             {matchReasons.length > 0 && (
-              <div>
-                <h4 className="font-medium mb-2">Why they match:</h4>
-                <ul className="list-disc list-inside space-y-1 text-sm">
+              <div className="border border-slate-200 p-4 rounded-lg">
+                <h4 className="font-medium mb-2 text-[#6A8D8D]">Why They Match</h4>
+                <ul className="space-y-2 text-sm">
                   {matchReasons.map((reason, index) => (
-                    <li key={index}>{reason}</li>
+                    <li key={index} className="flex items-start">
+                      <span className="text-[#6A8D8D] mr-2 mt-0.5">•</span>
+                      <span className="text-muted-foreground">{reason}</span>
+                    </li>
                   ))}
                 </ul>
               </div>
             )}
 
             {detailsLoading ? (
-              <div className="space-y-2">
-                <div className="h-4 bg-gray-200 rounded animate-pulse"></div>
-                <div className="h-4 bg-gray-200 rounded animate-pulse w-3/4"></div>
-                <div className="h-4 bg-gray-200 rounded animate-pulse w-1/2"></div>
+              <div className="space-y-4">
+                <div className="border border-slate-200 p-4 rounded-lg">
+                  <div className="h-5 bg-slate-200 rounded animate-pulse w-1/3 mb-4"></div>
+                  <div className="space-y-3">
+                    {[1, 2, 3, 4, 5, 6].map((i) => (
+                      <div key={i} className="flex items-center">
+                        <div className="h-4 bg-slate-200 rounded animate-pulse w-20 mr-2"></div>
+                        <div className="flex-1 mx-2">
+                          <div className="h-2 bg-slate-200 rounded animate-pulse"></div>
+                        </div>
+                        <div className="h-4 bg-slate-200 rounded animate-pulse w-10"></div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                
+                <div className="border border-slate-200 p-4 rounded-lg">
+                  <div className="h-5 bg-slate-200 rounded animate-pulse w-1/4 mb-3"></div>
+                  <div className="h-4 bg-slate-200 rounded animate-pulse w-full mb-2"></div>
+                  <div className="h-4 bg-slate-200 rounded animate-pulse w-full mb-2"></div>
+                  <div className="h-4 bg-slate-200 rounded animate-pulse w-3/4"></div>
+                </div>
               </div>
             ) : matchDetails ? (
               <div className="space-y-4">
-                <div>
-                  <h4 className="font-medium mb-2">Compatibility breakdown:</h4>
-                  <div className="space-y-2">
+                <div className="border border-slate-200 p-4 rounded-lg">
+                  <h4 className="font-medium mb-3 text-[#6A8D8D]">Compatibility Breakdown</h4>
+                  <div className="space-y-3">
                     {Object.entries(matchDetails.categoryScores).map(([category, score]) => (
                       <div key={category} className="flex items-center">
                         <div className="flex items-center w-28">
@@ -155,7 +187,11 @@ export function MatchCard({
                           <span className="capitalize text-sm">{category}:</span>
                         </div>
                         <div className="flex-1 mx-2">
-                          <Progress value={score} className="h-2" />
+                          <Progress 
+                            value={score} 
+                            className="h-2" 
+                            indicatorClassName={`${score >= 80 ? 'bg-green-500' : score >= 60 ? 'bg-amber-500' : 'bg-red-500'}`}
+                          />
                         </div>
                         <span className={`text-sm font-medium ${getScoreColor(score)}`}>
                           {score}%
@@ -166,76 +202,99 @@ export function MatchCard({
                 </div>
 
                 {matchDetails.explanation && (
-                  <div>
-                    <h4 className="font-medium mb-1">Match Analysis:</h4>
-                    <p className="text-sm text-muted-foreground">{matchDetails.explanation}</p>
+                  <div className="border border-slate-200 p-4 rounded-lg">
+                    <h4 className="font-medium mb-2 text-[#6A8D8D]">Match Analysis</h4>
+                    <p className="text-sm text-muted-foreground leading-relaxed">{matchDetails.explanation}</p>
                   </div>
                 )}
                 
                 {matchDetails.creativeProfile && (
-                  <div className="mt-6 border p-4 rounded-lg bg-slate-50">
-                    <h4 className="font-medium mb-3 text-[#6A8D8D]">Creative Profile Analysis</h4>
+                  <div className="mt-6 border border-[#6A8D8D]/20 p-5 rounded-lg bg-slate-50">
+                    <h4 className="font-medium mb-4 text-[#6A8D8D] text-lg border-b border-[#6A8D8D]/20 pb-2">
+                      Creative Profile Analysis
+                    </h4>
                     
-                    <div className="space-y-4">
+                    <div className="space-y-5">
                       {matchDetails.creativeProfile.identity && (
-                        <div>
-                          <h5 className="text-sm font-semibold mb-1">Identity & Background</h5>
-                          <p className="text-sm text-muted-foreground">
-                            {matchDetails.creativeProfile.identity.replace(/[✓✅☑️•◉]/g, '')}
+                        <div className="group">
+                          <h5 className="text-sm font-semibold mb-2 text-[#6A8D8D] flex items-center">
+                            <span className="h-1.5 w-1.5 rounded-full bg-[#6A8D8D] mr-2"></span>
+                            Identity & Background
+                          </h5>
+                          <p className="text-sm text-muted-foreground leading-relaxed ml-4 pl-2 border-l-2 border-slate-200">
+                            {matchDetails.creativeProfile.identity.replace(/[✓✅☑️•◉\-*]/g, '').trim()}
                           </p>
                         </div>
                       )}
                       
                       {matchDetails.creativeProfile.creativeStyle && (
-                        <div>
-                          <h5 className="text-sm font-semibold mb-1">Creative Style</h5>
-                          <p className="text-sm text-muted-foreground">
-                            {matchDetails.creativeProfile.creativeStyle.replace(/[✓✅☑️•◉]/g, '')}
+                        <div className="group">
+                          <h5 className="text-sm font-semibold mb-2 text-[#6A8D8D] flex items-center">
+                            <span className="h-1.5 w-1.5 rounded-full bg-[#6A8D8D] mr-2"></span>
+                            Creative Style
+                          </h5>
+                          <p className="text-sm text-muted-foreground leading-relaxed ml-4 pl-2 border-l-2 border-slate-200">
+                            {matchDetails.creativeProfile.creativeStyle.replace(/[✓✅☑️•◉\-*]/g, '').trim()}
                           </p>
                         </div>
                       )}
                       
                       {matchDetails.creativeProfile.workingApproach && (
-                        <div>
-                          <h5 className="text-sm font-semibold mb-1">Working Approach</h5>
-                          <p className="text-sm text-muted-foreground">
-                            {matchDetails.creativeProfile.workingApproach.replace(/[✓✅☑️•◉]/g, '')}
+                        <div className="group">
+                          <h5 className="text-sm font-semibold mb-2 text-[#6A8D8D] flex items-center">
+                            <span className="h-1.5 w-1.5 rounded-full bg-[#6A8D8D] mr-2"></span>
+                            Working Approach
+                          </h5>
+                          <p className="text-sm text-muted-foreground leading-relaxed ml-4 pl-2 border-l-2 border-slate-200">
+                            {matchDetails.creativeProfile.workingApproach.replace(/[✓✅☑️•◉\-*]/g, '').trim()}
                           </p>
                         </div>
                       )}
                       
                       {matchDetails.creativeProfile.psychologicalTraits && (
-                        <div>
-                          <h5 className="text-sm font-semibold mb-1">Psychological Traits</h5>
-                          <p className="text-sm text-muted-foreground">
-                            {matchDetails.creativeProfile.psychologicalTraits.replace(/[✓✅☑️•◉]/g, '')}
+                        <div className="group">
+                          <h5 className="text-sm font-semibold mb-2 text-[#6A8D8D] flex items-center">
+                            <span className="h-1.5 w-1.5 rounded-full bg-[#6A8D8D] mr-2"></span>
+                            Psychological Traits
+                          </h5>
+                          <p className="text-sm text-muted-foreground leading-relaxed ml-4 pl-2 border-l-2 border-slate-200">
+                            {matchDetails.creativeProfile.psychologicalTraits.replace(/[✓✅☑️•◉\-*]/g, '').trim()}
                           </p>
                         </div>
                       )}
                       
                       {matchDetails.creativeProfile.marketPositioning && (
-                        <div>
-                          <h5 className="text-sm font-semibold mb-1">Market Positioning</h5>
-                          <p className="text-sm text-muted-foreground">
-                            {matchDetails.creativeProfile.marketPositioning.replace(/[✓✅☑️•◉]/g, '')}
+                        <div className="group">
+                          <h5 className="text-sm font-semibold mb-2 text-[#6A8D8D] flex items-center">
+                            <span className="h-1.5 w-1.5 rounded-full bg-[#6A8D8D] mr-2"></span>
+                            Market Positioning
+                          </h5>
+                          <p className="text-sm text-muted-foreground leading-relaxed ml-4 pl-2 border-l-2 border-slate-200">
+                            {matchDetails.creativeProfile.marketPositioning.replace(/[✓✅☑️•◉\-*]/g, '').trim()}
                           </p>
                         </div>
                       )}
                       
                       {matchDetails.creativeProfile.projectFitSpecifics && (
-                        <div>
-                          <h5 className="text-sm font-semibold mb-1">Project Fit Specifics</h5>
-                          <p className="text-sm text-muted-foreground">
-                            {matchDetails.creativeProfile.projectFitSpecifics.replace(/[✓✅☑️•◉]/g, '')}
+                        <div className="group">
+                          <h5 className="text-sm font-semibold mb-2 text-[#6A8D8D] flex items-center">
+                            <span className="h-1.5 w-1.5 rounded-full bg-[#6A8D8D] mr-2"></span>
+                            Project Fit Specifics
+                          </h5>
+                          <p className="text-sm text-muted-foreground leading-relaxed ml-4 pl-2 border-l-2 border-slate-200">
+                            {matchDetails.creativeProfile.projectFitSpecifics.replace(/[✓✅☑️•◉\-*]/g, '').trim()}
                           </p>
                         </div>
                       )}
                       
                       {matchDetails.creativeProfile.potentialChallenges && (
-                        <div>
-                          <h5 className="text-sm font-semibold mb-1">Potential Challenges</h5>
-                          <p className="text-sm text-muted-foreground">
-                            {matchDetails.creativeProfile.potentialChallenges.replace(/[✓✅☑️•◉]/g, '')}
+                        <div className="group">
+                          <h5 className="text-sm font-semibold mb-2 text-[#6A8D8D] flex items-center">
+                            <span className="h-1.5 w-1.5 rounded-full bg-[#6A8D8D] mr-2"></span>
+                            Potential Challenges
+                          </h5>
+                          <p className="text-sm text-muted-foreground leading-relaxed ml-4 pl-2 border-l-2 border-slate-200">
+                            {matchDetails.creativeProfile.potentialChallenges.replace(/[✓✅☑️•◉\-*]/g, '').trim()}
                           </p>
                         </div>
                       )}
