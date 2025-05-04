@@ -37,8 +37,8 @@ export default function HowItWorks() {
             
             <div className="max-w-5xl mx-auto mt-10 mb-10 relative">
               <img 
-                src="/matching-visualization.png" 
-                alt="AI matching visualization with camera and storyboard" 
+                src="/project-brief-tablet.png" 
+                alt="Project brief form on tablet with style tags" 
                 className="rounded-lg shadow-lg w-full max-w-4xl mx-auto"
               />
             </div>
