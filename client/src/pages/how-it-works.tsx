@@ -10,6 +10,7 @@ import { useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import contactImage from "@/assets/contact.jpg";
 import shortlistImage from "@/assets/shortlist.jpg";
+import aiMatchImage from "@/assets/aimatch_1746402615259.png";
 
 export default function HowItWorks() {
   const [, navigate] = useLocation();
@@ -339,11 +340,11 @@ export default function HowItWorks() {
                     </div>
                   </div>
                 </div>
-                <div className="mt-10 lg:mt-0 lg:w-1/2">
+                <div className="mt-10 lg:mt-0 lg:w-1/2 flex justify-center">
                   <img 
-                    src="https://images.unsplash.com/photo-1620712943543-bcc4688e7485?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" 
+                    src={aiMatchImage} 
                     alt="AI Matching Process" 
-                    className="rounded-lg shadow-lg object-cover h-80 w-full"
+                    className="rounded-lg shadow-lg h-auto w-4/5"
                   />
                 </div>
               </div>
@@ -510,11 +511,11 @@ export default function HowItWorks() {
                     </div>
                   </div>
                 </div>
-                <div className="mt-10 lg:mt-0 lg:w-1/2">
+                <div className="mt-10 lg:mt-0 lg:w-1/2 flex justify-center">
                   <img 
-                    src="https://images.unsplash.com/photo-1593508512255-86ab42a8e620?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" 
+                    src={aiMatchImage} 
                     alt="AI matching technology visualization" 
-                    className="rounded-lg shadow-lg object-cover h-80 w-full"
+                    className="rounded-lg shadow-lg h-auto w-4/5"
                   />
                 </div>
               </div>
