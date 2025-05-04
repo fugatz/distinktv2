@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
 import { ROUTES } from "@/lib/constants";
 import { Film, Building2, ChevronRight } from "lucide-react";
+import { DistinktWordmark } from "@/components/ui/logo";
 
 export default function Register() {
   const [, navigate] = useLocation();
@@ -20,7 +21,10 @@ export default function Register() {
     <div className="flex items-center justify-center min-h-[calc(100vh-200px)] py-12 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-gray-50 to-gray-100">
       <div className="w-full max-w-4xl">
         <div className="text-center mb-10">
-          <h1 className="text-4xl font-bold tracking-tight text-gray-900 mb-3">Join the Distinkt.co Community</h1>
+          <div className="flex justify-center mb-4">
+            <DistinktWordmark width={200} height={50} />
+          </div>
+          <h1 className="text-4xl font-bold tracking-tight text-gray-900 mb-3">Join the Community</h1>
           <p className="text-xl text-gray-600">Select the account type that best describes you</p>
         </div>
         

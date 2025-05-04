@@ -11,6 +11,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/lib/auth";
 import { ROUTES } from "@/lib/constants";
 import { Link } from "wouter";
+import { DistinktWordmark } from "@/components/ui/logo";
 
 const loginSchema = z.object({
   email: z.string().email("Please enter a valid email address"),
@@ -79,7 +80,10 @@ export default function Login() {
   return (
     <div className="flex items-center justify-center min-h-[calc(100vh-200px)] py-12 px-4 sm:px-6 lg:px-8 bg-gray-50">
       <Card className="w-full max-w-md">
-        <CardHeader className="space-y-1">
+        <CardHeader className="space-y-3">
+          <div className="flex justify-center mb-2">
+            <DistinktWordmark width={180} height={45} />
+          </div>
           <CardTitle className="text-2xl font-bold text-center">Sign in to your account</CardTitle>
           <CardDescription className="text-center">
             Enter your email and password to sign in

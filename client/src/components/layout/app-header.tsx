@@ -13,6 +13,7 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { getInitials } from '@/lib/utils';
 import { Button } from "@/components/ui/button";
+import { DistinktWordmark } from '@/components/ui/logo';
 import { 
   User, 
   LogOut, 
@@ -88,11 +89,11 @@ export const AppHeader: React.FC = () => {
       <div className="container flex h-16 items-center justify-between">
         <div className="flex items-center gap-6">
           <Link href="/">
-            <div className="flex items-center space-x-2">
-              <img 
-                src="/distinklogo.png" 
-                alt="Distinkt.co" 
-                className="h-7"
+            <div className="flex items-center">
+              <DistinktWordmark 
+                width={150}
+                height={40}
+                className="cursor-pointer" 
               />
             </div>
           </Link>
