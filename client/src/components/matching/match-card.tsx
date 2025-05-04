@@ -167,8 +167,79 @@ export function MatchCard({
 
                 {matchDetails.explanation && (
                   <div>
-                    <h4 className="font-medium mb-1">Analysis:</h4>
+                    <h4 className="font-medium mb-1">Match Analysis:</h4>
                     <p className="text-sm text-muted-foreground">{matchDetails.explanation}</p>
+                  </div>
+                )}
+                
+                {matchDetails.creativeProfile && (
+                  <div className="mt-6 border p-4 rounded-lg bg-slate-50">
+                    <h4 className="font-medium mb-3 text-[#6A8D8D]">Creative Profile Analysis</h4>
+                    
+                    <div className="space-y-4">
+                      {matchDetails.creativeProfile.identity && (
+                        <div>
+                          <h5 className="text-sm font-semibold mb-1">Identity & Background</h5>
+                          <p className="text-sm text-muted-foreground">
+                            {matchDetails.creativeProfile.identity.replace(/[✓✅☑️•◉]/g, '')}
+                          </p>
+                        </div>
+                      )}
+                      
+                      {matchDetails.creativeProfile.creativeStyle && (
+                        <div>
+                          <h5 className="text-sm font-semibold mb-1">Creative Style</h5>
+                          <p className="text-sm text-muted-foreground">
+                            {matchDetails.creativeProfile.creativeStyle.replace(/[✓✅☑️•◉]/g, '')}
+                          </p>
+                        </div>
+                      )}
+                      
+                      {matchDetails.creativeProfile.workingApproach && (
+                        <div>
+                          <h5 className="text-sm font-semibold mb-1">Working Approach</h5>
+                          <p className="text-sm text-muted-foreground">
+                            {matchDetails.creativeProfile.workingApproach.replace(/[✓✅☑️•◉]/g, '')}
+                          </p>
+                        </div>
+                      )}
+                      
+                      {matchDetails.creativeProfile.psychologicalTraits && (
+                        <div>
+                          <h5 className="text-sm font-semibold mb-1">Psychological Traits</h5>
+                          <p className="text-sm text-muted-foreground">
+                            {matchDetails.creativeProfile.psychologicalTraits.replace(/[✓✅☑️•◉]/g, '')}
+                          </p>
+                        </div>
+                      )}
+                      
+                      {matchDetails.creativeProfile.marketPositioning && (
+                        <div>
+                          <h5 className="text-sm font-semibold mb-1">Market Positioning</h5>
+                          <p className="text-sm text-muted-foreground">
+                            {matchDetails.creativeProfile.marketPositioning.replace(/[✓✅☑️•◉]/g, '')}
+                          </p>
+                        </div>
+                      )}
+                      
+                      {matchDetails.creativeProfile.projectFitSpecifics && (
+                        <div>
+                          <h5 className="text-sm font-semibold mb-1">Project Fit Specifics</h5>
+                          <p className="text-sm text-muted-foreground">
+                            {matchDetails.creativeProfile.projectFitSpecifics.replace(/[✓✅☑️•◉]/g, '')}
+                          </p>
+                        </div>
+                      )}
+                      
+                      {matchDetails.creativeProfile.potentialChallenges && (
+                        <div>
+                          <h5 className="text-sm font-semibold mb-1">Potential Challenges</h5>
+                          <p className="text-sm text-muted-foreground">
+                            {matchDetails.creativeProfile.potentialChallenges.replace(/[✓✅☑️•◉]/g, '')}
+                          </p>
+                        </div>
+                      )}
+                    </div>
                   </div>
                 )}
               </div>

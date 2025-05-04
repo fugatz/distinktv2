@@ -20,47 +20,56 @@ export interface DetailedMatchResults {
     portfolio: number;
   };
   explanation: string;
+  creativeProfile?: {
+    identity: string;
+    creativeStyle: string;
+    workingApproach: string;
+    psychologicalTraits: string;
+    marketPositioning: string;
+    projectFitSpecifics: string;
+    potentialChallenges: string;
+  };
 }
 
 export function useDirectorMatches(projectId: number | undefined) {
-  return useQuery({
+  return useQuery<DirectorMatch[]>({
     queryKey: ['/api/projects', projectId, 'matches'],
     queryFn: async () => {
       if (!projectId) return [] as DirectorMatch[];
-      return apiRequest(`/api/projects/${projectId}/matches`);
+      return apiRequest<DirectorMatch[]>(`/api/projects/${projectId}/matches`);
     },
     enabled: !!projectId,
   });
 }
 
 export function useMatchDetails(projectId: number | undefined, directorId: number | undefined) {
-  return useQuery({
+  return useQuery<DetailedMatchResults>({
     queryKey: ['/api/projects', projectId, 'directors', directorId, 'match-details'],
     queryFn: async () => {
-      if (!projectId || !directorId) return null as DetailedMatchResults | null;
-      return apiRequest(`/api/projects/${projectId}/directors/${directorId}/match-details`);
+      if (!projectId || !directorId) return {} as DetailedMatchResults;
+      return apiRequest<DetailedMatchResults>(`/api/projects/${projectId}/directors/${directorId}/match-details`);
     },
     enabled: !!projectId && !!directorId,
   });
 }
 
 export function useProfileRecommendations(directorId: number | undefined) {
-  return useQuery({
+  return useQuery<string[]>({
     queryKey: ['/api/directors', directorId, 'recommendations'],
     queryFn: async () => {
-      if (!directorId) return [] as string[];
-      return apiRequest(`/api/directors/${directorId}/recommendations`);
+      if (!directorId) return [];
+      return apiRequest<string[]>(`/api/directors/${directorId}/recommendations`);
     },
     enabled: !!directorId,
   });
 }
 
 export function useProjectSuggestions(projectId: number | undefined) {
-  return useQuery({
+  return useQuery<string[]>({
     queryKey: ['/api/projects', projectId, 'suggestions'],
     queryFn: async () => {
-      if (!projectId) return [] as string[];
-      return apiRequest(`/api/projects/${projectId}/suggestions`);
+      if (!projectId) return [];
+      return apiRequest<string[]>(`/api/projects/${projectId}/suggestions`);
     },
     enabled: !!projectId,
   });
@@ -69,7 +78,7 @@ export function useProjectSuggestions(projectId: number | undefined) {
 export function useGenerateShortlist() {
   const generateShortlist = useCallback(
     async (projectId: number) => {
-      const response = await apiRequest(`/api/projects/${projectId}/generate-shortlist`, {
+      const response = await apiRequest<any>(`/api/projects/${projectId}/generate-shortlist`, {
         method: 'POST'
       });
       

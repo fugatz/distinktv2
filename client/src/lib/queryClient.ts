@@ -7,21 +7,28 @@ async function throwIfResNotOk(res: Response) {
   }
 }
 
-export async function apiRequest(
-  method: string,
+export async function apiRequest<T = any>(
   url: string,
-  data?: any
-): Promise<Response> {
-  const options: RequestInit = {
-    method,
-    headers: data ? { "Content-Type": "application/json" } : {},
-    body: data ? JSON.stringify(data) : undefined,
+  options?: RequestInit
+): Promise<T> {
+  const defaultOptions: RequestInit = {
+    method: 'GET',
+    headers: {},
     credentials: "include",
   };
   
-  const res = await fetch(url, options);
+  const mergedOptions = { ...defaultOptions, ...options };
+  
+  // If there's data in the body and it's a string, add content-type header
+  if (mergedOptions.body && typeof mergedOptions.body === 'string') {
+    const headers = new Headers(mergedOptions.headers);
+    headers.set("Content-Type", "application/json");
+    mergedOptions.headers = headers;
+  }
+  
+  const res = await fetch(url, mergedOptions);
   await throwIfResNotOk(res);
-  return res;
+  return res.json();
 }
 
 type UnauthorizedBehavior = "returnNull" | "throw";
