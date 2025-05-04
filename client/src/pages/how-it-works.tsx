@@ -90,158 +90,23 @@ export default function HowItWorks() {
             </p>
           </div>
 
-          <div className="relative">
-            {/* Timeline line */}
-            <div className="hidden md:block absolute left-1/2 transform -translate-x-1/2 h-full w-0.5 bg-gray-200"></div>
-
-            {activeTab === "client" ? (
-              <>
-                {/* CLIENT STEPS */}
-                {/* Step 1 */}
-                <div className="relative md:flex items-center mb-12">
-                  <div className="md:w-1/2 md:pr-8 text-right md:text-right">
-                    <h3 className="text-xl font-bold text-gray-900">Submit Your Brief</h3>
-                    <p className="mt-2 text-gray-600">
-                      Share your project requirements, including creative direction, budget, timeline, and any specific preferences.
-                    </p>
-                  </div>
-                  <div className="hidden md:flex absolute left-1/2 transform -translate-x-1/2 items-center justify-center">
-                    <div className="rounded-full h-12 w-12 flex items-center justify-center bg-[#6A8D8D] text-white text-xl font-bold">1</div>
-                  </div>
-                  <div className="md:w-1/2 md:pl-8"></div>
-                </div>
-
-                {/* Step 2 */}
-                <div className="relative md:flex items-center mb-12">
-                  <div className="md:w-1/2 md:pr-8"></div>
-                  <div className="hidden md:flex absolute left-1/2 transform -translate-x-1/2 items-center justify-center">
-                    <div className="rounded-full h-12 w-12 flex items-center justify-center bg-[#6A8D8D] text-white text-xl font-bold">2</div>
-                  </div>
-                  <div className="md:w-1/2 md:pl-8 text-left md:text-left">
-                    <h3 className="text-xl font-bold text-gray-900">AI Matching</h3>
-                    <p className="mt-2 text-gray-600">
-                      Our algorithm analyzes your requirements and identifies the most suitable directors from our curated network.
-                    </p>
-                  </div>
-                </div>
-
-                {/* Step 3 */}
-                <div className="relative md:flex items-center mb-12">
-                  <div className="md:w-1/2 md:pr-8 text-right md:text-right">
-                    <h3 className="text-xl font-bold text-gray-900">Expert Curation</h3>
-                    <p className="mt-2 text-gray-600">
-                      Our team reviews the algorithmic matches and refines the selection based on industry expertise and creative judgment.
-                    </p>
-                  </div>
-                  <div className="hidden md:flex absolute left-1/2 transform -translate-x-1/2 items-center justify-center">
-                    <div className="rounded-full h-12 w-12 flex items-center justify-center bg-[#6A8D8D] text-white text-xl font-bold">3</div>
-                  </div>
-                  <div className="md:w-1/2 md:pl-8"></div>
-                </div>
-
-                {/* Step 4 */}
-                <div className="relative md:flex items-center mb-12">
-                  <div className="md:w-1/2 md:pr-8"></div>
-                  <div className="hidden md:flex absolute left-1/2 transform -translate-x-1/2 items-center justify-center">
-                    <div className="rounded-full h-12 w-12 flex items-center justify-center bg-[#6A8D8D] text-white text-xl font-bold">4</div>
-                  </div>
-                  <div className="md:w-1/2 md:pl-8 text-left md:text-left">
-                    <h3 className="text-xl font-bold text-gray-900">Review Shortlist</h3>
-                    <p className="mt-2 text-gray-600">
-                      Receive a curated shortlist of directors tailored to your project's needs, review their portfolios, and select your favorites.
-                    </p>
-                  </div>
-                </div>
-
-                {/* Step 5 */}
-                <div className="relative md:flex items-center">
-                  <div className="md:w-1/2 md:pr-8 text-right md:text-right">
-                    <h3 className="text-xl font-bold text-gray-900">Connect & Create</h3>
-                    <p className="mt-2 text-gray-600">
-                      Engage with selected directors, review their custom treatments, and collaborate to bring your vision to life.
-                    </p>
-                  </div>
-                  <div className="hidden md:flex absolute left-1/2 transform -translate-x-1/2 items-center justify-center">
-                    <div className="rounded-full h-12 w-12 flex items-center justify-center bg-[#6A8D8D] text-white text-xl font-bold">5</div>
-                  </div>
-                  <div className="md:w-1/2 md:pl-8"></div>
-                </div>
-              </>
-            ) : (
-              <>
-                {/* DIRECTOR STEPS */}
-                {/* Step 1 */}
-                <div className="relative md:flex items-center mb-12">
-                  <div className="md:w-1/2 md:pr-8 text-right md:text-right">
-                    <h3 className="text-xl font-bold text-gray-900">Create Your Profile</h3>
-                    <p className="mt-2 text-gray-600">
-                      Build a comprehensive profile showcasing your experience, style, and portfolio to attract the right clients.
-                    </p>
-                  </div>
-                  <div className="hidden md:flex absolute left-1/2 transform -translate-x-1/2 items-center justify-center">
-                    <div className="rounded-full h-12 w-12 flex items-center justify-center bg-[#6A8D8D] text-white text-xl font-bold">1</div>
-                  </div>
-                  <div className="md:w-1/2 md:pl-8"></div>
-                </div>
-
-                {/* Step 2 */}
-                <div className="relative md:flex items-center mb-12">
-                  <div className="md:w-1/2 md:pr-8"></div>
-                  <div className="hidden md:flex absolute left-1/2 transform -translate-x-1/2 items-center justify-center">
-                    <div className="rounded-full h-12 w-12 flex items-center justify-center bg-[#6A8D8D] text-white text-xl font-bold">2</div>
-                  </div>
-                  <div className="md:w-1/2 md:pl-8 text-left md:text-left">
-                    <h3 className="text-xl font-bold text-gray-900">Upload Your Portfolio</h3>
-                    <p className="mt-2 text-gray-600">
-                      Showcase your best work with video embeds, images, and descriptions that highlight your unique directorial style.
-                    </p>
-                  </div>
-                </div>
-
-                {/* Step 3 */}
-                <div className="relative md:flex items-center mb-12">
-                  <div className="md:w-1/2 md:pr-8 text-right md:text-right">
-                    <h3 className="text-xl font-bold text-gray-900">Set Your Preferences</h3>
-                    <p className="mt-2 text-gray-600">
-                      Define your availability, project preferences, budget ranges, and geographical constraints to improve match accuracy.
-                    </p>
-                  </div>
-                  <div className="hidden md:flex absolute left-1/2 transform -translate-x-1/2 items-center justify-center">
-                    <div className="rounded-full h-12 w-12 flex items-center justify-center bg-[#6A8D8D] text-white text-xl font-bold">3</div>
-                  </div>
-                  <div className="md:w-1/2 md:pl-8"></div>
-                </div>
-
-                {/* Step 4 */}
-                <div className="relative md:flex items-center mb-12">
-                  <div className="md:w-1/2 md:pr-8"></div>
-                  <div className="hidden md:flex absolute left-1/2 transform -translate-x-1/2 items-center justify-center">
-                    <div className="rounded-full h-12 w-12 flex items-center justify-center bg-[#6A8D8D] text-white text-xl font-bold">4</div>
-                  </div>
-                  <div className="md:w-1/2 md:pl-8 text-left md:text-left">
-                    <h3 className="text-xl font-bold text-gray-900">Receive Project Matches</h3>
-                    <p className="mt-2 text-gray-600">
-                      Get notified when our AI matching system identifies projects that align with your skills, experience, and preferences.
-                    </p>
-                  </div>
-                </div>
-
-                {/* Step 5 */}
-                <div className="relative md:flex items-center">
-                  <div className="md:w-1/2 md:pr-8 text-right md:text-right">
-                    <h3 className="text-xl font-bold text-gray-900">Submit Treatments & Collaborate</h3>
-                    <p className="mt-2 text-gray-600">
-                      Create compelling treatments for shortlisted projects and collaborate with clients to bring their vision to life.
-                    </p>
-                  </div>
-                  <div className="hidden md:flex absolute left-1/2 transform -translate-x-1/2 items-center justify-center">
-                    <div className="rounded-full h-12 w-12 flex items-center justify-center bg-[#6A8D8D] text-white text-xl font-bold">5</div>
-                  </div>
-                  <div className="md:w-1/2 md:pl-8"></div>
-                </div>
-              </>
-            )}
-          </div>
+          {activeTab === "client" ? (
+            <div className="flex justify-center">
+              <img 
+                src="/images/client-process-timeline.png" 
+                alt="Client Process Timeline" 
+                className="w-full max-w-5xl"
+              />
+            </div>
+          ) : (
+            <div className="flex justify-center">
+              <img 
+                src="/images/director-process-timeline.png" 
+                alt="Director Process Timeline" 
+                className="w-full max-w-5xl"
+              />
+            </div>
+          )}
         </div>
       </div>
 
