@@ -8,27 +8,67 @@ async function throwIfResNotOk(res: Response) {
 }
 
 export async function apiRequest<T = any>(
+  method: string,
   url: string,
-  options?: RequestInit
+  data?: any
 ): Promise<T> {
-  const defaultOptions: RequestInit = {
-    method: 'GET',
-    headers: {},
+  // Create options object with correct method and credentials
+  const options: RequestInit = {
+    method,
+    headers: {
+      'Content-Type': 'application/json',
+    },
     credentials: "include",
   };
   
-  const mergedOptions = { ...defaultOptions, ...options };
-  
-  // If there's data in the body and it's a string, add content-type header
-  if (mergedOptions.body && typeof mergedOptions.body === 'string') {
-    const headers = new Headers(mergedOptions.headers);
-    headers.set("Content-Type", "application/json");
-    mergedOptions.headers = headers;
+  // Add body for non-GET requests if data is provided
+  if (method !== 'GET' && data !== undefined) {
+    options.body = JSON.stringify(data);
   }
   
-  const res = await fetch(url, mergedOptions);
-  await throwIfResNotOk(res);
-  return res.json();
+  try {
+    const res = await fetch(url, options);
+    
+    // Check if response is OK
+    if (!res.ok) {
+      const contentType = res.headers.get('content-type');
+      let errorMessage = res.statusText;
+      
+      // Parse error message based on content type
+      try {
+        if (contentType && contentType.includes('application/json')) {
+          const errorData = await res.json();
+          errorMessage = errorData.message || errorData.error || JSON.stringify(errorData);
+        } else {
+          // For HTML or text responses, extract a simpler error message
+          const text = await res.text();
+          // Avoid showing HTML in error messages
+          if (text.includes('<!DOCTYPE') || text.includes('<html')) {
+            errorMessage = `Server returned HTML instead of JSON (Status: ${res.status})`;
+          } else {
+            errorMessage = text || errorMessage;
+          }
+        }
+      } catch (parseError) {
+        console.error('Error parsing error response:', parseError);
+      }
+      
+      throw new Error(`${res.status}: ${errorMessage}`);
+    }
+    
+    // For successful responses, handle empty responses correctly
+    const contentType = res.headers.get('content-type');
+    if (contentType && contentType.includes('application/json')) {
+      return await res.json();
+    } else {
+      // If response isn't JSON, return empty object as fallback
+      console.warn('Response is not JSON:', url);
+      return {} as T;
+    }
+  } catch (error) {
+    console.error('API request error:', error);
+    throw error;
+  }
 }
 
 type UnauthorizedBehavior = "returnNull" | "throw";
