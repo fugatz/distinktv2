@@ -23,8 +23,14 @@ export default function HowItWorks() {
               <h2 className="text-base text-primary font-semibold tracking-wide uppercase mb-2">
                 Our Approach
               </h2>
-              <h1 className="text-4xl font-extrabold text-gray-900 sm:text-5xl sm:tracking-tight lg:text-6xl">
-                Why <span className="text-primary">Distinkt.co</span> Works
+              <h1 className="text-4xl font-extrabold text-gray-900 sm:text-5xl sm:tracking-tight lg:text-6xl flex items-center justify-center gap-3">
+                Why 
+                <img 
+                  src="/distinklogo.png" 
+                  alt="Distinkt.co" 
+                  className="h-14 sm:h-16 lg:h-20 inline-block"
+                />
+                Works
               </h1>
               <div className="h-1 w-24 bg-primary mx-auto mt-4"></div>
             </div>
