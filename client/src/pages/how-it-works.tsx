@@ -11,6 +11,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import contactImage from "@/assets/contact.jpg";
 import shortlistImage from "@/assets/shortlist.jpg";
 import aiMatchImage from "@/assets/aimatch_1746402615259.png";
+import directorAccountImage from "@/assets/director-account.png";
 
 export default function HowItWorks() {
   const [, navigate] = useLocation();
@@ -692,11 +693,11 @@ export default function HowItWorks() {
                     </div>
                   </div>
                 </div>
-                <div className="mt-10 lg:mt-0 lg:w-1/2">
+                <div className="mt-10 lg:mt-0 lg:w-1/2 flex justify-center">
                   <img 
-                    src="https://images.unsplash.com/photo-1540655037529-dec987208707?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" 
+                    src={directorAccountImage} 
                     alt="Director creating profile" 
-                    className="rounded-lg shadow-lg object-cover h-80 w-full"
+                    className="rounded-lg shadow-lg h-auto w-4/5"
                   />
                 </div>
               </div>
