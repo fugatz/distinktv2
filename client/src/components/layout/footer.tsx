@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'wouter';
+import { DistinktWordmark } from '@/components/ui/logo';
 
 export const Footer: React.FC = () => {
   return (
@@ -7,7 +8,7 @@ export const Footer: React.FC = () => {
       <div className="container">
         <div className="flex flex-col md:flex-row justify-between gap-8">
           <div className="space-y-4">
-            <h3 className="text-lg font-bold">Distinkt.co</h3>
+            <DistinktWordmark width={180} height={45} />
             <p className="text-sm text-muted-foreground max-w-sm">
               Connecting commercial directors with clients through intelligent project matching.
             </p>
@@ -98,7 +99,7 @@ export const Footer: React.FC = () => {
         </div>
         
         <div className="mt-8 pt-8 border-t text-center md:text-left text-sm text-muted-foreground">
-          <p>&copy; {new Date().getFullYear()} Distinkt.co. All rights reserved.</p>
+          <p>&copy; {new Date().getFullYear()} <span className="font-medium">Distinkt.co</span>. All rights reserved.</p>
         </div>
       </div>
     </footer>
