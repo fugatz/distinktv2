@@ -36,7 +36,7 @@ export function useDirectorMatches(projectId: number | undefined) {
     queryKey: ['/api/projects', projectId, 'matches'],
     queryFn: async () => {
       if (!projectId) return [] as DirectorMatch[];
-      return apiRequest<DirectorMatch[]>(`/api/projects/${projectId}/matches`);
+      return apiRequest<DirectorMatch[]>('GET', `/api/projects/${projectId}/matches`);
     },
     enabled: !!projectId,
   });
@@ -47,7 +47,7 @@ export function useMatchDetails(projectId: number | undefined, directorId: numbe
     queryKey: ['/api/projects', projectId, 'directors', directorId, 'match-details'],
     queryFn: async () => {
       if (!projectId || !directorId) return {} as DetailedMatchResults;
-      return apiRequest<DetailedMatchResults>(`/api/projects/${projectId}/directors/${directorId}/match-details`);
+      return apiRequest<DetailedMatchResults>('GET', `/api/projects/${projectId}/directors/${directorId}/match-details`);
     },
     enabled: !!projectId && !!directorId,
   });
@@ -58,7 +58,7 @@ export function useProfileRecommendations(directorId: number | undefined) {
     queryKey: ['/api/directors', directorId, 'recommendations'],
     queryFn: async () => {
       if (!directorId) return [];
-      return apiRequest<string[]>(`/api/directors/${directorId}/recommendations`);
+      return apiRequest<string[]>('GET', `/api/directors/${directorId}/recommendations`);
     },
     enabled: !!directorId,
   });
@@ -69,7 +69,7 @@ export function useProjectSuggestions(projectId: number | undefined) {
     queryKey: ['/api/projects', projectId, 'suggestions'],
     queryFn: async () => {
       if (!projectId) return [];
-      return apiRequest<string[]>(`/api/projects/${projectId}/suggestions`);
+      return apiRequest<string[]>('GET', `/api/projects/${projectId}/suggestions`);
     },
     enabled: !!projectId,
   });
@@ -78,9 +78,10 @@ export function useProjectSuggestions(projectId: number | undefined) {
 export function useGenerateShortlist() {
   const generateShortlist = useCallback(
     async (projectId: number) => {
-      const response = await apiRequest<any>(`/api/projects/${projectId}/generate-shortlist`, {
-        method: 'POST'
-      });
+      const response = await apiRequest<any>(
+        'POST',
+        `/api/projects/${projectId}/generate-shortlist`
+      );
       
       // Invalidate the project shortlist query
       queryClient.invalidateQueries({ queryKey: ['/api/projects', projectId, 'shortlist'] });
