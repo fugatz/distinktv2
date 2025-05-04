@@ -20,7 +20,7 @@ export default function HowItWorks() {
         <div className="px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
           <div className="text-center">
             <div className="mb-6">
-              <h2 className="text-base text-primary font-semibold tracking-wide uppercase mb-2">
+              <h2 className="text-base text-[#6A8D8D] font-semibold tracking-wide uppercase mb-2">
                 Our Approach
               </h2>
               <h1 className="text-4xl font-extrabold text-gray-900 sm:text-5xl sm:tracking-tight lg:text-6xl flex items-center justify-center gap-3">
@@ -32,7 +32,7 @@ export default function HowItWorks() {
                 />
                 Works
               </h1>
-              <div className="h-1 w-24 bg-primary mx-auto mt-4"></div>
+              <div className="h-1 w-24 bg-[#6A8D8D] mx-auto mt-4"></div>
             </div>
             
             <div className="max-w-5xl mx-auto mt-10 mb-10 relative">
@@ -82,7 +82,7 @@ export default function HowItWorks() {
       <div className="mt-4 bg-white rounded-lg shadow-sm overflow-hidden">
         <div className="px-4 py-10 sm:px-6 lg:px-8">
           <div className="text-center mb-8">
-            <h2 className="text-base text-primary font-semibold tracking-wide uppercase">
+            <h2 className="text-base text-[#6A8D8D] font-semibold tracking-wide uppercase">
               {activeTab === "client" ? "For Clients" : "For Directors"}
             </h2>
             <p className="mt-1 text-3xl font-extrabold text-gray-900 sm:text-4xl">
@@ -106,7 +106,7 @@ export default function HowItWorks() {
                     </p>
                   </div>
                   <div className="hidden md:flex absolute left-1/2 transform -translate-x-1/2 items-center justify-center">
-                    <div className="rounded-full h-12 w-12 flex items-center justify-center bg-primary text-white text-xl font-bold">1</div>
+                    <div className="rounded-full h-12 w-12 flex items-center justify-center bg-[#6A8D8D] text-white text-xl font-bold">1</div>
                   </div>
                   <div className="md:w-1/2 md:pl-8"></div>
                 </div>
@@ -115,7 +115,7 @@ export default function HowItWorks() {
                 <div className="relative md:flex items-center mb-12">
                   <div className="md:w-1/2 md:pr-8"></div>
                   <div className="hidden md:flex absolute left-1/2 transform -translate-x-1/2 items-center justify-center">
-                    <div className="rounded-full h-12 w-12 flex items-center justify-center bg-primary text-white text-xl font-bold">2</div>
+                    <div className="rounded-full h-12 w-12 flex items-center justify-center bg-[#6A8D8D] text-white text-xl font-bold">2</div>
                   </div>
                   <div className="md:w-1/2 md:pl-8 text-left md:text-left">
                     <h3 className="text-xl font-bold text-gray-900">AI Matching</h3>
@@ -134,7 +134,7 @@ export default function HowItWorks() {
                     </p>
                   </div>
                   <div className="hidden md:flex absolute left-1/2 transform -translate-x-1/2 items-center justify-center">
-                    <div className="rounded-full h-12 w-12 flex items-center justify-center bg-primary text-white text-xl font-bold">3</div>
+                    <div className="rounded-full h-12 w-12 flex items-center justify-center bg-[#6A8D8D] text-white text-xl font-bold">3</div>
                   </div>
                   <div className="md:w-1/2 md:pl-8"></div>
                 </div>
@@ -143,7 +143,7 @@ export default function HowItWorks() {
                 <div className="relative md:flex items-center mb-12">
                   <div className="md:w-1/2 md:pr-8"></div>
                   <div className="hidden md:flex absolute left-1/2 transform -translate-x-1/2 items-center justify-center">
-                    <div className="rounded-full h-12 w-12 flex items-center justify-center bg-primary text-white text-xl font-bold">4</div>
+                    <div className="rounded-full h-12 w-12 flex items-center justify-center bg-[#6A8D8D] text-white text-xl font-bold">4</div>
                   </div>
                   <div className="md:w-1/2 md:pl-8 text-left md:text-left">
                     <h3 className="text-xl font-bold text-gray-900">Review Shortlist</h3>
@@ -162,7 +162,7 @@ export default function HowItWorks() {
                     </p>
                   </div>
                   <div className="hidden md:flex absolute left-1/2 transform -translate-x-1/2 items-center justify-center">
-                    <div className="rounded-full h-12 w-12 flex items-center justify-center bg-primary text-white text-xl font-bold">5</div>
+                    <div className="rounded-full h-12 w-12 flex items-center justify-center bg-[#6A8D8D] text-white text-xl font-bold">5</div>
                   </div>
                   <div className="md:w-1/2 md:pl-8"></div>
                 </div>
@@ -179,7 +179,7 @@ export default function HowItWorks() {
                     </p>
                   </div>
                   <div className="hidden md:flex absolute left-1/2 transform -translate-x-1/2 items-center justify-center">
-                    <div className="rounded-full h-12 w-12 flex items-center justify-center bg-primary text-white text-xl font-bold">1</div>
+                    <div className="rounded-full h-12 w-12 flex items-center justify-center bg-[#6A8D8D] text-white text-xl font-bold">1</div>
                   </div>
                   <div className="md:w-1/2 md:pl-8"></div>
                 </div>
@@ -188,7 +188,7 @@ export default function HowItWorks() {
                 <div className="relative md:flex items-center mb-12">
                   <div className="md:w-1/2 md:pr-8"></div>
                   <div className="hidden md:flex absolute left-1/2 transform -translate-x-1/2 items-center justify-center">
-                    <div className="rounded-full h-12 w-12 flex items-center justify-center bg-primary text-white text-xl font-bold">2</div>
+                    <div className="rounded-full h-12 w-12 flex items-center justify-center bg-[#6A8D8D] text-white text-xl font-bold">2</div>
                   </div>
                   <div className="md:w-1/2 md:pl-8 text-left md:text-left">
                     <h3 className="text-xl font-bold text-gray-900">Upload Your Portfolio</h3>
@@ -207,7 +207,7 @@ export default function HowItWorks() {
                     </p>
                   </div>
                   <div className="hidden md:flex absolute left-1/2 transform -translate-x-1/2 items-center justify-center">
-                    <div className="rounded-full h-12 w-12 flex items-center justify-center bg-primary text-white text-xl font-bold">3</div>
+                    <div className="rounded-full h-12 w-12 flex items-center justify-center bg-[#6A8D8D] text-white text-xl font-bold">3</div>
                   </div>
                   <div className="md:w-1/2 md:pl-8"></div>
                 </div>
@@ -216,7 +216,7 @@ export default function HowItWorks() {
                 <div className="relative md:flex items-center mb-12">
                   <div className="md:w-1/2 md:pr-8"></div>
                   <div className="hidden md:flex absolute left-1/2 transform -translate-x-1/2 items-center justify-center">
-                    <div className="rounded-full h-12 w-12 flex items-center justify-center bg-primary text-white text-xl font-bold">4</div>
+                    <div className="rounded-full h-12 w-12 flex items-center justify-center bg-[#6A8D8D] text-white text-xl font-bold">4</div>
                   </div>
                   <div className="md:w-1/2 md:pl-8 text-left md:text-left">
                     <h3 className="text-xl font-bold text-gray-900">Receive Project Matches</h3>
@@ -235,7 +235,7 @@ export default function HowItWorks() {
                     </p>
                   </div>
                   <div className="hidden md:flex absolute left-1/2 transform -translate-x-1/2 items-center justify-center">
-                    <div className="rounded-full h-12 w-12 flex items-center justify-center bg-primary text-white text-xl font-bold">5</div>
+                    <div className="rounded-full h-12 w-12 flex items-center justify-center bg-[#6A8D8D] text-white text-xl font-bold">5</div>
                   </div>
                   <div className="md:w-1/2 md:pl-8"></div>
                 </div>
@@ -249,7 +249,7 @@ export default function HowItWorks() {
       {activeTab === "client" && (
         <div className="mt-16">
           <div className="text-center mb-12">
-            <h2 className="text-base text-primary font-semibold tracking-wide uppercase">For Clients</h2>
+            <h2 className="text-base text-[#6A8D8D] font-semibold tracking-wide uppercase">For Clients</h2>
             <p className="mt-2 text-3xl font-extrabold text-gray-900 sm:text-4xl">Detailed Client Journey</p>
             <p className="mt-4 max-w-2xl mx-auto text-xl text-gray-500">
               How to find and hire the perfect director for your project
@@ -264,7 +264,7 @@ export default function HowItWorks() {
                   <div className="bg-white shadow rounded-lg overflow-hidden">
                     <div className="px-6 py-8">
                       <div className="flex items-center">
-                        <div className="flex items-center justify-center h-12 w-12 rounded-md bg-primary text-white">
+                        <div className="flex items-center justify-center h-12 w-12 rounded-md bg-[#6A8D8D] text-white">
                           <FileText className="h-6 w-6" />
                         </div>
                         <h3 className="ml-3 text-xl font-bold text-gray-900">1. Create a Project Brief</h3>
@@ -314,7 +314,7 @@ export default function HowItWorks() {
                   <div className="bg-white shadow rounded-lg overflow-hidden">
                     <div className="px-6 py-8">
                       <div className="flex items-center">
-                        <div className="flex items-center justify-center h-12 w-12 rounded-md bg-primary text-white">
+                        <div className="flex items-center justify-center h-12 w-12 rounded-md bg-[#6A8D8D] text-white">
                           <Sparkles className="h-6 w-6" />
                         </div>
                         <h3 className="ml-3 text-xl font-bold text-gray-900">2. AI Matching Process</h3>
@@ -364,7 +364,7 @@ export default function HowItWorks() {
                   <div className="bg-white shadow rounded-lg overflow-hidden">
                     <div className="px-6 py-8">
                       <div className="flex items-center">
-                        <div className="flex items-center justify-center h-12 w-12 rounded-md bg-primary text-white">
+                        <div className="flex items-center justify-center h-12 w-12 rounded-md bg-[#6A8D8D] text-white">
                           <Users className="h-6 w-6" />
                         </div>
                         <h3 className="ml-3 text-xl font-bold text-gray-900">3. Review & Shortlist</h3>
@@ -413,7 +413,7 @@ export default function HowItWorks() {
                   <div className="bg-white shadow rounded-lg overflow-hidden">
                     <div className="px-6 py-8">
                       <div className="flex items-center">
-                        <div className="flex items-center justify-center h-12 w-12 rounded-md bg-primary text-white">
+                        <div className="flex items-center justify-center h-12 w-12 rounded-md bg-[#6A8D8D] text-white">
                           <Star className="h-6 w-6" />
                         </div>
                         <h3 className="ml-3 text-xl font-bold text-gray-900">4. Select & Connect</h3>
@@ -462,7 +462,7 @@ export default function HowItWorks() {
       {activeTab === "director" && (
         <div className="mt-16">
           <div className="text-center mb-12">
-            <h2 className="text-base text-primary font-semibold tracking-wide uppercase">For Directors</h2>
+            <h2 className="text-base text-[#6A8D8D] font-semibold tracking-wide uppercase">For Directors</h2>
             <p className="mt-2 text-3xl font-extrabold text-gray-900 sm:text-4xl">Detailed Director Journey</p>
             <p className="mt-4 max-w-2xl mx-auto text-xl text-gray-500">
               How to showcase your work and connect with clients
@@ -474,7 +474,7 @@ export default function HowItWorks() {
             <div className="bg-white shadow rounded-lg overflow-hidden">
               <div className="p-6">
                 <div className="flex items-center">
-                  <div className="flex items-center justify-center h-10 w-10 rounded-md bg-primary text-white">
+                  <div className="flex items-center justify-center h-10 w-10 rounded-md bg-[#6A8D8D] text-white">
                     <span className="font-bold">1</span>
                   </div>
                   <h3 className="ml-3 text-lg font-medium text-gray-900">Create Your Profile</h3>
@@ -490,7 +490,7 @@ export default function HowItWorks() {
             <div className="bg-white shadow rounded-lg overflow-hidden">
               <div className="p-6">
                 <div className="flex items-center">
-                  <div className="flex items-center justify-center h-10 w-10 rounded-md bg-primary text-white">
+                  <div className="flex items-center justify-center h-10 w-10 rounded-md bg-[#6A8D8D] text-white">
                     <span className="font-bold">2</span>
                   </div>
                   <h3 className="ml-3 text-lg font-medium text-gray-900">Upload Your Portfolio</h3>
@@ -506,7 +506,7 @@ export default function HowItWorks() {
             <div className="bg-white shadow rounded-lg overflow-hidden">
               <div className="p-6">
                 <div className="flex items-center">
-                  <div className="flex items-center justify-center h-10 w-10 rounded-md bg-primary text-white">
+                  <div className="flex items-center justify-center h-10 w-10 rounded-md bg-[#6A8D8D] text-white">
                     <span className="font-bold">3</span>
                   </div>
                   <h3 className="ml-3 text-lg font-medium text-gray-900">Set Your Preferences</h3>
@@ -522,7 +522,7 @@ export default function HowItWorks() {
             <div className="bg-white shadow rounded-lg overflow-hidden">
               <div className="p-6">
                 <div className="flex items-center">
-                  <div className="flex items-center justify-center h-10 w-10 rounded-md bg-primary text-white">
+                  <div className="flex items-center justify-center h-10 w-10 rounded-md bg-[#6A8D8D] text-white">
                     <span className="font-bold">4</span>
                   </div>
                   <h3 className="ml-3 text-lg font-medium text-gray-900">Receive Match Notifications</h3>
@@ -538,7 +538,7 @@ export default function HowItWorks() {
             <div className="bg-white shadow rounded-lg overflow-hidden">
               <div className="p-6">
                 <div className="flex items-center">
-                  <div className="flex items-center justify-center h-10 w-10 rounded-md bg-primary text-white">
+                  <div className="flex items-center justify-center h-10 w-10 rounded-md bg-[#6A8D8D] text-white">
                     <span className="font-bold">5</span>
                   </div>
                   <h3 className="ml-3 text-lg font-medium text-gray-900">Submit Project Treatments</h3>
@@ -554,7 +554,7 @@ export default function HowItWorks() {
             <div className="bg-white shadow rounded-lg overflow-hidden">
               <div className="p-6">
                 <div className="flex items-center">
-                  <div className="flex items-center justify-center h-10 w-10 rounded-md bg-primary text-white">
+                  <div className="flex items-center justify-center h-10 w-10 rounded-md bg-[#6A8D8D] text-white">
                     <span className="font-bold">6</span>
                   </div>
                   <h3 className="ml-3 text-lg font-medium text-gray-900">Collaborate & Deliver</h3>
