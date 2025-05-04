@@ -436,11 +436,11 @@ export default function HowItWorks() {
                     </div>
                   </div>
                 </div>
-                <div className="mt-10 lg:mt-0 lg:w-1/2">
+                <div className="mt-10 lg:mt-0 lg:w-1/2 flex justify-center">
                   <img 
                     src={contactImage} 
                     alt="Select and connect with directors" 
-                    className="rounded-lg shadow-lg h-auto w-full"
+                    className="rounded-lg shadow-lg h-auto w-4/5"
                   />
                 </div>
               </div>
