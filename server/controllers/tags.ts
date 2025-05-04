@@ -3,6 +3,12 @@ import { storage } from "../storage";
 import { insertTagSchema } from "@shared/schema";
 import { z, ZodError } from "zod";
 import { fromZodError } from "zod-validation-error";
+import { cache } from "../utils/cache";
+
+// Cache TTLs in milliseconds
+const SHORT_TTL = 60 * 1000; // 1 minute
+const MEDIUM_TTL = 5 * 60 * 1000; // 5 minutes
+const LONG_TTL = 30 * 60 * 1000; // 30 minutes
 
 // Get all tags for a director
 export async function getDirectorTags(req: Request, res: Response) {
@@ -13,14 +19,19 @@ export async function getDirectorTags(req: Request, res: Response) {
       return res.status(400).json({ message: "Valid directorId required" });
     }
     
-    // Check if the director profile exists
+    // Check if the director profile exists - this check isn't cached since it's a security validation
     const profile = await storage.getDirectorProfile(directorId);
     if (!profile) {
       return res.status(404).json({ message: "Director profile not found" });
     }
     
-    // Get the tags
-    const tags = await storage.getDirectorTags(directorId);
+    // Get the tags with caching
+    const cacheKey = `director_tags:${directorId}`;
+    const tags = await cache.getOrSet(
+      cacheKey,
+      () => storage.getDirectorTags(directorId),
+      MEDIUM_TTL
+    );
     
     return res.status(200).json(tags);
   } catch (error) {
@@ -32,7 +43,12 @@ export async function getDirectorTags(req: Request, res: Response) {
 // Get all tags
 export async function getAllTags(req: Request, res: Response) {
   try {
-    const tags = await storage.getTags();
+    // Tags rarely change, so we can cache them with a longer TTL
+    const tags = await cache.getOrSet(
+      'all_tags',
+      () => storage.getTags(),
+      LONG_TTL
+    );
     return res.status(200).json(tags);
   } catch (error) {
     console.error("Error getting all tags:", error);
@@ -50,7 +66,14 @@ export async function getTagsByType(req: Request, res: Response) {
       return res.status(400).json({ message: "Type must be 'self' or 'curator'" });
     }
     
-    const tags = await storage.getTagsByType(type);
+    // Cache based on type
+    const cacheKey = `tags_by_type:${type}`;
+    const tags = await cache.getOrSet(
+      cacheKey,
+      () => storage.getTagsByType(type),
+      LONG_TTL
+    );
+    
     return res.status(200).json(tags);
   } catch (error) {
     console.error("Error getting tags by type:", error);
@@ -67,7 +90,14 @@ export async function getTagsByCategory(req: Request, res: Response) {
       return res.status(400).json({ message: "Category is required" });
     }
     
-    const tags = await storage.getTagsByCategory(category);
+    // Cache based on category
+    const cacheKey = `tags_by_category:${category}`;
+    const tags = await cache.getOrSet(
+      cacheKey,
+      () => storage.getTagsByCategory(category),
+      LONG_TTL
+    );
+    
     return res.status(200).json(tags);
   } catch (error) {
     console.error("Error getting tags by category:", error);
@@ -89,7 +119,14 @@ export async function getTagsByCategoryAndType(req: Request, res: Response) {
       return res.status(400).json({ message: "Category is required" });
     }
     
-    const tags = await storage.getTagsByCategoryAndType(category, type);
+    // Cache based on category and type combination
+    const cacheKey = `tags_by_category_and_type:${category}:${type}`;
+    const tags = await cache.getOrSet(
+      cacheKey,
+      () => storage.getTagsByCategoryAndType(category, type),
+      LONG_TTL
+    );
+    
     return res.status(200).json(tags);
   } catch (error) {
     console.error("Error getting tags by category and type:", error);
@@ -115,6 +152,12 @@ export async function createTag(req: Request, res: Response) {
     
     // Create the tag
     const tag = await storage.createTag(tagData);
+    
+    // Invalidate affected cache entries
+    cache.invalidatePattern('all_tags');
+    cache.invalidatePattern(`tags_by_type:${tag.type}`);
+    cache.invalidatePattern(`tags_by_category:${tag.category}`);
+    cache.invalidatePattern(`tags_by_category_and_type:${tag.category}:${tag.type}`);
     
     return res.status(201).json(tag);
   } catch (error) {
@@ -172,6 +215,9 @@ export async function addDirectorTag(req: Request, res: Response) {
     
     // Add the tag
     const directorTag = await storage.addDirectorTag(directorId, tagId);
+    
+    // Invalidate director tags cache
+    cache.invalidatePattern(`director_tags:${directorId}`);
     
     return res.status(201).json(directorTag);
   } catch (error) {
