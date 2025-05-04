@@ -437,9 +437,9 @@ export default function HowItWorks() {
                 </div>
                 <div className="mt-10 lg:mt-0 lg:w-1/2">
                   <img 
-                    src="https://images.unsplash.com/photo-1596524430615-b46475ddff6e?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" 
+                    src="/images/contact-comic.png" 
                     alt="Select and connect with directors" 
-                    className="rounded-lg shadow-lg object-cover h-80 w-full"
+                    className="rounded-lg shadow-lg h-auto w-full"
                   />
                 </div>
               </div>
