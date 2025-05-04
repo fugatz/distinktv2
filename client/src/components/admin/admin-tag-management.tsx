@@ -91,7 +91,7 @@ export default function AdminTagManagement() {
 
   // Filter and group tags
   const filterTags = (tags: Tag[]) => {
-    return tags.filter((tag) => {
+    return tags.filter((tag: Tag) => {
       const matchesSearch =
         searchQuery === "" ||
         tag.name.toLowerCase().includes(searchQuery.toLowerCase());
@@ -115,7 +115,7 @@ export default function AdminTagManagement() {
   // Get all unique categories from tags
   const getCategories = () => {
     const categories = new Set<string>();
-    tags.forEach((tag) => categories.add(tag.category));
+    tags.forEach((tag: Tag) => categories.add(tag.category));
     return Array.from(categories).sort();
   };
 
