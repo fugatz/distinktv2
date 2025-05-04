@@ -2,6 +2,7 @@ import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { ChevronRight, Play, Users, Zap, Shield } from "lucide-react";
 import { ROUTES } from "@/lib/constants";
+import directorImage from "../assets/director-image.png";
 
 export default function Home() {
   const [, navigate] = useLocation();
@@ -49,8 +50,8 @@ export default function Home() {
         <div className="lg:absolute lg:inset-y-0 lg:right-0 lg:w-1/2">
           <img
             className="h-56 w-full object-cover sm:h-72 md:h-96 lg:w-full lg:h-full"
-            src="https://images.unsplash.com/photo-1604671801908-6f0c6a092c05?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80"
-            alt="Film director on set"
+            src={directorImage}
+            alt="Film directors working on set"
           />
         </div>
       </div>
