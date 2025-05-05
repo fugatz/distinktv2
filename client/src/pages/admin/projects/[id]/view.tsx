@@ -27,6 +27,11 @@ import {
   Download,
   FileText,
   ExternalLink,
+  Users,
+  Eye,
+  Brain,
+  UserCheck,
+  Cog,
 } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 
@@ -99,6 +104,16 @@ export default function ProjectViewPage() {
   const navigateToEdit = () => {
     setLocation(`/admin/projects/${projectId}/edit`);
   };
+  
+  // Navigate to matching page
+  const navigateToMatching = () => {
+    setLocation(`/admin/projects/${projectId}/matching`);
+  };
+  
+  // Navigate to curation page
+  const navigateToCuration = () => {
+    setLocation(`/admin/projects/${projectId}/curation`);
+  };
 
   // Loading state
   if (isLoading) {
@@ -153,9 +168,27 @@ export default function ProjectViewPage() {
               <span className="text-muted-foreground">Project ID: {project.id}</span>
             </div>
           </div>
-          <Button onClick={navigateToEdit}>
-            Edit Project
-          </Button>
+          <div className="flex flex-col md:flex-row gap-2">
+            <Button onClick={navigateToEdit}>
+              Edit Project
+            </Button>
+            <Button 
+              variant="outline" 
+              onClick={navigateToMatching}
+              className="flex items-center"
+            >
+              <Brain className="mr-2 h-4 w-4" />
+              AI Matching
+            </Button>
+            <Button 
+              variant="outline" 
+              onClick={navigateToCuration}
+              className="flex items-center"
+            >
+              <UserCheck className="mr-2 h-4 w-4" />
+              Expert Curation
+            </Button>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
