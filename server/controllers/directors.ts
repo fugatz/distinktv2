@@ -54,18 +54,24 @@ export async function searchDirectors(req: Request, res: Response) {
     
     // Get all director profiles with basic info
     const directorProfiles = await storage.getAllDirectorProfiles();
+    console.log(`Found ${directorProfiles.length} director profiles`);
     
     // For each director profile, get the user information
     const directorsWithDetails = await Promise.all(
       directorProfiles.map(async (profile) => {
+        console.log(`Processing director profile ID: ${profile.id}, User ID: ${profile.userId}`);
         const user = await storage.getUserById(profile.userId);
         
         if (!user) {
+          console.log(`No user found for userId: ${profile.userId}`);
           return null;
         }
         
+        // Important: Return the director profile ID, not the user ID
+        // This is required because the curation API expects director profile IDs
         return {
-          id: profile.id,
+          id: profile.id, // This is the directorProfile.id
+          userId: profile.userId, // Also include the userId for reference
           name: user.name || 'Unknown',
           email: user.email,
           profileImageUrl: user.profileImageUrl,
@@ -77,6 +83,10 @@ export async function searchDirectors(req: Request, res: Response) {
     const validDirectors = directorsWithDetails.filter(Boolean);
     
     console.log(`Returning ${validDirectors.length} directors for dropdown`);
+    if (validDirectors.length === 0) {
+      console.log("Warning: No directors found. Check database connections and data.");
+    }
+    
     return res.status(200).json(validDirectors);
   } catch (error) {
     console.error('Error searching directors:', error);
