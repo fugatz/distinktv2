@@ -90,7 +90,7 @@ export async function getProjectMatchingData(projectId: number): Promise<Project
         end: project.deadline ? project.deadline.toISOString() : new Date(Date.now() + 30*24*60*60*1000).toISOString()
       },
       location: project.location || '',
-      industry: tagsByCategory['industry']?.[0] || '',
+      industry: tagsByCategory['industry']?.[0] || tagsByCategory['Industry']?.[0] || '',
       requiredExperience: 'Any', // Default value if not specified
       visualStyle,
       requiredSkills,
@@ -189,7 +189,7 @@ export async function getDirectorMatchingData(directorId: number): Promise<Direc
         budgetRangeMin: profile.dayRate || 0,
         budgetRangeMax: (profile.dayRate || 0) * 10, // Estimated max budget based on day rate
         preferredIndustries: directorTagsData
-          .filter(tag => tag.tagCategory === 'industry')
+          .filter(tag => tag.tagCategory === 'industry' || tag.tagCategory === 'Industry')
           .map(tag => tag.tagName),
         internationalPreference: profile.territories || 'Local'
       } : undefined,

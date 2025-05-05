@@ -155,9 +155,12 @@ export async function createProject(req: Request, res: Response) {
     
     // If tags are provided, add them to the project
     if (req.body.tags && Array.isArray(req.body.tags) && req.body.tags.length > 0) {
+      console.log(`Adding ${req.body.tags.length} tags to project ${project.id}:`, req.body.tags);
       for (const tagId of req.body.tags) {
         await storage.addProjectTag(project.id, tagId);
       }
+    } else {
+      console.log(`No tags provided for project ${project.id}`);
     }
     
     return res.status(201).json(project);
@@ -286,6 +289,8 @@ export async function updateProject(req: Request, res: Response) {
     
     // If tags are provided, update them
     if (req.body.tags && Array.isArray(req.body.tags)) {
+      console.log(`Updating tags for project ${projectId}:`, req.body.tags);
+      
       // Remove existing tags
       await storage.removeProjectTags(projectId);
       
@@ -293,6 +298,8 @@ export async function updateProject(req: Request, res: Response) {
       for (const tagId of req.body.tags) {
         await storage.addProjectTag(projectId, tagId);
       }
+    } else {
+      console.log(`No tags provided for project update ${projectId}`);
     }
     
     return res.status(200).json(updatedProject);
