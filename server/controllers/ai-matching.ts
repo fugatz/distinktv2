@@ -8,10 +8,12 @@ import {
   getAllAvailableDirectors,
   getProjectMatchingData
 } from "../services/ai-matching-service";
-// Make sure we use the correct import path
+// Import all required functions from the AI matching service
 import { 
   calculateEnhancedTagMatchScore,
-  calculateTagMatchScore 
+  calculateTagMatchScore,
+  getDetailedAIMatchAnalysis,
+  findBestDirectorMatches 
 } from "../services/ai-matching";
 import { DirectorMatchResult } from "../services/openai";
 import { directorProfiles, shortlists, projects, projectMetrics } from "@shared/schema";
@@ -423,6 +425,20 @@ export async function generateMatches(req: Request, res: Response) {
         error: "OpenAI API key is not configured",
         details: "The OpenAI API key is required for AI-powered matching. Please contact the administrator."
       });
+    }
+    
+    // Additional safeguard against res.json not a function error
+    if (!res.json || typeof res.json !== 'function') {
+      console.error("Response object does not have json function");
+      // Try to use send instead
+      if (res.send && typeof res.send === 'function') {
+        return res.status(500).send(JSON.stringify({
+          error: "Internal server error",
+          details: "Response JSON formatter is unavailable"
+        }));
+      }
+      // If we can't even send, just end the response
+      return res.status(500).end();
     }
 
     // Check if project exists
