@@ -8,7 +8,11 @@ import {
   getAllAvailableDirectors,
   getProjectMatchingData
 } from "../services/ai-matching-service";
-import { calculateEnhancedTagMatchScore } from "../services/ai-matching";
+// Make sure we use the correct import path
+import { 
+  calculateEnhancedTagMatchScore,
+  calculateTagMatchScore 
+} from "../services/ai-matching";
 import { DirectorMatchResult } from "../services/openai";
 import { directorProfiles, shortlists, projects, projectMetrics } from "@shared/schema";
 
