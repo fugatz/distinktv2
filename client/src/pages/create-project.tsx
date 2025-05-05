@@ -431,8 +431,30 @@ const CreateProjectPage: React.FC = () => {
         
         // Handle deadline for updates - send as string
         if (data.deadline) {
-          projectData.deadline = data.deadline; // Send as string
-          console.log("Using deadline for update:", projectData.deadline);
+          try {
+            // Make sure we send an ISO-formatted date - server expects this format
+            if (typeof data.deadline === 'string') {
+              if (data.deadline.includes('T')) {
+                // Already in ISO format
+                projectData.deadline = data.deadline;
+              } else {
+                // It's a date string but not ISO format (like from date input)
+                const dateObj = new Date(data.deadline);
+                if (!isNaN(dateObj.getTime())) {
+                  projectData.deadline = dateObj.toISOString();
+                } else {
+                  projectData.deadline = null;
+                }
+              }
+            } else {
+              // It's already a Date object
+              projectData.deadline = new Date(data.deadline).toISOString();
+            }
+            console.log("Using deadline for update:", projectData.deadline);
+          } catch (e) {
+            console.error("Error formatting deadline:", e);
+            projectData.deadline = null;
+          }
         } else {
           // If deadline is empty or null in the form, set it to null in the database
           projectData.deadline = null;
@@ -440,24 +462,36 @@ const CreateProjectPage: React.FC = () => {
       } 
       // For create operations 
       else if (data.deadline) {
-        // Pass date as string directly - server will parse it
-        projectData.deadline = data.deadline;
-        console.log("Using deadline from form data:", projectData.deadline);
+        try {
+          // Standardize date format to ISO string which the server can parse
+          const dateObj = new Date(data.deadline);
+          if (!isNaN(dateObj.getTime())) {
+            projectData.deadline = dateObj.toISOString();
+            console.log("Using deadline from form data:", projectData.deadline);
+          } else {
+            console.warn("Invalid date format received, setting to null");
+            projectData.deadline = null;
+          }
+        } catch (e) {
+          console.error("Error parsing deadline date:", e);
+          projectData.deadline = null;
+        }
       }
       
       console.log('Submitting data:', projectData);
       
       try {
-        let response;
+        let data;
         if (isEditMode) {
           // Update existing project
-          response = await apiRequest('PUT', API_ROUTES.PROJECT(projectId || ''), projectData);
+          data = await apiRequest('PUT', API_ROUTES.PROJECT(projectId || ''), projectData);
         } else {
           // Create new project
-          response = await apiRequest('POST', API_ROUTES.PROJECTS, projectData);
+          data = await apiRequest('POST', API_ROUTES.PROJECTS, projectData);
         }
         
-        const responseData = await response.json();
+        // apiRequest already parses the response JSON, no need to call .json() again
+        const responseData = data;
         
         // Handle saving tags after project is created/updated
         if (projectTags.length > 0) {
@@ -505,12 +539,23 @@ const CreateProjectPage: React.FC = () => {
       queryClient.invalidateQueries({ queryKey: ['/api/tags'] });
       setLocation(`/projects/${data.id}`);
     },
-    onError: (error) => {
+    onError: (error: any) => {
+      // Try to extract a meaningful error message
+      let errorMessage = '';
+      
+      if (error instanceof Error) {
+        errorMessage = error.message;
+      } else if (typeof error === 'string') {
+        errorMessage = error;
+      } else if (error && typeof error === 'object') {
+        errorMessage = error.message || JSON.stringify(error);
+      }
+      
       toast({
         title: 'Error',
         description: isEditMode 
-          ? 'Failed to update project. Please try again.' 
-          : 'Failed to create project. Please try again.',
+          ? `Failed to update project: ${errorMessage}` 
+          : `Failed to create project: ${errorMessage}`,
         variant: 'destructive',
       });
       console.error(`Error ${isEditMode ? 'updating' : 'creating'} project:`, error);
