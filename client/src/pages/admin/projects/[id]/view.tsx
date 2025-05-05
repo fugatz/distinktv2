@@ -32,6 +32,7 @@ import {
   Brain,
   UserCheck,
   Cog,
+  Edit as FileEdit,
 } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 
@@ -195,7 +196,7 @@ export default function ProjectViewPage() {
               onClick={navigateToCuration}
               className="flex items-center"
             >
-              <ClipboardEdit className="mr-2 h-4 w-4" />
+              <FileEdit className="mr-2 h-4 w-4" />
               Expert Curation
             </Button>
           </div>
