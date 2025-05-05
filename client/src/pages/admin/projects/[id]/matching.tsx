@@ -78,9 +78,10 @@ export default function ProjectMatchingPage() {
     data: project,
     isLoading: isLoadingProject,
     error: projectError,
-  } = useQuery<Project>({
+  } = useQuery<any>({
     queryKey: [`/api/admin/projects/${projectId}`],
     throwOnError: false,
+    retry: 1, // Only retry once to avoid hanging
   });
 
   // Fetch top matching directors 
@@ -110,6 +111,15 @@ export default function ProjectMatchingPage() {
   console.log("Matching directors:", matchingDirectors);
   console.log("Shortlisted directors:", shortlistedDirectors);
   console.log("Active tab:", activeTab);
+  
+  // Ensure matchingStatus exists even if the API doesn't provide it
+  if (project && !project.matchingStatus) {
+    project.matchingStatus = {
+      totalDirectorsMatched: 0,
+      aiMatchingDate: null,
+      shortlistCount: 0
+    };
+  }
 
   // Generate AI matches mutation
   const generateMatchesMutation = useMutation({

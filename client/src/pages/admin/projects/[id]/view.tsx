@@ -180,12 +180,22 @@ export default function ProjectViewPage() {
               <Brain className="mr-2 h-4 w-4" />
               AI Matching
             </Button>
+            {project.status === 'matching' && (
+              <Button 
+                variant="default" 
+                onClick={() => setLocation(`/admin/projects/${projectId}/match-add-all`)}
+                className="flex items-center bg-blue-600 hover:bg-blue-700 text-white"
+              >
+                <UserCheck className="mr-2 h-4 w-4" />
+                Accept All Matches
+              </Button>
+            )}
             <Button 
               variant="outline" 
               onClick={navigateToCuration}
               className="flex items-center"
             >
-              <UserCheck className="mr-2 h-4 w-4" />
+              <ClipboardEdit className="mr-2 h-4 w-4" />
               Expert Curation
             </Button>
           </div>

@@ -89,10 +89,13 @@ export default function ProjectMatchAddAllPage() {
   // Fetch project title
   const {
     data: project,
+    isLoading: isLoadingProject,
+    error: projectError
   } = useQuery<{id: number, title: string}>({
     queryKey: [`/api/admin/projects/${projectId}`],
     throwOnError: false,
     enabled: !!projectId,
+    retry: 1, // Only retry once
   });
 
   // Add all matches to shortlist function
