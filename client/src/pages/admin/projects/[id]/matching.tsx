@@ -304,10 +304,19 @@ export default function ProjectMatchingPage() {
           Back to Matching Projects
         </Button>
         
-        <PageHeader
-          heading={`Matching: ${project.title}`}
-          description="Manage director matching and shortlisting for this project"
-        />
+        <div className="flex justify-between items-center">
+          <PageHeader
+            heading={`Matching: ${project.title}`}
+            description="Manage director matching and shortlisting for this project"
+          />
+          <Button 
+            variant="default"
+            onClick={() => navigate(`/admin/projects/${projectId}/match-add-all`)}
+          >
+            <UserCheck className="mr-2 h-4 w-4" />
+            Accept All Matches
+          </Button>
+        </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {/* Project details card */}
