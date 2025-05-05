@@ -262,6 +262,7 @@ export default function ClientDashboard() {
           {/* Active projects (Matching, Shortlisting, Selection) */}
           {projects.filter(p => 
             p.status === "matching" || 
+            p.status === "availability_check" ||
             p.status === "shortlisting" || 
             p.status === "selection"
           ).length > 0 && (
@@ -270,6 +271,7 @@ export default function ClientDashboard() {
               {projects
                 .filter(p => 
                   p.status === "matching" || 
+                  p.status === "availability_check" ||
                   p.status === "shortlisting" || 
                   p.status === "selection"
                 )

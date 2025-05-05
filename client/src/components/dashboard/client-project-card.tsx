@@ -22,8 +22,9 @@ export function ClientProjectCard({ project, onViewShortlist }: ClientProjectCar
     switch (status) {
       case "draft": return 10;
       case "pending_review": return 20;
-      case "matching": return 40;
-      case "shortlisting": return 60;
+      case "matching": return 35;
+      case "availability_check": return 50;
+      case "shortlisting": return 65;
       case "selection": return 80;
       case "completed": return 100;
       case "cancelled": return 0;
@@ -37,6 +38,7 @@ export function ClientProjectCard({ project, onViewShortlist }: ClientProjectCar
       case "draft": return "bg-gray-500";
       case "pending_review": return "bg-blue-500";
       case "matching": return "bg-blue-500";
+      case "availability_check": return "bg-purple-500";
       case "shortlisting": return "bg-amber-500";
       case "selection": return "bg-indigo-500";
       case "completed": return "bg-emerald-500";
@@ -51,6 +53,7 @@ export function ClientProjectCard({ project, onViewShortlist }: ClientProjectCar
       case "draft": return "secondary";
       case "pending_review": return "blue";
       case "matching": return "blue";
+      case "availability_check": return "indigo"; // Using indigo since purple is not available
       case "shortlisting": return "amber";
       case "selection": return "indigo";
       case "completed": return "emerald";
@@ -64,6 +67,7 @@ export function ClientProjectCard({ project, onViewShortlist }: ClientProjectCar
       case "draft": return "Draft";
       case "pending_review": return "Pending Review";
       case "matching": return "Director Matching";
+      case "availability_check": return "Checking Availability";
       case "shortlisting": return "Shortlisting";
       case "selection": return "Director Selection";
       case "completed": return "Completed";
@@ -127,6 +131,7 @@ export function ClientProjectCard({ project, onViewShortlist }: ClientProjectCar
                   project.status === 'draft' ? '#6b7280' :
                   project.status === 'pending_review' ? '#3b82f6' :
                   project.status === 'matching' ? '#3b82f6' :
+                  project.status === 'availability_check' ? '#8b5cf6' :
                   project.status === 'shortlisting' ? '#f59e0b' :
                   project.status === 'selection' ? '#6366f1' :
                   project.status === 'completed' ? '#10b981' : '#ef4444'
@@ -217,6 +222,16 @@ export function ClientProjectCard({ project, onViewShortlist }: ClientProjectCar
             <p className="mt-2 text-xs text-blue-600">
               Our AI is identifying the best directors for your project. You'll receive
               recommendations within 24 hours.
+            </p>
+          </div>
+        ) : project.status === "availability_check" ? (
+          <div className="mt-4 bg-indigo-50 p-3 rounded-md">
+            <h4 className="font-medium text-indigo-700 mb-2">
+              Checking Director Availability
+            </h4>
+            <p className="text-xs text-indigo-600">
+              We're contacting matched directors to confirm their availability and interest in your project.
+              This typically takes 24-48 hours.
             </p>
           </div>
         ) : project.status === "shortlisting" && project.shortlistedDirectors?.length ? (
