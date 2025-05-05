@@ -47,11 +47,6 @@ export async function searchDirectors(req: Request, res: Response) {
   try {
     console.log("searchDirectors endpoint called");
     
-    // For security in admin sections, ensure user is authenticated
-    if (!req.isAuthenticated()) {
-      return res.status(401).json({ message: 'Not authenticated' });
-    }
-    
     // Get all director profiles with basic info
     const directorProfiles = await storage.getAllDirectorProfiles();
     console.log(`Found ${directorProfiles.length} director profiles`);
@@ -87,7 +82,7 @@ export async function searchDirectors(req: Request, res: Response) {
       console.log("Warning: No directors found. Check database connections and data.");
     }
     
-    return res.status(200).json(validDirectors);
+    return res.json(validDirectors);
   } catch (error) {
     console.error('Error searching directors:', error);
     return res.status(500).json({ message: 'An error occurred while searching directors' });
