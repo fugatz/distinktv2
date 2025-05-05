@@ -42,14 +42,7 @@ export default function HowItWorks() {
               <div className="h-1 w-32 bg-[#6A8D8D] mx-auto mt-6"></div>
             </div>
             
-            <div className="max-w-5xl mx-auto mt-12 mb-16 relative">
-              <div className="absolute -inset-1 bg-gradient-to-r from-[#6A8D8D]/20 to-blue-500/20 rounded-xl blur-lg"></div>
-              <img 
-                src={createAccountImage} 
-                alt="Director registration process" 
-                className="relative rounded-xl shadow-xl w-full max-w-4xl mx-auto border border-gray-200"
-              />
-            </div>
+            {/* Hero image removed as requested */}
             
             <div className="max-w-4xl mx-auto mt-12 text-gray-600">
               <p className="text-lg leading-relaxed text-justify">
