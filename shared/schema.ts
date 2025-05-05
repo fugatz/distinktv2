@@ -225,6 +225,7 @@ export const projectStatuses = [
   "draft",
   "pending_review",
   "matching",
+  "availability_check",
   "shortlisting",
   "selection",
   "completed",
