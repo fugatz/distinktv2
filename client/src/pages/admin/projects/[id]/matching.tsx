@@ -311,9 +311,11 @@ export default function ProjectMatchingPage() {
           />
           <Button 
             variant="default"
+            size="lg"
+            className="bg-blue-600 hover:bg-blue-700 text-white font-semibold"
             onClick={() => navigate(`/admin/projects/${projectId}/match-add-all`)}
           >
-            <UserCheck className="mr-2 h-4 w-4" />
+            <UserCheck className="mr-2 h-5 w-5" />
             Accept All Matches
           </Button>
         </div>
