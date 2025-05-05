@@ -3,7 +3,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
 import { ROUTES } from "@/lib/constants";
-import { Film, Building2, ChevronRight } from "lucide-react";
+import { Film, Building2, ChevronRight, VideoIcon } from "lucide-react";
 import { DistinktWordmark } from "@/components/ui/logo";
 
 export default function Register() {
@@ -58,9 +58,13 @@ export default function Register() {
               </ul>
             </CardContent>
             <CardFooter>
-              <Button onClick={navigateToDirectorRegister} className="w-full mt-4" size="lg">
-                Create Director Account
-              </Button>
+              <button
+                onClick={navigateToDirectorRegister}
+                className="w-full py-4 px-6 border border-[#6A8D8D] rounded-lg bg-transparent hover:bg-[#f9f7f3] transition-colors flex items-center justify-center text-lg font-medium text-gray-700"
+              >
+                <VideoIcon className="w-5 h-5 mr-2 text-[#6A8D8D]" />
+                I'm a Director
+              </button>
             </CardFooter>
           </Card>
 
@@ -93,9 +97,12 @@ export default function Register() {
               </ul>
             </CardContent>
             <CardFooter>
-              <Button onClick={navigateToClientRegister} className="w-full mt-4" size="lg">
-                Create Client Account
-              </Button>
+              <button
+                onClick={navigateToClientRegister}
+                className="w-full py-4 px-6 bg-[#6A8D8D] rounded-lg hover:bg-[#5a7a7a] transition-colors flex items-center justify-center text-lg font-medium text-white"
+              >
+                I'm a Client
+              </button>
             </CardFooter>
           </Card>
         </div>

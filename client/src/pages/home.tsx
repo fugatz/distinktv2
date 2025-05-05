@@ -4,6 +4,7 @@ import { ChevronRight, Play, Users, Zap, Shield } from "lucide-react";
 import { ROUTES } from "@/lib/constants";
 import directorImage from "../assets/director-image.png";
 import directorCollage from "../assets/director-collage.png";
+import { AccountTypeSelector } from "@/components/auth/account-type-selector";
 
 export default function Home() {
   const [, navigate] = useLocation();
