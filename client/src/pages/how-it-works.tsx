@@ -70,13 +70,25 @@ export default function HowItWorks() {
             
             <div className="mt-6">
               <Tabs defaultValue="client" onValueChange={setActiveTab} className="max-w-md mx-auto">
-                <TabsList className="grid w-full grid-cols-2 p-1 bg-gray-100 shadow-inner">
-                  <TabsTrigger value="client" className="text-base font-medium py-3 data-[state=active]:bg-white data-[state=active]:text-[#6A8D8D] data-[state=active]:shadow-md">
-                    <Building2 className="w-5 h-5 mr-2" />
+                <TabsList className="grid w-full grid-cols-2 p-2 bg-gray-100 shadow-inner rounded-lg gap-3">
+                  <TabsTrigger 
+                    value="client" 
+                    className="text-lg font-semibold py-4 px-4 rounded-md border-2 border-[#6A8D8D] transition-all 
+                    data-[state=active]:bg-[#6A8D8D] data-[state=active]:text-white data-[state=active]:shadow-lg
+                    data-[state=inactive]:bg-white data-[state=inactive]:text-gray-700 
+                    hover:bg-[#6A8D8D]/90 hover:text-white"
+                  >
+                    <Building2 className="w-6 h-6 mr-3" />
                     I'm a Client
                   </TabsTrigger>
-                  <TabsTrigger value="director" className="text-base font-medium py-3 data-[state=active]:bg-white data-[state=active]:text-[#6A8D8D] data-[state=active]:shadow-md">
-                    <Video className="w-5 h-5 mr-2" />
+                  <TabsTrigger 
+                    value="director" 
+                    className="text-lg font-semibold py-4 px-4 rounded-md border-2 border-[#6A8D8D] transition-all 
+                    data-[state=active]:bg-[#6A8D8D] data-[state=active]:text-white data-[state=active]:shadow-lg
+                    data-[state=inactive]:bg-white data-[state=inactive]:text-gray-700
+                    hover:bg-[#6A8D8D]/90 hover:text-white"
+                  >
+                    <Video className="w-6 h-6 mr-3" />
                     I'm a Director
                   </TabsTrigger>
                 </TabsList>
