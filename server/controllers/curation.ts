@@ -284,13 +284,8 @@ export async function deleteCurationNote(req: Request, res: Response) {
     const curatorId = req.user!.id;
     
     // Verify the project exists
-    const project = await getProject(projectId);
-    if (!project) {
-      return res.status(404).json({
-        success: false,
-        message: "Project not found",
-      });
-    }
+    const project = await verifyProject(projectId, res);
+    if (!project) return;
     
     // Find the note
     const [existingNote] = await db
@@ -343,13 +338,8 @@ export async function getCurationStatus(req: Request, res: Response) {
     const projectId = parseInt(req.params.projectId);
     
     // Verify the project exists
-    const project = await getProject(projectId);
-    if (!project) {
-      return res.status(404).json({
-        success: false,
-        message: "Project not found",
-      });
-    }
+    const project = await verifyProject(projectId, res);
+    if (!project) return;
     
     const status = await db
       .select()
@@ -394,39 +384,12 @@ export async function updateDirectorCurationStatus(req: Request, res: Response) 
     }
     
     // Verify the project exists
-    const project = await getProject(projectId);
-    if (!project) {
-      return res.status(404).json({
-        success: false,
-        message: "Project not found",
-      });
-    }
+    const project = await verifyProject(projectId, res);
+    if (!project) return;
     
     // Verify the director exists
-    // Create a mock response object with methods we need
-    const mockRes = {
-      status: function(code: number) {
-        this.statusCode = code;
-        return this;
-      },
-      json: function(data: any) {
-        this.jsonData = data;
-        return this;
-      },
-      statusCode: 200,
-      jsonData: null
-    };
-    
-    await getDirectorById({ params: { id: directorId.toString() } } as Request, mockRes as any);
-    
-    if (mockRes.statusCode === 404) {
-      return res.status(404).json({
-        success: false,
-        message: "Director not found",
-      });
-    }
-    
-    const director = mockRes.jsonData;
+    const director = await verifyDirector(directorId, res);
+    if (!director) return;
     
     // Check if there's an existing status
     const [existingStatus] = await db
@@ -499,13 +462,12 @@ export async function resetDirectorCurationStatus(req: Request, res: Response) {
     const directorId = parseInt(req.params.directorId);
     
     // Verify the project exists
-    const project = await getProject(projectId);
-    if (!project) {
-      return res.status(404).json({
-        success: false,
-        message: "Project not found",
-      });
-    }
+    const project = await verifyProject(projectId, res);
+    if (!project) return;
+    
+    // Verify the director exists
+    const director = await verifyDirector(directorId, res);
+    if (!director) return;
     
     // Check if there's an existing status
     const [existingStatus] = await db
