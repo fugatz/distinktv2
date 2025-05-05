@@ -53,6 +53,8 @@ export async function getProjectMatchingData(projectId: number): Promise<Project
       .innerJoin(tags, eq(projectTags.tagId, tags.id))
       .where(eq(projectTags.projectId, projectId));
 
+    console.log(`Project ${projectId} tags:`, projectTagsData);
+      
     // Group tags by category
     const tagsByCategory: Record<string, string[]> = {};
     projectTagsData.forEach(tag => {
@@ -61,14 +63,17 @@ export async function getProjectMatchingData(projectId: number): Promise<Project
       }
       tagsByCategory[tag.tagCategory].push(tag.tagName);
     });
+    
+    console.log(`Project ${projectId} tags by category:`, tagsByCategory);
 
-    // Construct visual style tags - this would be in the 'style' category
-    const visualStyle = tagsByCategory['style'] || [];
+    // Construct visual style tags - this would be in the 'style' or 'Style' category
+    // Try both lowercase and capitalized versions due to possible inconsistency in database
+    const visualStyle = tagsByCategory['style'] || tagsByCategory['Style'] || [];
 
     // Construct required skills - these could be from various categories
     const requiredSkills = [
-      ...(tagsByCategory['technical'] || []),
-      ...(tagsByCategory['skill'] || [])
+      ...(tagsByCategory['technical'] || tagsByCategory['Technical'] || []),
+      ...(tagsByCategory['skill'] || tagsByCategory['Skill'] || [])
     ];
 
     // Return formatted project brief data
