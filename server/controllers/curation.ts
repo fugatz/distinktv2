@@ -402,7 +402,7 @@ export async function updateDirectorCurationStatus(req: Request, res: Response) 
         )
       );
       
-    const now = new Date().toISOString();
+    const now = new Date();
     
     // Either update existing or create new
     if (existingStatus) {

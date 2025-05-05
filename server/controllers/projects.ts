@@ -7,7 +7,7 @@ import { fromZodError } from "zod-validation-error";
 // Get projects for current user
 export async function getProjects(req: Request, res: Response) {
   try {
-    const userId = req.session.userId!;
+    const userId = req.user?.id;
     
     // Get user and check role
     const user = await storage.getUser(userId);
@@ -50,7 +50,8 @@ export async function getProjects(req: Request, res: Response) {
 // Get a single project by ID
 export async function getProjectById(req: Request, res: Response) {
   try {
-    const userId = req.session.userId!;
+    // Get user ID from auth session if available
+    const userId = req.user?.id;
     const projectId = parseInt(req.params.id);
     
     if (isNaN(projectId)) {
@@ -114,7 +115,7 @@ export async function getProjectById(req: Request, res: Response) {
 // Create a new project
 export async function createProject(req: Request, res: Response) {
   try {
-    const userId = req.session.userId!;
+    const userId = req.user?.id;
     
     // Check if user is a client
     const user = await storage.getUser(userId);
@@ -177,7 +178,7 @@ export async function createProject(req: Request, res: Response) {
 // Update a project
 export async function updateProject(req: Request, res: Response) {
   try {
-    const userId = req.session.userId!;
+    const userId = req.user?.id;
     const projectId = parseInt(req.params.id);
     
     if (isNaN(projectId)) {
@@ -312,7 +313,7 @@ export async function updateProject(req: Request, res: Response) {
 // Delete a project
 export async function deleteProject(req: Request, res: Response) {
   try {
-    const userId = req.session.userId!;
+    const userId = req.user?.id;
     const projectId = parseInt(req.params.id);
     
     if (isNaN(projectId)) {
@@ -360,7 +361,7 @@ export async function deleteProject(req: Request, res: Response) {
 // Get shortlist for a project
 export async function getShortlist(req: Request, res: Response) {
   try {
-    const userId = req.session.userId!;
+    const userId = req.user?.id;
     const projectId = parseInt(req.params.id);
     
     if (isNaN(projectId)) {
@@ -408,7 +409,7 @@ export async function getShortlist(req: Request, res: Response) {
 // Add a director to the shortlist
 export async function addToShortlist(req: Request, res: Response) {
   try {
-    const userId = req.session.userId!;
+    const userId = req.user?.id;
     const projectId = parseInt(req.params.id);
     
     if (isNaN(projectId)) {
@@ -485,7 +486,7 @@ export async function addToShortlist(req: Request, res: Response) {
 // Remove a director from the shortlist
 export async function removeFromShortlist(req: Request, res: Response) {
   try {
-    const userId = req.session.userId!;
+    const userId = req.user?.id;
     const projectId = parseInt(req.params.id);
     const directorId = parseInt(req.params.directorId);
     
@@ -540,7 +541,7 @@ export async function removeFromShortlist(req: Request, res: Response) {
 // Select a director for a project
 export async function selectDirector(req: Request, res: Response) {
   try {
-    const userId = req.session.userId!;
+    const userId = req.user?.id;
     const projectId = parseInt(req.params.id);
     const directorId = parseInt(req.params.directorId);
     
