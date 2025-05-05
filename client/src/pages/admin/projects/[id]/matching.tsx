@@ -108,12 +108,12 @@ export default function ProjectMatchingPage() {
   // Generate AI matches mutation
   const generateMatchesMutation = useMutation({
     mutationFn: async () => {
-      const response = await apiRequest(
+      // Use apiRequest which already handles response parsing properly
+      return await apiRequest(
         "POST",
         `/api/projects/${projectId}/generate-matches`,
         {}
       );
-      return response.json();
     },
     onSuccess: () => {
       toast({
@@ -135,12 +135,12 @@ export default function ProjectMatchingPage() {
   // Add to shortlist mutation
   const addToShortlistMutation = useMutation({
     mutationFn: async (directorId: number) => {
-      const response = await apiRequest(
+      // Use apiRequest which already handles response parsing properly
+      return await apiRequest(
         "POST",
         `/api/projects/${projectId}/shortlist/${directorId}`,
         {}
       );
-      return response.json();
     },
     onSuccess: () => {
       toast({
@@ -162,12 +162,12 @@ export default function ProjectMatchingPage() {
   // Remove from shortlist mutation
   const removeFromShortlistMutation = useMutation({
     mutationFn: async (directorId: number) => {
-      const response = await apiRequest(
+      // Use apiRequest which already handles response parsing properly
+      return await apiRequest(
         "DELETE",
         `/api/projects/${projectId}/shortlist/${directorId}`,
         {}
       );
-      return response.json();
     },
     onSuccess: () => {
       toast({
@@ -189,12 +189,12 @@ export default function ProjectMatchingPage() {
   // Generate automatic shortlist mutation
   const generateShortlistMutation = useMutation({
     mutationFn: async () => {
-      const response = await apiRequest(
+      // Use apiRequest which already handles response parsing properly
+      return await apiRequest(
         "POST",
         `/api/projects/${projectId}/generate-shortlist`,
         {}
       );
-      return response.json();
     },
     onSuccess: () => {
       toast({
@@ -438,14 +438,27 @@ export default function ProjectMatchingPage() {
           </TabsContent>
           
           <TabsContent value="matches" className="space-y-4 mt-4">
-            <div className="flex justify-between">
+            <div className="flex justify-between items-center">
               <h3 className="text-lg font-semibold">
                 Top Matching Directors
               </h3>
-              <Button variant="outline" size="sm" onClick={() => refetchMatches()}>
-                <RefreshCw className="h-4 w-4 mr-2" />
-                Refresh
-              </Button>
+              <div className="flex gap-2">
+                {matchingDirectors?.length > 0 && (
+                  <Button 
+                    variant="default" 
+                    size="sm"
+                    onClick={() => generateShortlistMutation.mutate()}
+                    disabled={generateShortlistMutation.isPending}
+                  >
+                    <UserCheck className="h-4 w-4 mr-2" />
+                    {generateShortlistMutation.isPending ? "Processing..." : "Accept All Matches"}
+                  </Button>
+                )}
+                <Button variant="outline" size="sm" onClick={() => refetchMatches()}>
+                  <RefreshCw className="h-4 w-4 mr-2" />
+                  Refresh
+                </Button>
+              </div>
             </div>
             
             {isLoadingMatches ? (
