@@ -525,7 +525,7 @@ export default function HowItWorks() {
                   <img 
                     src={creativeProfileImage} 
                     alt="Creative Profile Analysis" 
-                    className="max-w-full"
+                    className="max-w-full bg-white rounded-lg shadow-lg h-[26rem] w-[88%] mx-auto"
                   />
                 </div>
               </div>
@@ -553,7 +553,7 @@ export default function HowItWorks() {
                   <img 
                     src={expertCurationImage} 
                     alt="Expert curation of director selection" 
-                    className="rounded-lg shadow-lg object-contain h-96 w-4/5 mx-auto bg-white"
+                    className="rounded-lg shadow-lg object-contain h-[26rem] w-[88%] mx-auto bg-white"
                   />
                 </div>
               </div>
@@ -623,7 +623,7 @@ export default function HowItWorks() {
                   <img 
                     src={partnershipModelImage} 
                     alt="Partnership success model" 
-                    className="rounded-lg shadow-lg object-contain h-96 w-4/5 mx-auto bg-white"
+                    className="rounded-lg shadow-lg object-contain h-[26rem] w-[88%] mx-auto bg-white"
                   />
                 </div>
               </div>
@@ -669,7 +669,7 @@ export default function HowItWorks() {
                   <img 
                     src={directorUniquenessImage} 
                     alt="Directorial uniqueness DNA visualization" 
-                    className="rounded-lg shadow-lg object-contain h-96 w-4/5 mx-auto bg-white"
+                    className="rounded-lg shadow-lg object-contain h-[26rem] w-[88%] mx-auto bg-white"
                   />
                 </div>
               </div>
@@ -706,7 +706,7 @@ export default function HowItWorks() {
                   <img 
                     src={directorAccountImage} 
                     alt="Director creating profile" 
-                    className="rounded-lg shadow-lg h-auto w-4/5"
+                    className="rounded-lg shadow-lg h-auto w-[88%]"
                   />
                 </div>
               </div>
