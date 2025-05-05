@@ -1,4 +1,5 @@
 import React from 'react';
+import wordmarkImage from '../../assets/distinkt-wordmark.png';
 
 interface LogoProps {
   className?: string;
@@ -36,31 +37,17 @@ export const DistinktLogo: React.FC<LogoProps> = ({
 
 export const DistinktWordmark: React.FC<LogoProps> = ({
   className = "",
-  color = "#333333",
-  dotColor = "#6A8D8D",
-  width = 240,
-  height = 60
+  width = 140,
+  height = 30
 }) => {
   return (
-    <svg
-      viewBox="0 0 432 80"
-      width={width}
+    <img 
+      src={wordmarkImage} 
+      alt="Distinkt.co" 
+      width={width} 
       height={height}
       className={className}
-      xmlns="http://www.w3.org/2000/svg"
-    >
-      <text
-        x="0"
-        y="65" 
-        fontFamily="Arial, sans-serif"
-        fontSize="80"
-        fontWeight="bold"
-        fill={color}
-      >
-        Distinkt
-        <tspan fill={color}>.co</tspan>
-      </text>
-      <circle cx="100" cy="24" r="10" fill={dotColor} />
-    </svg>
+      style={{ objectFit: 'contain' }}
+    />
   );
 };
