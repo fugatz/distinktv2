@@ -444,13 +444,45 @@ export async function addToShortlist(req: Request, res: Response) {
       return res.status(403).json({ message: "Not authorized to modify this shortlist" });
     }
     
-    // Validate shortlist data
-    const shortlistSchema = z.object({
-      directorId: z.number().int().positive(),
-      matchScore: z.number().min(0).max(1).optional(),
-    });
-    
-    const { directorId, matchScore } = shortlistSchema.parse(req.body);
+    // Get directorId from params if provided, otherwise from body
+    let directorId: number;
+    let matchScore: number | undefined;
+
+    if (req.params.directorId) {
+      // If directorId is in the URL params (using the /shortlist/:directorId endpoint)
+      directorId = parseInt(req.params.directorId);
+      if (isNaN(directorId)) {
+        return res.status(400).json({ message: "Invalid director ID in URL" });
+      }
+      
+      // Check if matchScore is in the body
+      if (req.body && req.body.matchScore !== undefined) {
+        const scoreSchema = z.number().min(0).max(1);
+        try {
+          matchScore = scoreSchema.parse(req.body.matchScore);
+        } catch (err) {
+          return res.status(400).json({ message: "Invalid match score (must be between 0 and 1)" });
+        }
+      }
+    } else {
+      // If using the /shortlist endpoint with body payload
+      const shortlistSchema = z.object({
+        directorId: z.number().int().positive(),
+        matchScore: z.number().min(0).max(1).optional(),
+      });
+      
+      try {
+        const validatedData = shortlistSchema.parse(req.body);
+        directorId = validatedData.directorId;
+        matchScore = validatedData.matchScore;
+      } catch (err) {
+        if (err instanceof ZodError) {
+          const validationError = fromZodError(err);
+          return res.status(400).json({ message: validationError.message });
+        }
+        return res.status(400).json({ message: "Invalid request body" });
+      }
+    }
     
     // Check if director exists
     const directorProfile = await storage.getDirectorProfile(directorId);
