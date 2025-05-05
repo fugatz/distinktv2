@@ -213,6 +213,47 @@ export default function ProjectMatchingPage() {
       });
     },
   });
+  
+  // Add all current matches to shortlist mutation
+  const addAllMatchesToShortlistMutation = useMutation({
+    mutationFn: async () => {
+      // Filter out directors that are already in the shortlist
+      const directorsToAdd = matchingDirectors.filter(director => !director.alreadyInShortlist);
+      
+      if (directorsToAdd.length === 0) {
+        throw new Error("All directors are already in the shortlist");
+      }
+      
+      // Add all directors to shortlist sequentially
+      const results = [];
+      for (const director of directorsToAdd) {
+        const result = await apiRequest(
+          "POST",
+          `/api/projects/${projectId}/shortlist/${director.id}`,
+          {}
+        );
+        results.push(result);
+      }
+      return results;
+    },
+    onSuccess: () => {
+      toast({
+        title: "All matches added to shortlist",
+        description: "Successfully added all matching directors to the shortlist",
+      });
+      refetchShortlist();
+      refetchMatches();
+      queryClient.invalidateQueries({ queryKey: [`/api/admin/projects/${projectId}`] });
+      setActiveTab("shortlist");
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error adding matches to shortlist",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
 
   if (isLoadingProject) {
     return (
@@ -447,11 +488,11 @@ export default function ProjectMatchingPage() {
                   <Button 
                     variant="default" 
                     size="sm"
-                    onClick={() => generateShortlistMutation.mutate()}
-                    disabled={generateShortlistMutation.isPending}
+                    onClick={() => addAllMatchesToShortlistMutation.mutate()}
+                    disabled={addAllMatchesToShortlistMutation.isPending}
                   >
                     <UserCheck className="h-4 w-4 mr-2" />
-                    {generateShortlistMutation.isPending ? "Processing..." : "Accept All Matches"}
+                    {addAllMatchesToShortlistMutation.isPending ? "Processing..." : "Accept All Matches"}
                   </Button>
                 )}
                 <Button variant="outline" size="sm" onClick={() => refetchMatches()}>
