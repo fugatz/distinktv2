@@ -380,8 +380,8 @@ export async function generateShortlist(req: Request, res: Response) {
       })
     );
 
-    // Update project status to shortlisting if currently in matching stage
-    if (project.status === "matching") {
+    // Update project status to shortlisting if currently in matching or availability_check stage
+    if (project.status === "matching" || project.status === "availability_check") {
       await db.update(projects)
         .set({ status: "shortlisting" })
         .where(eq(projects.id, parseInt(projectId)));
@@ -594,6 +594,63 @@ export async function getSemanticTagMatches(req: Request, res: Response) {
     console.error("Error calculating semantic tag matches:", error);
     return res.status(500).json({ 
       error: "An error occurred while calculating semantic tag matches",
+      details: error instanceof Error ? error.message : String(error)
+    });
+  }
+}
+
+/**
+ * Start the availability check phase after matching
+ * This transitions a project from "matching" to "availability_check" status
+ */
+export async function startAvailabilityCheck(req: Request, res: Response) {
+  try {
+    const { projectId } = req.params;
+
+    // Validate parameters
+    if (!projectId) {
+      return res.status(400).json({ 
+        error: "Missing required parameter: projectId" 
+      });
+    }
+
+    // Check if project exists
+    const [project] = await db
+      .select()
+      .from(projects)
+      .where(eq(projects.id, parseInt(projectId)));
+
+    if (!project) {
+      return res.status(404).json({ error: "Project not found" });
+    }
+
+    // Verify project is in matching status
+    if (project.status !== "matching") {
+      return res.status(400).json({ 
+        error: "Project status transition not allowed",
+        details: "Project must be in 'matching' status to start availability check"
+      });
+    }
+
+    // Update project status to availability_check
+    await db.update(projects)
+      .set({ status: "availability_check" })
+      .where(eq(projects.id, parseInt(projectId)));
+
+    // Get updated project
+    const [updatedProject] = await db
+      .select()
+      .from(projects)
+      .where(eq(projects.id, parseInt(projectId)));
+
+    res.status(200).json({
+      message: "Availability check started successfully",
+      project: updatedProject
+    });
+  } catch (error) {
+    console.error("Error starting availability check:", error);
+    res.status(500).json({ 
+      error: "An error occurred while starting availability check",
       details: error instanceof Error ? error.message : String(error)
     });
   }
