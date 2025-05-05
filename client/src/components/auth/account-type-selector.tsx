@@ -7,7 +7,7 @@ interface AccountTypeSelectorProps {
   className?: string;
 }
 
-export const AccountTypeSelector: React.FC<AccountTypeSelectorProps> = ({ 
+const AccountTypeSelector: React.FC<AccountTypeSelectorProps> = ({ 
   className = "" 
 }) => {
   const [, navigate] = useLocation();
@@ -39,3 +39,5 @@ export const AccountTypeSelector: React.FC<AccountTypeSelectorProps> = ({
     </div>
   );
 };
+
+export default AccountTypeSelector;

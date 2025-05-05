@@ -4,7 +4,7 @@ import { ChevronRight, Play, Users, Zap, Shield } from "lucide-react";
 import { ROUTES } from "@/lib/constants";
 import directorImage from "../assets/director-image.png";
 import directorCollage from "../assets/director-collage.png";
-import { AccountTypeSelector } from "@/components/auth/account-type-selector";
+import AccountTypeSelector from "@/components/auth/account-type-selector";
 
 export default function Home() {
   const [, navigate] = useLocation();
@@ -186,22 +186,31 @@ export default function Home() {
       </div>
 
       {/* CTA Section */}
-      <div className="bg-[#6A8D8D]">
-        <div className="max-w-7xl mx-auto py-12 px-4 sm:px-6 lg:py-16 lg:px-8 lg:flex lg:items-center lg:justify-between">
-          <h2 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
-            <span className="block">Ready to get started?</span>
-            <span className="block text-blue-50">Join Distinkt.co today.</span>
-          </h2>
-          <div className="mt-8 flex lg:mt-0 lg:flex-shrink-0">
-            <div className="inline-flex rounded-md shadow">
-              <Button
-                onClick={() => navigate(ROUTES.REGISTER)}
-                className="text-[#6A8D8D] bg-white hover:bg-gray-50 border-white"
+      <div className="bg-[#f9f7f3]">
+        <div className="max-w-7xl mx-auto py-12 px-4 sm:px-6 lg:py-16 lg:px-8">
+          <div className="text-center mb-10">
+            <h2 className="text-3xl font-extrabold tracking-tight text-gray-900 sm:text-4xl">
+              <span className="block">Ready to get started?</span>
+              <span className="block text-[#6A8D8D]">Join Distinkt.co today.</span>
+            </h2>
+            <p className="mt-4 max-w-2xl mx-auto text-lg text-gray-600">
+              Select the type of account that best describes you to begin your journey with Distinkt.co
+            </p>
+          </div>
+          
+          <AccountTypeSelector className="mt-8" />
+          
+          <div className="mt-8 text-center">
+            <p className="text-sm text-gray-600">
+              Already have an account?{" "}
+              <Button 
+                variant="link" 
+                onClick={() => navigate(ROUTES.LOGIN)}
+                className="text-[#6A8D8D] hover:text-[#5a7a7a] font-medium p-0"
               >
-                Get started
+                Sign in
               </Button>
-            </div>
-
+            </p>
           </div>
         </div>
       </div>
