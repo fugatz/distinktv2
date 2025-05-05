@@ -388,26 +388,41 @@ export default function ProjectMatchingPage() {
           </Card>
         </div>
 
-        <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="grid w-full grid-cols-3">
-            <TabsTrigger value="overview">Overview</TabsTrigger>
-            <TabsTrigger value="matches">
-              Director Matches
-              {matchingDirectors?.length > 0 && (
-                <Badge variant="secondary" className="ml-2">
-                  {matchingDirectors.length}
-                </Badge>
-              )}
-            </TabsTrigger>
-            <TabsTrigger value="shortlist">
-              Shortlist
-              {shortlistedDirectors?.length > 0 && (
-                <Badge variant="secondary" className="ml-2">
-                  {shortlistedDirectors.length}
-                </Badge>
-              )}
-            </TabsTrigger>
-          </TabsList>
+        <div className="flex flex-col space-y-4">
+          <div className="flex justify-between items-center">
+            <h2 className="text-xl font-bold">Director Matching</h2>
+            {matchingDirectors?.length > 0 && (
+              <Button 
+                variant="default" 
+                onClick={() => addAllMatchesToShortlistMutation.mutate()}
+                disabled={addAllMatchesToShortlistMutation.isPending}
+              >
+                <UserCheck className="h-4 w-4 mr-2" />
+                {addAllMatchesToShortlistMutation.isPending ? "Processing..." : "Accept All Matches"}
+              </Button>
+            )}
+          </div>
+          
+          <Tabs value={activeTab} onValueChange={setActiveTab}>
+            <TabsList className="grid w-full grid-cols-3">
+              <TabsTrigger value="overview">Overview</TabsTrigger>
+              <TabsTrigger value="matches">
+                Director Matches
+                {matchingDirectors?.length > 0 && (
+                  <Badge variant="secondary" className="ml-2">
+                    {matchingDirectors.length}
+                  </Badge>
+                )}
+              </TabsTrigger>
+              <TabsTrigger value="shortlist">
+                Shortlist
+                {shortlistedDirectors?.length > 0 && (
+                  <Badge variant="secondary" className="ml-2">
+                    {shortlistedDirectors.length}
+                  </Badge>
+                )}
+              </TabsTrigger>
+            </TabsList>
           
           <TabsContent value="overview" className="space-y-4 mt-4">
             <Card>
