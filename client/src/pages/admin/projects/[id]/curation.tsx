@@ -193,12 +193,12 @@ export default function ProjectCurationPage() {
   // Add curation note mutation
   const addCurationNoteMutation = useMutation({
     mutationFn: async (note: string) => {
-      const response = await apiRequest(
+      // Use apiRequest which already handles response parsing properly
+      return await apiRequest(
         "POST",
         `/api/projects/${projectId}/curation/notes`,
         { note }
       );
-      return response.json();
     },
     onSuccess: () => {
       toast({
@@ -220,12 +220,12 @@ export default function ProjectCurationPage() {
   // Edit curation note mutation
   const editCurationNoteMutation = useMutation({
     mutationFn: async ({ noteId, note }: { noteId: number, note: string }) => {
-      const response = await apiRequest(
+      // Use apiRequest which already handles response parsing properly
+      return await apiRequest(
         "PATCH",
         `/api/projects/${projectId}/curation/notes/${noteId}`,
         { note }
       );
-      return response.json();
     },
     onSuccess: () => {
       toast({
@@ -248,12 +248,12 @@ export default function ProjectCurationPage() {
   // Delete curation note mutation
   const deleteCurationNoteMutation = useMutation({
     mutationFn: async (noteId: number) => {
-      const response = await apiRequest(
+      // Use apiRequest which already handles response parsing properly
+      return await apiRequest(
         "DELETE",
         `/api/projects/${projectId}/curation/notes/${noteId}`,
         {}
       );
-      return response.json();
     },
     onSuccess: () => {
       toast({
@@ -274,12 +274,12 @@ export default function ProjectCurationPage() {
   // Add director to curation mutation
   const addDirectorToCurationMutation = useMutation({
     mutationFn: async ({ directorId, reason }: { directorId: number, reason: string }) => {
-      const response = await apiRequest(
+      // Use apiRequest which already handles response parsing properly
+      return await apiRequest(
         "POST",
         `/api/projects/${projectId}/curation/directors/${directorId}`,
         { status: "added", reason }
       );
-      return response.json();
     },
     onSuccess: () => {
       toast({
@@ -304,12 +304,12 @@ export default function ProjectCurationPage() {
   // Remove director from curation mutation
   const removeDirectorFromCurationMutation = useMutation({
     mutationFn: async ({ directorId, reason }: { directorId: number, reason: string }) => {
-      const response = await apiRequest(
+      // Use apiRequest which already handles response parsing properly
+      return await apiRequest(
         "POST",
         `/api/projects/${projectId}/curation/directors/${directorId}`,
         { status: "removed", reason }
       );
-      return response.json();
     },
     onSuccess: () => {
       toast({
@@ -332,12 +332,12 @@ export default function ProjectCurationPage() {
   // Reset curation status mutation
   const resetCurationStatusMutation = useMutation({
     mutationFn: async (directorId: number) => {
-      const response = await apiRequest(
+      // Use apiRequest which already handles response parsing properly
+      return await apiRequest(
         "DELETE",
         `/api/projects/${projectId}/curation/directors/${directorId}`,
         {}
       );
-      return response.json();
     },
     onSuccess: () => {
       toast({
