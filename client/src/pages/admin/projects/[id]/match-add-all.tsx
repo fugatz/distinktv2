@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useParams, useLocation } from "wouter";
-import { ArrowLeft, RefreshCw, UserCheck } from "lucide-react";
+import { ArrowLeft, RefreshCw, UserCheck, Zap, AlertCircle, CheckCircle } from "lucide-react";
 
 import AdminLayout from "@/components/admin/layout";
 import { Button } from "@/components/ui/button";
@@ -10,7 +10,16 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
+  CardDescription,
 } from "@/components/ui/card";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { PageHeader } from "@/components/page-header";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -32,6 +41,29 @@ export default function ProjectMatchAddAllPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [result, setResult] = useState<string | null>(null);
 
+  // Generate matches mutation to create matches directly from this page
+  const generateMatchesMutation = useMutation({
+    mutationFn: async () => {
+      const response = await apiRequest("POST", `/api/projects/${projectId}/generate-matches`, {});
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Success",
+        description: "AI matches have been generated",
+      });
+      queryClient.invalidateQueries({ queryKey: [`/api/projects/${projectId}/top-matches`] });
+      refetchMatches();
+    },
+    onError: (error) => {
+      toast({
+        title: "Error",
+        description: `Failed to generate matches: ${error.message}`,
+        variant: "destructive",
+      });
+    },
+  });
+
   // Fetch top matching directors 
   const {
     data: matchingDirectors = [],
@@ -41,6 +73,17 @@ export default function ProjectMatchAddAllPage() {
     queryKey: [`/api/projects/${projectId}/top-matches`],
     throwOnError: false,
     enabled: !!projectId,
+    onSuccess: (data) => {
+      console.log("Successfully fetched matches:", data);
+    },
+    onError: (error) => {
+      console.error("Error fetching matches:", error);
+      toast({
+        title: "Error",
+        description: `Failed to fetch matches: ${error.message}`,
+        variant: "destructive",
+      });
+    }
   });
 
   // Fetch project title
@@ -116,16 +159,15 @@ export default function ProjectMatchAddAllPage() {
         <Card>
           <CardHeader>
             <CardTitle>Add All Matches to Shortlist</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="text-sm text-gray-600 mb-4">
+            <CardDescription>
               {matchingDirectors.length === 0 ? (
-                <p>There are no matched directors for this project yet. Please generate matches first.</p>
+                "There are no matched directors for this project yet. Please generate matches first."
               ) : (
-                <p>This will add all {matchingDirectors.length} matched directors to the shortlist.</p>
+                `Add all ${matchingDirectors.length} matched directors to the shortlist.`
               )}
-            </div>
-
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-6">
             <div className="flex justify-between items-center">
               <Button
                 onClick={addAllToShortlist}
@@ -143,7 +185,77 @@ export default function ProjectMatchAddAllPage() {
               </div>
             )}
 
-            <div className="mt-8">
+            {/* Directors data section */}
+            <div className="mt-4">
+              <div className="flex justify-between items-center mb-4">
+                <h3 className="font-semibold text-lg">Matched Directors</h3>
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  onClick={() => refetchMatches()}
+                  disabled={isLoadingMatches}
+                >
+                  <RefreshCw className={`h-4 w-4 mr-2 ${isLoadingMatches ? 'animate-spin' : ''}`} />
+                  Refresh
+                </Button>
+              </div>
+              
+              {isLoadingMatches ? (
+                <div className="text-center py-8">
+                  <RefreshCw className="h-8 w-8 animate-spin mx-auto text-gray-400 mb-4" />
+                  <p className="text-gray-500">Loading matches...</p>
+                </div>
+              ) : matchingDirectors.length > 0 ? (
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Director Name</TableHead>
+                      <TableHead>Match Score</TableHead>
+                      <TableHead>Status</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {matchingDirectors.map((director) => (
+                      <TableRow key={director.id}>
+                        <TableCell className="font-medium">{director.name}</TableCell>
+                        <TableCell>{director.score}%</TableCell>
+                        <TableCell>
+                          {director.alreadyInShortlist ? 
+                            <span className="text-green-600 font-medium flex items-center">
+                              <CheckCircle className="h-4 w-4 mr-1" />
+                              In Shortlist
+                            </span> : 
+                            <span className="text-amber-600 flex items-center">
+                              <AlertCircle className="h-4 w-4 mr-1" />
+                              Not Shortlisted
+                            </span>
+                          }
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              ) : (
+                <div className="text-center p-8 border rounded-md bg-gray-50">
+                  <AlertCircle className="h-8 w-8 mx-auto text-amber-500 mb-2" />
+                  <h4 className="font-medium mb-1">No Matched Directors Found</h4>
+                  <p className="text-gray-500 text-sm mb-4">
+                    No AI matches have been generated for this project yet.
+                  </p>
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    onClick={() => generateMatchesMutation.mutate()}
+                    disabled={generateMatchesMutation.isPending}
+                  >
+                    <Zap className={`mr-2 h-4 w-4 ${generateMatchesMutation.isPending ? 'animate-spin' : ''}`} />
+                    {generateMatchesMutation.isPending ? "Processing..." : "Generate Matches"}
+                  </Button>
+                </div>
+              )}
+            </div>
+
+            <div className="mt-4">
               <Button variant="outline" onClick={() => navigate(`/admin/projects/${projectId}/matching`)}>
                 Return to Matching Page
               </Button>
