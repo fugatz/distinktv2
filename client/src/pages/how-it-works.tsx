@@ -296,7 +296,7 @@ export default function HowItWorks() {
                 </div>
                 <div className="mt-10 lg:mt-0 lg:w-1/2 flex justify-center">
                   <img 
-                    src={projectBriefImage} 
+                    src={createAccountImage} 
                     alt="Create a Project Brief" 
                     className="rounded-lg shadow-lg h-auto w-4/5"
                   />
