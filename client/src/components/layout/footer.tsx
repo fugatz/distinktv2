@@ -1,6 +1,16 @@
 import React from 'react';
 import { Link } from 'wouter';
 import { DistinktWordmark } from '@/components/ui/logo';
+import { 
+  Mail, 
+  Phone, 
+  Instagram, 
+  Twitter, 
+  Linkedin, 
+  Video, 
+  Mailbox, 
+  MessageSquare 
+} from 'lucide-react';
 
 export const Footer: React.FC = () => {
   return (
@@ -98,8 +108,31 @@ export const Footer: React.FC = () => {
           </div>
         </div>
         
-        <div className="mt-8 pt-8 border-t text-center md:text-left text-sm text-muted-foreground">
-          <p>&copy; {new Date().getFullYear()} <span className="font-medium">Distinkt.co</span>. All rights reserved.</p>
+        {/* Contact and Social */}
+        <div className="mt-12 pt-8 border-t">
+          <div className="flex flex-col md:flex-row justify-between items-center gap-6">
+            <div className="flex items-center space-x-4">
+              <a href="mailto:info@distinkt.co" className="text-[#6A8D8D] hover:text-[#5A7D7D] transition-colors">
+                <Mail className="h-5 w-5" />
+              </a>
+              <a href="tel:+1234567890" className="text-[#6A8D8D] hover:text-[#5A7D7D] transition-colors">
+                <Phone className="h-5 w-5" />
+              </a>
+              <a href="https://instagram.com/distinkt.co" target="_blank" rel="noopener noreferrer" className="text-[#6A8D8D] hover:text-[#5A7D7D] transition-colors">
+                <Instagram className="h-5 w-5" />
+              </a>
+              <a href="https://twitter.com/distinkt_co" target="_blank" rel="noopener noreferrer" className="text-[#6A8D8D] hover:text-[#5A7D7D] transition-colors">
+                <Twitter className="h-5 w-5" />
+              </a>
+              <a href="https://linkedin.com/company/distinkt-co" target="_blank" rel="noopener noreferrer" className="text-[#6A8D8D] hover:text-[#5A7D7D] transition-colors">
+                <Linkedin className="h-5 w-5" />
+              </a>
+            </div>
+            
+            <p className="text-center md:text-right text-sm text-[#6A8D8D]/80">
+              &copy; {new Date().getFullYear()} <span className="font-medium">Distinkt.co</span>. All rights reserved.
+            </p>
+          </div>
         </div>
       </div>
     </footer>
