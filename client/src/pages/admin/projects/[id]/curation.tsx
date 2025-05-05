@@ -185,7 +185,7 @@ export default function ProjectCurationPage() {
     data: allDirectors = [],
     isLoading: isLoadingAllDirectors,
   } = useQuery<Director[]>({
-    queryKey: ['/api/directors/search'],
+    queryKey: ['/api/director-search'],
     throwOnError: false,
     enabled: isAddingDirector,
   });

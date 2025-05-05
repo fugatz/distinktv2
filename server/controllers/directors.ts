@@ -45,6 +45,8 @@ export async function getDirectors(req: Request, res: Response) {
  */
 export async function searchDirectors(req: Request, res: Response) {
   try {
+    console.log("searchDirectors endpoint called");
+    
     // For security in admin sections, ensure user is authenticated
     if (!req.isAuthenticated()) {
       return res.status(401).json({ message: 'Not authenticated' });
@@ -74,6 +76,7 @@ export async function searchDirectors(req: Request, res: Response) {
     // Filter out any null entries
     const validDirectors = directorsWithDetails.filter(Boolean);
     
+    console.log(`Returning ${validDirectors.length} directors for dropdown`);
     return res.status(200).json(validDirectors);
   } catch (error) {
     console.error('Error searching directors:', error);

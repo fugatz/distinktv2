@@ -140,7 +140,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Director routes
   app.get("/api/directors", directorsController.getDirectors);
-  app.get("/api/directors/search", directorsController.searchDirectors);
+  // Using a different route pattern to avoid collision with the ID parameter route
+  app.get("/api/director-search", directorsController.searchDirectors);
   app.get("/api/directors/:id", directorsController.getDirectorById);
   app.post("/api/directors", authController.requireAuth, directorsController.createDirector);
   app.put("/api/directors/:id", authController.requireAuth, directorsController.updateDirector);
