@@ -572,7 +572,7 @@ export async function getSemanticTagMatches(req: Request, res: Response) {
       );
 
       // Return the enhanced semantic matching results
-      res.status(200).json({
+      return res.status(200).json({
         matchScore: semanticMatches.score,
         semanticMatches: semanticMatches.matches
       });
@@ -583,7 +583,7 @@ export async function getSemanticTagMatches(req: Request, res: Response) {
         parseInt(projectId),
         parseInt(directorId)
       );
-      res.status(200).json({
+      return res.status(200).json({
         matchScore: fallbackScore,
         semanticMatches: [],
         fallback: true,
@@ -592,7 +592,7 @@ export async function getSemanticTagMatches(req: Request, res: Response) {
     }
   } catch (error) {
     console.error("Error calculating semantic tag matches:", error);
-    res.status(500).json({ 
+    return res.status(500).json({ 
       error: "An error occurred while calculating semantic tag matches",
       details: error instanceof Error ? error.message : String(error)
     });
