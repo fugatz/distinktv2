@@ -728,20 +728,20 @@ export default function HowItWorks() {
       )}
 
       {/* CTA */}
-      <div className="mt-24 mb-12 bg-gradient-to-r from-gray-50 to-gray-100 rounded-xl shadow-sm overflow-hidden">
+      <div className="mt-24 mb-12 bg-[#f9f7f3] rounded-xl shadow-md overflow-hidden border border-[#6A8D8D]/20">
         <div className="px-8 py-16 max-w-7xl mx-auto">
           <div className="text-center">
             <h2 className="text-4xl font-extrabold text-gray-900 tracking-tight">Ready to get started?</h2>
             <div className="h-1 w-24 bg-[#6A8D8D] mx-auto mt-4 mb-6"></div>
-            <p className="mt-6 max-w-3xl mx-auto text-xl leading-relaxed text-gray-500">
+            <p className="mt-6 max-w-3xl mx-auto text-xl leading-relaxed text-gray-600">
               Join the Distinkt.co community today and revolutionize your creative process.
               Experience the future of director-client matchmaking.
             </p>
-            <div className="mt-10 flex justify-center gap-4">
+            <div className="mt-10 flex flex-col sm:flex-row justify-center gap-4 sm:gap-6">
               <Button 
                 onClick={() => navigate(ROUTES.REGISTER)} 
                 size="lg" 
-                className="bg-[#6A8D8D] hover:bg-[#5A7D7D] text-white px-8 py-3 text-lg"
+                className="bg-[#6A8D8D] hover:bg-[#5A7D7D] text-white px-10 py-4 text-lg font-semibold rounded-md shadow-md transition-all"
               >
                 Create an Account
               </Button>
@@ -749,7 +749,7 @@ export default function HowItWorks() {
                 onClick={() => navigate(ROUTES.LOGIN)} 
                 size="lg" 
                 variant="outline"
-                className="border-[#6A8D8D] text-[#6A8D8D] hover:bg-[#6A8D8D]/10 px-8 py-3 text-lg"
+                className="border-2 border-[#6A8D8D] text-[#6A8D8D] hover:bg-[#6A8D8D]/10 px-10 py-4 text-lg font-semibold rounded-md transition-all"
               >
                 Sign In
               </Button>
