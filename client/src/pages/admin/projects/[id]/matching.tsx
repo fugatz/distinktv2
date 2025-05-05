@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useParams, useLocation } from "wouter";
-import { ArrowLeft, RefreshCw, Zap, UserCheck, Users, Brain, ListFilter, ClipboardEdit } from "lucide-react";
+import { ArrowLeft, RefreshCw, Zap, UserCheck, Users, Brain, ListFilter, ClipboardEdit, Clock } from "lucide-react";
 
 import AdminLayout from "@/components/admin/layout";
 import { Button } from "@/components/ui/button";
@@ -224,6 +224,31 @@ export default function ProjectMatchingPage() {
     onError: (error: Error) => {
       toast({
         title: "Error generating shortlist",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+  
+  // Start availability check mutation
+  const startAvailabilityCheckMutation = useMutation({
+    mutationFn: async () => {
+      return await apiRequest(
+        "POST",
+        `/api/projects/${projectId}/start-availability-check`,
+        {}
+      );
+    },
+    onSuccess: () => {
+      toast({
+        title: "Availability Check Started",
+        description: "The project status has been updated to 'Checking Availability'",
+      });
+      queryClient.invalidateQueries({ queryKey: [`/api/admin/projects/${projectId}`] });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error Starting Availability Check",
         description: error.message,
         variant: "destructive",
       });
@@ -497,6 +522,24 @@ export default function ProjectMatchingPage() {
                       </li>
                     )}
                     
+                    {project.matchingStatus?.totalDirectorsMatched > 0 && project.status === "matching" && (
+                      <li className="flex items-start gap-2 text-sm">
+                        <Clock className="h-5 w-5 text-purple-500 shrink-0 mt-0.5" />
+                        <span>
+                          <strong>Start availability check</strong> to contact matched directors and confirm their availability.
+                        </span>
+                      </li>
+                    )}
+
+                    {project.status === "availability_check" && (
+                      <li className="flex items-start gap-2 text-sm">
+                        <Clock className="h-5 w-5 text-purple-500 shrink-0 mt-0.5" />
+                        <span>
+                          Directors are being contacted to confirm availability. Once complete, you can move to shortlisting.
+                        </span>
+                      </li>
+                    )}
+
                     {project.matchingStatus?.shortlistCount > 0 && (
                       <li className="flex items-start gap-2 text-sm">
                         <Users className="h-5 w-5 text-green-500 shrink-0 mt-0.5" />
@@ -508,14 +551,29 @@ export default function ProjectMatchingPage() {
                   </ul>
                 </div>
               </CardContent>
-              <CardFooter className="flex justify-between">
-                <Button
-                  variant="outline"
-                  onClick={() => navigate(`/admin/projects/${projectId}/curation`)}
-                >
-                  <ClipboardEdit className="mr-2 h-4 w-4" />
-                  Expert Curation
-                </Button>
+              <CardFooter className="flex flex-col space-y-2">
+                <div className="flex justify-between w-full gap-2">
+                  <Button
+                    variant="outline"
+                    className="flex-1"
+                    onClick={() => navigate(`/admin/projects/${projectId}/curation`)}
+                  >
+                    <ClipboardEdit className="mr-2 h-4 w-4" />
+                    Expert Curation
+                  </Button>
+                  
+                  {project.status === "matching" && project.matchingStatus?.totalDirectorsMatched > 0 && (
+                    <Button
+                      variant="default"
+                      className="flex-1 bg-purple-600 hover:bg-purple-700"
+                      onClick={() => startAvailabilityCheckMutation.mutate()}
+                      disabled={startAvailabilityCheckMutation.isPending}
+                    >
+                      <Clock className="mr-2 h-4 w-4" />
+                      {startAvailabilityCheckMutation.isPending ? "Processing..." : "Start Availability Check"}
+                    </Button>
+                  )}
+                </div>
               </CardFooter>
             </Card>
           </TabsContent>
