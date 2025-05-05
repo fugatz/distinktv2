@@ -13,6 +13,7 @@ import shortlistImage from "@/assets/shortlist.jpg";
 import aiMatchImage from "@/assets/aimatch_1746402615259.png";
 import directorAccountImage from "@/assets/director-account.png";
 import createAccountImage from "@/assets/create_acct.jpg";
+import clientJourneyImage from "@/assets/client-journey.png";
 
 export default function HowItWorks() {
   const [, navigate] = useLocation();
@@ -292,11 +293,11 @@ export default function HowItWorks() {
                     </div>
                   </div>
                 </div>
-                <div className="mt-10 lg:mt-0 lg:w-1/2">
+                <div className="mt-10 lg:mt-0 lg:w-1/2 flex justify-center">
                   <img 
-                    src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" 
-                    alt="Creating a project brief" 
-                    className="rounded-lg shadow-lg object-cover h-80 w-full"
+                    src={clientJourneyImage} 
+                    alt="Detailed Client Journey" 
+                    className="rounded-lg shadow-lg h-auto w-4/5"
                   />
                 </div>
               </div>
