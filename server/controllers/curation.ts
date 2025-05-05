@@ -1,209 +1,434 @@
 import { Request, Response } from "express";
 import { db } from "../db";
-import { storage } from "../storage";
+import {
+  CurationNote,
+  CurationMetrics,
+  DirectorCurationStatus,
+  curationNotes,
+  curationMetrics,
+  directorCurationStatus,
+  insertCurationNoteSchema,
+  insertCurationMetricsSchema,
+  insertDirectorCurationStatusSchema,
+} from "@shared/schema";
+import { and, eq, desc } from "drizzle-orm";
+import { getProjectById } from "./projects";
+import { getDirectorById } from "./directors";
 import { z } from "zod";
-import { fromZodError } from "zod-validation-error";
-import { and, eq, sql } from "drizzle-orm";
-import { curationNotes, directorCurationStatus, projectCurationTeamNotes } from "../schema";
-import { projects } from "../../shared/schema";
 
-/**
- * Add a curation note to a director for a specific project
- */
-export async function addCurationNote(req: Request, res: Response) {
-  try {
-    const userId = req.session.userId!;
-    const projectId = parseInt(req.params.id);
-    
-    if (isNaN(projectId)) {
-      return res.status(400).json({ message: "Invalid project ID" });
-    }
-    
-    // Get project
-    const project = await storage.getProject(projectId);
-    if (!project) {
-      return res.status(404).json({ message: "Project not found" });
-    }
-    
-    // Check authorization (only admins can add curation notes)
-    const user = await storage.getUser(userId);
-    if (!user) {
-      return res.status(404).json({ message: "User not found" });
-    }
-    
-    if (user.role !== "admin") {
-      return res.status(403).json({ message: "Not authorized to add curation notes" });
-    }
-    
-    // Validate note data
-    const noteSchema = z.object({
-      directorId: z.number().int().positive(),
-      note: z.string().min(1, "Note cannot be empty"),
-      status: z.enum(["approved", "rejected", "pending"]).optional(),
+// Helper function to verify a project exists
+async function verifyProject(projectId: number, res: Response): Promise<any | null> {
+  // Create a mock response object to capture getProjectById output
+  const mockRes = {
+    status: function(code: number) {
+      this.statusCode = code;
+      return this;
+    },
+    json: function(data: any) {
+      this.jsonData = data;
+      return this;
+    },
+    statusCode: 200,
+    jsonData: null
+  };
+  
+  await getProjectById({ params: { id: projectId.toString() } } as Request, mockRes as any);
+  
+  if (mockRes.statusCode === 404) {
+    res.status(404).json({
+      success: false,
+      message: "Project not found",
     });
+    return null;
+  }
+  
+  return mockRes.jsonData;
+}
+
+// Helper function to verify a director exists
+async function verifyDirector(directorId: number, res: Response): Promise<any | null> {
+  // Create a mock response object to capture getDirectorById output
+  const mockRes = {
+    status: function(code: number) {
+      this.statusCode = code;
+      return this;
+    },
+    json: function(data: any) {
+      this.jsonData = data;
+      return this;
+    },
+    statusCode: 200,
+    jsonData: null
+  };
+  
+  await getDirectorById({ params: { id: directorId.toString() } } as Request, mockRes as any);
+  
+  if (mockRes.statusCode === 404) {
+    res.status(404).json({
+      success: false,
+      message: "Director not found",
+    });
+    return null;
+  }
+  
+  return mockRes.jsonData;
+}
+
+// Get curation metrics for a specific project
+export async function getCurationMetrics(req: Request, res: Response) {
+  try {
+    const projectId = parseInt(req.params.projectId);
     
-    const { directorId, note, status } = noteSchema.parse(req.body);
+    // Verify the project exists
+    const project = await verifyProject(projectId, res);
+    if (!project) return;
     
-    // Check if director exists
-    const directorProfile = await storage.getDirectorProfile(directorId);
-    if (!directorProfile) {
-      return res.status(404).json({ message: "Director not found" });
-    }
-    
-    // Add curation note
-    const [curationNote] = await db.insert(curationNotes).values({
-      projectId,
-      directorId,
-      curatorId: userId,
-      note,
-      createdAt: new Date(),
-    }).returning();
-    
-    // Update director curation status if provided
-    if (status) {
-      // Check if status already exists
-      const [existingStatus] = await db
+    // Get existing metrics or create default
+    const [existingMetrics] = await db
+      .select()
+      .from(curationMetrics)
+      .where(eq(curationMetrics.projectId, projectId));
+      
+    if (!existingMetrics) {
+      // Count directors by status
+      const addedDirectors = await db
         .select()
         .from(directorCurationStatus)
         .where(
           and(
             eq(directorCurationStatus.projectId, projectId),
-            eq(directorCurationStatus.directorId, directorId)
+            eq(directorCurationStatus.status, "added")
+          )
+        );
+        
+      const removedDirectors = await db
+        .select()
+        .from(directorCurationStatus)
+        .where(
+          and(
+            eq(directorCurationStatus.projectId, projectId),
+            eq(directorCurationStatus.status, "removed")
           )
         );
       
-      if (existingStatus) {
-        // Update existing status
-        await db
-          .update(directorCurationStatus)
-          .set({ status, updatedAt: new Date() })
-          .where(eq(directorCurationStatus.id, existingStatus.id));
-      } else {
-        // Create new status
-        await db
-          .insert(directorCurationStatus)
-          .values({
-            projectId,
-            directorId,
-            status,
-            curatorId: userId,
-            createdAt: new Date(),
-            updatedAt: new Date(),
-          });
-      }
+      // Get latest curation action
+      const [latestCuration] = await db
+        .select()
+        .from(directorCurationStatus)
+        .where(eq(directorCurationStatus.projectId, projectId))
+        .orderBy(desc(directorCurationStatus.curatedAt))
+        .limit(1);
+      
+      // Create result object
+      const metricsResult = {
+        total: addedDirectors.length + removedDirectors.length,
+        addedCount: addedDirectors.length,
+        removedCount: removedDirectors.length,
+        lastCuratedAt: latestCuration?.curatedAt || null,
+        curatorName: null,
+      };
+      
+      return res.status(200).json(metricsResult);
     }
     
-    // Get user information for response
-    const curator = await storage.getUser(userId);
-    
-    // Return the created note with curator info
-    return res.status(201).json({
-      ...curationNote,
-      curatorName: curator?.name || "Unknown",
-    });
+    return res.status(200).json(existingMetrics);
   } catch (error) {
-    if (error instanceof z.ZodError) {
-      const validationError = fromZodError(error);
-      return res.status(400).json({ message: validationError.message });
-    }
-    console.error("Error adding curation note:", error);
-    return res.status(500).json({ message: "Failed to add curation note" });
+    console.error("Error getting curation metrics:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Failed to retrieve curation metrics",
+      error: error instanceof Error ? error.message : String(error),
+    });
   }
 }
 
-/**
- * Get all curation notes for a project
- */
-export async function getProjectCurationNotes(req: Request, res: Response) {
+// Get all curation notes for a specific project
+export async function getCurationNotes(req: Request, res: Response) {
   try {
-    const userId = req.session.userId!;
-    const projectId = parseInt(req.params.id);
+    const projectId = parseInt(req.params.projectId);
     
-    if (isNaN(projectId)) {
-      return res.status(400).json({ message: "Invalid project ID" });
-    }
+    // Verify the project exists
+    const project = await verifyProject(projectId, res);
+    if (!project) return;
     
-    // Get project
-    const project = await storage.getProject(projectId);
-    if (!project) {
-      return res.status(404).json({ message: "Project not found" });
-    }
-    
-    // Check authorization (only admins can view curation notes)
-    const user = await storage.getUser(userId);
-    if (!user) {
-      return res.status(404).json({ message: "User not found" });
-    }
-    
-    if (user.role !== "admin") {
-      return res.status(403).json({ message: "Not authorized to view curation notes" });
-    }
-    
-    // Get all notes for the project with curator information
     const notes = await db
-      .select({
-        id: curationNotes.id,
-        directorId: curationNotes.directorId,
-        projectId: curationNotes.projectId,
-        note: curationNotes.note,
-        createdAt: curationNotes.createdAt,
-        curatorId: curationNotes.curatorId,
-        curatorName: sql<string>`(SELECT name FROM users WHERE id = ${curationNotes.curatorId})`,
-      })
+      .select()
       .from(curationNotes)
       .where(eq(curationNotes.projectId, projectId))
-      .orderBy(curationNotes.createdAt);
-    
-    return res.json(notes);
+      .orderBy(desc(curationNotes.createdAt));
+      
+    return res.status(200).json(notes);
   } catch (error) {
     console.error("Error getting curation notes:", error);
-    return res.status(500).json({ message: "Failed to get curation notes" });
+    return res.status(500).json({
+      success: false,
+      message: "Failed to retrieve curation notes",
+      error: error instanceof Error ? error.message : String(error),
+    });
   }
 }
 
-/**
- * Update director curation status
- */
+// Add a new curation note
+export async function addCurationNote(req: Request, res: Response) {
+  try {
+    const projectId = parseInt(req.params.projectId);
+    const { note } = req.body;
+    const curatorId = req.user!.id;
+    
+    // Verify the project exists
+    const project = await verifyProject(projectId, res);
+    if (!project) return;
+    
+    // Validate input
+    if (!note || typeof note !== "string") {
+      return res.status(400).json({
+        success: false,
+        message: "Note content is required",
+      });
+    }
+    
+    // Create the note
+    const insertData = {
+      projectId,
+      note,
+      curatorId,
+      curatorName: req.user!.name || req.user!.username,
+      createdAt: new Date().toISOString(),
+    };
+    
+    const [newNote] = await db
+      .insert(curationNotes)
+      .values(insertData)
+      .returning();
+      
+    return res.status(201).json(newNote);
+  } catch (error) {
+    console.error("Error adding curation note:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Failed to add curation note",
+      error: error instanceof Error ? error.message : String(error),
+    });
+  }
+}
+
+// Update an existing curation note
+export async function updateCurationNote(req: Request, res: Response) {
+  try {
+    const projectId = parseInt(req.params.projectId);
+    const noteId = parseInt(req.params.noteId);
+    const { note } = req.body;
+    const curatorId = req.user!.id;
+    
+    // Verify the project exists
+    const project = await verifyProject(projectId, res);
+    if (!project) return;
+    
+    // Find the note
+    const [existingNote] = await db
+      .select()
+      .from(curationNotes)
+      .where(
+        and(
+          eq(curationNotes.id, noteId),
+          eq(curationNotes.projectId, projectId)
+        )
+      );
+      
+    if (!existingNote) {
+      return res.status(404).json({
+        success: false,
+        message: "Note not found",
+      });
+    }
+    
+    // Verify ownership or admin rights
+    if (existingNote.curatorId !== curatorId && !req.user!.isAdmin) {
+      return res.status(403).json({
+        success: false,
+        message: "You don't have permission to update this note",
+      });
+    }
+    
+    // Validate input
+    if (!note || typeof note !== "string") {
+      return res.status(400).json({
+        success: false,
+        message: "Note content is required",
+      });
+    }
+    
+    // Update the note
+    const [updatedNote] = await db
+      .update(curationNotes)
+      .set({ note })
+      .where(eq(curationNotes.id, noteId))
+      .returning();
+      
+    return res.status(200).json(updatedNote);
+  } catch (error) {
+    console.error("Error updating curation note:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Failed to update curation note",
+      error: error instanceof Error ? error.message : String(error),
+    });
+  }
+}
+
+// Delete a curation note
+export async function deleteCurationNote(req: Request, res: Response) {
+  try {
+    const projectId = parseInt(req.params.projectId);
+    const noteId = parseInt(req.params.noteId);
+    const curatorId = req.user!.id;
+    
+    // Verify the project exists
+    const project = await getProject(projectId);
+    if (!project) {
+      return res.status(404).json({
+        success: false,
+        message: "Project not found",
+      });
+    }
+    
+    // Find the note
+    const [existingNote] = await db
+      .select()
+      .from(curationNotes)
+      .where(
+        and(
+          eq(curationNotes.id, noteId),
+          eq(curationNotes.projectId, projectId)
+        )
+      );
+      
+    if (!existingNote) {
+      return res.status(404).json({
+        success: false,
+        message: "Note not found",
+      });
+    }
+    
+    // Verify ownership or admin rights
+    if (existingNote.curatorId !== curatorId && !req.user!.isAdmin) {
+      return res.status(403).json({
+        success: false,
+        message: "You don't have permission to delete this note",
+      });
+    }
+    
+    // Delete the note
+    await db
+      .delete(curationNotes)
+      .where(eq(curationNotes.id, noteId));
+      
+    return res.status(200).json({
+      success: true,
+      message: "Note deleted successfully",
+    });
+  } catch (error) {
+    console.error("Error deleting curation note:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Failed to delete curation note",
+      error: error instanceof Error ? error.message : String(error),
+    });
+  }
+}
+
+// Get curation status for all directors in a project
+export async function getCurationStatus(req: Request, res: Response) {
+  try {
+    const projectId = parseInt(req.params.projectId);
+    
+    // Verify the project exists
+    const project = await getProject(projectId);
+    if (!project) {
+      return res.status(404).json({
+        success: false,
+        message: "Project not found",
+      });
+    }
+    
+    const status = await db
+      .select()
+      .from(directorCurationStatus)
+      .where(eq(directorCurationStatus.projectId, projectId))
+      .orderBy(desc(directorCurationStatus.curatedAt));
+      
+    return res.status(200).json(status);
+  } catch (error) {
+    console.error("Error getting curation status:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Failed to retrieve curation status",
+      error: error instanceof Error ? error.message : String(error),
+    });
+  }
+}
+
+// Update a director's curation status (add/remove)
 export async function updateDirectorCurationStatus(req: Request, res: Response) {
   try {
-    const userId = req.session.userId!;
-    const projectId = parseInt(req.params.id);
+    const projectId = parseInt(req.params.projectId);
     const directorId = parseInt(req.params.directorId);
+    const { status, reason } = req.body;
+    const curatorId = req.user!.id;
     
-    if (isNaN(projectId) || isNaN(directorId)) {
-      return res.status(400).json({ message: "Invalid ID parameter" });
+    // Validate input
+    const statusSchema = z.enum(["added", "removed"]);
+    
+    if (!statusSchema.safeParse(status).success) {
+      return res.status(400).json({
+        success: false,
+        message: "Status must be either 'added' or 'removed'",
+      });
     }
     
-    // Get project
-    const project = await storage.getProject(projectId);
+    if (!reason || typeof reason !== "string") {
+      return res.status(400).json({
+        success: false,
+        message: "Reason is required",
+      });
+    }
+    
+    // Verify the project exists
+    const project = await getProject(projectId);
     if (!project) {
-      return res.status(404).json({ message: "Project not found" });
+      return res.status(404).json({
+        success: false,
+        message: "Project not found",
+      });
     }
     
-    // Check authorization (only admins can update status)
-    const user = await storage.getUser(userId);
-    if (!user) {
-      return res.status(404).json({ message: "User not found" });
+    // Verify the director exists
+    // Create a mock response object with methods we need
+    const mockRes = {
+      status: function(code: number) {
+        this.statusCode = code;
+        return this;
+      },
+      json: function(data: any) {
+        this.jsonData = data;
+        return this;
+      },
+      statusCode: 200,
+      jsonData: null
+    };
+    
+    await getDirectorById({ params: { id: directorId.toString() } } as Request, mockRes as any);
+    
+    if (mockRes.statusCode === 404) {
+      return res.status(404).json({
+        success: false,
+        message: "Director not found",
+      });
     }
     
-    if (user.role !== "admin") {
-      return res.status(403).json({ message: "Not authorized to update curation status" });
-    }
+    const director = mockRes.jsonData;
     
-    // Validate status data
-    const statusSchema = z.object({
-      status: z.enum(["approved", "rejected", "pending"]),
-    });
-    
-    const { status } = statusSchema.parse(req.body);
-    
-    // Check if director exists
-    const directorProfile = await storage.getDirectorProfile(directorId);
-    if (!directorProfile) {
-      return res.status(404).json({ message: "Director not found" });
-    }
-    
-    // Check if status already exists
+    // Check if there's an existing status
     const [existingStatus] = await db
       .select()
       .from(directorCurationStatus)
@@ -213,225 +438,108 @@ export async function updateDirectorCurationStatus(req: Request, res: Response) 
           eq(directorCurationStatus.directorId, directorId)
         )
       );
+      
+    const now = new Date().toISOString();
     
-    let result;
+    // Either update existing or create new
     if (existingStatus) {
-      // Update existing status
-      [result] = await db
+      const [updatedStatus] = await db
         .update(directorCurationStatus)
-        .set({ 
-          status, 
-          curatorId: userId,
-          updatedAt: new Date() 
+        .set({
+          status,
+          reason,
+          curatorId,
+          curatedAt: now,
         })
         .where(eq(directorCurationStatus.id, existingStatus.id))
         .returning();
+        
+      return res.status(200).json(updatedStatus);
     } else {
-      // Create new status
-      [result] = await db
+      const insertData = {
+        projectId,
+        directorId,
+        directorName: director.name,
+        status,
+        reason,
+        curatorId,
+        curatedAt: now,
+      };
+      
+      const [newStatus] = await db
         .insert(directorCurationStatus)
-        .values({
-          projectId,
-          directorId,
-          status,
-          curatorId: userId,
-          createdAt: new Date(),
-          updatedAt: new Date(),
-        })
+        .values(insertData)
         .returning();
+        
+      // Update project shortlist if needed
+      // This would usually use a service call, but directly integrating here for simplicity
+      if (status === "added") {
+        // Add to shortlist via appropriate endpoint or function
+        // This will depend on how your shortlist is implemented
+      } else if (status === "removed") {
+        // Remove from shortlist via appropriate endpoint or function
+      }
+        
+      return res.status(201).json(newStatus);
     }
-    
-    return res.json(result);
   } catch (error) {
-    if (error instanceof z.ZodError) {
-      const validationError = fromZodError(error);
-      return res.status(400).json({ message: validationError.message });
-    }
     console.error("Error updating curation status:", error);
-    return res.status(500).json({ message: "Failed to update curation status" });
-  }
-}
-
-/**
- * Update team notes for project curation
- */
-export async function updateTeamNotes(req: Request, res: Response) {
-  try {
-    const userId = req.session.userId!;
-    const projectId = parseInt(req.params.id);
-    
-    if (isNaN(projectId)) {
-      return res.status(400).json({ message: "Invalid project ID" });
-    }
-    
-    // Get project
-    const project = await storage.getProject(projectId);
-    if (!project) {
-      return res.status(404).json({ message: "Project not found" });
-    }
-    
-    // Check authorization (only admins can update team notes)
-    const user = await storage.getUser(userId);
-    if (!user) {
-      return res.status(404).json({ message: "User not found" });
-    }
-    
-    if (user.role !== "admin") {
-      return res.status(403).json({ message: "Not authorized to update team notes" });
-    }
-    
-    // Validate notes data
-    const notesSchema = z.object({
-      notes: z.string(),
+    return res.status(500).json({
+      success: false,
+      message: "Failed to update curation status",
+      error: error instanceof Error ? error.message : String(error),
     });
-    
-    const { notes } = notesSchema.parse(req.body);
-    
-    // Check if team notes already exist
-    const [existingNotes] = await db
-      .select()
-      .from(projectCurationTeamNotes)
-      .where(eq(projectCurationTeamNotes.projectId, projectId));
-    
-    let result;
-    if (existingNotes) {
-      // Update existing notes
-      [result] = await db
-        .update(projectCurationTeamNotes)
-        .set({ 
-          notes, 
-          updatedBy: userId,
-          updatedAt: new Date() 
-        })
-        .where(eq(projectCurationTeamNotes.id, existingNotes.id))
-        .returning();
-    } else {
-      // Create new notes
-      [result] = await db
-        .insert(projectCurationTeamNotes)
-        .values({
-          projectId,
-          notes,
-          createdBy: userId,
-          updatedBy: userId,
-          createdAt: new Date(),
-          updatedAt: new Date(),
-        })
-        .returning();
-    }
-    
-    return res.json(result);
-  } catch (error) {
-    if (error instanceof z.ZodError) {
-      const validationError = fromZodError(error);
-      return res.status(400).json({ message: validationError.message });
-    }
-    console.error("Error updating team notes:", error);
-    return res.status(500).json({ message: "Failed to update team notes" });
   }
 }
 
-/**
- * Get team notes for project curation
- */
-export async function getTeamNotes(req: Request, res: Response) {
+// Reset a director's curation status
+export async function resetDirectorCurationStatus(req: Request, res: Response) {
   try {
-    const userId = req.session.userId!;
-    const projectId = parseInt(req.params.id);
+    const projectId = parseInt(req.params.projectId);
+    const directorId = parseInt(req.params.directorId);
     
-    if (isNaN(projectId)) {
-      return res.status(400).json({ message: "Invalid project ID" });
-    }
-    
-    // Get project
-    const project = await storage.getProject(projectId);
+    // Verify the project exists
+    const project = await getProject(projectId);
     if (!project) {
-      return res.status(404).json({ message: "Project not found" });
+      return res.status(404).json({
+        success: false,
+        message: "Project not found",
+      });
     }
     
-    // Check authorization (only admins can view team notes)
-    const user = await storage.getUser(userId);
-    if (!user) {
-      return res.status(404).json({ message: "User not found" });
-    }
-    
-    if (user.role !== "admin") {
-      return res.status(403).json({ message: "Not authorized to view team notes" });
-    }
-    
-    // Get team notes
-    const [notes] = await db
+    // Check if there's an existing status
+    const [existingStatus] = await db
       .select()
-      .from(projectCurationTeamNotes)
-      .where(eq(projectCurationTeamNotes.projectId, projectId));
+      .from(directorCurationStatus)
+      .where(
+        and(
+          eq(directorCurationStatus.projectId, projectId),
+          eq(directorCurationStatus.directorId, directorId)
+        )
+      );
+      
+    if (!existingStatus) {
+      return res.status(404).json({
+        success: false,
+        message: "Curation status not found",
+      });
+    }
     
-    return res.json(notes || { notes: "" });
+    // Delete the status
+    await db
+      .delete(directorCurationStatus)
+      .where(eq(directorCurationStatus.id, existingStatus.id));
+      
+    return res.status(200).json({
+      success: true,
+      message: "Curation status reset successfully",
+    });
   } catch (error) {
-    console.error("Error getting team notes:", error);
-    return res.status(500).json({ message: "Failed to get team notes" });
-  }
-}
-
-/**
- * Get all curation data for the project
- * This includes director statuses, notes, and enriched matching data
- */
-export async function getProjectCurationData(req: Request, res: Response) {
-  try {
-    const userId = req.session.userId!;
-    const projectId = parseInt(req.params.id);
-    
-    if (isNaN(projectId)) {
-      return res.status(400).json({ message: "Invalid project ID" });
-    }
-    
-    // Get project
-    const project = await storage.getProject(projectId);
-    if (!project) {
-      return res.status(404).json({ message: "Project not found" });
-    }
-    
-    // Check authorization (only admins can view curation data)
-    const user = await storage.getUser(userId);
-    if (!user) {
-      return res.status(404).json({ message: "User not found" });
-    }
-    
-    if (user.role !== "admin") {
-      return res.status(403).json({ message: "Not authorized to view curation data" });
-    }
-    
-    // Get top matches with curation status
-    const topMatches = await storage.getProjectTopMatches(projectId);
-    
-    // Enrich the matches with curation data
-    const enrichedMatches = await Promise.all(
-      topMatches.map(async (match) => {
-        // Get curation status
-        const [status] = await db
-          .select()
-          .from(directorCurationStatus)
-          .where(
-            and(
-              eq(directorCurationStatus.projectId, projectId),
-              eq(directorCurationStatus.directorId, match.id)
-            )
-          );
-        
-        // Check if director is in shortlist
-        const shortlistItem = await storage.getShortlistItem(projectId, match.id);
-        
-        return {
-          ...match,
-          curationStatus: status?.status || "pending",
-          alreadyInShortlist: !!shortlistItem,
-        };
-      })
-    );
-    
-    return res.json(enrichedMatches);
-  } catch (error) {
-    console.error("Error getting curation data:", error);
-    return res.status(500).json({ message: "Failed to get curation data" });
+    console.error("Error resetting curation status:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Failed to reset curation status",
+      error: error instanceof Error ? error.message : String(error),
+    });
   }
 }

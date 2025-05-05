@@ -1,32 +1,68 @@
-import { Router } from "express";
-import { 
-  addCurationNote,
-  getProjectCurationNotes,
-  updateDirectorCurationStatus,
-  updateTeamNotes,
-  getTeamNotes,
-  getProjectCurationData
-} from "../controllers/curation";
-import { requireAuth, requireAdmin } from "../controllers/auth";
+import express from "express";
+import * as curationController from "../controllers/curation";
+import * as authController from "../controllers/auth";
 
-const router = Router();
+const router = express.Router();
 
-// Get project curation data (all directors with curation status)
-router.get("/projects/:id/curation", requireAuth, requireAdmin, getProjectCurationData);
+// Project curation metrics
+router.get(
+  "/projects/:projectId/curation/metrics",
+  authController.requireAuth,
+  authController.requireAdmin,
+  curationController.getCurationMetrics
+);
 
-// Get all curation notes for a project
-router.get("/projects/:id/curation-notes", requireAuth, requireAdmin, getProjectCurationNotes);
+// Project curation notes
+router.get(
+  "/projects/:projectId/curation/notes",
+  authController.requireAuth,
+  authController.requireAdmin,
+  curationController.getCurationNotes
+);
 
-// Add a curation note to a director for a project
-router.post("/projects/:id/curation-notes", requireAuth, requireAdmin, addCurationNote);
+router.post(
+  "/projects/:projectId/curation/notes",
+  authController.requireAuth,
+  authController.requireAdmin,
+  curationController.addCurationNote
+);
 
-// Update director curation status
-router.patch("/projects/:id/director-status/:directorId", requireAuth, requireAdmin, updateDirectorCurationStatus);
+router.patch(
+  "/projects/:projectId/curation/notes/:noteId",
+  authController.requireAuth,
+  authController.requireAdmin,
+  curationController.updateCurationNote
+);
 
-// Update team notes for project curation
-router.patch("/projects/:id/team-notes", requireAuth, requireAdmin, updateTeamNotes);
+router.delete(
+  "/projects/:projectId/curation/notes/:noteId",
+  authController.requireAuth,
+  authController.requireAdmin,
+  curationController.deleteCurationNote
+);
 
-// Get team notes for project curation
-router.get("/projects/:id/team-notes", requireAuth, requireAdmin, getTeamNotes);
+// Director curation status
+router.get(
+  "/projects/:projectId/curation/status",
+  authController.requireAuth,
+  authController.requireAdmin,
+  curationController.getCurationStatus
+);
+
+// Add/remove director from curation
+router.post(
+  "/projects/:projectId/curation/directors/:directorId",
+  authController.requireAuth,
+  authController.requireAdmin,
+  curationController.updateDirectorCurationStatus
+);
+
+// Reset director curation status
+router.delete(
+  "/projects/:projectId/curation/directors/:directorId",
+  authController.requireAuth,
+  authController.requireAdmin,
+  curationController.resetDirectorCurationStatus
+);
 
 export default router;

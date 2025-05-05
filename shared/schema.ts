@@ -1075,3 +1075,80 @@ export const insertFeatureFlagSchema = createInsertSchema(featureFlags).pick({
 
 export type InsertFeatureFlag = z.infer<typeof insertFeatureFlagSchema>;
 export type FeatureFlag = typeof featureFlags.$inferSelect;
+
+// Curation related tables
+
+// Director curation status types
+export const curationStatusTypes = ["added", "removed", "unchanged"] as const;
+export type CurationStatusType = typeof curationStatusTypes[number];
+
+// Director curation status
+export const directorCurationStatus = pgTable("director_curation_status", {
+  id: serial("id").primaryKey(),
+  projectId: integer("project_id").notNull().references(() => projects.id),
+  directorId: integer("director_id").notNull().references(() => directorProfiles.id),
+  directorName: text("director_name").notNull(),
+  status: text("status").$type<CurationStatusType>().notNull(),
+  reason: text("reason").notNull(),
+  curatorId: integer("curator_id").notNull().references(() => users.id),
+  curatedAt: timestamp("curated_at").defaultNow().notNull(),
+});
+
+export const insertDirectorCurationStatusSchema = createInsertSchema(directorCurationStatus).pick({
+  projectId: true,
+  directorId: true,
+  directorName: true,
+  status: true,
+  reason: true,
+  curatorId: true,
+  curatedAt: true,
+});
+
+export type InsertDirectorCurationStatus = z.infer<typeof insertDirectorCurationStatusSchema>;
+export type DirectorCurationStatus = typeof directorCurationStatus.$inferSelect;
+
+// Curation notes
+export const curationNotes = pgTable("curation_notes", {
+  id: serial("id").primaryKey(),
+  projectId: integer("project_id").notNull().references(() => projects.id),
+  directorId: integer("director_id").references(() => directorProfiles.id),
+  note: text("note").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  curatorId: integer("curator_id").notNull().references(() => users.id),
+  curatorName: text("curator_name").notNull(),
+});
+
+export const insertCurationNoteSchema = createInsertSchema(curationNotes).pick({
+  projectId: true,
+  directorId: true,
+  note: true,
+  curatorId: true,
+  curatorName: true,
+  createdAt: true,
+});
+
+export type InsertCurationNote = z.infer<typeof insertCurationNoteSchema>;
+export type CurationNote = typeof curationNotes.$inferSelect;
+
+// Curation metrics
+export const curationMetrics = pgTable("curation_metrics", {
+  id: serial("id").primaryKey(),
+  projectId: integer("project_id").notNull().references(() => projects.id).unique(),
+  total: integer("total").notNull().default(0),
+  addedCount: integer("added_count").notNull().default(0),
+  removedCount: integer("removed_count").notNull().default(0),
+  lastCuratedAt: timestamp("last_curated_at"),
+  curatorName: text("curator_name"),
+});
+
+export const insertCurationMetricsSchema = createInsertSchema(curationMetrics).pick({
+  projectId: true,
+  total: true,
+  addedCount: true,
+  removedCount: true,
+  lastCuratedAt: true,
+  curatorName: true,
+});
+
+export type InsertCurationMetrics = z.infer<typeof insertCurationMetricsSchema>;
+export type CurationMetrics = typeof curationMetrics.$inferSelect;
