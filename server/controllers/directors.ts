@@ -40,6 +40,47 @@ export async function getDirectors(req: Request, res: Response) {
   }
 }
 
+/**
+ * Get all directors for search/dropdown purposes (no pagination/filtering)
+ */
+export async function searchDirectors(req: Request, res: Response) {
+  try {
+    // For security in admin sections, ensure user is authenticated
+    if (!req.isAuthenticated()) {
+      return res.status(401).json({ message: 'Not authenticated' });
+    }
+    
+    // Get all director profiles with basic info
+    const directorProfiles = await storage.getAllDirectorProfiles();
+    
+    // For each director profile, get the user information
+    const directorsWithDetails = await Promise.all(
+      directorProfiles.map(async (profile) => {
+        const user = await storage.getUserById(profile.userId);
+        
+        if (!user) {
+          return null;
+        }
+        
+        return {
+          id: profile.id,
+          name: user.name || 'Unknown',
+          email: user.email,
+          profileImageUrl: user.profileImageUrl,
+        };
+      })
+    );
+    
+    // Filter out any null entries
+    const validDirectors = directorsWithDetails.filter(Boolean);
+    
+    return res.status(200).json(validDirectors);
+  } catch (error) {
+    console.error('Error searching directors:', error);
+    return res.status(500).json({ message: 'An error occurred while searching directors' });
+  }
+}
+
 export async function getDirectorById(req: Request, res: Response) {
   try {
     const id = parseInt(req.params.id);

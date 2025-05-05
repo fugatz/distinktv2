@@ -140,6 +140,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Director routes
   app.get("/api/directors", directorsController.getDirectors);
+  app.get("/api/directors/search", directorsController.searchDirectors);
   app.get("/api/directors/:id", directorsController.getDirectorById);
   app.post("/api/directors", authController.requireAuth, directorsController.createDirector);
   app.put("/api/directors/:id", authController.requireAuth, directorsController.updateDirector);
