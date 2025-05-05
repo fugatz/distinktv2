@@ -1,8 +1,7 @@
 // Add industry tags script
-const { PrismaClient } = require('@prisma/client');
-const { db } = require('../server/db');
-const { tags } = require('../shared/schema');
-const { eq } = require('drizzle-orm');
+import { db } from '../server/db.js';
+import { tags } from '../shared/schema.js';
+import { eq } from 'drizzle-orm';
 
 const industryTags = [
   "Automotive",
@@ -74,20 +73,41 @@ const industryTags = [
   "Theme Parks & Attractions",
   "Sporting Events & Teams",
   "Award Shows & Ceremonies",
-  "Film Studios",
+  "Film Studios & Production",
   "Television Networks",
   "Radio & Podcasts",
   "Festivals & Concerts",
   "Museums & Cultural Institutions",
   "Professional Organizations",
   "Conferences & Trade Shows",
-  "Mobile Applications"
+  "Mobile Applications",
+  "Software as a Service (SaaS)",
+  "Cloud Computing Services",
+  "Cybersecurity Services",
+  "Hardware Manufacturers",
+  "Biotechnology",
+  "Medical Devices",
+  "Youth & Teen Market",
+  "Young Adult",
+  "Family-Focused",
+  "Senior & Retirement",
+  "Luxury Consumers",
+  "Budget/Value Consumers",
+  "Professional & Business",
+  "Health-Conscious",
+  "Eco-Conscious",
+  "Tech-Savvy",
+  "LGBTQ+ Market",
+  "Multicultural Market"
 ];
 
 async function addTags() {
   console.log('Adding industry tags...');
   
   try {
+    let addedCount = 0;
+    let existingCount = 0;
+    
     // For each tag, check if it exists and add if it doesn't
     for (const tagName of industryTags) {
       // Check if tag already exists
@@ -105,12 +125,14 @@ async function addTags() {
           type: 'Self'
         });
         console.log(`Added tag: ${tagName}`);
+        addedCount++;
       } else {
         console.log(`Tag already exists: ${tagName}`);
+        existingCount++;
       }
     }
     
-    console.log('All tags added successfully');
+    console.log(`All tags processed. Added ${addedCount} new tags, ${existingCount} already existed.`);
   } catch (error) {
     console.error('Error adding tags:', error);
   }
