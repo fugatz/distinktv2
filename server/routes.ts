@@ -25,6 +25,7 @@ import { musicMatchingRouter } from "./routes/music-matching-routes";
 import spotifyRoutes from "./routes/spotify-routes";
 import publicRoutes from "./routes/public-routes";
 import * as featureFlagsController from "./controllers/feature-flags-controller";
+import curationRoutes from "./routes/curation";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Authentication is already set up in server/index.ts via setupAuth()
@@ -282,6 +283,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   // Spotify integration routes
   app.use("/api", authController.requireAuth, spotifyRoutes);
+  
+  // Apply curation routes
+  app.use("/api", authController.requireAuth, curationRoutes);
   
   // Team member routes
   app.get("/api/client/:clientProfileId/team-members", authController.requireAuth, teamController.getTeamMembers);

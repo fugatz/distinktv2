@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useParams, useLocation } from "wouter";
-import { ArrowLeft, RefreshCw, Zap, UserCheck, Users, Brain, ListFilter } from "lucide-react";
+import { ArrowLeft, RefreshCw, Zap, UserCheck, Users, Brain, ListFilter, ClipboardEdit } from "lucide-react";
 
 import AdminLayout from "@/components/admin/layout";
 import { Button } from "@/components/ui/button";
@@ -425,6 +425,15 @@ export default function ProjectMatchingPage() {
                   </ul>
                 </div>
               </CardContent>
+              <CardFooter className="flex justify-between">
+                <Button
+                  variant="outline"
+                  onClick={() => navigate(`/admin/projects/${projectId}/curation`)}
+                >
+                  <ClipboardEdit className="mr-2 h-4 w-4" />
+                  Expert Curation
+                </Button>
+              </CardFooter>
             </Card>
           </TabsContent>
           
