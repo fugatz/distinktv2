@@ -553,7 +553,7 @@ export default function HowItWorks() {
                   <img 
                     src={expertCurationImage} 
                     alt="Expert curation of director selection" 
-                    className="rounded-lg shadow-lg object-contain h-96 w-4/5 mx-auto"
+                    className="rounded-lg shadow-lg object-contain h-96 w-4/5 mx-auto bg-white"
                   />
                 </div>
               </div>
@@ -623,7 +623,7 @@ export default function HowItWorks() {
                   <img 
                     src={partnershipModelImage} 
                     alt="Partnership success model" 
-                    className="rounded-lg shadow-lg object-contain h-96 w-4/5 mx-auto"
+                    className="rounded-lg shadow-lg object-contain h-96 w-4/5 mx-auto bg-white"
                   />
                 </div>
               </div>
@@ -669,7 +669,7 @@ export default function HowItWorks() {
                   <img 
                     src={directorUniquenessImage} 
                     alt="Directorial uniqueness DNA visualization" 
-                    className="rounded-lg shadow-lg object-contain h-96 w-4/5 mx-auto"
+                    className="rounded-lg shadow-lg object-contain h-96 w-4/5 mx-auto bg-white"
                   />
                 </div>
               </div>
