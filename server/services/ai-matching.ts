@@ -390,6 +390,13 @@ Provide your match score as a JSON object with this structure:
 }
 `;
 
+  // Verify that the OpenAI API key is available
+  if (!process.env.OPENAI_API_KEY) {
+    console.warn("OpenAI API key is not available. Falling back to basic tag matching.");
+    // Fall back to basic tag matching
+    return calculateTagMatchScore(projectId, directorId);
+  }
+  
   try {
     // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
     const response = await openai.chat.completions.create({
@@ -405,13 +412,25 @@ Provide your match score as a JSON object with this structure:
     // Extract the JSON response
     const content = response.choices[0].message.content;
     if (!content) {
-      throw new Error("No content in response from OpenAI");
+      console.warn("Empty response from OpenAI. Falling back to basic tag matching.");
+      return calculateTagMatchScore(projectId, directorId);
     }
 
-    const matchResult = JSON.parse(content);
-    
-    // Return just the match score
-    return matchResult.matchScore;
+    try {
+      const matchResult = JSON.parse(content);
+      
+      // Validate that the matchScore is a number
+      if (typeof matchResult.matchScore !== 'number') {
+        console.warn("Invalid match score in OpenAI response. Falling back to basic tag matching.");
+        return calculateTagMatchScore(projectId, directorId);
+      }
+      
+      // Return just the match score, ensuring it's within the expected range
+      return Math.max(0, Math.min(100, matchResult.matchScore));
+    } catch (parseError) {
+      console.error("Error parsing OpenAI response:", parseError);
+      return calculateTagMatchScore(projectId, directorId);
+    }
   } catch (error) {
     console.error("Error with OpenAI API:", error);
     // Fall back to tag matching if AI matching fails
@@ -476,6 +495,30 @@ Return your analysis as a JSON object with the following structure:
 }
 `;
 
+  // Check if OpenAI API key is available
+  if (!process.env.OPENAI_API_KEY) {
+    console.warn("OpenAI API key is not available. Returning fallback analysis.");
+    // Return a fallback analysis
+    return {
+      matchScore: 50,
+      summary: "Basic compatibility assessment (OpenAI API key not available).",
+      strengths: [
+        "Director is available for projects of this type.",
+        "Location compatibility based on basic information."
+      ],
+      concerns: [
+        "Detailed AI analysis not available due to missing API key."
+      ],
+      alignmentDetails: {
+        creativeStyle: "Cannot assess without AI analysis.",
+        projectType: "Basic compatibility assumed.",
+        workingStyle: "Unknown without detailed analysis.",
+        expertise: "Cannot evaluate without AI analysis."
+      },
+      detailedRationale: "This is a basic compatibility assessment. For more detailed analysis, please ensure the OpenAI API key is configured."
+    };
+  }
+
   try {
     // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
     const response = await openai.chat.completions.create({
@@ -491,13 +534,98 @@ Return your analysis as a JSON object with the following structure:
     // Extract the JSON response
     const content = response.choices[0].message.content;
     if (!content) {
-      throw new Error("No content in response from OpenAI");
+      console.warn("Empty response from OpenAI. Returning fallback analysis.");
+      // Return a fallback analysis
+      return {
+        matchScore: 50,
+        summary: "Basic compatibility assessment (AI analysis unavailable).",
+        strengths: [
+          "Director is available for projects of this type.",
+          "Location compatibility based on basic information."
+        ],
+        concerns: [
+          "Detailed AI analysis not available due to API error."
+        ],
+        alignmentDetails: {
+          creativeStyle: "Cannot assess without AI analysis.",
+          projectType: "Basic compatibility assumed.",
+          workingStyle: "Unknown without detailed analysis.",
+          expertise: "Cannot evaluate without AI analysis."
+        },
+        detailedRationale: "This is a basic compatibility assessment. The AI analysis service encountered an error."
+      };
     }
 
-    return JSON.parse(content);
+    try {
+      const result = JSON.parse(content);
+      
+      // Validate the result has the required fields
+      if (!result.matchScore || !result.summary || !result.strengths) {
+        console.warn("Invalid response structure from OpenAI. Returning fallback analysis.");
+        return {
+          matchScore: 50,
+          summary: "Basic compatibility assessment (invalid AI response).",
+          strengths: [
+            "Director is available for projects of this type.",
+            "Location compatibility based on basic information."
+          ],
+          concerns: [
+            "Detailed AI analysis not available due to invalid response structure."
+          ],
+          alignmentDetails: {
+            creativeStyle: "Cannot assess due to invalid AI response.",
+            projectType: "Basic compatibility assumed.",
+            workingStyle: "Unknown due to invalid AI response.",
+            expertise: "Cannot evaluate due to invalid AI response."
+          },
+          detailedRationale: "This is a basic compatibility assessment. The AI analysis returned an invalid response structure."
+        };
+      }
+      
+      return result;
+    } catch (parseError) {
+      console.error("Error parsing OpenAI response:", parseError);
+      return {
+        matchScore: 50,
+        summary: "Basic compatibility assessment (JSON parse error).",
+        strengths: [
+          "Director is available for projects of this type.",
+          "Location compatibility based on basic information."
+        ],
+        concerns: [
+          "Detailed AI analysis not available due to response parsing error."
+        ],
+        alignmentDetails: {
+          creativeStyle: "Cannot assess due to JSON parsing error.",
+          projectType: "Basic compatibility assumed.",
+          workingStyle: "Unknown due to JSON parsing error.",
+          expertise: "Cannot evaluate due to JSON parsing error."
+        },
+        detailedRationale: "This is a basic compatibility assessment. There was an error parsing the AI analysis response."
+      };
+    }
   } catch (error) {
     console.error("Error with OpenAI API:", error);
-    throw new Error("Failed to generate AI match analysis");
+    // Return a fallback analysis rather than throwing
+    return {
+      matchScore: 50,
+      summary: "Basic compatibility assessment (AI service error).",
+      strengths: [
+        "Director is available for projects of this type.",
+        "Location compatibility based on basic information."
+      ],
+      concerns: [
+        "Detailed AI analysis not available due to service error."
+      ],
+      alignmentDetails: {
+        creativeStyle: "Cannot assess without AI analysis.",
+        projectType: "Basic compatibility assumed.",
+        workingStyle: "Unknown without detailed analysis.",
+        expertise: "Cannot evaluate without AI analysis."
+      },
+      detailedRationale: "This is a basic compatibility assessment. The AI analysis service encountered an error: " + 
+        (error instanceof Error ? error.message : String(error))
+    };
   }
 }
 
@@ -608,6 +736,24 @@ Return a JSON object with the following structure:
 }
 `;
 
+  // Verify that the OpenAI API key is available
+  if (!process.env.OPENAI_API_KEY) {
+    console.warn("OpenAI API key is not available. Falling back to basic tag matching.");
+    // Fall back to basic tag matching
+    const fallbackScore = await calculateTagMatchScore(projectId, directorId);
+    return {
+      score: fallbackScore,
+      matches: [
+        {
+          projectTag: "Fallback matching used",
+          directorTag: "OpenAI API key not found",
+          relevanceScore: 0,
+          explanation: "Basic tag matching was used instead of semantic analysis."
+        }
+      ]
+    };
+  }
+  
   try {
     // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
     const response = await openai.chat.completions.create({
@@ -626,15 +772,60 @@ Return a JSON object with the following structure:
     // Extract the JSON response
     const content = response.choices[0].message.content;
     if (!content) {
-      throw new Error("No content in response from OpenAI");
+      console.warn("Empty response from OpenAI. Falling back to basic tag matching.");
+      const fallbackScore = await calculateTagMatchScore(projectId, directorId);
+      return {
+        score: fallbackScore,
+        matches: [
+          {
+            projectTag: "Fallback matching used",
+            directorTag: "Empty OpenAI response",
+            relevanceScore: 0,
+            explanation: "Basic tag matching was used due to empty API response."
+          }
+        ]
+      };
     }
 
-    const result = JSON.parse(content);
-    
-    return {
-      score: result.overallScore,
-      matches: result.matches
-    };
+    try {
+      const result = JSON.parse(content);
+      
+      // Validate the result has the expected structure
+      if (!result.overallScore || !Array.isArray(result.matches)) {
+        console.warn("Invalid response structure from OpenAI. Falling back to basic tag matching.");
+        const fallbackScore = await calculateTagMatchScore(projectId, directorId);
+        return {
+          score: fallbackScore,
+          matches: [
+            {
+              projectTag: "Fallback matching used",
+              directorTag: "Invalid OpenAI response structure",
+              relevanceScore: 0,
+              explanation: "Basic tag matching was used due to invalid API response structure."
+            }
+          ]
+        };
+      }
+      
+      return {
+        score: result.overallScore,
+        matches: result.matches
+      };
+    } catch (parseError) {
+      console.error("Error parsing OpenAI response:", parseError);
+      const fallbackScore = await calculateTagMatchScore(projectId, directorId);
+      return {
+        score: fallbackScore,
+        matches: [
+          {
+            projectTag: "Fallback matching used",
+            directorTag: "JSON parse error",
+            relevanceScore: 0,
+            explanation: "Basic tag matching was used due to JSON parsing error."
+          }
+        ]
+      };
+    }
   } catch (error) {
     console.error("Error with semantic tag matching:", error);
     // Fall back to traditional tag matching
