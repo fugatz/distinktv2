@@ -18,6 +18,7 @@ import projectBriefImage from "@/assets/project-brief.png";
 import aiDirectorMatchImage from "@/assets/ai-director-match.png";
 import creativeProfileImage from "@/assets/creative-profile.png";
 import expertCurationImage from "@/assets/expert-curation.png";
+import partnershipModelImage from "@/assets/partnership-model.png";
 
 export default function HowItWorks() {
   const [, navigate] = useLocation();
@@ -619,9 +620,9 @@ export default function HowItWorks() {
                 </div>
                 <div className="mt-10 lg:mt-0 lg:w-1/2">
                   <img 
-                    src="https://images.unsplash.com/photo-1561414927-6d86591d0c4f?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" 
-                    alt="Investment and return visual" 
-                    className="rounded-lg shadow-lg object-cover h-80 w-full mb-4"
+                    src={partnershipModelImage} 
+                    alt="Partnership success model" 
+                    className="rounded-lg shadow-lg object-contain h-96 w-4/5 mx-auto"
                   />
                 </div>
               </div>
