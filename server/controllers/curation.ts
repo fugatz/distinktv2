@@ -14,64 +14,71 @@ import {
 import { and, eq, desc } from "drizzle-orm";
 import { getProjectById } from "./projects";
 import { getDirectorById } from "./directors";
+import { storage } from "../storage";
 import { z } from "zod";
 
 // Helper function to verify a project exists
 async function verifyProject(projectId: number, res: Response): Promise<any | null> {
-  // Create a mock response object to capture getProjectById output
-  const mockRes = {
-    status: function(code: number) {
-      this.statusCode = code;
-      return this;
-    },
-    json: function(data: any) {
-      this.jsonData = data;
-      return this;
-    },
-    statusCode: 200,
-    jsonData: null
-  };
-  
-  await getProjectById({ params: { id: projectId.toString() } } as Request, mockRes as any);
-  
-  if (mockRes.statusCode === 404) {
-    res.status(404).json({
+  try {
+    // Directly query the database or use storage functions instead of relying on controller
+    const project = await storage.getProject(projectId);
+    
+    if (!project) {
+      res.status(404).json({
+        success: false,
+        message: "Project not found",
+      });
+      return null;
+    }
+    
+    // Get project tags to keep consistent with getProjectById
+    const tags = await storage.getProjectTags(projectId);
+    
+    // Combine data
+    return {
+      ...project,
+      tags,
+    };
+  } catch (error) {
+    console.error("Error verifying project:", error);
+    res.status(500).json({
       success: false,
-      message: "Project not found",
+      message: "Failed to verify project",
     });
     return null;
   }
-  
-  return mockRes.jsonData;
 }
 
 // Helper function to verify a director exists
 async function verifyDirector(directorId: number, res: Response): Promise<any | null> {
-  // Create a mock response object to capture getDirectorById output
-  const mockRes = {
-    status: function(code: number) {
-      this.statusCode = code;
-      return this;
-    },
-    json: function(data: any) {
-      this.jsonData = data;
-      return this;
-    },
-    statusCode: 200,
-    jsonData: null
-  };
-  
-  await getDirectorById({ params: { id: directorId.toString() } } as Request, mockRes as any);
-  
-  if (mockRes.statusCode === 404) {
-    res.status(404).json({
+  try {
+    // Directly query the database or use storage functions instead of relying on controller
+    const director = await storage.getDirector(directorId);
+    
+    if (!director) {
+      res.status(404).json({
+        success: false,
+        message: "Director not found",
+      });
+      return null;
+    }
+    
+    // Fetch director's tags to be consistent with getDirectorById
+    const tags = await storage.getDirectorTags(directorId);
+    
+    // Combine data
+    return {
+      ...director,
+      tags,
+    };
+  } catch (error) {
+    console.error("Error verifying director:", error);
+    res.status(500).json({
       success: false,
-      message: "Director not found",
+      message: "Failed to verify director",
     });
     return null;
   }
-  
-  return mockRes.jsonData;
 }
 
 // Get curation metrics for a specific project
