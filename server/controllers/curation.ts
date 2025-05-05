@@ -53,7 +53,7 @@ async function verifyProject(projectId: number, res: Response): Promise<any | nu
 async function verifyDirector(directorId: number, res: Response): Promise<any | null> {
   try {
     // Directly query the database or use storage functions instead of relying on controller
-    const director = await storage.getDirector(directorId);
+    const director = await storage.getDirectorProfile(directorId);
     
     if (!director) {
       res.status(404).json({
@@ -66,9 +66,13 @@ async function verifyDirector(directorId: number, res: Response): Promise<any | 
     // Fetch director's tags to be consistent with getDirectorById
     const tags = await storage.getDirectorTags(directorId);
     
+    // Get user details for the director to include name
+    const user = await storage.getUserById(director.userId);
+    
     // Combine data
     return {
       ...director,
+      name: user?.name || 'Unknown',
       tags,
     };
   } catch (error) {
