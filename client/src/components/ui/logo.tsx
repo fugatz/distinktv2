@@ -60,7 +60,7 @@ export const DistinktWordmark: React.FC<LogoProps> = ({
         Distinkt
         <tspan fill={color}>.co</tspan>
       </text>
-      <circle cx="184" cy="24" r="10" fill={dotColor} />
+      <circle cx="100" cy="24" r="10" fill={dotColor} />
     </svg>
   );
 };
