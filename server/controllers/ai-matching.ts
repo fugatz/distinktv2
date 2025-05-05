@@ -412,6 +412,14 @@ export async function generateMatches(req: Request, res: Response) {
         error: "Missing required parameter: projectId" 
       });
     }
+    
+    // Ensure we have the OpenAI API key
+    if (!process.env.OPENAI_API_KEY && algorithm === "ai") {
+      return res.status(400).json({
+        error: "OpenAI API key is not configured",
+        details: "The OpenAI API key is required for AI-powered matching. Please contact the administrator."
+      });
+    }
 
     // Check if project exists
     const [project] = await db
@@ -520,17 +528,48 @@ export async function getSemanticTagMatches(req: Request, res: Response) {
       return res.status(404).json({ error: "Director not found" });
     }
 
-    // Calculate semantic tag matches
-    const semanticMatches = await calculateEnhancedTagMatchScore(
-      parseInt(projectId),
-      parseInt(directorId)
-    );
+    // Ensure we have the OpenAI API key
+    if (!process.env.OPENAI_API_KEY) {
+      console.warn("OpenAI API key not found, falling back to basic tag matching");
+      // Get basic tag match score
+      const fallbackScore = await calculateTagMatchScore(
+        parseInt(projectId),
+        parseInt(directorId)
+      );
+      return res.status(200).json({
+        matchScore: fallbackScore,
+        semanticMatches: [],
+        fallback: true,
+        message: "Using fallback matching due to missing API key"
+      });
+    }
 
-    // Return the enhanced semantic matching results
-    res.status(200).json({
-      matchScore: semanticMatches.score,
-      semanticMatches: semanticMatches.matches
-    });
+    try {
+      // Calculate semantic tag matches
+      const semanticMatches = await calculateEnhancedTagMatchScore(
+        parseInt(projectId),
+        parseInt(directorId)
+      );
+
+      // Return the enhanced semantic matching results
+      res.status(200).json({
+        matchScore: semanticMatches.score,
+        semanticMatches: semanticMatches.matches
+      });
+    } catch (innerError) {
+      console.error("Error in semantic tag matching, using fallback:", innerError);
+      // Get basic tag match score as fallback
+      const fallbackScore = await calculateTagMatchScore(
+        parseInt(projectId),
+        parseInt(directorId)
+      );
+      res.status(200).json({
+        matchScore: fallbackScore,
+        semanticMatches: [],
+        fallback: true,
+        message: "Using fallback matching due to error in semantic matching"
+      });
+    }
   } catch (error) {
     console.error("Error calculating semantic tag matches:", error);
     res.status(500).json({ 
