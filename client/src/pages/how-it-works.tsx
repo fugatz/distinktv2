@@ -15,6 +15,8 @@ import directorAccountImage from "@/assets/director-account.png";
 import createAccountImage from "@/assets/create_acct.jpg";
 import clientJourneyImage from "@/assets/client-journey.png";
 import projectBriefImage from "@/assets/project-brief.png";
+import aiDirectorMatchImage from "@/assets/ai-director-match.png";
+import creativeProfileImage from "@/assets/creative-profile.png";
 
 export default function HowItWorks() {
   const [, navigate] = useLocation();
@@ -464,55 +466,63 @@ export default function HowItWorks() {
           
           <div className="space-y-16">
             {/* Section 1: Intelligent Matching Technology */}
-            <div>
-              <div className="lg:flex lg:items-center lg:space-x-12">
-                <div className="lg:w-1/2">
-                  <div className="bg-white shadow rounded-lg overflow-hidden">
-                    <div className="px-6 py-8">
-                      <div className="flex items-center">
-                        <div className="flex items-center justify-center h-12 w-12 rounded-md bg-[#6A8D8D] text-white">
-                          <Brain className="h-6 w-6" />
-                        </div>
-                        <h3 className="ml-3 text-xl font-bold text-gray-900">Intelligent Matching Technology</h3>
-                      </div>
-                      <p className="mt-4 text-lg text-gray-500">
-                        Our AI matching system goes beyond basic keyword matching. It analyzes the unique qualities of your work, including:
-                      </p>
-                      <div className="mt-6">
-                        <ul className="space-y-3">
-                          <li className="flex items-start">
-                            <CheckCircle className="h-5 w-5 text-green-500 mt-0.5 mr-2" />
-                            <span className="text-gray-600"><strong>Visual Style Analysis:</strong> We identify your distinctive visual aesthetics, color palettes, composition techniques, and camera movements</span>
-                          </li>
-                          <li className="flex items-start">
-                            <CheckCircle className="h-5 w-5 text-green-500 mt-0.5 mr-2" />
-                            <span className="text-gray-600"><strong>Storytelling Approach:</strong> Our system recognizes your narrative strengths, pacing preferences, and emotional tone</span>
-                          </li>
-                          <li className="flex items-start">
-                            <CheckCircle className="h-5 w-5 text-green-500 mt-0.5 mr-2" />
-                            <span className="text-gray-600"><strong>Technical Capabilities:</strong> We catalog your technical skills, equipment experience, and production approaches</span>
-                          </li>
-                          <li className="flex items-start">
-                            <CheckCircle className="h-5 w-5 text-green-500 mt-0.5 mr-2" />
-                            <span className="text-gray-600"><strong>Industry Experience:</strong> Your work history across different sectors provides valuable context for relevant matching</span>
-                          </li>
-                          <li className="flex items-start">
-                            <CheckCircle className="h-5 w-5 text-green-500 mt-0.5 mr-2" />
-                            <span className="text-gray-600"><strong>Creative Tendencies:</strong> Our optional music preference analysis provides additional insights into your creative sensibilities</span>
-                          </li>
-                        </ul>
-                      </div>
-                      <p className="mt-6 text-lg text-gray-500">
-                        When a client submits a brief, our system analyzes these elements alongside the project requirements to find directors whose creative approach aligns with the project needs. This ensures you're connected with opportunities where your unique vision is exactly what the client is seeking.
-                      </p>
+            <div className="bg-white border border-gray-200 rounded-lg shadow-sm overflow-hidden">
+              <div className="lg:flex">
+                <div className="lg:w-1/2 p-6 sm:p-8">
+                  <div className="flex items-center mb-5">
+                    <div className="flex items-center justify-center h-12 w-12 rounded-md bg-[#6A8D8D] text-white">
+                      <Brain className="h-6 w-6" />
                     </div>
+                    <h3 className="ml-3 text-xl font-bold text-gray-900">Intelligent Matching Technology</h3>
                   </div>
+                  
+                  <p className="text-gray-600 mb-5">
+                    Our AI matching system goes beyond basic keyword matching. It analyzes the unique qualities of your work, including:
+                  </p>
+                  
+                  <ul className="space-y-4 mb-6">
+                    <li className="flex items-start">
+                      <div className="text-[#6A8D8D] mr-2">•</div>
+                      <div>
+                        <span className="font-medium">Visual Style Analysis:</span> We identify your distinctive visual aesthetics, color palettes, composition techniques, and camera movements
+                      </div>
+                    </li>
+                    <li className="flex items-start">
+                      <div className="text-[#6A8D8D] mr-2">•</div>
+                      <div>
+                        <span className="font-medium">Storytelling Approach:</span> Our system recognizes your narrative strengths, pacing preferences, and emotional tone
+                      </div>
+                    </li>
+                    <li className="flex items-start">
+                      <div className="text-[#6A8D8D] mr-2">•</div>
+                      <div>
+                        <span className="font-medium">Technical Capabilities:</span> We catalog your technical skills, equipment experience, and production approaches
+                      </div>
+                    </li>
+                    <li className="flex items-start">
+                      <div className="text-[#6A8D8D] mr-2">•</div>
+                      <div>
+                        <span className="font-medium">Industry Experience:</span> Your work history across different sectors provides valuable context for relevant matching
+                      </div>
+                    </li>
+                    <li className="flex items-start">
+                      <div className="text-[#6A8D8D] mr-2">•</div>
+                      <div>
+                        <span className="font-medium">Creative Tendencies:</span> Our optional music preference analysis provides additional insights into your creative sensibilities
+                      </div>
+                    </li>
+                  </ul>
+                  
+                  <p className="text-gray-600">
+                    When a client submits a brief, our system analyzes these elements alongside the project requirements to find directors whose creative approach aligns with the project needs. This ensures you're connected with opportunities where your unique vision is exactly what the client is seeking.
+                  </p>
                 </div>
-                <div className="mt-10 lg:mt-0 lg:w-1/2 flex justify-center">
+                
+                <div className="lg:w-1/2 bg-[#f9f7f3] p-6 flex items-center justify-center">
                   <img 
-                    src={aiMatchImage} 
-                    alt="AI matching technology visualization" 
-                    className="rounded-lg shadow-lg h-auto w-4/5"
+                    src={creativeProfileImage} 
+                    alt="Creative Profile Analysis" 
+                    className="max-w-full"
                   />
                 </div>
               </div>
