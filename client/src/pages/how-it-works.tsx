@@ -28,35 +28,35 @@ export default function HowItWorks() {
   return (
     <PageContainer>
       {/* Hero Section */}
-      <div className="bg-gradient-to-b from-white to-gray-50 rounded-xl shadow-sm overflow-hidden">
+      <div className="bg-[#f9f7f3] rounded-xl shadow-sm overflow-hidden border border-[#6A8D8D]/20">
         <div className="px-4 py-10 sm:px-8 lg:px-12 lg:py-16">
           <div className="text-center">
             <div className="mb-6">
               <h2 className="text-base text-[#6A8D8D] font-semibold tracking-wide uppercase mb-1">
                 Our Approach
               </h2>
-              <h1 className="text-4xl font-extrabold text-gray-900 sm:text-5xl sm:tracking-tight lg:text-6xl flex items-center justify-center gap-4">
-                Why 
+              <h1 className="text-4xl font-extrabold sm:text-5xl sm:tracking-tight lg:text-6xl flex items-center justify-center gap-4">
+                <span className="text-gray-900">Why</span> 
                 <img 
                   src="/distinklogo.png" 
                   alt="Distinkt.co" 
                   className="h-14 sm:h-16 lg:h-20 inline-block"
                 />
-                Works
+                <span className="text-[#6A8D8D]">Works</span>
               </h1>
               <div className="h-1 w-32 bg-[#6A8D8D] mx-auto mt-6"></div>
             </div>
             
             {/* Hero image removed as requested */}
             
-            <div className="max-w-4xl mx-auto mt-12 text-gray-600">
-              <p className="text-lg leading-relaxed text-justify">
+            <div className="max-w-4xl mx-auto mt-12">
+              <p className="text-lg leading-relaxed text-justify text-[#6A8D8D]/90">
                 In today's production landscape, an unprecedented number of directors are seeking creative opportunities, while commercial demands from brands have reached an all-time high. This convergence stems from technological evolution—digital filmmaking equipment and editing software have democratized the once-exclusive world of directing, dramatically lowering barriers to entry. Simultaneously, the fragmentation of the media ecosystem through platforms like YouTube, TikTok, and streaming services has transformed how brands reach consumers, creating demand for more diverse and specialized content.
               </p>
-              <p className="text-lg leading-relaxed text-justify mt-5">
+              <p className="text-lg leading-relaxed text-justify mt-5 text-[#6A8D8D]/90">
                 Yet despite these fundamental shifts, the process for connecting creative talent with commercial projects remains stubbornly outdated—relying on personal networks, traditional agencies, and inefficient discovery methods. This disconnect creates a paradox: abundant talent and opportunity exist in the same industry, yet struggle to find each other.
               </p>
-              <p className="text-lg leading-relaxed text-justify mt-5">
+              <p className="text-lg leading-relaxed text-justify mt-5 text-[#6A8D8D]/90">
                 Enter Distinkt.co—founded by award-winning commercial producers with over 40 years of industry experience, our team brings unparalleled expertise to this challenge. We've built a comprehensive platform that handles projects of every scale—from quick social media assets to high-end broadcast commercials and everything in between. By combining advanced AI matching technology with our decades of production wisdom, we've created a revolutionary service that seamlessly connects visionary directors with brands seeking their perfect creative partner, regardless of project scope or budget.
               </p>
             </div>
@@ -99,14 +99,15 @@ export default function HowItWorks() {
       </div>
 
       {/* Timeline Process Section - Both Paths */}
-      <div className="mt-8 bg-white rounded-xl shadow-sm overflow-hidden">
+      <div className="mt-8 bg-[#f9f7f3] rounded-xl shadow-sm overflow-hidden border border-[#6A8D8D]/20">
         <div className="px-4 py-12 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
             <h2 className="text-base text-[#6A8D8D] font-semibold tracking-wide uppercase mb-2">
               {activeTab === "client" ? "For Clients" : "For Directors"}
             </h2>
-            <p className="mt-1 text-3xl font-extrabold text-gray-900 sm:text-4xl">
-              The {activeTab === "client" ? "Director Match" : "Director"} Journey
+            <p className="mt-1 text-3xl font-extrabold sm:text-4xl">
+              <span className="text-gray-900">The </span>
+              <span className="text-[#6A8D8D]">{activeTab === "client" ? "Director Match" : "Director"} Journey</span>
             </p>
             <div className="h-1 w-24 bg-[#6A8D8D] mx-auto mt-4"></div>
           </div>
@@ -251,12 +252,15 @@ export default function HowItWorks() {
 
       {/* Detailed Process Section - Client Journey */}
       {activeTab === "client" && (
-        <div className="mt-16">
+        <div className="mt-16 bg-[#f9f7f3] rounded-xl shadow-sm overflow-hidden border border-[#6A8D8D]/20 pt-8">
           <div className="text-center mb-16">
             <div className="inline-block bg-[#6A8D8D]/10 px-4 py-1 rounded-full mb-2">
               <h2 className="text-base text-[#6A8D8D] font-semibold tracking-wide uppercase">For Clients</h2>
             </div>
-            <p className="mt-2 text-3xl font-extrabold text-gray-900 sm:text-5xl">Detailed Client Journey</p>
+            <p className="mt-2 text-3xl font-extrabold sm:text-5xl">
+              <span className="text-gray-900">Detailed </span>
+              <span className="text-[#6A8D8D]">Client Journey</span>
+            </p>
             <div className="h-1 w-32 bg-[#6A8D8D] mx-auto mt-6 mb-4"></div>
             <p className="mt-6 max-w-2xl mx-auto text-xl text-[#6A8D8D]/90 leading-relaxed">
               How to find and hire the perfect director for your project
@@ -467,12 +471,15 @@ export default function HowItWorks() {
 
       {/* Detailed Process Section - Director Journey */}
       {activeTab === "director" && (
-        <div className="mt-16">
+        <div className="mt-16 bg-[#f9f7f3] rounded-xl shadow-sm overflow-hidden border border-[#6A8D8D]/20 pt-8">
           <div className="text-center mb-16">
             <div className="inline-block bg-[#6A8D8D]/10 px-4 py-1 rounded-full mb-2">
               <h2 className="text-base text-[#6A8D8D] font-semibold tracking-wide uppercase">For Directors</h2>
             </div>
-            <p className="mt-2 text-3xl font-extrabold text-gray-900 sm:text-5xl">How Our Platform Works</p>
+            <p className="mt-2 text-3xl font-extrabold sm:text-5xl">
+              <span className="text-gray-900">How Our </span>
+              <span className="text-[#6A8D8D]">Platform Works</span>
+            </p>
             <div className="h-1 w-32 bg-[#6A8D8D] mx-auto mt-6 mb-4"></div>
             <p className="mt-6 max-w-2xl mx-auto text-xl text-[#6A8D8D]/90 leading-relaxed">
               The Director Selection Process
