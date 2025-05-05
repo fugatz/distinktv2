@@ -12,6 +12,7 @@ import contactImage from "@/assets/contact.jpg";
 import shortlistImage from "@/assets/shortlist.jpg";
 import aiMatchImage from "@/assets/aimatch_1746402615259.png";
 import directorAccountImage from "@/assets/director-account.png";
+import createAccountImage from "@/assets/create_acct.jpg";
 
 export default function HowItWorks() {
   const [, navigate] = useLocation();
@@ -42,8 +43,8 @@ export default function HowItWorks() {
             <div className="max-w-5xl mx-auto mt-12 mb-16 relative">
               <div className="absolute -inset-1 bg-gradient-to-r from-[#6A8D8D]/20 to-blue-500/20 rounded-xl blur-lg"></div>
               <img 
-                src="/matching-visualization.png" 
-                alt="AI matching visualization with camera and storyboard" 
+                src={createAccountImage} 
+                alt="Director registration process" 
                 className="relative rounded-xl shadow-xl w-full max-w-4xl mx-auto border border-gray-200"
               />
             </div>
