@@ -8,6 +8,7 @@ import {
   getAllAvailableDirectors,
   getProjectMatchingData
 } from "../services/ai-matching-service";
+import { calculateEnhancedTagMatchScore } from "../services/ai-matching";
 import { DirectorMatchResult } from "../services/openai";
 import { directorProfiles, shortlists, projects, projectMetrics } from "@shared/schema";
 
@@ -479,6 +480,61 @@ export async function generateMatches(req: Request, res: Response) {
     console.error("Error generating matches:", error);
     res.status(500).json({ 
       error: "An error occurred while generating matches",
+      details: error instanceof Error ? error.message : String(error)
+    });
+  }
+}
+
+/**
+ * Get semantic tag matches between a project and director
+ * This is the enhanced Phase 2 tag matching with NLP understanding of tag relationships
+ */
+export async function getSemanticTagMatches(req: Request, res: Response) {
+  try {
+    const { projectId, directorId } = req.params;
+
+    // Validate parameters
+    if (!projectId || !directorId) {
+      return res.status(400).json({ 
+        error: "Missing required parameters: projectId and directorId" 
+      });
+    }
+
+    // Check if project exists
+    const [project] = await db
+      .select()
+      .from(projects)
+      .where(eq(projects.id, parseInt(projectId)));
+
+    if (!project) {
+      return res.status(404).json({ error: "Project not found" });
+    }
+
+    // Check if director exists
+    const [director] = await db
+      .select()
+      .from(directorProfiles)
+      .where(eq(directorProfiles.id, parseInt(directorId)));
+
+    if (!director) {
+      return res.status(404).json({ error: "Director not found" });
+    }
+
+    // Calculate semantic tag matches
+    const semanticMatches = await calculateEnhancedTagMatchScore(
+      parseInt(projectId),
+      parseInt(directorId)
+    );
+
+    // Return the enhanced semantic matching results
+    res.status(200).json({
+      matchScore: semanticMatches.score,
+      semanticMatches: semanticMatches.matches
+    });
+  } catch (error) {
+    console.error("Error calculating semantic tag matches:", error);
+    res.status(500).json({ 
+      error: "An error occurred while calculating semantic tag matches",
       details: error instanceof Error ? error.message : String(error)
     });
   }

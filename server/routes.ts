@@ -200,6 +200,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/projects/:projectId/directors/:directorId/match-score", authController.requireAuth, aiMatchingController.calculateMatchScore);
   app.get("/api/projects/:projectId/directors/:directorId/match-analysis", authController.requireAuth, aiMatchingController.getMatchAnalysis);
   app.get("/api/projects/:projectId/match-analysis/:directorId", authController.requireAuth, aiMatchingController.getMatchAnalysis);
+  app.get("/api/projects/:projectId/directors/:directorId/semantic-matches", authController.requireAuth, aiMatchingController.getSemanticTagMatches);
   app.post("/api/projects/:projectId/generate-matches", authController.requireAuth, authController.requireAdmin, aiMatchingController.generateMatches);
   app.post("/api/projects/:projectId/generate-shortlist", authController.requireAuth, authController.requireAdmin, aiMatchingController.generateShortlist);
   

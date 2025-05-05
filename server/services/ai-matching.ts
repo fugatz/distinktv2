@@ -502,9 +502,151 @@ Return your analysis as a JSON object with the following structure:
 }
 
 /**
- * Find the best director matches for a project
+ * Enhanced semantic tag matching using OpenAI to understand relationships
+ * between project tags and director tags that may not be exact matches
  */
-export async function findBestDirectorMatches(projectId: number, limit: number = 10) {
+export async function calculateEnhancedTagMatchScore(projectId: number, directorId: number): Promise<{
+  score: number;
+  matches: Array<{
+    projectTag: string;
+    directorTag: string;
+    relevanceScore: number;
+    explanation: string;
+  }>;
+}> {
+  // Get project tags
+  const projectTagsData = await db
+    .select({
+      tagId: projectTags.tagId,
+      tagName: tags.name,
+      tagCategory: tags.category,
+    })
+    .from(projectTags)
+    .innerJoin(tags, eq(projectTags.tagId, tags.id))
+    .where(eq(projectTags.projectId, projectId));
+
+  // Get director tags
+  const directorTagsData = await db
+    .select({
+      tagId: directorTags.tagId,
+      tagName: tags.name,
+      tagCategory: tags.category,
+    })
+    .from(directorTags)
+    .innerJoin(tags, eq(directorTags.tagId, tags.id))
+    .where(eq(directorTags.directorId, directorId));
+
+  // If either has no tags, return 0 match
+  if (projectTagsData.length === 0 || directorTagsData.length === 0) {
+    return { score: 0, matches: [] };
+  }
+
+  // Group tags by category
+  const projectTagsByCategory: Record<string, string[]> = {};
+  for (const tag of projectTagsData) {
+    if (!projectTagsByCategory[tag.tagCategory]) {
+      projectTagsByCategory[tag.tagCategory] = [];
+    }
+    projectTagsByCategory[tag.tagCategory].push(tag.tagName);
+  }
+
+  const directorTagsByCategory: Record<string, string[]> = {};
+  for (const tag of directorTagsData) {
+    if (!directorTagsByCategory[tag.tagCategory]) {
+      directorTagsByCategory[tag.tagCategory] = [];
+    }
+    directorTagsByCategory[tag.tagCategory].push(tag.tagName);
+  }
+
+  // Calculate match score by category with weights
+  const categoryWeights = {
+    style: 3,
+    industry: 2, 
+    experience: 2,
+    location: 1.5,
+    awards: 1,
+  };
+
+  // Create a prompt for OpenAI to analyze tag relationships
+  const prompt = `
+I need to match a commercial project with potential directors based on their tags.
+
+Project Tags:
+${Object.entries(projectTagsByCategory)
+  .map(([category, tags]) => `${category.toUpperCase()}: ${tags.join(', ')}`)
+  .join('\n')}
+
+Director Tags:
+${Object.entries(directorTagsByCategory)
+  .map(([category, tags]) => `${category.toUpperCase()}: ${tags.join(', ')}`)
+  .join('\n')}
+
+Please analyze the semantic relationships between the project tags and director tags by category.
+For each project tag, find the most semantically related director tag(s) even if they're not exact matches.
+Consider industry knowledge and contextual relationships (e.g., "Automotive" is related to "Luxury Car Brands").
+
+For each category with the same tag type, generate a relevance score from 0-1 that indicates how closely the director's tags align with the project's needs.
+Return a JSON object with the following structure:
+{
+  "overallScore": [overall match percentage from 0-100],
+  "categoryScores": {
+    "style": [score from 0-1],
+    "industry": [score from 0-1],
+    "experience": [score from 0-1],
+    "location": [score from 0-1],
+    "awards": [score from 0-1]
+  },
+  "matches": [
+    {
+      "projectTag": [project tag],
+      "directorTag": [director tag],
+      "relevanceScore": [score from 0-1],
+      "explanation": [brief explanation of the relationship]
+    },
+    ...
+  ]
+}
+`;
+
+  try {
+    // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
+    const response = await openai.chat.completions.create({
+      model: "gpt-4o",
+      messages: [
+        { 
+          role: "system", 
+          content: "You are an AI specializing in understanding the relationships between tags in the commercial film industry. You have deep knowledge of how different styles, industries, and experiences relate to each other in film production." 
+        },
+        { role: "user", content: prompt }
+      ],
+      response_format: { type: "json_object" },
+      temperature: 0.2,
+    });
+
+    // Extract the JSON response
+    const content = response.choices[0].message.content;
+    if (!content) {
+      throw new Error("No content in response from OpenAI");
+    }
+
+    const result = JSON.parse(content);
+    
+    return {
+      score: result.overallScore,
+      matches: result.matches
+    };
+  } catch (error) {
+    console.error("Error with semantic tag matching:", error);
+    // Fall back to traditional tag matching
+    const fallbackScore = await calculateTagMatchScore(projectId, directorId);
+    return { score: fallbackScore, matches: [] };
+  }
+}
+
+/**
+ * Find the best director matches for a project using enhanced tag matching
+ */
+export async function findBestDirectorMatches(projectId: number, limit: number = 10, useEnhancedMatching: boolean = true) {
   // Get all available directors
   const availableDirectors = await getAllDirectorsWithTags();
   
@@ -512,21 +654,52 @@ export async function findBestDirectorMatches(projectId: number, limit: number =
   const matchResults = await Promise.all(
     availableDirectors.map(async (director) => {
       try {
-        // Try AI matching first, fall back to tag matching
-        const matchScore = await calculateAIMatchScore(projectId, director.id);
+        let matchScore = 0;
+        let matchDetails = null;
+        
+        // Use enhanced matching if requested, otherwise fall back to standard methods
+        if (useEnhancedMatching) {
+          try {
+            // First try the enhanced semantic tag matching
+            const enhancedResult = await calculateEnhancedTagMatchScore(projectId, director.id);
+            matchScore = enhancedResult.score;
+            matchDetails = enhancedResult.matches;
+          } catch (error) {
+            console.error(`Enhanced matching failed for director ${director.id}:`, error);
+            // If enhanced matching fails, try AI questionnaire matching
+            try {
+              matchScore = await calculateAIMatchScore(projectId, director.id);
+            } catch (innerError) {
+              console.error(`AI matching also failed for director ${director.id}:`, innerError);
+              // Finally fall back to simple tag matching
+              matchScore = await calculateTagMatchScore(projectId, director.id);
+            }
+          }
+        } else {
+          // Just use the original AI matching if enhanced matching not requested
+          try {
+            matchScore = await calculateAIMatchScore(projectId, director.id);
+          } catch (error) {
+            console.error(`AI matching failed for director ${director.id}:`, error);
+            // Fall back to simple tag matching
+            matchScore = await calculateTagMatchScore(projectId, director.id);
+          }
+        }
         
         return {
           directorId: director.id,
           userId: director.userId,
           matchScore,
+          matchDetails
         };
       } catch (error) {
-        console.error(`Error matching director ${director.id}:`, error);
-        // If anything fails, return a zero score
+        console.error(`All matching methods failed for director ${director.id}:`, error);
+        // If everything fails, return a zero score
         return {
           directorId: director.id,
           userId: director.userId,
           matchScore: 0,
+          matchDetails: null
         };
       }
     })
