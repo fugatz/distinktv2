@@ -71,7 +71,7 @@ export default function ProjectMatchingPage() {
   const [, navigate] = useLocation();
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  const [activeTab, setActiveTab] = useState("overview");
+  const [activeTab, setActiveTab] = useState("matches");
 
   // Fetch project details
   const {
@@ -91,7 +91,7 @@ export default function ProjectMatchingPage() {
   } = useQuery<DirectorMatch[]>({
     queryKey: [`/api/projects/${projectId}/top-matches`],
     throwOnError: false,
-    enabled: !!projectId && activeTab === "matches",
+    enabled: !!projectId,  // Always fetch matches even if tab not active
   });
   
   // Fetch current shortlist
@@ -102,8 +102,14 @@ export default function ProjectMatchingPage() {
   } = useQuery<DirectorMatch[]>({
     queryKey: [`/api/projects/${projectId}/shortlist`],
     throwOnError: false,
-    enabled: !!projectId && activeTab === "shortlist",
+    enabled: !!projectId,  // Always fetch shortlist even if tab not active
   });
+  
+  // Log data for debugging
+  console.log("Project data:", project);
+  console.log("Matching directors:", matchingDirectors);
+  console.log("Shortlisted directors:", shortlistedDirectors);
+  console.log("Active tab:", activeTab);
 
   // Generate AI matches mutation
   const generateMatchesMutation = useMutation({
@@ -383,7 +389,7 @@ export default function ProjectMatchingPage() {
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="grid w-full grid-cols-2">
+          <TabsList className="grid w-full grid-cols-3">
             <TabsTrigger value="overview">Overview</TabsTrigger>
             <TabsTrigger value="matches">
               Director Matches
