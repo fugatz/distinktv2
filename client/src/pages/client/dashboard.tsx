@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import PageContainer from "@/components/layout/page-container";
 import { StatsCard } from "@/components/dashboard/stats-card";
 import { ClientProjectCard } from "@/components/dashboard/client-project-card";
 import { Button } from "@/components/ui/button";
+import ClientLayout from "@/components/client/layout";
 
 import { useToast } from "@/hooks/use-toast";
 import { API_ROUTES } from "@/lib/constants";
@@ -109,7 +109,7 @@ export default function ClientDashboard() {
   }
 
   return (
-    <PageContainer>
+    <ClientLayout title="Dashboard">
       <div className="pb-5 border-b border-gray-200 mb-8 flex justify-between items-center">
         <h1 className="text-3xl font-bold leading-tight text-gray-900">Dashboard</h1>
         <Button onClick={() => navigate("/projects/new")}>
@@ -332,6 +332,6 @@ export default function ClientDashboard() {
       )}
 
 
-    </PageContainer>
+    </ClientLayout>
   );
 }
