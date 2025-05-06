@@ -1,5 +1,5 @@
 import React from "react";
-import Layout from "@/components/admin/layout";
+import AdminLayout from "@/components/admin/layout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import {
@@ -98,30 +98,30 @@ export default function AdminDashboard() {
   // Loading state
   if (isLoading) {
     return (
-      <Layout>
+      <AdminLayout title="Dashboard">
         <div className="flex items-center justify-center min-h-[60vh]">
           <Loader2 className="h-12 w-12 animate-spin text-primary" />
           <span className="ml-3 text-xl">Loading dashboard data...</span>
         </div>
-      </Layout>
+      </AdminLayout>
     );
   }
 
   // Error state
   if (error) {
     return (
-      <Layout>
+      <AdminLayout title="Dashboard Error">
         <div className="p-6 max-w-4xl mx-auto">
           <h1 className="text-3xl font-bold text-red-500">Error Loading Dashboard</h1>
           <p className="mt-4">There was a problem loading the dashboard data.</p>
           <p className="mt-2 text-gray-500">Please try refreshing the page or contact support if the issue persists.</p>
         </div>
-      </Layout>
+      </AdminLayout>
     );
   }
 
   return (
-    <Layout>
+    <AdminLayout title="Dashboard">
       <div className="space-y-6">
         <div>
           <h1 className="text-3xl font-bold">Dashboard</h1>
@@ -261,6 +261,6 @@ export default function AdminDashboard() {
         </div>
         */}
       </div>
-    </Layout>
+    </AdminLayout>
   );
 }
