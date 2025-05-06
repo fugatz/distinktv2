@@ -467,6 +467,8 @@ export const messages = pgTable("messages", {
   read: boolean("read").default(false),
   flagged: boolean("flagged").default(false),
   moderated: boolean("moderated").default(false),
+  messageType: text("message_type").default("standard"),
+  actionUrl: text("action_url"),
 });
 
 export const insertMessageSchema = createInsertSchema(messages).pick({
@@ -474,10 +476,32 @@ export const insertMessageSchema = createInsertSchema(messages).pick({
   toUserId: true,
   projectId: true,
   content: true,
+  messageType: true,
+  actionUrl: true,
+});
+
+export const directorAvailability = pgTable("director_availability", {
+  id: serial("id").primaryKey(),
+  projectId: integer("project_id").notNull().references(() => projects.id),
+  directorId: integer("director_id").notNull().references(() => directorProfiles.id),
+  status: text("status").default("pending").notNull(), // pending, available, unavailable
+  responseDate: timestamp("response_date"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  notes: text("notes"),
+});
+
+export const insertDirectorAvailabilitySchema = createInsertSchema(directorAvailability).pick({
+  projectId: true,
+  directorId: true,
+  status: true,
+  notes: true,
 });
 
 export type InsertMessage = z.infer<typeof insertMessageSchema>;
 export type Message = typeof messages.$inferSelect;
+
+export type InsertDirectorAvailability = z.infer<typeof insertDirectorAvailabilitySchema>;
+export type DirectorAvailability = typeof directorAvailability.$inferSelect;
 
 // Treatment submission table
 export const treatments = pgTable("treatments", {
