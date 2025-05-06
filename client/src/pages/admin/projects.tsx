@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import Layout from "@/components/admin/layout";
+import AdminLayout from "@/components/admin/layout";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import {
   Table,
@@ -85,7 +85,6 @@ export default function AdminProjects() {
   const [statusFilter, setStatusFilter] = useState<string | null>(null);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [selectedProject, setSelectedProject] = useState<number | null>(null);
-  // We don't need the dialog state anymore since we're using dedicated pages
 
   // Fetch all projects
   const { data: projects, isLoading, error, refetch } = useQuery({
@@ -171,35 +170,34 @@ export default function AdminProjects() {
   // Loading state
   if (isLoading) {
     return (
-      <Layout>
+      <AdminLayout title="Projects">
         <div className="flex items-center justify-center min-h-[60vh]">
           <Loader2 className="h-12 w-12 animate-spin text-primary" />
           <span className="ml-3 text-xl">Loading projects...</span>
         </div>
-      </Layout>
+      </AdminLayout>
     );
   }
 
   // Error state
   if (error) {
     return (
-      <Layout>
+      <AdminLayout title="Projects">
         <div className="p-6 max-w-4xl mx-auto">
           <h1 className="text-3xl font-bold text-red-500">Error Loading Projects</h1>
           <p className="mt-4">There was a problem loading the projects data.</p>
           <p className="mt-2 text-gray-500">Please try refreshing the page or contact support if the issue persists.</p>
         </div>
-      </Layout>
+      </AdminLayout>
     );
   }
 
   return (
-    <Layout>
+    <AdminLayout title="Projects">
       <div className="space-y-6">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="flex md:items-center justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold">Projects</h1>
-            <p className="text-muted-foreground mt-2">
+            <p className="text-muted-foreground">
               Manage all projects on the platform
             </p>
           </div>
@@ -361,6 +359,6 @@ export default function AdminProjects() {
       </Dialog>
 
       {/* Project dialogs removed in favor of dedicated pages */}
-    </Layout>
+    </AdminLayout>
   );
 }

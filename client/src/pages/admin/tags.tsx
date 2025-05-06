@@ -3,7 +3,7 @@ import AdminTagManagement from "@/components/admin/admin-tag-management";
 
 export default function AdminTagsPage() {
   return (
-    <AdminLayout>
+    <AdminLayout title="Tags">
       <AdminTagManagement />
     </AdminLayout>
   );
