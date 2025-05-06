@@ -314,7 +314,7 @@ export async function updateProject(req: Request, res: Response) {
 export async function startAvailabilityCheck(req: Request, res: Response) {
   try {
     const userId = req.user?.id;
-    const projectId = parseInt(req.params.id);
+    const projectId = parseInt(req.params.projectId);
     
     if (isNaN(projectId)) {
       return res.status(400).json({ message: "Invalid project ID" });
