@@ -1,6 +1,8 @@
 import React from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocation } from "wouter";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
 import Layout from "@/components/admin/layout";
 import {
   Card,
@@ -33,14 +35,16 @@ import {
   UserCheck,
   Cog,
   Edit as FileEdit,
+  Clock,
 } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 
 // Gets status badge variant based on project status
-const getStatusBadge = (status: string): "default" | "destructive" | "secondary" | "outline" | "blue" | "amber" | "emerald" | "indigo" | "gray" | "red" | null | undefined => {
-  const statusMap: Record<string, "default" | "destructive" | "secondary" | "outline" | "blue" | "amber" | "emerald" | "indigo" | "gray" | "red"> = {
+const getStatusBadge = (status: string): "default" | "destructive" | "secondary" | "outline" | "blue" | "amber" | "emerald" | "indigo" | "gray" | "red" | "purple" | null | undefined => {
+  const statusMap: Record<string, "default" | "destructive" | "secondary" | "outline" | "blue" | "amber" | "emerald" | "indigo" | "gray" | "red" | "purple"> = {
     "draft": "gray",
     "matching": "blue",
+    "availability_check": "purple",
     "shortlisting": "amber",
     "selection": "indigo",
     "completed": "emerald",
@@ -69,6 +73,9 @@ const formatDate = (date: string | null) => {
 
 export default function ProjectViewPage() {
   const [location, setLocation] = useLocation();
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  
   // Extract project ID from URL, accounting for both /admin/projects/:id/view and /admin/projects/:id paths
   const urlParts = location.split("/");
   const projectId = urlParts[3] === "view" ? urlParts[2] : urlParts[3];
@@ -89,6 +96,31 @@ export default function ProjectViewPage() {
     queryKey: ["/api/admin/client-profiles"],
     staleTime: 1000 * 60 * 5, // 5 minutes
     enabled: !!project, // Only fetch when project data is available
+  });
+  
+  // Start availability check mutation
+  const startAvailabilityCheckMutation = useMutation({
+    mutationFn: async () => {
+      return await apiRequest(
+        "POST",
+        `/api/projects/${projectId}/start-availability-check`,
+        {}
+      );
+    },
+    onSuccess: () => {
+      toast({
+        title: "Availability Check Started",
+        description: "The project status has been updated to 'Checking Availability'",
+      });
+      queryClient.invalidateQueries({ queryKey: [`/api/admin/projects/${projectId}`] });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error Starting Availability Check",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
   });
 
   // Ensure clientProfiles is always an array
@@ -183,14 +215,29 @@ export default function ProjectViewPage() {
               AI Matching
             </Button>
             {project.status === 'matching' && (
-              <Button 
-                variant="default" 
-                onClick={() => setLocation(`/admin/projects/${projectId}/match-add-all`)}
-                className="flex items-center bg-blue-600 hover:bg-blue-700 text-white"
-              >
-                <UserCheck className="mr-2 h-4 w-4" />
-                Accept All Matches
-              </Button>
+              <>
+                <Button 
+                  variant="default" 
+                  onClick={() => setLocation(`/admin/projects/${projectId}/match-add-all`)}
+                  className="flex items-center bg-blue-600 hover:bg-blue-700 text-white"
+                >
+                  <UserCheck className="mr-2 h-4 w-4" />
+                  Accept All Matches
+                </Button>
+                <Button 
+                  variant="default" 
+                  onClick={() => startAvailabilityCheckMutation.mutate()}
+                  className="flex items-center bg-purple-600 hover:bg-purple-700 text-white"
+                  disabled={startAvailabilityCheckMutation.isPending}
+                >
+                  {startAvailabilityCheckMutation.isPending ? (
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  ) : (
+                    <Clock className="mr-2 h-4 w-4" />
+                  )}
+                  Start Availability Check
+                </Button>
+              </>
             )}
             <Button 
               variant="outline" 

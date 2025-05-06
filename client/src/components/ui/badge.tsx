@@ -21,6 +21,7 @@ const badgeVariants = cva(
         indigo: "border-transparent bg-indigo-100 text-indigo-800 hover:bg-indigo-200",
         gray: "border-transparent bg-gray-100 text-gray-800 hover:bg-gray-200",
         red: "border-transparent bg-red-100 text-red-800 hover:bg-red-200",
+        purple: "border-transparent bg-purple-100 text-purple-800 hover:bg-purple-200",
       },
       size: {
         default: "px-2.5 py-0.5 text-xs",
