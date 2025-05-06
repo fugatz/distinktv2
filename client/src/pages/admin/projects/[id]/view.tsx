@@ -108,6 +108,7 @@ export default function ProjectViewPage() {
   
   // Navigate to matching page
   const navigateToMatching = () => {
+    console.log("Navigating to matching page:", `/admin/projects/${projectId}/matching`);
     setLocation(`/admin/projects/${projectId}/matching`);
   };
   
