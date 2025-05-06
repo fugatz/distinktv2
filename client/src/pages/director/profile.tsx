@@ -137,7 +137,7 @@ export default function DirectorProfile() {
     <PageContainer>
       {/* Show the banner only to the director viewing their own profile */}
       {isOwnProfile && user?.role === 'director' && (
-        <DirectorAgreementBanner directorId={parseInt(id)} />
+        <DirectorAgreementBanner directorId={director.id} />
       )}
       
       <div className="bg-white shadow overflow-hidden sm:rounded-lg">
