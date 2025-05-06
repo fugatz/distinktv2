@@ -310,6 +310,123 @@ export async function updateProject(req: Request, res: Response) {
   }
 }
 
+// Start availability check for a project
+export async function startAvailabilityCheck(req: Request, res: Response) {
+  try {
+    const userId = req.user?.id;
+    const projectId = parseInt(req.params.id);
+    
+    if (isNaN(projectId)) {
+      return res.status(400).json({ message: "Invalid project ID" });
+    }
+    
+    // Get project
+    const project = await storage.getProject(projectId);
+    if (!project) {
+      return res.status(404).json({ message: "Project not found" });
+    }
+    
+    // Check authorization
+    const user = await storage.getUser(userId);
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+    
+    let authorized = false;
+    
+    if (user.role === "admin") {
+      authorized = true;
+    } else if (user.role === "client") {
+      // Get client profile
+      const clientProfile = await storage.getClientProfileByUserId(userId);
+      if (clientProfile && clientProfile.id === project.clientId) {
+        authorized = true;
+      }
+    }
+    
+    if (!authorized) {
+      return res.status(403).json({ message: "Not authorized to modify this project" });
+    }
+    
+    // Check if project is in matching status
+    if (project.status !== "matching") {
+      return res.status(400).json({ 
+        message: "Project must be in 'matching' status to start availability check" 
+      });
+    }
+    
+    // Update project status to 'availability_check'
+    const updatedProject = await storage.updateProject(projectId, {
+      status: "availability_check"
+    });
+    
+    // Get top matches for this project
+    const { aiMatchingController } = require('./ai-matching');
+    const topMatches = await aiMatchingController.findTopMatches({
+      user: req.user,
+      params: { projectId },
+      query: { limit: 10 }
+    }, { 
+      status: () => {},
+      json: (data) => data
+    });
+    
+    // For each matched director, create a director availability record and send a message
+    const directorAvailabilityPromises = [];
+    const messagePromises = [];
+    
+    const adminUser = await storage.getAdminUser();
+    if (!adminUser) {
+      console.error("No admin user found for system messages");
+      return res.status(500).json({ message: "System error: No admin user found" });
+    }
+    
+    for (const match of topMatches) {
+      // Create director availability record
+      directorAvailabilityPromises.push(
+        storage.createDirectorAvailability({
+          projectId: parseInt(projectId),
+          directorId: match.directorId,
+          status: "pending",
+          notes: null
+        })
+      );
+      
+      // Get director user ID
+      const directorProfile = await storage.getDirectorProfile(match.directorId);
+      if (directorProfile) {
+        // Create system message to notify director
+        const directorUser = await storage.getUser(directorProfile.userId);
+        if (directorUser) {
+          const messageContent = `You have a new project opportunity! The '${project.title}' project is looking for a director, and we've identified you as a potential match. Please review the details and confirm your availability and interest.`;
+          
+          messagePromises.push(
+            storage.createMessage({
+              fromUserId: adminUser.id,
+              toUserId: directorUser.id,
+              projectId: parseInt(projectId),
+              content: messageContent,
+              messageType: "availability_check",
+              actionUrl: `/director/projects/${projectId}`
+            })
+          );
+        }
+      }
+    }
+    
+    // Wait for all operations to complete
+    await Promise.all([...directorAvailabilityPromises, ...messagePromises]);
+    
+    return res.status(200).json({ 
+      message: "Availability check started successfully",
+      project: updatedProject
+    });
+  } catch (error) {
+    console.error("Error starting availability check:", error);
+    return res.status(500).json({ message: "Failed to start availability check" });
+  }
+}
+
 // Delete a project
 export async function deleteProject(req: Request, res: Response) {
   try {

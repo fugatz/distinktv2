@@ -25,7 +25,8 @@ import {
   reelFeedback, type ReelFeedback, type InsertReelFeedback,
   treatmentFeedback, type TreatmentFeedback, type InsertTreatmentFeedback,
   portfolioItems, type PortfolioItem, type InsertPortfolioItem,
-  projectDocuments, type ProjectDocument, type InsertProjectDocument
+  projectDocuments, type ProjectDocument, type InsertProjectDocument,
+  directorAvailability, type DirectorAvailability, type InsertDirectorAvailability
 } from "@shared/schema";
 
 // Extend this interface as needed
@@ -207,6 +208,15 @@ export interface IStorage {
   createProjectDocument(document: InsertProjectDocument): Promise<ProjectDocument>;
   updateProjectDocument(id: number, document: Partial<ProjectDocument>): Promise<ProjectDocument>;
   deleteProjectDocument(id: number): Promise<void>;
+  
+  // Director Availability methods
+  createDirectorAvailability(data: InsertDirectorAvailability): Promise<DirectorAvailability>;
+  getDirectorAvailability(projectId: number, directorId: number): Promise<DirectorAvailability | undefined>;
+  updateDirectorAvailability(id: number, data: Partial<DirectorAvailability>): Promise<DirectorAvailability>;
+  getProjectAvailabilities(projectId: number): Promise<DirectorAvailability[]>;
+  
+  // Admin User method
+  getAdminUser(): Promise<User | undefined>;
 }
 
 // Additional interfaces for complex types
