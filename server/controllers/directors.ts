@@ -357,44 +357,39 @@ export async function getDirectorProfileByUserId(req: Request, res: Response) {
 export async function acceptDirectorAgreement(req: Request, res: Response) {
   try {
     console.log("Starting acceptDirectorAgreement with params:", req.params);
-    const directorId = parseInt(req.params.id);
+    const idParam = parseInt(req.params.id);
     
-    if (isNaN(directorId)) {
-      console.log("Invalid director ID:", req.params.id);
-      return res.status(400).json({ message: "Invalid director ID" });
+    if (isNaN(idParam)) {
+      console.log("Invalid ID parameter:", req.params.id);
+      return res.status(400).json({ message: "Invalid ID parameter" });
     }
     
-    // Get the director profile
-    console.log("Fetching director profile for ID:", directorId);
-    const director = await storage.getDirectorProfile(directorId);
+    // Try different strategies to find the correct director profile
+    let director = null;
+    let idType = "unknown";
     
-    // DEBUGGING: Also check if there's a director profile with userId matching this ID
-    // This helps detect confusion between profile ID and user ID
-    const profileByUserId = await storage.getDirectorProfileByUserId(directorId);
-    if (profileByUserId) {
-      console.log("WARNING: Found a director profile where userId matches provided directorId:", {
-        providedId: directorId,
-        profileFoundByUserId: profileByUserId.id,
-        userId: profileByUserId.userId
-      });
-    }
-    
-    if (!director) {
-      console.log("Director profile not found for ID:", directorId);
-      
-      // If we found a profile by userId, provide helpful info in the error
+    // Strategy 1: Treat as a profile ID (most common case)
+    director = await storage.getDirectorProfile(idParam);
+    if (director) {
+      idType = "profile_id";
+      console.log(`Found director profile with ID=${idParam}`);
+    } else {
+      // Strategy 2: Check if this might be a user ID
+      const profileByUserId = await storage.getDirectorProfileByUserId(idParam);
       if (profileByUserId) {
-        return res.status(404).json({ 
-          message: "Director profile not found with the provided ID. You may be using a user ID instead of a profile ID.",
-          hint: `Try using profile ID: ${profileByUserId.id} instead of user ID: ${directorId}`,
-          correctProfileId: profileByUserId.id
-        });
+        director = profileByUserId;
+        idType = "user_id";
+        console.log(`Found director profile (ID=${profileByUserId.id}) for user ID=${idParam}`);
       }
-      
+    }
+    
+    // Handle case where no profile is found
+    if (!director) {
+      console.log("No director profile found for ID:", idParam);
       return res.status(404).json({ message: "Director profile not found" });
     }
     
-    console.log("Found director profile:", { id: director.id, userId: director.userId });
+    console.log("Found director profile:", { id: director.id, userId: director.userId, idType });
     console.log("Current user:", { id: req.user?.id, role: req.user?.role });
     
     // Allow the user to accept if they are:
@@ -414,14 +409,15 @@ export async function acceptDirectorAgreement(req: Request, res: Response) {
     const acceptedByAdmin = isAdmin && !isProfileOwner;
     
     // Update the director profile to mark the agreement as accepted
-    console.log("Updating director profile with agreement acceptance");
-    const updatedDirector = await storage.updateDirectorProfile(directorId, {
+    // Always use the actual profile ID from the director object
+    console.log(`Updating agreement status for director profile ID=${director.id}`);
+    const updatedDirector = await storage.updateDirectorProfile(director.id, {
       agreementAccepted: true,
       agreementAcceptedDate: new Date(),
       agreementAcceptedByAdmin: acceptedByAdmin,
     });
     
-    console.log("Agreement successfully accepted for director:", directorId);
+    console.log(`Agreement successfully accepted for director profile ID=${director.id}`);
     return res.status(200).json({
       ...updatedDirector,
       message: acceptedByAdmin 
@@ -429,7 +425,8 @@ export async function acceptDirectorAgreement(req: Request, res: Response) {
         : "Agreement accepted successfully",
       _debug: {
         profileId: updatedDirector.id,
-        userId: updatedDirector.userId
+        userId: updatedDirector.userId,
+        idType
       }
     });
   } catch (error) {
@@ -449,63 +446,54 @@ export async function acceptDirectorAgreement(req: Request, res: Response) {
 export async function getDirectorAgreementStatus(req: Request, res: Response) {
   try {
     console.log("Getting agreement status with params:", req.params);
-    const directorId = parseInt(req.params.id);
+    const idParam = parseInt(req.params.id);
     
-    if (isNaN(directorId)) {
-      console.log("Invalid director ID:", req.params.id);
-      return res.status(400).json({ message: "Invalid director ID" });
+    if (isNaN(idParam)) {
+      console.log("Invalid ID parameter:", req.params.id);
+      return res.status(400).json({ message: "Invalid ID parameter" });
     }
     
-    // First try getting the director profile directly
-    console.log("Fetching director profile for ID:", directorId);
-    let director = await storage.getDirectorProfile(directorId);
+    // Try different strategies to find the correct director profile
+    let director = null;
+    let idType = "unknown";
     
-    // Also check if this is a user ID being passed (common confusion case)
-    const profileByUserId = await storage.getDirectorProfileByUserId(directorId);
-    if (profileByUserId) {
-      console.log("WARNING: Found a director profile where userId matches provided directorId:", {
-        providedId: directorId,
-        profileFoundByUserId: profileByUserId.id,
-        userId: profileByUserId.userId
-      });
-      
-      // If we found a profile by userID AND didn't find one by the direct profile ID, use the one by userID
-      if (!director) {
-        console.log("Using director profile found by userId instead");
-        director = profileByUserId;
-      }
-    }
-    
-    if (!director) {
-      console.log("Director profile not found for ID:", directorId);
-      
-      // If we had found one by userID (but now we don't?), provide that info
+    // Strategy 1: Treat as a profile ID (most common case)
+    director = await storage.getDirectorProfile(idParam);
+    if (director) {
+      idType = "profile_id";
+      console.log(`Found director profile with ID=${idParam}`);
+    } else {
+      // Strategy 2: Check if this might be a user ID
+      const profileByUserId = await storage.getDirectorProfileByUserId(idParam);
       if (profileByUserId) {
-        return res.status(404).json({ 
-          message: "Director profile not found with the provided ID. You may be using a user ID instead of a profile ID.",
-          hint: `Try using profile ID: ${profileByUserId.id} instead of user ID: ${directorId}`,
-          correctProfileId: profileByUserId.id
-        });
+        director = profileByUserId;
+        idType = "user_id";
+        console.log(`Found director profile (ID=${profileByUserId.id}) for user ID=${idParam}`);
       }
-      
+    }
+    
+    // Handle case where no profile is found
+    if (!director) {
+      console.log("No director profile found for ID:", idParam);
       return res.status(404).json({ message: "Director profile not found" });
     }
     
-    console.log("Found director profile:", { 
+    // Return the agreement status with helpful debug info
+    console.log("Returning agreement status for director profile:", { 
       profileId: director.id, 
       userId: director.userId,
       agreementAccepted: director.agreementAccepted,
-      agreementAcceptedDate: director.agreementAcceptedDate
+      idType
     });
     
-    // Return the agreement status
     return res.status(200).json({
       agreementAccepted: director.agreementAccepted,
       agreementAcceptedDate: director.agreementAcceptedDate,
       agreementAcceptedByAdmin: director.agreementAcceptedByAdmin || false,
       _debug: {
         profileId: director.id,
-        userId: director.userId
+        userId: director.userId,
+        idType
       }
     });
   } catch (error) {
