@@ -56,6 +56,13 @@ export function DirectorAgreementBanner({ directorId }: DirectorAgreementBannerP
   // Log any errors
   if (error) {
     console.error("Agreement status query error:", error);
+    
+    // If there's an authentication error, it's likely because the user isn't logged in
+    // or the session has expired. In this case, don't show the banner.
+    if (error instanceof Error && error.message.includes('401')) {
+      console.log("Authentication error, not showing banner");
+      return null;
+    }
   }
 
   // If loading, don't show anything
@@ -66,6 +73,12 @@ export function DirectorAgreementBanner({ directorId }: DirectorAgreementBannerP
   // If agreement is accepted, don't show the banner
   if (data && data.agreementAccepted === true) {
     console.log("Agreement accepted, not showing banner");
+    return null;
+  }
+  
+  // If there's no data (due to an error), don't show the banner
+  if (!data) {
+    console.log("No agreement data available, not showing banner");
     return null;
   }
 
