@@ -17,13 +17,15 @@ import {
   FileCheck,
   Plus,
   History,
+  User,
 } from "lucide-react";
+import { ROUTES } from "@/lib/constants";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth";
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
 import { useQuery } from "@tanstack/react-query";
-import { API_ROUTES, ROUTES } from "@/lib/constants";
+import { API_ROUTES } from "@/lib/constants";
 
 interface ClientLayoutProps {
   children: React.ReactNode;
@@ -119,7 +121,7 @@ export default function ClientLayout({ children, title }: ClientLayoutProps) {
       items: [
         {
           title: "Dashboard",
-          href: "/client/dashboard",
+          href: ROUTES.CLIENT_DASHBOARD,
           icon: <LayoutDashboard className="h-5 w-5" />,
         },
       ]
@@ -129,24 +131,24 @@ export default function ClientLayout({ children, title }: ClientLayoutProps) {
       items: [
         {
           title: "Active Projects",
-          href: "/projects/active",
+          href: ROUTES.CLIENT_PROJECTS, // Main projects page
           icon: <BriefcaseBusiness className="h-5 w-5" />,
           badge: ActiveProjectsBadge,
         },
         {
           title: "Needs Attention",
-          href: "/projects/attention",
+          href: "/projects/attention", // Will be implemented later
           icon: <FileCheck className="h-5 w-5" />,
           badge: NeedsAttentionBadge,
         },
         {
           title: "Project History",
-          href: "/projects/history",
+          href: "/projects/history", // Will be implemented later
           icon: <History className="h-5 w-5" />,
         },
         {
           title: "Create New Project",
-          href: "/projects/new",
+          href: "/projects/new", // Existing page
           icon: <Plus className="h-5 w-5" />,
         },
       ]
@@ -156,12 +158,12 @@ export default function ClientLayout({ children, title }: ClientLayoutProps) {
       items: [
         {
           title: "My Shortlisted",
-          href: "/directors/shortlisted",
+          href: "/directors/shortlisted", // Will be implemented later
           icon: <Star className="h-5 w-5" />,
         },
         {
-          title: "Recently Viewed",
-          href: "/directors/recent",
+          title: "All Directors",
+          href: ROUTES.DIRECTORS, // Use existing director discovery page
           icon: <Users className="h-5 w-5" />,
         },
       ]
@@ -171,13 +173,8 @@ export default function ClientLayout({ children, title }: ClientLayoutProps) {
       items: [
         {
           title: "Messages",
-          href: "/messages",
+          href: ROUTES.CLIENT_MESSAGES,
           icon: <MessageSquare className="h-5 w-5" />,
-        },
-        {
-          title: "Schedule",
-          href: "/schedule",
-          icon: <Calendar className="h-5 w-5" />,
         },
       ]
     },
@@ -185,8 +182,13 @@ export default function ClientLayout({ children, title }: ClientLayoutProps) {
       name: "Account",
       items: [
         {
+          title: "Profile",
+          href: ROUTES.CLIENT_PROFILE,
+          icon: <User className="h-5 w-5" />,
+        },
+        {
           title: "Settings",
-          href: "/settings",
+          href: "/settings", // Will be implemented later
           icon: <Settings className="h-5 w-5" />,
         },
       ]

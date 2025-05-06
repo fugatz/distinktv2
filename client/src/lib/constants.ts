@@ -23,6 +23,12 @@ export const ROUTES = {
   TEAM_DASHBOARD: '/team-dashboard',
   MESSAGES: '/messages',
   
+  // Client routes
+  CLIENT_DASHBOARD: '/client/dashboard',
+  CLIENT_PROFILE: '/client/profile',
+  CLIENT_PROJECTS: '/client/projects',
+  CLIENT_MESSAGES: '/client/messages',
+  
   // Admin routes
   ADMIN: '/admin',
   ADMIN_USERS: '/admin/users',
