@@ -3,6 +3,7 @@ import { storage } from "../storage";
 import { insertProjectSchema, insertShortlistSchema, projectStatuses } from "@shared/schema";
 import { z, ZodError } from "zod";
 import { fromZodError } from "zod-validation-error";
+import { getTopMatchesForProject } from "./ai-matching";
 
 // Get projects for current user
 export async function getProjects(req: Request, res: Response) {
@@ -360,16 +361,8 @@ export async function startAvailabilityCheck(req: Request, res: Response) {
       status: "availability_check"
     });
     
-    // Get top matches for this project
-    const { aiMatchingController } = require('./ai-matching');
-    const topMatches = await aiMatchingController.findTopMatches({
-      user: req.user,
-      params: { projectId },
-      query: { limit: 10 }
-    }, { 
-      status: () => {},
-      json: (data) => data
-    });
+    // Get top matching directors using our direct helper function
+    const topMatches = await getTopMatchesForProject(projectId, 10);
     
     // For each matched director, create a director availability record and send a message
     const directorAvailabilityPromises = [];

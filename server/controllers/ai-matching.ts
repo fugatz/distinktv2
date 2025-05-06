@@ -12,8 +12,7 @@ import {
 import { 
   calculateEnhancedTagMatchScore,
   calculateTagMatchScore,
-  getDetailedAIMatchAnalysis,
-  findBestDirectorMatches 
+  getDetailedAIMatchAnalysis
 } from "../services/ai-matching";
 import { DirectorMatchResult } from "../services/openai";
 import { directorProfiles, shortlists, projects, projectMetrics } from "@shared/schema";
@@ -197,6 +196,98 @@ export async function getMatchAnalysis(req: Request, res: Response) {
 /**
  * Find top matching directors for a project
  */
+// Helper function to get top matches directly without going through Express Request/Response
+export async function getTopMatchesForProject(projectId: number, limit: number = 10): Promise<any[]> {
+  try {
+    // Check if project exists
+    const [project] = await db
+      .select()
+      .from(projects)
+      .where(eq(projects.id, projectId));
+
+    if (!project) {
+      throw new Error("Project not found");
+    }
+    
+    // Use the same matching logic as the findTopMatches handler
+    const topMatches = await generateAIMatches(
+      projectId,
+      {
+        limit: limit,
+        useAI: true
+      }
+    );
+    
+    // Get director details for each match
+    const matchesWithDetails = await Promise.all(
+      topMatches.map(async (match) => {
+        try {
+          const [director] = await db
+            .select()
+            .from(directorProfiles)
+            .where(eq(directorProfiles.id, match.directorId));
+  
+          if (!director) {
+            console.warn(`Director with ID ${match.directorId} not found`);
+            return {
+              ...match,
+              name: "Unknown Director",
+              profileImageUrl: null
+            };
+          }
+  
+          // Get user info
+          const userData = await storage.getUser(director.userId);
+  
+          if (!userData) {
+            console.warn(`User with ID ${director.userId} not found`);
+            return {
+              ...match,
+              name: `Director #${director.id}`,
+              profileImageUrl: null
+            };
+          }
+  
+          // Get director tags
+          const directorTags = await storage.getDirectorTags(director.id);
+  
+          // Map directly to the structure expected by the frontend
+          return {
+            id: director.id,
+            name: userData.name,
+            profileImageUrl: userData.profileImageUrl,
+            matchScore: match.matchScore,
+            matchReasons: match.matchReasons || [],
+            matchStrengths: match.matchStrengths || [],
+            matchWeaknesses: match.matchWeaknesses || [],
+            matchAreas: match.matchAreas || { creative: 0, technical: 0, practical: 0, personal: 0 },
+            creativeProfile: match.creativeProfile || null,
+            tags: directorTags || [],
+            directorId: director.id
+          };
+        } catch (error) {
+          console.error("Error processing director match:", error);
+          return {
+            id: match.directorId,
+            name: "Unknown Director",
+            profileImageUrl: null,
+            matchScore: match.matchScore,
+            matchReasons: match.matchReasons || [],
+            tags: [],
+            directorId: match.directorId
+          };
+        }
+      })
+    );
+
+    // Filter out any null results and ensure we have valid data
+    return matchesWithDetails.filter(Boolean);
+  } catch (error) {
+    console.error("Error in getTopMatchesForProject:", error);
+    throw error;
+  }
+}
+
 export async function findTopMatches(req: Request, res: Response) {
   try {
     const { projectId } = req.params;
