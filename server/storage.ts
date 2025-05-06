@@ -2470,6 +2470,89 @@ export class DBStorage implements IStorage {
       .delete(projectDocuments)
       .where(eq(projectDocuments.id, id));
   }
+  
+  // Admin user method
+  async getAdminUser(): Promise<User | undefined> {
+    try {
+      const [adminUser] = await db
+        .select()
+        .from(users)
+        .where(eq(users.role, "admin"))
+        .limit(1);
+      
+      return adminUser;
+    } catch (error) {
+      console.error("Error getting admin user:", error);
+      return undefined;
+    }
+  }
+  
+  // Director Availability methods
+  async createDirectorAvailability(data: InsertDirectorAvailability): Promise<DirectorAvailability> {
+    try {
+      const [availability] = await db
+        .insert(directorAvailability)
+        .values(data)
+        .returning();
+      
+      return availability;
+    } catch (error) {
+      console.error("Error creating director availability:", error);
+      throw error;
+    }
+  }
+
+  async getDirectorAvailability(projectId: number, directorId: number): Promise<DirectorAvailability | undefined> {
+    try {
+      const [availability] = await db
+        .select()
+        .from(directorAvailability)
+        .where(
+          and(
+            eq(directorAvailability.projectId, projectId),
+            eq(directorAvailability.directorId, directorId)
+          )
+        );
+      
+      return availability;
+    } catch (error) {
+      console.error("Error getting director availability:", error);
+      return undefined;
+    }
+  }
+
+  async updateDirectorAvailability(id: number, data: Partial<DirectorAvailability>): Promise<DirectorAvailability> {
+    try {
+      const [updatedAvailability] = await db
+        .update(directorAvailability)
+        .set(data)
+        .where(eq(directorAvailability.id, id))
+        .returning();
+      
+      if (!updatedAvailability) {
+        throw new Error(`Director availability with id ${id} not found`);
+      }
+      
+      return updatedAvailability;
+    } catch (error) {
+      console.error("Error updating director availability:", error);
+      throw error;
+    }
+  }
+
+  async getProjectAvailabilities(projectId: number): Promise<DirectorAvailability[]> {
+    try {
+      const availabilities = await db
+        .select()
+        .from(directorAvailability)
+        .where(eq(directorAvailability.projectId, projectId));
+      
+      return availabilities;
+    } catch (error) {
+      console.error("Error getting project availabilities:", error);
+      return [];
+    }
+  }
 }
 
 // Initialize with DB storage

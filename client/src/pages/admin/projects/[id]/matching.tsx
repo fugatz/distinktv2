@@ -438,14 +438,29 @@ export default function ProjectMatchingPage() {
           <div className="flex justify-between items-center">
             <h2 className="text-xl font-bold">Director Matching</h2>
             {matchingDirectors?.length > 0 && (
-              <Button 
-                variant="default" 
-                onClick={() => addAllMatchesToShortlistMutation.mutate()}
-                disabled={addAllMatchesToShortlistMutation.isPending}
-              >
-                <UserCheck className="h-4 w-4 mr-2" />
-                {addAllMatchesToShortlistMutation.isPending ? "Processing..." : "Accept All Matches"}
-              </Button>
+              <div className="flex space-x-2">
+                <Button 
+                  variant="default" 
+                  onClick={() => addAllMatchesToShortlistMutation.mutate()}
+                  disabled={addAllMatchesToShortlistMutation.isPending}
+                >
+                  <UserCheck className="h-4 w-4 mr-2" />
+                  {addAllMatchesToShortlistMutation.isPending ? "Processing..." : "Accept All Matches"}
+                </Button>
+                <Button 
+                  variant="default" 
+                  onClick={() => startAvailabilityCheckMutation.mutate()}
+                  className="bg-purple-600 hover:bg-purple-700 text-white"
+                  disabled={startAvailabilityCheckMutation.isPending || project.status !== "matching"}
+                >
+                  {startAvailabilityCheckMutation.isPending ? (
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  ) : (
+                    <Clock className="mr-2 h-4 w-4" />
+                  )}
+                  Start Availability Check
+                </Button>
+              </div>
             )}
           </div>
           
