@@ -60,9 +60,9 @@ export function DirectorAgreementDialog({
     queryKey: ['/api/directors', directorId, 'agreement-status'],
     queryFn: async () => {
       try {
-        const res = await apiRequest("GET", `/api/directors/${directorId}/agreement-status`);
-        const data = await res.json();
-        return data;
+        console.log("Fetching agreement status for director ID:", directorId);
+        // apiRequest already handles JSON parsing
+        return await apiRequest("GET", `/api/directors/${directorId}/agreement-status`);
       } catch (error) {
         console.error("Error fetching agreement status:", error);
         return { 
@@ -86,24 +86,8 @@ export function DirectorAgreementDialog({
       
       try {
         console.log("Sending agreement acceptance request for director ID:", directorId);
-        const res = await apiRequest("PATCH", `/api/directors/${directorId}/accept-agreement`);
-        
-        // Check if the request was successful
-        if (!res.ok) {
-          // Try to get error details from the response
-          let errorMessage = "Server returned an error";
-          try {
-            const errorData = await res.json();
-            errorMessage = errorData.message || errorMessage;
-          } catch (e) {
-            // If we can't parse the error JSON, use status text
-            errorMessage = res.statusText || errorMessage;
-          }
-          throw new Error(errorMessage);
-        }
-        
-        // Parse the successful response
-        return await res.json();
+        // The apiRequest function already handles JSON parsing and error handling
+        return await apiRequest("PATCH", `/api/directors/${directorId}/accept-agreement`);
       } catch (error) {
         console.error("Error in agreement acceptance request:", error);
         throw error; // Re-throw to be caught by onError
