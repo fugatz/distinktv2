@@ -53,7 +53,7 @@ export function ClientProjectCard({ project, onViewShortlist }: ClientProjectCar
       case "draft": return "secondary";
       case "pending_review": return "blue";
       case "matching": return "blue";
-      case "availability_check": return "indigo"; // Using indigo since purple is not available
+      case "availability_check": return "purple"; // Using purple for availability check
       case "shortlisting": return "amber";
       case "selection": return "indigo";
       case "completed": return "emerald";
@@ -225,11 +225,11 @@ export function ClientProjectCard({ project, onViewShortlist }: ClientProjectCar
             </p>
           </div>
         ) : project.status === "availability_check" ? (
-          <div className="mt-4 bg-indigo-50 p-3 rounded-md">
-            <h4 className="font-medium text-indigo-700 mb-2">
+          <div className="mt-4 bg-purple-50 p-3 rounded-md">
+            <h4 className="font-medium text-purple-700 mb-2">
               Checking Director Availability
             </h4>
-            <p className="text-xs text-indigo-600">
+            <p className="text-xs text-purple-600">
               We're contacting matched directors to confirm their availability and interest in your project.
               This typically takes 24-48 hours.
             </p>
