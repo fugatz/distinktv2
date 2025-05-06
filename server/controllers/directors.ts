@@ -356,18 +356,25 @@ export async function getDirectorProfileByUserId(req: Request, res: Response) {
 
 export async function acceptDirectorAgreement(req: Request, res: Response) {
   try {
+    console.log("Starting acceptDirectorAgreement with params:", req.params);
     const directorId = parseInt(req.params.id);
     
     if (isNaN(directorId)) {
+      console.log("Invalid director ID:", req.params.id);
       return res.status(400).json({ message: "Invalid director ID" });
     }
     
     // Get the director profile
+    console.log("Fetching director profile for ID:", directorId);
     const director = await storage.getDirectorProfile(directorId);
     
     if (!director) {
+      console.log("Director profile not found for ID:", directorId);
       return res.status(404).json({ message: "Director profile not found" });
     }
+    
+    console.log("Found director profile:", { id: director.id, userId: director.userId });
+    console.log("Current user:", { id: req.user?.id, role: req.user?.role });
     
     // Allow the user to accept if they are:
     // 1. The director themselves (owner of the profile)
@@ -375,7 +382,10 @@ export async function acceptDirectorAgreement(req: Request, res: Response) {
     const isProfileOwner = req.user?.id === director.userId;
     const isAdmin = req.user?.role === 'admin';
     
+    console.log("Authorization check:", { isProfileOwner, isAdmin });
+    
     if (!isProfileOwner && !isAdmin) {
+      console.log("Unauthorized access attempt");
       return res.status(403).json({ message: "Unauthorized" });
     }
     
@@ -383,12 +393,14 @@ export async function acceptDirectorAgreement(req: Request, res: Response) {
     const acceptedByAdmin = isAdmin && !isProfileOwner;
     
     // Update the director profile to mark the agreement as accepted
+    console.log("Updating director profile with agreement acceptance");
     const updatedDirector = await storage.updateDirectorProfile(directorId, {
       agreementAccepted: true,
       agreementAcceptedDate: new Date(),
       agreementAcceptedByAdmin: acceptedByAdmin,
     });
     
+    console.log("Agreement successfully accepted for director:", directorId);
     return res.status(200).json({
       ...updatedDirector,
       message: acceptedByAdmin 
@@ -397,6 +409,14 @@ export async function acceptDirectorAgreement(req: Request, res: Response) {
     });
   } catch (error) {
     console.error("Error accepting director agreement:", error);
+    // Log more detailed error information
+    if (error instanceof Error) {
+      console.error("Error details:", {
+        message: error.message,
+        stack: error.stack,
+        name: error.name
+      });
+    }
     return res.status(500).json({ message: "An error occurred while accepting the agreement" });
   }
 }

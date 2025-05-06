@@ -84,8 +84,30 @@ export function DirectorAgreementDialog({
         return { success: true };
       }
       
-      const res = await apiRequest("PATCH", `/api/directors/${directorId}/accept-agreement`);
-      return await res.json();
+      try {
+        console.log("Sending agreement acceptance request for director ID:", directorId);
+        const res = await apiRequest("PATCH", `/api/directors/${directorId}/accept-agreement`);
+        
+        // Check if the request was successful
+        if (!res.ok) {
+          // Try to get error details from the response
+          let errorMessage = "Server returned an error";
+          try {
+            const errorData = await res.json();
+            errorMessage = errorData.message || errorMessage;
+          } catch (e) {
+            // If we can't parse the error JSON, use status text
+            errorMessage = res.statusText || errorMessage;
+          }
+          throw new Error(errorMessage);
+        }
+        
+        // Parse the successful response
+        return await res.json();
+      } catch (error) {
+        console.error("Error in agreement acceptance request:", error);
+        throw error; // Re-throw to be caught by onError
+      }
     },
     onSuccess: (data) => {
       if (directorId && !isRegistrationFlow) {
@@ -111,7 +133,9 @@ export function DirectorAgreementDialog({
       console.error("Error accepting agreement:", error);
       toast({
         title: "Error",
-        description: "There was an error accepting the agreement. Please try again.",
+        description: error instanceof Error 
+          ? `Failed to accept agreement: ${error.message}` 
+          : "There was an error accepting the agreement. Please try again.",
         variant: "destructive",
       });
       setIsSubmitting(false);
