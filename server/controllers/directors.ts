@@ -456,12 +456,11 @@ export async function getDirectorAgreementStatus(req: Request, res: Response) {
       return res.status(400).json({ message: "Invalid director ID" });
     }
     
-    // Get the director profile
+    // First try getting the director profile directly
     console.log("Fetching director profile for ID:", directorId);
-    const director = await storage.getDirectorProfile(directorId);
+    let director = await storage.getDirectorProfile(directorId);
     
-    // DEBUGGING: Also check if there's a director profile with userId matching this ID
-    // This helps detect confusion between profile ID and user ID
+    // Also check if this is a user ID being passed (common confusion case)
     const profileByUserId = await storage.getDirectorProfileByUserId(directorId);
     if (profileByUserId) {
       console.log("WARNING: Found a director profile where userId matches provided directorId:", {
@@ -469,12 +468,18 @@ export async function getDirectorAgreementStatus(req: Request, res: Response) {
         profileFoundByUserId: profileByUserId.id,
         userId: profileByUserId.userId
       });
+      
+      // If we found a profile by userID AND didn't find one by the direct profile ID, use the one by userID
+      if (!director) {
+        console.log("Using director profile found by userId instead");
+        director = profileByUserId;
+      }
     }
     
     if (!director) {
       console.log("Director profile not found for ID:", directorId);
       
-      // If we found a profile by userId, provide helpful info in the error
+      // If we had found one by userID (but now we don't?), provide that info
       if (profileByUserId) {
         return res.status(404).json({ 
           message: "Director profile not found with the provided ID. You may be using a user ID instead of a profile ID.",
