@@ -5,6 +5,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { AlertTriangle } from "lucide-react";
 import { DirectorAgreementDialog } from "./director-agreement-dialog";
 import { apiRequest } from "@/lib/queryClient";
+import { API_ROUTES } from "@/lib/constants";
 
 interface DirectorAgreementBannerProps {
   directorId: number;
@@ -16,25 +17,22 @@ export function DirectorAgreementBanner({ directorId }: DirectorAgreementBannerP
   
   // Fetch the agreement status
   const { data, isLoading, refetch, error } = useQuery({
-    queryKey: ['/api/directors', directorId, 'agreement-status'],
+    queryKey: [API_ROUTES.DIRECTOR_AGREEMENT_STATUS(directorId)],
     queryFn: async () => {
       try {
         console.log("Fetching agreement status for director ID:", directorId);
-        const res = await apiRequest("GET", `/api/directors/${directorId}/agreement-status`);
+        const res = await apiRequest("GET", API_ROUTES.DIRECTOR_AGREEMENT_STATUS(directorId));
         const data = await res.json();
         console.log("Agreement status response:", data);
         return data;
       } catch (err) {
         console.error("Error fetching agreement status:", err);
-        // Return a default value to prevent UI errors
-        return { agreementAccepted: false, agreementAcceptedDate: null };
+        throw err; // Throw the error instead of swallowing it
       }
     },
     enabled: !!directorId,
-    retry: false, // Don't retry if the request fails
-    // Add staleTime: 0 to ensure it's always fresh
-    staleTime: 0,
-    // Add refetchOnWindowFocus to ensure it refreshes when the window regains focus
+    retry: 1, // Retry once
+    staleTime: 0, // Always refetch
     refetchOnWindowFocus: true,
   });
   
@@ -43,18 +41,31 @@ export function DirectorAgreementBanner({ directorId }: DirectorAgreementBannerP
     if (!showDialog) {
       // Force a refresh whenever the dialog is closed
       queryClient.invalidateQueries({
-        queryKey: ['/api/directors', directorId, 'agreement-status'],
+        queryKey: [API_ROUTES.DIRECTOR_AGREEMENT_STATUS(directorId)],
       });
     }
   }, [showDialog, directorId, queryClient]);
+  
+  // Also invalidate cache on component mount to ensure we have fresh data
+  useEffect(() => {
+    queryClient.invalidateQueries({
+      queryKey: [API_ROUTES.DIRECTOR_AGREEMENT_STATUS(directorId)],
+    });
+  }, [directorId, queryClient]);
   
   // Log any errors
   if (error) {
     console.error("Agreement status query error:", error);
   }
 
-  // If loading or the agreement is accepted, don't show the banner
-  if (isLoading || (data && data.agreementAccepted)) {
+  // If loading, don't show anything
+  if (isLoading) {
+    return null;
+  }
+  
+  // If agreement is accepted, don't show the banner
+  if (data && data.agreementAccepted === true) {
+    console.log("Agreement accepted, not showing banner");
     return null;
   }
 

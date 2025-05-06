@@ -62,6 +62,10 @@ export const API_ROUTES = {
     `${API_BASE_URL}/directors/${directorId}/photo/upload`,
   DIRECTOR_MUSIC_PREFERENCES: (directorId: string | number) => 
     `${API_BASE_URL}/directors/${directorId}/music-preferences`,
+  DIRECTOR_AGREEMENT_STATUS: (directorId: string | number) => 
+    `${API_BASE_URL}/directors/${directorId}/agreement-status`,
+  DIRECTOR_ACCEPT_AGREEMENT: (directorId: string | number) => 
+    `${API_BASE_URL}/directors/${directorId}/accept-agreement`,
   PROJECTS: `${API_BASE_URL}/projects`,
   PROJECT: (id: string | number) => `${API_BASE_URL}/projects/${id}`,
   PROJECT_EDIT: (id: string | number) => `/projects/${id}/edit`,
