@@ -65,6 +65,29 @@ export function DirectorAgreementDialog({
         return await apiRequest("GET", `/api/directors/${directorId}/agreement-status`);
       } catch (error) {
         console.error("Error fetching agreement status:", error);
+        
+        // Check if this is our special error case for ID confusion
+        if (error.response?.status === 404 && error.response?.data?.correctProfileId) {
+          console.log("Found correct profile ID:", error.response.data.correctProfileId);
+          const correctId = error.response.data.correctProfileId;
+          
+          // Update the query cache with the correct ID
+          queryClient.setQueryData(['/api/directors', directorId, 'agreement-status'], null);
+          
+          // If we have the correct profile ID, try again with that ID
+          const correctResponse = await apiRequest("GET", `/api/directors/${correctId}/agreement-status`);
+          
+          // Add helpful debug info
+          return {
+            ...correctResponse,
+            _debug: {
+              originalId: directorId,
+              correctedId: correctId,
+              message: "Using corrected profile ID instead of user ID"
+            }
+          };
+        }
+        
         return { 
           agreementAccepted: false, 
           agreementAcceptedDate: null,
@@ -87,9 +110,16 @@ export function DirectorAgreementDialog({
       try {
         console.log("Sending agreement acceptance request for director ID:", directorId);
         // The apiRequest function already handles JSON parsing and error handling
-        return await apiRequest("PATCH", `/api/directors/${directorId}/accept-agreement`);
+        const response = await apiRequest("PATCH", `/api/directors/${directorId}/accept-agreement`);
+        return response;
       } catch (error) {
         console.error("Error in agreement acceptance request:", error);
+        // Check if this is our special error case for ID confusion
+        if (error.response?.status === 404 && error.response?.data?.correctProfileId) {
+          console.log("Found correct profile ID:", error.response.data.correctProfileId);
+          // If we have the correct profile ID, try again with that ID
+          return await apiRequest("PATCH", `/api/directors/${error.response.data.correctProfileId}/accept-agreement`);
+        }
         throw error; // Re-throw to be caught by onError
       }
     },
@@ -265,6 +295,7 @@ export function DirectorAgreementDialog({
   if (agreementStatus?.agreementAccepted) {
     const acceptedDate = new Date(agreementStatus.agreementAcceptedDate).toLocaleDateString();
     const acceptedByAdmin = agreementStatus.agreementAcceptedByAdmin;
+    const wasIdCorrected = agreementStatus._debug?.correctedId !== undefined;
     
     return (
       <Dialog open={open} onOpenChange={onOpenChange}>
@@ -296,6 +327,16 @@ export function DirectorAgreementDialog({
                 <Info className="h-4 w-4" />
                 <span className="text-sm">
                   This agreement was accepted by an admin on behalf of the director.
+                </span>
+              </div>
+            )}
+            
+            {/* Show a message when we corrected an ID confusion */}
+            {wasIdCorrected && (
+              <div className="flex items-center gap-2 text-blue-600 bg-blue-50 p-2 rounded-md mt-2">
+                <Info className="h-4 w-4" />
+                <span className="text-sm">
+                  Note: The correct director profile ID was automatically used ({agreementStatus._debug.correctedId} instead of {agreementStatus._debug.originalId}).
                 </span>
               </div>
             )}

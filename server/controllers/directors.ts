@@ -368,8 +368,29 @@ export async function acceptDirectorAgreement(req: Request, res: Response) {
     console.log("Fetching director profile for ID:", directorId);
     const director = await storage.getDirectorProfile(directorId);
     
+    // DEBUGGING: Also check if there's a director profile with userId matching this ID
+    // This helps detect confusion between profile ID and user ID
+    const profileByUserId = await storage.getDirectorProfileByUserId(directorId);
+    if (profileByUserId) {
+      console.log("WARNING: Found a director profile where userId matches provided directorId:", {
+        providedId: directorId,
+        profileFoundByUserId: profileByUserId.id,
+        userId: profileByUserId.userId
+      });
+    }
+    
     if (!director) {
       console.log("Director profile not found for ID:", directorId);
+      
+      // If we found a profile by userId, provide helpful info in the error
+      if (profileByUserId) {
+        return res.status(404).json({ 
+          message: "Director profile not found with the provided ID. You may be using a user ID instead of a profile ID.",
+          hint: `Try using profile ID: ${profileByUserId.id} instead of user ID: ${directorId}`,
+          correctProfileId: profileByUserId.id
+        });
+      }
+      
       return res.status(404).json({ message: "Director profile not found" });
     }
     
@@ -405,7 +426,11 @@ export async function acceptDirectorAgreement(req: Request, res: Response) {
       ...updatedDirector,
       message: acceptedByAdmin 
         ? "Agreement accepted by admin on behalf of director" 
-        : "Agreement accepted successfully"
+        : "Agreement accepted successfully",
+      _debug: {
+        profileId: updatedDirector.id,
+        userId: updatedDirector.userId
+      }
     });
   } catch (error) {
     console.error("Error accepting director agreement:", error);
@@ -423,24 +448,60 @@ export async function acceptDirectorAgreement(req: Request, res: Response) {
 
 export async function getDirectorAgreementStatus(req: Request, res: Response) {
   try {
+    console.log("Getting agreement status with params:", req.params);
     const directorId = parseInt(req.params.id);
     
     if (isNaN(directorId)) {
+      console.log("Invalid director ID:", req.params.id);
       return res.status(400).json({ message: "Invalid director ID" });
     }
     
     // Get the director profile
+    console.log("Fetching director profile for ID:", directorId);
     const director = await storage.getDirectorProfile(directorId);
     
+    // DEBUGGING: Also check if there's a director profile with userId matching this ID
+    // This helps detect confusion between profile ID and user ID
+    const profileByUserId = await storage.getDirectorProfileByUserId(directorId);
+    if (profileByUserId) {
+      console.log("WARNING: Found a director profile where userId matches provided directorId:", {
+        providedId: directorId,
+        profileFoundByUserId: profileByUserId.id,
+        userId: profileByUserId.userId
+      });
+    }
+    
     if (!director) {
+      console.log("Director profile not found for ID:", directorId);
+      
+      // If we found a profile by userId, provide helpful info in the error
+      if (profileByUserId) {
+        return res.status(404).json({ 
+          message: "Director profile not found with the provided ID. You may be using a user ID instead of a profile ID.",
+          hint: `Try using profile ID: ${profileByUserId.id} instead of user ID: ${directorId}`,
+          correctProfileId: profileByUserId.id
+        });
+      }
+      
       return res.status(404).json({ message: "Director profile not found" });
     }
+    
+    console.log("Found director profile:", { 
+      profileId: director.id, 
+      userId: director.userId,
+      agreementAccepted: director.agreementAccepted,
+      agreementAcceptedDate: director.agreementAcceptedDate
+    });
     
     // Return the agreement status
     return res.status(200).json({
       agreementAccepted: director.agreementAccepted,
       agreementAcceptedDate: director.agreementAcceptedDate,
       agreementAcceptedByAdmin: director.agreementAcceptedByAdmin || false,
+      _debug: {
+        profileId: director.id,
+        userId: director.userId
+      }
     });
   } catch (error) {
     console.error("Error getting director agreement status:", error);
