@@ -7,6 +7,7 @@ import {
 import { User, InsertUser } from "@shared/schema";
 import { getQueryFn, queryClient } from "./queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { API_ROUTES } from "@/lib/constants";
 
 type AuthContextType = {
   user: User | null;
@@ -39,7 +40,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     isLoading: isUserLoading,
     refetch: refetchUser
   } = useQuery<User | null, Error>({
-    queryKey: ["/api/auth/me"],
+    queryKey: [API_ROUTES.CURRENT_USER],
     queryFn: getQueryFn({ on401: "returnNull" }),
     retry: false,
   });
@@ -54,7 +55,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // Login mutation
   const loginMutation = useMutation<User, Error, LoginData>({
     mutationFn: async (credentials) => {
-      const response = await fetch("/api/auth/login", {
+      const response = await fetch(API_ROUTES.LOGIN, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -71,7 +72,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return response.json();
     },
     onSuccess: (user) => {
-      queryClient.setQueryData(["/api/auth/me"], user);
+      queryClient.setQueryData([API_ROUTES.CURRENT_USER], user);
       toast({
         title: "Login successful",
         description: `Welcome back, ${user.name}!`,
@@ -90,7 +91,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // Registration mutation
   const registerMutation = useMutation<User, Error, InsertUser>({
     mutationFn: async (userData) => {
-      const response = await fetch("/api/auth/register", {
+      const response = await fetch(API_ROUTES.REGISTER, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -107,7 +108,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return response.json();
     },
     onSuccess: (user) => {
-      queryClient.setQueryData(["/api/auth/me"], user);
+      queryClient.setQueryData([API_ROUTES.CURRENT_USER], user);
       toast({
         title: "Registration successful",
         description: `Welcome to Distinkt.co, ${user.name}!`,
@@ -126,7 +127,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // Logout mutation
   const logoutMutation = useMutation<void, Error, void>({
     mutationFn: async () => {
-      const response = await fetch("/api/auth/logout", {
+      const response = await fetch(API_ROUTES.LOGOUT, {
         method: "POST",
         credentials: "include",
       });
@@ -137,7 +138,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     },
     onSuccess: () => {
-      queryClient.setQueryData(["/api/auth/me"], null);
+      queryClient.setQueryData([API_ROUTES.CURRENT_USER], null);
       toast({
         title: "Logged out successfully",
         description: "You have been logged out of your account.",
