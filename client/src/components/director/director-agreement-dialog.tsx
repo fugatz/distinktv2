@@ -16,6 +16,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2, Printer, FileText, Check, Info } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 import { Badge } from "@/components/ui/badge";
+import { API_ROUTES } from "@/lib/constants";
 
 export interface DirectorAgreementDialogProps {
   open: boolean;
@@ -125,8 +126,21 @@ export function DirectorAgreementDialog({
     },
     onSuccess: (data) => {
       if (directorId && !isRegistrationFlow) {
-        // Only invalidate queries if this is not the registration flow
-        queryClient.invalidateQueries({ queryKey: ['/api/directors', directorId, 'agreement-status'] });
+        // Invalidate ALL queries related to director agreement status
+        // This ensures all components showing the banner will be updated
+        queryClient.invalidateQueries({ 
+          queryKey: ['/api/directors'] 
+        });
+        
+        // Force refresh the specific director's agreement status
+        queryClient.invalidateQueries({ 
+          queryKey: ['/api/directors', directorId, 'agreement-status']
+        });
+        
+        // Also invalidate any director profile queries
+        queryClient.invalidateQueries({ 
+          queryKey: [API_ROUTES.DIRECTOR(directorId)]
+        });
       }
       
       toast({
@@ -142,6 +156,15 @@ export function DirectorAgreementDialog({
       
       setIsSubmitting(false);
       onOpenChange(false);
+      
+      // Force refresh the banner components with a short delay
+      setTimeout(() => {
+        if (directorId) {
+          queryClient.invalidateQueries({ 
+            queryKey: ['/api/directors', directorId, 'agreement-status']
+          });
+        }
+      }, 500);
     },
     onError: (error) => {
       console.error("Error accepting agreement:", error);

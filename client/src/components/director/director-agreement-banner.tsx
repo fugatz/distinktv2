@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useState, useEffect } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { AlertTriangle } from "lucide-react";
@@ -12,6 +12,7 @@ interface DirectorAgreementBannerProps {
 
 export function DirectorAgreementBanner({ directorId }: DirectorAgreementBannerProps) {
   const [showDialog, setShowDialog] = useState(false);
+  const queryClient = useQueryClient();
   
   // Fetch the agreement status
   const { data, isLoading, refetch, error } = useQuery({
@@ -31,7 +32,21 @@ export function DirectorAgreementBanner({ directorId }: DirectorAgreementBannerP
     },
     enabled: !!directorId,
     retry: false, // Don't retry if the request fails
+    // Add staleTime: 0 to ensure it's always fresh
+    staleTime: 0,
+    // Add refetchOnWindowFocus to ensure it refreshes when the window regains focus
+    refetchOnWindowFocus: true,
   });
+  
+  // Use an effect to ensure agreement status is up-to-date whenever dialog is closed
+  useEffect(() => {
+    if (!showDialog) {
+      // Force a refresh whenever the dialog is closed
+      queryClient.invalidateQueries({
+        queryKey: ['/api/directors', directorId, 'agreement-status'],
+      });
+    }
+  }, [showDialog, directorId, queryClient]);
   
   // Log any errors
   if (error) {
