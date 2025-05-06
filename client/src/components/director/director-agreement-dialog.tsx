@@ -58,12 +58,12 @@ export function DirectorAgreementDialog({
     data: agreementStatus,
     isLoading: isStatusLoading 
   } = useQuery({
-    queryKey: ['/api/directors', directorId, 'agreement-status'],
+    queryKey: [API_ROUTES.DIRECTOR_AGREEMENT_STATUS(directorId)],
     queryFn: async () => {
       try {
         console.log("Fetching agreement status for director ID:", directorId);
         // apiRequest already handles JSON parsing
-        return await apiRequest("GET", `/api/directors/${directorId}/agreement-status`);
+        return await apiRequest("GET", API_ROUTES.DIRECTOR_AGREEMENT_STATUS(directorId));
       } catch (error) {
         console.error("Error fetching agreement status:", error);
         
@@ -73,10 +73,10 @@ export function DirectorAgreementDialog({
           const correctId = error.response.data.correctProfileId;
           
           // Update the query cache with the correct ID
-          queryClient.setQueryData(['/api/directors', directorId, 'agreement-status'], null);
+          queryClient.setQueryData([API_ROUTES.DIRECTOR_AGREEMENT_STATUS(directorId)], null);
           
           // If we have the correct profile ID, try again with that ID
-          const correctResponse = await apiRequest("GET", `/api/directors/${correctId}/agreement-status`);
+          const correctResponse = await apiRequest("GET", API_ROUTES.DIRECTOR_AGREEMENT_STATUS(correctId));
           
           // Add helpful debug info
           return {
@@ -111,7 +111,7 @@ export function DirectorAgreementDialog({
       try {
         console.log("Sending agreement acceptance request for director ID:", directorId);
         // The apiRequest function already handles JSON parsing and error handling
-        const response = await apiRequest("PATCH", `/api/directors/${directorId}/accept-agreement`);
+        const response = await apiRequest("PATCH", API_ROUTES.DIRECTOR_ACCEPT_AGREEMENT(directorId));
         return response;
       } catch (error) {
         console.error("Error in agreement acceptance request:", error);
@@ -119,7 +119,7 @@ export function DirectorAgreementDialog({
         if (error.response?.status === 404 && error.response?.data?.correctProfileId) {
           console.log("Found correct profile ID:", error.response.data.correctProfileId);
           // If we have the correct profile ID, try again with that ID
-          return await apiRequest("PATCH", `/api/directors/${error.response.data.correctProfileId}/accept-agreement`);
+          return await apiRequest("PATCH", API_ROUTES.DIRECTOR_ACCEPT_AGREEMENT(error.response.data.correctProfileId));
         }
         throw error; // Re-throw to be caught by onError
       }
@@ -129,12 +129,12 @@ export function DirectorAgreementDialog({
         // Invalidate ALL queries related to director agreement status
         // This ensures all components showing the banner will be updated
         queryClient.invalidateQueries({ 
-          queryKey: ['/api/directors'] 
+          queryKey: [API_ROUTES.DIRECTORS] 
         });
         
         // Force refresh the specific director's agreement status
         queryClient.invalidateQueries({ 
-          queryKey: ['/api/directors', directorId, 'agreement-status']
+          queryKey: [API_ROUTES.DIRECTOR_AGREEMENT_STATUS(directorId)]
         });
         
         // Also invalidate any director profile queries
@@ -161,7 +161,7 @@ export function DirectorAgreementDialog({
       setTimeout(() => {
         if (directorId) {
           queryClient.invalidateQueries({ 
-            queryKey: ['/api/directors', directorId, 'agreement-status']
+            queryKey: [API_ROUTES.DIRECTOR_AGREEMENT_STATUS(directorId)]
           });
         }
       }, 500);
