@@ -115,8 +115,8 @@ const ClientProfileCreate: React.FC = () => {
 
   const onSubmit = (values: ClientProfileFormValues) => {
     // Sanitize empty strings for optional fields
-    const sanitizedData = {
-      ...values,
+    const sanitizedData: ClientProfileMutationData = {
+      companyName: values.companyName,
       // Convert empty website string to null for the server
       website: values.website?.trim() ? values.website : null,
       // Make sure industry and companySize are properly handled
@@ -203,10 +203,19 @@ const ClientProfileCreate: React.FC = () => {
                     <FormItem>
                       <FormLabel>Company Website</FormLabel>
                       <FormControl>
-                        <Input placeholder="https://yourcompany.com" {...field} />
+                        <Input 
+                          type="url"
+                          placeholder="https://yourcompany.com" 
+                          {...field} 
+                          onChange={(e) => {
+                            // Allow empty values for optional URL field
+                            const value = e.target.value;
+                            field.onChange(value);
+                          }}
+                        />
                       </FormControl>
                       <FormDescription>
-                        Enter your company website URL.
+                        Enter your company website URL or leave blank.
                       </FormDescription>
                       <FormMessage />
                     </FormItem>

@@ -139,15 +139,26 @@ export async function updateClientProfile(req: Request, res: Response) {
     // Validate input data
     const updateSchema = z.object({
       companyName: z.string().min(2).optional(),
-      industry: z.string().optional(),
-      website: z.string().url().optional().or(z.literal('')),
-      companySize: z.string().optional(),
+      industry: z.string().optional().nullable(),
+      website: z.string().url().optional().nullable().or(z.literal('')),
+      companySize: z.string().optional().nullable(),
     });
     
     const validatedData = updateSchema.parse(req.body);
     
+    // Sanitize the validated data for optional fields
+    const sanitizedData = {
+      ...validatedData,
+      // Make sure optional string fields are explicitly null when empty
+      website: validatedData.website?.trim ? (validatedData.website.trim() || null) : null,
+      industry: validatedData.industry?.trim ? (validatedData.industry.trim() || null) : null,
+      companySize: validatedData.companySize?.trim ? (validatedData.companySize.trim() || null) : null,
+    };
+    
+    console.log("Sanitized update data:", sanitizedData);
+    
     // Update profile
-    const updatedProfile = await storage.updateClientProfile(clientProfile.id, validatedData);
+    const updatedProfile = await storage.updateClientProfile(clientProfile.id, sanitizedData);
     
     return res.status(200).json(updatedProfile);
   } catch (error) {
