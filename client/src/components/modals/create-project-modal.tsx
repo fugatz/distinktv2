@@ -90,10 +90,13 @@ export function CreateProjectModal({ isOpen, onClose, onSuccess }: CreateProject
           variant: "destructive",
         });
         
+        // Properly close the modal first
+        onClose();
+        
         // Redirect to client profile creation page after a brief delay
         setTimeout(() => {
-          window.location.href = ROUTES.CLIENT_PROFILE_CREATE;
-        }, 2000);
+          window.location.href = '/client-profile-create';
+        }, 1500);
       } else {
         toast({
           title: "Error creating project",

@@ -86,7 +86,7 @@ const ProjectsPage: React.FC = () => {
                 <p className="text-muted-foreground">You need to create a client profile before you can view and create projects.</p>
                 <Button 
                   className="mt-2"
-                  onClick={() => setLocation('/client-profile/create')}
+                  onClick={() => setLocation('/client-profile-create')}
                 >
                   Create Client Profile
                 </Button>
