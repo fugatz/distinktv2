@@ -404,8 +404,7 @@ export default function FaqPage() {
             If you have additional questions not covered here, please contact us at{" "}
             <a href="mailto:info@distinkt.co" className="text-[#6A8D8D] hover:underline">
               info@distinkt.co
-            </a>{" "}
-            or <span className="whitespace-nowrap">(310) 555-1234</span>.
+            </a>.
           </p>
         </div>
       </div>
