@@ -57,12 +57,19 @@ const ClientProfileCreate: React.FC = () => {
         
         // Check if response is ok, if not, throw a detailed error
         if (!response.ok) {
-          const errorData = await response.json();
-          console.error('Server returned error:', errorData);
-          throw new Error(errorData.message || `Server error: ${response.status}`);
+          try {
+            const errorData = await response.json();
+            console.error('Server returned error:', errorData);
+            throw new Error(errorData.message || `Server error: ${response.status}`);
+          } catch (parseError) {
+            // If we can't parse the error as JSON, throw a generic error
+            throw new Error(`Server error: ${response.status}`);
+          }
         }
         
-        return await response.json();
+        // Parse response body as JSON
+        const responseData = await response.json();
+        return responseData;
       } catch (err) {
         console.error('Error in client profile mutation:', err);
         throw err;
@@ -80,29 +87,36 @@ const ClientProfileCreate: React.FC = () => {
     onError: (error: any) => {
       console.error('Error creating client profile:', error);
       
-      // Check if the error has a response with a detailed error message
+      // Default error message
       let errorMessage = 'Failed to create client profile. Please try again.';
       
-      if (error.response) {
-        try {
-          const responseData = error.response.data;
-          if (responseData.message) {
-            errorMessage = responseData.message;
-            
-            // If there's a more specific error, add it
-            if (responseData.error) {
-              if (typeof responseData.error === 'string') {
-                errorMessage += ` - ${responseData.error}`;
-              } else if (responseData.error.message) {
-                errorMessage += ` - ${responseData.error.message}`;
+      // Extract error message if available
+      if (typeof error === 'string') {
+        errorMessage = error;
+      } else if (error instanceof Error) {
+        errorMessage = error.message;
+      } else if (error && typeof error === 'object') {
+        if (error.message) {
+          errorMessage = error.message;
+        } else if (error.response && error.response.data) {
+          try {
+            const responseData = error.response.data;
+            if (responseData.message) {
+              errorMessage = responseData.message;
+              
+              // If there's a more specific error, add it
+              if (responseData.error) {
+                if (typeof responseData.error === 'string') {
+                  errorMessage += ` - ${responseData.error}`;
+                } else if (responseData.error.message) {
+                  errorMessage += ` - ${responseData.error.message}`;
+                }
               }
             }
+          } catch (parseError) {
+            console.error('Error parsing error response:', parseError);
           }
-        } catch (parseError) {
-          console.error('Error parsing error response:', parseError);
         }
-      } else if (error.message) {
-        errorMessage = error.message;
       }
       
       toast({
