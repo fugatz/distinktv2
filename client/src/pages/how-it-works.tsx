@@ -594,7 +594,7 @@ export default function HowItWorks() {
                         Platform Fee Structure
                       </p>
                       <p className="mt-2 text-lg text-gray-500">
-                        Our platform operates on a simple, transparent fee structure: we charge a 10% commission on the director's fee when a project is successfully completed. There are no upfront costs, monthly fees, or charges for being presented to clients or submitting treatments.
+                        Our platform operates on a simple, transparent fee structure: we charge a 10% commission on the director's fee when a project is successfully awarded. There are no upfront costs, monthly fees, or charges for being presented to clients or submitting treatments.
                       </p>
                       <div className="mt-4">
                         <ul className="space-y-3">
