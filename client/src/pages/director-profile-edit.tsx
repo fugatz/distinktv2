@@ -45,6 +45,16 @@ const directProfileSchema = z.object({
   // Spotify fields
   spotifyUsername: z.string().optional().or(z.literal("")),
   allowPlaylistAnalysis: z.boolean().optional(),
+  // Reel metadata fields
+  reelVisualStyle: z.string().optional(),
+  reelTheme: z.string().optional(),
+  reelMood: z.string().optional(),
+  reelPacing: z.string().optional(),
+  reelColorPalette: z.string().optional(),
+  reelLighting: z.string().optional(),
+  reelCamerawork: z.string().optional(),
+  reelNarrativeElements: z.string().optional(),
+  reelSoundDesign: z.string().optional(),
 });
 
 type DirectorProfileFormValues = z.infer<typeof directProfileSchema>;
@@ -102,6 +112,16 @@ type DirectorProfileType = {
   // Spotify-related fields
   spotifyUsername?: string;
   allowPlaylistAnalysis?: boolean;
+  // Reel metadata fields
+  reelVisualStyle?: string;
+  reelTheme?: string;
+  reelMood?: string;
+  reelPacing?: string;
+  reelColorPalette?: string;
+  reelLighting?: string;
+  reelCamerawork?: string;
+  reelNarrativeElements?: string;
+  reelSoundDesign?: string;
 };
 
 export default function DirectorProfileEdit() {
@@ -211,6 +231,16 @@ export default function DirectorProfileEdit() {
       // Spotify fields
       spotifyUsername: "",
       allowPlaylistAnalysis: false,
+      // Reel metadata fields
+      reelVisualStyle: "",
+      reelTheme: "",
+      reelMood: "",
+      reelPacing: "",
+      reelColorPalette: "",
+      reelLighting: "",
+      reelCamerawork: "",
+      reelNarrativeElements: "",
+      reelSoundDesign: "",
     },
   });
 
@@ -342,6 +372,16 @@ export default function DirectorProfileEdit() {
         // Spotify fields
         spotifyUsername: typedDirectorProfile.spotifyUsername || "",
         allowPlaylistAnalysis: typedDirectorProfile.allowPlaylistAnalysis || false,
+        // Reel metadata fields
+        reelVisualStyle: typedDirectorProfile.reelVisualStyle || "",
+        reelTheme: typedDirectorProfile.reelTheme || "",
+        reelMood: typedDirectorProfile.reelMood || "",
+        reelPacing: typedDirectorProfile.reelPacing || "",
+        reelColorPalette: typedDirectorProfile.reelColorPalette || "",
+        reelLighting: typedDirectorProfile.reelLighting || "",
+        reelCamerawork: typedDirectorProfile.reelCamerawork || "",
+        reelNarrativeElements: typedDirectorProfile.reelNarrativeElements || "",
+        reelSoundDesign: typedDirectorProfile.reelSoundDesign || "",
       });
       
       // Load reel thumbnail if available
@@ -1383,6 +1423,204 @@ export default function DirectorProfileEdit() {
                           allow="autoplay; fullscreen" 
                           allowFullScreen
                         ></iframe>
+                      </div>
+                    </div>
+                  )}
+                  
+                  {/* Reel Metadata Section */}
+                  {form.watch("reelUrl") && (
+                    <div className="mt-8 space-y-6 border-t pt-6">
+                      <h3 className="text-base font-medium">Reel Metadata</h3>
+                      <p className="text-sm text-muted-foreground">
+                        Add descriptive information about your reel to help clients understand your style and approach.
+                      </p>
+                      
+                      <div className="grid gap-4">
+                        {/* Visual Style */}
+                        <FormField
+                          control={form.control}
+                          name="reelVisualStyle"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Visual Style</FormLabel>
+                              <Select 
+                                onValueChange={field.onChange} 
+                                defaultValue={field.value}
+                                value={field.value || ""}
+                              >
+                                <FormControl>
+                                  <SelectTrigger>
+                                    <SelectValue placeholder="Select a visual style" />
+                                  </SelectTrigger>
+                                </FormControl>
+                                <SelectContent>
+                                  <SelectItem value="Cinematic/filmic">Cinematic/filmic</SelectItem>
+                                  <SelectItem value="Documentary/observational">Documentary/observational</SelectItem>
+                                  <SelectItem value="Highly stylized/design-focused">Highly stylized/design-focused</SelectItem>
+                                  <SelectItem value="Naturalistic/authentic">Naturalistic/authentic</SelectItem>
+                                  <SelectItem value="Experimental/avant-garde">Experimental/avant-garde</SelectItem>
+                                  <SelectItem value="Comedy/humorous">Comedy/humorous</SelectItem>
+                                  <SelectItem value="Emotionally driven">Emotionally driven</SelectItem>
+                                  <SelectItem value="Narrative-focused">Narrative-focused</SelectItem>
+                                  <SelectItem value="VFX/technically innovative">VFX/technically innovative</SelectItem>
+                                  <SelectItem value="Minimalist/simple">Minimalist/simple</SelectItem>
+                                </SelectContent>
+                              </Select>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      
+                        {/* Theme */}
+                        <FormField
+                          control={form.control}
+                          name="reelTheme"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Theme</FormLabel>
+                              <FormControl>
+                                <Input
+                                  placeholder="e.g. Coming of age, Achievement, Innovation"
+                                  {...field}
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      
+                        {/* Mood */}
+                        <FormField
+                          control={form.control}
+                          name="reelMood"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Mood</FormLabel>
+                              <FormControl>
+                                <Input
+                                  placeholder="e.g. Uplifting, Melancholic, Tense"
+                                  {...field}
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      
+                        {/* Grid for second row of metadata fields */}
+                        <div className="grid grid-cols-2 gap-4">
+                          {/* Pacing */}
+                          <FormField
+                            control={form.control}
+                            name="reelPacing"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>Pacing</FormLabel>
+                                <FormControl>
+                                  <Input
+                                    placeholder="e.g. Fast, Rhythmic, Deliberate"
+                                    {...field}
+                                  />
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                      
+                          {/* Color Palette */}
+                          <FormField
+                            control={form.control}
+                            name="reelColorPalette"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>Color Palette</FormLabel>
+                                <FormControl>
+                                  <Input
+                                    placeholder="e.g. Warm, Monochromatic, Vibrant"
+                                    {...field}
+                                  />
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                        </div>
+                      
+                        {/* Grid for third row of metadata fields */}
+                        <div className="grid grid-cols-2 gap-4">
+                          {/* Lighting */}
+                          <FormField
+                            control={form.control}
+                            name="reelLighting"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>Lighting</FormLabel>
+                                <FormControl>
+                                  <Input
+                                    placeholder="e.g. Natural, Dramatic, High-key"
+                                    {...field}
+                                  />
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                      
+                          {/* Camerawork */}
+                          <FormField
+                            control={form.control}
+                            name="reelCamerawork"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>Camerawork</FormLabel>
+                                <FormControl>
+                                  <Input
+                                    placeholder="e.g. Handheld, Steady, Tracking"
+                                    {...field}
+                                  />
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                        </div>
+                      
+                        {/* Narrative Elements */}
+                        <FormField
+                          control={form.control}
+                          name="reelNarrativeElements"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Narrative Elements</FormLabel>
+                              <FormControl>
+                                <Textarea
+                                  placeholder="Describe storytelling techniques used (e.g. non-linear, metaphorical, documentary)"
+                                  rows={3}
+                                  {...field}
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      
+                        {/* Sound Design */}
+                        <FormField
+                          control={form.control}
+                          name="reelSoundDesign"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Sound Design</FormLabel>
+                              <FormControl>
+                                <Input
+                                  placeholder="e.g. Atmospheric, Minimal, Music-driven"
+                                  {...field}
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
                       </div>
                     </div>
                   )}
