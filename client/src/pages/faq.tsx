@@ -308,6 +308,106 @@ export default function FaqPage() {
             </AccordionItem>
           </Accordion>
         </div>
+
+        {/* International Projects */}
+        <div className="mb-10">
+          <h2 className="text-2xl font-semibold mb-4 text-[#6A8D8D]">International Projects</h2>
+          <Accordion type="single" collapsible className="w-full">
+            <AccordionItem value="int-1" className="border-b border-gray-200">
+              <AccordionTrigger className="text-base font-medium hover:no-underline">
+                How do you handle international projects and directors?
+              </AccordionTrigger>
+              <AccordionContent className="text-muted-foreground">
+                <p>
+                  For international engagements, we navigate the complex legal and tax requirements across different jurisdictions. Depending on the situation, we may utilize our network of local partners, establish appropriate legal entities, or implement specific contractor agreements to ensure proper compliance. Our global expertise allows directors and clients to focus on creative work while we handle the administrative complexities.
+                </p>
+              </AccordionContent>
+            </AccordionItem>
+
+            <AccordionItem value="int-2" className="border-b border-gray-200">
+              <AccordionTrigger className="text-base font-medium hover:no-underline">
+                What about tax documentation and payments?
+              </AccordionTrigger>
+              <AccordionContent className="text-muted-foreground">
+                <p>
+                  Distinkt.co manages U.S. tax compliance and works with international partners to assist with cross-border payment and reporting. This includes handling W-9 forms, 1099s, international tax treaties, and any required withholding. Directors are responsible for ensuring compliance with local tax obligations in their country of residence. Our payment systems accommodate various currencies and international banking requirements.
+                </p>
+              </AccordionContent>
+            </AccordionItem>
+          </Accordion>
+        </div>
+
+        {/* The Matching Process */}
+        <div className="mb-10">
+          <h2 className="text-2xl font-semibold mb-4 text-[#6A8D8D]">The Matching Process</h2>
+          <Accordion type="single" collapsible className="w-full">
+            <AccordionItem value="match-1" className="border-b border-gray-200">
+              <AccordionTrigger className="text-base font-medium hover:no-underline">
+                How does the AI matching work?
+              </AccordionTrigger>
+              <AccordionContent className="text-muted-foreground">
+                <p>
+                  Our AI analyzes multiple factors including project requirements, director portfolios, technical capabilities, creative preferences, and responses to our questionnaire. It uses this information to identify directors whose style and experience align with the project's needs.
+                </p>
+              </AccordionContent>
+            </AccordionItem>
+
+            <AccordionItem value="match-2" className="border-b border-gray-200">
+              <AccordionTrigger className="text-base font-medium hover:no-underline">
+                What role do humans play in the curation process?
+              </AccordionTrigger>
+              <AccordionContent className="text-muted-foreground">
+                <p>
+                  While our AI provides initial matches, our expert team reviews and refines these recommendations. We add curation tags that aren't visible to directors but help clients find the right talent for their projects.
+                </p>
+              </AccordionContent>
+            </AccordionItem>
+
+            <AccordionItem value="match-3" className="border-b border-gray-200">
+              <AccordionTrigger className="text-base font-medium hover:no-underline">
+                How long does the matching process take?
+              </AccordionTrigger>
+              <AccordionContent className="text-muted-foreground">
+                <p>
+                  Initial AI matches are generated immediately after submitting your project brief. Our team then reviews these matches within 24-48 hours to provide refined recommendations.
+                </p>
+              </AccordionContent>
+            </AccordionItem>
+
+            <AccordionItem value="match-4" className="border-b border-gray-200">
+              <AccordionTrigger className="text-base font-medium hover:no-underline">
+                How are directors' creative styles evaluated?
+              </AccordionTrigger>
+              <AccordionContent className="text-muted-foreground">
+                <p>
+                  We use a combination of portfolio analysis and our director questionnaire, which includes both structured questions about creative preferences and open-ended questions about their approach and philosophy.
+                </p>
+              </AccordionContent>
+            </AccordionItem>
+
+            <AccordionItem value="match-5" className="border-b border-gray-200">
+              <AccordionTrigger className="text-base font-medium hover:no-underline">
+                What if I'm not satisfied with my matches?
+              </AccordionTrigger>
+              <AccordionContent className="text-muted-foreground">
+                <p>
+                  Contact our team, and we'll work with you to refine your brief or provide additional recommendations based on more specific criteria.
+                </p>
+              </AccordionContent>
+            </AccordionItem>
+          </Accordion>
+        </div>
+
+        {/* Contact Information */}
+        <div className="mt-16 text-center">
+          <p className="text-muted-foreground">
+            If you have additional questions not covered here, please contact us at{" "}
+            <a href="mailto:info@distinkt.co" className="text-[#6A8D8D] hover:underline">
+              info@distinkt.co
+            </a>{" "}
+            or <span className="whitespace-nowrap">(310) 555-1234</span>.
+          </p>
+        </div>
       </div>
     </PageContainer>
   );
