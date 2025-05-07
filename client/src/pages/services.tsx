@@ -11,12 +11,12 @@ export default function Services() {
     <PageContainer>
       {/* Hero Section */}
       <div className="bg-white rounded-lg shadow-sm overflow-hidden">
-        <div className="px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
+        <div className="px-4 py-12 sm:px-6 lg:px-8 lg:py-14">
           <div className="text-center">
             <h1 className="text-4xl font-extrabold text-gray-900 sm:text-5xl sm:tracking-tight lg:text-6xl">
               Our Services
             </h1>
-            <p className="max-w-3xl mx-auto mt-5 text-xl text-gray-500">
+            <p className="max-w-3xl mx-auto mt-3 text-xl text-gray-500">
               Connecting visionary brands with extraordinary directors worldwide
             </p>
           </div>
@@ -24,8 +24,8 @@ export default function Services() {
       </div>
 
       {/* Introduction Section */}
-      <div className="mt-16 bg-white rounded-lg shadow-sm overflow-hidden">
-        <div className="px-4 py-12 sm:px-6 lg:px-8">
+      <div className="mt-10 bg-white rounded-lg shadow-sm overflow-hidden">
+        <div className="px-4 py-10 sm:px-6 lg:px-8">
           <div className="prose prose-lg max-w-none">
             <p>
               Distinkt.co bridges the talent gap in commercial production, connecting visionary brands with extraordinary directors worldwide. We don't just provide access—we curate excellence. Our unique approach combines sophisticated AI matching with expert human curation, as our team personally evaluates hundreds of directors, assessing their unique style, technical prowess, and creative approach.
