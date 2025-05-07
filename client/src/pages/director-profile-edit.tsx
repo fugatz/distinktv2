@@ -784,7 +784,7 @@ export default function DirectorProfileEdit() {
   
   // Open the dialog for adding a new portfolio item
   const openAddPortfolioDialog = () => {
-    // Initialize with an empty portfolio item
+    // Initialize with an empty portfolio item including all metadata fields
     setEditingPortfolioItem({
       id: 0, // Temporary ID for new items
       title: '',
@@ -794,7 +794,28 @@ export default function DirectorProfileEdit() {
       thumbnailUrl: '',
       clientName: '',
       category: 'commercials', // Default category
-      year: new Date().getFullYear()
+      year: new Date().getFullYear(),
+      
+      // Basic visual metadata fields
+      visualStyle: '',
+      theme: '',
+      mood: '',
+      narrativeElements: '',
+      pacing: '',
+      colorPalette: '',
+      lighting: '',
+      camerawork: '',
+      soundDesign: '',
+      
+      // Enhanced metadata fields
+      creativeIntent: '',
+      technicalApproach: '',
+      clientContext: '',
+      directorRole: undefined,
+      budgetTier: undefined,
+      productionChallenges: '',
+      creativeCategories: [],
+      visualStyles: []
     });
     setIsPortfolioDialogOpen(true);
   };
