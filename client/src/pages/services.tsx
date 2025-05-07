@@ -31,7 +31,8 @@ export default function Services() {
               Distinkt.co bridges the talent gap in commercial production, connecting visionary brands with extraordinary directors worldwide. We don't just provide access—we curate excellence. Our unique approach combines sophisticated AI matching with expert human curation, as our team personally evaluates hundreds of directors, assessing their unique style, technical prowess, and creative approach.
             </p>
             <p>
-              Our streamlined process eliminates the traditional headaches of director discovery. Submit your brief, and our platform instantly identifies directors who meet your specific requirements—budget, timeline, location, style, and experience level. Review our expertly curated shortlist, select your favorites, and receive custom treatments tailored to your project vision.
+              Our streamlined process eliminates the traditional headaches of director discovery for both sides of the equation. For clients, we solve the frustration of being presented with talent who are unavailable, outside your budget range, or uninterested in your project type. For directors, we end the endless cycle of unsuitable project inquiries.
+              Submit your brief, and our platform instantly identifies directors who meet your specific requirements—budget, timeline, location, style, and experience level—while filtering out those who aren't a viable match. Review our expertly curated shortlist containing only available, interested directors within your budget parameters, select your favorites, and receive custom treatments tailored to your project vision.
             </p>
             <p>
               Transform your creative production journey with Distinkt.co.
