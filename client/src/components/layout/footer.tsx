@@ -96,13 +96,7 @@ export const Footer: React.FC = () => {
                     </div>
                   </Link>
                 </li>
-                <li>
-                  <Link href="/director-agreement">
-                    <div className="text-muted-foreground hover:text-foreground transition-colors cursor-pointer">
-                      Director Agreement
-                    </div>
-                  </Link>
-                </li>
+
               </ul>
             </div>
           </div>
