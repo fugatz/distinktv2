@@ -23,7 +23,16 @@ const clientProfileSchema = z.object({
   companySize: z.string().optional(),
 });
 
+// Define our form values type
 type ClientProfileFormValues = z.infer<typeof clientProfileSchema>;
+
+// Define a safer type for mutation that handles null values
+type ClientProfileMutationData = {
+  companyName: string;
+  industry: string | undefined | null;
+  website: string | undefined | null;
+  companySize: string | undefined | null;
+};
 
 const ClientProfileCreate: React.FC = () => {
   const [location, setLocation] = useLocation();
@@ -41,7 +50,7 @@ const ClientProfileCreate: React.FC = () => {
   });
 
   const createClientProfile = useMutation({
-    mutationFn: async (data: ClientProfileFormValues) => {
+    mutationFn: async (data: ClientProfileMutationData) => {
       try {
         console.log('Submitting client profile data:', data);
         const response = await apiRequest('POST', '/api/client-profiles', data);
@@ -105,7 +114,18 @@ const ClientProfileCreate: React.FC = () => {
   });
 
   const onSubmit = (values: ClientProfileFormValues) => {
-    createClientProfile.mutate(values);
+    // Sanitize empty strings for optional fields
+    const sanitizedData = {
+      ...values,
+      // Convert empty website string to null for the server
+      website: values.website?.trim() ? values.website : null,
+      // Make sure industry and companySize are properly handled
+      industry: values.industry?.trim() ? values.industry : null,
+      companySize: values.companySize?.trim() ? values.companySize : null,
+    };
+    
+    console.log('Sanitized client profile data:', sanitizedData);
+    createClientProfile.mutate(sanitizedData);
   };
 
   // If user is not a client, redirect to home

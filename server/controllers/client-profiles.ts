@@ -43,10 +43,19 @@ export async function createClientProfile(req: Request, res: Response) {
     
     // Validate and create profile
     console.log("Validating client profile data");
-    const clientProfileData = insertClientProfileSchema.parse({
+    
+    // Sanitize the request body for optional fields
+    const sanitizedData = {
       ...req.body,
       userId,
-    });
+      // Make sure optional string fields are explicitly null when empty
+      website: req.body.website?.trim ? (req.body.website.trim() || null) : null,
+      industry: req.body.industry?.trim ? (req.body.industry.trim() || null) : null,
+      companySize: req.body.companySize?.trim ? (req.body.companySize.trim() || null) : null,
+    };
+    
+    console.log("Sanitized request data:", sanitizedData);
+    const clientProfileData = insertClientProfileSchema.parse(sanitizedData);
     
     console.log("Creating client profile with data:", clientProfileData);
     try {
