@@ -544,7 +544,7 @@ export default function HowItWorks() {
                   <img 
                     src={creativeProfileImage} 
                     alt="Creative Profile Analysis" 
-                    className="w-[90%] h-auto"
+                    className="w-[100%] h-auto px-4"
                   />
                 </div>
               </div>
