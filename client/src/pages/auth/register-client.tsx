@@ -28,17 +28,12 @@ const COMPANY_SIZE_OPTIONS = [
   { value: "1000+", label: "1000+ employees" },
 ];
 
-// Define the form schema
+// Define the form schema - simplified to focus only on account creation
 const clientRegisterSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters"),
   email: z.string().email("Please enter a valid email address"),
   password: z.string().min(8, "Password must be at least 8 characters"),
   confirmPassword: z.string(),
-  companyName: z.string().min(2, "Company name must be at least 2 characters"),
-  industry: z.string().min(1, "Please select your industry"),
-  companySize: z.string().optional(),
-  website: z.string().url("Please enter a valid URL").or(z.string().length(0)),
-  projectGoals: z.string().max(500, "Project goals cannot exceed 500 characters").optional(),
   agreeToTerms: z.boolean().refine(value => value === true, {
     message: "You must agree to the terms of service",
   }),
@@ -65,11 +60,6 @@ export default function ClientRegistration() {
       email: "",
       password: "",
       confirmPassword: "",
-      companyName: "",
-      industry: "",
-      companySize: "",
-      website: "",
-      projectGoals: "",
       agreeToTerms: false,
     },
   });
@@ -127,7 +117,7 @@ export default function ClientRegistration() {
 
     try {
       setIsLoading(true);
-      // First register the user account
+      // Register the user account
       await register({
         name: data.name,
         email: data.email,
@@ -135,43 +125,15 @@ export default function ClientRegistration() {
         role: "client",
       });
 
-      // Create client profile with the company information
-      try {
-        const response = await fetch('/api/client-profiles', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            companyName: data.companyName,
-            industry: data.industry,
-            website: data.website || '',
-            companySize: data.companySize || '',
-          }),
-        });
-
-        if (response.ok) {
-          toast({
-            title: "Registration successful",
-            description: "Your client account has been created. You can now start finding directors.",
-          });
-          navigate(ROUTES.DASHBOARD);
-        } else {
-          // If profile creation fails, redirect to profile creation page
-          toast({
-            title: "Almost there!",
-            description: "Your account is created, but you need to complete your profile.",
-          });
-          navigate(ROUTES.CLIENT_PROFILE_CREATE);
-        }
-      } catch (profileError) {
-        // If there's an error creating the profile, redirect to profile creation page
-        toast({
-          title: "Additional step required",
-          description: "Please complete your profile before creating projects.",
-        });
-        navigate(ROUTES.CLIENT_PROFILE_CREATE);
-      }
+      // Account creation successful, redirect to profile creation
+      toast({
+        title: "Account created successfully!",
+        description: "Now let's set up your client profile to get started.",
+      });
+      
+      // Redirect to profile creation page
+      navigate(ROUTES.CLIENT_PROFILE_CREATE);
+      
     } catch (error) {
       toast({
         title: "Registration failed",
