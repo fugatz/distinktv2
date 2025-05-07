@@ -185,6 +185,61 @@ export const portfolioCategories = [
 ] as const;
 export type PortfolioCategory = typeof portfolioCategories[number];
 
+// Director roles in a project
+export const directorRoleOptions = [
+  "director_only",
+  "director_dp",
+  "director_editor",
+  "full_creative_lead"
+] as const;
+export type DirectorRole = typeof directorRoleOptions[number];
+
+// Budget tier options
+export const budgetTierOptions = [
+  "low_budget",
+  "mid_range",
+  "high_end",
+  "premium"
+] as const;
+export type BudgetTier = typeof budgetTierOptions[number];
+
+// Creative category tags
+export const creativeCategories = [
+  "narrative",
+  "documentary",
+  "comedy",
+  "beauty",
+  "automotive",
+  "lifestyle",
+  "emotional",
+  "conceptual",
+  "action",
+  "product_focused",
+  "dialogue_driven",
+  "testimonial",
+  "other"
+] as const;
+export type CreativeCategory = typeof creativeCategories[number];
+
+// Visual style tags for portfolio items
+export const visualStyles = [
+  "cinematic",
+  "raw_authentic",
+  "stylized",
+  "minimalist",
+  "vibrant",
+  "moody",
+  "futuristic",
+  "vintage",
+  "high_contrast",
+  "whimsical",
+  "gritty",
+  "elegant",
+  "surreal",
+  "other"
+] as const;
+export type VisualStyleTag = typeof visualStyles[number];
+
 // Portfolio items table for directors
 export const portfolioItems = pgTable("portfolio_items", {
   id: serial("id").primaryKey(),
@@ -199,6 +254,23 @@ export const portfolioItems = pgTable("portfolio_items", {
   year: integer("year"),
   sortOrder: integer("sort_order").default(0),
   featured: boolean("featured").default(false),
+  
+  // New metadata fields
+  creativeIntent: text("creative_intent"), // Director's statement about vision/concept (150 chars max)
+  technicalApproach: text("technical_approach"), // Production techniques, equipment, visual style (150 chars max)
+  clientContext: text("client_context"), // Industry, campaign goals, target audience (100 chars max)
+  directorRole: text("director_role").$type<DirectorRole>(), // [Director only, Director+DP, Director+Editor, Full Creative Lead]
+  budgetTier: text("budget_tier").$type<BudgetTier>(), // [Low Budget, Mid-Range, High-End, Premium]
+  productionChallenges: text("production_challenges"), // Obstacles overcome during production (150 chars max)
+  creativeCategories: jsonb("creative_categories").$type<CreativeCategory[]>(), // [Narrative, Documentary, Comedy, Beauty, etc]
+  visualStyles: jsonb("visual_styles").$type<VisualStyleTag[]>(), // [Cinematic, Raw/Authentic, Stylized, Minimalist, etc]
+  
+  // Admin-only fields
+  adminNotes: text("admin_notes"), // Notes visible only to admins
+  adminTags: jsonb("admin_tags").$type<string[]>(), // Admin-only curation tags
+  adminEdits: jsonb("admin_edits").$type<{ timestamp: string, fieldName: string, oldValue: string, newValue: string, adminId: number }[]>(), // Track admin edits
+  flaggedForReview: boolean("flagged_for_review").default(false), // Flag for admin review
+  
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
@@ -215,6 +287,27 @@ export const insertPortfolioItemSchema = createInsertSchema(portfolioItems).pick
   year: true,
   sortOrder: true,
   featured: true,
+  
+  // New metadata fields
+  creativeIntent: true,
+  technicalApproach: true,
+  clientContext: true,
+  directorRole: true,
+  budgetTier: true,
+  productionChallenges: true,
+  creativeCategories: true,
+  visualStyles: true,
+  
+  // Admin-only fields (typically only set by admin users)
+  adminNotes: true,
+  adminTags: true,
+  flaggedForReview: true,
+}).extend({
+  // Add validation for character limits
+  creativeIntent: z.string().max(150, { message: "Creative intent must be 150 characters or less" }).optional().nullable(),
+  technicalApproach: z.string().max(150, { message: "Technical approach must be 150 characters or less" }).optional().nullable(),
+  clientContext: z.string().max(100, { message: "Client/brand context must be 100 characters or less" }).optional().nullable(),
+  productionChallenges: z.string().max(150, { message: "Production challenges must be 150 characters or less" }).optional().nullable(),
 });
 
 export type InsertPortfolioItem = z.infer<typeof insertPortfolioItemSchema>;
@@ -620,7 +713,7 @@ export const visualStyleOptions = [
   "VFX/technically innovative",
   "Minimalist/simple"
 ] as const;
-export type VisualStyle = typeof visualStyleOptions[number];
+export type VisualStyleOption = typeof visualStyleOptions[number];
 
 export const influenceAspectOptions = [
   "Visual composition",
@@ -637,7 +730,7 @@ export type InfluenceAspect = typeof influenceAspectOptions[number];
 export const directorCreativeStyles = pgTable("director_creative_styles", {
   id: serial("id").primaryKey(),
   directorId: integer("director_id").notNull().references(() => directorProfiles.id),
-  visualStyles: jsonb("visual_styles").$type<VisualStyle[]>().notNull(),
+  visualStyles: jsonb("visual_styles").$type<VisualStyleOption[]>().notNull(),
   influencingDirectors: jsonb("influencing_directors").$type<string[]>().notNull(),
   influenceAspects: jsonb("influence_aspects").$type<InfluenceAspect[]>().notNull(),
 });
