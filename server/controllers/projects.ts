@@ -131,9 +131,11 @@ export async function createProject(req: Request, res: Response) {
     }
     
     // Get data with client ID
+    // Note: clientId should be the USER id, not the client profile id
+    // This is because projects are associated with users, not profiles directly
     const rawData = {
       ...req.body,
-      clientId: clientProfile.id,
+      clientId: userId,
     };
     
     // Handle date conversion for deadline if it's a string
