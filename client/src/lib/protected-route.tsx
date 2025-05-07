@@ -8,6 +8,7 @@ interface ProtectedRouteProps {
   component: () => React.JSX.Element;
   adminOnly?: boolean;
   directorOnly?: boolean;
+  requiresClientProfile?: boolean;
 }
 
 export function ProtectedRoute({
@@ -15,11 +16,43 @@ export function ProtectedRoute({
   component: Component,
   adminOnly = false,
   directorOnly = false,
+  requiresClientProfile = false,
 }: ProtectedRouteProps) {
   const { user, isLoading } = useAuth();
+  const [, setLocation] = useLocation();
+  const [hasClientProfile, setHasClientProfile] = useState<boolean | null>(null);
+  const [isCheckingProfile, setIsCheckingProfile] = useState(false);
+  
+  // Check if client profile exists if needed
+  useEffect(() => {
+    const checkClientProfile = async () => {
+      if (user && user.role === 'client' && requiresClientProfile && path.includes('/projects')) {
+        setIsCheckingProfile(true);
+        try {
+          const response = await fetch('/api/client-profile', {
+            credentials: 'include'
+          });
+          
+          if (response.ok) {
+            setHasClientProfile(true);
+          } else if (response.status === 404) {
+            setHasClientProfile(false);
+            console.log('Client profile not found, redirecting to profile creation');
+          }
+        } catch (error) {
+          console.error('Error checking client profile:', error);
+          setHasClientProfile(false);
+        } finally {
+          setIsCheckingProfile(false);
+        }
+      }
+    };
+    
+    checkClientProfile();
+  }, [user, requiresClientProfile, path]);
 
   // Show loading spinner while we're checking authentication status
-  if (isLoading) {
+  if (isLoading || (requiresClientProfile && user?.role === 'client' && isCheckingProfile)) {
     return (
       <Route path={path}>
         {() => (
@@ -64,6 +97,23 @@ export function ProtectedRoute({
             <h1 className="text-2xl font-bold mb-4">Access Denied</h1>
             <p className="mb-6">You do not have permission to access this page.</p>
             <Redirect to={ROUTES.HOME} />
+          </div>
+        )}
+      </Route>
+    );
+  }
+  
+  // If client needs profile but doesn't have one, redirect to profile creation
+  if (requiresClientProfile && user.role === 'client' && hasClientProfile === false && path.includes('/projects') && path !== '/client-profile/create') {
+    return (
+      <Route path={path}>
+        {() => (
+          <div className="flex flex-col items-center justify-center min-h-screen">
+            <h1 className="text-2xl font-bold mb-4">Client Profile Required</h1>
+            <p className="mb-6">You need to complete your client profile before accessing projects.</p>
+            <Button onClick={() => setLocation('/client-profile/create')}>
+              Create Profile Now
+            </Button>
           </div>
         )}
       </Route>

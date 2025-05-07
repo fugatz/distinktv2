@@ -7,40 +7,64 @@ import { fromZodError } from "zod-validation-error";
 // Create a client profile
 export async function createClientProfile(req: Request, res: Response) {
   try {
-    const userId = req.session.userId!;
+    // Get the user ID from session and add detailed logging
+    const userId = req.session.userId;
+    console.log("Create client profile request - Session userId:", userId);
+    console.log("Request body:", req.body);
+    
+    if (!userId) {
+      console.error("No userId in session during client profile creation");
+      return res.status(401).json({ message: "Not authenticated" });
+    }
     
     // Check if user exists and is a client
     const user = await storage.getUser(userId);
     if (!user) {
+      console.error(`User with ID ${userId} not found during client profile creation`);
       return res.status(404).json({ message: "User not found" });
     }
     
+    console.log(`Found user: ${user.id} (${user.email}) with role: ${user.role}`);
+    
     if (user.role !== "client") {
+      console.error(`User with ID ${userId} has role ${user.role}, not client`);
       return res.status(403).json({ message: "Only clients can create client profiles" });
     }
     
     // Check if client profile already exists
     const existingProfile = await storage.getClientProfileByUserId(userId);
     if (existingProfile) {
-      return res.status(400).json({ message: "Client profile already exists" });
+      console.log(`Client profile already exists for user ${userId}:`, existingProfile);
+      return res.status(400).json({ 
+        message: "Client profile already exists",
+        profile: existingProfile
+      });
     }
     
     // Validate and create profile
+    console.log("Validating client profile data");
     const clientProfileData = insertClientProfileSchema.parse({
       ...req.body,
       userId,
     });
     
+    console.log("Creating client profile with data:", clientProfileData);
     const clientProfile = await storage.createClientProfile(clientProfileData);
+    console.log("Client profile created successfully:", clientProfile);
     
     return res.status(201).json(clientProfile);
   } catch (error) {
     if (error instanceof ZodError) {
       const validationError = fromZodError(error);
+      console.error("Validation error creating client profile:", validationError.message);
       return res.status(400).json({ message: validationError.message });
     }
     console.error("Error creating client profile:", error);
-    return res.status(500).json({ message: "Failed to create client profile" });
+    // Return more detailed error message to help debugging
+    return res.status(500).json({ 
+      message: "Failed to create client profile", 
+      error: error instanceof Error ? error.message : String(error)
+    });
   }
 }
 

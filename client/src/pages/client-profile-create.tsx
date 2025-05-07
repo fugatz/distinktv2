@@ -42,10 +42,25 @@ const ClientProfileCreate: React.FC = () => {
 
   const createClientProfile = useMutation({
     mutationFn: async (data: ClientProfileFormValues) => {
-      const response = await apiRequest('POST', '/api/client-profiles', data);
-      return await response.json();
+      try {
+        console.log('Submitting client profile data:', data);
+        const response = await apiRequest('POST', '/api/client-profiles', data);
+        
+        // Check if response is ok, if not, throw a detailed error
+        if (!response.ok) {
+          const errorData = await response.json();
+          console.error('Server returned error:', errorData);
+          throw new Error(errorData.message || `Server error: ${response.status}`);
+        }
+        
+        return await response.json();
+      } catch (err) {
+        console.error('Error in client profile mutation:', err);
+        throw err;
+      }
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
+      console.log('Profile created successfully:', data);
       toast({
         title: 'Profile created',
         description: 'Your client profile has been created successfully.',
@@ -53,10 +68,11 @@ const ClientProfileCreate: React.FC = () => {
       queryClient.invalidateQueries({ queryKey: ['/api/auth/me'] });
       setLocation('/projects');
     },
-    onError: (error) => {
+    onError: (error: any) => {
+      const errorMessage = error?.message || 'Failed to create client profile. Please try again.';
       toast({
         title: 'Error',
-        description: 'Failed to create client profile. Please try again.',
+        description: errorMessage,
         variant: 'destructive',
       });
       console.error('Error creating client profile:', error);
