@@ -51,7 +51,7 @@ export default function HowItWorks() {
             
             <div className="max-w-4xl mx-auto mt-12">
               <p className="text-lg leading-relaxed text-justify text-[#6A8D8D]/90">
-                In today's production landscape, an unprecedented number of directors are seeking creative opportunities, while commercial demands from brands have reached an all-time high. This convergence stems from technological evolution—digital filmmaking equipment and editing software have democratized the once-exclusive world of directing, dramatically lowering barriers to entry. Simultaneously, the fragmentation of the media ecosystem through platforms like YouTube, TikTok, and streaming services has transformed how brands reach consumers, creating demand for more diverse and specialized content.
+                From the Lumière brothers' first public screening to today's AI-driven creative landscape, the art of visual storytelling has undergone a remarkable transformation. Our founders have been an integral part of this journey, working alongside visionary filmmakers like David Fincher, James Brooks, and Cameron Crowe and with master cinematographers such as Darius Khondji, Janusz Kaminski, and Phedon Papamichael.
               </p>
               <p className="text-lg leading-relaxed text-justify mt-5 text-[#6A8D8D]/90">
                 Yet despite these fundamental shifts, the process for connecting creative talent with commercial projects remains stubbornly outdated—relying on personal networks, traditional agencies, and inefficient discovery methods. This disconnect creates a paradox: abundant talent and opportunity exist in the same industry, yet struggle to find each other.
