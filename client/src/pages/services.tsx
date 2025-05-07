@@ -11,12 +11,12 @@ export default function Services() {
     <PageContainer>
       {/* Hero Section */}
       <div className="bg-white rounded-lg shadow-sm overflow-hidden">
-        <div className="px-4 py-12 sm:px-6 lg:px-8 lg:py-14">
+        <div className="px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
           <div className="text-center">
             <h1 className="text-4xl font-extrabold text-gray-900 sm:text-5xl sm:tracking-tight lg:text-6xl">
               Our Services
             </h1>
-            <p className="max-w-3xl mx-auto mt-3 text-xl text-gray-500">
+            <p className="max-w-3xl mx-auto mt-2 text-xl text-gray-500">
               Connecting visionary brands with extraordinary directors worldwide
             </p>
           </div>
@@ -24,8 +24,8 @@ export default function Services() {
       </div>
 
       {/* Introduction Section */}
-      <div className="mt-10 bg-white rounded-lg shadow-sm overflow-hidden">
-        <div className="px-4 py-10 sm:px-6 lg:px-8">
+      <div className="mt-6 bg-white rounded-lg shadow-sm overflow-hidden">
+        <div className="px-4 py-6 sm:px-6 lg:px-8">
           <div className="prose prose-lg max-w-none">
             <p>
               Distinkt.co bridges the talent gap in commercial production, connecting visionary brands with extraordinary directors worldwide. We don't just provide access—we curate excellence. Our unique approach combines sophisticated AI matching with expert human curation, as our team personally evaluates hundreds of directors, assessing their unique style, technical prowess, and creative approach.
@@ -41,19 +41,19 @@ export default function Services() {
       </div>
 
       {/* Services Grid */}
-      <div className="mt-16">
-        <div className="text-center mb-10">
+      <div className="mt-10">
+        <div className="text-center mb-6">
           <h2 className="text-base text-primary font-semibold tracking-wide uppercase">What We Offer</h2>
-          <p className="mt-2 text-3xl font-extrabold text-gray-900 sm:text-4xl">Comprehensive Services</p>
+          <p className="mt-1 text-3xl font-extrabold text-gray-900 sm:text-4xl">Comprehensive Services</p>
           <p className="mt-1 max-w-2xl mx-auto text-xl text-gray-500">
             End-to-end solutions for your commercial production needs
           </p>
         </div>
 
-        <div className="mt-10 grid gap-10 md:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {/* Service 1 */}
           <div className="bg-white shadow-sm rounded-lg overflow-hidden hover:shadow-md transition-shadow duration-300">
-            <div className="p-6">
+            <div className="p-5">
               <div className="w-12 h-12 rounded-md flex items-center justify-center bg-primary bg-opacity-10 mb-4">
                 <Brain className="h-6 w-6 text-primary" />
               </div>
@@ -132,11 +132,11 @@ export default function Services() {
       </div>
 
       {/* Process Section */}
-      <div className="mt-20 bg-white rounded-lg shadow-sm overflow-hidden">
-        <div className="px-4 py-12 sm:px-6 lg:px-8">
-          <div className="text-center mb-10">
+      <div className="mt-12 bg-white rounded-lg shadow-sm overflow-hidden">
+        <div className="px-4 py-8 sm:px-6 lg:px-8">
+          <div className="text-center mb-6">
             <h2 className="text-base text-primary font-semibold tracking-wide uppercase">How It Works</h2>
-            <p className="mt-2 text-3xl font-extrabold text-gray-900 sm:text-4xl">Simple, Effective Process</p>
+            <p className="mt-1 text-3xl font-extrabold text-gray-900 sm:text-4xl">Simple, Effective Process</p>
           </div>
 
           <div className="relative">
@@ -144,10 +144,10 @@ export default function Services() {
             <div className="hidden md:block absolute left-1/2 transform -translate-x-1/2 h-full w-0.5 bg-gray-200"></div>
 
             {/* Step 1 */}
-            <div className="relative md:flex items-center mb-12">
+            <div className="relative md:flex items-center mb-8">
               <div className="md:w-1/2 md:pr-8 text-right md:text-right">
                 <h3 className="text-xl font-bold text-gray-900">Submit Your Brief</h3>
-                <p className="mt-2 text-gray-600">
+                <p className="mt-1 text-gray-600">
                   Share your project requirements, including creative direction, budget, timeline, and any specific preferences.
                 </p>
               </div>
@@ -158,24 +158,24 @@ export default function Services() {
             </div>
 
             {/* Step 2 */}
-            <div className="relative md:flex items-center mb-12">
+            <div className="relative md:flex items-center mb-8">
               <div className="md:w-1/2 md:pr-8"></div>
               <div className="hidden md:flex absolute left-1/2 transform -translate-x-1/2 items-center justify-center">
                 <div className="rounded-full h-12 w-12 flex items-center justify-center bg-primary text-white text-xl font-bold">2</div>
               </div>
               <div className="md:w-1/2 md:pl-8 text-left md:text-left">
                 <h3 className="text-xl font-bold text-gray-900">AI Matching</h3>
-                <p className="mt-2 text-gray-600">
+                <p className="mt-1 text-gray-600">
                   Our algorithm analyzes your requirements and identifies the most suitable directors from our curated network.
                 </p>
               </div>
             </div>
 
             {/* Step 3 */}
-            <div className="relative md:flex items-center mb-12">
+            <div className="relative md:flex items-center mb-8">
               <div className="md:w-1/2 md:pr-8 text-right md:text-right">
                 <h3 className="text-xl font-bold text-gray-900">Expert Curation</h3>
-                <p className="mt-2 text-gray-600">
+                <p className="mt-1 text-gray-600">
                   Our team reviews the algorithmic matches and refines the selection based on industry expertise and creative judgment.
                 </p>
               </div>
@@ -186,14 +186,14 @@ export default function Services() {
             </div>
 
             {/* Step 4 */}
-            <div className="relative md:flex items-center mb-12">
+            <div className="relative md:flex items-center mb-8">
               <div className="md:w-1/2 md:pr-8"></div>
               <div className="hidden md:flex absolute left-1/2 transform -translate-x-1/2 items-center justify-center">
                 <div className="rounded-full h-12 w-12 flex items-center justify-center bg-primary text-white text-xl font-bold">4</div>
               </div>
               <div className="md:w-1/2 md:pl-8 text-left md:text-left">
                 <h3 className="text-xl font-bold text-gray-900">Review Shortlist</h3>
-                <p className="mt-2 text-gray-600">
+                <p className="mt-1 text-gray-600">
                   Receive a curated shortlist of directors tailored to your project's needs, review their portfolios, and select your favorites.
                 </p>
               </div>
@@ -203,7 +203,7 @@ export default function Services() {
             <div className="relative md:flex items-center">
               <div className="md:w-1/2 md:pr-8 text-right md:text-right">
                 <h3 className="text-xl font-bold text-gray-900">Connect & Create</h3>
-                <p className="mt-2 text-gray-600">
+                <p className="mt-1 text-gray-600">
                   Engage with selected directors, review their custom treatments, and collaborate to bring your vision to life.
                 </p>
               </div>
@@ -217,11 +217,11 @@ export default function Services() {
       </div>
 
       {/* CTA Section */}
-      <div className="mt-16 bg-primary text-white rounded-lg shadow-sm overflow-hidden">
-        <div className="px-4 py-12 sm:px-6 lg:px-8 text-center">
+      <div className="mt-10 bg-primary text-white rounded-lg shadow-sm overflow-hidden">
+        <div className="px-4 py-8 sm:px-6 lg:px-8 text-center">
           <h2 className="text-3xl font-extrabold">Ready to Transform Your Creative Process?</h2>
-          <p className="mt-4 text-xl">Join Distinkt.co today and connect with extraordinary directors worldwide.</p>
-          <div className="mt-8 flex justify-center">
+          <p className="mt-3 text-xl">Join Distinkt.co today and connect with extraordinary directors worldwide.</p>
+          <div className="mt-6 flex justify-center">
             <Button 
               variant="secondary" 
               size="lg"
