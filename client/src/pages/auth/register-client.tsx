@@ -49,9 +49,6 @@ export default function ClientRegistration() {
   const { register } = useAuth();
   const [, navigate] = useLocation();
   const [isLoading, setIsLoading] = useState(false);
-  const [step, setStep] = useState(1);
-  const totalSteps = 2;
-
   const form = useForm<ClientRegisterFormValues>({
     resolver: zodResolver(clientRegisterSchema),
     mode: "onChange",
@@ -67,20 +64,14 @@ export default function ClientRegistration() {
   // Calculate profile completion percentage based on field completion
   const calculateCompletion = () => {
     const formValues = form.getValues();
-    const requiredFields = ['name', 'email', 'password', 'confirmPassword', 'companyName', 'industry', 'agreeToTerms'];
-    const optionalFields = ['companySize', 'website', 'projectGoals'];
+    const requiredFields = ['name', 'email', 'password', 'confirmPassword', 'agreeToTerms'];
     
-    // Required fields count more toward completion
+    // Calculate completion based on required fields
     const requiredFieldsCompletion = requiredFields
       .map(field => !!formValues[field as keyof ClientRegisterFormValues])
-      .filter(Boolean).length / requiredFields.length * 0.8;
+      .filter(Boolean).length / requiredFields.length;
     
-    // Optional fields also contribute but less
-    const optionalFieldsCompletion = optionalFields
-      .map(field => !!formValues[field as keyof ClientRegisterFormValues])
-      .filter(Boolean).length / optionalFields.length * 0.2;
-    
-    return Math.round((requiredFieldsCompletion + optionalFieldsCompletion) * 100);
+    return Math.round(requiredFieldsCompletion * 100);
   };
 
   const completion = calculateCompletion();
@@ -89,21 +80,10 @@ export default function ClientRegistration() {
     if (completion < 40) return "Just getting started!";
     if (completion < 70) return "Making great progress!";
     if (completion < 90) return "Almost there!";
-    return "Ready to connect with directors!";
+    return "Ready to create your account!";
   };
 
-  const goToNextStep = () => {
-    // Validate the current step's fields
-    if (step === 1) {
-      form.trigger(['name', 'email', 'password', 'confirmPassword']).then(isValid => {
-        if (isValid) setStep(prev => prev + 1);
-      });
-    }
-  };
-
-  const goToPreviousStep = () => {
-    setStep(prev => Math.max(prev - 1, 1));
-  };
+  // No step navigation needed anymore
 
   const onSubmit = async (data: ClientRegisterFormValues) => {
     if (!data.agreeToTerms) {
@@ -171,308 +151,117 @@ export default function ClientRegistration() {
             <span className="text-sm text-primary font-medium">{getCompletionMessage()}</span>
           </div>
           <Progress value={completion} className="h-2" />
-          
-          <div className="mt-2 flex justify-between text-xs text-gray-500">
-            <div className="flex items-center">
-              {completion >= 50 ? (
-                <CheckCircle className="h-4 w-4 text-primary mr-1" />
-              ) : (
-                <Circle className="h-4 w-4 text-gray-300 mr-1" />
-              )}
-              Account info
-            </div>
-            <div className="flex items-center">
-              {completion >= 90 ? (
-                <CheckCircle className="h-4 w-4 text-primary mr-1" />
-              ) : (
-                <Circle className="h-4 w-4 text-gray-300 mr-1" />
-              )}
-              Company details
-            </div>
-          </div>
-        </div>
-
-        <div className="flex justify-center mb-6">
-          {Array.from({ length: totalSteps }).map((_, index) => (
-            <div 
-              key={index}
-              className={`flex items-center mx-4 ${
-                index + 1 === step 
-                  ? "text-primary font-medium" 
-                  : index + 1 < step 
-                    ? "text-gray-600" 
-                    : "text-gray-400"
-              }`}
-            >
-              <div
-                className={`h-8 w-8 rounded-full flex items-center justify-center mr-2 ${
-                  index + 1 === step 
-                    ? "bg-primary text-white" 
-                    : index + 1 < step 
-                      ? "bg-gray-200 text-gray-700" 
-                      : "bg-gray-100 text-gray-400"
-                }`}
-              >
-                {index + 1 < step ? (
-                  <CheckCircle className="h-5 w-5" />
-                ) : (
-                  <span>{index + 1}</span>
-                )}
-              </div>
-              <span>
-                {index === 0 ? "Account" : "Company"}
-              </span>
-            </div>
-          ))}
         </div>
 
         <Card>
           <CardHeader>
-            <CardTitle>
-              {step === 1 ? "Account Information" : "Company Details"}
-            </CardTitle>
-            <CardDescription>
-              {step === 1 
-                ? "Create your account credentials" 
-                : "Tell us about your company and project needs"}
-            </CardDescription>
+            <CardTitle>Account Information</CardTitle>
+            <CardDescription>Create your client account credentials</CardDescription>
           </CardHeader>
           <CardContent>
             <Form {...form}>
               <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-                {step === 1 && (
-                  <>
-                    <FormField
-                      control={form.control}
-                      name="name"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Full Name</FormLabel>
-                          <FormControl>
-                            <Input placeholder="John Doe" {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    
-                    <FormField
-                      control={form.control}
-                      name="email"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Work Email</FormLabel>
-                          <FormControl>
-                            <Input 
-                              placeholder="name@company.com" 
-                              type="email" 
-                              {...field} 
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    
-                    <FormField
-                      control={form.control}
-                      name="password"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Password</FormLabel>
-                          <FormControl>
-                            <Input 
-                              placeholder="••••••••" 
-                              type="password" 
-                              {...field} 
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    
-                    <FormField
-                      control={form.control}
-                      name="confirmPassword"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Confirm Password</FormLabel>
-                          <FormControl>
-                            <Input 
-                              placeholder="••••••••" 
-                              type="password" 
-                              {...field} 
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  </>
-                )}
-
-                {step === 2 && (
-                  <>
-                    <FormField
-                      control={form.control}
-                      name="companyName"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Company Name</FormLabel>
-                          <FormControl>
-                            <Input 
-                              placeholder="Acme Productions" 
-                              {...field} 
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    
-                    <FormField
-                      control={form.control}
-                      name="industry"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Industry</FormLabel>
-                          <Select onValueChange={field.onChange} defaultValue={field.value}>
-                            <FormControl>
-                              <SelectTrigger>
-                                <SelectValue placeholder="Select your industry" />
-                              </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                              {INDUSTRY_OPTIONS.map((industry) => (
-                                <SelectItem key={industry} value={industry}>
-                                  {industry}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    
-                    <FormField
-                      control={form.control}
-                      name="companySize"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>
-                            Company Size (optional)
-                          </FormLabel>
-                          <Select onValueChange={field.onChange} defaultValue={field.value}>
-                            <FormControl>
-                              <SelectTrigger>
-                                <SelectValue placeholder="Select company size" />
-                              </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                              {COMPANY_SIZE_OPTIONS.map((option) => (
-                                <SelectItem key={option.value} value={option.value}>
-                                  {option.label}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    
-                    <FormField
-                      control={form.control}
-                      name="website"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Company Website (optional)</FormLabel>
-                          <FormControl>
-                            <Input 
-                              placeholder="https://yourcompany.com" 
-                              {...field} 
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    
-                    <FormField
-                      control={form.control}
-                      name="projectGoals"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>
-                            Project Goals (optional)
-                            <TooltipProvider>
-                              <Tooltip>
-                                <TooltipTrigger asChild>
-                                  <InfoIcon className="h-4 w-4 text-gray-400 ml-1 inline cursor-help" />
-                                </TooltipTrigger>
-                                <TooltipContent>
-                                  <p className="max-w-xs">Briefly describe the types of projects you're looking to produce. This helps us identify the right directors for your needs.</p>
-                                </TooltipContent>
-                              </Tooltip>
-                            </TooltipProvider>
-                          </FormLabel>
-                          <FormControl>
-                            <Textarea 
-                              placeholder="Tell us about your commercial production goals and the types of directors you're looking for..." 
-                              className="min-h-24"
-                              {...field} 
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    
-                    <FormField
-                      control={form.control}
-                      name="agreeToTerms"
-                      render={({ field }) => (
-                        <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
-                          <FormControl>
-                            <Checkbox
-                              checked={field.value}
-                              onCheckedChange={field.onChange}
-                            />
-                          </FormControl>
-                          <div className="space-y-1 leading-none">
-                            <FormLabel>Accept Terms of Service</FormLabel>
-                            <p className="text-sm text-gray-500">
-                              I agree to Distinkt.co's <Link href="#" className="text-primary hover:underline">Terms of Service</Link> and <Link href="#" className="text-primary hover:underline">Privacy Policy</Link>
-                            </p>
-                          </div>
-                        </FormItem>
-                      )}
-                    />
-                  </>
-                )}
+                <FormField
+                  control={form.control}
+                  name="name"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Full Name</FormLabel>
+                      <FormControl>
+                        <Input placeholder="John Doe" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                
+                <FormField
+                  control={form.control}
+                  name="email"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Work Email</FormLabel>
+                      <FormControl>
+                        <Input 
+                          placeholder="name@company.com" 
+                          type="email" 
+                          {...field} 
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                
+                <FormField
+                  control={form.control}
+                  name="password"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Password</FormLabel>
+                      <FormControl>
+                        <Input 
+                          placeholder="••••••••" 
+                          type="password" 
+                          {...field} 
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                
+                <FormField
+                  control={form.control}
+                  name="confirmPassword"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Confirm Password</FormLabel>
+                      <FormControl>
+                        <Input 
+                          placeholder="••••••••" 
+                          type="password" 
+                          {...field} 
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                
+                <FormField
+                  control={form.control}
+                  name="agreeToTerms"
+                  render={({ field }) => (
+                    <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
+                      <FormControl>
+                        <Checkbox
+                          checked={field.value}
+                          onCheckedChange={field.onChange}
+                        />
+                      </FormControl>
+                      <div className="space-y-1 leading-none">
+                        <FormLabel>Accept Terms of Service</FormLabel>
+                        <p className="text-sm text-gray-500">
+                          I agree to Distinkt.co's <Link href="#" className="text-primary hover:underline">Terms of Service</Link> and <Link href="#" className="text-primary hover:underline">Privacy Policy</Link>
+                        </p>
+                      </div>
+                    </FormItem>
+                  )}
+                />
 
                 <div className="flex justify-between pt-4">
-                  {step > 1 ? (
-                    <Button type="button" variant="outline" onClick={goToPreviousStep}>
-                      Previous
-                    </Button>
-                  ) : (
-                    <Button type="button" variant="outline" onClick={() => navigate(ROUTES.REGISTER)}>
-                      Cancel
-                    </Button>
-                  )}
+                  <Button 
+                    type="button" 
+                    variant="outline" 
+                    onClick={() => navigate(ROUTES.REGISTER)}
+                  >
+                    Cancel
+                  </Button>
                   
-                  {step < totalSteps ? (
-                    <Button type="button" onClick={goToNextStep}>
-                      Continue
-                    </Button>
-                  ) : (
-                    <Button type="submit" disabled={isLoading || !form.formState.isValid}>
-                      {isLoading ? "Creating account..." : "Create account"}
-                    </Button>
-                  )}
+                  <Button type="submit" disabled={isLoading || !form.formState.isValid}>
+                    {isLoading ? "Creating account..." : "Create account"}
+                  </Button>
                 </div>
               </form>
             </Form>
