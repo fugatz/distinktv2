@@ -68,8 +68,8 @@ export default function Services() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           {/* Service 1 */}
           <div className="flex flex-col">
-            <div className="w-14 h-14 bg-gray-200 rounded-md flex items-center justify-center mb-5">
-              <Brain className="h-7 w-7 text-[#6A8D8D]" />
+            <div className="w-14 h-14 bg-[#6A8D8D] rounded-md flex items-center justify-center mb-5">
+              <Brain className="h-7 w-7 text-white" />
             </div>
             <h3 className="text-xl font-bold text-gray-900 mb-3">AI-Powered Matching</h3>
             <p className="text-gray-600">
@@ -79,8 +79,8 @@ export default function Services() {
 
           {/* Service 2 */}
           <div className="flex flex-col">
-            <div className="w-14 h-14 bg-gray-200 rounded-md flex items-center justify-center mb-5">
-              <Users className="h-7 w-7 text-[#6A8D8D]" />
+            <div className="w-14 h-14 bg-[#6A8D8D] rounded-md flex items-center justify-center mb-5">
+              <Users className="h-7 w-7 text-white" />
             </div>
             <h3 className="text-xl font-bold text-gray-900 mb-3">Global Talent Pool</h3>
             <p className="text-gray-600">
@@ -90,8 +90,8 @@ export default function Services() {
 
           {/* Service 3 */}
           <div className="flex flex-col">
-            <div className="w-14 h-14 bg-gray-200 rounded-md flex items-center justify-center mb-5">
-              <FileText className="h-7 w-7 text-[#6A8D8D]" />
+            <div className="w-14 h-14 bg-[#6A8D8D] rounded-md flex items-center justify-center mb-5">
+              <FileText className="h-7 w-7 text-white" />
             </div>
             <h3 className="text-xl font-bold text-gray-900 mb-3">Brief Management</h3>
             <p className="text-gray-600">
@@ -101,8 +101,8 @@ export default function Services() {
 
           {/* Service 4 */}
           <div className="flex flex-col">
-            <div className="w-14 h-14 bg-gray-200 rounded-md flex items-center justify-center mb-5">
-              <Star className="h-7 w-7 text-[#6A8D8D]" />
+            <div className="w-14 h-14 bg-[#6A8D8D] rounded-md flex items-center justify-center mb-5">
+              <Star className="h-7 w-7 text-white" />
             </div>
             <h3 className="text-xl font-bold text-gray-900 mb-3">Customized Treatments</h3>
             <p className="text-gray-600">
@@ -119,7 +119,7 @@ export default function Services() {
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           <div className="flex flex-col">
-            <div className="rounded-full h-12 w-12 flex items-center justify-center bg-gray-200 text-[#6A8D8D] text-xl font-bold mb-5">1</div>
+            <div className="rounded-full h-12 w-12 flex items-center justify-center bg-[#6A8D8D] text-white text-xl font-bold mb-5">1</div>
             <h4 className="text-xl font-bold text-gray-900 mb-3">Submit Your Brief</h4>
             <p className="text-gray-600">
               Share your project requirements, including creative direction, budget, timeline, and any specific preferences.
@@ -127,7 +127,7 @@ export default function Services() {
           </div>
           
           <div className="flex flex-col">
-            <div className="rounded-full h-12 w-12 flex items-center justify-center bg-gray-200 text-[#6A8D8D] text-xl font-bold mb-5">2</div>
+            <div className="rounded-full h-12 w-12 flex items-center justify-center bg-[#6A8D8D] text-white text-xl font-bold mb-5">2</div>
             <h4 className="text-xl font-bold text-gray-900 mb-3">AI Matching</h4>
             <p className="text-gray-600">
               Our algorithm analyzes your requirements and identifies the most suitable directors from our curated network.
@@ -135,7 +135,7 @@ export default function Services() {
           </div>
           
           <div className="flex flex-col">
-            <div className="rounded-full h-12 w-12 flex items-center justify-center bg-gray-200 text-[#6A8D8D] text-xl font-bold mb-5">3</div>
+            <div className="rounded-full h-12 w-12 flex items-center justify-center bg-[#6A8D8D] text-white text-xl font-bold mb-5">3</div>
             <h4 className="text-xl font-bold text-gray-900 mb-3">Get Connected</h4>
             <p className="text-gray-600">
               Review our curated shortlist, select your favorites, and connect directly with the perfect directors for your project.
