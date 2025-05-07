@@ -49,10 +49,28 @@ export async function createClientProfile(req: Request, res: Response) {
     });
     
     console.log("Creating client profile with data:", clientProfileData);
-    const clientProfile = await storage.createClientProfile(clientProfileData);
-    console.log("Client profile created successfully:", clientProfile);
-    
-    return res.status(201).json(clientProfile);
+    try {
+      const clientProfile = await storage.createClientProfile(clientProfileData);
+      console.log("Client profile created successfully:", clientProfile);
+      return res.status(201).json(clientProfile);
+    } catch (dbError) {
+      console.error("Database error creating client profile:", dbError);
+      
+      if (dbError instanceof Error) {
+        console.error("Error name:", dbError.name);
+        console.error("Error message:", dbError.message);
+        console.error("Error stack:", dbError.stack);
+      }
+      
+      // Return detailed error for debugging
+      return res.status(500).json({
+        message: "Database error creating client profile",
+        error: dbError instanceof Error ? {
+          name: dbError.name,
+          message: dbError.message,
+        } : String(dbError),
+      });
+    }
   } catch (error) {
     if (error instanceof ZodError) {
       const validationError = fromZodError(error);

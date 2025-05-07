@@ -110,11 +110,11 @@ function Router() {
       {/* Client profile */}
       <ProtectedRoute path="/client-profile/create" component={ClientProfileCreate} />
       
-      {/* Projects management */}
-      <ProtectedRoute path="/projects" component={ProjectsPage} />
-      <ProtectedRoute path="/projects/new" component={CreateProjectPage} />
-      <ProtectedRoute path="/projects/:id/edit" component={CreateProjectPage} />
-      <ProtectedRoute path="/projects/:id" component={ProjectDetailsPage} />
+      {/* Projects management - require client profile */}
+      <ProtectedRoute path="/projects" component={ProjectsPage} requiresClientProfile={true} />
+      <ProtectedRoute path="/projects/new" component={CreateProjectPage} requiresClientProfile={true} />
+      <ProtectedRoute path="/projects/:id/edit" component={CreateProjectPage} requiresClientProfile={true} />
+      <ProtectedRoute path="/projects/:id" component={ProjectDetailsPage} requiresClientProfile={true} />
       
       <Route component={NotFound} />
     </Switch>

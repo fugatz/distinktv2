@@ -69,13 +69,38 @@ const ClientProfileCreate: React.FC = () => {
       setLocation('/projects');
     },
     onError: (error: any) => {
-      const errorMessage = error?.message || 'Failed to create client profile. Please try again.';
+      console.error('Error creating client profile:', error);
+      
+      // Check if the error has a response with a detailed error message
+      let errorMessage = 'Failed to create client profile. Please try again.';
+      
+      if (error.response) {
+        try {
+          const responseData = error.response.data;
+          if (responseData.message) {
+            errorMessage = responseData.message;
+            
+            // If there's a more specific error, add it
+            if (responseData.error) {
+              if (typeof responseData.error === 'string') {
+                errorMessage += ` - ${responseData.error}`;
+              } else if (responseData.error.message) {
+                errorMessage += ` - ${responseData.error.message}`;
+              }
+            }
+          }
+        } catch (parseError) {
+          console.error('Error parsing error response:', parseError);
+        }
+      } else if (error.message) {
+        errorMessage = error.message;
+      }
+      
       toast({
-        title: 'Error',
+        title: 'Error Creating Client Profile',
         description: errorMessage,
         variant: 'destructive',
       });
-      console.error('Error creating client profile:', error);
     },
   });
 

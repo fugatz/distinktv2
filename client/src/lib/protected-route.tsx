@@ -1,7 +1,9 @@
 import { useAuth } from "@/lib/auth";
+import { useState, useEffect } from "react";
 import { Loader2 } from "lucide-react";
-import { Redirect, Route } from "wouter";
+import { Redirect, Route, useLocation } from "wouter";
 import { ROUTES } from "@/lib/constants";
+import { Button } from "@/components/ui/button";
 
 interface ProtectedRouteProps {
   path: string;
