@@ -67,6 +67,16 @@ type PortfolioItem = {
   clientName?: string;
   year?: number;
   category?: PortfolioCategory;
+  // New metadata fields
+  visualStyle?: string;
+  theme?: string;
+  mood?: string;
+  narrativeElements?: string;
+  pacing?: string;
+  colorPalette?: string;
+  lighting?: string;
+  camerawork?: string;
+  soundDesign?: string;
 };
 
 // Define a type for the director profile
@@ -1862,6 +1872,241 @@ export default function DirectorProfileEdit() {
                           Click "Get from Vimeo" to automatically fetch the video thumbnail
                         </p>
                       )}
+                    </div>
+
+                    {/* Metadata Fields Section */}
+                    <div className="mt-6 space-y-4">
+                      <h3 className="font-medium text-base">Visual Style & Creative Details</h3>
+                      <p className="text-sm text-muted-foreground mb-4">
+                        Add additional metadata to help clients understand your creative approach in this work.
+                      </p>
+
+                      {/* Visual Style */}
+                      <div className="grid gap-2">
+                        <label htmlFor="visualStyle" className="text-sm font-medium">Visual Style</label>
+                        <Select
+                          value={editingPortfolioItem?.visualStyle || ""}
+                          onValueChange={(value) => {
+                            if (editingPortfolioItem) {
+                              setEditingPortfolioItem({
+                                ...editingPortfolioItem,
+                                visualStyle: value,
+                              });
+                            } else {
+                              setEditingPortfolioItem({
+                                ...(editingPortfolioItem || { id: 0, title: "" }),
+                                visualStyle: value,
+                              });
+                            }
+                          }}
+                        >
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select a visual style" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="Cinematic/filmic">Cinematic/filmic</SelectItem>
+                            <SelectItem value="Documentary/observational">Documentary/observational</SelectItem>
+                            <SelectItem value="Highly stylized/design-focused">Highly stylized/design-focused</SelectItem>
+                            <SelectItem value="Naturalistic/authentic">Naturalistic/authentic</SelectItem>
+                            <SelectItem value="Experimental/avant-garde">Experimental/avant-garde</SelectItem>
+                            <SelectItem value="Comedy/humorous">Comedy/humorous</SelectItem>
+                            <SelectItem value="Emotionally driven">Emotionally driven</SelectItem>
+                            <SelectItem value="Narrative-focused">Narrative-focused</SelectItem>
+                            <SelectItem value="VFX/technically innovative">VFX/technically innovative</SelectItem>
+                            <SelectItem value="Minimalist/simple">Minimalist/simple</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+
+                      {/* Theme */}
+                      <div className="grid gap-2">
+                        <label htmlFor="theme" className="text-sm font-medium">Theme</label>
+                        <Input
+                          id="theme"
+                          placeholder="e.g. Coming of age, Achievement, Innovation"
+                          value={editingPortfolioItem?.theme || ""}
+                          onChange={(e) => {
+                            if (editingPortfolioItem) {
+                              setEditingPortfolioItem({
+                                ...editingPortfolioItem,
+                                theme: e.target.value,
+                              });
+                            } else {
+                              setEditingPortfolioItem({
+                                ...(editingPortfolioItem || { id: 0, title: "" }),
+                                theme: e.target.value,
+                              });
+                            }
+                          }}
+                        />
+                      </div>
+
+                      {/* Mood */}
+                      <div className="grid gap-2">
+                        <label htmlFor="mood" className="text-sm font-medium">Mood</label>
+                        <Input
+                          id="mood"
+                          placeholder="e.g. Uplifting, Melancholic, Tense"
+                          value={editingPortfolioItem?.mood || ""}
+                          onChange={(e) => {
+                            if (editingPortfolioItem) {
+                              setEditingPortfolioItem({
+                                ...editingPortfolioItem,
+                                mood: e.target.value,
+                              });
+                            } else {
+                              setEditingPortfolioItem({
+                                ...(editingPortfolioItem || { id: 0, title: "" }),
+                                mood: e.target.value,
+                              });
+                            }
+                          }}
+                        />
+                      </div>
+
+                      {/* Grid for second row of metadata fields */}
+                      <div className="grid grid-cols-2 gap-4">
+                        {/* Pacing */}
+                        <div className="grid gap-2">
+                          <label htmlFor="pacing" className="text-sm font-medium">Pacing</label>
+                          <Input
+                            id="pacing"
+                            placeholder="e.g. Fast, Rhythmic, Deliberate"
+                            value={editingPortfolioItem?.pacing || ""}
+                            onChange={(e) => {
+                              if (editingPortfolioItem) {
+                                setEditingPortfolioItem({
+                                  ...editingPortfolioItem,
+                                  pacing: e.target.value,
+                                });
+                              } else {
+                                setEditingPortfolioItem({
+                                  ...(editingPortfolioItem || { id: 0, title: "" }),
+                                  pacing: e.target.value,
+                                });
+                              }
+                            }}
+                          />
+                        </div>
+
+                        {/* Color Palette */}
+                        <div className="grid gap-2">
+                          <label htmlFor="colorPalette" className="text-sm font-medium">Color Palette</label>
+                          <Input
+                            id="colorPalette"
+                            placeholder="e.g. Warm, Monochromatic, Vibrant"
+                            value={editingPortfolioItem?.colorPalette || ""}
+                            onChange={(e) => {
+                              if (editingPortfolioItem) {
+                                setEditingPortfolioItem({
+                                  ...editingPortfolioItem,
+                                  colorPalette: e.target.value,
+                                });
+                              } else {
+                                setEditingPortfolioItem({
+                                  ...(editingPortfolioItem || { id: 0, title: "" }),
+                                  colorPalette: e.target.value,
+                                });
+                              }
+                            }}
+                          />
+                        </div>
+                      </div>
+
+                      {/* Grid for third row of metadata fields */}
+                      <div className="grid grid-cols-2 gap-4">
+                        {/* Lighting */}
+                        <div className="grid gap-2">
+                          <label htmlFor="lighting" className="text-sm font-medium">Lighting</label>
+                          <Input
+                            id="lighting"
+                            placeholder="e.g. Natural, Dramatic, High-key"
+                            value={editingPortfolioItem?.lighting || ""}
+                            onChange={(e) => {
+                              if (editingPortfolioItem) {
+                                setEditingPortfolioItem({
+                                  ...editingPortfolioItem,
+                                  lighting: e.target.value,
+                                });
+                              } else {
+                                setEditingPortfolioItem({
+                                  ...(editingPortfolioItem || { id: 0, title: "" }),
+                                  lighting: e.target.value,
+                                });
+                              }
+                            }}
+                          />
+                        </div>
+
+                        {/* Camerawork */}
+                        <div className="grid gap-2">
+                          <label htmlFor="camerawork" className="text-sm font-medium">Camerawork</label>
+                          <Input
+                            id="camerawork"
+                            placeholder="e.g. Handheld, Steady, Tracking"
+                            value={editingPortfolioItem?.camerawork || ""}
+                            onChange={(e) => {
+                              if (editingPortfolioItem) {
+                                setEditingPortfolioItem({
+                                  ...editingPortfolioItem,
+                                  camerawork: e.target.value,
+                                });
+                              } else {
+                                setEditingPortfolioItem({
+                                  ...(editingPortfolioItem || { id: 0, title: "" }),
+                                  camerawork: e.target.value,
+                                });
+                              }
+                            }}
+                          />
+                        </div>
+                      </div>
+
+                      {/* Narrative Elements */}
+                      <div className="grid gap-2">
+                        <label htmlFor="narrativeElements" className="text-sm font-medium">Narrative Elements</label>
+                        <Textarea
+                          id="narrativeElements"
+                          placeholder="Describe storytelling techniques used (e.g. non-linear, metaphorical, documentary)"
+                          value={editingPortfolioItem?.narrativeElements || ""}
+                          onChange={(e) => {
+                            if (editingPortfolioItem) {
+                              setEditingPortfolioItem({
+                                ...editingPortfolioItem,
+                                narrativeElements: e.target.value,
+                              });
+                            } else {
+                              setEditingPortfolioItem({
+                                ...(editingPortfolioItem || { id: 0, title: "" }),
+                                narrativeElements: e.target.value,
+                              });
+                            }
+                          }}
+                        />
+                      </div>
+
+                      {/* Sound Design */}
+                      <div className="grid gap-2">
+                        <label htmlFor="soundDesign" className="text-sm font-medium">Sound Design</label>
+                        <Input
+                          id="soundDesign"
+                          placeholder="e.g. Atmospheric, Minimal, Music-driven"
+                          value={editingPortfolioItem?.soundDesign || ""}
+                          onChange={(e) => {
+                            if (editingPortfolioItem) {
+                              setEditingPortfolioItem({
+                                ...editingPortfolioItem,
+                                soundDesign: e.target.value,
+                              });
+                            } else {
+                              setEditingPortfolioItem({
+                                ...(editingPortfolioItem || { id: 0, title: "" }),
+                                soundDesign: e.target.value,
+                              });
+                            }
+                          }}
+                        />
+                      </div>
                     </div>
                   </div>
                   
