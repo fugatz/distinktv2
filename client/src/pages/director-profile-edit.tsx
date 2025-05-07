@@ -67,6 +67,8 @@ type Tag = {
 };
 
 // Define a type for portfolio items
+import { BudgetTier, CreativeCategory, DirectorRole, VisualStyleTag } from "@shared/schema";
+
 type PortfolioItem = {
   id: number;
   title: string;
@@ -77,7 +79,7 @@ type PortfolioItem = {
   clientName?: string;
   year?: number;
   category?: PortfolioCategory;
-  // New metadata fields
+  // Visual and creative metadata fields
   visualStyle?: string;
   theme?: string;
   mood?: string;
@@ -87,6 +89,15 @@ type PortfolioItem = {
   lighting?: string;
   camerawork?: string;
   soundDesign?: string;
+  // Additional metadata fields from feature request
+  creativeIntent?: string;
+  technicalApproach?: string;
+  clientContext?: string;
+  directorRole?: DirectorRole;
+  budgetTier?: BudgetTier;
+  productionChallenges?: string;
+  creativeCategories?: CreativeCategory[];
+  visualStyles?: VisualStyleTag[];
 };
 
 // Define a type for the director profile
