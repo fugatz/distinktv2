@@ -540,11 +540,11 @@ export default function HowItWorks() {
                   </p>
                 </div>
                 
-                <div className="lg:w-1/2 bg-[#f9f7f3] p-6 flex items-center justify-center">
+                <div className="lg:w-1/2 bg-[#f9f7f3] p-6 sm:p-8 flex items-center justify-center">
                   <img 
                     src={creativeProfileImage} 
                     alt="Creative Profile Analysis" 
-                    className="max-w-full"
+                    className="max-w-full h-auto"
                   />
                 </div>
               </div>
