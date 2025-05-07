@@ -10,234 +10,154 @@ export default function Services() {
   return (
     <PageContainer>
       {/* Hero Section */}
-      <div className="bg-white rounded-lg shadow-sm overflow-hidden">
-        <div className="px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
-          <div className="text-center">
-            <h1 className="text-4xl font-extrabold text-gray-900 sm:text-5xl sm:tracking-tight lg:text-6xl">
-              Our Services
-            </h1>
-            <p className="max-w-3xl mx-auto mt-2 text-xl text-gray-500">
-              Connecting visionary brands with extraordinary directors worldwide
-            </p>
+      <div className="max-w-7xl mx-auto py-16">
+        <div className="flex flex-col md:flex-row items-center">
+          <div className="md:w-2/3 lg:pr-16">
+            <div className="space-y-8">
+              <div>
+                <h1 className="text-5xl font-extrabold text-gray-900 mb-4">
+                  Find the <span className="text-primary">perfect</span> <br /> 
+                  <span className="text-primary">services</span> for your project
+                </h1>
+                <p className="text-lg text-gray-600 max-w-2xl mt-6">
+                  Distinkt.co connects commercial directors with clients through AI-powered matching based on your project requirements and director capabilities.
+                </p>
+              </div>
+              
+              <div className="flex flex-wrap gap-4 pt-4">
+                <Button 
+                  size="lg" 
+                  onClick={() => navigate(ROUTES.REGISTER)}
+                  className="bg-blue-500 hover:bg-blue-600 text-white px-8"
+                >
+                  Get started
+                </Button>
+                <Button 
+                  variant="outline" 
+                  size="lg"
+                  onClick={() => navigate(ROUTES.HOW_IT_WORKS)}
+                  className="border-gray-300 text-gray-700"
+                >
+                  Learn more
+                </Button>
+              </div>
+            </div>
+          </div>
+          <div className="md:w-1/3 hidden md:block">
+            {/* Placeholder for a hero image if needed */}
           </div>
         </div>
       </div>
 
       {/* Introduction Section */}
-      <div className="mt-6 bg-white rounded-lg shadow-sm overflow-hidden">
-        <div className="px-4 py-6 sm:px-6 lg:px-8">
-          <div className="prose prose-lg max-w-none">
-            <p>
-              Distinkt.co bridges the talent gap in commercial production, connecting visionary brands with extraordinary directors worldwide. We don't just provide access—we curate excellence. Our unique approach combines sophisticated AI matching with expert human curation, as our team personally evaluates hundreds of directors, assessing their unique style, technical prowess, and creative approach.
-            </p>
-            <p>
-              Our streamlined process eliminates the traditional headaches of director discovery for both sides of the equation. For clients, we solve the frustration of being presented with talent who are unavailable, outside your budget range, or uninterested in your project type. For directors, we end the endless cycle of unsuitable project inquiries.
-              Submit your brief, and our platform instantly identifies directors who meet your specific requirements—budget, timeline, location, style, and experience level—while filtering out those who aren't a viable match. Review our expertly curated shortlist containing only available, interested directors within your budget parameters, select your favorites, and receive custom treatments tailored to your project vision.
-            </p>
-            <p>
-              Transform your creative production journey with Distinkt.co.
-            </p>
-          </div>
+      <div className="max-w-7xl mx-auto py-12">
+        <h2 className="text-sm text-primary font-semibold tracking-wide uppercase mb-2">FEATURED</h2>
+        <h3 className="text-3xl font-bold mb-6">A better way to find directors</h3>
+        <div className="text-gray-600 space-y-4">
+          <p>
+            Our streamlined process eliminates the traditional headaches of director discovery for both sides of the equation. For clients, we solve the frustration of being presented with talent who are unavailable, outside your budget range, or uninterested in your project type. For directors, we end the endless cycle of unsuitable project inquiries.
+          </p>
+          <p>
+            Submit your brief, and our platform instantly identifies directors who meet your specific requirements—budget, timeline, location, style, and experience level—while filtering out those who aren't a viable match. Review our expertly curated shortlist containing only available, interested directors within your budget parameters, select your favorites, and receive custom treatments tailored to your project vision.
+          </p>
         </div>
       </div>
 
       {/* Services Grid */}
-      <div className="mt-10">
-        <div className="text-center mb-6">
-          <h2 className="text-base text-primary font-semibold tracking-wide uppercase">What We Offer</h2>
-          <p className="mt-1 text-3xl font-extrabold text-gray-900 sm:text-4xl">Comprehensive Services</p>
-          <p className="mt-1 max-w-2xl mx-auto text-xl text-gray-500">
-            End-to-end solutions for your commercial production needs
-          </p>
-        </div>
-
-        <div className="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      <div className="max-w-7xl mx-auto py-12">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           {/* Service 1 */}
-          <div className="bg-white shadow-sm rounded-lg overflow-hidden hover:shadow-md transition-shadow duration-300">
-            <div className="p-5">
-              <div className="w-12 h-12 rounded-md flex items-center justify-center bg-primary bg-opacity-10 mb-4">
-                <Brain className="h-6 w-6 text-primary" />
-              </div>
-              <h3 className="text-xl font-semibold text-gray-900 mb-2">AI-Powered Matching</h3>
-              <p className="text-gray-600">
-                Our proprietary algorithm analyzes your project requirements and matches them with the perfect director from our curated network, saving you time and ensuring optimal creative alignment.
-              </p>
+          <div className="flex flex-col">
+            <div className="w-14 h-14 bg-gray-200 rounded-md flex items-center justify-center mb-5">
+              <Brain className="h-7 w-7 text-primary" />
             </div>
+            <h3 className="text-xl font-bold text-gray-900 mb-3">AI-Powered Matching</h3>
+            <p className="text-gray-600">
+              Our intelligent algorithms match your project requirements with director capabilities for optimal results.
+            </p>
           </div>
 
           {/* Service 2 */}
-          <div className="bg-white shadow-sm rounded-lg overflow-hidden hover:shadow-md transition-shadow duration-300">
-            <div className="p-6">
-              <div className="w-12 h-12 rounded-md flex items-center justify-center bg-primary bg-opacity-10 mb-4">
-                <Users className="h-6 w-6 text-primary" />
-              </div>
-              <h3 className="text-xl font-semibold text-gray-900 mb-2">Expert Curation</h3>
-              <p className="text-gray-600">
-                Our team of industry veterans personally evaluates each director, ensuring only the highest quality talent is available on our platform. We assess style, technical ability, and past work.
-              </p>
+          <div className="flex flex-col">
+            <div className="w-14 h-14 bg-gray-200 rounded-md flex items-center justify-center mb-5">
+              <Users className="h-7 w-7 text-primary" />
             </div>
+            <h3 className="text-xl font-bold text-gray-900 mb-3">Global Talent Pool</h3>
+            <p className="text-gray-600">
+              Access a curated network of directors from around the world, spanning various styles, experiences, and expertise levels.
+            </p>
           </div>
 
           {/* Service 3 */}
-          <div className="bg-white shadow-sm rounded-lg overflow-hidden hover:shadow-md transition-shadow duration-300">
-            <div className="p-6">
-              <div className="w-12 h-12 rounded-md flex items-center justify-center bg-primary bg-opacity-10 mb-4">
-                <FileText className="h-6 w-6 text-primary" />
-              </div>
-              <h3 className="text-xl font-semibold text-gray-900 mb-2">Brief Management</h3>
-              <p className="text-gray-600">
-                Submit your project brief in any format, and our platform intelligently processes it to extract key requirements. We accommodate email conversations, structured documents, and more.
-              </p>
+          <div className="flex flex-col">
+            <div className="w-14 h-14 bg-gray-200 rounded-md flex items-center justify-center mb-5">
+              <FileText className="h-7 w-7 text-primary" />
             </div>
+            <h3 className="text-xl font-bold text-gray-900 mb-3">Brief Management</h3>
+            <p className="text-gray-600">
+              Submit your project brief in any format, and our platform intelligently processes it to extract key requirements.
+            </p>
           </div>
 
           {/* Service 4 */}
-          <div className="bg-white shadow-sm rounded-lg overflow-hidden hover:shadow-md transition-shadow duration-300">
-            <div className="p-6">
-              <div className="w-12 h-12 rounded-md flex items-center justify-center bg-primary bg-opacity-10 mb-4">
-                <Star className="h-6 w-6 text-primary" />
-              </div>
-              <h3 className="text-xl font-semibold text-gray-900 mb-2">Customized Treatments</h3>
-              <p className="text-gray-600">
-                Receive tailored creative treatments from your shortlisted directors, allowing you to evaluate their unique vision for your project before making a final selection.
-              </p>
+          <div className="flex flex-col">
+            <div className="w-14 h-14 bg-gray-200 rounded-md flex items-center justify-center mb-5">
+              <Star className="h-7 w-7 text-primary" />
             </div>
-          </div>
-
-          {/* Service 5 */}
-          <div className="bg-white shadow-sm rounded-lg overflow-hidden hover:shadow-md transition-shadow duration-300">
-            <div className="p-6">
-              <div className="w-12 h-12 rounded-md flex items-center justify-center bg-primary bg-opacity-10 mb-4">
-                <Globe className="h-6 w-6 text-primary" />
-              </div>
-              <h3 className="text-xl font-semibold text-gray-900 mb-2">Global Network</h3>
-              <p className="text-gray-600">
-                Access directors from around the world, with filters for location, languages, and cultural expertise to ensure your project has the right perspective and local knowledge.
-              </p>
-            </div>
-          </div>
-
-          {/* Service 6 */}
-          <div className="bg-white shadow-sm rounded-lg overflow-hidden hover:shadow-md transition-shadow duration-300">
-            <div className="p-6">
-              <div className="w-12 h-12 rounded-md flex items-center justify-center bg-primary bg-opacity-10 mb-4">
-                <Zap className="h-6 w-6 text-primary" />
-              </div>
-              <h3 className="text-xl font-semibold text-gray-900 mb-2">Streamlined Production</h3>
-              <p className="text-gray-600">
-                From initial concept to final delivery, our platform helps manage the entire production process with tools for communication, file sharing, and milestone tracking.
-              </p>
-            </div>
+            <h3 className="text-xl font-bold text-gray-900 mb-3">Customized Treatments</h3>
+            <p className="text-gray-600">
+              Receive tailored creative treatments from your shortlisted directors to evaluate their unique vision for your project.
+            </p>
           </div>
         </div>
       </div>
 
       {/* Process Section */}
-      <div className="mt-12 bg-white rounded-lg shadow-sm overflow-hidden">
-        <div className="px-4 py-8 sm:px-6 lg:px-8">
-          <div className="text-center mb-6">
-            <h2 className="text-base text-primary font-semibold tracking-wide uppercase">How It Works</h2>
-            <p className="mt-1 text-3xl font-extrabold text-gray-900 sm:text-4xl">Simple, Effective Process</p>
+      <div className="max-w-7xl mx-auto py-12 border-t border-gray-100">
+        <h2 className="text-sm text-primary font-semibold tracking-wide uppercase mb-2">HOW IT WORKS</h2>
+        <h3 className="text-3xl font-bold mb-10">Simple, Effective Process</h3>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div className="flex flex-col">
+            <div className="rounded-full h-12 w-12 flex items-center justify-center bg-gray-200 text-primary text-xl font-bold mb-5">1</div>
+            <h4 className="text-xl font-bold text-gray-900 mb-3">Submit Your Brief</h4>
+            <p className="text-gray-600">
+              Share your project requirements, including creative direction, budget, timeline, and any specific preferences.
+            </p>
           </div>
-
-          <div className="relative">
-            {/* Timeline line */}
-            <div className="hidden md:block absolute left-1/2 transform -translate-x-1/2 h-full w-0.5 bg-gray-200"></div>
-
-            {/* Step 1 */}
-            <div className="relative md:flex items-center mb-8">
-              <div className="md:w-1/2 md:pr-8 text-right md:text-right">
-                <h3 className="text-xl font-bold text-gray-900">Submit Your Brief</h3>
-                <p className="mt-1 text-gray-600">
-                  Share your project requirements, including creative direction, budget, timeline, and any specific preferences.
-                </p>
-              </div>
-              <div className="hidden md:flex absolute left-1/2 transform -translate-x-1/2 items-center justify-center">
-                <div className="rounded-full h-12 w-12 flex items-center justify-center bg-primary text-white text-xl font-bold">1</div>
-              </div>
-              <div className="md:w-1/2 md:pl-8"></div>
-            </div>
-
-            {/* Step 2 */}
-            <div className="relative md:flex items-center mb-8">
-              <div className="md:w-1/2 md:pr-8"></div>
-              <div className="hidden md:flex absolute left-1/2 transform -translate-x-1/2 items-center justify-center">
-                <div className="rounded-full h-12 w-12 flex items-center justify-center bg-primary text-white text-xl font-bold">2</div>
-              </div>
-              <div className="md:w-1/2 md:pl-8 text-left md:text-left">
-                <h3 className="text-xl font-bold text-gray-900">AI Matching</h3>
-                <p className="mt-1 text-gray-600">
-                  Our algorithm analyzes your requirements and identifies the most suitable directors from our curated network.
-                </p>
-              </div>
-            </div>
-
-            {/* Step 3 */}
-            <div className="relative md:flex items-center mb-8">
-              <div className="md:w-1/2 md:pr-8 text-right md:text-right">
-                <h3 className="text-xl font-bold text-gray-900">Expert Curation</h3>
-                <p className="mt-1 text-gray-600">
-                  Our team reviews the algorithmic matches and refines the selection based on industry expertise and creative judgment.
-                </p>
-              </div>
-              <div className="hidden md:flex absolute left-1/2 transform -translate-x-1/2 items-center justify-center">
-                <div className="rounded-full h-12 w-12 flex items-center justify-center bg-primary text-white text-xl font-bold">3</div>
-              </div>
-              <div className="md:w-1/2 md:pl-8"></div>
-            </div>
-
-            {/* Step 4 */}
-            <div className="relative md:flex items-center mb-8">
-              <div className="md:w-1/2 md:pr-8"></div>
-              <div className="hidden md:flex absolute left-1/2 transform -translate-x-1/2 items-center justify-center">
-                <div className="rounded-full h-12 w-12 flex items-center justify-center bg-primary text-white text-xl font-bold">4</div>
-              </div>
-              <div className="md:w-1/2 md:pl-8 text-left md:text-left">
-                <h3 className="text-xl font-bold text-gray-900">Review Shortlist</h3>
-                <p className="mt-1 text-gray-600">
-                  Receive a curated shortlist of directors tailored to your project's needs, review their portfolios, and select your favorites.
-                </p>
-              </div>
-            </div>
-
-            {/* Step 5 */}
-            <div className="relative md:flex items-center">
-              <div className="md:w-1/2 md:pr-8 text-right md:text-right">
-                <h3 className="text-xl font-bold text-gray-900">Connect & Create</h3>
-                <p className="mt-1 text-gray-600">
-                  Engage with selected directors, review their custom treatments, and collaborate to bring your vision to life.
-                </p>
-              </div>
-              <div className="hidden md:flex absolute left-1/2 transform -translate-x-1/2 items-center justify-center">
-                <div className="rounded-full h-12 w-12 flex items-center justify-center bg-primary text-white text-xl font-bold">5</div>
-              </div>
-              <div className="md:w-1/2 md:pl-8"></div>
-            </div>
+          
+          <div className="flex flex-col">
+            <div className="rounded-full h-12 w-12 flex items-center justify-center bg-gray-200 text-primary text-xl font-bold mb-5">2</div>
+            <h4 className="text-xl font-bold text-gray-900 mb-3">AI Matching</h4>
+            <p className="text-gray-600">
+              Our algorithm analyzes your requirements and identifies the most suitable directors from our curated network.
+            </p>
+          </div>
+          
+          <div className="flex flex-col">
+            <div className="rounded-full h-12 w-12 flex items-center justify-center bg-gray-200 text-primary text-xl font-bold mb-5">3</div>
+            <h4 className="text-xl font-bold text-gray-900 mb-3">Get Connected</h4>
+            <p className="text-gray-600">
+              Review our curated shortlist, select your favorites, and connect directly with the perfect directors for your project.
+            </p>
           </div>
         </div>
       </div>
 
       {/* CTA Section */}
-      <div className="mt-10 bg-primary text-white rounded-lg shadow-sm overflow-hidden">
-        <div className="px-4 py-8 sm:px-6 lg:px-8 text-center">
-          <h2 className="text-3xl font-extrabold">Ready to Transform Your Creative Process?</h2>
-          <p className="mt-3 text-xl">Join Distinkt.co today and connect with extraordinary directors worldwide.</p>
-          <div className="mt-6 flex justify-center">
+      <div className="max-w-7xl mx-auto py-16">
+        <div className="bg-primary rounded-lg py-12 px-8 md:px-16 flex flex-col md:flex-row items-center justify-between">
+          <div className="md:w-2/3 text-white mb-8 md:mb-0">
+            <h2 className="text-3xl font-bold mb-4">Ready to Transform Your Creative Process?</h2>
+            <p className="text-lg opacity-90">Join Distinkt.co today and connect with extraordinary directors worldwide.</p>
+          </div>
+          <div className="md:w-1/3 flex justify-center md:justify-end">
             <Button 
-              variant="secondary" 
               size="lg"
               onClick={() => navigate(ROUTES.REGISTER)}
-              className="mr-4"
+              className="bg-white text-primary hover:bg-gray-100 px-8"
             >
-              Sign Up
-            </Button>
-            <Button 
-              variant="outline" 
-              size="lg"
-              onClick={() => navigate(ROUTES.HOW_IT_WORKS)}
-              className="bg-transparent border-white text-white hover:bg-white hover:text-primary"
-            >
-              Learn More
+              Get Started
             </Button>
           </div>
         </div>
