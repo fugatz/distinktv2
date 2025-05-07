@@ -128,13 +128,17 @@ export const clientProfiles = pgTable("client_profiles", {
   companySize: text("company_size"),
 });
 
-export const insertClientProfileSchema = createInsertSchema(clientProfiles).pick({
-  userId: true,
-  companyName: true,
-  industry: true,
-  website: true,
-  companySize: true,
-});
+export const insertClientProfileSchema = createInsertSchema(clientProfiles)
+  .pick({
+    userId: true,
+    companyName: true,
+    industry: true,
+    website: true,
+    companySize: true,
+  })
+  .extend({
+    website: z.string().url({ message: "Please enter a valid URL" }).optional().or(z.literal('')),
+  });
 
 export type InsertClientProfile = z.infer<typeof insertClientProfileSchema>;
 export type ClientProfile = typeof clientProfiles.$inferSelect;

@@ -1517,10 +1517,6 @@ export class DBStorage implements IStorage {
     return result[0];
   }
   
-  async getAllClientProfiles(): Promise<ClientProfile[]> {
-    return db.select().from(clientProfiles);
-  }
-  
   // Tag methods
   async getTags(): Promise<Tag[]> {
     return db.select().from(tags);
