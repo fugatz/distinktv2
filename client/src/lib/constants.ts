@@ -20,6 +20,7 @@ export const ROUTES = {
   DIRECTOR_AGREEMENT: '/director-agreement',
   ABOUT: '/about',
   PRICING: '/pricing',
+  FAQ: '/faq',
   TEAM_DASHBOARD: '/team-dashboard',
   MESSAGES: '/messages',
   
