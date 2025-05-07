@@ -11,7 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { insertProjectSchema } from "@shared/schema";
-import { API_ROUTES, PROJECT_TYPES } from "@/lib/constants";
+import { API_ROUTES, PROJECT_TYPES, ROUTES } from "@/lib/constants";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 
@@ -92,7 +92,7 @@ export function CreateProjectModal({ isOpen, onClose, onSuccess }: CreateProject
         
         // Redirect to client profile creation page after a brief delay
         setTimeout(() => {
-          window.location.href = "/client-profile-create";
+          window.location.href = ROUTES.CLIENT_PROFILE_CREATE;
         }, 2000);
       } else {
         toast({

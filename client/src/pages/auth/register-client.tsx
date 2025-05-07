@@ -162,7 +162,7 @@ export default function ClientRegistration() {
             title: "Almost there!",
             description: "Your account is created, but you need to complete your profile.",
           });
-          navigate(ROUTES.CREATE_CLIENT_PROFILE);
+          navigate(ROUTES.CLIENT_PROFILE_CREATE);
         }
       } catch (profileError) {
         // If there's an error creating the profile, redirect to profile creation page
@@ -170,7 +170,7 @@ export default function ClientRegistration() {
           title: "Additional step required",
           description: "Please complete your profile before creating projects.",
         });
-        navigate(ROUTES.CREATE_CLIENT_PROFILE);
+        navigate(ROUTES.CLIENT_PROFILE_CREATE);
       }
     } catch (error) {
       toast({
