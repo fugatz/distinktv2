@@ -42,10 +42,10 @@ export default function Services() {
 
       {/* Services Grid */}
       <div className="mt-16">
-        <div className="text-center mb-12">
+        <div className="text-center mb-10">
           <h2 className="text-base text-primary font-semibold tracking-wide uppercase">What We Offer</h2>
           <p className="mt-2 text-3xl font-extrabold text-gray-900 sm:text-4xl">Comprehensive Services</p>
-          <p className="mt-4 max-w-2xl mx-auto text-xl text-gray-500">
+          <p className="mt-1 max-w-2xl mx-auto text-xl text-gray-500">
             End-to-end solutions for your commercial production needs
           </p>
         </div>
@@ -134,7 +134,7 @@ export default function Services() {
       {/* Process Section */}
       <div className="mt-20 bg-white rounded-lg shadow-sm overflow-hidden">
         <div className="px-4 py-12 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
+          <div className="text-center mb-10">
             <h2 className="text-base text-primary font-semibold tracking-wide uppercase">How It Works</h2>
             <p className="mt-2 text-3xl font-extrabold text-gray-900 sm:text-4xl">Simple, Effective Process</p>
           </div>
