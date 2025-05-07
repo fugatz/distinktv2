@@ -41,19 +41,35 @@ const ClientProfileCreate: React.FC = () => {
   const [isLoading, setIsLoading] = React.useState(true);
 
   // Check if client profile already exists
-  const { data: clientProfile } = useQuery({
+  const { data: clientProfile, isError: clientProfileError } = useQuery({
     queryKey: ['/api/client-profile'],
     queryFn: async () => {
-      const response = await fetch('/api/client-profile');
-      if (!response.ok) {
-        // If 404, there's no profile yet, that's expected
-        if (response.status === 404) {
-          return null;
+      try {
+        const response = await fetch('/api/client-profile');
+        console.log('Client profile check response:', response.status);
+        
+        if (!response.ok) {
+          // If 404, there's no profile yet, that's expected
+          if (response.status === 404) {
+            console.log('Client profile not found, redirecting to profile creation');
+            return null;
+          }
+          // For other errors, throw
+          throw new Error(`Error fetching client profile: ${response.status}`);
         }
-        // For other errors, throw
-        throw new Error(`Error fetching client profile: ${response.status}`);
+        
+        // If we got a successful response, parse and return the data
+        const data = await response.json();
+        console.log('Found existing client profile:', data);
+        return data;
+      } catch (error) {
+        console.error('Error in client profile fetch:', error);
+        // Only throw for non-404 errors
+        if (error instanceof Error && !error.message.includes('404')) {
+          throw error;
+        }
+        return null;
       }
-      return await response.json();
     },
     // Don't retry on 404
     retry: (failureCount, error: Error) => {
@@ -94,23 +110,7 @@ const ClientProfileCreate: React.FC = () => {
     mutationFn: async (data: ClientProfileMutationData) => {
       try {
         console.log('Submitting client profile data:', data);
-        const response = await apiRequest('POST', '/api/client-profiles', data);
-        
-        // Check if response is ok, if not, throw a detailed error
-        if (!response.ok) {
-          try {
-            const errorData = await response.json();
-            console.error('Server returned error:', errorData);
-            throw new Error(errorData.message || `Server error: ${response.status}`);
-          } catch (parseError) {
-            // If we can't parse the error as JSON, throw a generic error
-            throw new Error(`Server error: ${response.status}`);
-          }
-        }
-        
-        // Parse response body as JSON
-        const responseData = await response.json();
-        return responseData;
+        return await apiRequest('POST', '/api/client-profiles', data);
       } catch (err) {
         console.error('Error in client profile mutation:', err);
         throw err;
