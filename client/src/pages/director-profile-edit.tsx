@@ -1265,10 +1265,30 @@ export default function DirectorProfileEdit() {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>Reel URL</FormLabel>
-                        <div className="flex space-x-2">
+                        <div className="mb-1 flex space-x-2">
                           <FormControl>
                             <Input placeholder="https://vimeo.com/yourreel" {...field} />
                           </FormControl>
+                          {field.value && (
+                            <Button 
+                              type="button" 
+                              variant="destructive"
+                              onClick={() => {
+                                // Clear the field value
+                                field.onChange("");
+                                // Clear the thumbnail
+                                setReelThumbnailUrl(null);
+                                
+                                toast({
+                                  title: "Reel Removed",
+                                  description: "Your demo reel has been removed.",
+                                });
+                              }}
+                            >
+                              <X className="h-4 w-4 mr-1" />
+                              Remove
+                            </Button>
+                          )}
                           <Button 
                             type="button" 
                             variant="outline"
@@ -1327,7 +1347,13 @@ export default function DirectorProfileEdit() {
                           </Button>
                         </div>
                         <FormDescription>
-                          Link to your director's reel or showreel. This should be your best work that represents your style and capabilities.
+                          <p className="mb-1">Enter the URL of your Vimeo reel. This should be your best work that represents your style and capabilities.</p>
+                          <ul className="list-disc pl-5 text-xs">
+                            <li>Format should be: https://vimeo.com/123456789</li>
+                            <li>Click "Get from Vimeo" to fetch a thumbnail preview</li>
+                            <li>Click "Remove" to clear the current reel</li>
+                            <li>Remember to save changes using the button at the bottom</li>
+                          </ul>
                         </FormDescription>
                         <FormMessage />
                       </FormItem>
