@@ -82,11 +82,25 @@ export function CreateProjectModal({ isOpen, onClose, onSuccess }: CreateProject
       setSelectedTags([]);
     },
     onError: (error) => {
-      toast({
-        title: "Error creating project",
-        description: error.message,
-        variant: "destructive",
-      });
+      // Check if this is a client profile error
+      if (error.message?.includes("Client profile not found")) {
+        toast({
+          title: "Profile Required",
+          description: "You need to create a client profile before creating projects. Redirecting...",
+          variant: "destructive",
+        });
+        
+        // Redirect to client profile creation page after a brief delay
+        setTimeout(() => {
+          window.location.href = "/client-profile-create";
+        }, 2000);
+      } else {
+        toast({
+          title: "Error creating project",
+          description: error.message,
+          variant: "destructive",
+        });
+      }
     },
   });
 

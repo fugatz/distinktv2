@@ -135,13 +135,43 @@ export default function ClientRegistration() {
         role: "client",
       });
 
-      // Then we would create the client profile, but for now, we'll just show success
-      toast({
-        title: "Registration successful",
-        description: "Your client account has been created. You can now start finding directors.",
-      });
-      
-      navigate(ROUTES.DASHBOARD);
+      // Create client profile with the company information
+      try {
+        const response = await fetch('/api/client-profiles', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            companyName: data.companyName,
+            industry: data.industry,
+            website: data.website || '',
+            companySize: data.companySize || '',
+          }),
+        });
+
+        if (response.ok) {
+          toast({
+            title: "Registration successful",
+            description: "Your client account has been created. You can now start finding directors.",
+          });
+          navigate(ROUTES.DASHBOARD);
+        } else {
+          // If profile creation fails, redirect to profile creation page
+          toast({
+            title: "Almost there!",
+            description: "Your account is created, but you need to complete your profile.",
+          });
+          navigate(ROUTES.CREATE_CLIENT_PROFILE);
+        }
+      } catch (profileError) {
+        // If there's an error creating the profile, redirect to profile creation page
+        toast({
+          title: "Additional step required",
+          description: "Please complete your profile before creating projects.",
+        });
+        navigate(ROUTES.CREATE_CLIENT_PROFILE);
+      }
     } catch (error) {
       toast({
         title: "Registration failed",
