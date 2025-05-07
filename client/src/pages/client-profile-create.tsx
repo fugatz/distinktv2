@@ -1,12 +1,12 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useLocation } from 'wouter';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { useToast } from '@/hooks/use-toast';
 import { apiRequest, queryClient } from '@/lib/queryClient';
-import { INDUSTRY_OPTIONS } from '@/lib/constants';
+import { INDUSTRY_OPTIONS, ROUTES } from '@/lib/constants';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
@@ -38,6 +38,47 @@ const ClientProfileCreate: React.FC = () => {
   const [location, setLocation] = useLocation();
   const { toast } = useToast();
   const { user } = useAuth();
+  const [isLoading, setIsLoading] = React.useState(true);
+
+  // Check if client profile already exists
+  const { data: clientProfile } = useQuery({
+    queryKey: ['/api/client-profile'],
+    queryFn: async () => {
+      const response = await fetch('/api/client-profile');
+      if (!response.ok) {
+        // If 404, there's no profile yet, that's expected
+        if (response.status === 404) {
+          return null;
+        }
+        // For other errors, throw
+        throw new Error(`Error fetching client profile: ${response.status}`);
+      }
+      return await response.json();
+    },
+    // Don't retry on 404
+    retry: (failureCount, error: Error) => {
+      if (error.message.includes('404')) {
+        return false;
+      }
+      return failureCount < 3;
+    }
+  });
+  
+  // Handle loading state changes
+  useEffect(() => {
+    if (clientProfile) {
+      // Profile exists, redirect to projects
+      console.log('Client profile already exists, redirecting to projects');
+      toast({
+        title: 'Profile Already Exists',
+        description: 'You already have a client profile. Redirecting to projects page.',
+      });
+      setLocation('/projects');
+    } else {
+      // Profile doesn't exist or we're still loading
+      setIsLoading(false);
+    }
+  }, [clientProfile, toast, setLocation]);
 
   const form = useForm<ClientProfileFormValues>({
     resolver: zodResolver(clientProfileSchema),
@@ -146,6 +187,25 @@ const ClientProfileCreate: React.FC = () => {
   if (user && user.role !== 'client') {
     setLocation('/');
     return null;
+  }
+
+  // Show loading indicator while checking for existing profile
+  if (isLoading) {
+    return (
+      <div className="container py-10">
+        <div className="max-w-3xl mx-auto">
+          <div className="mb-8 text-center">
+            <h1 className="text-3xl font-bold tracking-tight">Complete Your Client Profile</h1>
+            <p className="text-muted-foreground mt-2">
+              Checking your account status...
+            </p>
+          </div>
+          <div className="flex justify-center items-center py-12">
+            <Loader2 className="h-8 w-8 animate-spin text-primary" />
+          </div>
+        </div>
+      </div>
+    );
   }
 
   return (
