@@ -2382,6 +2382,382 @@ export default function DirectorProfileEdit() {
                           }}
                         />
                       </div>
+                      
+                      {/* Separator */}
+                      <Separator className="my-4" />
+                      
+                      {/* New metadata fields section */}
+                      <h3 className="font-medium text-base mt-8">Project & Production Details</h3>
+                      <p className="text-sm text-muted-foreground mb-4">
+                        Provide additional context about your role and the production specifics.
+                      </p>
+                      
+                      {/* Creative Intent */}
+                      <div className="grid gap-2">
+                        <div className="flex justify-between items-center">
+                          <label htmlFor="creativeIntent" className="text-sm font-medium">
+                            Creative Intent <span className="text-rose-500">*</span>
+                          </label>
+                          <span className="text-xs text-muted-foreground">
+                            {editingPortfolioItem?.creativeIntent?.length || 0}/150
+                          </span>
+                        </div>
+                        <Textarea
+                          id="creativeIntent"
+                          placeholder="Describe your vision/concept for this piece"
+                          value={editingPortfolioItem?.creativeIntent || ""}
+                          maxLength={150}
+                          onChange={(e) => {
+                            if (editingPortfolioItem) {
+                              setEditingPortfolioItem({
+                                ...editingPortfolioItem,
+                                creativeIntent: e.target.value,
+                              });
+                            } else {
+                              setEditingPortfolioItem({
+                                ...(editingPortfolioItem || { id: 0, title: "" }),
+                                creativeIntent: e.target.value,
+                              });
+                            }
+                          }}
+                        />
+                        <p className="text-xs text-muted-foreground">
+                          Your statement about the vision and creative concept (150 chars max)
+                        </p>
+                      </div>
+                      
+                      {/* Technical Approach */}
+                      <div className="grid gap-2">
+                        <div className="flex justify-between items-center">
+                          <label htmlFor="technicalApproach" className="text-sm font-medium">
+                            Technical Approach <span className="text-rose-500">*</span>
+                          </label>
+                          <span className="text-xs text-muted-foreground">
+                            {editingPortfolioItem?.technicalApproach?.length || 0}/150
+                          </span>
+                        </div>
+                        <Textarea
+                          id="technicalApproach"
+                          placeholder="Describe production techniques, equipment choices, visual style"
+                          value={editingPortfolioItem?.technicalApproach || ""}
+                          maxLength={150}
+                          onChange={(e) => {
+                            if (editingPortfolioItem) {
+                              setEditingPortfolioItem({
+                                ...editingPortfolioItem,
+                                technicalApproach: e.target.value,
+                              });
+                            } else {
+                              setEditingPortfolioItem({
+                                ...(editingPortfolioItem || { id: 0, title: "" }),
+                                technicalApproach: e.target.value,
+                              });
+                            }
+                          }}
+                        />
+                        <p className="text-xs text-muted-foreground">
+                          Production techniques, equipment choices, visual approach (150 chars max)
+                        </p>
+                      </div>
+                      
+                      {/* Client/Brand Context */}
+                      <div className="grid gap-2">
+                        <div className="flex justify-between items-center">
+                          <label htmlFor="clientContext" className="text-sm font-medium">
+                            Client/Brand Context
+                          </label>
+                          <span className="text-xs text-muted-foreground">
+                            {editingPortfolioItem?.clientContext?.length || 0}/100
+                          </span>
+                        </div>
+                        <Textarea
+                          id="clientContext"
+                          placeholder="Industry, campaign goals, target audience"
+                          value={editingPortfolioItem?.clientContext || ""}
+                          maxLength={100}
+                          onChange={(e) => {
+                            if (editingPortfolioItem) {
+                              setEditingPortfolioItem({
+                                ...editingPortfolioItem,
+                                clientContext: e.target.value,
+                              });
+                            } else {
+                              setEditingPortfolioItem({
+                                ...(editingPortfolioItem || { id: 0, title: "" }),
+                                clientContext: e.target.value,
+                              });
+                            }
+                          }}
+                        />
+                        <p className="text-xs text-muted-foreground">
+                          Industry, campaign goals, target audience (100 chars max)
+                        </p>
+                      </div>
+                      
+                      {/* Row for Director Role and Budget Tier */}
+                      <div className="grid grid-cols-2 gap-4 mt-2">
+                        {/* Director Role */}
+                        <div className="grid gap-2">
+                          <label htmlFor="directorRole" className="text-sm font-medium">Director's Role</label>
+                          <Select
+                            value={editingPortfolioItem?.directorRole || ""}
+                            onValueChange={(value: DirectorRole) => {
+                              if (editingPortfolioItem) {
+                                setEditingPortfolioItem({
+                                  ...editingPortfolioItem,
+                                  directorRole: value,
+                                });
+                              } else {
+                                setEditingPortfolioItem({
+                                  ...(editingPortfolioItem || { id: 0, title: "" }),
+                                  directorRole: value,
+                                });
+                              }
+                            }}
+                          >
+                            <SelectTrigger>
+                              <SelectValue placeholder="Select your role" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="director_only">Director only</SelectItem>
+                              <SelectItem value="director_dp">Director + DP</SelectItem>
+                              <SelectItem value="director_editor">Director + Editor</SelectItem>
+                              <SelectItem value="full_creative_lead">Full Creative Lead</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        
+                        {/* Budget Tier */}
+                        <div className="grid gap-2">
+                          <label htmlFor="budgetTier" className="text-sm font-medium">Budget Tier</label>
+                          <Select
+                            value={editingPortfolioItem?.budgetTier || ""}
+                            onValueChange={(value: BudgetTier) => {
+                              if (editingPortfolioItem) {
+                                setEditingPortfolioItem({
+                                  ...editingPortfolioItem,
+                                  budgetTier: value,
+                                });
+                              } else {
+                                setEditingPortfolioItem({
+                                  ...(editingPortfolioItem || { id: 0, title: "" }),
+                                  budgetTier: value,
+                                });
+                              }
+                            }}
+                          >
+                            <SelectTrigger>
+                              <SelectValue placeholder="Select budget level" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="low_budget">Low Budget</SelectItem>
+                              <SelectItem value="mid_range">Mid-Range</SelectItem>
+                              <SelectItem value="high_end">High-End</SelectItem>
+                              <SelectItem value="premium">Premium</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      </div>
+                      
+                      {/* Production Challenges */}
+                      <div className="grid gap-2 mt-2">
+                        <div className="flex justify-between items-center">
+                          <label htmlFor="productionChallenges" className="text-sm font-medium">
+                            Production Challenges
+                          </label>
+                          <span className="text-xs text-muted-foreground">
+                            {editingPortfolioItem?.productionChallenges?.length || 0}/150
+                          </span>
+                        </div>
+                        <Textarea
+                          id="productionChallenges"
+                          placeholder="Describe obstacles you overcame during production"
+                          value={editingPortfolioItem?.productionChallenges || ""}
+                          maxLength={150}
+                          onChange={(e) => {
+                            if (editingPortfolioItem) {
+                              setEditingPortfolioItem({
+                                ...editingPortfolioItem,
+                                productionChallenges: e.target.value,
+                              });
+                            } else {
+                              setEditingPortfolioItem({
+                                ...(editingPortfolioItem || { id: 0, title: "" }),
+                                productionChallenges: e.target.value,
+                              });
+                            }
+                          }}
+                        />
+                        <p className="text-xs text-muted-foreground">
+                          Obstacles overcome during production (150 chars max)
+                        </p>
+                      </div>
+                      
+                      {/* Creative Categories */}
+                      <div className="grid gap-2 mt-4">
+                        <label htmlFor="creativeCategories" className="text-sm font-medium">
+                          Creative Categories
+                        </label>
+                        <div className="border rounded-md p-3 bg-muted/20">
+                          <div className="flex flex-wrap gap-2">
+                            {/* Display selected creative categories */}
+                            {editingPortfolioItem?.creativeCategories?.map((category) => (
+                              <Badge 
+                                key={category} 
+                                variant="secondary"
+                                className="flex items-center gap-1"
+                              >
+                                {category.replace('_', ' ')}
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="icon"
+                                  className="h-4 w-4 rounded-full hover:bg-muted"
+                                  onClick={() => {
+                                    if (editingPortfolioItem) {
+                                      setEditingPortfolioItem({
+                                        ...editingPortfolioItem,
+                                        creativeCategories: editingPortfolioItem.creativeCategories?.filter(
+                                          (c) => c !== category
+                                        ) || [],
+                                      });
+                                    }
+                                  }}
+                                >
+                                  <X className="h-3 w-3" />
+                                </Button>
+                              </Badge>
+                            ))}
+                            
+                            {/* Show a message if no categories are selected */}
+                            {(!editingPortfolioItem?.creativeCategories || editingPortfolioItem.creativeCategories.length === 0) && (
+                              <p className="text-sm text-muted-foreground">
+                                No categories selected. Select from the options below.
+                              </p>
+                            )}
+                          </div>
+                          
+                          {/* Category options */}
+                          <div className="mt-2 pt-2 border-t">
+                            <p className="text-xs font-medium text-muted-foreground mb-2">
+                              Select categories that best describe this work:
+                            </p>
+                            <div className="flex flex-wrap gap-2">
+                              {["narrative", "documentary", "comedy", "beauty", "automotive", 
+                                "lifestyle", "emotional", "conceptual", "action", 
+                                "product_focused", "dialogue_driven", "testimonial"].map((category) => (
+                                <Badge
+                                  key={category}
+                                  variant="outline"
+                                  className="cursor-pointer hover:bg-muted"
+                                  onClick={() => {
+                                    if (editingPortfolioItem) {
+                                      const currentCategories = editingPortfolioItem.creativeCategories || [];
+                                      // Only add if not already included
+                                      if (!currentCategories.includes(category as CreativeCategory)) {
+                                        setEditingPortfolioItem({
+                                          ...editingPortfolioItem,
+                                          creativeCategories: [...currentCategories, category as CreativeCategory],
+                                        });
+                                      }
+                                    } else {
+                                      setEditingPortfolioItem({
+                                        ...(editingPortfolioItem || { id: 0, title: "" }),
+                                        creativeCategories: [category as CreativeCategory],
+                                      });
+                                    }
+                                  }}
+                                >
+                                  {category.replace('_', ' ')}
+                                </Badge>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      
+                      {/* Visual Styles */}
+                      <div className="grid gap-2 mt-4">
+                        <label htmlFor="visualStyles" className="text-sm font-medium">
+                          Visual Styles
+                        </label>
+                        <div className="border rounded-md p-3 bg-muted/20">
+                          <div className="flex flex-wrap gap-2">
+                            {/* Display selected visual styles */}
+                            {editingPortfolioItem?.visualStyles?.map((style) => (
+                              <Badge 
+                                key={style} 
+                                variant="secondary"
+                                className="flex items-center gap-1"
+                              >
+                                {style.replace('_', '/')}
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="icon"
+                                  className="h-4 w-4 rounded-full hover:bg-muted"
+                                  onClick={() => {
+                                    if (editingPortfolioItem) {
+                                      setEditingPortfolioItem({
+                                        ...editingPortfolioItem,
+                                        visualStyles: editingPortfolioItem.visualStyles?.filter(
+                                          (s) => s !== style
+                                        ) || [],
+                                      });
+                                    }
+                                  }}
+                                >
+                                  <X className="h-3 w-3" />
+                                </Button>
+                              </Badge>
+                            ))}
+                            
+                            {/* Show a message if no styles are selected */}
+                            {(!editingPortfolioItem?.visualStyles || editingPortfolioItem.visualStyles.length === 0) && (
+                              <p className="text-sm text-muted-foreground">
+                                No visual styles selected. Select from the options below.
+                              </p>
+                            )}
+                          </div>
+                          
+                          {/* Style options */}
+                          <div className="mt-2 pt-2 border-t">
+                            <p className="text-xs font-medium text-muted-foreground mb-2">
+                              Select visual styles that best describe this work:
+                            </p>
+                            <div className="flex flex-wrap gap-2">
+                              {["cinematic", "raw_authentic", "stylized", "minimalist", 
+                                "vibrant", "moody", "futuristic", "vintage", 
+                                "high_contrast", "whimsical", "gritty", "elegant", "surreal"].map((style) => (
+                                <Badge
+                                  key={style}
+                                  variant="outline"
+                                  className="cursor-pointer hover:bg-muted"
+                                  onClick={() => {
+                                    if (editingPortfolioItem) {
+                                      const currentStyles = editingPortfolioItem.visualStyles || [];
+                                      // Only add if not already included
+                                      if (!currentStyles.includes(style as VisualStyleTag)) {
+                                        setEditingPortfolioItem({
+                                          ...editingPortfolioItem,
+                                          visualStyles: [...currentStyles, style as VisualStyleTag],
+                                        });
+                                      }
+                                    } else {
+                                      setEditingPortfolioItem({
+                                        ...(editingPortfolioItem || { id: 0, title: "" }),
+                                        visualStyles: [style as VisualStyleTag],
+                                      });
+                                    }
+                                  }}
+                                >
+                                  {style.replace('_', '/')}
+                                </Badge>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
                     </div>
                   </div>
                   
