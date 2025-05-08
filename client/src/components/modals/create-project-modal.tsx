@@ -14,6 +14,7 @@ import { insertProjectSchema } from "@shared/schema";
 import { API_ROUTES, PROJECT_TYPES, ROUTES } from "@/lib/constants";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
+import { ProjectTypeSelector } from "@/components/selectors/project-type-selector";
 
 // Extend the insert schema with validation
 const createProjectSchema = insertProjectSchema.extend({
@@ -24,7 +25,7 @@ const createProjectSchema = insertProjectSchema.extend({
     .refine(val => val === undefined || val === null || (val >= (Number(z.getContextData('budgetMin')) || 0)), {
       message: "Maximum budget must be greater than minimum budget",
     }).optional(),
-  projectType: z.string().optional(),
+  projectType: z.array(z.string()).min(1, "Please select at least one project type"),
   deadline: z.string().optional(),
   tags: z.array(z.number()).min(1, "Please select at least one tag").optional(),
 });
