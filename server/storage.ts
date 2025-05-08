@@ -99,6 +99,22 @@ export interface IStorage {
   updateClientProfile(id: number, profileData: Partial<ClientProfile>): Promise<ClientProfile>;
   getAllClientProfiles(): Promise<ClientProfile[]>;
   
+  // Company methods
+  getCompany(id: number): Promise<Company | undefined>;
+  getCompanyByName(name: string): Promise<Company | undefined>;
+  getUserCompanies(userId: number): Promise<Company[]>;
+  getAllCompanies(): Promise<Company[]>;
+  createCompany(company: InsertCompany): Promise<Company>;
+  updateCompany(id: number, companyData: Partial<Company>): Promise<Company>;
+  
+  // Company Member methods
+  getCompanyMembers(companyId: number): Promise<(CompanyMember & { user: { id: number, name: string, email: string, profileImageUrl: string | null } })[]>;
+  getCompanyMember(id: number): Promise<CompanyMember | undefined>;
+  getUserCompanyMemberships(userId: number): Promise<(CompanyMember & { company: Company })[]>;
+  createCompanyMember(member: InsertCompanyMember): Promise<CompanyMember>;
+  updateCompanyMember(id: number, memberData: Partial<CompanyMember>): Promise<CompanyMember>;
+  removeCompanyMember(id: number): Promise<void>;
+  
   // Tag methods
   getTags(): Promise<Tag[]>;
   getTagsByType(type: string): Promise<Tag[]>;
@@ -178,21 +194,7 @@ export interface IStorage {
     interest?: DirectorProjectInterest;
   }[]>;
   
-  // Company methods
-  getCompany(id: number): Promise<Company | undefined>;
-  getCompanyByName(name: string): Promise<Company | undefined>;
-  getUserCompanies(userId: number): Promise<Company[]>;
-  getAllCompanies(): Promise<Company[]>;
-  createCompany(company: InsertCompany): Promise<Company>;
-  updateCompany(id: number, companyData: Partial<Company>): Promise<Company>;
-  
-  // Company Member methods
-  getCompanyMembers(companyId: number): Promise<(CompanyMember & { user: User })[]>;
-  getCompanyMember(id: number): Promise<CompanyMember | undefined>;
-  getUserCompanyMemberships(userId: number): Promise<(CompanyMember & { company: Company })[]>;
-  createCompanyMember(member: InsertCompanyMember): Promise<CompanyMember>;
-  updateCompanyMember(id: number, memberData: Partial<CompanyMember>): Promise<CompanyMember>;
-  removeCompanyMember(id: number): Promise<void>;
+
   
   // Team member methods
   getTeamMembers(clientProfileId: number): Promise<TeamMember[]>;
@@ -1187,7 +1189,7 @@ class MemStorage implements IStorage {
 }
 
 // Database Storage implementation using our Postgres database
-import { eq, and, sql, desc } from "drizzle-orm";
+import { eq, and, sql, desc, inArray } from "drizzle-orm";
 import { db } from "./db";
 
 export class DBStorage implements IStorage {
