@@ -858,7 +858,7 @@ export default function DirectorProfileEdit() {
 
   if (userProfileError) {
     return (
-      <PageContainer>
+      <DirectorLayout>
         <div className="flex flex-col items-center justify-center h-[60vh]">
           <h1 className="text-2xl font-bold text-red-500">Error loading user profile</h1>
           <p className="text-muted-foreground">
@@ -868,13 +868,13 @@ export default function DirectorProfileEdit() {
             Return to Dashboard
           </Button>
         </div>
-      </PageContainer>
+      </DirectorLayout>
     );
   }
   
   if (profileError) {
     return (
-      <PageContainer>
+      <DirectorLayout>
         <div className="flex flex-col items-center justify-center h-[60vh]">
           <h1 className="text-2xl font-bold text-red-500">Error loading profile</h1>
           <p className="text-muted-foreground">
@@ -884,7 +884,7 @@ export default function DirectorProfileEdit() {
             Return to Dashboard
           </Button>
         </div>
-      </PageContainer>
+      </DirectorLayout>
     );
   }
 
@@ -893,7 +893,7 @@ export default function DirectorProfileEdit() {
   const groupedAvailableTags = availableTags ? groupTagsByCategory(availableTags) : {};
 
   return (
-    <PageContainer>
+    <DirectorLayout>
       <div className="space-y-6 pb-8">
         <div className="flex justify-between items-center">
           <div className="flex items-center gap-2">
@@ -3033,6 +3033,6 @@ export default function DirectorProfileEdit() {
           </Form>
         </Tabs>
       </div>
-    </PageContainer>
+    </DirectorLayout>
   );
 }
