@@ -9,7 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/hooks/use-toast";
 import { useLocation } from "wouter";
-import PageContainer from "@/components/layout/page-container";
+import DirectorLayout from "@/components/director/layout";
 import TreatmentSubmissionForm from "@/components/director/treatment-submission-form";
 
 // Define project status color mapping
@@ -119,16 +119,16 @@ export default function DirectorDashboard() {
   
   if (authLoading || !user) {
     return (
-      <PageContainer>
+      <DirectorLayout>
         <div className="flex justify-center items-center h-[60vh]">
           <Loader2 className="h-8 w-8 animate-spin text-primary" />
         </div>
-      </PageContainer>
+      </DirectorLayout>
     );
   }
   
   return (
-    <PageContainer>
+    <DirectorLayout>
       <div className="space-y-6 pb-8">
         <div className="flex justify-between items-center">
           <h1 className="text-3xl font-bold tracking-tight">Director Dashboard</h1>
@@ -355,6 +355,6 @@ export default function DirectorDashboard() {
           </div>
         </div>
       )}
-    </PageContainer>
+    </DirectorLayout>
   );
 }
