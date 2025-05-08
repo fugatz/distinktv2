@@ -1,5 +1,8 @@
 import React from "react";
 import SidebarLayout, { NavGroup } from "@/components/layout/sidebar-layout";
+import { useAuth } from "@/lib/auth";
+import { useQuery } from "@tanstack/react-query";
+import { API_ROUTES } from "@/lib/constants";
 import {
   BarChart3,
   FileText,
@@ -20,6 +23,33 @@ interface DirectorLayoutProps {
 }
 
 export default function DirectorLayout({ children, title }: DirectorLayoutProps) {
+  const { user } = useAuth();
+  
+  // Fetch the director profile ID using the questionnaire endpoint
+  const { data: directorData } = useQuery({
+    queryKey: [API_ROUTES.DIRECTOR_QUESTIONNAIRE(user?.id || 0)],
+    queryFn: async () => {
+      if (!user || user.role !== "director") {
+        return null;
+      }
+      
+      const res = await fetch(
+        API_ROUTES.DIRECTOR_QUESTIONNAIRE(user.id), 
+        { credentials: "include" }
+      );
+      
+      if (!res.ok) {
+        return null;
+      }
+      
+      return await res.json();
+    },
+    enabled: !!user && user.role === "director",
+  });
+  
+  // Extract the director profile ID from the questionnaire data
+  const directorId = directorData?.questionnaire?.directorId || '';
+
   // Define navigation groups for directors
   const navGroups: NavGroup[] = [
     {
@@ -32,7 +62,7 @@ export default function DirectorLayout({ children, title }: DirectorLayoutProps)
         },
         {
           title: "My Profile",
-          href: "/director/profile",
+          href: directorId ? `/directors/${directorId}` : '/director/profile',
           icon: <UserCircle className="h-5 w-5" />,
         },
       ]
@@ -42,7 +72,7 @@ export default function DirectorLayout({ children, title }: DirectorLayoutProps)
       items: [
         {
           title: "Portfolio",
-          href: "/director/portfolio",
+          href: directorId ? `/directors/${directorId}` : '/director/portfolio',
           icon: <VideoIcon className="h-5 w-5" />,
         },
         {
