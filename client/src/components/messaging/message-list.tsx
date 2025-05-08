@@ -176,7 +176,7 @@ export const MessageList: React.FC<MessageListProps> = ({
           <div className="flex justify-center items-center h-full">
             <Loader2 className="h-8 w-8 animate-spin text-primary" />
           </div>
-        ) : isError ? (
+        ) : isError && error ? (
           <div className="flex justify-center items-center h-full text-center p-6">
             <div className="flex flex-col items-center">
               <AlertCircle className="h-10 w-10 text-destructive mb-2" />
