@@ -50,20 +50,14 @@ const MessagesPage = () => {
     queryKey: ["/api/auth/users"],
     queryFn: async () => {
       try {
-        const res = await fetch("/api/auth/users", {
-          method: "GET",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          credentials: "include",
-        });
+        const res = await apiRequest("GET", "/api/auth/users");
         
         if (!res.ok) {
           throw new Error("Failed to fetch users");
         }
         
         const data = await res.json();
-        console.log("Loaded users:", data.length); // Debug log
+        console.log("Loaded users:", data?.length); // Debug log
         return data as UserOption[];
       } catch (error) {
         console.error("Error fetching users:", error);
@@ -73,6 +67,7 @@ const MessagesPage = () => {
     enabled: !!user,
     staleTime: 300000, // 5 minutes
     refetchOnWindowFocus: false,
+    refetchInterval: false,
   });
   
   // Filter out current user from recipients
