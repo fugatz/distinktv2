@@ -34,6 +34,7 @@ import ProjectsPage from "@/pages/projects";
 import ProjectDetailsPage from "@/pages/project-details";
 import CreateProjectPage from "@/pages/create-project";
 import ClientProfileCreate from "@/pages/client-profile-create";
+import CompaniesPage from "@/pages/companies";
 
 // Admin Pages
 import AdminDashboardPage from "@/pages/admin/index";
@@ -115,6 +116,9 @@ function Router() {
       <ProtectedRoute path="/projects/new" component={CreateProjectPage} requiresClientProfile={true} />
       <ProtectedRoute path="/projects/:id/edit" component={CreateProjectPage} requiresClientProfile={true} />
       <ProtectedRoute path="/projects/:id" component={ProjectDetailsPage} requiresClientProfile={true} />
+      
+      {/* Companies management */}
+      <ProtectedRoute path={ROUTES.COMPANIES} component={CompaniesPage} />
       
       <Route component={NotFound} />
     </Switch>

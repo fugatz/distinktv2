@@ -1,18 +1,22 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { apiRequest } from "@/lib/queryClient";
-import { CompanyMember, Company, User } from "@shared/schema";
-import { useCompany } from "@/hooks/use-company";
-import { useAuth } from "@/hooks/use-auth";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Company } from "@shared/schema";
 import { Button } from "@/components/ui/button";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
+import { Badge } from "@/components/ui/badge";
+import { 
+  Card, 
+  CardContent, 
+  CardHeader, 
+  CardTitle, 
+  CardDescription 
+} from "@/components/ui/card";
+import { 
+  Table, 
+  TableBody, 
+  TableCell, 
+  TableHead, 
+  TableHeader, 
+  TableRow 
 } from "@/components/ui/table";
 import {
   AlertDialog,
@@ -24,44 +28,46 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { Loader2, ArrowLeft, UserPlus, MoreHorizontal, Send, Trash2, Crown } from "lucide-react";
+import { API_ROUTES } from "@/lib/constants";
+import { useCompany } from "@/hooks/use-company";
+import { AddMemberModal } from "./add-member-modal";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Skeleton } from "@/components/ui/skeleton";
-import { ChevronLeft, MoreVertical, Plus, UserPlus2 } from "lucide-react";
-import { AddMemberModal } from "./add-member-modal";
-
-type CompanyMemberWithUser = CompanyMember & {
-  user: {
-    id: number;
-    name: string;
-    email: string;
-    profileImageUrl: string | null;
-  };
-};
 
 interface CompanyMembersProps {
   companyId: number;
-  company: Company | undefined;
+  company: Company;
   onBack: () => void;
 }
 
+// CompanyMember interface
+interface CompanyMember {
+  id: number;
+  userId: number;
+  companyId: number;
+  role: string;
+  joinedAt: string;
+  email: string;
+  name: string;
+}
+
 export function CompanyMembers({ companyId, company, onBack }: CompanyMembersProps) {
-  const { user } = useAuth();
-  const { removeCompanyMemberMutation, updateCompanyMemberRoleMutation } = useCompany();
+  const { removeCompanyMemberMutation } = useCompany();
   const [addMemberOpen, setAddMemberOpen] = useState(false);
   const [memberToRemove, setMemberToRemove] = useState<{id: number, name: string} | null>(null);
-
-  // Fetch members for this company
-  const { data: members, isLoading } = useQuery<CompanyMemberWithUser[]>({
-    queryKey: [`/api/companies/${companyId}/members`],
+  
+  // Fetch company members
+  const { data: members, isLoading, error } = useQuery<CompanyMember[]>({
+    queryKey: [API_ROUTES.COMPANY_MEMBERS(companyId)],
     queryFn: async ({ queryKey }) => {
-      const res = await apiRequest("GET", queryKey[0].toString());
+      const res = await fetch(queryKey[0].toString());
       if (!res.ok) {
         if (res.status === 404) return [];
         throw new Error("Failed to fetch company members");
@@ -70,17 +76,12 @@ export function CompanyMembers({ companyId, company, onBack }: CompanyMembersPro
     },
   });
 
-  // Check if current user is an owner of the company
-  const currentUserRole = members?.find(m => m.user.id === user?.id)?.role || null;
-  const isOwner = currentUserRole === 'owner' || user?.role === 'admin';
-  const isAdmin = currentUserRole === 'admin' || user?.role === 'admin';
-
   const handleRemoveMember = async () => {
     if (!memberToRemove) return;
     
     try {
       await removeCompanyMemberMutation.mutateAsync({
-        companyId,
+        companyId, 
         memberId: memberToRemove.id
       });
       setMemberToRemove(null);
@@ -89,158 +90,170 @@ export function CompanyMembers({ companyId, company, onBack }: CompanyMembersPro
     }
   };
 
-  const handleRoleChange = async (memberId: number, role: string) => {
-    try {
-      await updateCompanyMemberRoleMutation.mutateAsync({
-        companyId,
-        memberId,
-        role
-      });
-    } catch (error) {
-      console.error("Error updating member role:", error);
+  // Role badge color mapping
+  const getRoleBadgeVariant = (role: string) => {
+    switch (role.toLowerCase()) {
+      case 'owner':
+        return 'default';
+      case 'admin':
+        return 'secondary';
+      default:
+        return 'outline';
     }
   };
 
-  const getInitials = (name: string) => {
-    return name
-      .split(' ')
-      .map(n => n[0])
-      .join('')
-      .toUpperCase()
-      .substring(0, 2);
-  };
+  if (isLoading) {
+    return (
+      <div className="flex justify-center items-center h-64">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="flex justify-center items-center h-64">
+        <p className="text-destructive">Error loading company members: {error.message}</p>
+      </div>
+    );
+  }
 
   return (
     <div>
       <div className="flex items-center mb-6">
-        <Button variant="ghost" size="sm" onClick={onBack} className="mr-2">
-          <ChevronLeft className="h-4 w-4 mr-1" />
+        <Button 
+          variant="ghost" 
+          onClick={onBack} 
+          className="mr-4"
+        >
+          <ArrowLeft className="mr-2 h-4 w-4" />
           Back
         </Button>
-        <h2 className="text-2xl font-bold flex-1">
-          {company?.name}: Members
-        </h2>
-        <Button onClick={() => setAddMemberOpen(true)}>
-          <UserPlus2 className="mr-2 h-4 w-4" />
-          Add Member
-        </Button>
+        <div>
+          <h2 className="text-2xl font-bold">{company.name} Team</h2>
+          <p className="text-muted-foreground">Manage team members and permissions</p>
+        </div>
       </div>
 
       <Card>
-        <CardHeader>
-          <CardTitle>Company Members</CardTitle>
+        <CardHeader className="flex flex-row items-center justify-between">
+          <div>
+            <CardTitle>Team Members</CardTitle>
+            <CardDescription>
+              {members?.length || 0} {members?.length === 1 ? 'member' : 'members'} in this company
+            </CardDescription>
+          </div>
+          <Button onClick={() => setAddMemberOpen(true)}>
+            <UserPlus className="mr-2 h-4 w-4" />
+            Add Member
+          </Button>
         </CardHeader>
         <CardContent>
-          {isLoading ? (
-            <div className="space-y-4">
-              {[1, 2, 3].map(i => (
-                <div key={i} className="flex items-center space-x-4">
-                  <Skeleton className="h-12 w-12 rounded-full" />
-                  <div className="space-y-2">
-                    <Skeleton className="h-4 w-48" />
-                    <Skeleton className="h-4 w-32" />
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : members && members.length > 0 ? (
+          {members && members.length > 0 ? (
             <Table>
               <TableHeader>
                 <TableRow>
                   <TableHead>Name</TableHead>
                   <TableHead>Email</TableHead>
                   <TableHead>Role</TableHead>
+                  <TableHead>Joined</TableHead>
                   <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {members.map(member => (
+                {members.map((member) => (
                   <TableRow key={member.id}>
-                    <TableCell>
-                      <div className="flex items-center space-x-3">
-                        <Avatar>
-                          {member.user.profileImageUrl ? (
-                            <AvatarImage src={member.user.profileImageUrl} alt={member.user.name} />
-                          ) : (
-                            <AvatarFallback>{getInitials(member.user.name)}</AvatarFallback>
-                          )}
-                        </Avatar>
-                        <span className="font-medium">{member.user.name}</span>
+                    <TableCell className="font-medium">
+                      <div className="flex items-center">
+                        {member.role.toLowerCase() === 'owner' && (
+                          <Crown className="h-4 w-4 mr-2 text-amber-500" />
+                        )}
+                        {member.name}
                       </div>
                     </TableCell>
-                    <TableCell>{member.user.email}</TableCell>
+                    <TableCell>{member.email}</TableCell>
                     <TableCell>
-                      {isOwner && member.user.id !== user?.id ? (
-                        <Select
-                          value={member.role}
-                          onValueChange={(value) => handleRoleChange(member.id, value)}
-                          disabled={!isOwner}
-                        >
-                          <SelectTrigger className="w-32">
-                            <SelectValue placeholder="Select role" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="member">Member</SelectItem>
-                            <SelectItem value="admin">Admin</SelectItem>
-                            <SelectItem value="owner">Owner</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      ) : (
-                        <span className="capitalize">{member.role}</span>
-                      )}
+                      <Badge variant={getRoleBadgeVariant(member.role)}>
+                        {member.role}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
+                      {new Date(member.joinedAt).toLocaleDateString()}
                     </TableCell>
                     <TableCell className="text-right">
-                      {(isOwner || isAdmin || member.user.id === user?.id) && member.role !== 'owner' && (
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="sm">
-                              <MoreVertical className="h-4 w-4" />
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end">
-                            <DropdownMenuItem 
-                              onClick={() => setMemberToRemove({ 
-                                id: member.id, 
-                                name: member.user.name 
-                              })}
-                              className="text-destructive"
-                            >
-                              Remove
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      )}
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" size="icon">
+                            <MoreHorizontal className="h-4 w-4" />
+                            <span className="sr-only">Open menu</span>
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                          <DropdownMenuItem 
+                            onClick={() => {
+                              // Would connect to email or messaging
+                              console.log("Message member", member.id);
+                            }}
+                          >
+                            <Send className="mr-2 h-4 w-4" />
+                            Message
+                          </DropdownMenuItem>
+                          <DropdownMenuSeparator />
+                          <DropdownMenuItem
+                            className="text-destructive focus:text-destructive"
+                            onClick={() => setMemberToRemove({ id: member.id, name: member.name })}
+                          >
+                            <Trash2 className="mr-2 h-4 w-4" />
+                            Remove
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
                     </TableCell>
                   </TableRow>
                 ))}
               </TableBody>
             </Table>
           ) : (
-            <div className="text-center py-6">
-              <p className="text-muted-foreground">No members found.</p>
+            <div className="text-center py-12">
+              <p className="text-muted-foreground">No team members yet</p>
+              <Button 
+                onClick={() => setAddMemberOpen(true)} 
+                variant="outline" 
+                className="mt-4"
+              >
+                <UserPlus className="mr-2 h-4 w-4" />
+                Add your first team member
+              </Button>
             </div>
           )}
         </CardContent>
       </Card>
 
-      <AddMemberModal
+      <AddMemberModal 
         companyId={companyId}
         open={addMemberOpen}
         onOpenChange={setAddMemberOpen}
       />
 
-      <AlertDialog open={!!memberToRemove} onOpenChange={(open) => !open && setMemberToRemove(null)}>
+      <AlertDialog 
+        open={!!memberToRemove} 
+        onOpenChange={(open) => !open && setMemberToRemove(null)}
+      >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Remove Member</AlertDialogTitle>
+            <AlertDialogTitle>Remove Team Member</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to remove {memberToRemove?.name} from this company?
-              This action cannot be undone.
+              Are you sure you want to remove {memberToRemove?.name} from the team?
+              They will no longer have access to this company's resources.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={handleRemoveMember} className="bg-destructive text-destructive-foreground">
+            <AlertDialogAction 
+              onClick={handleRemoveMember}
+              className="bg-destructive text-destructive-foreground"
+            >
               Remove
             </AlertDialogAction>
           </AlertDialogFooter>

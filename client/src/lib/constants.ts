@@ -30,6 +30,7 @@ export const ROUTES = {
   CLIENT_PROFILE_CREATE: '/client-profile/create',
   CLIENT_PROJECTS: '/client/projects',
   CLIENT_MESSAGES: '/client/messages',
+  COMPANIES: '/companies',
   
   // Admin routes
   ADMIN: '/admin',
@@ -81,6 +82,11 @@ export const API_ROUTES = {
   TAGS: `${API_BASE_URL}/tags`,
   CONTACT: `${API_BASE_URL}/contact`,
   MESSAGES: `${API_BASE_URL}/messages`,
+  COMPANIES: `${API_BASE_URL}/companies`,
+  COMPANY: (id: string | number) => `${API_BASE_URL}/companies/${id}`,
+  COMPANY_MEMBERS: (companyId: string | number) => `${API_BASE_URL}/companies/${companyId}/members`,
+  COMPANY_MEMBER: (companyId: string | number, memberId: string | number) => 
+    `${API_BASE_URL}/companies/${companyId}/members/${memberId}`,
   
   // Admin endpoints
   ADMIN_USERS: `${API_BASE_URL}/admin/users`,
@@ -96,7 +102,7 @@ export const API_ROUTES = {
   ADMIN_DIRECTOR_AGREEMENTS: `${API_BASE_URL}/admin/director-agreements`,
 };
 
-export const INDUSTRY_OPTIONS = [
+export const INDUSTRIES = [
   "Fashion",
   "Technology",
   "Food & Beverage",
@@ -108,7 +114,18 @@ export const INDUSTRY_OPTIONS = [
   "Health & Wellness",
   "Sports",
   "Entertainment",
+  "Telecommunications",
+  "Pharmaceutical",
+  "Insurance",
+  "Real Estate",
+  "Education",
+  "Non-profit",
+  "Retail",
+  "Government",
+  "Other"
 ];
+
+export const INDUSTRY_OPTIONS = INDUSTRIES;
 
 export const STYLE_OPTIONS = [
   "Cinematic",

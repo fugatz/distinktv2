@@ -1,64 +1,46 @@
-import { createContext, useContext, ReactNode } from "react";
-import { useQuery, useMutation } from "@tanstack/react-query";
-import { Company as SelectCompany, CompanyMember } from "@shared/schema";
-import { apiRequest, queryClient } from "@/lib/queryClient";
-import { useToast } from "@/hooks/use-toast";
+import { createContext, ReactNode, useContext } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
+import { API_ROUTES } from "@/lib/constants";
+import { useToast } from "./use-toast";
+import { Company } from "@shared/schema";
 
-type CompanyContextType = {
-  companies: SelectCompany[] | undefined;
-  isLoading: boolean;
-  error: Error | null;
+interface CompanyContextType {
   createCompanyMutation: any;
   updateCompanyMutation: any;
+  deleteCompanyMutation: any;
   addCompanyMemberMutation: any;
   removeCompanyMemberMutation: any;
   updateCompanyMemberRoleMutation: any;
-};
+}
 
-export const CompanyContext = createContext<CompanyContextType | null>(null);
+const CompanyContext = createContext<CompanyContextType | null>(null);
 
 export function CompanyProvider({ children }: { children: ReactNode }) {
+  const queryClient = useQueryClient();
   const { toast } = useToast();
 
-  // Get user's companies
-  const {
-    data: companies,
-    error,
-    isLoading,
-  } = useQuery<SelectCompany[] | undefined, Error>({
-    queryKey: ["/api/user/companies"],
-    queryFn: async ({ queryKey }) => {
-      const res = await apiRequest("GET", queryKey[0]);
-      if (!res.ok) {
-        if (res.status === 404) return [];
-        throw new Error("Failed to fetch companies");
-      }
-      return await res.json();
-    },
-  });
-
-  // Create new company
+  // Create company
   const createCompanyMutation = useMutation({
-    mutationFn: async (data: Omit<SelectCompany, "id" | "createdAt">) => {
-      const res = await apiRequest("POST", "/api/companies", data);
+    mutationFn: async (data: Partial<Company>) => {
+      const res = await apiRequest("POST", API_ROUTES.COMPANIES, data);
       if (!res.ok) {
-        const errorData = await res.json();
-        throw new Error(errorData.error || "Failed to create company");
+        const errorData = await res.json().catch(() => null);
+        throw new Error(errorData?.message || "Failed to create company");
       }
       return await res.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/user/companies"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/companies"] });
       toast({
         title: "Success",
         description: "Company created successfully",
-        variant: "default",
       });
     },
     onError: (error: Error) => {
       toast({
         title: "Error",
-        description: error.message,
+        description: error.message || "Failed to create company",
         variant: "destructive",
       });
     },
@@ -66,26 +48,51 @@ export function CompanyProvider({ children }: { children: ReactNode }) {
 
   // Update company
   const updateCompanyMutation = useMutation({
-    mutationFn: async ({ id, data }: { id: number; data: Partial<SelectCompany> }) => {
-      const res = await apiRequest("PATCH", `/api/companies/${id}`, data);
+    mutationFn: async ({ id, data }: { id: number; data: Partial<Company> }) => {
+      const res = await apiRequest("PUT", API_ROUTES.COMPANY(id), data);
       if (!res.ok) {
-        const errorData = await res.json();
-        throw new Error(errorData.error || "Failed to update company");
+        const errorData = await res.json().catch(() => null);
+        throw new Error(errorData?.message || "Failed to update company");
       }
       return await res.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/user/companies"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/companies"] });
       toast({
         title: "Success",
         description: "Company updated successfully",
-        variant: "default",
       });
     },
     onError: (error: Error) => {
       toast({
         title: "Error",
-        description: error.message,
+        description: error.message || "Failed to update company",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Delete company
+  const deleteCompanyMutation = useMutation({
+    mutationFn: async (id: number) => {
+      const res = await apiRequest("DELETE", API_ROUTES.COMPANY(id));
+      if (!res.ok) {
+        const errorData = await res.json().catch(() => null);
+        throw new Error(errorData?.message || "Failed to delete company");
+      }
+      return true;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/companies"] });
+      toast({
+        title: "Success",
+        description: "Company deleted successfully",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to delete company",
         variant: "destructive",
       });
     },
@@ -93,17 +100,11 @@ export function CompanyProvider({ children }: { children: ReactNode }) {
 
   // Add company member
   const addCompanyMemberMutation = useMutation({
-    mutationFn: async ({ 
-      companyId, 
-      data 
-    }: { 
-      companyId: number; 
-      data: { userId: number; role: string } 
-    }) => {
-      const res = await apiRequest("POST", `/api/companies/${companyId}/members`, data);
+    mutationFn: async ({ companyId, data }: { companyId: number; data: { userId: number; role: string } }) => {
+      const res = await apiRequest("POST", API_ROUTES.COMPANY_MEMBERS(companyId), data);
       if (!res.ok) {
-        const errorData = await res.json();
-        throw new Error(errorData.error || "Failed to add member");
+        const errorData = await res.json().catch(() => null);
+        throw new Error(errorData?.message || "Failed to add company member");
       }
       return await res.json();
     },
@@ -112,13 +113,12 @@ export function CompanyProvider({ children }: { children: ReactNode }) {
       toast({
         title: "Success",
         description: "Member added successfully",
-        variant: "default",
       });
     },
     onError: (error: Error) => {
       toast({
         title: "Error",
-        description: error.message,
+        description: error.message || "Failed to add member",
         variant: "destructive",
       });
     },
@@ -126,32 +126,29 @@ export function CompanyProvider({ children }: { children: ReactNode }) {
 
   // Remove company member
   const removeCompanyMemberMutation = useMutation({
-    mutationFn: async ({ 
-      companyId, 
-      memberId 
-    }: { 
-      companyId: number; 
-      memberId: number 
-    }) => {
-      const res = await apiRequest("DELETE", `/api/companies/${companyId}/members/${memberId}`);
+    mutationFn: async ({ companyId, memberId }: { companyId: number; memberId: number }) => {
+      const res = await apiRequest(
+        "DELETE", 
+        API_ROUTES.COMPANY_MEMBER(companyId, memberId)
+      );
       if (!res.ok) {
-        const errorData = await res.json();
-        throw new Error(errorData.error || "Failed to remove member");
+        const errorData = await res.json().catch(() => null);
+        throw new Error(errorData?.message || "Failed to remove company member");
       }
-      return await res.json();
+      return true;
     },
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: [`/api/companies/${variables.companyId}/members`] });
+      queryClient.invalidateQueries({ queryKey: ["/api/companies"] });
       toast({
         title: "Success",
         description: "Member removed successfully",
-        variant: "default",
       });
     },
     onError: (error: Error) => {
       toast({
         title: "Error",
-        description: error.message,
+        description: error.message || "Failed to remove member",
         variant: "destructive",
       });
     },
@@ -165,13 +162,17 @@ export function CompanyProvider({ children }: { children: ReactNode }) {
       role 
     }: { 
       companyId: number; 
-      memberId: number;
-      role: string;
+      memberId: number; 
+      role: string 
     }) => {
-      const res = await apiRequest("PATCH", `/api/companies/${companyId}/members/${memberId}`, { role });
+      const res = await apiRequest(
+        "PUT", 
+        API_ROUTES.COMPANY_MEMBER(companyId, memberId),
+        { role }
+      );
       if (!res.ok) {
-        const errorData = await res.json();
-        throw new Error(errorData.error || "Failed to update member role");
+        const errorData = await res.json().catch(() => null);
+        throw new Error(errorData?.message || "Failed to update member role");
       }
       return await res.json();
     },
@@ -180,13 +181,12 @@ export function CompanyProvider({ children }: { children: ReactNode }) {
       toast({
         title: "Success",
         description: "Member role updated successfully",
-        variant: "default",
       });
     },
     onError: (error: Error) => {
       toast({
         title: "Error",
-        description: error.message,
+        description: error.message || "Failed to update member role",
         variant: "destructive",
       });
     },
@@ -195,11 +195,9 @@ export function CompanyProvider({ children }: { children: ReactNode }) {
   return (
     <CompanyContext.Provider
       value={{
-        companies,
-        isLoading,
-        error,
         createCompanyMutation,
         updateCompanyMutation,
+        deleteCompanyMutation,
         addCompanyMemberMutation,
         removeCompanyMemberMutation,
         updateCompanyMemberRoleMutation,
