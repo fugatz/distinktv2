@@ -54,7 +54,7 @@ export function CreateProjectModal({ isOpen, onClose, onSuccess }: CreateProject
     defaultValues: {
       title: "",
       description: "",
-      projectType: undefined,
+      projectType: [],
       tags: [],
     },
     context: {}, // For budget validation
@@ -215,24 +215,15 @@ export function CreateProjectModal({ isOpen, onClose, onSuccess }: CreateProject
               name="projectType"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Project Type</FormLabel>
-                  <Select 
-                    onValueChange={field.onChange}
-                    defaultValue={field.value}
-                  >
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select project type" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      {PROJECT_TYPES.map((type) => (
-                        <SelectItem key={type} value={type}>
-                          {type}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <FormLabel>Project Type (Select all that apply)</FormLabel>
+                  <FormControl>
+                    <div className="border rounded-md p-4">
+                      <ProjectTypeSelector
+                        selectedTypes={field.value}
+                        onChange={field.onChange}
+                      />
+                    </div>
+                  </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
