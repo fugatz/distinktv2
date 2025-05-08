@@ -64,15 +64,24 @@ export const MessageList: React.FC<MessageListProps> = ({
   const { 
     data: messages = [], 
     isLoading,
-    isError
+    isError,
+    error
   } = useQuery({
     queryKey: ["/api/messages", projectId],
     queryFn: async () => {
-      const res = await apiRequest(
-        "GET",
-        `/api/messages${projectId ? `?projectId=${projectId}` : ""}`
-      );
-      return await res.json() as Message[];
+      try {
+        const res = await apiRequest(
+          "GET",
+          `/api/messages${projectId ? `?projectId=${projectId}` : ""}`
+        );
+        if (!res.ok) {
+          throw new Error("Failed to fetch messages");
+        }
+        return await res.json() as Message[];
+      } catch (error) {
+        console.error("Error fetching messages:", error);
+        throw error;
+      }
     },
     enabled: !!user,
     refetchInterval: 10000, // Refresh every 10 seconds
