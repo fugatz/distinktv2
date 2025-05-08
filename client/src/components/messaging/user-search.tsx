@@ -25,12 +25,16 @@ export function UserSearch({ users, value, onChange, placeholder = "Select a use
   const [highlightedIndex, setHighlightedIndex] = useState(-1);
   
   // Filter users based on search query
+  console.log("User search component - available users:", users.length);
+  
   const filteredUsers = searchQuery
     ? users.filter(user =>
         user.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
         (user.role && user.role.toLowerCase().includes(searchQuery.toLowerCase()))
       )
     : users;
+    
+  console.log("User search component - filtered users:", filteredUsers.length);
 
   const selectedUser = users.find(user => user.id.toString() === value);
 

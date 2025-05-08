@@ -47,31 +47,17 @@ const MessagesPage = () => {
   
   // Fetch all users for the recipient dropdown
   const { data: users = [], isLoading: isLoadingUsers } = useQuery({
-    queryKey: ["/api/auth/users"],
-    queryFn: async () => {
-      try {
-        const res = await apiRequest("GET", "/api/auth/users");
-        
-        if (!res.ok) {
-          throw new Error("Failed to fetch users");
-        }
-        
-        const data = await res.json();
-        console.log("Loaded users:", data?.length); // Debug log
-        return data as UserOption[];
-      } catch (error) {
-        console.error("Error fetching users:", error);
-        return [];
-      }
-    },
+    queryKey: ["/api/auth/users"], 
     enabled: !!user,
     staleTime: 300000, // 5 minutes
     refetchOnWindowFocus: false,
-    refetchInterval: false,
+    refetchInterval: false
   });
   
   // Filter out current user from recipients
+  console.log("Current user:", user?.id, "All users:", users);
   const potentialRecipients = users.filter(u => u.id !== user?.id);
+  console.log("Potential recipients after filtering:", potentialRecipients.length);
   
   // Mutation to send a message
   const sendMessageMutation = useMutation({
