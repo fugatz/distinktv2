@@ -15,12 +15,10 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
+import { UserOption } from "@/types/messaging";
 
 interface MessageButtonProps {
-  recipient: {
-    id: number;
-    name: string;
-  };
+  recipient: Pick<UserOption, 'id' | 'name'>;
   projectId?: number;
   variant?: "default" | "outline" | "secondary" | "ghost" | "link" | "destructive";
   size?: "default" | "sm" | "lg" | "icon";

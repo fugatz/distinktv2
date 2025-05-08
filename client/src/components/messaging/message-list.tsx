@@ -22,28 +22,16 @@ import {
   AlertCircle 
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { UserOption } from "@/types/messaging";
-
-interface Message {
-  id: number;
-  fromUserId: number;
-  toUserId: number;
-  projectId: number | null;
-  content: string;
-  createdAt: string;
-  read: boolean | null;
-  flagged: boolean | null;
-  moderated: boolean | null;
-}
+import { UserOption, Message } from "@/types/messaging";
 
 interface MessageWithUser {
-  user: User;
+  user: UserOption;
   latestMessage: Message;
   unreadCount: number;
 }
 
 interface MessageListProps {
-  onSelectUser: (user: User) => void;
+  onSelectUser: (user: UserOption) => void;
   projectId?: number;
   className?: string;
 }
@@ -88,13 +76,13 @@ export const MessageList: React.FC<MessageListProps> = ({
     queryKey: ["/api/auth/users"],
     queryFn: async () => {
       const res = await apiRequest("GET", "/api/auth/users");
-      return await res.json() as User[];
+      return await res.json() as UserOption[];
     },
     enabled: !!user,
   });
   
   // Get user details for a specific user ID
-  const getUserDetails = (userId: number): User => {
+  const getUserDetails = (userId: number): UserOption => {
     const foundUser = users.find(u => u.id === userId);
     if (!foundUser) {
       // Return a placeholder if user not found
