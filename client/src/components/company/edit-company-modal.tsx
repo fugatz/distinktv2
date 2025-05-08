@@ -43,7 +43,7 @@ const formSchema = z.object({
     .max(100, { message: "Company name must be less than 100 characters" }),
   clientType: z.string().min(1, { message: "Please select your client type" }),
   industry: z.string().min(1, { message: "Please select an industry" }),
-  website: z.string().optional(),
+  website: customUrlValidation("Please enter a valid website domain"),
   companySize: z.string().optional(),
 });
 
