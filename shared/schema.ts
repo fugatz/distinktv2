@@ -158,7 +158,7 @@ export const insertCompanySchema = createInsertSchema(companies)
     createdBy: true,
   })
   .extend({
-    website: z.string().url({ message: "Please enter a valid URL" }).optional().or(z.literal('')),
+    website: customUrlValidation(),
   });
 
 export type InsertCompany = z.infer<typeof insertCompanySchema>;
@@ -208,7 +208,7 @@ export const insertClientProfileSchema = createInsertSchema(clientProfiles)
     useCompanyResources: true,
   })
   .extend({
-    website: z.string().url({ message: "Please enter a valid URL" }).optional().or(z.literal('')),
+    website: customUrlValidation(),
   });
 
 export type InsertClientProfile = z.infer<typeof insertClientProfileSchema>;
