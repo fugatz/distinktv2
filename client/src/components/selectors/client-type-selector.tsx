@@ -1,4 +1,3 @@
-import { useState } from "react";
 import {
   Select,
   SelectContent,
@@ -27,7 +26,7 @@ export function ClientTypeSelector({
       onValueChange={onValueChange} 
       disabled={disabled}
     >
-      <SelectTrigger className="w-full">
+      <SelectTrigger>
         <SelectValue placeholder={placeholder} />
       </SelectTrigger>
       <SelectContent>

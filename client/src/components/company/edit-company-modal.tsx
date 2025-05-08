@@ -25,6 +25,7 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { useCompany } from "@/hooks/use-company";
 import { IndustrySelector } from "@/components/selectors/industry-selector";
+import { ClientTypeSelector } from "@/components/selectors/client-type-selector";
 
 interface EditCompanyModalProps {
   open: boolean;
@@ -39,6 +40,7 @@ const formSchema = z.object({
     .string()
     .min(2, { message: "Company name must be at least 2 characters" })
     .max(100, { message: "Company name must be less than 100 characters" }),
+  clientType: z.string().min(1, { message: "Please select your client type" }),
   industry: z.string().min(1, { message: "Please select an industry" }),
   website: z.string().optional(),
   companySize: z.string().optional(),
@@ -70,6 +72,7 @@ export function EditCompanyModal({
     defaultValues: {
       id: company?.id || 0,
       name: company?.name || "",
+      clientType: company?.clientType || "",
       industry: company?.industry || "",
       website: company?.website || "",
       companySize: company?.companySize || "",
@@ -82,6 +85,7 @@ export function EditCompanyModal({
       form.reset({
         id: company.id,
         name: company.name,
+        clientType: company.clientType || "",
         industry: company.industry || "",
         website: company.website || "",
         companySize: company.companySize || "",
@@ -136,6 +140,27 @@ export function EditCompanyModal({
                     <FormControl>
                       <Input placeholder="Enter company name" {...field} />
                     </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="clientType"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Client Type</FormLabel>
+                    <FormControl>
+                      <ClientTypeSelector
+                        value={field.value}
+                        onValueChange={field.onChange}
+                        placeholder="Select client type"
+                      />
+                    </FormControl>
+                    <FormDescription>
+                      Select the type of client your company is
+                    </FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
