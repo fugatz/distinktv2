@@ -123,7 +123,7 @@ export default function Home() {
       <div 
         className="py-20 relative bg-no-repeat bg-cover bg-center" 
         style={{ 
-          backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)), url(/director-collage.png)`,
+          backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)), url(${directorCollage})`,
           minHeight: '700px'
         }}
       >
