@@ -159,6 +159,12 @@ export function CompanyList({ onSelectCompany, onViewMembers }: CompanyListProps
                 </CardDescription>
               </CardHeader>
               <CardContent>
+                {company.clientType && (
+                  <p className="text-sm mb-2">
+                    <span className="text-muted-foreground">Type: </span>
+                    <span className="font-medium">{company.clientType}</span>
+                  </p>
+                )}
                 {company.website && (
                   <p className="text-sm mb-2">
                     <span className="text-muted-foreground">Website: </span>
