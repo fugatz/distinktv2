@@ -20,6 +20,7 @@ import { Loader2, FileText, Upload } from 'lucide-react';
 import { TagSelector } from '@/components/tags/tag-selector';
 import { useTags, type Tag } from '@/hooks/use-tags';
 import { DocumentUpload, ProjectDocumentList } from '@/components/project/document-upload';
+import { ProjectTypeSelector } from '@/components/selectors/project-type-selector';
 
 interface TagSelectorUIProps {
   projectTags: Tag[];
@@ -232,7 +233,7 @@ const projectFormSchema = z.object({
   timing: z.string().optional(),
   budgetMin: z.number().optional(),
   budgetMax: z.number().optional(),
-  projectType: z.string().optional(),
+  projectType: z.array(z.string()).optional(),
   location: z.string().optional(),
   
   // Build requirements
@@ -293,7 +294,7 @@ const CreateProjectPage: React.FC = () => {
     timing: '',
     budgetMin: 0,
     budgetMax: 0,
-    projectType: '',
+    projectType: [],
     location: '',
     
     // Build requirements
@@ -653,23 +654,12 @@ const CreateProjectPage: React.FC = () => {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>Project Type</FormLabel>
-                        <Select 
-                          onValueChange={field.onChange} 
-                          defaultValue={field.value}
-                        >
-                          <FormControl>
-                            <SelectTrigger>
-                              <SelectValue placeholder="Select a project type" />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            {PROJECT_TYPES.map((type) => (
-                              <SelectItem key={type} value={type}>
-                                {type}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
+                        <FormControl>
+                          <ProjectTypeSelector
+                            selectedTypes={field.value || []}
+                            onChange={field.onChange}
+                          />
+                        </FormControl>
                         <FormMessage />
                       </FormItem>
                     )}
