@@ -3,7 +3,7 @@ export interface UserOption {
   id: number;
   name: string;
   role?: string;
-  profileImageUrl?: string | null;
+  profileImageUrl: string | null;
 }
 
 export interface Message {

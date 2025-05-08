@@ -4,13 +4,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { getInitials } from "@/lib/utils";
 import { Search, X } from "lucide-react";
 import { cn } from "@/lib/utils";
-
-interface UserOption {
-  id: number;
-  name: string;
-  profileImageUrl: string | null;
-  role?: string;
-}
+import { UserOption } from "@/types/messaging";
 
 interface UserSearchProps {
   users: UserOption[];

@@ -22,12 +22,7 @@ import {
   AlertCircle 
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-
-interface User {
-  id: number;
-  name: string;
-  profileImageUrl: string | null;
-}
+import { UserOption } from "@/types/messaging";
 
 interface Message {
   id: number;
