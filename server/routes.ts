@@ -18,6 +18,7 @@ import * as teamController from "./controllers/team";
 import * as clientProfilesController from "./controllers/client-profiles";
 import * as vimeoController from "./controllers/vimeo-controller";
 import * as documentsController from "./controllers/documents";
+import * as companiesController from "./controllers/companies";
 import { handleFileUpload, getFile } from "./controllers/upload";
 import { photoUpload, portfolioImageUpload } from "./services/uploads";
 import treatmentsRoutes from "./routes/treatments";
@@ -306,6 +307,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/client-profiles", authController.requireAuth, clientProfilesController.createClientProfile);
   app.get("/api/client-profile", authController.requireAuth, clientProfilesController.getClientProfile);
   app.patch("/api/client-profile", authController.requireAuth, clientProfilesController.updateClientProfile);
+  
+  // Company routes
+  app.get("/api/companies", authController.requireAuth, companiesController.getAllCompanies);
+  app.get("/api/companies/:id", authController.requireAuth, companiesController.getCompanyById);
+  app.post("/api/companies", authController.requireAuth, companiesController.createCompany);
+  app.put("/api/companies/:id", authController.requireAuth, companiesController.updateCompany);
+  app.patch("/api/companies/:id", authController.requireAuth, companiesController.updateCompany);
+  
+  // Company members routes
+  app.get("/api/companies/:id/members", authController.requireAuth, companiesController.getCompanyMembers);
+  app.post("/api/companies/:id/members", authController.requireAuth, companiesController.addCompanyMember);
+  app.delete("/api/companies/:id/members/:memberId", authController.requireAuth, companiesController.removeCompanyMember);
+  app.patch("/api/companies/:id/members/:memberId", authController.requireAuth, companiesController.updateCompanyMemberRole);
+  
+  // User's companies
+  app.get("/api/user/companies", authController.requireAuth, companiesController.getUserCompanies);
   
   // Feedback routes
   app.get("/api/directors/:directorProfileId/feedback", authController.requireAuth, teamController.getReelFeedbackByDirector);
