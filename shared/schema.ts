@@ -118,23 +118,86 @@ export const insertDirectorProfileSchema = createInsertSchema(directorProfiles).
 export type InsertDirectorProfile = z.infer<typeof insertDirectorProfileSchema>;
 export type DirectorProfile = typeof directorProfiles.$inferSelect;
 
-// Client profile table
+// Company table
+export const companies = pgTable("companies", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  industry: text("industry"),
+  website: text("website"),
+  companySize: text("company_size"),
+  logo: text("logo"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  // Brand information
+  brandHistory: text("brand_history"),
+  brandGuidelines: text("brand_guidelines"),
+  styleGuide: text("style_guide"),
+  previousWork: jsonb("previous_work").$type<string[]>(),
+  createdBy: integer("created_by").references(() => users.id),
+});
+
+export const insertCompanySchema = createInsertSchema(companies)
+  .pick({
+    name: true,
+    industry: true,
+    website: true,
+    companySize: true,
+    logo: true,
+    brandHistory: true,
+    brandGuidelines: true,
+    styleGuide: true,
+    previousWork: true,
+    createdBy: true,
+  })
+  .extend({
+    website: z.string().url({ message: "Please enter a valid URL" }).optional().or(z.literal('')),
+  });
+
+export type InsertCompany = z.infer<typeof insertCompanySchema>;
+export type Company = typeof companies.$inferSelect;
+
+// Company members table (for user-company relationship)
+export const companyMembers = pgTable("company_members", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id),
+  companyId: integer("company_id").notNull().references(() => companies.id),
+  role: text("role").default("member").notNull(), // admin, member, etc.
+  joinedAt: timestamp("joined_at").defaultNow().notNull(),
+  invitedBy: integer("invited_by").references(() => users.id),
+});
+
+export const insertCompanyMemberSchema = createInsertSchema(companyMembers)
+  .pick({
+    userId: true,
+    companyId: true,
+    role: true,
+    invitedBy: true,
+  });
+
+export type InsertCompanyMember = z.infer<typeof insertCompanyMemberSchema>;
+export type CompanyMember = typeof companyMembers.$inferSelect;
+
+// Client profile table - modified to optionally reference a company
 export const clientProfiles = pgTable("client_profiles", {
   id: serial("id").primaryKey(),
   userId: integer("user_id").notNull().references(() => users.id),
+  companyId: integer("company_id").references(() => companies.id), // Optional reference to company
   companyName: text("company_name").notNull(),
   industry: text("industry"),
   website: text("website"),
   companySize: text("company_size"),
+  useCompanyResources: boolean("use_company_resources").default(false),
 });
 
 export const insertClientProfileSchema = createInsertSchema(clientProfiles)
   .pick({
     userId: true,
+    companyId: true,
     companyName: true,
     industry: true,
     website: true,
     companySize: true,
+    useCompanyResources: true,
   })
   .extend({
     website: z.string().url({ message: "Please enter a valid URL" }).optional().or(z.literal('')),

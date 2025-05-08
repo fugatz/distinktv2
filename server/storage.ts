@@ -26,7 +26,10 @@ import {
   treatmentFeedback, type TreatmentFeedback, type InsertTreatmentFeedback,
   portfolioItems, type PortfolioItem, type InsertPortfolioItem,
   projectDocuments, type ProjectDocument, type InsertProjectDocument,
-  directorAvailability, type DirectorAvailability, type InsertDirectorAvailability
+  directorAvailability, type DirectorAvailability, type InsertDirectorAvailability,
+  // New company-related imports
+  companies, type Company, type InsertCompany,
+  companyMembers, type CompanyMember, type InsertCompanyMember
 } from "@shared/schema";
 
 // Extend this interface as needed
@@ -174,6 +177,22 @@ export interface IStorage {
     treatments: Treatment[];
     interest?: DirectorProjectInterest;
   }[]>;
+  
+  // Company methods
+  getCompany(id: number): Promise<Company | undefined>;
+  getCompanyByName(name: string): Promise<Company | undefined>;
+  getUserCompanies(userId: number): Promise<Company[]>;
+  getAllCompanies(): Promise<Company[]>;
+  createCompany(company: InsertCompany): Promise<Company>;
+  updateCompany(id: number, companyData: Partial<Company>): Promise<Company>;
+  
+  // Company Member methods
+  getCompanyMembers(companyId: number): Promise<(CompanyMember & { user: User })[]>;
+  getCompanyMember(id: number): Promise<CompanyMember | undefined>;
+  getUserCompanyMemberships(userId: number): Promise<(CompanyMember & { company: Company })[]>;
+  createCompanyMember(member: InsertCompanyMember): Promise<CompanyMember>;
+  updateCompanyMember(id: number, memberData: Partial<CompanyMember>): Promise<CompanyMember>;
+  removeCompanyMember(id: number): Promise<void>;
   
   // Team member methods
   getTeamMembers(clientProfileId: number): Promise<TeamMember[]>;
