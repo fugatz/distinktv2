@@ -57,7 +57,7 @@ export default function DirectorLayout({ children, title }: DirectorLayoutProps)
       items: [
         {
           title: "Dashboard",
-          href: "/director",
+          href: "/director-dashboard",
           icon: <BarChart3 className="h-5 w-5" />,
         },
         {
@@ -77,17 +77,17 @@ export default function DirectorLayout({ children, title }: DirectorLayoutProps)
         },
         {
           title: "Projects",
-          href: "/director/projects",
+          href: "/director-dashboard",
           icon: <Briefcase className="h-5 w-5" />,
           subItems: [
             {
               title: "Active Projects",
-              href: "/director/projects/active",
+              href: "/director-dashboard",
               icon: <PenTool className="h-5 w-5" />,
             },
             {
               title: "Availability",
-              href: "/director/projects/availability",
+              href: "/director-dashboard#availability",
               icon: <CalendarClock className="h-5 w-5" />,
             },
           ]
