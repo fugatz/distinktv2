@@ -23,12 +23,25 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { useCompany } from "@/hooks/use-company";
-import { IndustrySelector } from "../selectors/industry-selector";
+import { IndustrySelector } from "@/components/selectors/industry-selector";
 
 interface CreateCompanyModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  onSuccess?: () => void;
 }
+
+const formSchema = z.object({
+  name: z
+    .string()
+    .min(2, { message: "Company name must be at least 2 characters" })
+    .max(100, { message: "Company name must be less than 100 characters" }),
+  industry: z.string().min(1, { message: "Please select an industry" }),
+  website: z.string().optional(),
+  companySize: z.string().optional(),
+});
+
+type FormValues = z.infer<typeof formSchema>;
 
 const companySizeOptions = [
   "1-10 employees",
@@ -39,24 +52,11 @@ const companySizeOptions = [
   "1000+ employees",
 ];
 
-const formSchema = z.object({
-  name: z
-    .string()
-    .min(2, { message: "Company name must be at least 2 characters" })
-    .max(100, { message: "Company name must be less than 100 characters" }),
-  industry: z.string().min(1, { message: "Please select an industry" }),
-  website: z
-    .string()
-    .url({ message: "Please enter a valid URL" })
-    .or(z.string().length(0))
-    .optional()
-    .transform((val) => (val === "" ? null : val)),
-  companySize: z.string().optional(),
-});
-
-type FormValues = z.infer<typeof formSchema>;
-
-export function CreateCompanyModal({ open, onOpenChange }: CreateCompanyModalProps) {
+export function CreateCompanyModal({ 
+  open, 
+  onOpenChange,
+  onSuccess
+}: CreateCompanyModalProps) {
   const { toast } = useToast();
   const { createCompanyMutation } = useCompany();
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -83,6 +83,7 @@ export function CreateCompanyModal({ open, onOpenChange }: CreateCompanyModalPro
       
       form.reset();
       onOpenChange(false);
+      if (onSuccess) onSuccess();
     } catch (error) {
       toast({
         title: "Failed to create company",
@@ -98,9 +99,9 @@ export function CreateCompanyModal({ open, onOpenChange }: CreateCompanyModalPro
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[525px]">
         <DialogHeader>
-          <DialogTitle>Create Company</DialogTitle>
+          <DialogTitle>Create New Company</DialogTitle>
           <DialogDescription>
-            Add your company details. This will allow you to manage team members and share resources.
+            Fill in the details below to create a new company profile.
           </DialogDescription>
         </DialogHeader>
 
@@ -115,9 +116,6 @@ export function CreateCompanyModal({ open, onOpenChange }: CreateCompanyModalPro
                   <FormControl>
                     <Input placeholder="Enter company name" {...field} />
                   </FormControl>
-                  <FormDescription>
-                    This is how your company will appear throughout the platform
-                  </FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
@@ -137,54 +135,56 @@ export function CreateCompanyModal({ open, onOpenChange }: CreateCompanyModalPro
                     />
                   </FormControl>
                   <FormDescription>
-                    The primary industry your company operates in
+                    Select the primary industry your company operates in
                   </FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
             />
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <FormField
-                control={form.control}
-                name="website"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Website</FormLabel>
-                    <FormControl>
-                      <Input placeholder="https://example.com" {...field} />
-                    </FormControl>
-                    <FormDescription>Your company's website (optional)</FormDescription>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+            <FormField
+              control={form.control}
+              name="website"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Website</FormLabel>
+                  <FormControl>
+                    <Input placeholder="www.example.com" {...field} />
+                  </FormControl>
+                  <FormDescription>
+                    Your company's website URL (optional)
+                  </FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
-              <FormField
-                control={form.control}
-                name="companySize"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Company Size</FormLabel>
-                    <FormControl>
-                      <select
-                        className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-                        {...field}
-                      >
-                        <option value="">Select company size</option>
-                        {companySizeOptions.map((size) => (
-                          <option key={size} value={size}>
-                            {size}
-                          </option>
-                        ))}
-                      </select>
-                    </FormControl>
-                    <FormDescription>Number of employees (optional)</FormDescription>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
+            <FormField
+              control={form.control}
+              name="companySize"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Company Size</FormLabel>
+                  <FormControl>
+                    <select
+                      className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                      {...field}
+                    >
+                      <option value="">Select company size</option>
+                      {companySizeOptions.map((size) => (
+                        <option key={size} value={size}>
+                          {size}
+                        </option>
+                      ))}
+                    </select>
+                  </FormControl>
+                  <FormDescription>
+                    How many employees work at your company (optional)
+                  </FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
             <DialogFooter>
               <Button

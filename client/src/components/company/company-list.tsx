@@ -10,20 +10,12 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Loader2, Plus, Building2, Users, Pencil, MoreHorizontal } from "lucide-react";
+import { Loader2, PlusCircle, Building2, Users, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { API_ROUTES } from "@/lib/constants";
-import { useCompany } from "@/hooks/use-company";
 import { CreateCompanyModal } from "./create-company-modal";
 import { EditCompanyModal } from "./edit-company-modal";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { useCompany } from "@/hooks/use-company";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -34,6 +26,14 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 interface CompanyListProps {
   onSelectCompany: (company: Company) => void;
@@ -44,12 +44,10 @@ export function CompanyList({ onSelectCompany, onViewMembers }: CompanyListProps
   const { toast } = useToast();
   const { deleteCompanyMutation } = useCompany();
   const [createModalOpen, setCreateModalOpen] = useState(false);
-  const [editModalOpen, setEditModalOpen] = useState(false);
-  const [selectedCompany, setSelectedCompany] = useState<Company | null>(null);
+  const [editCompany, setEditCompany] = useState<Company | null>(null);
   const [companyToDelete, setCompanyToDelete] = useState<Company | null>(null);
 
-  // Fetch companies
-  const { data: companies, isLoading, error } = useQuery<Company[]>({
+  const { data: companies, isLoading, error, refetch } = useQuery<Company[]>({
     queryKey: [API_ROUTES.COMPANIES],
     queryFn: async () => {
       const res = await fetch(API_ROUTES.COMPANIES);
@@ -61,21 +59,19 @@ export function CompanyList({ onSelectCompany, onViewMembers }: CompanyListProps
     },
   });
 
-  const handleEditCompany = (company: Company) => {
-    setSelectedCompany(company);
-    setEditModalOpen(true);
-  };
-
   const handleDeleteCompany = async () => {
     if (!companyToDelete) return;
     
     try {
       await deleteCompanyMutation.mutateAsync(companyToDelete.id);
-      setCompanyToDelete(null);
+      
       toast({
         title: "Company deleted",
-        description: `${companyToDelete.name} has been deleted`,
+        description: `${companyToDelete.name} has been deleted successfully`,
       });
+      
+      refetch();
+      setCompanyToDelete(null);
     } catch (error) {
       toast({
         title: "Failed to delete company",
@@ -100,7 +96,7 @@ export function CompanyList({ onSelectCompany, onViewMembers }: CompanyListProps
         <Button 
           variant="outline" 
           className="mt-2"
-          onClick={() => window.location.reload()}
+          onClick={() => refetch()}
         >
           Retry
         </Button>
@@ -110,16 +106,16 @@ export function CompanyList({ onSelectCompany, onViewMembers }: CompanyListProps
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex justify-between items-center mb-6">
         <div>
-          <h2 className="text-2xl font-bold">My Companies</h2>
+          <h2 className="text-2xl font-bold">Your Companies</h2>
           <p className="text-muted-foreground">
-            Manage your company accounts and team members
+            Manage your companies and team members
           </p>
         </div>
         <Button onClick={() => setCreateModalOpen(true)}>
-          <Plus className="mr-2 h-4 w-4" />
-          New Company
+          <PlusCircle className="mr-2 h-4 w-4" />
+          Create Company
         </Button>
       </div>
 
@@ -134,20 +130,17 @@ export function CompanyList({ onSelectCompany, onViewMembers }: CompanyListProps
                     <DropdownMenuTrigger asChild>
                       <Button variant="ghost" size="icon">
                         <MoreHorizontal className="h-4 w-4" />
-                        <span className="sr-only">Menu</span>
+                        <span className="sr-only">Actions</span>
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
                       <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                      <DropdownMenuItem onClick={() => onSelectCompany(company)}>
-                        Select Company
-                      </DropdownMenuItem>
+                      <DropdownMenuSeparator />
                       <DropdownMenuItem onClick={() => onViewMembers(company)}>
                         <Users className="mr-2 h-4 w-4" />
-                        View Team
+                        View Members
                       </DropdownMenuItem>
-                      <DropdownMenuSeparator />
-                      <DropdownMenuItem onClick={() => handleEditCompany(company)}>
+                      <DropdownMenuItem onClick={() => setEditCompany(company)}>
                         <Pencil className="mr-2 h-4 w-4" />
                         Edit
                       </DropdownMenuItem>
@@ -155,6 +148,7 @@ export function CompanyList({ onSelectCompany, onViewMembers }: CompanyListProps
                         className="text-destructive focus:text-destructive"
                         onClick={() => setCompanyToDelete(company)}
                       >
+                        <Trash2 className="mr-2 h-4 w-4" />
                         Delete
                       </DropdownMenuItem>
                     </DropdownMenuContent>
@@ -164,41 +158,40 @@ export function CompanyList({ onSelectCompany, onViewMembers }: CompanyListProps
                   {company.industry || "No industry specified"}
                 </CardDescription>
               </CardHeader>
-              <CardContent className="pb-2">
-                <div className="space-y-2">
-                  {company.website && (
-                    <div className="text-sm">
-                      <span className="text-muted-foreground">Website: </span>
-                      <a 
-                        href={company.website.startsWith('http') ? company.website : `https://${company.website}`} 
-                        target="_blank" 
-                        rel="noopener noreferrer"
-                        className="text-primary hover:underline"
-                      >
-                        {company.website}
-                      </a>
-                    </div>
-                  )}
-                  <div className="text-sm">
+              <CardContent>
+                {company.website && (
+                  <p className="text-sm mb-2">
+                    <span className="text-muted-foreground">Website: </span>
+                    <a 
+                      href={company.website.startsWith('http') ? company.website : `https://${company.website}`} 
+                      target="_blank" 
+                      rel="noopener noreferrer"
+                      className="text-primary hover:underline"
+                    >
+                      {company.website}
+                    </a>
+                  </p>
+                )}
+                {company.companySize && (
+                  <p className="text-sm">
                     <span className="text-muted-foreground">Size: </span>
-                    <span>{company.companySize || "Not specified"}</span>
-                  </div>
-                </div>
+                    {company.companySize}
+                  </p>
+                )}
               </CardContent>
-              <CardFooter className="flex justify-between pt-4">
+              <CardFooter className="pt-3 border-t flex justify-between">
                 <Button 
                   variant="outline" 
-                  size="sm" 
+                  size="sm"
                   onClick={() => onViewMembers(company)}
                 >
                   <Users className="mr-2 h-4 w-4" />
-                  View Team
+                  Team
                 </Button>
-                <Button 
-                  size="sm" 
+                <Button
+                  size="sm"
                   onClick={() => onSelectCompany(company)}
                 >
-                  <Building2 className="mr-2 h-4 w-4" />
                   Select
                 </Button>
               </CardFooter>
@@ -212,27 +205,30 @@ export function CompanyList({ onSelectCompany, onViewMembers }: CompanyListProps
           </div>
           <h3 className="text-lg font-medium mb-2">No companies yet</h3>
           <p className="text-muted-foreground mb-6 max-w-md mx-auto">
-            Create a company to manage your team, access shared resources, and collaborate on projects.
+            Create a company to manage team members and collaborate on projects.
           </p>
           <Button onClick={() => setCreateModalOpen(true)}>
-            <Plus className="mr-2 h-4 w-4" />
-            Create Company
+            <PlusCircle className="mr-2 h-4 w-4" />
+            Create Your First Company
           </Button>
         </div>
       )}
 
-      <CreateCompanyModal 
-        open={createModalOpen} 
-        onOpenChange={setCreateModalOpen} 
+      <CreateCompanyModal
+        open={createModalOpen}
+        onOpenChange={setCreateModalOpen}
+        onSuccess={() => refetch()}
       />
 
-      {selectedCompany && (
-        <EditCompanyModal 
-          company={selectedCompany}
-          open={editModalOpen} 
-          onOpenChange={setEditModalOpen} 
-        />
-      )}
+      <EditCompanyModal
+        open={!!editCompany}
+        onOpenChange={(open) => !open && setEditCompany(null)}
+        company={editCompany}
+        onSuccess={() => {
+          refetch();
+          setEditCompany(null);
+        }}
+      />
 
       <AlertDialog 
         open={!!companyToDelete} 
@@ -242,7 +238,7 @@ export function CompanyList({ onSelectCompany, onViewMembers }: CompanyListProps
           <AlertDialogHeader>
             <AlertDialogTitle>Delete Company</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to delete {companyToDelete?.name}? This action cannot be undone. All team members will lose access to this company's resources.
+              Are you sure you want to delete {companyToDelete?.name}? This action cannot be undone and all team members will lose access.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

@@ -5,9 +5,9 @@ import { z } from "zod";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
-  DialogDescription,
   DialogFooter,
 } from "@/components/ui/dialog";
 import {
@@ -19,13 +19,6 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
@@ -33,23 +26,39 @@ import { useCompany } from "@/hooks/use-company";
 
 interface AddMemberModalProps {
   companyId: number;
+  companyName: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  onSuccess?: () => void;
 }
+
+const memberRoleOptions = [
+  { id: "team_member", label: "Team Member" },
+  { id: "project_manager", label: "Project Manager" },
+  { id: "admin", label: "Company Admin" },
+];
 
 const formSchema = z.object({
   email: z
     .string()
-    .min(1, { message: "Email is required" })
     .email({ message: "Please enter a valid email address" }),
-  role: z.enum(["member", "admin", "owner"], {
-    required_error: "Please select a role",
-  }),
+  name: z
+    .string()
+    .min(2, { message: "Name must be at least 2 characters" })
+    .max(100, { message: "Name must be less than 100 characters" }),
+  role: z.string().optional(),
+  sendInvite: z.boolean().default(true),
 });
 
 type FormValues = z.infer<typeof formSchema>;
 
-export function AddMemberModal({ companyId, open, onOpenChange }: AddMemberModalProps) {
+export function AddMemberModal({ 
+  companyId, 
+  companyName, 
+  open, 
+  onOpenChange,
+  onSuccess
+}: AddMemberModalProps) {
   const { toast } = useToast();
   const { addCompanyMemberMutation } = useCompany();
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -58,7 +67,9 @@ export function AddMemberModal({ companyId, open, onOpenChange }: AddMemberModal
     resolver: zodResolver(formSchema),
     defaultValues: {
       email: "",
-      role: "member",
+      name: "",
+      role: "team_member",
+      sendInvite: true,
     },
   });
 
@@ -68,16 +79,19 @@ export function AddMemberModal({ companyId, open, onOpenChange }: AddMemberModal
       await addCompanyMemberMutation.mutateAsync({
         companyId,
         email: data.email,
-        role: data.role,
+        name: data.name,
+        role: data.role || "team_member",
+        sendInvite: data.sendInvite,
       });
       
       toast({
         title: "Team member added",
-        description: `Invitation sent to ${data.email}`,
+        description: `${data.name} has been added to ${companyName}`,
       });
       
       form.reset();
       onOpenChange(false);
+      if (onSuccess) onSuccess();
     } catch (error) {
       toast({
         title: "Failed to add team member",
@@ -91,11 +105,11 @@ export function AddMemberModal({ companyId, open, onOpenChange }: AddMemberModal
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[425px]">
+      <DialogContent className="sm:max-w-[525px]">
         <DialogHeader>
           <DialogTitle>Add Team Member</DialogTitle>
           <DialogDescription>
-            Invite a team member to your company. They will receive an email invitation.
+            Add a new team member to {companyName}. They will receive an email invitation to join.
           </DialogDescription>
         </DialogHeader>
 
@@ -103,19 +117,29 @@ export function AddMemberModal({ companyId, open, onOpenChange }: AddMemberModal
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
             <FormField
               control={form.control}
+              name="name"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Full Name</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Enter full name" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
               name="email"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Email</FormLabel>
+                  <FormLabel>Email Address</FormLabel>
                   <FormControl>
-                    <Input
-                      placeholder="colleague@example.com"
-                      {...field}
-                      autoComplete="email"
-                    />
+                    <Input placeholder="email@example.com" type="email" {...field} />
                   </FormControl>
                   <FormDescription>
-                    Enter the email address of the person you want to invite
+                    We'll send an invitation to this email address
                   </FormDescription>
                   <FormMessage />
                 </FormItem>
@@ -128,25 +152,45 @@ export function AddMemberModal({ companyId, open, onOpenChange }: AddMemberModal
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Role</FormLabel>
-                  <Select
-                    onValueChange={field.onChange}
-                    defaultValue={field.value}
-                  >
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select a role" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      <SelectItem value="member">Team Member</SelectItem>
-                      <SelectItem value="admin">Administrator</SelectItem>
-                      <SelectItem value="owner">Owner</SelectItem>
-                    </SelectContent>
-                  </Select>
+                  <FormControl>
+                    <select
+                      className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                      {...field}
+                    >
+                      {memberRoleOptions.map((role) => (
+                        <option key={role.id} value={role.id}>
+                          {role.label}
+                        </option>
+                      ))}
+                    </select>
+                  </FormControl>
                   <FormDescription>
-                    Set the permission level for this team member
+                    Select the appropriate role for this team member
                   </FormDescription>
                   <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="sendInvite"
+              render={({ field }) => (
+                <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
+                  <FormControl>
+                    <input
+                      type="checkbox"
+                      className="h-4 w-4 mt-1"
+                      checked={field.value}
+                      onChange={field.onChange}
+                    />
+                  </FormControl>
+                  <div className="space-y-1 leading-none">
+                    <FormLabel>Send invitation email</FormLabel>
+                    <FormDescription>
+                      An email will be sent to the team member with instructions to join {companyName}
+                    </FormDescription>
+                  </div>
                 </FormItem>
               )}
             />

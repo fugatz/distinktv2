@@ -24,13 +24,27 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { useCompany } from "@/hooks/use-company";
-import { IndustrySelector } from "../selectors/industry-selector";
+import { IndustrySelector } from "@/components/selectors/industry-selector";
 
 interface EditCompanyModalProps {
-  company: Company;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  company: Company | null;
+  onSuccess?: () => void;
 }
+
+const formSchema = z.object({
+  id: z.number(),
+  name: z
+    .string()
+    .min(2, { message: "Company name must be at least 2 characters" })
+    .max(100, { message: "Company name must be less than 100 characters" }),
+  industry: z.string().min(1, { message: "Please select an industry" }),
+  website: z.string().optional(),
+  companySize: z.string().optional(),
+});
+
+type FormValues = z.infer<typeof formSchema>;
 
 const companySizeOptions = [
   "1-10 employees",
@@ -41,24 +55,12 @@ const companySizeOptions = [
   "1000+ employees",
 ];
 
-const formSchema = z.object({
-  name: z
-    .string()
-    .min(2, { message: "Company name must be at least 2 characters" })
-    .max(100, { message: "Company name must be less than 100 characters" }),
-  industry: z.string().min(1, { message: "Please select an industry" }),
-  website: z
-    .string()
-    .url({ message: "Please enter a valid URL" })
-    .or(z.string().length(0))
-    .optional()
-    .transform((val) => (val === "" ? null : val)),
-  companySize: z.string().optional(),
-});
-
-type FormValues = z.infer<typeof formSchema>;
-
-export function EditCompanyModal({ company, open, onOpenChange }: EditCompanyModalProps) {
+export function EditCompanyModal({ 
+  open, 
+  onOpenChange,
+  company,
+  onSuccess
+}: EditCompanyModalProps) {
   const { toast } = useToast();
   const { updateCompanyMutation } = useCompany();
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -66,39 +68,41 @@ export function EditCompanyModal({ company, open, onOpenChange }: EditCompanyMod
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      name: company.name || "",
-      industry: company.industry || "",
-      website: company.website || "",
-      companySize: company.companySize || "",
+      id: company?.id || 0,
+      name: company?.name || "",
+      industry: company?.industry || "",
+      website: company?.website || "",
+      companySize: company?.companySize || "",
     },
   });
 
-  // Reset form when company changes
+  // Update form values when company changes
   useEffect(() => {
-    if (open) {
+    if (company) {
       form.reset({
-        name: company.name || "",
+        id: company.id,
+        name: company.name,
         industry: company.industry || "",
         website: company.website || "",
         companySize: company.companySize || "",
       });
     }
-  }, [company, open, form]);
+  }, [company, form]);
 
   const onSubmit = async (data: FormValues) => {
+    if (!company) return;
+    
     setIsSubmitting(true);
     try {
-      await updateCompanyMutation.mutateAsync({
-        id: company.id,
-        ...data,
-      });
+      await updateCompanyMutation.mutateAsync(data);
       
       toast({
         title: "Company updated",
-        description: "Your company details have been updated successfully",
+        description: `${data.name} has been updated successfully`,
       });
       
       onOpenChange(false);
+      if (onSuccess) onSuccess();
     } catch (error) {
       toast({
         title: "Failed to update company",
@@ -116,51 +120,48 @@ export function EditCompanyModal({ company, open, onOpenChange }: EditCompanyMod
         <DialogHeader>
           <DialogTitle>Edit Company</DialogTitle>
           <DialogDescription>
-            Update your company details. Click save when you're done.
+            Update your company details below.
           </DialogDescription>
         </DialogHeader>
 
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-            <FormField
-              control={form.control}
-              name="name"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Company Name</FormLabel>
-                  <FormControl>
-                    <Input placeholder="Enter company name" {...field} />
-                  </FormControl>
-                  <FormDescription>
-                    This is how your company will appear throughout the platform
-                  </FormDescription>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+        {company && (
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+              <FormField
+                control={form.control}
+                name="name"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Company Name</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Enter company name" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
-            <FormField
-              control={form.control}
-              name="industry"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Industry</FormLabel>
-                  <FormControl>
-                    <IndustrySelector
-                      value={field.value}
-                      onValueChange={field.onChange}
-                      placeholder="Select industry"
-                    />
-                  </FormControl>
-                  <FormDescription>
-                    The primary industry your company operates in
-                  </FormDescription>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+              <FormField
+                control={form.control}
+                name="industry"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Industry</FormLabel>
+                    <FormControl>
+                      <IndustrySelector
+                        value={field.value}
+                        onValueChange={field.onChange}
+                        placeholder="Select industry"
+                      />
+                    </FormControl>
+                    <FormDescription>
+                      Select the primary industry your company operates in
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <FormField
                 control={form.control}
                 name="website"
@@ -168,9 +169,11 @@ export function EditCompanyModal({ company, open, onOpenChange }: EditCompanyMod
                   <FormItem>
                     <FormLabel>Website</FormLabel>
                     <FormControl>
-                      <Input placeholder="https://example.com" {...field} value={field.value || ""} />
+                      <Input placeholder="www.example.com" {...field} />
                     </FormControl>
-                    <FormDescription>Your company's website (optional)</FormDescription>
+                    <FormDescription>
+                      Your company's website URL (optional)
+                    </FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -186,7 +189,6 @@ export function EditCompanyModal({ company, open, onOpenChange }: EditCompanyMod
                       <select
                         className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                         {...field}
-                        value={field.value || ""}
                       >
                         <option value="">Select company size</option>
                         {companySizeOptions.map((size) => (
@@ -196,27 +198,29 @@ export function EditCompanyModal({ company, open, onOpenChange }: EditCompanyMod
                         ))}
                       </select>
                     </FormControl>
-                    <FormDescription>Number of employees (optional)</FormDescription>
+                    <FormDescription>
+                      How many employees work at your company (optional)
+                    </FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
               />
-            </div>
 
-            <DialogFooter>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => onOpenChange(false)}
-              >
-                Cancel
-              </Button>
-              <Button type="submit" disabled={isSubmitting}>
-                {isSubmitting ? "Saving..." : "Save Changes"}
-              </Button>
-            </DialogFooter>
-          </form>
-        </Form>
+              <DialogFooter>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => onOpenChange(false)}
+                >
+                  Cancel
+                </Button>
+                <Button type="submit" disabled={isSubmitting}>
+                  {isSubmitting ? "Saving..." : "Save Changes"}
+                </Button>
+              </DialogFooter>
+            </form>
+          </Form>
+        )}
       </DialogContent>
     </Dialog>
   );

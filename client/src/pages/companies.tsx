@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate, Link } from "wouter";
+import { useLocation, Link } from "wouter";
 import { Company } from "@shared/schema";
 import { CompanyProvider } from "@/hooks/use-company";
 import ClientLayout from "@/components/client/layout";
@@ -10,7 +10,7 @@ import { useAuth } from "@/lib/auth";
 
 export default function CompaniesPage() {
   const { user } = useAuth();
-  const navigate = useNavigate();
+  const [, navigate] = useLocation();
   const [selectedView, setSelectedView] = useState<"list" | "members">("list");
   const [selectedCompany, setSelectedCompany] = useState<Company | null>(null);
 

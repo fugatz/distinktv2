@@ -1,23 +1,20 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Company } from "@shared/schema";
+import { Company, User } from "@shared/schema";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { 
-  Card, 
-  CardContent, 
-  CardHeader, 
-  CardTitle, 
-  CardDescription 
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
 } from "@/components/ui/card";
-import { 
-  Table, 
-  TableBody, 
-  TableCell, 
-  TableHead, 
-  TableHeader, 
-  TableRow 
-} from "@/components/ui/table";
+import { Loader2, ChevronLeft, UserPlus, MoreHorizontal, UserX } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import { API_ROUTES } from "@/lib/constants";
+import { useCompany } from "@/hooks/use-company";
+import { AddMemberModal } from "./add-member-modal";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -28,10 +25,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Loader2, ArrowLeft, UserPlus, MoreHorizontal, Send, Trash2, Crown } from "lucide-react";
-import { API_ROUTES } from "@/lib/constants";
-import { useCompany } from "@/hooks/use-company";
-import { AddMemberModal } from "./add-member-modal";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -40,6 +33,16 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+} from "@/components/ui/avatar";
+
+interface CompanyMember extends User {
+  role: string;
+  joinedAt: Date;
+}
 
 interface CompanyMembersProps {
   companyId: number;
@@ -47,27 +50,17 @@ interface CompanyMembersProps {
   onBack: () => void;
 }
 
-// CompanyMember interface
-interface CompanyMember {
-  id: number;
-  userId: number;
-  companyId: number;
-  role: string;
-  joinedAt: string;
-  email: string;
-  name: string;
-}
-
 export function CompanyMembers({ companyId, company, onBack }: CompanyMembersProps) {
+  const { toast } = useToast();
   const { removeCompanyMemberMutation } = useCompany();
-  const [addMemberOpen, setAddMemberOpen] = useState(false);
-  const [memberToRemove, setMemberToRemove] = useState<{id: number, name: string} | null>(null);
-  
+  const [addMemberModalOpen, setAddMemberModalOpen] = useState(false);
+  const [memberToRemove, setMemberToRemove] = useState<CompanyMember | null>(null);
+
   // Fetch company members
-  const { data: members, isLoading, error } = useQuery<CompanyMember[]>({
+  const { data: members, isLoading, error, refetch } = useQuery<CompanyMember[]>({
     queryKey: [API_ROUTES.COMPANY_MEMBERS(companyId)],
-    queryFn: async ({ queryKey }) => {
-      const res = await fetch(queryKey[0].toString());
+    queryFn: async () => {
+      const res = await fetch(API_ROUTES.COMPANY_MEMBERS(companyId));
       if (!res.ok) {
         if (res.status === 404) return [];
         throw new Error("Failed to fetch company members");
@@ -81,25 +74,33 @@ export function CompanyMembers({ companyId, company, onBack }: CompanyMembersPro
     
     try {
       await removeCompanyMemberMutation.mutateAsync({
-        companyId, 
-        memberId: memberToRemove.id
+        companyId,
+        memberId: memberToRemove.id,
       });
+      
+      toast({
+        title: "Member removed",
+        description: `${memberToRemove.name} has been removed from ${company.name}`,
+      });
+      
+      refetch();
       setMemberToRemove(null);
     } catch (error) {
-      console.error("Error removing member:", error);
+      toast({
+        title: "Failed to remove member",
+        description: error instanceof Error ? error.message : "Please try again later",
+        variant: "destructive",
+      });
     }
   };
 
-  // Role badge color mapping
-  const getRoleBadgeVariant = (role: string) => {
-    switch (role.toLowerCase()) {
-      case 'owner':
-        return 'default';
-      case 'admin':
-        return 'secondary';
-      default:
-        return 'outline';
-    }
+  const getInitials = (name: string) => {
+    return name
+      .split(' ')
+      .map(part => part.charAt(0))
+      .join('')
+      .toUpperCase()
+      .slice(0, 2);
   };
 
   if (isLoading) {
@@ -112,8 +113,15 @@ export function CompanyMembers({ companyId, company, onBack }: CompanyMembersPro
 
   if (error) {
     return (
-      <div className="flex justify-center items-center h-64">
-        <p className="text-destructive">Error loading company members: {error.message}</p>
+      <div className="bg-destructive/10 p-4 rounded-md">
+        <p className="text-destructive">Error loading members: {error.message}</p>
+        <Button 
+          variant="outline" 
+          className="mt-2"
+          onClick={() => refetch()}
+        >
+          Retry
+        </Button>
       </div>
     );
   }
@@ -123,117 +131,108 @@ export function CompanyMembers({ companyId, company, onBack }: CompanyMembersPro
       <div className="flex items-center mb-6">
         <Button 
           variant="ghost" 
-          onClick={onBack} 
+          size="sm" 
+          onClick={onBack}
           className="mr-4"
         >
-          <ArrowLeft className="mr-2 h-4 w-4" />
+          <ChevronLeft className="mr-2 h-4 w-4" />
           Back
         </Button>
         <div>
           <h2 className="text-2xl font-bold">{company.name} Team</h2>
-          <p className="text-muted-foreground">Manage team members and permissions</p>
+          <p className="text-muted-foreground">
+            Manage your team members and permissions
+          </p>
         </div>
       </div>
 
-      <Card>
-        <CardHeader className="flex flex-row items-center justify-between">
-          <div>
-            <CardTitle>Team Members</CardTitle>
-            <CardDescription>
-              {members?.length || 0} {members?.length === 1 ? 'member' : 'members'} in this company
-            </CardDescription>
+      <div className="flex justify-between items-center mb-6">
+        <p className="text-sm text-muted-foreground">
+          {members?.length || 0} {members?.length === 1 ? 'member' : 'members'}
+        </p>
+        <Button onClick={() => setAddMemberModalOpen(true)}>
+          <UserPlus className="mr-2 h-4 w-4" />
+          Add Member
+        </Button>
+      </div>
+
+      {members && members.length > 0 ? (
+        <div className="grid gap-4">
+          {members.map((member) => (
+            <Card key={member.id} className="overflow-hidden">
+              <CardHeader className="pb-3">
+                <div className="flex justify-between items-start">
+                  <div className="flex items-center">
+                    <Avatar className="h-10 w-10 mr-3">
+                      <AvatarImage 
+                        src={member.profileImageUrl || undefined} 
+                        alt={member.name || "Team member"} 
+                      />
+                      <AvatarFallback>{getInitials(member.name || "")}</AvatarFallback>
+                    </Avatar>
+                    <div>
+                      <CardTitle className="text-lg">{member.name}</CardTitle>
+                      <CardDescription className="text-sm">{member.email}</CardDescription>
+                    </div>
+                  </div>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="ghost" size="icon">
+                        <MoreHorizontal className="h-4 w-4" />
+                        <span className="sr-only">Menu</span>
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem 
+                        className="text-destructive focus:text-destructive"
+                        onClick={() => setMemberToRemove(member)}
+                      >
+                        <UserX className="mr-2 h-4 w-4" />
+                        Remove
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className="text-sm">
+                  <span className="text-muted-foreground">Role: </span>
+                  <span className="font-medium">{member.role || "Team Member"}</span>
+                </div>
+                {member.joinedAt && (
+                  <div className="text-sm mt-1">
+                    <span className="text-muted-foreground">Joined: </span>
+                    <span>{new Date(member.joinedAt).toLocaleDateString()}</span>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      ) : (
+        <div className="bg-muted/40 rounded-lg p-8 text-center">
+          <div className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-muted mb-4">
+            <UserPlus className="h-6 w-6" />
           </div>
-          <Button onClick={() => setAddMemberOpen(true)}>
+          <h3 className="text-lg font-medium mb-2">No team members yet</h3>
+          <p className="text-muted-foreground mb-6 max-w-md mx-auto">
+            Invite team members to collaborate on projects, access shared resources, and manage your company's account.
+          </p>
+          <Button onClick={() => setAddMemberModalOpen(true)}>
             <UserPlus className="mr-2 h-4 w-4" />
-            Add Member
+            Add First Member
           </Button>
-        </CardHeader>
-        <CardContent>
-          {members && members.length > 0 ? (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Name</TableHead>
-                  <TableHead>Email</TableHead>
-                  <TableHead>Role</TableHead>
-                  <TableHead>Joined</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {members.map((member) => (
-                  <TableRow key={member.id}>
-                    <TableCell className="font-medium">
-                      <div className="flex items-center">
-                        {member.role.toLowerCase() === 'owner' && (
-                          <Crown className="h-4 w-4 mr-2 text-amber-500" />
-                        )}
-                        {member.name}
-                      </div>
-                    </TableCell>
-                    <TableCell>{member.email}</TableCell>
-                    <TableCell>
-                      <Badge variant={getRoleBadgeVariant(member.role)}>
-                        {member.role}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>
-                      {new Date(member.joinedAt).toLocaleDateString()}
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon">
-                            <MoreHorizontal className="h-4 w-4" />
-                            <span className="sr-only">Open menu</span>
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                          <DropdownMenuItem 
-                            onClick={() => {
-                              // Would connect to email or messaging
-                              console.log("Message member", member.id);
-                            }}
-                          >
-                            <Send className="mr-2 h-4 w-4" />
-                            Message
-                          </DropdownMenuItem>
-                          <DropdownMenuSeparator />
-                          <DropdownMenuItem
-                            className="text-destructive focus:text-destructive"
-                            onClick={() => setMemberToRemove({ id: member.id, name: member.name })}
-                          >
-                            <Trash2 className="mr-2 h-4 w-4" />
-                            Remove
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          ) : (
-            <div className="text-center py-12">
-              <p className="text-muted-foreground">No team members yet</p>
-              <Button 
-                onClick={() => setAddMemberOpen(true)} 
-                variant="outline" 
-                className="mt-4"
-              >
-                <UserPlus className="mr-2 h-4 w-4" />
-                Add your first team member
-              </Button>
-            </div>
-          )}
-        </CardContent>
-      </Card>
+        </div>
+      )}
 
       <AddMemberModal 
         companyId={companyId}
-        open={addMemberOpen}
-        onOpenChange={setAddMemberOpen}
+        companyName={company.name}
+        open={addMemberModalOpen} 
+        onOpenChange={setAddMemberModalOpen} 
+        onSuccess={() => refetch()}
       />
 
       <AlertDialog 
@@ -244,8 +243,7 @@ export function CompanyMembers({ companyId, company, onBack }: CompanyMembersPro
           <AlertDialogHeader>
             <AlertDialogTitle>Remove Team Member</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to remove {memberToRemove?.name} from the team?
-              They will no longer have access to this company's resources.
+              Are you sure you want to remove {memberToRemove?.name} from {company.name}? They will no longer have access to company resources or projects.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
