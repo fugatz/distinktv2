@@ -14,12 +14,13 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Loader2 } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
+import { customUrlValidation } from '@/lib/validation-utils';
 
 // Client profile schema
 const clientProfileSchema = z.object({
   companyName: z.string().min(2, 'Company name must be at least 2 characters'),
   industry: z.string().optional(),
-  website: z.string().url('Please enter a valid URL').optional().or(z.literal('')),
+  website: customUrlValidation('Please enter a valid website domain'),
   companySize: z.string().optional(),
 });
 

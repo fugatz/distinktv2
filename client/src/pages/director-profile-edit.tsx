@@ -10,6 +10,7 @@ import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import { ROUTES, API_ROUTES } from "@/lib/constants";
 import { PortfolioCategory } from "@shared/schema";
+import { customUrlValidation } from "@/lib/validation-utils";
 
 import PageContainer from "@/components/layout/page-container";
 import { Button } from "@/components/ui/button";
@@ -30,16 +31,16 @@ import { Badge } from "@/components/ui/badge";
 const directProfileSchema = z.object({
   bio: z.string().optional(),
   location: z.string().optional(),
-  website: z.string().url({ message: "Please enter a valid URL" }).optional().or(z.literal("")),
+  website: customUrlValidation("Please enter a valid website domain"),
   availableForWork: z.boolean().optional(),
   experienceLevel: z.string().optional(),
-  reelUrl: z.string().url({ message: "Please enter a valid URL" }).optional().or(z.literal("")),
+  reelUrl: customUrlValidation("Please enter a valid URL for your reel"),
   gender: z.string().optional(),
   nationality: z.string().optional(),
   territories: z.string().optional(),
   dayRate: z.coerce.number().optional(),
-  instagramUrl: z.string().url({ message: "Please enter a valid URL" }).optional().or(z.literal("")),
-  snapchatUrl: z.string().url({ message: "Please enter a valid URL" }).optional().or(z.literal("")),
+  instagramUrl: customUrlValidation("Please enter a valid Instagram URL"),
+  snapchatUrl: customUrlValidation("Please enter a valid Snapchat URL"),
   phoneNumber: z.string().optional(),
   immigrationStatus: z.string().optional(),
   // Spotify fields
