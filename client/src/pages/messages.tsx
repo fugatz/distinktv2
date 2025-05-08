@@ -45,19 +45,26 @@ const MessagesPage = () => {
   const [recipientId, setRecipientId] = useState<string>("");
   const [newMessage, setNewMessage] = useState("");
   
-  // Fetch all users for the recipient dropdown
-  const { data: users = [], isLoading: isLoadingUsers } = useQuery({
-    queryKey: ["/api/auth/users"], 
+  // Define UserOption type interface for TypeScript
+  interface UserOption {
+    id: number;
+    name: string;
+    role?: string;
+    profileImageUrl?: string | null;
+  }
+  
+  // Fetch message recipients (all users except current user)
+  const { data: recipients = [], isLoading: isLoadingUsers } = useQuery<UserOption[]>({
+    queryKey: ["/api/messages/recipients"],
     enabled: !!user,
     staleTime: 300000, // 5 minutes
     refetchOnWindowFocus: false,
     refetchInterval: false
   });
   
-  // Filter out current user from recipients
-  console.log("Current user:", user?.id, "All users:", users);
-  const potentialRecipients = users.filter(u => u.id !== user?.id);
-  console.log("Potential recipients after filtering:", potentialRecipients.length);
+  // Log recipient information for debugging
+  console.log("Current user:", user?.id, "Message recipients:", recipients);
+  console.log("Potential recipients count:", recipients.length);
   
   // Mutation to send a message
   const sendMessageMutation = useMutation({
@@ -137,20 +144,20 @@ const MessagesPage = () => {
                       <div className="animate-spin h-4 w-4 border-2 border-primary border-t-transparent rounded-full" />
                       <span className="text-muted-foreground">Loading users...</span>
                     </div>
-                  ) : potentialRecipients.length === 0 ? (
+                  ) : recipients.length === 0 ? (
                     <div className="flex items-center gap-2 h-10 px-3 py-2 border rounded-md bg-background">
                       <span className="text-muted-foreground">No users available</span>
                     </div>
                   ) : (
                     <UserSearch
-                      users={potentialRecipients}
+                      users={recipients}
                       value={recipientId}
                       onChange={setRecipientId}
                       placeholder="Search for a user..."
                     />
                   )}
                   <div className="text-xs text-muted-foreground">
-                    {!isLoadingUsers && `${potentialRecipients.length} users available`}
+                    {!isLoadingUsers && `${recipients.length} users available`}
                   </div>
                 </div>
                 

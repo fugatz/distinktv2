@@ -21,7 +21,8 @@ import { getInitials } from "@/lib/utils";
 interface User {
   id: number;
   name: string;
-  profileImageUrl: string | null;
+  role?: string;
+  profileImageUrl?: string | null;
 }
 
 interface Message {
