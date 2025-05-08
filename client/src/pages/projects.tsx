@@ -28,6 +28,7 @@ import { API_ROUTES, PROJECT_STATUS_LABELS, PROJECT_STATUS_COLORS } from '@/lib/
 import { Project } from '@shared/schema';
 import { formatCurrency, formatDate } from '@/lib/utils';
 import { useAuth } from '@/lib/auth';
+import ClientLayout from '@/components/client/layout';
 
 interface ProjectWithRelations extends Project {
   shortlists?: any[];
@@ -66,15 +67,17 @@ const ProjectsPage: React.FC = () => {
 
   if (isLoading) {
     return (
-      <div className="container py-10 flex justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-      </div>
+      <ClientLayout title="Projects">
+        <div className="flex justify-center">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        </div>
+      </ClientLayout>
     );
   }
 
   if (error) {
     return (
-      <div className="container py-10">
+      <ClientLayout title="Projects">
         <Card>
           <CardHeader>
             <CardTitle>Error</CardTitle>
@@ -106,12 +109,12 @@ const ProjectsPage: React.FC = () => {
             )}
           </CardContent>
         </Card>
-      </div>
+      </ClientLayout>
     );
   }
 
-  return (
-    <div className="container py-10">
+  const contentProject = (
+    <>
       <div className="flex flex-col md:flex-row items-start md:items-center justify-between mb-8">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Projects</h1>
@@ -168,7 +171,13 @@ const ProjectsPage: React.FC = () => {
           )}
         </TabsContent>
       </Tabs>
-    </div>
+    </>
+  );
+
+  return (
+    <ClientLayout title="Projects">
+      {contentProject}
+    </ClientLayout>
   );
 };
 
