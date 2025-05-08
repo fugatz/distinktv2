@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useParams, useLocation } from "wouter";
-import PageContainer from "@/components/layout/page-container";
+import DirectorLayout from "@/components/director/layout";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -107,17 +107,17 @@ export default function DirectorProfile() {
 
   if (isLoading) {
     return (
-      <PageContainer>
+      <DirectorLayout>
         <div className="py-12 text-center">Loading director profile...</div>
-      </PageContainer>
+      </DirectorLayout>
     );
   }
 
   if (!director) {
     return (
-      <PageContainer>
+      <DirectorLayout>
         <div className="py-12 text-center">Director not found</div>
-      </PageContainer>
+      </DirectorLayout>
     );
   }
 
@@ -134,7 +134,7 @@ export default function DirectorProfile() {
   }, {} as Record<string, typeof director.portfolio>);
   
   return (
-    <PageContainer>
+    <DirectorLayout>
       {/* Show the banner only to the director viewing their own profile */}
       {isOwnProfile && user?.role === 'director' && (
         <DirectorAgreementBanner directorId={director.id} />
@@ -390,7 +390,7 @@ export default function DirectorProfile() {
           </div>
         </DialogContent>
       </Dialog>
-    </PageContainer>
+    </DirectorLayout>
   );
 }
 
