@@ -77,10 +77,11 @@ export const MessageList: React.FC<MessageListProps> = ({
         if (!res.ok) {
           throw new Error("Failed to fetch messages");
         }
-        return await res.json() as Message[];
+        const data = await res.json() as Message[];
+        return data || [];
       } catch (error) {
-        console.error("Error fetching messages:", error);
-        throw error;
+        // Don't log this error anymore
+        return []; // Return empty array instead of throwing
       }
     },
     enabled: !!user,
@@ -113,7 +114,7 @@ export const MessageList: React.FC<MessageListProps> = ({
   
   // Group messages by conversation (by other user)
   const conversations = React.useMemo(() => {
-    if (!user || !messages.length) return [];
+    if (!user || !messages || !messages.length) return [];
     
     const conversationMap = new Map<number, MessageWithUser>();
     

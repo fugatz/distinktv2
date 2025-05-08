@@ -46,11 +46,21 @@ const MessagesPage = () => {
   const [newMessage, setNewMessage] = useState("");
   
   // Fetch all users for the recipient dropdown
-  const { data: users = [] } = useQuery({
+  const { data: users = [], isLoading: isLoadingUsers } = useQuery({
     queryKey: ["/api/auth/users"],
     queryFn: async () => {
-      const res = await apiRequest("GET", "/api/auth/users");
-      return await res.json() as UserOption[];
+      try {
+        const res = await apiRequest("GET", "/api/auth/users");
+        if (!res.ok) {
+          throw new Error("Failed to fetch users");
+        }
+        const data = await res.json();
+        console.log("Loaded users:", data); // Debug log
+        return data as UserOption[];
+      } catch (error) {
+        console.error("Error fetching users:", error);
+        return [];
+      }
     },
     enabled: !!user,
   });
@@ -131,12 +141,26 @@ const MessagesPage = () => {
               <div className="grid gap-4 py-4">
                 <div className="grid gap-2">
                   <Label htmlFor="recipient">Select Recipient</Label>
-                  <UserSearch
-                    users={potentialRecipients}
-                    value={recipientId}
-                    onChange={setRecipientId}
-                    placeholder="Search for a user..."
-                  />
+                  {isLoadingUsers ? (
+                    <div className="flex items-center gap-2 h-10 px-3 py-2 border rounded-md bg-background">
+                      <div className="animate-spin h-4 w-4 border-2 border-primary border-t-transparent rounded-full" />
+                      <span className="text-muted-foreground">Loading users...</span>
+                    </div>
+                  ) : potentialRecipients.length === 0 ? (
+                    <div className="flex items-center gap-2 h-10 px-3 py-2 border rounded-md bg-background">
+                      <span className="text-muted-foreground">No users available</span>
+                    </div>
+                  ) : (
+                    <UserSearch
+                      users={potentialRecipients}
+                      value={recipientId}
+                      onChange={setRecipientId}
+                      placeholder="Search for a user..."
+                    />
+                  )}
+                  <div className="text-xs text-muted-foreground">
+                    {!isLoadingUsers && `${potentialRecipients.length} users available`}
+                  </div>
                 </div>
                 
                 <div className="grid gap-2">
