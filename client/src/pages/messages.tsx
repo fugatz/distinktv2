@@ -21,6 +21,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { UserOption } from "@/types/messaging";
 // Keeping this import for server-side use
 import {
   Select,
@@ -30,12 +31,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-interface UserOption {
-  id: number;
-  name: string;
-  profileImageUrl: string | null;
-}
-
 const MessagesPage = () => {
   const { user } = useAuth();
   const { toast } = useToast();
@@ -44,14 +39,6 @@ const MessagesPage = () => {
   const [composeOpen, setComposeOpen] = useState(false);
   const [recipientId, setRecipientId] = useState<string>("");
   const [newMessage, setNewMessage] = useState("");
-  
-  // Define UserOption type interface for TypeScript
-  interface UserOption {
-    id: number;
-    name: string;
-    role?: string;
-    profileImageUrl?: string | null;
-  }
   
   // Fetch message recipients (all users except current user)
   const { data: recipients = [], isLoading: isLoadingUsers } = useQuery<UserOption[]>({

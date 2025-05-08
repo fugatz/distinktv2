@@ -17,28 +17,10 @@ import {
 import { Loader2, Send, Flag, CheckCircle } from "lucide-react";
 import { format } from "date-fns";
 import { getInitials } from "@/lib/utils";
-
-interface User {
-  id: number;
-  name: string;
-  role?: string;
-  profileImageUrl?: string | null;
-}
-
-interface Message {
-  id: number;
-  fromUserId: number;
-  toUserId: number;
-  projectId: number | null;
-  content: string;
-  createdAt: string;
-  read: boolean | null;
-  flagged: boolean | null;
-  moderated: boolean | null;
-}
+import { UserOption, Message } from "@/types/messaging";
 
 interface MessageInterfaceProps {
-  otherUser: User;
+  otherUser: UserOption;
   projectId?: number;
 }
 
