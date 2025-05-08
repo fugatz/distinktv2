@@ -122,6 +122,7 @@ export type DirectorProfile = typeof directorProfiles.$inferSelect;
 export const companies = pgTable("companies", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
+  clientType: text("client_type"),   // Agency, Production Company, Brand, or Producer
   industry: text("industry"),
   website: text("website"),
   companySize: text("company_size"),
@@ -139,6 +140,7 @@ export const companies = pgTable("companies", {
 export const insertCompanySchema = createInsertSchema(companies)
   .pick({
     name: true,
+    clientType: true,
     industry: true,
     website: true,
     companySize: true,
