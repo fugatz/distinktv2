@@ -164,6 +164,36 @@ export const moderateMessage = async (req: Request, res: Response) => {
   }
 };
 
+// Get potential message recipients
+export const getMessageRecipients = async (req: Request, res: Response) => {
+  try {
+    // Get user from session
+    const userId = req.session.userId;
+    if (!userId) {
+      return res.status(401).json({ message: "Authentication required" });
+    }
+    
+    // Get all users except the current user
+    const allUsers = await storage.getAllUsers();
+    
+    // Filter out the current user and return limited data
+    const recipients = allUsers
+      .filter(user => user.id !== userId)
+      .map(user => ({
+        id: user.id, 
+        name: user.name || user.email,
+        role: user.role,
+        profileImageUrl: user.profileImageUrl
+      }));
+    
+    console.log(`Found ${recipients.length} potential message recipients for user ${userId}`);
+    return res.json(recipients);
+  } catch (error) {
+    console.error("Error fetching potential message recipients:", error);
+    return res.status(500).json({ message: "Server error" });
+  }
+};
+
 // Get all conversations (admin only)
 export const getAllConversations = async (req: Request, res: Response) => {
   try {
