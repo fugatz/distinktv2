@@ -12,7 +12,7 @@ import { ROUTES, API_ROUTES } from "@/lib/constants";
 import { PortfolioCategory } from "@shared/schema";
 import { customUrlValidation } from "@/lib/validation-utils";
 
-import PageContainer from "@/components/layout/page-container";
+import DirectorLayout from "@/components/director/layout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
@@ -848,11 +848,11 @@ export default function DirectorProfileEdit() {
 
   if (authLoading || profileLoading || userProfileLoading || !user) {
     return (
-      <PageContainer>
+      <DirectorLayout>
         <div className="flex justify-center items-center h-[60vh]">
           <Loader2 className="h-8 w-8 animate-spin text-primary" />
         </div>
-      </PageContainer>
+      </DirectorLayout>
     );
   }
 
