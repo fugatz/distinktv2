@@ -188,6 +188,13 @@ export const PROJECT_STATUS_COLORS = {
   cancelled: "red",
 };
 
+export const CLIENT_TYPES = [
+  "Agency",
+  "Production Company",
+  "Brand",
+  "Producer"
+];
+
 export const ADMIN_API_ROUTES = {
   PENDING_PROJECTS_COUNT: `${API_BASE_URL}/admin/projects/pending/count`,
   PENDING_PROJECTS: `${API_BASE_URL}/admin/projects/pending`,
