@@ -131,11 +131,11 @@ export async function createProject(req: Request, res: Response) {
     }
     
     // Get data with client ID
-    // Note: clientId should be the USER id, not the client profile id
-    // This is because projects are associated with users, not profiles directly
+    // Note: clientId should be the client profile ID, not the user ID
+    // The clientId in the projects table is a foreign key to client_profiles.id
     const rawData = {
       ...req.body,
-      clientId: userId,
+      clientId: clientProfile.id,
     };
     
     // Handle date conversion for deadline if it's a string
