@@ -436,7 +436,7 @@ export const projects = pgTable("projects", {
   timing: text("timing"),
   budgetMin: integer("budget_min"),
   budgetMax: integer("budget_max"),
-  projectType: jsonb("project_type").$type<string[]>(),
+  projectType: text("project_type").array(),
   location: text("location"),
   buildRequired: boolean("build_required").default(false),
   prelightDays: integer("prelight_days"),
