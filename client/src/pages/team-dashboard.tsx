@@ -11,6 +11,7 @@ import { ThumbsUp, ThumbsDown, Loader2, Calendar, AlertCircle, FileText, Film, U
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/lib/auth";
 import { useTeam } from "@/hooks/use-team";
+import { TeamProvider } from "@/lib/team-provider";
 // Using Error instead of a custom ApiError class
 import { apiRequest } from "@/lib/queryClient";
 import { Helmet } from "react-helmet";
@@ -55,7 +56,8 @@ interface TeamDashboardData {
   treatments: Treatment[];
 }
 
-export default function TeamDashboard() {
+// Create a component that uses the useTeam hook inside the TeamProvider
+function TeamDashboardContent() {
   const { toast } = useToast();
   const { user } = useAuth();
   const [activeTab, setActiveTab] = useState("projects");
@@ -68,7 +70,7 @@ export default function TeamDashboard() {
   const [feedback, setFeedback] = useState<string>("");
   const [feedbackType, setFeedbackType] = useState<"thumbs_up" | "thumbs_down" | "neutral">("neutral");
   
-  // Access team hooks for feedback submission
+  // Access team hooks for feedback submission - this hook must be used within a TeamProvider
   const { addReelFeedback, addTreatmentFeedback, fetchReelFeedback, fetchTreatmentFeedback,
           reelFeedback, treatmentFeedback, isLoadingReelFeedback, isLoadingTreatmentFeedback } = useTeam();
   
@@ -566,8 +568,10 @@ function getBadgeVariant(status: string) {
     case 'matching': return 'secondary';
     case 'shortlisting': return 'default';
     case 'selection': return 'primary';
-    case 'completed': return 'success';
+    case 'completed': return 'secondary';
     case 'cancelled': return 'destructive';
+    case 'pending_review': return 'secondary';
+    case 'availability_check': return 'secondary';
     default: return 'outline';
   }
 }
@@ -576,15 +580,16 @@ function getTreatmentBadgeVariant(status: string) {
   switch (status) {
     case 'submitted': return 'secondary';
     case 'reviewed': return 'default';
-    case 'approved': return 'success';
+    case 'approved': return 'secondary';
     case 'rejected': return 'destructive';
+    case 'selected': return 'secondary';
     default: return 'outline';
   }
 }
 
 function getFeedbackBadgeVariant(type: string) {
   switch (type) {
-    case 'thumbs_up': return 'success';
+    case 'thumbs_up': return 'secondary';
     case 'thumbs_down': return 'destructive';
     case 'neutral': return 'secondary';
     default: return 'outline';
@@ -607,11 +612,22 @@ function formatFeedbackType(type: string) {
 function getProjectStatusDescription(status: string) {
   switch (status) {
     case 'draft': return 'Project is being created';
+    case 'pending_review': return 'This project is awaiting admin review before matching with directors.';
     case 'matching': return 'Finding and matching directors';
+    case 'availability_check': return 'Directors are being contacted to confirm their availability.';
     case 'shortlisting': return 'Reviewing shortlisted directors';
     case 'selection': return 'Final selection of director';
     case 'completed': return 'Project has been completed';
     case 'cancelled': return 'Project was cancelled';
     default: return 'Unknown status';
   }
+}
+
+// Wrapper component that provides TeamProvider context
+export default function TeamDashboard() {
+  return (
+    <TeamProvider>
+      <TeamDashboardContent />
+    </TeamProvider>
+  );
 }
