@@ -19,12 +19,13 @@ import {
   Card, 
   CardContent
 } from "@/components/ui/card";
-import { Loader2, ChevronUp, ChevronDown } from "lucide-react";
+import { Loader2, GripVertical } from "lucide-react";
 import { 
   projectTypeOptions, 
   projectAvoidanceOptions, 
   productionScenarioOptions 
 } from "./questionnaire-data";
+import { DragDropContext, Droppable, Draggable, DropResult } from "react-beautiful-dnd";
 
 // Define the form schema
 const formSchema = z.object({
@@ -108,36 +109,37 @@ const ProjectPreferencesForm = forwardRef<ProjectPreferencesFormRef, ProjectPref
       }
     }));
 
-    // Reorder project types
-    const moveProjectType = (type: string, direction: "up" | "down") => {
-      const currentRank = projectTypeRankings[type];
-      let swapType: string | null = null;
-      let swapRank: number | null = null;
-      
-      // Find the type to swap ranks with
-      Object.entries(projectTypeRankings).forEach(([key, rank]) => {
-        if (direction === "up" && rank === currentRank - 1) {
-          swapType = key;
-          swapRank = rank;
-        } else if (direction === "down" && rank === currentRank + 1) {
-          swapType = key;
-          swapRank = rank;
-        }
-      });
-      
-      if (swapType && swapRank !== null) {
-        const newRankings = { ...projectTypeRankings };
-        newRankings[type] = swapRank;
-        newRankings[swapType] = currentRank;
-        setProjectTypeRankings(newRankings);
-        form.setValue("projectTypeRankings", newRankings);
-      }
-    };
-
     // Get sorted project types by ranking
     const sortedProjectTypes = Object.entries(projectTypeRankings)
       .sort(([, rankA], [, rankB]) => rankA - rankB)
       .map(([type]) => type);
+      
+    // Handle drag end for reordering
+    const handleDragEnd = (result: DropResult) => {
+      const { destination, source } = result;
+      
+      // If dropped outside the list or at the same position
+      if (!destination || destination.index === source.index) {
+        return;
+      }
+      
+      // Create a new array of sorted project types
+      const newOrderedTypes = Array.from(sortedProjectTypes);
+      // Remove the dragged item
+      const [removed] = newOrderedTypes.splice(source.index, 1);
+      // Insert at the new position
+      newOrderedTypes.splice(destination.index, 0, removed);
+      
+      // Create a new rankings object based on the new order
+      const newRankings: Record<string, number> = {};
+      newOrderedTypes.forEach((type, index) => {
+        newRankings[type] = index + 1;
+      });
+      
+      // Update state and form
+      setProjectTypeRankings(newRankings);
+      form.setValue("projectTypeRankings", newRankings);
+    };
 
     // Handle form submission
     const onSubmit = (values: FormValues) => {
@@ -166,36 +168,49 @@ const ProjectPreferencesForm = forwardRef<ProjectPreferencesFormRef, ProjectPref
 
               <Card>
                 <CardContent className="p-4">
-                  <ul className="space-y-2">
-                    {sortedProjectTypes.map((type) => (
-                      <li
-                        key={type}
-                        className="flex items-center justify-between p-3 bg-muted rounded-md"
-                      >
-                        <span className="font-medium">{type}</span>
-                        <div className="flex gap-2">
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            disabled={projectTypeRankings[type] === 1}
-                            onClick={() => moveProjectType(type, "up")}
-                          >
-                            <ChevronUp className="h-4 w-4" />
-                          </Button>
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            disabled={projectTypeRankings[type] === sortedProjectTypes.length}
-                            onClick={() => moveProjectType(type, "down")}
-                          >
-                            <ChevronDown className="h-4 w-4" />
-                          </Button>
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
+                  <DragDropContext onDragEnd={handleDragEnd}>
+                    <Droppable droppableId="project-types">
+                      {(provided) => (
+                        <ul 
+                          className="space-y-2"
+                          {...provided.droppableProps}
+                          ref={provided.innerRef}
+                        >
+                          {sortedProjectTypes.map((type, index) => (
+                            <Draggable key={type} draggableId={type} index={index}>
+                              {(provided, snapshot) => (
+                                <li
+                                  ref={provided.innerRef}
+                                  {...provided.draggableProps}
+                                  className={`flex items-center justify-between p-3 rounded-md ${
+                                    snapshot.isDragging 
+                                      ? "bg-accent" 
+                                      : "bg-muted"
+                                  }`}
+                                >
+                                  <div className="flex items-center space-x-3">
+                                    <div
+                                      {...provided.dragHandleProps}
+                                      className="cursor-grab touch-manipulation"
+                                    >
+                                      <GripVertical className="h-5 w-5 text-muted-foreground" />
+                                    </div>
+                                    <span className="font-medium">
+                                      {type}
+                                    </span>
+                                  </div>
+                                  <div className="text-sm text-muted-foreground">
+                                    #{projectTypeRankings[type]}
+                                  </div>
+                                </li>
+                              )}
+                            </Draggable>
+                          ))}
+                          {provided.placeholder}
+                        </ul>
+                      )}
+                    </Droppable>
+                  </DragDropContext>
                 </CardContent>
               </Card>
             </div>
