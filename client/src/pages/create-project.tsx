@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useLocation, useParams } from 'wouter';
+import { useLocation, useParams, Link } from 'wouter';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
@@ -15,11 +15,12 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Textarea } from '@/components/ui/textarea';
 import { Separator } from '@/components/ui/separator';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Switch } from '@/components/ui/switch';
 import { insertProjectSchema, ProjectDocument } from '@shared/schema';
-import { Loader2, FileText, Upload } from 'lucide-react';
+import { Loader2, FileText, Upload, ChevronLeft, ChevronRight } from 'lucide-react';
 import { TagSelector } from '@/components/tags/tag-selector';
 import { useTags, type Tag } from '@/hooks/use-tags';
-import { DocumentUpload, ProjectDocumentList } from '@/components/project/document-upload';
+import { DocumentUpload, ProjectDocumentList, DocumentUploader } from '@/components/project/document-upload';
 import { ProjectTypeSelector } from '@/components/selectors/project-type-selector';
 
 interface TagSelectorUIProps {
