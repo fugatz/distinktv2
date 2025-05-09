@@ -283,40 +283,38 @@ export default function DirectorDashboard() {
                         </div>
                       </div>
                     </CardContent>
-                    <CardFooter className="flex flex-col gap-2 pt-2">
-                      <div className="flex w-full justify-between gap-2">
-                        <Button 
-                          variant="outline" 
-                          className="text-sm flex-1"
-                          onClick={() => {
-                            setSelectedProject(project.shortlist.id);
-                            setIsSubmittingTreatment(true);
-                          }}
-                        >
-                          {project.treatments && project.treatments.length > 0 
-                            ? (
-                              <>
-                                <Edit className="h-4 w-4 mr-2" />
-                                Edit Treatment
-                              </>
-                            ) : (
-                              <>
-                                <FileText className="h-4 w-4 mr-2" />
-                                Submit Treatment
-                              </>
-                            )
-                          }
-                        </Button>
-                        <Button
-                          variant="secondary"
-                          className="text-sm flex-1"
-                          onClick={() => {
-                            // Project details view
-                          }}
-                        >
-                          View Details
-                        </Button>
-                      </div>
+                    <CardFooter className="pt-2 px-4 pb-4 space-y-2">
+                      <Button 
+                        variant="outline" 
+                        className="text-sm w-full"
+                        onClick={() => {
+                          setSelectedProject(project.shortlist.id);
+                          setIsSubmittingTreatment(true);
+                        }}
+                      >
+                        {project.treatments && project.treatments.length > 0 
+                          ? (
+                            <>
+                              <Edit className="h-4 w-4 mr-2" />
+                              Edit Treatment
+                            </>
+                          ) : (
+                            <>
+                              <FileText className="h-4 w-4 mr-2" />
+                              Submit Treatment
+                            </>
+                          )
+                        }
+                      </Button>
+                      <Button
+                        variant="secondary"
+                        className="text-sm w-full"
+                        onClick={() => {
+                          // Project details view
+                        }}
+                      >
+                        View Details
+                      </Button>
                     </CardFooter>
                   </Card>
                 ))}
