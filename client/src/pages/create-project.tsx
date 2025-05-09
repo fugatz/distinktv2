@@ -20,7 +20,7 @@ import { insertProjectSchema, ProjectDocument } from '@shared/schema';
 import { Loader2, FileText, Upload, ChevronLeft, ChevronRight } from 'lucide-react';
 import { TagSelector } from '@/components/tags/tag-selector';
 import { useTags, type Tag } from '@/hooks/use-tags';
-import { DocumentUpload, ProjectDocumentList, DocumentUploader } from '@/components/project/document-upload';
+import { DocumentUpload, ProjectDocumentList } from '@/components/project/document-upload';
 import { ProjectTypeSelector } from '@/components/selectors/project-type-selector';
 
 interface TagSelectorUIProps {

@@ -100,33 +100,45 @@ export const AppHeader: React.FC = () => {
 
           {user && (
             <nav className="hidden md:flex items-center gap-6">
-              <Link href="/projects">
-                <div className="text-sm font-medium transition-colors hover:text-[#6A8D8D] cursor-pointer">
-                  Projects
-                </div>
-              </Link>
+              {/* Client and Admin Navigation */}
               {user.role !== 'director' && (
-                <Link href="/directors">
-                  <div className="text-sm font-medium transition-colors hover:text-[#6A8D8D] cursor-pointer">
-                    Directors
-                  </div>
-                </Link>
+                <>
+                  <Link href="/projects">
+                    <div className="text-sm font-medium transition-colors hover:text-[#6A8D8D] cursor-pointer">
+                      Projects
+                    </div>
+                  </Link>
+                  <Link href="/directors">
+                    <div className="text-sm font-medium transition-colors hover:text-[#6A8D8D] cursor-pointer">
+                      Directors
+                    </div>
+                  </Link>
+                  <Link href="/messages">
+                    <div className="text-sm font-medium transition-colors hover:text-[#6A8D8D] cursor-pointer">
+                      Messages
+                    </div>
+                  </Link>
+                </>
               )}
-              <Link href="/messages">
-                <div className="text-sm font-medium transition-colors hover:text-[#6A8D8D] cursor-pointer">
-                  Messages
-                </div>
-              </Link>
+              
+              {/* Director Navigation */}
               {user.role === 'director' && (
                 <>
                   <Link href="/director-dashboard">
                     <div className="text-sm font-medium transition-colors hover:text-[#6A8D8D] cursor-pointer">
-                      My Projects
+                      Dashboard
+                    </div>
+                  </Link>
+                  <Link href="/messages">
+                    <div className="text-sm font-medium transition-colors hover:text-[#6A8D8D] cursor-pointer">
+                      Messages
                     </div>
                   </Link>
                   <MyProfileLink userId={user.id} />
                 </>
               )}
+              
+              {/* Admin-specific Navigation */}
               {user.role === 'admin' && (
                 <Link href="/admin">
                   <div className="text-sm font-medium transition-colors hover:text-[#6A8D8D] cursor-pointer">
@@ -204,6 +216,14 @@ export const AppHeader: React.FC = () => {
                     </DropdownMenuItem>
                     <DropdownMenuItem asChild>
                       <DirectorProfileLink userId={user.id} />
+                    </DropdownMenuItem>
+                    <DropdownMenuItem asChild>
+                      <Link href="/director/settings">
+                        <div className="flex w-full cursor-pointer items-center">
+                          <Settings className="mr-2 h-4 w-4" />
+                          <span>Settings</span>
+                        </div>
+                      </Link>
                     </DropdownMenuItem>
                   </>
                 )}
