@@ -1386,4 +1386,15 @@ const CreateProjectPage: React.FC = () => {
   );
 };
 
-export default CreateProjectPage;
+// Wrap the CreateProjectPage with ClientLayout to ensure the sidebar is visible
+import ClientLayout from "@/components/client/layout";
+
+function WrappedCreateProjectPage() {
+  return (
+    <ClientLayout title="Create New Project">
+      <CreateProjectPage />
+    </ClientLayout>
+  );
+}
+
+export default WrappedCreateProjectPage;
