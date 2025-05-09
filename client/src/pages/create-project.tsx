@@ -267,6 +267,10 @@ const CreateProjectPage: React.FC = () => {
   const [projectTags, setProjectTags] = useState<Tag[]>([]);
   const [savedProject, setSavedProject] = useState<any>(null);
   
+  // State for tracking the current step in the multi-step form
+  const [currentStep, setCurrentStep] = useState(1);
+  const totalSteps = 5;
+  
   // Get all available tags
   const { tags: allTags = [], isLoadingTags, tagsError } = useTags();
   
@@ -589,6 +593,54 @@ const CreateProjectPage: React.FC = () => {
     );
   }
 
+  // Helper functions for the multi-step form
+  const nextStep = () => {
+    if (currentStep < totalSteps) {
+      setCurrentStep(currentStep + 1);
+      window.scrollTo(0, 0);
+    }
+  };
+  
+  const prevStep = () => {
+    if (currentStep > 1) {
+      setCurrentStep(currentStep - 1);
+      window.scrollTo(0, 0);
+    }
+  };
+  
+  // Handle partial save before navigating to the next step
+  const handlePartialSave = async () => {
+    try {
+      // Validate current step fields first
+      const currentValues = form.getValues();
+      
+      // If we're in edit mode with an existing project, save the partial data
+      if (projectId) {
+        await saveProject.mutateAsync(currentValues);
+        toast({
+          title: "Progress Saved",
+          description: "Your project has been saved. You can continue editing."
+        });
+      }
+      // For new projects, only save once we reach the final step
+      else if (currentStep === totalSteps) {
+        await saveProject.mutateAsync(currentValues);
+      }
+      
+      // Proceed to next step if not on the last step
+      if (currentStep < totalSteps) {
+        nextStep();
+      }
+    } catch (error) {
+      console.error("Error saving partial data:", error);
+      toast({
+        title: "Error",
+        description: "Failed to save your progress. Please try again.",
+        variant: "destructive"
+      });
+    }
+  };
+
   return (
     <div className="container py-10">
       <div className="flex flex-col md:flex-row items-start md:items-center justify-between mb-8">
@@ -602,6 +654,40 @@ const CreateProjectPage: React.FC = () => {
               : 'Enter the details of your project to find the perfect director'
             }
           </p>
+        </div>
+      </div>
+      
+      {/* Progress indicator */}
+      <div className="mb-8">
+        <div className="flex justify-between mb-2">
+          {Array.from({ length: totalSteps }).map((_, index) => (
+            <div
+              key={index}
+              className={`text-sm font-medium ${
+                currentStep >= index + 1 ? "text-primary" : "text-muted-foreground"
+              }`}
+            >
+              Step {index + 1}
+            </div>
+          ))}
+        </div>
+        <div className="w-full bg-gray-200 rounded-full h-2.5">
+          <div
+            className="bg-primary h-2.5 rounded-full transition-all duration-300"
+            style={{ width: `${(currentStep / totalSteps) * 100}%` }}
+          ></div>
+        </div>
+        <div className="flex justify-between mt-2">
+          <div className="text-sm font-medium text-primary">
+            {currentStep === 1 && "Basic Information"}
+            {currentStep === 2 && "Project Brief"}
+            {currentStep === 3 && "Creative Direction"}
+            {currentStep === 4 && "Budget & Production"}
+            {currentStep === 5 && "Tags & Documents"}
+          </div>
+          <div className="text-sm text-muted-foreground">
+            Step {currentStep} of {totalSteps}
+          </div>
         </div>
       </div>
 
