@@ -5,8 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ROUTES } from "@/lib/constants";
 import NotFound from "@/pages/not-found";
-import { AppHeader } from "@/components/layout/app-header";
-import { Footer } from "@/components/layout/footer";
+import PublicLayout from "@/components/layout/public-layout";
 import Login from "@/pages/auth/login";
 import Register from "@/pages/auth/register";
 import DirectorRegistration from "@/pages/auth/register-director";
@@ -59,25 +58,92 @@ import { ProtectedRoute } from "./lib/protected-route";
 function Router() {
   return (
     <Switch>
-      <Route path={ROUTES.HOME} component={Home} />
-      <Route path={ROUTES.LOGIN} component={Login} />
-      <Route path={ROUTES.REGISTER} component={Register} />
-      <Route path={ROUTES.REGISTER_DIRECTOR} component={DirectorRegistration} />
-      <Route path={ROUTES.REGISTER_CLIENT} component={ClientRegistration} />
+      {/* Public routes with header and footer */}
+      <Route path={ROUTES.HOME}>
+        <PublicLayout>
+          <Home />
+        </PublicLayout>
+      </Route>
+      <Route path={ROUTES.LOGIN}>
+        <PublicLayout>
+          <Login />
+        </PublicLayout>
+      </Route>
+      <Route path={ROUTES.REGISTER}>
+        <PublicLayout>
+          <Register />
+        </PublicLayout>
+      </Route>
+      <Route path={ROUTES.REGISTER_DIRECTOR}>
+        <PublicLayout>
+          <DirectorRegistration />
+        </PublicLayout>
+      </Route>
+      <Route path={ROUTES.REGISTER_CLIENT}>
+        <PublicLayout>
+          <ClientRegistration />
+        </PublicLayout>
+      </Route>
+      <Route path="/d/:id">
+        <PublicLayout>
+          <DirectorShowcase />
+        </PublicLayout>
+      </Route>
+      <Route path={ROUTES.HOW_IT_WORKS}>
+        <PublicLayout>
+          <HowItWorks />
+        </PublicLayout>
+      </Route>
+      <Route path={ROUTES.SERVICES}>
+        <PublicLayout>
+          <Services />
+        </PublicLayout>
+      </Route>
+      <Route path={ROUTES.CONTACT}>
+        <PublicLayout>
+          <Contact />
+        </PublicLayout>
+      </Route>
+      <Route path={ROUTES.ABOUT}>
+        <PublicLayout>
+          <AboutPage />
+        </PublicLayout>
+      </Route>
+      <Route path={ROUTES.FAQ}>
+        <PublicLayout>
+          <FaqPage />
+        </PublicLayout>
+      </Route>
+      <Route path={ROUTES.PRICING}>
+        <PublicLayout>
+          <Pricing />
+        </PublicLayout>
+      </Route>
+      <Route path={ROUTES.TERMS}>
+        <PublicLayout>
+          <Terms />
+        </PublicLayout>
+      </Route>
+      <Route path={ROUTES.PRIVACY_POLICY}>
+        <PublicLayout>
+          <PrivacyPolicy />
+        </PublicLayout>
+      </Route>
+      <Route path={ROUTES.DIRECTOR_AGREEMENT}>
+        <PublicLayout>
+          <DirectorAgreement />
+        </PublicLayout>
+      </Route>
+      <Route path="/tags-demo">
+        <PublicLayout>
+          <TagsDemo />
+        </PublicLayout>
+      </Route>
+      
+      {/* Protected routes with their own navigation */}
       <ProtectedRoute path={ROUTES.DASHBOARD} component={ClientDashboard} />
       <ProtectedRoute path={ROUTES.DIRECTOR_DASHBOARD} component={DirectorDashboard} />
       <ProtectedRoute path="/directors/:id" component={DirectorProfile} />
-      <Route path="/d/:id" component={DirectorShowcase} />
-      <Route path={ROUTES.HOW_IT_WORKS} component={HowItWorks} />
-      <Route path={ROUTES.SERVICES} component={Services} />
-      <Route path={ROUTES.CONTACT} component={Contact} />
-      <Route path={ROUTES.ABOUT} component={AboutPage} />
-      <Route path={ROUTES.FAQ} component={FaqPage} />
-      <Route path={ROUTES.PRICING} component={Pricing} />
-      <Route path={ROUTES.TERMS} component={Terms} />
-      <Route path={ROUTES.PRIVACY_POLICY} component={PrivacyPolicy} />
-      <Route path={ROUTES.DIRECTOR_AGREEMENT} component={DirectorAgreement} />
-      <Route path="/tags-demo" component={TagsDemo} />
       
       {/* Admin Routes - protected and admin only */}
       <ProtectedRoute path={ROUTES.ADMIN} component={AdminDashboardPage} adminOnly={true} />
@@ -120,7 +186,11 @@ function Router() {
       {/* Companies management */}
       <ProtectedRoute path={ROUTES.COMPANIES} component={CompaniesPage} />
       
-      <Route component={NotFound} />
+      <Route>
+        <PublicLayout>
+          <NotFound />
+        </PublicLayout>
+      </Route>
     </Switch>
   );
 }
@@ -132,11 +202,10 @@ function App() {
         <TooltipProvider>
           <Toaster />
           <div className="flex flex-col min-h-screen">
-            <AppHeader />
-            <main className="flex-grow">
-              <Router />
-            </main>
-            <Footer />
+            {/* AppHeader and Footer are only rendered for public pages or pages 
+                that don't use a sidebar layout. Pages with SidebarLayout 
+                (AdminLayout, DirectorLayout, ClientLayout) handle their own navigation */}
+            <Router />
           </div>
         </TooltipProvider>
       </AuthProvider>
