@@ -19,6 +19,7 @@ import * as clientProfilesController from "./controllers/client-profiles";
 import * as vimeoController from "./controllers/vimeo-controller";
 import * as documentsController from "./controllers/documents";
 import * as companiesController from "./controllers/companies";
+import * as directorAvailabilityController from "./controllers/director-availability";
 import { handleFileUpload, getFile } from "./controllers/upload";
 import { photoUpload, portfolioImageUpload } from "./services/uploads";
 import treatmentsRoutes from "./routes/treatments";
