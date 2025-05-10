@@ -38,9 +38,8 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { CalendarClock, Trash2, Calendar as CalendarIcon, AlertTriangle } from "lucide-react";
+import { CalendarClock, Trash2, Calendar as CalendarIcon, AlertTriangle, X, Loader2 } from "lucide-react";
 import { getQueryFn, apiRequest, queryClient } from "@/lib/queryClient";
-import { Loader2 } from "lucide-react";
 import DirectorLayout from "@/components/director/layout";
 import { useParams } from "wouter";
 
@@ -326,6 +325,17 @@ export default function DirectorAvailability() {
                       }
                     }}
                   />
+                  <div className="flex justify-center mt-2">
+                    <Button 
+                      variant="outline" 
+                      size="sm" 
+                      onClick={() => setSelectedDateRange({ from: undefined, to: undefined })}
+                      className="text-xs"
+                      type="button"
+                    >
+                      <X className="h-3 w-3 mr-1" /> Clear Selection
+                    </Button>
+                  </div>
                   <p className="text-xs text-muted-foreground mt-2 text-center">
                     <span className="inline-block w-3 h-3 bg-red-100 text-red-500 mr-1 rounded-sm border border-red-300" style={{backgroundColor: "rgba(239, 68, 68, 0.15)"}}></span>
                     Dates highlighted in red are already marked as unavailable and cannot be selected
