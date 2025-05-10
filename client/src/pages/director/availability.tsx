@@ -71,17 +71,14 @@ export default function DirectorAvailability() {
   
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
-  const [selectedDateRange, setSelectedDateRange] = useState<{
-    from: Date;
-    to: Date;
-  } | undefined>();
+  const [selectedDateRange, setSelectedDateRange] = useState<DateRange | undefined>();
   const [selectedUnavailableDate, setSelectedUnavailableDate] = useState<UnavailableDate | null>(null);
   const [reason, setReason] = useState("");
 
   // Fetch unavailable dates for the director
   const { data: unavailableDates = [], isLoading, error } = useQuery<UnavailableDate[]>({
     queryKey: [`/api/directors/${directorId}/unavailable-dates`],
-    queryFn: getQueryFn(),
+    queryFn: getQueryFn({ on401: "throw" }),
   });
 
   // Add a new unavailable date
@@ -252,7 +249,7 @@ export default function DirectorAvailability() {
                   <Calendar
                     mode="range"
                     selected={selectedDateRange}
-                    onSelect={setSelectedDateRange}
+                    onSelect={(range) => setSelectedDateRange(range)}
                     className="rounded-md border"
                   />
                 </div>
