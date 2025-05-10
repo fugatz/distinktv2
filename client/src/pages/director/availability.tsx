@@ -78,7 +78,7 @@ export default function DirectorAvailability() {
   // Fetch unavailable dates for the director
   const { data: unavailableDates = [], isLoading, error } = useQuery<UnavailableDate[]>({
     queryKey: [`/api/directors/${directorId}/unavailable-dates`],
-    queryFn: getQueryFn({ on401: "throw" }),
+    // Using the default queryFn from queryClient settings
   });
 
   // Add a new unavailable date
