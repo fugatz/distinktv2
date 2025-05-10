@@ -656,6 +656,34 @@ export default function UserManagement() {
                               <TagIcon className="h-4 w-4" />
                               <span className="sr-only">Manage Tags</span>
                             </Button>
+                            
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => {
+                                // Fetch director profile for preview
+                                const fetchDirectorProfile = async () => {
+                                  try {
+                                    const response = await fetch(`/api/users/${user.id}/director-profile`);
+                                    if (!response.ok) throw new Error("Failed to fetch profile");
+                                    
+                                    const profile = await response.json();
+                                    // Navigate to director profile page with admin preview parameter
+                                    window.location.href = `/directors/${profile.id}?admin_preview=true`;
+                                  } catch (error) {
+                                    toast({
+                                      title: "Error",
+                                      description: "Could not load director profile for preview",
+                                      variant: "destructive",
+                                    });
+                                  }
+                                };
+                                fetchDirectorProfile();
+                              }}
+                            >
+                              <Eye className="h-4 w-4" />
+                              <span className="sr-only">Preview Profile</span>
+                            </Button>
                           </>
                         )}
                         {user.status === "inactive" ? (
