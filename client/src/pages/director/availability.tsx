@@ -379,8 +379,10 @@ export default function DirectorAvailability() {
               <div className="text-center py-12">
                 <CalendarClock className="mx-auto h-12 w-12 text-muted-foreground/70" />
                 <h3 className="mt-4 text-lg font-medium">No unavailable dates</h3>
-                <p className="mt-2 text-sm text-muted-foreground">
-                  You haven't marked any dates as unavailable yet
+                <p className="mt-2 text-sm text-muted-foreground text-center mx-auto max-w-md">
+                  You haven't marked any dates as unavailable yet. By default, you are 
+                  considered available for projects. Click "Add Dates" to mark specific 
+                  periods when you won't be available.
                 </p>
               </div>
             )}
@@ -388,7 +390,8 @@ export default function DirectorAvailability() {
           <CardFooter className="border-t bg-muted/30 px-6 py-4">
             <div className="w-full text-sm text-muted-foreground">
               <p>
-                <strong>Note:</strong> By default, you are considered available for all dates unless specifically marked as unavailable.
+                <strong>Note:</strong> By default, you are considered available for all dates unless specifically marked as unavailable. 
+                Date ranges cannot overlap with each other. If you need to modify a date range, delete it first and then add a new one.
               </p>
             </div>
           </CardFooter>
