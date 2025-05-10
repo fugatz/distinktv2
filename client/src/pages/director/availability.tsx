@@ -47,7 +47,9 @@ import {
   Loader2,
   MapPin,
   ArrowLeft,
-  Edit
+  Edit,
+  Link as LinkIcon,
+  Award
 } from "lucide-react";
 import { getQueryFn, apiRequest } from "@/lib/queryClient";
 import DirectorLayout from "@/components/director/layout";
