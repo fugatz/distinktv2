@@ -671,6 +671,27 @@ export type Message = typeof messages.$inferSelect;
 export type InsertDirectorAvailability = z.infer<typeof insertDirectorAvailabilitySchema>;
 export type DirectorAvailability = typeof directorAvailability.$inferSelect;
 
+// Director Unavailable Dates table - for general availability calendar
+export const directorUnavailableDates = pgTable("director_unavailable_dates", {
+  id: serial("id").primaryKey(),
+  directorId: integer("director_id").notNull().references(() => directorProfiles.id),
+  startDate: date("start_date").notNull(),
+  endDate: date("end_date").notNull(),
+  reason: text("reason"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const insertDirectorUnavailableDateSchema = createInsertSchema(directorUnavailableDates).pick({
+  directorId: true,
+  startDate: true,
+  endDate: true,
+  reason: true,
+});
+
+export type InsertDirectorUnavailableDate = z.infer<typeof insertDirectorUnavailableDateSchema>;
+export type DirectorUnavailableDate = typeof directorUnavailableDates.$inferSelect;
+
 // Treatment submission table
 export const treatments = pgTable("treatments", {
   id: serial("id").primaryKey(),
