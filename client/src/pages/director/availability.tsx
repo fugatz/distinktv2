@@ -176,6 +176,9 @@ export default function DirectorAvailability() {
       });
       return;
     }
+    
+    const startDate = selectedDateRange.from;
+    const endDate = selectedDateRange.to;
 
     addUnavailableDateMutation.mutate({
       startDate: selectedDateRange.from.toISOString().split('T')[0],
