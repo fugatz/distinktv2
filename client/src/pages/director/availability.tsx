@@ -344,36 +344,45 @@ export default function DirectorAvailability() {
               </div>
             </div>
             <div className="mt-4 md:mt-0 flex space-x-3">
-              {isOwnProfile ? (
-                <Button variant="outline" onClick={() => setLocation(ROUTES.DIRECTOR_PROFILE_EDIT)}>
-                  <Edit className="h-4 w-4 mr-2" /> Edit Profile
-                </Button>
+              {isOwnProfile || (user && user.role === 'admin') ? (
+                <>
+                  <Button variant="outline" onClick={() => setLocation(ROUTES.DIRECTOR_PROFILE_EDIT)}>
+                    <Edit className="h-4 w-4 mr-2" /> Edit Profile
+                  </Button>
+                  <Button variant="outline" onClick={() => setLocation(`/directors/${directorId}`)}>
+                    View Full Profile
+                  </Button>
+                </>
               ) : (
                 <Button onClick={() => toast({ title: "Contact" })}>
                   Contact
                 </Button>
               )}
-              <Button variant="outline" onClick={() => setLocation(`/directors/${directorId}`)}>
-                View Full Profile
-              </Button>
             </div>
           </div>
           
           <div className="border-t border-gray-200">
             <div className="px-4 py-3 sm:px-6">
-              <Tabs defaultValue="availability" className="w-full">
-                <TabsList className="mb-2 w-full justify-start">
-                  <TabsTrigger value="profile" onClick={() => setLocation(`/directors/${directorId}`)}>
-                    Profile
-                  </TabsTrigger>
-                  <TabsTrigger value="portfolio" onClick={() => setLocation(`/directors/${directorId}`)}>
-                    Portfolio
-                  </TabsTrigger>
-                  <TabsTrigger value="availability">
-                    Availability
-                  </TabsTrigger>
-                </TabsList>
-              </Tabs>
+              <div className="flex space-x-6 text-sm font-medium">
+                <Link 
+                  href={`/directors/${directorId}`} 
+                  className="text-gray-500 hover:text-gray-900 px-1 py-2"
+                >
+                  Profile
+                </Link>
+                <Link 
+                  href={`/directors/${directorId}`} 
+                  className="text-gray-500 hover:text-gray-900 px-1 py-2"
+                >
+                  Portfolio
+                </Link>
+                <Link 
+                  href={`/directors/${directorId}/availability`} 
+                  className="text-primary border-b-2 border-primary px-1 py-2"
+                >
+                  Availability
+                </Link>
+              </div>
             </div>
           </div>
         </div>

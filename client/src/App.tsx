@@ -145,7 +145,7 @@ function Router() {
       <ProtectedRoute path={ROUTES.DASHBOARD} component={ClientDashboard} />
       <ProtectedRoute path={ROUTES.DIRECTOR_DASHBOARD} component={DirectorDashboard} />
       <ProtectedRoute path="/directors/:id" component={DirectorProfile} />
-      <ProtectedRoute path="/director/:id/availability" component={DirectorAvailability} directorOnly={true} />
+      <ProtectedRoute path="/directors/:id/availability" component={DirectorAvailability} />
       
       {/* Admin Routes - protected and admin only */}
       <ProtectedRoute path={ROUTES.ADMIN} component={AdminDashboardPage} adminOnly={true} />
