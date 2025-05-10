@@ -102,9 +102,13 @@ export default function DirectorAvailability() {
       setReason("");
     },
     onError: (error: Error) => {
+      const errorMessage = error.message.includes("overlaps") 
+        ? "This date range overlaps with dates you've already marked as unavailable. Please select a different date range."
+        : `Failed to add unavailable date range: ${error.message}`;
+      
       toast({
         title: "Error",
-        description: `Failed to add unavailable date range: ${error.message}`,
+        description: errorMessage,
         variant: "destructive",
       });
     },
@@ -132,9 +136,13 @@ export default function DirectorAvailability() {
       });
     },
     onError: (error: Error) => {
+      const errorMessage = error.message.includes("overlaps") 
+        ? "This date range overlaps with dates you've already marked as unavailable. Please select a different date range."
+        : `Failed to update unavailable date range: ${error.message}`;
+      
       toast({
         title: "Error",
-        description: `Failed to update unavailable date range: ${error.message}`,
+        description: errorMessage,
         variant: "destructive",
       });
     },
@@ -179,6 +187,16 @@ export default function DirectorAvailability() {
     
     const startDate = selectedDateRange.from;
     const endDate = selectedDateRange.to;
+    
+    // Validate that start date is not after end date
+    if (startDate > endDate) {
+      toast({
+        title: "Error",
+        description: "Start date cannot be after end date",
+        variant: "destructive",
+      });
+      return;
+    }
 
     addUnavailableDateMutation.mutate({
       startDate: selectedDateRange.from.toISOString().split('T')[0],
