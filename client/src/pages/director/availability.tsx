@@ -85,6 +85,7 @@ interface DirectorProfile {
   location: string;
   profileImageUrl?: string;
   bio?: string;
+  website?: string;
   availableForWork?: boolean;
   experienceLevel?: string;
 }
@@ -310,9 +311,33 @@ export default function DirectorAvailability() {
               </Avatar>
               <div>
                 <h1 className="text-2xl font-bold text-gray-900">{director.name}</h1>
-                <div className="flex items-center text-gray-500 mt-1">
-                  <MapPin className="h-4 w-4 mr-1" />
-                  <span>{director.location}</span>
+                <div className="flex items-center gap-3 text-gray-500 mt-1">
+                  <div className="flex items-center">
+                    <MapPin className="h-4 w-4 mr-1" />
+                    <span>{director.location}</span>
+                  </div>
+                  {director.website && (
+                    <a
+                      href={director.website}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center text-primary hover:text-primary/80"
+                    >
+                      <LinkIcon className="h-4 w-4 mr-1" />
+                      Website
+                    </a>
+                  )}
+                  {director.availableForWork && (
+                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                      Available for work
+                    </span>
+                  )}
+                  {director.experienceLevel && (
+                    <span className="inline-flex items-center text-gray-500">
+                      <Award className="h-4 w-4 mr-1" />
+                      {director.experienceLevel}
+                    </span>
+                  )}
                 </div>
               </div>
             </div>
