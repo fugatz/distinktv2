@@ -38,10 +38,26 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { CalendarClock, Trash2, Calendar as CalendarIcon, AlertTriangle, X, Loader2 } from "lucide-react";
-import { getQueryFn, apiRequest, queryClient } from "@/lib/queryClient";
+import { 
+  CalendarClock, 
+  Trash2, 
+  Calendar as CalendarIcon, 
+  AlertTriangle, 
+  X, 
+  Loader2,
+  MapPin,
+  ArrowLeft,
+  Edit
+} from "lucide-react";
+import { getQueryFn, apiRequest } from "@/lib/queryClient";
 import DirectorLayout from "@/components/director/layout";
-import { useParams } from "wouter";
+import { useParams, useLocation, Link } from "wouter";
+import { useAuth } from "@/lib/auth";
+import { ROUTES } from "@/lib/constants";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { getInitials } from "@/lib/utils";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 // Interface for unavailable date data
 interface UnavailableDate {
@@ -61,17 +77,37 @@ interface NewUnavailableDate {
   reason?: string;
 }
 
+// Interface for director profile
+interface DirectorProfile {
+  id: number;
+  userId: number;
+  name: string;
+  location: string;
+  profileImageUrl?: string;
+  bio?: string;
+  availableForWork?: boolean;
+  experienceLevel?: string;
+}
+
 export default function DirectorAvailability() {
   const { toast } = useToast();
   const { id } = useParams<{ id: string }>();
   const directorId = parseInt(id);
   const queryClient = useQueryClient();
+  const { user } = useAuth();
+  const [_location, setLocation] = useLocation();
   
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [selectedDateRange, setSelectedDateRange] = useState<DateRange | undefined>();
   const [selectedUnavailableDate, setSelectedUnavailableDate] = useState<UnavailableDate | null>(null);
   const [reason, setReason] = useState("");
+
+  // Fetch director profile data for header
+  const { data: director, isLoading: isLoadingDirector } = useQuery<DirectorProfile>({
+    queryKey: [`/api/directors/${directorId}`],
+    enabled: !!directorId,
+  });
 
   // Fetch unavailable dates for the director
   const { data: unavailableDates = [], isLoading, error } = useQuery<UnavailableDate[]>({
@@ -235,7 +271,10 @@ export default function DirectorAvailability() {
     return format(parseISO(dateString), "MMM d, yyyy");
   };
 
-  if (isLoading) {
+  // Check if the current user is the owner of this director profile
+  const isOwnProfile = user && director && user.id === director.userId;
+
+  if (isLoading || isLoadingDirector) {
     return (
       <DirectorLayout>
         <div className="flex items-center justify-center h-[50vh]">
@@ -261,10 +300,62 @@ export default function DirectorAvailability() {
 
   return (
     <DirectorLayout>
-      <div className="container mx-auto p-6">
+      {director && (
+        <div className="bg-white shadow overflow-hidden sm:rounded-lg mb-6">
+          <div className="px-4 py-5 sm:px-6 flex flex-col md:flex-row md:items-center">
+            <div className="flex items-center space-x-4 flex-grow">
+              <Avatar className="h-16 w-16">
+                <AvatarImage src={director.profileImageUrl} alt={director.name} />
+                <AvatarFallback>{getInitials(director.name)}</AvatarFallback>
+              </Avatar>
+              <div>
+                <h1 className="text-2xl font-bold text-gray-900">{director.name}</h1>
+                <div className="flex items-center text-gray-500 mt-1">
+                  <MapPin className="h-4 w-4 mr-1" />
+                  <span>{director.location}</span>
+                </div>
+              </div>
+            </div>
+            <div className="mt-4 md:mt-0 flex space-x-3">
+              {isOwnProfile ? (
+                <Button variant="outline" onClick={() => setLocation(ROUTES.DIRECTOR_PROFILE_EDIT)}>
+                  <Edit className="h-4 w-4 mr-2" /> Edit Profile
+                </Button>
+              ) : (
+                <Button onClick={() => toast({ title: "Contact" })}>
+                  Contact
+                </Button>
+              )}
+              <Button variant="outline" onClick={() => setLocation(`/directors/${directorId}`)}>
+                View Full Profile
+              </Button>
+            </div>
+          </div>
+          
+          <div className="border-t border-gray-200">
+            <div className="px-4 py-3 sm:px-6">
+              <Tabs defaultValue="availability" className="w-full">
+                <TabsList className="mb-2 w-full justify-start">
+                  <TabsTrigger value="profile" onClick={() => setLocation(`/directors/${directorId}`)}>
+                    Profile
+                  </TabsTrigger>
+                  <TabsTrigger value="portfolio" onClick={() => setLocation(`/directors/${directorId}`)}>
+                    Portfolio
+                  </TabsTrigger>
+                  <TabsTrigger value="availability">
+                    Availability
+                  </TabsTrigger>
+                </TabsList>
+              </Tabs>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <div className="container mx-auto">
         <div className="flex justify-between items-center mb-6">
           <div>
-            <h1 className="text-3xl font-bold">Manage Availability</h1>
+            <h2 className="text-2xl font-bold">Manage Availability</h2>
             <p className="text-muted-foreground mt-1">
               Mark dates when you're not available for projects
             </p>
@@ -448,15 +539,14 @@ export default function DirectorAvailability() {
                 <h3 className="mt-4 text-lg font-medium">No unavailable dates</h3>
                 <p className="mt-2 text-sm text-muted-foreground text-center mx-auto max-w-md">
                   You haven't marked any dates as unavailable yet. By default, you are 
-                  considered available for projects. Click "Add Dates" to mark specific 
-                  periods when you won't be available.
+                  considered available for all dates unless specifically marked as unavailable.
                 </p>
               </div>
             )}
           </CardContent>
-          <CardFooter className="border-t bg-muted/30 px-6 py-4">
-            <div className="w-full text-sm text-muted-foreground">
-              <p>
+          <CardFooter>
+            <div className="text-sm text-muted-foreground w-full">
+              <p className="italic">
                 <strong>Note:</strong> By default, you are considered available for all dates unless specifically marked as unavailable. 
                 Date ranges cannot overlap with each other. If you need to modify a date range, delete it first and then add a new one.
               </p>
