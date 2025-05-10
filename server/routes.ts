@@ -294,6 +294,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Apply curation routes
   app.use("/api", authController.requireAuth, curationRoutes);
   
+  // Director availability routes
+  app.get("/api/directors/:directorId/unavailable-dates", authController.requireAuth, directorAvailabilityController.getUnavailableDates);
+  app.post("/api/directors/:directorId/unavailable-dates", authController.requireAuth, directorAvailabilityController.addUnavailableDate);
+  app.patch("/api/directors/:directorId/unavailable-dates/:id", authController.requireAuth, directorAvailabilityController.updateUnavailableDate);
+  app.delete("/api/directors/:directorId/unavailable-dates/:id", authController.requireAuth, directorAvailabilityController.deleteUnavailableDate);
+  
   // Team member routes
   app.get("/api/client/:clientProfileId/team-members", authController.requireAuth, teamController.getTeamMembers);
   app.get("/api/team-members/:id", authController.requireAuth, teamController.getTeamMember);

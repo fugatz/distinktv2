@@ -171,11 +171,11 @@ export async function updateUnavailableDate(req: Request, res: Response) {
       });
     }
 
-    // Update the unavailable date - ensure proper date conversion
+    // Update the unavailable date - ensure proper date handling
     const [updatedUnavailableDate] = await db.update(directorUnavailableDates)
       .set({
-        startDate: startDate ? new Date(startDate) : undefined,
-        endDate: endDate ? new Date(endDate) : undefined,
+        startDate: startDate ? startDate : undefined,
+        endDate: endDate ? endDate : undefined,
         reason,
         updatedAt: sql`NOW()`
       })
