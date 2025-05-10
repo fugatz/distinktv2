@@ -87,7 +87,7 @@ export default function DirectorLayout({ children, title }: DirectorLayoutProps)
             },
             {
               title: "Availability",
-              href: "/director-dashboard#availability",
+              href: directorId ? `/director/${directorId}/availability` : "/director/availability",
               icon: <CalendarClock className="h-5 w-5" />,
             },
           ]

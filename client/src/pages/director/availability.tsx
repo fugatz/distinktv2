@@ -1,0 +1,381 @@
+import { useEffect, useState } from "react";
+import { useToast } from "@/hooks/use-toast";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { format } from "date-fns";
+import { DayPicker, type DateRange } from "react-day-picker";
+import { Calendar } from "@/components/ui/calendar";
+import { 
+  Card, 
+  CardContent, 
+  CardDescription, 
+  CardFooter, 
+  CardHeader, 
+  CardTitle 
+} from "@/components/ui/card";
+import { Separator } from "@/components/ui/separator";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Dialog,
+  DialogTrigger,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+  DialogClose,
+} from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { CalendarClock, Trash2, Calendar as CalendarIcon, AlertTriangle } from "lucide-react";
+import { getQueryFn, apiRequest, queryClient } from "@/lib/queryClient";
+import { Loader2 } from "lucide-react";
+import DirectorLayout from "@/components/director/layout";
+import { useParams } from "wouter";
+import { format as dateFnsFormat, parseISO } from "date-fns";
+
+// Interface for unavailable date data
+interface UnavailableDate {
+  id: number;
+  directorId: number;
+  startDate: string;
+  endDate: string;
+  reason: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+// Interface for new unavailable date data
+interface NewUnavailableDate {
+  startDate: string;
+  endDate: string;
+  reason?: string;
+}
+
+export default function DirectorAvailability() {
+  const { toast } = useToast();
+  const { id } = useParams<{ id: string }>();
+  const directorId = parseInt(id);
+  const queryClient = useQueryClient();
+  
+  const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [selectedDateRange, setSelectedDateRange] = useState<{
+    from: Date;
+    to: Date;
+  } | undefined>();
+  const [selectedUnavailableDate, setSelectedUnavailableDate] = useState<UnavailableDate | null>(null);
+  const [reason, setReason] = useState("");
+
+  // Fetch unavailable dates for the director
+  const { data: unavailableDates = [], isLoading, error } = useQuery<UnavailableDate[]>({
+    queryKey: [`/api/directors/${directorId}/unavailable-dates`],
+    queryFn: getQueryFn(),
+  });
+
+  // Add a new unavailable date
+  const addUnavailableDateMutation = useMutation({
+    mutationFn: async (data: NewUnavailableDate) => {
+      const response = await apiRequest(
+        "POST",
+        `/api/directors/${directorId}/unavailable-dates`,
+        data
+      );
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [`/api/directors/${directorId}/unavailable-dates`] });
+      toast({
+        title: "Success",
+        description: "Unavailable date range added successfully",
+      });
+      setIsAddDialogOpen(false);
+      setSelectedDateRange(undefined);
+      setReason("");
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: `Failed to add unavailable date range: ${error.message}`,
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Update an existing unavailable date
+  const updateUnavailableDateMutation = useMutation({
+    mutationFn: async (data: UnavailableDate) => {
+      const response = await apiRequest(
+        "PATCH",
+        `/api/directors/${directorId}/unavailable-dates/${data.id}`,
+        {
+          startDate: data.startDate,
+          endDate: data.endDate,
+          reason: data.reason,
+        }
+      );
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [`/api/directors/${directorId}/unavailable-dates`] });
+      toast({
+        title: "Success",
+        description: "Unavailable date range updated successfully",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: `Failed to update unavailable date range: ${error.message}`,
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Delete an unavailable date
+  const deleteUnavailableDateMutation = useMutation({
+    mutationFn: async (id: number) => {
+      await apiRequest(
+        "DELETE",
+        `/api/directors/${directorId}/unavailable-dates/${id}`
+      );
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [`/api/directors/${directorId}/unavailable-dates`] });
+      toast({
+        title: "Success",
+        description: "Unavailable date range deleted successfully",
+      });
+      setIsDeleteDialogOpen(false);
+      setSelectedUnavailableDate(null);
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: `Failed to delete unavailable date range: ${error.message}`,
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Handle form submission
+  const handleAddUnavailableDate = () => {
+    if (!selectedDateRange?.from || !selectedDateRange?.to) {
+      toast({
+        title: "Error",
+        description: "Please select both start and end dates",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    addUnavailableDateMutation.mutate({
+      startDate: selectedDateRange.from.toISOString().split('T')[0],
+      endDate: selectedDateRange.to.toISOString().split('T')[0],
+      reason: reason.trim() || undefined,
+    });
+  };
+
+  // Handle date deletion
+  const handleDeleteUnavailableDate = () => {
+    if (selectedUnavailableDate) {
+      deleteUnavailableDateMutation.mutate(selectedUnavailableDate.id);
+    }
+  };
+
+  // Format date for display
+  const formatDate = (dateString: string) => {
+    return dateFnsFormat(parseISO(dateString), "MMM d, yyyy");
+  };
+
+  if (isLoading) {
+    return (
+      <DirectorLayout>
+        <div className="flex items-center justify-center h-[50vh]">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        </div>
+      </DirectorLayout>
+    );
+  }
+
+  if (error) {
+    return (
+      <DirectorLayout>
+        <div className="flex flex-col items-center justify-center h-[50vh] gap-4">
+          <AlertTriangle className="h-12 w-12 text-destructive" />
+          <h3 className="text-xl font-semibold">Error loading availability data</h3>
+          <p className="text-muted-foreground">
+            {error instanceof Error ? error.message : "An unknown error occurred"}
+          </p>
+        </div>
+      </DirectorLayout>
+    );
+  }
+
+  return (
+    <DirectorLayout>
+      <div className="container mx-auto p-6">
+        <div className="flex justify-between items-center mb-6">
+          <div>
+            <h1 className="text-3xl font-bold">Manage Availability</h1>
+            <p className="text-muted-foreground mt-1">
+              Mark dates when you're not available for projects
+            </p>
+          </div>
+          <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
+            <DialogTrigger asChild>
+              <Button className="gap-2">
+                <CalendarClock size={16} />
+                Add Unavailable Dates
+              </Button>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Add Unavailable Date Range</DialogTitle>
+                <DialogDescription>
+                  Select dates when you won't be available for project work
+                </DialogDescription>
+              </DialogHeader>
+              <div className="space-y-4 py-4">
+                <div className="flex flex-col items-center justify-center border rounded-lg p-4">
+                  <Calendar
+                    mode="range"
+                    selected={selectedDateRange}
+                    onSelect={setSelectedDateRange}
+                    className="rounded-md border"
+                  />
+                </div>
+                <div className="grid gap-2">
+                  <Label htmlFor="reason">Reason (Optional)</Label>
+                  <Textarea
+                    id="reason"
+                    placeholder="Add details about your unavailability"
+                    value={reason}
+                    onChange={(e) => setReason(e.target.value)}
+                  />
+                </div>
+              </div>
+              <DialogFooter>
+                <DialogClose asChild>
+                  <Button variant="outline">Cancel</Button>
+                </DialogClose>
+                <Button 
+                  onClick={handleAddUnavailableDate}
+                  disabled={!selectedDateRange?.from || !selectedDateRange?.to || addUnavailableDateMutation.isPending}
+                >
+                  {addUnavailableDateMutation.isPending ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      Saving...
+                    </>
+                  ) : (
+                    "Save Dates"
+                  )}
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+        </div>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Your Unavailable Dates</CardTitle>
+            <CardDescription>
+              These are dates when you've marked yourself as unavailable
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            {unavailableDates && unavailableDates.length > 0 ? (
+              <div className="grid gap-4">
+                {unavailableDates.map((date: UnavailableDate) => (
+                  <div
+                    key={date.id}
+                    className="flex items-center justify-between p-4 border rounded-lg hover:bg-accent/20 transition-colors"
+                  >
+                    <div className="flex flex-col gap-1">
+                      <div className="flex items-center gap-2">
+                        <CalendarIcon className="h-4 w-4 text-muted-foreground" />
+                        <span className="font-medium">
+                          {formatDate(date.startDate)} - {formatDate(date.endDate)}
+                        </span>
+                      </div>
+                      {date.reason && (
+                        <p className="text-sm text-muted-foreground ml-6">
+                          {date.reason}
+                        </p>
+                      )}
+                    </div>
+                    <AlertDialog open={isDeleteDialogOpen && selectedUnavailableDate?.id === date.id} onOpenChange={(open) => {
+                      setIsDeleteDialogOpen(open);
+                      if (!open) setSelectedUnavailableDate(null);
+                    }}>
+                      <AlertDialogTrigger asChild>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => setSelectedUnavailableDate(date)}
+                        >
+                          <Trash2 className="h-5 w-5 text-destructive/70 hover:text-destructive" />
+                        </Button>
+                      </AlertDialogTrigger>
+                      <AlertDialogContent>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>Delete Unavailable Date Range</AlertDialogTitle>
+                          <AlertDialogDescription>
+                            Are you sure you want to delete this unavailable date range? This action cannot be undone.
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel>Cancel</AlertDialogCancel>
+                          <AlertDialogAction
+                            onClick={handleDeleteUnavailableDate}
+                            className="bg-destructive hover:bg-destructive/90"
+                          >
+                            {deleteUnavailableDateMutation.isPending ? (
+                              <>
+                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                Deleting...
+                              </>
+                            ) : (
+                              "Delete"
+                            )}
+                          </AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="text-center py-12">
+                <CalendarClock className="mx-auto h-12 w-12 text-muted-foreground/70" />
+                <h3 className="mt-4 text-lg font-medium">No unavailable dates</h3>
+                <p className="mt-2 text-sm text-muted-foreground">
+                  You haven't marked any dates as unavailable yet
+                </p>
+              </div>
+            )}
+          </CardContent>
+          <CardFooter className="border-t bg-muted/30 px-6 py-4">
+            <div className="w-full text-sm text-muted-foreground">
+              <p>
+                <strong>Note:</strong> By default, you are considered available for all dates unless specifically marked as unavailable.
+              </p>
+            </div>
+          </CardFooter>
+        </Card>
+      </div>
+    </DirectorLayout>
+  );
+}
