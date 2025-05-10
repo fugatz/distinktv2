@@ -198,6 +198,13 @@ export default function DirectorProfile() {
                   <Plus className="h-4 w-4 mr-2" />
                   Shortlist
                 </Button>
+                {/* Add an Edit button for admins in preview mode */}
+                {showAdminControls && (
+                  <Button variant="outline" className="ml-2" onClick={() => setLocation(ROUTES.DIRECTOR_PROFILE_EDIT)}>
+                    <Edit className="h-4 w-4 mr-2" />
+                    Admin Edit
+                  </Button>
+                )}
               </>
             )}
           </div>
