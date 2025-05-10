@@ -8,13 +8,14 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { getInitials } from "@/lib/utils";
 import { API_ROUTES, ROUTES } from "@/lib/constants";
-import { Play, Mail, Link as LinkIcon, MapPin, Award, Music, Edit, Pencil, FileVideo } from "lucide-react";
+import { Play, Mail, Link as LinkIcon, MapPin, Award, Music, Edit, Pencil, FileVideo, Eye } from "lucide-react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { DirectorAgreementBanner } from "@/components/director/director-agreement-banner";
 import { useAuth } from "@/lib/auth";
 import { User } from "@shared/schema";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { SpotifyPreview } from "@/components/music-matching/spotify-preview";
 
 interface DirectorProfile {
@@ -79,7 +80,14 @@ export default function DirectorProfile() {
   const [videoModalOpen, setVideoModalOpen] = useState(false);
   const [currentVideo, setCurrentVideo] = useState("");
   const [activePortfolioCategory, setActivePortfolioCategory] = useState<string | null>(null);
+  const [isAdminPreview, setIsAdminPreview] = useState(false);
   const spotifyEnabled = useFeatureFlag('ENABLE_SPOTIFY_INTEGRATION');
+  
+  // Check if we're in admin preview mode
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    setIsAdminPreview(params.get('admin_preview') === 'true');
+  }, []);
 
   // Fetch director profile
   const { data: director, isLoading } = useQuery<DirectorProfile>({
@@ -121,8 +129,14 @@ export default function DirectorProfile() {
     );
   }
 
-  // Check if the current user is the owner of this director profile
+  // Check if the current user is the owner of this director profile or an admin
   const isOwnProfile = user && user.id === director.userId;
+  const isAdmin = user && user.role === 'admin';
+  
+  // For admin preview, we still want to show edit capabilities but display the UI as if it were a client view
+  const showEditOptions = isOwnProfile || (isAdmin && !isAdminPreview);
+  // For admin preview only - show client view but with edit capabilities
+  const showAdminControls = isAdmin && isAdminPreview;
   
   // Organize portfolio items by category
   const portfolioByCategory = director.portfolio.reduce((acc, item) => {
@@ -135,7 +149,20 @@ export default function DirectorProfile() {
   
   return (
     <DirectorLayout>
-      {/* Show the banner only to the director viewing their own profile */}
+      {/* Show admin preview banner */}
+      {showAdminControls && (
+        <Alert className="mb-4 bg-blue-50 border-blue-200">
+          <AlertDescription className="flex items-center">
+            <Eye className="h-4 w-4 mr-2" />
+            <span>
+              <strong>Admin Preview Mode</strong> - You are viewing this profile as a client would see it. 
+              You still have admin editing capabilities.
+            </span>
+          </AlertDescription>
+        </Alert>
+      )}
+      
+      {/* Show the agreement banner only to the director viewing their own profile */}
       {isOwnProfile && user?.role === 'director' && (
         <DirectorAgreementBanner directorId={director.id} />
       )}
@@ -156,7 +183,7 @@ export default function DirectorProfile() {
             </div>
           </div>
           <div className="mt-4 md:mt-0 flex space-x-3">
-            {isOwnProfile ? (
+            {showEditOptions ? (
               <Button variant="outline" onClick={() => setLocation(ROUTES.DIRECTOR_PROFILE_EDIT)}>
                 <Edit className="h-4 w-4 mr-2" />
                 Edit Profile
