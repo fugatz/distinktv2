@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { format } from "date-fns";
+import { format, parseISO } from "date-fns";
 import { DayPicker, type DateRange } from "react-day-picker";
 import { Calendar } from "@/components/ui/calendar";
 import { 
@@ -43,7 +43,6 @@ import { getQueryFn, apiRequest, queryClient } from "@/lib/queryClient";
 import { Loader2 } from "lucide-react";
 import DirectorLayout from "@/components/director/layout";
 import { useParams } from "wouter";
-import { format as dateFnsFormat, parseISO } from "date-fns";
 
 // Interface for unavailable date data
 interface UnavailableDate {
@@ -281,6 +280,29 @@ export default function DirectorAvailability() {
                     selected={selectedDateRange}
                     onSelect={(range) => setSelectedDateRange(range)}
                     className="rounded-md border"
+                    modifiers={{
+                      unavailable: unavailableDates?.map(date => {
+                        // Create an array of dates between start and end date
+                        const start = new Date(date.startDate);
+                        const end = new Date(date.endDate);
+                        const datesBetween = [];
+                        let currentDate = new Date(start);
+                        
+                        while (currentDate <= end) {
+                          datesBetween.push(new Date(currentDate));
+                          currentDate.setDate(currentDate.getDate() + 1);
+                        }
+                        
+                        return datesBetween;
+                      }).flat() || []
+                    }}
+                    modifiersStyles={{
+                      unavailable: { 
+                        backgroundColor: "rgba(239, 68, 68, 0.1)",
+                        color: "#ef4444", 
+                        fontWeight: "bold"
+                      }
+                    }}
                   />
                 </div>
                 <div className="grid gap-2">
