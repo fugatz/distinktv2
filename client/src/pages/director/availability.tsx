@@ -82,13 +82,12 @@ export default function DirectorAvailability() {
 
   // Add a new unavailable date
   const addUnavailableDateMutation = useMutation({
-    mutationFn: async (data: NewUnavailableDate) => {
-      const response = await apiRequest(
+    mutationFn: (data: NewUnavailableDate) => {
+      return apiRequest<UnavailableDate>(
         "POST",
         `/api/directors/${directorId}/unavailable-dates`,
         data
       );
-      return response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [`/api/directors/${directorId}/unavailable-dates`] });
@@ -115,8 +114,8 @@ export default function DirectorAvailability() {
 
   // Update an existing unavailable date
   const updateUnavailableDateMutation = useMutation({
-    mutationFn: async (data: UnavailableDate) => {
-      const response = await apiRequest(
+    mutationFn: (data: UnavailableDate) => {
+      return apiRequest<UnavailableDate>(
         "PATCH",
         `/api/directors/${directorId}/unavailable-dates/${data.id}`,
         {
@@ -125,7 +124,6 @@ export default function DirectorAvailability() {
           reason: data.reason,
         }
       );
-      return response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [`/api/directors/${directorId}/unavailable-dates`] });
@@ -149,8 +147,8 @@ export default function DirectorAvailability() {
 
   // Delete an unavailable date
   const deleteUnavailableDateMutation = useMutation({
-    mutationFn: async (id: number) => {
-      await apiRequest(
+    mutationFn: (id: number) => {
+      return apiRequest<void>(
         "DELETE",
         `/api/directors/${directorId}/unavailable-dates/${id}`
       );
