@@ -251,7 +251,16 @@ export default function DirectorAvailability() {
               Mark dates when you're not available for projects
             </p>
           </div>
-          <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
+          <Dialog 
+            open={isAddDialogOpen} 
+            onOpenChange={(open) => {
+              setIsAddDialogOpen(open);
+              // Reset form state when opening the dialog
+              if (open) {
+                setSelectedDateRange(undefined);
+                setReason("");
+              }
+            }}>
             <DialogTrigger asChild>
               <Button className="gap-2">
                 <CalendarClock size={16} />
