@@ -47,8 +47,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { 
   Search, Plus, Edit, Trash2, Filter, Lock, Unlock, 
   CheckCircle, XCircle, UserPlus, AlertTriangle, Power, UserCog,
-  Archive, ArchiveRestore, Image, Tag as TagIcon
+  Archive, ArchiveRestore, Image, Tag as TagIcon, Eye
 } from "lucide-react";
+import { useLocation } from "wouter";
 import DirectorPhotoDialog from "./director-photo-dialog";
 import TagManagement from "./tag-management";
 import { useTags, type Tag } from "@/hooks/use-tags";
