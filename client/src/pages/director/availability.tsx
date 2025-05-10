@@ -196,6 +196,28 @@ export default function DirectorAvailability() {
       });
       return;
     }
+    
+    // Check for overlapping dates on the client side before submitting
+    const hasOverlap = unavailableDates.some(date => {
+      const existingStart = new Date(date.startDate);
+      const existingEnd = new Date(date.endDate);
+      
+      // Check if date ranges overlap
+      return (
+        (startDate <= existingEnd && startDate >= existingStart) ||
+        (endDate <= existingEnd && endDate >= existingStart) ||
+        (startDate <= existingStart && endDate >= existingEnd)
+      );
+    });
+    
+    if (hasOverlap) {
+      toast({
+        title: "Error",
+        description: "This date range overlaps with dates you've already marked as unavailable. Please select a different date range.",
+        variant: "destructive",
+      });
+      return;
+    }
 
     addUnavailableDateMutation.mutate({
       startDate: selectedDateRange.from.toISOString().split('T')[0],
@@ -213,7 +235,7 @@ export default function DirectorAvailability() {
 
   // Format date for display
   const formatDate = (dateString: string) => {
-    return dateFnsFormat(parseISO(dateString), "MMM d, yyyy");
+    return format(parseISO(dateString), "MMM d, yyyy");
   };
 
   if (isLoading) {
@@ -298,12 +320,18 @@ export default function DirectorAvailability() {
                     }}
                     modifiersStyles={{
                       unavailable: { 
-                        backgroundColor: "rgba(239, 68, 68, 0.1)",
+                        backgroundColor: "rgba(239, 68, 68, 0.15)",
                         color: "#ef4444", 
-                        fontWeight: "bold"
+                        fontWeight: "bold",
+                        textDecoration: "line-through",
+                        opacity: 0.8
                       }
                     }}
                   />
+                  <p className="text-xs text-muted-foreground mt-2 text-center">
+                    <span className="inline-block w-3 h-3 bg-red-100 text-red-500 mr-1 rounded-sm border border-red-300" style={{backgroundColor: "rgba(239, 68, 68, 0.15)"}}></span>
+                    Dates highlighted in red are already marked as unavailable and cannot be selected
+                  </p>
                 </div>
                 <div className="grid gap-2">
                   <Label htmlFor="reason">Reason (Optional)</Label>
