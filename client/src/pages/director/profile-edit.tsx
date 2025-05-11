@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import DirectSpotifyForm from '@/components/spotify/direct-spotify-form';
+import SimpleSpotifyForm from '@/components/spotify/simple-spotify-form';
 import { useParams } from 'wouter';
 import DirectorLayout from '@/components/director/layout';
 import { useQuery, useMutation } from '@tanstack/react-query';
@@ -282,13 +282,10 @@ export default function DirectorProfileEdit() {
                   
                   {director && (
                     <div className="mt-4">
-                      <DirectSpotifyForm
+                      <SimpleSpotifyForm
                         directorId={director.id}
-                        initialSpotifyUsername={director.spotifyUsername || ""}
-                        initialAllowPlaylistAnalysis={director.allowPlaylistAnalysis || false}
-                        onSaved={() => {
-                          refetchDirector();
-                        }}
+                        spotifyUsername={director.spotifyUsername || ""}
+                        allowPlaylistAnalysis={director.allowPlaylistAnalysis || false}
                       />
                     </div>
                   )}
