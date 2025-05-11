@@ -21,7 +21,8 @@ import {
   FilePlus, 
   GanttChart, 
   Users,
-  Settings
+  Settings, 
+  Wand2
 } from 'lucide-react';
 
 import { API_ROUTES } from '@/lib/constants';
@@ -218,6 +219,14 @@ export const AppHeader: React.FC = () => {
                       <DirectorProfileLink userId={user.id} />
                     </DropdownMenuItem>
                     <DropdownMenuItem asChild>
+                      <Link href="/directors/wizard">
+                        <div className="flex w-full cursor-pointer items-center">
+                          <Wand2 className="mr-2 h-4 w-4" />
+                          <span>Profile Wizard</span>
+                        </div>
+                      </Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem asChild>
                       <Link href="/director/settings">
                         <div className="flex w-full cursor-pointer items-center">
                           <Settings className="mr-2 h-4 w-4" />
@@ -248,6 +257,14 @@ export const AppHeader: React.FC = () => {
                       </Link>
                     </DropdownMenuItem>
                     
+                    <DropdownMenuItem asChild>
+                      <Link href="/directors/wizard">
+                        <div className="flex w-full cursor-pointer items-center">
+                          <Wand2 className="mr-2 h-4 w-4" />
+                          <span>Profile Wizard</span>
+                        </div>
+                      </Link>
+                    </DropdownMenuItem>
                     <DropdownMenuItem asChild>
                       <Link href="/admin/settings">
                         <div className="flex w-full cursor-pointer items-center">

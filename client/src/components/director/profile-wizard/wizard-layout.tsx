@@ -1,106 +1,171 @@
-import { ReactNode, useState } from "react";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { CheckCircle, ChevronLeft, ChevronRight } from "lucide-react";
-import { cn } from "@/lib/utils";
+import React from 'react';
+import { cn } from '@/lib/utils';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { ArrowLeft, ArrowRight, Save } from 'lucide-react';
+import { Link } from 'wouter';
+import { DirectorProfile } from '@/types/director';
+
+interface WizardStep {
+  id: string;
+  title: string;
+  component: React.ComponentType<WizardStepProps>;
+}
+
+export interface WizardStepProps {
+  profile: Partial<DirectorProfile>;
+  updateProfile: (updates: Partial<DirectorProfile>) => void;
+  onNext?: () => void;
+  onPrevious?: () => void;
+  isLastStep?: boolean;
+  isFirstStep?: boolean;
+}
 
 interface WizardLayoutProps {
-  children: ReactNode;
-  steps: string[];
-  currentStep: number;
+  children: React.ReactNode;
+  title: string;
+  steps: WizardStep[];
+  currentStepIndex: number;
   onNext: () => void;
   onPrevious: () => void;
-  isNextDisabled?: boolean;
-  title?: string;
-  description?: string;
+  onSave: () => void;
+  isSaving: boolean;
+  profile: Partial<DirectorProfile>;
+  updateProfile: (updates: Partial<DirectorProfile>) => void;
+  directorId?: number;
 }
 
-export function WizardLayout({
+export const WizardLayout: React.FC<WizardLayoutProps> = ({
   children,
+  title,
   steps,
-  currentStep,
+  currentStepIndex,
   onNext,
   onPrevious,
-  isNextDisabled = false,
-  title = "Profile Customization Wizard",
-  description = "Complete the steps below to customize your director profile",
-}: WizardLayoutProps) {
-  const isFirstStep = currentStep === 0;
-  const isLastStep = currentStep === steps.length - 1;
+  onSave,
+  isSaving,
+  profile,
+  updateProfile,
+  directorId,
+}) => {
+  const currentStep = steps[currentStepIndex];
+  const isFirstStep = currentStepIndex === 0;
+  const isLastStep = currentStepIndex === steps.length - 1;
+
+  const StepComponent = currentStep?.component;
 
   return (
-    <div className="container max-w-4xl py-10">
-      <Card className="p-1">
-        <CardHeader className="pb-4">
-          <CardTitle>{title}</CardTitle>
-          <CardDescription>{description}</CardDescription>
-        </CardHeader>
-        
-        {/* Progress Steps */}
-        <div className="px-6 mb-8">
-          <div className="flex items-center space-x-2 mb-2">
-            {steps.map((step, index) => (
-              <div key={index} className="flex items-center">
-                {index > 0 && (
-                  <div 
-                    className={cn(
-                      "h-0.5 w-10 bg-gray-200",
-                      index <= currentStep && "bg-primary"
-                    )}
-                  />
-                )}
-                <div 
-                  className={cn(
-                    "rounded-full flex items-center justify-center w-8 h-8 text-xs transition-colors",
-                    index < currentStep 
-                      ? "bg-primary text-white" 
-                      : index === currentStep 
-                      ? "bg-primary/90 text-white ring-4 ring-primary/20" 
-                      : "bg-gray-100 text-gray-400"
-                  )}
-                >
-                  {index < currentStep ? <CheckCircle className="h-4 w-4" /> : index + 1}
-                </div>
-              </div>
-            ))}
+    <div className="container mx-auto py-8 px-4 max-w-7xl">
+      <div className="mb-8">
+        <h1 className="text-3xl font-bold mb-2">{title}</h1>
+        <p className="text-muted-foreground">
+          Complete each step to build your perfect director profile.
+        </p>
+
+        {directorId && (
+          <div className="mt-4">
+            <Link href={`/directors/${directorId}`}>
+              <Button variant="outline" size="sm">
+                <ArrowLeft className="mr-2 h-4 w-4" />
+                Back to Profile
+              </Button>
+            </Link>
           </div>
-          <div className="flex justify-between text-sm text-gray-500">
-            {steps.map((step, index) => (
-              <div 
-                key={index} 
-                className={cn(
-                  "flex-1 text-center",
-                  index <= currentStep && "text-primary font-medium"
-                )}
-              >
-                {step}
-              </div>
-            ))}
-          </div>
+        )}
+      </div>
+
+      <div className="flex flex-col lg:flex-row gap-6">
+        <div className="w-full lg:w-1/4">
+          <Card>
+            <CardHeader>
+              <CardTitle>Steps</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <ul className="space-y-2">
+                {steps.map((step, index) => (
+                  <li key={step.id}>
+                    <div
+                      className={cn(
+                        "flex items-center p-3 rounded-md cursor-pointer",
+                        index === currentStepIndex
+                          ? "bg-muted font-medium"
+                          : "hover:bg-muted/50"
+                      )}
+                    >
+                      <div
+                        className={cn(
+                          "flex items-center justify-center w-6 h-6 rounded-full mr-3 text-xs",
+                          index < currentStepIndex
+                            ? "bg-primary text-primary-foreground"
+                            : index === currentStepIndex
+                            ? "bg-primary/20 text-primary border border-primary"
+                            : "bg-muted text-muted-foreground border"
+                        )}
+                      >
+                        {index < currentStepIndex ? "✓" : index + 1}
+                      </div>
+                      <span>{step.title}</span>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </CardContent>
+          </Card>
         </div>
 
-        <CardContent className="min-h-[300px]">
-          {children}
-        </CardContent>
-        
-        <CardFooter className="flex justify-between pt-4 border-t">
-          <Button 
-            variant="outline" 
-            onClick={onPrevious}
-            disabled={isFirstStep}
-          >
-            <ChevronLeft className="mr-2 h-4 w-4" />
-            Previous
-          </Button>
-          <Button 
-            onClick={onNext} 
-            disabled={isNextDisabled}
-          >
-            {isLastStep ? 'Complete' : 'Next'}
-            {!isLastStep && <ChevronRight className="ml-2 h-4 w-4" />}
-          </Button>
-        </CardFooter>
-      </Card>
+        <div className="w-full lg:w-3/4">
+          <Card className="mb-6">
+            <CardHeader>
+              <CardTitle>{currentStep?.title}</CardTitle>
+            </CardHeader>
+            <CardContent>
+              {StepComponent ? (
+                <StepComponent
+                  profile={profile}
+                  updateProfile={updateProfile}
+                  onNext={onNext}
+                  onPrevious={onPrevious}
+                  isLastStep={isLastStep}
+                  isFirstStep={isFirstStep}
+                />
+              ) : (
+                children
+              )}
+            </CardContent>
+            <CardFooter className="flex justify-between">
+              <Button
+                variant="outline"
+                onClick={onPrevious}
+                disabled={isFirstStep}
+              >
+                <ArrowLeft className="mr-2 h-4 w-4" />
+                Previous
+              </Button>
+              <div className="flex gap-2">
+                <Button 
+                  variant="default" 
+                  onClick={onSave} 
+                  disabled={isSaving}
+                >
+                  <Save className="mr-2 h-4 w-4" />
+                  {isSaving ? 'Saving...' : 'Save Progress'}
+                </Button>
+                {!isLastStep ? (
+                  <Button onClick={onNext}>
+                    Next
+                    <ArrowRight className="ml-2 h-4 w-4" />
+                  </Button>
+                ) : (
+                  <Button onClick={onSave} disabled={isSaving} variant="default">
+                    <Save className="mr-2 h-4 w-4" />
+                    {isSaving ? 'Finishing...' : 'Finish Wizard'}
+                  </Button>
+                )}
+              </div>
+            </CardFooter>
+          </Card>
+        </div>
+      </div>
     </div>
   );
-}
+};
