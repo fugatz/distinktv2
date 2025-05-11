@@ -54,6 +54,9 @@ export const API_ROUTES = {
   CURRENT_USER: `${API_BASE_URL}/auth/me`,
   DIRECTORS: `${API_BASE_URL}/directors`,
   DIRECTOR: (id: string | number) => `${API_BASE_URL}/directors/${id}`,
+  DIRECTOR_PROFILE: (id: string | number) => `${API_BASE_URL}/directors/${id}`,
+  DIRECTOR_PROFILE_UPDATE: (id: string | number) => `${API_BASE_URL}/directors/${id}`,
+  DIRECTOR_PROFILE_CREATE: `${API_BASE_URL}/directors`,
   DIRECTOR_TAGS: (directorId: string | number) => `${API_BASE_URL}/directors/${directorId}/tags`,
   DIRECTOR_TAG: (directorId: string | number, tagId: string | number) => 
     `${API_BASE_URL}/directors/${directorId}/tags/${tagId}`,

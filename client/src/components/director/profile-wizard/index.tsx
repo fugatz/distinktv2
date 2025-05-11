@@ -1,252 +1,169 @@
-import { useState, useEffect } from "react";
-import { useQuery, useMutation } from "@tanstack/react-query";
-import { useToast } from "@/hooks/use-toast";
-import { useLocation } from "wouter";
-import { WizardLayout } from "./wizard-layout";
-import { BasicInfoStep, type BasicInfoFormValues } from "./step-basic-info";
-import { PortfolioStep, type PortfolioFormValues } from "./step-portfolio";
-import { ProfessionalStep, type ProfessionalFormValues } from "./step-professional";
-import { TagsStep, type TagsFormValues } from "./step-tags";
-import { PreviewStep } from "./step-preview";
-import { queryClient } from "@/lib/queryClient";
-import { API_ROUTES, ROUTES } from "@/lib/constants";
-import { Loader2 } from "lucide-react";
+import React, { useState, useEffect } from 'react';
+import { useParams } from 'wouter';
+import { useAuth } from '@/lib/auth';
+import { useQuery, useMutation } from '@tanstack/react-query';
+import { queryClient } from '@/lib/queryClient';
+import { WizardLayout } from './wizard-layout';
+import { BasicInfoStep } from './basic-info-step';
+import { PortfolioStep } from './portfolio-step';
+import { ProfessionalStep } from './professional-step';
+import { TagsStep } from './tags-step';
+import { PreviewStep } from './preview-step';
+import { DirectorProfile } from '@/types/director';
+import { API_ROUTES } from '@/lib/constants';
+import { useToast } from '@/hooks/use-toast';
 
-// Steps in the wizard
 const WIZARD_STEPS = [
-  "Basic Info",
-  "Portfolio",
-  "Professional Details",
-  "Tags & Expertise",
-  "Preview",
+  {
+    id: 'basic-info',
+    title: 'Basic Information',
+    component: BasicInfoStep,
+  },
+  {
+    id: 'portfolio',
+    title: 'Portfolio & Reel',
+    component: PortfolioStep,
+  },
+  {
+    id: 'professional',
+    title: 'Professional Details',
+    component: ProfessionalStep,
+  },
+  {
+    id: 'tags',
+    title: 'Tags & Preferences',
+    component: TagsStep,
+  },
+  {
+    id: 'preview',
+    title: 'Profile Preview',
+    component: PreviewStep,
+  },
 ];
 
-export default function ProfileWizard() {
+export default function ProfileWizardComponent() {
+  const { id } = useParams();
+  const { user } = useAuth();
   const { toast } = useToast();
-  const [location, setLocation] = useLocation();
-  const [currentStep, setCurrentStep] = useState(0);
+  const [currentStepIndex, setCurrentStepIndex] = useState(0);
+  const [profileData, setProfileData] = useState<Partial<DirectorProfile>>({});
   
-  // State for each step
-  const [basicInfo, setBasicInfo] = useState<BasicInfoFormValues>({
-    name: "",
-    location: "",
-    website: "",
-    bio: "",
-  });
-  
-  const [portfolio, setPortfolio] = useState<PortfolioFormValues>({
-    reelUrl: "",
-    items: [],
-  });
-  
-  const [professional, setProfessional] = useState<ProfessionalFormValues>({
-    extendedBio: "",
-    awards: [],
-    pressContent: "",
-    yearsExperience: undefined,
-    travelWillingness: false,
-    contactInfo: "",
-  });
-  
-  const [tags, setTags] = useState<TagsFormValues>({
-    tags: [],
-  });
-
-  // Extract director ID from URL
-  const directorId = parseInt(location.split('/')[2]) || 0;
-
   // Determine if we're editing an existing profile or creating a new one
-  const isEditing = directorId > 0;
-
-  // Fetch existing profile data if editing
-  const { data: directorProfile, isLoading: isLoadingProfile } = useQuery({
-    queryKey: [API_ROUTES.DIRECTOR(directorId.toString())],
-    enabled: isEditing,
+  const isEditing = !!id && id !== 'wizard';
+  const directorId = isEditing ? parseInt(id, 10) : undefined;
+  
+  // Fetch director profile data if we're editing
+  const { data: fetchedProfile, isLoading: isLoadingProfile } = useQuery({
+    queryKey: [API_ROUTES.DIRECTOR_PROFILE(directorId || 0)],
+    enabled: isEditing && !!directorId,
   });
-
-  // Populate form with existing data when available
+  
+  // Initialize profile data from fetched data
   useEffect(() => {
-    if (directorProfile) {
-      // Populate basic info
-      setBasicInfo({
-        name: directorProfile.name || "",
-        location: directorProfile.location || "",
-        website: directorProfile.website || "",
-        bio: directorProfile.bio || "",
-      });
-      
-      // Populate portfolio
-      setPortfolio({
-        reelUrl: directorProfile.reelUrl || "",
-        items: directorProfile.portfolio || [],
-      });
-      
-      // Populate professional details
-      setProfessional({
-        extendedBio: directorProfile.extendedBio || "",
-        awards: directorProfile.awards || [],
-        pressContent: directorProfile.pressContent || "",
-        yearsExperience: directorProfile.yearsExperience,
-        travelWillingness: directorProfile.travelWillingness || false,
-        contactInfo: directorProfile.contactInfo || "",
-      });
-      
-      // Populate tags
-      setTags({
-        tags: directorProfile.tags?.map((tag: any) => tag.id) || [],
+    if (fetchedProfile && isEditing) {
+      setProfileData(fetchedProfile);
+    } else if (!isEditing && user) {
+      // For new profiles, initialize with some user data
+      setProfileData({
+        userId: user.id,
+        name: user.name,
+        location: '',
+        bio: '',
+        tags: [],
+        portfolio: [],
+        availableForWork: true,
       });
     }
-  }, [directorProfile]);
-
+  }, [fetchedProfile, isEditing, user]);
+  
   // Save profile mutation
-  const saveProfile = useMutation({
-    mutationFn: async (profileData: any) => {
-      // If editing, update the profile
-      if (isEditing) {
-        return await fetch(`/api/directors/${directorId}`, {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(profileData),
-        }).then(res => {
-          if (!res.ok) throw new Error('Failed to update profile');
-          return res.json();
-        });
-      } 
-      // If creating new, post to directors endpoint
-      else {
-        return await fetch('/api/directors', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(profileData),
-        }).then(res => {
-          if (!res.ok) throw new Error('Failed to create profile');
-          return res.json();
-        });
+  const { mutate: saveProfile, isPending: isSaving } = useMutation({
+    mutationFn: async (profile: Partial<DirectorProfile>) => {
+      const url = isEditing 
+        ? API_ROUTES.DIRECTOR_PROFILE_UPDATE(directorId as number)
+        : API_ROUTES.DIRECTOR_PROFILE_CREATE;
+        
+      const response = await fetch(url, {
+        method: isEditing ? 'PUT' : 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(profile),
+      });
+      
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || 'Failed to save profile');
       }
+      
+      return await response.json();
     },
     onSuccess: (data) => {
-      queryClient.invalidateQueries({ queryKey: [API_ROUTES.DIRECTOR(data.id)] });
-      toast({
-        title: isEditing ? "Profile Updated" : "Profile Created",
-        description: "Your profile has been successfully saved.",
-      });
-      // Redirect to profile page
-      setLocation(`/directors/${data.id}`);
-    },
-    onError: (error: Error) => {
-      toast({
-        title: "Error",
-        description: error.message || "There was an error saving your profile.",
-        variant: "destructive",
-      });
-    }
-  });
-
-  // Handle next button click
-  const handleNext = () => {
-    if (currentStep < WIZARD_STEPS.length - 1) {
-      setCurrentStep(currentStep + 1);
-    } else {
-      // Submit all data when on the last step
-      const profileData = {
-        ...basicInfo,
-        reelUrl: portfolio.reelUrl,
-        portfolio: portfolio.items,
-        ...professional,
-        tagIds: tags.tags,
-      };
+      // Update the cached profile data
+      if (isEditing) {
+        queryClient.invalidateQueries({
+          queryKey: [API_ROUTES.DIRECTOR_PROFILE(directorId as number)],
+        });
+      }
       
-      saveProfile.mutate(profileData);
+      // If it's a new profile, update the directorId for subsequent saves
+      if (!isEditing && data.id) {
+        setProfileData(prev => ({ ...prev, id: data.id }));
+      }
+      
+      toast({
+        title: 'Profile Saved',
+        description: 'Your profile changes have been saved successfully.',
+        variant: 'default',
+      });
+    },
+    onError: (error) => {
+      toast({
+        title: 'Error Saving Profile',
+        description: error.message || 'Something went wrong. Please try again.',
+        variant: 'destructive',
+      });
+    },
+  });
+  
+  const handleNext = () => {
+    if (currentStepIndex < WIZARD_STEPS.length - 1) {
+      setCurrentStepIndex(currentStepIndex + 1);
     }
   };
-
-  // Handle previous button click
+  
   const handlePrevious = () => {
-    if (currentStep > 0) {
-      setCurrentStep(currentStep - 1);
+    if (currentStepIndex > 0) {
+      setCurrentStepIndex(currentStepIndex - 1);
     }
   };
-
-  // Get validation state for next button
-  const getIsNextDisabled = () => {
-    // Only basic validation for demo purposes
-    if (currentStep === 0) {
-      return !basicInfo.name || !basicInfo.location || !basicInfo.bio;
-    }
-    if (currentStep === 2) {
-      return !professional.extendedBio;
-    }
-    return false;
+  
+  const handleSave = () => {
+    saveProfile(profileData);
   };
-
-  // Show loading state while fetching profile
-  if (isEditing && isLoadingProfile) {
-    return (
-      <div className="flex justify-center items-center h-[600px]">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-        <span className="ml-2">Loading profile data...</span>
-      </div>
-    );
+  
+  const updateProfile = (updates: Partial<DirectorProfile>) => {
+    setProfileData(prev => ({ ...prev, ...updates }));
+  };
+  
+  if (isLoadingProfile && isEditing) {
+    return <div className="container mx-auto py-8 px-4">Loading profile data...</div>;
   }
-
+  
   return (
     <WizardLayout
+      title={isEditing ? 'Edit Your Director Profile' : 'Create Your Director Profile'}
       steps={WIZARD_STEPS}
-      currentStep={currentStep}
+      currentStepIndex={currentStepIndex}
       onNext={handleNext}
       onPrevious={handlePrevious}
-      isNextDisabled={getIsNextDisabled() || saveProfile.isPending}
-      title={isEditing ? "Edit Your Profile" : "Create Your Profile"}
-      description="Complete each step to create your professional director profile"
+      onSave={handleSave}
+      isSaving={isSaving}
+      profile={profileData}
+      updateProfile={updateProfile}
+      directorId={directorId}
     >
-      {currentStep === 0 && (
-        <BasicInfoStep 
-          defaultValues={basicInfo} 
-          onSaveData={setBasicInfo} 
-        />
-      )}
-      
-      {currentStep === 1 && (
-        <PortfolioStep 
-          defaultValues={portfolio} 
-          onSaveData={setPortfolio} 
-        />
-      )}
-      
-      {currentStep === 2 && (
-        <ProfessionalStep 
-          defaultValues={professional} 
-          onSaveData={setProfessional} 
-        />
-      )}
-      
-      {currentStep === 3 && (
-        <TagsStep 
-          defaultValues={tags} 
-          onSaveData={setTags} 
-        />
-      )}
-      
-      {currentStep === 4 && (
-        <PreviewStep 
-          formValues={{
-            basicInfo,
-            portfolio,
-            professional,
-            tags,
-          }} 
-          photoUrl={directorProfile?.photoUrl}
-        />
-      )}
-
-      {saveProfile.isPending && (
-        <div className="absolute inset-0 bg-black/20 flex items-center justify-center rounded-md">
-          <div className="bg-white p-6 rounded-md shadow-lg flex items-center">
-            <Loader2 className="h-6 w-6 animate-spin text-primary mr-3" />
-            <span>Saving profile...</span>
-          </div>
-        </div>
-      )}
+      {/* Placeholder for children */}
     </WizardLayout>
   );
 }
