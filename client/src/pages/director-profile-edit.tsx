@@ -1326,9 +1326,9 @@ export default function DirectorProfileEdit() {
             <TabsContent value="reel">
               <Card>
                 <CardHeader>
-                  <CardTitle>Demo Reel</CardTitle>
+                  <CardTitle>Reels</CardTitle>
                   <CardDescription>
-                    Set your main director's reel that will be featured prominently on your profile.
+                    Set your main Hero reel that will be featured prominently on your profile.
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-6">
@@ -1465,7 +1465,7 @@ export default function DirectorProfileEdit() {
                     <div className="mt-8 space-y-6 border-t pt-6">
                       <h3 className="text-base font-medium">Reel Metadata</h3>
                       <p className="text-sm text-muted-foreground">
-                        Add descriptive information about your reel to help clients understand your style and approach.
+                        Add descriptive information about your reel to help our AI better understand your style and approach.
                       </p>
                       
                       <div className="grid gap-4">
