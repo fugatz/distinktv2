@@ -676,16 +676,37 @@ export async function saveMusicPreferences(req: Request, res: Response) {
     
     // SIMPLIFIED APPROACH: Update the director profile directly instead of going through music matching API
     try {
-      // Update the director profile with the Spotify information
-      const updatedDirector = await storage.updateDirectorProfile(directorId, {
+      console.log("Current DB values:", {
+        directorId,
+        spotify_username: director.spotifyUsername,
+        allow_playlist_analysis: director.allowPlaylistAnalysis
+      });
+      
+      console.log("Attempting to update to new values:", {
         spotifyUsername,
         allowPlaylistAnalysis
       });
       
-      console.log("Successfully updated director profile with Spotify info:", {
+      let updatedDirector = director; // Default to existing director
+      
+      // Only update if values are actually different
+      if (director.spotifyUsername !== spotifyUsername || 
+          director.allowPlaylistAnalysis !== allowPlaylistAnalysis) {
+        console.log("Values are different, updating database");
+        updatedDirector = await storage.updateDirectorProfile(directorId, {
+          spotifyUsername,
+          allowPlaylistAnalysis
+        });
+        console.log("Database update successful");
+      } else {
+        console.log("Values are the same, no update needed");
+      }
+      
+      console.log("Successfully handled director profile Spotify info:", {
         directorId,
         spotifyUsername,
-        allowPlaylistAnalysis
+        allowPlaylistAnalysis,
+        updated: director.spotifyUsername !== spotifyUsername || director.allowPlaylistAnalysis !== allowPlaylistAnalysis
       });
       
       // Attempt to also update the music preferences in the dedicated table if it exists
@@ -718,7 +739,7 @@ export async function saveMusicPreferences(req: Request, res: Response) {
         });
       } catch (musicErr) {
         console.error("Error in background update to music preferences, continuing:", musicErr);
-        // Continue with the response since we already updated the director profile
+        // Continue with the response since we already handled the director profile
       }
       
       // For form submissions, redirect back to the edit page
@@ -730,7 +751,7 @@ export async function saveMusicPreferences(req: Request, res: Response) {
       // For API requests, return JSON
       return res.status(200).json({
         success: true,
-        message: "Spotify preferences saved successfully",
+        message: "Spotify preferences handled successfully",
         director: updatedDirector
       });
       

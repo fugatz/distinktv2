@@ -90,10 +90,14 @@ const SimpleSpotifyForm = ({ directorId, spotifyUsername = '', allowPlaylistAnal
               <button
                 type="button"
                 onClick={() => {
+                  // Get form values
+                  const usernameEl = document.getElementById('spotifyUsername') as HTMLInputElement;
+                  const checkboxEl = document.getElementById('allowPlaylistAnalysis') as HTMLInputElement;
+                  
                   console.log("Form state:", {
                     directorId,
-                    spotifyUsername: document.getElementById('spotifyUsername')?.value,
-                    allowPlaylistAnalysis: (document.getElementById('allowPlaylistAnalysis') as HTMLInputElement)?.checked
+                    spotifyUsername: usernameEl?.value || "",
+                    allowPlaylistAnalysis: checkboxEl?.checked || false
                   });
                   
                   alert("Debug info logged to console. Submitting form now...");
