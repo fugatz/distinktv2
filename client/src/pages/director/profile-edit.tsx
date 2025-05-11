@@ -12,6 +12,7 @@ import { DirectorProfile } from '@shared/schema';
 import { Loader2, Settings, Calendar, FileText, Award, User, Music, Globe } from 'lucide-react';
 import ProfileWizard from '@/components/director/profile-wizard';
 import { useAuth } from '@/lib/auth';
+import SpotifyForm from '@/components/questionnaire/spotify-form';
 
 export default function DirectorProfileEdit() {
   const { id } = useParams();
@@ -20,7 +21,7 @@ export default function DirectorProfileEdit() {
   const [activeTab, setActiveTab] = useState('profile');
 
   // Fetch the director profile by ID
-  const { data: directorData, isLoading, isError } = useQuery<any>({
+  const { data: directorData, isLoading, isError, refetch: refetchDirector } = useQuery<any>({
     queryKey: [`/api/directors/${id}`],
     enabled: !!id,
   });
@@ -278,18 +279,38 @@ export default function DirectorProfileEdit() {
                     Connect your Spotify account to enhance our matching algorithm with your music taste.
                   </p>
                   
-                  {director && director.spotifyUsername ? (
-                    <div className="p-6 border rounded-lg">
-                      <p><span className="font-medium">Spotify Username:</span> {director.spotifyUsername}</p>
-                      <p><span className="font-medium">Allow Playlist Analysis:</span> {director.allowPlaylistAnalysis ? 'Yes' : 'No'}</p>
+                  {director && (
+                    <div className="mt-4">
+                      {director.spotifyUsername && (
+                        <div className="p-6 border rounded-lg mb-4">
+                          <p><span className="font-medium">Spotify Username:</span> {director.spotifyUsername}</p>
+                          <p><span className="font-medium">Allow Playlist Analysis:</span> {director.allowPlaylistAnalysis ? 'Yes' : 'No'}</p>
+                        </div>
+                      )}
+                      
+                      <div className="border rounded-lg p-6">
+                        <Card>
+                          <CardContent className="pt-6">
+                            <SpotifyForm 
+                              directorId={director.id}
+                              initialData={{
+                                spotifyUsername: director.spotifyUsername || "",
+                                allowPlaylistAnalysis: director.allowPlaylistAnalysis || false
+                              }}
+                              onComplete={() => {
+                                refetchDirector();
+                                toast({
+                                  title: "Music preferences updated",
+                                  description: "Your Spotify connection has been saved successfully.",
+                                  variant: "default",
+                                });
+                              }}
+                            />
+                          </CardContent>
+                        </Card>
+                      </div>
                     </div>
-                  ) : (
-                    <p>No Spotify account connected.</p>
                   )}
-                  
-                  <Button className="mt-4" onClick={() => toast({ title: "Spotify integration coming soon" })}>
-                    Connect Spotify Account
-                  </Button>
                 </div>
               </TabsContent>
             </div>
