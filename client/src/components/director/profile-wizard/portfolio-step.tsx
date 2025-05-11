@@ -211,7 +211,7 @@ export const PortfolioStep: React.FC<WizardStepProps> = ({
             onChange={(e) => updateProfile({ reelUrl: e.target.value })}
           />
           <p className="text-sm text-muted-foreground">
-            A URL to your primary director reel (Vimeo or YouTube)
+            Set your main Hero reel that will be featured prominently on your profile
           </p>
         </div>
         

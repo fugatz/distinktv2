@@ -180,9 +180,9 @@ export default function DirectorProfileEdit() {
               
               <TabsContent value="reel" className="mt-6">
                 <div className="space-y-4">
-                  <h3 className="text-lg font-medium">Showreel</h3>
+                  <h3 className="text-lg font-medium">Reels</h3>
                   <p className="text-muted-foreground">
-                    Your showreel is the most important asset for getting new work. Make it count!
+                    Set your main Hero reel that will be featured prominently on your profile.
                   </p>
                   
                   {director && director.reelUrl ? (
@@ -194,7 +194,7 @@ export default function DirectorProfileEdit() {
                   )}
                   
                   <Button className="mt-4" onClick={() => toast({ title: "Edit reel functionality coming soon" })}>
-                    Update Showreel
+                    Update Demo Reel
                   </Button>
                 </div>
               </TabsContent>
