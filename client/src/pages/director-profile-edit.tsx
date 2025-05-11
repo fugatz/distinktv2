@@ -923,6 +923,7 @@ export default function DirectorProfileEdit() {
         <Tabs value={activeTab} onValueChange={setActiveTab}>
           <TabsList className="mb-6">
             <TabsTrigger value="basic">Basic Information</TabsTrigger>
+            <TabsTrigger value="citizenship">Citizenship & Work Authorization</TabsTrigger>
             <TabsTrigger value="professional">Professional Details</TabsTrigger>
             <TabsTrigger value="reel">Demo Reel</TabsTrigger>
             <TabsTrigger value="portfolio">Portfolio</TabsTrigger>
