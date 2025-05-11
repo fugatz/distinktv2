@@ -52,7 +52,12 @@ export default function ProfileWizardComponent() {
   const isEditing = !!id && id !== 'wizard';
   
   // This is the director PROFILE ID, not the user ID
-  const directorId = isEditing ? parseInt(id, 10) : undefined;
+  // Always ensure we have a profile ID if editing
+  const directorProfileIdFromUrl = isEditing ? parseInt(id, 10) : undefined;
+  
+  // We'll try to track both user and profile IDs
+  const [directorId, setDirectorId] = useState<number | undefined>(directorProfileIdFromUrl);
+  const [knownUserId, setKnownUserId] = useState<number | undefined>(user?.id);
   
   // Debug - log these values for clarity
   console.log('Wizard - ID from URL params:', id);
@@ -61,7 +66,7 @@ export default function ProfileWizardComponent() {
   console.log('Wizard - User ID from auth:', user?.id);
   
   // Fetch director profile data if we're editing
-  const { data: fetchedProfile, isLoading: isLoadingProfile } = useQuery({
+  const { data: fetchedProfile, isLoading: isLoadingProfile } = useQuery<DirectorProfile>({
     queryKey: [API_ROUTES.DIRECTOR_PROFILE(directorId || 0)],
     enabled: isEditing && !!directorId,
   });
@@ -69,8 +74,26 @@ export default function ProfileWizardComponent() {
   // Initialize profile data from fetched data
   useEffect(() => {
     if (fetchedProfile && isEditing) {
+      console.log('Setting profile data from fetched profile:', fetchedProfile);
+      
+      // Safely extract IDs with type checks
+      const profileId = (fetchedProfile as any)?.id;
+      const profileUserId = (fetchedProfile as any)?.userId;
+      
+      // Store both the profile ID and user ID
+      if (profileId && typeof profileId === 'number') {
+        setDirectorId(profileId);
+        console.log('Set profile ID:', profileId);
+      }
+      
+      if (profileUserId && typeof profileUserId === 'number') {
+        setKnownUserId(profileUserId);
+        console.log('Set user ID:', profileUserId);
+      }
+      
       setProfileData(fetchedProfile);
     } else if (!isEditing && user) {
+      console.log('Initializing new profile with user data:', user);
       // For new profiles, initialize with some user data
       setProfileData({
         userId: user.id,
@@ -81,6 +104,9 @@ export default function ProfileWizardComponent() {
         portfolio: [],
         availableForWork: true,
       });
+      
+      // Store the user ID
+      setKnownUserId(user.id);
     }
   }, [fetchedProfile, isEditing, user]);
   
@@ -192,17 +218,30 @@ export default function ProfileWizardComponent() {
       
       // Explicitly build the URL to see exactly what we're calling
       let url;
+      
+      // Critical: First check if we have a valid profile ID for updating
       if (isEditing && directorId) {
         url = `${API_ROUTES.DIRECTOR_PROFILE_UPDATE(directorId)}`;
         console.log(`Updating director profile with URL: ${url}`);
+        
+        // IMPORTANT: Make sure we always include both IDs
+        cleanedProfile.id = directorId; // The profile ID
+        
+        // Include user ID if we have it (for ownership verification)
+        if (knownUserId) {
+          cleanedProfile.userId = knownUserId;
+        }
+        
+        console.log('Using profile ID in request:', directorId);
+        console.log('Using user ID in request:', knownUserId);
       } else {
         url = API_ROUTES.DIRECTOR_PROFILE_CREATE;
         console.log(`Creating new director profile with URL: ${url}`);
-      }
-      
-      // Make sure we're sending the profile ID in the data
-      if (directorId) {
-        cleanedProfile.id = directorId;
+        
+        // For new profiles, just make sure the user ID is set
+        if (knownUserId && !cleanedProfile.userId) {
+          cleanedProfile.userId = knownUserId;
+        }
       }
         
       const response = await fetch(url, {
