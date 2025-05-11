@@ -60,6 +60,12 @@ const SimpleSpotifyForm = ({ directorId, spotifyUsername = '', allowPlaylistAnal
             
             {/* Allow Playlist Analysis Checkbox */}
             <div className="flex items-start space-x-3 space-y-0 rounded-md border p-4">
+              {/* Add a hidden field to ensure the field is always sent in the form */}
+              <input 
+                type="hidden" 
+                name="allowPlaylistAnalysis" 
+                value="false" 
+              />
               <input
                 type="checkbox"
                 id="allowPlaylistAnalysis"
@@ -79,7 +85,31 @@ const SimpleSpotifyForm = ({ directorId, spotifyUsername = '', allowPlaylistAnal
             </div>
             
             {/* Submit Button */}
-            <div className="flex justify-end">
+            <div className="flex justify-end gap-2">
+              {/* Debug Button */}
+              <button
+                type="button"
+                onClick={() => {
+                  console.log("Form state:", {
+                    directorId,
+                    spotifyUsername: document.getElementById('spotifyUsername')?.value,
+                    allowPlaylistAnalysis: (document.getElementById('allowPlaylistAnalysis') as HTMLInputElement)?.checked
+                  });
+                  
+                  alert("Debug info logged to console. Submitting form now...");
+                  
+                  // Manually submit the form
+                  const form = document.querySelector('form[action*="music-preferences"]');
+                  if (form) {
+                    (form as HTMLFormElement).submit();
+                  }
+                }}
+                className="inline-flex items-center justify-center rounded-md text-sm font-medium bg-slate-500 text-white h-9 px-4 py-2"
+              >
+                Debug & Submit
+              </button>
+              
+              {/* Regular Submit Button */}
               <button
                 type="submit"
                 className="inline-flex items-center justify-center rounded-md text-sm font-medium bg-primary text-primary-foreground h-9 px-4 py-2"

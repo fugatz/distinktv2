@@ -619,7 +619,18 @@ export async function saveMusicPreferences(req: Request, res: Response) {
     // Handle different formats for checkbox values from HTML forms
     let allowPlaylistAnalysis = false;
     
-    if (req.body.allowPlaylistAnalysis === 'true' || req.body.allowPlaylistAnalysis === true || req.body.allowPlaylistAnalysis === 'on') {
+    // Log the exact value we received for debugging
+    console.log("Raw allowPlaylistAnalysis value:", req.body.allowPlaylistAnalysis);
+    console.log("allowPlaylistAnalysis type:", typeof req.body.allowPlaylistAnalysis);
+    
+    // Look for any format that indicates "true"
+    if (
+      req.body.allowPlaylistAnalysis === 'true' || 
+      req.body.allowPlaylistAnalysis === true || 
+      req.body.allowPlaylistAnalysis === 'on' ||
+      req.body.allowPlaylistAnalysis === '1' ||
+      (Array.isArray(req.body.allowPlaylistAnalysis) && req.body.allowPlaylistAnalysis.includes('true'))
+    ) {
       allowPlaylistAnalysis = true;
     }
     
