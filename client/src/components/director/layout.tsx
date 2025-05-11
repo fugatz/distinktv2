@@ -15,6 +15,7 @@ import {
   CalendarClock,
   Briefcase,
   Users,
+  Pencil,
 } from "lucide-react";
 
 interface DirectorLayoutProps {
@@ -62,8 +63,9 @@ export default function DirectorLayout({ children, title }: DirectorLayoutProps)
         },
         {
           title: "My Profile",
-          href: directorId ? `/directors/${directorId}` : '/director/profile',
-          icon: <UserCircle className="h-5 w-5" />,
+          href: directorId ? `/directors/${directorId}/edit` : '/director/profile',
+          icon: <Pencil className="h-5 w-5" />,
+          description: "Edit my personal and professional information"
         },
       ]
     },
@@ -71,9 +73,10 @@ export default function DirectorLayout({ children, title }: DirectorLayoutProps)
       name: "Content",
       items: [
         {
-          title: "Portfolio",
+          title: "Public Portfolio",
           href: directorId ? `/directors/${directorId}` : '/director/portfolio',
           icon: <VideoIcon className="h-5 w-5" />,
+          description: "View my public-facing portfolio as others see it"
         },
         {
           title: "Projects",

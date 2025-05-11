@@ -22,6 +22,7 @@ export interface NavItem {
   icon: JSX.Element;
   badge?: () => JSX.Element | null;
   subItems?: NavItem[];
+  description?: string; // Optional description for tooltips or additional context
 }
 
 interface SidebarLayoutProps {
