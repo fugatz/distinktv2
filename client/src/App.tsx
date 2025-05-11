@@ -14,6 +14,7 @@ import ClientDashboard from "@/pages/client/dashboard";
 import DirectorDiscovery from "@/pages/director/discovery";
 import DirectorProfile from "@/pages/director/profile";
 import DirectorAvailability from "@/pages/director/availability";
+import ProfileWizardPage from "@/pages/director/profile-wizard";
 import DirectorShowcase from "@/pages/director-showcase";
 import DirectorDashboard from "@/pages/director-dashboard";
 import DirectorQuestionnairePage from "@/pages/director-questionnaire-page";
@@ -146,6 +147,8 @@ function Router() {
       <ProtectedRoute path={ROUTES.DIRECTOR_DASHBOARD} component={DirectorDashboard} />
       <ProtectedRoute path="/directors/:id" component={DirectorProfile} />
       <ProtectedRoute path="/directors/:id/availability" component={DirectorAvailability} />
+      <ProtectedRoute path="/directors/:id/wizard" component={ProfileWizardPage} />
+      <ProtectedRoute path="/directors/wizard" component={ProfileWizardPage} />
       
       {/* Admin Routes - protected and admin only */}
       <ProtectedRoute path={ROUTES.ADMIN} component={AdminDashboardPage} adminOnly={true} />

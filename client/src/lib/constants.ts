@@ -12,6 +12,8 @@ export const ROUTES = {
   DIRECTOR_QUESTIONNAIRE: '/director-questionnaire',
   DIRECTORS: '/directors',
   DIRECTOR_PROFILE: (id: string | number) => `/directors/${id}`,
+  DIRECTOR_PROFILE_WIZARD: '/directors/:id/wizard',
+  DIRECTOR_PROFILE_WIZARD_NEW: '/directors/wizard',
   HOW_IT_WORKS: '/how-it-works',
   SERVICES: '/services',
   CONTACT: '/contact',

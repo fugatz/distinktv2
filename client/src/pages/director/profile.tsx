@@ -184,10 +184,19 @@ export default function DirectorProfile() {
           </div>
           <div className="mt-4 md:mt-0 flex space-x-3">
             {showEditOptions ? (
-              <Button variant="outline" onClick={() => setLocation(ROUTES.DIRECTOR_PROFILE_EDIT)}>
-                <Edit className="h-4 w-4 mr-2" />
-                Edit Profile
-              </Button>
+              <div className="flex space-x-2">
+                <Button variant="outline" onClick={() => setLocation(ROUTES.DIRECTOR_PROFILE_EDIT)}>
+                  <Edit className="h-4 w-4 mr-2" />
+                  Edit Profile
+                </Button>
+                <Button 
+                  variant="secondary" 
+                  onClick={() => setLocation(`/directors/${director.id}/wizard`)}
+                >
+                  <Pencil className="h-4 w-4 mr-2" />
+                  Wizard Editor
+                </Button>
+              </div>
             ) : (
               <>
                 <Button variant="outline" onClick={handleContactClick}>
@@ -200,10 +209,20 @@ export default function DirectorProfile() {
                 </Button>
                 {/* Add an Edit button for admins in preview mode */}
                 {showAdminControls && (
-                  <Button variant="outline" className="ml-2" onClick={() => setLocation(ROUTES.DIRECTOR_PROFILE_EDIT)}>
-                    <Edit className="h-4 w-4 mr-2" />
-                    Admin Edit
-                  </Button>
+                  <>
+                    <Button variant="outline" className="ml-2" onClick={() => setLocation(ROUTES.DIRECTOR_PROFILE_EDIT)}>
+                      <Edit className="h-4 w-4 mr-2" />
+                      Admin Edit
+                    </Button>
+                    <Button 
+                      variant="secondary" 
+                      className="ml-2"
+                      onClick={() => setLocation(`/directors/${director.id}/wizard`)}
+                    >
+                      <Pencil className="h-4 w-4 mr-2" />
+                      Wizard
+                    </Button>
+                  </>
                 )}
               </>
             )}
