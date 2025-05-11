@@ -10,7 +10,9 @@ import { PortfolioStep } from './portfolio-step';
 import { ProfessionalStep } from './professional-step';
 import { TagsStep } from './tags-step';
 import { PreviewStep } from './preview-step';
-import { DirectorProfile } from '@/types/director';
+// Import the DirectorProfile type directly from the wizard-layout to ensure type compatibility
+import { WizardStepProps } from './wizard-layout';
+type DirectorProfile = Parameters<WizardStepProps['updateProfile']>[0];
 import { API_ROUTES } from '@/lib/constants';
 import { useToast } from '@/hooks/use-toast';
 
@@ -380,12 +382,30 @@ export default function ProfileWizardComponent() {
   });
   
   const handleNext = () => {
+    // Save current changes before navigating to next step
+    saveProfile(profileData);
+    
+    // Show a success message
+    toast({
+      title: "Changes saved",
+      description: "Your changes have been saved automatically",
+    });
+    
     if (currentStepIndex < WIZARD_STEPS.length - 1) {
       setCurrentStepIndex(currentStepIndex + 1);
     }
   };
   
   const handlePrevious = () => {
+    // Save current changes before navigating to previous step
+    saveProfile(profileData);
+    
+    // Show a success message
+    toast({
+      title: "Changes saved",
+      description: "Your changes have been saved automatically",
+    });
+    
     if (currentStepIndex > 0) {
       setCurrentStepIndex(currentStepIndex - 1);
     }

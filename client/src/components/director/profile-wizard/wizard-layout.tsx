@@ -31,7 +31,7 @@ interface DirectorProfile {
   clients?: string[];
   awards?: any[];
   agreementAccepted?: boolean;
-  agreementAcceptedDate?: string | Date;
+  agreementAcceptedDate?: string | Date | null;
   musicPreferences?: string[];
   visualReferences?: string[];
   [key: string]: any;  // Allow for any additional properties
