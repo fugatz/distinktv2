@@ -1350,11 +1350,54 @@ export class DBStorage implements IStorage {
   }
   
   async updateDirectorProfile(id: number, profileData: Partial<DirectorProfile>): Promise<DirectorProfile> {
+    // Make a copy of profileData to avoid modifying the original
+    const processedData = { ...profileData };
+    
+    // Handle date fields specially - convert to proper format for database
+    const dateFields = ['agreementAcceptedDate', 'lastAgreementReminderSent'];
+    
+    for (const field of dateFields) {
+      if (field in processedData) {
+        const value = processedData[field];
+        
+        if (!value) {
+          // Explicit null for empty values
+          processedData[field] = null;
+          continue;
+        }
+        
+        try {
+          // If it's already a Date object, use it
+          if (value instanceof Date) {
+            // No change needed, Drizzle handles Date objects correctly
+            continue;
+          }
+          
+          // If it's a string, try to parse it as a Date
+          if (typeof value === 'string') {
+            const date = new Date(value);
+            if (!isNaN(date.getTime())) {
+              processedData[field] = date;
+              continue;
+            }
+          }
+          
+          // If we can't process it, set to null
+          console.log(`Invalid date format for ${field}:`, value);
+          processedData[field] = null;
+        } catch (err) {
+          console.error(`Error processing date field ${field}:`, err);
+          processedData[field] = null;
+        }
+      }
+    }
+    
     const result = await db
       .update(directorProfiles)
-      .set(profileData)
+      .set(processedData)
       .where(eq(directorProfiles.id, id))
       .returning();
+    
     return result[0];
   }
   
