@@ -2973,11 +2973,11 @@ export default function DirectorProfileEdit() {
                     </p>
                   </div>
 
-                  {/* Simple HTML Form for Spotify Integration */}
+                  {/* Simple Static Form for Spotify Integration */}
                   <div className="border border-slate-200 rounded-lg p-4 mb-6">
                     <h4 className="font-medium mb-3">Direct Spotify Connection (Simplified)</h4>
                     <form 
-                      action={`/api/directors/${id}/music-preferences`} 
+                      action="/api/directors/17/music-preferences"
                       method="POST"
                       encType="application/x-www-form-urlencoded"
                       className="space-y-4"
@@ -2990,7 +2990,6 @@ export default function DirectorProfileEdit() {
                           type="text"
                           id="spotifyUsername"
                           name="spotifyUsername"
-                          defaultValue={data?.spotifyUsername || ""}
                           className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm"
                           placeholder="your_spotify_username"
                         />
@@ -3010,7 +3009,6 @@ export default function DirectorProfileEdit() {
                           type="checkbox"
                           id="allowPlaylistAnalysis"
                           name="allowPlaylistAnalysis"
-                          defaultChecked={data?.allowPlaylistAnalysis || false}
                           value="true"
                           className="h-4 w-4 mt-1 rounded"
                         />
@@ -3032,7 +3030,7 @@ export default function DirectorProfileEdit() {
                             const checkboxEl = document.getElementById('allowPlaylistAnalysis') as HTMLInputElement | null;
                             
                             console.log("Form state:", {
-                              directorId: id,
+                              directorId: 17,
                               spotifyUsername: usernameEl?.value || "",
                               allowPlaylistAnalysis: checkboxEl?.checked || false
                             });
