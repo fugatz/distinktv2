@@ -20,10 +20,14 @@ export default function DirectorProfileEdit() {
   const [activeTab, setActiveTab] = useState('profile');
 
   // Fetch the director profile by ID
-  const { data: director, isLoading, isError } = useQuery<DirectorProfile>({
+  const { data: directorData, isLoading, isError } = useQuery<any>({
     queryKey: [`/api/directors/${id}`],
     enabled: !!id,
   });
+  
+  // Extract the director profile and user name from the response
+  const director = directorData?.director || directorData;
+  const userName = directorData?.name || user?.name || '';
 
   // Determining if the current user can edit this profile
   const isOwnProfile = user && director && user.id === director.userId;
@@ -32,7 +36,7 @@ export default function DirectorProfileEdit() {
 
   if (isLoading) {
     return (
-      <DirectorLayout title="My Profile">
+      <DirectorLayout title="Edit Profile">
         <div className="flex items-center justify-center h-full min-h-[400px]">
           <Loader2 className="h-10 w-10 animate-spin text-muted-foreground" />
         </div>
@@ -71,7 +75,7 @@ export default function DirectorProfileEdit() {
   }
 
   return (
-    <DirectorLayout title="My Profile">
+    <DirectorLayout title={`Edit Profile${userName ? ` - ${userName}` : ''}`}>
       <Card className="mb-8">
         <CardHeader>
           <CardTitle>Edit Your Profile</CardTitle>
@@ -125,9 +129,6 @@ export default function DirectorProfileEdit() {
                   {director && (
                     <div className="grid gap-4 py-4">
                       {/* We'll implement proper form editing in the future */}
-                      <div>
-                        <span className="font-medium">Name:</span> {director.name || 'Not set'}
-                      </div>
                       <div>
                         <span className="font-medium">Bio:</span> {director.bio || 'Not set'}
                       </div>

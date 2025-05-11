@@ -2,11 +2,12 @@ import { pgTable, text, serial, integer, boolean, jsonb, timestamp, real, date, 
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
-// Custom URL validation using a more forgiving pattern
-const urlRegex = /^(https?:\/\/)?([a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}$/;
-const customUrlValidation = () => z.string().regex(urlRegex, { 
-  message: "Please enter a valid website domain" 
-}).optional().or(z.literal(''));
+// Custom URL validation using a very forgiving pattern
+const urlRegex = /^(https?:\/\/)?([\w-]+(\.[\w-]+)+)([\w.,@?^=%&:/~+#-]*[\w@?^=%&/~+#-])?$/;
+const customUrlValidation = () => z.string().optional().or(z.literal('')).refine(
+  (val) => !val || val === '' || urlRegex.test(val),
+  { message: "Please enter a valid website URL" }
+);
 
 // Contact form schema (not stored in database)
 export const contactFormSchema = z.object({
