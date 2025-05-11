@@ -2973,9 +2973,9 @@ export default function DirectorProfileEdit() {
                     </p>
                   </div>
 
-                  {/* Simple Static Form for Spotify Integration */}
-                  <div className="border border-slate-200 rounded-lg p-4 mb-6">
-                    <h4 className="font-medium mb-3">Direct Spotify Connection (Simplified)</h4>
+                  {/* Super Simple Static Form for Debugging */}
+                  <div className="border border-slate-200 rounded-lg p-4 mb-6 bg-slate-50">
+                    <h4 className="font-medium mb-3">Direct Spotify Connection (Debug Version)</h4>
                     <form 
                       action="/api/directors/17/music-preferences"
                       method="POST"
@@ -3057,6 +3057,78 @@ export default function DirectorProfileEdit() {
                     </form>
                   </div>
 
+                  {/* Super Simple Hardcoded Form */}
+                  <div className="border border-primary/20 rounded-lg p-4 mb-8 mt-4 bg-primary/5">
+                    <h3 className="text-lg font-semibold mb-2">Debug Form - Direct API Post</h3>
+                    <p className="text-sm text-muted-foreground mb-4">This is a simplified version that posts directly to the API endpoint.</p>
+                    
+                    <form action="/api/directors/17/music-preferences" method="POST">
+                      <div className="space-y-4">
+                        <div>
+                          <label htmlFor="spotifyUsername_debug" className="block text-sm font-medium mb-1">
+                            Spotify Username
+                          </label>
+                          <input
+                            type="text"
+                            id="spotifyUsername_debug"
+                            name="spotifyUsername"
+                            className="w-full p-2 border rounded-md"
+                            placeholder="your_spotify_username"
+                          />
+                        </div>
+                        
+                        <div className="flex items-center space-x-2">
+                          <input
+                            type="hidden"
+                            name="allowPlaylistAnalysis"
+                            value="false"
+                          />
+                          <input
+                            type="checkbox"
+                            id="allowPlaylistAnalysis_debug"
+                            name="allowPlaylistAnalysis"
+                            value="true"
+                            className="h-4 w-4"
+                          />
+                          <label htmlFor="allowPlaylistAnalysis_debug" className="text-sm">
+                            Allow Playlist Analysis
+                          </label>
+                        </div>
+                        
+                        <div className="flex justify-end gap-2">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const username = (document.getElementById('spotifyUsername_debug') as HTMLInputElement).value;
+                              const allowAnalysis = (document.getElementById('allowPlaylistAnalysis_debug') as HTMLInputElement).checked;
+                              
+                              console.log("Debug form data:", {
+                                spotifyUsername: username,
+                                allowPlaylistAnalysis: allowAnalysis
+                              });
+                              
+                              alert("Form data logged to console. Submitting now...");
+                              
+                              const debugForm = document.querySelector('form[action*="music-preferences"]');
+                              if (debugForm) {
+                                (debugForm as HTMLFormElement).submit();
+                              }
+                            }}
+                            className="bg-yellow-600 hover:bg-yellow-700 text-white px-4 py-2 rounded text-sm"
+                          >
+                            Debug & Submit
+                          </button>
+                          <button
+                            type="submit"
+                            className="bg-primary hover:bg-primary/90 text-white px-4 py-2 rounded text-sm"
+                          >
+                            Save Spotify Settings
+                          </button>
+                        </div>
+                      </div>
+                    </form>
+                  </div>
+                  
                   <FormField
                     control={form.control}
                     name="spotifyUsername"

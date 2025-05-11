@@ -282,6 +282,7 @@ export default function DirectorProfileEdit() {
                   
                   {director && (
                     <div className="mt-4">
+                      {/* Original Spotify Form */}
                       <SimpleSpotifyForm
                         directorId={director.id}
                         spotifyUsername={director.spotifyUsername || ""}
