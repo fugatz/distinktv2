@@ -525,8 +525,40 @@ export async function getDirectorAgreementStatus(req: Request, res: Response) {
  */
 export async function getMusicPreferences(req: Request, res: Response) {
   try {
-    // Forward the request to the music matching service
-    res.redirect(`/api/music/director/${req.params.id}/preferences`);
+    console.log("Starting getMusicPreferences with params:", req.params);
+    const idParam = parseInt(req.params.id);
+    
+    if (isNaN(idParam)) {
+      console.log("Invalid ID parameter:", req.params.id);
+      return res.status(400).json({ message: "Invalid ID parameter" });
+    }
+    
+    // Try different strategies to find the correct director profile
+    let director = null;
+    let directorId = idParam;
+    
+    // Strategy 1: Treat as a profile ID (most common case)
+    director = await storage.getDirectorProfile(idParam);
+    if (director) {
+      console.log(`Found director profile with ID=${idParam}`);
+    } else {
+      // Strategy 2: Check if this might be a user ID
+      const profileByUserId = await storage.getDirectorProfileByUserId(idParam);
+      if (profileByUserId) {
+        director = profileByUserId;
+        directorId = profileByUserId.id; // Use the actual profile ID going forward
+        console.log(`Found director profile (ID=${profileByUserId.id}) for user ID=${idParam}`);
+      }
+    }
+    
+    if (!director) {
+      console.log(`Could not find a director profile with either profile ID or user ID=${idParam}`);
+      return res.status(404).json({ message: "Director profile not found" });
+    }
+    
+    // Forward the request to the music matching service with the correct ID
+    console.log(`Redirecting to /api/music/director/${directorId}/preferences`);
+    res.redirect(`/api/music/director/${directorId}/preferences`);
   } catch (error) {
     console.error("Error getting director music preferences:", error);
     res.status(500).json({ message: "Failed to get music preferences" });
@@ -578,25 +610,49 @@ export async function uploadPortfolioImage(req: Request, res: Response) {
 
 export async function saveMusicPreferences(req: Request, res: Response) {
   try {
+    console.log("Starting saveMusicPreferences with params:", req.params);
     // Extract Spotify-specific form data from request
     const { spotifyUsername, allowPlaylistAnalysis } = req.body;
-    const directorId = parseInt(req.params.id);
+    const idParam = parseInt(req.params.id);
     
-    if (isNaN(directorId)) {
-      return res.status(400).json({ message: "Invalid director ID" });
+    if (isNaN(idParam)) {
+      console.log("Invalid ID parameter:", req.params.id);
+      return res.status(400).json({ message: "Invalid ID parameter" });
     }
     
-    // Get the director profile to check ownership
-    const director = await storage.getDirectorProfile(directorId);
+    // Try different strategies to find the correct director profile
+    let director = null;
+    let directorId = idParam;
+    let idType = "unknown";
+    
+    // Strategy 1: Treat as a profile ID (most common case)
+    director = await storage.getDirectorProfile(idParam);
+    if (director) {
+      idType = "profile_id";
+      console.log(`Found director profile with ID=${idParam}`);
+    } else {
+      // Strategy 2: Check if this might be a user ID
+      const profileByUserId = await storage.getDirectorProfileByUserId(idParam);
+      if (profileByUserId) {
+        director = profileByUserId;
+        directorId = profileByUserId.id; // Use the actual profile ID going forward
+        idType = "user_id";
+        console.log(`Found director profile (ID=${profileByUserId.id}) for user ID=${idParam}`);
+      }
+    }
     
     if (!director) {
+      console.log(`Could not find a director profile with either profile ID or user ID=${idParam}`);
       return res.status(404).json({ message: "Director profile not found" });
     }
     
     // Check if the current user is the owner of this profile or an admin
     if (director.userId !== req.user!.id && req.user!.role !== 'admin') {
+      console.log(`Unauthorized attempt: user ${req.user!.id} is not owner of profile (owner is ${director.userId})`);
       return res.status(403).json({ message: "Unauthorized" });
     }
+    
+    console.log(`Successfully authorized, saving music preferences for director ID=${directorId}`);
     
     // Prepare data to send to music matching API
     const data = {
@@ -606,8 +662,16 @@ export async function saveMusicPreferences(req: Request, res: Response) {
       directorId
     };
     
+    console.log("Sending music preferences data:", {
+      spotifyUsername,
+      spotifyConnected: Boolean(spotifyUsername && spotifyUsername.length > 0),
+      allowPlaylistAnalysis,
+      directorId
+    });
+    
     // Forward to the music matching API
     const apiUrl = `${req.protocol}://${req.get('host')}/api/music/director/${directorId}/preferences`;
+    console.log(`Forwarding request to: ${apiUrl}`);
     
     // Use node-fetch to forward the request
     const response = await fetch(apiUrl, {
@@ -621,10 +685,12 @@ export async function saveMusicPreferences(req: Request, res: Response) {
     
     if (!response.ok) {
       const errorData = await response.json();
+      console.error("Error from music matching API:", errorData);
       return res.status(response.status).json(errorData);
     }
     
     const result = await response.json();
+    console.log("Music preferences saved successfully, sending response");
     return res.status(200).json(result);
   } catch (error) {
     console.error("Error saving director music preferences:", error);
