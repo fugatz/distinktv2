@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import DirectSpotifyForm from '@/components/spotify/direct-spotify-form';
 import { useParams } from 'wouter';
 import DirectorLayout from '@/components/director/layout';
 import { useQuery, useMutation } from '@tanstack/react-query';
@@ -281,34 +282,14 @@ export default function DirectorProfileEdit() {
                   
                   {director && (
                     <div className="mt-4">
-                      {director.spotifyUsername && (
-                        <div className="p-6 border rounded-lg mb-4">
-                          <p><span className="font-medium">Spotify Username:</span> {director.spotifyUsername}</p>
-                          <p><span className="font-medium">Allow Playlist Analysis:</span> {director.allowPlaylistAnalysis ? 'Yes' : 'No'}</p>
-                        </div>
-                      )}
-                      
-                      <div className="border rounded-lg p-6">
-                        <Card>
-                          <CardContent className="pt-6">
-                            <SpotifyForm 
-                              directorId={director.id}
-                              initialData={{
-                                spotifyUsername: director.spotifyUsername || "",
-                                allowPlaylistAnalysis: director.allowPlaylistAnalysis || false
-                              }}
-                              onComplete={() => {
-                                refetchDirector();
-                                toast({
-                                  title: "Music preferences updated",
-                                  description: "Your Spotify connection has been saved successfully.",
-                                  variant: "default",
-                                });
-                              }}
-                            />
-                          </CardContent>
-                        </Card>
-                      </div>
+                      <DirectSpotifyForm
+                        directorId={director.id}
+                        initialSpotifyUsername={director.spotifyUsername || ""}
+                        initialAllowPlaylistAnalysis={director.allowPlaylistAnalysis || false}
+                        onSaved={() => {
+                          refetchDirector();
+                        }}
+                      />
                     </div>
                   )}
                 </div>
