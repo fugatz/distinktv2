@@ -143,21 +143,36 @@ export default function ProfileWizardComponent() {
         
         // Special handling for date fields
         if (dateFields.includes(key)) {
-          // Return null for falsy values rather than letting them reach the DB as invalid
+          // Return null for falsy values
           if (!value) return null;
           
-          // Convert Date objects to ISO strings
-          if (value instanceof Date) {
-            return value.toISOString();
+          try {
+            // If it's a Date object, convert to ISO string
+            if (value instanceof Date) {
+              return value.toISOString();
+            }
+            
+            // If it's a valid ISO string, use it directly
+            if (typeof value === 'string' && !isNaN(Date.parse(value))) {
+              // Return as string - don't convert to Date object and back
+              return value;
+            }
+            
+            // Additional safety - last resort, attempt to parse and convert to ISO string
+            if (typeof value === 'string') {
+              const parsed = new Date(value);
+              if (!isNaN(parsed.getTime())) {
+                return parsed.toISOString();
+              }
+            }
+            
+            // For any value that can't be safely handled, return null
+            console.log(`Returning null for date field ${key} with value:`, value);
+            return null;
+          } catch (err) {
+            console.error(`Error processing date field ${key}:`, err);
+            return null;
           }
-          
-          // If it's already a valid ISO string, use it directly
-          if (typeof value === 'string' && !isNaN(Date.parse(value))) {
-            return value;
-          }
-          
-          // For any other value that can't be safely handled, return null
-          return null;
         }
         
         // Handle arrays (skip empty ones, process non-empty ones)

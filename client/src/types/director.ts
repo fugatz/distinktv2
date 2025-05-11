@@ -50,7 +50,7 @@ export interface DirectorProfile {
   clients: string[];
   awards?: Award[];
   agreementAccepted?: boolean;
-  agreementAcceptedDate?: Date;
+  agreementAcceptedDate?: Date | string | null;
   musicPreferences?: string[];
   visualReferences?: string[];
 }
