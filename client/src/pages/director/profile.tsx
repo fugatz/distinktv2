@@ -290,6 +290,7 @@ export default function DirectorProfile() {
           <div className="px-4 sm:px-6 border-b">
             <TabsList className="w-full justify-start">
               <TabsTrigger value="portfolio">Portfolio</TabsTrigger>
+              <TabsTrigger value="about">About</TabsTrigger>
               <TabsTrigger value="clients">Clients</TabsTrigger>
               {director.awards && director.awards.length > 0 && (
                 <TabsTrigger value="awards">Awards</TabsTrigger>
@@ -391,6 +392,34 @@ export default function DirectorProfile() {
               )}
             </div>
           </TabsContent>
+          
+          <TabsContent value="about" className="p-4 sm:p-6">
+            <div className="max-w-3xl mx-auto space-y-8">
+              {director.extendedBio ? (
+                <div className="prose prose-lg">
+                  <h3 className="text-xl font-semibold mb-4">Extended Biography</h3>
+                  <div className="whitespace-pre-line">{director.extendedBio}</div>
+                </div>
+              ) : (
+                <div className="text-center py-8 text-gray-500">
+                  <p>No extended biography available.</p>
+                  {isOwnProfile && (
+                    <p className="mt-2 text-sm">
+                      You can add an extended biography in your profile settings or the profile wizard.
+                    </p>
+                  )}
+                </div>
+              )}
+
+              {director.pressContent && (
+                <div className="prose prose-lg mt-8 pt-8 border-t">
+                  <h3 className="text-xl font-semibold mb-4">Press & Media</h3>
+                  <div className="whitespace-pre-line">{director.pressContent}</div>
+                </div>
+              )}
+            </div>
+          </TabsContent>
+          
           <TabsContent value="clients" className="p-4 sm:p-6">
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
               {director.clients && director.clients.length > 0 ? (
