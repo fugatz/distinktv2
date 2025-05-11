@@ -742,10 +742,10 @@ export async function saveMusicPreferences(req: Request, res: Response) {
         // Continue with the response since we already handled the director profile
       }
       
-      // For form submissions, redirect back to the edit page
+      // For form submissions, redirect back to the dashboard
       if (req.headers['content-type']?.includes('application/x-www-form-urlencoded')) {
-        console.log("Form submission detected, redirecting to profile edit page");
-        return res.redirect(`/director/profile/${directorId}/edit`);
+        console.log("Form submission detected, redirecting to director dashboard");
+        return res.redirect(`/director-dashboard`);
       }
       
       // For API requests, return JSON
