@@ -79,6 +79,19 @@ export default function ProfileWizardComponent() {
   // Save profile mutation
   const { mutate: saveProfile, isPending: isSaving } = useMutation({
     mutationFn: async (profile: Partial<DirectorProfile>) => {
+      // Clean up the profile data before sending it to the server
+      const cleanedProfile = { ...profile };
+      
+      // Convert Date objects to ISO strings
+      if (cleanedProfile.agreementAcceptedDate instanceof Date) {
+        cleanedProfile.agreementAcceptedDate = cleanedProfile.agreementAcceptedDate.toISOString();
+      }
+      
+      // Remove any invalid date fields
+      if (cleanedProfile.agreementAcceptedDate && !(typeof cleanedProfile.agreementAcceptedDate === 'string')) {
+        delete cleanedProfile.agreementAcceptedDate;
+      }
+      
       const url = isEditing 
         ? API_ROUTES.DIRECTOR_PROFILE_UPDATE(directorId as number)
         : API_ROUTES.DIRECTOR_PROFILE_CREATE;
@@ -88,7 +101,7 @@ export default function ProfileWizardComponent() {
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify(profile),
+        body: JSON.stringify(cleanedProfile),
       });
       
       if (!response.ok) {
@@ -163,7 +176,11 @@ export default function ProfileWizardComponent() {
       updateProfile={updateProfile}
       directorId={directorId}
     >
-      {/* Placeholder for children */}
+      <div className="text-center py-12">
+        <p className="text-muted-foreground">
+          Please use the navigation buttons to move through the wizard steps.
+        </p>
+      </div>
     </WizardLayout>
   );
 }
