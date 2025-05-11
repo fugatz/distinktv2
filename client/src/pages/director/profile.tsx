@@ -261,7 +261,8 @@ export default function DirectorProfile() {
           <div className="space-y-4">
             <p className="text-gray-700 whitespace-pre-line">{director.bio}</p>
             <div className="flex flex-wrap items-center gap-4">
-              {director.website && (
+              {/* Only show website to profile owner or admins */}
+              {director.website && (isOwnProfile || isAdmin) && (
                 <a
                   href={director.website}
                   target="_blank"
@@ -269,7 +270,7 @@ export default function DirectorProfile() {
                   className="inline-flex items-center text-primary hover:text-primary/80"
                 >
                   <LinkIcon className="h-4 w-4 mr-1" />
-                  Website
+                  Website {!showAdminControls && "(Only visible to you)"}
                 </a>
               )}
               {director.availableForWork && (

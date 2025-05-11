@@ -407,45 +407,22 @@ const DirectorShowcase = () => {
       case 'contact':
         return (
           <div className="max-w-xl mx-auto px-4 py-8">
-            <h2 className="text-2xl font-semibold mb-6 text-center">Contact</h2>
+            <h2 className="text-2xl font-semibold mb-6 text-center">Contact This Director</h2>
             
             <div className="space-y-8">
-              {director.contactInfo && (
-                <div className="whitespace-pre-line text-center">
-                  {director.contactInfo}
+              <div className="text-center mb-8">
+                <p className="mb-4">To protect our directors' privacy, all communications must go through our platform.</p>
+                <p className="mb-4">This ensures a seamless experience and helps us track project opportunities while building valuable relationships.</p>
+                <div className="flex justify-center mt-6">
+                  <Button className="bg-primary hover:bg-primary/90" size="lg">
+                    <Mail className="mr-2 h-5 w-5" />
+                    Contact via Distinkt.co
+                  </Button>
                 </div>
-              )}
-              
-              <div className="flex flex-col md:flex-row justify-center items-center gap-4 md:gap-8">
-                {director.phoneNumber && (
-                  <a href={`tel:${director.phoneNumber}`} className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors">
-                    <Phone size={18} />
-                    <span>{director.phoneNumber}</span>
-                  </a>
-                )}
-                
-                {director.email && (
-                  <a href={`mailto:${director.email}`} className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors">
-                    <Mail size={18} />
-                    <span>{director.email}</span>
-                  </a>
-                )}
               </div>
               
-              <div className="flex justify-center gap-6">
-                {director.website && (
-                  <a 
-                    href={director.website} 
-                    target="_blank" 
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors"
-                  >
-                    <ExternalLinkIcon size={18} />
-                    <span>Website</span>
-                  </a>
-                )}
-                
-                {director.instagramUrl && (
+              {director.instagramUrl && (
+                <div className="flex justify-center">
                   <a 
                     href={director.instagramUrl} 
                     target="_blank" 
@@ -455,8 +432,8 @@ const DirectorShowcase = () => {
                     <Instagram size={18} />
                     <span>Instagram</span>
                   </a>
-                )}
-              </div>
+                </div>
+              )}
               
               {director.location && (
                 <div className="flex justify-center items-center gap-2 text-muted-foreground">
