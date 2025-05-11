@@ -144,6 +144,8 @@ const SpotifyForm = forwardRef<SpotifyFormRef, SpotifyFormProps>(
       mutationFn: async (data: SpotifyFormValues) => {
         setIsSubmitting(true);
         try {
+          console.log(`Saving Spotify preferences for director ID=${directorId}`, data);
+          
           const res = await apiRequest(
             "POST",
             `/api/directors/${directorId}/music-preferences`,
@@ -156,7 +158,20 @@ const SpotifyForm = forwardRef<SpotifyFormRef, SpotifyFormProps>(
             throw new Error(errorData.message || errorData.error || "Failed to save preferences");
           }
           
-          return await res.json();
+          const responseData = await res.json();
+          console.log("Successfully saved Spotify preferences:", responseData);
+          
+          // Validate and return the response data
+          if (responseData && (responseData.success || responseData.director)) {
+            return responseData;
+          } else {
+            // Return a standardized response for consistency
+            return {
+              success: true,
+              message: "Spotify preferences saved successfully",
+              data: responseData
+            };
+          }
         } catch (error) {
           console.error("Error in Spotify preferences API call:", error);
           if (error instanceof Error) {

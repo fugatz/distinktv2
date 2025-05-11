@@ -623,12 +623,10 @@ export async function saveMusicPreferences(req: Request, res: Response) {
     // Try different strategies to find the correct director profile
     let director = null;
     let directorId = idParam;
-    let idType = "unknown";
     
     // Strategy 1: Treat as a profile ID (most common case)
     director = await storage.getDirectorProfile(idParam);
     if (director) {
-      idType = "profile_id";
       console.log(`Found director profile with ID=${idParam}`);
     } else {
       // Strategy 2: Check if this might be a user ID
@@ -636,7 +634,6 @@ export async function saveMusicPreferences(req: Request, res: Response) {
       if (profileByUserId) {
         director = profileByUserId;
         directorId = profileByUserId.id; // Use the actual profile ID going forward
-        idType = "user_id";
         console.log(`Found director profile (ID=${profileByUserId.id}) for user ID=${idParam}`);
       }
     }
@@ -652,46 +649,68 @@ export async function saveMusicPreferences(req: Request, res: Response) {
       return res.status(403).json({ message: "Unauthorized" });
     }
     
-    console.log(`Successfully authorized, saving music preferences for director ID=${directorId}`);
+    console.log(`Successfully authorized, saving music preferences directly for director ID=${directorId}`);
     
-    // Prepare data to send to music matching API
-    const data = {
-      spotifyUserId: spotifyUsername,
-      spotifyConnected: Boolean(spotifyUsername && spotifyUsername.length > 0),
-      allowDataCollection: allowPlaylistAnalysis,
-      directorId
-    };
-    
-    console.log("Sending music preferences data:", {
-      spotifyUsername,
-      spotifyConnected: Boolean(spotifyUsername && spotifyUsername.length > 0),
-      allowPlaylistAnalysis,
-      directorId
-    });
-    
-    // Forward to the music matching API
-    const apiUrl = `${req.protocol}://${req.get('host')}/api/music/director/${directorId}/preferences`;
-    console.log(`Forwarding request to: ${apiUrl}`);
-    
-    // Use node-fetch to forward the request
-    const response = await fetch(apiUrl, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Cookie': req.headers.cookie || '' // Forward authentication cookie
-      },
-      body: JSON.stringify(data),
-    });
-    
-    if (!response.ok) {
-      const errorData = await response.json();
-      console.error("Error from music matching API:", errorData);
-      return res.status(response.status).json(errorData);
+    // SIMPLIFIED APPROACH: Update the director profile directly instead of going through music matching API
+    try {
+      // Update the director profile with the Spotify information
+      const updatedDirector = await storage.updateDirectorProfile(directorId, {
+        spotifyUsername,
+        allowPlaylistAnalysis
+      });
+      
+      console.log("Successfully updated director profile with Spotify info:", {
+        directorId,
+        spotifyUsername,
+        allowPlaylistAnalysis
+      });
+      
+      // Attempt to also update the music preferences in the dedicated table if it exists
+      // But don't fail if this doesn't work
+      try {
+        // Prepare data to send to music matching API
+        const data = {
+          spotifyUserId: spotifyUsername,
+          spotifyConnected: Boolean(spotifyUsername && spotifyUsername.length > 0),
+          allowDataCollection: allowPlaylistAnalysis,
+          directorId
+        };
+        
+        // Forward to the music matching API as a background operation
+        fetch(`${req.protocol}://${req.get('host')}/api/music/director/${directorId}/preferences`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Cookie': req.headers.cookie || '' // Forward authentication cookie
+          },
+          body: JSON.stringify(data),
+        }).then(musicResponse => {
+          if (musicResponse.ok) {
+            console.log("Successfully updated music preferences in dedicated table");
+          } else {
+            console.log("Failed to update music preferences in dedicated table, but profile was updated");
+          }
+        }).catch(err => {
+          console.error("Error in background update to music preferences:", err);
+        });
+      } catch (musicErr) {
+        console.error("Error in background update to music preferences, continuing:", musicErr);
+        // Continue with the response since we already updated the director profile
+      }
+      
+      return res.status(200).json({
+        success: true,
+        message: "Spotify preferences saved successfully",
+        director: updatedDirector
+      });
+      
+    } catch (updateError) {
+      console.error("Error updating director profile with Spotify info:", updateError);
+      return res.status(500).json({ 
+        message: "Failed to update profile with Spotify information",
+        error: updateError instanceof Error ? updateError.message : "Unknown error"
+      });
     }
-    
-    const result = await response.json();
-    console.log("Music preferences saved successfully, sending response");
-    return res.status(200).json(result);
   } catch (error) {
     console.error("Error saving director music preferences:", error);
     res.status(500).json({ message: "Failed to save music preferences" });
