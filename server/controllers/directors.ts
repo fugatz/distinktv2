@@ -2,6 +2,7 @@ import { Request, Response } from "express";
 import { storage } from "../storage";
 import { eq } from "drizzle-orm";
 import { insertDirectorProfileSchema, User } from "@shared/schema";
+import { getVisibleProfileData, determineViewerType } from '../utils/profile-visibility';
 
 // Extend the Express.User interface
 declare global {
@@ -116,12 +117,32 @@ export async function getDirectorById(req: Request, res: Response) {
     // Get portfolio items
     const portfolio = await storage.getDirectorPortfolio(id);
     
+    // Determine what type of viewer the current user is
+    // (Check if the client is matched with this director - not implemented yet)
+    const isMatched = false; // TO-DO: Implement proper matching check
+    
+    // Determine the viewer type based on the requesting user
+    const viewerType = determineViewerType(
+      req.user?.id,
+      req.user?.role,
+      director.userId,
+      isMatched
+    );
+    
+    console.log(`Director profile ${id} viewed by ${viewerType.type} (user ID: ${req.user?.id || 'guest'})`);
+    
+    // Filter the profile data based on viewer permissions
+    const visibleProfile = getVisibleProfileData(director, viewerType);
+    
+    // Return the visible profile data along with related information
     return res.json({
-      ...director,
+      ...visibleProfile,
       name: user.name,
-      email: user.email,
+      email: req.user?.role === 'admin' ? user.email : undefined, // Only admins can see email
       tags,
       portfolio,
+      // Include a flag indicating whether the user is viewing their own profile
+      isOwnProfile: viewerType.type === 'self',
     });
   } catch (error) {
     console.error('Error fetching director:', error);
