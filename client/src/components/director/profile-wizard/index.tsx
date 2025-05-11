@@ -60,10 +60,7 @@ export default function ProfileWizardComponent() {
   const [knownUserId, setKnownUserId] = useState<number | undefined>(user?.id);
   
   // Debug - log these values for clarity
-  console.log('Wizard - ID from URL params:', id);
-  console.log('Wizard - isEditing:', isEditing);
-  console.log('Wizard - directorId:', directorId);
-  console.log('Wizard - User ID from auth:', user?.id);
+  // ID handling logic
   
   // Fetch director profile data if we're editing
   const { data: fetchedProfile, isLoading: isLoadingProfile } = useQuery<DirectorProfile>({
@@ -74,8 +71,6 @@ export default function ProfileWizardComponent() {
   // Initialize profile data from fetched data
   useEffect(() => {
     if (fetchedProfile && isEditing) {
-      console.log('Setting profile data from fetched profile:', fetchedProfile);
-      
       // Safely extract IDs with type checks
       const profileId = (fetchedProfile as any)?.id;
       const profileUserId = (fetchedProfile as any)?.userId;
@@ -83,17 +78,14 @@ export default function ProfileWizardComponent() {
       // Store both the profile ID and user ID
       if (profileId && typeof profileId === 'number') {
         setDirectorId(profileId);
-        console.log('Set profile ID:', profileId);
       }
       
       if (profileUserId && typeof profileUserId === 'number') {
         setKnownUserId(profileUserId);
-        console.log('Set user ID:', profileUserId);
       }
       
       setProfileData(fetchedProfile);
     } else if (!isEditing && user) {
-      console.log('Initializing new profile with user data:', user);
       // For new profiles, initialize with some user data
       setProfileData({
         userId: user.id,
