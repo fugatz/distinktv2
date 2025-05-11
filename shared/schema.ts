@@ -86,6 +86,9 @@ export const directorProfiles = pgTable("director_profiles", {
   pressContent: text("press_content"), // For storing press information
   extendedBio: text("extended_bio"), // For the detailed BIO section
   contactInfo: text("contact_info"), // Additional contact information
+  // Citizenship and work authorization fields
+  visaDetails: jsonb("visa_details").$type<{country: string, type: string, expiration: string}[]>(),
+  workRestrictions: text("work_restrictions")
 });
 
 export const insertDirectorProfileSchema = createInsertSchema(directorProfiles).pick({
@@ -119,6 +122,9 @@ export const insertDirectorProfileSchema = createInsertSchema(directorProfiles).
   pressContent: true,
   extendedBio: true,
   contactInfo: true,
+  // Citizenship and work authorization fields
+  visaDetails: true,
+  workRestrictions: true,
 });
 
 export type InsertDirectorProfile = z.infer<typeof insertDirectorProfileSchema>;

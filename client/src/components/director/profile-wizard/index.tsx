@@ -5,6 +5,7 @@ import { useQuery, useMutation } from '@tanstack/react-query';
 import { queryClient } from '@/lib/queryClient';
 import { WizardLayout } from './wizard-layout';
 import { BasicInfoStep } from './basic-info-step';
+import { CitizenshipStep } from './citizenship-step';
 import { PortfolioStep } from './portfolio-step';
 import { ProfessionalStep } from './professional-step';
 import { TagsStep } from './tags-step';
@@ -18,6 +19,11 @@ const WIZARD_STEPS = [
     id: 'basic-info',
     title: 'Basic Information',
     component: BasicInfoStep,
+  },
+  {
+    id: 'citizenship',
+    title: 'Citizenship & Work Authorization',
+    component: CitizenshipStep,
   },
   {
     id: 'portfolio',

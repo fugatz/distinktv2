@@ -25,6 +25,12 @@ export interface Award {
   year: number;
 }
 
+export interface VisaDetail {
+  country: string;
+  type: string;
+  expiration: string;
+}
+
 export interface DirectorProfile {
   id: number;
   userId: number;
@@ -53,4 +59,11 @@ export interface DirectorProfile {
   agreementAcceptedDate?: Date | string | null;
   musicPreferences?: string[];
   visualReferences?: string[];
+  // Citizenship and work authorization fields
+  nationality?: string;
+  territories?: string;
+  passports?: string[];
+  immigrationStatus?: string;
+  visaDetails?: VisaDetail[];
+  workRestrictions?: string;
 }
