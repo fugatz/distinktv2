@@ -8,6 +8,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/hooks/use-toast';
 import { API_ROUTES } from '@/lib/constants';
 import { queryClient } from '@/lib/queryClient';
+import { DirectorProfile } from '@shared/schema';
 import { Loader2, Settings, Calendar, FileText, Award, User, Music, Globe } from 'lucide-react';
 import ProfileWizard from '@/components/director/profile-wizard';
 import { useAuth } from '@/lib/auth';
@@ -19,7 +20,7 @@ export default function DirectorProfileEdit() {
   const [activeTab, setActiveTab] = useState('profile');
 
   // Fetch the director profile by ID
-  const { data: director, isLoading, isError } = useQuery({
+  const { data: director, isLoading, isError } = useQuery<DirectorProfile>({
     queryKey: [`/api/directors/${id}`],
     enabled: !!id,
   });
@@ -112,16 +113,184 @@ export default function DirectorProfileEdit() {
               </TabsTrigger>
             </TabsList>
 
-            {/* We would normally use the ProfileWizard component, but we need to implement it properly */}
+            {/* Conditional content for each tab */}
             <div className="mt-4">
-              <p>The profile wizard integration is in progress. Please check back later.</p>
-              {/* Once the ProfileWizard component is updated to accept these props:
-              <ProfileWizard 
-                directorId={parseInt(id || '0')} 
-                initialStep={activeTab}
-                onStepChange={(step: string) => setActiveTab(step)}
-              />
-              */}
+              <TabsContent value="profile" className="mt-6">
+                <div className="space-y-4">
+                  <h3 className="text-lg font-medium">Personal Information</h3>
+                  <p className="text-muted-foreground">
+                    Basic information that will be visible to everyone. This is what clients will first see about you.
+                  </p>
+                  
+                  {director && (
+                    <div className="grid gap-4 py-4">
+                      {/* We'll implement proper form editing in the future */}
+                      <div>
+                        <span className="font-medium">Name:</span> {director.name || 'Not set'}
+                      </div>
+                      <div>
+                        <span className="font-medium">Bio:</span> {director.bio || 'Not set'}
+                      </div>
+                      <div>
+                        <span className="font-medium">Location:</span> {director.location || 'Not set'}
+                      </div>
+                      <div>
+                        <span className="font-medium">Experience Level:</span> {director.experienceLevel || 'Not set'}
+                      </div>
+                      <div>
+                        <span className="font-medium">Website:</span> {director.website || 'Not set'}
+                      </div>
+                    </div>
+                  )}
+                  
+                  <Button className="mt-4" onClick={() => toast({ title: "Edit functionality coming soon" })}>
+                    Edit Profile Information
+                  </Button>
+                </div>
+              </TabsContent>
+              
+              <TabsContent value="portfolio" className="mt-6">
+                <div className="space-y-4">
+                  <h3 className="text-lg font-medium">Portfolio Management</h3>
+                  <p className="text-muted-foreground">
+                    Showcase your best work. Add images, videos, and descriptions of your projects.
+                  </p>
+                  
+                  {director && director.portfolioUrls && director.portfolioUrls.length > 0 ? (
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                      {director.portfolioUrls.map((url, index) => (
+                        <div key={index} className="relative rounded-lg overflow-hidden h-40 bg-muted">
+                          {/* Portfolio item placeholder */}
+                          <div className="absolute inset-0 flex items-center justify-center">
+                            <p className="text-center px-4">Portfolio item {index + 1}</p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p>No portfolio items added yet.</p>
+                  )}
+                  
+                  <Button className="mt-4" onClick={() => toast({ title: "Add portfolio functionality coming soon" })}>
+                    Add Portfolio Item
+                  </Button>
+                </div>
+              </TabsContent>
+              
+              <TabsContent value="reel" className="mt-6">
+                <div className="space-y-4">
+                  <h3 className="text-lg font-medium">Showreel</h3>
+                  <p className="text-muted-foreground">
+                    Your showreel is the most important asset for getting new work. Make it count!
+                  </p>
+                  
+                  {director && director.reelUrl ? (
+                    <div className="aspect-video bg-muted rounded-lg flex items-center justify-center">
+                      <p>Your reel: {director.reelUrl}</p>
+                    </div>
+                  ) : (
+                    <p>No reel added yet.</p>
+                  )}
+                  
+                  <Button className="mt-4" onClick={() => toast({ title: "Edit reel functionality coming soon" })}>
+                    Update Showreel
+                  </Button>
+                </div>
+              </TabsContent>
+              
+              <TabsContent value="availability" className="mt-6">
+                <div className="space-y-4">
+                  <h3 className="text-lg font-medium">Availability Calendar</h3>
+                  <p className="text-muted-foreground">
+                    Mark dates you're unavailable to ensure you won't be matched with projects during those times.
+                  </p>
+                  
+                  <div className="p-6 border rounded-lg">
+                    <p className="text-center">Calendar integration coming soon</p>
+                  </div>
+                  
+                  <Button className="mt-4" onClick={() => toast({ title: "Calendar functionality coming soon" })}>
+                    Manage Availability
+                  </Button>
+                </div>
+              </TabsContent>
+              
+              <TabsContent value="rates" className="mt-6">
+                <div className="space-y-4">
+                  <h3 className="text-lg font-medium">Rates & Compensation</h3>
+                  <p className="text-muted-foreground">
+                    This information is private and only visible to admins and yourself. It helps us match you with appropriate projects.
+                  </p>
+                  
+                  {director && (
+                    <div className="p-6 border rounded-lg">
+                      <p><span className="font-medium">Day Rate:</span> {director.dayRate ? `$${director.dayRate}` : 'Not set'}</p>
+                    </div>
+                  )}
+                  
+                  <Button className="mt-4" onClick={() => toast({ title: "Edit rates functionality coming soon" })}>
+                    Update Rate Information
+                  </Button>
+                </div>
+              </TabsContent>
+              
+              <TabsContent value="citizenship" className="mt-6">
+                <div className="space-y-4">
+                  <h3 className="text-lg font-medium">Citizenship & Work Authorization</h3>
+                  <p className="text-muted-foreground">
+                    This information helps us match you with projects in locations where you're legally authorized to work.
+                  </p>
+                  
+                  {director && (
+                    <div className="space-y-4 p-6 border rounded-lg">
+                      <p><span className="font-medium">Nationality:</span> {director.nationality || 'Not set'}</p>
+                      <p><span className="font-medium">Territories:</span> {director.territories || 'Not set'}</p>
+                      <p><span className="font-medium">Work Restrictions:</span> {director.workRestrictions || 'None specified'}</p>
+                      
+                      {director.visaDetails && director.visaDetails.length > 0 ? (
+                        <div>
+                          <p className="font-medium">Visa Information:</p>
+                          <ul className="list-disc pl-5">
+                            {director.visaDetails.map((visa, index) => (
+                              <li key={index}>
+                                {visa.country}: {visa.type} (expires: {visa.expiration})
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      ) : (
+                        <p>No visa information added.</p>
+                      )}
+                    </div>
+                  )}
+                  
+                  <Button className="mt-4" onClick={() => toast({ title: "Edit citizenship functionality coming soon" })}>
+                    Update Citizenship Information
+                  </Button>
+                </div>
+              </TabsContent>
+              
+              <TabsContent value="music" className="mt-6">
+                <div className="space-y-4">
+                  <h3 className="text-lg font-medium">Music Preferences</h3>
+                  <p className="text-muted-foreground">
+                    Connect your Spotify account to enhance our matching algorithm with your music taste.
+                  </p>
+                  
+                  {director && director.spotifyUsername ? (
+                    <div className="p-6 border rounded-lg">
+                      <p><span className="font-medium">Spotify Username:</span> {director.spotifyUsername}</p>
+                      <p><span className="font-medium">Allow Playlist Analysis:</span> {director.allowPlaylistAnalysis ? 'Yes' : 'No'}</p>
+                    </div>
+                  ) : (
+                    <p>No Spotify account connected.</p>
+                  )}
+                  
+                  <Button className="mt-4" onClick={() => toast({ title: "Spotify integration coming soon" })}>
+                    Connect Spotify Account
+                  </Button>
+                </div>
+              </TabsContent>
             </div>
           </Tabs>
         </CardContent>

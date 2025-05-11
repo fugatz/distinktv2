@@ -172,6 +172,7 @@ function Router() {
       {/* Director Routes - protected and director only */}
       <ProtectedRoute path={ROUTES.DIRECTOR_QUESTIONNAIRE} component={DirectorQuestionnairePage} directorOnly={true} />
       <ProtectedRoute path={ROUTES.DIRECTOR_PROFILE_EDIT} component={DirectorProfileEdit} directorOnly={true} />
+      <ProtectedRoute path="/directors/:id/edit" component={DirectorProfileEdit} directorOnly={true} />
       
       {/* User messaging */}
       <ProtectedRoute path={ROUTES.MESSAGES} component={MessagesPage} />

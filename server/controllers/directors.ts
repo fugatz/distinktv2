@@ -2,7 +2,7 @@ import { Request, Response } from "express";
 import { storage } from "../storage";
 import { eq } from "drizzle-orm";
 import { insertDirectorProfileSchema, User } from "@shared/schema";
-import { getVisibleProfileData, determineViewerType } from '../utils/profile-visibility';
+import { filterDirectorProfileForViewer } from '../utils/profile-visibility';
 
 // Extend the Express.User interface
 declare global {
@@ -117,22 +117,18 @@ export async function getDirectorById(req: Request, res: Response) {
     // Get portfolio items
     const portfolio = await storage.getDirectorPortfolio(id);
     
-    // Determine what type of viewer the current user is
-    // (Check if the client is matched with this director - not implemented yet)
-    const isMatched = false; // TO-DO: Implement proper matching check
+    // Filter the profile data based on viewer permissions using our utility
+    // Cast req.user to the User type for proper handling
+    const currentUser = req.user ? {
+      id: req.user.id,
+      role: req.user.role
+    } : null;
     
-    // Determine the viewer type based on the requesting user
-    const viewerType = determineViewerType(
-      req.user?.id,
-      req.user?.role,
-      director.userId,
-      isMatched
-    );
+    const visibleProfile = filterDirectorProfileForViewer(director, currentUser);
     
-    console.log(`Director profile ${id} viewed by ${viewerType.type} (user ID: ${req.user?.id || 'guest'})`);
-    
-    // Filter the profile data based on viewer permissions
-    const visibleProfile = getVisibleProfileData(director, viewerType);
+    // Log who's viewing the profile
+    const viewerRole = req.user ? (req.user.id === director.userId ? 'self' : req.user.role) : 'public';
+    console.log(`Director profile ${id} viewed by ${viewerRole} (user ID: ${req.user?.id || 'guest'})`);
     
     // Return the visible profile data along with related information
     return res.json({
@@ -142,7 +138,7 @@ export async function getDirectorById(req: Request, res: Response) {
       tags,
       portfolio,
       // Include a flag indicating whether the user is viewing their own profile
-      isOwnProfile: viewerType.type === 'self',
+      isOwnProfile: req.user && req.user.id === director.userId,
     });
   } catch (error) {
     console.error('Error fetching director:', error);

@@ -1,100 +1,158 @@
-import { DirectorProfile } from "@shared/schema";
+/**
+ * Utility functions to control profile data visibility based on viewer role
+ */
+import { DirectorProfile, User } from '@shared/schema';
 
-// Define the different types of viewers
-export type ProfileViewer = 
-  | { type: 'self' }                   // The director viewing their own profile
-  | { type: 'admin' }                  // An admin user
-  | { type: 'matched-client' }         // A client who has been matched with this director
-  | { type: 'public' };                // General public/unmatched clients
+// Create a simplified User type for the filter function
+type SimpleUser = {
+  id: number;
+  role: string;
+};
+
+type ViewerType = 'public' | 'self' | 'admin' | 'client';
+
+// Fields visible to the public (e.g., homepage, director showcase)
+const PUBLIC_FIELDS = [
+  'id',
+  'bio',
+  'location',
+  'website',
+  'experienceLevel',
+  'reelUrl',
+  'reelThumbnailUrl',
+  'photoUrl',
+  'gender',
+  'nationality',
+  'instagramUrl',
+  'portfolioUrls',
+  'extendedBio',
+  'pressContent'
+];
+
+// Fields visible to clients (all public fields + project-relevant info)
+const CLIENT_FIELDS = [
+  ...PUBLIC_FIELDS,
+  'availableForWork',
+  'territories' 
+];
+
+// Extra fields only visible to the director themselves and admins
+const PRIVATE_FIELDS = [
+  'userId',
+  'dayRate',
+  'passports',
+  'phoneNumber',
+  'snapchatUrl',
+  'immigrationStatus',
+  'agreementAccepted',
+  'agreementAcceptedDate',
+  'agreementAcceptedByAdmin',
+  'lastAgreementReminderSent',
+  'spotifyUsername',
+  'allowPlaylistAnalysis',
+  'contactInfo',
+  'visaDetails',
+  'workRestrictions'
+];
+
+// All fields
+const ALL_FIELDS = [...PUBLIC_FIELDS, ...CLIENT_FIELDS, ...PRIVATE_FIELDS];
 
 /**
- * Returns a filtered director profile based on the viewer's permission level
- * 
- * @param profile The complete director profile
- * @param viewer The type of user viewing the profile
- * @returns A filtered version of the profile with only the fields they should see
+ * Determines the viewer type based on the current user and the profile being viewed
  */
-export function getVisibleProfileData(profile: DirectorProfile, viewer: ProfileViewer): Partial<DirectorProfile> {
-  // Start with a copy of the profile to avoid mutating the original
-  const visibleProfile: Partial<DirectorProfile> = { ...profile };
-  
-  // Fields that should only be visible to the director themselves and admins
-  const privateFields = [
-    'dayRate',
-    'phoneNumber',
-    'gender',
-    'passports',
-    'immigrationStatus',
-    'visaDetails',
-    'workRestrictions',
-    'nationality'
-  ];
-  
-  // Fields that should be visible to matched clients and above
-  const restrictedFields = [
-    'website',
-    'experienceLevel',
-    'instagramUrl',
-    'snapchatUrl',
-    'contactInfo'
-  ];
-  
-  // System/internal fields only visible to admins
-  const adminFields = [
-    'agreementAccepted',
-    'agreementAcceptedDate',
-    'agreementAcceptedByAdmin',
-    'lastAgreementReminderSent'
-  ];
-  
-  // Apply visibility rules based on viewer type
-  if (viewer.type === 'public') {
-    // Public viewers see the least information
-    [...privateFields, ...restrictedFields, ...adminFields].forEach(field => {
-      delete visibleProfile[field as keyof DirectorProfile];
-    });
-  } 
-  else if (viewer.type === 'matched-client') {
-    // Matched clients can see restricted fields but not private fields
-    [...privateFields, ...adminFields].forEach(field => {
-      delete visibleProfile[field as keyof DirectorProfile];
-    });
+function determineViewerType(currentUser: SimpleUser | null, directorProfile: DirectorProfile): ViewerType {
+  if (!currentUser) {
+    return 'public';
   }
-  else if (viewer.type === 'self') {
-    // Directors can see everything except admin fields
-    adminFields.forEach(field => {
-      delete visibleProfile[field as keyof DirectorProfile];
-    });
-  }
-  // Admin users can see everything, so no fields are removed
   
-  return visibleProfile;
+  if (currentUser.role === 'admin') {
+    return 'admin';
+  }
+  
+  if (currentUser.id === directorProfile.userId) {
+    return 'self';
+  }
+  
+  if (currentUser.role === 'client') {
+    return 'client';
+  }
+  
+  return 'public';
 }
 
 /**
- * Determines what type of viewer a user is in relation to a director profile
+ * Filters a director profile based on the viewer type
+ * Returns only the fields that should be visible to that type of viewer
  */
-export function determineViewerType(
-  viewerId: number | undefined, 
-  viewerRole: string | undefined,
-  profileUserId: number,
-  isMatched: boolean = false
-): ProfileViewer {
-  if (!viewerId) {
-    return { type: 'public' };
+export function filterDirectorProfileForViewer(
+  directorProfile: DirectorProfile,
+  currentUser: SimpleUser | null
+): Partial<DirectorProfile> {
+  const viewerType = determineViewerType(currentUser, directorProfile);
+  
+  // Create a new object with only the allowed fields
+  const filteredProfile: Partial<DirectorProfile> = {};
+  
+  // Determine which fields should be visible
+  let visibleFields: string[];
+  
+  switch (viewerType) {
+    case 'self':
+    case 'admin':
+      // Director themselves and admins can see everything
+      visibleFields = ALL_FIELDS;
+      break;
+    case 'client':
+      // Clients can see public fields + some additional fields
+      visibleFields = CLIENT_FIELDS;
+      break;
+    case 'public':
+    default:
+      // Public viewers only see basic info
+      visibleFields = PUBLIC_FIELDS;
+      break;
   }
   
-  if (viewerRole === 'admin') {
-    return { type: 'admin' };
+  // Copy only the visible fields to the filtered profile
+  for (const field of visibleFields) {
+    if (field in directorProfile) {
+      // Type-safe way to copy properties
+      switch (field) {
+        case 'id': filteredProfile.id = directorProfile.id; break;
+        case 'userId': filteredProfile.userId = directorProfile.userId; break;
+        case 'bio': filteredProfile.bio = directorProfile.bio; break;
+        case 'location': filteredProfile.location = directorProfile.location; break;
+        case 'website': filteredProfile.website = directorProfile.website; break;
+        case 'availableForWork': filteredProfile.availableForWork = directorProfile.availableForWork; break;
+        case 'experienceLevel': filteredProfile.experienceLevel = directorProfile.experienceLevel; break;
+        case 'portfolioUrls': filteredProfile.portfolioUrls = directorProfile.portfolioUrls; break;
+        case 'reelUrl': filteredProfile.reelUrl = directorProfile.reelUrl; break;
+        case 'reelThumbnailUrl': filteredProfile.reelThumbnailUrl = directorProfile.reelThumbnailUrl; break;
+        case 'photoUrl': filteredProfile.photoUrl = directorProfile.photoUrl; break;
+        case 'gender': filteredProfile.gender = directorProfile.gender; break;
+        case 'nationality': filteredProfile.nationality = directorProfile.nationality; break;
+        case 'territories': filteredProfile.territories = directorProfile.territories; break;
+        case 'dayRate': filteredProfile.dayRate = directorProfile.dayRate; break;
+        case 'passports': filteredProfile.passports = directorProfile.passports; break;
+        case 'instagramUrl': filteredProfile.instagramUrl = directorProfile.instagramUrl; break;
+        case 'snapchatUrl': filteredProfile.snapchatUrl = directorProfile.snapchatUrl; break;
+        case 'phoneNumber': filteredProfile.phoneNumber = directorProfile.phoneNumber; break;
+        case 'immigrationStatus': filteredProfile.immigrationStatus = directorProfile.immigrationStatus; break;
+        case 'agreementAccepted': filteredProfile.agreementAccepted = directorProfile.agreementAccepted; break;
+        case 'agreementAcceptedDate': filteredProfile.agreementAcceptedDate = directorProfile.agreementAcceptedDate; break;
+        case 'agreementAcceptedByAdmin': filteredProfile.agreementAcceptedByAdmin = directorProfile.agreementAcceptedByAdmin; break;
+        case 'lastAgreementReminderSent': filteredProfile.lastAgreementReminderSent = directorProfile.lastAgreementReminderSent; break;
+        case 'spotifyUsername': filteredProfile.spotifyUsername = directorProfile.spotifyUsername; break;
+        case 'allowPlaylistAnalysis': filteredProfile.allowPlaylistAnalysis = directorProfile.allowPlaylistAnalysis; break;
+        case 'pressContent': filteredProfile.pressContent = directorProfile.pressContent; break;
+        case 'extendedBio': filteredProfile.extendedBio = directorProfile.extendedBio; break;
+        case 'contactInfo': filteredProfile.contactInfo = directorProfile.contactInfo; break;
+        case 'visaDetails': filteredProfile.visaDetails = directorProfile.visaDetails; break;
+        case 'workRestrictions': filteredProfile.workRestrictions = directorProfile.workRestrictions; break;
+      }
+    }
   }
   
-  if (viewerId === profileUserId) {
-    return { type: 'self' };
-  }
-  
-  if (viewerRole === 'client' && isMatched) {
-    return { type: 'matched-client' };
-  }
-  
-  return { type: 'public' };
+  return filteredProfile;
 }
