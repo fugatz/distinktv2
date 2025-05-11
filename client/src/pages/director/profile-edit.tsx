@@ -46,7 +46,7 @@ export default function DirectorProfileEdit() {
 
   if (isError || !director) {
     return (
-      <DirectorLayout title="My Profile">
+      <DirectorLayout title="Edit Profile">
         <Card>
           <CardHeader>
             <CardTitle>Error</CardTitle>
@@ -61,7 +61,7 @@ export default function DirectorProfileEdit() {
 
   if (!canEdit) {
     return (
-      <DirectorLayout title="My Profile">
+      <DirectorLayout title="Edit Profile">
         <Card>
           <CardHeader>
             <CardTitle>Unauthorized</CardTitle>
@@ -159,7 +159,7 @@ export default function DirectorProfileEdit() {
                   
                   {director && director.portfolioUrls && director.portfolioUrls.length > 0 ? (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                      {director.portfolioUrls.map((url, index) => (
+                      {director.portfolioUrls.map((url: string, index: number) => (
                         <div key={index} className="relative rounded-lg overflow-hidden h-40 bg-muted">
                           {/* Portfolio item placeholder */}
                           <div className="absolute inset-0 flex items-center justify-center">
@@ -252,7 +252,7 @@ export default function DirectorProfileEdit() {
                         <div>
                           <p className="font-medium">Visa Information:</p>
                           <ul className="list-disc pl-5">
-                            {director.visaDetails.map((visa, index) => (
+                            {director.visaDetails.map((visa: {country: string, type: string, expiration: string}, index: number) => (
                               <li key={index}>
                                 {visa.country}: {visa.type} (expires: {visa.expiration})
                               </li>
