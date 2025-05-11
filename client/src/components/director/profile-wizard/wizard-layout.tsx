@@ -4,7 +4,38 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { ArrowLeft, ArrowRight, Save } from 'lucide-react';
 import { Link } from 'wouter';
-import { DirectorProfile } from '@/types/director';
+
+// Use a more generic type definition instead of the imported one
+interface DirectorProfile {
+  id?: number;
+  userId?: number;
+  name?: string;
+  bio?: string;
+  extendedBio?: string | null;
+  pressContent?: string | null;
+  contactInfo?: string | null;
+  location?: string;
+  website?: string;
+  profileImageUrl?: string;
+  photoUrl?: string;
+  availableForWork?: boolean;
+  experienceLevel?: string;
+  yearsExperience?: number;
+  travelWillingness?: string;
+  tags?: any[];
+  reelUrl?: string;
+  reelThumbnailUrl?: string;
+  instagramUrl?: string;
+  phoneNumber?: string;
+  portfolio?: any[];
+  clients?: string[];
+  awards?: any[];
+  agreementAccepted?: boolean;
+  agreementAcceptedDate?: string | Date;
+  musicPreferences?: string[];
+  visualReferences?: string[];
+  [key: string]: any;  // Allow for any additional properties
+}
 
 interface WizardStep {
   id: string;

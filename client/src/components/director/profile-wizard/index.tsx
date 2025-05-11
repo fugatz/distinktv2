@@ -79,18 +79,40 @@ export default function ProfileWizardComponent() {
   // Save profile mutation
   const { mutate: saveProfile, isPending: isSaving } = useMutation({
     mutationFn: async (profile: Partial<DirectorProfile>) => {
-      // Clean up the profile data before sending it to the server
-      const cleanedProfile = { ...profile };
+      // Create a deep copy to avoid modifying the original
+      const cleanedProfile: Record<string, any> = {};
       
-      // Convert Date objects to ISO strings
-      if (cleanedProfile.agreementAcceptedDate instanceof Date) {
-        cleanedProfile.agreementAcceptedDate = cleanedProfile.agreementAcceptedDate.toISOString();
-      }
+      // Helper function to process values (recursively for objects)
+      const processValue = (value: any): any => {
+        // Handle Date objects
+        if (value instanceof Date) {
+          return value.toISOString();
+        }
+        
+        // Handle arrays (map each item through processValue)
+        if (Array.isArray(value)) {
+          return value.map(item => processValue(item));
+        }
+        
+        // Handle nested objects (recursive call for each property)
+        if (value !== null && typeof value === 'object' && !(value instanceof Date)) {
+          const processed: Record<string, any> = {};
+          Object.keys(value).forEach(key => {
+            processed[key] = processValue(value[key]);
+          });
+          return processed;
+        }
+        
+        // Return primitives as is
+        return value;
+      };
       
-      // Remove any invalid date fields
-      if (cleanedProfile.agreementAcceptedDate && !(typeof cleanedProfile.agreementAcceptedDate === 'string')) {
-        delete cleanedProfile.agreementAcceptedDate;
-      }
+      // Process all properties of the profile object
+      Object.entries(profile).forEach(([key, value]) => {
+        if (value !== undefined) {
+          cleanedProfile[key] = processValue(value);
+        }
+      });
       
       const url = isEditing 
         ? API_ROUTES.DIRECTOR_PROFILE_UPDATE(directorId as number)
@@ -131,11 +153,23 @@ export default function ProfileWizardComponent() {
       });
     },
     onError: (error) => {
-      toast({
-        title: 'Error Saving Profile',
-        description: error.message || 'Something went wrong. Please try again.',
-        variant: 'destructive',
-      });
+      console.error('Profile save error:', error);
+      
+      // Check if this is our date conversion error
+      if (error.message?.includes('toISOString') || error.message?.includes('timestamp')) {
+        toast({
+          title: 'Date Format Error',
+          description: 'There was an issue with a date field in your profile. Please try again with the updated form.',
+          variant: 'destructive',
+        });
+      } else {
+        // Show general error message
+        toast({
+          title: 'Error Saving Profile',
+          description: error.message || 'Something went wrong. Please try again.',
+          variant: 'destructive',
+        });
+      }
     },
   });
   
