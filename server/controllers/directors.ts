@@ -611,8 +611,20 @@ export async function uploadPortfolioImage(req: Request, res: Response) {
 export async function saveMusicPreferences(req: Request, res: Response) {
   try {
     console.log("Starting saveMusicPreferences with params:", req.params);
+    console.log("Request body:", req.body);
+    console.log("Content-Type:", req.headers['content-type']);
+    
     // Extract Spotify-specific form data from request
-    const { spotifyUsername, allowPlaylistAnalysis } = req.body;
+    let spotifyUsername = req.body.spotifyUsername || '';
+    // Handle different formats for checkbox values from HTML forms
+    let allowPlaylistAnalysis = false;
+    
+    if (req.body.allowPlaylistAnalysis === 'true' || req.body.allowPlaylistAnalysis === true || req.body.allowPlaylistAnalysis === 'on') {
+      allowPlaylistAnalysis = true;
+    }
+    
+    console.log("Processed values:", { spotifyUsername, allowPlaylistAnalysis });
+    
     const idParam = parseInt(req.params.id);
     
     if (isNaN(idParam)) {
@@ -698,6 +710,13 @@ export async function saveMusicPreferences(req: Request, res: Response) {
         // Continue with the response since we already updated the director profile
       }
       
+      // For form submissions, redirect back to the edit page
+      if (req.headers['content-type']?.includes('application/x-www-form-urlencoded')) {
+        console.log("Form submission detected, redirecting to profile edit page");
+        return res.redirect(`/director/profile/${directorId}/edit`);
+      }
+      
+      // For API requests, return JSON
       return res.status(200).json({
         success: true,
         message: "Spotify preferences saved successfully",
@@ -706,6 +725,13 @@ export async function saveMusicPreferences(req: Request, res: Response) {
       
     } catch (updateError) {
       console.error("Error updating director profile with Spotify info:", updateError);
+      
+      // For form submissions, redirect with error
+      if (req.headers['content-type']?.includes('application/x-www-form-urlencoded')) {
+        console.log("Form submission error, redirecting to profile edit page");
+        return res.redirect(`/director/profile/${directorId}/edit?error=Failed+to+save+Spotify+preferences`);
+      }
+      
       return res.status(500).json({ 
         message: "Failed to update profile with Spotify information",
         error: updateError instanceof Error ? updateError.message : "Unknown error"
@@ -713,6 +739,13 @@ export async function saveMusicPreferences(req: Request, res: Response) {
     }
   } catch (error) {
     console.error("Error saving director music preferences:", error);
+    
+    // For form submissions, redirect with generic error
+    if (req.headers['content-type']?.includes('application/x-www-form-urlencoded')) {
+      console.log("Form submission fatal error, redirecting to director dashboard");
+      return res.redirect(`/director?error=Failed+to+save+Spotify+preferences`);
+    }
+    
     res.status(500).json({ message: "Failed to save music preferences" });
   }
 }
