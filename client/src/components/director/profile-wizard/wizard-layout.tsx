@@ -101,6 +101,14 @@ export const WizardLayout: React.FC<WizardLayoutProps> = ({
                 Back to Profile
               </Button>
             </Link>
+            
+            {/* Debug information - remove in production */}
+            <div className="mt-2 text-xs text-muted-foreground bg-muted p-2 rounded border">
+              <div><strong>Debug Info:</strong></div>
+              <div>Profile ID: {profile.id || 'Not set'}</div>
+              <div>User ID: {profile.userId || 'Not set'}</div>  
+              <div>URL Param ID: {directorId}</div>
+            </div>
           </div>
         )}
       </div>

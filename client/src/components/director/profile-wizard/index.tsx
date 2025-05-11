@@ -232,15 +232,40 @@ export default function ProfileWizardComponent() {
       return responseData;
     },
     onSuccess: (data) => {
-      // Update the cached profile data
-      if (isEditing) {
+      console.log('Profile save success, response data:', data);
+      
+      // Update the cached profile data - be more aggressive about invalidation
+      if (isEditing && directorId) {
+        console.log(`Invalidating cache for profile ID: ${directorId}`);
+        
+        // Invalidate the specific profile endpoint
         queryClient.invalidateQueries({
-          queryKey: [API_ROUTES.DIRECTOR_PROFILE(directorId as number)],
+          queryKey: [API_ROUTES.DIRECTOR_PROFILE(directorId)],
+        });
+        
+        // Also invalidate by user ID if available
+        if (user?.id) {
+          console.log(`Also invalidating queries for user ID: ${user.id}`);
+          queryClient.invalidateQueries({
+            queryKey: [API_ROUTES.DIRECTOR(user.id)],
+          });
+          queryClient.invalidateQueries({
+            queryKey: [API_ROUTES.DIRECTOR_QUESTIONNAIRE(user.id)],
+          });
+        }
+        
+        // Broad invalidation for director-related queries
+        queryClient.invalidateQueries({
+          predicate: (query) => {
+            const queryKey = query.queryKey[0];
+            return typeof queryKey === 'string' && queryKey.includes('/api/directors');
+          },
         });
       }
       
       // If it's a new profile, update the directorId for subsequent saves
       if (!isEditing && data.id) {
+        console.log(`New profile created with ID: ${data.id}, updating state`);
         setProfileData(prev => ({ ...prev, id: data.id }));
       }
       
@@ -253,21 +278,52 @@ export default function ProfileWizardComponent() {
     onError: (error) => {
       console.error('Profile save error:', error);
       
+      // Detailed error logging
+      console.log('Error details:', {
+        message: error.message,
+        name: error.name,
+        stack: error.stack,
+        isEditing,
+        directorId,
+        userId: user?.id
+      });
+      
+      // Check if the error is related to the user/profile ID confusion
+      if (error.message?.includes('id') || error.message?.includes('not found') || error.message?.includes('foreign key')) {
+        toast({
+          title: 'Profile ID Error',
+          description: 'There was an issue with the profile identification. This is often caused by confusion between user IDs and profile IDs. We\'re addressing this issue.',
+          variant: 'destructive',
+        });
+        return;
+      }
+      
+      // Check if this is related to agreement status
+      if (error.message?.includes('agreement') || error.message?.includes('accept')) {
+        toast({
+          title: 'Agreement Status Error',
+          description: 'There was an issue with your director agreement status. Please make sure you\'ve accepted the agreement.',
+          variant: 'destructive',
+        });
+        return;
+      }
+      
       // Check if this is our date conversion error
-      if (error.message?.includes('toISOString') || error.message?.includes('timestamp')) {
+      if (error.message?.includes('toISOString') || error.message?.includes('timestamp') || error.message?.includes('date')) {
         toast({
           title: 'Date Format Error',
           description: 'There was an issue with a date field in your profile. Please try again with the updated form.',
           variant: 'destructive',
         });
-      } else {
-        // Show general error message
-        toast({
-          title: 'Error Saving Profile',
-          description: error.message || 'Something went wrong. Please try again.',
-          variant: 'destructive',
-        });
+        return;
       }
+      
+      // General error case
+      toast({
+        title: 'Error Saving Profile',
+        description: error.message || 'Something went wrong. Please try again.',
+        variant: 'destructive',
+      });
     },
   });
   
