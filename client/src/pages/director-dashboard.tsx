@@ -59,15 +59,9 @@ export default function DirectorDashboard() {
     enabled: !!user && user.role === "director",
   });
   
-  // Debug questionnaire data
+  // Check questionnaire completion
   useEffect(() => {
-    if (questionnaireData) {
-      console.log("Questionnaire data:", questionnaireData);
-      // More detailed logging of questionnaire data structure
-      console.log("Questionnaire object:", questionnaireData?.questionnaire);
-      console.log("completedAt:", questionnaireData?.questionnaire?.completedAt);
-      console.log("completionPercentage:", questionnaireData?.questionnaire?.completionPercentage);
-    }
+    // Effect runs when questionnaire data changes
   }, [questionnaireData]);
   
   useEffect(() => {
