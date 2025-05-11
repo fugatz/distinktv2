@@ -50,7 +50,15 @@ export default function ProfileWizardComponent() {
   
   // Determine if we're editing an existing profile or creating a new one
   const isEditing = !!id && id !== 'wizard';
+  
+  // This is the director PROFILE ID, not the user ID
   const directorId = isEditing ? parseInt(id, 10) : undefined;
+  
+  // Debug - log these values for clarity
+  console.log('Wizard - ID from URL params:', id);
+  console.log('Wizard - isEditing:', isEditing);
+  console.log('Wizard - directorId:', directorId);
+  console.log('Wizard - User ID from auth:', user?.id);
   
   // Fetch director profile data if we're editing
   const { data: fetchedProfile, isLoading: isLoadingProfile } = useQuery({
@@ -79,26 +87,81 @@ export default function ProfileWizardComponent() {
   // Save profile mutation
   const { mutate: saveProfile, isPending: isSaving } = useMutation({
     mutationFn: async (profile: Partial<DirectorProfile>) => {
-      // Create a deep copy to avoid modifying the original
+      // Create a clean object for submission
       const cleanedProfile: Record<string, any> = {};
       
-      // Helper function to process values (recursively for objects)
-      const processValue = (value: any): any => {
-        // Handle Date objects
-        if (value instanceof Date) {
-          return value.toISOString();
+      // Define problematic date fields that need special handling
+      const dateFields = [
+        'agreementAcceptedDate', 
+        'createdAt', 
+        'updatedAt'
+      ];
+      
+      // List of required fields that must be present (even if empty)
+      const requiredFields = [
+        'bio', 
+        'location', 
+        'experienceLevel'
+      ];
+      
+      // Helper function to safely process values and avoid DB errors
+      const processValue = (value: any, key: string): any => {
+        // Skip null or undefined values to avoid DB errors
+        if (value === null || value === undefined) {
+          // For required fields, provide empty default values
+          if (requiredFields.includes(key)) {
+            return key === 'bio' || key === 'location' || key === 'experienceLevel' ? '' : null;
+          }
+          return null;
         }
         
-        // Handle arrays (map each item through processValue)
+        // Special handling for date fields
+        if (dateFields.includes(key)) {
+          // Return null for falsy values rather than letting them reach the DB as invalid
+          if (!value) return null;
+          
+          // Convert Date objects to ISO strings
+          if (value instanceof Date) {
+            return value.toISOString();
+          }
+          
+          // If it's already a valid ISO string, use it directly
+          if (typeof value === 'string' && !isNaN(Date.parse(value))) {
+            return value;
+          }
+          
+          // For any other value that can't be safely handled, return null
+          return null;
+        }
+        
+        // Handle arrays (skip empty ones, process non-empty ones)
         if (Array.isArray(value)) {
-          return value.map(item => processValue(item));
+          if (value.length === 0) return [];
+          
+          return value.map(item => {
+            if (item === null || item === undefined) return null;
+            if (typeof item === 'object' && !(item instanceof Date)) {
+              const processed: Record<string, any> = {};
+              Object.entries(item).forEach(([k, v]) => {
+                const processedValue = processValue(v, k);
+                if (processedValue !== undefined) {
+                  processed[k] = processedValue;
+                }
+              });
+              return processed;
+            }
+            return item;
+          }).filter(item => item !== null && item !== undefined);
         }
         
-        // Handle nested objects (recursive call for each property)
-        if (value !== null && typeof value === 'object' && !(value instanceof Date)) {
+        // Handle nested objects
+        if (typeof value === 'object' && value !== null && !(value instanceof Date)) {
           const processed: Record<string, any> = {};
-          Object.keys(value).forEach(key => {
-            processed[key] = processValue(value[key]);
+          Object.entries(value).forEach(([k, v]) => {
+            const processedValue = processValue(v, k);
+            if (processedValue !== undefined) {
+              processed[k] = processedValue;
+            }
           });
           return processed;
         }
@@ -108,15 +171,39 @@ export default function ProfileWizardComponent() {
       };
       
       // Process all properties of the profile object
-      Object.entries(profile).forEach(([key, value]) => {
-        if (value !== undefined) {
-          cleanedProfile[key] = processValue(value);
-        }
-      });
+      for (const [key, value] of Object.entries(profile)) {
+        cleanedProfile[key] = processValue(value, key);
+      }
       
-      const url = isEditing 
-        ? API_ROUTES.DIRECTOR_PROFILE_UPDATE(directorId as number)
-        : API_ROUTES.DIRECTOR_PROFILE_CREATE;
+      // Remove any timestamps that might cause issues
+      delete cleanedProfile.updatedAt;
+      delete cleanedProfile.createdAt;
+      
+      // If not editing, ensure required fields have defaults
+      if (!isEditing) {
+        if (!cleanedProfile.bio) cleanedProfile.bio = '';
+        if (!cleanedProfile.location) cleanedProfile.location = '';
+        if (!cleanedProfile.experienceLevel) cleanedProfile.experienceLevel = '';
+        if (cleanedProfile.availableForWork === undefined) cleanedProfile.availableForWork = true;
+      }
+      
+      // For debugging
+      console.log('Sending profile data:', JSON.stringify(cleanedProfile, null, 2));
+      
+      // Explicitly build the URL to see exactly what we're calling
+      let url;
+      if (isEditing && directorId) {
+        url = `${API_ROUTES.DIRECTOR_PROFILE_UPDATE(directorId)}`;
+        console.log(`Updating director profile with URL: ${url}`);
+      } else {
+        url = API_ROUTES.DIRECTOR_PROFILE_CREATE;
+        console.log(`Creating new director profile with URL: ${url}`);
+      }
+      
+      // Make sure we're sending the profile ID in the data
+      if (directorId) {
+        cleanedProfile.id = directorId;
+      }
         
       const response = await fetch(url, {
         method: isEditing ? 'PUT' : 'POST',
@@ -127,11 +214,22 @@ export default function ProfileWizardComponent() {
       });
       
       if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.message || 'Failed to save profile');
+        const errorText = await response.text();
+        let errorMessage = 'Failed to save profile';
+        
+        try {
+          const errorJson = JSON.parse(errorText);
+          errorMessage = errorJson.message || errorMessage;
+        } catch (e) {
+          // If the response is not JSON, use the raw text
+          errorMessage = errorText || errorMessage;
+        }
+        
+        throw new Error(errorMessage);
       }
       
-      return await response.json();
+      const responseData = await response.json();
+      return responseData;
     },
     onSuccess: (data) => {
       // Update the cached profile data
