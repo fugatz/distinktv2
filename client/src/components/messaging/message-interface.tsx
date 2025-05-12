@@ -46,7 +46,7 @@ export const MessageInterface: React.FC<MessageInterfaceProps> = ({
         "GET",
         `/api/messages/conversation/${otherUser.id}${projectId ? `?projectId=${projectId}` : ""}`
       );
-      return await res.json() as Message[];
+      return res as Message[];
     },
     enabled: !!user && !!otherUser,
     refetchInterval: 5000, // Refresh every 5 seconds
@@ -84,7 +84,8 @@ export const MessageInterface: React.FC<MessageInterfaceProps> = ({
         projectId: projectId || null,
       });
       
-      return await res.json();
+      // apiRequest already handles JSON parsing internally
+      return res;
     },
     onSuccess: () => {
       setNewMessage("");
@@ -106,7 +107,7 @@ export const MessageInterface: React.FC<MessageInterfaceProps> = ({
   const markAsReadMutation = useMutation({
     mutationFn: async (messageId: number) => {
       const res = await apiRequest("PUT", `/api/messages/${messageId}/read`);
-      return await res.json();
+      return res;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ 
@@ -120,7 +121,7 @@ export const MessageInterface: React.FC<MessageInterfaceProps> = ({
   const flagMessageMutation = useMutation({
     mutationFn: async (messageId: number) => {
       const res = await apiRequest("PUT", `/api/messages/${messageId}/flag`);
-      return await res.json();
+      return res;
     },
     onSuccess: (data) => {
       toast({
