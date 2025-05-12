@@ -591,7 +591,20 @@ export async function generateMatches(req: Request, res: Response) {
     // Filter out any null results
     const validMatches = matchesWithDetails.filter(Boolean);
 
-    res.status(200).json({
+    // Make sure we have a valid response object with json method
+    if (!res || typeof res.json !== 'function') {
+      console.error('Response object is invalid or missing json method');
+      if (res && typeof res.send === 'function') {
+        return res.status(200).send(JSON.stringify({
+          message: "Matches generated successfully",
+          matches: validMatches,
+        }));
+      }
+      return res.status(200).end();
+    }
+    
+    // Return the response normally
+    return res.status(200).json({
       message: "Matches generated successfully",
       matches: validMatches,
     });
