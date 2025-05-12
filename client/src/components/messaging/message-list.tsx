@@ -53,14 +53,10 @@ export const MessageList: React.FC<MessageListProps> = ({
     queryKey: ["/api/messages", projectId],
     queryFn: async () => {
       try {
-        const res = await apiRequest(
+        const data = await apiRequest(
           "GET",
           `/api/messages${projectId ? `?projectId=${projectId}` : ""}`
         );
-        if (!res.ok) {
-          throw new Error("Failed to fetch messages");
-        }
-        const data = await res.json() as Message[];
         return data || [];
       } catch (error) {
         // Don't log this error anymore
@@ -75,8 +71,8 @@ export const MessageList: React.FC<MessageListProps> = ({
   const { data: users = [] } = useQuery({
     queryKey: ["/api/auth/users"],
     queryFn: async () => {
-      const res = await apiRequest("GET", "/api/auth/users");
-      return await res.json() as UserOption[];
+      const data = await apiRequest("GET", "/api/auth/users");
+      return data as UserOption[];
     },
     enabled: !!user,
   });

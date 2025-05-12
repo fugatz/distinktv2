@@ -47,7 +47,7 @@ export const MessageButton: React.FC<MessageButtonProps> = ({
         content,
         projectId: projectId || null,
       });
-      return await res.json();
+      return res;
     },
     onSuccess: () => {
       setMessage("");
