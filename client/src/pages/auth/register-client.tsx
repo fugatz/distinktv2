@@ -243,7 +243,7 @@ export default function ClientRegistration() {
                       <div className="space-y-1 leading-none">
                         <FormLabel>Accept Terms of Service</FormLabel>
                         <p className="text-sm text-gray-500">
-                          I agree to Distinkt.co's <Link href="#" className="text-primary hover:underline">Terms of Service</Link> and <Link href="#" className="text-primary hover:underline">Privacy Policy</Link>
+                          I agree to Distinkt.co's <a href="/terms" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">Terms of Service</a> and <a href="/privacy-policy" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">Privacy Policy</a>
                         </p>
                       </div>
                     </FormItem>
