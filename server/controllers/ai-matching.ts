@@ -15,7 +15,7 @@ import {
   getDetailedAIMatchAnalysis
 } from "../services/ai-matching";
 import { DirectorMatchResult } from "../services/openai";
-import { directorProfiles, shortlists, projects, projectMetrics } from "@shared/schema";
+import { directorProfiles, shortlists, projects, projectMetrics, clientProfiles, users } from "@shared/schema";
 
 /**
  * Calculate match score between a project and director
