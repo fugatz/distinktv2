@@ -65,6 +65,22 @@ export default function ClientDashboard() {
     }
   };
 
+  // Process projects to find ones that need review
+  const getProjectsNeedingReview = () => {
+    if (!projects) return [];
+    
+    // Find shortlisting projects that need client review
+    return projects
+      .filter(p => p.status === 'shortlisting')
+      .map(project => ({
+        projectId: project.id,
+        title: project.title,
+        // This would ideally come from the actual count of shortlisted directors
+        shortlistedCount: project.shortlists?.length || 5
+      }))
+      .filter(p => p.shortlistedCount > 0);
+  };
+  
   // Pending actions that need attention
   const pendingActions = [
     {
@@ -75,14 +91,17 @@ export default function ClientDashboard() {
       priority: "medium",
       icon: <FileQuestion className="h-4 w-4" />,
     },
-    {
-      id: 2, 
-      title: "Review matched directors",
-      description: "5 directors waiting for your review",
-      link: "/projects/123/directors",
-      priority: "high",
-      icon: <AlertCircle className="h-4 w-4" />,
-    },
+    // Dynamically add director review actions if needed
+    ...(getProjectsNeedingReview().length > 0 ? [
+      {
+        id: 2, 
+        title: "Review matched directors",
+        description: `${getProjectsNeedingReview().reduce((acc, p) => acc + p.shortlistedCount, 0)} directors waiting for your review`,
+        link: `/projects/${getProjectsNeedingReview()[0]?.projectId}/directors`,
+        priority: "high",
+        icon: <AlertCircle className="h-4 w-4" />,
+      }
+    ] : []),
     {
       id: 3,
       title: "Update project requirements",

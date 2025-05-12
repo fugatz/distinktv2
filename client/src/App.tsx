@@ -34,6 +34,7 @@ import { AuthProvider } from "./lib/auth";
 import ProjectsPage from "@/pages/projects";
 import ProjectDetailsPage from "@/pages/project-details";
 import CreateProjectPage from "@/pages/create-project";
+import ProjectDirectorsPage from "@/pages/projects/[id]/directors";
 import ClientProfileCreate from "@/pages/client-profile-create";
 import CompaniesPage from "@/pages/companies";
 
@@ -187,6 +188,7 @@ function Router() {
       <ProtectedRoute path="/projects" component={ProjectsPage} requiresClientProfile={true} />
       <ProtectedRoute path="/projects/new" component={CreateProjectPage} requiresClientProfile={true} />
       <ProtectedRoute path="/projects/:id/edit" component={CreateProjectPage} requiresClientProfile={true} />
+      <ProtectedRoute path="/projects/:id/directors" component={ProjectDirectorsPage} requiresClientProfile={true} />
       <ProtectedRoute path="/projects/:id" component={ProjectDetailsPage} requiresClientProfile={true} />
       
       {/* Companies management */}
