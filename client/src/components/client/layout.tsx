@@ -1,5 +1,6 @@
 import React from "react";
 import SidebarLayout, { NavGroup } from "@/components/layout/sidebar-layout";
+import { ROUTES } from "@/lib/constants";
 import {
   BarChart3,
   FileText,
@@ -34,7 +35,7 @@ export default function ClientLayout({ children, title }: ClientLayoutProps) {
         },
         {
           title: "My Profile",
-          href: "/client-profile",
+          href: ROUTES.CLIENT_PROFILE,
           icon: <UserCircle className="h-5 w-5" />,
         },
       ]

@@ -11,6 +11,7 @@ import Register from "@/pages/auth/register";
 import DirectorRegistration from "@/pages/auth/register-director";
 import ClientRegistration from "@/pages/auth/register-client";
 import ClientDashboard from "@/pages/client/dashboard";
+import ClientProfile from "@/pages/client/profile";
 import DirectorDiscovery from "@/pages/director/discovery";
 import DirectorProfile from "@/pages/director/profile";
 import DirectorAvailability from "@/pages/director/availability";
@@ -186,7 +187,8 @@ function Router() {
       <ProtectedRoute path={ROUTES.TEAM_DASHBOARD} component={TeamDashboard} />
       
       {/* Client profile */}
-      <ProtectedRoute path="/client-profile/create" component={ClientProfileCreate} />
+      <ProtectedRoute path={ROUTES.CLIENT_PROFILE_CREATE} component={ClientProfileCreate} />
+      <ProtectedRoute path={ROUTES.CLIENT_PROFILE} component={ClientProfile} />
       
       {/* Projects management - require client profile */}
       <ProtectedRoute path="/projects" component={ProjectsPage} requiresClientProfile={true} />
