@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "@/lib/auth";
 import { useQuery } from "@tanstack/react-query";
-import { Loader2, FileText, Calendar, DollarSign, Clock, Building, CheckCircle, XCircle, Edit } from "lucide-react";
+import { Loader2, FileText, Calendar, DollarSign, Clock, Building, CheckCircle, XCircle, Edit, FileSignature } from "lucide-react";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -11,6 +11,8 @@ import { useToast } from "@/hooks/use-toast";
 import { useLocation } from "wouter";
 import DirectorLayout from "@/components/director/layout";
 import TreatmentSubmissionForm from "@/components/director/treatment-submission-form";
+import { apiRequest } from "@/lib/queryClient";
+import { API_ROUTES } from "@/lib/constants";
 
 // Define project status color mapping
 const statusColors: Record<string, string> = {
@@ -38,23 +40,60 @@ export default function DirectorDashboard() {
   const { toast } = useToast();
   const [_, setLocation] = useLocation();
   
+  // Define project interface
+  interface Project {
+    project: {
+      id: number;
+      title: string;
+      description: string;
+      budgetMin: number;
+      budgetMax: number | null;
+      deadline: string;
+      status: string;
+      projectType: string[];
+    };
+    shortlist: {
+      id: number;
+      projectId: number;
+      directorId: number;
+      selected: boolean | null;
+      commitmentConfirmed: boolean;
+    };
+    client: {
+      id: number;
+      name: string;
+      companyName: string;
+    };
+    treatments: any[]; // We'll leave this as any[] for now
+  }
+
   // Fetch director projects from the API
   const { 
     data: projects,
     isLoading: projectsLoading,
     error: projectsError,
     refetch: refetchProjects
-  } = useQuery({
+  } = useQuery<Project[]>({
     queryKey: ["/api/director/projects"],
     enabled: !!user && user.role === "director",
   });
   
+  // Define questionnaire data interface
+  interface QuestionnaireData {
+    questionnaire: {
+      id: number;
+      directorId: number;
+      completedAt: string | null;
+      completionPercentage: number | null;
+    };
+  }
+
   // Fetch director questionnaire completion status
   const { 
     data: questionnaireData,
     isLoading: questionnaireLoading,
     refetch: refetchQuestionnaire
-  } = useQuery({
+  } = useQuery<QuestionnaireData>({
     queryKey: [`/api/directors/${user?.id}/questionnaire`],
     enabled: !!user && user.role === "director",
   });
@@ -129,6 +168,9 @@ export default function DirectorDashboard() {
           {/* Top-level button removed to avoid duplication */}
         </div>
         
+        {/* Director Agreement Card */}
+        <DirectorAgreementCard user={user} />
+
         {(!questionnaireData?.questionnaire?.completedAt && (!questionnaireData?.questionnaire?.completionPercentage || questionnaireData?.questionnaire?.completionPercentage < 100)) && (
           <Card className="bg-muted/50 border-dashed">
             <CardContent className="pt-6">
