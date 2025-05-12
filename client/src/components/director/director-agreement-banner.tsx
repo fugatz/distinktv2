@@ -21,8 +21,8 @@ export function DirectorAgreementBanner({ directorId }: DirectorAgreementBannerP
     queryFn: async () => {
       try {
         console.log("Fetching agreement status for director ID:", directorId);
-        const res = await apiRequest("GET", API_ROUTES.DIRECTOR_AGREEMENT_STATUS(directorId));
-        const data = await res.json();
+        // apiRequest already returns the parsed JSON response, so we don't need to call .json() again
+        const data = await apiRequest("GET", API_ROUTES.DIRECTOR_AGREEMENT_STATUS(directorId));
         console.log("Agreement status response:", data);
         return data;
       } catch (err) {

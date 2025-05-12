@@ -42,8 +42,8 @@ export function DirectorAgreementDialog({
     queryKey: ['/api/auth/me'],
     queryFn: async () => {
       try {
-        const res = await apiRequest("GET", "/api/auth/me");
-        return await res.json();
+        // apiRequest already returns the parsed JSON response, so we don't need to call .json() again
+        return await apiRequest("GET", "/api/auth/me");
       } catch (error) {
         console.error("Error fetching current user:", error);
         return null;

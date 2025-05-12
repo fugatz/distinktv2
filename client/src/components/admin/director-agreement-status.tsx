@@ -27,8 +27,8 @@ export function DirectorAgreementStatus() {
   const { data: directors, isLoading, refetch } = useQuery({
     queryKey: ['/api/admin/directors/agreement-status'],
     queryFn: async () => {
-      const res = await apiRequest("GET", "/api/admin/directors/agreement-status");
-      return await res.json() as DirectorWithAgreementStatus[];
+      // apiRequest already returns the parsed JSON response, so we don't need to call .json() again
+      return await apiRequest("GET", "/api/admin/directors/agreement-status") as DirectorWithAgreementStatus[];
     },
   });
 
