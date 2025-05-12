@@ -51,8 +51,8 @@ const MessagesPage = () => {
   const { data: conversations, isLoading } = useQuery({
     queryKey: ["/api/admin/conversations"],
     queryFn: async () => {
-      const res = await apiRequest("GET", "/api/admin/conversations");
-      return await res.json() as Conversation[];
+      const data = await apiRequest("GET", "/api/admin/conversations");
+      return data as Conversation[];
     },
     enabled: !!user && user.role === "admin",
   });

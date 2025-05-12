@@ -63,14 +63,14 @@ const MessagesPage = () => {
         throw new Error("Recipient and message are required");
       }
       
-      const res = await apiRequest("POST", "/api/messages", {
+      const data = await apiRequest("POST", "/api/messages", {
         fromUserId: user?.id,
         toUserId: parseInt(recipientId),
         content: newMessage.trim(),
         projectId: null,
       });
       
-      return await res.json();
+      return data;
     },
     onSuccess: () => {
       setNewMessage("");
