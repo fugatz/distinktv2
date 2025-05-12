@@ -37,11 +37,28 @@ export async function getProjectMatchingData(projectId: number): Promise<Project
     }
 
     // Get client data
-    const [client] = await db
+    // First get the project to find the client profile ID
+    const [projectData] = await db
+      .select()
+      .from(projects)
+      .where(eq(projects.id, projectId));
+      
+    if (!projectData) {
+      return null;
+    }
+    
+    // Then get the client profile and associated user
+    const [clientProfile] = await db
+      .select()
+      .from(clientProfiles)
+      .where(eq(clientProfiles.id, projectData.clientId));
+      
+    // Finally get the user data related to this client profile
+    const [client] = clientProfile ? await db
       .select()
       .from(users)
-      .innerJoin(projects, eq(projects.clientId, users.id))
-      .where(eq(projects.id, projectId));
+      .where(eq(users.id, clientProfile.userId))
+      : [];
 
     // Get project tags
     const projectTagsData = await db
