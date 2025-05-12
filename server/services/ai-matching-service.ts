@@ -3,6 +3,7 @@ import { eq, inArray, and, sql } from "drizzle-orm";
 import { 
   users, 
   directorProfiles, 
+  clientProfiles,
   projects, 
   tags, 
   directorTags, 
@@ -111,7 +112,7 @@ export async function getProjectMatchingData(projectId: number): Promise<Project
       requiredExperience: 'Any', // Default value if not specified
       visualStyle,
       requiredSkills,
-      preferredApproach: project.projectType || 'Not specified',
+      preferredApproach: project.projectType && project.projectType.length > 0 ? project.projectType.join(', ') : 'Not specified',
       clientPreferences: project.brief || '',
       additionalDetails: ''
     };
