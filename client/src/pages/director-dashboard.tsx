@@ -13,6 +13,7 @@ import DirectorLayout from "@/components/director/layout";
 import TreatmentSubmissionForm from "@/components/director/treatment-submission-form";
 import { apiRequest } from "@/lib/queryClient";
 import { API_ROUTES } from "@/lib/constants";
+import { DirectorAgreementCard } from "@/components/director/director-agreement-card";
 
 // Define project status color mapping
 const statusColors: Record<string, string> = {
@@ -123,7 +124,7 @@ export default function DirectorDashboard() {
     });
   };
   
-  const getShortlistById = (shortlistId: number) => {
+  const getShortlistById = (shortlistId: number): Project | null => {
     if (!projects) return null;
     
     for (const project of projects) {
@@ -384,8 +385,8 @@ export default function DirectorDashboard() {
               {getShortlistById(selectedProject) && (
                 <TreatmentSubmissionForm
                   shortlistId={selectedProject}
-                  project={getShortlistById(selectedProject)!.project}
-                  shortlist={getShortlistById(selectedProject)!.shortlist}
+                  project={getShortlistById(selectedProject)!.project as any}
+                  shortlist={getShortlistById(selectedProject)!.shortlist as any}
                   onSuccess={handleTreatmentSubmit}
                 />
               )}
