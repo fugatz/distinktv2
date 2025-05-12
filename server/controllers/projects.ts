@@ -628,6 +628,61 @@ export async function addToShortlist(req: Request, res: Response) {
 }
 
 // Remove a director from the shortlist
+export async function updateShortlistItem(req: Request, res: Response) {
+  try {
+    const { id: projectId, directorId } = req.params;
+    const pId = parseInt(projectId);
+    const dId = parseInt(directorId);
+    const { selected, status, commitmentConfirmed } = req.body;
+
+    // Validate the request
+    if (isNaN(pId) || isNaN(dId)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid project ID or director ID",
+      });
+    }
+
+    // Make sure the project exists
+    const project = await storage.getProject(pId);
+    if (!project) {
+      return res.status(404).json({
+        success: false,
+        message: "Project not found",
+      });
+    }
+
+    // Make sure the director is in the shortlist
+    const shortlistItem = await storage.getShortlistItem(pId, dId);
+    if (!shortlistItem) {
+      return res.status(404).json({
+        success: false,
+        message: "Director not in shortlist",
+      });
+    }
+
+    // Update the shortlist item with the provided fields
+    const updatedItem = await storage.updateShortlistSelection(
+      pId, 
+      dId, 
+      selected !== undefined ? selected : shortlistItem.selected
+    );
+
+    // Return the updated shortlist item
+    return res.status(200).json({
+      success: true,
+      shortlistItem: updatedItem,
+    });
+  } catch (error) {
+    console.error("Error updating shortlist item:", error);
+    return res.status(500).json({
+      success: false,
+      message: "An error occurred updating the shortlist item",
+      error: error instanceof Error ? error.message : "Unknown error",
+    });
+  }
+}
+
 export async function removeFromShortlist(req: Request, res: Response) {
   try {
     const userId = req.user?.id;

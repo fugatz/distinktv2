@@ -176,6 +176,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/projects/:id/shortlist", authController.requireAuth, projectsController.getShortlist);
   app.post("/api/projects/:id/shortlist", authController.requireAuth, projectsController.addToShortlist);
   app.post("/api/projects/:id/shortlist/:directorId", authController.requireAuth, projectsController.addToShortlist);
+  app.patch("/api/projects/:id/shortlist/:directorId", authController.requireAuth, projectsController.updateShortlistItem);
   app.delete("/api/projects/:id/shortlist/:directorId", authController.requireAuth, projectsController.removeFromShortlist);
   app.put("/api/projects/:id/shortlist/:directorId/select", authController.requireAuth, projectsController.selectDirector);
   
