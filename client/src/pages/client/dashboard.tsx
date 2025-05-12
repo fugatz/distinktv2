@@ -87,7 +87,7 @@ export default function ClientDashboard() {
       id: 1,
       title: "Complete your company profile",
       description: "Add your company details to improve director matches",
-      link: ROUTES.CLIENT_PROFILE,
+      link: ROUTES.CLIENT_PROFILE_CREATE, // Fixed link to the correct route
       priority: "medium",
       icon: <FileQuestion className="h-4 w-4" />,
     },
