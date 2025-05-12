@@ -37,29 +37,24 @@ export async function getProjectMatchingData(projectId: number): Promise<Project
       return null;
     }
 
-    // Get client data
-    // First get the project to find the client profile ID
-    const [projectData] = await db
-      .select()
+    // Get client data through SQL joins - avoids undefined references
+    const clientDetails = await db
+      .select({
+        userId: users.id,
+        userName: users.name,
+        userEmail: users.email,
+        clientProfileId: clientProfiles.id,
+        companyName: clientProfiles.companyName,
+        industry: clientProfiles.industry
+      })
       .from(projects)
-      .where(eq(projects.id, projectId));
-      
-    if (!projectData) {
-      return null;
-    }
+      .innerJoin(clientProfiles, eq(projects.clientId, clientProfiles.id))
+      .innerJoin(users, eq(clientProfiles.userId, users.id))
+      .where(eq(projects.id, projectId))
+      .limit(1);
     
-    // Then get the client profile and associated user
-    const [clientProfile] = await db
-      .select()
-      .from(clientProfiles)
-      .where(eq(clientProfiles.id, projectData.clientId));
-      
-    // Finally get the user data related to this client profile
-    const [client] = clientProfile ? await db
-      .select()
-      .from(users)
-      .where(eq(users.id, clientProfile.userId))
-      : [];
+    // Use the first result or create empty data
+    const client = clientDetails && clientDetails.length > 0 ? clientDetails[0] : null;
 
     // Get project tags
     const projectTagsData = await db
