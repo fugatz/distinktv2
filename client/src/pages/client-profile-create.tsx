@@ -85,12 +85,12 @@ const ClientProfileCreate: React.FC = () => {
   useEffect(() => {
     if (clientProfile) {
       // Profile exists, redirect to projects
-      console.log('Client profile already exists, redirecting to projects');
+      console.log('Client profile already exists, redirecting to profile page');
       toast({
         title: 'Profile Already Exists',
-        description: 'You already have a client profile. Redirecting to projects page.',
+        description: 'You already have a client profile. Redirecting to profile page.',
       });
-      setLocation('/projects');
+      setLocation(ROUTES.CLIENT_PROFILE);
     } else {
       // Profile doesn't exist or we're still loading
       setIsLoading(false);
