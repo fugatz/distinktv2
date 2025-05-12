@@ -105,8 +105,8 @@ export default function MatchingProjectsPage() {
   // Mutation for generating matches
   const generateMatchesMutation = useMutation({
     mutationFn: async ({ projectId, algorithm = "ai" }: { projectId: number, algorithm?: "ai" | "tags" }) => {
-      const res = await apiRequest("POST", `/api/projects/${projectId}/generate-matches`, { algorithm });
-      return await res.json();
+      // apiRequest already returns the parsed JSON response, so we don't need to call .json() again
+      return await apiRequest("POST", `/api/projects/${projectId}/generate-matches`, { algorithm });
     },
     onSuccess: (data, variables) => {
       const algorithmName = variables.algorithm === "tags" ? "Tag-based" : "AI";

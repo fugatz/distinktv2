@@ -44,8 +44,8 @@ export default function ProjectMatchAddAllPage() {
   // Generate matches mutation to create matches directly from this page
   const generateMatchesMutation = useMutation({
     mutationFn: async () => {
-      const response = await apiRequest("POST", `/api/projects/${projectId}/generate-matches`, {});
-      return response.json();
+      // apiRequest already returns the parsed JSON, so we don't need to call .json()
+      return await apiRequest("POST", `/api/projects/${projectId}/generate-matches`, {});
     },
     onSuccess: () => {
       toast({
