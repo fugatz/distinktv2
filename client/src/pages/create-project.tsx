@@ -487,17 +487,14 @@ const CreateProjectPage: React.FC = () => {
       console.log('Submitting data:', projectData);
       
       try {
-        let data;
+        let responseData;
         if (isEditMode) {
           // Update existing project
-          data = await apiRequest('PUT', API_ROUTES.PROJECT(projectId || ''), projectData);
+          responseData = await apiRequest('PUT', API_ROUTES.PROJECT(projectId || ''), projectData);
         } else {
           // Create new project
-          data = await apiRequest('POST', API_ROUTES.PROJECTS, projectData);
+          responseData = await apiRequest('POST', API_ROUTES.PROJECTS, projectData);
         }
-        
-        // apiRequest already parses the response JSON, no need to call .json() again
-        const responseData = data;
         
         // Handle saving tags after project is created/updated
         if (projectTags.length > 0) {
