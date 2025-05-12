@@ -1,0 +1,401 @@
+# DISTINKT.CO PLATFORM TERMS AND CONDITIONS
+**Last Updated: May 12, 2025**
+
+Welcome to Distinkt.co ("we," "us," "our," "Distinkt.co"), an AI-powered platform that connects commercial directors ("Directors") with clients ("Clients") such as agencies, brands, and production companies. These Terms of Service ("Terms") govern your access to and use of Distinkt.co's website, applications, and services (collectively, the "Platform").
+
+**PLEASE READ THESE TERMS CAREFULLY BEFORE USING THE PLATFORM. BY ACCESSING OR USING THE PLATFORM, YOU ACKNOWLEDGE THAT YOU HAVE READ, UNDERSTOOD, AND AGREE TO BE BOUND BY THESE TERMS. IF YOU DO NOT AGREE TO THESE TERMS, YOU MAY NOT ACCESS OR USE THE PLATFORM.**
+
+## 1. ACCOUNT REGISTRATION AND ELIGIBILITY
+
+### 1.1 Account Creation
+To access certain features of the Platform, you must register for an account. You agree to provide accurate, current, and complete information during the registration process and to update such information to keep it accurate, current, and complete.
+
+### 1.2 Eligibility
+You must be at least 18 years old and able to form legally binding contracts to use the Platform. By using the Platform, you represent and warrant that you meet these requirements.
+
+### 1.3 Account Security
+You are responsible for maintaining the confidentiality of your account credentials and for all activities that occur under your account. You agree to notify us immediately of any unauthorized use of your account.
+
+## 2. PLATFORM SERVICES
+
+### 2.1 Director Services
+If you register as a Director, you may:
+- Create and maintain a professional profile
+- Upload and showcase your portfolio and credentials
+- Apply tags to describe your work and expertise
+- Receive invitations to pitch for Client projects
+- Submit treatments and proposals for Client consideration
+- Communicate with Clients through the Platform
+
+Directors must sign a separate Director Agreement that will govern their specific relationship with Distinkt.co and outline additional terms regarding project participation, compensation, and representation.
+
+### 2.2 Client Services
+If you register as a Client, you may:
+- Create and submit project briefs
+- Review Director profiles and portfolios
+- Receive AI-matched and curated Director recommendations
+- Create shortlists of potential Directors
+- Review Director treatments and proposals
+- Select Directors for your projects
+- Communicate with Directors through the Platform
+
+Clients must sign a separate Client Agreement that will govern their specific relationship with Distinkt.co and outline additional terms regarding project postings, director selection, and payment obligations.
+
+### 2.3 Separate Agreements Required
+You acknowledge and understand that these Terms of Service constitute the general terms for Platform access and usage. However, to actively participate in the Platform's core services (posting projects as a Client or being considered for projects as a Director), you must review and sign the separate agreements applicable to your user type. These separate agreements contain specific provisions related to:
+- Project engagement terms
+- Payment and commission structures
+- Intellectual property rights for produced content
+- Confidentiality requirements for specific projects
+- Service level expectations
+- Dispute resolution for project-specific issues
+
+### 2.4 Platform Role and Disclaimer
+You acknowledge and agree that Distinkt.co acts solely as an intermediary between Directors and Clients. We do not guarantee the quality, safety, or legality of any Director's work or any Client's project. Distinkt.co is not a party to any agreement between Directors and Clients, nor are we an agent, representative, or employer of either party.
+
+## 3. DATA USAGE AND AI PROCESSING
+
+### 3.1 Data Collection and Processing
+By using the Platform, you acknowledge and agree that:
+- We collect and process personal and professional information you provide, including but not limited to your identity, contact information, portfolio materials, project briefs, and communications
+- Information you share on the Platform may be processed by artificial intelligence systems specifically for the purpose of matching Directors with Client projects and improving our employment facilitation services
+- The data you provide will be used for AI training purposes exclusively to enhance our matching algorithms and Platform functionality related to job placement
+- Your information may be analyzed to generate insights about Director-Client compatibility and project matching optimization
+
+### 3.2 Limited AI Training Purposes
+You expressly grant Distinkt.co permission to:
+- Use your content for training AI systems specifically related to employment facilitation
+- Analyze your usage patterns to improve job-matching functionality
+- Develop and enhance the accuracy of our Director-Client matching algorithms
+- Generate anonymized data sets for improving employment-related recommendations
+
+## 4. CONTENT RIGHTS ASSIGNMENT FOR EMPLOYMENT FACILITATION
+
+### 4.1 Limited Purpose Assignment by Directors
+
+#### 4.1.1 Scope of Assignment
+In consideration for access to job opportunities and employment facilitation services, each Director hereby assigns to Distinkt.co limited rights to their submitted content **exclusively for the following purposes**:
+
+**A. Employment Facilitation:**
+- Displaying Director profiles to potential Clients
+- Matching Directors with suitable projects and opportunities
+- Facilitating communication between Directors and Clients
+- Showcasing Director work to prospective employers
+- Creating curated recommendations for specific projects
+
+**B. AI Training and System Improvement:**
+- Training machine learning algorithms for improved director-client matching
+- Developing automated recommendation systems
+- Creating style recognition and categorization models
+- Analyzing content patterns to enhance matching accuracy
+- Building predictive analytics for project compatibility
+
+#### 4.1.2 Content Covered by Assignment
+The assignment specifically covers:
+- **Portfolio Materials**: Videos, images, reels, and work samples submitted for job-matching purposes
+- **Professional Information**: Skills, experience, and specializations relevant to employment
+- **Profile Content**: Professional bio and career-related information
+- **Project Proposals**: Treatments and pitches submitted for specific opportunities
+- **Communication Data**: Messages between Directors and Clients for matching optimization
+
+#### 4.1.3 Assigned Rights for Permitted Purposes
+Within the limited scope above, Director assigns:
+- Rights to display content to Clients seeking Directors
+- Rights to process content through AI matching systems
+- Rights to analyze content patterns for improved recommendations
+- Rights to share relevant portfolio pieces with prospective Clients
+- Rights to use content for training AI systems that facilitate employment
+
+#### 4.1.4 Explicit Exclusions
+This assignment does **NOT** include rights for:
+- General marketing or advertising unrelated to job-matching
+- Commercial licensing of content to third parties
+- Use in contexts unrelated to Director employment
+- Selling or sublicensing content for non-employment purposes
+- Public display beyond what's necessary for job-matching
+
+### 4.2 Purpose-Limited AI Training
+
+#### 4.2.1 Specific AI Training Uses
+Content may be used to train AI systems specifically for:
+- Director-Client compatibility assessment
+- Automated project matching algorithms
+- Style and genre recognition for better job fits
+- Workload and availability prediction
+- Success rate optimization for Director-Client pairings
+
+#### 4.2.2 AI Training Limitations
+AI training is limited to:
+- Employment-related pattern recognition
+- Job-matching algorithm improvement
+- Director portfolio optimization suggestions
+- Client preference learning for better matches
+- **NOT for general AI development unrelated to employment**
+
+### 4.3 Client Project Brief Assignment
+
+#### 4.3.1 Limited Rights for Matching
+Clients assign limited rights to project briefs exclusively for:
+- Matching appropriate Directors to projects
+- Training AI to understand project requirements
+- Improving automatic Director recommendations
+- Analyzing project patterns for better future matches
+
+#### 4.3.2 Client Brief Protection
+Client content cannot be:
+- Shared beyond matched Directors
+- Used for competitor analysis
+- Employed for general marketing
+- Developed into separate commercial products
+
+### 4.4 Value Exchange and Consideration
+
+#### 4.4.1 Specific Benefits Provided
+In exchange for these limited rights, Distinkt.co provides:
+- Access to exclusive commercial directing opportunities
+- AI-powered job matching tailored to Director skills
+- Direct connection with potential Clients
+- Professional profile hosting for employment purposes
+- Enhanced visibility to relevant industry contacts
+
+### 4.5 Use Limitations and Safeguards
+
+#### 4.5.1 Purpose Binding
+Distinkt.co is legally bound to use assigned content only for:
+- Employment facilitation between Directors and Clients
+- AI improvement specifically related to job-matching
+- Communication and interaction facilitation for work opportunities
+
+#### 4.5.2 Prohibition on Other Uses
+Distinkt.co explicitly cannot use assigned content for:
+- Creating competing commercial products
+- General marketing unrelated to job-matching
+- Training AI for non-employment purposes
+- Licensing to third parties for their commercial use
+- Any purpose not directly related to facilitating Director employment
+
+### 4.6 Employment-Focused Representations
+
+#### 4.6.1 Director Warranties
+Director warrants that submitted content:
+- Accurately represents their professional capabilities
+- Is owned by them or properly licensed for job-seeking use
+- Does not misrepresent their skills or experience
+- Is appropriate for professional employment contexts
+
+#### 4.6.2 Client Warranties
+Client warrants that project briefs:
+- Accurately describe legitimate employment opportunities
+- Do not contain confidential information beyond what's necessary for Director selection
+- Represent actual available projects or positions
+
+### 4.7 International Compliance for Employment Data
+
+#### 4.7.1 GDPR Compliance
+Under GDPR, this limited assignment operates under:
+- Legal basis: Legitimate interest for employment facilitation
+- Purpose limitation: Use only for job-matching and related AI training
+- Data minimization: Only employment-relevant content is processed
+- Right to rectification for employment-related information
+
+#### 4.7.2 Employment Law Compliance
+This agreement respects:
+- Local employment law restrictions on worker classification
+- Jurisdictional requirements for job placement services
+- Anti-discrimination laws in Director-Client matching
+- Privacy requirements for employment-related data
+
+### 4.8 Termination and Employment Data
+
+#### 4.8.1 Active Account Termination
+Upon termination:
+- Display of content for new job matching ceases
+- AI models retain learned patterns for employment matching only
+- Previous employment connections remain documented
+- Content related to ongoing projects may be retained
+
+#### 4.8.2 Completed Employment Records
+Records of successful job placements:
+- May be retained for legal and business purposes
+- Can continue to inform AI matching for other users
+- Will be anonymized when possible
+- Cannot be used for non-employment purposes
+
+### 4.9 Platform Changes and Employment Focus
+
+#### 4.9.1 Future Development
+New features and technologies must:
+- Remain focused on employment facilitation
+- Not expand rights beyond job-matching and related AI training
+- Provide clear benefit to Directors' employment prospects
+- Maintain purpose limitation principles
+
+#### 4.9.2 Assignment Scope Changes
+Any expansion of assigned rights requires:
+- Explicit user consent for new purposes
+- Clear explanation of employment-related benefits
+- Option to decline expanded assignment while maintaining core employment services
+- Separate agreement for any non-employment uses
+
+## 5. ACCOUNT TERMINATION AND DATA RETENTION
+
+### 5.1 Voluntary Termination
+You may request to terminate your account at any time by submitting a request through our contact form. Upon receiving your termination request:
+- If you have not completed any projects through the Platform, we will deactivate your account and cease marketing your services
+- If you have completed one or more projects through the Platform, we will mark your account as inactive and cease marketing your services, but we will retain your records for legal, financial, and business purposes
+
+### 5.2 Data Retention After Termination
+You acknowledge and agree that:
+- We cannot delete records of completed projects due to legal, tax, and business requirements
+- Information about your completed projects will be retained in our systems even after account termination
+- We may continue to use anonymized data derived from your account for AI training purposes specifically related to employment facilitation
+- Copies of your content that have been shared with other users may remain accessible to those users
+
+### 5.3 Involuntary Termination
+We reserve the right to suspend or terminate your account at any time for any reason, including but not limited to:
+- Violation of these Terms
+- Engaging in fraudulent or illegal activities
+- Providing false or misleading information
+- Failing to maintain professional standards
+- Receiving consistent negative feedback
+
+## 6. FEES AND PAYMENT
+
+### 6.1 Commission Structure
+Distinkt.co charges a commission on projects facilitated through the Platform. The specific commission rates will be disclosed before you enter into any project agreement.
+
+### 6.2 Payment Processing
+We use third-party payment processors to facilitate payments between Directors and Clients. You agree to comply with the terms and conditions of these payment processors.
+
+### 6.3 Taxes
+You are responsible for paying all taxes associated with your use of the Platform. Directors are considered independent contractors, and Distinkt.co does not withhold taxes on their behalf.
+
+## 7. CONFIDENTIALITY
+
+### 7.1 Confidential Information
+You may receive confidential information from other users, including project briefs, creative concepts, business strategies, and personal information. You agree to:
+- Maintain the confidentiality of such information
+- Use confidential information only for purposes related to the Platform
+- Not disclose confidential information to third parties without express permission
+- Implement reasonable measures to protect confidential information
+
+### 7.2 Distinkt.co Confidentiality
+We will protect the confidentiality of your information in accordance with our Privacy Policy. However, you acknowledge that we may share your information with:
+- Clients seeking Directors with your qualifications
+- Directors who match a Client's project requirements
+- Our staff for curation and matching purposes
+- Our AI systems for processing and training purposes specifically related to employment facilitation
+
+## 8. PROHIBITED ACTIVITIES
+
+You agree not to:
+- Violate any applicable laws or regulations
+- Infringe on the intellectual property rights of others
+- Harass, abuse, or harm other users
+- Impersonate any person or entity
+- Upload viruses or malicious code
+- Attempt to gain unauthorized access to the Platform
+- Use the Platform for any illegal or unauthorized purpose
+- Interfere with the proper functioning of the Platform
+- Engage in false advertising or misrepresentation of your services or qualifications
+
+## 9. DISCLAIMERS AND LIMITATIONS OF LIABILITY
+
+### 9.1 Disclaimer of Warranties
+The Platform is provided "as is" and "as available" without warranties of any kind, either express or implied, including but not limited to implied warranties of merchantability, fitness for a particular purpose, and non-infringement.
+
+### 9.2 Limitation of Liability
+To the maximum extent permitted by law, Distinkt.co shall not be liable for any indirect, incidental, special, consequential, or punitive damages, or any loss of profits or revenues, whether incurred directly or indirectly, or any loss of data, use, goodwill, or other intangible losses, resulting from:
+- Your access to or use of or inability to access or use the Platform
+- Any conduct or content of any third party on the Platform
+- Any content obtained from the Platform
+- Unauthorized access, use, or alteration of your transmissions or content
+
+### 9.3 Director-Client Disputes
+Distinkt.co is not responsible for disputes between Directors and Clients. You release Distinkt.co from any claims, demands, and damages arising out of disputes with other users.
+
+## 10. INDEMNIFICATION
+
+You agree to indemnify, defend, and hold harmless Distinkt.co and its officers, directors, employees, agents, and affiliates from and against any claims, liabilities, damages, losses, and expenses, including, without limitation, reasonable legal and accounting fees, arising out of or in any way connected with:
+- Your access to or use of the Platform
+- Your violation of these Terms
+- Your violation of any third-party right
+- Your conduct in connection with the Platform
+- Any content you submit or make available through the Platform
+
+## 11. MODIFICATIONS TO TERMS
+
+We may modify these Terms at any time by posting the revised Terms on the Platform. Your continued use of the Platform after the posting of revised Terms constitutes your acceptance of such changes.
+
+## 12. GOVERNING LAW AND DISPUTE RESOLUTION
+
+### 12.1 Governing Law
+These Terms shall be governed by and construed in accordance with the laws of the State of California, without regard to its conflict of law provisions.
+
+### 12.2 Dispute Resolution
+Any dispute arising from or relating to these Terms or the Platform shall be resolved through binding arbitration in accordance with the rules of the American Arbitration Association in Los Angeles, CA, USA. The arbitration shall be conducted in English, and judgment on the award rendered by the arbitrator(s) may be entered in any court having jurisdiction thereof.
+
+### 12.3 Exceptions
+Notwithstanding the above, either party may seek equitable relief (including injunctive relief) in any court of competent jurisdiction for matters relating to intellectual property rights or confidentiality obligations.
+
+### 12.4 Class Action Waiver
+You agree that any arbitration shall be limited to the Dispute between us and you individually. To the full extent permitted by law, (a) no arbitration shall be joined with any other proceeding; (b) there is no right or authority for any Dispute to be arbitrated on a class-action basis or to utilize class action procedures; and (c) there is no right or authority for any Dispute to be brought in a purported representative capacity on behalf of the general public or any other persons.
+
+## 13. INTERNATIONAL CONSIDERATIONS
+
+### 13.1 Global Service
+Distinkt.co operates as a global platform, and these Terms are designed to comply with applicable international laws. However, where local law requires different provisions, the following shall apply:
+
+### 13.2 Jurisdiction-Specific Provisions
+- **European Union**: GDPR rights and protections apply, including rights to data access, rectification, and erasure
+- **United Kingdom**: Post-Brexit data protection laws apply; moral rights cannot be fully waived
+- **Canada**: Quebec residents are subject to additional consumer protection laws
+- **Australia**: Australian Consumer Law protections cannot be excluded by contract
+
+### 13.3 Compliance Override
+Where local law mandates different terms than those set forth herein, such local law shall prevail only to the minimum extent necessary, and these Terms shall remain enforceable in all other respects.
+
+## 14. MISCELLANEOUS
+
+### 14.1 Entire Agreement
+These Terms constitute the entire agreement between you and Distinkt.co regarding the Platform and supersede all prior agreements and understandings.
+
+### 14.2 Severability
+If any provision of these Terms is found to be unenforceable or invalid, that provision shall be limited or eliminated to the minimum extent necessary so that these Terms shall otherwise remain in full force and effect.
+
+### 14.3 Waiver
+No waiver of any term of these Terms shall be deemed a further or continuing waiver of such term or any other term, and Distinkt.co's failure to assert any right or provision under these Terms shall not constitute a waiver of such right or provision.
+
+### 14.4 Assignment
+You may not assign or transfer these Terms or your rights under these Terms, in whole or in part, by operation of law or otherwise, without our prior written consent. We may assign these Terms at any time without notice or consent.
+
+### 14.5 Contact Information
+If you have any questions about these Terms, please contact us at:
+
+**Distinkt.co**  
+Los Angeles, CA, USA  
+Email: info@distinkt.co  
+Phone: (310) 555-1234
+
+By using the Distinkt.co Platform, you acknowledge that you have read, understood, and agree to be bound by these Terms of Service.
+
+---
+
+**Distinkt.co**  
+Connecting commercial directors with clients through intelligent project matching.
+
+**Platform**
+- How it works
+- Services
+- Pricing
+
+**Company**
+- About us
+- FAQ
+- Contact
+
+**Legal**
+- Terms of Service
+- Privacy Policy
+
+© 2025 Distinkt.co. All rights reserved.

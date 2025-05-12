@@ -2,12 +2,6 @@ import React from "react";
 import PageContainer from "@/components/layout/page-container";
 
 export default function TermsPage() {
-  const currentDate = new Date().toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "long",
-    day: "numeric"
-  });
-
   return (
     <PageContainer>
       {/* Page title will be handled by PageContainer */}
@@ -29,7 +23,7 @@ export default function TermsPage() {
           
           <h2 className="text-2xl font-bold mt-8 mb-4">DISTINKT.CO PLATFORM TERMS AND CONDITIONS</h2>
           
-          <p className="text-gray-500 dark:text-gray-400 mb-6">Last Updated: {currentDate}</p>
+          <p className="text-gray-500 dark:text-gray-400 mb-6">Last Updated: May 12, 2025</p>
           
           <p className="mb-6">
             Welcome to Distinkt.co ("we," "us," "our," "Distinkt.co"), an AI-powered platform that connects commercial directors ("Directors") with clients ("Clients") such as agencies, brands, and production companies. These Terms of Service ("Terms") govern your access to and use of Distinkt.co's website, applications, and services (collectively, the "Platform").
@@ -116,51 +110,268 @@ export default function TermsPage() {
             By using the Platform, you acknowledge and agree that:
           </p>
           <ul className="list-disc pl-6 mb-4">
-            <li>We collect and process personal and professional information you provide, including but not limited to your identity, contact information, portfolio materials, project briefs, and communications.</li>
-            <li>Information you share on the Platform may be processed by artificial intelligence systems for the purpose of matching Directors with Client projects and improving our services.</li>
-            <li>The data you provide will be used for AI training purposes to enhance our matching algorithms and Platform functionality.</li>
-            <li>Your information may be analyzed to generate insights about industry trends, creative preferences, and market conditions.</li>
+            <li>We collect and process personal and professional information you provide, including but not limited to your identity, contact information, portfolio materials, project briefs, and communications</li>
+            <li>Information you share on the Platform may be processed by artificial intelligence systems specifically for the purpose of matching Directors with Client projects and improving our employment facilitation services</li>
+            <li>The data you provide will be used for AI training purposes exclusively to enhance our matching algorithms and Platform functionality related to job placement</li>
+            <li>Your information may be analyzed to generate insights about Director-Client compatibility and project matching optimization</li>
           </ul>
           
-          <h3 className="text-xl font-semibold mt-6 mb-3">3.2 AI Training and Improvement</h3>
+          <h3 className="text-xl font-semibold mt-6 mb-3">3.2 Limited AI Training Purposes</h3>
           <p className="mb-4">
             You expressly grant Distinkt.co permission to:
           </p>
           <ul className="list-disc pl-6 mb-4">
-            <li>Use your portfolio materials, project briefs, and other content for training our AI systems</li>
-            <li>Analyze your usage patterns to improve Platform functionality</li>
-            <li>Develop and enhance the accuracy of our matching algorithms based on your interactions and feedback</li>
-            <li>Generate anonymized data sets for research and development purposes</li>
+            <li>Use your content for training AI systems specifically related to employment facilitation</li>
+            <li>Analyze your usage patterns to improve job-matching functionality</li>
+            <li>Develop and enhance the accuracy of our Director-Client matching algorithms</li>
+            <li>Generate anonymized data sets for improving employment-related recommendations</li>
           </ul>
           
-          <h2 className="text-2xl font-bold mt-8 mb-4">4. CONTENT AND INTELLECTUAL PROPERTY</h2>
+          <h2 className="text-2xl font-bold mt-8 mb-4">4. CONTENT RIGHTS ASSIGNMENT FOR EMPLOYMENT FACILITATION</h2>
           
-          <h3 className="text-xl font-semibold mt-6 mb-3">4.1 Your Content</h3>
+          <h3 className="text-xl font-semibold mt-6 mb-3">4.1 Limited Purpose Assignment by Directors</h3>
+          
+          <h4 className="text-lg font-semibold mt-4 mb-2">4.1.1 Scope of Assignment</h4>
           <p className="mb-4">
-            You retain all rights to the content you upload, share, or create on the Platform ("Your Content"). By uploading or sharing Your Content, you grant Distinkt.co a worldwide, non-exclusive, royalty-free license to use, reproduce, modify, distribute, and display Your Content for the purposes of:
+            In consideration for access to job opportunities and employment facilitation services, each Director hereby assigns to Distinkt.co limited rights to their submitted content <strong>exclusively for the following purposes</strong>:
+          </p>
+          
+          <p className="font-semibold mb-2">A. Employment Facilitation:</p>
+          <ul className="list-disc pl-6 mb-4">
+            <li>Displaying Director profiles to potential Clients</li>
+            <li>Matching Directors with suitable projects and opportunities</li>
+            <li>Facilitating communication between Directors and Clients</li>
+            <li>Showcasing Director work to prospective employers</li>
+            <li>Creating curated recommendations for specific projects</li>
+          </ul>
+          
+          <p className="font-semibold mb-2">B. AI Training and System Improvement:</p>
+          <ul className="list-disc pl-6 mb-4">
+            <li>Training machine learning algorithms for improved director-client matching</li>
+            <li>Developing automated recommendation systems</li>
+            <li>Creating style recognition and categorization models</li>
+            <li>Analyzing content patterns to enhance matching accuracy</li>
+            <li>Building predictive analytics for project compatibility</li>
+          </ul>
+          
+          <h4 className="text-lg font-semibold mt-4 mb-2">4.1.2 Content Covered by Assignment</h4>
+          <p className="mb-4">
+            The assignment specifically covers:
           </p>
           <ul className="list-disc pl-6 mb-4">
-            <li>Operating and improving the Platform</li>
-            <li>Marketing your services to potential Clients</li>
-            <li>Training and enhancing our AI systems</li>
-            <li>Creating curated Director recommendations</li>
+            <li><strong>Portfolio Materials</strong>: Videos, images, reels, and work samples submitted for job-matching purposes</li>
+            <li><strong>Professional Information</strong>: Skills, experience, and specializations relevant to employment</li>
+            <li><strong>Profile Content</strong>: Professional bio and career-related information</li>
+            <li><strong>Project Proposals</strong>: Treatments and pitches submitted for specific opportunities</li>
+            <li><strong>Communication Data</strong>: Messages between Directors and Clients for matching optimization</li>
           </ul>
           
-          <h3 className="text-xl font-semibold mt-6 mb-3">4.2 Marketing and Promotion</h3>
+          <h4 className="text-lg font-semibold mt-4 mb-2">4.1.3 Assigned Rights for Permitted Purposes</h4>
           <p className="mb-4">
-            You grant Distinkt.co permission to:
+            Within the limited scope above, Director assigns:
           </p>
           <ul className="list-disc pl-6 mb-4">
-            <li>Feature your profile and portfolio materials in search results</li>
-            <li>Share your work with potential Clients as part of our curation service</li>
-            <li>Include your information in marketing campaigns to promote the Platform</li>
-            <li>Analyze and categorize your work to optimize matching capabilities</li>
+            <li>Rights to display content to Clients seeking Directors</li>
+            <li>Rights to process content through AI matching systems</li>
+            <li>Rights to analyze content patterns for improved recommendations</li>
+            <li>Rights to share relevant portfolio pieces with prospective Clients</li>
+            <li>Rights to use content for training AI systems that facilitate employment</li>
           </ul>
           
-          <h3 className="text-xl font-semibold mt-6 mb-3">4.3 Platform Content</h3>
+          <h4 className="text-lg font-semibold mt-4 mb-2">4.1.4 Explicit Exclusions</h4>
           <p className="mb-4">
-            All content provided by Distinkt.co, including but not limited to text, graphics, logos, icons, images, audio clips, digital downloads, and software, is the property of Distinkt.co or its content suppliers and is protected by international copyright, trademark, and other intellectual property laws.
+            This assignment does <strong>NOT</strong> include rights for:
           </p>
+          <ul className="list-disc pl-6 mb-4">
+            <li>General marketing or advertising unrelated to job-matching</li>
+            <li>Commercial licensing of content to third parties</li>
+            <li>Use in contexts unrelated to Director employment</li>
+            <li>Selling or sublicensing content for non-employment purposes</li>
+            <li>Public display beyond what's necessary for job-matching</li>
+          </ul>
+          
+          <h3 className="text-xl font-semibold mt-6 mb-3">4.2 Purpose-Limited AI Training</h3>
+          
+          <h4 className="text-lg font-semibold mt-4 mb-2">4.2.1 Specific AI Training Uses</h4>
+          <p className="mb-4">
+            Content may be used to train AI systems specifically for:
+          </p>
+          <ul className="list-disc pl-6 mb-4">
+            <li>Director-Client compatibility assessment</li>
+            <li>Automated project matching algorithms</li>
+            <li>Style and genre recognition for better job fits</li>
+            <li>Workload and availability prediction</li>
+            <li>Success rate optimization for Director-Client pairings</li>
+          </ul>
+          
+          <h4 className="text-lg font-semibold mt-4 mb-2">4.2.2 AI Training Limitations</h4>
+          <p className="mb-4">
+            AI training is limited to:
+          </p>
+          <ul className="list-disc pl-6 mb-4">
+            <li>Employment-related pattern recognition</li>
+            <li>Job-matching algorithm improvement</li>
+            <li>Director portfolio optimization suggestions</li>
+            <li>Client preference learning for better matches</li>
+            <li><strong>NOT for general AI development unrelated to employment</strong></li>
+          </ul>
+          
+          <h3 className="text-xl font-semibold mt-6 mb-3">4.3 Client Project Brief Assignment</h3>
+          
+          <h4 className="text-lg font-semibold mt-4 mb-2">4.3.1 Limited Rights for Matching</h4>
+          <p className="mb-4">
+            Clients assign limited rights to project briefs exclusively for:
+          </p>
+          <ul className="list-disc pl-6 mb-4">
+            <li>Matching appropriate Directors to projects</li>
+            <li>Training AI to understand project requirements</li>
+            <li>Improving automatic Director recommendations</li>
+            <li>Analyzing project patterns for better future matches</li>
+          </ul>
+          
+          <h4 className="text-lg font-semibold mt-4 mb-2">4.3.2 Client Brief Protection</h4>
+          <p className="mb-4">
+            Client content cannot be:
+          </p>
+          <ul className="list-disc pl-6 mb-4">
+            <li>Shared beyond matched Directors</li>
+            <li>Used for competitor analysis</li>
+            <li>Employed for general marketing</li>
+            <li>Developed into separate commercial products</li>
+          </ul>
+          
+          <h3 className="text-xl font-semibold mt-6 mb-3">4.4 Value Exchange and Consideration</h3>
+          
+          <h4 className="text-lg font-semibold mt-4 mb-2">4.4.1 Specific Benefits Provided</h4>
+          <p className="mb-4">
+            In exchange for these limited rights, Distinkt.co provides:
+          </p>
+          <ul className="list-disc pl-6 mb-4">
+            <li>Access to exclusive commercial directing opportunities</li>
+            <li>AI-powered job matching tailored to Director skills</li>
+            <li>Direct connection with potential Clients</li>
+            <li>Professional profile hosting for employment purposes</li>
+            <li>Enhanced visibility to relevant industry contacts</li>
+          </ul>
+          
+          <h3 className="text-xl font-semibold mt-6 mb-3">4.5 Use Limitations and Safeguards</h3>
+          
+          <h4 className="text-lg font-semibold mt-4 mb-2">4.5.1 Purpose Binding</h4>
+          <p className="mb-4">
+            Distinkt.co is legally bound to use assigned content only for:
+          </p>
+          <ul className="list-disc pl-6 mb-4">
+            <li>Employment facilitation between Directors and Clients</li>
+            <li>AI improvement specifically related to job-matching</li>
+            <li>Communication and interaction facilitation for work opportunities</li>
+          </ul>
+          
+          <h4 className="text-lg font-semibold mt-4 mb-2">4.5.2 Prohibition on Other Uses</h4>
+          <p className="mb-4">
+            Distinkt.co explicitly cannot use assigned content for:
+          </p>
+          <ul className="list-disc pl-6 mb-4">
+            <li>Creating competing commercial products</li>
+            <li>General marketing unrelated to job-matching</li>
+            <li>Training AI for non-employment purposes</li>
+            <li>Licensing to third parties for their commercial use</li>
+            <li>Any purpose not directly related to facilitating Director employment</li>
+          </ul>
+          
+          <h3 className="text-xl font-semibold mt-6 mb-3">4.6 Employment-Focused Representations</h3>
+          
+          <h4 className="text-lg font-semibold mt-4 mb-2">4.6.1 Director Warranties</h4>
+          <p className="mb-4">
+            Director warrants that submitted content:
+          </p>
+          <ul className="list-disc pl-6 mb-4">
+            <li>Accurately represents their professional capabilities</li>
+            <li>Is owned by them or properly licensed for job-seeking use</li>
+            <li>Does not misrepresent their skills or experience</li>
+            <li>Is appropriate for professional employment contexts</li>
+          </ul>
+          
+          <h4 className="text-lg font-semibold mt-4 mb-2">4.6.2 Client Warranties</h4>
+          <p className="mb-4">
+            Client warrants that project briefs:
+          </p>
+          <ul className="list-disc pl-6 mb-4">
+            <li>Accurately describe legitimate employment opportunities</li>
+            <li>Do not contain confidential information beyond what's necessary for Director selection</li>
+            <li>Represent actual available projects or positions</li>
+          </ul>
+          
+          <h3 className="text-xl font-semibold mt-6 mb-3">4.7 International Compliance for Employment Data</h3>
+          
+          <h4 className="text-lg font-semibold mt-4 mb-2">4.7.1 GDPR Compliance</h4>
+          <p className="mb-4">
+            Under GDPR, this limited assignment operates under:
+          </p>
+          <ul className="list-disc pl-6 mb-4">
+            <li>Legal basis: Legitimate interest for employment facilitation</li>
+            <li>Purpose limitation: Use only for job-matching and related AI training</li>
+            <li>Data minimization: Only employment-relevant content is processed</li>
+            <li>Right to rectification for employment-related information</li>
+          </ul>
+          
+          <h4 className="text-lg font-semibold mt-4 mb-2">4.7.2 Employment Law Compliance</h4>
+          <p className="mb-4">
+            This agreement respects:
+          </p>
+          <ul className="list-disc pl-6 mb-4">
+            <li>Local employment law restrictions on worker classification</li>
+            <li>Jurisdictional requirements for job placement services</li>
+            <li>Anti-discrimination laws in Director-Client matching</li>
+            <li>Privacy requirements for employment-related data</li>
+          </ul>
+          
+          <h3 className="text-xl font-semibold mt-6 mb-3">4.8 Termination and Employment Data</h3>
+          
+          <h4 className="text-lg font-semibold mt-4 mb-2">4.8.1 Active Account Termination</h4>
+          <p className="mb-4">
+            Upon termination:
+          </p>
+          <ul className="list-disc pl-6 mb-4">
+            <li>Display of content for new job matching ceases</li>
+            <li>AI models retain learned patterns for employment matching only</li>
+            <li>Previous employment connections remain documented</li>
+            <li>Content related to ongoing projects may be retained</li>
+          </ul>
+          
+          <h4 className="text-lg font-semibold mt-4 mb-2">4.8.2 Completed Employment Records</h4>
+          <p className="mb-4">
+            Records of successful job placements:
+          </p>
+          <ul className="list-disc pl-6 mb-4">
+            <li>May be retained for legal and business purposes</li>
+            <li>Can continue to inform AI matching for other users</li>
+            <li>Will be anonymized when possible</li>
+            <li>Cannot be used for non-employment purposes</li>
+          </ul>
+          
+          <h3 className="text-xl font-semibold mt-6 mb-3">4.9 Platform Changes and Employment Focus</h3>
+          
+          <h4 className="text-lg font-semibold mt-4 mb-2">4.9.1 Future Development</h4>
+          <p className="mb-4">
+            New features and technologies must:
+          </p>
+          <ul className="list-disc pl-6 mb-4">
+            <li>Remain focused on employment facilitation</li>
+            <li>Not expand rights beyond job-matching and related AI training</li>
+            <li>Provide clear benefit to Directors' employment prospects</li>
+            <li>Maintain purpose limitation principles</li>
+          </ul>
+          
+          <h4 className="text-lg font-semibold mt-4 mb-2">4.9.2 Assignment Scope Changes</h4>
+          <p className="mb-4">
+            Any expansion of assigned rights requires:
+          </p>
+          <ul className="list-disc pl-6 mb-4">
+            <li>Explicit user consent for new purposes</li>
+            <li>Clear explanation of employment-related benefits</li>
+            <li>Option to decline expanded assignment while maintaining core employment services</li>
+            <li>Separate agreement for any non-employment uses</li>
+          </ul>
           
           <h2 className="text-2xl font-bold mt-8 mb-4">5. ACCOUNT TERMINATION AND DATA RETENTION</h2>
           
