@@ -115,6 +115,7 @@ export default function ProjectMatchAddAllPage() {
       
       // Add all directors to shortlist sequentially
       for (const director of directorsToAdd) {
+        // apiRequest already parses the JSON response
         await apiRequest(
           "POST",
           `/api/projects/${projectId}/shortlist/${director.id}`,
@@ -133,7 +134,7 @@ export default function ProjectMatchAddAllPage() {
       queryClient.invalidateQueries({ queryKey: [`/api/admin/projects/${projectId}`] });
       
       refetchMatches();
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error adding directors to shortlist:", error);
       setResult(`Error: ${error.message}`);
       toast({

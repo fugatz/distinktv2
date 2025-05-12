@@ -94,9 +94,8 @@ export default function MatchingProjectsPage() {
   } = useQuery<DirectorMatchDetails[]>({
     queryKey: [`/api/projects/${selectedProject}/top-matches`, matchingAlgorithm],
     queryFn: async () => {
-      const response = await fetch(`/api/projects/${selectedProject}/top-matches?algorithm=${matchingAlgorithm}`);
-      if (!response.ok) throw new Error('Failed to fetch matches');
-      return response.json();
+      // Use apiRequest which already handles parsing JSON responses
+      return await apiRequest("GET", `/api/projects/${selectedProject}/top-matches?algorithm=${matchingAlgorithm}`);
     },
     enabled: !!selectedProject && isMatchesDialogOpen,
     throwOnError: false,
