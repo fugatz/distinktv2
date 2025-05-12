@@ -146,6 +146,8 @@ function Router() {
       
       {/* Protected routes with their own navigation */}
       <ProtectedRoute path={ROUTES.DASHBOARD} component={ClientDashboard} />
+      <ProtectedRoute path={ROUTES.CLIENT_DASHBOARD} component={ClientDashboard} />
+      <ProtectedRoute path="/client" component={ClientDashboard} />
       <ProtectedRoute path={ROUTES.DIRECTOR_DASHBOARD} component={DirectorDashboard} />
       <ProtectedRoute path="/directors/:id" component={DirectorProfile} />
       <ProtectedRoute path="/directors/:id/availability" component={DirectorAvailability} />
