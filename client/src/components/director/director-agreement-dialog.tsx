@@ -22,7 +22,7 @@ export interface DirectorAgreementDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onAccept?: () => void;
-  directorId?: number;
+  directorId: number; // Making this required to fix type issues
   isRegistrationFlow?: boolean;
 }
 
@@ -58,13 +58,13 @@ export function DirectorAgreementDialog({
     data: agreementStatus,
     isLoading: isStatusLoading 
   } = useQuery({
-    queryKey: [API_ROUTES.DIRECTOR_AGREEMENT_STATUS(directorId)],
+    queryKey: [API_ROUTES.DIRECTOR_AGREEMENT_STATUS(directorId as number)],
     queryFn: async () => {
       try {
         console.log("Fetching agreement status for director ID:", directorId);
         // apiRequest already handles JSON parsing
-        return await apiRequest("GET", API_ROUTES.DIRECTOR_AGREEMENT_STATUS(directorId));
-      } catch (error) {
+        return await apiRequest("GET", API_ROUTES.DIRECTOR_AGREEMENT_STATUS(directorId as number));
+      } catch (error: any) {
         console.error("Error fetching agreement status:", error);
         
         // Check if this is our special error case for ID confusion
@@ -73,7 +73,7 @@ export function DirectorAgreementDialog({
           const correctId = error.response.data.correctProfileId;
           
           // Update the query cache with the correct ID
-          queryClient.setQueryData([API_ROUTES.DIRECTOR_AGREEMENT_STATUS(directorId)], null);
+          queryClient.setQueryData([API_ROUTES.DIRECTOR_AGREEMENT_STATUS(directorId as number)], null);
           
           // If we have the correct profile ID, try again with that ID
           const correctResponse = await apiRequest("GET", API_ROUTES.DIRECTOR_AGREEMENT_STATUS(correctId));
@@ -111,9 +111,9 @@ export function DirectorAgreementDialog({
       try {
         console.log("Sending agreement acceptance request for director ID:", directorId);
         // The apiRequest function already handles JSON parsing and error handling
-        const response = await apiRequest("PATCH", API_ROUTES.DIRECTOR_ACCEPT_AGREEMENT(directorId));
+        const response = await apiRequest("PATCH", API_ROUTES.DIRECTOR_ACCEPT_AGREEMENT(directorId as number));
         return response;
-      } catch (error) {
+      } catch (error: any) {
         console.error("Error in agreement acceptance request:", error);
         // Check if this is our special error case for ID confusion
         if (error.response?.status === 404 && error.response?.data?.correctProfileId) {
