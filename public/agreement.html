@@ -27,12 +27,20 @@
       margin-top: 40px;
       font-style: italic;
     }
-    .signature {
-      margin-top: 60px;
-      border-top: 1px solid #000;
-      display: inline-block;
+    .signature-pad {
+      border: 1px solid #000;
+      border-radius: 3px;
       width: 300px;
-      padding-top: 10px;
+      height: 150px;
+      margin-bottom: 10px;
+    }
+    .clear-button {
+      background: #f0f0f0;
+      border: 1px solid #ddd;
+      padding: 5px 10px;
+      cursor: pointer;
+      display: inline-block;
+      margin-right: 10px;
     }
     .signature-block {
       margin-top: 40px;
@@ -41,6 +49,55 @@
     }
     .signature-section {
       width: 45%;
+    }
+    .signature-line {
+      border-top: 1px solid #000;
+      display: inline-block;
+      width: 300px;
+      padding-top: 5px;
+      margin-top: 5px;
+    }
+    .signature-form {
+      margin-top: 10px;
+    }
+    input[type="text"], input[type="email"] {
+      width: 100%;
+      padding: 5px;
+      margin-bottom: 10px;
+    }
+    .sign-button {
+      background: #4CAF50;
+      color: white;
+      border: none;
+      padding: 10px 15px;
+      margin-top: 15px;
+      cursor: pointer;
+      border-radius: 4px;
+      font-weight: bold;
+    }
+    .sign-button:hover {
+      background: #45a049;
+    }
+    .sign-button:disabled {
+      background: #cccccc;
+      cursor: not-allowed;
+    }
+    .signature-success {
+      display: none;
+      background: #dff0d8;
+      border: 1px solid #d6e9c6;
+      color: #3c763d;
+      padding: 15px;
+      margin-top: 20px;
+      border-radius: 4px;
+    }
+    .form-group {
+      margin-bottom: 15px;
+    }
+    .form-group label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: bold;
     }
   </style>
 </head>
@@ -80,19 +137,262 @@
     <div class="signature-section">
       <p><strong>COMPANY:</strong></p>
       <p>Distinkt.co</p>
-      <div class="signature">Signature</div>
-      <p>Name: _______________________</p>
-      <p>Title: _______________________</p>
-      <p>Date: _______________________</p>
+      <div class="signature-line">
+        <img src="/admin-signature.svg" alt="Admin Signature" height="40">
+      </div>
+      <p>Name: Daniel Rodriguez</p>
+      <p>Title: Platform Director</p>
+      <p>Date: <span id="current-date">May 13, 2025</span></p>
     </div>
     
     <div class="signature-section">
       <p><strong>DIRECTOR:</strong></p>
-      <div class="signature">Signature</div>
-      <p>Name: _______________________</p>
-      <p>Email: _______________________</p>
-      <p>Date: _______________________</p>
+      
+      <canvas id="signature-pad" class="signature-pad" width="300" height="150"></canvas>
+      <div>
+        <span class="clear-button" id="clear">Clear</span>
+      </div>
+      
+      <div class="signature-form">
+        <div class="form-group">
+          <label for="directorName">Full Name:</label>
+          <input type="text" id="directorName" placeholder="Your full name">
+        </div>
+        
+        <div class="form-group">
+          <label for="directorEmail">Email:</label>
+          <input type="email" id="directorEmail" placeholder="Your email address">
+        </div>
+        
+        <button id="sign-button" class="sign-button" disabled>I Agree and Sign</button>
+      </div>
     </div>
   </div>
+  
+  <div id="signature-success" class="signature-success">
+    <h3>Thank you for signing!</h3>
+    <p>Your signature has been recorded. The signed agreement will be sent to your email shortly.</p>
+    <p>You may now close this window and return to the Distinkt.co platform.</p>
+  </div>
+
+  <script>
+    // Set the current date
+    document.getElementById('current-date').textContent = new Date().toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric'
+    });
+    
+    // Get URL parameters
+    const urlParams = new URLSearchParams(window.location.search);
+    const signatureId = urlParams.get('signatureId');
+    const testMode = urlParams.get('mode') === 'test';
+    
+    // Pre-fill email if in URL parameters
+    const emailParam = urlParams.get('email');
+    if (emailParam) {
+      document.getElementById('directorEmail').value = emailParam;
+    }
+    
+    // Pre-fill name if in URL parameters
+    const nameParam = urlParams.get('name');
+    if (nameParam) {
+      document.getElementById('directorName').value = nameParam;
+    }
+    
+    // Canvas setup for signature
+    const canvas = document.getElementById('signature-pad');
+    const ctx = canvas.getContext('2d');
+    let isDrawing = false;
+    let lastX = 0;
+    let lastY = 0;
+    
+    // Set canvas background to white
+    ctx.fillStyle = 'white';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    
+    // Drawing functionality
+    canvas.addEventListener('mousedown', startDrawing);
+    canvas.addEventListener('touchstart', startDrawing);
+    
+    canvas.addEventListener('mousemove', draw);
+    canvas.addEventListener('touchmove', draw);
+    
+    canvas.addEventListener('mouseup', stopDrawing);
+    canvas.addEventListener('touchend', stopDrawing);
+    canvas.addEventListener('mouseout', stopDrawing);
+    
+    // Clear button
+    document.getElementById('clear').addEventListener('click', clearCanvas);
+    
+    // Input validation
+    const nameInput = document.getElementById('directorName');
+    const emailInput = document.getElementById('directorEmail');
+    const signButton = document.getElementById('sign-button');
+    
+    nameInput.addEventListener('input', validateForm);
+    emailInput.addEventListener('input', validateForm);
+    
+    // Sign button
+    signButton.addEventListener('click', submitSignature);
+    
+    // Drawing functions
+    function startDrawing(e) {
+      isDrawing = true;
+      
+      // Prevent scrolling on touch devices
+      if (e.type === 'touchstart') {
+        e.preventDefault();
+        const touch = e.touches[0];
+        [lastX, lastY] = [touch.clientX - canvas.offsetLeft, touch.clientY - canvas.offsetTop];
+      } else {
+        [lastX, lastY] = [e.offsetX, e.offsetY];
+      }
+    }
+    
+    function draw(e) {
+      if (!isDrawing) return;
+      
+      // Prevent scrolling on touch devices
+      if (e.type === 'touchmove') {
+        e.preventDefault();
+        const touch = e.touches[0];
+        const offsetX = touch.clientX - canvas.offsetLeft;
+        const offsetY = touch.clientY - canvas.offsetTop;
+        
+        ctx.beginPath();
+        ctx.moveTo(lastX, lastY);
+        ctx.lineTo(offsetX, offsetY);
+        ctx.stroke();
+        
+        [lastX, lastY] = [offsetX, offsetY];
+      } else {
+        ctx.beginPath();
+        ctx.moveTo(lastX, lastY);
+        ctx.lineTo(e.offsetX, e.offsetY);
+        ctx.stroke();
+        
+        [lastX, lastY] = [e.offsetX, e.offsetY];
+      }
+      
+      validateForm();
+    }
+    
+    function stopDrawing() {
+      isDrawing = false;
+    }
+    
+    function clearCanvas() {
+      ctx.fillStyle = 'white';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      validateForm();
+    }
+    
+    // Validation
+    function validateForm() {
+      const name = nameInput.value.trim();
+      const email = emailInput.value.trim();
+      const signatureData = canvas.toDataURL();
+      const hasSignature = !isCanvasBlank();
+      
+      // Simple email validation
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      const isValidEmail = emailRegex.test(email);
+      
+      signButton.disabled = !(name && isValidEmail && hasSignature);
+    }
+    
+    function isCanvasBlank() {
+      const pixelBuffer = new Uint32Array(
+        ctx.getImageData(0, 0, canvas.width, canvas.height).data.buffer
+      );
+      
+      // Check if all pixels are white (RGBA: 255,255,255,255)
+      // In a Uint32Array, white would be 0xFFFFFFFF
+      return !pixelBuffer.some(color => color !== 0xFFFFFFFF);
+    }
+    
+    // Submission
+    function submitSignature() {
+      const name = nameInput.value.trim();
+      const email = emailInput.value.trim();
+      const signatureData = canvas.toDataURL();
+      
+      // Disable the button to prevent multiple submissions
+      signButton.disabled = true;
+      signButton.textContent = 'Processing...';
+      
+      if (testMode) {
+        // In test mode, simulate a successful submission
+        console.log('Test mode - signature data:', {
+          signatureId: signatureId,
+          name: name,
+          email: email,
+          // We're not sending the actual signature data to the console for brevity
+          signatureProvided: true
+        });
+        
+        // Show success message
+        setTimeout(() => {
+          document.getElementById('signature-success').style.display = 'block';
+          
+          // Close the window or redirect after a delay
+          setTimeout(() => {
+            // If in an iframe, send message to parent
+            if (window !== window.top) {
+              window.top.postMessage({ 
+                type: 'signatureComplete', 
+                signatureId: signatureId 
+              }, '*');
+            }
+            
+            // Try to redirect back to the dashboard
+            try {
+              window.location.href = '/director-dashboard?signed=true';
+            } catch (e) {
+              console.log('Redirect not possible in this context');
+            }
+          }, 5000);
+        }, 1500);
+        
+        return;
+      }
+      
+      // In production, send the signature data to the server
+      fetch(`/api/signatures/${signatureId}/complete`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          name: name,
+          email: email,
+          signatureData: signatureData
+        })
+      })
+      .then(response => {
+        if (!response.ok) {
+          throw new Error('Signature submission failed');
+        }
+        return response.json();
+      })
+      .then(data => {
+        // Show success message
+        document.getElementById('signature-success').style.display = 'block';
+        
+        // Close the window or redirect after a delay
+        setTimeout(() => {
+          // Try to redirect back to the dashboard
+          window.location.href = '/director-dashboard?signed=true';
+        }, 5000);
+      })
+      .catch(error => {
+        console.error('Error:', error);
+        alert('There was an error submitting your signature. Please try again.');
+        signButton.disabled = false;
+        signButton.textContent = 'I Agree and Sign';
+      });
+    }
+  </script>
 </body>
 </html>

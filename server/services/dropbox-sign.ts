@@ -124,6 +124,9 @@ export async function createClientAgreementSignature(
  */
 async function createSignatureRequest(options: SignatureRequestOptions) {
   try {
+    // Store a reference to the options for later use with the mock URL
+    const originalOptions = options;
+    
     // Prepare the request for the Dropbox Sign API
     const sendRequest = {
       title: options.title,
@@ -162,9 +165,37 @@ async function createSignatureRequest(options: SignatureRequestOptions) {
     }, null, 2));
 
     // Extract the proper field names from the API response
+    // Handle different shapes of the API response
+    console.log("Full Dropbox Sign response:", JSON.stringify(result, null, 2));
+    
+    // In test mode, we need to generate our own signing URL since Dropbox Sign doesn't provide one
+    const signatureId = result.signatureRequest?.signatureRequestId || 
+                       result.body?.signatureRequest?.signatureRequestId || 
+                       result.signatureRequestId;
+    
+    // Create a fallback URL for the agreement document in development/test mode
+    let signingUrl = result.signatureRequest?.signingUrl || 
+                    result.body?.signatureRequest?.signingUrl || 
+                    result.signingUrl;
+    
+    // If no signing URL is provided (common in test mode), create a mock URL
+    if (!signingUrl && process.env.NODE_ENV !== 'production') {
+      // Extract email and name from options if available
+      let email = '';
+      let name = '';
+      
+      // Try to extract from original options
+      if (originalOptions.signers && originalOptions.signers.length > 0) {
+        email = encodeURIComponent(originalOptions.signers[0].email || '');
+        name = encodeURIComponent(originalOptions.signers[0].name || '');
+      }
+      
+      signingUrl = `/public/agreement.html?signatureId=${signatureId}&mode=test&email=${email}&name=${name}`;
+    }
+    
     return {
-      id: result.signatureRequest?.signatureRequestId || result.signatureRequestId,
-      signingUrl: result.signatureRequest?.signingUrl || result.signingUrl,
+      id: signatureId,
+      signingUrl: signingUrl,
       details: result,
     };
   } catch (error) {
