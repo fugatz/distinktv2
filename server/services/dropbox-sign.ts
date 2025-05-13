@@ -155,18 +155,34 @@ async function createSignatureRequest(options: SignatureRequestOptions) {
     // Use the Dropbox Sign SDK to create the signature request
     const result = await signatureClient.signatureRequestSend(sendRequest);
     
-    // Log the result structure for debugging
-    console.log('Dropbox Sign API response structure:', JSON.stringify({
-      resultKeys: Object.keys(result),
-      hasSignatureRequest: !!result.signatureRequest,
-      signatureRequestKeys: result.signatureRequest ? Object.keys(result.signatureRequest) : null,
-      signatureRequestId: result.signatureRequest?.signatureRequestId,
-      signingUrl: result.signatureRequest?.signingUrl
-    }, null, 2));
+    // Log the result structure for debugging in a safe way
+    try {
+      console.log('Dropbox Sign API response structure:', JSON.stringify({
+        resultKeys: Object.keys(result),
+        hasSignatureRequest: !!result.signatureRequest,
+        signatureRequestKeys: result.signatureRequest ? Object.keys(result.signatureRequest) : null,
+        signatureRequestId: result.signatureRequest?.signatureRequestId,
+        signingUrl: result.signatureRequest?.signingUrl
+      }, null, 2));
+    } catch (err) {
+      console.log('Could not stringify API response structure:', err.message);
+    }
 
     // Extract the proper field names from the API response
     // Handle different shapes of the API response
-    console.log("Full Dropbox Sign response:", JSON.stringify(result, null, 2));
+    try {
+      // Only stringify safe properties to avoid circular references
+      const safeResponse = {
+        body: result.body,
+        response: {
+          statusCode: result.response?.statusCode,
+          headers: result.response?.headers
+        }
+      };
+      console.log("Safe Dropbox Sign response:", JSON.stringify(safeResponse, null, 2));
+    } catch (err) {
+      console.log('Could not stringify API response:', err.message);
+    }
     
     // In test mode, we need to generate our own signing URL since Dropbox Sign doesn't provide one
     const signatureId = result.signatureRequest?.signatureRequestId || 
