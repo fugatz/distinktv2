@@ -32,6 +32,7 @@ interface DirectorData {
 export function DirectorAgreementCard({ user }: DirectorAgreementCardProps) {
   const [_, setLocation] = useLocation();
   const [showDialog, setShowDialog] = useState(false);
+  const [isSignatureRequestLoading, setIsSignatureRequestLoading] = useState(false);
   
   // Fetch the director profile to get the director ID
   const { data: directorData } = useQuery<DirectorData>({
@@ -103,7 +104,6 @@ export function DirectorAgreementCard({ user }: DirectorAgreementCardProps) {
     console.log("Initiating signature request for director ID:", directorId);
     
     try {
-      // Add loading state or indication here if needed
       const response = await apiRequest("POST", API_ROUTES.DIRECTOR_SIGNATURE_REQUEST(directorId));
       
       console.log("Signature request response:", response);
@@ -117,6 +117,19 @@ export function DirectorAgreementCard({ user }: DirectorAgreementCardProps) {
       }
     } catch (error) {
       console.error("Failed to create signature request:", error);
+    }
+  };
+  
+  // Modified signature request function with loading state
+  const initiateSignatureRequestWithLoading = async () => {
+    if (isSignatureRequestLoading) return; // Prevent multiple clicks
+    
+    setIsSignatureRequestLoading(true);
+    try {
+      await initializeSignatureRequest();
+    } finally {
+      // Add a slight delay before removing loading state for better UX
+      setTimeout(() => setIsSignatureRequestLoading(false), 2000);
     }
   };
   
@@ -210,22 +223,6 @@ export function DirectorAgreementCard({ user }: DirectorAgreementCardProps) {
       </Card>
     );
   }
-
-  // Loading state for signature request
-  const [isSignatureRequestLoading, setIsSignatureRequestLoading] = useState(false);
-  
-  // Modified signature request function with loading state
-  const initiateSignatureRequestWithLoading = async () => {
-    if (isSignatureRequestLoading) return; // Prevent multiple clicks
-    
-    setIsSignatureRequestLoading(true);
-    try {
-      await initializeSignatureRequest();
-    } finally {
-      // Add a slight delay before removing loading state for better UX
-      setTimeout(() => setIsSignatureRequestLoading(false), 2000);
-    }
-  };
   
   // If agreement is not accepted, show a prompt card
   return (
