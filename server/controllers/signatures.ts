@@ -133,7 +133,7 @@ export async function getDirectorSignatureStatus(req: Request, res: Response) {
     const signatureResponse = await dropboxSignService.getSignatureRequest(directorProfile.signatureRequestId);
     
     // Check if completed and update director profile if needed
-    const isComplete = signatureResponse && signatureResponse.is_complete === true;
+    const isComplete = signatureResponse && signatureResponse.isComplete === true;
     if (isComplete && !directorProfile.agreementAccepted) {
       await storage.updateDirectorProfile(directorId, {
         agreementAccepted: true,
@@ -149,7 +149,7 @@ export async function getDirectorSignatureStatus(req: Request, res: Response) {
       isComplete: isComplete,
       agreementAccepted: directorProfile.agreementAccepted || isComplete,
       agreementAcceptedDate: directorProfile.agreementAcceptedDate,
-      signingUrl: signatureResponse?.signing_url || directorProfile.signatureUrl || null
+      signingUrl: signatureResponse?.signingUrl || directorProfile.signatureUrl || null
     });
   } catch (error) {
     console.error('Error getting director signature status:', error);

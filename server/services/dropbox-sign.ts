@@ -1,4 +1,4 @@
-import { SignatureRequestApi } from '@dropbox/sign';
+import { SignatureRequestApi, SignatureRequestSendRequest } from '@dropbox/sign';
 
 if (!process.env.DROPBOX_SIGN_API_KEY) {
   console.error('DROPBOX_SIGN_API_KEY environment variable is not set');
@@ -124,29 +124,31 @@ async function createSignatureRequest(options: SignatureRequestOptions) {
       subject: options.subject,
       message: options.message,
       signers: options.signers.map(signer => ({
-        email_address: signer.email,
+        emailAddress: signer.email,
         name: signer.name,
         role: signer.role
       })),
-      cc_email_addresses: options.ccEmails || [],
+      ccEmailAddresses: options.ccEmails || [],
       metadata: {
-        client_id: options.clientId
+        clientId: options.clientId
       },
-      test_mode: process.env.NODE_ENV !== 'production',
-      file_urls: [
-        process.env.NODE_ENV === 'production' 
-          ? 'https://distinkt.co/agreement.pdf' 
-          // Example for development - replace with actual agreement URL
-          : 'https://cdn.distinkt.co/legal/agreement.pdf'
+      testMode: process.env.NODE_ENV !== 'production',
+      // Use a local file for testing - we serve this from the public directory
+      fileUrls: [
+        // In development mode, we serve from our local public directory
+        process.env.NODE_ENV === 'production'
+          ? 'https://distinkt.co/agreement.pdf'
+          : `${process.env.BASE_URL || 'http://localhost:5000'}/agreement.html`
       ]
     };
 
     // Use the Dropbox Sign SDK to create the signature request
     const result = await signatureClient.signatureRequestSend(sendRequest);
 
+    // Extract the proper field names from the API response
     return {
-      id: result.signature_request_id,
-      signingUrl: result.signing_url,
+      id: result.signatureRequestId,
+      signingUrl: result.signingUrl,
       details: result,
     };
   } catch (error) {
@@ -187,7 +189,7 @@ export async function cancelSignatureRequest(signatureRequestId: string) {
 export async function isSignatureRequestComplete(signatureRequestId: string): Promise<boolean> {
   try {
     const response = await getSignatureRequest(signatureRequestId);
-    return response.is_complete || false;
+    return response.isComplete || false;
   } catch (error) {
     console.error('Error checking signature status:', error);
     throw error;
