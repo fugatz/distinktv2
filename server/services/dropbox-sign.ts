@@ -151,11 +151,20 @@ async function createSignatureRequest(options: SignatureRequestOptions) {
 
     // Use the Dropbox Sign SDK to create the signature request
     const result = await signatureClient.signatureRequestSend(sendRequest);
+    
+    // Log the result structure for debugging
+    console.log('Dropbox Sign API response structure:', JSON.stringify({
+      resultKeys: Object.keys(result),
+      hasSignatureRequest: !!result.signatureRequest,
+      signatureRequestKeys: result.signatureRequest ? Object.keys(result.signatureRequest) : null,
+      signatureRequestId: result.signatureRequest?.signatureRequestId,
+      signingUrl: result.signatureRequest?.signingUrl
+    }, null, 2));
 
     // Extract the proper field names from the API response
     return {
-      id: result.signatureRequest?.signatureRequestId,
-      signingUrl: result.signatureRequest?.signingUrl,
+      id: result.signatureRequest?.signatureRequestId || result.signatureRequestId,
+      signingUrl: result.signatureRequest?.signingUrl || result.signingUrl,
       details: result,
     };
   } catch (error) {
