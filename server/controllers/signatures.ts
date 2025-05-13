@@ -274,7 +274,7 @@ export async function getClientSignatureStatus(req: Request, res: Response) {
     const signatureResponse = await dropboxSignService.getSignatureRequest(clientProfile.signatureRequestId);
     
     // Check if completed and update client profile if needed
-    const isComplete = signatureResponse && signatureResponse.is_complete === true;
+    const isComplete = signatureResponse && signatureResponse.isComplete === true;
     if (isComplete && !clientProfile.agreementAccepted) {
       await storage.updateClientProfile(clientId, {
         agreementAccepted: true,
@@ -290,7 +290,7 @@ export async function getClientSignatureStatus(req: Request, res: Response) {
       isComplete: isComplete,
       agreementAccepted: clientProfile.agreementAccepted || isComplete,
       agreementAcceptedDate: clientProfile.agreementAcceptedDate,
-      signingUrl: signatureResponse?.signing_url || clientProfile.signatureUrl || null
+      signingUrl: signatureResponse?.signingUrl || clientProfile.signatureUrl || null
     });
   } catch (error) {
     console.error('Error getting client signature status:', error);
