@@ -24,8 +24,11 @@ interface AgreementStatus {
 }
 
 interface DirectorData {
-  questionnaire: {
+  questionnaire?: {
     directorId: number;
+  };
+  profile?: {
+    id: number;
   };
 }
 
@@ -34,7 +37,26 @@ export function DirectorAgreementCard({ user }: DirectorAgreementCardProps) {
   const [showDialog, setShowDialog] = useState(false);
   const [isSignatureRequestLoading, setIsSignatureRequestLoading] = useState(false);
   
-  // Fetch the director profile to get the director ID
+  // First try to fetch director profile directly
+  const { data: profileData } = useQuery<{id: number}>({
+    queryKey: ['/api/director/profile'],
+    queryFn: async () => {
+      if (!user || user.role !== "director") {
+        throw new Error("User is not a director");
+      }
+      
+      const res = await fetch('/api/director/profile', { credentials: "include" });
+      
+      if (!res.ok) {
+        throw new Error("Failed to fetch director profile");
+      }
+      
+      return await res.json();
+    },
+    enabled: !!user && user.role === "director",
+  });
+  
+  // Fetch the director questionnaire to get the director ID as fallback
   const { data: directorData } = useQuery<DirectorData>({
     queryKey: [API_ROUTES.DIRECTOR_QUESTIONNAIRE(user?.id || 0)],
     queryFn: async () => {
@@ -56,8 +78,8 @@ export function DirectorAgreementCard({ user }: DirectorAgreementCardProps) {
     enabled: !!user && user.role === "director",
   });
   
-  // Extract the director profile ID from the questionnaire data
-  const directorId = directorData?.questionnaire?.directorId;
+  // Extract the director profile ID - first try direct profile, then fallback to questionnaire
+  const directorId = profileData?.id || directorData?.questionnaire?.directorId;
   
   // Fetch agreement status
   const { data: agreementStatus, isLoading: isStatusLoading } = useQuery<AgreementStatus>({
