@@ -35,18 +35,21 @@ export async function createDirectorAgreementSignature(
     // Timestamp for unique file identification
     const timestamp = new Date().toISOString().replace(/[-:.]/g, '');
     
+    // In test mode, we need to use example.com emails due to HelloSign restrictions
+    const testEmail = process.env.NODE_ENV !== 'production' ? 'test@example.com' : directorEmail;
+    
     const options = {
       title: 'Distinkt.co Director Agreement',
       subject: 'Please sign your Director Agreement',
       message: 'Please sign this agreement to formalize your relationship with Distinkt.co.',
       signers: [
         {
-          email: directorEmail,
+          email: testEmail,
           name: directorName,
           role: 'Director',
         },
         {
-          email: process.env.ADMIN_EMAIL || 'admin@distinkt.co', // Admin/company signature
+          email: process.env.NODE_ENV !== 'production' ? 'admin@example.com' : (process.env.ADMIN_EMAIL || 'admin@distinkt.co'),
           name: 'Distinkt.co Admin',
           role: 'Company Representative',
         },
@@ -80,18 +83,21 @@ export async function createClientAgreementSignature(
     // Timestamp for unique file identification
     const timestamp = new Date().toISOString().replace(/[-:.]/g, '');
     
+    // In test mode, we need to use example.com emails due to HelloSign restrictions
+    const testEmail = process.env.NODE_ENV !== 'production' ? 'client@example.com' : clientEmail;
+    
     const options = {
       title: 'Distinkt.co Client Agreement',
       subject: 'Please sign your Client Agreement',
       message: 'Please sign this agreement to formalize your relationship with Distinkt.co.',
       signers: [
         {
-          email: clientEmail,
+          email: testEmail,
           name: clientName,
           role: 'Client',
         },
         {
-          email: process.env.ADMIN_EMAIL || 'admin@distinkt.co', // Admin/company signature
+          email: process.env.NODE_ENV !== 'production' ? 'admin@example.com' : (process.env.ADMIN_EMAIL || 'admin@distinkt.co'),
           name: 'Distinkt.co Admin',
           role: 'Company Representative',
         },
@@ -133,13 +139,13 @@ async function createSignatureRequest(options: SignatureRequestOptions) {
         clientId: options.clientId
       },
       testMode: process.env.NODE_ENV !== 'production',
-      // Use a local file for testing - we serve this from the public directory
+      // For testing, use a placeholder PDF from Dropbox Sign's documentation
       fileUrls: [
-        // In development mode, we serve from our local public directory
+        // In development mode, use a sample document URL
         process.env.NODE_ENV === 'production'
           ? 'https://distinkt.co/agreement.pdf'
-          // Use a full, properly formatted URL for development
-          : 'https://example.com/agreement.html'
+          // This is a sample PDF URL used in Dropbox Sign documentation
+          : 'https://www.dropbox.com/s/ad9qnfj989r4lk2/W9.pdf?dl=1'
       ]
     };
 
