@@ -121,6 +121,11 @@ export const insertDirectorProfileSchema = createInsertSchema(directorProfiles).
   agreementAcceptedDate: true,
   agreementAcceptedByAdmin: true,
   lastAgreementReminderSent: true,
+  // Electronic signature fields
+  signatureRequestId: true,
+  signatureUrl: true,
+  signatureCompletedAt: true,
+  signatureStatus: true,
   // Spotify fields
   spotifyUsername: true,
   allowPlaylistAnalysis: true,
@@ -226,6 +231,14 @@ export const insertClientProfileSchema = createInsertSchema(clientProfiles)
     website: true,
     companySize: true,
     useCompanyResources: true,
+    // Agreement fields
+    agreementAccepted: true,
+    agreementAcceptedDate: true,
+    // Electronic signature fields
+    signatureRequestId: true, 
+    signatureUrl: true,
+    signatureCompletedAt: true,
+    signatureStatus: true,
   })
   .extend({
     website: customUrlValidation(),
