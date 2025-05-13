@@ -89,12 +89,28 @@ export function DirectorAgreementCard({ user }: DirectorAgreementCardProps) {
     enabled: !!directorId && (agreementStatus?.signatureRequestId !== undefined || agreementStatus?.agreementAccepted === false),
     refetchInterval: (data) => {
       // Refetch every 5 seconds if signature request is in progress
-      return data?.signatureRequestId && !data.isComplete ? 5000 : false;
+      return data && data.signatureRequestId && !data.isComplete ? 5000 : false;
     }
   });
 
+  // Function to initiate a signature request
+  const initializeSignatureRequest = async () => {
+    if (!directorId) return;
+    
+    try {
+      const response = await apiRequest("POST", API_ROUTES.DIRECTOR_SIGNATURE_REQUEST(directorId));
+      
+      // Open the signature URL in a new window if available
+      if (response && response.signingUrl) {
+        window.open(response.signingUrl, "_blank");
+      }
+    } catch (error) {
+      console.error("Failed to create signature request:", error);
+    }
+  };
+  
   // If we're still loading or don't have a user, just return a loading state
-  if (isStatusLoading || !user) {
+  if (isStatusLoading || isSignatureLoading || !user) {
     return (
       <Card className="bg-blue-50 border-blue-200 animate-pulse">
         <CardContent className="pt-6">
@@ -113,8 +129,8 @@ export function DirectorAgreementCard({ user }: DirectorAgreementCardProps) {
     );
   }
 
-  // If agreement is accepted, show a success card
-  if (agreementStatus?.agreementAccepted) {
+  // If agreement is accepted or signature is complete, show a success card
+  if (agreementStatus?.agreementAccepted || signatureStatus?.isComplete) {
     return (
       <Card className="bg-green-50 border-green-200">
         <CardContent className="pt-6">
@@ -125,11 +141,13 @@ export function DirectorAgreementCard({ user }: DirectorAgreementCardProps) {
             <div className="flex-1">
               <h3 className="font-medium">Director Agreement Accepted</h3>
               <p className="text-sm text-muted-foreground">
-                {agreementStatus.agreementAcceptedByAdmin 
+                {agreementStatus?.agreementAcceptedByAdmin 
                   ? "This agreement was accepted by an administrator on your behalf." 
-                  : "You have accepted the Director Agreement."
+                  : signatureStatus?.isComplete
+                    ? "You have electronically signed the Director Agreement."
+                    : "You have accepted the Director Agreement."
                 }
-                {agreementStatus.agreementAcceptedDate && 
+                {agreementStatus?.agreementAcceptedDate && 
                   ` Date: ${new Date(agreementStatus.agreementAcceptedDate).toLocaleDateString()}`
                 }
               </p>
@@ -141,6 +159,41 @@ export function DirectorAgreementCard({ user }: DirectorAgreementCardProps) {
             >
               View Agreement
             </Button>
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
+  
+  // If a signature request is in progress but not completed
+  if (signatureStatus?.signatureRequestId && !signatureStatus.isComplete) {
+    return (
+      <Card className="bg-blue-50 border-blue-200">
+        <CardContent className="pt-6">
+          <div className="flex items-center gap-4">
+            <div className="bg-blue-100 p-3 rounded-full">
+              <FileSignature className="h-6 w-6 text-blue-600 animate-pulse" />
+            </div>
+            <div className="flex-1">
+              <h3 className="font-medium">Signature In Progress</h3>
+              <p className="text-sm text-muted-foreground">
+                We've sent you a signature request for the Director Agreement.
+                Please check your email and complete the signature process.
+              </p>
+            </div>
+            {signatureStatus.signingUrl && (
+              <Button
+                variant="default" 
+                size="sm"
+                onClick={() => {
+                  if (signatureStatus.signingUrl) {
+                    window.open(signatureStatus.signingUrl, "_blank");
+                  }
+                }}
+              >
+                Sign Now
+              </Button>
+            )}
           </div>
         </CardContent>
       </Card>
@@ -174,9 +227,9 @@ export function DirectorAgreementCard({ user }: DirectorAgreementCardProps) {
               <Button
                 variant="default" 
                 size="sm"
-                onClick={() => setShowDialog(true)}
+                onClick={initializeSignatureRequest}
               >
-                Accept Agreement
+                Sign Electronically
               </Button>
             </div>
           </div>
