@@ -17,6 +17,9 @@ interface AgreementStatus {
   agreementAccepted: boolean;
   agreementAcceptedDate: string | null;
   agreementAcceptedByAdmin: boolean;
+  signatureRequestId?: string | null;
+  isComplete?: boolean;
+  signingUrl?: string | null;
   _debug?: any;
 }
 
@@ -66,6 +69,28 @@ export function DirectorAgreementCard({ user }: DirectorAgreementCardProps) {
       return await apiRequest("GET", API_ROUTES.DIRECTOR_AGREEMENT_STATUS(directorId));
     },
     enabled: !!directorId,
+  });
+  
+  // Fetch electronic signature status if available
+  const { data: signatureStatus, isLoading: isSignatureLoading } = useQuery<{
+    signatureRequestId: string;
+    isComplete: boolean;
+    agreementAccepted: boolean;
+    signingUrl: string | null;
+  }>({
+    queryKey: [API_ROUTES.DIRECTOR_SIGNATURE_STATUS(directorId || 0)],
+    queryFn: async () => {
+      if (!directorId) {
+        throw new Error("Director ID not found");
+      }
+      
+      return await apiRequest("GET", API_ROUTES.DIRECTOR_SIGNATURE_STATUS(directorId));
+    },
+    enabled: !!directorId && (agreementStatus?.signatureRequestId !== undefined || agreementStatus?.agreementAccepted === false),
+    refetchInterval: (data) => {
+      // Refetch every 5 seconds if signature request is in progress
+      return data?.signatureRequestId && !data.isComplete ? 5000 : false;
+    }
   });
 
   // If we're still loading or don't have a user, just return a loading state

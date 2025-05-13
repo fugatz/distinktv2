@@ -116,10 +116,11 @@ export async function getDirectorSignatureStatus(req: Request, res: Response) {
     }
     
     // Get the signature request status
-    const signatureRequest = await dropboxSignService.getSignatureRequest(directorProfile.signatureRequestId);
+    const signatureResponse = await dropboxSignService.getSignatureRequest(directorProfile.signatureRequestId);
     
     // Check if completed and update director profile if needed
-    if (signatureRequest.is_complete && !directorProfile.agreementAccepted) {
+    const isComplete = signatureResponse && signatureResponse.is_complete === true;
+    if (isComplete && !directorProfile.agreementAccepted) {
       await storage.updateDirectorProfile(directorId, {
         agreementAccepted: true,
         agreementAcceptedDate: new Date(),
@@ -131,10 +132,10 @@ export async function getDirectorSignatureStatus(req: Request, res: Response) {
     // Return the status
     res.status(200).json({
       signatureRequestId: directorProfile.signatureRequestId,
-      isComplete: signatureRequest.is_complete,
-      agreementAccepted: directorProfile.agreementAccepted || signatureRequest.is_complete,
+      isComplete: isComplete,
+      agreementAccepted: directorProfile.agreementAccepted || isComplete,
       agreementAcceptedDate: directorProfile.agreementAcceptedDate,
-      signingUrl: signatureRequest.signing_url
+      signingUrl: signatureResponse?.signing_url || directorProfile.signatureUrl || null
     });
   } catch (error) {
     console.error('Error getting director signature status:', error);
@@ -256,10 +257,11 @@ export async function getClientSignatureStatus(req: Request, res: Response) {
     }
     
     // Get the signature request status
-    const signatureRequest = await dropboxSignService.getSignatureRequest(clientProfile.signatureRequestId);
+    const signatureResponse = await dropboxSignService.getSignatureRequest(clientProfile.signatureRequestId);
     
     // Check if completed and update client profile if needed
-    if (signatureRequest.is_complete && !clientProfile.agreementAccepted) {
+    const isComplete = signatureResponse && signatureResponse.is_complete === true;
+    if (isComplete && !clientProfile.agreementAccepted) {
       await storage.updateClientProfile(clientId, {
         agreementAccepted: true,
         agreementAcceptedDate: new Date(),
@@ -271,10 +273,10 @@ export async function getClientSignatureStatus(req: Request, res: Response) {
     // Return the status
     res.status(200).json({
       signatureRequestId: clientProfile.signatureRequestId,
-      isComplete: signatureRequest.is_complete,
-      agreementAccepted: clientProfile.agreementAccepted || signatureRequest.is_complete,
+      isComplete: isComplete,
+      agreementAccepted: clientProfile.agreementAccepted || isComplete,
       agreementAcceptedDate: clientProfile.agreementAcceptedDate,
-      signingUrl: signatureRequest.signing_url
+      signingUrl: signatureResponse?.signing_url || clientProfile.signatureUrl || null
     });
   } catch (error) {
     console.error('Error getting client signature status:', error);

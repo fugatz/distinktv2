@@ -81,6 +81,14 @@ export const API_ROUTES = {
     `${API_BASE_URL}/directors/${directorId}/agreement-status`,
   DIRECTOR_ACCEPT_AGREEMENT: (directorId: string | number) => 
     `${API_BASE_URL}/directors/${directorId}/accept-agreement`,
+  DIRECTOR_SIGNATURE_REQUEST: (directorId: string | number) => 
+    `${API_BASE_URL}/directors/${directorId}/signature-request`,
+  DIRECTOR_SIGNATURE_STATUS: (directorId: string | number) => 
+    `${API_BASE_URL}/directors/${directorId}/signature-status`,
+  CLIENT_SIGNATURE_REQUEST: (clientId: string | number) => 
+    `${API_BASE_URL}/clients/${clientId}/signature-request`,
+  CLIENT_SIGNATURE_STATUS: (clientId: string | number) => 
+    `${API_BASE_URL}/clients/${clientId}/signature-status`,
   PROJECTS: `${API_BASE_URL}/projects`,
   PROJECT: (id: string | number) => `${API_BASE_URL}/projects/${id}`,
   PROJECT_EDIT: (id: string | number) => `/projects/${id}/edit`,

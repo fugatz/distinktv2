@@ -118,32 +118,36 @@ export async function createClientAgreementSignature(
  */
 async function createSignatureRequest(options: SignatureRequestOptions) {
   try {
-    // Create the signature request with file from a URL
-    // You could also upload a file directly if preferred
-    const signatureRequest = {
+    // Prepare the request for the Dropbox Sign API
+    const sendRequest = {
       title: options.title,
       subject: options.subject,
       message: options.message,
-      signers: options.signers,
+      signers: options.signers.map(signer => ({
+        email_address: signer.email,
+        name: signer.name,
+        role: signer.role
+      })),
       cc_email_addresses: options.ccEmails || [],
-      client_id: options.clientId,
-      // For development purposes, use test mode if set
+      metadata: {
+        client_id: options.clientId
+      },
       test_mode: process.env.NODE_ENV !== 'production',
-      file_url: process.env.NODE_ENV === 'production' 
-        ? 'https://distinkt.co/agreement.pdf' 
-        // Example for development - replace with actual agreement URL
-        : 'https://cdn.distinkt.co/legal/agreement.pdf', 
+      file_urls: [
+        process.env.NODE_ENV === 'production' 
+          ? 'https://distinkt.co/agreement.pdf' 
+          // Example for development - replace with actual agreement URL
+          : 'https://cdn.distinkt.co/legal/agreement.pdf'
+      ]
     };
 
     // Use the Dropbox Sign SDK to create the signature request
-    const result = await signatureClient.signatureRequestSend({
-      signature_request: signatureRequest,
-    });
+    const result = await signatureClient.signatureRequestSend(sendRequest);
 
     return {
-      id: result.signature_request.signature_request_id,
-      signingUrl: result.signature_request.signing_url,
-      details: result.signature_request,
+      id: result.signature_request_id,
+      signingUrl: result.signing_url,
+      details: result,
     };
   } catch (error) {
     console.error('Error creating signature request:', error);
@@ -157,7 +161,7 @@ async function createSignatureRequest(options: SignatureRequestOptions) {
 export async function getSignatureRequest(signatureRequestId: string) {
   try {
     const result = await signatureClient.signatureRequestGet(signatureRequestId);
-    return result.signature_request;
+    return result;
   } catch (error) {
     console.error('Error getting signature request:', error);
     throw error;
@@ -169,7 +173,7 @@ export async function getSignatureRequest(signatureRequestId: string) {
  */
 export async function cancelSignatureRequest(signatureRequestId: string) {
   try {
-    await signatureClient.signatureRequest.cancel(signatureRequestId);
+    await signatureClient.signatureRequestCancel(signatureRequestId);
     return { success: true };
   } catch (error) {
     console.error('Error canceling signature request:', error);
@@ -182,8 +186,8 @@ export async function cancelSignatureRequest(signatureRequestId: string) {
  */
 export async function isSignatureRequestComplete(signatureRequestId: string): Promise<boolean> {
   try {
-    const signatureRequest = await getSignatureRequest(signatureRequestId);
-    return signatureRequest.is_complete;
+    const response = await getSignatureRequest(signatureRequestId);
+    return response.is_complete || false;
   } catch (error) {
     console.error('Error checking signature status:', error);
     throw error;

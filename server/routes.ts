@@ -20,6 +20,7 @@ import * as vimeoController from "./controllers/vimeo-controller";
 import * as documentsController from "./controllers/documents";
 import * as companiesController from "./controllers/companies";
 import * as directorAvailabilityController from "./controllers/director-availability";
+import * as signaturesController from "./controllers/signatures";
 import { handleFileUpload, getFile } from "./controllers/upload";
 import { photoUpload, portfolioImageUpload } from "./services/uploads";
 import treatmentsRoutes from "./routes/treatments";
@@ -161,6 +162,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Director agreement routes
   app.patch("/api/directors/:id/accept-agreement", authController.requireAuth, directorsController.acceptDirectorAgreement);
   app.get("/api/directors/:id/agreement-status", authController.requireAuth, directorsController.getDirectorAgreementStatus);
+  
+  // Electronic signature routes
+  app.post("/api/directors/:id/signature-request", authController.requireAuth, signaturesController.createDirectorAgreementSignature);
+  app.get("/api/directors/:id/signature-status", authController.requireAuth, signaturesController.getDirectorSignatureStatus);
+  app.post("/api/clients/:id/signature-request", authController.requireAuth, signaturesController.createClientAgreementSignature);
+  app.get("/api/clients/:id/signature-status", authController.requireAuth, signaturesController.getClientSignatureStatus);
   // Director music preferences routes
   app.get("/api/directors/:id/music-preferences", authController.requireAuth, directorsController.getMusicPreferences);
   app.post("/api/directors/:id/music-preferences", authController.requireAuth, directorsController.saveMusicPreferences);
