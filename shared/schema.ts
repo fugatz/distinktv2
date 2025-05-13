@@ -80,6 +80,11 @@ export const directorProfiles = pgTable("director_profiles", {
   agreementAcceptedDate: timestamp("agreement_accepted_date"),
   agreementAcceptedByAdmin: boolean("agreement_accepted_by_admin").default(false),
   lastAgreementReminderSent: timestamp("last_agreement_reminder_sent"),
+  // Electronic signature fields
+  signatureRequestId: text("signature_request_id"), // Dropbox Sign signature request ID
+  signatureUrl: text("signature_url"), // URL for electronic signature flow
+  signatureCompletedAt: timestamp("signature_completed_at"), // When the signature was completed
+  signatureStatus: text("signature_status").default("not_started"), // Status of the signature process: not_started, in_progress, completed, declined
   // Spotify integration fields
   spotifyUsername: text("spotify_username"),
   allowPlaylistAnalysis: boolean("allow_playlist_analysis").default(false),
@@ -202,6 +207,14 @@ export const clientProfiles = pgTable("client_profiles", {
   website: text("website"),
   companySize: text("company_size"),
   useCompanyResources: boolean("use_company_resources").default(false),
+  // Agreement fields
+  agreementAccepted: boolean("agreement_accepted").default(false),
+  agreementAcceptedDate: timestamp("agreement_accepted_date"),
+  // Electronic signature fields
+  signatureRequestId: text("signature_request_id"), // Dropbox Sign signature request ID
+  signatureUrl: text("signature_url"), // URL for electronic signature flow
+  signatureCompletedAt: timestamp("signature_completed_at"), // When the signature was completed
+  signatureStatus: text("signature_status").default("not_started"), // Status of the signature process: not_started, in_progress, completed, declined
 });
 
 export const insertClientProfileSchema = createInsertSchema(clientProfiles)

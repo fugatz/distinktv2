@@ -1,0 +1,279 @@
+import { Request, Response } from 'express';
+import * as dropboxSignService from '../services/dropbox-sign';
+import { storage } from '../storage';
+
+/**
+ * Create a signature request for a director agreement
+ */
+export async function createDirectorAgreementSignature(req: Request, res: Response) {
+  try {
+    // Check if user is authenticated and is the director or an admin
+    if (!req.user) {
+      return res.status(401).json({ message: 'You must be logged in to perform this action' });
+    }
+
+    const directorId = parseInt(req.params.id);
+    
+    if (isNaN(directorId)) {
+      return res.status(400).json({ message: 'Invalid director ID' });
+    }
+    
+    // Get the director profile
+    const directorProfile = await storage.getDirectorProfile(directorId);
+    
+    if (!directorProfile) {
+      return res.status(404).json({ message: 'Director profile not found' });
+    }
+    
+    // Check if the user is the director or an admin
+    const isOwner = req.user.id === directorProfile.userId;
+    const isAdmin = req.user.role === 'admin';
+    
+    if (!isOwner && !isAdmin) {
+      return res.status(403).json({ message: 'You are not authorized to perform this action' });
+    }
+    
+    // Get the director's user information
+    const directorUser = await storage.getUserById(directorProfile.userId);
+    
+    if (!directorUser) {
+      return res.status(404).json({ message: 'Director user not found' });
+    }
+
+    // Check if agreement is already accepted
+    if (directorProfile.agreementAccepted) {
+      return res.status(409).json({ 
+        message: 'Director agreement has already been accepted',
+        agreementAccepted: true,
+        agreementAcceptedDate: directorProfile.agreementAcceptedDate
+      });
+    }
+    
+    // Create the signature request
+    const signatureRequest = await dropboxSignService.createDirectorAgreementSignature(
+      directorId,
+      directorUser.name || `Director ${directorId}`,
+      directorUser.email
+    );
+    
+    // Save the signature request ID to the director profile
+    await storage.updateDirectorProfile(directorId, {
+      signatureRequestId: signatureRequest.id,
+      lastAgreementReminderSent: new Date()
+    });
+    
+    // Return the signature request details
+    res.status(201).json({
+      message: 'Signature request created successfully',
+      signatureRequestId: signatureRequest.id,
+      signingUrl: signatureRequest.signingUrl
+    });
+  } catch (error) {
+    console.error('Error creating director agreement signature:', error);
+    res.status(500).json({ message: 'Failed to create signature request' });
+  }
+}
+
+/**
+ * Get the status of a director agreement signature request
+ */
+export async function getDirectorSignatureStatus(req: Request, res: Response) {
+  try {
+    // Check if user is authenticated
+    if (!req.user) {
+      return res.status(401).json({ message: 'You must be logged in to perform this action' });
+    }
+
+    const directorId = parseInt(req.params.id);
+    
+    if (isNaN(directorId)) {
+      return res.status(400).json({ message: 'Invalid director ID' });
+    }
+    
+    // Get the director profile
+    const directorProfile = await storage.getDirectorProfile(directorId);
+    
+    if (!directorProfile) {
+      return res.status(404).json({ message: 'Director profile not found' });
+    }
+    
+    // Check if the user is the director or an admin
+    const isOwner = req.user.id === directorProfile.userId;
+    const isAdmin = req.user.role === 'admin';
+    
+    if (!isOwner && !isAdmin) {
+      return res.status(403).json({ message: 'You are not authorized to perform this action' });
+    }
+    
+    // If no signature request exists
+    if (!directorProfile.signatureRequestId) {
+      return res.status(404).json({ 
+        message: 'No signature request found',
+        agreementAccepted: directorProfile.agreementAccepted,
+        agreementAcceptedDate: directorProfile.agreementAcceptedDate
+      });
+    }
+    
+    // Get the signature request status
+    const signatureRequest = await dropboxSignService.getSignatureRequest(directorProfile.signatureRequestId);
+    
+    // Check if completed and update director profile if needed
+    if (signatureRequest.is_complete && !directorProfile.agreementAccepted) {
+      await storage.updateDirectorProfile(directorId, {
+        agreementAccepted: true,
+        agreementAcceptedDate: new Date(),
+        agreementAcceptedByAdmin: false
+      });
+    }
+    
+    // Return the status
+    res.status(200).json({
+      signatureRequestId: directorProfile.signatureRequestId,
+      isComplete: signatureRequest.is_complete,
+      agreementAccepted: directorProfile.agreementAccepted || signatureRequest.is_complete,
+      agreementAcceptedDate: directorProfile.agreementAcceptedDate,
+      signingUrl: signatureRequest.signing_url
+    });
+  } catch (error) {
+    console.error('Error getting director signature status:', error);
+    res.status(500).json({ message: 'Failed to get signature status' });
+  }
+}
+
+/**
+ * Create a signature request for a client agreement
+ */
+export async function createClientAgreementSignature(req: Request, res: Response) {
+  try {
+    // Check if user is authenticated
+    if (!req.user) {
+      return res.status(401).json({ message: 'You must be logged in to perform this action' });
+    }
+
+    const clientId = parseInt(req.params.id);
+    
+    if (isNaN(clientId)) {
+      return res.status(400).json({ message: 'Invalid client ID' });
+    }
+    
+    // Get the client profile
+    const clientProfile = await storage.getClientProfile(clientId);
+    
+    if (!clientProfile) {
+      return res.status(404).json({ message: 'Client profile not found' });
+    }
+    
+    // Check if the user is the client or an admin
+    const isOwner = req.user.id === clientProfile.userId;
+    const isAdmin = req.user.role === 'admin';
+    
+    if (!isOwner && !isAdmin) {
+      return res.status(403).json({ message: 'You are not authorized to perform this action' });
+    }
+    
+    // Get the client's user information
+    const clientUser = await storage.getUserById(clientProfile.userId);
+    
+    if (!clientUser) {
+      return res.status(404).json({ message: 'Client user not found' });
+    }
+    
+    // Check if agreement is already accepted
+    if (clientProfile.agreementAccepted) {
+      return res.status(409).json({ 
+        message: 'Client agreement has already been accepted',
+        agreementAccepted: true,
+        agreementAcceptedDate: clientProfile.agreementAcceptedDate
+      });
+    }
+    
+    // Create the signature request
+    const signatureRequest = await dropboxSignService.createClientAgreementSignature(
+      clientId,
+      clientUser.name || `Client ${clientId}`,
+      clientUser.email
+    );
+    
+    // Save the signature request ID to the client profile
+    await storage.updateClientProfile(clientId, {
+      signatureRequestId: signatureRequest.id,
+      lastAgreementReminderSent: new Date()
+    });
+    
+    // Return the signature request details
+    res.status(201).json({
+      message: 'Signature request created successfully',
+      signatureRequestId: signatureRequest.id,
+      signingUrl: signatureRequest.signingUrl
+    });
+  } catch (error) {
+    console.error('Error creating client agreement signature:', error);
+    res.status(500).json({ message: 'Failed to create signature request' });
+  }
+}
+
+/**
+ * Get the status of a client agreement signature request
+ */
+export async function getClientSignatureStatus(req: Request, res: Response) {
+  try {
+    // Check if user is authenticated
+    if (!req.user) {
+      return res.status(401).json({ message: 'You must be logged in to perform this action' });
+    }
+
+    const clientId = parseInt(req.params.id);
+    
+    if (isNaN(clientId)) {
+      return res.status(400).json({ message: 'Invalid client ID' });
+    }
+    
+    // Get the client profile
+    const clientProfile = await storage.getClientProfile(clientId);
+    
+    if (!clientProfile) {
+      return res.status(404).json({ message: 'Client profile not found' });
+    }
+    
+    // Check if the user is the client or an admin
+    const isOwner = req.user.id === clientProfile.userId;
+    const isAdmin = req.user.role === 'admin';
+    
+    if (!isOwner && !isAdmin) {
+      return res.status(403).json({ message: 'You are not authorized to perform this action' });
+    }
+    
+    // If no signature request exists
+    if (!clientProfile.signatureRequestId) {
+      return res.status(404).json({ 
+        message: 'No signature request found',
+        agreementAccepted: clientProfile.agreementAccepted,
+        agreementAcceptedDate: clientProfile.agreementAcceptedDate
+      });
+    }
+    
+    // Get the signature request status
+    const signatureRequest = await dropboxSignService.getSignatureRequest(clientProfile.signatureRequestId);
+    
+    // Check if completed and update client profile if needed
+    if (signatureRequest.is_complete && !clientProfile.agreementAccepted) {
+      await storage.updateClientProfile(clientId, {
+        agreementAccepted: true,
+        agreementAcceptedDate: new Date(),
+        agreementAcceptedByAdmin: false
+      });
+    }
+    
+    // Return the status
+    res.status(200).json({
+      signatureRequestId: clientProfile.signatureRequestId,
+      isComplete: signatureRequest.is_complete,
+      agreementAccepted: clientProfile.agreementAccepted || signatureRequest.is_complete,
+      agreementAcceptedDate: clientProfile.agreementAcceptedDate,
+      signingUrl: signatureRequest.signing_url
+    });
+  } catch (error) {
+    console.error('Error getting client signature status:', error);
+    res.status(500).json({ message: 'Failed to get signature status' });
+  }
+}
