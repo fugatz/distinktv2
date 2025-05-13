@@ -133,7 +133,7 @@ export async function getDirectorSignatureStatus(req: Request, res: Response) {
     const signatureResponse = await dropboxSignService.getSignatureRequest(directorProfile.signatureRequestId);
     
     // Check if completed and update director profile if needed
-    const isComplete = signatureResponse && signatureResponse.isComplete === true;
+    const isComplete = signatureResponse && signatureResponse.signatureRequest?.isComplete === true;
     if (isComplete && !directorProfile.agreementAccepted) {
       await storage.updateDirectorProfile(directorId, {
         agreementAccepted: true,
@@ -149,7 +149,7 @@ export async function getDirectorSignatureStatus(req: Request, res: Response) {
       isComplete: isComplete,
       agreementAccepted: directorProfile.agreementAccepted || isComplete,
       agreementAcceptedDate: directorProfile.agreementAcceptedDate,
-      signingUrl: signatureResponse?.signingUrl || directorProfile.signatureUrl || null
+      signingUrl: signatureResponse?.signatureRequest?.signingUrl || directorProfile.signatureUrl || null
     });
   } catch (error) {
     console.error('Error getting director signature status:', error);
@@ -274,7 +274,7 @@ export async function getClientSignatureStatus(req: Request, res: Response) {
     const signatureResponse = await dropboxSignService.getSignatureRequest(clientProfile.signatureRequestId);
     
     // Check if completed and update client profile if needed
-    const isComplete = signatureResponse && signatureResponse.isComplete === true;
+    const isComplete = signatureResponse && signatureResponse.signatureRequest?.isComplete === true;
     if (isComplete && !clientProfile.agreementAccepted) {
       await storage.updateClientProfile(clientId, {
         agreementAccepted: true,
@@ -290,7 +290,7 @@ export async function getClientSignatureStatus(req: Request, res: Response) {
       isComplete: isComplete,
       agreementAccepted: clientProfile.agreementAccepted || isComplete,
       agreementAcceptedDate: clientProfile.agreementAcceptedDate,
-      signingUrl: signatureResponse?.signingUrl || clientProfile.signatureUrl || null
+      signingUrl: signatureResponse?.signatureRequest?.signingUrl || clientProfile.signatureUrl || null
     });
   } catch (error) {
     console.error('Error getting client signature status:', error);

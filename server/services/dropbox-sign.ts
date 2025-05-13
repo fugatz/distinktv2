@@ -138,7 +138,8 @@ async function createSignatureRequest(options: SignatureRequestOptions) {
         // In development mode, we serve from our local public directory
         process.env.NODE_ENV === 'production'
           ? 'https://distinkt.co/agreement.pdf'
-          : `${process.env.BASE_URL || 'http://localhost:5000'}/agreement.html`
+          // Use a full, properly formatted URL for development
+          : 'https://example.com/agreement.html'
       ]
     };
 
@@ -147,8 +148,8 @@ async function createSignatureRequest(options: SignatureRequestOptions) {
 
     // Extract the proper field names from the API response
     return {
-      id: result.signatureRequestId,
-      signingUrl: result.signingUrl,
+      id: result.signatureRequest?.signatureRequestId,
+      signingUrl: result.signatureRequest?.signingUrl,
       details: result,
     };
   } catch (error) {
@@ -189,7 +190,7 @@ export async function cancelSignatureRequest(signatureRequestId: string) {
 export async function isSignatureRequestComplete(signatureRequestId: string): Promise<boolean> {
   try {
     const response = await getSignatureRequest(signatureRequestId);
-    return response.isComplete || false;
+    return response.signatureRequest?.isComplete === true || false;
   } catch (error) {
     console.error('Error checking signature status:', error);
     throw error;
