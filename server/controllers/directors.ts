@@ -371,6 +371,40 @@ export async function getDirectorProfileByUserId(req: Request, res: Response) {
   }
 }
 
+/**
+ * Get the director profile for the currently logged-in user
+ */
+export async function getCurrentUserDirectorProfile(req: Request, res: Response) {
+  try {
+    // Check if user is authenticated
+    if (!req.user) {
+      return res.status(401).json({ message: 'You must be logged in to perform this action' });
+    }
+    
+    // Check if user is a director
+    if (req.user.role !== 'director') {
+      return res.status(403).json({ message: 'Only directors can access their profile' });
+    }
+    
+    const userId = req.user.id;
+    console.log(`Fetching director profile for current user ID: ${userId}`);
+    
+    // Get director profile by user ID
+    const directorProfile = await storage.getDirectorProfileByUserId(userId);
+    
+    if (!directorProfile) {
+      console.log(`No director profile found for user ID ${userId}`);
+      return res.status(404).json({ message: 'Director profile not found' });
+    }
+    
+    console.log(`Found director profile with ID=${directorProfile.id} for user ID=${userId}`);
+    return res.json(directorProfile);
+  } catch (error) {
+    console.error('Error fetching current user director profile:', error);
+    return res.status(500).json({ message: 'An error occurred while fetching director profile' });
+  }
+}
+
 export async function acceptDirectorAgreement(req: Request, res: Response) {
   try {
     console.log("Starting acceptDirectorAgreement with params:", req.params);

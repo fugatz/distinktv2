@@ -145,6 +145,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/directors", directorsController.getDirectors);
   // Using a different route pattern to avoid collision with the ID parameter route
   app.get("/api/director-search", authController.requireAuth, authController.requireAdmin, directorsController.searchDirectors);
+  // Get the current logged-in user's director profile
+  app.get("/api/director/profile", authController.requireAuth, directorsController.getCurrentUserDirectorProfile);
   app.get("/api/directors/:id", directorsController.getDirectorById);
   app.post("/api/directors", authController.requireAuth, directorsController.createDirector);
   app.put("/api/directors/:id", authController.requireAuth, directorsController.updateDirector);
