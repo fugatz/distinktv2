@@ -89,7 +89,7 @@ export function DirectorAgreementCard({ user }: DirectorAgreementCardProps) {
     enabled: !!directorId && (agreementStatus?.signatureRequestId !== undefined || agreementStatus?.agreementAccepted === false),
     refetchInterval: (data) => {
       // Refetch every 5 seconds if signature request is in progress
-      return data && data.signatureRequestId && !data.isComplete ? 5000 : false;
+      return data?.signatureRequestId && !data?.isComplete ? 5000 : false;
     }
   });
 
