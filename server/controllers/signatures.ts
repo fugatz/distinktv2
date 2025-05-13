@@ -6,39 +6,53 @@ import { storage } from '../storage';
  * Create a signature request for a director agreement
  */
 export async function createDirectorAgreementSignature(req: Request, res: Response) {
+  console.log("Creating director agreement signature request");
   try {
     // Check if user is authenticated and is the director or an admin
     if (!req.user) {
+      console.log("No authenticated user found");
       return res.status(401).json({ message: 'You must be logged in to perform this action' });
     }
 
+    console.log("Authenticated user:", req.user.id, req.user.email, req.user.role);
     const directorId = parseInt(req.params.id);
     
     if (isNaN(directorId)) {
+      console.error("Invalid director ID:", req.params.id);
       return res.status(400).json({ message: 'Invalid director ID' });
     }
     
+    console.log("Looking up director profile for ID:", directorId);
     // Get the director profile
     const directorProfile = await storage.getDirectorProfile(directorId);
     
     if (!directorProfile) {
+      console.error("Director profile not found for ID:", directorId);
       return res.status(404).json({ message: 'Director profile not found' });
     }
+    
+    console.log("Found director profile:", directorProfile.id);
     
     // Check if the user is the director or an admin
     const isOwner = req.user.id === directorProfile.userId;
     const isAdmin = req.user.role === 'admin';
     
     if (!isOwner && !isAdmin) {
+      console.error("Unauthorized access - User is neither owner nor admin");
       return res.status(403).json({ message: 'You are not authorized to perform this action' });
     }
+    
+    console.log("User authorized to create signature request");
     
     // Get the director's user information
     const directorUser = await storage.getUserById(directorProfile.userId);
     
     if (!directorUser) {
+      console.error("Director user not found for userId:", directorProfile.userId);
       return res.status(404).json({ message: 'Director user not found' });
     }
+    
+    console.log("Found director user:", directorUser.email);
 
     // Check if agreement is already accepted
     if (directorProfile.agreementAccepted) {

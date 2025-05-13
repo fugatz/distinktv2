@@ -95,14 +95,25 @@ export function DirectorAgreementCard({ user }: DirectorAgreementCardProps) {
 
   // Function to initiate a signature request
   const initializeSignatureRequest = async () => {
-    if (!directorId) return;
+    if (!directorId) {
+      console.error("Cannot create signature request: Director ID is missing");
+      return;
+    }
+    
+    console.log("Initiating signature request for director ID:", directorId);
     
     try {
+      // Add loading state or indication here if needed
       const response = await apiRequest("POST", API_ROUTES.DIRECTOR_SIGNATURE_REQUEST(directorId));
+      
+      console.log("Signature request response:", response);
       
       // Open the signature URL in a new window if available
       if (response && response.signingUrl) {
+        console.log("Opening signing URL:", response.signingUrl);
         window.open(response.signingUrl, "_blank");
+      } else {
+        console.warn("No signing URL received in the response");
       }
     } catch (error) {
       console.error("Failed to create signature request:", error);
@@ -200,6 +211,22 @@ export function DirectorAgreementCard({ user }: DirectorAgreementCardProps) {
     );
   }
 
+  // Loading state for signature request
+  const [isSignatureRequestLoading, setIsSignatureRequestLoading] = useState(false);
+  
+  // Modified signature request function with loading state
+  const initiateSignatureRequestWithLoading = async () => {
+    if (isSignatureRequestLoading) return; // Prevent multiple clicks
+    
+    setIsSignatureRequestLoading(true);
+    try {
+      await initializeSignatureRequest();
+    } finally {
+      // Add a slight delay before removing loading state for better UX
+      setTimeout(() => setIsSignatureRequestLoading(false), 2000);
+    }
+  };
+  
   // If agreement is not accepted, show a prompt card
   return (
     <>
@@ -221,15 +248,22 @@ export function DirectorAgreementCard({ user }: DirectorAgreementCardProps) {
                 variant="outline" 
                 size="sm"
                 onClick={() => setLocation("/director-agreement")}
+                disabled={isSignatureRequestLoading}
               >
                 View Agreement
               </Button>
               <Button
                 variant="default" 
                 size="sm"
-                onClick={initializeSignatureRequest}
+                onClick={initiateSignatureRequestWithLoading}
+                disabled={isSignatureRequestLoading}
               >
-                Sign Electronically
+                {isSignatureRequestLoading ? (
+                  <>
+                    <span className="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"></span>
+                    Processing...
+                  </>
+                ) : 'Sign Electronically'}
               </Button>
             </div>
           </div>
