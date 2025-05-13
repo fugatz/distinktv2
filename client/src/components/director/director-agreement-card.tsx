@@ -116,17 +116,43 @@ export function DirectorAgreementCard({ user }: DirectorAgreementCardProps) {
     }
   });
 
-  // Function to initiate a signature request
-  const initializeSignatureRequest = async () => {
-    if (!directorId) {
-      console.error("Cannot create signature request: Director ID is missing");
-      return;
+  // Function to initialize director profile
+  const initializeDirectorProfile = async () => {
+    if (!user || user.role !== "director") {
+      console.error("Cannot initialize profile: User is not a director");
+      return null;
     }
     
-    console.log("Initiating signature request for director ID:", directorId);
+    try {
+      console.log("Initializing director profile for user ID:", user.id);
+      const response = await apiRequest("POST", `/api/directors/${user.id}/profile/init`);
+      console.log("Profile initialization response:", response);
+      return response.profile?.id;
+    } catch (error) {
+      console.error("Failed to initialize director profile:", error);
+      return null;
+    }
+  };
+
+  // Function to initiate a signature request
+  const initializeSignatureRequest = async () => {
+    // If we don't have a director ID yet, try to initialize the profile first
+    let profileId = directorId;
+    
+    if (!profileId) {
+      console.log("No director ID available, attempting to initialize profile");
+      profileId = await initializeDirectorProfile();
+      
+      if (!profileId) {
+        console.error("Cannot create signature request: Director ID is still missing after initialization");
+        return;
+      }
+    }
+    
+    console.log("Initiating signature request for director ID:", profileId);
     
     try {
-      const response = await apiRequest("POST", API_ROUTES.DIRECTOR_SIGNATURE_REQUEST(directorId));
+      const response = await apiRequest("POST", API_ROUTES.DIRECTOR_SIGNATURE_REQUEST(profileId));
       
       console.log("Signature request response:", response);
       
