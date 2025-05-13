@@ -1,13 +1,13 @@
-import { SignClient } from '@dropbox/sign';
+import { SignatureRequestApi } from '@dropbox/sign';
 
 if (!process.env.DROPBOX_SIGN_API_KEY) {
   console.error('DROPBOX_SIGN_API_KEY environment variable is not set');
 }
 
 // Initialize the Dropbox Sign client
-const signatureClient = new SignClient({
-  apiKey: process.env.DROPBOX_SIGN_API_KEY,
-});
+const signatureClient = new SignatureRequestApi();
+// Set authentication
+signatureClient.username = process.env.DROPBOX_SIGN_API_KEY || '';
 
 // Define interface for signature request options
 interface SignatureRequestOptions {
@@ -136,7 +136,7 @@ async function createSignatureRequest(options: SignatureRequestOptions) {
     };
 
     // Use the Dropbox Sign SDK to create the signature request
-    const result = await signatureClient.signatureRequest.send({
+    const result = await signatureClient.signatureRequestSend({
       signature_request: signatureRequest,
     });
 
@@ -156,7 +156,7 @@ async function createSignatureRequest(options: SignatureRequestOptions) {
  */
 export async function getSignatureRequest(signatureRequestId: string) {
   try {
-    const result = await signatureClient.signatureRequest.get(signatureRequestId);
+    const result = await signatureClient.signatureRequestGet(signatureRequestId);
     return result.signature_request;
   } catch (error) {
     console.error('Error getting signature request:', error);

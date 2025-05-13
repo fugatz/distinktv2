@@ -59,7 +59,8 @@ export async function createDirectorAgreementSignature(req: Request, res: Respon
     // Save the signature request ID to the director profile
     await storage.updateDirectorProfile(directorId, {
       signatureRequestId: signatureRequest.id,
-      lastAgreementReminderSent: new Date()
+      signatureUrl: signatureRequest.signingUrl,
+      signatureStatus: 'in_progress'
     });
     
     // Return the signature request details
@@ -122,7 +123,8 @@ export async function getDirectorSignatureStatus(req: Request, res: Response) {
       await storage.updateDirectorProfile(directorId, {
         agreementAccepted: true,
         agreementAcceptedDate: new Date(),
-        agreementAcceptedByAdmin: false
+        signatureCompletedAt: new Date(),
+        signatureStatus: 'completed'
       });
     }
     
@@ -197,7 +199,8 @@ export async function createClientAgreementSignature(req: Request, res: Response
     // Save the signature request ID to the client profile
     await storage.updateClientProfile(clientId, {
       signatureRequestId: signatureRequest.id,
-      lastAgreementReminderSent: new Date()
+      signatureUrl: signatureRequest.signingUrl,
+      signatureStatus: 'in_progress'
     });
     
     // Return the signature request details
@@ -260,7 +263,8 @@ export async function getClientSignatureStatus(req: Request, res: Response) {
       await storage.updateClientProfile(clientId, {
         agreementAccepted: true,
         agreementAcceptedDate: new Date(),
-        agreementAcceptedByAdmin: false
+        signatureCompletedAt: new Date(),
+        signatureStatus: 'completed'
       });
     }
     
