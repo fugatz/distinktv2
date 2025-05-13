@@ -392,7 +392,9 @@ export function DirectorAgreementDialog({
         <DialogHeader>
           <DialogTitle>Distinkt.co Director Agreement</DialogTitle>
           <DialogDescription>
-            Please read the following agreement carefully before accepting. This agreement outlines the terms and conditions for directors on the Distinkt.co platform.
+            {isRegistrationFlow ? 
+              "Please review our Director Agreement. You'll be asked to officially sign this agreement after completing registration." : 
+              "Please read the following agreement carefully before accepting. This agreement outlines the terms and conditions for directors on the Distinkt.co platform."}
           </DialogDescription>
         </DialogHeader>
         

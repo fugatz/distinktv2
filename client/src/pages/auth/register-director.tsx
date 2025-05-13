@@ -33,9 +33,7 @@ const directorRegisterSchema = z.object({
   availableForWork: z.boolean().default(true),
   agreeToTerms: z.boolean().refine(value => value === true, {
     message: "You must agree to the terms of service",
-  }),
-  // Director agreement is no longer mandatory at registration, but we still track it
-  // Director agreement is now handled through the signature process
+  })
 }).refine((data) => data.password === data.confirmPassword, {
   message: "Passwords do not match",
   path: ["confirmPassword"],
@@ -74,7 +72,7 @@ export default function DirectorRegistration() {
   // Calculate profile completion percentage based on field completion
   const calculateCompletion = () => {
     const formValues = form.getValues();
-    const requiredFields = ['name', 'email', 'password', 'confirmPassword', 'bio', 'location', 'experienceLevel', 'agreeToTerms', 'agreeToDirectorAgreement'];
+    const requiredFields = ['name', 'email', 'password', 'confirmPassword', 'bio', 'location', 'experienceLevel', 'agreeToTerms'];
     const optionalFields = ['website', 'reelUrl'];
     
     // Required fields count more toward completion
