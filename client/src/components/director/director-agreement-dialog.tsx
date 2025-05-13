@@ -22,7 +22,7 @@ export interface DirectorAgreementDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onAccept?: () => void;
-  directorId: number; // Making this required to fix type issues
+  directorId?: number; // Optional for registration flow
   isRegistrationFlow?: boolean;
 }
 

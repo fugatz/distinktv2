@@ -35,7 +35,7 @@ const directorRegisterSchema = z.object({
     message: "You must agree to the terms of service",
   }),
   // Director agreement is no longer mandatory at registration, but we still track it
-  agreeToDirectorAgreement: z.boolean().default(false),
+  // Director agreement is now handled through the signature process
 }).refine((data) => data.password === data.confirmPassword, {
   message: "Passwords do not match",
   path: ["confirmPassword"],
@@ -67,7 +67,7 @@ export default function DirectorRegistration() {
       reelUrl: "",
       availableForWork: true,
       agreeToTerms: false,
-      agreeToDirectorAgreement: false,
+      // Agreement is now handled through e-signature
     },
   });
 
@@ -515,40 +515,29 @@ export default function DirectorRegistration() {
                       )}
                     />
                     
-                    <FormField
-                      control={form.control}
-                      name="agreeToDirectorAgreement"
-                      render={({ field }) => (
-                        <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
-                          <FormControl>
-                            <Checkbox
-                              checked={field.value}
-                              onCheckedChange={field.onChange}
-                            />
-                          </FormControl>
-                          <div className="space-y-1 leading-none">
-                            <FormLabel>Director Agreement</FormLabel>
-                            <p className="text-sm text-gray-500">
-                              I agree to Distinkt.co's{" "}
-                              <Button 
-                                variant="link" 
-                                className="p-0 h-auto text-primary font-normal hover:underline"
-                                onClick={(e) => {
-                                  e.preventDefault();
-                                  setAgreementDialogOpen(true);
-                                }}
-                              >
-                                Director Agreement
-                              </Button>
-                              <span className="block text-amber-600 mt-1">
-                                <InfoIcon className="h-4 w-4 inline mr-1" />
-                                Optional now, but required before your profile can be marketed to clients
-                              </span>
-                            </p>
-                          </div>
-                        </FormItem>
-                      )}
-                    />
+                    <div className="rounded-md border p-4">
+                      <div className="space-y-1">
+                        <h4 className="font-medium">Director Agreement</h4>
+                        <p className="text-sm text-gray-500">
+                          All directors must review and sign the{" "}
+                          <Button 
+                            variant="link" 
+                            className="p-0 h-auto text-primary font-normal hover:underline"
+                            onClick={(e) => {
+                              e.preventDefault();
+                              setAgreementDialogOpen(true);
+                            }}
+                          >
+                            Director Agreement
+                          </Button>
+                          {" "}to be matched with clients.
+                          <span className="block text-amber-600 mt-1">
+                            <InfoIcon className="h-4 w-4 inline mr-1" />
+                            You'll be asked to sign the agreement after registering your account
+                          </span>
+                        </p>
+                      </div>
+                    </div>
                   </>
                 )}
 
@@ -612,7 +601,6 @@ export default function DirectorRegistration() {
         open={agreementDialogOpen}
         onOpenChange={setAgreementDialogOpen}
         onAccept={() => {
-          form.setValue("agreeToDirectorAgreement", true);
           setAgreementDialogOpen(false);
         }}
         isRegistrationFlow={true}
