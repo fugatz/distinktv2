@@ -153,6 +153,7 @@ export const insertDirectorProfileSchema = createInsertSchema(directorProfiles).
   agreementAccepted: true,
   agreementAcceptedDate: true,
   agreementAcceptedByAdmin: true,
+  agreementVersion: true,
   lastAgreementReminderSent: true,
   // Electronic signature fields
   signatureRequestId: true,

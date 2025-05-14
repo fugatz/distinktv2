@@ -2555,6 +2555,151 @@ export class DBStorage implements IStorage {
     }
   }
   
+  // System settings methods
+  async getSystemSettings(): Promise<SystemSettingsData | undefined> {
+    try {
+      const allSettings = await db.select().from(systemSettings);
+      
+      // Convert array of key-value pairs to a single object
+      const settingsObject = allSettings.reduce((acc, setting) => {
+        try {
+          // Handle nested JSON in value field
+          if (typeof setting.value === 'string' && (setting.value.startsWith('{') || setting.value.startsWith('['))) {
+            acc[setting.key] = JSON.parse(setting.value);
+          } else {
+            acc[setting.key] = setting.value;
+          }
+        } catch (e) {
+          // If parsing fails, use the raw value
+          acc[setting.key] = setting.value;
+        }
+        return acc;
+      }, {} as SystemSettingsData);
+      
+      return settingsObject;
+    } catch (error) {
+      console.error("Error getting system settings:", error);
+      return undefined;
+    }
+  }
+  
+  async getSystemSettingByKey(key: string): Promise<any> {
+    try {
+      const [setting] = await db.select().from(systemSettings).where(eq(systemSettings.key, key));
+      
+      if (!setting) {
+        return null;
+      }
+      
+      // Try to parse JSON if the value appears to be JSON
+      if (typeof setting.value === 'string' && (setting.value.startsWith('{') || setting.value.startsWith('['))) {
+        try {
+          return JSON.parse(setting.value);
+        } catch {
+          // If parsing fails, return the raw value
+          return setting.value;
+        }
+      }
+      
+      return setting.value;
+    } catch (error) {
+      console.error(`Error getting system setting for key ${key}:`, error);
+      return null;
+    }
+  }
+  
+  async updateSystemSettings(settings: Partial<SystemSettingsData>): Promise<SystemSettingsData> {
+    try {
+      const entries = Object.entries(settings);
+      
+      // Process each key-value pair
+      for (const [key, value] of entries) {
+        // Prepare the value for storage
+        let storableValue = value;
+        
+        // Convert objects and arrays to JSON strings
+        if (typeof value === 'object' && value !== null) {
+          storableValue = JSON.stringify(value);
+        }
+        
+        // Check if setting exists
+        const [existingSetting] = await db
+          .select()
+          .from(systemSettings)
+          .where(eq(systemSettings.key, key));
+        
+        if (existingSetting) {
+          // Update existing setting
+          await db
+            .update(systemSettings)
+            .set({ 
+              value: storableValue, 
+              updatedAt: new Date() 
+            })
+            .where(eq(systemSettings.key, key));
+        } else {
+          // Insert new setting
+          await db
+            .insert(systemSettings)
+            .values({
+              key,
+              value: storableValue,
+              createdAt: new Date(),
+              updatedAt: new Date()
+            });
+        }
+      }
+      
+      // Return updated settings
+      return await this.getSystemSettings() as SystemSettingsData;
+    } catch (error) {
+      console.error("Error updating system settings:", error);
+      throw error;
+    }
+  }
+  
+  async setSystemSetting(key: string, value: any): Promise<void> {
+    try {
+      // Prepare the value for storage
+      let storableValue = value;
+      
+      // Convert objects and arrays to JSON strings
+      if (typeof value === 'object' && value !== null) {
+        storableValue = JSON.stringify(value);
+      }
+      
+      // Check if setting exists
+      const [existingSetting] = await db
+        .select()
+        .from(systemSettings)
+        .where(eq(systemSettings.key, key));
+      
+      if (existingSetting) {
+        // Update existing setting
+        await db
+          .update(systemSettings)
+          .set({ 
+            value: storableValue, 
+            updatedAt: new Date() 
+          })
+          .where(eq(systemSettings.key, key));
+      } else {
+        // Insert new setting
+        await db
+          .insert(systemSettings)
+          .values({
+            key,
+            value: storableValue,
+            createdAt: new Date(),
+            updatedAt: new Date()
+          });
+      }
+    } catch (error) {
+      console.error(`Error setting system setting for key ${key}:`, error);
+      throw error;
+    }
+  }
+  
   // Director Availability methods
   async createDirectorAvailability(data: InsertDirectorAvailability): Promise<DirectorAvailability> {
     try {
