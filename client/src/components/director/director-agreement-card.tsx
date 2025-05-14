@@ -106,6 +106,19 @@ export function DirectorAgreementCard({ user }: DirectorAgreementCardProps) {
     enabled: !!directorId,
   });
   
+  // Fetch agreement version status
+  const { data: versionStatus, isLoading: isVersionLoading } = useQuery<AgreementVersionStatus>({
+    queryKey: ['/api/directors', directorId, 'agreement-version-status'],
+    queryFn: async () => {
+      if (!directorId) {
+        throw new Error("Director ID not found");
+      }
+      
+      return await apiRequest("GET", `/api/directors/${directorId}/agreement-version-status`);
+    },
+    enabled: !!directorId,
+  });
+  
   // Fetch electronic signature status if available
   const { data: signatureStatus, isLoading: isSignatureLoading } = useQuery<{
     signatureRequestId: string;
@@ -264,6 +277,36 @@ export function DirectorAgreementCard({ user }: DirectorAgreementCardProps) {
     );
   }
 
+  // If agreement is outdated, show warning state
+  if (versionStatus?.status === 'outdated') {
+    return (
+      <Card className="bg-amber-50 border-amber-200">
+        <CardContent className="pt-6">
+          <div className="flex items-center gap-4">
+            <div className="bg-amber-100 p-3 rounded-full">
+              <FileSignature className="h-6 w-6 text-amber-600" />
+            </div>
+            <div className="flex-1">
+              <h3 className="font-medium">Agreement Update Required</h3>
+              <p className="text-sm text-muted-foreground">
+                Our Director Agreement has been updated. Your current version ({versionStatus.signedVersion || "unknown"}) needs 
+                to be updated to the latest version ({versionStatus.currentVersion}).
+              </p>
+            </div>
+            <Button
+              variant="default" 
+              size="sm"
+              onClick={() => initializeSignatureRequest(true)}
+              disabled={isSignatureRequestLoading}
+            >
+              {isSignatureRequestLoading ? 'Preparing...' : 'Sign New Version'}
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
+
   // If agreement is accepted or signature is complete, show a success card
   if (agreementStatus?.agreementAccepted || signatureStatus?.isComplete) {
     return (
@@ -285,6 +328,8 @@ export function DirectorAgreementCard({ user }: DirectorAgreementCardProps) {
                 {agreementStatus?.agreementAcceptedDate && 
                   ` Date: ${new Date(agreementStatus.agreementAcceptedDate).toLocaleDateString()}`
                 }
+                {versionStatus?.currentVersion && 
+                  ` (Version ${versionStatus.currentVersion})`}
               </p>
             </div>
             <Button
