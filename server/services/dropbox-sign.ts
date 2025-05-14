@@ -1,6 +1,8 @@
-import { SignatureRequestApi, SignatureRequestSendRequest } from '@dropbox/sign';
+import { SignatureRequestApi } from '@dropbox/sign';
+import axios from 'axios';
 import * as fs from 'fs';
 import * as path from 'path';
+import FormData from 'form-data';
 
 if (!process.env.DROPBOX_SIGN_API_KEY) {
   console.error('DROPBOX_SIGN_API_KEY environment variable is not set');
@@ -129,74 +131,96 @@ async function createSignatureRequest(options: SignatureRequestOptions) {
     // Store a reference to the options for later use with the mock URL
     const originalOptions = options;
     
-    // Prepare the request for the Dropbox Sign API
-    const sendRequest = {
-      title: options.title,
-      subject: options.subject,
-      message: options.message,
-      signers: options.signers.map(signer => ({
-        emailAddress: signer.email,
-        name: signer.name,
-        role: signer.role
-      })),
-      ccEmailAddresses: options.ccEmails || [],
-      metadata: {
-        clientId: options.clientId
+    // Create a FormData instance for proper file upload
+    const formData = new FormData();
+    
+    // Add standard fields
+    formData.append('title', options.title);
+    formData.append('subject', options.subject);
+    formData.append('message', options.message);
+    
+    // Add signers information
+    options.signers.forEach((signer, index) => {
+      formData.append(`signers[${index}][name]`, signer.name);
+      formData.append(`signers[${index}][email_address]`, signer.email);
+      if (signer.role) {
+        formData.append(`signers[${index}][role]`, signer.role);
+      }
+    });
+    
+    // Add CC email addresses if any
+    if (options.ccEmails && options.ccEmails.length > 0) {
+      options.ccEmails.forEach((email, index) => {
+        formData.append(`cc_email_addresses[${index}]`, email);
+      });
+    }
+    
+    // Add metadata
+    formData.append('metadata[clientId]', options.clientId);
+    
+    // Set test mode
+    formData.append('test_mode', (process.env.NODE_ENV !== 'production').toString());
+    
+    // Add the agreement file - using the appropriate version
+    const agreementFilePath = path.join(process.cwd(), 'public/agreements/agreement-v1.1.txt');
+    formData.append('file', fs.createReadStream(agreementFilePath));
+    
+    console.log('Sending signature request with direct file upload...');
+    
+    // Make the API request directly with axios for better file handling
+    const response = await axios.post(
+      'https://api.hellosign.com/v3/signature_request/send',
+      formData,
+      {
+        headers: {
+          ...formData.getHeaders(),
+          Authorization: `Basic ${Buffer.from(process.env.DROPBOX_SIGN_API_KEY + ':').toString('base64')}`,
+        },
+      }
+    );
+    
+    // Convert the response to match the expected format
+    const result = {
+      body: {
+        signatureRequest: response.data.signature_request
       },
-      testMode: process.env.NODE_ENV !== 'production',
-      // Instead of using fileUrls, which relies on publicly accessible URLs,
-      // we'll use the actual text content of our agreement
-      text: fs.readFileSync(
-        path.join(process.cwd(), 'public/agreements/agreement-v1.1.txt'),
-        'utf8'
-      ),
-      // Set document name for better identification in Dropbox Sign dashboard
-      documentTitle: `Distinkt.co Director Agreement v1.1 - ${new Date().toISOString().slice(0, 10)}`
+      response: {
+        headers: response.headers,
+        statusCode: response.status
+      }
     };
-
-    // Use the Dropbox Sign SDK to create the signature request
-    const result = await signatureClient.signatureRequestSend(sendRequest);
     
     // Log the result structure for debugging in a safe way
     try {
       console.log('Dropbox Sign API response structure:', JSON.stringify({
-        resultKeys: Object.keys(result),
-        hasSignatureRequest: !!result.signatureRequest,
-        signatureRequestKeys: result.signatureRequest ? Object.keys(result.signatureRequest) : null,
-        signatureRequestId: result.signatureRequest?.signatureRequestId,
-        signingUrl: result.signatureRequest?.signingUrl
+        signatureRequestId: result.body.signatureRequest.signature_request_id,
+        signingUrl: result.body.signatureRequest.signing_url,
+        isComplete: result.body.signatureRequest.is_complete,
+        isDeclined: result.body.signatureRequest.is_declined,
+        testMode: result.body.signatureRequest.test_mode
       }, null, 2));
     } catch (err) {
       console.log('Could not stringify API response structure:', err.message);
     }
 
-    // Extract the proper field names from the API response
-    // Handle different shapes of the API response
+    // Extract the signature request details from the response
     try {
-      // Only stringify safe properties to avoid circular references
-      const safeResponse = {
-        body: result.body,
-        response: {
-          statusCode: result.response?.statusCode,
-          headers: result.response?.headers
-        }
-      };
-      console.log("Safe Dropbox Sign response:", JSON.stringify(safeResponse, null, 2));
+      console.log("Safe Dropbox Sign response:", JSON.stringify({
+        signatureRequestId: result.body.signatureRequest.signature_request_id,
+        signingUrl: result.body.signatureRequest.signing_url,
+        statusCode: result.response.statusCode
+      }, null, 2));
     } catch (err) {
       console.log('Could not stringify API response:', err.message);
     }
     
-    // In test mode, we need to generate our own signing URL since Dropbox Sign doesn't provide one
-    const signatureId = result.signatureRequest?.signatureRequestId || 
-                       result.body?.signatureRequest?.signatureRequestId || 
-                       result.signatureRequestId;
+    // Get the signature request ID from the response
+    const signatureId = result.body.signatureRequest.signature_request_id;
     
-    // Create a fallback URL for the agreement document in development/test mode
-    let signingUrl = result.signatureRequest?.signingUrl || 
-                    result.body?.signatureRequest?.signingUrl || 
-                    result.signingUrl;
+    // Get the signing URL from the response
+    let signingUrl = result.body.signatureRequest.signing_url;
     
-    // If no signing URL is provided (common in test mode), create a mock URL
+    // For safety, create a fallback mock URL if no signing URL is available
     if (!signingUrl && process.env.NODE_ENV !== 'production') {
       // Extract email and name from options if available
       let email = '';

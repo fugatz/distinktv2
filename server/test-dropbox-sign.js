@@ -1,56 +1,78 @@
-const { SignatureRequestApi } = require('@dropbox/sign');
+import { SignatureRequestApi } from '@dropbox/sign';
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
 
-async function testDropboxSignAPI() {
-  // Make sure the API key is available
-  if (!process.env.DROPBOX_SIGN_API_KEY) {
-    console.error('DROPBOX_SIGN_API_KEY environment variable is not set');
-    return;
-  }
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
-  // Initialize the client
-  const signatureClient = new SignatureRequestApi();
-  signatureClient.username = process.env.DROPBOX_SIGN_API_KEY;
-  
+// Set this to your Dropbox Sign API key from environment variables
+const apiKey = process.env.DROPBOX_SIGN_API_KEY;
+
+if (!apiKey) {
+  console.error('DROPBOX_SIGN_API_KEY is not set in environment variables');
+  process.exit(1);
+}
+
+const signatureClient = new SignatureRequestApi();
+signatureClient.username = apiKey;
+
+async function testDirectTextUpload() {
   try {
-    console.log("Testing Dropbox Sign API connection...");
+    console.log('Testing direct text upload...');
     
-    // Try to list signature requests (a simple test call)
-    const result = await signatureClient.signatureRequestList();
-    
-    console.log("API Connection successful!");
-    console.log(`Number of signature requests: ${result?.listInfo?.numResults || 0}`);
-    
-    // Return success
-    return {
-      success: true,
-      listCount: result?.listInfo?.numResults || 0,
-      signatureRequests: result?.signatureRequests?.length || 0
+    const agreementText = `DISTINKT.CO TEST AGREEMENT
+Last Updated: May 15, 2025
+Version TEST
+
+This is a test agreement to verify the Dropbox Sign API integration.
+If you see this text in the Dropbox Sign dashboard, the text content upload is working correctly.
+
+DIRECTOR:
+[SIGNATURE]
+Name: _________________________
+Email: _________________________
+Date: _________________________`;
+
+    const sendRequest = {
+      title: 'Distinkt.co Test Agreement',
+      subject: 'TEST - Please sign this test agreement',
+      message: 'This is a test signature request to verify our integration.',
+      signers: [
+        {
+          emailAddress: 'test@example.com',
+          name: 'Test Director',
+        },
+        {
+          emailAddress: 'admin@example.com',
+          name: 'Test Admin',
+        },
+      ],
+      metadata: {
+        clientId: `test-${new Date().toISOString()}`,
+      },
+      testMode: true,
+      // Create a temporary file and use it
+      file: fs.readFileSync(path.join(__dirname, '../public/agreements/agreement-v1.1.txt'))
     };
+
+    console.log('Sending test signature request...');
+    const result = await signatureClient.signatureRequestSend(sendRequest);
+    
+    console.log('Test successful!');
+    console.log('Signature Request ID:', result.signatureRequest?.signatureRequestId);
+    console.log('Signing URL:', result.signatureRequest?.signingUrl);
+    
+    return result;
   } catch (error) {
-    console.error("Dropbox Sign API connection failed:", error);
-    
-    return {
-      success: false,
-      error: error.message,
-      details: error
-    };
+    console.error('Error in test:', error.message);
+    if (error.response?.data) {
+      console.error('API Error Details:', JSON.stringify(error.response.data, null, 2));
+    }
+    throw error;
   }
 }
 
-// Execute the test if this file is run directly
-if (require.main === module) {
-  // Load environment variables from .env file if present
-  require('dotenv').config();
-  
-  testDropboxSignAPI()
-    .then(result => {
-      console.log("Test completed with result:", result);
-      process.exit(result.success ? 0 : 1);
-    })
-    .catch(err => {
-      console.error("Test failed with error:", err);
-      process.exit(1);
-    });
-}
-
-module.exports = { testDropboxSignAPI };
+testDirectTextUpload()
+  .then(() => console.log('Test completed successfully'))
+  .catch(err => console.error('Test failed:', err));
