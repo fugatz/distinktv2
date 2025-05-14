@@ -23,6 +23,18 @@ interface AgreementStatus {
   _debug?: any;
 }
 
+interface AgreementVersionStatus {
+  status: 'current' | 'outdated' | 'unsigned';
+  hasSignedAgreement: boolean;
+  signedVersion: string | null;
+  currentVersion: string;
+  needsUpdate: boolean;
+  agreementAccepted: boolean;
+  agreementAcceptedDate: string | null;
+  signatureStatus: string | null;
+  signatureCompletedAt: string | null;
+}
+
 interface DirectorData {
   questionnaire?: {
     directorId: number;
