@@ -57,6 +57,26 @@ export async function createDirectorAgreementSignature(req: Request, res: Respon
     console.log("Found director user:", directorUser.email);
 
     // Check if agreement is already accepted, but allow for version updates
+    console.log("Create signature request payload:", {
+      directorId,
+      agreementAccepted: directorProfile.agreementAccepted,
+      agreementVersion: directorProfile.agreementVersion,
+      forVersionUpdate: req.query.forVersionUpdate === 'true',
+      forceNew: req.query.forceNew === 'true',
+      query: req.query,
+      // Include full profile for debugging
+      profile: {
+        signatureRequestId: directorProfile.signatureRequestId,
+        signatureUrl: directorProfile.signatureUrl,
+        signatureCompletedAt: directorProfile.signatureCompletedAt,
+        signatureStatus: directorProfile.signatureStatus,
+        agreementAccepted: directorProfile.agreementAccepted,
+        agreementAcceptedDate: directorProfile.agreementAcceptedDate,
+        agreementAcceptedByAdmin: directorProfile.agreementAcceptedByAdmin,
+        agreementVersion: directorProfile.agreementVersion
+      }
+    });
+    
     if (directorProfile.agreementAccepted) {
       // Check if this is for a version update
       const forVersionUpdate = req.query.forVersionUpdate === 'true';
@@ -487,11 +507,26 @@ export async function resetDirectorSignature(req: Request, res: Response) {
       agreementVersion: resetAgreement ? null : directorProfile.agreementVersion
     });
     
+    // Verify the reset worked by re-fetching the profile
+    const updatedProfile = await storage.getDirectorProfile(directorId);
+    console.log("After reset, profile state:", {
+      directorId,
+      agreementAccepted: updatedProfile.agreementAccepted,
+      agreementVersion: updatedProfile.agreementVersion,
+      forVersionUpdate,
+      resetAgreement,
+      forceReset
+    });
+
     // Return success with information about what was reset
     res.status(200).json({
       message: 'Director signature request has been reset',
       forVersionUpdate: forVersionUpdate,
-      agreementAccepted: resetAgreement ? false : wasAccepted
+      agreementAccepted: resetAgreement ? false : wasAccepted,
+      profileState: {
+        agreementAccepted: updatedProfile.agreementAccepted,
+        agreementVersion: updatedProfile.agreementVersion
+      }
     });
   } catch (error) {
     console.error('Error resetting director signature:', error);
