@@ -16,7 +16,7 @@ export async function createDirectorAgreementSignature(req: Request, res: Respon
       return res.status(401).json({ message: 'You must be logged in to perform this action' });
     }
 
-    console.log("Authenticated user:", req.user.id, req.user.email, req.user.role);
+    console.log("Authenticated user:", req.user.id, req.user.role);
     const directorId = parseInt(req.params.id);
     
     if (isNaN(directorId)) {
