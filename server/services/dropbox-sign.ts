@@ -186,11 +186,15 @@ async function createSignatureRequest(options: SignatureRequestOptions) {
       const isDirectorAgreement = docType.includes('director');
       const folderType = isDirectorAgreement ? 'director' : 'client';
       
+      console.log(`Looking for agreement file for ${folderType}, version ${options.agreementVersion}`);
+      
       // First try to find a type-specific versioned file in the type-specific folder
-      const typeVersionedPath = path.join(process.cwd(), `public/agreements/${folderType}/agreement-v${options.agreementVersion}.md`);
-      if (fs.existsSync(typeVersionedPath)) {
-        agreementFilePath = typeVersionedPath;
-        console.log(`Using type-specific versioned agreement file: ${folderType}/agreement-v${options.agreementVersion}.md`);
+      const typeVersionedPathMd = path.join(process.cwd(), `public/agreements/${folderType}/agreement-v${options.agreementVersion}.md`);
+      if (fs.existsSync(typeVersionedPathMd)) {
+        agreementFilePath = typeVersionedPathMd;
+        console.log(`Found markdown agreement file at: ${typeVersionedPathMd}`);
+      } else {
+        console.log(`File not found at: ${typeVersionedPathMd}`);
       }
       
       // Then try other extensions in the type-specific folder
@@ -200,8 +204,10 @@ async function createSignatureRequest(options: SignatureRequestOptions) {
           const extPath = path.join(process.cwd(), `public/agreements/${folderType}/agreement-v${options.agreementVersion}${ext}`);
           if (fs.existsSync(extPath)) {
             agreementFilePath = extPath;
-            console.log(`Using type-specific versioned agreement file: ${folderType}/agreement-v${options.agreementVersion}${ext}`);
+            console.log(`Found agreement file with extension ${ext} at: ${extPath}`);
             break;
+          } else {
+            console.log(`File not found at: ${extPath}`);
           }
         }
       }
@@ -211,9 +217,41 @@ async function createSignatureRequest(options: SignatureRequestOptions) {
         const legacyPath = path.join(process.cwd(), `public/agreements/agreement-v${options.agreementVersion}.txt`);
         if (fs.existsSync(legacyPath)) {
           agreementFilePath = legacyPath;
-          console.log(`Using legacy versioned agreement file: agreement-v${options.agreementVersion}.txt`);
+          console.log(`Found legacy agreement file at: ${legacyPath}`);
+        } else {
+          console.log(`File not found at: ${legacyPath}`);
         }
       }
+    }
+    
+    // Dump a list of all available agreement files for debugging
+    try {
+      console.log("Available agreement files:");
+      const directorPath = path.join(process.cwd(), 'public/agreements/director');
+      if (fs.existsSync(directorPath)) {
+        const files = fs.readdirSync(directorPath);
+        console.log(`Director agreements: ${files.join(', ')}`);
+      } else {
+        console.log("Director agreements folder not found");
+      }
+      
+      const clientPath = path.join(process.cwd(), 'public/agreements/client');
+      if (fs.existsSync(clientPath)) {
+        const files = fs.readdirSync(clientPath);
+        console.log(`Client agreements: ${files.join(', ')}`);
+      } else {
+        console.log("Client agreements folder not found");
+      }
+      
+      const rootAgreementsPath = path.join(process.cwd(), 'public/agreements');
+      if (fs.existsSync(rootAgreementsPath)) {
+        const files = fs.readdirSync(rootAgreementsPath);
+        console.log(`Root agreements: ${files.join(', ')}`);
+      } else {
+        console.log("Root agreements folder not found");
+      }
+    } catch (error) {
+      console.error("Error listing agreement files:", error);
     }
     
     // Fallback to default agreement if version-specific file not found
@@ -222,12 +260,36 @@ async function createSignatureRequest(options: SignatureRequestOptions) {
       const isDirectorAgreement = docType.includes('director');
       
       if (isDirectorAgreement) {
-        agreementFilePath = path.join(process.cwd(), 'public/director-agreement.html');
-        console.log('Using default director agreement file: director-agreement.html');
+        const defaultPath = path.join(process.cwd(), 'public/director-agreement.html');
+        if (fs.existsSync(defaultPath)) {
+          agreementFilePath = defaultPath;
+          console.log(`Using default director agreement file: ${defaultPath}`);
+        } else {
+          console.log(`Default director agreement file not found at: ${defaultPath}`);
+          throw new Error('No agreement file found to send for signature');
+        }
       } else {
-        agreementFilePath = path.join(process.cwd(), 'public/agreement.html');
-        console.log('Using default client agreement file: agreement.html');
+        const defaultPath = path.join(process.cwd(), 'public/agreement.html');
+        if (fs.existsSync(defaultPath)) {
+          agreementFilePath = defaultPath;
+          console.log(`Using default client agreement file: ${defaultPath}`);
+        } else {
+          console.log(`Default client agreement file not found at: ${defaultPath}`);
+          throw new Error('No agreement file found to send for signature');
+        }
       }
+    }
+    
+    // Print file info before sending
+    try {
+      const stats = fs.statSync(agreementFilePath);
+      console.log(`File details: size=${stats.size}bytes, path=${agreementFilePath}`);
+      
+      // Read the first few characters to confirm it's a valid file
+      const filePreview = fs.readFileSync(agreementFilePath, { encoding: 'utf8', flag: 'r' }).substring(0, 100);
+      console.log(`File preview: ${filePreview.replace(/\n/g, ' ')}...`);
+    } catch (error) {
+      console.error('Error reading file stats:', error);
     }
     
     // Add the file to the form data
@@ -246,6 +308,8 @@ async function createSignatureRequest(options: SignatureRequestOptions) {
         },
       }
     );
+    
+    console.log('Dropbox Sign API response status:', response.status);
     
     // Convert the response to match the expected format
     const result = {

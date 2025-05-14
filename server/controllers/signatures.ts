@@ -135,7 +135,8 @@ export async function createDirectorAgreementSignature(req: Request, res: Respon
     // This ensures we don't try to reuse potentially closed/expired signature requests
     
     // For consistency, re-define flags here
-    const forceNew = req.query.forceNew === 'true';
+    // Always force new when we're in development mode to help with testing
+    let forceNew = req.query.forceNew === 'true' || process.env.NODE_ENV !== 'production';
     const forVersionUpdate = req.query.forVersionUpdate === 'true';
     
     // Log our intent
