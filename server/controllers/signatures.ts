@@ -103,12 +103,12 @@ export async function createDirectorAgreementSignature(req: Request, res: Respon
         let currentAgreementVersion = '1.0';
         try {
           const settings = await storage.getSystemSettings();
-          if (settings && settings.directorAgreementVersion) {
+          if (settings && typeof settings.directorAgreementVersion === 'string') {
             currentAgreementVersion = settings.directorAgreementVersion;
             
             // If there's a version mismatch, we should allow a new signature
-            if (directorProfile.agreementVersion !== currentAgreementVersion) {
-              console.log(`Version mismatch detected. Profile has ${directorProfile.agreementVersion}, system is at ${currentAgreementVersion}`);
+            if (directorProfile && directorProfile.agreementVersion !== currentAgreementVersion) {
+              console.log(`Version mismatch detected. Profile has ${directorProfile.agreementVersion || 'no version'}, system is at ${currentAgreementVersion}`);
               needsVersionUpdate = true;
             }
           }
@@ -154,7 +154,8 @@ export async function createDirectorAgreementSignature(req: Request, res: Respon
         console.log(`Successfully cancelled previous signature request: ${directorProfile.signatureRequestId}`);
       } catch (error) {
         // Just log the error - we'll create a new request regardless
-        console.log(`Failed to cancel previous signature request: ${error.message}`);
+        const errorMessage = error instanceof Error ? error.message : String(error);
+        console.log(`Failed to cancel previous signature request: ${errorMessage}`);
       }
     }
     
@@ -162,11 +163,12 @@ export async function createDirectorAgreementSignature(req: Request, res: Respon
     let agreementVersion = '1.1';
     try {
       const settings = await storage.getSystemSettings();
-      if (settings && settings.directorAgreementVersion) {
+      if (settings && typeof settings.directorAgreementVersion === 'string') {
         agreementVersion = settings.directorAgreementVersion;
       }
     } catch (error) {
-      console.log("Could not retrieve agreement version from settings, using default 1.1");
+      const errorMessage = error instanceof Error ? error.message : String(error);
+      console.log(`Could not retrieve agreement version from settings, using default 1.1: ${errorMessage}`);
     }
 
     console.log(`Creating signature request for agreement version: ${agreementVersion}`);
@@ -512,8 +514,8 @@ export async function resetDirectorSignature(req: Request, res: Response) {
     const updatedProfile = await storage.getDirectorProfile(directorId);
     console.log("After reset, profile state:", {
       directorId,
-      agreementAccepted: updatedProfile.agreementAccepted,
-      agreementVersion: updatedProfile.agreementVersion,
+      agreementAccepted: updatedProfile?.agreementAccepted || false,
+      agreementVersion: updatedProfile?.agreementVersion || null,
       forVersionUpdate,
       resetAgreement,
       forceReset
@@ -525,8 +527,8 @@ export async function resetDirectorSignature(req: Request, res: Response) {
       forVersionUpdate: forVersionUpdate,
       agreementAccepted: resetAgreement ? false : wasAccepted,
       profileState: {
-        agreementAccepted: updatedProfile.agreementAccepted,
-        agreementVersion: updatedProfile.agreementVersion
+        agreementAccepted: updatedProfile?.agreementAccepted || false,
+        agreementVersion: updatedProfile?.agreementVersion || null
       }
     });
   } catch (error) {
