@@ -127,50 +127,31 @@ export async function createDirectorAgreementSignature(req: Request, res: Respon
       }
     }
     
-    // Check if there's an existing signature request that might have been closed/declined
-    // For consistency, re-define forceNew here to avoid scope issues
+    // IMPORTANT: Modified behavior - Always create a new signature request for each version update
+    // This ensures we don't try to reuse potentially closed/expired signature requests
+    
+    // For consistency, re-define flags here
     const forceNew = req.query.forceNew === 'true';
-    if (directorProfile.signatureRequestId && !forceNew) {
+    const forVersionUpdate = req.query.forVersionUpdate === 'true';
+    
+    // Log our intent
+    console.log("Creating a new signature request for version update", {
+      directorId,
+      existingRequestId: directorProfile.signatureRequestId,
+      forceNew,
+      forVersionUpdate
+    });
+    
+    // If there's an existing signature request, try to cancel it first
+    if (directorProfile.signatureRequestId) {
       try {
-        const signatureDetails = await dropboxSignService.getSignatureRequest(directorProfile.signatureRequestId);
-        
-        // If the signature is already complete, don't create a new one
-        if (signatureDetails.signatureRequest?.isComplete) {
-          // Update the director profile to reflect completed status
-          await storage.updateDirectorProfile(directorId, {
-            agreementAccepted: true,
-            agreementAcceptedDate: new Date(),
-            signatureCompletedAt: new Date(),
-            signatureStatus: 'completed'
-          });
-          
-          return res.status(409).json({
-            message: 'Director agreement has already been completed',
-            agreementAccepted: true,
-            agreementAcceptedDate: new Date()
-          });
-        }
-        
-        // If the previous request is still valid, return its signing URL
-        if (!signatureDetails.signatureRequest?.isDeclined && 
-            !signatureDetails.signatureRequest?.hasError &&
-            signatureDetails.signatureRequest?.signingUrl) {
-          
-          return res.status(200).json({
-            message: 'Existing signature request found',
-            signatureRequestId: directorProfile.signatureRequestId,
-            signingUrl: signatureDetails.signatureRequest.signingUrl
-          });
-        }
-        
-        // Otherwise, continue to create a new signature request
-        console.log("Previous signature request is no longer valid (declined/closed/error) - creating a new one");
+        // Try to cancel the existing request, but don't block if it fails
+        await dropboxSignService.cancelSignatureRequest(directorProfile.signatureRequestId);
+        console.log(`Successfully cancelled previous signature request: ${directorProfile.signatureRequestId}`);
       } catch (error) {
-        console.log("Error checking existing signature request:", error);
-        // If there's an error (e.g., signature request not found), continue and create a new one
+        // Just log the error - we'll create a new request regardless
+        console.log(`Failed to cancel previous signature request: ${error.message}`);
       }
-    } else if (req.query.forceNew === 'true') {
-      console.log("Force creating a new signature request as requested by client");
     }
     
     // Create the signature request
