@@ -50,6 +50,8 @@ export async function createDirectorAgreementSignature(
     const timestamp = new Date().toISOString().replace(/[-:.]/g, '');
     
     // In test mode, we need to use example.com emails due to HelloSign restrictions
+    // But still log the real email for debugging purposes
+    console.log(`Using director email: ${directorEmail} (${process.env.NODE_ENV !== 'production' ? 'will convert to test email' : 'using as is'})`);
     const testEmail = process.env.NODE_ENV !== 'production' ? 'test@example.com' : directorEmail;
     
     const options = {
@@ -346,8 +348,11 @@ export async function cancelSignatureRequest(signatureRequestId: string) {
 export async function isSignatureRequestComplete(signatureRequestId: string): Promise<boolean> {
   try {
     const response = await getSignatureRequest(signatureRequestId);
-    // Use safe navigation with optional chaining and explicit boolean conversion
-    return response?.signatureRequest?.isComplete === true || false;
+    // Access response properly based on the Dropbox Sign API structure
+    if (response && response.body && response.body.signatureRequest) {
+      return response.body.signatureRequest.isComplete === true;
+    }
+    return false;
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
     console.error(`Error checking signature status for ${signatureRequestId}:`, errorMessage);
