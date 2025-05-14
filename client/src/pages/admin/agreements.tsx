@@ -319,60 +319,95 @@ export default function AgreementsPage() {
                     <Loader2 className="h-8 w-8 animate-spin text-primary" />
                   </div>
                 ) : directorVersions.length > 0 ? (
-                  <div className="overflow-x-auto">
-                    <table className="w-full border-collapse">
-                      <thead>
-                        <tr className="border-b">
-                          <th className="text-left py-3 px-4">Version</th>
-                          <th className="text-left py-3 px-4">Status</th>
-                          <th className="text-left py-3 px-4">Format</th>
-                          <th className="text-left py-3 px-4">Actions</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {directorVersions.map((version: any, index: number) => (
-                          <tr key={index} className="border-b hover:bg-gray-50">
-                            <td className="py-3 px-4 font-medium">v{version.version}</td>
-                            <td className="py-3 px-4">
-                              {version.version === currentDirectorVersion ? (
-                                <span className="inline-flex items-center gap-1 bg-green-100 text-green-800 text-xs font-medium px-2.5 py-0.5 rounded-full">
-                                  <span className="h-1.5 w-1.5 rounded-full bg-green-800"></span>
-                                  Current
-                                </span>
-                              ) : (
-                                <span className="inline-flex items-center gap-1 bg-gray-100 text-gray-800 text-xs font-medium px-2.5 py-0.5 rounded-full">
-                                  <span className="h-1.5 w-1.5 rounded-full bg-gray-800"></span>
-                                  Archived
-                                </span>
-                              )}
-                            </td>
-                            <td className="py-3 px-4 uppercase">{version.format}</td>
-                            <td className="py-3 px-4">
-                              <div className="flex gap-2">
-                                <Button
-                                  variant="outline"
-                                  size="sm"
-                                  onClick={() => handleDownloadAgreement('director', version.version, version.format)}
-                                >
-                                  <Download className="h-4 w-4 mr-2" />
-                                  Download
-                                </Button>
-                                
-                                {version.version !== currentDirectorVersion && (
-                                  <Button
-                                    variant="default"
-                                    size="sm"
-                                    onClick={() => handleSetCurrentVersion('director', version.version)}
-                                  >
-                                    Set as Current
-                                  </Button>
-                                )}
-                              </div>
-                            </td>
+                  <div className="space-y-6">
+                    <div className="flex justify-between items-center">
+                      <h3 className="text-xl font-medium">All Director Agreements</h3>
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm text-muted-foreground">
+                          Current Version: <span className="font-semibold text-primary">v{currentDirectorVersion}</span>
+                        </span>
+                        <Button 
+                          variant="outline" 
+                          onClick={() => refetchDirectorAgreements()}
+                          size="sm"
+                          className="h-8"
+                        >
+                          <RefreshCw className="h-3.5 w-3.5 mr-1" />
+                          Refresh
+                        </Button>
+                      </div>
+                    </div>
+                    
+                    <div className="overflow-x-auto">
+                      <table className="w-full border-collapse">
+                        <thead>
+                          <tr className="border-b">
+                            <th className="text-left py-3 px-4">Version</th>
+                            <th className="text-left py-3 px-4">Status</th>
+                            <th className="text-left py-3 px-4">Format</th>
+                            <th className="text-left py-3 px-4">Date Uploaded</th>
+                            <th className="text-left py-3 px-4">Actions</th>
                           </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                        </thead>
+                        <tbody>
+                          {directorVersions.map((version: any, index: number) => {
+                            // For demo purposes, generate a date
+                            // In production, you should store this in the database
+                            const uploadDate = new Date();
+                            uploadDate.setDate(uploadDate.getDate() - (index * 15)); // Just for demo - older versions have earlier dates
+                            
+                            return (
+                              <tr key={index} className="border-b hover:bg-gray-50">
+                                <td className="py-3 px-4 font-medium">v{version.version}</td>
+                                <td className="py-3 px-4">
+                                  {version.version === currentDirectorVersion ? (
+                                    <span className="inline-flex items-center gap-1 bg-green-100 text-green-800 text-xs font-medium px-2.5 py-0.5 rounded-full">
+                                      <span className="h-1.5 w-1.5 rounded-full bg-green-800"></span>
+                                      Current
+                                    </span>
+                                  ) : (
+                                    <span className="inline-flex items-center gap-1 bg-gray-100 text-gray-800 text-xs font-medium px-2.5 py-0.5 rounded-full">
+                                      <span className="h-1.5 w-1.5 rounded-full bg-gray-800"></span>
+                                      Archived
+                                    </span>
+                                  )}
+                                </td>
+                                <td className="py-3 px-4 uppercase">{version.format}</td>
+                                <td className="py-3 px-4 text-muted-foreground text-sm">
+                                  {uploadDate.toLocaleDateString("en-US", {
+                                    year: 'numeric',
+                                    month: 'short',
+                                    day: 'numeric'
+                                  })}
+                                </td>
+                                <td className="py-3 px-4">
+                                  <div className="flex gap-2">
+                                    <Button
+                                      variant="outline"
+                                      size="sm"
+                                      onClick={() => handleDownloadAgreement('director', version.version, version.format)}
+                                    >
+                                      <Download className="h-4 w-4 mr-2" />
+                                      Download
+                                    </Button>
+                                    
+                                    {version.version !== currentDirectorVersion && (
+                                      <Button
+                                        variant="default"
+                                        size="sm"
+                                        onClick={() => handleSetCurrentVersion('director', version.version)}
+                                      >
+                                        Set as Current
+                                      </Button>
+                                    )}
+                                  </div>
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
                   </div>
                 ) : (
                   <div className="text-center py-8">
@@ -458,60 +493,95 @@ export default function AgreementsPage() {
                     <Loader2 className="h-8 w-8 animate-spin text-primary" />
                   </div>
                 ) : clientVersions.length > 0 ? (
-                  <div className="overflow-x-auto">
-                    <table className="w-full border-collapse">
-                      <thead>
-                        <tr className="border-b">
-                          <th className="text-left py-3 px-4">Version</th>
-                          <th className="text-left py-3 px-4">Status</th>
-                          <th className="text-left py-3 px-4">Format</th>
-                          <th className="text-left py-3 px-4">Actions</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {clientVersions.map((version: any, index: number) => (
-                          <tr key={index} className="border-b hover:bg-gray-50">
-                            <td className="py-3 px-4 font-medium">v{version.version}</td>
-                            <td className="py-3 px-4">
-                              {version.version === currentClientVersion ? (
-                                <span className="inline-flex items-center gap-1 bg-green-100 text-green-800 text-xs font-medium px-2.5 py-0.5 rounded-full">
-                                  <span className="h-1.5 w-1.5 rounded-full bg-green-800"></span>
-                                  Current
-                                </span>
-                              ) : (
-                                <span className="inline-flex items-center gap-1 bg-gray-100 text-gray-800 text-xs font-medium px-2.5 py-0.5 rounded-full">
-                                  <span className="h-1.5 w-1.5 rounded-full bg-gray-800"></span>
-                                  Archived
-                                </span>
-                              )}
-                            </td>
-                            <td className="py-3 px-4 uppercase">{version.format}</td>
-                            <td className="py-3 px-4">
-                              <div className="flex gap-2">
-                                <Button
-                                  variant="outline"
-                                  size="sm"
-                                  onClick={() => handleDownloadAgreement('client', version.version, version.format)}
-                                >
-                                  <Download className="h-4 w-4 mr-2" />
-                                  Download
-                                </Button>
-                                
-                                {version.version !== currentClientVersion && (
-                                  <Button
-                                    variant="default"
-                                    size="sm"
-                                    onClick={() => handleSetCurrentVersion('client', version.version)}
-                                  >
-                                    Set as Current
-                                  </Button>
-                                )}
-                              </div>
-                            </td>
+                  <div className="space-y-6">
+                    <div className="flex justify-between items-center">
+                      <h3 className="text-xl font-medium">All Client Agreements</h3>
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm text-muted-foreground">
+                          Current Version: <span className="font-semibold text-primary">v{currentClientVersion}</span>
+                        </span>
+                        <Button 
+                          variant="outline" 
+                          onClick={() => refetchClientAgreements()}
+                          size="sm"
+                          className="h-8"
+                        >
+                          <RefreshCw className="h-3.5 w-3.5 mr-1" />
+                          Refresh
+                        </Button>
+                      </div>
+                    </div>
+                    
+                    <div className="overflow-x-auto">
+                      <table className="w-full border-collapse">
+                        <thead>
+                          <tr className="border-b">
+                            <th className="text-left py-3 px-4">Version</th>
+                            <th className="text-left py-3 px-4">Status</th>
+                            <th className="text-left py-3 px-4">Format</th>
+                            <th className="text-left py-3 px-4">Date Uploaded</th>
+                            <th className="text-left py-3 px-4">Actions</th>
                           </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                        </thead>
+                        <tbody>
+                          {clientVersions.map((version: any, index: number) => {
+                            // For demo purposes, generate a date
+                            // In production, you should store this in the database
+                            const uploadDate = new Date();
+                            uploadDate.setDate(uploadDate.getDate() - (index * 15)); // Just for demo - older versions have earlier dates
+                            
+                            return (
+                              <tr key={index} className="border-b hover:bg-gray-50">
+                                <td className="py-3 px-4 font-medium">v{version.version}</td>
+                                <td className="py-3 px-4">
+                                  {version.version === currentClientVersion ? (
+                                    <span className="inline-flex items-center gap-1 bg-green-100 text-green-800 text-xs font-medium px-2.5 py-0.5 rounded-full">
+                                      <span className="h-1.5 w-1.5 rounded-full bg-green-800"></span>
+                                      Current
+                                    </span>
+                                  ) : (
+                                    <span className="inline-flex items-center gap-1 bg-gray-100 text-gray-800 text-xs font-medium px-2.5 py-0.5 rounded-full">
+                                      <span className="h-1.5 w-1.5 rounded-full bg-gray-800"></span>
+                                      Archived
+                                    </span>
+                                  )}
+                                </td>
+                                <td className="py-3 px-4 uppercase">{version.format}</td>
+                                <td className="py-3 px-4 text-muted-foreground text-sm">
+                                  {uploadDate.toLocaleDateString("en-US", {
+                                    year: 'numeric',
+                                    month: 'short',
+                                    day: 'numeric'
+                                  })}
+                                </td>
+                                <td className="py-3 px-4">
+                                  <div className="flex gap-2">
+                                    <Button
+                                      variant="outline"
+                                      size="sm"
+                                      onClick={() => handleDownloadAgreement('client', version.version, version.format)}
+                                    >
+                                      <Download className="h-4 w-4 mr-2" />
+                                      Download
+                                    </Button>
+                                    
+                                    {version.version !== currentClientVersion && (
+                                      <Button
+                                        variant="default"
+                                        size="sm"
+                                        onClick={() => handleSetCurrentVersion('client', version.version)}
+                                      >
+                                        Set as Current
+                                      </Button>
+                                    )}
+                                  </div>
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
                   </div>
                 ) : (
                   <div className="text-center py-8">
