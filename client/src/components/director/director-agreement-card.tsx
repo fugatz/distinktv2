@@ -194,10 +194,29 @@ export function DirectorAgreementCard({ user }: DirectorAgreementCardProps) {
       
       console.log("Signature request response:", response);
       
-      // Open the signature URL in a new window if available
+      // Open the signature URL in a popup window if available
       if (response && response.signingUrl) {
-        console.log("Opening signing URL:", response.signingUrl);
-        window.open(response.signingUrl, "_blank");
+        console.log("Opening signing URL in popup:", response.signingUrl);
+        
+        // Open in a popup window with specific dimensions and features
+        const popupWidth = 1000;
+        const popupHeight = 800;
+        const left = (window.screen.width - popupWidth) / 2;
+        const top = (window.screen.height - popupHeight) / 2;
+        
+        const popup = window.open(
+          response.signingUrl,
+          "DirectorAgreementSignature",
+          `width=${popupWidth},height=${popupHeight},left=${left},top=${top},resizable=yes,scrollbars=yes,status=yes`
+        );
+        
+        // Focus the popup
+        if (popup) {
+          popup.focus();
+        } else {
+          // If popup was blocked, show a message
+          alert("Please enable popups to complete the signature process");
+        }
       } else {
         console.warn("No signing URL received in the response");
       }
@@ -427,7 +446,25 @@ export function DirectorAgreementCard({ user }: DirectorAgreementCardProps) {
                     size="sm"
                     onClick={() => {
                       if (signatureStatus.signingUrl) {
-                        window.open(signatureStatus.signingUrl, "_blank");
+                        // Open in a popup window with specific dimensions
+                        const popupWidth = 1000;
+                        const popupHeight = 800;
+                        const left = (window.screen.width - popupWidth) / 2;
+                        const top = (window.screen.height - popupHeight) / 2;
+                        
+                        const popup = window.open(
+                          signatureStatus.signingUrl,
+                          "DirectorAgreementSignature",
+                          `width=${popupWidth},height=${popupHeight},left=${left},top=${top},resizable=yes,scrollbars=yes,status=yes`
+                        );
+                        
+                        // Focus the popup
+                        if (popup) {
+                          popup.focus();
+                        } else {
+                          // If popup was blocked, show a message
+                          alert("Please enable popups to complete the signature process");
+                        }
                       }
                     }}
                   >

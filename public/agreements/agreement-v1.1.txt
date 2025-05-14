@@ -4,7 +4,7 @@ Version 1.1
 
 Welcome to Distinkt.co!
 
-This Director Agreement ("Agreement") is entered into between Distinkt.co ("Company") and the individual or entity listed in the signature block below ("Director").
+This Director Agreement ("Agreement") is entered into between Distinkt.co ("Company") and the individual or entity signing this document electronically ("Director").
 
 1. Scope of Services
 Director agrees to participate in the Company's platform, which facilitates introductions between directors and potential clients seeking directors for commercial projects. The Company provides a matching service only and is not the employer of the Director.
@@ -33,6 +33,9 @@ Any disputes arising from this Agreement will be resolved through arbitration in
 9. Platform Updates
 Director acknowledges that the Company may update these terms from time to time. Material changes will require re-acceptance of this Agreement. Director will be notified of any updates via the email address provided.
 
+10. Electronic Signature Binding
+By electronically signing this document through Dropbox Sign (HelloSign), Director acknowledges that this electronic signature has the same legal effect as a handwritten signature.
+
 COMPANY:
 Distinkt.co
 Name: Daniel Rodriguez
@@ -40,7 +43,6 @@ Title: Platform Director
 Date: May 15, 2025
 
 DIRECTOR:
-[SIGNATURE]
-Name: _________________________
-Email: _________________________
-Date: _________________________
+[Electronically Signed]
+Name: 
+Date:
