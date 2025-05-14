@@ -4,6 +4,49 @@ import * as fs from 'fs';
 import * as path from 'path';
 import FormData from 'form-data';
 
+/**
+ * Simple function to convert basic Markdown to HTML
+ * (This is a minimal implementation since we removed the marked dependency)
+ */
+function convertMarkdownToHtml(markdown: string): string {
+  if (!markdown) return '';
+  
+  // Replace headers
+  let html = markdown
+    .replace(/^# (.+)$/gm, '<h1>$1</h1>')
+    .replace(/^## (.+)$/gm, '<h2>$1</h2>')
+    .replace(/^### (.+)$/gm, '<h3>$1</h3>')
+    .replace(/^#### (.+)$/gm, '<h4>$1</h4>')
+    .replace(/^##### (.+)$/gm, '<h5>$1</h5>')
+    .replace(/^###### (.+)$/gm, '<h6>$1</h6>');
+  
+  // Replace emphasis and bold
+  html = html
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(.+?)\*/g, '<em>$1</em>')
+    .replace(/\_\_(.+?)\_\_/g, '<strong>$1</strong>')
+    .replace(/\_(.+?)\_/g, '<em>$1</em>');
+  
+  // Replace links
+  html = html.replace(/\[(.+?)\]\((.+?)\)/g, '<a href="$2">$1</a>');
+  
+  // Replace lists
+  html = html
+    .replace(/^- (.+)$/gm, '<li>$1</li>')
+    .replace(/^[0-9]+\. (.+)$/gm, '<li>$1</li>');
+  
+  // Replace paragraphs (multiple blank lines)
+  html = html.replace(/\n\n+/g, '</p><p>');
+  
+  // Wrap everything in paragraphs
+  html = '<p>' + html + '</p>';
+  
+  // Clean up any duplicate paragraph tags
+  html = html.replace(/<\/p><p><\/p><p>/g, '</p><p>');
+  
+  return html;
+}
+
 if (!process.env.DROPBOX_SIGN_API_KEY) {
   console.error('DROPBOX_SIGN_API_KEY environment variable is not set');
 }
@@ -419,8 +462,8 @@ async function createSignatureRequest(options: SignatureRequestOptions) {
       if (ext === '.md') {
         console.log('Converting markdown file to HTML for Dropbox Sign compatibility');
         
-        // Convert markdown to HTML (ensure it's sync, not async)
-        const htmlContent = marked.parse(fileContent);
+        // Simple Markdown to HTML conversion (since we removed marked dependency)
+        const htmlContent = convertMarkdownToHtml(fileContent);
         
         // Create a temporary HTML file
         const tmpHtmlPath = path.join(

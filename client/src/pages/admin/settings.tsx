@@ -71,6 +71,11 @@ export default function AdminSettingsPage() {
     agreements: {
       directorAgreementVersion: systemSettings?.directorAgreementVersion || "1.1",
       clientAgreementVersion: systemSettings?.clientAgreementVersion || "1.0",
+      directorAgreementTemplateId: systemSettings?.directorAgreementTemplateId || "",
+      clientAgreementTemplateId: systemSettings?.clientAgreementTemplateId || "",
+      useTemplates: systemSettings?.agreementSettings?.useTemplates || false,
+      defaultSignerRole: systemSettings?.agreementSettings?.defaultSignerRole || "Director",
+      defaultCounterpartyRole: systemSettings?.agreementSettings?.defaultCounterpartyRole || "Company",
       requireResigning: true,
       autoNotifyOnUpdate: true
     }

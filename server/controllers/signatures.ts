@@ -174,15 +174,88 @@ export async function createDirectorAgreementSignature(req: Request, res: Respon
       console.log(`Could not retrieve agreement version from settings, using default 1.1: ${errorMessage}`);
     }
 
+    let useTemplates = false;
+    let templateId = '';
+    let defaultDirectorRole = 'Director';
+    let defaultCompanyRole = 'Company';
+    
+    // Check if we should use templates
+    try {
+      const settings = await storage.getSystemSettings();
+      if (settings) {
+        // Check if templates are enabled
+        if (settings.agreementSettings?.useTemplates === true) {
+          useTemplates = true;
+          
+          // Get template ID
+          if (typeof settings.directorAgreementTemplateId === 'string' && settings.directorAgreementTemplateId.trim() !== '') {
+            templateId = settings.directorAgreementTemplateId;
+          }
+          
+          // Get signer roles for template
+          if (typeof settings.agreementSettings?.defaultSignerRole === 'string') {
+            defaultDirectorRole = settings.agreementSettings.defaultSignerRole;
+          }
+          
+          if (typeof settings.agreementSettings?.defaultCounterpartyRole === 'string') {
+            defaultCompanyRole = settings.agreementSettings.defaultCounterpartyRole;
+          }
+        }
+      }
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : String(error);
+      console.log(`Could not retrieve template settings, using file-based approach: ${errorMessage}`);
+    }
+
     console.log(`Creating signature request for agreement version: ${agreementVersion}`);
     
-    // Create the signature request
-    const signatureRequest = await dropboxSignService.createDirectorAgreementSignature(
-      directorId,
-      directorUser.name || `Director ${directorId}`,
-      directorUser.email,
-      agreementVersion
-    );
+    // Store the signature request result
+    let signatureRequest;
+    
+    // Check if we should use templates
+    if (useTemplates && templateId) {
+      console.log(`Using template-based signature flow with template ID: ${templateId}`);
+      
+      // Use the template-based approach
+      signatureRequest = await dropboxSignService.createSignatureRequestFromTemplate({
+        templateId: templateId,
+        subject: `Distinkt.co Director Agreement v${agreementVersion}`,
+        message: 'Please sign this agreement to formalize your relationship with Distinkt.co.',
+        signers: {
+          [defaultDirectorRole]: {
+            email: directorUser.email,
+            name: directorUser.name || `Director ${directorId}`
+          },
+          [defaultCompanyRole]: {
+            email: process.env.NODE_ENV !== 'production' ? 'admin@example.com' : (process.env.ADMIN_EMAIL || 'admin@distinkt.co'),
+            name: 'Distinkt.co Admin'
+          }
+        },
+        clientId: `director-${directorId}-${Date.now()}`,
+        metadata: {
+          documentType: 'director_agreement',
+          directorId: directorId.toString(),
+          agreementVersion: agreementVersion
+        },
+        testMode: process.env.NODE_ENV !== 'production',
+        agreementVersion: agreementVersion,
+        // Optional custom fields if the template has any
+        customFields: {
+          agreement_version: agreementVersion,
+          effective_date: new Date().toLocaleDateString()
+        }
+      });
+    } else {
+      console.log('Using file-based signature flow');
+      
+      // Use the traditional file-based approach
+      signatureRequest = await dropboxSignService.createDirectorAgreementSignature(
+        directorId,
+        directorUser.name || `Director ${directorId}`,
+        directorUser.email,
+        agreementVersion
+      );
+    }
     
     // Save the signature request ID to the director profile with the current agreement version
     await storage.updateDirectorProfile(directorId, {
