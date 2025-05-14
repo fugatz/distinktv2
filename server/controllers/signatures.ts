@@ -109,9 +109,10 @@ export async function createDirectorAgreementSignature(req: Request, res: Respon
           currentAgreementVersion = settings?.directorAgreementVersion || '1.0';
           
           // If there's a version mismatch, we should allow a new signature
-          if (directorProfile && typeof directorProfile.agreementVersion !== 'undefined' && 
+          if (directorProfile && 
+              typeof directorProfile.agreementVersion !== 'undefined' && 
               directorProfile.agreementVersion !== currentAgreementVersion) {
-            console.log(`Version mismatch detected. Profile has ${directorProfile.agreementVersion || 'no version'}, system is at ${currentAgreementVersion}`);
+            console.log(`Version mismatch detected. Profile has ${directorProfile?.agreementVersion || 'no version'}, system is at ${currentAgreementVersion}`);
             needsVersionUpdate = true;
           }
         } catch (error) {
@@ -228,8 +229,11 @@ export async function createDirectorAgreementSignature(req: Request, res: Respon
       console.log(`Using template-based signature flow with template ID: ${templateId}`);
       
       try {
-        // Try template-based approach with configured roles
-        console.log(`Attempting to create signature with roles: Director=${defaultDirectorRole}, Company=${defaultCompanyRole}`);
+        // Updated: Using exact roles from API inspection - "Agency" and "Director"
+        const agencyRole = "Agency";  // First role (index 0) from template
+        const directorRole = "Director"; // Second role (index 1) from template
+        
+        console.log(`Using actual template roles from API: Agency=${agencyRole}, Director=${directorRole}`);
         
         // Fixed: Use client_id=API client ID and client_reference_id=unique identifier
         const timestamp = Date.now();
@@ -240,13 +244,14 @@ export async function createDirectorAgreementSignature(req: Request, res: Respon
           subject: `Distinkt.co Director Agreement v${agreementVersion}`,
           message: 'Please sign this agreement to formalize your relationship with Distinkt.co.',
           signers: {
-            [defaultDirectorRole]: {
-              email: directorUser.email,
-              name: directorUser.name || `Director ${directorId}`
-            },
-            [defaultCompanyRole]: {
+            // Match the exact role names from the template
+            [agencyRole]: {
               email: process.env.NODE_ENV !== 'production' ? 'admin@example.com' : (process.env.ADMIN_EMAIL || 'admin@distinkt.co'),
               name: 'Distinkt.co Admin'
+            },
+            [directorRole]: {
+              email: directorUser.email,
+              name: directorUser.name || `Director ${directorId}`
             }
           },
           clientReferenceId: `director-${directorId}-${timestamp}`,
@@ -264,23 +269,23 @@ export async function createDirectorAgreementSignature(req: Request, res: Respon
           }
         });
       } catch (error) {
-        console.error('Template approach failed with configured roles. Trying fallback role names:', error);
+        console.error('Template approach failed with actual roles. Trying indexed roles:', error);
         
-        // Fallback to default role names if the configured ones don't work
+        // Fallback to numeric indexed roles if the named roles don't work
         try {
           signatureRequest = await dropboxSignService.createSignatureRequestFromTemplate({
             templateId: templateId,
             subject: `Distinkt.co Director Agreement v${agreementVersion}`,
             message: 'Please sign this agreement to formalize your relationship with Distinkt.co.',
             signers: {
-              // Try common role names as fallbacks
-              "Director": {
-                email: directorUser.email,
-                name: directorUser.name || `Director ${directorId}`
-              },
-              "Company": {
+              // Try indexed roles as fallbacks (order matters based on template definition)
+              "0": {  // First signer (Agency)
                 email: process.env.NODE_ENV !== 'production' ? 'admin@example.com' : (process.env.ADMIN_EMAIL || 'admin@distinkt.co'),
                 name: 'Distinkt.co Admin'
+              },
+              "1": {  // Second signer (Director)
+                email: directorUser.email,
+                name: directorUser.name || `Director ${directorId}`
               }
             },
             clientReferenceId: `director-${directorId}-${Date.now()}`,
