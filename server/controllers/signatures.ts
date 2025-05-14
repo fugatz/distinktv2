@@ -105,15 +105,14 @@ export async function createDirectorAgreementSignature(req: Request, res: Respon
         let currentAgreementVersion = '1.0';
         try {
           const settings = await storage.getSystemSettings();
-          if (settings && typeof settings.directorAgreementVersion === 'string') {
-            currentAgreementVersion = settings.directorAgreementVersion;
-            
-            // If there's a version mismatch, we should allow a new signature
-            if (directorProfile && typeof directorProfile.agreementVersion !== 'undefined' && 
-                directorProfile.agreementVersion !== currentAgreementVersion) {
-              console.log(`Version mismatch detected. Profile has ${directorProfile.agreementVersion || 'no version'}, system is at ${currentAgreementVersion}`);
-              needsVersionUpdate = true;
-            }
+          // Default to '1.0' if no setting exists
+          currentAgreementVersion = settings?.directorAgreementVersion || '1.0';
+          
+          // If there's a version mismatch, we should allow a new signature
+          if (directorProfile && typeof directorProfile.agreementVersion !== 'undefined' && 
+              directorProfile.agreementVersion !== currentAgreementVersion) {
+            console.log(`Version mismatch detected. Profile has ${directorProfile.agreementVersion || 'no version'}, system is at ${currentAgreementVersion}`);
+            needsVersionUpdate = true;
           }
         } catch (error) {
           console.log("Could not check version mismatch:", error);
@@ -740,7 +739,7 @@ export async function getClientSignatureStatus(req: Request, res: Response) {
       isComplete: isComplete,
       agreementAccepted: clientProfile.agreementAccepted || isComplete,
       agreementAcceptedDate: clientProfile.agreementAcceptedDate,
-      signingUrl: signatureResponse?.signatureRequest?.signingUrl || clientProfile.signatureUrl || null
+      signingUrl: (signatureResponse as any)?.signatureRequest?.signingUrl || clientProfile?.signatureUrl || null
     });
   } catch (error) {
     console.error('Error getting client signature status:', error);

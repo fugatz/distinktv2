@@ -62,7 +62,7 @@ templateClient.username = process.env.DROPBOX_SIGN_API_KEY || '';
 // Store the client ID globally
 const DROPBOX_SIGN_CLIENT_ID = process.env.DROPBOX_SIGN_CLIENT_ID || '878e7275e9c3b6803e456f0120fcf141';
 
-// Check API key and client ID on startup
+// Check API key and client ID on startup and validate template IDs
 (async function checkApiCredentials() {
   try {
     console.log('Checking Dropbox Sign API credentials...');
@@ -81,8 +81,23 @@ const DROPBOX_SIGN_CLIENT_ID = process.env.DROPBOX_SIGN_CLIENT_ID || '878e7275e9
     
     if (response.data?.templates?.length > 0) {
       console.log('Available template IDs:');
+      
+      // Simplified template listing
+      const knownTemplateIds = {
+        directorTemplate1: '5659a0ad29e08540ac880b49eaa0cc6032312d24',
+        directorTemplate2: '3cac26dfe05eed66ef7d3a8d74fcd580798fb6af'
+      };
+      
       response.data.templates.forEach((template: any) => {
-        console.log(`- ${template.template_id}: ${template.title || 'Untitled'}`);
+        let templateInfo = `- ${template.template_id}: ${template.title || 'Untitled'}`;
+        
+        // Check if this is one of our known templates
+        if (template.template_id === knownTemplateIds.directorTemplate1 || 
+            template.template_id === knownTemplateIds.directorTemplate2) {
+          templateInfo += ' (Director Agreement)';
+        }
+        
+        console.log(templateInfo);
       });
     }
   } catch (error: any) {
