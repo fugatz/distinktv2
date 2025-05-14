@@ -59,6 +59,42 @@ const templateClient = new TemplateApi();
 signatureClient.username = process.env.DROPBOX_SIGN_API_KEY || '';
 templateClient.username = process.env.DROPBOX_SIGN_API_KEY || '';
 
+// Store the client ID globally
+const DROPBOX_SIGN_CLIENT_ID = process.env.DROPBOX_SIGN_CLIENT_ID || '878e7275e9c3b6803e456f0120fcf141';
+
+// Check API key and client ID on startup
+(async function checkApiCredentials() {
+  try {
+    console.log('Checking Dropbox Sign API credentials...');
+    
+    const response = await axios.get('https://api.hellosign.com/v3/template/list', {
+      params: {
+        client_id: DROPBOX_SIGN_CLIENT_ID
+      },
+      headers: {
+        Authorization: `Basic ${Buffer.from(process.env.DROPBOX_SIGN_API_KEY + ':').toString('base64')}`,
+      }
+    });
+    
+    console.log('Dropbox Sign API credentials are valid.');
+    console.log(`Found ${response.data?.templates?.length || 0} templates.`);
+    
+    if (response.data?.templates?.length > 0) {
+      console.log('Available template IDs:');
+      response.data.templates.forEach((template: any) => {
+        console.log(`- ${template.template_id}: ${template.title || 'Untitled'}`);
+      });
+    }
+  } catch (error: any) {
+    console.error('Failed to verify Dropbox Sign API credentials:', error.message);
+    
+    if (error.response) {
+      console.error('Status:', error.response.status);
+      console.error('Error details:', error.response.data?.error || 'No error details');
+    }
+  }
+})();
+
 // Define interface for signature request options
 interface SignatureRequestOptions {
   title: string;
@@ -252,7 +288,7 @@ export async function createDirectorAgreementSignature(
           role: 'Company Representative',
         },
       ],
-      clientId: `director-${directorId}-${timestamp}`, // This is a client_reference_id internally,
+      clientReferenceId: `director-${directorId}-${timestamp}`,
       // For development purposes, use test mode to avoid sending emails
       testMode: process.env.NODE_ENV !== 'production',
       // Metadata to track what type of document and who it's for
@@ -350,7 +386,7 @@ async function createSignatureRequest(options: SignatureRequestOptions) {
     }
     
     // Add metadata
-    formData.append('metadata[clientId]', options.clientId || '');
+    formData.append('metadata[clientId]', options.clientReferenceId || '');
     
     // Set test mode
     formData.append('test_mode', (process.env.NODE_ENV !== 'production').toString());

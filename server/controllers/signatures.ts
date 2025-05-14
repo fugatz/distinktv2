@@ -218,6 +218,7 @@ export async function createDirectorAgreementSignature(req: Request, res: Respon
     }
 
     console.log(`Creating signature request for agreement version: ${agreementVersion}`);
+    console.log(`Template settings: useTemplates=${useTemplates}, templateId=${templateId}`);
     
     // Store the signature request result
     let signatureRequest;
