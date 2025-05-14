@@ -107,18 +107,39 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Test for Dropbox Sign API connection (public/unprotected for easier testing)
   app.get("/api/public/test-dropbox-sign", async (req, res) => {
     try {
-      const { testDropboxSignAPI } = await import('./test-dropbox-sign.mjs');
-      console.log("Executing Dropbox Sign API test...");
-      const result = await testDropboxSignAPI();
-      console.log("Test result:", result);
-      res.json(result);
+      // Direct test of the Dropbox Sign API
+      const { SignatureRequestApi } = await import('@dropbox/sign');
+      
+      console.log("Testing Dropbox Sign API connection directly...");
+      const apiKey = process.env.DROPBOX_SIGN_API_KEY || '';
+      console.log("API Key (masked):", apiKey.substring(0, 4) + "..." + apiKey.substring(apiKey.length - 4));
+      
+      // Initialize the client
+      const signatureClient = new SignatureRequestApi();
+      signatureClient.username = apiKey;
+      
+      // Try a simple API call to verify connectivity
+      const result = await signatureClient.signatureRequestList();
+      
+      console.log("API Connection successful!");
+      console.log(`Number of signature requests: ${result?.listInfo?.numResults || 0}`);
+      
+      // Return success response
+      res.json({
+        success: true,
+        message: "Dropbox Sign API connection successful",
+        listCount: result?.listInfo?.numResults || 0,
+        signatureRequests: result?.signatureRequests?.length || 0,
+        apiKeyStatus: apiKey ? 'valid' : 'missing'
+      });
     } catch (error) {
       console.error("Failed to test Dropbox Sign API:", error);
       res.status(500).json({ 
         success: false, 
         message: "Failed to test Dropbox Sign API", 
         error: error instanceof Error ? error.message : String(error),
-        stack: error instanceof Error ? error.stack : undefined
+        stack: error instanceof Error ? error.stack : undefined,
+        apiKeyStatus: process.env.DROPBOX_SIGN_API_KEY ? 'exists' : 'missing'
       });
     }
   });
