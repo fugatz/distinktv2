@@ -3,6 +3,7 @@ import axios from 'axios';
 import * as fs from 'fs';
 import * as path from 'path';
 import FormData from 'form-data';
+import { marked } from 'marked'; // For converting markdown to HTML
 
 if (!process.env.DROPBOX_SIGN_API_KEY) {
   console.error('DROPBOX_SIGN_API_KEY environment variable is not set');
@@ -285,11 +286,42 @@ async function createSignatureRequest(options: SignatureRequestOptions) {
       const stats = fs.statSync(agreementFilePath);
       console.log(`File details: size=${stats.size}bytes, path=${agreementFilePath}`);
       
-      // Read the first few characters to confirm it's a valid file
-      const filePreview = fs.readFileSync(agreementFilePath, { encoding: 'utf8', flag: 'r' }).substring(0, 100);
+      // Read the file content
+      const fileContent = fs.readFileSync(agreementFilePath, { encoding: 'utf8', flag: 'r' });
+      const filePreview = fileContent.substring(0, 100);
       console.log(`File preview: ${filePreview.replace(/\n/g, ' ')}...`);
+      
+      // Check if this is a markdown file that needs conversion
+      const ext = path.extname(agreementFilePath).toLowerCase();
+      if (ext === '.md') {
+        console.log('Converting markdown file to HTML for Dropbox Sign compatibility');
+        
+        // Convert markdown to HTML
+        const htmlContent = marked(fileContent);
+        
+        // Create a temporary HTML file
+        const tmpHtmlPath = path.join(
+          process.cwd(), 
+          'public/agreements/temp', 
+          `agreement-v${options.agreementVersion || 'latest'}-${Date.now()}.html`
+        );
+        
+        // Ensure the directory exists
+        const tempDir = path.dirname(tmpHtmlPath);
+        if (!fs.existsSync(tempDir)) {
+          fs.mkdirSync(tempDir, { recursive: true });
+        }
+        
+        // Write the HTML content to the file
+        fs.writeFileSync(tmpHtmlPath, htmlContent);
+        
+        console.log(`Created temporary HTML file at: ${tmpHtmlPath}`);
+        
+        // Use the HTML file instead
+        agreementFilePath = tmpHtmlPath;
+      }
     } catch (error) {
-      console.error('Error reading file stats:', error);
+      console.error('Error processing file:', error);
     }
     
     // Add the file to the form data
