@@ -159,35 +159,32 @@ export async function createDirectorAgreementSignature(req: Request, res: Respon
     }
     
     // Get the current agreement version from settings (default to 1.1 if not set)
-    let currentAgreementVersion = '1.1';
+    let agreementVersion = '1.1';
     try {
       const settings = await storage.getSystemSettings();
       if (settings && settings.directorAgreementVersion) {
-        currentAgreementVersion = settings.directorAgreementVersion;
+        agreementVersion = settings.directorAgreementVersion;
       }
     } catch (error) {
       console.log("Could not retrieve agreement version from settings, using default 1.1");
     }
 
-    console.log(`Creating signature request for agreement version: ${currentAgreementVersion}`);
+    console.log(`Creating signature request for agreement version: ${agreementVersion}`);
     
     // Create the signature request
     const signatureRequest = await dropboxSignService.createDirectorAgreementSignature(
       directorId,
       directorUser.name || `Director ${directorId}`,
       directorUser.email,
-      currentAgreementVersion
+      agreementVersion
     );
-    
-    // Agreement version has already been retrieved above, use it here
-    // No need to fetch it again
     
     // Save the signature request ID to the director profile with the current agreement version
     await storage.updateDirectorProfile(directorId, {
       signatureRequestId: signatureRequest.id,
       signatureUrl: signatureRequest.signingUrl,
       signatureStatus: 'in_progress',
-      agreementVersion: currentAgreementVersion
+      agreementVersion: agreementVersion
     });
     
     // Return the signature request details
