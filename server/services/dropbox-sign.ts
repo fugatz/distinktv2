@@ -473,7 +473,7 @@ async function createSignatureRequest(options: SignatureRequestOptions) {
     return {
       id: signatureId,
       signingUrl: signingUrl,
-      details: result,
+      details: response.data,
     };
   } catch (error) {
     console.error('Error creating signature request:', error);
@@ -499,8 +499,33 @@ export async function getSignatureRequest(signatureRequestId: string) {
  */
 export async function cancelSignatureRequest(signatureRequestId: string) {
   try {
-    await signatureClient.signatureRequestCancel(signatureRequestId);
-    return { success: true };
+    console.log(`Attempting to cancel signature request: ${signatureRequestId}`);
+    
+    // First try the client library
+    try {
+      await signatureClient.signatureRequestCancel(signatureRequestId);
+      console.log(`Successfully canceled signature request via client: ${signatureRequestId}`);
+      return { success: true };
+    } catch (error) {
+      const clientError = error as Error;
+      console.log(`Client cancel failed, trying direct API: ${clientError.message}`);
+      
+      // If client library fails, try direct API call
+      // This handles both regular and embedded signature requests
+      const response = await axios.post(
+        `https://api.hellosign.com/v3/signature_request/cancel/${signatureRequestId}`,
+        // Using empty object as body since it's required by axios but not by the API
+        {},
+        {
+          headers: {
+            Authorization: `Basic ${Buffer.from(process.env.DROPBOX_SIGN_API_KEY + ':').toString('base64')}`,
+          }
+        }
+      );
+      
+      console.log(`Direct API cancel response: ${response.status}`);
+      return { success: true };
+    }
   } catch (error) {
     console.error('Error canceling signature request:', error);
     throw error;
