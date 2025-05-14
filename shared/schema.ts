@@ -23,6 +23,8 @@ export type SystemSettings = {
 export type SystemSettingsData = {
   directorAgreementVersion?: string;
   clientAgreementVersion?: string;
+  directorAgreementTemplateId?: string;  // Dropbox Sign template ID for director agreements
+  clientAgreementTemplateId?: string;    // Dropbox Sign template ID for client agreements
   platformFeatures?: {
     enableMusicMatching?: boolean;
     enableAIMatching?: boolean;
@@ -31,6 +33,11 @@ export type SystemSettingsData = {
   aiMatchingSettings?: {
     defaultThreshold?: number;
     maxResults?: number;
+  };
+  agreementSettings?: {
+    useTemplates?: boolean;        // When true, use templates instead of file uploads
+    defaultSignerRole?: string;    // Default role for the primary signer in template (e.g., "Director")
+    defaultCounterpartyRole?: string; // Default role for the counterparty in template (e.g., "Company")
   };
 };
 

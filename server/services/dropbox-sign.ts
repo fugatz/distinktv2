@@ -1,18 +1,20 @@
-import { SignatureRequestApi } from '@dropbox/sign';
+import { SignatureRequestApi, TemplateApi } from '@dropbox/sign';
 import axios from 'axios';
 import * as fs from 'fs';
 import * as path from 'path';
 import FormData from 'form-data';
-import { marked } from 'marked'; // For converting markdown to HTML
 
 if (!process.env.DROPBOX_SIGN_API_KEY) {
   console.error('DROPBOX_SIGN_API_KEY environment variable is not set');
 }
 
-// Initialize the Dropbox Sign client
+// Initialize the Dropbox Sign clients
 const signatureClient = new SignatureRequestApi();
+const templateClient = new TemplateApi();
+
 // Set authentication
 signatureClient.username = process.env.DROPBOX_SIGN_API_KEY || '';
+templateClient.username = process.env.DROPBOX_SIGN_API_KEY || '';
 
 // Define interface for signature request options
 interface SignatureRequestOptions {
@@ -29,6 +31,130 @@ interface SignatureRequestOptions {
   metadata?: Record<string, string>;
   testMode?: boolean;
   agreementVersion?: string; // Version of the agreement to use (e.g., "1.1")
+}
+
+// Define interface for template signature options
+interface TemplateSignatureOptions {
+  templateId: string;
+  subject: string;
+  message: string;
+  signers: Record<string, {
+    email: string;
+    name: string;
+  }>;
+  ccEmails?: string[];
+  clientId?: string;
+  metadata?: Record<string, string>;
+  testMode?: boolean;
+  agreementVersion?: string;
+  customFields?: Record<string, string>;
+}
+
+/**
+ * Create a signature request using a template
+ */
+export async function createSignatureRequestFromTemplate(options: TemplateSignatureOptions) {
+  try {
+    console.log(`Creating signature request from template: ${options.templateId}`);
+    
+    // Prepare the request to HelloSign API
+    const formData = new FormData();
+    
+    // Add template_id
+    formData.append('template_id', options.templateId);
+    
+    // Add subject and message
+    formData.append('subject', options.subject);
+    formData.append('message', options.message);
+    
+    // Add signers by role
+    Object.entries(options.signers).forEach(([role, signer]) => {
+      formData.append(`signers[${role}][email_address]`, signer.email);
+      formData.append(`signers[${role}][name]`, signer.name);
+    });
+    
+    // Add CC email addresses if any
+    if (options.ccEmails && options.ccEmails.length > 0) {
+      options.ccEmails.forEach((email, index) => {
+        formData.append(`cc_email_addresses[${index}]`, email);
+      });
+    }
+    
+    // Add client id for reference
+    if (options.clientId) {
+      formData.append('client_id', options.clientId);
+    }
+    
+    // Add metadata
+    if (options.metadata) {
+      Object.entries(options.metadata).forEach(([key, value]) => {
+        formData.append(`metadata[${key}]`, value);
+      });
+    }
+    
+    // Add custom fields if any
+    if (options.customFields) {
+      Object.entries(options.customFields).forEach(([name, value]) => {
+        formData.append(`custom_fields[${name}]`, value);
+      });
+    }
+    
+    // Set test mode
+    formData.append('test_mode', (process.env.NODE_ENV !== 'production').toString());
+    
+    // Send the request
+    console.log('Sending template-based signature request...');
+    const response = await axios.post(
+      'https://api.hellosign.com/v3/signature_request/send_with_template',
+      formData,
+      {
+        headers: {
+          ...formData.getHeaders(),
+          Authorization: `Basic ${Buffer.from(process.env.DROPBOX_SIGN_API_KEY + ':').toString('base64')}`,
+        },
+      }
+    );
+    
+    console.log('Dropbox Sign template API response status:', response.status);
+    console.log('Raw response data:', JSON.stringify(response.data, null, 2));
+    
+    // Process the response to extract the relevant information
+    let signatureId = '';
+    let signingUrl = '';
+    
+    if (response.data.signature_request) {
+      signatureId = response.data.signature_request.signature_request_id;
+      
+      // Check if this is an embedded signature (which we don't have in template case typically)
+      if (response.data.signature_request.signing_url) {
+        signingUrl = response.data.signature_request.signing_url;
+        console.log('Template signature request with signing URL');
+      } else {
+        // For email-based signature requests, there might not be a signing URL
+        console.log('Email-based template signature request');
+      }
+    }
+    
+    return {
+      id: signatureId,
+      signingUrl: signingUrl,
+      details: response.data,
+    };
+    
+  } catch (error: any) {
+    // Enhanced error logging for axios errors
+    if (error.response) {
+      console.error('Dropbox Sign Template API Error Response:');
+      console.error('Status:', error.response.status);
+      console.error('Data:', JSON.stringify(error.response.data, null, 2));
+    } else if (error.request) {
+      console.error('Dropbox Sign Template API Error - No Response:', error.request);
+    } else {
+      console.error('Dropbox Sign Template API Error Message:', error.message);
+    }
+    
+    throw error;
+  }
 }
 
 /**
