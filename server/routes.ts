@@ -103,6 +103,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
   
   // Unprotected test routes for API verification
+  
+  // Test for Dropbox Sign API connection
+  app.get("/api/test/dropbox-sign", async (req, res) => {
+    try {
+      const { testDropboxSignAPI } = require('./test-dropbox-sign');
+      const result = await testDropboxSignAPI();
+      res.json(result);
+    } catch (error) {
+      console.error("Failed to test Dropbox Sign API:", error);
+      res.status(500).json({ 
+        success: false, 
+        message: "Failed to test Dropbox Sign API", 
+        error: error.message,
+        stack: error.stack
+      });
+    }
+  });
+  
   app.get("/api/test/spotify", async (req, res) => {
     try {
       const { spotifyService } = await import('./services/spotify-service');

@@ -82,6 +82,15 @@ export async function createDirectorAgreementSignature(req: Request, res: Respon
       const forVersionUpdate = req.query.forVersionUpdate === 'true';
       const forceNew = req.query.forceNew === 'true';
       
+      console.log(`Director ${directorId} agreement status check:`, {
+        agreementAccepted: directorProfile.agreementAccepted,
+        agreementVersion: directorProfile.agreementVersion,
+        requestParams: {
+          forVersionUpdate,
+          forceNew
+        }
+      });
+      
       // Only block if it's not a version update or forced new request
       if (!forVersionUpdate && !forceNew) {
         // Check if there's a version mismatch that would require an update
