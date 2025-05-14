@@ -87,6 +87,8 @@ export const API_ROUTES = {
     `${API_BASE_URL}/directors/${directorId}/signature-status`,
   DIRECTOR_RESET_SIGNATURE: (directorId: string | number) => 
     `${API_BASE_URL}/directors/${directorId}/reset-signature`,
+  DIRECTOR_AGREEMENT_VERSION_STATUS: (directorId: string | number) => 
+    `${API_BASE_URL}/directors/${directorId}/agreement-version-status`,
   CLIENT_SIGNATURE_REQUEST: (clientId: string | number) => 
     `${API_BASE_URL}/clients/${clientId}/signature-request`,
   CLIENT_SIGNATURE_STATUS: (clientId: string | number) => 

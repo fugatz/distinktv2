@@ -108,13 +108,13 @@ export function DirectorAgreementCard({ user }: DirectorAgreementCardProps) {
   
   // Fetch agreement version status
   const { data: versionStatus, isLoading: isVersionLoading } = useQuery<AgreementVersionStatus>({
-    queryKey: ['/api/directors', directorId, 'agreement-version-status'],
+    queryKey: [API_ROUTES.DIRECTOR_AGREEMENT_VERSION_STATUS(directorId || 0)],
     queryFn: async () => {
       if (!directorId) {
         throw new Error("Director ID not found");
       }
       
-      return await apiRequest("GET", `/api/directors/${directorId}/agreement-version-status`);
+      return await apiRequest("GET", API_ROUTES.DIRECTOR_AGREEMENT_VERSION_STATUS(directorId));
     },
     enabled: !!directorId,
   });
