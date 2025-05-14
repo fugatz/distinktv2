@@ -296,8 +296,8 @@ async function createSignatureRequest(options: SignatureRequestOptions) {
       if (ext === '.md') {
         console.log('Converting markdown file to HTML for Dropbox Sign compatibility');
         
-        // Convert markdown to HTML
-        const htmlContent = marked(fileContent);
+        // Convert markdown to HTML (ensure it's sync, not async)
+        const htmlContent = marked.parse(fileContent);
         
         // Create a temporary HTML file
         const tmpHtmlPath = path.join(
@@ -312,8 +312,8 @@ async function createSignatureRequest(options: SignatureRequestOptions) {
           fs.mkdirSync(tempDir, { recursive: true });
         }
         
-        // Write the HTML content to the file
-        fs.writeFileSync(tmpHtmlPath, htmlContent);
+        // Write the HTML content to the file (as string, not Promise)
+        fs.writeFileSync(tmpHtmlPath, htmlContent.toString());
         
         console.log(`Created temporary HTML file at: ${tmpHtmlPath}`);
         

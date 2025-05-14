@@ -186,10 +186,17 @@ export function DirectorAgreementCard({ user }: DirectorAgreementCardProps) {
         params.append('forVersionUpdate', 'true');
       }
       
+      // Always add a timestamp to prevent caching
+      params.append('timestamp', Date.now().toString());
+      
       // Construct the endpoint with appropriate query parameters
       const endpoint = `${API_ROUTES.DIRECTOR_SIGNATURE_REQUEST(profileId)}?${params.toString()}`;
       
       console.log("Using endpoint:", endpoint);
+      
+      // Show alert for debugging
+      alert("Creating new signature request - check console for details");
+      
       const response = await apiRequest("POST", endpoint);
       
       console.log("Signature request response:", response);

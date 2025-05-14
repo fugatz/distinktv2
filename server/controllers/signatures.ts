@@ -8,7 +8,9 @@ import { DirectorProfile } from '@shared/schema';
  * Create a signature request for a director agreement
  */
 export async function createDirectorAgreementSignature(req: Request, res: Response) {
-  console.log("Creating director agreement signature request");
+  console.log("=== Creating director agreement signature request ===");
+  console.log("Request body:", JSON.stringify(req.body, null, 2));
+  console.log("Request query:", JSON.stringify(req.query, null, 2));
   try {
     // Check if user is authenticated and is the director or an admin
     if (!req.user) {
