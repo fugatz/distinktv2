@@ -312,8 +312,43 @@ async function createSignatureRequest(options: SignatureRequestOptions) {
           fs.mkdirSync(tempDir, { recursive: true });
         }
         
-        // Write the HTML content to the file (as string, not Promise)
-        fs.writeFileSync(tmpHtmlPath, htmlContent.toString());
+        // Create properly formatted HTML with signature field for Dropbox Sign
+        const formattedHtml = `
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <meta charset="utf-8">
+          <title>Distinkt.co Director Agreement</title>
+          <style>
+            body { font-family: Arial, sans-serif; line-height: 1.6; padding: 20px; }
+            h1 { color: #333; }
+            .signature-field { 
+              border: 2px dashed #aaa; 
+              padding: 20px; 
+              margin: 30px 0; 
+              text-align: center;
+              page-break-inside: avoid;
+            }
+            .signature-field p { 
+              color: #666; 
+              font-style: italic; 
+            }
+          </style>
+        </head>
+        <body>
+          ${htmlContent}
+          
+          <div class="signature-field">
+            <p>Please sign below to indicate your acceptance of this agreement:</p>
+            <p>[sig|req|signer1]</p>
+            <p>Date: [date|req|signer1]</p>
+          </div>
+        </body>
+        </html>
+        `;
+        
+        // Write the formatted HTML content to the file
+        fs.writeFileSync(tmpHtmlPath, formattedHtml);
         
         console.log(`Created temporary HTML file at: ${tmpHtmlPath}`);
         
@@ -327,11 +362,25 @@ async function createSignatureRequest(options: SignatureRequestOptions) {
     // Add the file to the form data
     formData.append('file', fs.createReadStream(agreementFilePath));
     
-    console.log('Sending signature request with direct file upload...');
+    console.log('Sending embedded signature request with direct file upload...');
     
-    // Make the API request directly with axios for better file handling
+    // Add support for text tags (for signature placement)
+    formData.append('use_text_tags', 'true');
+    formData.append('hide_text_tags', 'true');
+    
+    // Add a unique client ID to prevent duplicate requests
+    const uniqueClientId = `distinkt-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`;
+    formData.append('client_id', uniqueClientId);
+    
+    // Skip email notifications during testing/development
+    if (process.env.NODE_ENV !== 'production') {
+      formData.append('skip_me_now', 'true');
+    }
+
+    // Creating an embedded signature request instead of a regular one
+    console.log('Using embedded signature request endpoint instead of standard send');
     const response = await axios.post(
-      'https://api.hellosign.com/v3/signature_request/send',
+      'https://api.hellosign.com/v3/signature_request/create_embedded',
       formData,
       {
         headers: {
@@ -343,48 +392,68 @@ async function createSignatureRequest(options: SignatureRequestOptions) {
     
     console.log('Dropbox Sign API response status:', response.status);
     
-    // Convert the response to match the expected format
-    const result = {
-      body: {
-        signatureRequest: response.data.signature_request
-      },
-      response: {
-        headers: response.headers,
-        statusCode: response.status
+    // Print the raw response for debugging
+    console.log('Raw response data:', JSON.stringify(response.data, null, 2));
+    
+    // For embedded signatures, the structure is different
+    // We need to get the signature_id from the response and then get a signing URL
+    let signatureId;
+    let signingUrl;
+    
+    try {
+      if (response.data.signature_request) {
+        // Regular signature request
+        signatureId = response.data.signature_request.signature_request_id;
+        signingUrl = response.data.signature_request.signing_url;
+        
+        console.log('Regular signature request detected');
+      } else if (response.data.embedded && response.data.embedded.sign_url) {
+        // Embedded signature with sign_url directly included
+        signatureId = response.data.signature_request_id;
+        signingUrl = response.data.embedded.sign_url;
+        
+        console.log('Embedded signature request with sign_url detected');
+      } else if (response.data.signature_request_id) {
+        // Embedded signature without sign_url - need to retrieve it
+        signatureId = response.data.signature_request_id;
+        
+        console.log('Embedded signature request detected, fetching sign_url...');
+        
+        // Get the first signature ID from the response
+        const signatures = response.data.signatures || [];
+        if (signatures.length > 0) {
+          const signatureIdForUrl = signatures[0].signature_id;
+          
+          // Get the embedded signing URL
+          const embedResponse = await axios.get(
+            `https://api.hellosign.com/v3/embedded/sign_url/${signatureIdForUrl}`,
+            {
+              headers: {
+                Authorization: `Basic ${Buffer.from(process.env.DROPBOX_SIGN_API_KEY + ':').toString('base64')}`,
+              }
+            }
+          );
+          
+          signingUrl = embedResponse.data.embedded.sign_url;
+          console.log('Retrieved embedded signing URL:', signingUrl);
+        } else {
+          console.error('No signatures found in the response');
+        }
+      } else {
+        console.error('Unexpected response format');
       }
-    };
-    
-    // Log the result structure for debugging in a safe way
-    try {
-      console.log('Dropbox Sign API response structure:', JSON.stringify({
-        signatureRequestId: result.body.signatureRequest.signature_request_id,
-        signingUrl: result.body.signatureRequest.signing_url,
-        isComplete: result.body.signatureRequest.is_complete,
-        isDeclined: result.body.signatureRequest.is_declined,
-        testMode: result.body.signatureRequest.test_mode
+      
+      // Log the processed response
+      console.log('Processed response:', JSON.stringify({
+        signatureId,
+        signingUrl,
+        statusCode: response.status
       }, null, 2));
+      
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : String(err);
-      console.log('Could not stringify API response structure:', errorMessage);
+      console.error('Error processing signature response:', errorMessage);
     }
-
-    // Extract the signature request details from the response
-    try {
-      console.log("Safe Dropbox Sign response:", JSON.stringify({
-        signatureRequestId: result.body.signatureRequest.signature_request_id,
-        signingUrl: result.body.signatureRequest.signing_url,
-        statusCode: result.response.statusCode
-      }, null, 2));
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : String(err);
-      console.log('Could not stringify API response:', errorMessage);
-    }
-    
-    // Get the signature request ID from the response
-    const signatureId = result.body.signatureRequest.signature_request_id;
-    
-    // Get the signing URL from the response
-    let signingUrl = result.body.signatureRequest.signing_url;
     
     // For safety, create a fallback mock URL if no signing URL is available
     if (!signingUrl && process.env.NODE_ENV !== 'production') {

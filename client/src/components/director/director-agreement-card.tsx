@@ -204,6 +204,14 @@ export function DirectorAgreementCard({ user }: DirectorAgreementCardProps) {
       // Open the signature URL in a popup window if available
       if (response && response.signingUrl) {
         console.log("Opening signing URL in popup:", response.signingUrl);
+        console.log("Full signature response:", JSON.stringify(response, null, 2));
+        
+        // Add a timestamp to the URL to prevent caching
+        const timestampedUrl = response.signingUrl.includes('?') 
+          ? `${response.signingUrl}&t=${Date.now()}` 
+          : `${response.signingUrl}?t=${Date.now()}`;
+        
+        console.log("Opening timestamped URL:", timestampedUrl);
         
         // Open in a popup window with specific dimensions and features
         const popupWidth = 1000;
@@ -212,7 +220,7 @@ export function DirectorAgreementCard({ user }: DirectorAgreementCardProps) {
         const top = (window.screen.height - popupHeight) / 2;
         
         const popup = window.open(
-          response.signingUrl,
+          timestampedUrl,
           "DirectorAgreementSignature",
           `width=${popupWidth},height=${popupHeight},left=${left},top=${top},resizable=yes,scrollbars=yes,status=yes`
         );
