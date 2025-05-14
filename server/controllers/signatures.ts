@@ -311,8 +311,67 @@ export async function createClientAgreementSignature(req: Request, res: Response
 }
 
 /**
- * Reset a director's signature request status
+ * Check if a director's agreement is current or needs to be updated
  */
+export async function checkDirectorAgreementStatus(req: Request, res: Response) {
+  try {
+    const directorId = parseInt(req.params.id);
+    
+    if (isNaN(directorId)) {
+      return res.status(400).json({ message: 'Invalid director ID' });
+    }
+    
+    // Get the director profile
+    const directorProfile = await storage.getDirectorProfile(directorId);
+    
+    if (!directorProfile) {
+      return res.status(404).json({ message: 'Director profile not found' });
+    }
+    
+    // Get current system settings to check agreement version
+    let currentAgreementVersion = '1.0';
+    try {
+      const systemSettings = await storage.getSystemSettings();
+      if (systemSettings && systemSettings.directorAgreementVersion) {
+        currentAgreementVersion = systemSettings.directorAgreementVersion;
+      }
+    } catch (error) {
+      console.warn("Error fetching system settings, using default version:", error);
+      // Continue with default version
+    }
+    
+    // Check if the director has signed the agreement
+    const hasSignedAgreement = directorProfile.agreementAccepted || 
+                             (directorProfile.signatureStatus === 'completed');
+                              
+    // Check if the director's agreement version is current
+    const hasCurrentVersion = directorProfile.agreementVersion === currentAgreementVersion;
+    
+    // Determine agreement status
+    let status = 'unsigned';
+    
+    if (hasSignedAgreement) {
+      status = hasCurrentVersion ? 'current' : 'outdated';
+    }
+    
+    return res.status(200).json({
+      status,
+      directorId,
+      hasSignedAgreement,
+      signedVersion: directorProfile.agreementVersion,
+      currentVersion: currentAgreementVersion,
+      needsUpdate: hasSignedAgreement && !hasCurrentVersion,
+      agreementAccepted: directorProfile.agreementAccepted,
+      agreementAcceptedDate: directorProfile.agreementAcceptedDate,
+      signatureStatus: directorProfile.signatureStatus,
+      signatureCompletedAt: directorProfile.signatureCompletedAt,
+    });
+  } catch (error) {
+    console.error("Error checking director agreement status:", error);
+    return res.status(500).json({ message: 'Error checking director agreement status' });
+  }
+}
+
 export async function resetDirectorSignature(req: Request, res: Response) {
   try {
     // Check if user is authenticated
