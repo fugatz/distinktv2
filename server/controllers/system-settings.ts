@@ -1,136 +1,135 @@
-import { Request, Response } from "express";
-import { storage } from "../storage";
-import { SystemSettingsData } from "@shared/schema";
+import { Request, Response } from 'express';
+import { db } from '../db';
+import { systemSettings } from '@shared/schema';
+import { eq } from 'drizzle-orm';
 
-/**
- * Get all system settings
- */
-export async function getSystemSettings(req: Request, res: Response) {
-  try {
-    const settings = await storage.getSystemSettings();
-    return res.status(200).json(settings || {});
-  } catch (error) {
-    console.error("Error retrieving system settings:", error);
-    return res.status(500).json({ error: "Failed to retrieve system settings" });
+// Service for managing system settings
+const systemSettingsService = {
+  async getAllSettings() {
+    const settings = await db.select().from(systemSettings);
+    
+    // Convert to a key-value object
+    return settings.reduce((acc, setting) => {
+      acc[setting.key] = setting.value;
+      return acc;
+    }, {} as Record<string, any>);
+  },
+  
+  async getSetting(key: string) {
+    const [setting] = await db.select().from(systemSettings).where(eq(systemSettings.key, key));
+    return setting?.value;
+  },
+  
+  async updateSetting(key: string, value: any) {
+    // Check if the setting exists
+    const [existing] = await db.select().from(systemSettings).where(eq(systemSettings.key, key));
+    
+    if (existing) {
+      // Update existing setting
+      return db
+        .update(systemSettings)
+        .set({ value: JSON.stringify(value), updatedAt: new Date() })
+        .where(eq(systemSettings.key, key))
+        .returning();
+    } else {
+      // Create new setting
+      return db
+        .insert(systemSettings)
+        .values({
+          key,
+          value: JSON.stringify(value),
+          createdAt: new Date(),
+          updatedAt: new Date()
+        })
+        .returning();
+    }
+  },
+  
+  async deleteSetting(key: string) {
+    return db
+      .delete(systemSettings)
+      .where(eq(systemSettings.key, key))
+      .returning();
   }
-}
+};
 
-/**
- * Get a specific system setting by key
- */
-export async function getSystemSettingByKey(req: Request, res: Response) {
+export const getSystemSettings = async (req: Request, res: Response) => {
+  try {
+    const settings = await systemSettingsService.getAllSettings();
+    res.status(200).json(settings);
+  } catch (error) {
+    console.error('Error getting system settings:', error);
+    res.status(500).json({ error: error instanceof Error ? error.message : 'Unknown error' });
+  }
+};
+
+export const getSystemSettingByKey = async (req: Request, res: Response) => {
   try {
     const { key } = req.params;
-    
     if (!key) {
-      return res.status(400).json({ error: "Setting key is required" });
+      return res.status(400).json({ error: 'Key is required' });
     }
     
-    const value = await storage.getSystemSettingByKey(key);
+    const value = await systemSettingsService.getSetting(key);
     
-    if (value === null) {
-      return res.status(404).json({ error: `Setting with key '${key}' not found` });
+    if (value === undefined) {
+      return res.status(404).json({ error: `Setting '${key}' not found` });
     }
     
-    return res.status(200).json({ key, value });
+    res.status(200).json({ key, value });
   } catch (error) {
-    console.error(`Error retrieving system setting:`, error);
-    return res.status(500).json({ error: "Failed to retrieve system setting" });
+    console.error(`Error getting system setting '${req.params.key}':`, error);
+    res.status(500).json({ error: error instanceof Error ? error.message : 'Unknown error' });
   }
-}
+};
 
-/**
- * Update multiple system settings
- */
-export async function updateSystemSettings(req: Request, res: Response) {
+export const updateSystemSettings = async (req: Request, res: Response) => {
   try {
-    const settings: Partial<SystemSettingsData> = req.body;
+    const settings = req.body;
     
-    if (!settings || Object.keys(settings).length === 0) {
-      return res.status(400).json({ error: "No settings provided for update" });
+    if (!settings || typeof settings !== 'object') {
+      return res.status(400).json({ error: 'Settings object is required' });
     }
     
-    const updatedSettings = await storage.updateSystemSettings(settings);
-    return res.status(200).json(updatedSettings);
+    // Update each setting
+    const results = await Promise.all(
+      Object.entries(settings).map(([key, value]) => 
+        systemSettingsService.updateSetting(key, value)
+      )
+    );
+    
+    res.status(200).json({ 
+      success: true,
+      message: `Updated ${results.length} settings`
+    });
   } catch (error) {
-    console.error("Error updating system settings:", error);
-    return res.status(500).json({ error: "Failed to update system settings" });
+    console.error('Error updating system settings:', error);
+    res.status(500).json({ error: error instanceof Error ? error.message : 'Unknown error' });
   }
-}
+};
 
-/**
- * Update a single system setting
- */
-export async function updateSystemSetting(req: Request, res: Response) {
+export const updateSystemSetting = async (req: Request, res: Response) => {
   try {
     const { key } = req.params;
     const { value } = req.body;
     
     if (!key) {
-      return res.status(400).json({ error: "Setting key is required" });
+      return res.status(400).json({ error: 'Key is required' });
     }
     
     if (value === undefined) {
-      return res.status(400).json({ error: "Setting value is required" });
+      return res.status(400).json({ error: 'Value is required' });
     }
     
-    await storage.setSystemSetting(key, value);
+    const result = await systemSettingsService.updateSetting(key, value);
     
-    return res.status(200).json({ key, value, message: "Setting updated successfully" });
+    res.status(200).json({
+      success: true,
+      key,
+      value
+    });
   } catch (error) {
-    console.error(`Error updating system setting:`, error);
-    return res.status(500).json({ error: "Failed to update system setting" });
+    console.error(`Error updating system setting '${req.params.key}':`, error);
+    res.status(500).json({ error: error instanceof Error ? error.message : 'Unknown error' });
   }
-}
-
-/**
- * Initialize default system settings if they don't exist
- */
-export async function initializeSystemSettings() {
-  try {
-    const currentSettings = await storage.getSystemSettings();
-    
-    // Default settings to initialize if they don't exist
-    const defaultSettings: SystemSettingsData = {
-      directorAgreementVersion: "1.0",
-      clientAgreementVersion: "1.0",
-      platformFeatures: {
-        enableMusicMatching: true,
-        enableAIMatching: true,
-        enablePortfolio: true
-      },
-      aiMatchingSettings: {
-        defaultThreshold: 0.7,
-        maxResults: 10
-      }
-    };
-    
-    // Initialize settings that don't exist
-    const settingsToUpdate: Partial<SystemSettingsData> = {};
-    
-    // Check which settings need to be initialized
-    if (!currentSettings?.directorAgreementVersion) {
-      settingsToUpdate.directorAgreementVersion = defaultSettings.directorAgreementVersion;
-    }
-    
-    if (!currentSettings?.clientAgreementVersion) {
-      settingsToUpdate.clientAgreementVersion = defaultSettings.clientAgreementVersion;
-    }
-    
-    if (!currentSettings?.platformFeatures) {
-      settingsToUpdate.platformFeatures = defaultSettings.platformFeatures;
-    }
-    
-    if (!currentSettings?.aiMatchingSettings) {
-      settingsToUpdate.aiMatchingSettings = defaultSettings.aiMatchingSettings;
-    }
-    
-    // Only update if there are settings to initialize
-    if (Object.keys(settingsToUpdate).length > 0) {
-      await storage.updateSystemSettings(settingsToUpdate);
-      console.log("System settings initialized");
-    }
-  } catch (error) {
-    console.error("Error initializing system settings:", error);
-  }
-}
+};

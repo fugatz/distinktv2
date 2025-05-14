@@ -1,211 +1,225 @@
-import { Request, Response } from "express";
-import { promises as fs } from "fs";
-import path from "path";
-import multer from "multer";
-import { storage } from "../storage";
+import { Request, Response } from 'express';
+import { promises as fs } from 'fs';
+import * as path from 'path';
+import { z } from 'zod';
+import multer from 'multer';
+import { db } from '../db';
+import { systemSettings } from '@shared/schema';
+import { eq } from 'drizzle-orm';
 
-// Configure multer
-const agreementStorage = multer.memoryStorage();
-export const agreementUpload = multer({ 
-  storage: agreementStorage,
-  limits: {
-    fileSize: 5 * 1024 * 1024, // 5MB limit
+// Simple inline service for system settings
+const systemSettingsService = {
+  async updateSetting(key: string, value: any) {
+    // Check if the setting exists
+    const [existing] = await db.select().from(systemSettings).where(eq(systemSettings.key, key));
+    
+    if (existing) {
+      // Update existing setting
+      return db
+        .update(systemSettings)
+        .set({ value: JSON.stringify(value), updatedAt: new Date() })
+        .where(eq(systemSettings.key, key))
+        .returning();
+    } else {
+      // Create new setting
+      return db
+        .insert(systemSettings)
+        .values({
+          key,
+          value: JSON.stringify(value),
+          createdAt: new Date(),
+          updatedAt: new Date()
+        })
+        .returning();
+    }
+  }
+};
+
+// Define the agreements directory
+const AGREEMENTS_DIR = path.join(process.cwd(), 'public', 'agreements');
+
+// Make sure the agreement directories exist
+async function ensureDirectoriesExist() {
+  try {
+    await fs.mkdir(path.join(AGREEMENTS_DIR, 'director'), { recursive: true });
+    await fs.mkdir(path.join(AGREEMENTS_DIR, 'client'), { recursive: true });
+  } catch (err) {
+    console.error('Error creating agreement directories:', err);
+  }
+}
+
+// Initialize directories
+ensureDirectoriesExist();
+
+// Set up multer storage for file uploads
+const storage = multer.diskStorage({
+  destination: async (req, file, cb) => {
+    const type = req.body.type || 'director';
+    const dir = path.join(AGREEMENTS_DIR, type);
+    await fs.mkdir(dir, { recursive: true });
+    cb(null, dir);
   },
+  filename: (req, file, cb) => {
+    const version = req.body.version || '1.0';
+    const ext = path.extname(file.originalname) || '.txt';
+    cb(null, `agreement-v${version}${ext}`);
+  }
 });
 
-/**
- * Upload an agreement file
- */
-export async function uploadAgreementFile(req: Request, res: Response) {
-  try {
-    if (!req.file) {
-      return res.status(400).json({ error: "No file uploaded" });
-    }
-    
-    const { type, version } = req.body;
-    
-    if (!type || !version) {
-      return res.status(400).json({ error: "Agreement type and version are required" });
-    }
-    
-    if (type !== 'director' && type !== 'client') {
-      return res.status(400).json({ error: "Invalid agreement type" });
-    }
-    
-    // Ensure the public/agreements directory exists
-    const agreementsDir = path.join(process.cwd(), 'public', 'agreements');
-    try {
-      await fs.mkdir(agreementsDir, { recursive: true });
-    } catch (err) {
-      console.error("Error creating agreements directory:", err);
-      return res.status(500).json({ error: "Failed to create agreements directory" });
-    }
-    
-    // Determine file extension based on content type
-    let fileExtension = '.txt';
-    if (req.file.mimetype === 'application/pdf') {
-      fileExtension = '.pdf';
-    } else if (req.file.mimetype === 'text/html') {
-      fileExtension = '.html';
-    }
-    
-    // Create filename
-    const filename = `agreement-${type}-v${version}${fileExtension}`;
-    const filePath = path.join(agreementsDir, filename);
-    
-    // Write the file
-    await fs.writeFile(filePath, req.file.buffer);
-    
-    // Update the system setting with the new version if it's the current version
-    if (type === 'director') {
-      await storage.setSystemSetting('directorAgreementVersion', version);
-    } else if (type === 'client') {
-      await storage.setSystemSetting('clientAgreementVersion', version);
-    }
-    
-    return res.status(200).json({ 
-      message: "Agreement file uploaded successfully",
-      filename,
-      path: `/agreements/${filename}`,
-      version,
-      type
-    });
-  } catch (error) {
-    console.error("Error uploading agreement file:", error);
-    return res.status(500).json({ error: "Failed to upload agreement file" });
-  }
-}
+export const upload = multer({ storage });
 
-/**
- * Get a list of available agreement versions
- */
-export async function getAgreementVersions(req: Request, res: Response) {
-  try {
-    const { type } = req.params;
-    
-    if (!type || (type !== 'director' && type !== 'client')) {
-      return res.status(400).json({ error: "Invalid agreement type" });
-    }
-    
-    const agreementsDir = path.join(process.cwd(), 'public', 'agreements');
-    
+// Controller methods
+export const agreementsController = {
+  /**
+   * Upload a new agreement file
+   */
+  async uploadAgreement(req: Request, res: Response) {
     try {
-      // Read the directory
-      const files = await fs.readdir(agreementsDir);
-      
-      // Filter for the requested agreement type
-      const agreementFiles = files.filter(file => 
-        file.startsWith(`agreement-${type}`) && 
-        (file.endsWith('.txt') || file.endsWith('.html') || file.endsWith('.pdf'))
-      );
-      
-      // Extract versions from filenames
-      const versions = agreementFiles.map(file => {
-        const match = file.match(/v([0-9.]+)/);
-        if (match && match[1]) {
-          const extension = path.extname(file);
-          return {
-            version: match[1],
-            filename: file,
-            path: `/agreements/${file}`,
-            format: extension.replace('.', '')
-          };
-        }
-        return null;
-      }).filter(Boolean);
-      
-      // Sort versions by semver
-      versions.sort((a, b) => {
-        if (!a || !b) return 0;
-        
-        const partsA = a.version.split('.').map(Number);
-        const partsB = b.version.split('.').map(Number);
-        
-        for (let i = 0; i < Math.max(partsA.length, partsB.length); i++) {
-          const partA = partsA[i] || 0;
-          const partB = partsB[i] || 0;
-          if (partA !== partB) {
-            return partB - partA; // Descending order (newest first)
-          }
-        }
-        return 0;
-      });
-      
-      // Get the current active version from system settings
-      const currentVersion = await storage.getSystemSettingByKey(
-        type === 'director' ? 'directorAgreementVersion' : 'clientAgreementVersion'
-      );
-      
-      const firstVersion = versions.length > 0 && versions[0] ? versions[0].version : null;
-      
-      return res.status(200).json({
-        versions,
-        currentVersion: currentVersion || firstVersion
-      });
-    } catch (err) {
-      // Directory doesn't exist or can't be read
-      return res.status(200).json({
-        versions: [],
-        currentVersion: null
-      });
-    }
-  } catch (error) {
-    console.error("Error getting agreement versions:", error);
-    return res.status(500).json({ error: "Failed to get agreement versions" });
-  }
-}
-
-/**
- * Get a specific agreement version
- */
-export async function getAgreementFile(req: Request, res: Response) {
-  try {
-    const { type, version } = req.params;
-    
-    if (!type || (type !== 'director' && type !== 'client')) {
-      return res.status(400).json({ error: "Invalid agreement type" });
-    }
-    
-    if (!version) {
-      return res.status(400).json({ error: "Agreement version is required" });
-    }
-    
-    const agreementsDir = path.join(process.cwd(), 'public', 'agreements');
-    
-    // Try to find the file with any extension
-    const extensions = ['.txt', '.html', '.pdf'];
-    let filePath = null;
-    let fileExtension = null;
-    
-    for (const ext of extensions) {
-      const testPath = path.join(agreementsDir, `agreement-${type}-v${version}${ext}`);
-      try {
-        await fs.access(testPath);
-        filePath = testPath;
-        fileExtension = ext;
-        break;
-      } catch (err) {
-        // File doesn't exist with this extension, try the next one
-        continue;
+      if (!req.file) {
+        return res.status(400).json({ error: 'No file uploaded' });
       }
+
+      const { version, type } = req.body;
+      
+      if (!version) {
+        return res.status(400).json({ error: 'Version is required' });
+      }
+      
+      if (!type || !['director', 'client'].includes(type)) {
+        return res.status(400).json({ error: 'Valid type (director or client) is required' });
+      }
+      
+      // Get the file extension
+      const ext = path.extname(req.file.originalname).toLowerCase() || '.txt';
+      const format = ext.replace('.', '');
+      
+      // Success response
+      res.status(200).json({
+        success: true,
+        version,
+        type,
+        format,
+        filename: req.file.filename,
+        path: req.file.path
+      });
+    } catch (error) {
+      console.error('Error uploading agreement:', error);
+      res.status(500).json({ error: error instanceof Error ? error.message : 'Unknown error' });
     }
-    
-    if (!filePath) {
-      return res.status(404).json({ error: "Agreement file not found" });
+  },
+
+  /**
+   * Get a list of all available agreement versions for a specific type
+   */
+  async getAgreementVersions(req: Request, res: Response) {
+    try {
+      const { type } = req.params;
+      
+      if (!type || !['director', 'client'].includes(type)) {
+        return res.status(400).json({ error: 'Valid agreement type (director or client) is required' });
+      }
+      
+      const dir = path.join(AGREEMENTS_DIR, type);
+      
+      // Ensure directory exists
+      await fs.mkdir(dir, { recursive: true });
+      
+      // Get all files in the directory
+      const files = await fs.readdir(dir);
+      
+      // Process file information
+      const versions = files
+        .filter(file => file.startsWith('agreement-v'))
+        .map(file => {
+          const versionMatch = file.match(/agreement-v([\d.]+)\.(\w+)/);
+          if (versionMatch) {
+            return {
+              version: versionMatch[1],
+              format: versionMatch[2],
+              filename: file
+            };
+          }
+          return null;
+        })
+        .filter(v => v !== null);
+      
+      res.status(200).json({ versions });
+    } catch (error) {
+      console.error(`Error getting ${req.params.type} agreement versions:`, error);
+      res.status(500).json({ error: error instanceof Error ? error.message : 'Unknown error' });
     }
-    
-    // Read the file content
-    const content = await fs.readFile(filePath, 'utf8');
-    
-    return res.status(200).json({
-      version,
-      type,
-      content,
-      format: fileExtension?.replace('.', '') || 'txt',
-      path: `/agreements/agreement-${type}-v${version}${fileExtension}`
-    });
-  } catch (error) {
-    console.error("Error getting agreement file:", error);
-    return res.status(500).json({ error: "Failed to get agreement file" });
+  },
+
+  /**
+   * Get a specific agreement version content
+   */
+  async getAgreementContent(req: Request, res: Response) {
+    try {
+      const { type, version } = req.params;
+      
+      if (!type || !['director', 'client'].includes(type)) {
+        return res.status(400).json({ error: 'Valid agreement type (director or client) is required' });
+      }
+      
+      if (!version) {
+        return res.status(400).json({ error: 'Version is required' });
+      }
+      
+      // Find the file by version
+      const dir = path.join(AGREEMENTS_DIR, type);
+      const files = await fs.readdir(dir);
+      
+      const agreementFile = files.find(file => file.startsWith(`agreement-v${version}.`));
+      
+      if (!agreementFile) {
+        return res.status(404).json({ error: `Agreement version ${version} not found` });
+      }
+      
+      // Read the file content
+      const filePath = path.join(dir, agreementFile);
+      const content = await fs.readFile(filePath, 'utf-8');
+      const ext = path.extname(agreementFile).toLowerCase().replace('.', '');
+      
+      res.status(200).json({
+        version,
+        type,
+        format: ext,
+        content
+      });
+    } catch (error) {
+      console.error(`Error getting agreement content:`, error);
+      res.status(500).json({ error: error instanceof Error ? error.message : 'Unknown error' });
+    }
+  },
+  
+  /**
+   * Update system settings to set the current agreement version
+   */
+  async updateCurrentVersion(req: Request, res: Response) {
+    try {
+      const { type } = req.params;
+      const { version } = req.body;
+      
+      if (!type || !['director', 'client'].includes(type)) {
+        return res.status(400).json({ error: 'Valid agreement type (director or client) is required' });
+      }
+      
+      if (!version) {
+        return res.status(400).json({ error: 'Version is required' });
+      }
+      
+      // Update the system setting for the appropriate agreement type
+      const settingKey = type === 'director' ? 'directorAgreementVersion' : 'clientAgreementVersion';
+      await systemSettingsService.updateSetting(settingKey, version);
+      
+      res.status(200).json({
+        success: true,
+        type,
+        version
+      });
+    } catch (error) {
+      console.error(`Error updating current agreement version:`, error);
+      res.status(500).json({ error: error instanceof Error ? error.message : 'Unknown error' });
+    }
   }
-}
+};

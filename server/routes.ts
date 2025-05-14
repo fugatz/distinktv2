@@ -22,10 +22,9 @@ import * as companiesController from "./controllers/companies";
 import * as directorAvailabilityController from "./controllers/director-availability";
 import * as signaturesController from "./controllers/signatures";
 import * as systemSettingsController from "./controllers/system-settings";
-import * as agreementsController from "./controllers/agreements";
+import { agreementsController, upload as agreementUpload } from "./controllers/agreements";
 import { handleFileUpload, getFile } from "./controllers/upload";
 import { photoUpload, portfolioImageUpload } from "./services/uploads";
-import { agreementUpload } from "./controllers/agreements";
 import treatmentsRoutes from "./routes/treatments";
 import { musicMatchingRouter } from "./routes/music-matching-routes";
 import spotifyRoutes from "./routes/spotify-routes";
@@ -319,9 +318,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.put("/api/admin/system-settings/:key", authController.requireAuth, authController.requireAdmin, systemSettingsController.updateSystemSetting);
   
   // Agreement management routes
-  app.post("/api/admin/agreements/upload", authController.requireAuth, authController.requireAdmin, agreementUpload.single('file'), agreementsController.uploadAgreementFile);
+  app.post("/api/admin/agreements/upload", authController.requireAuth, authController.requireAdmin, agreementUpload.single('file'), agreementsController.uploadAgreement);
   app.get("/api/admin/agreements/:type/versions", authController.requireAuth, authController.requireAdmin, agreementsController.getAgreementVersions);
-  app.get("/api/admin/agreements/:type/:version", authController.requireAuth, authController.requireAdmin, agreementsController.getAgreementFile);
+  app.get("/api/admin/agreements/:type/:version", authController.requireAuth, authController.requireAdmin, agreementsController.getAgreementContent);
+  app.put("/api/admin/agreements/:type/current", authController.requireAuth, authController.requireAdmin, agreementsController.updateCurrentVersion);
 
   // Messaging routes
   app.post("/api/messages", authController.requireAuth, messagingController.sendMessage);

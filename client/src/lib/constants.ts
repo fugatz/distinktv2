@@ -44,6 +44,7 @@ export const ROUTES = {
   ADMIN_SETTINGS: '/admin/settings',
   ADMIN_MESSAGES: '/admin/messages',
   ADMIN_DIRECTOR_AGREEMENTS: '/admin/director-agreements',
+  ADMIN_AGREEMENTS: '/admin/agreements',
   ADMIN_DIRECTOR_QUESTIONNAIRE: (id?: string | number) => 
     id ? `/admin/director-questionnaire/${id}` : '/admin/director-questionnaire',
 };
