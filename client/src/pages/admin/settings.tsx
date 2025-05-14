@@ -14,13 +14,29 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
-import { useState } from "react";
-import { Check, Settings, Mail, Shield, Globe, Database, BellRing } from "lucide-react";
+import { useState, useRef } from "react";
+import { Check, Settings, Mail, Shield, Globe, Database, BellRing, FileText, Upload, RefreshCw } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { queryClient } from "@/lib/queryClient";
 
 export default function AdminSettingsPage() {
   const { toast } = useToast();
   const [isSaving, setIsSaving] = useState(false);
+  
+  // File upload refs
+  const directorAgreementFileRef = useRef<HTMLInputElement>(null);
+  const clientAgreementFileRef = useRef<HTMLInputElement>(null);
+  
+  // Get system settings from API
+  const { data: systemSettings, isLoading: isLoadingSettings } = useQuery({
+    queryKey: ['/api/admin/system-settings'],
+    queryFn: async () => {
+      const response = await fetch('/api/admin/system-settings');
+      if (!response.ok) throw new Error('Failed to load system settings');
+      return response.json();
+    }
+  });
   
   // Platform settings - would be fetched from API in a real app
   const [settings, setSettings] = useState({
@@ -51,6 +67,12 @@ export default function AdminSettingsPage() {
       passwordMinLength: 8,
       sessionTimeout: 24,
       ipRestriction: false
+    },
+    agreements: {
+      directorAgreementVersion: systemSettings?.directorAgreementVersion || "1.1",
+      clientAgreementVersion: systemSettings?.clientAgreementVersion || "1.0",
+      requireResigning: true,
+      autoNotifyOnUpdate: true
     }
   });
 
@@ -65,11 +87,106 @@ export default function AdminSettingsPage() {
     }));
   };
 
+  // Agreement file upload mutation
+  const uploadAgreementFileMutation = useMutation({
+    mutationFn: async ({ type, version, file }: { type: 'director' | 'client', version: string, file: File }) => {
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('version', version);
+      formData.append('type', type);
+      
+      const response = await fetch('/api/admin/agreements/upload', {
+        method: 'POST',
+        body: formData
+      });
+      
+      if (!response.ok) {
+        throw new Error('Failed to upload agreement file');
+      }
+      
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Agreement Uploaded",
+        description: "The agreement file has been uploaded successfully.",
+      });
+    },
+    onError: (error) => {
+      toast({
+        title: "Upload Failed",
+        description: error.message,
+        variant: "destructive"
+      });
+    }
+  });
+  
+  // Update system settings mutation
+  const updateSystemSettingsMutation = useMutation({
+    mutationFn: async (settingsData: any) => {
+      const response = await fetch('/api/admin/system-settings', {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(settingsData),
+      });
+      
+      if (!response.ok) {
+        throw new Error('Failed to update system settings');
+      }
+      
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/system-settings'] });
+      toast({
+        title: "Settings Updated",
+        description: "System settings have been updated successfully.",
+      });
+    },
+    onError: (error) => {
+      toast({
+        title: "Update Failed",
+        description: error.message,
+        variant: "destructive"
+      });
+    }
+  });
+  
+  // Handle agreement file upload
+  const handleAgreementFileUpload = (type: 'director' | 'client') => {
+    const fileInput = type === 'director' ? directorAgreementFileRef.current : clientAgreementFileRef.current;
+    if (!fileInput || !fileInput.files || fileInput.files.length === 0) {
+      toast({
+        title: "No File Selected",
+        description: "Please select a file to upload.",
+        variant: "destructive"
+      });
+      return;
+    }
+    
+    const file = fileInput.files[0];
+    const version = type === 'director' 
+      ? settings.agreements.directorAgreementVersion 
+      : settings.agreements.clientAgreementVersion;
+    
+    uploadAgreementFileMutation.mutate({ type, version, file });
+  };
+  
   // Save settings
   const saveSettings = () => {
     setIsSaving(true);
     
-    // Simulate API call
+    const systemSettingsToUpdate = {
+      directorAgreementVersion: settings.agreements.directorAgreementVersion,
+      clientAgreementVersion: settings.agreements.clientAgreementVersion,
+      // Include other system settings as needed
+    };
+    
+    updateSystemSettingsMutation.mutate(systemSettingsToUpdate);
+    
+    // For demo purposes, simulate saving other settings
     setTimeout(() => {
       setIsSaving(false);
       toast({
@@ -122,6 +239,10 @@ export default function AdminSettingsPage() {
             <TabsTrigger value="security">
               <Shield className="h-4 w-4 mr-2" />
               Security
+            </TabsTrigger>
+            <TabsTrigger value="agreements">
+              <FileText className="h-4 w-4 mr-2" />
+              Agreements
             </TabsTrigger>
           </TabsList>
           
