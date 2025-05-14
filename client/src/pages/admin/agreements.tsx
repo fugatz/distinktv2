@@ -188,8 +188,13 @@ export default function AgreementsPage() {
       
       const data = await response.json();
       
-      // Create a download link
-      const blob = new Blob([data.content], { type: `text/${format}` });
+      // Create a download link with appropriate MIME type
+      let mimeType = 'text/plain';
+      if (format === 'html') mimeType = 'text/html';
+      else if (format === 'pdf') mimeType = 'application/pdf';
+      else if (format === 'md') mimeType = 'text/markdown';
+      
+      const blob = new Blob([data.content], { type: mimeType });
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.style.display = 'none';

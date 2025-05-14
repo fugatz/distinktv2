@@ -534,7 +534,7 @@ export default function AdminSettingsPage() {
                         id="directorAgreementFile"
                         type="file"
                         ref={directorAgreementFileRef}
-                        accept=".txt,.html,.pdf"
+                        accept=".txt,.html,.pdf,.md"
                       />
                       <Button 
                         onClick={() => handleAgreementFileUpload('director')}
@@ -613,7 +613,7 @@ export default function AdminSettingsPage() {
                         id="clientAgreementFile"
                         type="file"
                         ref={clientAgreementFileRef}
-                        accept=".txt,.html,.pdf"
+                        accept=".txt,.html,.pdf,.md"
                       />
                       <Button 
                         onClick={() => handleAgreementFileUpload('client')}
