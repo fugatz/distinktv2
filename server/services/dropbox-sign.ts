@@ -231,7 +231,8 @@ async function createSignatureRequest(options: SignatureRequestOptions) {
         testMode: result.body.signatureRequest.test_mode
       }, null, 2));
     } catch (err) {
-      console.log('Could not stringify API response structure:', err.message);
+      const errorMessage = err instanceof Error ? err.message : String(err);
+      console.log('Could not stringify API response structure:', errorMessage);
     }
 
     // Extract the signature request details from the response
@@ -242,7 +243,8 @@ async function createSignatureRequest(options: SignatureRequestOptions) {
         statusCode: result.response.statusCode
       }, null, 2));
     } catch (err) {
-      console.log('Could not stringify API response:', err.message);
+      const errorMessage = err instanceof Error ? err.message : String(err);
+      console.log('Could not stringify API response:', errorMessage);
     }
     
     // Get the signature request ID from the response
@@ -309,9 +311,11 @@ export async function cancelSignatureRequest(signatureRequestId: string) {
 export async function isSignatureRequestComplete(signatureRequestId: string): Promise<boolean> {
   try {
     const response = await getSignatureRequest(signatureRequestId);
-    return response.signatureRequest?.isComplete === true || false;
+    // Use safe navigation with optional chaining and explicit boolean conversion
+    return response?.signatureRequest?.isComplete === true || false;
   } catch (error) {
-    console.error('Error checking signature status:', error);
-    throw error;
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    console.error(`Error checking signature status for ${signatureRequestId}:`, errorMessage);
+    return false; // Return false instead of throwing so the UI can handle it gracefully
   }
 }

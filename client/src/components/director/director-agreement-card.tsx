@@ -434,7 +434,8 @@ export function DirectorAgreementCard({ user }: DirectorAgreementCardProps) {
             <div className="flex-1">
               <h3 className="font-medium">Signature In Progress</h3>
               <p className="text-sm text-muted-foreground">
-                We've sent you a signature request for the Director Agreement.
+                We've sent you a signature request for the Director Agreement
+                {versionStatus?.currentVersion && ` (Version ${versionStatus.currentVersion})`}.
                 Please check your email and complete the signature process.
               </p>
             </div>
