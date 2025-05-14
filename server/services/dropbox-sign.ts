@@ -99,6 +99,7 @@ interface TemplateSignatureOptions {
 export async function createSignatureRequestFromTemplate(options: TemplateSignatureOptions) {
   try {
     console.log(`Creating signature request from template: ${options.templateId}`);
+    console.log('Template options:', JSON.stringify(options, null, 2));
     
     // Prepare the request to HelloSign API
     const formData = new FormData();
@@ -187,9 +188,17 @@ export async function createSignatureRequestFromTemplate(options: TemplateSignat
   } catch (error: any) {
     // Enhanced error logging for axios errors
     if (error.response) {
-      console.error('Dropbox Sign Template API Error Response:');
+      console.error('=== Dropbox Sign Template API Error Response: ===');
       console.error('Status:', error.response.status);
       console.error('Data:', JSON.stringify(error.response.data, null, 2));
+      
+      // More detailed error info from Dropbox Sign
+      if (error.response.data && error.response.data.error) {
+        console.error('Error details:');
+        console.error('Error name:', error.response.data.error.error_name);
+        console.error('Error message:', error.response.data.error.error_msg);
+        console.error('Error description:', error.response.data.error.error_description);
+      }
     } else if (error.request) {
       console.error('Dropbox Sign Template API Error - No Response:', error.request);
     } else {
