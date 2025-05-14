@@ -109,8 +109,9 @@ export async function createDirectorAgreementSignature(req: Request, res: Respon
             currentAgreementVersion = settings.directorAgreementVersion;
             
             // If there's a version mismatch, we should allow a new signature
-            if (directorProfile && directorProfile.agreementVersion !== currentAgreementVersion) {
-              console.log(`Version mismatch detected. Profile has ${directorProfile?.agreementVersion || 'no version'}, system is at ${currentAgreementVersion}`);
+            if (directorProfile && typeof directorProfile.agreementVersion !== 'undefined' && 
+                directorProfile.agreementVersion !== currentAgreementVersion) {
+              console.log(`Version mismatch detected. Profile has ${directorProfile.agreementVersion || 'no version'}, system is at ${currentAgreementVersion}`);
               needsVersionUpdate = true;
             }
           }
@@ -123,7 +124,7 @@ export async function createDirectorAgreementSignature(req: Request, res: Respon
           return res.status(409).json({ 
             message: 'Director agreement has already been accepted',
             agreementAccepted: true,
-            agreementAcceptedDate: directorProfile.agreementAcceptedDate
+            agreementAcceptedDate: directorProfile?.agreementAcceptedDate || null
           });
         } else {
           console.log("Allowing new signature request due to version mismatch");
@@ -422,7 +423,7 @@ export async function getDirectorSignatureStatus(req: Request, res: Response) {
       isComplete: isComplete,
       agreementAccepted: directorProfile.agreementAccepted || isComplete,
       agreementAcceptedDate: directorProfile.agreementAcceptedDate,
-      signingUrl: signatureResponse?.signatureRequest?.signingUrl || directorProfile.signatureUrl || null,
+      signingUrl: (signatureResponse as any)?.signatureRequest?.signingUrl || directorProfile?.signatureUrl || null,
       // Include version information
       agreementVersion: directorAgreementVersion,
       currentAgreementVersion: currentAgreementVersion,
@@ -723,7 +724,7 @@ export async function getClientSignatureStatus(req: Request, res: Response) {
     const signatureResponse = await dropboxSignService.getSignatureRequest(clientProfile.signatureRequestId);
     
     // Check if completed and update client profile if needed
-    const isComplete = signatureResponse && signatureResponse.signatureRequest?.isComplete === true;
+    const isComplete = signatureResponse && (signatureResponse as any).signatureRequest?.isComplete === true;
     if (isComplete && !clientProfile.agreementAccepted) {
       await storage.updateClientProfile(clientId, {
         agreementAccepted: true,
