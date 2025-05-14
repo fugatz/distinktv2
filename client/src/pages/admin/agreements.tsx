@@ -278,7 +278,7 @@ export default function AgreementsPage() {
                         id="directorAgreementFile"
                         type="file"
                         ref={directorAgreementFileRef}
-                        accept=".txt,.html,.pdf"
+                        accept=".txt,.html,.pdf,.md"
                       />
                       <Button 
                         onClick={() => handleAgreementFileUpload('director')}
@@ -291,7 +291,7 @@ export default function AgreementsPage() {
                       </Button>
                     </div>
                     <p className="text-xs text-muted-foreground">
-                      Upload the agreement document (.txt, .html, or .pdf)
+                      Upload the agreement document (.txt, .html, .pdf, or .md)
                     </p>
                   </div>
                 </div>
@@ -489,7 +489,7 @@ export default function AgreementsPage() {
                         id="clientAgreementFile"
                         type="file"
                         ref={clientAgreementFileRef}
-                        accept=".txt,.html,.pdf"
+                        accept=".txt,.html,.pdf,.md"
                       />
                       <Button 
                         onClick={() => handleAgreementFileUpload('client')}
@@ -502,7 +502,7 @@ export default function AgreementsPage() {
                       </Button>
                     </div>
                     <p className="text-xs text-muted-foreground">
-                      Upload the agreement document (.txt, .html, or .pdf)
+                      Upload the agreement document (.txt, .html, .pdf, or .md)
                     </p>
                   </div>
                 </div>
