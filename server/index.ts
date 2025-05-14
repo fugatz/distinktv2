@@ -4,6 +4,7 @@ import { setupVite, serveStatic, log } from "./vite";
 import { setupAuth } from "./auth";
 import path from "path";
 import { fileURLToPath } from 'url';
+import { initializeSystemSettings } from "./controllers/system-settings";
 
 // Get the directory path for ES modules
 const __filename = fileURLToPath(import.meta.url);
@@ -86,5 +87,8 @@ app.use((req, res, next) => {
     reusePort: true,
   }, () => {
     log(`serving on port ${port}`);
+    
+    // Initialize system settings with default values if they don't exist
+    initializeSystemSettings();
   });
 })();

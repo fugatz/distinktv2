@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import * as dropboxSignService from '../services/dropbox-sign';
 import { storage } from '../storage';
+import { SystemSettingsData } from '@shared/schema';
 
 /**
  * Create a signature request for a director agreement
@@ -365,7 +366,9 @@ export async function resetDirectorSignature(req: Request, res: Response) {
       // Keep agreement acceptance status as is - we're just resetting the signature mechanism
       agreementAccepted: wasAccepted,
       agreementAcceptedDate: acceptedDate,
-      agreementAcceptedByAdmin: acceptedByAdmin
+      agreementAcceptedByAdmin: acceptedByAdmin,
+      // Reset agreement version if we're resetting the signature
+      agreementVersion: wasAccepted ? directorProfile.agreementVersion : null
     });
     
     // Return success
