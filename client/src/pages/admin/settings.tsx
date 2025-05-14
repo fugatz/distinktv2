@@ -183,10 +183,19 @@ export default function AdminSettingsPage() {
   const saveSettings = () => {
     setIsSaving(true);
     
+    // Prepare agreement settings object
+    const agreementSettings = {
+      useTemplates: settings.agreements.useTemplates,
+      defaultSignerRole: settings.agreements.defaultSignerRole,
+      defaultCounterpartyRole: settings.agreements.defaultCounterpartyRole
+    };
+    
     const systemSettingsToUpdate = {
       directorAgreementVersion: settings.agreements.directorAgreementVersion,
       clientAgreementVersion: settings.agreements.clientAgreementVersion,
-      // Include other system settings as needed
+      directorAgreementTemplateId: settings.agreements.directorAgreementTemplateId,
+      clientAgreementTemplateId: settings.agreements.clientAgreementTemplateId,
+      agreementSettings: agreementSettings
     };
     
     updateSystemSettingsMutation.mutate(systemSettingsToUpdate);
@@ -532,29 +541,101 @@ export default function AdminSettingsPage() {
                     </p>
                   </div>
                   
-                  <div className="space-y-2">
-                    <Label htmlFor="directorAgreementFile">Upload Agreement File</Label>
-                    <div className="flex items-center gap-2">
-                      <Input 
-                        id="directorAgreementFile"
-                        type="file"
-                        ref={directorAgreementFileRef}
-                        accept=".txt,.html,.pdf,.md"
-                      />
-                      <Button 
-                        onClick={() => handleAgreementFileUpload('director')}
-                        variant="outline"
-                        disabled={uploadAgreementFileMutation.isPending}
-                        size="sm"
-                      >
-                        <Upload className="h-4 w-4 mr-2" />
-                        {uploadAgreementFileMutation.isPending ? 'Uploading...' : 'Upload'}
-                      </Button>
+                  {!settings.agreements.useTemplates && (
+                    <div className="space-y-2">
+                      <Label htmlFor="directorAgreementFile">Upload Agreement File</Label>
+                      <div className="flex items-center gap-2">
+                        <Input 
+                          id="directorAgreementFile"
+                          type="file"
+                          ref={directorAgreementFileRef}
+                          accept=".txt,.html,.pdf,.md"
+                        />
+                        <Button 
+                          onClick={() => handleAgreementFileUpload('director')}
+                          variant="outline"
+                          disabled={uploadAgreementFileMutation.isPending}
+                          size="sm"
+                        >
+                          <Upload className="h-4 w-4 mr-2" />
+                          {uploadAgreementFileMutation.isPending ? 'Uploading...' : 'Upload'}
+                        </Button>
+                      </div>
+                      <p className="text-xs text-muted-foreground">
+                        Upload the agreement document for the specified version.
+                      </p>
                     </div>
-                    <p className="text-xs text-muted-foreground">
-                      Upload the agreement document for the specified version.
+                  )}
+                </div>
+                
+                <Separator />
+                
+                <div className="space-y-4">
+                  <div>
+                    <h3 className="text-lg font-medium mb-2">Template Integration</h3>
+                    <p className="text-sm text-muted-foreground mb-4">
+                      Configure Dropbox Sign template-based agreements instead of file uploads
                     </p>
                   </div>
+                  
+                  <div className="flex items-center space-x-2">
+                    <Switch 
+                      id="useTemplates"
+                      checked={settings.agreements.useTemplates}
+                      onCheckedChange={(checked) => handleSettingChange('agreements', 'useTemplates', checked)}
+                    />
+                    <div className="space-y-0.5">
+                      <Label htmlFor="useTemplates">Use Templates</Label>
+                      <p className="text-xs text-muted-foreground">
+                        When enabled, agreement signatures will use Dropbox Sign templates instead of file uploads.
+                      </p>
+                    </div>
+                  </div>
+                  
+                  {settings.agreements.useTemplates && (
+                    <div className="space-y-4 border p-4 rounded-md bg-muted/30">
+                      <div className="space-y-2">
+                        <Label htmlFor="directorAgreementTemplateId">Director Agreement Template ID</Label>
+                        <Input 
+                          id="directorAgreementTemplateId" 
+                          value={settings.agreements.directorAgreementTemplateId}
+                          onChange={(e) => handleSettingChange('agreements', 'directorAgreementTemplateId', e.target.value)}
+                          placeholder="e.g., 5aabd411236fede323652ddea210fbc2fa94abcd"
+                        />
+                        <p className="text-xs text-muted-foreground">
+                          Enter the template ID from your Dropbox Sign account.
+                        </p>
+                      </div>
+                      
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                          <Label htmlFor="defaultSignerRole">Default Signer Role</Label>
+                          <Input 
+                            id="defaultSignerRole" 
+                            value={settings.agreements.defaultSignerRole}
+                            onChange={(e) => handleSettingChange('agreements', 'defaultSignerRole', e.target.value)}
+                            placeholder="e.g., Director"
+                          />
+                          <p className="text-xs text-muted-foreground">
+                            The role name for the primary signer in your template.
+                          </p>
+                        </div>
+                        
+                        <div className="space-y-2">
+                          <Label htmlFor="defaultCounterpartyRole">Default Counterparty Role</Label>
+                          <Input 
+                            id="defaultCounterpartyRole" 
+                            value={settings.agreements.defaultCounterpartyRole}
+                            onChange={(e) => handleSettingChange('agreements', 'defaultCounterpartyRole', e.target.value)}
+                            placeholder="e.g., Company"
+                          />
+                          <p className="text-xs text-muted-foreground">
+                            The role name for the company representative in your template.
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  )}
                 </div>
                 
                 <Separator />
@@ -611,30 +692,49 @@ export default function AdminSettingsPage() {
                     </p>
                   </div>
                   
-                  <div className="space-y-2">
-                    <Label htmlFor="clientAgreementFile">Upload Agreement File</Label>
-                    <div className="flex items-center gap-2">
-                      <Input 
-                        id="clientAgreementFile"
-                        type="file"
-                        ref={clientAgreementFileRef}
-                        accept=".txt,.html,.pdf,.md"
-                      />
-                      <Button 
-                        onClick={() => handleAgreementFileUpload('client')}
-                        variant="outline"
-                        disabled={uploadAgreementFileMutation.isPending}
-                        size="sm"
-                      >
-                        <Upload className="h-4 w-4 mr-2" />
-                        {uploadAgreementFileMutation.isPending ? 'Uploading...' : 'Upload'}
-                      </Button>
+                  {!settings.agreements.useTemplates && (
+                    <div className="space-y-2">
+                      <Label htmlFor="clientAgreementFile">Upload Agreement File</Label>
+                      <div className="flex items-center gap-2">
+                        <Input 
+                          id="clientAgreementFile"
+                          type="file"
+                          ref={clientAgreementFileRef}
+                          accept=".txt,.html,.pdf,.md"
+                        />
+                        <Button 
+                          onClick={() => handleAgreementFileUpload('client')}
+                          variant="outline"
+                          disabled={uploadAgreementFileMutation.isPending}
+                          size="sm"
+                        >
+                          <Upload className="h-4 w-4 mr-2" />
+                          {uploadAgreementFileMutation.isPending ? 'Uploading...' : 'Upload'}
+                        </Button>
+                      </div>
+                      <p className="text-xs text-muted-foreground">
+                        Upload the agreement document for the specified version.
+                      </p>
                     </div>
-                    <p className="text-xs text-muted-foreground">
-                      Upload the agreement document for the specified version.
-                    </p>
-                  </div>
+                  )}
                 </div>
+                
+                {settings.agreements.useTemplates && (
+                  <div className="space-y-4 border p-4 rounded-md bg-muted/30">
+                    <div className="space-y-2">
+                      <Label htmlFor="clientAgreementTemplateId">Client Agreement Template ID</Label>
+                      <Input 
+                        id="clientAgreementTemplateId" 
+                        value={settings.agreements.clientAgreementTemplateId}
+                        onChange={(e) => handleSettingChange('agreements', 'clientAgreementTemplateId', e.target.value)}
+                        placeholder="e.g., 5aabd411236fede323652ddea210fbc2fa94abcd"
+                      />
+                      <p className="text-xs text-muted-foreground">
+                        Enter the template ID from your Dropbox Sign account for client agreements.
+                      </p>
+                    </div>
+                  </div>
+                )}
               </CardContent>
             </Card>
             
