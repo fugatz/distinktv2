@@ -161,8 +161,8 @@ async function createSignatureRequest(options: SignatureRequestOptions) {
     // Set test mode
     formData.append('test_mode', (process.env.NODE_ENV !== 'production').toString());
     
-    // Add the agreement file - using the appropriate version
-    const agreementFilePath = path.join(process.cwd(), 'public/agreements/agreement-v1.1.txt');
+    // Add the correct agreement file - using the director-agreement file
+    const agreementFilePath = path.join(process.cwd(), 'public/director-agreement.html');
     formData.append('file', fs.createReadStream(agreementFilePath));
     
     console.log('Sending signature request with direct file upload...');
