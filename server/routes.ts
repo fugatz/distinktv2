@@ -165,6 +165,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Director agreement routes
   app.patch("/api/directors/:id/accept-agreement", authController.requireAuth, directorsController.acceptDirectorAgreement);
   app.get("/api/directors/:id/agreement-status", authController.requireAuth, directorsController.getDirectorAgreementStatus);
+  app.get("/api/directors/:id/agreement-version-status", authController.requireAuth, signaturesController.checkDirectorAgreementStatus);
   
   // Electronic signature routes
   app.post("/api/directors/:id/signature-request", authController.requireAuth, signaturesController.createDirectorAgreementSignature);
