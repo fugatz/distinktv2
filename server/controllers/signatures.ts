@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import * as dropboxSignService from '../services/dropbox-sign';
 import { storage } from '../storage';
 import { SystemSettingsData } from '@shared/schema';
+import { DirectorProfile } from '@shared/schema';
 
 /**
  * Create a signature request for a director agreement
@@ -506,5 +507,89 @@ export async function getClientSignatureStatus(req: Request, res: Response) {
   } catch (error) {
     console.error('Error getting client signature status:', error);
     res.status(500).json({ message: 'Failed to get signature status' });
+  }
+}
+
+/**
+ * Handle signature completion webhook/callback
+ */
+export async function handleSignatureCompletion(req: Request, res: Response) {
+  try {
+    console.log("Handling signature completion request");
+    const signatureId = req.params.id;
+    const { name, email, signatureData, version } = req.body;
+    
+    // Validate required fields
+    if (!signatureId) {
+      return res.status(400).json({ message: 'Missing signature ID parameter' });
+    }
+    
+    console.log(`Processing signature completion for ID: ${signatureId}, Version: ${version || '1.0'}`);
+    
+    // Find director profile with this signature request ID
+    const directorProfiles = await storage.getAllDirectorProfiles();
+    const matchingProfile = directorProfiles.find(profile => 
+      profile.signatureRequestId === signatureId
+    );
+    
+    if (!matchingProfile) {
+      // Try to find client profile
+      const clientProfiles = await storage.getAllClientProfiles();
+      const matchingClientProfile = clientProfiles.find(profile => 
+        profile.signatureRequestId === signatureId
+      );
+      
+      if (!matchingClientProfile) {
+        return res.status(404).json({ message: 'No profile found with this signature ID' });
+      }
+      
+      // Update client profile
+      await storage.updateClientProfile(matchingClientProfile.id, {
+        agreementAccepted: true,
+        agreementAcceptedDate: new Date(),
+        signatureCompletedAt: new Date(),
+        signatureStatus: 'completed'
+      });
+      
+      return res.status(200).json({ 
+        message: 'Client signature completed successfully',
+        profileId: matchingClientProfile.id,
+        profileType: 'client'
+      });
+    }
+    
+    // Get the current agreement version from settings (default to 1.0 if not set)
+    let currentAgreementVersion = version || '1.0';
+    
+    // If version not provided in request, try to get it from system settings
+    if (!version) {
+      try {
+        const settings = await storage.getSystemSettings();
+        if (settings && settings.directorAgreementVersion) {
+          currentAgreementVersion = settings.directorAgreementVersion;
+        }
+      } catch (error) {
+        console.log("Could not retrieve agreement version from settings, using default 1.0");
+      }
+    }
+    
+    // Update director profile
+    await storage.updateDirectorProfile(matchingProfile.id, {
+      agreementAccepted: true,
+      agreementAcceptedDate: new Date(),
+      signatureCompletedAt: new Date(),
+      signatureStatus: 'completed',
+      agreementVersion: currentAgreementVersion
+    });
+    
+    return res.status(200).json({ 
+      message: 'Director signature completed successfully',
+      profileId: matchingProfile.id,
+      profileType: 'director',
+      version: currentAgreementVersion
+    });
+  } catch (error) {
+    console.error('Error handling signature completion:', error);
+    res.status(500).json({ message: 'Failed to process signature completion' });
   }
 }
