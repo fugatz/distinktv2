@@ -240,6 +240,12 @@ export interface IStorage {
   
   // Admin User method
   getAdminUser(): Promise<User | undefined>;
+  
+  // System settings methods
+  getSystemSettings(): Promise<SystemSettingsData | undefined>;
+  getSystemSettingByKey(key: string): Promise<any>;
+  updateSystemSettings(settings: Partial<SystemSettingsData>): Promise<SystemSettingsData>;
+  setSystemSetting(key: string, value: any): Promise<void>;
 }
 
 // Additional interfaces for complex types
