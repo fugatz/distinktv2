@@ -179,18 +179,53 @@ async function createSignatureRequest(options: SignatureRequestOptions) {
     
     // Use version-specific file if specified, otherwise use the latest version
     if (options.agreementVersion) {
-      // First try to find a version-specific file
-      const versionedPath = path.join(process.cwd(), `public/agreements/agreement-v${options.agreementVersion}.txt`);
-      if (fs.existsSync(versionedPath)) {
-        agreementFilePath = versionedPath;
-        console.log(`Using versioned agreement file: agreement-v${options.agreementVersion}.txt`);
+      // Check if this is a director or client agreement based on metadata
+      const docType = options.metadata?.documentType || '';
+      const isDirectorAgreement = docType.includes('director');
+      const folderType = isDirectorAgreement ? 'director' : 'client';
+      
+      // First try to find a type-specific versioned file in the type-specific folder
+      const typeVersionedPath = path.join(process.cwd(), `public/agreements/${folderType}/agreement-v${options.agreementVersion}.md`);
+      if (fs.existsSync(typeVersionedPath)) {
+        agreementFilePath = typeVersionedPath;
+        console.log(`Using type-specific versioned agreement file: ${folderType}/agreement-v${options.agreementVersion}.md`);
+      }
+      
+      // Then try other extensions in the type-specific folder
+      if (!agreementFilePath) {
+        const extensions = ['.txt', '.html', '.pdf'];
+        for (const ext of extensions) {
+          const extPath = path.join(process.cwd(), `public/agreements/${folderType}/agreement-v${options.agreementVersion}${ext}`);
+          if (fs.existsSync(extPath)) {
+            agreementFilePath = extPath;
+            console.log(`Using type-specific versioned agreement file: ${folderType}/agreement-v${options.agreementVersion}${ext}`);
+            break;
+          }
+        }
+      }
+      
+      // Then try the old path format
+      if (!agreementFilePath) {
+        const legacyPath = path.join(process.cwd(), `public/agreements/agreement-v${options.agreementVersion}.txt`);
+        if (fs.existsSync(legacyPath)) {
+          agreementFilePath = legacyPath;
+          console.log(`Using legacy versioned agreement file: agreement-v${options.agreementVersion}.txt`);
+        }
       }
     }
     
-    // Fallback to default director agreement if version-specific file not found
+    // Fallback to default agreement if version-specific file not found
     if (!agreementFilePath) {
-      agreementFilePath = path.join(process.cwd(), 'public/director-agreement.html');
-      console.log('Using default agreement file: director-agreement.html');
+      const docType = options.metadata?.documentType || '';
+      const isDirectorAgreement = docType.includes('director');
+      
+      if (isDirectorAgreement) {
+        agreementFilePath = path.join(process.cwd(), 'public/director-agreement.html');
+        console.log('Using default director agreement file: director-agreement.html');
+      } else {
+        agreementFilePath = path.join(process.cwd(), 'public/agreement.html');
+        console.log('Using default client agreement file: agreement.html');
+      }
     }
     
     // Add the file to the form data
