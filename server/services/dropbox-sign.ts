@@ -1,4 +1,6 @@
 import { SignatureRequestApi, SignatureRequestSendRequest } from '@dropbox/sign';
+import * as fs from 'fs';
+import * as path from 'path';
 
 if (!process.env.DROPBOX_SIGN_API_KEY) {
   console.error('DROPBOX_SIGN_API_KEY environment variable is not set');
@@ -142,14 +144,14 @@ async function createSignatureRequest(options: SignatureRequestOptions) {
         clientId: options.clientId
       },
       testMode: process.env.NODE_ENV !== 'production',
-      // For testing, use a placeholder PDF from Dropbox Sign's documentation
-      // Use our actual agreement document instead of a test document
-      fileUrls: [
-        // Use the local agreement PDF that's appropriate for the current version
-        process.env.NODE_ENV === 'production'
-          ? 'https://distinkt.co/agreement.pdf'
-          : `${process.env.APP_URL || 'http://localhost:5000'}/public/agreement-v1.1.pdf`
-      ]
+      // Instead of using fileUrls, which relies on publicly accessible URLs,
+      // we'll use the actual text content of our agreement
+      text: fs.readFileSync(
+        path.join(process.cwd(), 'public/agreements/agreement-v1.1.txt'),
+        'utf8'
+      ),
+      // Set document name for better identification in Dropbox Sign dashboard
+      documentTitle: `Distinkt.co Director Agreement v1.1 - ${new Date().toISOString().slice(0, 10)}`
     };
 
     // Use the Dropbox Sign SDK to create the signature request
