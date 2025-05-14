@@ -502,6 +502,155 @@ export default function AdminSettingsPage() {
               </CardContent>
             </Card>
           </TabsContent>
+          
+          {/* Agreements Settings */}
+          <TabsContent value="agreements" className="space-y-4">
+            <Card>
+              <CardHeader>
+                <CardTitle>Director Agreement</CardTitle>
+                <CardDescription>
+                  Manage the terms and conditions for directors using the platform.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="directorAgreementVersion">Current Version</Label>
+                    <Input 
+                      id="directorAgreementVersion" 
+                      value={settings.agreements.directorAgreementVersion}
+                      onChange={(e) => handleSettingChange('agreements', 'directorAgreementVersion', e.target.value)}
+                      placeholder="e.g., 1.0, 1.1, 2.0"
+                    />
+                    <p className="text-xs text-muted-foreground">
+                      This is the active agreement version for new director signups.
+                    </p>
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <Label htmlFor="directorAgreementFile">Upload Agreement File</Label>
+                    <div className="flex items-center gap-2">
+                      <Input 
+                        id="directorAgreementFile"
+                        type="file"
+                        ref={directorAgreementFileRef}
+                        accept=".txt,.html,.pdf"
+                      />
+                      <Button 
+                        onClick={() => handleAgreementFileUpload('director')}
+                        variant="outline"
+                        disabled={uploadAgreementFileMutation.isPending}
+                        size="sm"
+                      >
+                        <Upload className="h-4 w-4 mr-2" />
+                        {uploadAgreementFileMutation.isPending ? 'Uploading...' : 'Upload'}
+                      </Button>
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      Upload the agreement document for the specified version.
+                    </p>
+                  </div>
+                </div>
+                
+                <Separator />
+                
+                <div className="flex items-center space-x-2">
+                  <Switch 
+                    id="requireResigning"
+                    checked={settings.agreements.requireResigning}
+                    onCheckedChange={(checked) => handleSettingChange('agreements', 'requireResigning', checked)}
+                  />
+                  <div className="space-y-0.5">
+                    <Label htmlFor="requireResigning">Require Resigning</Label>
+                    <p className="text-xs text-muted-foreground">
+                      When enabled, directors will be required to re-sign when agreement versions change.
+                    </p>
+                  </div>
+                </div>
+                
+                <div className="flex items-center space-x-2">
+                  <Switch 
+                    id="autoNotifyOnUpdate"
+                    checked={settings.agreements.autoNotifyOnUpdate}
+                    onCheckedChange={(checked) => handleSettingChange('agreements', 'autoNotifyOnUpdate', checked)}
+                  />
+                  <div className="space-y-0.5">
+                    <Label htmlFor="autoNotifyOnUpdate">Auto-Notify on Updates</Label>
+                    <p className="text-xs text-muted-foreground">
+                      Automatically notify directors when a new agreement version is released.
+                    </p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+            
+            <Card>
+              <CardHeader>
+                <CardTitle>Client Agreement</CardTitle>
+                <CardDescription>
+                  Manage the terms and conditions for clients using the platform.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="clientAgreementVersion">Current Version</Label>
+                    <Input 
+                      id="clientAgreementVersion" 
+                      value={settings.agreements.clientAgreementVersion}
+                      onChange={(e) => handleSettingChange('agreements', 'clientAgreementVersion', e.target.value)}
+                      placeholder="e.g., 1.0, 1.1, 2.0"
+                    />
+                    <p className="text-xs text-muted-foreground">
+                      This is the active agreement version for new client signups.
+                    </p>
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <Label htmlFor="clientAgreementFile">Upload Agreement File</Label>
+                    <div className="flex items-center gap-2">
+                      <Input 
+                        id="clientAgreementFile"
+                        type="file"
+                        ref={clientAgreementFileRef}
+                        accept=".txt,.html,.pdf"
+                      />
+                      <Button 
+                        onClick={() => handleAgreementFileUpload('client')}
+                        variant="outline"
+                        disabled={uploadAgreementFileMutation.isPending}
+                        size="sm"
+                      >
+                        <Upload className="h-4 w-4 mr-2" />
+                        {uploadAgreementFileMutation.isPending ? 'Uploading...' : 'Upload'}
+                      </Button>
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      Upload the agreement document for the specified version.
+                    </p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+            
+            <Card>
+              <CardHeader>
+                <CardTitle>Signature History</CardTitle>
+                <CardDescription>
+                  View and manage recent agreement signatures.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="text-center py-8">
+                  <p className="text-muted-foreground">Signature history will be available here.</p>
+                  <Button variant="outline" className="mt-4">
+                    <RefreshCw className="h-4 w-4 mr-2" />
+                    Refresh Signatures
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
         </Tabs>
       </div>
     </AdminLayout>
