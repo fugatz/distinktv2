@@ -124,9 +124,12 @@ export async function createSignatureRequestFromTemplate(options: TemplateSignat
       });
     }
     
-    // Add client id for reference
+    // Add HelloSign Client ID (app registration ID)
+    formData.append('client_id', process.env.DROPBOX_SIGN_CLIENT_ID || '878e7275e9c3b6803e456f0120fcf141');
+    
+    // Add client reference ID for tracking this specific request
     if (options.clientId) {
-      formData.append('client_id', options.clientId);
+      formData.append('client_reference_id', options.clientId);
     }
     
     // Add metadata
@@ -249,7 +252,7 @@ export async function createDirectorAgreementSignature(
           role: 'Company Representative',
         },
       ],
-      clientId: `director-${directorId}-${timestamp}`,
+      clientId: `director-${directorId}-${timestamp}`, // This is a client_reference_id internally,
       // For development purposes, use test mode to avoid sending emails
       testMode: process.env.NODE_ENV !== 'production',
       // Metadata to track what type of document and who it's for
@@ -300,7 +303,7 @@ export async function createClientAgreementSignature(
           role: 'Company Representative',
         },
       ],
-      clientId: `client-${clientId}-${timestamp}`,
+      clientId: `client-${clientId}-${timestamp}`, // This is a client_reference_id internally,
       // For development purposes, use test mode to avoid sending emails
       testMode: process.env.NODE_ENV !== 'production',
       // Metadata to track what type of document and who it's for
@@ -561,9 +564,12 @@ async function createSignatureRequest(options: SignatureRequestOptions) {
     formData.append('use_text_tags', 'true');
     formData.append('hide_text_tags', 'true');
   
-    // Add a unique client ID to prevent duplicate requests
-    const uniqueClientId = `distinkt-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`;
-    formData.append('client_id', uniqueClientId);
+    // Add HelloSign Client ID (app registration ID)
+    formData.append('client_id', process.env.DROPBOX_SIGN_CLIENT_ID || '878e7275e9c3b6803e456f0120fcf141');
+    
+    // Add a unique client reference ID to prevent duplicate requests
+    const uniqueRefId = `distinkt-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`;
+    formData.append('client_reference_id', uniqueRefId);
   
     // Skip email notifications during testing/development
     if (process.env.NODE_ENV !== 'production') {
