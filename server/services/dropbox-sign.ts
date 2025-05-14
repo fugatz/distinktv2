@@ -144,9 +144,6 @@ export async function createClientAgreementSignature(
  */
 async function createSignatureRequest(options: SignatureRequestOptions) {
   try {
-    // Store a reference to the options for later use with the mock URL
-    const originalOptions = options;
-    
     // Create a FormData instance for proper file upload
     const formData = new FormData();
     
@@ -172,7 +169,7 @@ async function createSignatureRequest(options: SignatureRequestOptions) {
     }
     
     // Add metadata
-    formData.append('metadata[clientId]', options.clientId);
+    formData.append('metadata[clientId]', options.clientId || '');
     
     // Set test mode
     formData.append('test_mode', (process.env.NODE_ENV !== 'production').toString());
@@ -363,61 +360,59 @@ async function createSignatureRequest(options: SignatureRequestOptions) {
     formData.append('file', fs.createReadStream(agreementFilePath));
     
     // Print the file path for debugging
-  console.log(`Going to send file at: ${agreementFilePath}`);
+    console.log(`Going to send file at: ${agreementFilePath}`);
   
-  // Verify that the file exists and is readable
-  try {
-    const fileStats = fs.statSync(agreementFilePath);
-    console.log(`File size: ${fileStats.size} bytes`);
-    
-    // Check if file is empty
-    if (fileStats.size === 0) {
-      throw new Error('File is empty');
+    // Verify that the file exists and is readable
+    try {
+      const fileStats = fs.statSync(agreementFilePath);
+      console.log(`File size: ${fileStats.size} bytes`);
+      
+      // Check if file is empty
+      if (fileStats.size === 0) {
+        throw new Error('File is empty');
+      }
+    } catch (fileError: any) {
+      console.error(`File verification error: ${fileError.message}`);
+      throw new Error(`Agreement file cannot be read: ${fileError.message}`);
     }
-  } catch (error: any) {
-    console.error(`File verification error: ${error.message}`);
-    throw new Error(`Agreement file cannot be read: ${error.message}`);
-  }
   
-  console.log('File exists and can be read, proceeding with signature request');
-  console.log('Sending standard signature request with direct file upload...');
+    console.log('File exists and can be read, proceeding with signature request');
+    console.log('Sending standard signature request with direct file upload...');
   
-  // Add support for text tags (for signature placement)
-  formData.append('use_text_tags', 'true');
-  formData.append('hide_text_tags', 'true');
+    // Add support for text tags (for signature placement)
+    formData.append('use_text_tags', 'true');
+    formData.append('hide_text_tags', 'true');
   
-  // Add a unique client ID to prevent duplicate requests
-  const uniqueClientId = `distinkt-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`;
-  formData.append('client_id', uniqueClientId);
+    // Add a unique client ID to prevent duplicate requests
+    const uniqueClientId = `distinkt-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`;
+    formData.append('client_id', uniqueClientId);
   
-  // Skip email notifications during testing/development
-  // But still send the request to the standard signature endpoint (not embedded)
-  if (process.env.NODE_ENV !== 'production') {
-    formData.append('is_for_embedded_signing', 'true');
-  }
+    // Skip email notifications during testing/development
+    if (process.env.NODE_ENV !== 'production') {
+      formData.append('is_for_embedded_signing', 'true');
+    }
 
-  // Use the standard signature request endpoint
-  console.log('Using standard signature request endpoint');
-  const response = await axios.post(
-    'https://api.hellosign.com/v3/signature_request/send',
-    formData,
-    {
-      headers: {
-        ...formData.getHeaders(),
-        Authorization: `Basic ${Buffer.from(process.env.DROPBOX_SIGN_API_KEY + ':').toString('base64')}`,
-      },
-    }
-  );
-    
+    // Use the standard signature request endpoint
+    console.log('Using standard signature request endpoint');
+    const response = await axios.post(
+      'https://api.hellosign.com/v3/signature_request/send',
+      formData,
+      {
+        headers: {
+          ...formData.getHeaders(),
+          Authorization: `Basic ${Buffer.from(process.env.DROPBOX_SIGN_API_KEY + ':').toString('base64')}`,
+        },
+      }
+    );
+      
     console.log('Dropbox Sign API response status:', response.status);
     
     // Print the raw response for debugging
     console.log('Raw response data:', JSON.stringify(response.data, null, 2));
     
-    // For embedded signatures, the structure is different
-    // We need to get the signature_id from the response and then get a signing URL
-    let signatureId;
-    let signingUrl;
+    // Process the response to extract the relevant information
+    let signatureId = '';
+    let signingUrl = '';
     
     try {
       if (response.data.signature_request) {
@@ -469,8 +464,8 @@ async function createSignatureRequest(options: SignatureRequestOptions) {
         statusCode: response.status
       }, null, 2));
       
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : String(err);
+    } catch (parseErr: any) {
+      const errorMessage = parseErr.message || String(parseErr);
       console.error('Error processing signature response:', errorMessage);
     }
     
@@ -480,10 +475,10 @@ async function createSignatureRequest(options: SignatureRequestOptions) {
       let email = '';
       let name = '';
       
-      // Try to extract from original options
-      if (originalOptions.signers && originalOptions.signers.length > 0) {
-        email = encodeURIComponent(originalOptions.signers[0].email || '');
-        name = encodeURIComponent(originalOptions.signers[0].name || '');
+      // Try to extract from options
+      if (options.signers && options.signers.length > 0) {
+        email = encodeURIComponent(options.signers[0].email || '');
+        name = encodeURIComponent(options.signers[0].name || '');
       }
       
       signingUrl = `/public/agreement.html?signatureId=${signatureId}&mode=test&email=${email}&name=${name}`;
@@ -494,8 +489,24 @@ async function createSignatureRequest(options: SignatureRequestOptions) {
       signingUrl: signingUrl,
       details: response.data,
     };
-  } catch (error) {
-    console.error('Error creating signature request:', error);
+    
+  } catch (error: any) {
+    // Enhanced error logging for axios errors
+    if (error.response) {
+      // The request was made and the server responded with a status code
+      // that falls out of the range of 2xx
+      console.error('Dropbox Sign API Error Response:');
+      console.error('Status:', error.response.status);
+      console.error('Data:', JSON.stringify(error.response.data, null, 2));
+      console.error('Headers:', JSON.stringify(error.response.headers, null, 2));
+    } else if (error.request) {
+      // The request was made but no response was received
+      console.error('Dropbox Sign API Error - No Response:', error.request);
+    } else {
+      // Something happened in setting up the request that triggered an Error
+      console.error('Dropbox Sign API Error Message:', error.message);
+    }
+    
     throw error;
   }
 }
