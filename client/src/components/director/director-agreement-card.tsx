@@ -173,6 +173,52 @@ export function DirectorAgreementCard({ user }: DirectorAgreementCardProps) {
     }
   };
   
+  // Function to reset the signature request
+  const resetSignatureRequest = async () => {
+    if (!directorId) {
+      console.error("Cannot reset signature: Director ID is missing");
+      return;
+    }
+    
+    try {
+      setIsSignatureRequestLoading(true);
+      console.log("Resetting signature request for director ID:", directorId);
+      
+      await apiRequest("POST", API_ROUTES.DIRECTOR_RESET_SIGNATURE(directorId));
+      
+      // After reset, wait a moment before refetching to ensure the server has processed the changes
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      
+      // Now refetch the statuses to update the UI
+      try {
+        // Refetch agreement status
+        await apiRequest("GET", API_ROUTES.DIRECTOR_AGREEMENT_STATUS(directorId));
+        
+        // Refetch signature status
+        await apiRequest("GET", API_ROUTES.DIRECTOR_SIGNATURE_STATUS(directorId));
+        
+        // Force refresh both queries in React Query
+        const queryClient = await import('@/lib/queryClient').then(module => module.queryClient);
+        queryClient.invalidateQueries({
+          queryKey: [API_ROUTES.DIRECTOR_AGREEMENT_STATUS(directorId)]
+        });
+        queryClient.invalidateQueries({
+          queryKey: [API_ROUTES.DIRECTOR_SIGNATURE_STATUS(directorId)]
+        });
+      } catch (error) {
+        console.error("Error refetching status after reset:", error);
+      }
+      
+      // Show success message
+      console.log("Signature request reset successfully");
+    } catch (error) {
+      console.error("Failed to reset signature request:", error);
+    } finally {
+      // Add a slight delay before removing loading state for better UX
+      setTimeout(() => setIsSignatureRequestLoading(false), 2000);
+    }
+  };
+
   // Modified signature request function with loading state
   const initiateSignatureRequestWithLoading = async (forceNew = false) => {
     if (isSignatureRequestLoading) return; // Prevent multiple clicks
@@ -260,17 +306,32 @@ export function DirectorAgreementCard({ user }: DirectorAgreementCardProps) {
             </div>
             <div className="flex flex-col gap-2">
               {signatureStatus.signingUrl ? (
-                <Button
-                  variant="default" 
-                  size="sm"
-                  onClick={() => {
-                    if (signatureStatus.signingUrl) {
-                      window.open(signatureStatus.signingUrl, "_blank");
-                    }
-                  }}
-                >
-                  Sign Now
-                </Button>
+                <>
+                  <Button
+                    variant="default" 
+                    size="sm"
+                    onClick={() => {
+                      if (signatureStatus.signingUrl) {
+                        window.open(signatureStatus.signingUrl, "_blank");
+                      }
+                    }}
+                  >
+                    Sign Now
+                  </Button>
+                  <Button
+                    variant="outline" 
+                    size="sm"
+                    onClick={resetSignatureRequest}
+                    disabled={isSignatureRequestLoading}
+                  >
+                    {isSignatureRequestLoading ? (
+                      <>
+                        <span className="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-blue-500 border-t-transparent"></span>
+                        Resetting...
+                      </>
+                    ) : 'Reset Request'}
+                  </Button>
+                </>
               ) : (
                 <Button
                   variant="default" 
