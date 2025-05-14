@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, QueryObserverResult } from "@tanstack/react-query";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useLocation } from "wouter";
@@ -135,10 +135,7 @@ export function DirectorAgreementCard({ user }: DirectorAgreementCardProps) {
       return await apiRequest("GET", API_ROUTES.DIRECTOR_SIGNATURE_STATUS(directorId));
     },
     enabled: !!directorId && (agreementStatus?.signatureRequestId !== undefined || agreementStatus?.agreementAccepted === false),
-    refetchInterval: (data) => {
-      // Refetch every 5 seconds if signature request is in progress
-      return data?.signatureRequestId && !data?.isComplete ? 5000 : false;
-    }
+    refetchInterval: 5000
   });
 
   // Function to initialize director profile
