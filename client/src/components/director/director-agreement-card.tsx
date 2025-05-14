@@ -135,7 +135,7 @@ export function DirectorAgreementCard({ user }: DirectorAgreementCardProps) {
   };
 
   // Function to initiate a signature request
-  const initializeSignatureRequest = async () => {
+  const initializeSignatureRequest = async (forceNew = false) => {
     // If we don't have a director ID yet, try to initialize the profile first
     let profileId = directorId;
     
@@ -152,7 +152,12 @@ export function DirectorAgreementCard({ user }: DirectorAgreementCardProps) {
     console.log("Initiating signature request for director ID:", profileId);
     
     try {
-      const response = await apiRequest("POST", API_ROUTES.DIRECTOR_SIGNATURE_REQUEST(profileId));
+      // Add the forceNew parameter to the query string if needed
+      const endpoint = forceNew 
+        ? `${API_ROUTES.DIRECTOR_SIGNATURE_REQUEST(profileId)}?forceNew=true`
+        : API_ROUTES.DIRECTOR_SIGNATURE_REQUEST(profileId);
+      
+      const response = await apiRequest("POST", endpoint);
       
       console.log("Signature request response:", response);
       
@@ -169,12 +174,12 @@ export function DirectorAgreementCard({ user }: DirectorAgreementCardProps) {
   };
   
   // Modified signature request function with loading state
-  const initiateSignatureRequestWithLoading = async () => {
+  const initiateSignatureRequestWithLoading = async (forceNew = false) => {
     if (isSignatureRequestLoading) return; // Prevent multiple clicks
     
     setIsSignatureRequestLoading(true);
     try {
-      await initializeSignatureRequest();
+      await initializeSignatureRequest(forceNew);
     } finally {
       // Add a slight delay before removing loading state for better UX
       setTimeout(() => setIsSignatureRequestLoading(false), 2000);
@@ -253,19 +258,42 @@ export function DirectorAgreementCard({ user }: DirectorAgreementCardProps) {
                 Please check your email and complete the signature process.
               </p>
             </div>
-            {signatureStatus.signingUrl && (
+            <div className="flex flex-col gap-2">
+              {signatureStatus.signingUrl ? (
+                <Button
+                  variant="default" 
+                  size="sm"
+                  onClick={() => {
+                    if (signatureStatus.signingUrl) {
+                      window.open(signatureStatus.signingUrl, "_blank");
+                    }
+                  }}
+                >
+                  Sign Now
+                </Button>
+              ) : (
+                <Button
+                  variant="default" 
+                  size="sm"
+                  onClick={() => initiateSignatureRequestWithLoading(true) as unknown as React.MouseEventHandler<HTMLButtonElement>}
+                  disabled={isSignatureRequestLoading}
+                >
+                  {isSignatureRequestLoading ? (
+                    <>
+                      <span className="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"></span>
+                      Processing...
+                    </>
+                  ) : 'Create New Request'}
+                </Button>
+              )}
               <Button
-                variant="default" 
+                variant="outline" 
                 size="sm"
-                onClick={() => {
-                  if (signatureStatus.signingUrl) {
-                    window.open(signatureStatus.signingUrl, "_blank");
-                  }
-                }}
+                onClick={() => setLocation("/director-agreement")}
               >
-                Sign Now
+                View Agreement
               </Button>
-            )}
+            </div>
           </div>
         </CardContent>
       </Card>
@@ -300,7 +328,7 @@ export function DirectorAgreementCard({ user }: DirectorAgreementCardProps) {
               <Button
                 variant="default" 
                 size="sm"
-                onClick={initiateSignatureRequestWithLoading}
+                onClick={() => initiateSignatureRequestWithLoading(true)}
                 disabled={isSignatureRequestLoading}
               >
                 {isSignatureRequestLoading ? (

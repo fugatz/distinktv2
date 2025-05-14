@@ -63,6 +63,53 @@ export async function createDirectorAgreementSignature(req: Request, res: Respon
       });
     }
     
+    // Check if request wants to force a new signature request
+    const forceNew = req.query.forceNew === 'true';
+    
+    // Check if there's an existing signature request that might have been closed/declined
+    if (directorProfile.signatureRequestId && !forceNew) {
+      try {
+        const signatureDetails = await dropboxSignService.getSignatureRequest(directorProfile.signatureRequestId);
+        
+        // If the signature is already complete, don't create a new one
+        if (signatureDetails.signatureRequest?.isComplete) {
+          // Update the director profile to reflect completed status
+          await storage.updateDirectorProfile(directorId, {
+            agreementAccepted: true,
+            agreementAcceptedDate: new Date(),
+            signatureCompletedAt: new Date(),
+            signatureStatus: 'completed'
+          });
+          
+          return res.status(409).json({
+            message: 'Director agreement has already been completed',
+            agreementAccepted: true,
+            agreementAcceptedDate: new Date()
+          });
+        }
+        
+        // If the previous request is still valid, return its signing URL
+        if (!signatureDetails.signatureRequest?.isDeclined && 
+            !signatureDetails.signatureRequest?.hasError &&
+            signatureDetails.signatureRequest?.signingUrl) {
+          
+          return res.status(200).json({
+            message: 'Existing signature request found',
+            signatureRequestId: directorProfile.signatureRequestId,
+            signingUrl: signatureDetails.signatureRequest.signingUrl
+          });
+        }
+        
+        // Otherwise, continue to create a new signature request
+        console.log("Previous signature request is no longer valid (declined/closed/error) - creating a new one");
+      } catch (error) {
+        console.log("Error checking existing signature request:", error);
+        // If there's an error (e.g., signature request not found), continue and create a new one
+      }
+    } else if (forceNew) {
+      console.log("Force creating a new signature request as requested by client");
+    }
+    
     // Create the signature request
     const signatureRequest = await dropboxSignService.createDirectorAgreementSignature(
       directorId,
