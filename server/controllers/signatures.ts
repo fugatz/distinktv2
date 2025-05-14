@@ -384,20 +384,46 @@ export async function getDirectorSignatureStatus(req: Request, res: Response) {
     }
     
     // Get the signature request status
-    const signatureResponse = await dropboxSignService.getSignatureRequest(directorProfile.signatureRequestId);
+    let signatureResponse;
+    let isComplete = false;
+    let isDeleted = false;
     
-    // Check if completed and update director profile if needed
-    const isComplete = signatureResponse && 
-                      signatureResponse.body && 
-                      signatureResponse.body.signatureRequest && 
-                      signatureResponse.body.signatureRequest.isComplete === true;
-    if (isComplete && !directorProfile.agreementAccepted) {
-      await storage.updateDirectorProfile(directorId, {
-        agreementAccepted: true,
-        agreementAcceptedDate: new Date(),
-        signatureCompletedAt: new Date(),
-        signatureStatus: 'completed'
-      });
+    try {
+      signatureResponse = await dropboxSignService.getSignatureRequest(directorProfile.signatureRequestId);
+      
+      // Check if completed and update director profile if needed
+      isComplete = signatureResponse && 
+                  signatureResponse.body && 
+                  signatureResponse.body.signatureRequest && 
+                  signatureResponse.body.signatureRequest.isComplete === true;
+                  
+      if (isComplete && !directorProfile.agreementAccepted) {
+        await storage.updateDirectorProfile(directorId, {
+          agreementAccepted: true,
+          agreementAcceptedDate: new Date(),
+          signatureCompletedAt: new Date(),
+          signatureStatus: 'completed'
+        });
+      }
+    } catch (error: any) {
+      console.error('Error retrieving signature status:', error);
+      
+      // Check if the signature request has been deleted
+      if (error.statusCode === 410 || 
+          (error.body && error.body.error && error.body.error.errorName === 'deleted')) {
+        console.log('Signature request was deleted, marking as inactive');
+        isDeleted = true;
+        
+        // If the record shows as accepted but the signature is deleted,
+        // leave it as accepted (signed agreements should be immutable)
+        if (!directorProfile.agreementAccepted) {
+          // If not accepted, mark the signature as failed so we can retry
+          await storage.updateDirectorProfile(directorId, {
+            signatureStatus: 'failed',
+            signatureRequestId: null  // Clear the ID since it's no longer valid
+          });
+        }
+      }
     }
     
     // Get current agreement version from settings

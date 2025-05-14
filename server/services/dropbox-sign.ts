@@ -162,10 +162,15 @@ export async function createSignatureRequestFromTemplate(options: TemplateSignat
     formData.append('subject', options.subject);
     formData.append('message', options.message);
     
-    // Add signers by role
-    Object.entries(options.signers).forEach(([role, signer]) => {
+    // Add signers by role - handle both traditional roles and simple numbered roles
+    Object.entries(options.signers).forEach(([role, signer], index) => {
+      // Add signer with original role name (for custom template roles)
       formData.append(`signers[${role}][email_address]`, signer.email);
       formData.append(`signers[${role}][name]`, signer.name);
+      
+      // Also add with simple numeric index for standard HelloSign templates
+      formData.append(`signers[${index}][email_address]`, signer.email);
+      formData.append(`signers[${index}][name]`, signer.name);
     });
     
     // Add CC email addresses if any
