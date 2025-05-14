@@ -376,8 +376,9 @@ export async function getDirectorSignatureStatus(req: Request, res: Response) {
     
     // If no signature request exists
     if (!directorProfile.signatureRequestId) {
-      return res.status(404).json({ 
+      return res.status(200).json({ 
         message: 'No signature request found',
+        status: 'none',
         agreementAccepted: directorProfile.agreementAccepted,
         agreementAcceptedDate: directorProfile.agreementAcceptedDate
       });
@@ -387,6 +388,8 @@ export async function getDirectorSignatureStatus(req: Request, res: Response) {
     let signatureResponse;
     let isComplete = false;
     let isDeleted = false;
+    let signingUrl = null;
+    let status = directorProfile.signatureStatus || 'pending';
     
     try {
       signatureResponse = await dropboxSignService.getSignatureRequest(directorProfile.signatureRequestId);

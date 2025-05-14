@@ -63,6 +63,7 @@ templateClient.username = process.env.DROPBOX_SIGN_API_KEY || '';
 const DROPBOX_SIGN_CLIENT_ID = process.env.DROPBOX_SIGN_CLIENT_ID || '878e7275e9c3b6803e456f0120fcf141';
 
 // Check API key and client ID on startup and validate template IDs
+// AND update the system settings with the latest template IDs if needed
 (async function checkApiCredentials() {
   try {
     console.log('Checking Dropbox Sign API credentials...');
@@ -82,11 +83,15 @@ const DROPBOX_SIGN_CLIENT_ID = process.env.DROPBOX_SIGN_CLIENT_ID || '878e7275e9
     if (response.data?.templates?.length > 0) {
       console.log('Available template IDs:');
       
-      // Simplified template listing
+      // Known template IDs for Director Agreement
       const knownTemplateIds = {
-        directorTemplate1: '5659a0ad29e08540ac880b49eaa0cc6032312d24',
-        directorTemplate2: '3cac26dfe05eed66ef7d3a8d74fcd580798fb6af'
+        directorTemplate1: '5659a0ad29e08540ac880b49eaa0cc6032312d24',  // Older version
+        directorTemplate2: '3cac26dfe05eed66ef7d3a8d74fcd580798fb6af'   // Newer version
       };
+      
+      // Store the templates found that match our known templates
+      const directorTemplates: any[] = [];
+      const clientTemplates: any[] = [];
       
       response.data.templates.forEach((template: any) => {
         let templateInfo = `- ${template.template_id}: ${template.title || 'Untitled'}`;
@@ -95,10 +100,67 @@ const DROPBOX_SIGN_CLIENT_ID = process.env.DROPBOX_SIGN_CLIENT_ID || '878e7275e9
         if (template.template_id === knownTemplateIds.directorTemplate1 || 
             template.template_id === knownTemplateIds.directorTemplate2) {
           templateInfo += ' (Director Agreement)';
+          directorTemplates.push(template);
         }
         
+        // Log the template info
         console.log(templateInfo);
       });
+      
+      // Try to update the system settings with the latest template ID
+      if (directorTemplates.length > 0) {
+        try {
+          // Import the needed modules to update system settings
+          const { db } = await import('../db');
+          const { systemSettings } = await import('../../shared/schema');
+          const { eq } = await import('drizzle-orm');
+          
+          // Sort the templates by creation date (newest first)
+          directorTemplates.sort((a, b) => {
+            const dateA = new Date(a.created_at || 0).getTime();
+            const dateB = new Date(b.created_at || 0).getTime();
+            return dateB - dateA; // Descending order (newest first)
+          });
+          
+          // Get the newest template
+          const latestDirectorTemplate = directorTemplates[0];
+          
+          if (latestDirectorTemplate) {
+            // Check the current template ID in the database
+            const [currentSetting] = await db.select()
+              .from(systemSettings)
+              .where(eq(systemSettings.key, 'directorAgreementTemplateId'));
+            
+            if (!currentSetting || currentSetting.value !== `"${latestDirectorTemplate.template_id}"`) {
+              console.log(`Updating system settings with latest Director Agreement template ID: ${latestDirectorTemplate.template_id}`);
+              
+              // Update the template ID in the database
+              if (currentSetting) {
+                await db.update(systemSettings)
+                  .set({ 
+                    value: JSON.stringify(latestDirectorTemplate.template_id),
+                    updatedAt: new Date()
+                  })
+                  .where(eq(systemSettings.key, 'directorAgreementTemplateId'));
+              } else {
+                await db.insert(systemSettings)
+                  .values({
+                    key: 'directorAgreementTemplateId',
+                    value: JSON.stringify(latestDirectorTemplate.template_id),
+                    createdAt: new Date(),
+                    updatedAt: new Date()
+                  });
+              }
+              
+              console.log('System settings updated with latest template ID');
+            } else {
+              console.log('System settings already using the latest template ID');
+            }
+          }
+        } catch (dbError) {
+          console.error('Failed to update system settings with template ID:', dbError);
+        }
+      }
     }
   } catch (error: any) {
     console.error('Failed to verify Dropbox Sign API credentials:', error.message);
