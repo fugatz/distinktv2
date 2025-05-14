@@ -168,6 +168,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Electronic signature routes
   app.post("/api/directors/:id/signature-request", authController.requireAuth, signaturesController.createDirectorAgreementSignature);
   app.get("/api/directors/:id/signature-status", authController.requireAuth, signaturesController.getDirectorSignatureStatus);
+  app.post("/api/directors/:id/reset-signature", authController.requireAuth, signaturesController.resetDirectorSignature);
   app.post("/api/clients/:id/signature-request", authController.requireAuth, signaturesController.createClientAgreementSignature);
   app.get("/api/clients/:id/signature-status", authController.requireAuth, signaturesController.getClientSignatureStatus);
   // Director music preferences routes

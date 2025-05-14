@@ -278,6 +278,76 @@ export async function createClientAgreementSignature(req: Request, res: Response
 }
 
 /**
+ * Reset a director's signature request status
+ */
+export async function resetDirectorSignature(req: Request, res: Response) {
+  try {
+    // Check if user is authenticated
+    if (!req.user) {
+      return res.status(401).json({ message: 'You must be logged in to perform this action' });
+    }
+
+    const directorId = parseInt(req.params.id);
+    
+    if (isNaN(directorId)) {
+      return res.status(400).json({ message: 'Invalid director ID' });
+    }
+    
+    // Get the director profile
+    const directorProfile = await storage.getDirectorProfile(directorId);
+    
+    if (!directorProfile) {
+      return res.status(404).json({ message: 'Director profile not found' });
+    }
+    
+    // Check if the user is the director or an admin
+    const isOwner = req.user.id === directorProfile.userId;
+    const isAdmin = req.user.role === 'admin';
+    
+    if (!isOwner && !isAdmin) {
+      return res.status(403).json({ message: 'You are not authorized to perform this action' });
+    }
+    
+    // Reset signature-related fields while keeping the agreement status
+    const wasAccepted = directorProfile.agreementAccepted;
+    const acceptedDate = directorProfile.agreementAcceptedDate;
+    const acceptedByAdmin = directorProfile.agreementAcceptedByAdmin;
+    
+    // If there's an active signature request in Dropbox Sign, try to cancel it
+    if (directorProfile.signatureRequestId) {
+      try {
+        await dropboxSignService.cancelSignatureRequest(directorProfile.signatureRequestId);
+        console.log(`Successfully cancelled signature request ${directorProfile.signatureRequestId}`);
+      } catch (error) {
+        console.log(`Error cancelling signature request: ${error}`);
+        // Continue even if cancellation fails, as we still want to reset local state
+      }
+    }
+    
+    // Reset signature fields in the database
+    await storage.updateDirectorProfile(directorId, {
+      signatureRequestId: null,
+      signatureUrl: null,
+      signatureCompletedAt: null,
+      signatureStatus: wasAccepted ? 'completed' : null,
+      // Keep agreement acceptance status as is - we're just resetting the signature mechanism
+      agreementAccepted: wasAccepted,
+      agreementAcceptedDate: acceptedDate,
+      agreementAcceptedByAdmin: acceptedByAdmin
+    });
+    
+    // Return success
+    res.status(200).json({
+      message: 'Director signature request has been reset',
+      agreementAccepted: wasAccepted
+    });
+  } catch (error) {
+    console.error('Error resetting director signature:', error);
+    res.status(500).json({ message: 'Failed to reset signature request' });
+  }
+}
+
+/**
  * Get the status of a client agreement signature request
  */
 export async function getClientSignatureStatus(req: Request, res: Response) {
