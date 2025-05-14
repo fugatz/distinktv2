@@ -56,19 +56,50 @@ export async function createDirectorAgreementSignature(req: Request, res: Respon
     
     console.log("Found director user:", directorUser.email);
 
-    // Check if agreement is already accepted
+    // Check if agreement is already accepted, but allow for version updates
     if (directorProfile.agreementAccepted) {
-      return res.status(409).json({ 
-        message: 'Director agreement has already been accepted',
-        agreementAccepted: true,
-        agreementAcceptedDate: directorProfile.agreementAcceptedDate
-      });
+      // Check if this is for a version update
+      const forVersionUpdate = req.query.forVersionUpdate === 'true';
+      const forceNew = req.query.forceNew === 'true';
+      
+      // Only block if it's not a version update or forced new request
+      if (!forVersionUpdate && !forceNew) {
+        // Check if there's a version mismatch that would require an update
+        let needsVersionUpdate = false;
+        let currentAgreementVersion = '1.0';
+        try {
+          const settings = await storage.getSystemSettings();
+          if (settings && settings.directorAgreementVersion) {
+            currentAgreementVersion = settings.directorAgreementVersion;
+            
+            // If there's a version mismatch, we should allow a new signature
+            if (directorProfile.agreementVersion !== currentAgreementVersion) {
+              console.log(`Version mismatch detected. Profile has ${directorProfile.agreementVersion}, system is at ${currentAgreementVersion}`);
+              needsVersionUpdate = true;
+            }
+          }
+        } catch (error) {
+          console.log("Could not check version mismatch:", error);
+        }
+        
+        // Only block if there's no version mismatch
+        if (!needsVersionUpdate) {
+          return res.status(409).json({ 
+            message: 'Director agreement has already been accepted',
+            agreementAccepted: true,
+            agreementAcceptedDate: directorProfile.agreementAcceptedDate
+          });
+        } else {
+          console.log("Allowing new signature request due to version mismatch");
+        }
+      } else {
+        console.log("Allowing new signature request due to forVersionUpdate or forceNew flag");
+      }
     }
     
-    // Check if request wants to force a new signature request
-    const forceNew = req.query.forceNew === 'true';
-    
     // Check if there's an existing signature request that might have been closed/declined
+    // For consistency, re-define forceNew here to avoid scope issues
+    const forceNew = req.query.forceNew === 'true';
     if (directorProfile.signatureRequestId && !forceNew) {
       try {
         const signatureDetails = await dropboxSignService.getSignatureRequest(directorProfile.signatureRequestId);
@@ -108,7 +139,7 @@ export async function createDirectorAgreementSignature(req: Request, res: Respon
         console.log("Error checking existing signature request:", error);
         // If there's an error (e.g., signature request not found), continue and create a new one
       }
-    } else if (forceNew) {
+    } else if (req.query.forceNew === 'true') {
       console.log("Force creating a new signature request as requested by client");
     }
     

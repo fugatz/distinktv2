@@ -160,7 +160,7 @@ export function DirectorAgreementCard({ user }: DirectorAgreementCardProps) {
   };
 
   // Function to initiate a signature request
-  const initializeSignatureRequest = async (forceNew = false) => {
+  const initializeSignatureRequest = async (forceNew = false, forVersionUpdate = false) => {
     // If we don't have a director ID yet, try to initialize the profile first
     let profileId = directorId;
     
@@ -177,11 +177,19 @@ export function DirectorAgreementCard({ user }: DirectorAgreementCardProps) {
     console.log("Initiating signature request for director ID:", profileId);
     
     try {
-      // Add the forceNew parameter to the query string if needed
-      const endpoint = forceNew 
-        ? `${API_ROUTES.DIRECTOR_SIGNATURE_REQUEST(profileId)}?forceNew=true`
-        : API_ROUTES.DIRECTOR_SIGNATURE_REQUEST(profileId);
+      // Build query parameters
+      let params = new URLSearchParams();
+      if (forceNew) {
+        params.append('forceNew', 'true');
+      }
+      if (forVersionUpdate) {
+        params.append('forVersionUpdate', 'true');
+      }
       
+      // Construct the endpoint with appropriate query parameters
+      const endpoint = `${API_ROUTES.DIRECTOR_SIGNATURE_REQUEST(profileId)}?${params.toString()}`;
+      
+      console.log("Using endpoint:", endpoint);
       const response = await apiRequest("POST", endpoint);
       
       console.log("Signature request response:", response);
@@ -193,8 +201,11 @@ export function DirectorAgreementCard({ user }: DirectorAgreementCardProps) {
       } else {
         console.warn("No signing URL received in the response");
       }
+      
+      return response;
     } catch (error) {
       console.error("Failed to create signature request:", error);
+      return null;
     }
   };
   
@@ -336,8 +347,8 @@ export function DirectorAgreementCard({ user }: DirectorAgreementCardProps) {
                   // Small delay to ensure reset is processed
                   await new Promise(resolve => setTimeout(resolve, 1000));
                   
-                  // Then initialize a new signature request
-                  await initializeSignatureRequest(true);
+                  // Then initialize a new signature request with both flags
+                  await initializeSignatureRequest(true, true);
                 } catch (error) {
                   console.error("Error updating agreement:", error);
                 } finally {
