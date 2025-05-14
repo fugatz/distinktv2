@@ -399,14 +399,27 @@ export async function getDirectorSignatureStatus(req: Request, res: Response) {
                   signatureResponse.body && 
                   signatureResponse.body.signatureRequest && 
                   signatureResponse.body.signatureRequest.isComplete === true;
-                  
-      if (isComplete && !directorProfile.agreementAccepted) {
-        await storage.updateDirectorProfile(directorId, {
-          agreementAccepted: true,
-          agreementAcceptedDate: new Date(),
-          signatureCompletedAt: new Date(),
-          signatureStatus: 'completed'
-        });
+      
+      // Extract the signing URL if available
+      if (signatureResponse?.body?.signatureRequest?.signingUrl) {
+        signingUrl = signatureResponse.body.signatureRequest.signingUrl;
+      }
+      
+      // Update status based on signature response
+      if (isComplete) {
+        status = 'completed';
+        if (!directorProfile.agreementAccepted) {
+          await storage.updateDirectorProfile(directorId, {
+            agreementAccepted: true,
+            agreementAcceptedDate: new Date(),
+            signatureCompletedAt: new Date(),
+            signatureStatus: 'completed'
+          });
+        }
+      } else if (signatureResponse?.body?.signatureRequest?.isDeclined) {
+        status = 'declined';
+      } else {
+        status = 'pending';
       }
     } catch (error: any) {
       console.error('Error retrieving signature status:', error);
@@ -416,6 +429,7 @@ export async function getDirectorSignatureStatus(req: Request, res: Response) {
           (error.body && error.body.error && error.body.error.errorName === 'deleted')) {
         console.log('Signature request was deleted, marking as inactive');
         isDeleted = true;
+        status = 'deleted';
         
         // If the record shows as accepted but the signature is deleted,
         // leave it as accepted (signed agreements should be immutable)
@@ -426,6 +440,10 @@ export async function getDirectorSignatureStatus(req: Request, res: Response) {
             signatureRequestId: null  // Clear the ID since it's no longer valid
           });
         }
+      } else {
+        // Some other error occurred, mark as error for retry
+        console.log('Error retrieving signature, marking as error status');
+        status = 'error';
       }
     }
     
@@ -449,9 +467,11 @@ export async function getDirectorSignatureStatus(req: Request, res: Response) {
     res.status(200).json({
       signatureRequestId: directorProfile.signatureRequestId,
       isComplete: isComplete,
+      isDeleted: isDeleted,
+      status: status,
       agreementAccepted: directorProfile.agreementAccepted || isComplete,
       agreementAcceptedDate: directorProfile.agreementAcceptedDate,
-      signingUrl: (signatureResponse as any)?.signatureRequest?.signingUrl || directorProfile?.signatureUrl || null,
+      signingUrl: signingUrl || directorProfile?.signatureUrl || null,
       // Include version information
       agreementVersion: directorAgreementVersion,
       currentAgreementVersion: currentAgreementVersion,
