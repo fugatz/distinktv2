@@ -232,14 +232,6 @@ export default function AgreementsPage() {
   return (
     <AdminLayout title="Agreement Management">
       <div className="space-y-6">
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-          <div>
-            <h1 className="text-3xl font-bold tracking-tight">Agreement Management</h1>
-            <p className="text-muted-foreground mt-1">
-              Manage all platform legal agreements and their versions.
-            </p>
-          </div>
-        </div>
         
         <Separator />
         
@@ -410,9 +402,46 @@ export default function AgreementsPage() {
                     </div>
                   </div>
                 ) : (
-                  <div className="text-center py-8">
-                    <p className="text-muted-foreground">No director agreements found.</p>
-                    <p className="text-sm text-muted-foreground mt-1">Upload a new agreement using the form above.</p>
+                  <div className="space-y-6">
+                    <div className="flex justify-between items-center">
+                      <h3 className="text-xl font-medium">All Director Agreements</h3>
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm text-muted-foreground">
+                          Current Version: <span className="font-semibold text-primary">v{currentDirectorVersion}</span>
+                        </span>
+                        <Button 
+                          variant="outline" 
+                          onClick={() => refetchDirectorAgreements()}
+                          size="sm"
+                          className="h-8"
+                        >
+                          <RefreshCw className="h-3.5 w-3.5 mr-1" />
+                          Refresh
+                        </Button>
+                      </div>
+                    </div>
+                    
+                    <div className="overflow-x-auto">
+                      <table className="w-full border-collapse">
+                        <thead>
+                          <tr className="border-b">
+                            <th className="text-left py-3 px-4">Version</th>
+                            <th className="text-left py-3 px-4">Status</th>
+                            <th className="text-left py-3 px-4">Format</th>
+                            <th className="text-left py-3 px-4">Date Uploaded</th>
+                            <th className="text-left py-3 px-4">Actions</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr>
+                            <td colSpan={5} className="text-center py-8">
+                              <p className="text-muted-foreground">No director agreements found.</p>
+                              <p className="text-sm text-muted-foreground mt-1">Upload a new agreement using the form above.</p>
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
                   </div>
                 )}
               </CardContent>
@@ -584,9 +613,46 @@ export default function AgreementsPage() {
                     </div>
                   </div>
                 ) : (
-                  <div className="text-center py-8">
-                    <p className="text-muted-foreground">No client agreements found.</p>
-                    <p className="text-sm text-muted-foreground mt-1">Upload a new agreement using the form above.</p>
+                  <div className="space-y-6">
+                    <div className="flex justify-between items-center">
+                      <h3 className="text-xl font-medium">All Client Agreements</h3>
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm text-muted-foreground">
+                          Current Version: <span className="font-semibold text-primary">v{currentClientVersion}</span>
+                        </span>
+                        <Button 
+                          variant="outline" 
+                          onClick={() => refetchClientAgreements()}
+                          size="sm"
+                          className="h-8"
+                        >
+                          <RefreshCw className="h-3.5 w-3.5 mr-1" />
+                          Refresh
+                        </Button>
+                      </div>
+                    </div>
+                    
+                    <div className="overflow-x-auto">
+                      <table className="w-full border-collapse">
+                        <thead>
+                          <tr className="border-b">
+                            <th className="text-left py-3 px-4">Version</th>
+                            <th className="text-left py-3 px-4">Status</th>
+                            <th className="text-left py-3 px-4">Format</th>
+                            <th className="text-left py-3 px-4">Date Uploaded</th>
+                            <th className="text-left py-3 px-4">Actions</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr>
+                            <td colSpan={5} className="text-center py-8">
+                              <p className="text-muted-foreground">No client agreements found.</p>
+                              <p className="text-sm text-muted-foreground mt-1">Upload a new agreement using the form above.</p>
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
                   </div>
                 )}
               </CardContent>
