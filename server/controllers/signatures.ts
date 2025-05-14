@@ -216,35 +216,83 @@ export async function createDirectorAgreementSignature(req: Request, res: Respon
     if (useTemplates && templateId) {
       console.log(`Using template-based signature flow with template ID: ${templateId}`);
       
-      // Use the template-based approach
-      signatureRequest = await dropboxSignService.createSignatureRequestFromTemplate({
-        templateId: templateId,
-        subject: `Distinkt.co Director Agreement v${agreementVersion}`,
-        message: 'Please sign this agreement to formalize your relationship with Distinkt.co.',
-        signers: {
-          [defaultDirectorRole]: {
-            email: directorUser.email,
-            name: directorUser.name || `Director ${directorId}`
+      try {
+        // Try template-based approach with configured roles
+        console.log(`Attempting to create signature with roles: Director=${defaultDirectorRole}, Company=${defaultCompanyRole}`);
+        
+        signatureRequest = await dropboxSignService.createSignatureRequestFromTemplate({
+          templateId: templateId,
+          subject: `Distinkt.co Director Agreement v${agreementVersion}`,
+          message: 'Please sign this agreement to formalize your relationship with Distinkt.co.',
+          signers: {
+            [defaultDirectorRole]: {
+              email: directorUser.email,
+              name: directorUser.name || `Director ${directorId}`
+            },
+            [defaultCompanyRole]: {
+              email: process.env.NODE_ENV !== 'production' ? 'admin@example.com' : (process.env.ADMIN_EMAIL || 'admin@distinkt.co'),
+              name: 'Distinkt.co Admin'
+            }
           },
-          [defaultCompanyRole]: {
-            email: process.env.NODE_ENV !== 'production' ? 'admin@example.com' : (process.env.ADMIN_EMAIL || 'admin@distinkt.co'),
-            name: 'Distinkt.co Admin'
+          clientId: `director-${directorId}-${Date.now()}`,
+          metadata: {
+            documentType: 'director_agreement',
+            directorId: directorId.toString(),
+            agreementVersion: agreementVersion
+          },
+          testMode: process.env.NODE_ENV !== 'production',
+          agreementVersion: agreementVersion,
+          // Optional custom fields if the template has any
+          customFields: {
+            agreement_version: agreementVersion,
+            effective_date: new Date().toLocaleDateString()
           }
-        },
-        clientId: `director-${directorId}-${Date.now()}`,
-        metadata: {
-          documentType: 'director_agreement',
-          directorId: directorId.toString(),
-          agreementVersion: agreementVersion
-        },
-        testMode: process.env.NODE_ENV !== 'production',
-        agreementVersion: agreementVersion,
-        // Optional custom fields if the template has any
-        customFields: {
-          agreement_version: agreementVersion,
-          effective_date: new Date().toLocaleDateString()
+        });
+      } catch (error) {
+        console.error('Template approach failed with configured roles. Trying fallback role names:', error);
+        
+        // Fallback to default role names if the configured ones don't work
+        try {
+          signatureRequest = await dropboxSignService.createSignatureRequestFromTemplate({
+            templateId: templateId,
+            subject: `Distinkt.co Director Agreement v${agreementVersion}`,
+            message: 'Please sign this agreement to formalize your relationship with Distinkt.co.',
+            signers: {
+              // Try common role names as fallbacks
+              "Director": {
+                email: directorUser.email,
+                name: directorUser.name || `Director ${directorId}`
+              },
+              "Company": {
+                email: process.env.NODE_ENV !== 'production' ? 'admin@example.com' : (process.env.ADMIN_EMAIL || 'admin@distinkt.co'),
+                name: 'Distinkt.co Admin'
+              }
+            },
+            clientId: `director-${directorId}-${Date.now()}`,
+            metadata: {
+              documentType: 'director_agreement',
+              directorId: directorId.toString(),
+              agreementVersion: agreementVersion
+            },
+            testMode: process.env.NODE_ENV !== 'production',
+            agreementVersion: agreementVersion,
+            customFields: {
+              agreement_version: agreementVersion,
+              effective_date: new Date().toLocaleDateString()
+            }
+          });
+        } catch (fallbackError) {
+          console.error('Fallback template approach also failed. Trying standard file-based approach:', fallbackError);
+          
+          // Fall back to file-based approach if template approach fails
+          signatureRequest = await dropboxSignService.createDirectorAgreementSignature(
+            directorId,
+            directorUser.name || `Director ${directorId}`,
+            directorUser.email,
+            agreementVersion
+          );
         }
-      });
+      }
     } else {
       console.log('Using file-based signature flow');
       
