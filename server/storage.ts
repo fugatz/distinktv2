@@ -29,7 +29,9 @@ import {
   directorAvailability, type DirectorAvailability, type InsertDirectorAvailability,
   // New company-related imports
   companies, type Company, type InsertCompany,
-  companyMembers, type CompanyMember, type InsertCompanyMember
+  companyMembers, type CompanyMember, type InsertCompanyMember,
+  // System settings import
+  systemSettings, type SystemSettings, type SystemSettingsData
 } from "@shared/schema";
 
 // Extend this interface as needed

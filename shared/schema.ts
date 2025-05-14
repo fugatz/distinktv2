@@ -111,12 +111,13 @@ export const directorProfiles = pgTable("director_profiles", {
   agreementAccepted: boolean("agreement_accepted").default(false),
   agreementAcceptedDate: timestamp("agreement_accepted_date"),
   agreementAcceptedByAdmin: boolean("agreement_accepted_by_admin").default(false),
+  agreementVersion: text("agreement_version"), // Tracks which version of the agreement was signed
   lastAgreementReminderSent: timestamp("last_agreement_reminder_sent"),
   // Electronic signature fields
   signatureRequestId: text("signature_request_id"), // Dropbox Sign signature request ID
   signatureUrl: text("signature_url"), // URL for electronic signature flow
-  signatureCompletedAt: timestamp("signature_completed_at"), // When the signature was completed
   signatureStatus: text("signature_status").default("not_started"), // Status of the signature process: not_started, in_progress, completed, declined
+  signatureCompletedAt: timestamp("signature_completed_at"), // When the signature was completed
   // Spotify integration fields
   spotifyUsername: text("spotify_username"),
   allowPlaylistAnalysis: boolean("allow_playlist_analysis").default(false),
