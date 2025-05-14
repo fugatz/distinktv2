@@ -58,11 +58,7 @@ export function DirectorAgreementStatus() {
   if (isLoading) {
     return (
       <Card>
-        <CardHeader>
-          <CardTitle>Director Agreement Status</CardTitle>
-          <CardDescription>View which directors have accepted the platform agreement</CardDescription>
-        </CardHeader>
-        <CardContent className="flex justify-center py-8">
+        <CardContent className="pt-6 flex justify-center py-8">
           <Loader2 className="h-8 w-8 animate-spin text-primary" />
         </CardContent>
       </Card>
@@ -80,11 +76,7 @@ export function DirectorAgreementStatus() {
   return (
     <>
       <Card>
-        <CardHeader>
-          <CardTitle>Director Agreement Status</CardTitle>
-          <CardDescription>View which directors have accepted the platform agreement</CardDescription>
-        </CardHeader>
-        <CardContent>
+        <CardContent className="pt-6">
           {/* Stats summary */}
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
             <div className="bg-white p-4 rounded-lg border shadow-sm">

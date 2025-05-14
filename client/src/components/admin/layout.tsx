@@ -127,6 +127,11 @@ export default function AdminLayout({ children, title }: AdminLayoutProps) {
           href: "/admin/settings",
           icon: <Settings className="h-5 w-5" />,
         },
+        {
+          title: "Agreements",
+          href: "/admin/director-agreements",
+          icon: <FileText className="h-5 w-5" />,
+        },
       ]
     }
   ];
