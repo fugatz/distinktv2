@@ -117,11 +117,23 @@ export async function createDirectorAgreementSignature(req: Request, res: Respon
       directorUser.email
     );
     
-    // Save the signature request ID to the director profile
+    // Get the current agreement version from settings (default to 1.0 if not set)
+    let currentAgreementVersion = '1.0';
+    try {
+      const settings = await storage.getSystemSettings();
+      if (settings && settings.directorAgreementVersion) {
+        currentAgreementVersion = settings.directorAgreementVersion;
+      }
+    } catch (error) {
+      console.log("Could not retrieve agreement version from settings, using default 1.0");
+    }
+    
+    // Save the signature request ID to the director profile with the current agreement version
     await storage.updateDirectorProfile(directorId, {
       signatureRequestId: signatureRequest.id,
       signatureUrl: signatureRequest.signingUrl,
-      signatureStatus: 'in_progress'
+      signatureStatus: 'in_progress',
+      agreementVersion: currentAgreementVersion
     });
     
     // Return the signature request details
@@ -190,13 +202,33 @@ export async function getDirectorSignatureStatus(req: Request, res: Response) {
       });
     }
     
-    // Return the status
+    // Get current agreement version from settings
+    let currentAgreementVersion = '1.0';
+    try {
+      const settings = await storage.getSystemSettings();
+      if (settings && settings.directorAgreementVersion) {
+        currentAgreementVersion = settings.directorAgreementVersion;
+      }
+    } catch (error) {
+      console.log("Could not retrieve agreement version from settings, using default 1.0");
+    }
+    
+    // Check if the signed agreement is an older version that needs update
+    const directorAgreementVersion = directorProfile.agreementVersion || '1.0';
+    const needsNewSignature = directorProfile.agreementAccepted && 
+                             directorAgreementVersion !== currentAgreementVersion;
+    
+    // Return the status with version information
     res.status(200).json({
       signatureRequestId: directorProfile.signatureRequestId,
       isComplete: isComplete,
       agreementAccepted: directorProfile.agreementAccepted || isComplete,
       agreementAcceptedDate: directorProfile.agreementAcceptedDate,
-      signingUrl: signatureResponse?.signatureRequest?.signingUrl || directorProfile.signatureUrl || null
+      signingUrl: signatureResponse?.signatureRequest?.signingUrl || directorProfile.signatureUrl || null,
+      // Include version information
+      agreementVersion: directorAgreementVersion,
+      currentAgreementVersion: currentAgreementVersion,
+      needsNewSignature: needsNewSignature
     });
   } catch (error) {
     console.error('Error getting director signature status:', error);

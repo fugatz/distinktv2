@@ -2,6 +2,38 @@ import { pgTable, text, serial, integer, boolean, jsonb, timestamp, real, date, 
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
+// System Settings table
+export const systemSettings = pgTable("system_settings", {
+  id: serial("id").primaryKey(),
+  key: text("key").notNull().unique(),
+  value: jsonb("value").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export type SystemSettings = {
+  id: number;
+  key: string;
+  value: any;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+// Specific system settings types
+export type SystemSettingsData = {
+  directorAgreementVersion?: string;
+  clientAgreementVersion?: string;
+  platformFeatures?: {
+    enableMusicMatching?: boolean;
+    enableAIMatching?: boolean;
+    enablePortfolio?: boolean;
+  };
+  aiMatchingSettings?: {
+    defaultThreshold?: number;
+    maxResults?: number;
+  };
+};
+
 // Custom URL validation using a very forgiving pattern
 const urlRegex = /^(https?:\/\/)?([\w-]+(\.[\w-]+)+)([\w.,@?^=%&:/~+#-]*[\w@?^=%&/~+#-])?$/;
 const customUrlValidation = () => z.string().optional().or(z.literal('')).refine(
