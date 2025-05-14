@@ -21,6 +21,7 @@ import * as documentsController from "./controllers/documents";
 import * as companiesController from "./controllers/companies";
 import * as directorAvailabilityController from "./controllers/director-availability";
 import * as signaturesController from "./controllers/signatures";
+import * as systemSettingsController from "./controllers/system-settings";
 import { handleFileUpload, getFile } from "./controllers/upload";
 import { photoUpload, portfolioImageUpload } from "./services/uploads";
 import treatmentsRoutes from "./routes/treatments";
@@ -263,6 +264,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Director agreement admin routes
   app.get("/api/admin/directors/agreement-status", authController.requireAuth, authController.requireAdmin, adminController.getDirectorAgreementStatuses);
   app.post("/api/admin/directors/:id/send-agreement-reminder", authController.requireAuth, authController.requireAdmin, adminController.sendAgreementReminder);
+
+  // System settings admin routes
+  app.get("/api/admin/system-settings", authController.requireAuth, authController.requireAdmin, systemSettingsController.getSystemSettings);
+  app.get("/api/admin/system-settings/:key", authController.requireAuth, authController.requireAdmin, systemSettingsController.getSystemSettingByKey);
+  app.put("/api/admin/system-settings", authController.requireAuth, authController.requireAdmin, systemSettingsController.updateSystemSettings);
+  app.put("/api/admin/system-settings/:key", authController.requireAuth, authController.requireAdmin, systemSettingsController.updateSystemSetting);
 
   // Messaging routes
   app.post("/api/messages", authController.requireAuth, messagingController.sendMessage);
