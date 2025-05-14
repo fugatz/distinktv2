@@ -312,40 +312,40 @@ async function createSignatureRequest(options: SignatureRequestOptions) {
           fs.mkdirSync(tempDir, { recursive: true });
         }
         
-        // Create properly formatted HTML with signature field for Dropbox Sign
-        const formattedHtml = `
-        <!DOCTYPE html>
-        <html>
-        <head>
-          <meta charset="utf-8">
-          <title>Distinkt.co Director Agreement</title>
-          <style>
-            body { font-family: Arial, sans-serif; line-height: 1.6; padding: 20px; }
-            h1 { color: #333; }
-            .signature-field { 
-              border: 2px dashed #aaa; 
-              padding: 20px; 
-              margin: 30px 0; 
-              text-align: center;
-              page-break-inside: avoid;
-            }
-            .signature-field p { 
-              color: #666; 
-              font-style: italic; 
-            }
-          </style>
-        </head>
-        <body>
-          ${htmlContent}
-          
-          <div class="signature-field">
-            <p>Please sign below to indicate your acceptance of this agreement:</p>
-            <p>[sig|req|signer1]</p>
-            <p>Date: [date|req|signer1]</p>
-          </div>
-        </body>
-        </html>
-        `;
+        // Create a simple HTML document to ensure maximum compatibility with Dropbox Sign
+        const formattedHtml = `<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Distinkt.co Director Agreement</title>
+  <style>
+    body { font-family: Arial, sans-serif; line-height: 1.6; padding: 20px; }
+    h1, h2 { color: #333; }
+    .signature-field { 
+      border: 2px dashed #aaa; 
+      padding: 20px; 
+      margin: 30px 0; 
+      text-align: center;
+    }
+    .signature-field p { 
+      color: #666; 
+      font-style: italic;
+      margin: 10px 0;
+    }
+  </style>
+</head>
+<body>
+  <h1>Distinkt.co Director Agreement</h1>
+  <h2>Version ${options.agreementVersion || '1.0'}</h2>
+  <div>${htmlContent}</div>
+  
+  <div class="signature-field">
+    <p>Please sign below to indicate your acceptance of this agreement:</p>
+    <p>[sig|req|signer1]</p>
+    <p>Date: [date|req|signer1]</p>
+  </div>
+</body>
+</html>`;
         
         // Write the formatted HTML content to the file
         fs.writeFileSync(tmpHtmlPath, formattedHtml);
@@ -362,33 +362,52 @@ async function createSignatureRequest(options: SignatureRequestOptions) {
     // Add the file to the form data
     formData.append('file', fs.createReadStream(agreementFilePath));
     
-    console.log('Sending embedded signature request with direct file upload...');
+    // Print the file path for debugging
+  console.log(`Going to send file at: ${agreementFilePath}`);
+  
+  // Verify that the file exists and is readable
+  try {
+    const fileStats = fs.statSync(agreementFilePath);
+    console.log(`File size: ${fileStats.size} bytes`);
     
-    // Add support for text tags (for signature placement)
-    formData.append('use_text_tags', 'true');
-    formData.append('hide_text_tags', 'true');
-    
-    // Add a unique client ID to prevent duplicate requests
-    const uniqueClientId = `distinkt-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`;
-    formData.append('client_id', uniqueClientId);
-    
-    // Skip email notifications during testing/development
-    if (process.env.NODE_ENV !== 'production') {
-      formData.append('skip_me_now', 'true');
+    // Check if file is empty
+    if (fileStats.size === 0) {
+      throw new Error('File is empty');
     }
+  } catch (error: any) {
+    console.error(`File verification error: ${error.message}`);
+    throw new Error(`Agreement file cannot be read: ${error.message}`);
+  }
+  
+  console.log('File exists and can be read, proceeding with signature request');
+  console.log('Sending standard signature request with direct file upload...');
+  
+  // Add support for text tags (for signature placement)
+  formData.append('use_text_tags', 'true');
+  formData.append('hide_text_tags', 'true');
+  
+  // Add a unique client ID to prevent duplicate requests
+  const uniqueClientId = `distinkt-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`;
+  formData.append('client_id', uniqueClientId);
+  
+  // Skip email notifications during testing/development
+  // But still send the request to the standard signature endpoint (not embedded)
+  if (process.env.NODE_ENV !== 'production') {
+    formData.append('is_for_embedded_signing', 'true');
+  }
 
-    // Creating an embedded signature request instead of a regular one
-    console.log('Using embedded signature request endpoint instead of standard send');
-    const response = await axios.post(
-      'https://api.hellosign.com/v3/signature_request/create_embedded',
-      formData,
-      {
-        headers: {
-          ...formData.getHeaders(),
-          Authorization: `Basic ${Buffer.from(process.env.DROPBOX_SIGN_API_KEY + ':').toString('base64')}`,
-        },
-      }
-    );
+  // Use the standard signature request endpoint
+  console.log('Using standard signature request endpoint');
+  const response = await axios.post(
+    'https://api.hellosign.com/v3/signature_request/send',
+    formData,
+    {
+      headers: {
+        ...formData.getHeaders(),
+        Authorization: `Basic ${Buffer.from(process.env.DROPBOX_SIGN_API_KEY + ':').toString('base64')}`,
+      },
+    }
+  );
     
     console.log('Dropbox Sign API response status:', response.status);
     
