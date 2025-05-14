@@ -161,7 +161,7 @@ export async function createSignatureRequestFromTemplate(options: TemplateSignat
     }
     
     // Add HelloSign Client ID (app registration ID)
-    formData.append('client_id', process.env.DROPBOX_SIGN_CLIENT_ID || '878e7275e9c3b6803e456f0120fcf141');
+    formData.append('client_id', DROPBOX_SIGN_CLIENT_ID);
     
     // Add client reference ID for tracking this specific request
     if (options.clientReferenceId) {
@@ -601,7 +601,7 @@ async function createSignatureRequest(options: SignatureRequestOptions) {
     formData.append('hide_text_tags', 'true');
   
     // Add HelloSign Client ID (app registration ID)
-    formData.append('client_id', process.env.DROPBOX_SIGN_CLIENT_ID || '878e7275e9c3b6803e456f0120fcf141');
+    formData.append('client_id', DROPBOX_SIGN_CLIENT_ID);
     
     // Add a unique client reference ID to prevent duplicate requests
     const uniqueRefId = `distinkt-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`;

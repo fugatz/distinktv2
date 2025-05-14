@@ -110,7 +110,7 @@ export async function createDirectorAgreementSignature(req: Request, res: Respon
             
             // If there's a version mismatch, we should allow a new signature
             if (directorProfile && directorProfile.agreementVersion !== currentAgreementVersion) {
-              console.log(`Version mismatch detected. Profile has ${directorProfile.agreementVersion || 'no version'}, system is at ${currentAgreementVersion}`);
+              console.log(`Version mismatch detected. Profile has ${directorProfile?.agreementVersion || 'no version'}, system is at ${currentAgreementVersion}`);
               needsVersionUpdate = true;
             }
           }
