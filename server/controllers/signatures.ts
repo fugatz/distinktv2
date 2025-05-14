@@ -220,6 +220,10 @@ export async function createDirectorAgreementSignature(req: Request, res: Respon
         // Try template-based approach with configured roles
         console.log(`Attempting to create signature with roles: Director=${defaultDirectorRole}, Company=${defaultCompanyRole}`);
         
+        // Fixed: Use client_id=API client ID and client_reference_id=unique identifier
+        const timestamp = Date.now();
+        console.log(`Using client reference ID: director-${directorId}-${timestamp}`);
+        
         signatureRequest = await dropboxSignService.createSignatureRequestFromTemplate({
           templateId: templateId,
           subject: `Distinkt.co Director Agreement v${agreementVersion}`,
@@ -234,7 +238,7 @@ export async function createDirectorAgreementSignature(req: Request, res: Respon
               name: 'Distinkt.co Admin'
             }
           },
-          clientId: `director-${directorId}-${Date.now()}`,
+          clientReferenceId: `director-${directorId}-${timestamp}`,
           metadata: {
             documentType: 'director_agreement',
             directorId: directorId.toString(),
@@ -268,7 +272,7 @@ export async function createDirectorAgreementSignature(req: Request, res: Respon
                 name: 'Distinkt.co Admin'
               }
             },
-            clientId: `director-${directorId}-${Date.now()}`,
+            clientReferenceId: `director-${directorId}-${Date.now()}`,
             metadata: {
               documentType: 'director_agreement',
               directorId: directorId.toString(),

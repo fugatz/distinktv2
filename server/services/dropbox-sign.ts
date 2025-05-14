@@ -70,7 +70,7 @@ interface SignatureRequestOptions {
     role?: string;
   }>;
   ccEmails?: string[];
-  clientId?: string;
+  clientReferenceId?: string; // Changed from clientId to match API expectations
   metadata?: Record<string, string>;
   testMode?: boolean;
   agreementVersion?: string; // Version of the agreement to use (e.g., "1.1")
@@ -86,7 +86,7 @@ interface TemplateSignatureOptions {
     name: string;
   }>;
   ccEmails?: string[];
-  clientId?: string;
+  clientReferenceId?: string; // Changed from clientId to match API expectations
   metadata?: Record<string, string>;
   testMode?: boolean;
   agreementVersion?: string;
@@ -128,8 +128,8 @@ export async function createSignatureRequestFromTemplate(options: TemplateSignat
     formData.append('client_id', process.env.DROPBOX_SIGN_CLIENT_ID || '878e7275e9c3b6803e456f0120fcf141');
     
     // Add client reference ID for tracking this specific request
-    if (options.clientId) {
-      formData.append('client_reference_id', options.clientId);
+    if (options.clientReferenceId) {
+      formData.append('client_reference_id', options.clientReferenceId);
     }
     
     // Add metadata
