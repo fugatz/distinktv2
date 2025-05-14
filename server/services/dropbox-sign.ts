@@ -25,6 +25,9 @@ interface SignatureRequestOptions {
   }>;
   ccEmails?: string[];
   clientId?: string;
+  metadata?: Record<string, string>;
+  testMode?: boolean;
+  agreementVersion?: string; // Version of the agreement to use (e.g., "1.1")
 }
 
 /**
@@ -33,9 +36,16 @@ interface SignatureRequestOptions {
 export async function createDirectorAgreementSignature(
   directorId: number,
   directorName: string,
-  directorEmail: string
+  directorEmail: string,
+  version: string = '1.1' // Default to latest version if not specified
 ) {
   try {
+    console.log(`Creating signature request for director ${directorId}`, {
+      name: directorName,
+      email: directorEmail,
+      agreementVersion: version
+    });
+    
     // Timestamp for unique file identification
     const timestamp = new Date().toISOString().replace(/[-:.]/g, '');
     
@@ -43,7 +53,7 @@ export async function createDirectorAgreementSignature(
     const testEmail = process.env.NODE_ENV !== 'production' ? 'test@example.com' : directorEmail;
     
     const options = {
-      title: 'Distinkt.co Director Agreement',
+      title: `Distinkt.co Director Agreement v${version}`,
       subject: 'Please sign your Director Agreement',
       message: 'Please sign this agreement to formalize your relationship with Distinkt.co.',
       signers: [
@@ -65,7 +75,10 @@ export async function createDirectorAgreementSignature(
       metadata: {
         documentType: 'director_agreement',
         directorId: directorId.toString(),
-      }
+        agreementVersion: version
+      },
+      // Add the agreement version to use in the request
+      agreementVersion: version
     };
 
     return await createSignatureRequest(options);
@@ -161,8 +174,26 @@ async function createSignatureRequest(options: SignatureRequestOptions) {
     // Set test mode
     formData.append('test_mode', (process.env.NODE_ENV !== 'production').toString());
     
-    // Add the correct agreement file - using the director-agreement file
-    const agreementFilePath = path.join(process.cwd(), 'public/director-agreement.html');
+    // Select the appropriate agreement file based on version
+    let agreementFilePath = '';
+    
+    // Use version-specific file if specified, otherwise use the latest version
+    if (options.agreementVersion) {
+      // First try to find a version-specific file
+      const versionedPath = path.join(process.cwd(), `public/agreements/agreement-v${options.agreementVersion}.txt`);
+      if (fs.existsSync(versionedPath)) {
+        agreementFilePath = versionedPath;
+        console.log(`Using versioned agreement file: agreement-v${options.agreementVersion}.txt`);
+      }
+    }
+    
+    // Fallback to default director agreement if version-specific file not found
+    if (!agreementFilePath) {
+      agreementFilePath = path.join(process.cwd(), 'public/director-agreement.html');
+      console.log('Using default agreement file: director-agreement.html');
+    }
+    
+    // Add the file to the form data
     formData.append('file', fs.createReadStream(agreementFilePath));
     
     console.log('Sending signature request with direct file upload...');
