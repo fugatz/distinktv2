@@ -104,8 +104,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   // Unprotected test routes for API verification
   
-  // Test for Dropbox Sign API connection
-  app.get("/api/test/dropbox-sign", async (req, res) => {
+  // Test for Dropbox Sign API connection (public/unprotected for easier testing)
+  app.get("/api/public/test/dropbox-sign", async (req, res) => {
     try {
       const { testDropboxSignAPI } = require('./test-dropbox-sign');
       const result = await testDropboxSignAPI();
