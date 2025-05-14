@@ -143,12 +143,12 @@ async function createSignatureRequest(options: SignatureRequestOptions) {
       },
       testMode: process.env.NODE_ENV !== 'production',
       // For testing, use a placeholder PDF from Dropbox Sign's documentation
+      // Use our actual agreement document instead of a test document
       fileUrls: [
-        // In development mode, use a sample document URL
+        // Use the local agreement PDF that's appropriate for the current version
         process.env.NODE_ENV === 'production'
           ? 'https://distinkt.co/agreement.pdf'
-          // This is a sample PDF URL used in Dropbox Sign documentation
-          : 'https://www.dropbox.com/s/ad9qnfj989r4lk2/W9.pdf?dl=1'
+          : `${process.env.APP_URL || 'http://localhost:5000'}/public/agreement-v1.1.pdf`
       ]
     };
 
