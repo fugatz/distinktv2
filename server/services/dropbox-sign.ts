@@ -319,6 +319,26 @@ export async function createSignatureRequestFromTemplate(options: TemplateSignat
         console.error('Error name:', error.response.data.error.error_name);
         console.error('Error message:', error.response.data.error.error_msg);
         console.error('Error description:', error.response.data.error.error_description);
+        
+        // Log the exact request details that caused the error
+        console.error('Request that caused error:');
+        console.error('URL:', error.config.url);
+        console.error('Method:', error.config.method);
+        console.error('Headers:', JSON.stringify(error.config.headers, null, 2));
+        console.error('Data:', error.config.data.toString());
+        
+        // For FormData, try to extract the entries
+        if (error.config.data instanceof FormData) {
+          console.error('FormData entries:');
+          try {
+            // Log each key and value in the FormData if possible
+            for(const [key, value] of Object.entries(error.config.data)) {
+              console.error(`${key}: ${value}`);
+            }
+          } catch (e) {
+            console.error('Could not extract FormData entries:', e);
+          }
+        }
       }
     } else if (error.request) {
       console.error('Dropbox Sign Template API Error - No Response:', error.request);
