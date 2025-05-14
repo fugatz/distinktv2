@@ -303,7 +303,7 @@ export async function createClientAgreementSignature(
           role: 'Company Representative',
         },
       ],
-      clientId: `client-${clientId}-${timestamp}`, // This is a client_reference_id internally,
+      clientReferenceId: `client-${clientId}-${timestamp}`,
       // For development purposes, use test mode to avoid sending emails
       testMode: process.env.NODE_ENV !== 'production',
       // Metadata to track what type of document and who it's for

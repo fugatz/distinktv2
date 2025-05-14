@@ -183,23 +183,33 @@ export async function createDirectorAgreementSignature(req: Request, res: Respon
     try {
       const settings = await storage.getSystemSettings();
       if (settings) {
+        console.log("Retrieved system settings:", JSON.stringify(settings, null, 2));
+        
         // Check if templates are enabled
         if (settings.agreementSettings?.useTemplates === true) {
+          console.log("Template-based signing is enabled in settings");
           useTemplates = true;
           
           // Get template ID
           if (typeof settings.directorAgreementTemplateId === 'string' && settings.directorAgreementTemplateId.trim() !== '') {
             templateId = settings.directorAgreementTemplateId;
+            console.log(`Using template ID: ${templateId}`);
+          } else {
+            console.log("No template ID found, will fall back to file-based approach");
           }
           
           // Get signer roles for template
           if (typeof settings.agreementSettings?.defaultSignerRole === 'string') {
             defaultDirectorRole = settings.agreementSettings.defaultSignerRole;
+            console.log(`Using director role: ${defaultDirectorRole}`);
           }
           
           if (typeof settings.agreementSettings?.defaultCounterpartyRole === 'string') {
             defaultCompanyRole = settings.agreementSettings.defaultCounterpartyRole;
+            console.log(`Using company role: ${defaultCompanyRole}`);
           }
+        } else {
+          console.log("Template-based signing is disabled in settings, using file-based approach");
         }
       }
     } catch (error) {
