@@ -381,6 +381,7 @@ export async function resetDirectorSignature(req: Request, res: Response) {
     }
 
     const directorId = parseInt(req.params.id);
+    const forceReset = req.query.forceReset === 'true';
     
     if (isNaN(directorId)) {
       return res.status(400).json({ message: 'Invalid director ID' });
@@ -401,7 +402,27 @@ export async function resetDirectorSignature(req: Request, res: Response) {
       return res.status(403).json({ message: 'You are not authorized to perform this action' });
     }
     
-    // Reset signature-related fields while keeping the agreement status
+    // Check if this is a version update reset
+    let forVersionUpdate = false;
+    if (directorProfile.agreementAccepted) {
+      // Check if there's a version mismatch
+      let currentAgreementVersion = '1.0';
+      try {
+        const settings = await storage.getSystemSettings();
+        if (settings && settings.directorAgreementVersion) {
+          currentAgreementVersion = settings.directorAgreementVersion;
+        }
+        
+        if (directorProfile.agreementVersion !== currentAgreementVersion) {
+          console.log(`Version mismatch detected. Profile has version ${directorProfile.agreementVersion}, system is at ${currentAgreementVersion}`);
+          forVersionUpdate = true;
+        }
+      } catch (error) {
+        console.log("Could not check version mismatch:", error);
+      }
+    }
+    
+    // Reset signature-related fields, handling version updates differently
     const wasAccepted = directorProfile.agreementAccepted;
     const acceptedDate = directorProfile.agreementAcceptedDate;
     const acceptedByAdmin = directorProfile.agreementAcceptedByAdmin;
@@ -417,24 +438,29 @@ export async function resetDirectorSignature(req: Request, res: Response) {
       }
     }
     
+    // If this is a version update or a forced reset, we need to reset the agreement acceptance
+    const resetAgreement = forVersionUpdate || forceReset;
+    
     // Reset signature fields in the database
     await storage.updateDirectorProfile(directorId, {
       signatureRequestId: null,
       signatureUrl: null,
       signatureCompletedAt: null,
-      signatureStatus: wasAccepted ? 'completed' : null,
-      // Keep agreement acceptance status as is - we're just resetting the signature mechanism
-      agreementAccepted: wasAccepted,
-      agreementAcceptedDate: acceptedDate,
-      agreementAcceptedByAdmin: acceptedByAdmin,
-      // Reset agreement version if we're resetting the signature
-      agreementVersion: wasAccepted ? directorProfile.agreementVersion : null
+      // Reset signature status completely for version updates
+      signatureStatus: resetAgreement ? null : (wasAccepted ? 'completed' : null),
+      // For version updates, we need to reset acceptance status to allow re-signing
+      agreementAccepted: resetAgreement ? false : wasAccepted,
+      agreementAcceptedDate: resetAgreement ? null : acceptedDate,
+      agreementAcceptedByAdmin: resetAgreement ? false : acceptedByAdmin,
+      // Keep the agreement version for normal resets, null it for version updates
+      agreementVersion: resetAgreement ? null : directorProfile.agreementVersion
     });
     
-    // Return success
+    // Return success with information about what was reset
     res.status(200).json({
       message: 'Director signature request has been reset',
-      agreementAccepted: wasAccepted
+      forVersionUpdate: forVersionUpdate,
+      agreementAccepted: resetAgreement ? false : wasAccepted
     });
   } catch (error) {
     console.error('Error resetting director signature:', error);

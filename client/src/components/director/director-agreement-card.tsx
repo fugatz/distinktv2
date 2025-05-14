@@ -222,7 +222,10 @@ export function DirectorAgreementCard({ user }: DirectorAgreementCardProps) {
         // Refetch signature status
         await apiRequest("GET", API_ROUTES.DIRECTOR_SIGNATURE_STATUS(directorId));
         
-        // Force refresh both queries in React Query
+        // Refetch agreement version status
+        await apiRequest("GET", API_ROUTES.DIRECTOR_AGREEMENT_VERSION_STATUS(directorId));
+        
+        // Force refresh all queries in React Query
         const queryClient = await import('@/lib/queryClient').then(module => module.queryClient);
         queryClient.invalidateQueries({
           queryKey: [API_ROUTES.DIRECTOR_AGREEMENT_STATUS(directorId)]
@@ -230,14 +233,19 @@ export function DirectorAgreementCard({ user }: DirectorAgreementCardProps) {
         queryClient.invalidateQueries({
           queryKey: [API_ROUTES.DIRECTOR_SIGNATURE_STATUS(directorId)]
         });
+        queryClient.invalidateQueries({
+          queryKey: [API_ROUTES.DIRECTOR_AGREEMENT_VERSION_STATUS(directorId)]
+        });
       } catch (error) {
         console.error("Error refetching status after reset:", error);
       }
       
       // Show success message
       console.log("Signature request reset successfully");
+      return true;
     } catch (error) {
       console.error("Failed to reset signature request:", error);
+      return false;
     } finally {
       // Add a slight delay before removing loading state for better UX
       setTimeout(() => setIsSignatureRequestLoading(false), 2000);
@@ -278,7 +286,7 @@ export function DirectorAgreementCard({ user }: DirectorAgreementCardProps) {
   }
 
   // If agreement is outdated, show warning state
-  if (versionStatus?.status === 'outdated') {
+  if (versionStatus?.status === 'outdated' && versionStatus.signedVersion !== versionStatus.currentVersion) {
     return (
       <Card className="bg-amber-50 border-amber-200">
         <CardContent className="pt-6">
@@ -296,7 +304,46 @@ export function DirectorAgreementCard({ user }: DirectorAgreementCardProps) {
             <Button
               variant="default" 
               size="sm"
-              onClick={() => initializeSignatureRequest(true)}
+              onClick={async () => {
+                // First reset the signature to allow for a new one
+                setIsSignatureRequestLoading(true);
+                try {
+                  console.log("Resetting signature before initiating new one");
+                  
+                  // Add a forceReset parameter to the reset API call
+                  if (!directorId) {
+                    throw new Error("Director ID not available");
+                  }
+                  
+                  const resetEndpoint = `${API_ROUTES.DIRECTOR_RESET_SIGNATURE(directorId)}?forceReset=true`;
+                  await apiRequest("POST", resetEndpoint);
+                  
+                  // After reset, wait a moment before refetching 
+                  await new Promise(resolve => setTimeout(resolve, 1000));
+                  
+                  // Force refresh all queries
+                  const queryClient = await import('@/lib/queryClient').then(module => module.queryClient);
+                  queryClient.invalidateQueries({
+                    queryKey: [API_ROUTES.DIRECTOR_AGREEMENT_STATUS(directorId)]
+                  });
+                  queryClient.invalidateQueries({
+                    queryKey: [API_ROUTES.DIRECTOR_SIGNATURE_STATUS(directorId)]
+                  });
+                  queryClient.invalidateQueries({
+                    queryKey: [API_ROUTES.DIRECTOR_AGREEMENT_VERSION_STATUS(directorId)]
+                  });
+                  
+                  // Small delay to ensure reset is processed
+                  await new Promise(resolve => setTimeout(resolve, 1000));
+                  
+                  // Then initialize a new signature request
+                  await initializeSignatureRequest(true);
+                } catch (error) {
+                  console.error("Error updating agreement:", error);
+                } finally {
+                  setIsSignatureRequestLoading(false);
+                }
+              }}
               disabled={isSignatureRequestLoading}
             >
               {isSignatureRequestLoading ? 'Preparing...' : 'Sign New Version'}
