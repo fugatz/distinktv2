@@ -430,7 +430,7 @@ export async function createClientAgreementSignature(
         },
         {
           role: 'Company',
-          email: process.env.NODE_ENV !== 'production' ? 'admin@example.com' : (process.env.ADMIN_EMAIL || 'admin@distinkt.co'),
+          email: 'admin@distinkt.co',
           first_name: 'Distinkt.co',
           last_name: 'Admin'
         }
@@ -542,7 +542,7 @@ export async function createDirectorAgreementSignature(
         },
         {
           role: 'Agency',
-          email: process.env.NODE_ENV !== 'production' ? 'admin@example.com' : (process.env.ADMIN_EMAIL || 'admin@distinkt.co'),
+          email: 'admin@distinkt.co',
           first_name: 'Distinkt.co',
           last_name: 'Admin'
         }
