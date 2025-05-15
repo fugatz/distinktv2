@@ -632,7 +632,7 @@ export async function resetDirectorSignature(req: Request, res: Response) {
     // If there's an active signature request in Dropbox Sign, try to cancel it
     if (directorProfile.signatureRequestId) {
       try {
-        await dropboxSignService.cancelSignatureRequest(directorProfile.signatureRequestId);
+        await pandadocService.cancelSignatureRequest(directorProfile.signatureRequestId);
         console.log(`Successfully cancelled signature request ${directorProfile.signatureRequestId}`);
       } catch (error) {
         console.log(`Error cancelling signature request: ${error}`);

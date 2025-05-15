@@ -5,6 +5,7 @@ import { SystemSettingsData } from '@shared/schema';
 import { db } from '../db';
 import { systemSettings } from '../../shared/schema';
 import { eq } from 'drizzle-orm';
+import { storage } from '../storage';
 
 // Base URL for PandaDoc API
 const API_BASE_URL = 'https://api.pandadoc.com/public/v1';
@@ -334,6 +335,96 @@ export async function createSignatureRequestFromTemplate(options: TemplateSignat
       console.error('PandaDoc API Error Message:', error.message);
     }
     
+    throw error;
+  }
+}
+
+/**
+ * Create a client agreement signature request
+ */
+export async function createClientAgreementSignature(
+  clientId: number,
+  clientName: string,
+  clientEmail: string,
+  version: string = '1.0'
+) {
+  try {
+    console.log(`Creating client agreement signature for client ${clientId} (${clientName}, ${clientEmail})`);
+    
+    // Get client agreement template ID from settings
+    let templateId = '';
+    try {
+      const settings = await storage.getSystemSettings();
+      if (settings && typeof settings.clientAgreementTemplateId === 'string') {
+        templateId = settings.clientAgreementTemplateId;
+      }
+    } catch (error) {
+      console.log('Could not retrieve client agreement template ID from settings');
+    }
+    
+    // Fall back to director agreement template if no client template
+    if (!templateId) {
+      try {
+        const settings = await storage.getSystemSettings();
+        if (settings && typeof settings.directorAgreementTemplateId === 'string') {
+          templateId = settings.directorAgreementTemplateId;
+          console.log('Using director agreement template as fallback:', templateId);
+        }
+      } catch (error) {
+        console.log('Could not retrieve fallback template ID');
+      }
+    }
+    
+    if (!templateId) {
+      throw new Error('No template ID found for client agreement');
+    }
+    
+    // Define the signature request options
+    const options: TemplateSignatureOptions = {
+      templateId: templateId,
+      name: `Distinkt.co Client Agreement v${version} - ${clientName}`,
+      subject: `Distinkt.co Client Agreement v${version}`,
+      message: 'Please sign this agreement to formalize your relationship with Distinkt.co.',
+      signers: [
+        {
+          role: 'Client',
+          email: clientEmail,
+          first_name: clientName.split(' ')[0] || 'Client',
+          last_name: clientName.split(' ').slice(1).join(' ') || `${clientId}`
+        },
+        {
+          role: 'Company',
+          email: process.env.NODE_ENV !== 'production' ? 'admin@example.com' : (process.env.ADMIN_EMAIL || 'admin@distinkt.co'),
+          first_name: 'Distinkt.co',
+          last_name: 'Admin'
+        }
+      ],
+      metadata: {
+        documentType: 'client_agreement',
+        clientId: clientId.toString(),
+        agreementVersion: version
+      },
+      tags: ['client_agreement'],
+      custom_fields: [
+        { name: 'agreement_version', value: version },
+        { name: 'effective_date', value: new Date().toLocaleDateString() }
+      ]
+    };
+    
+    // Create the document from template
+    const documentInfo = await createSignatureRequestFromTemplate(options);
+    
+    // Create a document session for immediate signing
+    const sessionInfo = await createDocumentSession(documentInfo.id, clientEmail);
+    
+    // Return the document and session info
+    return {
+      id: documentInfo.id,
+      status: documentInfo.status || 'created',
+      signingUrl: sessionInfo.id || ''
+    };
+  } catch (error) {
+    console.error('Error creating client agreement signature:', error);
     throw error;
   }
 }
