@@ -74,6 +74,9 @@ export async function createDirectorAgreementSignature(req: Request, res: Respon
     
     console.log("Found director user:", directorUser.email);
 
+    // Store the actual director profile ID for later use
+    const directorId = directorProfile.id;
+    
     // Check if agreement is already accepted, but allow for version updates
     console.log("Create signature request payload:", {
       directorId,
@@ -100,7 +103,7 @@ export async function createDirectorAgreementSignature(req: Request, res: Respon
       const forVersionUpdate = req.query.forVersionUpdate === 'true';
       const forceNew = req.query.forceNew === 'true';
       
-      console.log(`Director ${directorId} agreement status check:`, {
+      console.log(`Director ${directorProfile.id} agreement status check:`, {
         agreementAccepted: directorProfile.agreementAccepted,
         agreementVersion: directorProfile.agreementVersion,
         requestParams: {

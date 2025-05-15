@@ -36,7 +36,7 @@ export async function register(req: Request, res: Response) {
           status: "active",
           password: hashSync(userData.password, 10), // Update password
           name: userData.name, // Update name if it changed
-          role: userData.role, // Update role if it changed
+          role: userData.role as "director" | "client" | "admin" | "team_member" | undefined, // Update role if it changed
         });
         
         // Set user session
