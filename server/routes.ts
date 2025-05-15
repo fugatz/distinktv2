@@ -22,6 +22,7 @@ import * as companiesController from "./controllers/companies";
 import * as directorAvailabilityController from "./controllers/director-availability";
 import * as signaturesController from "./controllers/signatures";
 import * as systemSettingsController from "./controllers/system-settings";
+import * as pandadocController from "./controllers/pandadoc";
 import { agreementsController, upload as agreementUpload } from "./controllers/agreements";
 import { handleFileUpload, getFile } from "./controllers/upload";
 import { photoUpload, portfolioImageUpload } from "./services/uploads";
