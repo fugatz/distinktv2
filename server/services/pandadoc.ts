@@ -354,7 +354,7 @@ export async function createClientAgreementSignature(
     // Get client agreement template ID from settings
     const clientTemplateRows = await db.select()
       .from(systemSettings)
-      .where(in_(systemSettings.key, ['pandadoc.clientAgreementTemplateId', 'clientAgreementTemplateId']));
+      .where(sql`${systemSettings.key} IN ('pandadoc.clientAgreementTemplateId', 'clientAgreementTemplateId')`);
     
     // Try to find the PandaDoc specific template first, then fall back to the generic one
     const clientTemplateRow = clientTemplateRows.find(s => s.key === 'pandadoc.clientAgreementTemplateId') || 
@@ -363,9 +363,10 @@ export async function createClientAgreementSignature(
     let templateId = '';
     if (clientTemplateRow) {
       try {
-        templateId = JSON.parse(clientTemplateRow.value);
+        const parsed = JSON.parse(String(clientTemplateRow.value));
+        templateId = typeof parsed === 'string' ? parsed : String(parsed);
       } catch (e) {
-        templateId = clientTemplateRow.value;
+        templateId = String(clientTemplateRow.value);
       }
     }
     
@@ -373,13 +374,17 @@ export async function createClientAgreementSignature(
     if (!templateId) {
       const directorTemplateRows = await db.select()
         .from(systemSettings)
-        .where(in_(systemSettings.key, ['pandadoc.directorAgreementTemplateId', 'directorAgreementTemplateId']));
+        .where(sql`${systemSettings.key} IN ('pandadoc.directorAgreementTemplateId', 'directorAgreementTemplateId')`);
+      
+      const directorTemplateRow = directorTemplateRows.find(s => s.key === 'pandadoc.directorAgreementTemplateId') || 
+                                 directorTemplateRows.find(s => s.key === 'directorAgreementTemplateId');
       
       if (directorTemplateRow) {
         try {
-          templateId = JSON.parse(directorTemplateRow.value);
+          const parsed = JSON.parse(String(directorTemplateRow.value));
+          templateId = typeof parsed === 'string' ? parsed : String(parsed);
         } catch (e) {
-          templateId = directorTemplateRow.value;
+          templateId = String(directorTemplateRow.value);
         }
         console.log('Using director agreement template as fallback:', templateId);
       }
@@ -468,7 +473,7 @@ export async function createDirectorAgreementSignature(
     // Get template ID from settings
     const templateSettings = await db.select()
       .from(systemSettings)
-      .where(in_(systemSettings.key, ['pandadoc.directorAgreementTemplateId', 'directorAgreementTemplateId']));
+      .where(sql`${systemSettings.key} IN ('pandadoc.directorAgreementTemplateId', 'directorAgreementTemplateId')`);
     
     // Try to find the PandaDoc specific template first, then fall back to the generic one
     const templateSetting = templateSettings.find(s => s.key === 'pandadoc.directorAgreementTemplateId') || 
@@ -482,10 +487,11 @@ export async function createDirectorAgreementSignature(
     let templateId: string;
     try {
       // Try to parse in case it's stored as JSON
-      templateId = JSON.parse(templateSetting.value);
+      const parsed = JSON.parse(String(templateSetting.value));
+      templateId = typeof parsed === 'string' ? parsed : String(parsed);
     } catch (e) {
       // If parsing fails, use the raw value
-      templateId = templateSetting.value;
+      templateId = String(templateSetting.value);
     }
     
     console.log(`Using template ID from settings: ${templateId}`);
