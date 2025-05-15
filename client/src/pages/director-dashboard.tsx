@@ -13,7 +13,7 @@ import DirectorLayout from "@/components/director/layout";
 import TreatmentSubmissionForm from "@/components/director/treatment-submission-form";
 import { apiRequest } from "@/lib/queryClient";
 import { API_ROUTES } from "@/lib/constants";
-import { DirectorAgreementCard } from "@/components/director/director-agreement-card";
+import PandaDocAgreementCard from "@/components/director/pandadoc-agreement-card";
 
 // Define project status color mapping
 const statusColors: Record<string, string> = {
@@ -170,7 +170,9 @@ export default function DirectorDashboard() {
         </div>
         
         {/* Director Agreement Card */}
-        <DirectorAgreementCard user={user} />
+        {user && user.directorId && (
+          <PandaDocAgreementCard directorId={user.directorId} />
+        )}
 
         {(!questionnaireData?.questionnaire?.completedAt && (!questionnaireData?.questionnaire?.completionPercentage || questionnaireData?.questionnaire?.completionPercentage < 100)) && (
           <Card className="bg-muted/50 border-dashed">
