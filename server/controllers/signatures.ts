@@ -235,89 +235,40 @@ export async function createDirectorAgreementSignature(req: Request, res: Respon
         
         console.log(`Using actual template roles from API: Agency=${agencyRole}, Director=${directorRole}`);
         
-        // Fixed: Use client_id=API client ID and client_reference_id=unique identifier
+        // PandaDoc implementation
         const timestamp = Date.now();
-        console.log(`Using client reference ID: director-${directorId}-${timestamp}`);
+        console.log(`Using reference ID: director-${directorId}-${timestamp}`);
         
-        signatureRequest = await dropboxSignService.createSignatureRequestFromTemplate({
-          templateId: templateId,
-          subject: `Distinkt.co Director Agreement v${agreementVersion}`,
-          message: 'Please sign this agreement to formalize your relationship with Distinkt.co.',
-          signers: {
-            // Match the exact role names from the template
-            [agencyRole]: {
-              email: process.env.NODE_ENV !== 'production' ? 'admin@example.com' : (process.env.ADMIN_EMAIL || 'admin@distinkt.co'),
-              name: 'Distinkt.co Admin'
-            },
-            [directorRole]: {
-              email: directorUser.email,
-              name: directorUser.name || `Director ${directorId}`
-            }
-          },
-          clientReferenceId: `director-${directorId}-${timestamp}`,
-          metadata: {
-            documentType: 'director_agreement',
-            directorId: directorId.toString(),
-            agreementVersion: agreementVersion
-          },
-          testMode: process.env.NODE_ENV !== 'production',
-          agreementVersion: agreementVersion,
-          // Optional custom fields if the template has any
-          customFields: {
-            agreement_version: agreementVersion,
-            effective_date: new Date().toLocaleDateString()
-          }
-        });
+        signatureRequest = await pandadocService.createDirectorAgreementSignature(
+          directorId,
+          directorUser.name || `Director ${directorId}`,
+          directorUser.email,
+          agreementVersion
+        );
       } catch (error) {
         console.error('Template approach failed with actual roles. Trying indexed roles:', error);
         
         // Fallback to numeric indexed roles if the named roles don't work
         try {
-          signatureRequest = await dropboxSignService.createSignatureRequestFromTemplate({
-            templateId: templateId,
-            subject: `Distinkt.co Director Agreement v${agreementVersion}`,
-            message: 'Please sign this agreement to formalize your relationship with Distinkt.co.',
-            signers: {
-              // Try indexed roles as fallbacks (order matters based on template definition)
-              "0": {  // First signer (Agency)
-                email: process.env.NODE_ENV !== 'production' ? 'admin@example.com' : (process.env.ADMIN_EMAIL || 'admin@distinkt.co'),
-                name: 'Distinkt.co Admin'
-              },
-              "1": {  // Second signer (Director)
-                email: directorUser.email,
-                name: directorUser.name || `Director ${directorId}`
-              }
-            },
-            clientReferenceId: `director-${directorId}-${Date.now()}`,
-            metadata: {
-              documentType: 'director_agreement',
-              directorId: directorId.toString(),
-              agreementVersion: agreementVersion
-            },
-            testMode: process.env.NODE_ENV !== 'production',
-            agreementVersion: agreementVersion,
-            customFields: {
-              agreement_version: agreementVersion,
-              effective_date: new Date().toLocaleDateString()
-            }
-          });
-        } catch (fallbackError) {
-          console.error('Fallback template approach also failed. Trying standard file-based approach:', fallbackError);
+          // Try a different approach with PandaDoc
+          console.log('Attempting an alternative PandaDoc approach');
           
-          // Fall back to file-based approach if template approach fails
-          signatureRequest = await dropboxSignService.createDirectorAgreementSignature(
+          signatureRequest = await pandadocService.createDirectorAgreementSignature(
             directorId,
             directorUser.name || `Director ${directorId}`,
             directorUser.email,
             agreementVersion
           );
+        } catch (fallbackError) {
+          console.error('All PandaDoc approaches failed:', fallbackError);
+          throw new Error('Failed to create signature request using PandaDoc: ' + String(fallbackError));
         }
       }
     } else {
-      console.log('Using file-based signature flow');
+      console.log('Using standard PandaDoc approach');
       
-      // Use the traditional file-based approach
-      signatureRequest = await dropboxSignService.createDirectorAgreementSignature(
+      // Use standard PandaDoc approach
+      signatureRequest = await pandadocService.createDirectorAgreementSignature(
         directorId,
         directorUser.name || `Director ${directorId}`,
         directorUser.email,
@@ -397,7 +348,7 @@ export async function getDirectorSignatureStatus(req: Request, res: Response) {
     let status = directorProfile.signatureStatus || 'pending';
     
     try {
-      signatureResponse = await dropboxSignService.getSignatureRequest(directorProfile.signatureRequestId);
+      signatureResponse = await pandadocService.getSignatureStatus(directorProfile.signatureRequestId);
       
       // Check if completed and update director profile if needed
       isComplete = signatureResponse && 
@@ -774,7 +725,7 @@ export async function getClientSignatureStatus(req: Request, res: Response) {
     }
     
     // Get the signature request status
-    const signatureResponse = await dropboxSignService.getSignatureRequest(clientProfile.signatureRequestId);
+    const signatureResponse = await pandadocService.getSignatureStatus(clientProfile.signatureRequestId);
     
     // Check if completed and update client profile if needed
     const isComplete = signatureResponse && (signatureResponse as any).signatureRequest?.isComplete === true;
