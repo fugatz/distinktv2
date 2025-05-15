@@ -143,6 +143,20 @@ export default function PandaDocAgreementCard({ directorId, className }: Directo
     },
     onError: (error) => {
       console.error('Failed to create PandaDoc document:', error);
+      
+      // Display detailed error information
+      if (error instanceof Error) {
+        console.log('Error message:', error.message);
+        console.log('Error name:', error.name);
+        console.log('Error stack:', error.stack);
+        
+        // Try to extract any additional data
+        const anyError = error as any;
+        if (anyError.data) {
+          console.log('Error data:', anyError.data);
+        }
+      }
+      
       toast({
         title: "Error",
         description: "Failed to create agreement document. Please try again.",

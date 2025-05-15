@@ -198,8 +198,19 @@ export async function createDocumentFromTemplate(options: {
       tags: options.tags || []
     };
 
+    console.log('Creating PandaDoc document with data:', JSON.stringify(data, null, 2));
+    
+    // Log the headers we're using
+    console.log('Using PandaDoc API headers:', {
+      'Authorization': 'API-Key XXXX-REDACTED-XXXX',
+      'Content-Type': 'application/json'
+    });
+    
     // Make the API call to create a document from template
     const response = await api.post('/documents', data);
+    
+    console.log('PandaDoc API response status:', response.status);
+    console.log('PandaDoc API response:', JSON.stringify(response.data, null, 2));
 
     // Return document info
     return {
