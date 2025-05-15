@@ -31,6 +31,12 @@ export default function PandaDocAgreementCard({ directorId, className }: Directo
     queryKey: [`/api/directors/${directorId}/agreement-status`],
   });
   
+  // Get system settings for template ID
+  const { data: systemSettings } = useQuery({
+    queryKey: ['/api/admin/system-settings'],
+    retry: 1
+  });
+  
   // Mutation to create a new signature request
   const createSignatureMutation = useMutation({
     mutationFn: async ({ forceNew = false }: { forceNew?: boolean } = {}) => {
@@ -88,7 +94,7 @@ export default function PandaDocAgreementCard({ directorId, className }: Directo
       
       // Next create a document from the template
       const response = await apiRequest('POST', '/api/pandadoc/documents', {
-        templateId: agreementStatus?.latestTemplateId || '',
+        templateId: systemSettings?.['pandadoc.directorAgreementTemplateId'] || 'Jy4oPG6dKqDRsXzRpgJ3uH',
         name: 'Director Agreement',
         recipients: [
           {

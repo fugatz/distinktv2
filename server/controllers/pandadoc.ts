@@ -84,10 +84,15 @@ export async function createDocumentSession(req: Request, res: Response) {
  */
 export async function createDocumentFromTemplate(req: Request, res: Response) {
   try {
+    console.log('PandaDoc createDocumentFromTemplate called, request body:', JSON.stringify(req.body, null, 2));
+    
     // Check if user is authenticated
     if (!req.user) {
+      console.log('No authenticated user found for document creation');
       return res.status(401).json({ message: 'You must be logged in to perform this action' });
     }
+    
+    console.log('User authenticated:', req.user.id, req.user.email);
 
     const { templateId, name, recipients, fields, metadata, tags } = req.body;
     
