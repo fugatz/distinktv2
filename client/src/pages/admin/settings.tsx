@@ -14,6 +14,13 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue
+} from "@/components/ui/select";
 import { useState, useRef } from "react";
 import { Check, Settings, Mail, Shield, Globe, Database, BellRing, FileText, Upload, RefreshCw } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
@@ -574,7 +581,7 @@ export default function AdminSettingsPage() {
                   <div>
                     <h3 className="text-lg font-medium mb-2">Template Integration</h3>
                     <p className="text-sm text-muted-foreground mb-4">
-                      Configure Dropbox Sign template-based agreements instead of file uploads
+                      Configure PandaDoc template-based agreements instead of file uploads
                     </p>
                   </div>
                   
@@ -587,7 +594,7 @@ export default function AdminSettingsPage() {
                     <div className="space-y-0.5">
                       <Label htmlFor="useTemplates">Use Templates</Label>
                       <p className="text-xs text-muted-foreground">
-                        When enabled, agreement signatures will use Dropbox Sign templates instead of file uploads.
+                        When enabled, agreement signatures will use PandaDoc templates instead of file uploads.
                       </p>
                     </div>
                   </div>
@@ -596,14 +603,22 @@ export default function AdminSettingsPage() {
                     <div className="space-y-4 border p-4 rounded-md bg-muted/30">
                       <div className="space-y-2">
                         <Label htmlFor="directorAgreementTemplateId">Director Agreement Template ID</Label>
-                        <Input 
-                          id="directorAgreementTemplateId" 
-                          value={settings.agreements.directorAgreementTemplateId}
-                          onChange={(e) => handleSettingChange('agreements', 'directorAgreementTemplateId', e.target.value)}
-                          placeholder="e.g., 5aabd411236fede323652ddea210fbc2fa94abcd"
-                        />
+                        <Select 
+                          defaultValue={settings.agreements.directorAgreementTemplateId} 
+                          onValueChange={(value) => handleSettingChange('agreements', 'directorAgreementTemplateId', value)}
+                        >
+                          <SelectTrigger id="directorAgreementTemplateId">
+                            <SelectValue placeholder="Select a template" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="MTCVZJbz9jmdHaSYZzW7fZ">director_agreement_1_3_5_14_25</SelectItem>
+                            <SelectItem value="aZ6VE5HZn3vrNF2zreEr7T">Non Disclosure Agreement Template</SelectItem>
+                            <SelectItem value="uTDdBfpHZXsY9V3J4S4bcS">Service Contract Template</SelectItem>
+                            <SelectItem value="Jy4oPG6dKqDRsXzRpgJ3uH">Master Service Agreement Template</SelectItem>
+                          </SelectContent>
+                        </Select>
                         <p className="text-xs text-muted-foreground">
-                          Enter the template ID from your Dropbox Sign account.
+                          Select a template from your PandaDoc account.
                         </p>
                       </div>
                       
@@ -723,14 +738,21 @@ export default function AdminSettingsPage() {
                   <div className="space-y-4 border p-4 rounded-md bg-muted/30">
                     <div className="space-y-2">
                       <Label htmlFor="clientAgreementTemplateId">Client Agreement Template ID</Label>
-                      <Input 
-                        id="clientAgreementTemplateId" 
-                        value={settings.agreements.clientAgreementTemplateId}
-                        onChange={(e) => handleSettingChange('agreements', 'clientAgreementTemplateId', e.target.value)}
-                        placeholder="e.g., 5aabd411236fede323652ddea210fbc2fa94abcd"
-                      />
+                      <Select 
+                        defaultValue={settings.agreements.clientAgreementTemplateId} 
+                        onValueChange={(value) => handleSettingChange('agreements', 'clientAgreementTemplateId', value)}
+                      >
+                        <SelectTrigger id="clientAgreementTemplateId">
+                          <SelectValue placeholder="Select a template" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="aZ6VE5HZn3vrNF2zreEr7T">Non Disclosure Agreement Template</SelectItem>
+                          <SelectItem value="uTDdBfpHZXsY9V3J4S4bcS">Service Contract Template</SelectItem>
+                          <SelectItem value="Jy4oPG6dKqDRsXzRpgJ3uH">Master Service Agreement Template</SelectItem>
+                        </SelectContent>
+                      </Select>
                       <p className="text-xs text-muted-foreground">
-                        Enter the template ID from your Dropbox Sign account for client agreements.
+                        Select a template from your PandaDoc account for client agreements.
                       </p>
                     </div>
                   </div>
