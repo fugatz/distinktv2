@@ -19,20 +19,32 @@ export async function createDirectorAgreementSignature(req: Request, res: Respon
     }
 
     console.log("Authenticated user:", req.user.id, req.user.role);
-    const directorId = parseInt(req.params.id);
+    const idParam = parseInt(req.params.id);
     
-    if (isNaN(directorId)) {
-      console.error("Invalid director ID:", req.params.id);
-      return res.status(400).json({ message: 'Invalid director ID' });
+    if (isNaN(idParam)) {
+      console.error("Invalid ID parameter:", req.params.id);
+      return res.status(400).json({ message: 'Invalid ID parameter' });
     }
     
-    console.log("Looking up director profile for ID:", directorId);
-    // Get the director profile
-    const directorProfile = await storage.getDirectorProfile(directorId);
+    // This could be either a user ID or a director profile ID, so we need to check both
+    console.log("Looking up director profile for ID:", idParam);
     
+    // First try to get by direct profile ID
+    let directorProfile = await storage.getDirectorProfile(idParam);
+    
+    // If not found, check if it's a user ID
     if (!directorProfile) {
-      console.error("Director profile not found for ID:", directorId);
-      return res.status(404).json({ message: 'Director profile not found' });
+      console.log("No director profile found with profile ID, checking if this is a user ID");
+      directorProfile = await storage.getDirectorProfileByUserId(idParam);
+      
+      if (!directorProfile) {
+        console.error("Director profile not found for user ID or profile ID:", idParam);
+        return res.status(404).json({ message: 'Director profile not found' });
+      } else {
+        console.log("Found director profile by user ID:", idParam);
+      }
+    } else {
+      console.log("Found director profile directly by profile ID:", idParam);
     }
     
     console.log("Found director profile:", directorProfile.id);

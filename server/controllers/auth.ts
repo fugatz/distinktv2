@@ -118,7 +118,8 @@ export async function register(req: Request, res: Response) {
       const validationError = fromZodError(error);
       return res.status(400).json({ message: validationError.message });
     }
-    return res.status(500).json({ message: "Failed to register user" });
+    console.error("Registration error:", error);
+    return res.status(500).json({ message: "Failed to register user", error: error instanceof Error ? error.message : String(error) });
   }
 }
 
