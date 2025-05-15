@@ -35,34 +35,43 @@ export default function PandaDocAgreementCard({ directorId, className }: Directo
   const createPandaDocMutation = useMutation({
     mutationFn: async () => {
       console.log('Initiating signature request for director ID:', directorId);
-      const response = await apiRequest('POST', `/api/directors/${directorId}/signature`);
-      
       try {
-        const data = await response.json();
-        console.log('Signature response:', data);
-        return data;
+        const response = await apiRequest('POST', `/api/directors/${directorId}/signature`);
+        return response;
       } catch (error) {
-        console.error('Error parsing response:', error);
-        throw new Error('Failed to parse signature response');
+        console.error('Error creating signature:', error);
+        throw error;
       }
     },
-    onSuccess: (data) => {
-      if (data && data.id) {
-        setDocumentId(data.id);
-        setIsEmbedOpen(true);
+    onSuccess: async (response) => {
+      try {
+        const data = await response.json();
+        console.log('Response data:', data);
         
-        toast({
-          title: "Agreement created",
-          description: "Please complete the signature process.",
-        });
-        
-        // Invalidate queries to refresh data
-        queryClient.invalidateQueries({ queryKey: [`/api/directors/${directorId}/signature-status`] });
-      } else {
-        console.error('Invalid document response:', data);
+        if (data && data.signatureRequestId) {
+          setDocumentId(data.signatureRequestId);
+          setIsEmbedOpen(true);
+          
+          toast({
+            title: "Agreement created",
+            description: "Please complete the signature process.",
+          });
+          
+          // Invalidate queries to refresh data
+          queryClient.invalidateQueries({ queryKey: [`/api/directors/${directorId}/signature-status`] });
+        } else {
+          console.error('Invalid document response:', data);
+          toast({
+            title: "Error",
+            description: "Failed to create document. Missing document ID in response.",
+            variant: "destructive",
+          });
+        }
+      } catch (error) {
+        console.error('Error parsing success response:', error);
         toast({
           title: "Error",
-          description: "Failed to create document. Missing document ID in response.",
+          description: "There was a problem with the signature process. Please try again.",
           variant: "destructive",
         });
       }
