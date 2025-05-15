@@ -207,21 +207,20 @@ export default function PandaDocAgreementCard({ directorId, className }: Directo
       
       {/* Dialog for PandaDoc Embed */}
       <Dialog open={isEmbedOpen} onOpenChange={setIsEmbedOpen}>
-        <DialogContent className="sm:max-w-[900px] h-[800px] max-h-[90vh]">
+        <DialogContent className="sm:max-w-[600px] max-h-[90vh]">
           <DialogHeader>
-            <DialogTitle>Sign your Director Agreement</DialogTitle>
+            <DialogTitle>View and Sign Director Agreement</DialogTitle>
             <DialogDescription>
-              Please review and sign the agreement below.
+              Your Director Agreement document is ready for review and signature.
             </DialogDescription>
           </DialogHeader>
           
           {documentId && (
-            <div className="h-full">
+            <div className="py-4">
               <PandaDocFormEmbed
                 documentId={documentId}
                 onComplete={handleEmbedComplete}
                 onClose={handleEmbedClose}
-                height="600px"
               />
             </div>
           )}
