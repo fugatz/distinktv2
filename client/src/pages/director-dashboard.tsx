@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "@/lib/auth";
 import { useQuery } from "@tanstack/react-query";
-import { Loader2, FileText, Calendar, DollarSign, Clock, Building, CheckCircle, XCircle, Edit, FileSignature } from "lucide-react";
+import { Loader2, FileText, Calendar, DollarSign, Clock, Building, CheckCircle, XCircle, Edit, FileSignature, AlertTriangle } from "lucide-react";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -40,6 +40,25 @@ export default function DirectorDashboard() {
   const [isSubmittingTreatment, setIsSubmittingTreatment] = useState(false);
   const { toast } = useToast();
   const [_, setLocation] = useLocation();
+  
+  // Define director profile interface
+  interface DirectorProfile {
+    id: number;
+    userId: number;
+    bio: string;
+    location: string;
+    experienceLevel: string;
+    availableForWork: boolean;
+    signatureStatus?: string;
+    agreementAccepted?: boolean;
+    agreementVersion?: string;
+  }
+  
+  // Fetch director profile to get the correct profile ID
+  const { data: directorProfile, isLoading: profileLoading } = useQuery<DirectorProfile>({
+    queryKey: ['/api/directors/profile'],
+    enabled: !!user && user.role === 'director',
+  });
   
   // Define project interface
   interface Project {
@@ -151,7 +170,7 @@ export default function DirectorDashboard() {
       : `$${min.toLocaleString()}+`;
   };
   
-  if (authLoading || !user) {
+  if (authLoading || !user || (user.role === 'director' && profileLoading)) {
     return (
       <DirectorLayout>
         <div className="flex justify-center items-center h-[60vh]">
@@ -170,8 +189,26 @@ export default function DirectorDashboard() {
         </div>
         
         {/* Director Agreement Card */}
-        {user && (
-          <PandaDocAgreementCard directorId={user.id} />
+        {user && user.role === 'director' && directorProfile && (
+          // Use directorProfile.id instead of user.id to ensure we're passing the correct director profile ID
+          <PandaDocAgreementCard directorId={directorProfile.id} />
+        )}
+        
+        {/* Show message if profile is not yet available */}
+        {user && user.role === 'director' && !directorProfile && !profileLoading && (
+          <Card className="bg-amber-50 border-amber-200">
+            <CardContent className="pt-6">
+              <div className="flex items-center gap-4">
+                <AlertTriangle className="h-6 w-6 text-amber-500" />
+                <div>
+                  <h3 className="font-medium">Director Profile Not Found</h3>
+                  <p className="text-sm text-muted-foreground">
+                    Your director profile is being created. Please refresh the page in a few moments.
+                  </p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
         )}
 
         {(!questionnaireData?.questionnaire?.completedAt && (!questionnaireData?.questionnaire?.completionPercentage || questionnaireData?.questionnaire?.completionPercentage < 100)) && (
