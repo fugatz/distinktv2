@@ -229,11 +229,11 @@ export async function createDirectorAgreementSignature(req: Request, res: Respon
       console.log(`Using template-based signature flow with template ID: ${templateId}`);
       
       try {
-        // Updated: Using exact roles from API inspection - "Agency" and "Director"
-        const agencyRole = "Agency";  // First role (index 0) from template
-        const directorRole = "Director"; // Second role (index 1) from template
+        // Updated: Using exact roles from API inspection - "Distinkt" and "Client"
+        const companyRole = "Distinkt";  // Company role from template
+        const signerRole = "Client";     // Signer role from template
         
-        console.log(`Using actual template roles from API: Agency=${agencyRole}, Director=${directorRole}`);
+        console.log(`Using actual template roles from API: Company=${companyRole}, Client=${signerRole}`);
         
         // PandaDoc implementation
         const timestamp = Date.now();

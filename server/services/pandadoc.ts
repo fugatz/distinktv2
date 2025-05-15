@@ -423,13 +423,13 @@ export async function createClientAgreementSignature(
       message: 'Please sign this agreement to formalize your relationship with Distinkt.co.',
       signers: [
         {
-          role: 'Client',
+          role: 'Client', // Correct role from template
           email: clientEmail,
           first_name: clientName.split(' ')[0] || 'Client',
           last_name: clientName.split(' ').slice(1).join(' ') || `${clientId}`
         },
         {
-          role: 'Company',
+          role: 'Distinkt', // Correct role from template
           email: 'admin@distinkt.co',
           first_name: 'Distinkt.co',
           last_name: 'Admin'
@@ -535,13 +535,13 @@ export async function createDirectorAgreementSignature(
       message: 'Please sign this agreement to formalize your relationship with Distinkt.co.',
       signers: [
         {
-          role: 'Director',
+          role: 'Client', // Correct role from template
           email: directorEmail,
           first_name: firstName,
           last_name: lastName
         },
         {
-          role: 'Agency',
+          role: 'Distinkt', // Correct role from template
           email: 'admin@distinkt.co',
           first_name: 'Distinkt.co',
           last_name: 'Admin'
