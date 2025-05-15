@@ -490,31 +490,22 @@ export async function createSignatureRequestFromTemplate(options: TemplateSignat
     // Extract the signing URL
     let signingUrl = '';
     
-    // Create a session for the proper signer
-    try {
-      // Find the correct recipient email based on role
-      const recipientEmail = options.signers.find(s => s.role === 'Client')?.email || '';
-      
-      if (recipientEmail) {
-        console.log(`Creating document session for signer with email: ${recipientEmail}`);
-        const sessionInfo = await createDocumentSession(documentId, recipientEmail);
-        
-        // If we got a link property (from share link), use that directly
-        if (sessionInfo.link) {
-          signingUrl = sessionInfo.link;
-          console.log(`Using share link directly: ${signingUrl}`);
-        }
-        // Otherwise build URL from session ID
-        else if (sessionInfo.id) {
-          signingUrl = `https://app.pandadoc.com/s/${sessionInfo.id}`;
-          console.log(`Using session URL: ${signingUrl}`);
-        }
-      } else {
-        console.error('Could not find Client signer email to create session');
-      }
-    } catch (sessionError) {
-      console.error('Error creating session or share link:', sessionError);
-    }
+    // Use direct PandaDoc URLs for public document viewing
+    console.log('Using direct PandaDoc URLs for document viewing/signing');
+    
+    // Generate a public view URL for the document 
+    // This URL will show the document with a watermark in demo mode
+    // In production this is the URL the user can use to view and sign the document
+    signingUrl = `https://app.pandadoc.com/document/${documentId}`;
+    
+    // For testing/demo access
+    const viewUrl = `https://app.pandadoc.com/document/${documentId}/view`;
+    const editUrl = `https://app.pandadoc.com/document/${documentId}/edit`;
+    
+    console.log(`Document created with ID ${documentId} - direct access URLs:`);
+    console.log(`Sign URL: ${signingUrl}`);
+    console.log(`View URL: ${viewUrl}`);
+    console.log(`Edit URL: ${editUrl}`);
     
     return {
       id: documentId,
