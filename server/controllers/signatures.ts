@@ -351,14 +351,15 @@ export async function getDirectorSignatureStatus(req: Request, res: Response) {
       signatureResponse = await pandadocService.getSignatureStatus(directorProfile.signatureRequestId);
       
       // Check if completed and update director profile if needed
-      isComplete = signatureResponse && 
-                  signatureResponse.body && 
-                  signatureResponse.body.signatureRequest && 
-                  signatureResponse.body.signatureRequest.isComplete === true;
+      console.log('PandaDoc signature status response:', JSON.stringify(signatureResponse, null, 2));
       
-      // Extract the signing URL if available
-      if (signatureResponse?.body?.signatureRequest?.signingUrl) {
-        signingUrl = signatureResponse.body.signatureRequest.signingUrl;
+      // PandaDoc status is different from HelloSign
+      isComplete = signatureResponse && 
+                  signatureResponse.status === 'completed';
+      
+      // For PandaDoc, we track the session URL separately via the createDocumentSession API
+      if (directorProfile.signatureUrl) {
+        signingUrl = directorProfile.signatureUrl;
       }
       
       // Update status based on signature response
@@ -372,7 +373,7 @@ export async function getDirectorSignatureStatus(req: Request, res: Response) {
             signatureStatus: 'completed'
           });
         }
-      } else if (signatureResponse?.body?.signatureRequest?.isDeclined) {
+      } else if (signatureResponse?.status === 'rejected') {
         status = 'declined';
       } else {
         status = 'pending';
@@ -486,8 +487,8 @@ export async function createClientAgreementSignature(req: Request, res: Response
       });
     }
     
-    // Create the signature request
-    const signatureRequest = await dropboxSignService.createClientAgreementSignature(
+    // Create the signature request with PandaDoc
+    const signatureRequest = await pandadocService.createClientAgreementSignature(
       clientId,
       clientUser.name || `Client ${clientId}`,
       clientUser.email
@@ -727,8 +728,11 @@ export async function getClientSignatureStatus(req: Request, res: Response) {
     // Get the signature request status
     const signatureResponse = await pandadocService.getSignatureStatus(clientProfile.signatureRequestId);
     
-    // Check if completed and update client profile if needed
-    const isComplete = signatureResponse && (signatureResponse as any).signatureRequest?.isComplete === true;
+    // Check if completed and update client profile if needed 
+    console.log('PandaDoc client signature status response:', JSON.stringify(signatureResponse, null, 2));
+    
+    // PandaDoc status format is different
+    const isComplete = signatureResponse && signatureResponse.status === 'completed';
     if (isComplete && !clientProfile.agreementAccepted) {
       await storage.updateClientProfile(clientId, {
         agreementAccepted: true,
