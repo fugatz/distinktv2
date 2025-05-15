@@ -159,7 +159,7 @@ export async function createDirectorAgreementSignature(req: Request, res: Respon
     
     // Log our intent
     console.log("Creating a new signature request for version update", {
-      directorId,
+      directorId: directorProfile.id,
       existingRequestId: directorProfile.signatureRequestId,
       forceNew,
       forVersionUpdate
@@ -252,11 +252,11 @@ export async function createDirectorAgreementSignature(req: Request, res: Respon
         
         // PandaDoc implementation
         const timestamp = Date.now();
-        console.log(`Using reference ID: director-${directorId}-${timestamp}`);
+        console.log(`Using reference ID: director-${directorProfile.id}-${timestamp}`);
         
         signatureRequest = await pandadocService.createDirectorAgreementSignature(
-          directorId,
-          directorUser.name || `Director ${directorId}`,
+          directorProfile.id,
+          directorUser.name || `Director ${directorProfile.id}`,
           directorUser.email,
           agreementVersion
         );
@@ -269,8 +269,8 @@ export async function createDirectorAgreementSignature(req: Request, res: Respon
           console.log('Attempting an alternative PandaDoc approach');
           
           signatureRequest = await pandadocService.createDirectorAgreementSignature(
-            directorId,
-            directorUser.name || `Director ${directorId}`,
+            directorProfile.id,
+            directorUser.name || `Director ${directorProfile.id}`,
             directorUser.email,
             agreementVersion
           );
@@ -284,15 +284,15 @@ export async function createDirectorAgreementSignature(req: Request, res: Respon
       
       // Use standard PandaDoc approach
       signatureRequest = await pandadocService.createDirectorAgreementSignature(
-        directorId,
-        directorUser.name || `Director ${directorId}`,
+        directorProfile.id,
+        directorUser.name || `Director ${directorProfile.id}`,
         directorUser.email,
         agreementVersion
       );
     }
     
     // Save the signature request ID to the director profile with the current agreement version
-    await storage.updateDirectorProfile(directorId, {
+    await storage.updateDirectorProfile(directorProfile.id, {
       signatureRequestId: signatureRequest.id,
       signatureUrl: signatureRequest.signingUrl,
       signatureStatus: 'in_progress',
