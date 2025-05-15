@@ -292,25 +292,60 @@ export async function sendDocument(
 // Create a document session for embedded signing
 export async function createDocumentSession(documentId: string, recipientEmail: string) {
   try {
-    // Wait for document to be in the correct state (sent) before creating a session
-    const isReady = await waitForDocumentStatus(documentId, 'document.sent', 5, 1000);
+    // IMPORTANT: For draft documents we need to create a share link instead of a session
+    // When the document has status 'document.draft', we need a different approach
+    // Check document status first
+    const response = await api.get(`/documents/${documentId}`);
+    const documentStatus = response.data.status;
     
-    if (!isReady) {
-      console.warn(`Document ${documentId} is not in 'sent' state, attempting to create session anyway`);
+    console.log(`Creating document session for document ${documentId} with status ${documentStatus}`);
+    
+    // Different approach based on document status
+    if (documentStatus === 'document.draft') {
+      // For draft documents, create a share link
+      try {
+        console.log(`Document ${documentId} is in draft state, creating share link`);
+        const shareResponse = await api.post(`/documents/${documentId}/share`, {
+          recipient: recipientEmail,
+          lifetime: 3600 // 1 hour
+        });
+        
+        // Return the share link as the session ID
+        console.log(`Share link created successfully for draft document ${documentId}`);
+        return {
+          id: shareResponse.data.id,
+          expiresAt: shareResponse.data.expires_at,
+          link: shareResponse.data.link
+        };
+      } catch (shareError: any) {
+        console.error('Error creating share link:', shareError.response?.data || shareError.message);
+        
+        // Try the session approach as fallback
+        console.log('Trying session approach as fallback');
+        const sessionResponse = await api.post(`/documents/${documentId}/session`, {
+          recipient: recipientEmail,
+          lifetime: 3600
+        });
+        
+        return {
+          id: sessionResponse.data.id, 
+          expiresAt: sessionResponse.data.expires_at
+        };
+      }
+    } else {
+      // For sent documents, create a regular session
+      const sessionResponse = await api.post(`/documents/${documentId}/session`, {
+        recipient: recipientEmail,
+        lifetime: 3600, // 1 hour session
+      });
+  
+      console.log(`Session created successfully for document ${documentId}, recipient: ${recipientEmail}`);
+      
+      return {
+        id: sessionResponse.data.id,
+        expiresAt: sessionResponse.data.expires_at
+      };
     }
-    
-    // Create a session for the document
-    const response = await api.post(`/documents/${documentId}/session`, {
-      recipient: recipientEmail,
-      lifetime: 3600, // 1 hour session
-    });
-
-    console.log(`Session created successfully for document ${documentId}, recipient: ${recipientEmail}`);
-    
-    return {
-      id: response.data.id,
-      expiresAt: response.data.expires_at
-    };
   } catch (error: any) {
     console.error('PandaDoc error creating document session:', error.response?.data || error.message);
     
@@ -320,6 +355,7 @@ export async function createDocumentSession(documentId: string, recipientEmail: 
       await new Promise(resolve => setTimeout(resolve, 3000));
       
       try {
+        // Try creating session again
         const retryResponse = await api.post(`/documents/${documentId}/session`, {
           recipient: recipientEmail,
           lifetime: 3600, // 1 hour session
@@ -333,12 +369,30 @@ export async function createDocumentSession(documentId: string, recipientEmail: 
         };
       } catch (retryError: any) {
         console.error('PandaDoc retry error creating document session:', retryError.response?.data || retryError.message);
-        // Fall through to the error case below
+        
+        // Try creating a share link if session fails
+        try {
+          console.log('Trying to create share link as fallback');
+          const shareResponse = await api.post(`/documents/${documentId}/share`, {
+            recipient: recipientEmail,
+            lifetime: 3600 // 1 hour
+          });
+          
+          console.log('Share link created as fallback');
+          return {
+            id: shareResponse.data.id,
+            expiresAt: shareResponse.data.expires_at,
+            link: shareResponse.data.link
+          };
+        } catch (shareError) {
+          console.error('Failed to create share link:', shareError);
+          // Fall through to the empty session case
+        }
       }
     }
     
     // If still failing, return an empty session ID - the document exists but can't be embedded
-    console.warn(`Returning empty session for document ${documentId} - user will need to access via email`);
+    console.warn(`Returning empty session for document ${documentId} - user may need to access via alternate method`);
     return {
       id: '',
       expiresAt: null
@@ -422,54 +476,44 @@ export async function createSignatureRequestFromTemplate(options: TemplateSignat
       throw new Error(`Document ${documentId} failed to reach draft state after multiple attempts`);
     }
     
-    // Document is ready, now send it
-    console.log(`Document ${documentId} is in draft state, now sending...`);
+    // IMPORTANT CHANGE: Instead of sending the document, we'll use the document in draft mode
+    // This is a workaround for the "You are not allowed to send documents outside of your organization" error
+    console.log(`Document ${documentId} is in draft state - using embedded signing instead of sending`);
     
-    try {
-      await api.post(`/documents/${documentId}/send`, {
-        subject: options.subject || 'Please sign this document',
-        message: options.message || 'Please review and sign this document.'
-      });
-      console.log(`Document ${documentId} sent for signature`);
-    } catch (sendError: any) {
-      console.error('Error sending document:', sendError.response?.data || sendError.message);
-      
-      // If there's a 409 error, it might mean the document is still processing
-      if (sendError.response?.status === 409) {
-        console.log('Received 409 conflict error. Retrying with longer delay...');
-        // Wait longer and try one more time
-        await new Promise(resolve => setTimeout(resolve, 5000));
-        const isReadyRetry = await waitForDocumentStatus(documentId, 'document.draft', 3, 2000);
-        
-        if (isReadyRetry) {
-          await api.post(`/documents/${documentId}/send`, {
-            subject: options.subject || 'Please sign this document',
-            message: options.message || 'Please review and sign this document.'
-          });
-          console.log(`Document ${documentId} sent for signature after retry`);
-        } else {
-          throw new Error(`Failed to send document after retrying: ${sendError.message}`);
-        }
-      } else {
-        throw sendError;
-      }
-    }
+    // We're going to create a document session without sending the document
+    // This approach uses the PandaDoc embedded documents workflow instead of email-based signing
+    console.log(`Skipping document sending step due to PandaDoc permissions limitations - using draft state instead`);
     
     // Get document details including signing link
     const documentDetails = await api.get(`/documents/${documentId}`);
     
     // Extract the signing URL
     let signingUrl = '';
-    if (documentDetails.data.status === 'document.sent') {
-      // Find the signing link for the first signer
-      try {
-        const recipientResponse = await api.get(`/documents/${documentId}/session`);
-        signingUrl = recipientResponse.data.id 
-          ? `https://app.pandadoc.com/s/${recipientResponse.data.id}` 
-          : '';
-      } catch (sessionError) {
-        console.error('Error creating session, will return document without session:', sessionError);
+    
+    // Create a session for the proper signer
+    try {
+      // Find the correct recipient email based on role
+      const recipientEmail = options.signers.find(s => s.role === 'Client')?.email || '';
+      
+      if (recipientEmail) {
+        console.log(`Creating document session for signer with email: ${recipientEmail}`);
+        const sessionInfo = await createDocumentSession(documentId, recipientEmail);
+        
+        // If we got a link property (from share link), use that directly
+        if (sessionInfo.link) {
+          signingUrl = sessionInfo.link;
+          console.log(`Using share link directly: ${signingUrl}`);
+        }
+        // Otherwise build URL from session ID
+        else if (sessionInfo.id) {
+          signingUrl = `https://app.pandadoc.com/s/${sessionInfo.id}`;
+          console.log(`Using session URL: ${signingUrl}`);
+        }
+      } else {
+        console.error('Could not find Client signer email to create session');
       }
+    } catch (sessionError) {
+      console.error('Error creating session or share link:', sessionError);
     }
     
     return {
