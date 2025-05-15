@@ -4,6 +4,7 @@ import { compareSync, hashSync } from "bcrypt";
 import { insertUserSchema } from "@shared/schema";
 import { z, ZodError } from "zod";
 import { fromZodError } from "zod-validation-error";
+import { initDirectorProfile } from "./questionnaire";
 
 // Custom type for the session with user
 declare module "express-session" {
@@ -41,6 +42,28 @@ export async function register(req: Request, res: Response) {
         // Set user session
         req.session.userId = updatedUser.id;
         
+        // If the user is a director, ensure they have a director profile
+        if (updatedUser.role === "director") {
+          try {
+            // Create a fake request and response to use the initDirectorProfile function
+            const profileReq = { params: { directorId: updatedUser.id.toString() } } as unknown as Request;
+            const profileRes = {
+              status: () => ({ 
+                json: (data: any) => {
+                  console.log(`Director profile created or found for reactivated user ${updatedUser.id}:`, data);
+                } 
+              })
+            } as unknown as Response;
+            
+            // Initialize the director profile
+            await initDirectorProfile(profileReq, profileRes);
+            console.log(`Director profile initialization complete for reactivated user ${updatedUser.id}`);
+          } catch (profileError) {
+            console.error(`Failed to create director profile for reactivated user ${updatedUser.id}:`, profileError);
+            // We don't fail the reactivation if profile creation fails, just log it
+          }
+        }
+        
         // Send back user without password
         const { password, ...userWithoutPassword } = updatedUser;
         return res.status(200).json({
@@ -64,6 +87,28 @@ export async function register(req: Request, res: Response) {
     
     // Set user session
     req.session.userId = user.id;
+    
+    // If the user is a director, create a director profile
+    if (user.role === "director") {
+      try {
+        // Create a fake request and response to use the initDirectorProfile function
+        const profileReq = { params: { directorId: user.id.toString() } } as unknown as Request;
+        const profileRes = {
+          status: () => ({ 
+            json: (data: any) => {
+              console.log(`Director profile created or found for user ${user.id}:`, data);
+            } 
+          })
+        } as unknown as Response;
+        
+        // Initialize the director profile
+        await initDirectorProfile(profileReq, profileRes);
+        console.log(`Director profile initialization complete for user ${user.id}`);
+      } catch (profileError) {
+        console.error(`Failed to create director profile for user ${user.id}:`, profileError);
+        // We don't fail the registration if profile creation fails, just log it
+      }
+    }
     
     // Send back user without password
     const { password, ...userWithoutPassword } = user;
