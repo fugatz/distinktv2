@@ -291,8 +291,19 @@ export async function createSignatureRequestFromTemplate(options: TemplateSignat
     
     console.log('Sending PandaDoc template request payload:', JSON.stringify(payload, null, 2));
     
-    // Create document from template
-    const documentResponse = await api.post('/documents', payload);
+    // Create document from template - with better error handling
+    console.log('Attempting to create document with template_uuid:', payload.template_uuid);
+    let documentResponse;
+    try {
+      documentResponse = await api.post('/documents', payload);
+    } catch (apiError: any) {
+      console.error('Document creation error:', apiError.response?.data);
+      if (apiError.response?.data?.detail) {
+        console.error('Validation error details:', JSON.stringify(apiError.response.data.detail, null, 2));
+      }
+      throw apiError;
+    }
+    
     const documentId = documentResponse.data.id;
     
     console.log(`Document created with ID: ${documentId}`);
@@ -329,6 +340,14 @@ export async function createSignatureRequestFromTemplate(options: TemplateSignat
       console.error('=== PandaDoc API Error Response: ===');
       console.error('Status:', error.response.status);
       console.error('Data:', JSON.stringify(error.response.data, null, 2));
+      
+      // Check if this is a validation error
+      if (error.response.data?.type === 'validation_error') {
+        console.error('Validation error details:', JSON.stringify(error.response.data.detail, null, 2));
+        
+        // Return more specific error message
+        throw new Error(`PandaDoc validation error: ${JSON.stringify(error.response.data.detail)}`);
+      }
     } else if (error.request) {
       console.error('PandaDoc API Error - No Response:', error.request);
     } else {
@@ -461,6 +480,19 @@ export async function createDirectorAgreementSignature(
       email: directorEmail,
       agreementVersion: version
     });
+    
+    // Validate email format
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!directorEmail || !emailPattern.test(directorEmail)) {
+      console.error(`Invalid email format for director ${directorId}: ${directorEmail}`);
+      throw new Error(`Invalid email format for director: ${directorEmail}`);
+    }
+    
+    // Make sure we don't have example.com emails in production
+    if (process.env.NODE_ENV === 'production' && directorEmail.endsWith('example.com')) {
+      console.error(`Cannot use example.com email in production: ${directorEmail}`);
+      throw new Error(`Cannot use example.com email in production: ${directorEmail}`);
+    }
     
     // Timestamp for unique identification
     const timestamp = new Date().toISOString().replace(/[-:.]/g, '');
