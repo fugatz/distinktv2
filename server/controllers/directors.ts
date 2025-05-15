@@ -14,6 +14,8 @@ declare global {
   }
 }
 
+
+
 export async function getDirectors(req: Request, res: Response) {
   try {
     const page = parseInt(req.query.page as string) || 1;
