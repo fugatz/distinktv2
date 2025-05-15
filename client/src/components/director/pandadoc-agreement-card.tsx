@@ -20,14 +20,30 @@ export default function PandaDocAgreementCard({ directorId, className }: Directo
   const [isEmbedOpen, setIsEmbedOpen] = useState(false);
   const [documentId, setDocumentId] = useState<string | null>(null);
   
+  // Define types for our API responses
+  interface SignatureStatusResponse {
+    agreementAccepted: boolean;
+    signatureStatus?: string;
+    agreementAcceptedDate?: string;
+    agreementVersion?: string;
+    signatureRequestId?: string;
+    signingUrl?: string;
+  }
+  
+  interface AgreementStatusResponse {
+    hasNewerVersion: boolean;
+    currentVersion?: string;
+    latestVersion?: string;
+  }
+  
   // Query to get current signature status
-  const { data: signatureStatus, isLoading, refetch } = useQuery({
+  const { data: signatureStatus, isLoading, refetch } = useQuery<SignatureStatusResponse>({
     queryKey: [`/api/directors/${directorId}/signature-status`],
     refetchInterval: isEmbedOpen ? 10000 : false, // Poll if the embed is open
   });
   
   // Query to check if there are version updates needed
-  const { data: agreementStatus } = useQuery({
+  const { data: agreementStatus } = useQuery<AgreementStatusResponse>({
     queryKey: [`/api/directors/${directorId}/agreement-status`],
   });
   
@@ -117,7 +133,7 @@ export default function PandaDocAgreementCard({ directorId, className }: Directo
   }, []);
   
   // Determine if we should show a version update notice
-  const showVersionUpdate = agreementStatus?.hasNewerVersion && signatureStatus?.agreementAccepted;
+  const showVersionUpdate = agreementStatus?.hasNewerVersion === true && signatureStatus?.agreementAccepted === true;
   
   // Render the component
   return (
@@ -139,7 +155,7 @@ export default function PandaDocAgreementCard({ directorId, className }: Directo
         ) : (
           <div className="space-y-4">
             <div className="flex items-center">
-              {signatureStatus?.agreementAccepted ? (
+              {signatureStatus?.agreementAccepted === true ? (
                 <div className="flex items-center text-green-600">
                   <CheckCircle className="h-5 w-5 mr-2" />
                   <span>Agreement signed</span>
@@ -157,9 +173,9 @@ export default function PandaDocAgreementCard({ directorId, className }: Directo
               )}
             </div>
             
-            {signatureStatus?.agreementAccepted && (
+            {signatureStatus?.agreementAccepted === true && (
               <div className="text-sm text-muted-foreground">
-                <p>Signed on: {formatDate(signatureStatus.agreementAcceptedDate)}</p>
+                <p>Signed on: {signatureStatus.agreementAcceptedDate ? formatDate(signatureStatus.agreementAcceptedDate) : 'Unknown date'}</p>
                 <p>Version: {signatureStatus.agreementVersion || '1.0'}</p>
               </div>
             )}
@@ -182,7 +198,7 @@ export default function PandaDocAgreementCard({ directorId, className }: Directo
           className="w-full"
         >
           {createPandaDocMutation.isPending ? 'Creating document...' : (
-            signatureStatus?.agreementAccepted
+            signatureStatus?.agreementAccepted === true
               ? (showVersionUpdate ? 'Sign updated agreement' : 'View agreement')
               : 'Sign agreement'
           )}
