@@ -1,0 +1,412 @@
+import axios from 'axios';
+import * as fs from 'fs';
+import * as path from 'path';
+import { SystemSettingsData } from '@shared/schema';
+import { db } from '../db';
+import { systemSettings } from '../../shared/schema';
+import { eq } from 'drizzle-orm';
+
+// Base URL for PandaDoc API
+const API_BASE_URL = 'https://api.pandadoc.com/public/v1';
+
+// Check if API key is set
+if (!process.env.PANDADOC_API_KEY) {
+  console.error('PANDADOC_API_KEY environment variable is not set');
+}
+
+// Helper function for API calls
+const api = axios.create({
+  baseURL: API_BASE_URL,
+  headers: {
+    'Authorization': `API-Key ${process.env.PANDADOC_API_KEY}`,
+    'Content-Type': 'application/json'
+  }
+});
+
+// Function to validate API credentials and set up templates
+export async function checkApiCredentials() {
+  try {
+    console.log('Checking PandaDoc API credentials...');
+    
+    // Get list of templates to verify API connectivity
+    const response = await api.get('/templates');
+    
+    console.log('PandaDoc API credentials are valid.');
+    console.log(`Found ${response.data?.results?.length || 0} templates.`);
+    
+    if (response.data?.results?.length > 0) {
+      console.log('Available template IDs:');
+      
+      // Find Director Agreement templates
+      const directorTemplates: any[] = [];
+      
+      response.data.results.forEach((template: any) => {
+        let templateInfo = `- ${template.id}: ${template.name || 'Untitled'}`;
+        
+        // Check if this is a Director Agreement template (by name)
+        if (template.name?.includes('Director Agreement')) {
+          templateInfo += ' (Director Agreement)';
+          directorTemplates.push(template);
+        }
+        
+        // Log the template info
+        console.log(templateInfo);
+      });
+      
+      // Update the system settings with the latest template ID
+      if (directorTemplates.length > 0) {
+        try {
+          // Sort the templates by creation date (newest first)
+          directorTemplates.sort((a, b) => {
+            const dateA = new Date(a.date_created || 0).getTime();
+            const dateB = new Date(b.date_created || 0).getTime();
+            return dateB - dateA; // Descending order (newest first)
+          });
+          
+          // Get the newest template
+          const latestDirectorTemplate = directorTemplates[0];
+          
+          if (latestDirectorTemplate) {
+            // Check the current template ID in the database
+            const [currentSetting] = await db.select()
+              .from(systemSettings)
+              .where(eq(systemSettings.key, 'directorAgreementTemplateId'));
+            
+            if (!currentSetting || currentSetting.value !== `"${latestDirectorTemplate.id}"`) {
+              console.log(`Updating system settings with latest Director Agreement template ID: ${latestDirectorTemplate.id}`);
+              
+              const templateId: string = latestDirectorTemplate.id;
+              
+              // Update the template ID in the database
+              if (currentSetting) {
+                await db.update(systemSettings)
+                  .set({ 
+                    value: JSON.stringify(templateId),
+                    updatedAt: new Date()
+                  })
+                  .where(eq(systemSettings.key, 'directorAgreementTemplateId'));
+              } else {
+                await db.insert(systemSettings)
+                  .values({
+                    key: 'directorAgreementTemplateId',
+                    value: JSON.stringify(templateId),
+                    createdAt: new Date(),
+                    updatedAt: new Date()
+                  });
+              }
+              
+              // Also update the agreement settings if necessary
+              const [agreementSettings] = await db.select()
+                .from(systemSettings)
+                .where(eq(systemSettings.key, 'agreementSettings'));
+              
+              if (!agreementSettings) {
+                await db.insert(systemSettings)
+                  .values({
+                    key: 'agreementSettings',
+                    value: JSON.stringify({ 
+                      useTemplates: true,
+                      defaultSignerRole: 'Director',
+                      defaultCounterpartyRole: 'Agency' 
+                    }),
+                    createdAt: new Date(),
+                    updatedAt: new Date()
+                  });
+              } else {
+                let settings = JSON.parse(agreementSettings.value);
+                settings.useTemplates = true;
+                await db.update(systemSettings)
+                  .set({ 
+                    value: JSON.stringify(settings),
+                    updatedAt: new Date()
+                  })
+                  .where(eq(systemSettings.key, 'agreementSettings'));
+              }
+              
+              console.log('System settings updated with latest template ID');
+            } else {
+              console.log('System settings already using the latest template ID');
+            }
+          }
+        } catch (dbError) {
+          console.error('Failed to update system settings with template ID:', dbError);
+        }
+      }
+    }
+    
+    return true;
+  } catch (error: any) {
+    console.error('Failed to verify PandaDoc API credentials:', error.message);
+    
+    if (error.response) {
+      console.error('Status:', error.response.status);
+      console.error('Error details:', error.response.data || 'No error details');
+    }
+    
+    return false;
+  }
+}
+
+// Initialize and check credentials on startup
+checkApiCredentials().catch(err => {
+  console.error('Failed to initialize PandaDoc service:', err);
+});
+
+// Interface for template signature options
+interface TemplateSignatureOptions {
+  templateId: string;
+  name: string;  // Document name
+  subject?: string; // Email subject (if sent via email)
+  message?: string; // Email message (if sent via email)
+  signers: {
+    role: string;
+    email: string;
+    first_name: string;
+    last_name: string;
+  }[];
+  metadata?: Record<string, string>;
+  tags?: string[];
+  custom_fields?: { name: string; value: string }[];
+  parse_form_fields?: boolean;
+}
+
+/**
+ * Create a signature request using a template
+ */
+export async function createSignatureRequestFromTemplate(options: TemplateSignatureOptions) {
+  try {
+    console.log(`Creating PandaDoc signature request from template: ${options.templateId}`);
+    
+    // Prepare the request to PandaDoc API
+    const payload = {
+      name: options.name,
+      template_uuid: options.templateId,
+      recipients: options.signers.map(signer => ({
+        email: signer.email,
+        first_name: signer.first_name,
+        last_name: signer.last_name,
+        role: signer.role,
+        signing_order: 1  // All signers at the same time
+      })),
+      metadata: options.metadata || {},
+      tags: options.tags || [],
+      fields: {}, // Optional field data
+      custom_fields: options.custom_fields || []
+    };
+    
+    console.log('Sending PandaDoc template request payload:', JSON.stringify(payload, null, 2));
+    
+    // Create document from template
+    const documentResponse = await api.post('/documents', payload);
+    const documentId = documentResponse.data.id;
+    
+    console.log(`Document created with ID: ${documentId}`);
+    
+    // Send the document
+    await api.post(`/documents/${documentId}/send`, {
+      subject: options.subject || 'Please sign this document',
+      message: options.message || 'Please review and sign this document.'
+    });
+    
+    console.log(`Document ${documentId} sent for signature`);
+    
+    // Get document details including signing link
+    const documentDetails = await api.get(`/documents/${documentId}`);
+    
+    // Extract the signing URL
+    let signingUrl = '';
+    if (documentDetails.data.status === 'document.sent') {
+      // Find the signing link for the first signer
+      const recipientResponse = await api.get(`/documents/${documentId}/session`);
+      signingUrl = recipientResponse.data.id 
+        ? `https://app.pandadoc.com/s/${recipientResponse.data.id}` 
+        : '';
+    }
+    
+    return {
+      id: documentId,
+      signingUrl,
+      details: documentDetails.data
+    };
+  } catch (error: any) {
+    // Enhanced error logging for API errors
+    if (error.response) {
+      console.error('=== PandaDoc API Error Response: ===');
+      console.error('Status:', error.response.status);
+      console.error('Data:', JSON.stringify(error.response.data, null, 2));
+    } else if (error.request) {
+      console.error('PandaDoc API Error - No Response:', error.request);
+    } else {
+      console.error('PandaDoc API Error Message:', error.message);
+    }
+    
+    throw error;
+  }
+}
+
+/**
+ * Create a director agreement signature request
+ */
+export async function createDirectorAgreementSignature(
+  directorId: number,
+  directorName: string,
+  directorEmail: string,
+  version: string = '1.0'
+) {
+  try {
+    console.log(`Creating PandaDoc signature request for director ${directorId}`, {
+      name: directorName,
+      email: directorEmail,
+      agreementVersion: version
+    });
+    
+    // Timestamp for unique identification
+    const timestamp = new Date().toISOString().replace(/[-:.]/g, '');
+    
+    // Split name into first and last
+    const nameParts = directorName.split(' ');
+    const firstName = nameParts[0] || 'Director';
+    const lastName = nameParts.slice(1).join(' ') || `${directorId}`;
+    
+    // Get template ID from settings
+    const [templateSetting] = await db.select()
+      .from(systemSettings)
+      .where(eq(systemSettings.key, 'directorAgreementTemplateId'));
+    
+    if (!templateSetting) {
+      throw new Error('No template ID found in system settings');
+    }
+    
+    const templateId = JSON.parse(templateSetting.value) as string;
+    
+    const options: TemplateSignatureOptions = {
+      templateId,
+      name: `Director Agreement - ${directorName} v${version}`,
+      subject: 'Please sign your Director Agreement',
+      message: 'Please sign this agreement to formalize your relationship with Distinkt.co.',
+      signers: [
+        {
+          role: 'Director',
+          email: directorEmail,
+          first_name: firstName,
+          last_name: lastName
+        },
+        {
+          role: 'Agency',
+          email: process.env.NODE_ENV !== 'production' ? 'admin@example.com' : (process.env.ADMIN_EMAIL || 'admin@distinkt.co'),
+          first_name: 'Distinkt.co',
+          last_name: 'Admin'
+        }
+      ],
+      metadata: {
+        documentType: 'director_agreement',
+        directorId: directorId.toString(),
+        agreementVersion: version
+      },
+      tags: ['director-agreement', `director-${directorId}`],
+      custom_fields: [
+        { name: 'agreement_version', value: version },
+        { name: 'effective_date', value: new Date().toLocaleDateString() }
+      ]
+    };
+    
+    return await createSignatureRequestFromTemplate(options);
+  } catch (error) {
+    console.error('Error creating director agreement signature request:', error);
+    throw error;
+  }
+}
+
+/**
+ * Get the status of a signature request
+ */
+export async function getSignatureStatus(documentId: string) {
+  try {
+    console.log(`Checking signature status for document: ${documentId}`);
+    
+    const response = await api.get(`/documents/${documentId}`);
+    
+    console.log(`Document status: ${response.data.status}`);
+    
+    let status = 'pending';
+    let completedAt = null;
+    
+    // Map PandaDoc statuses to our application statuses
+    switch (response.data.status) {
+      case 'document.draft':
+        status = 'draft';
+        break;
+      case 'document.sent':
+        status = 'in_progress';
+        break;
+      case 'document.completed':
+        status = 'completed';
+        completedAt = response.data.date_completed ? new Date(response.data.date_completed) : new Date();
+        break;
+      case 'document.declined':
+        status = 'declined';
+        break;
+      case 'document.expired':
+        status = 'expired';
+        break;
+      case 'document.error':
+        status = 'error';
+        break;
+      default:
+        status = 'unknown';
+    }
+    
+    return {
+      id: documentId,
+      status,
+      completedAt,
+      details: response.data
+    };
+  } catch (error) {
+    console.error(`Error getting signature status for document ${documentId}:`, error);
+    throw error;
+  }
+}
+
+/**
+ * Cancel a signature request
+ */
+export async function cancelSignatureRequest(documentId: string) {
+  try {
+    console.log(`Cancelling signature request for document: ${documentId}`);
+    
+    await api.delete(`/documents/${documentId}`);
+    
+    console.log(`Successfully cancelled document: ${documentId}`);
+    
+    return true;
+  } catch (error) {
+    console.error(`Error cancelling document ${documentId}:`, error);
+    throw error;
+  }
+}
+
+/**
+ * Download a completed document
+ */
+export async function downloadDocument(documentId: string, outputPath: string) {
+  try {
+    console.log(`Downloading document: ${documentId}`);
+    
+    const response = await api.get(`/documents/${documentId}/download`, {
+      responseType: 'stream'
+    });
+    
+    const writer = fs.createWriteStream(outputPath);
+    
+    response.data.pipe(writer);
+    
+    return new Promise<string>((resolve, reject) => {
+      writer.on('finish', () => resolve(outputPath));
+      writer.on('error', reject);
+    });
+  } catch (error) {
+    console.error(`Error downloading document ${documentId}:`, error);
+    throw error;
+  }
+}

@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
-import * as dropboxSignService from '../services/dropbox-sign';
+import * as pandadocService from '../services/pandadoc';
+import * as dropboxSignService from '../services/dropbox-sign'; // Keep temporarily for backwards compatibility
 import { storage } from '../storage';
 import { SystemSettingsData } from '@shared/schema';
 import { DirectorProfile } from '@shared/schema';
@@ -154,7 +155,13 @@ export async function createDirectorAgreementSignature(req: Request, res: Respon
     if (directorProfile.signatureRequestId) {
       try {
         // Try to cancel the existing request, but don't block if it fails
-        await dropboxSignService.cancelSignatureRequest(directorProfile.signatureRequestId);
+        // Use PandaDoc service if it appears to be a PandaDoc ID (alphanumeric with dashes)
+        // otherwise fall back to Dropbox Sign
+        if (directorProfile.signatureRequestId.includes('-')) {
+          await pandadocService.cancelSignatureRequest(directorProfile.signatureRequestId);
+        } else {
+          await dropboxSignService.cancelSignatureRequest(directorProfile.signatureRequestId);
+        }
         console.log(`Successfully cancelled previous signature request: ${directorProfile.signatureRequestId}`);
       } catch (error) {
         // Just log the error - we'll create a new request regardless
