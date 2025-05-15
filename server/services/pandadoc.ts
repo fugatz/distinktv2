@@ -24,6 +24,47 @@ const api = axios.create({
   }
 });
 
+// Helper to wait for a document to be in the required state
+async function waitForDocumentStatus(documentId: string, targetStatus: string = 'document.draft', maxAttempts: number = 5, initialDelay: number = 1000): Promise<boolean> {
+  console.log(`Waiting for document ${documentId} to reach status: ${targetStatus}`);
+  let attempts = 0;
+  let currentDelay = initialDelay;
+  
+  while (attempts < maxAttempts) {
+    try {
+      console.log(`Checking document status (attempt ${attempts + 1}/${maxAttempts})...`);
+      const response = await api.get(`/documents/${documentId}`);
+      const status = response.data.status;
+      
+      console.log(`Current status: ${status}`);
+      
+      if (status === targetStatus) {
+        console.log(`Document reached target status: ${targetStatus}`);
+        return true;
+      }
+      
+      // Handle error states
+      if (status === 'document.error') {
+        console.error(`Document processing failed: ${response.data.info_message || 'Unknown error'}`);
+        return false;
+      }
+      
+      // Wait before next attempt with exponential backoff
+      attempts++;
+      await new Promise(resolve => setTimeout(resolve, currentDelay));
+      currentDelay *= 2; // Exponential backoff
+    } catch (error) {
+      console.error(`Error checking document status: ${error}`);
+      attempts++;
+      await new Promise(resolve => setTimeout(resolve, currentDelay));
+      currentDelay *= 2;
+    }
+  }
+  
+  console.warn(`Reached maximum attempts (${maxAttempts}) waiting for document status`);
+  return false;
+}
+
 // Function to validate API credentials and set up templates
 export async function checkApiCredentials() {
   try {
@@ -251,19 +292,57 @@ export async function sendDocument(
 // Create a document session for embedded signing
 export async function createDocumentSession(documentId: string, recipientEmail: string) {
   try {
+    // Wait for document to be in the correct state (sent) before creating a session
+    const isReady = await waitForDocumentStatus(documentId, 'document.sent', 5, 1000);
+    
+    if (!isReady) {
+      console.warn(`Document ${documentId} is not in 'sent' state, attempting to create session anyway`);
+    }
+    
     // Create a session for the document
     const response = await api.post(`/documents/${documentId}/session`, {
       recipient: recipientEmail,
       lifetime: 3600, // 1 hour session
     });
 
+    console.log(`Session created successfully for document ${documentId}, recipient: ${recipientEmail}`);
+    
     return {
       id: response.data.id,
       expiresAt: response.data.expires_at
     };
   } catch (error: any) {
     console.error('PandaDoc error creating document session:', error.response?.data || error.message);
-    throw new Error(`Failed to create document session: ${error.response?.data?.message || error.message}`);
+    
+    // Retry with a delay if this might be a timing issue
+    if (error.response?.status === 409 || error.response?.status === 500) {
+      console.log(`Received ${error.response?.status} error. Retrying session creation after delay...`);
+      await new Promise(resolve => setTimeout(resolve, 3000));
+      
+      try {
+        const retryResponse = await api.post(`/documents/${documentId}/session`, {
+          recipient: recipientEmail,
+          lifetime: 3600, // 1 hour session
+        });
+        
+        console.log(`Session created successfully on retry for document ${documentId}`);
+        
+        return {
+          id: retryResponse.data.id,
+          expiresAt: retryResponse.data.expires_at
+        };
+      } catch (retryError: any) {
+        console.error('PandaDoc retry error creating document session:', retryError.response?.data || retryError.message);
+        // Fall through to the error case below
+      }
+    }
+    
+    // If still failing, return an empty session ID - the document exists but can't be embedded
+    console.warn(`Returning empty session for document ${documentId} - user will need to access via email`);
+    return {
+      id: '',
+      expiresAt: null
+    };
   }
 }
 
@@ -291,30 +370,90 @@ export async function createSignatureRequestFromTemplate(options: TemplateSignat
     
     console.log('Sending PandaDoc template request payload:', JSON.stringify(payload, null, 2));
     
-    // Create document from template - with better error handling
+    // Create document from template - with better error handling and retries
     console.log('Attempting to create document with template_uuid:', payload.template_uuid);
     let documentResponse;
-    try {
-      documentResponse = await api.post('/documents', payload);
-    } catch (apiError: any) {
-      console.error('Document creation error:', apiError.response?.data);
-      if (apiError.response?.data?.detail) {
-        console.error('Validation error details:', JSON.stringify(apiError.response.data.detail, null, 2));
+    let retryCount = 0;
+    const maxRetries = 3;
+    
+    while (retryCount <= maxRetries) {
+      try {
+        documentResponse = await api.post('/documents', payload);
+        console.log(`Document creation successful on attempt ${retryCount + 1}`);
+        break; // Success, exit the retry loop
+      } catch (apiError: any) {
+        console.error(`Document creation error (attempt ${retryCount + 1}/${maxRetries + 1}):`, apiError.response?.data);
+        
+        if (apiError.response?.data?.detail) {
+          console.error('Validation error details:', JSON.stringify(apiError.response.data.detail, null, 2));
+        }
+        
+        retryCount++;
+        
+        // Stop retrying if this is a validation error (retrying won't help)
+        if (apiError.response?.data?.type === 'validation_error') {
+          throw apiError;
+        }
+        
+        // If we've reached the max retries, throw the error
+        if (retryCount > maxRetries) {
+          throw apiError;
+        }
+        
+        // Otherwise, wait and retry
+        const delay = 1000 * retryCount; // Increasing delay
+        console.log(`Retrying document creation in ${delay}ms...`);
+        await new Promise(resolve => setTimeout(resolve, delay));
       }
-      throw apiError;
+    }
+    
+    if (!documentResponse) {
+      throw new Error('Failed to create document after multiple attempts');
     }
     
     const documentId = documentResponse.data.id;
     
     console.log(`Document created with ID: ${documentId}`);
     
-    // Send the document
-    await api.post(`/documents/${documentId}/send`, {
-      subject: options.subject || 'Please sign this document',
-      message: options.message || 'Please review and sign this document.'
-    });
+    // Wait for document to be in draft state before sending
+    const isReady = await waitForDocumentStatus(documentId, 'document.draft', 10, 1000);
     
-    console.log(`Document ${documentId} sent for signature`);
+    if (!isReady) {
+      throw new Error(`Document ${documentId} failed to reach draft state after multiple attempts`);
+    }
+    
+    // Document is ready, now send it
+    console.log(`Document ${documentId} is in draft state, now sending...`);
+    
+    try {
+      await api.post(`/documents/${documentId}/send`, {
+        subject: options.subject || 'Please sign this document',
+        message: options.message || 'Please review and sign this document.'
+      });
+      console.log(`Document ${documentId} sent for signature`);
+    } catch (sendError: any) {
+      console.error('Error sending document:', sendError.response?.data || sendError.message);
+      
+      // If there's a 409 error, it might mean the document is still processing
+      if (sendError.response?.status === 409) {
+        console.log('Received 409 conflict error. Retrying with longer delay...');
+        // Wait longer and try one more time
+        await new Promise(resolve => setTimeout(resolve, 5000));
+        const isReadyRetry = await waitForDocumentStatus(documentId, 'document.draft', 3, 2000);
+        
+        if (isReadyRetry) {
+          await api.post(`/documents/${documentId}/send`, {
+            subject: options.subject || 'Please sign this document',
+            message: options.message || 'Please review and sign this document.'
+          });
+          console.log(`Document ${documentId} sent for signature after retry`);
+        } else {
+          throw new Error(`Failed to send document after retrying: ${sendError.message}`);
+        }
+      } else {
+        throw sendError;
+      }
+    }
     
     // Get document details including signing link
     const documentDetails = await api.get(`/documents/${documentId}`);
@@ -323,10 +462,14 @@ export async function createSignatureRequestFromTemplate(options: TemplateSignat
     let signingUrl = '';
     if (documentDetails.data.status === 'document.sent') {
       // Find the signing link for the first signer
-      const recipientResponse = await api.get(`/documents/${documentId}/session`);
-      signingUrl = recipientResponse.data.id 
-        ? `https://app.pandadoc.com/s/${recipientResponse.data.id}` 
-        : '';
+      try {
+        const recipientResponse = await api.get(`/documents/${documentId}/session`);
+        signingUrl = recipientResponse.data.id 
+          ? `https://app.pandadoc.com/s/${recipientResponse.data.id}` 
+          : '';
+      } catch (sessionError) {
+        console.error('Error creating session, will return document without session:', sessionError);
+      }
     }
     
     return {
