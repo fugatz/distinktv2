@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useEffect } from 'react';
+import React, { useState, useCallback } from 'react';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
@@ -6,7 +6,7 @@ import { CheckCircle, Clock, FileText, AlertTriangle } from 'lucide-react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiRequest } from '@/lib/queryClient';
 import PandaDocFormEmbed from '../pandadoc/form-embed';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { formatDate } from '@/lib/utils';
 
 interface DirectorAgreementCardProps {
@@ -31,115 +31,41 @@ export default function PandaDocAgreementCard({ directorId, className }: Directo
     queryKey: [`/api/directors/${directorId}/agreement-status`],
   });
   
-  // No longer trying to fetch system settings directly in component
-  
-  // Mutation to create a new signature request
-  const createSignatureMutation = useMutation({
-    mutationFn: async ({ forceNew = false }: { forceNew?: boolean } = {}) => {
-      const queryParams = new URLSearchParams();
-      if (forceNew) queryParams.append('forceNew', 'true');
+  // Mutation to create a signature with PandaDoc
+  const createPandaDocMutation = useMutation({
+    mutationFn: async () => {
+      console.log('Initiating signature request for director ID:', directorId);
+      const response = await apiRequest('POST', `/api/directors/${directorId}/signature`);
       
-      const timestamp = Date.now();
-      queryParams.append('timestamp', timestamp.toString());
-      queryParams.append('uniqueId', Math.random().toString(36).substring(2, 15));
-      
-      const url = `/api/directors/${directorId}/signature-request?${queryParams.toString()}`;
-      console.log('Using endpoint:', url);
-      
-      return apiRequest('POST', url);
+      try {
+        const data = await response.json();
+        console.log('Signature response:', data);
+        return data;
+      } catch (error) {
+        console.error('Error parsing response:', error);
+        throw new Error('Failed to parse signature response');
+      }
     },
-    onSuccess: async (response) => {
-      const data = await response.json();
-      
-      if (data.id) {
+    onSuccess: (data) => {
+      if (data && data.id) {
         setDocumentId(data.id);
         setIsEmbedOpen(true);
         
         toast({
-          title: "Signature request created",
+          title: "Agreement created",
           description: "Please complete the signature process.",
         });
         
         // Invalidate queries to refresh data
         queryClient.invalidateQueries({ queryKey: [`/api/directors/${directorId}/signature-status`] });
       } else {
-        console.error('Invalid signature request response:', data);
+        console.error('Invalid document response:', data);
         toast({
           title: "Error",
-          description: "Failed to create signature request. Please try again.",
+          description: "Failed to create document. Missing document ID in response.",
           variant: "destructive",
         });
       }
-    },
-    onError: (error) => {
-      console.error('Failed to create signature request:', error);
-      toast({
-        title: "Error",
-        description: "Failed to create signature request. Please try again.",
-        variant: "destructive",
-      });
-    }
-  });
-  
-  // Mutation to create a document directly via PandaDoc
-  const createPandaDocMutation = useMutation({
-    mutationFn: async () => {
-      // First get user info
-      const userResponse = await apiRequest('GET', '/api/auth/me');
-      const userData = await userResponse.json();
-      
-      // Next create a document from the template - use the Director Agreement template
-      const response = await apiRequest('POST', '/api/pandadoc/documents', {
-        templateId: 'MTCVZJbz9jmdHaSYZzW7fZ', // Director Agreement Template
-        name: 'Director Agreement',
-        recipients: [
-          {
-            email: userData.email,
-            first_name: userData.name.split(' ')[0] || 'Director',
-            last_name: userData.name.split(' ').slice(1).join(' ') || '',
-            role: 'Director'
-          },
-          {
-            email: 'admin@distinkt.co',
-            first_name: 'Distinkt.co',
-            last_name: 'Admin',
-            role: 'Agency'
-          }
-        ],
-        fields: {},
-        metadata: {
-          directorId: directorId.toString(),
-          userEmail: userData.email,
-          userId: userData.id.toString()
-        },
-        tags: ['director-agreement']
-      });
-      
-      const data = await response.json();
-      
-      // Once document is created, send it
-      if (data.id) {
-        await apiRequest('POST', `/api/pandadoc/documents/${data.id}/send`, {
-          subject: 'Please sign your Director Agreement',
-          message: 'Please sign this agreement to formalize your relationship with Distinkt.co.'
-        });
-        
-        return data.id;
-      } else {
-        throw new Error('Failed to create document');
-      }
-    },
-    onSuccess: (documentId) => {
-      setDocumentId(documentId);
-      setIsEmbedOpen(true);
-      
-      toast({
-        title: "Agreement created",
-        description: "Please complete the signature process.",
-      });
-      
-      // Invalidate queries to refresh data
-      queryClient.invalidateQueries({ queryKey: [`/api/directors/${directorId}/signature-status`] });
     },
     onError: (error) => {
       console.error('Failed to create PandaDoc document:', error);
@@ -149,12 +75,6 @@ export default function PandaDocAgreementCard({ directorId, className }: Directo
         console.log('Error message:', error.message);
         console.log('Error name:', error.name);
         console.log('Error stack:', error.stack);
-        
-        // Try to extract any additional data
-        const anyError = error as any;
-        if (anyError.data) {
-          console.log('Error data:', anyError.data);
-        }
       }
       
       toast({
@@ -168,10 +88,7 @@ export default function PandaDocAgreementCard({ directorId, className }: Directo
   // Handler for signature request creation
   const handleCreateSignature = useCallback(() => {
     console.log('Initiating signature request for director ID:', directorId);
-    
-    // Use PandaDoc integration
     createPandaDocMutation.mutate();
-    
   }, [directorId, createPandaDocMutation]);
   
   // Handle embed completion
