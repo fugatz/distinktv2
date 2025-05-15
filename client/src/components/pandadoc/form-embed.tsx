@@ -1,9 +1,9 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
-import { ArrowLeft, ExternalLink, Loader2 } from 'lucide-react';
+import { ArrowLeft, ExternalLink, Loader2, FileCheck } from 'lucide-react';
 
 // Define the props for the PandaDocFormEmbed component
 interface PandaDocFormEmbedProps {
@@ -14,40 +14,7 @@ interface PandaDocFormEmbedProps {
   width?: string | number;
 }
 
-declare global {
-  interface Window {
-    PandaDoc?: {
-      embed: (options: {
-        url: string;
-        container: HTMLElement;
-        events?: {
-          onLoad?: () => void;
-          onDocumentComplete?: () => void;
-          onTokenExpired?: () => void;
-        };
-      }) => {
-        destroy: () => void;
-      };
-    };
-  }
-}
-
-const loadPandaDocScript = (): Promise<void> => {
-  return new Promise((resolve, reject) => {
-    if (window.PandaDoc) {
-      resolve();
-      return;
-    }
-
-    const script = document.createElement('script');
-    script.src = 'https://cdn.pandadoc.com/pdsign/v1/pdsign.js';
-    script.async = true;
-    script.onload = () => resolve();
-    script.onerror = (error) => reject(error);
-    document.body.appendChild(script);
-  });
-};
-
+// We're now using direct URLs instead of the embed approach
 export default function PandaDocFormEmbed({ 
   documentId, 
   onComplete, 
@@ -55,34 +22,34 @@ export default function PandaDocFormEmbed({
   height = '800px',
   width = '100%'
 }: PandaDocFormEmbedProps) {
-  const containerRef = useRef<HTMLDivElement>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [sessionUrl, setSessionUrl] = useState<string | null>(null);
+  const [documentInfo, setDocumentInfo] = useState<{
+    id: string;
+    status: string;
+    signingUrl: string;
+  } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const { toast } = useToast();
   
-  // Clean up function to destroy the embed instance
-  const embedRef = useRef<{ destroy: () => void } | null>(null);
-  
   useEffect(() => {
-    const fetchSessionUrl = async () => {
+    const fetchDocumentInfo = async () => {
       try {
         setIsLoading(true);
         
-        // Make an API call to our backend to get the session URL for this document
-        const response = await fetch(`/api/pandadoc/session/${documentId}`);
+        // Get document status from our backend
+        const response = await fetch(`/api/pandadoc/status/${documentId}`);
         
         if (!response.ok) {
           const errorData = await response.json();
-          throw new Error(errorData.message || 'Failed to get document session URL');
+          throw new Error(errorData.message || 'Failed to get document information');
         }
         
         const data = await response.json();
-        setSessionUrl(data.url);
+        setDocumentInfo(data);
         
       } catch (err) {
-        console.error('Error fetching PandaDoc session URL:', err);
-        setError(err instanceof Error ? err.message : 'Failed to load document');
+        console.error('Error fetching PandaDoc document info:', err);
+        setError(err instanceof Error ? err.message : 'Failed to load document information');
         toast({
           title: 'Error loading document',
           description: err instanceof Error ? err.message : 'Failed to load document',
@@ -93,123 +60,108 @@ export default function PandaDocFormEmbed({
       }
     };
     
-    fetchSessionUrl();
-    
-    // Cleanup function
-    return () => {
-      if (embedRef.current) {
-        embedRef.current.destroy();
-        embedRef.current = null;
-      }
-    };
+    fetchDocumentInfo();
   }, [documentId, toast]);
   
-  useEffect(() => {
-    if (!sessionUrl || !containerRef.current) return;
+  const handleOpenDocument = () => {
+    if (!documentInfo?.signingUrl) return;
     
-    const initEmbed = async () => {
-      try {
-        await loadPandaDocScript();
-        
-        if (!window.PandaDoc) {
-          throw new Error('PandaDoc script failed to load');
-        }
-        
-        if (containerRef.current) {
-          embedRef.current = window.PandaDoc.embed({
-            url: sessionUrl,
-            container: containerRef.current,
-            events: {
-              onLoad: () => {
-                console.log('PandaDoc form loaded');
-                setIsLoading(false);
-              },
-              onDocumentComplete: () => {
-                console.log('Document completed');
-                toast({
-                  title: 'Document signed',
-                  description: 'Thank you for signing the document.',
-                });
-                if (onComplete) onComplete();
-              },
-              onTokenExpired: () => {
-                console.log('Token expired');
-                toast({
-                  title: 'Session expired',
-                  description: 'Your signing session has expired. Please refresh the page to continue.',
-                  variant: 'destructive',
-                });
-              }
-            }
-          });
-        }
-      } catch (err) {
-        console.error('Error initializing PandaDoc embed:', err);
-        setError(err instanceof Error ? err.message : 'Failed to initialize document viewer');
-        toast({
-          title: 'Error loading document viewer',
-          description: err instanceof Error ? err.message : 'Failed to initialize document viewer',
-          variant: 'destructive',
-        });
-        setIsLoading(false);
-      }
-    };
+    // Open document in a new tab
+    window.open(documentInfo.signingUrl, '_blank', 'noopener,noreferrer');
     
-    initEmbed();
-  }, [sessionUrl, onComplete, toast]);
+    // Notify the parent component
+    toast({
+      title: 'Document opened',
+      description: 'The document has been opened in a new tab.',
+    });
+    
+    if (onComplete) {
+      onComplete();
+    }
+  };
+  
+  const getStatusDisplay = (status: string) => {
+    // Convert "document.draft" to just "Draft" for display
+    return status.replace('document.', '').charAt(0).toUpperCase() + 
+           status.replace('document.', '').slice(1);
+  };
   
   if (error) {
     return (
       <Card className="w-full">
         <CardContent className="p-6 flex flex-col items-center justify-center">
           <p className="text-red-500 mb-4">{error}</p>
-          <Button onClick={onClose} variant="outline">
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            Go Back
-          </Button>
+          {onClose && (
+            <Button onClick={onClose} variant="outline">
+              <ArrowLeft className="mr-2 h-4 w-4" />
+              Go Back
+            </Button>
+          )}
         </CardContent>
       </Card>
     );
   }
   
   return (
-    <div className="w-full flex flex-col">
-      <div className="mb-4 flex justify-between">
-        {onClose && (
-          <Button onClick={onClose} variant="outline" size="sm">
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            Back
-          </Button>
-        )}
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => window.open(`https://app.pandadoc.com/document/${documentId}`, '_blank')}
-        >
-          Open in PandaDoc
-          <ExternalLink className="ml-2 h-4 w-4" />
-        </Button>
-      </div>
-      
-      {isLoading && (
-        <div className="flex flex-col items-center justify-center p-12">
-          <Loader2 className="h-8 w-8 animate-spin mb-4" />
-          <Skeleton className="h-[800px] w-full" />
-          <p className="text-muted-foreground mt-4">Loading document...</p>
+    <Card className="w-full">
+      <CardContent className="p-6">
+        <div className="flex justify-between items-center mb-6">
+          <h3 className="text-xl font-medium">PandaDoc Document</h3>
+          {onClose && (
+            <Button onClick={onClose} variant="outline" size="sm">
+              <ArrowLeft className="mr-2 h-4 w-4" />
+              Back
+            </Button>
+          )}
         </div>
-      )}
-      
-      <div
-        ref={containerRef}
-        style={{ 
-          height: height,
-          width: width,
-          display: isLoading ? 'none' : 'block',
-          border: '1px solid #e2e8f0',
-          borderRadius: '0.5rem',
-          overflow: 'hidden'
-        }}
-      />
-    </div>
+        
+        {isLoading ? (
+          <div className="flex flex-col items-center justify-center py-12">
+            <Loader2 className="h-8 w-8 animate-spin mb-4" />
+            <p className="text-muted-foreground">Loading document information...</p>
+          </div>
+        ) : documentInfo ? (
+          <div className="flex flex-col items-center justify-center">
+            <div className="mb-6 w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center">
+              <FileCheck className="h-8 w-8 text-primary" />
+            </div>
+            
+            <h4 className="text-lg font-medium mb-2">Document Ready</h4>
+            <p className="text-muted-foreground mb-6 text-center">
+              Your document has been created and is ready to view or sign.
+            </p>
+            
+            <div className="w-full max-w-md bg-muted/30 rounded-lg p-4 mb-6">
+              <div className="flex justify-between mb-2">
+                <span className="text-sm font-medium">Document ID:</span>
+                <span className="text-sm">{documentInfo.id}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-sm font-medium">Status:</span>
+                <span className="text-sm">{getStatusDisplay(documentInfo.status)}</span>
+              </div>
+            </div>
+            
+            <Button
+              className="w-full max-w-md"
+              onClick={handleOpenDocument}
+              disabled={!documentInfo.signingUrl}
+            >
+              <ExternalLink className="mr-2 h-4 w-4" />
+              Open Document in PandaDoc
+            </Button>
+            
+            <p className="text-xs text-muted-foreground mt-4 text-center max-w-md">
+              Note: The document will open in a new browser tab.
+              In demo mode, documents will display a watermark.
+            </p>
+          </div>
+        ) : (
+          <div className="flex flex-col items-center justify-center py-12">
+            <p className="text-muted-foreground">No document information available.</p>
+          </div>
+        )}
+      </CardContent>
+    </Card>
   );
 }

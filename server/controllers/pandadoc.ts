@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import axios from 'axios';
 import { storage } from '../storage';
+import { getSignatureStatus } from '../services/pandadoc';
 
 const PANDADOC_API_URL = 'https://api.pandadoc.com/public/v1';
 
@@ -218,15 +219,18 @@ export async function getDocumentStatus(req: Request, res: Response) {
           status = 'unknown';
       }
       
-      // Return the document status
+      // Generate the direct signing URL
+      const signingUrl = `https://app.pandadoc.com/document/${response.data.id}`;
+      
+      // Return the document status with signing URL
       return res.status(200).json({
         id: response.data.id,
-        status: status,
-        pandadocStatus: response.data.status,
+        status: response.data.status, // Use the original PandaDoc status for client formatting
         name: response.data.name,
         completedAt: response.data.date_completed,
         createdAt: response.data.date_created,
-        metadata: response.data.metadata
+        metadata: response.data.metadata,
+        signingUrl: signingUrl
       });
     } catch (error: any) {
       console.error('PandaDoc document status error:', error);
