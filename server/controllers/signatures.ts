@@ -110,8 +110,8 @@ export async function createDirectorAgreementSignature(req: Request, res: Respon
           
           // If there's a version mismatch, we should allow a new signature
           if (directorProfile && 
-              typeof directorProfile.agreementVersion !== 'undefined' && 
-              directorProfile.agreementVersion !== currentAgreementVersion) {
+              typeof directorProfile?.agreementVersion !== 'undefined' && 
+              directorProfile?.agreementVersion !== currentAgreementVersion) {
             console.log(`Version mismatch detected. Profile has ${directorProfile?.agreementVersion || 'no version'}, system is at ${currentAgreementVersion}`);
             needsVersionUpdate = true;
           }
@@ -358,8 +358,11 @@ export async function getDirectorSignatureStatus(req: Request, res: Response) {
                   signatureResponse.status === 'completed';
       
       // For PandaDoc, we track the session URL separately via the createDocumentSession API
-      if (directorProfile.signatureUrl) {
+      if (directorProfile && directorProfile.signatureUrl) {
         signingUrl = directorProfile.signatureUrl;
+      } else if (signatureResponse && signatureResponse.id) {
+        // Generate a direct URL if we don't have one stored
+        signingUrl = `https://app.pandadoc.com/document/${signatureResponse.id}`;
       }
       
       // Update status based on signature response
