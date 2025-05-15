@@ -219,6 +219,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   // Signature completion webhook/callback
   app.post("/api/signatures/:id/complete", signaturesController.handleSignatureCompletion);
+  
+  // PandaDoc routes
+  app.get("/api/pandadoc/session/:id", authController.requireAuth, pandadocController.createDocumentSession);
+  app.post("/api/pandadoc/documents", authController.requireAuth, pandadocController.createDocumentFromTemplate);
+  app.get("/api/pandadoc/documents/:id", authController.requireAuth, pandadocController.getDocumentStatus);
+  app.post("/api/pandadoc/documents/:id/send", authController.requireAuth, pandadocController.sendDocument);
+  
   // Director music preferences routes
   app.get("/api/directors/:id/music-preferences", authController.requireAuth, directorsController.getMusicPreferences);
   app.post("/api/directors/:id/music-preferences", authController.requireAuth, directorsController.saveMusicPreferences);
