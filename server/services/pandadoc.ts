@@ -4,7 +4,7 @@ import * as path from 'path';
 import { SystemSettingsData } from '@shared/schema';
 import { db } from '../db';
 import { systemSettings } from '../../shared/schema';
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { storage } from '../storage';
 
 // Base URL for PandaDoc API
@@ -352,32 +352,44 @@ export async function createClientAgreementSignature(
     console.log(`Creating client agreement signature for client ${clientId} (${clientName}, ${clientEmail})`);
     
     // Get client agreement template ID from settings
+    const clientTemplateRows = await db.select()
+      .from(systemSettings)
+      .where(in_(systemSettings.key, ['pandadoc.clientAgreementTemplateId', 'clientAgreementTemplateId']));
+    
+    // Try to find the PandaDoc specific template first, then fall back to the generic one
+    const clientTemplateRow = clientTemplateRows.find(s => s.key === 'pandadoc.clientAgreementTemplateId') || 
+                             clientTemplateRows.find(s => s.key === 'clientAgreementTemplateId');
+    
     let templateId = '';
-    try {
-      const settings = await storage.getSystemSettings();
-      if (settings && typeof settings.clientAgreementTemplateId === 'string') {
-        templateId = settings.clientAgreementTemplateId;
+    if (clientTemplateRow) {
+      try {
+        templateId = JSON.parse(clientTemplateRow.value);
+      } catch (e) {
+        templateId = clientTemplateRow.value;
       }
-    } catch (error) {
-      console.log('Could not retrieve client agreement template ID from settings');
     }
     
     // Fall back to director agreement template if no client template
     if (!templateId) {
-      try {
-        const settings = await storage.getSystemSettings();
-        if (settings && typeof settings.directorAgreementTemplateId === 'string') {
-          templateId = settings.directorAgreementTemplateId;
-          console.log('Using director agreement template as fallback:', templateId);
+      const directorTemplateRows = await db.select()
+        .from(systemSettings)
+        .where(in_(systemSettings.key, ['pandadoc.directorAgreementTemplateId', 'directorAgreementTemplateId']));
+      
+      if (directorTemplateRow) {
+        try {
+          templateId = JSON.parse(directorTemplateRow.value);
+        } catch (e) {
+          templateId = directorTemplateRow.value;
         }
-      } catch (error) {
-        console.log('Could not retrieve fallback template ID');
+        console.log('Using director agreement template as fallback:', templateId);
       }
     }
     
     if (!templateId) {
       throw new Error('No template ID found for client agreement');
     }
+    
+    console.log(`Using client agreement template ID: ${templateId}`);
     
     // Define the signature request options
     const options: TemplateSignatureOptions = {
@@ -454,15 +466,29 @@ export async function createDirectorAgreementSignature(
     const lastName = nameParts.slice(1).join(' ') || `${directorId}`;
     
     // Get template ID from settings
-    const [templateSetting] = await db.select()
+    const templateSettings = await db.select()
       .from(systemSettings)
-      .where(eq(systemSettings.key, 'directorAgreementTemplateId'));
+      .where(in_(systemSettings.key, ['pandadoc.directorAgreementTemplateId', 'directorAgreementTemplateId']));
+    
+    // Try to find the PandaDoc specific template first, then fall back to the generic one
+    const templateSetting = templateSettings.find(s => s.key === 'pandadoc.directorAgreementTemplateId') || 
+                           templateSettings.find(s => s.key === 'directorAgreementTemplateId');
     
     if (!templateSetting) {
       throw new Error('No template ID found in system settings');
     }
     
-    const templateId = JSON.parse(templateSetting.value) as string;
+    // Handle the value safely without assuming it's JSON
+    let templateId: string;
+    try {
+      // Try to parse in case it's stored as JSON
+      templateId = JSON.parse(templateSetting.value);
+    } catch (e) {
+      // If parsing fails, use the raw value
+      templateId = templateSetting.value;
+    }
+    
+    console.log(`Using template ID from settings: ${templateId}`);
     
     const options: TemplateSignatureOptions = {
       templateId,
