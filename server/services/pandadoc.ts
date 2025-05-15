@@ -114,7 +114,7 @@ export async function checkApiCredentials() {
                     updatedAt: new Date()
                   });
               } else {
-                let settings = JSON.parse(agreementSettings.value);
+                let settings = JSON.parse(String(agreementSettings.value));
                 settings.useTemplates = true;
                 await db.update(systemSettings)
                   .set({ 
@@ -437,7 +437,7 @@ export async function createClientAgreementSignature(
     // Return the document and session info
     return {
       id: documentInfo.id,
-      status: documentInfo.status || 'created',
+      status: documentInfo.details?.status || 'created',
       signingUrl: sessionInfo.id || ''
     };
   } catch (error) {
