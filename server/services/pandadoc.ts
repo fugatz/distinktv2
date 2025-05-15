@@ -173,6 +173,89 @@ interface TemplateSignatureOptions {
 /**
  * Create a signature request using a template
  */
+// Create a document from a template
+export async function createDocumentFromTemplate(options: { 
+  templateId: string;
+  name: string;
+  recipients: Array<{
+    email: string;
+    first_name: string;
+    last_name: string;
+    role: string;
+  }>;
+  fields?: Record<string, any>;
+  metadata?: Record<string, string>;
+  tags?: string[];
+}) {
+  try {
+    // Prepare the request data
+    const data = {
+      name: options.name,
+      template_uuid: options.templateId,
+      recipients: options.recipients,
+      fields: options.fields || {},
+      metadata: options.metadata || {},
+      tags: options.tags || []
+    };
+
+    // Make the API call to create a document from template
+    const response = await api.post('/documents', data);
+
+    // Return document info
+    return {
+      id: response.data.id,
+      status: response.data.status,
+      name: response.data.name,
+    };
+  } catch (error: any) {
+    console.error('PandaDoc error creating document from template:', error.response?.data || error.message);
+    throw new Error(`Failed to create document from template: ${error.response?.data?.message || error.message}`);
+  }
+}
+
+// Send a document for signing
+export async function sendDocument(
+  documentId: string, 
+  subject = 'Please sign this document',
+  message = 'Please review and sign this document.'
+) {
+  try {
+    // Send the document using PandaDoc API
+    const response = await api.post(`/documents/${documentId}/send`, {
+      subject,
+      message
+    });
+
+    return {
+      id: documentId,
+      status: response.data.status
+    };
+  } catch (error: any) {
+    console.error('PandaDoc error sending document:', error.response?.data || error.message);
+    throw new Error(`Failed to send document: ${error.response?.data?.message || error.message}`);
+  }
+}
+
+// Create a document session for embedded signing
+export async function createDocumentSession(documentId: string, recipientEmail: string) {
+  try {
+    // Create a session for the document
+    const response = await api.post(`/documents/${documentId}/session`, {
+      recipient: recipientEmail,
+      lifetime: 3600, // 1 hour session
+    });
+
+    return {
+      id: response.data.id,
+      expiresAt: response.data.expires_at
+    };
+  } catch (error: any) {
+    console.error('PandaDoc error creating document session:', error.response?.data || error.message);
+    throw new Error(`Failed to create document session: ${error.response?.data?.message || error.message}`);
+  }
+}
+
+// Legacy function for compatibility
 export async function createSignatureRequestFromTemplate(options: TemplateSignatureOptions) {
   try {
     console.log(`Creating PandaDoc signature request from template: ${options.templateId}`);

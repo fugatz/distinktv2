@@ -170,8 +170,8 @@ export default function DirectorDashboard() {
         </div>
         
         {/* Director Agreement Card */}
-        {user && user.directorId && (
-          <PandaDocAgreementCard directorId={user.directorId} />
+        {user && (
+          <PandaDocAgreementCard directorId={user.id} />
         )}
 
         {(!questionnaireData?.questionnaire?.completedAt && (!questionnaireData?.questionnaire?.completionPercentage || questionnaireData?.questionnaire?.completionPercentage < 100)) && (
