@@ -92,7 +92,15 @@ export async function createDocumentFromTemplate(req: Request, res: Response) {
       return res.status(401).json({ message: 'You must be logged in to perform this action' });
     }
     
-    console.log('User authenticated:', req.user.id, req.user.email);
+    console.log('User authenticated:', req.user.id);
+    
+    // Get the user's full info including email
+    const user = await storage.getUserById(req.user.id);
+    if (!user) {
+      return res.status(404).json({ message: 'User not found' });
+    }
+    
+    console.log('User details retrieved:', user.id, user.email);
 
     const { templateId, name, recipients, fields, metadata, tags } = req.body;
     
@@ -136,12 +144,19 @@ export async function createDocumentFromTemplate(req: Request, res: Response) {
       
       // Handle specific API error cases
       if (error.response) {
-        console.error('PandaDoc API error response:', error.response.data);
+        console.error('PandaDoc API error response:', JSON.stringify(error.response.data, null, 2));
+        console.error('Status code:', error.response.status);
+        console.error('Status text:', error.response.statusText);
         return res.status(error.response.status).json({
-          message: `PandaDoc API error: ${error.response.data.message || error.response.statusText}`,
+          message: `PandaDoc API error: ${error.response.data?.message || error.response.statusText}`,
           error: error.response.data
         });
       }
+      
+      // Log full error for debugging
+      console.error('Full error object:', error);
+      console.error('Error message:', error.message);
+      console.error('Error stack:', error.stack);
       
       return res.status(500).json({ 
         message: 'Failed to create document from template',
