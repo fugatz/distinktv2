@@ -165,8 +165,11 @@ export default function PandaDocAgreementCard({ directorId, className }: Directo
   const handleCreateSignature = useCallback(() => {
     console.log('Initiating signature request for director ID:', directorId);
     
+    // Determine if we need a version update for this document
+    const needsVersionUpdate = agreementStatus?.hasNewerVersion === true;
+    
     // If there's already a signature request ID, use that instead of creating a new one
-    if (signatureStatus?.signatureRequestId && !showVersionUpdate) {
+    if (signatureStatus?.signatureRequestId && !needsVersionUpdate) {
       console.log('Using existing signature request:', signatureStatus.signatureRequestId);
       setDocumentId(signatureStatus.signatureRequestId);
       setIsEmbeddedSignerOpen(true);
@@ -180,7 +183,7 @@ export default function PandaDocAgreementCard({ directorId, className }: Directo
       // or if a version update is needed
       createPandaDocMutation.mutate();
     }
-  }, [directorId, createPandaDocMutation, signatureStatus, showVersionUpdate, toast]);
+  }, [directorId, createPandaDocMutation, signatureStatus, agreementStatus, toast]);
   
   // Handle embed completion
   const handleEmbedComplete = useCallback(() => {
@@ -198,8 +201,7 @@ export default function PandaDocAgreementCard({ directorId, className }: Directo
     setIsEmbedOpen(false);
   }, []);
   
-  // Determine if we should show a version update notice
-  const showVersionUpdate = agreementStatus?.hasNewerVersion === true && signatureStatus?.agreementAccepted === true;
+  // This variable declaration is now handled inside the handleCreateSignature callback
   
   // Render the component
   return (
@@ -246,7 +248,7 @@ export default function PandaDocAgreementCard({ directorId, className }: Directo
               </div>
             )}
             
-            {showVersionUpdate && (
+            {agreementStatus?.hasNewerVersion === true && signatureStatus?.agreementAccepted === true && (
               <div className="bg-yellow-50 border border-yellow-200 rounded-md p-3 text-sm">
                 <p className="font-medium text-yellow-800">Agreement update available</p>
                 <p className="text-yellow-700 mt-1">
@@ -265,7 +267,7 @@ export default function PandaDocAgreementCard({ directorId, className }: Directo
         >
           {createPandaDocMutation.isPending ? 'Creating document...' : (
             signatureStatus?.agreementAccepted === true
-              ? (showVersionUpdate ? 'Sign updated agreement' : 'View agreement')
+              ? (agreementStatus?.hasNewerVersion === true ? 'Sign updated agreement' : 'View agreement')
               : 'Sign agreement'
           )}
         </Button>
