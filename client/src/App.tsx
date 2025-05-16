@@ -166,7 +166,16 @@ function Router() {
       <ProtectedRoute path={ROUTES.ADMIN_SETTINGS} component={AdminSettingsPage} adminOnly={true} />
       <ProtectedRoute path={ROUTES.ADMIN_DIRECTOR_AGREEMENTS} component={DirectorAgreementsPage} adminOnly={true} />
       <ProtectedRoute path={ROUTES.ADMIN_AGREEMENTS} component={AgreementsPage} adminOnly={true} />
-      <ProtectedRoute path="/admin/pandadoc-tester" component={() => import("@/pages/admin/pandadoc-tester").then(module => <module.default />)} adminOnly={true} />
+      <Route path="/pandadoc-debug">
+        {() => {
+          const PandaDocDebug = React.lazy(() => import("@/pages/pandadoc-debug"));
+          return (
+            <React.Suspense fallback={<div className="p-8">Loading debugging tool...</div>}>
+              <PandaDocDebug />
+            </React.Suspense>
+          );
+        }}
+      </Route>
       <ProtectedRoute path="/admin/projects/review" component={AdminProjectReviewPage} adminOnly={true} />
       <ProtectedRoute path="/admin/projects/pending" component={AdminPendingProjectsPage} adminOnly={true} />
       <ProtectedRoute path="/admin/projects/matching" component={AdminMatchingProjectsPage} adminOnly={true} />
