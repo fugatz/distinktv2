@@ -228,7 +228,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/pandadoc/documents/:id/send", authController.requireAuth, pandadocController.sendDocument);
   
   // PandaDoc embedded session endpoint - new API for embedded signing
-  app.get("/api/pandadoc/documents/:documentId/session", authController.requireAuth, 
+  app.post("/api/pandadoc/documents/:documentId/session", authController.requireAuth, 
     async (req, res) => {
       const { createDocumentSession } = await import('./controllers/pandadoc-session');
       return createDocumentSession(req, res);

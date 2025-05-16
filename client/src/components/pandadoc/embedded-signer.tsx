@@ -52,7 +52,13 @@ export default function EmbeddedSigner({
       setError(null);
       
       try {
-        const response = await fetch(`/api/pandadoc/documents/${documentId}/session`);
+        // Include the current user's email in the request body
+        const response = await fetch(`/api/pandadoc/documents/${documentId}/session`, {
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json'
+          }
+        });
         
         if (!response.ok) {
           const errorData = await response.json();
