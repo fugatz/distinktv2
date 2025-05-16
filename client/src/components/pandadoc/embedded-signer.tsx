@@ -64,16 +64,25 @@ export default function EmbeddedSigner({
           })
         });
         
-        if (!response.ok) {
-          const errorData = await response.json();
-          throw new Error(errorData.message || 'Failed to create a session');
-        }
-        
         const data = await response.json();
+        
+        // Check if we got a session ID - this is the ideal case for embedded signing
         if (data && data.sessionId) {
+          console.log('Successfully created PandaDoc session:', data.sessionId);
           setSessionId(data.sessionId);
+        } 
+        // Check if we got a fallback URL - this happens with demo accounts
+        else if (data && data.fallbackUrl) {
+          console.log('Using fallback URL instead of embedded signing:', data.fallbackUrl);
+          // Open fallback URL in a new tab and close the modal
+          window.open(data.fallbackUrl, '_blank');
+          onClose();
+          toast({
+            title: 'Document Ready',
+            description: 'Your document has opened in a new tab for signing.',
+          });
         } else {
-          throw new Error('No session ID was returned from the server');
+          throw new Error('No session ID or fallback URL was returned from the server');
         }
       } catch (err) {
         const errorMessage = err instanceof Error ? err.message : 'Failed to create session';
