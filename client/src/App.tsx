@@ -1,3 +1,4 @@
+import React from "react";
 import { Switch, Route } from "wouter";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -165,7 +166,7 @@ function Router() {
       <ProtectedRoute path={ROUTES.ADMIN_SETTINGS} component={AdminSettingsPage} adminOnly={true} />
       <ProtectedRoute path={ROUTES.ADMIN_DIRECTOR_AGREEMENTS} component={DirectorAgreementsPage} adminOnly={true} />
       <ProtectedRoute path={ROUTES.ADMIN_AGREEMENTS} component={AgreementsPage} adminOnly={true} />
-      <ProtectedRoute path="/admin/pandadoc-debug" component={() => import("@/pages/pandadoc-debug").then(mod => <mod.default />)} adminOnly={true} />
+      <ProtectedRoute path="/admin/pandadoc-tester" component={() => import("@/pages/admin/pandadoc-tester").then(module => <module.default />)} adminOnly={true} />
       <ProtectedRoute path="/admin/projects/review" component={AdminProjectReviewPage} adminOnly={true} />
       <ProtectedRoute path="/admin/projects/pending" component={AdminPendingProjectsPage} adminOnly={true} />
       <ProtectedRoute path="/admin/projects/matching" component={AdminMatchingProjectsPage} adminOnly={true} />
