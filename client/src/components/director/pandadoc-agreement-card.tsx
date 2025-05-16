@@ -53,19 +53,30 @@ export default function PandaDocAgreementCard({ directorId, className }: Directo
       console.log('Initiating signature request for director ID:', directorId);
       try {
         const response = await apiRequest('POST', `/api/directors/${directorId}/signature`);
-        return response;
+        // Handle the response and parse JSON
+        const data = await response.json().catch(err => {
+          console.log('Response parsing failed:', err);
+          // If we can't parse JSON, check if we have a document ID in headers
+          const documentId = response.headers?.get('X-Document-Id');
+          if (documentId) {
+            return { signatureRequestId: documentId };
+          }
+          return {};
+        });
+        return data;
       } catch (error) {
         console.error('Error creating signature:', error);
         throw error;
       }
     },
-    onSuccess: async (response) => {
+    onSuccess: (data) => {
       try {
-        const data = await response.json();
         console.log('Response data:', data);
         
-        if (data && data.signatureRequestId) {
-          setDocumentId(data.signatureRequestId);
+        // Check for document ID in either PandaDoc or our custom format
+        if (data && (data.signatureRequestId || data.id || data.documentId)) {
+          const docId = data.signatureRequestId || data.id || data.documentId;
+          setDocumentId(docId);
           setIsEmbedOpen(true);
           
           toast({
@@ -77,14 +88,25 @@ export default function PandaDocAgreementCard({ directorId, className }: Directo
           queryClient.invalidateQueries({ queryKey: [`/api/directors/${directorId}/signature-status`] });
         } else {
           console.error('Invalid document response:', data);
-          toast({
-            title: "Error",
-            description: "Failed to create document. Missing document ID in response.",
-            variant: "destructive",
-          });
+          // Still open the dialog if we have a cached documentId
+          if (signatureStatus?.signatureRequestId) {
+            setDocumentId(signatureStatus.signatureRequestId);
+            setIsEmbedOpen(true);
+            
+            toast({
+              title: "Using existing agreement",
+              description: "Opening your existing agreement document.",
+            });
+          } else {
+            toast({
+              title: "Error",
+              description: "Failed to create document. Missing document ID in response.",
+              variant: "destructive",
+            });
+          }
         }
       } catch (error) {
-        console.error('Error parsing success response:', error);
+        console.error('Error handling signature response:', error);
         toast({
           title: "Error",
           description: "There was a problem with the signature process. Please try again.",
