@@ -20,7 +20,7 @@ export async function createDocumentSession(req: Request, res: Response) {
     // PandaDoc API requires these specific parameters
     const payload = {
       expires_in: 3600, // Session expiration in seconds
-      recipient: null, // null allows any recipient to view
+      recipient: req.user?.email || 'admin@distinkt.co' // Must specify recipient email
     };
 
     const response = await axios.post(
