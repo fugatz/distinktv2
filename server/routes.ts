@@ -227,6 +227,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/pandadoc/documents/:id", authController.requireAuth, pandadocController.getDocumentStatus);
   app.post("/api/pandadoc/documents/:id/send", authController.requireAuth, pandadocController.sendDocument);
   
+  // PandaDoc embedded session endpoint - new API for embedded signing
+  app.get("/api/pandadoc/documents/:documentId/session", authController.requireAuth, 
+    async (req, res) => {
+      const { createDocumentSession } = await import('./controllers/pandadoc-session');
+      return createDocumentSession(req, res);
+    });
+  
   // Director music preferences routes
   app.get("/api/directors/:id/music-preferences", authController.requireAuth, directorsController.getMusicPreferences);
   app.post("/api/directors/:id/music-preferences", authController.requireAuth, directorsController.saveMusicPreferences);
