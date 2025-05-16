@@ -6,6 +6,7 @@ import { CheckCircle, Clock, FileText, AlertTriangle } from 'lucide-react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiRequest } from '@/lib/queryClient';
 import PandaDocFormEmbed from '../pandadoc/form-embed';
+import EmbeddedSigner from '../pandadoc/embedded-signer';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { formatDate } from '@/lib/utils';
 
@@ -18,6 +19,7 @@ export default function PandaDocAgreementCard({ directorId, className }: Directo
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [isEmbedOpen, setIsEmbedOpen] = useState(false);
+  const [isEmbeddedSignerOpen, setIsEmbeddedSignerOpen] = useState(false);
   const [documentId, setDocumentId] = useState<string | null>(null);
   
   // Define types for our API responses
@@ -85,7 +87,9 @@ export default function PandaDocAgreementCard({ directorId, className }: Directo
         if (data && (data.signatureRequestId || data.id || data.documentId)) {
           const docId = data.signatureRequestId || data.id || data.documentId;
           setDocumentId(docId);
-          setIsEmbedOpen(true);
+          
+          // Use the embedded signer instead of the iframe embed
+          setIsEmbeddedSignerOpen(true);
           
           toast({
             title: "Agreement created",
@@ -99,7 +103,7 @@ export default function PandaDocAgreementCard({ directorId, className }: Directo
           // Still open the dialog if we have a cached documentId
           if (signatureStatus?.signatureRequestId) {
             setDocumentId(signatureStatus.signatureRequestId);
-            setIsEmbedOpen(true);
+            setIsEmbeddedSignerOpen(true);
             
             toast({
               title: "Using existing agreement",
@@ -235,7 +239,7 @@ export default function PandaDocAgreementCard({ directorId, className }: Directo
         </Button>
       </CardFooter>
       
-      {/* Dialog for PandaDoc Embed */}
+      {/* Legacy Dialog for PandaDoc Embed (keeping as fallback) */}
       <Dialog open={isEmbedOpen} onOpenChange={setIsEmbedOpen}>
         <DialogContent className="sm:max-w-[600px] max-h-[90vh]">
           <DialogHeader>
@@ -262,6 +266,23 @@ export default function PandaDocAgreementCard({ directorId, className }: Directo
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      
+      {/* New PandaDoc Embedded Signer with optimized experience */}
+      {documentId && (
+        <EmbeddedSigner
+          documentId={documentId}
+          isOpen={isEmbeddedSignerOpen}
+          onClose={() => setIsEmbeddedSignerOpen(false)}
+          onComplete={() => {
+            setIsEmbeddedSignerOpen(false);
+            refetch();
+            toast({
+              title: "Agreement signed",
+              description: "Thank you for signing the agreement!",
+            });
+          }}
+        />
+      )}
     </Card>
   );
 }
