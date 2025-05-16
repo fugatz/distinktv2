@@ -52,12 +52,16 @@ export default function EmbeddedSigner({
       setError(null);
       
       try {
-        // Include the current user's email in the request body
+        // Use POST method to match our updated server endpoint
         const response = await fetch(`/api/pandadoc/documents/${documentId}/session`, {
-          method: 'GET',
+          method: 'POST',
           headers: {
             'Content-Type': 'application/json'
-          }
+          },
+          body: JSON.stringify({
+            // The user email will be taken from the authenticated session on the server
+            // We're sending an empty object here as the body is required for a POST request
+          })
         });
         
         if (!response.ok) {

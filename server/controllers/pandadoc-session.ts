@@ -17,10 +17,14 @@ export async function createDocumentSession(req: Request, res: Response) {
 
     console.log(`Creating session for document: ${documentId}`);
 
+    // Get the authenticated user's email
+    const userEmail = req.user && 'email' in req.user ? req.user.email : 'admin@distinkt.co';
+    console.log(`Creating session for document ${documentId} with recipient: ${userEmail}`);
+    
     // PandaDoc API requires these specific parameters
     const payload = {
       expires_in: 3600, // Session expiration in seconds
-      recipient: req.user?.email || 'admin@distinkt.co' // Must specify recipient email
+      recipient: userEmail // Must specify recipient email
     };
 
     const response = await axios.post(
