@@ -52,17 +52,25 @@ export default function PandaDocAgreementCard({ directorId, className }: Directo
     mutationFn: async () => {
       console.log('Initiating signature request for director ID:', directorId);
       try {
-        const response = await apiRequest('POST', `/api/directors/${directorId}/signature`);
-        // Handle the response and parse JSON
+        // Use fetch directly to get the raw response
+        const response = await fetch(`/api/directors/${directorId}/signature`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          }
+        });
+        
+        // Check if response is ok
+        if (!response.ok) {
+          throw new Error(`Server returned ${response.status}: ${response.statusText}`);
+        }
+        
+        // Safely parse the JSON
         const data = await response.json().catch(err => {
           console.log('Response parsing failed:', err);
-          // If we can't parse JSON, check if we have a document ID in headers
-          const documentId = response.headers?.get('X-Document-Id');
-          if (documentId) {
-            return { signatureRequestId: documentId };
-          }
-          return {};
+          return {}; 
         });
+        
         return data;
       } catch (error) {
         console.error('Error creating signature:', error);
