@@ -19,6 +19,19 @@ app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 // Setup authentication
 setupAuth(app);
 
+// Add security headers to ensure HTTPS
+app.use((req, res, next) => {
+  // Set security headers
+  res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('X-XSS-Protection', '1; mode=block');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Content-Security-Policy', "upgrade-insecure-requests");
+  
+  next();
+});
+
 app.use((req, res, next) => {
   // Debug admin conversations access
   if (req.path.includes('/api/admin/conversations')) {
