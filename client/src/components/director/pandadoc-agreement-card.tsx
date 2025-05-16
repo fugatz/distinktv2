@@ -164,8 +164,23 @@ export default function PandaDocAgreementCard({ directorId, className }: Directo
   // Handler for signature request creation
   const handleCreateSignature = useCallback(() => {
     console.log('Initiating signature request for director ID:', directorId);
-    createPandaDocMutation.mutate();
-  }, [directorId, createPandaDocMutation]);
+    
+    // If there's already a signature request ID, use that instead of creating a new one
+    if (signatureStatus?.signatureRequestId && !showVersionUpdate) {
+      console.log('Using existing signature request:', signatureStatus.signatureRequestId);
+      setDocumentId(signatureStatus.signatureRequestId);
+      setIsEmbeddedSignerOpen(true);
+      
+      toast({
+        title: "Opening existing agreement",
+        description: "Your agreement document is ready for viewing or signing.",
+      });
+    } else {
+      // Create a new document only if there isn't an existing one
+      // or if a version update is needed
+      createPandaDocMutation.mutate();
+    }
+  }, [directorId, createPandaDocMutation, signatureStatus, showVersionUpdate, toast]);
   
   // Handle embed completion
   const handleEmbedComplete = useCallback(() => {
