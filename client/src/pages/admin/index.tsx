@@ -92,19 +92,22 @@ export default function AdminDashboard() {
     staleTime: 1000 * 60 * 2, // 2 minutes
   });
   
-  // Mutation to verify a user
+  // Mutation to verify a user - handles user verification status updates
   const verifyUserMutation = useMutation({
     mutationFn: async ({ id }: { id: number }) => {
       try {
-        const response = await apiRequest(
-          "PATCH", 
-          `/api/admin/users/${id}/verify`, 
-          { verified: true }
-        );
+        // Use a simple fetch instead of apiRequest to handle response manually
+        const response = await fetch(`/api/admin/users/${id}/verify`, {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ verified: true }),
+          credentials: 'include',
+        });
         
         if (!response.ok) {
-          const errorData = await response.text();
-          throw new Error(errorData || 'Failed to verify user');
+          throw new Error('Failed to verify user');
         }
         
         return await response.json();
