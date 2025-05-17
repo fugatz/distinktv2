@@ -26,21 +26,21 @@ export const Footer: React.FC = () => {
               <h4 className="text-sm font-medium">Platform</h4>
               <ul className="space-y-2 text-sm">
                 <li>
-                  <Link href="/how-it-works">
+                  <Link href="/how-it-works" onClick={() => window.scrollTo(0, 0)}>
                     <div className="text-muted-foreground hover:text-foreground transition-colors cursor-pointer">
                       How it works
                     </div>
                   </Link>
                 </li>
                 <li>
-                  <Link href="/services">
+                  <Link href="/services" onClick={() => window.scrollTo(0, 0)}>
                     <div className="text-muted-foreground hover:text-foreground transition-colors cursor-pointer">
                       Services
                     </div>
                   </Link>
                 </li>
                 <li>
-                  <Link href="/pricing">
+                  <Link href="/pricing" onClick={() => window.scrollTo(0, 0)}>
                     <div className="text-muted-foreground hover:text-foreground transition-colors cursor-pointer">
                       Pricing
                     </div>
@@ -53,7 +53,7 @@ export const Footer: React.FC = () => {
               <h4 className="text-sm font-medium">Company</h4>
               <ul className="space-y-2 text-sm">
                 <li>
-                  <Link href="/about">
+                  <Link href="/about" onClick={() => window.scrollTo(0, 0)}>
                     <div className="text-muted-foreground hover:text-foreground transition-colors cursor-pointer">
                       About us
                     </div>
@@ -61,7 +61,7 @@ export const Footer: React.FC = () => {
                 </li>
                 
                 <li>
-                  <Link href="/faq">
+                  <Link href="/faq" onClick={() => window.scrollTo(0, 0)}>
                     <div className="text-muted-foreground hover:text-foreground transition-colors cursor-pointer">
                       FAQ
                     </div>
@@ -69,7 +69,7 @@ export const Footer: React.FC = () => {
                 </li>
 
                 <li>
-                  <Link href="/contact">
+                  <Link href="/contact" onClick={() => window.scrollTo(0, 0)}>
                     <div className="text-muted-foreground hover:text-foreground transition-colors cursor-pointer">
                       Contact
                     </div>
@@ -82,14 +82,14 @@ export const Footer: React.FC = () => {
               <h4 className="text-sm font-medium">Legal</h4>
               <ul className="space-y-2 text-sm">
                 <li>
-                  <Link href="/terms">
+                  <Link href="/terms" onClick={() => window.scrollTo(0, 0)}>
                     <div className="text-muted-foreground hover:text-foreground transition-colors cursor-pointer">
                       Terms of Service
                     </div>
                   </Link>
                 </li>
                 <li>
-                  <Link href="/privacy-policy">
+                  <Link href="/privacy-policy" onClick={() => window.scrollTo(0, 0)}>
                     <div className="text-muted-foreground hover:text-foreground transition-colors cursor-pointer">
                       Privacy Policy
                     </div>
