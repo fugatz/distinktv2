@@ -678,3 +678,24 @@ export async function getClientProfiles(req: Request, res: Response) {
     res.status(500).json({ message: "Server error" });
   }
 }
+
+export async function getUnverifiedUsers(req: Request, res: Response) {
+  try {
+    // Get all users and filter by verification status
+    const users = await storage.getAllUsers();
+    
+    // Filter unverified users and organize by role
+    const unverifiedUsers = users.filter(user => user.verified === false && user.status === 'active');
+    const unverifiedDirectors = unverifiedUsers.filter(user => user.role === 'director');
+    const unverifiedClients = unverifiedUsers.filter(user => user.role === 'client');
+    
+    res.json({
+      directors: unverifiedDirectors,
+      clients: unverifiedClients,
+      totalCount: unverifiedUsers.length
+    });
+  } catch (error) {
+    console.error("Error getting unverified users:", error);
+    res.status(500).json({ message: "Failed to get unverified users" });
+  }
+}

@@ -294,6 +294,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Admin routes - protected and admin only
   // User management routes
   app.get("/api/admin/users", authController.requireAuth, authController.requireAdmin, adminController.getAllUsers);
+  app.get("/api/admin/users/unverified", authController.requireAuth, authController.requireAdmin, adminController.getUnverifiedUsers);
   app.get("/api/admin/users/:id", authController.requireAuth, authController.requireAdmin, adminController.getUserById);
   app.post("/api/admin/users", authController.requireAuth, authController.requireAdmin, adminController.createUser);
   app.patch("/api/admin/users/:id", authController.requireAuth, authController.requireAdmin, adminController.updateUser);

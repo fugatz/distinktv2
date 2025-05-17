@@ -1,7 +1,9 @@
 import React from "react";
 import AdminLayout from "@/components/admin/layout";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import {
   BarChart,
   Bar,
@@ -22,7 +24,11 @@ import {
   Tag,
   TrendingUp,
   Loader2,
+  AlertTriangle,
+  UserCheck,
+  Clock,
 } from "lucide-react";
+import { Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 
 // Color palette for charts
@@ -45,6 +51,30 @@ export default function AdminDashboard() {
   // Fetch tags data
   const { data: tagsData } = useQuery({
     queryKey: ["/api/tags"],
+  });
+  
+  // Fetch unverified users
+  const { data: unverifiedData, isLoading: unverifiedLoading } = useQuery<{
+    directors: Array<{
+      id: number;
+      name: string;
+      email: string;
+      role: string;
+      createdAt: string;
+      verified: boolean;
+    }>;
+    clients: Array<{
+      id: number;
+      name: string;
+      email: string;
+      role: string;
+      createdAt: string;
+      verified: boolean;
+    }>;
+    totalCount: number;
+  }>({
+    queryKey: ["/api/admin/users/unverified"],
+    staleTime: 1000 * 60 * 2, // 2 minutes
   });
 
   // Create stat cards data
@@ -231,6 +261,121 @@ export default function AdminDashboard() {
           </Card>
         </div>
 
+        {/* Verification Needed Section */}
+        <div className="mb-6">
+          <h2 className="text-2xl font-bold mb-4 flex items-center">
+            <AlertTriangle className="mr-2 h-6 w-6 text-yellow-500" />
+            Verification Needed
+          </h2>
+          
+          {unverifiedLoading ? (
+            <div className="flex items-center justify-center p-8">
+              <Loader2 className="h-8 w-8 animate-spin text-primary mr-2" />
+              <span>Loading verification data...</span>
+            </div>
+          ) : (
+            <>
+              {unverifiedData && (unverifiedData.directors.length > 0 || unverifiedData.clients.length > 0) ? (
+                <div className="grid gap-4 md:grid-cols-2">
+                  {/* Unverified Directors Card */}
+                  <Card className="col-span-1">
+                    <CardHeader>
+                      <CardTitle className="flex items-center">
+                        <Film className="mr-2 h-5 w-5 text-blue-500" />
+                        New Directors
+                        {unverifiedData.directors.length > 0 && (
+                          <Badge variant="secondary" className="ml-2">{unverifiedData.directors.length}</Badge>
+                        )}
+                      </CardTitle>
+                      <CardDescription>Directors pending verification</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      {unverifiedData.directors.length > 0 ? (
+                        <div className="space-y-4">
+                          {unverifiedData.directors.map(director => (
+                            <div key={director.id} className="flex items-center justify-between border-b pb-3">
+                              <div>
+                                <div className="font-medium">{director.name}</div>
+                                <div className="text-sm text-muted-foreground">{director.email}</div>
+                                <div className="text-xs flex items-center mt-1">
+                                  <Clock className="h-3 w-3 mr-1" />
+                                  Registered {new Date(director.createdAt).toLocaleDateString()}
+                                </div>
+                              </div>
+                              <Link href={`/admin/users/${director.id}`}>
+                                <Button size="sm">
+                                  <UserCheck className="mr-1 h-4 w-4" />
+                                  Verify
+                                </Button>
+                              </Link>
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <div className="py-8 text-center text-muted-foreground">
+                          <p>No directors awaiting verification</p>
+                        </div>
+                      )}
+                    </CardContent>
+                  </Card>
+
+                  {/* Unverified Clients Card */}
+                  <Card className="col-span-1">
+                    <CardHeader>
+                      <CardTitle className="flex items-center">
+                        <Briefcase className="mr-2 h-5 w-5 text-green-500" />
+                        New Clients
+                        {unverifiedData.clients.length > 0 && (
+                          <Badge variant="secondary" className="ml-2">{unverifiedData.clients.length}</Badge>
+                        )}
+                      </CardTitle>
+                      <CardDescription>Clients pending verification</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      {unverifiedData.clients.length > 0 ? (
+                        <div className="space-y-4">
+                          {unverifiedData.clients.map(client => (
+                            <div key={client.id} className="flex items-center justify-between border-b pb-3">
+                              <div>
+                                <div className="font-medium">{client.name}</div>
+                                <div className="text-sm text-muted-foreground">{client.email}</div>
+                                <div className="text-xs flex items-center mt-1">
+                                  <Clock className="h-3 w-3 mr-1" />
+                                  Registered {new Date(client.createdAt).toLocaleDateString()}
+                                </div>
+                              </div>
+                              <Link href={`/admin/users/${client.id}`}>
+                                <Button size="sm">
+                                  <UserCheck className="mr-1 h-4 w-4" />
+                                  Verify
+                                </Button>
+                              </Link>
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <div className="py-8 text-center text-muted-foreground">
+                          <p>No clients awaiting verification</p>
+                        </div>
+                      )}
+                    </CardContent>
+                  </Card>
+                </div>
+              ) : (
+                <Card>
+                  <CardContent className="p-8 text-center">
+                    <div className="mb-4 flex justify-center">
+                      <UserCheck className="h-12 w-12 text-green-500" />
+                    </div>
+                    <h3 className="text-xl font-medium mb-2">All users are verified</h3>
+                    <p className="text-muted-foreground">There are no new users requiring verification at this time.</p>
+                  </CardContent>
+                </Card>
+              )}
+            </>
+          )}
+        </div>
+
         {/* Monthly Growth section - currently disabled */}
         {/* 
         <Card>
@@ -245,20 +390,6 @@ export default function AdminDashboard() {
             </div>
           </CardContent>
         </Card>
-        */}
-
-        {/* Recent Activity section - commented out until API serves recent users and projects */}
-        {/*
-        <div>
-          <h2 className="text-2xl font-bold mb-4">Recent Activity</h2>
-          <Card>
-            <CardContent className="p-0">
-              <div className="p-6 text-center">
-                <p className="text-muted-foreground">No recent activity available</p>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
         */}
       </div>
     </AdminLayout>
