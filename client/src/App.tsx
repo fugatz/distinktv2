@@ -71,7 +71,7 @@ function Router() {
         <PublicLayout
           title="Distinkt.co - Global Director Matchmaking Platform"
           description="Connect with top commercial directors worldwide. Distinkt.co matches clients with the perfect director for their creative projects through our AI-powered platform."
-          keywords={['commercial directors', 'director matchmaking', 'creative projects', 'film directors', 'video production', 'AI matching']}
+          keywords={['commercial directors', 'director matchmaking', 'creative projects', 'film directors', 'video production', 'AI matching', 'commercial production platform', 'director-brand matching service', 'production talent marketplace']}
         >
           <Home />
         </PublicLayout>
