@@ -43,13 +43,24 @@ const COLORS = [
 
 export default function AdminDashboard() {
   // Fetch dashboard statistics
-  const { data: dashboardData, isLoading, error } = useQuery({
+  const { data: dashboardData, isLoading, error } = useQuery<{
+    userCount: string;
+    directorCount: string;
+    clientCount: string;
+    projectCount: string;
+    activeProjectCount: string;
+  }>({
     queryKey: ["/api/admin/stats"],
     staleTime: 1000 * 60 * 5, // 5 minutes
   });
   
   // Fetch tags data
-  const { data: tagsData } = useQuery({
+  const { data: tagsData } = useQuery<Array<{
+    id: number;
+    name: string;
+    type: string;
+    category: string;
+  }>>({
     queryKey: ["/api/tags"],
   });
   
@@ -91,10 +102,10 @@ export default function AdminDashboard() {
 
   // Transform tag type data for chart
   const getTagTypeData = () => {
-    if (!tagsData) return [];
+    if (!tagsData || !Array.isArray(tagsData)) return [];
     
     // Count tags by type
-    const typeCount = tagsData.reduce((acc: Record<string, number>, tag: any) => {
+    const typeCount = tagsData.reduce((acc: Record<string, number>, tag) => {
       const type = tag.type.charAt(0).toUpperCase() + tag.type.slice(1);
       acc[type] = (acc[type] || 0) + 1;
       return acc;
@@ -103,16 +114,16 @@ export default function AdminDashboard() {
     // Convert to chart format
     return Object.entries(typeCount).map(([name, value]) => ({
       name,
-      value: value as number
+      value
     }));
   };
 
   // Transform tag category data for chart
   const getTagCategoryData = () => {
-    if (!tagsData) return [];
+    if (!tagsData || !Array.isArray(tagsData)) return [];
     
     // Count tags by category
-    const categoryCount = tagsData.reduce((acc: Record<string, number>, tag: any) => {
+    const categoryCount = tagsData.reduce((acc: Record<string, number>, tag) => {
       const category = tag.category.charAt(0).toUpperCase() + tag.category.slice(1);
       acc[category] = (acc[category] || 0) + 1;
       return acc;
@@ -121,7 +132,7 @@ export default function AdminDashboard() {
     // Convert to chart format
     return Object.entries(categoryCount).map(([name, value]) => ({
       name,
-      value: value as number
+      value
     }));
   };
 
@@ -275,7 +286,7 @@ export default function AdminDashboard() {
             </div>
           ) : (
             <>
-              {unverifiedData && (unverifiedData.directors.length > 0 || unverifiedData.clients.length > 0) ? (
+              {unverifiedData && unverifiedData.directors && unverifiedData.clients && (unverifiedData.directors.length > 0 || unverifiedData.clients.length > 0) ? (
                 <div className="grid gap-4 md:grid-cols-2">
                   {/* Unverified Directors Card */}
                   <Card className="col-span-1">
@@ -283,16 +294,16 @@ export default function AdminDashboard() {
                       <CardTitle className="flex items-center">
                         <Film className="mr-2 h-5 w-5 text-blue-500" />
                         New Directors
-                        {unverifiedData.directors.length > 0 && (
+                        {unverifiedData?.directors?.length > 0 && (
                           <Badge variant="secondary" className="ml-2">{unverifiedData.directors.length}</Badge>
                         )}
                       </CardTitle>
                       <CardDescription>Directors pending verification</CardDescription>
                     </CardHeader>
                     <CardContent>
-                      {unverifiedData.directors.length > 0 ? (
+                      {unverifiedData?.directors?.length > 0 ? (
                         <div className="space-y-4">
-                          {unverifiedData.directors.map(director => (
+                          {unverifiedData.directors.map((director) => (
                             <div key={director.id} className="flex items-center justify-between border-b pb-3">
                               <div>
                                 <div className="font-medium">{director.name}</div>
@@ -325,16 +336,16 @@ export default function AdminDashboard() {
                       <CardTitle className="flex items-center">
                         <Briefcase className="mr-2 h-5 w-5 text-green-500" />
                         New Clients
-                        {unverifiedData.clients.length > 0 && (
+                        {unverifiedData?.clients?.length > 0 && (
                           <Badge variant="secondary" className="ml-2">{unverifiedData.clients.length}</Badge>
                         )}
                       </CardTitle>
                       <CardDescription>Clients pending verification</CardDescription>
                     </CardHeader>
                     <CardContent>
-                      {unverifiedData.clients.length > 0 ? (
+                      {unverifiedData?.clients?.length > 0 ? (
                         <div className="space-y-4">
-                          {unverifiedData.clients.map(client => (
+                          {unverifiedData.clients.map((client) => (
                             <div key={client.id} className="flex items-center justify-between border-b pb-3">
                               <div>
                                 <div className="font-medium">{client.name}</div>
