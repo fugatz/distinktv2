@@ -14,10 +14,12 @@ const AccountTypeSelector: React.FC<AccountTypeSelectorProps> = ({
 
   const navigateToDirectorRegister = () => {
     navigate(ROUTES.REGISTER_DIRECTOR);
+    window.scrollTo(0, 0);
   };
 
   const navigateToClientRegister = () => {
     navigate(ROUTES.REGISTER_CLIENT);
+    window.scrollTo(0, 0);
   };
 
   return (
