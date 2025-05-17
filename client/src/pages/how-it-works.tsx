@@ -749,7 +749,10 @@ export default function HowItWorks() {
             </p>
             <div className="mt-10 flex flex-col sm:flex-row justify-center gap-4 sm:gap-6">
               <Button 
-                onClick={() => navigate(ROUTES.REGISTER)} 
+                onClick={() => {
+                  navigate(ROUTES.REGISTER);
+                  window.scrollTo(0, 0);
+                }} 
                 size="lg" 
                 className="bg-[#6A8D8D] hover:bg-[#5A7D7D] text-white px-10 py-4 text-lg font-semibold rounded-md shadow-md transition-all"
               >
