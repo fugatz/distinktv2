@@ -27,6 +27,8 @@ import {
   AlertTriangle,
   UserCheck,
   Clock,
+  ExternalLink,
+  Eye,
 } from "lucide-react";
 import { Link } from "wouter";
 import { useQuery, useMutation } from "@tanstack/react-query";
@@ -362,18 +364,26 @@ export default function AdminDashboard() {
                                   Registered {new Date(director.createdAt).toLocaleDateString()}
                                 </div>
                               </div>
-                              <Button 
-                                size="sm" 
-                                onClick={() => verifyUserMutation.mutate({ id: director.id })}
-                                disabled={verifyUserMutation.isPending}
-                              >
-                                {verifyUserMutation.isPending ? (
-                                  <Loader2 className="mr-1 h-4 w-4 animate-spin" />
-                                ) : (
-                                  <UserCheck className="mr-1 h-4 w-4" />
-                                )}
-                                Verify
-                              </Button>
+                              <div className="flex gap-2">
+                                <Link href={`/directors/${director.id}`} target="_blank">
+                                  <Button size="sm" variant="outline">
+                                    <Eye className="mr-1 h-4 w-4" />
+                                    Portfolio
+                                  </Button>
+                                </Link>
+                                <Button 
+                                  size="sm" 
+                                  onClick={() => verifyUserMutation.mutate({ id: director.id })}
+                                  disabled={verifyUserMutation.isPending}
+                                >
+                                  {verifyUserMutation.isPending ? (
+                                    <Loader2 className="mr-1 h-4 w-4 animate-spin" />
+                                  ) : (
+                                    <UserCheck className="mr-1 h-4 w-4" />
+                                  )}
+                                  Verify
+                                </Button>
+                              </div>
                             </div>
                           ))}
                         </div>
