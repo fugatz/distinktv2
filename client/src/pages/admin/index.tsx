@@ -29,7 +29,9 @@ import {
   Clock,
 } from "lucide-react";
 import { Link } from "wouter";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { queryClient, apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 
 // Color palette for charts
 const COLORS = [
@@ -42,6 +44,8 @@ const COLORS = [
 ];
 
 export default function AdminDashboard() {
+  const { toast } = useToast();
+
   // Fetch dashboard statistics
   const { data: dashboardData, isLoading, error } = useQuery<{
     userCount: string;
@@ -86,6 +90,37 @@ export default function AdminDashboard() {
   }>({
     queryKey: ["/api/admin/users/unverified"],
     staleTime: 1000 * 60 * 2, // 2 minutes
+  });
+  
+  // Mutation to verify a user
+  const verifyUserMutation = useMutation({
+    mutationFn: async ({ id }: { id: number }) => {
+      const response = await apiRequest(
+        "PATCH", 
+        `/api/admin/users/${id}/verify`, 
+        { verified: true }
+      );
+      return await response.json();
+    },
+    onSuccess: () => {
+      // Invalidate queries that depend on user verification status
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/users/unverified"] });
+      
+      // Show success toast
+      toast({
+        title: "User Verified",
+        description: "User has been successfully verified",
+        variant: "default",
+      });
+    },
+    onError: (error: Error) => {
+      // Show error toast
+      toast({
+        title: "Verification Failed",
+        description: error.message || "Failed to verify user",
+        variant: "destructive",
+      });
+    }
   });
 
   // Create stat cards data
@@ -313,12 +348,18 @@ export default function AdminDashboard() {
                                   Registered {new Date(director.createdAt).toLocaleDateString()}
                                 </div>
                               </div>
-                              <Link href={`/admin/users/${director.id}`}>
-                                <Button size="sm">
+                              <Button 
+                                size="sm" 
+                                onClick={() => verifyUserMutation.mutate({ id: director.id })}
+                                disabled={verifyUserMutation.isPending}
+                              >
+                                {verifyUserMutation.isPending ? (
+                                  <Loader2 className="mr-1 h-4 w-4 animate-spin" />
+                                ) : (
                                   <UserCheck className="mr-1 h-4 w-4" />
-                                  Verify
-                                </Button>
-                              </Link>
+                                )}
+                                Verify
+                              </Button>
                             </div>
                           ))}
                         </div>
@@ -355,12 +396,18 @@ export default function AdminDashboard() {
                                   Registered {new Date(client.createdAt).toLocaleDateString()}
                                 </div>
                               </div>
-                              <Link href={`/admin/users/${client.id}`}>
-                                <Button size="sm">
+                              <Button 
+                                size="sm" 
+                                onClick={() => verifyUserMutation.mutate({ id: client.id })}
+                                disabled={verifyUserMutation.isPending}
+                              >
+                                {verifyUserMutation.isPending ? (
+                                  <Loader2 className="mr-1 h-4 w-4 animate-spin" />
+                                ) : (
                                   <UserCheck className="mr-1 h-4 w-4" />
-                                  Verify
-                                </Button>
-                              </Link>
+                                )}
+                                Verify
+                              </Button>
                             </div>
                           ))}
                         </div>
