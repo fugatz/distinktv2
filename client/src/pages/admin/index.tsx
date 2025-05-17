@@ -95,12 +95,23 @@ export default function AdminDashboard() {
   // Mutation to verify a user
   const verifyUserMutation = useMutation({
     mutationFn: async ({ id }: { id: number }) => {
-      const response = await apiRequest(
-        "PATCH", 
-        `/api/admin/users/${id}/verify`, 
-        { verified: true }
-      );
-      return await response.json();
+      try {
+        const response = await apiRequest(
+          "PATCH", 
+          `/api/admin/users/${id}/verify`, 
+          { verified: true }
+        );
+        
+        if (!response.ok) {
+          const errorData = await response.text();
+          throw new Error(errorData || 'Failed to verify user');
+        }
+        
+        return await response.json();
+      } catch (error) {
+        console.error('Verification error:', error);
+        throw error;
+      }
     },
     onSuccess: () => {
       // Invalidate queries that depend on user verification status
@@ -113,7 +124,7 @@ export default function AdminDashboard() {
         variant: "default",
       });
     },
-    onError: (error: Error) => {
+    onError: (error: any) => {
       // Show error toast
       toast({
         title: "Verification Failed",
