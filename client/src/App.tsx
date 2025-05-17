@@ -68,7 +68,11 @@ function Router() {
     <Switch>
       {/* Public routes with header and footer */}
       <Route path={ROUTES.HOME}>
-        <PublicLayout>
+        <PublicLayout
+          title="Distinkt.co - Global Director Matchmaking Platform"
+          description="Connect with top commercial directors worldwide. Distinkt.co matches clients with the perfect director for their creative projects through our AI-powered platform."
+          keywords={['commercial directors', 'director matchmaking', 'creative projects', 'film directors', 'video production', 'AI matching']}
+        >
           <Home />
         </PublicLayout>
       </Route>
@@ -98,7 +102,11 @@ function Router() {
         </PublicLayout>
       </Route>
       <Route path={ROUTES.HOW_IT_WORKS}>
-        <PublicLayout>
+        <PublicLayout
+          title="How It Works | Distinkt.co"
+          description="Learn how our AI-powered platform connects clients with the perfect commercial directors for their projects. Discover our streamlined process for director matching."
+          keywords={['how it works', 'director matching process', 'creative matchmaking', 'find commercial directors', 'AI platform']}
+        >
           <HowItWorks />
         </PublicLayout>
       </Route>
@@ -108,12 +116,20 @@ function Router() {
         </PublicLayout>
       </Route>
       <Route path={ROUTES.CONTACT}>
-        <PublicLayout>
+        <PublicLayout
+          title="Contact Us | Distinkt.co"
+          description="Get in touch with the Distinkt.co team. Whether you have questions about our director matchmaking platform, need support, or want to join our network."
+          keywords={['contact distinkt', 'director platform support', 'commercial director assistance', 'creative matchmaking help']}
+        >
           <Contact />
         </PublicLayout>
       </Route>
       <Route path={ROUTES.ABOUT}>
-        <PublicLayout>
+        <PublicLayout
+          title="About Distinkt.co | Global Director Matchmaking"
+          description="Learn about Distinkt.co, the AI-powered platform connecting clients with commercial directors worldwide. Discover our mission, values, and the team behind our innovative matchmaking service."
+          keywords={['about distinkt', 'director matchmaking company', 'creative industry platform', 'commercial directors network']}
+        >
           <AboutPage />
         </PublicLayout>
       </Route>
