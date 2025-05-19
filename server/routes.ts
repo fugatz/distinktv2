@@ -23,7 +23,7 @@ import * as directorAvailabilityController from "./controllers/director-availabi
 import * as signaturesController from "./controllers/signatures";
 import * as systemSettingsController from "./controllers/system-settings";
 import * as pandadocController from "./controllers/pandadoc";
-import { agreementsController, upload as agreementUpload } from "./controllers/agreements";
+import { agreementsController } from "./controllers/agreements";
 import { handleFileUpload, getFile } from "./controllers/upload";
 import { photoUpload, portfolioImageUpload } from "./services/uploads";
 import treatmentsRoutes from "./routes/treatments";
@@ -334,11 +334,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.put("/api/admin/system-settings", authController.requireAuth, authController.requireAdmin, systemSettingsController.updateSystemSettings);
   app.put("/api/admin/system-settings/:key", authController.requireAuth, authController.requireAdmin, systemSettingsController.updateSystemSetting);
   
-  // Agreement management routes
-  app.post("/api/admin/agreements/upload", authController.requireAuth, authController.requireAdmin, agreementUpload.single('file'), agreementsController.uploadAgreement);
-  app.get("/api/admin/agreements/:type/versions", authController.requireAuth, authController.requireAdmin, agreementsController.getAgreementVersions);
-  app.get("/api/admin/agreements/:type/:version", authController.requireAuth, authController.requireAdmin, agreementsController.getAgreementContent);
-  app.put("/api/admin/agreements/:type/current", authController.requireAuth, authController.requireAdmin, agreementsController.updateCurrentVersion);
+  // Client Agreement routes
+  app.get("/api/agreements/client/current", agreementsController.getCurrentClientAgreement);
+  app.get("/api/agreements/client/download/:version", agreementsController.downloadClientAgreement);
 
   // Messaging routes
   app.post("/api/messages", authController.requireAuth, messagingController.sendMessage);

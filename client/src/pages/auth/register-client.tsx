@@ -17,6 +17,7 @@ import { ROUTES, INDUSTRY_OPTIONS } from "@/lib/constants";
 import { Link } from "wouter";
 import { ArrowLeft, Building2, CheckCircle, Circle, ChevronRight, InfoIcon, Briefcase } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { AgreementDialog } from "@/components/auth/agreement-dialog";
 
 // Define company size options
 const COMPANY_SIZE_OPTIONS = [
