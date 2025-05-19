@@ -15,9 +15,10 @@ import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/lib/auth";
 import { ROUTES, INDUSTRY_OPTIONS } from "@/lib/constants";
 import { Link } from "wouter";
-import { ArrowLeft, Building2, CheckCircle, Circle, ChevronRight, InfoIcon, Briefcase } from "lucide-react";
+import { ArrowLeft, Building2, CheckCircle, Circle, ChevronRight, InfoIcon, Briefcase, Loader2 } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { AgreementDialog } from "@/components/auth/agreement-dialog";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import ClientAgreementPreview from "@/components/pandadoc/client-agreement-preview";
 
 // Define company size options
 const COMPANY_SIZE_OPTIONS = [
@@ -50,6 +51,9 @@ export default function ClientRegistration() {
   const { register } = useAuth();
   const [, navigate] = useLocation();
   const [isLoading, setIsLoading] = useState(false);
+  const [showAgreement, setShowAgreement] = useState(false);
+  const [formData, setFormData] = useState<ClientRegisterFormValues | null>(null);
+  
   const form = useForm<ClientRegisterFormValues>({
     resolver: zodResolver(clientRegisterSchema),
     mode: "onChange",
@@ -84,8 +88,7 @@ export default function ClientRegistration() {
     return "Ready to create your account!";
   };
 
-  // No step navigation needed anymore
-
+  // Form submission - first step: validate form and show agreement
   const onSubmit = async (data: ClientRegisterFormValues) => {
     if (!data.agreeToTerms) {
       toast({
@@ -96,15 +99,28 @@ export default function ClientRegistration() {
       return;
     }
 
+    // Store the form data and show the agreement
+    setFormData(data);
+    setShowAgreement(true);
+  };
+  
+  // Handle agreement acceptance - second step: register the user
+  const handleAgreementAccepted = async () => {
+    if (!formData) return;
+    
     try {
       setIsLoading(true);
+      
       // Register the user account
       await register({
-        name: data.name,
-        email: data.email,
-        password: data.password,
+        name: formData.name,
+        email: formData.email,
+        password: formData.password,
         role: "client",
       });
+
+      // Close the agreement dialog
+      setShowAgreement(false);
 
       // Account creation successful, redirect to profile creation
       toast({
@@ -116,6 +132,7 @@ export default function ClientRegistration() {
       navigate(ROUTES.CLIENT_PROFILE_CREATE);
       
     } catch (error) {
+      setShowAgreement(false);
       toast({
         title: "Registration failed",
         description: error instanceof Error ? error.message : "There was an error creating your account.",
@@ -261,7 +278,7 @@ export default function ClientRegistration() {
                   </Button>
                   
                   <Button type="submit" disabled={isLoading || !form.formState.isValid}>
-                    {isLoading ? "Creating account..." : "Create account"}
+                    {isLoading ? "Processing..." : "Continue to Agreement"}
                   </Button>
                 </div>
               </form>
@@ -301,6 +318,26 @@ export default function ClientRegistration() {
           </div>
         </div>
       </div>
+      
+      {/* Client Agreement Dialog */}
+      <Dialog open={showAgreement} onOpenChange={setShowAgreement}>
+        <DialogContent className="max-w-4xl w-[90vw] max-h-[90vh]">
+          <DialogHeader>
+            <DialogTitle>Client Agreement</DialogTitle>
+            <DialogDescription>
+              Please review our client agreement before creating your account.
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="flex-1 overflow-auto py-2">
+            <ClientAgreementPreview 
+              onAgree={handleAgreementAccepted}
+              onClose={() => setShowAgreement(false)}
+              showActions={true}
+            />
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
