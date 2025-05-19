@@ -25,10 +25,13 @@ const api = axios.create({
 });
 
 // Helper to wait for a document to be in the required state
-async function waitForDocumentStatus(documentId: string, targetStatus: string = 'document.draft', maxAttempts: number = 5, initialDelay: number = 1000): Promise<boolean> {
+async function waitForDocumentStatus(documentId: string, targetStatus: string = 'document.draft', maxAttempts: number = 10, initialDelay: number = 2000): Promise<boolean> {
   console.log(`Waiting for document ${documentId} to reach status: ${targetStatus}`);
   let attempts = 0;
   let currentDelay = initialDelay;
+  
+  // These are the valid document states that can transition to draft eventually
+  const validProgressionStates = ['document.uploaded', 'document.processing'];
   
   while (attempts < maxAttempts) {
     try {
@@ -38,8 +41,15 @@ async function waitForDocumentStatus(documentId: string, targetStatus: string = 
       
       console.log(`Current status: ${status}`);
       
+      // If we've reached the target status, we're done
       if (status === targetStatus) {
         console.log(`Document reached target status: ${targetStatus}`);
+        return true;
+      }
+      
+      // Document has reached another valid status that can be used
+      if (targetStatus === 'document.draft' && status === 'document.sent') {
+        console.log(`Document is already in sent status (${status}), which is usable`);
         return true;
       }
       
@@ -49,15 +59,21 @@ async function waitForDocumentStatus(documentId: string, targetStatus: string = 
         return false;
       }
       
+      // Check if the document is in a valid progression state
+      if (!validProgressionStates.includes(status) && status !== targetStatus) {
+        console.warn(`Document is in unexpected state ${status}, which may not transition to ${targetStatus}`);
+      }
+      
       // Wait before next attempt with exponential backoff
       attempts++;
+      console.log(`Waiting ${currentDelay}ms before next check...`);
       await new Promise(resolve => setTimeout(resolve, currentDelay));
-      currentDelay *= 2; // Exponential backoff
+      currentDelay *= 1.5; // Gentler exponential backoff
     } catch (error) {
       console.error(`Error checking document status: ${error}`);
       attempts++;
       await new Promise(resolve => setTimeout(resolve, currentDelay));
-      currentDelay *= 2;
+      currentDelay *= 1.5;
     }
   }
   
@@ -292,9 +308,19 @@ export async function sendDocument(
 // Create a document session for embedded signing
 export async function createDocumentSession(documentId: string, recipientEmail: string) {
   try {
-    // IMPORTANT: For draft documents we need to create a share link instead of a session
-    // When the document has status 'document.draft', we need a different approach
-    // Check document status first
+    // Wait for the document to reach a usable state first
+    console.log(`Ensuring document ${documentId} is in a usable state before creating session...`);
+    
+    // Try to wait for the document to reach draft state
+    const isReady = await waitForDocumentStatus(documentId, 'document.draft', 15, 2000);
+    
+    if (!isReady) {
+      console.warn(`Document ${documentId} did not reach draft state in time, but will try to create session anyway`);
+    } else {
+      console.log(`Document ${documentId} is now in a usable state`);
+    }
+    
+    // Check current document status
     const response = await api.get(`/documents/${documentId}`);
     const documentStatus = response.data.status;
     
@@ -302,80 +328,96 @@ export async function createDocumentSession(documentId: string, recipientEmail: 
     
     // Different approach based on document status
     if (documentStatus === 'document.draft') {
-      // For draft documents, create a share link
+      // For draft documents, try session first, then fall back to share link
       try {
-        console.log(`Document ${documentId} is in draft state, creating share link`);
-        const shareResponse = await api.post(`/documents/${documentId}/share`, {
+        // First attempt - try session for draft documents (works in some PandaDoc plans)
+        console.log(`Document ${documentId} is in draft state, attempting to create session`);
+        const sessionResponse = await api.post(`/documents/${documentId}/session`, {
           recipient: recipientEmail,
           lifetime: 3600 // 1 hour
         });
         
-        // Return the share link as the session ID
-        console.log(`Share link created successfully for draft document ${documentId}`);
+        console.log(`Session created successfully for draft document ${documentId}`);
         return {
-          id: shareResponse.data.id,
-          expiresAt: shareResponse.data.expires_at,
-          link: shareResponse.data.link
+          id: sessionResponse.data.id,
+          expiresAt: sessionResponse.data.expires_at
         };
-      } catch (shareError: any) {
-        console.error('Error creating share link:', shareError.response?.data || shareError.message);
+      } catch (sessionError: any) {
+        console.log(`Session creation failed for draft document: ${sessionError.message}`);
+        console.log('Falling back to share link for draft document');
         
-        // Try the session approach as fallback
-        console.log('Trying session approach as fallback');
+        // Fall back to share link
+        try {
+          const shareResponse = await api.post(`/documents/${documentId}/share`, {
+            recipient: recipientEmail,
+            lifetime: 3600 // 1 hour
+          });
+          
+          console.log(`Share link created successfully for draft document ${documentId}`);
+          return {
+            id: shareResponse.data.id,
+            expiresAt: shareResponse.data.expires_at,
+            link: shareResponse.data.link
+          };
+        } catch (shareError: any) {
+          console.error('Error creating share link:', shareError.response?.data || shareError.message);
+          throw new Error('Could not create either session or share link for draft document');
+        }
+      }
+    } else if (documentStatus === 'document.sent') {
+      // For sent documents, create a regular session
+      try {
+        console.log(`Document ${documentId} is in sent state, creating standard session`);
+        const sessionResponse = await api.post(`/documents/${documentId}/session`, {
+          recipient: recipientEmail,
+          lifetime: 3600, // 1 hour session
+        });
+    
+        console.log(`Session created successfully for sent document ${documentId}`);
+        return {
+          id: sessionResponse.data.id,
+          expiresAt: sessionResponse.data.expires_at
+        };
+      } catch (error: any) {
+        console.error(`Failed to create session for sent document: ${error.message}`);
+        throw error;
+      }
+    } else if (documentStatus === 'document.uploaded' || documentStatus === 'document.processing') {
+      // Document is still being processed, wait longer and try again
+      console.log(`Document ${documentId} is still being processed (${documentStatus}), waiting longer...`);
+      
+      // Wait for 5 seconds
+      await new Promise(resolve => setTimeout(resolve, 5000));
+      
+      // Try again with a recursive call
+      console.log(`Retrying session creation after waiting for document ${documentId}`);
+      return await createDocumentSession(documentId, recipientEmail);
+    } else {
+      // For other document states, try the most appropriate method based on status
+      console.log(`Document ${documentId} is in state ${documentStatus}, trying best approach for this state`);
+      
+      try {
+        // Try regular session first as the most broadly compatible option
         const sessionResponse = await api.post(`/documents/${documentId}/session`, {
           recipient: recipientEmail,
           lifetime: 3600
         });
         
+        console.log(`Session created successfully for document ${documentId} in state ${documentStatus}`);
         return {
-          id: sessionResponse.data.id, 
+          id: sessionResponse.data.id,
           expiresAt: sessionResponse.data.expires_at
         };
-      }
-    } else {
-      // For sent documents, create a regular session
-      const sessionResponse = await api.post(`/documents/${documentId}/session`, {
-        recipient: recipientEmail,
-        lifetime: 3600, // 1 hour session
-      });
-  
-      console.log(`Session created successfully for document ${documentId}, recipient: ${recipientEmail}`);
-      
-      return {
-        id: sessionResponse.data.id,
-        expiresAt: sessionResponse.data.expires_at
-      };
-    }
-  } catch (error: any) {
-    console.error('PandaDoc error creating document session:', error.response?.data || error.message);
-    
-    // Retry with a delay if this might be a timing issue
-    if (error.response?.status === 409 || error.response?.status === 500) {
-      console.log(`Received ${error.response?.status} error. Retrying session creation after delay...`);
-      await new Promise(resolve => setTimeout(resolve, 3000));
-      
-      try {
-        // Try creating session again
-        const retryResponse = await api.post(`/documents/${documentId}/session`, {
-          recipient: recipientEmail,
-          lifetime: 3600, // 1 hour session
-        });
+      } catch (sessionError: any) {
+        console.error(`Session creation failed for document in ${documentStatus} state:`, 
+          sessionError.response?.data || sessionError.message);
         
-        console.log(`Session created successfully on retry for document ${documentId}`);
-        
-        return {
-          id: retryResponse.data.id,
-          expiresAt: retryResponse.data.expires_at
-        };
-      } catch (retryError: any) {
-        console.error('PandaDoc retry error creating document session:', retryError.response?.data || retryError.message);
-        
-        // Try creating a share link if session fails
+        // Try share link as fallback for non-standard states
         try {
-          console.log('Trying to create share link as fallback');
+          console.log('Trying share link as fallback');
           const shareResponse = await api.post(`/documents/${documentId}/share`, {
             recipient: recipientEmail,
-            lifetime: 3600 // 1 hour
+            lifetime: 3600
           });
           
           console.log('Share link created as fallback');
@@ -384,18 +426,36 @@ export async function createDocumentSession(documentId: string, recipientEmail: 
             expiresAt: shareResponse.data.expires_at,
             link: shareResponse.data.link
           };
-        } catch (shareError) {
-          console.error('Failed to create share link:', shareError);
-          // Fall through to the empty session case
+        } catch (shareError: any) {
+          console.error('Failed to create share link:', shareError.response?.data || shareError.message);
+          throw new Error(`Could not create embedded access for document in ${documentStatus} state`);
         }
       }
     }
+  } catch (error: any) {
+    console.error('PandaDoc error creating document session:', error.response?.data || error.message);
     
-    // If still failing, return an empty session ID - the document exists but can't be embedded
-    console.warn(`Returning empty session for document ${documentId} - user may need to access via alternate method`);
+    // If we have a document ID but can't create a session or share link, provide a direct URL
+    try {
+      const documentApiResponse = await api.get(`/documents/${documentId}`);
+      if (documentApiResponse.data && documentApiResponse.data.status) {
+        console.log(`Document exists with status ${documentApiResponse.data.status}, returning empty session`);
+        return {
+          id: '',
+          expiresAt: null,
+          status: documentApiResponse.data.status,
+          directUrl: `https://app.pandadoc.com/doc/${documentId}`
+        };
+      }
+    } catch (checkError) {
+      console.error('Error checking document status during session failure:', checkError);
+    }
+    
+    // Return an empty session ID as last resort
     return {
       id: '',
-      expiresAt: null
+      expiresAt: null,
+      error: error.message
     };
   }
 }

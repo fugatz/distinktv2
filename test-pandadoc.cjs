@@ -1,146 +1,135 @@
-const https = require('https');
-const url = require('url');
+// CommonJS module for testing PandaDoc integration
+const axios = require('axios');
 
-// PandaDoc API configuration
-const API_BASE = 'api.pandadoc.com';
-const API_KEY = process.env.PANDADOC_API_KEY || '2538d4ef29b7afa7e173df3dc84a655c4cae01fc';
+// PandaDoc API settings
+const API_URL = 'https://api.pandadoc.com/public/v1';
+const API_KEY = process.env.PANDADOC_API_KEY;
 
-// Helper function for making HTTPS requests
-function makeRequest(method, path, data = null) {
-  return new Promise((resolve, reject) => {
-    const options = {
-      hostname: API_BASE,
-      path: '/public/v1' + path,
-      method: method,
-      headers: {
-        'Authorization': `API-Key ${API_KEY}`,
-        'Content-Type': 'application/json'
-      }
-    };
+if (!API_KEY) {
+  console.error('Error: PANDADOC_API_KEY environment variable is not set');
+  process.exit(1);
+}
 
-    const req = https.request(options, (res) => {
-      let responseData = '';
+// Helper for API calls
+const api = axios.create({
+  baseURL: API_URL,
+  headers: {
+    'Authorization': `API-Key ${API_KEY}`,
+    'Content-Type': 'application/json'
+  }
+});
+
+async function testPandaDocConnection() {
+  try {
+    console.log('\n🔍 Testing PandaDoc API connection...');
+    
+    // Test 1: Check API credentials by listing templates
+    console.log('\n📋 Test 1: Listing available templates...');
+    const templatesResponse = await api.get('/templates');
+    
+    if (templatesResponse.status === 200) {
+      console.log('✅ Successfully connected to PandaDoc API');
+      console.log(`Found ${templatesResponse.data.results.length} templates:`);
       
-      res.on('data', (chunk) => {
-        responseData += chunk;
+      // Log available templates
+      templatesResponse.data.results.forEach((template, index) => {
+        console.log(`${index+1}. ${template.name} (ID: ${template.id})`);
       });
       
-      res.on('end', () => {
-        if (res.statusCode >= 200 && res.statusCode < 300) {
+      // Find a template for testing
+      const templateId = templatesResponse.data.results[0]?.id;
+      
+      if (templateId) {
+        // Test 2: Create a document from template
+        console.log(`\n📄 Test 2: Creating a test document from template ID: ${templateId}...`);
+        
+        const createDocData = {
+          name: 'Test Document ' + new Date().toISOString(),
+          template_uuid: templateId,
+          recipients: [
+            {
+              email: 'test@example.com',
+              first_name: 'Test',
+              last_name: 'User',
+              role: 'Client'
+            }
+          ],
+          tokens: [
+            {
+              name: 'Client.FirstName',
+              value: 'Test'
+            },
+            {
+              name: 'Client.LastName',
+              value: 'User'
+            }
+          ]
+        };
+        
+        const docResponse = await api.post('/documents', createDocData);
+        
+        if (docResponse.status === 201 || docResponse.status === 200) {
+          console.log('✅ Successfully created document');
+          console.log('Document ID:', docResponse.data.id);
+          console.log('Status:', docResponse.data.status);
+          
+          const documentId = docResponse.data.id;
+          
+          // Test 3: Create a document session
+          console.log(`\n🔑 Test 3: Creating a document session for document ID: ${documentId}...`);
+          
           try {
-            resolve(JSON.parse(responseData));
-          } catch (e) {
-            resolve(responseData);
+            const sessionResponse = await api.post(`/documents/${documentId}/session`, {
+              recipient: 'test@example.com',
+              lifetime: 3600
+            });
+            
+            console.log('✅ Successfully created document session');
+            console.log('Session ID:', sessionResponse.data.id);
+            console.log('Expires at:', sessionResponse.data.expires_at);
+          } catch (sessionError) {
+            console.log('⚠️ Could not create session (may be due to document status)');
+            console.log('Error details:', sessionError.response?.data || sessionError.message);
+            
+            // Try share link as alternative
+            console.log('\nTrying share link as alternative...');
+            
+            try {
+              const shareResponse = await api.post(`/documents/${documentId}/share`, {
+                recipient: 'test@example.com',
+                lifetime: 3600
+              });
+              
+              console.log('✅ Successfully created share link');
+              console.log('Share ID:', shareResponse.data.id);
+              console.log('Link:', shareResponse.data.link);
+            } catch (shareError) {
+              console.log('❌ Failed to create share link');
+              console.log('Error details:', shareError.response?.data || shareError.message);
+            }
           }
         } else {
-          reject({
-            statusCode: res.statusCode,
-            statusMessage: res.statusMessage,
-            data: responseData
-          });
+          console.log('❌ Failed to create document');
+          console.log('Response:', docResponse.data);
         }
-      });
-    });
-    
-    req.on('error', (error) => {
-      reject(error);
-    });
-    
-    if (data) {
-      req.write(JSON.stringify(data));
-    }
-    
-    req.end();
-  });
-}
-
-// Create a document from template
-async function createDocumentFromTemplate() {
-  try {
-    console.log('Creating document from template...');
-    
-    const documentData = {
-      name: 'Test Director Agreement',
-      template_uuid: 'MTCVZJbz9jmdHaSYZzW7fZ', // Director Agreement template
-      recipients: [
-        {
-          email: 'test@example.com',
-          first_name: 'Test',
-          last_name: 'User',
-          role: 'Client'
-        }
-      ],
-      tokens: [
-        {
-          name: 'Director.Name',
-          value: 'Test Director'
-        },
-        {
-          name: 'Director.Email',
-          value: 'test@example.com'
-        }
-      ],
-      metadata: {
-        test: true,
-        directorId: 12345
+      } else {
+        console.log('❌ No templates found to test document creation');
       }
-    };
-    
-    const response = await makeRequest('POST', '/documents', documentData);
-    
-    console.log('Document created successfully!');
-    console.log('Document ID:', response.id);
-    console.log('Status:', response.status);
-    
-    // Generate direct URLs
-    const documentId = response.id;
-    const signingUrl = `https://app.pandadoc.com/document/${documentId}`;
-    const viewUrl = `https://app.pandadoc.com/document/${documentId}/view`;
-    const editUrl = `https://app.pandadoc.com/document/${documentId}/edit`;
-    
-    console.log('Direct URLs:');
-    console.log('  Signing URL:', signingUrl);
-    console.log('  View URL:', viewUrl);
-    console.log('  Edit URL:', editUrl);
-    
-    return documentId;
+    } else {
+      console.log('❌ Failed to list templates');
+      console.log('Response:', templatesResponse.data);
+    }
   } catch (error) {
-    console.error('Error creating document:', error.data || error.message);
-    throw error;
-  }
-}
-
-// Check document status
-async function getDocumentStatus(documentId) {
-  try {
-    console.log(`Getting status for document ${documentId}...`);
+    console.error('❌ Error testing PandaDoc connection:', error.message);
     
-    const response = await makeRequest('GET', `/documents/${documentId}`);
-    
-    console.log('Document status:', response.status);
-    console.log('Document details:', JSON.stringify(response, null, 2));
-    
-    return response;
-  } catch (error) {
-    console.error('Error getting document status:', error.data || error.message);
-    throw error;
-  }
-}
-
-// Main function
-async function main() {
-  try {
-    // Create a document
-    const documentId = await createDocumentFromTemplate();
-    
-    // Check its status
-    await getDocumentStatus(documentId);
-    
-    console.log('\nSuccess! Document created and ready to access via direct URLs');
-  } catch (error) {
-    console.error('Test failed:', error.message);
+    if (error.response) {
+      console.error('Status code:', error.response.status);
+      console.error('Error details:', error.response.data);
+    }
   }
 }
 
 // Run the test
-main();
+testPandaDocConnection().catch(err => {
+  console.error('Fatal error:', err);
+});
