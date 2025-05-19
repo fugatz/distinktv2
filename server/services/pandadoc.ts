@@ -246,11 +246,21 @@ export async function createDocumentFromTemplate(options: {
   tags?: string[];
 }) {
   try {
+    // Update roles if needed - some templates might use "Client" instead of "Director"
+    // But keep original role as specified by the caller
+    const recipients = options.recipients.map(recipient => {
+      return {
+        ...recipient,
+        // Keep original role from options - user will set the correct role in their system
+        role: recipient.role
+      };
+    });
+
     // Prepare the request data
     const data = {
       name: options.name,
       template_uuid: options.templateId,
-      recipients: options.recipients,
+      recipients: recipients,
       fields: options.fields || {},
       metadata: options.metadata || {},
       tags: options.tags || []
@@ -265,7 +275,28 @@ export async function createDocumentFromTemplate(options: {
     });
     
     // Make the API call to create a document from template
-    const response = await api.post('/documents', data);
+    let response;
+    try {
+      response = await api.post('/documents', data);
+    } catch (initialError: any) {
+      // If we get a role error, try again with 'Client' role
+      if (initialError.response?.data?.detail?.non_field_errors?.some((error: string) => 
+          error.includes('Role') && error.includes('does not exist'))) {
+        console.log('Role error detected, attempting with "Client" role instead');
+        
+        // Modify the recipients to use 'Client' role
+        data.recipients = options.recipients.map(recipient => ({
+          ...recipient,
+          role: 'Client'
+        }));
+        
+        // Try again with modified data
+        response = await api.post('/documents', data);
+      } else {
+        // If it's not a role error, rethrow
+        throw initialError;
+      }
+    }
     
     console.log('PandaDoc API response status:', response.status);
     console.log('PandaDoc API response:', JSON.stringify(response.data, null, 2));
