@@ -5,6 +5,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ROUTES } from "@/lib/constants";
+import { ThemeProvider } from "@/components/theme/theme-provider";
 import NotFound from "@/pages/not-found";
 import PublicLayout from "@/components/layout/public-layout";
 import Login from "@/pages/auth/login";
@@ -243,17 +244,19 @@ function Router() {
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <TooltipProvider>
-          <Toaster />
-          <div className="flex flex-col min-h-screen">
-            {/* AppHeader and Footer are only rendered for public pages or pages 
-                that don't use a sidebar layout. Pages with SidebarLayout 
-                (AdminLayout, DirectorLayout, ClientLayout) handle their own navigation */}
-            <Router />
-          </div>
-        </TooltipProvider>
-      </AuthProvider>
+      <ThemeProvider defaultTheme="light">
+        <AuthProvider>
+          <TooltipProvider>
+            <Toaster />
+            <div className="flex flex-col min-h-screen">
+              {/* AppHeader and Footer are only rendered for public pages or pages 
+                  that don't use a sidebar layout. Pages with SidebarLayout 
+                  (AdminLayout, DirectorLayout, ClientLayout) handle their own navigation */}
+              <Router />
+            </div>
+          </TooltipProvider>
+        </AuthProvider>
+      </ThemeProvider>
     </QueryClientProvider>
   );
 }
