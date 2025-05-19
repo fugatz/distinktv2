@@ -18,7 +18,7 @@ import OpenAI from "openai";
 
 // Initialize OpenAI with API key from environment variables
 const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
-// the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
+// Using GPT-4.1 Nano model as requested by the user
 
 export class MusicMatchingService {
   /**
@@ -149,7 +149,7 @@ export class MusicMatchingService {
   private async generateMusicPersonalityAnalysis(musicData: any): Promise<Partial<InsertDirectorMusicAnalysis>> {
     try {
       const response = await openai.chat.completions.create({
-        model: "gpt-4o",
+        model: "gpt-4.1-nano",
         messages: [
           {
             role: "system",
@@ -323,7 +323,7 @@ export class MusicMatchingService {
   ): Promise<Partial<InsertMusicCompatibilityScore>> {
     try {
       const response = await openai.chat.completions.create({
-        model: "gpt-4o",
+        model: "gpt-4.1-nano",
         messages: [
           {
             role: "system",
