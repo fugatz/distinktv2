@@ -18,6 +18,8 @@ export default function EmbeddedSigner({
   onComplete
 }: EmbeddedSignerProps) {
   const [sessionId, setSessionId] = useState<string | null>(null);
+  const [directUrl, setDirectUrl] = useState<string | null>(null);
+  const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const iframeRef = useRef<HTMLIFrameElement>(null);
@@ -67,11 +69,23 @@ export default function EmbeddedSigner({
         const data = await response.json();
         
         // Check if we got a session ID - this is the ideal case for embedded signing
-        if (data && data.sessionId) {
-          console.log('Successfully created PandaDoc session:', data.sessionId);
-          setSessionId(data.sessionId);
+        if (data && data.id) {
+          console.log('Successfully created PandaDoc session:', data.id);
+          setSessionId(data.id);
         } 
-        // Check if we got a fallback URL - this happens with demo accounts
+        // Check if we got a directUrl - this happens with demo accounts
+        else if (data && data.directUrl) {
+          console.log('Using direct URL instead of embedded signing:', data.directUrl);
+          setDirectUrl(data.directUrl);
+          setStatusMessage(data.message || 'Using direct PandaDoc access');
+          setLoading(false);
+          
+          toast({
+            title: 'Document Ready',
+            description: data.message || 'Your document is ready to be viewed in PandaDoc',
+          });
+        } 
+        // Handle legacy fallbackUrl format
         else if (data && data.fallbackUrl) {
           console.log('Using fallback URL instead of embedded signing:', data.fallbackUrl);
           // Open fallback URL in a new tab and close the modal
@@ -82,7 +96,7 @@ export default function EmbeddedSigner({
             description: 'Your document has opened in a new tab for signing.',
           });
         } else {
-          throw new Error('No session ID or fallback URL was returned from the server');
+          throw new Error('No session ID or direct URL was returned from the server');
         }
       } catch (err) {
         const errorMessage = err instanceof Error ? err.message : 'Failed to create session';
@@ -169,6 +183,22 @@ export default function EmbeddedSigner({
     }
   }, [sessionId, isOpen, toast, onClose, onComplete]);
 
+  // Function to open direct URL in new tab
+  const openDirectUrl = () => {
+    if (directUrl) {
+      window.open(directUrl, '_blank', 'noopener,noreferrer');
+      
+      // Show success message and close dialog
+      toast({
+        title: 'Document Opened',
+        description: 'Your document has opened in a new tab for signing.',
+      });
+      
+      // Close dialog after a short delay to ensure tab opens
+      setTimeout(() => onClose(), 500);
+    }
+  };
+
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-w-4xl w-[90vw] max-h-[90vh] h-[90vh]">
@@ -179,7 +209,7 @@ export default function EmbeddedSigner({
           </DialogDescription>
         </DialogHeader>
         
-        {loading && (
+        {loading && !directUrl && (
           <div className="flex items-center justify-center h-[calc(90vh-8rem)]">
             <Loader2 className="h-10 w-10 animate-spin text-muted-foreground" />
             <span className="ml-2">Loading document...</span>
@@ -193,9 +223,22 @@ export default function EmbeddedSigner({
           </div>
         )}
         
+        {directUrl && !error && (
+          <div className="flex flex-col items-center justify-center h-[calc(90vh-8rem)]">
+            {statusMessage && <p className="text-muted-foreground mb-6">{statusMessage}</p>}
+            <p className="mb-6">Your document is ready to be signed in PandaDoc</p>
+            <Button onClick={openDirectUrl} className="mb-4">
+              Open Document in PandaDoc
+            </Button>
+            <Button variant="outline" onClick={onClose}>
+              Close
+            </Button>
+          </div>
+        )}
+        
         <div
           ref={iframeRef} 
-          className={`w-full h-[calc(90vh-8rem)] ${loading || error ? 'hidden' : 'block'}`}
+          className={`w-full h-[calc(90vh-8rem)] ${loading || error || directUrl ? 'hidden' : 'block'}`}
         />
       </DialogContent>
     </Dialog>

@@ -357,48 +357,84 @@ export async function createDocumentSession(documentId: string, recipientEmail: 
     
     console.log(`Creating document session for document ${documentId} with status ${documentStatus}`);
     
-    // Different approach based on document status
+    // If document is in draft state, try to send it first (necessary for creating a session)
     if (documentStatus === 'document.draft') {
-      // For draft documents, try session first, then fall back to share link
       try {
-        // First attempt - try session for draft documents (works in some PandaDoc plans)
-        console.log(`Document ${documentId} is in draft state, attempting to create session`);
-        const sessionResponse = await api.post(`/documents/${documentId}/session`, {
-          recipient: recipientEmail,
-          lifetime: 3600 // 1 hour
+        console.log(`Document ${documentId} is in draft state, attempting to send it first...`);
+        
+        // Try to send the document to activate it for session creation
+        await api.post(`/documents/${documentId}/send`, {
+          subject: "Please sign this document",
+          message: "This document requires your signature."
         });
         
-        console.log(`Session created successfully for draft document ${documentId}`);
-        return {
-          id: sessionResponse.data.id,
-          expiresAt: sessionResponse.data.expires_at
-        };
-      } catch (sessionError: any) {
-        console.log(`Session creation failed for draft document: ${sessionError.message}`);
-        console.log('Falling back to share link for draft document');
+        console.log(`Successfully sent document ${documentId}`);
         
-        // Fall back to share link
+        // Wait a moment for the document status to update
+        await new Promise(resolve => setTimeout(resolve, 3000));
+        
+        // Check status again after sending
+        const updatedResponse = await api.get(`/documents/${documentId}`);
+        const updatedStatus = updatedResponse.data.status;
+        console.log(`Document status after sending: ${updatedStatus}`);
+        
+        // Now try to create a session
         try {
-          const shareResponse = await api.post(`/documents/${documentId}/share`, {
+          console.log(`Attempting to create session for document ${documentId} after sending`);
+          const sessionResponse = await api.post(`/documents/${documentId}/session`, {
             recipient: recipientEmail,
             lifetime: 3600 // 1 hour
           });
           
-          console.log(`Share link created successfully for draft document ${documentId}`);
+          console.log(`Session created successfully for sent document ${documentId}`);
           return {
-            id: shareResponse.data.id,
-            expiresAt: shareResponse.data.expires_at,
-            link: shareResponse.data.link
+            id: sessionResponse.data.id,
+            expiresAt: sessionResponse.data.expires_at
           };
-        } catch (shareError: any) {
-          console.error('Error creating share link:', shareError.response?.data || shareError.message);
-          throw new Error('Could not create either session or share link for draft document');
+        } catch (sessionAfterSendError: any) {
+          console.error(`Session creation failed after sending: ${sessionAfterSendError.message}`);
+          
+          // Return direct URL as fallback if we can't create a session
+          return {
+            id: '',
+            expiresAt: null,
+            status: updatedStatus,
+            directUrl: `https://app.pandadoc.com/doc/${documentId}`,
+            message: "Session creation failed - Using direct document URL for signing"
+          };
+        }
+      } catch (sendError: any) {
+        // Handle send error - likely permission restriction in demo account
+        console.error(`Error sending document: ${sendError.message}`);
+        
+        if (sendError.response?.data?.info_message?.includes('not allowed to send')) {
+          console.log('Permission restriction detected - using direct URL method for demo account');
+          
+          // For demo accounts with restrictions, use direct URL and custom handling
+          return {
+            id: '',
+            expiresAt: null,
+            status: documentStatus,
+            directUrl: `https://app.pandadoc.com/doc/${documentId}`,
+            demoAccount: true,
+            message: "Using direct PandaDoc access due to demo account restrictions"
+          };
+        } else {
+          // For other errors, return detailed information
+          return {
+            id: '',
+            expiresAt: null,
+            status: documentStatus,
+            directUrl: `https://app.pandadoc.com/doc/${documentId}`,
+            error: sendError.message,
+            message: "Error occurred during document sending - using direct URL"
+          };
         }
       }
     } else if (documentStatus === 'document.sent') {
-      // For sent documents, create a regular session
+      // For already sent documents, create a regular session
       try {
-        console.log(`Document ${documentId} is in sent state, creating standard session`);
+        console.log(`Document ${documentId} is already in sent state, creating standard session`);
         const sessionResponse = await api.post(`/documents/${documentId}/session`, {
           recipient: recipientEmail,
           lifetime: 3600, // 1 hour session
@@ -409,9 +445,17 @@ export async function createDocumentSession(documentId: string, recipientEmail: 
           id: sessionResponse.data.id,
           expiresAt: sessionResponse.data.expires_at
         };
-      } catch (error: any) {
-        console.error(`Failed to create session for sent document: ${error.message}`);
-        throw error;
+      } catch (sentDocSessionError: any) {
+        console.error(`Failed to create session for sent document: ${sentDocSessionError.message}`);
+        
+        // Return direct URL as fallback
+        return {
+          id: '',
+          expiresAt: null,
+          status: documentStatus,
+          directUrl: `https://app.pandadoc.com/doc/${documentId}`,
+          message: "Could not create session for sent document - using direct URL"
+        };
       }
     } else if (documentStatus === 'document.uploaded' || documentStatus === 'document.processing') {
       // Document is still being processed, wait longer and try again
@@ -424,69 +468,27 @@ export async function createDocumentSession(documentId: string, recipientEmail: 
       console.log(`Retrying session creation after waiting for document ${documentId}`);
       return await createDocumentSession(documentId, recipientEmail);
     } else {
-      // For other document states, try the most appropriate method based on status
-      console.log(`Document ${documentId} is in state ${documentStatus}, trying best approach for this state`);
+      // For other document states, try the direct URL approach
+      console.log(`Document ${documentId} is in state ${documentStatus}, using direct URL approach`);
       
-      try {
-        // Try regular session first as the most broadly compatible option
-        const sessionResponse = await api.post(`/documents/${documentId}/session`, {
-          recipient: recipientEmail,
-          lifetime: 3600
-        });
-        
-        console.log(`Session created successfully for document ${documentId} in state ${documentStatus}`);
-        return {
-          id: sessionResponse.data.id,
-          expiresAt: sessionResponse.data.expires_at
-        };
-      } catch (sessionError: any) {
-        console.error(`Session creation failed for document in ${documentStatus} state:`, 
-          sessionError.response?.data || sessionError.message);
-        
-        // Try share link as fallback for non-standard states
-        try {
-          console.log('Trying share link as fallback');
-          const shareResponse = await api.post(`/documents/${documentId}/share`, {
-            recipient: recipientEmail,
-            lifetime: 3600
-          });
-          
-          console.log('Share link created as fallback');
-          return {
-            id: shareResponse.data.id,
-            expiresAt: shareResponse.data.expires_at,
-            link: shareResponse.data.link
-          };
-        } catch (shareError: any) {
-          console.error('Failed to create share link:', shareError.response?.data || shareError.message);
-          throw new Error(`Could not create embedded access for document in ${documentStatus} state`);
-        }
-      }
+      return {
+        id: '',
+        expiresAt: null,
+        status: documentStatus,
+        directUrl: `https://app.pandadoc.com/doc/${documentId}`,
+        message: `Document is in ${documentStatus} state - using direct URL access`
+      };
     }
   } catch (error: any) {
     console.error('PandaDoc error creating document session:', error.response?.data || error.message);
     
-    // If we have a document ID but can't create a session or share link, provide a direct URL
-    try {
-      const documentApiResponse = await api.get(`/documents/${documentId}`);
-      if (documentApiResponse.data && documentApiResponse.data.status) {
-        console.log(`Document exists with status ${documentApiResponse.data.status}, returning empty session`);
-        return {
-          id: '',
-          expiresAt: null,
-          status: documentApiResponse.data.status,
-          directUrl: `https://app.pandadoc.com/doc/${documentId}`
-        };
-      }
-    } catch (checkError) {
-      console.error('Error checking document status during session failure:', checkError);
-    }
-    
-    // Return an empty session ID as last resort
+    // Always return direct URL as fallback
     return {
       id: '',
       expiresAt: null,
-      error: error.message
+      error: error.message,
+      directUrl: `https://app.pandadoc.com/doc/${documentId}`,
+      message: "Error processing document - using direct URL access"
     };
   }
 }
