@@ -28,93 +28,303 @@ const ClientAgreementPreview: React.FC<ClientAgreementPreviewProps> = ({
         
         // For development, we'll use the hardcoded content since the static file may not be accessible
         // In production, this would be fetched from an API endpoint or static file
-        const agreementContent = `# DISTINKT.CO PLATFORM TERMS AND CONDITIONS
+        const agreementContent = `# CLIENT AGREEMENT
 
-*Last Updated: May 17, 2025*
+This Client Agreement (the "Agreement") is entered into between Distinkt.co, a talent agency with its principal place of business in Los Angeles, California ("Agency"), and the undersigned Client ("Client").
 
-Welcome to Distinkt.co, we're excited to have you join our platform that connects clients with commercial directors. Please read these terms and conditions carefully as they govern your use of our services.
+## 1. DEFINITIONS
 
-## 1. Agreement to Terms
+For purposes of this Agreement, the following terms shall have the meanings set forth below:
 
-By accessing or using the Distinkt.co platform, you agree to be bound by these Terms and Conditions. If you disagree with any part of these terms, you may not access the service.
+### 1.1 "Platform"
+Means the Distinkt.co website, mobile application, and all related digital services, tools, and technologies used to connect Clients with Directors.
 
-## 2. Description of Service
+### 1.2 "Director"
+Means any individual professional director registered on the Platform who provides creative direction services including but not limited to video production, advertising campaigns, commercials, and other multimedia content.
 
-Distinkt.co provides a platform that connects clients with commercial directors through an AI-powered matching system. Our service includes project management tools, communications systems, and portfolio management capabilities.
+### 1.3 "Platform Engagements"
+Means any work engagement, project, or assignment with a Director that is initially introduced, sourced, or facilitated through the Platform, regardless of where the final contract negotiations occur or where the work is ultimately performed.
 
-## 3. User Accounts
+### 1.4 "Follow-on Work"
+Means any additional projects, contract extensions, related assignments, or subsequent engagements with the same Director that arise from or are related to an initial Platform Engagement, including but not limited to additional campaigns, sequels, or expanded project scope.
 
-### 3.1 Registration
-To use certain features of the platform, you must register for an account. You agree to provide accurate, current, and complete information during the registration process and to update such information to keep it accurate, current, and complete.
+### 1.5 "Material Breach"
+Means a violation of this Agreement that substantially affects the benefits that either party expected to receive, including but not limited to failure to pay fees, circumventing the Platform to avoid Agency fees, engaging in conduct that damages the other party's reputation, or violating confidentiality obligations.
 
-### 3.2 Account Security
-You are responsible for safeguarding your password and for all activities that occur under your account. You agree to notify us immediately of any unauthorized use of your account.
+### 1.6 "Confidential Information"
+Means all non-public, proprietary information disclosed by Agency or Directors, including but not limited to director portfolios, contact information, creative concepts, business strategies, platform technology, and any other information marked as confidential or that would reasonably be considered confidential.
 
-## 4. Client Responsibilities
+### 1.7 "Project Fee"
+Means all forms of compensation paid for a Platform Engagement, including but not limited to director fees, production costs managed through the Platform, licensing fees, and any other monetary consideration related to the engagement.
 
-As a client using Distinkt.co, you agree to:
+## 2. AGENCY SERVICES
 
-a) Provide clear and accurate project briefs
-b) Respond to communications in a timely manner
-c) Respect the creative work and intellectual property of directors
-d) Use the platform for legitimate commercial projects only
-e) Pay any agreed-upon fees for services rendered through the platform
+### 2.1 Services Provided
+Agency agrees to provide the following services to Client:
 
-## 5. Project Management
+a) AI-powered matching system that analyzes project briefs to identify suitable Directors
+b) Curate and present qualified Directors based on Client's project requirements
+c) Facilitate introductions between Client and potential Directors
+d) Provide access to Director portfolios, reels, and previous work samples
+e) Assist with project scoping and requirements definition
+f) Support contract negotiations between Client and Director when requested
+g) Provide administrative support for contracting and payment processing
+h) Offer project management tools and communications systems
+i) Provide portfolio management capabilities for ongoing relationship tracking
+j) Offer consultation on creative direction and industry best practices
 
-### 5.1 Project Creation
-Clients may create projects on the platform by submitting a creative brief. We will use our matching algorithm to connect you with suitable directors based on your requirements.
+*Important Note: Agency operates exclusively as a talent agency and platform for connecting Clients with Directors. Agency is NOT a production company and does not provide production services, equipment, insurance, or assume any responsibility for the actual production process, safety, or logistics of any project.*
 
-### 5.2 Project Communication
-All initial project communications should occur through our platform. This ensures proper documentation and protects all parties involved.
+### 2.2 Platform Access
+Agency will provide Client with access to the Platform, allowing Client to:
 
-## 6. Intellectual Property
+a) Create and maintain a company profile
+b) Post project briefs and requirements
+c) Browse Director portfolios and capabilities
+d) Send project invitations to Directors
+e) Review Director treatments and proposals
+f) Communicate with potential Directors through the Platform
+g) Manage ongoing projects and deliverables
 
-### 6.1 Ownership of Creative Work
-Unless explicitly agreed otherwise in a separate contract between you and a director, directors retain all intellectual property rights to their creative work until final payment and delivery. After project completion and full payment, intellectual property rights transfer according to the terms specified in your direct agreement with the director.
+### 2.3 Director Vetting
+Agency represents that all Directors on the Platform have been vetted for:
 
-### 6.2 Portfolio Usage
-Directors may use completed work in their portfolios unless the client has requested confidentiality in writing before project commencement.
+a) Professional experience and portfolio quality
+b) Industry reputation and references
+c) Technical capabilities and equipment access
+d) Availability and reliability
+e) Legal compliance and proper documentation
 
-## 7. Fees and Payment
+## 3. CLIENT OBLIGATIONS
 
-### 7.1 Platform Fees
-Distinkt.co may charge fees for certain premium features or services. All fees will be clearly communicated before any charges are incurred.
+### 3.1 Project Information
+Client agrees to provide:
 
-### 7.2 Payment Processing
-Any payments between clients and directors facilitated through our platform are subject to our payment processing terms, including applicable processing fees.
+a) Clear and accurate project briefs and requirements
+b) Timely responses to Director proposals and communications
+c) Necessary project materials, assets, and approvals
+d) Feedback and direction throughout the creative process
+e) Final approval or rejection decisions within agreed timeframes
 
-## 8. Prohibited Conduct
+### 3.2 Professional Conduct
+Client agrees to:
 
-Users of Distinkt.co may not:
+a) Maintain professional standards in all interactions with Directors
+b) Respect Director's creative process and intellectual property rights
+c) Not engage in discriminatory practices in Director selection
+d) Provide constructive feedback in a professional manner
+e) Honor all commitments made to Directors through the Platform
+
+### 3.3 Platform Communication
+Client agrees to:
+
+a) Conduct all initial project communications through the Platform to ensure proper documentation and protection for all parties
+b) Use the Platform's messaging and project management tools for transparency and record-keeping
+c) May transition to direct communication with Directors after initial engagement, but must notify Agency of any material changes to project scope or terms
+
+### 3.4 Platform Usage and Conduct
+Client agrees to:
+
+a) Use the Platform solely for legitimate commercial business purposes
+b) Maintain current and accurate account information
+c) Not attempt to circumvent the Platform to avoid Agency fees
+d) Report any technical issues or disputes promptly to Agency
+e) Not share Platform access credentials with unauthorized parties
+
+### 3.5 Prohibited Conduct
+Client expressly agrees not to:
 
 a) Upload or transmit any content that infringes upon intellectual property rights
-b) Use the service for any illegal purpose
-c) Impersonate any person or entity
-d) Interfere with or disrupt the service
-e) Attempt to gain unauthorized access to any portion of the platform
+b) Use the service for any illegal purpose or fraudulent activity
+c) Impersonate any person, entity, or Director
+d) Interfere with, disrupt, or attempt to reverse engineer the Platform
+e) Attempt to gain unauthorized access to any portion of the Platform or other user accounts
+f) Engage in any conduct that could damage Agency's reputation or business relationships
+g) Harass, abuse, or discriminate against Directors or other Platform users
 
-## 9. Termination
+## 4. PAYMENT TERMS
 
-We reserve the right to terminate or suspend your account at our sole discretion, without notice, for conduct that we believe violates these Terms or is harmful to other users, us, or third parties, or for any other reason.
+### 4.1 Payment Structure
+For all Platform Engagements:
 
-## 10. Limitation of Liability
+a) Client will pay the full Project Fee to Agency
+b) Agency will deduct its service fee and remit payment to the Director
+c) All payments shall be processed through Agency's designated payment systems
+d) Agency will provide detailed invoicing and payment tracking
 
-To the maximum extent permitted by law, Distinkt.co shall not be liable for any indirect, incidental, special, consequential, or punitive damages, or any loss of profits or revenues, whether incurred directly or indirectly, or any loss of data, use, goodwill, or other intangible losses resulting from your use or inability to use the service.
+### 4.2 Service Fees
+Client acknowledges that Agency's service fee is included in the total Project Fee quoted to Client. The specific fee structure will be disclosed during the project matching process and confirmed before engagement.
 
-## 11. Changes to Terms
+### 4.3 Payment Schedule
+Unless otherwise agreed in writing:
 
-We reserve the right to modify these terms at any time. We will provide notice of significant changes by posting an announcement on our platform or sending you an email.
+a) Payment for Director's fee is due in full before physical production begins
+b) Agency will invoice Client upon Director selection and contract finalization
+c) Payment must be received and processed before Director commences work
+d) For production costs and additional expenses, separate payment terms may apply
+e) For projects exceeding 60 days, Agency may request milestone payments for extended engagements
+f) Late payments may incur a service charge of 1.5% per month and may result in project suspension
 
-## 12. Governing Law
+### 4.4 Additional Costs and Production Responsibilities
+Client acknowledges and agrees that:
 
-These Terms shall be governed by the laws of the State of California, without respect to its conflict of laws principles.
+a) Agency is a talent agency, not a production company
+b) Client is solely responsible for all production-related matters including but not limited to:
+  - Production insurance and liability coverage
+  - Equipment rental and technical support
+  - Location permits and releases
+  - Crew hiring (beyond the Director)
+  - Safety protocols and risk management
+  - Travel and accommodation arrangements
+  - Any third-party licensing or location fees
+  - Applicable taxes not included in the Director's fee
+c) Agency assumes no responsibility or liability for production logistics, insurance, or safety
 
-## 13. Contact Information
+## 5. INTELLECTUAL PROPERTY
 
-If you have any questions about these Terms, please contact us at support@distinkt.co.
+### 5.1 Work Product Ownership
+Unless otherwise agreed in the specific engagement contract:
 
-By clicking "I Accept" or by continuing to use the Distinkt.co platform, you acknowledge that you have read, understood, and agree to be bound by these Terms and Conditions.`;
+a) Client will own all rights to the final delivered work product
+b) Director retains rights to use the work for portfolio and promotional purposes
+c) Agency may use project information for case studies and marketing materials with Client's consent
+
+### 5.2 Pre-Existing Materials
+Client warrants that any materials provided to Directors:
+
+a) Do not infringe on third-party intellectual property rights
+b) Are properly licensed for the intended use
+c) Include appropriate usage rights for the Director's work
+
+### 5.3 Derivative Works
+Rights to any derivative works or Follow-on Work shall be negotiated separately between Client and Director, with Agency facilitating as needed.
+
+## 6. CONFIDENTIALITY
+
+### 6.1 Mutual Confidentiality
+Both parties agree to maintain confidentiality of all proprietary information shared during the engagement, including:
+
+a) Project concepts and creative briefs
+b) Business strategies and marketing plans
+c) Financial information and budgets
+d) Director capabilities and availability
+e) Platform technology and processes
+
+### 6.2 Non-Disclosure
+Neither party shall disclose Confidential Information to third parties without prior written consent, except as required by law or court order.
+
+### 6.3 Director Confidentiality
+Agency will ensure that Directors agree to appropriate confidentiality terms for each engagement.
+
+## 7. REPRESENTATIONS AND WARRANTIES
+
+### 7.1 Client Representations
+Client represents and warrants that:
+
+a) Client has the legal authority to enter into this Agreement
+b) All project information and materials provided are accurate
+c) Client has the right to license any materials provided to Directors
+d) Client will comply with all applicable laws and regulations
+e) Client has adequate budget and authority to complete proposed engagements
+
+### 7.2 Agency Representations
+Agency represents and warrants that:
+
+a) Agency is properly licensed to operate as a talent agency
+b) All Directors have been properly vetted and are in good standing
+c) Agency will use commercially reasonable efforts to match suitable Directors
+d) Agency will comply with all applicable laws and industry regulations
+
+## 8. LIMITATION OF LIABILITY
+
+### 8.1 No Guarantee of Results
+Agency does not guarantee:
+
+a) That any particular Director will be available for engagement
+b) The creative outcome or commercial success of any project
+c) That all project deadlines will be met (subject to Director performance)
+d) That no creative differences will arise during the project
+
+### 8.2 Production Disclaimer
+Client explicitly acknowledges that:
+
+a) Agency is not a production company and provides no production services
+b) Agency assumes no responsibility for production logistics, equipment, crew, locations, or safety
+c) Client is solely responsible for securing all necessary production insurance
+d) Agency is not liable for any production-related incidents, delays, or issues
+e) All production risks and liabilities rest exclusively with Client and/or Director as independent contractors
+
+### 8.3 Limitation of Damages
+Neither party shall be liable for indirect, incidental, special, exemplary, or consequential damages, including but not limited to lost profits, even if advised of the possibility of such damages.
+
+### 8.4 Cap on Liability
+Agency's total liability under this Agreement shall not exceed the amount of fees actually received by Agency from Client for the specific engagement giving rise to the claim.
+
+### 8.5 Creative Industry Acknowledgments
+Client acknowledges that creative projects involve subjective elements and that Agency's liability is limited to the matching and introduction services provided, not the creative outcomes achieved.
+
+## 9. TERM AND TERMINATION
+
+### 9.1 Term
+This Agreement shall remain in effect until terminated by either party in accordance with these terms.
+
+### 9.2 Termination by Client
+Client may terminate this Agreement with thirty (30) days' written notice. Termination shall not affect ongoing Platform Engagements or payment obligations.
+
+### 9.3 Termination by Agency
+Agency may terminate this Agreement:
+
+a) With thirty (30) days' written notice
+b) Immediately for Material Breach by Client
+c) Immediately for non-payment after appropriate notice
+d) Immediately if Client engages in conduct damaging to Agency's reputation
+
+### 9.4 Post-Termination
+Following termination:
+
+a) All ongoing Platform Engagements shall continue under existing terms
+b) Payment obligations for completed work remain in effect
+c) Confidentiality obligations survive termination
+d) Platform access will be revoked within five (5) business days
+
+## 10. DISPUTE RESOLUTION
+
+### 10.1 Informal Resolution
+The parties shall attempt to resolve disputes through good faith negotiation before pursuing formal procedures.
+
+### 10.2 Mediation
+If informal resolution fails, disputes shall be submitted to mediation before resorting to arbitration or litigation.
+
+### 10.3 Governing Law
+This Agreement shall be governed by the laws of the State of California, without giving effect to any principles of conflicts of law.
+
+### 10.4 Venue
+Any legal action arising out of or relating to this Agreement shall be filed in Los Angeles County, California.
+
+## 11. MISCELLANEOUS
+
+### 11.1 Entire Agreement
+This Agreement constitutes the entire understanding between the parties and supersedes all prior agreements, representations, and understandings.
+
+### 11.2 Modifications
+Any modifications to this Agreement must be in writing and signed by both parties.
+
+### 11.3 Severability
+If any provision of this Agreement is found to be unenforceable, the remainder shall continue in full force and effect.
+
+### 11.4 Assignment
+Neither party may assign this Agreement without the prior written consent of the other party.
+
+### 11.5 Notices
+All notices shall be in writing and delivered by email to the addresses provided during account registration.
+
+### 11.6 Counterparts
+This Agreement may be executed in counterparts, each of which shall be deemed an original.
+
+### 11.7 Force Majeure
+Neither party shall be liable for delays or failures in performance resulting from causes beyond its reasonable control.
+
+By clicking "I Accept", you acknowledge that you have read, understood, and agree to be bound by all terms and conditions of this Agreement.`;
         
         setContent(agreementContent);
         setLoading(false);
