@@ -295,34 +295,37 @@ The parties shall attempt to resolve disputes through good faith negotiation bef
 ### 10.2 Mediation
 If informal resolution fails, disputes shall be submitted to mediation before resorting to arbitration or litigation.
 
-### 10.3 Governing Law
-This Agreement shall be governed by the laws of the State of California, without giving effect to any principles of conflicts of law.
+### 10.3 Arbitration
+For claims under $250,000, parties agree to binding arbitration through the American Arbitration Association under Commercial Arbitration Rules.
 
-### 10.4 Venue
-Any legal action arising out of or relating to this Agreement shall be filed in Los Angeles County, California.
+### 10.4 JAMS Arbitration
+For claims of $250,000 or more, arbitration shall be administered by JAMS under its Comprehensive Arbitration Rules.
 
-## 11. MISCELLANEOUS
+### 10.5 Location and Costs
+Arbitration shall take place in Los Angeles, California. The prevailing party shall recover reasonable attorneys' fees and costs.
 
-### 11.1 Entire Agreement
-This Agreement constitutes the entire understanding between the parties and supersedes all prior agreements, representations, and understandings.
+## 11. GENERAL PROVISIONS
 
-### 11.2 Modifications
-Any modifications to this Agreement must be in writing and signed by both parties.
+### 11.1 Governing Law
+This Agreement is governed by California law without regard to conflict of law principles.
 
-### 11.3 Severability
-If any provision of this Agreement is found to be unenforceable, the remainder shall continue in full force and effect.
+### 11.2 Entire Agreement
+This Agreement constitutes the complete understanding between parties and supersedes all prior agreements.
+
+### 11.3 Modification
+Modifications must be in writing and signed by both parties.
 
 ### 11.4 Assignment
-Neither party may assign this Agreement without the prior written consent of the other party.
+Client may not assign this Agreement without Agency's written consent. Agency may assign to successors in interest.
 
-### 11.5 Notices
-All notices shall be in writing and delivered by email to the addresses provided during account registration.
+### 11.5 Severability
+Invalid provisions shall not affect the enforceability of remaining terms.
 
-### 11.6 Counterparts
-This Agreement may be executed in counterparts, each of which shall be deemed an original.
+### 11.6 Independent Contractor
+Directors engaged through the Platform are independent contractors, not employees of Client or Agency.
 
 ### 11.7 Force Majeure
-Neither party shall be liable for delays or failures in performance resulting from causes beyond its reasonable control.
+Neither party shall be liable for any failure or delay in performance due to circumstances beyond their reasonable control, including but not limited to acts of God, natural disasters, pandemic, war, terrorism, riots, embargoes, or strikes.
 
 By clicking "I Accept", you acknowledge that you have read, understood, and agree to be bound by all terms and conditions of this Agreement.`;
         
