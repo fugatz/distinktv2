@@ -4,7 +4,7 @@ import { storage } from "../storage";
 
 // Use the OpenAI client with API key from environment variables
 const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
-// the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
+// Using GPT-4.1 Nano model as requested by the user
 
 /**
  * Interface representing the result of an AI director match
@@ -108,7 +108,7 @@ export class AIMatchingService {
     try {
       // Call the OpenAI API to analyze the match
       const response = await openai.chat.completions.create({
-        model: "gpt-4o",
+        model: "gpt-4.1-nano",
         messages: [
           {
             role: "system",
@@ -248,7 +248,7 @@ Based on this profile, please provide 5 specific, actionable recommendations to 
 
     try {
       const response = await openai.chat.completions.create({
-        model: "gpt-4o",
+        model: "gpt-4.1-nano",
         messages: [
           {
             role: "system",
@@ -314,7 +314,7 @@ Based on this project brief, please provide 5 specific suggestions to improve th
 
     try {
       const response = await openai.chat.completions.create({
-        model: "gpt-4o",
+        model: "gpt-4.1-nano",
         messages: [
           {
             role: "system",
