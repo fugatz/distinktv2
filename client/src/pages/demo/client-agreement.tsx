@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { AppLayout } from '@/components/layout/app-layout';
-import ClientAgreementPreview from '@/components/pandadoc/client-agreement-preview';
+import ClientAgreementPreview from '@/components/agreement/client-agreement-preview';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 

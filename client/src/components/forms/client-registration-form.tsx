@@ -7,7 +7,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import ClientAgreementPreview from '@/components/pandadoc/client-agreement-preview';
+import ClientAgreementPreview from '@/components/agreement/client-agreement-preview';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2 } from 'lucide-react';
 

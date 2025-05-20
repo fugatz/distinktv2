@@ -191,7 +191,7 @@ export default function DirectorDashboard() {
         {/* Director Agreement Card */}
         {user && user.role === 'director' && directorProfile && (
           // Use directorProfile.id instead of user.id to ensure we're passing the correct director profile ID
-          <PandaDocAgreementCard directorId={directorProfile.id} />
+          <DirectorAgreementCard directorId={directorProfile.id} />
         )}
         
         {/* Show message if profile is not yet available */}
