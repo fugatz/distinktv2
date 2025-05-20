@@ -22,7 +22,6 @@ import * as companiesController from "./controllers/companies";
 import * as directorAvailabilityController from "./controllers/director-availability";
 import * as signaturesController from "./controllers/signatures";
 import * as systemSettingsController from "./controllers/system-settings";
-import * as pandadocController from "./controllers/pandadoc";
 import { agreementsController } from "./controllers/agreements";
 import { handleFileUpload, getFile } from "./controllers/upload";
 import { photoUpload, portfolioImageUpload } from "./services/uploads";
@@ -221,18 +220,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Signature completion webhook/callback
   app.post("/api/signatures/:id/complete", signaturesController.handleSignatureCompletion);
   
-  // PandaDoc routes
-  app.get("/api/pandadoc/session/:id", authController.requireAuth, pandadocController.createDocumentSession);
-  app.post("/api/pandadoc/documents", authController.requireAuth, pandadocController.createDocumentFromTemplate);
-  app.get("/api/pandadoc/documents/:id", authController.requireAuth, pandadocController.getDocumentStatus);
-  app.post("/api/pandadoc/documents/:id/send", authController.requireAuth, pandadocController.sendDocument);
-  
-  // PandaDoc embedded session endpoint - new API for embedded signing
-  app.post("/api/pandadoc/documents/:documentId/session", authController.requireAuth, 
-    async (req, res) => {
-      const { createDocumentSession } = await import('./controllers/pandadoc-session');
-      return createDocumentSession(req, res);
-    });
+  // E-signature routes have been removed
+  // A new solution will be implemented in the future
   
   // Director music preferences routes
   app.get("/api/directors/:id/music-preferences", authController.requireAuth, directorsController.getMusicPreferences);
