@@ -22,7 +22,7 @@ import * as companiesController from "./controllers/companies";
 import * as directorAvailabilityController from "./controllers/director-availability";
 import * as signaturesController from "./controllers/signatures";
 import * as systemSettingsController from "./controllers/system-settings";
-import { agreementsController } from "./controllers/agreements";
+import * as agreementsController from "./controllers/agreements";
 import { handleFileUpload, getFile } from "./controllers/upload";
 import { photoUpload, portfolioImageUpload } from "./services/uploads";
 import treatmentsRoutes from "./routes/treatments";
