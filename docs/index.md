@@ -94,4 +94,4 @@ Distinkt.co is an AI-powered global director matchmaking platform that connects 
 - **State Management**: React Query
 - **UI Components**: Shadcn/UI
 - **AI Integration**: OpenAI API
-- **File Storage**: Server-based with structured directories
+- **File Storage**: Server-based with structured directories for uploads, agreements, and user assets.

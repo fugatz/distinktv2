@@ -1,4 +1,4 @@
-import express, { type Request, Response, NextFunction } from "express";
+import express, { type Request, type Response, type NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 import { setupAuth } from "./auth";
@@ -19,7 +19,7 @@ app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 // Setup authentication
 setupAuth(app);
 
-// Add security headers to ensure HTTPS
+// Add security headers for enhanced protection
 app.use((req, res, next) => {
   // Set security headers
   res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
