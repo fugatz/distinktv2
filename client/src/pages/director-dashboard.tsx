@@ -13,7 +13,7 @@ import DirectorLayout from "@/components/director/layout";
 import TreatmentSubmissionForm from "@/components/director/treatment-submission-form";
 import { apiRequest } from "@/lib/queryClient";
 import { API_ROUTES } from "@/lib/constants";
-import PandaDocAgreementCard from "@/components/director/pandadoc-agreement-card";
+import DirectorAgreementCard from "@/components/agreement/director-agreement-card";
 
 // Define project status color mapping
 const statusColors: Record<string, string> = {

@@ -18,7 +18,7 @@ import { Link } from "wouter";
 import { ArrowLeft, Building2, CheckCircle, Circle, ChevronRight, InfoIcon, Briefcase, Loader2 } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import ClientAgreementPreview from "@/components/pandadoc/client-agreement-preview";
+import ClientAgreementPreview from "@/components/agreement/client-agreement-preview";
 
 // Define company size options
 const COMPANY_SIZE_OPTIONS = [

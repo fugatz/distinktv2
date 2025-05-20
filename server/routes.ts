@@ -123,14 +123,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const result = await signatureClient.signatureRequestList();
       
       console.log("API Connection successful!");
-      console.log(`Number of signature requests: ${result?.listInfo?.numResults || 0}`);
+      console.log(`Dropbox Sign connection verified`);
       
       // Return success response
       res.json({
         success: true,
         message: "Dropbox Sign API connection successful",
-        listCount: result?.listInfo?.numResults || 0,
-        signatureRequests: result?.signatureRequests?.length || 0,
         apiKeyStatus: apiKey ? 'valid' : 'missing'
       });
     } catch (error) {
