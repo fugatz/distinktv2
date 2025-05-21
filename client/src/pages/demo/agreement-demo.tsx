@@ -32,8 +32,7 @@ export default function AgreementDemo() {
 
     setIsLoading(true);
     try {
-      const res = await apiRequest('POST', '/api/signature/client', { name, email });
-      const data: SigningURLResponse = await res.json();
+      const data: SigningURLResponse = await apiRequest('POST', '/api/signature/client', { name, email });
       
       if (data.success) {
         setSigningUrl(data.embeddedSigningUrl);
@@ -73,8 +72,7 @@ export default function AgreementDemo() {
 
     setIsLoading(true);
     try {
-      const res = await apiRequest('POST', '/api/signature/director', { name, email });
-      const data: SigningURLResponse = await res.json();
+      const data: SigningURLResponse = await apiRequest('POST', '/api/signature/director', { name, email });
       
       if (data.success) {
         setSigningUrl(data.embeddedSigningUrl);
