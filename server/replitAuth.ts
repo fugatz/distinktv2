@@ -6,7 +6,10 @@ import session from "express-session";
 import type { Express, RequestHandler } from "express";
 import memoize from "memoizee";
 import connectPg from "connect-pg-simple";
-import { storage } from "./storage";
+import { pool } from "./db";
+import { db } from "./db";
+import { eq } from "drizzle-orm";
+import { users } from "@shared/schema";
 
 if (!process.env.REPLIT_DOMAINS) {
   throw new Error("Environment variable REPLIT_DOMAINS not provided");
@@ -26,19 +29,20 @@ export function getSession() {
   const sessionTtl = 7 * 24 * 60 * 60 * 1000; // 1 week
   const pgStore = connectPg(session);
   const sessionStore = new pgStore({
-    conString: process.env.DATABASE_URL,
+    pool,
+    tableName: "sessions",
     createTableIfMissing: true,
     ttl: sessionTtl,
-    tableName: "sessions",
   });
+  
   return session({
-    secret: process.env.SESSION_SECRET!,
+    secret: process.env.SESSION_SECRET || "distinkt-local-dev-secret",
     store: sessionStore,
     resave: false,
     saveUninitialized: false,
     cookie: {
       httpOnly: true,
-      secure: true,
+      secure: process.env.NODE_ENV === 'production',
       maxAge: sessionTtl,
     },
   });
@@ -54,16 +58,38 @@ function updateUserSession(
   user.expires_at = user.claims?.exp;
 }
 
-async function upsertUser(
-  claims: any,
-) {
-  await storage.upsertUser({
-    id: claims["sub"],
-    email: claims["email"],
-    firstName: claims["first_name"],
-    lastName: claims["last_name"],
-    profileImageUrl: claims["profile_image_url"],
-  });
+async function upsertUser(claims: any) {
+  try {
+    const userId = claims["sub"];
+    const existingUser = await db.query.users.findFirst({
+      where: eq(users.id, userId),
+    });
+
+    if (!existingUser) {
+      // Create a new user if they don't exist
+      await db.insert(users).values({
+        id: userId,
+        email: claims["email"],
+        name: claims["first_name"] ? `${claims["first_name"]} ${claims["last_name"] || ""}`.trim() : claims["email"],
+        profileImageUrl: claims["profile_image_url"],
+        status: "active",
+        role: "client", // Default role for new users
+        createdAt: new Date(),
+      });
+    } else {
+      // Update existing user
+      await db.update(users)
+        .set({
+          email: claims["email"],
+          name: existingUser.name || (claims["first_name"] ? `${claims["first_name"]} ${claims["last_name"] || ""}`.trim() : claims["email"]),
+          profileImageUrl: claims["profile_image_url"],
+          updatedAt: new Date(),
+        })
+        .where(eq(users.id, userId));
+    }
+  } catch (error) {
+    console.error("Error upserting user:", error);
+  }
 }
 
 export async function setupAuth(app: Express) {
@@ -78,15 +104,10 @@ export async function setupAuth(app: Express) {
     tokens: client.TokenEndpointResponse & client.TokenEndpointResponseHelpers,
     verified: passport.AuthenticateCallback
   ) => {
-    try {
-      const user: any = {};
-      updateUserSession(user, tokens);
-      await upsertUser(tokens.claims());
-      verified(null, user);
-    } catch (error) {
-      console.error("Error in verify function:", error);
-      verified(error as Error, undefined);
-    }
+    const user = {};
+    updateUserSession(user, tokens);
+    await upsertUser(tokens.claims());
+    verified(null, user);
   };
 
   for (const domain of process.env.REPLIT_DOMAINS!.split(",")) {
@@ -102,8 +123,8 @@ export async function setupAuth(app: Express) {
     passport.use(strategy);
   }
 
-  passport.serializeUser((user: any, cb) => cb(null, user));
-  passport.deserializeUser((user: any, cb) => cb(null, user));
+  passport.serializeUser((user: Express.User, cb) => cb(null, user));
+  passport.deserializeUser((user: Express.User, cb) => cb(null, user));
 
   app.get("/api/login", (req, res, next) => {
     passport.authenticate(`replitauth:${req.hostname}`, {
@@ -134,7 +155,7 @@ export async function setupAuth(app: Express) {
 export const isAuthenticated: RequestHandler = async (req, res, next) => {
   const user = req.user as any;
 
-  if (!req.isAuthenticated() || !user.expires_at) {
+  if (!req.isAuthenticated() || !user?.expires_at) {
     return res.status(401).json({ message: "Unauthorized" });
   }
 
@@ -154,6 +175,7 @@ export const isAuthenticated: RequestHandler = async (req, res, next) => {
     updateUserSession(user, tokenResponse);
     return next();
   } catch (error) {
+    console.error("Token refresh error:", error);
     return res.redirect("/api/login");
   }
 };
