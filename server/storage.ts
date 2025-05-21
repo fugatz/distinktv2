@@ -1,6 +1,7 @@
 import { db } from "./services/supabase";
 import { eq, and, like, or, inArray, sql, desc } from "drizzle-orm";
 import {
+  replitUsers, type ReplitUser, type UpsertUser,
   users, type User, type InsertUser,
   directorProfiles, type DirectorProfile, type InsertDirectorProfile,
   clientProfiles, type ClientProfile, type InsertClientProfile,
@@ -245,6 +246,10 @@ export interface IStorage {
   getSystemSettings(): Promise<SystemSettingsData | undefined>;
   getSystemSettingByKey(key: string): Promise<any>;
   updateSystemSettings(settings: Partial<SystemSettingsData>): Promise<SystemSettingsData>;
+  
+  // Replit Auth methods
+  getUser(id: string): Promise<ReplitUser | undefined>;
+  upsertUser(userData: UpsertUser): Promise<ReplitUser>;
   
   // E-Signature methods for BoldSign integration
   createSignatureRequest(data: {
