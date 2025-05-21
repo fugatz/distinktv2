@@ -28,6 +28,8 @@ import { photoUpload, portfolioImageUpload } from "./services/uploads";
 import treatmentsRoutes from "./routes/treatments";
 import { musicMatchingRouter } from "./routes/music-matching-routes";
 import spotifyRoutes from "./routes/spotify-routes";
+import authRoutes from "./routes/auth";
+import { setupAuth } from "./replitAuth";
 import publicRoutes from "./routes/public-routes";
 import * as featureFlagsController from "./controllers/feature-flags-controller";
 import curationRoutes from "./routes/curation";
@@ -35,6 +37,12 @@ import esignatureRoutes from "./routes/esignature";
 import signatureRoutes from "./routes/signature";
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Set up Replit Auth
+  await setupAuth(app);
+  
+  // Mount API routes
+  app.use("/api/auth", authRoutes);
+  
   // Authentication is already set up in server/index.ts via setupAuth()
   
   // Public Spotify validation endpoint (must be defined BEFORE auth middleware)
