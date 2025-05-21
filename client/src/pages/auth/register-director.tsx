@@ -560,6 +560,32 @@ export default function DirectorRegistration() {
                     </Button>
                   )}
                 </div>
+                
+                {step === 1 && (
+                  <>
+                    <div className="relative mt-6 flex items-center">
+                      <div className="flex-grow border-t border-gray-300"></div>
+                      <span className="mx-4 flex-shrink text-gray-600 text-sm">Or</span>
+                      <div className="flex-grow border-t border-gray-300"></div>
+                    </div>
+                    
+                    <div className="mt-4">
+                      <Button 
+                        type="button"
+                        variant="outline"
+                        className="w-full"
+                        onClick={() => window.location.href = "/api/login"}
+                      >
+                        <img 
+                          src="https://replit.com/public/images/logo-small.png" 
+                          alt="Replit Logo" 
+                          className="h-5 w-5 mr-2"
+                        />
+                        Continue with Replit
+                      </Button>
+                    </div>
+                  </>
+                )}
               </form>
             </Form>
           </CardContent>

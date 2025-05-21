@@ -147,7 +147,7 @@ export async function setupAuth(app: Express) {
     
     passport.authenticate(`replitauth:${req.hostname}`, {
       successReturnToOrRedirect: "/replit-auth",
-      failureRedirect: "/replit-auth",
+      failureRedirect: "/replit-auth?error=true",
     })(req, res, next);
   });
 
