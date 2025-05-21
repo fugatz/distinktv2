@@ -223,6 +223,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // E-signature routes using BoldSign
   app.use("/api/esignature", authController.requireAuth, esignatureRoutes);
   
+  // Signature demo routes - intentionally not auth protected for easier testing
+  app.use("/api/signature", signatureRoutes);
+  
   // Director music preferences routes
   app.get("/api/directors/:id/music-preferences", authController.requireAuth, directorsController.getMusicPreferences);
   app.post("/api/directors/:id/music-preferences", authController.requireAuth, directorsController.saveMusicPreferences);

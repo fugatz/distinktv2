@@ -48,6 +48,7 @@ import AdminProjectsPage from "@/pages/admin/projects";
 import AdminUsersPage from "@/pages/admin/users";
 import AdminTagsPage from "@/pages/admin/tags";
 import AdminSettingsPage from "@/pages/admin/settings";
+import AgreementDemo from "@/pages/demo/agreement-demo";
 import DirectorAgreementsPage from "@/pages/admin/director-agreements";
 import AgreementsPage from "@/pages/admin/agreements";
 import ProjectEditPage from "@/pages/admin/project-edit";
