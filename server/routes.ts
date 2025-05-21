@@ -31,6 +31,7 @@ import spotifyRoutes from "./routes/spotify-routes";
 import publicRoutes from "./routes/public-routes";
 import * as featureFlagsController from "./controllers/feature-flags-controller";
 import curationRoutes from "./routes/curation";
+import esignatureRoutes from "./routes/esignature";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Authentication is already set up in server/index.ts via setupAuth()
@@ -218,8 +219,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Signature completion webhook/callback
   app.post("/api/signatures/:id/complete", signaturesController.handleSignatureCompletion);
   
-  // E-signature routes have been removed
-  // A new solution will be implemented in the future
+  // E-signature routes using BoldSign
+  app.use("/api/esignature", authController.requireAuth, esignatureRoutes);
   
   // Director music preferences routes
   app.get("/api/directors/:id/music-preferences", authController.requireAuth, directorsController.getMusicPreferences);

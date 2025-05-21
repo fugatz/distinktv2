@@ -7,26 +7,26 @@ import {
   downloadAgreement,
   cancelAgreement
 } from '../controllers/esignature';
-import { isAuthenticated, isAdmin } from '../middleware/auth';
+import * as authController from '../controllers/auth';
 
 const router = express.Router();
 
 // Create client agreement signature request
-router.post('/client', isAuthenticated, createClientAgreementSignature);
+router.post('/client', createClientAgreementSignature);
 
 // Create director agreement signature request
-router.post('/director', isAuthenticated, createDirectorAgreementSignature);
+router.post('/director', createDirectorAgreementSignature);
 
 // Check agreement status
-router.get('/status/:documentId', isAuthenticated, checkAgreementStatus);
+router.get('/status/:documentId', checkAgreementStatus);
 
 // Refresh signing URL
-router.post('/refresh/:documentId', isAuthenticated, refreshSigningUrl);
+router.post('/refresh/:documentId', refreshSigningUrl);
 
 // Download signed agreement (admin only)
-router.get('/download/:documentId', isAuthenticated, isAdmin, downloadAgreement);
+router.get('/download/:documentId', authController.requireAdmin, downloadAgreement);
 
 // Cancel agreement signature request (admin only)
-router.post('/cancel/:documentId', isAuthenticated, isAdmin, cancelAgreement);
+router.post('/cancel/:documentId', authController.requireAdmin, cancelAgreement);
 
 export default router;
