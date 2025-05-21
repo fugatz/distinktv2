@@ -279,6 +279,21 @@ export default function DirectorRegistration() {
               <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
                 {step === 1 && (
                   <>
+                    {/* Third-party authentication options */}
+                    <div className="mb-4">
+                      <h3 className="text-sm font-medium mb-2">Quick registration:</h3>
+                      <AuthProviderButtons />
+                      
+                      <div className="relative my-4">
+                        <div className="absolute inset-0 flex items-center">
+                          <span className="w-full border-t border-gray-300" />
+                        </div>
+                        <div className="relative flex justify-center text-xs uppercase">
+                          <span className="bg-card px-2 text-muted-foreground">Or register with email</span>
+                        </div>
+                      </div>
+                    </div>
+                    
                     <FormField
                       control={form.control}
                       name="name"
