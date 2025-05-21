@@ -1261,7 +1261,7 @@ export class DBStorage implements IStorage {
       return undefined;
     }
   }
-
+  
   async upsertUser(userData: UpsertUser): Promise<ReplitUser> {
     try {
       const [user] = await db

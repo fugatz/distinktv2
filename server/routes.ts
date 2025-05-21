@@ -40,11 +40,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Set up Replit Auth
   await setupAuth(app);
   
-  // Import auth routes
-  const authRoutes = await import("./routes/auth").then(m => m.default);
-  
-  // Mount API routes
-  app.use("/api/auth", authRoutes);
+  // Register auth routes
+  const { registerAuthRoutes } = await import("./routes/auth");
+  registerAuthRoutes(app);
   
   // Authentication is already set up via setupAuth()
   
