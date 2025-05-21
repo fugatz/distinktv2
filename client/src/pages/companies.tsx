@@ -6,7 +6,7 @@ import ClientLayout from "@/components/client/layout";
 import { CompanyList } from "@/components/company/company-list";
 import { CompanyMembers } from "@/components/company/company-members";
 import { Button } from "@/components/ui/button";
-import { useAuth } from "@/lib/auth";
+import { useAuth } from "@/components/auth-provider";
 
 export default function CompaniesPage() {
   const { user } = useAuth();
