@@ -245,6 +245,47 @@ export interface IStorage {
   getSystemSettings(): Promise<SystemSettingsData | undefined>;
   getSystemSettingByKey(key: string): Promise<any>;
   updateSystemSettings(settings: Partial<SystemSettingsData>): Promise<SystemSettingsData>;
+  
+  // E-Signature methods for BoldSign integration
+  createSignatureRequest(data: {
+    documentId: string;
+    userId: number;
+    userType: 'client' | 'director';
+    status: string;
+    embeddedSigningUrl?: string;
+  }): Promise<{ id: number; documentId: string }>;
+  
+  getSignatureRequestByDocumentId(documentId: string): Promise<{
+    id: number;
+    documentId: string;
+    userId: number;
+    userType: 'client' | 'director';
+    status: string;
+    embeddedSigningUrl?: string;
+    createdAt: Date;
+  } | undefined>;
+  
+  updateSignatureRequest(documentId: string, data: {
+    status?: string;
+    embeddedSigningUrl?: string;
+  }): Promise<boolean>;
+  
+  getClientProfileBySignatureRequestId(documentId: string): Promise<ClientProfile | undefined>;
+  getDirectorProfileBySignatureRequestId(documentId: string): Promise<DirectorProfile | undefined>;
+  
+  updateClientAgreement(profileId: number, data: {
+    agreementAccepted: boolean;
+    agreementAcceptedDate: Date;
+    signatureRequestId: string;
+    signatureUrl?: string;
+  }): Promise<ClientProfile>;
+  
+  updateDirectorAgreement(profileId: number, data: {
+    agreementAccepted: boolean;
+    agreementAcceptedDate: Date;
+    signatureRequestId: string;
+    signatureUrl?: string;
+  }): Promise<DirectorProfile>;
   setSystemSetting(key: string, value: any): Promise<void>;
 }
 
