@@ -248,7 +248,7 @@ export interface IStorage {
   updateSystemSettings(settings: Partial<SystemSettingsData>): Promise<SystemSettingsData>;
   
   // Replit Auth methods
-  getUser(id: string): Promise<ReplitUser | undefined>;
+  getReplitUser(id: string): Promise<ReplitUser | undefined>;
   upsertUser(userData: UpsertUser): Promise<ReplitUser>;
   
   // E-Signature methods for BoldSign integration
@@ -1247,6 +1247,39 @@ import { eq, and, sql, desc, inArray } from "drizzle-orm";
 import { db } from "./db";
 
 export class DBStorage implements IStorage {
+  // Replit Auth methods
+  async getReplitUser(id: string): Promise<ReplitUser | undefined> {
+    try {
+      const [user] = await db.select().from(replitUsers).where(eq(replitUsers.id, id));
+      return user;
+    } catch (error) {
+      console.error("Error getting Replit user:", error);
+      return undefined;
+    }
+  }
+
+  async upsertUser(userData: UpsertUser): Promise<ReplitUser> {
+    try {
+      const [user] = await db
+        .insert(replitUsers)
+        .values({
+          ...userData,
+          updatedAt: new Date()
+        })
+        .onConflictDoUpdate({
+          target: replitUsers.id,
+          set: {
+            ...userData,
+            updatedAt: new Date(),
+          },
+        })
+        .returning();
+      return user;
+    } catch (error) {
+      console.error("Error upserting Replit user:", error);
+      throw error;
+    }
+  }
   // User methods
   async getUser(id: number): Promise<User | undefined> {
     const result = await db.select().from(users).where(eq(users.id, id));
