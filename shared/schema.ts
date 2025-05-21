@@ -28,6 +28,23 @@ export const replitUsers = pgTable("replit_users", {
 export type UpsertUser = typeof replitUsers.$inferInsert;
 export type ReplitUser = typeof replitUsers.$inferSelect;
 
+// Provider Auth Users table
+export const providerUsers = pgTable("provider_users", {
+  id: serial("id").primaryKey(),
+  provider: text("provider").notNull(), // "google", "apple", etc.
+  providerId: text("provider_id").notNull(),
+  email: varchar("email").unique(),
+  firstName: varchar("first_name"),
+  lastName: varchar("last_name"),
+  profileImageUrl: varchar("profile_image_url"),
+  role: text("role").$type<UserRole>(),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export type UpsertProviderUser = typeof providerUsers.$inferInsert;
+export type ProviderUser = typeof providerUsers.$inferSelect;
+
 // System Settings table
 export const systemSettings = pgTable("system_settings", {
   id: serial("id").primaryKey(),

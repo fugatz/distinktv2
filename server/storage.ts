@@ -2,6 +2,7 @@ import { db } from "./services/supabase";
 import { eq, and, like, or, inArray, sql, desc } from "drizzle-orm";
 import {
   replitUsers, type ReplitUser, type UpsertUser,
+  providerUsers, type ProviderUser, type UpsertProviderUser,
   users, type User, type InsertUser,
   directorProfiles, type DirectorProfile, type InsertDirectorProfile,
   clientProfiles, type ClientProfile, type InsertClientProfile,
@@ -47,6 +48,11 @@ export interface IStorage {
   getReplitUser(id: string): Promise<ReplitUser | undefined>;
   upsertUser(userData: UpsertUser): Promise<ReplitUser>;
   updateReplitUserRole(id: string, role: "client" | "director"): Promise<ReplitUser>;
+  
+  // Provider (Google, Apple) user methods
+  getProviderUser(provider: string, providerId: string): Promise<ProviderUser | undefined>;
+  upsertProviderUser(userData: UpsertProviderUser): Promise<ProviderUser>;
+  updateProviderUserRole(id: number, role: "client" | "director"): Promise<ProviderUser>;
   getAllUsers(): Promise<User[]>;
   updateUser(id: number, userData: Partial<User>): Promise<User>;
   deleteUser(id: number): Promise<void>;
