@@ -46,6 +46,7 @@ export interface IStorage {
   // Replit user methods
   getReplitUser(id: string): Promise<ReplitUser | undefined>;
   upsertUser(userData: UpsertUser): Promise<ReplitUser>;
+  updateReplitUserRole(id: string, role: "client" | "director"): Promise<ReplitUser>;
   getAllUsers(): Promise<User[]>;
   updateUser(id: number, userData: Partial<User>): Promise<User>;
   deleteUser(id: number): Promise<void>;
@@ -1281,6 +1282,28 @@ export class DBStorage implements IStorage {
       return user;
     } catch (error) {
       console.error("Error upserting Replit user:", error);
+      throw error;
+    }
+  }
+  
+  async updateReplitUserRole(id: string, role: "client" | "director"): Promise<ReplitUser> {
+    try {
+      const [updatedUser] = await db
+        .update(replitUsers)
+        .set({
+          role,
+          updatedAt: new Date(),
+        })
+        .where(eq(replitUsers.id, id))
+        .returning();
+      
+      if (!updatedUser) {
+        throw new Error(`Failed to update role for user with ID ${id}`);
+      }
+      
+      return updatedUser;
+    } catch (error) {
+      console.error("Error updating Replit user role:", error);
       throw error;
     }
   }
