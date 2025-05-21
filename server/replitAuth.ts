@@ -9,7 +9,7 @@ import connectPg from "connect-pg-simple";
 import { pool } from "./db";
 import { db } from "./db";
 import { eq } from "drizzle-orm";
-import { users } from "@shared/schema";
+import { replitUsers } from "@shared/schema";
 
 if (!process.env.REPLIT_DOMAINS) {
   throw new Error("Environment variable REPLIT_DOMAINS not provided");
@@ -61,34 +61,44 @@ function updateUserSession(
 async function upsertUser(claims: any) {
   try {
     const userId = claims["sub"];
-    const existingUser = await db.query.users.findFirst({
-      where: eq(users.id, userId),
-    });
+    // Check if user already exists
+    const [existingUser] = await db.select().from(replitUsers).where(eq(replitUsers.id, userId));
+    
+    const userName = claims["first_name"] 
+      ? `${claims["first_name"]} ${claims["last_name"] || ""}`.trim() 
+      : (claims["email"] || "User");
 
     if (!existingUser) {
-      // Create a new user if they don't exist
-      await db.insert(users).values({
+      // Create a new user in replitUsers table
+      await db.insert(replitUsers).values({
         id: userId,
         email: claims["email"],
-        name: claims["first_name"] ? `${claims["first_name"]} ${claims["last_name"] || ""}`.trim() : claims["email"],
+        firstName: claims["first_name"],
+        lastName: claims["last_name"],
         profileImageUrl: claims["profile_image_url"],
-        status: "active",
-        role: "client", // Default role for new users
-        createdAt: new Date(),
+        createdAt: new Date()
       });
+      
+      console.log(`Created new Replit Auth user: ${userId}`);
     } else {
-      // Update existing user
-      await db.update(users)
+      // Update the existing Replit user
+      await db.update(replitUsers)
         .set({
-          email: claims["email"],
-          name: existingUser.name || (claims["first_name"] ? `${claims["first_name"]} ${claims["last_name"] || ""}`.trim() : claims["email"]),
+          email: claims["email"] || existingUser.email,
+          firstName: claims["first_name"],
+          lastName: claims["last_name"],
           profileImageUrl: claims["profile_image_url"],
-          updatedAt: new Date(),
+          updatedAt: new Date()
         })
-        .where(eq(users.id, userId));
+        .where(eq(replitUsers.id, userId));
+        
+      console.log(`Updated existing Replit Auth user: ${userId}`);
     }
+    
+    return userId;
   } catch (error) {
-    console.error("Error upserting user:", error);
+    console.error("Error upserting Replit user:", error);
+    return null;
   }
 }
 

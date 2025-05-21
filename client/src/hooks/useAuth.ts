@@ -1,26 +1,25 @@
 import { useQuery } from "@tanstack/react-query";
-import { queryClient } from "@/lib/queryClient";
+import { ReplitUser } from "@shared/schema";
 
-export type User = {
-  id: string;
-  email: string;
-  firstName: string | null;
-  lastName: string | null;
-  profileImageUrl: string | null;
-};
+interface UseAuthReturn {
+  user: ReplitUser | null;
+  isLoading: boolean;
+  isAuthenticated: boolean;
+  login: () => void;
+  logout: () => void;
+}
 
 /**
  * Hook for accessing authentication state and operations
  */
-export function useAuth() {
-  const { 
-    data: user,
-    isLoading, 
-    error,
-    refetch 
-  } = useQuery<User | null>({
+export function useAuth(): UseAuthReturn {
+  // Query to fetch the authenticated user from the server
+  const { data: user, isLoading, error } = useQuery<ReplitUser>({
     queryKey: ["/api/auth/me"],
     retry: false,
+    refetchOnWindowFocus: true,
+    refetchOnMount: true,
+    staleTime: 1000 * 60 * 5, // 5 minutes
   });
 
   /**
@@ -37,20 +36,11 @@ export function useAuth() {
     window.location.href = "/api/logout";
   };
 
-  /**
-   * Refresh the user data
-   */
-  const refreshUser = async () => {
-    await queryClient.invalidateQueries({ queryKey: ["/api/auth/me"] });
-  };
-
   return {
-    user,
+    user: user || null,
     isLoading,
-    error,
     isAuthenticated: !!user,
     login,
     logout,
-    refreshUser,
   };
 }

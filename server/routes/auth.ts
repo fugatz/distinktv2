@@ -1,52 +1,31 @@
-import express from 'express';
-import { isAuthenticated } from '../replitAuth';
+import { Router } from "express";
+import { isAuthenticated } from "../replitAuth";
+import { db } from "../db";
+import { eq } from "drizzle-orm";
+import { replitUsers } from "@shared/schema";
 
-const router = express.Router();
+const router = Router();
 
-// Get current user
-router.get('/me', isAuthenticated, async (req: any, res) => {
+// Get authenticated user information
+router.get("/me", isAuthenticated, async (req: any, res) => {
   try {
-    if (!req.user?.claims?.sub) {
-      return res.status(401).json({ message: 'Unauthorized' });
-    }
-    
-    // Return the user data including claims
-    return res.json({
-      id: req.user.claims.sub,
-      email: req.user.claims.email,
-      firstName: req.user.claims.first_name,
-      lastName: req.user.claims.last_name,
-      profileImageUrl: req.user.claims.profile_image_url,
-    });
-  } catch (error) {
-    console.error('Error fetching user data:', error);
-    return res.status(500).json({ message: 'Internal server error' });
-  }
-});
-
-// User profile endpoint
-router.get('/profile', isAuthenticated, async (req: any, res) => {
-  try {
-    // Get user ID from the authenticated session
-    const userId = req.user?.claims?.sub;
-    
+    const userId = req.user.claims.sub;
     if (!userId) {
-      return res.status(401).json({ message: 'Unauthorized' });
+      return res.status(401).json({ message: "Unauthorized" });
     }
+
+    // Get user from replitUsers table
+    const [user] = await db.select().from(replitUsers).where(eq(replitUsers.id, userId));
     
-    // Here you could fetch additional user profile data from your database
-    // For now, we'll just return the basic user info
-    return res.json({
-      id: userId,
-      email: req.user.claims.email,
-      firstName: req.user.claims.first_name,
-      lastName: req.user.claims.last_name,
-      profileImageUrl: req.user.claims.profile_image_url,
-      // Add more user profile data as needed
-    });
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    // Return user data
+    res.status(200).json(user);
   } catch (error) {
-    console.error('Error fetching user profile:', error);
-    return res.status(500).json({ message: 'Internal server error' });
+    console.error("Error fetching user:", error);
+    res.status(500).json({ message: "Failed to fetch user" });
   }
 });
 
