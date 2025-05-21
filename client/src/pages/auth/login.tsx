@@ -70,20 +70,18 @@ export default function Login() {
         console.log("Redirecting to client dashboard");
       }
       
-      // Instead of redirecting to a dashboard component that needs auth context,
-      // let's redirect to a simple success page that will then trigger the normal
-      // authenticated routing flow
+      // Success message
       toast({
         title: "Login successful!",
         description: "Redirecting to your dashboard...",
       });
       
-      console.log("Login successful - redirecting to: " + redirectPath);
+      console.log("Login successful - redirecting to login success handler");
       
-      // Use a full page reload to ensure all auth states are properly initialized
+      // Redirect to our special login success page that handles role-based redirection
       setTimeout(() => {
-        window.location.href = "/";
-      }, 1000);
+        window.location.href = "/login-success";
+      }, 800);
     } catch (error) {
       console.error("Login error:", error);
       toast({

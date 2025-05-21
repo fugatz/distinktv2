@@ -13,6 +13,7 @@ import { ReplitProtectedRoute } from "@/components/replit-protected-route";
 import NotFound from "@/pages/not-found";
 import PublicLayout from "@/components/layout/public-layout";
 import Login from "@/pages/auth/login";
+import LoginSuccess from "@/pages/auth/login-success";
 import Register from "@/pages/auth/register";
 import DirectorRegistration from "@/pages/auth/register-director";
 import ClientRegistration from "@/pages/auth/register-client";
@@ -85,6 +86,11 @@ function Router() {
       <Route path={ROUTES.LOGIN}>
         <PublicLayout>
           <Login />
+        </PublicLayout>
+      </Route>
+      <Route path="/login-success">
+        <PublicLayout>
+          <LoginSuccess />
         </PublicLayout>
       </Route>
       <Route path={ROUTES.REGISTER}>
