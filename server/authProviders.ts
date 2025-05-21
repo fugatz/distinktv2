@@ -9,18 +9,16 @@ export function setupSocialProviders(app: Express) {
   // Configuration for Google OAuth
   const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID;
   const GOOGLE_CLIENT_SECRET = process.env.GOOGLE_CLIENT_SECRET;
-  const CALLBACK_URL = process.env.REPLIT_DOMAINS 
-    ? `https://${process.env.REPLIT_DOMAINS.split(',')[0]}/api/auth/google/callback`
-    : 'http://localhost:5000/api/auth/google/callback';
+  // Using distinkt.co as the primary domain for Google auth
+  const CALLBACK_URL = 'https://distinkt.co/api/auth/google/callback';
 
   // Configuration for Apple Sign In
   const APPLE_CLIENT_ID = process.env.APPLE_CLIENT_ID;
   const APPLE_TEAM_ID = process.env.APPLE_TEAM_ID;
   const APPLE_KEY_ID = process.env.APPLE_KEY_ID;
   const APPLE_PRIVATE_KEY = process.env.APPLE_PRIVATE_KEY;
-  const APPLE_CALLBACK_URL = process.env.REPLIT_DOMAINS 
-    ? `https://${process.env.REPLIT_DOMAINS.split(',')[0]}/api/auth/apple/callback`
-    : 'http://localhost:5000/api/auth/apple/callback';
+  // Using distinkt.co as the primary domain for Apple auth
+  const APPLE_CALLBACK_URL = 'https://distinkt.co/api/auth/apple/callback';
 
   // Set up Google Strategy if credentials are provided
   if (GOOGLE_CLIENT_ID && GOOGLE_CLIENT_SECRET) {
