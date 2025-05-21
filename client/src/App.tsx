@@ -6,7 +6,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ROUTES } from "@/lib/constants";
 import AuthPage from "@/pages/auth-page";
-import { ReplitProtectedRoute } from "@/components/protected-route";
+import { ReplitProtectedRoute } from "@/components/replit-protected-route";
 
 import NotFound from "@/pages/not-found";
 import PublicLayout from "@/components/layout/public-layout";
@@ -246,7 +246,16 @@ function Router() {
         <AuthPage />
       </Route>
       
-      {/* Replit Auth Test Route - Will add this later */}
+      {/* Replit Auth Test Route */}
+      <ReplitProtectedRoute path="/replit-protected" component={() => (
+        <div className="p-8">
+          <h1 className="text-3xl font-bold mb-4">Protected Page</h1>
+          <p className="mb-4">This page is protected by Replit Authentication.</p>
+          <p>If you can see this, you are successfully authenticated!</p>
+        </div>
+      )} />
+      
+      {/* Not Found Page */}
       <Route>
         <PublicLayout>
           <NotFound />

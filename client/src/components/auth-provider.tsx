@@ -1,6 +1,7 @@
 import React, { createContext, useContext, ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
+import { API_ROUTES } from "@/lib/constants";
 
 // Define the User type based on Replit Auth user structure
 interface User {
@@ -33,7 +34,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     isLoading, 
     error 
   } = useQuery({
-    queryKey: ["/api/auth/user"],
+    queryKey: [API_ROUTES.REPLIT_USER],
     retry: false,
     refetchOnWindowFocus: true,
     refetchInterval: 5 * 60 * 1000, // Refresh every 5 minutes
@@ -41,12 +42,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   // Login mutation redirects to Replit's authentication page
   const login = () => {
-    window.location.href = "/api/login";
+    window.location.href = API_ROUTES.REPLIT_LOGIN;
   };
 
   // Logout mutation
   const logout = () => {
-    window.location.href = "/api/logout";
+    window.location.href = API_ROUTES.REPLIT_LOGOUT;
   };
 
   // Provide the authentication context
