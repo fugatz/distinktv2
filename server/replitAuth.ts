@@ -6,15 +6,14 @@ import session from "express-session";
 import type { Express, RequestHandler } from "express";
 import memoize from "memoizee";
 import connectPg from "connect-pg-simple";
-import { pool } from "./db";
-import { db } from "./db";
-import { eq } from "drizzle-orm";
-import { replitUsers } from "@shared/schema";
+import { storage } from "./storage";
 
+// Ensure we have the necessary environment variables
 if (!process.env.REPLIT_DOMAINS) {
-  throw new Error("Environment variable REPLIT_DOMAINS not provided");
+  console.warn("Environment variable REPLIT_DOMAINS not provided. Replit auth will not work properly.");
 }
 
+// Cache the OpenID configuration to avoid frequent network requests
 const getOidcConfig = memoize(
   async () => {
     return await client.discovery(
@@ -22,32 +21,34 @@ const getOidcConfig = memoize(
       process.env.REPL_ID!
     );
   },
-  { maxAge: 3600 * 1000 }
+  { maxAge: 3600 * 1000 } // Cache for 1 hour
 );
 
+// Create a session that works with PostgreSQL
 export function getSession() {
   const sessionTtl = 7 * 24 * 60 * 60 * 1000; // 1 week
   const pgStore = connectPg(session);
   const sessionStore = new pgStore({
-    pool,
-    tableName: "sessions",
+    conString: process.env.DATABASE_URL,
     createTableIfMissing: true,
     ttl: sessionTtl,
+    tableName: "sessions",
   });
   
   return session({
-    secret: process.env.SESSION_SECRET || "distinkt-local-dev-secret",
+    secret: process.env.SESSION_SECRET || "distinkt-session-secret", // Fallback only for development
     store: sessionStore,
     resave: false,
     saveUninitialized: false,
     cookie: {
       httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
+      secure: true,
       maxAge: sessionTtl,
     },
   });
 }
 
+// Update the user session with token information
 function updateUserSession(
   user: any,
   tokens: client.TokenEndpointResponse & client.TokenEndpointResponseHelpers
@@ -58,50 +59,26 @@ function updateUserSession(
   user.expires_at = user.claims?.exp;
 }
 
-async function upsertUser(claims: any) {
+// Create or update a user in our database from the Replit claims
+async function upsertUser(
+  claims: any,
+) {
   try {
-    const userId = claims["sub"];
-    // Check if user already exists
-    const [existingUser] = await db.select().from(replitUsers).where(eq(replitUsers.id, userId));
-    
-    const userName = claims["first_name"] 
-      ? `${claims["first_name"]} ${claims["last_name"] || ""}`.trim() 
-      : (claims["email"] || "User");
-
-    if (!existingUser) {
-      // Create a new user in replitUsers table
-      await db.insert(replitUsers).values({
-        id: userId,
-        email: claims["email"],
-        firstName: claims["first_name"],
-        lastName: claims["last_name"],
-        profileImageUrl: claims["profile_image_url"],
-        createdAt: new Date()
-      });
-      
-      console.log(`Created new Replit Auth user: ${userId}`);
-    } else {
-      // Update the existing Replit user
-      await db.update(replitUsers)
-        .set({
-          email: claims["email"] || existingUser.email,
-          firstName: claims["first_name"],
-          lastName: claims["last_name"],
-          profileImageUrl: claims["profile_image_url"],
-          updatedAt: new Date()
-        })
-        .where(eq(replitUsers.id, userId));
-        
-      console.log(`Updated existing Replit Auth user: ${userId}`);
-    }
-    
-    return userId;
+    return await storage.upsertUser({
+      id: claims["sub"],
+      email: claims["email"],
+      firstName: claims["first_name"],
+      lastName: claims["last_name"],
+      profileImageUrl: claims["profile_image_url"],
+      role: "user" // Default role, can be updated by admin later
+    });
   } catch (error) {
-    console.error("Error upserting Replit user:", error);
-    return null;
+    console.error("Error upserting user from Replit claims:", error);
+    throw error;
   }
 }
 
+// Setup the authentication routes and middleware
 export async function setupAuth(app: Express) {
   app.set("trust proxy", 1);
   app.use(getSession());
@@ -114,54 +91,63 @@ export async function setupAuth(app: Express) {
     tokens: client.TokenEndpointResponse & client.TokenEndpointResponseHelpers,
     verified: passport.AuthenticateCallback
   ) => {
-    try {
-      // Create user object with claims
-      const user: any = {};
-      updateUserSession(user, tokens);
-      
-      // Store user data in database
-      await upsertUser(tokens.claims());
-      
-      // Complete verification
-      verified(null, user);
-    } catch (error) {
-      console.error("Authentication error:", error);
-      verified(error as Error);
-    }
+    const user = {};
+    updateUserSession(user, tokens);
+    await upsertUser(tokens.claims());
+    verified(null, user);
   };
 
-  for (const domain of process.env.REPLIT_DOMAINS!.split(",")) {
-    const strategy = new Strategy(
-      {
-        name: `replitauth:${domain}`,
-        config,
-        scope: "openid email profile offline_access",
-        callbackURL: `https://${domain}/api/callback`,
-      },
-      verify,
-    );
-    passport.use(strategy);
+  // Setup a strategy for each domain in REPLIT_DOMAINS
+  if (process.env.REPLIT_DOMAINS) {
+    for (const domain of process.env.REPLIT_DOMAINS.split(",")) {
+      const strategy = new Strategy(
+        {
+          name: `replitauth:${domain}`,
+          config,
+          scope: "openid email profile offline_access",
+          callbackURL: `https://${domain}/api/callback`,
+        },
+        verify,
+      );
+      passport.use(strategy);
+    }
   }
 
+  // Serialize and deserialize the user for session management
   passport.serializeUser((user: Express.User, cb) => cb(null, user));
   passport.deserializeUser((user: Express.User, cb) => cb(null, user));
 
+  // Login route - redirects to Replit for authentication
   app.get("/api/login", (req, res, next) => {
+    if (!process.env.REPLIT_DOMAINS) {
+      return res.status(500).json({ message: "Replit auth is not configured" });
+    }
+    
     passport.authenticate(`replitauth:${req.hostname}`, {
       prompt: "login consent",
       scope: ["openid", "email", "profile", "offline_access"],
     })(req, res, next);
   });
 
+  // Callback route - handles the return from Replit authentication
   app.get("/api/callback", (req, res, next) => {
+    if (!process.env.REPLIT_DOMAINS) {
+      return res.status(500).json({ message: "Replit auth is not configured" });
+    }
+    
     passport.authenticate(`replitauth:${req.hostname}`, {
-      successReturnToOrRedirect: "/",
-      failureRedirect: "/api/login",
+      successReturnToOrRedirect: "/replit-auth",
+      failureRedirect: "/replit-auth",
     })(req, res, next);
   });
 
+  // Logout route - clears the session and redirects to Replit for logout
   app.get("/api/logout", (req, res) => {
     req.logout(() => {
+      if (!process.env.REPLIT_DOMAINS) {
+        return res.redirect("/");
+      }
+      
       res.redirect(
         client.buildEndSessionUrl(config, {
           client_id: process.env.REPL_ID!,
@@ -172,39 +158,32 @@ export async function setupAuth(app: Express) {
   });
 }
 
+// Middleware to ensure a user is authenticated
 export const isAuthenticated: RequestHandler = async (req, res, next) => {
   const user = req.user as any;
 
-  if (!req.isAuthenticated()) {
-    return res.status(401).json({ message: "Unauthorized" });
-  }
-  
-  // Check if there are valid claims
-  if (!user?.claims?.exp) {
-    return res.status(401).json({ message: "Invalid authentication token" });
+  if (!req.isAuthenticated() || !user?.expires_at) {
+    return res.status(401).json({ message: "Authentication required" });
   }
 
   const now = Math.floor(Date.now() / 1000);
-  
-  // Check if token is still valid
-  if (now <= user.claims.exp) {
+  if (now <= user.expires_at) {
     return next();
   }
 
-  // Token expired, try to refresh
+  // Token has expired, try to refresh
   const refreshToken = user.refresh_token;
   if (!refreshToken) {
-    return res.redirect("/api/login");
+    return res.status(401).json({ message: "Session expired" });
   }
 
   try {
     const config = await getOidcConfig();
     const tokenResponse = await client.refreshTokenGrant(config, refreshToken);
     updateUserSession(user, tokenResponse);
-    await upsertUser(tokenResponse.claims());
     return next();
   } catch (error) {
-    console.error("Token refresh failed:", error);
-    return res.redirect("/api/login");
+    console.error("Error refreshing token:", error);
+    return res.status(401).json({ message: "Authentication failed" });
   }
 };

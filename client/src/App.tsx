@@ -6,6 +6,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ROUTES } from "@/lib/constants";
 import AuthPage from "@/pages/auth-page";
+import ReplitAuthLanding from "@/pages/replit-auth-landing";
 import { ReplitProtectedRoute } from "@/components/replit-protected-route";
 
 import NotFound from "@/pages/not-found";
@@ -241,9 +242,13 @@ function Router() {
         </PublicLayout>
       </Route>
       
-      {/* Replit Auth Route */}
+      {/* Replit Auth Routes */}
       <Route path="/auth">
         <AuthPage />
+      </Route>
+      
+      <Route path="/replit-auth">
+        <ReplitAuthLanding />
       </Route>
       
       {/* Replit Auth Test Route */}

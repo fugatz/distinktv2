@@ -1,36 +1,37 @@
-import { useAuth } from "./auth-provider";
+import { useAuth } from "@/components/auth-provider";
 import { Loader2 } from "lucide-react";
-import { Redirect, Route, useLocation } from "wouter";
+import { Redirect, Route } from "wouter";
 
-interface ProtectedRouteProps {
+export function ReplitProtectedRoute({
+  path,
+  component: Component,
+}: {
   path: string;
-  component: React.ComponentType;
-}
-
-export function ReplitProtectedRoute({ path, component: Component }: ProtectedRouteProps) {
+  component: () => React.JSX.Element;
+}) {
   const { user, isLoading } = useAuth();
-  const [location] = useLocation();
+
+  if (isLoading) {
+    return (
+      <Route path={path}>
+        <div className="flex items-center justify-center min-h-screen">
+          <Loader2 className="h-8 w-8 animate-spin text-border" />
+        </div>
+      </Route>
+    );
+  }
+
+  if (!user) {
+    return (
+      <Route path={path}>
+        <Redirect to="/replit-auth" />
+      </Route>
+    );
+  }
 
   return (
     <Route path={path}>
-      {() => {
-        // Show loading spinner while checking authentication
-        if (isLoading) {
-          return (
-            <div className="flex items-center justify-center min-h-screen">
-              <Loader2 className="h-8 w-8 animate-spin text-primary" />
-            </div>
-          );
-        }
-
-        // Redirect to auth page if not authenticated
-        if (!user) {
-          return <Redirect to="/auth" />;
-        }
-
-        // Render the protected component if authenticated
-        return <Component />;
-      }}
+      <Component />
     </Route>
   );
 }
