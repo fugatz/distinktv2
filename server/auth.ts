@@ -23,10 +23,28 @@ async function hashPassword(password: string) {
 }
 
 async function comparePasswords(supplied: string, stored: string) {
-  const [hashed, salt] = stored.split(".");
-  const hashedBuf = Buffer.from(hashed, "hex");
-  const suppliedBuf = (await scryptAsync(supplied, salt, 64)) as Buffer;
-  return timingSafeEqual(hashedBuf, suppliedBuf);
+  // Check if the stored password has the expected format
+  if (!stored || !stored.includes(".")) {
+    console.error("Invalid password format, missing salt separator");
+    return false;
+  }
+  
+  try {
+    const [hashed, salt] = stored.split(".");
+    
+    // Validate that both hashed part and salt exist
+    if (!hashed || !salt) {
+      console.error("Invalid password format, missing hash or salt");
+      return false;
+    }
+    
+    const hashedBuf = Buffer.from(hashed, "hex");
+    const suppliedBuf = (await scryptAsync(supplied, salt, 64)) as Buffer;
+    return timingSafeEqual(hashedBuf, suppliedBuf);
+  } catch (error) {
+    console.error("Error comparing passwords:", error);
+    return false;
+  }
 }
 
 export function setupAuth(app: Express) {
