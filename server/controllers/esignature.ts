@@ -1,358 +1,387 @@
 import { Request, Response, NextFunction } from 'express';
-import fs from 'fs';
-import path from 'path';
-import { 
-  createSignatureRequest, 
-  getEmbeddedSigningUrl,
-  getDocumentStatus, 
-  downloadSignedDocument, 
-  cancelDocument 
-} from '../services/esignature';
 import { storage } from '../storage';
+import { logger } from '../utils/logger';
+import * as esignature from '../services/esignature';
 
 /**
- * Create a new signature request for a client agreement
+ * Create a client agreement signature request
  */
-export const createClientAgreementSignature = async (req: Request, res: Response, next: NextFunction) => {
+export async function createClientAgreementSignature(req: Request, res: Response, next: NextFunction) {
   try {
     const { userId, redirectUrl } = req.body;
 
     if (!userId) {
-      return res.status(400).json({ 
-        message: 'Missing required field: userId' 
-      });
+      return res.status(400).json({ error: 'User ID is required' });
     }
 
-    // Get user from database
-    const user = await storage.getUser(userId);
+    // Get user
+    const user = await storage.getUserById(userId);
     if (!user) {
-      return res.status(404).json({ message: 'User not found' });
+      return res.status(404).json({ error: 'User not found' });
     }
 
-    // Determine which agreement PDF to use
-    const documentPath = path.join(process.cwd(), 'public', 'agreements', 'client', 'agreement-v1.0.pdf');
-    const documentName = 'Distinkt Client Agreement';
-
-    // Check if the file exists
-    if (!fs.existsSync(documentPath)) {
-      return res.status(404).json({ message: 'Agreement PDF not found' });
+    // Check if user is a client
+    if (user.role !== 'client') {
+      return res.status(403).json({ error: 'User is not a client' });
     }
 
-    // Get the client profile
-    const clientProfile = await storage.getClientProfile(userId);
+    // Get client profile
+    const clientProfile = await storage.getClientProfileByUserId(userId);
     if (!clientProfile) {
-      return res.status(404).json({ message: 'Client profile not found' });
+      return res.status(404).json({ error: 'Client profile not found' });
     }
 
-    // Create embedded signing request
-    const signingRequest = await createSignatureRequest({
-      documentName,
-      message: `Please review and sign the ${documentName}`,
-      senderName: 'Distinkt.co',
-      senderEmail: 'agreements@distinkt.co',
-      signerName: user.name || 'Client',
-      signerEmail: user.email,
-      redirectUrl: redirectUrl || `${req.protocol}://${req.get('host')}/agreement-signed`,
-      documentPath,
-      enableEmbeddedSigning: true
-    });
+    // Check if already signed
+    if (clientProfile.agreementAccepted) {
+      return res.status(400).json({ error: 'Agreement already signed' });
+    }
 
-    // Get the embedded signing URL
-    const embeddedSigningData = await getEmbeddedSigningUrl(
-      signingRequest.documentId,
-      user.email
+    // Create signature request
+    const result = await esignature.createClientAgreementSignature(
+      userId,
+      user.name,
+      user.email,
+      redirectUrl
     );
 
-    // Update the client profile with signature request info
-    await storage.updateClientProfile(clientProfile.id, {
-      signatureRequestId: signingRequest.documentId,
-      signatureUrl: embeddedSigningData.signingUrl,
-      agreementAccepted: false,
-      agreementAcceptedDate: null
+    // Get system settings to determine the agreement version
+    const systemSettings = await storage.getSystemSettings();
+    const agreementVersion = systemSettings?.clientAgreementVersion || '1.0';
+
+    // Store signature request in database
+    await storage.createSignatureRequest({
+      documentId: result.documentId,
+      userId: userId,
+      userType: 'client',
+      status: 'created',
+      embeddedSigningUrl: result.embeddedSigningUrl,
+      agreementType: 'client',
+      agreementVersion
     });
 
-    // Return the document info and signing URL
-    res.status(201).json({
-      documentId: signingRequest.documentId,
-      embeddedSigningUrl: embeddedSigningData.signingUrl,
-      status: signingRequest.status
+    // Update client profile with signature request ID
+    await storage.updateClientAgreement(clientProfile.id, {
+      signatureRequestId: result.documentId,
+      agreementAccepted: false,
+      agreementAcceptedDate: null,
+      signatureUrl: null
     });
-  } catch (error: any) {
-    console.error('Error creating client agreement signature:', error);
-    res.status(500).json({ 
-      message: 'Failed to create signature request', 
-      error: error.message 
+
+    res.status(200).json({
+      success: true,
+      documentId: result.documentId,
+      embeddedSigningUrl: result.embeddedSigningUrl
     });
+  } catch (error) {
+    logger.error('Error creating client agreement signature request:', error);
+    res.status(500).json({ error: 'Failed to create signature request' });
   }
-};
+}
 
 /**
- * Create a new signature request for a director agreement
+ * Create a director agreement signature request
  */
-export const createDirectorAgreementSignature = async (req: Request, res: Response, next: NextFunction) => {
+export async function createDirectorAgreementSignature(req: Request, res: Response, next: NextFunction) {
   try {
     const { userId, redirectUrl } = req.body;
 
     if (!userId) {
-      return res.status(400).json({ 
-        message: 'Missing required field: userId' 
-      });
+      return res.status(400).json({ error: 'User ID is required' });
     }
 
-    // Get user from database
-    const user = await storage.getUser(userId);
+    // Get user
+    const user = await storage.getUserById(userId);
     if (!user) {
-      return res.status(404).json({ message: 'User not found' });
+      return res.status(404).json({ error: 'User not found' });
     }
 
-    // Determine which agreement PDF to use
-    const documentPath = path.join(process.cwd(), 'public', 'agreements', 'director', 'agreement-v1.0.pdf');
-    const documentName = 'Distinkt Director Agreement';
-
-    // Check if the file exists
-    if (!fs.existsSync(documentPath)) {
-      return res.status(404).json({ message: 'Agreement PDF not found' });
+    // Check if user is a director
+    if (user.role !== 'director') {
+      return res.status(403).json({ error: 'User is not a director' });
     }
 
-    // Get the director profile
-    const directorProfile = await storage.getDirectorProfile(userId);
+    // Get director profile
+    const directorProfile = await storage.getDirectorProfileByUserId(userId);
     if (!directorProfile) {
-      return res.status(404).json({ message: 'Director profile not found' });
+      return res.status(404).json({ error: 'Director profile not found' });
     }
 
-    // Create embedded signing request
-    const signingRequest = await createSignatureRequest({
-      documentName,
-      message: `Please review and sign the ${documentName}`,
-      senderName: 'Distinkt.co',
-      senderEmail: 'agreements@distinkt.co',
-      signerName: user.name || 'Director',
-      signerEmail: user.email,
-      redirectUrl: redirectUrl || `${req.protocol}://${req.get('host')}/agreement-signed`,
-      documentPath,
-      enableEmbeddedSigning: true
-    });
+    // Check if already signed
+    if (directorProfile.agreementAccepted) {
+      return res.status(400).json({ error: 'Agreement already signed' });
+    }
 
-    // Get the embedded signing URL
-    const embeddedSigningData = await getEmbeddedSigningUrl(
-      signingRequest.documentId,
-      user.email
+    // Create signature request
+    const result = await esignature.createDirectorAgreementSignature(
+      userId,
+      user.name,
+      user.email,
+      redirectUrl
     );
 
-    // Update the director profile with signature request info
-    await storage.updateDirectorProfile(directorProfile.id, {
-      signatureRequestId: signingRequest.documentId,
-      signatureUrl: embeddedSigningData.signingUrl,
-      agreementAccepted: false,
-      agreementAcceptedDate: null
+    // Get system settings to determine the agreement version
+    const systemSettings = await storage.getSystemSettings();
+    const agreementVersion = systemSettings?.directorAgreementVersion || '1.0';
+
+    // Store signature request in database
+    await storage.createSignatureRequest({
+      documentId: result.documentId,
+      userId: userId,
+      userType: 'director',
+      status: 'created',
+      embeddedSigningUrl: result.embeddedSigningUrl,
+      agreementType: 'director',
+      agreementVersion
     });
 
-    // Return the document info and signing URL
-    res.status(201).json({
-      documentId: signingRequest.documentId,
-      embeddedSigningUrl: embeddedSigningData.signingUrl,
-      status: signingRequest.status
+    // Update director profile with signature request ID
+    await storage.updateDirectorAgreement(directorProfile.id, {
+      signatureRequestId: result.documentId,
+      agreementAccepted: false,
+      agreementAcceptedDate: null,
+      signatureUrl: null
     });
-  } catch (error: any) {
-    console.error('Error creating director agreement signature:', error);
-    res.status(500).json({ 
-      message: 'Failed to create signature request', 
-      error: error.message 
+
+    res.status(200).json({
+      success: true,
+      documentId: result.documentId,
+      embeddedSigningUrl: result.embeddedSigningUrl
     });
+  } catch (error) {
+    logger.error('Error creating director agreement signature request:', error);
+    res.status(500).json({ error: 'Failed to create signature request' });
   }
-};
+}
 
 /**
  * Check agreement status
  */
-export const checkAgreementStatus = async (req: Request, res: Response, next: NextFunction) => {
+export async function checkAgreementStatus(req: Request, res: Response, next: NextFunction) {
   try {
     const { documentId } = req.params;
 
     if (!documentId) {
-      return res.status(400).json({ message: 'Document ID is required' });
+      return res.status(400).json({ error: 'Document ID is required' });
     }
 
-    // Get status from BoldSign
-    const status = await getDocumentStatus(documentId);
+    // Get signature request
+    const signatureRequest = await storage.getSignatureRequestByDocumentId(documentId);
+    if (!signatureRequest) {
+      return res.status(404).json({ error: 'Signature request not found' });
+    }
 
-    // Find the client or director profile with this document ID
-    const clientProfile = await storage.getClientProfileBySignatureRequestId(documentId);
-    const directorProfile = await storage.getDirectorProfileBySignatureRequestId(documentId);
+    // Check document status from BoldSign
+    const status = await esignature.getDocumentStatus(documentId);
+
+    // If status changed to completed, update profile
+    if (status.status === 'Completed' && signatureRequest.status !== 'Completed') {
+      // Update signature request status
+      await storage.updateSignatureRequest(documentId, {
+        status: 'Completed'
+      });
+
+      // Update profile based on user type
+      if (signatureRequest.userType === 'client') {
+        const clientProfile = await storage.getClientProfileBySignatureRequestId(documentId);
+        if (clientProfile) {
+          await storage.updateClientAgreement(clientProfile.id, {
+            agreementAccepted: true,
+            agreementAcceptedDate: new Date(),
+            signatureRequestId: documentId,
+            signatureUrl: `/api/esignature/download/${documentId}`
+          });
+        }
+      } else if (signatureRequest.userType === 'director') {
+        const directorProfile = await storage.getDirectorProfileBySignatureRequestId(documentId);
+        if (directorProfile) {
+          await storage.updateDirectorAgreement(directorProfile.id, {
+            agreementAccepted: true,
+            agreementAcceptedDate: new Date(),
+            signatureRequestId: documentId,
+            signatureUrl: `/api/esignature/download/${documentId}`
+          });
+        }
+      }
+    }
+
+    res.status(200).json({
+      success: true,
+      documentId,
+      status: status.status,
+      completed: status.completed,
+      createdOn: status.createdOn,
+      expiryDate: status.expiryDate
+    });
+  } catch (error) {
+    logger.error('Error checking agreement status:', error);
+    res.status(500).json({ error: 'Failed to check agreement status' });
+  }
+}
+
+/**
+ * Refresh signing URL
+ */
+export async function refreshSigningUrl(req: Request, res: Response, next: NextFunction) {
+  try {
+    const { documentId } = req.params;
+    const { userEmail, redirectUrl } = req.body;
+
+    if (!documentId) {
+      return res.status(400).json({ error: 'Document ID is required' });
+    }
+
+    if (!userEmail) {
+      return res.status(400).json({ error: 'User email is required' });
+    }
+
+    // Get signature request
+    const signatureRequest = await storage.getSignatureRequestByDocumentId(documentId);
+    if (!signatureRequest) {
+      return res.status(404).json({ error: 'Signature request not found' });
+    }
+
+    // Get user
+    const user = await storage.getUserById(signatureRequest.userId);
+    if (!user) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+
+    // Check if emails match
+    if (user.email !== userEmail) {
+      return res.status(403).json({ error: 'User email does not match signature request' });
+    }
+
+    // Refresh signing URL
+    const result = await esignature.refreshSigningUrl(
+      documentId,
+      user.email,
+      redirectUrl
+    );
+
+    // Update signature request with new URL
+    await storage.updateSignatureRequest(documentId, {
+      embeddedSigningUrl: result.embeddedSigningUrl
+    });
+
+    res.status(200).json({
+      success: true,
+      documentId: result.documentId,
+      embeddedSigningUrl: result.embeddedSigningUrl
+    });
+  } catch (error) {
+    logger.error('Error refreshing signing URL:', error);
+    res.status(500).json({ error: 'Failed to refresh signing URL' });
+  }
+}
+
+/**
+ * Download signed agreement
+ */
+export async function downloadAgreement(req: Request, res: Response, next: NextFunction) {
+  try {
+    const { documentId } = req.params;
+
+    if (!documentId) {
+      return res.status(400).json({ error: 'Document ID is required' });
+    }
+
+    // Get signature request
+    const signatureRequest = await storage.getSignatureRequestByDocumentId(documentId);
+    if (!signatureRequest) {
+      return res.status(404).json({ error: 'Signature request not found' });
+    }
+
+    // Check document status
+    const status = await esignature.getDocumentStatus(documentId);
     
-    const profile = clientProfile || directorProfile;
-    if (!profile) {
-      return res.status(404).json({ message: 'Profile not found with this document ID' });
+    // Only allow downloading if completed
+    if (status.status !== 'Completed') {
+      return res.status(403).json({ error: 'Document is not yet completed' });
     }
 
-    // If the document is completed and the agreement is not yet marked as accepted, update it
-    if (status.status === 'Completed' && !profile.agreementAccepted) {
+    // Get client or director profile to check permissions
+    if (signatureRequest.userType === 'client') {
+      const clientProfile = await storage.getClientProfileBySignatureRequestId(documentId);
+      if (!clientProfile) {
+        return res.status(404).json({ error: 'Client profile not found' });
+      }
+    } else if (signatureRequest.userType === 'director') {
+      const directorProfile = await storage.getDirectorProfileBySignatureRequestId(documentId);
+      if (!directorProfile) {
+        return res.status(404).json({ error: 'Director profile not found' });
+      }
+    }
+
+    // Download document
+    const document = await esignature.downloadDocument(documentId);
+
+    // Set response headers
+    res.setHeader('Content-Type', document.contentType);
+    res.setHeader('Content-Disposition', `attachment; filename="${document.fileName}"`);
+    
+    // Send file buffer
+    res.send(document.content);
+  } catch (error) {
+    logger.error('Error downloading agreement:', error);
+    res.status(500).json({ error: 'Failed to download agreement' });
+  }
+}
+
+/**
+ * Cancel agreement signature request
+ */
+export async function cancelAgreement(req: Request, res: Response, next: NextFunction) {
+  try {
+    const { documentId } = req.params;
+
+    if (!documentId) {
+      return res.status(400).json({ error: 'Document ID is required' });
+    }
+
+    // Get signature request
+    const signatureRequest = await storage.getSignatureRequestByDocumentId(documentId);
+    if (!signatureRequest) {
+      return res.status(404).json({ error: 'Signature request not found' });
+    }
+
+    // Cancel document
+    await esignature.cancelDocument(documentId);
+
+    // Update signature request status
+    await storage.updateSignatureRequest(documentId, {
+      status: 'Cancelled'
+    });
+
+    // Clear signature request ID from profile
+    if (signatureRequest.userType === 'client') {
+      const clientProfile = await storage.getClientProfileBySignatureRequestId(documentId);
       if (clientProfile) {
-        await storage.updateClientProfile(profile.id, {
-          agreementAccepted: true,
-          agreementAcceptedDate: status.completedDate ? new Date(status.completedDate) : new Date()
+        await storage.updateClientAgreement(clientProfile.id, {
+          signatureRequestId: null,
+          agreementAccepted: false,
+          agreementAcceptedDate: null,
+          signatureUrl: null
         });
-      } else if (directorProfile) {
-        await storage.updateDirectorProfile(profile.id, {
-          agreementAccepted: true,
-          agreementAcceptedDate: status.completedDate ? new Date(status.completedDate) : new Date()
+      }
+    } else if (signatureRequest.userType === 'director') {
+      const directorProfile = await storage.getDirectorProfileBySignatureRequestId(documentId);
+      if (directorProfile) {
+        await storage.updateDirectorAgreement(directorProfile.id, {
+          signatureRequestId: null,
+          agreementAccepted: false,
+          agreementAcceptedDate: null,
+          signatureUrl: null
         });
       }
     }
 
     res.status(200).json({
+      success: true,
       documentId,
-      status: status.status,
-      profile: profile.id,
-      profileType: clientProfile ? 'client' : 'director',
-      agreementAccepted: profile.agreementAccepted,
-      agreementAcceptedDate: profile.agreementAcceptedDate,
-      createdDate: status.sentDate,
-      completedDate: status.completedDate,
-      lastActivity: status.lastActivity
+      status: 'Cancelled'
     });
-  } catch (error: any) {
-    console.error('Error checking agreement status:', error);
-    res.status(500).json({ 
-      message: 'Failed to check agreement status', 
-      error: error.message 
-    });
+  } catch (error) {
+    logger.error('Error cancelling agreement:', error);
+    res.status(500).json({ error: 'Failed to cancel agreement' });
   }
-};
-
-/**
- * Get a new embedded signing URL if the original has expired
- */
-export const refreshSigningUrl = async (req: Request, res: Response, next: NextFunction) => {
-  try {
-    const { documentId } = req.params;
-    const { userEmail } = req.body;
-
-    if (!documentId || !userEmail) {
-      return res.status(400).json({ 
-        message: 'Document ID and user email are required' 
-      });
-    }
-
-    // Get a fresh signing URL
-    const embeddedSigningData = await getEmbeddedSigningUrl(
-      documentId,
-      userEmail
-    );
-
-    // Find the client or director profile with this document ID
-    const clientProfile = await storage.getClientProfileBySignatureRequestId(documentId);
-    const directorProfile = await storage.getDirectorProfileBySignatureRequestId(documentId);
-    
-    const profile = clientProfile || directorProfile;
-    if (!profile) {
-      return res.status(404).json({ message: 'Profile not found with this document ID' });
-    }
-
-    // Update the profile with the new signing URL
-    if (clientProfile) {
-      await storage.updateClientProfile(profile.id, {
-        signatureUrl: embeddedSigningData.signingUrl
-      });
-    } else if (directorProfile) {
-      await storage.updateDirectorProfile(profile.id, {
-        signatureUrl: embeddedSigningData.signingUrl
-      });
-    }
-
-    res.status(200).json({
-      documentId,
-      embeddedSigningUrl: embeddedSigningData.signingUrl
-    });
-  } catch (error: any) {
-    console.error('Error refreshing signing URL:', error);
-    res.status(500).json({ 
-      message: 'Failed to refresh signing URL', 
-      error: error.message 
-    });
-  }
-};
-
-/**
- * Download a signed agreement
- */
-export const downloadAgreement = async (req: Request, res: Response, next: NextFunction) => {
-  try {
-    const { documentId } = req.params;
-
-    if (!documentId) {
-      return res.status(400).json({ message: 'Document ID is required' });
-    }
-
-    // Get the document from BoldSign
-    const document = await downloadSignedDocument(documentId);
-
-    // Set the headers for file download
-    res.setHeader('Content-Type', 'application/pdf');
-    res.setHeader('Content-Disposition', `attachment; filename="signed-agreement-${documentId}.pdf"`);
-    
-    // Send the file
-    res.send(document);
-  } catch (error: any) {
-    console.error('Error downloading agreement:', error);
-    res.status(500).json({ 
-      message: 'Failed to download agreement', 
-      error: error.message 
-    });
-  }
-};
-
-/**
- * Cancel a signature request
- */
-export const cancelAgreement = async (req: Request, res: Response, next: NextFunction) => {
-  try {
-    const { documentId } = req.params;
-    const { reason } = req.body;
-
-    if (!documentId) {
-      return res.status(400).json({ message: 'Document ID is required' });
-    }
-
-    // Cancel the document in BoldSign
-    await cancelDocument(documentId, reason || 'Cancelled by administrator');
-
-    // Find the client or director profile with this document ID
-    const clientProfile = await storage.getClientProfileBySignatureRequestId(documentId);
-    const directorProfile = await storage.getDirectorProfileBySignatureRequestId(documentId);
-    
-    const profile = clientProfile || directorProfile;
-    if (!profile) {
-      return res.status(404).json({ message: 'Profile not found with this document ID' });
-    }
-
-    // Reset the signature info in the profile
-    if (clientProfile) {
-      await storage.updateClientProfile(profile.id, {
-        signatureRequestId: null,
-        signatureUrl: null,
-        agreementAccepted: false,
-        agreementAcceptedDate: null
-      });
-    } else if (directorProfile) {
-      await storage.updateDirectorProfile(profile.id, {
-        signatureRequestId: null,
-        signatureUrl: null,
-        agreementAccepted: false,
-        agreementAcceptedDate: null
-      });
-    }
-
-    res.status(200).json({
-      documentId,
-      status: 'Cancelled',
-      message: 'Agreement signature request cancelled successfully'
-    });
-  } catch (error: any) {
-    console.error('Error cancelling agreement:', error);
-    res.status(500).json({ 
-      message: 'Failed to cancel agreement', 
-      error: error.message 
-    });
-  }
-};
+}

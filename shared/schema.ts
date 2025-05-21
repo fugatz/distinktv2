@@ -1440,3 +1440,26 @@ export const insertCurationMetricsSchema = createInsertSchema(curationMetrics).p
 
 export type InsertCurationMetrics = z.infer<typeof insertCurationMetricsSchema>;
 export type CurationMetrics = typeof curationMetrics.$inferSelect;
+
+// Table for tracking signature requests for BoldSign integration
+export const signatureRequests = pgTable("signature_requests", {
+  id: serial("id").primaryKey(),
+  documentId: text("document_id").notNull().unique(), // BoldSign document ID
+  userId: integer("user_id").references(() => users.id).notNull(),
+  userType: text("user_type").notNull(), // 'client' or 'director'
+  status: text("status").notNull().default("created"), // created, sent, completed, expired, canceled
+  embeddedSigningUrl: text("embedded_signing_url"),
+  agreementType: text("agreement_type").notNull(), // 'client' or 'director'
+  agreementVersion: text("agreement_version"), // Tracks which version of the agreement was signed
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull()
+});
+
+export const insertSignatureRequestSchema = createInsertSchema(signatureRequests).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true
+});
+
+export type InsertSignatureRequest = z.infer<typeof insertSignatureRequestSchema>;
+export type SignatureRequest = typeof signatureRequests.$inferSelect;

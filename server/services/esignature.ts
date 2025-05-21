@@ -1,197 +1,313 @@
+import axios from 'axios';
 import fs from 'fs';
 import path from 'path';
-import axios from 'axios';
-import FormData from 'form-data';
+import * as BoldSign from 'boldsign';
+import { logger } from '../utils/logger';
 
-const BOLDSIGN_API_BASE_URL = 'https://api.boldsign.com/v1';
+// Check if API key is available
+if (!process.env.BOLDSIGN_API_KEY) {
+  logger.warn('BOLDSIGN_API_KEY environment variable is not set. E-signature features will not work.');
+}
+
+// BoldSign API client configuration
+const apiKey = process.env.BOLDSIGN_API_KEY || '';
+const apiClient = new BoldSign.ApiClient();
+apiClient.setApiKey(apiKey);
+
+// Create document and signing API instance
+const documentApi = new BoldSign.DocumentApi(apiClient);
+const signingLinkApi = new BoldSign.SigningLinkApi(apiClient);
 
 /**
- * Create and send a document for signature
+ * Creates an embedded signing URL for a client agreement
  */
-export async function createSignatureRequest({
-  documentName,
-  message,
-  senderName,
-  senderEmail,
-  signerName, 
-  signerEmail,
-  redirectUrl,
-  documentPath,
-  enableEmbeddedSigning = true
-}: {
-  documentName: string;
-  message: string;
-  senderName: string;
-  senderEmail: string;
-  signerName: string;
-  signerEmail: string;
-  redirectUrl?: string;
-  documentPath: string;
-  enableEmbeddedSigning?: boolean;
-}) {
+export async function createClientAgreementSignature(userId: number, name: string, email: string, redirectUrl?: string) {
   try {
-    // Create a FormData object for the multipart/form-data request
-    const formData = new FormData();
+    logger.info(`Creating client agreement signature request for user ${userId} (${email})`);
+
+    // Get agreement template path
+    const agreementPath = path.join(process.cwd(), 'public', 'agreements', 'client', 'agreement-v1.0.pdf');
     
-    // Add document file
-    const fileBuffer = fs.readFileSync(documentPath);
-    formData.append('Files', fileBuffer, {
-      filename: path.basename(documentPath),
-      contentType: 'application/pdf'
-    });
+    if (!fs.existsSync(agreementPath)) {
+      throw new Error('Client agreement template not found');
+    }
+
+    // Read the agreement file
+    const fileContent = fs.readFileSync(agreementPath);
     
-    // Add request parameters
-    formData.append('Title', documentName);
-    formData.append('Message', message);
-    formData.append('EnableEmbeddedSigning', String(enableEmbeddedSigning));
+    // Get current date for agreement naming
+    const currentDate = new Date().toISOString().split('T')[0];
     
-    if (redirectUrl) {
-      formData.append('RedirectUrl', redirectUrl);
+    // Create document
+    const documentTitle = `Client Agreement - ${name} - ${currentDate}`;
+    const documentMessage = 'Please review and sign this client agreement for Distinkt.co';
+    
+    // Set up signing roles
+    const signers = [
+      {
+        name: name,
+        emailAddress: email,
+        signerType: BoldSign.SignerTypeEnum.Signer,
+        signerOrder: 1,
+        locale: 'en',
+        formFields: []
+      }
+    ];
+    
+    // Create document send request
+    const documentRequest = {
+      title: documentTitle,
+      message: documentMessage,
+      signers: signers,
+      files: [
+        {
+          content: fileContent.toString('base64'),
+          fileName: 'client-agreement.pdf',
+          fileContent: null
+        }
+      ],
+      signInOrder: false,
+      sendViewOption: BoldSign.SendViewOption.PreparePage,
+      redirectUrl: redirectUrl || '',
+      enableSigningOrder: false
+    };
+    
+    // Send document for signature
+    const response = await documentApi.sendDocument(documentRequest);
+    
+    if (!response || !response.documentId) {
+      throw new Error('Failed to create signature request');
     }
     
-    // Add sender information
-    formData.append('SenderName', senderName);
-    formData.append('SenderEmail', senderEmail);
-    
-    // Add signer information
-    formData.append('Signers[0][Name]', signerName);
-    formData.append('Signers[0][EmailAddress]', signerEmail);
-    formData.append('Signers[0][SignerType]', 'Signer');
-    formData.append('Signers[0][SignerOrder]', '1');
-    
-    // Send the request to BoldSign API
-    const response = await axios.post(
-      `${BOLDSIGN_API_BASE_URL}/document/send`,
-      formData,
-      {
-        headers: {
-          'X-API-KEY': process.env.BOLDSIGN_API_KEY,
-          ...formData.getHeaders()
-        }
-      }
-    );
-    
-    // Return the response data
-    return {
-      documentId: response.data.documentId,
-      status: response.data.status,
-      message: 'Document sent successfully',
-      createdDate: new Date()
+    // Create embedded signing URL
+    const embeddedSigningRequest = {
+      documentId: response.documentId,
+      signerEmail: email,
+      redirectUrl: redirectUrl || '',
+      signCompleteUrl: redirectUrl || '',
+      redirectMode: BoldSign.RedirectMode.FormPost,
+      showToolbar: true,
+      showSendButton: true,
+      showSaveButton: true,
+      showNavigationButtons: true,
+      showPreviewButton: true,
+      showPrintButton: true
     };
-  } catch (error: any) {
-    console.error('Error creating signature request:', error.response?.data || error.message);
-    throw new Error(`Failed to create signature request: ${error.response?.data?.message || error.message}`);
+    
+    const embeddedSigningResponse = await signingLinkApi.getEmbeddedSignLink(embeddedSigningRequest);
+    
+    if (!embeddedSigningResponse || !embeddedSigningResponse.url) {
+      throw new Error('Failed to create embedded signing URL');
+    }
+    
+    return {
+      documentId: response.documentId,
+      embeddedSigningUrl: embeddedSigningResponse.url
+    };
+  } catch (error) {
+    logger.error('Error creating client agreement signature request:', error);
+    throw new Error(`Failed to create signature request: ${error.message || 'Unknown error'}`);
   }
 }
 
 /**
- * Get embedded signing URL for a signer
+ * Creates an embedded signing URL for a director agreement
  */
-export async function getEmbeddedSigningUrl(documentId: string, signerEmail: string) {
+export async function createDirectorAgreementSignature(userId: number, name: string, email: string, redirectUrl?: string) {
   try {
-    const response = await axios.get(
-      `${BOLDSIGN_API_BASE_URL}/document/getEmbeddedSignLink`,
+    logger.info(`Creating director agreement signature request for user ${userId} (${email})`);
+
+    // Get agreement template path
+    const agreementPath = path.join(process.cwd(), 'public', 'agreements', 'director', 'agreement-v1.0.pdf');
+    
+    if (!fs.existsSync(agreementPath)) {
+      throw new Error('Director agreement template not found');
+    }
+
+    // Read the agreement file
+    const fileContent = fs.readFileSync(agreementPath);
+    
+    // Get current date for agreement naming
+    const currentDate = new Date().toISOString().split('T')[0];
+    
+    // Create document
+    const documentTitle = `Director Agreement - ${name} - ${currentDate}`;
+    const documentMessage = 'Please review and sign this director agreement for Distinkt.co';
+    
+    // Set up signing roles
+    const signers = [
       {
-        params: {
-          documentId,
-          signerEmail
-        },
-        headers: {
-          'X-API-KEY': process.env.BOLDSIGN_API_KEY
-        }
+        name: name,
+        emailAddress: email,
+        signerType: BoldSign.SignerTypeEnum.Signer,
+        signerOrder: 1,
+        locale: 'en',
+        formFields: []
       }
-    );
+    ];
+    
+    // Create document send request
+    const documentRequest = {
+      title: documentTitle,
+      message: documentMessage,
+      signers: signers,
+      files: [
+        {
+          content: fileContent.toString('base64'),
+          fileName: 'director-agreement.pdf',
+          fileContent: null
+        }
+      ],
+      signInOrder: false,
+      sendViewOption: BoldSign.SendViewOption.PreparePage,
+      redirectUrl: redirectUrl || '',
+      enableSigningOrder: false
+    };
+    
+    // Send document for signature
+    const response = await documentApi.sendDocument(documentRequest);
+    
+    if (!response || !response.documentId) {
+      throw new Error('Failed to create signature request');
+    }
+    
+    // Create embedded signing URL
+    const embeddedSigningRequest = {
+      documentId: response.documentId,
+      signerEmail: email,
+      redirectUrl: redirectUrl || '',
+      signCompleteUrl: redirectUrl || '',
+      redirectMode: BoldSign.RedirectMode.FormPost,
+      showToolbar: true,
+      showSendButton: true,
+      showSaveButton: true,
+      showNavigationButtons: true,
+      showPreviewButton: true,
+      showPrintButton: true
+    };
+    
+    const embeddedSigningResponse = await signingLinkApi.getEmbeddedSignLink(embeddedSigningRequest);
+    
+    if (!embeddedSigningResponse || !embeddedSigningResponse.url) {
+      throw new Error('Failed to create embedded signing URL');
+    }
     
     return {
-      signingUrl: response.data.signingLink
+      documentId: response.documentId,
+      embeddedSigningUrl: embeddedSigningResponse.url
     };
-  } catch (error: any) {
-    console.error('Error getting embedded signing URL:', error.response?.data || error.message);
-    throw new Error(`Failed to get embedded signing URL: ${error.response?.data?.message || error.message}`);
+  } catch (error) {
+    logger.error('Error creating director agreement signature request:', error);
+    throw new Error(`Failed to create signature request: ${error.message || 'Unknown error'}`);
   }
 }
 
 /**
- * Get the status of a document
+ * Refreshes an embedded signing URL for a document
+ */
+export async function refreshSigningUrl(documentId: string, signerEmail: string, redirectUrl?: string) {
+  try {
+    logger.info(`Refreshing signing URL for document ${documentId}, signer ${signerEmail}`);
+    
+    // Create embedded signing URL
+    const embeddedSigningRequest = {
+      documentId: documentId,
+      signerEmail: signerEmail,
+      redirectUrl: redirectUrl || '',
+      signCompleteUrl: redirectUrl || '',
+      redirectMode: BoldSign.RedirectMode.FormPost,
+      showToolbar: true,
+      showSendButton: true,
+      showSaveButton: true,
+      showNavigationButtons: true,
+      showPreviewButton: true,
+      showPrintButton: true
+    };
+    
+    const embeddedSigningResponse = await signingLinkApi.getEmbeddedSignLink(embeddedSigningRequest);
+    
+    if (!embeddedSigningResponse || !embeddedSigningResponse.url) {
+      throw new Error('Failed to refresh embedded signing URL');
+    }
+    
+    return {
+      documentId: documentId,
+      embeddedSigningUrl: embeddedSigningResponse.url
+    };
+  } catch (error) {
+    logger.error('Error refreshing signing URL:', error);
+    throw new Error(`Failed to refresh signing URL: ${error.message || 'Unknown error'}`);
+  }
+}
+
+/**
+ * Gets the current status of a document
  */
 export async function getDocumentStatus(documentId: string) {
   try {
-    const response = await axios.get(
-      `${BOLDSIGN_API_BASE_URL}/document/status`,
-      {
-        params: {
-          documentId
-        },
-        headers: {
-          'X-API-KEY': process.env.BOLDSIGN_API_KEY
-        }
-      }
-    );
+    logger.info(`Getting document status for ${documentId}`);
+    
+    const response = await documentApi.getDocumentProperties(documentId);
+    
+    if (!response) {
+      throw new Error('Failed to get document status');
+    }
     
     return {
-      documentId: response.data.documentId,
-      status: response.data.status,
-      sentDate: response.data.sentDateTime,
-      lastActivity: response.data.lastActivityDateTime,
-      completedDate: response.data.completedDateTime,
-      signers: response.data.signers
+      documentId: documentId,
+      status: response.documentStatus,
+      completed: response.documentStatus === 'Completed',
+      createdOn: response.createdDate,
+      expiryDate: response.expiryDate
     };
-  } catch (error: any) {
-    console.error('Error getting document status:', error.response?.data || error.message);
-    throw new Error(`Failed to get document status: ${error.response?.data?.message || error.message}`);
+  } catch (error) {
+    logger.error('Error getting document status:', error);
+    throw new Error(`Failed to get document status: ${error.message || 'Unknown error'}`);
   }
 }
 
 /**
- * Download a signed document
+ * Downloads a signed document
  */
-export async function downloadSignedDocument(documentId: string) {
+export async function downloadDocument(documentId: string) {
   try {
-    const response = await axios.get(
-      `${BOLDSIGN_API_BASE_URL}/document/download`,
-      {
-        params: {
-          documentId
-        },
-        headers: {
-          'X-API-KEY': process.env.BOLDSIGN_API_KEY
-        },
-        responseType: 'arraybuffer'
-      }
-    );
+    logger.info(`Downloading document ${documentId}`);
     
-    return response.data;
-  } catch (error: any) {
-    console.error('Error downloading signed document:', error.response?.data || error.message);
-    throw new Error(`Failed to download signed document: ${error.response?.data?.message || error.message}`);
+    const response = await documentApi.downloadDocument(documentId);
+    
+    if (!response || !response.content) {
+      throw new Error('Failed to download document');
+    }
+    
+    // Convert base64 to buffer
+    const buffer = Buffer.from(response.content, 'base64');
+    
+    return {
+      fileName: response.fileName || `document-${documentId}.pdf`,
+      contentType: 'application/pdf',
+      content: buffer
+    };
+  } catch (error) {
+    logger.error('Error downloading document:', error);
+    throw new Error(`Failed to download document: ${error.message || 'Unknown error'}`);
   }
 }
 
 /**
- * Cancel a document that was sent for signing
+ * Cancels a document signing request
  */
-export async function cancelDocument(documentId: string, reason: string) {
+export async function cancelDocument(documentId: string) {
   try {
-    const response = await axios.post(
-      `${BOLDSIGN_API_BASE_URL}/document/cancel`,
-      {
-        documentId,
-        reason
-      },
-      {
-        headers: {
-          'X-API-KEY': process.env.BOLDSIGN_API_KEY,
-          'Content-Type': 'application/json'
-        }
-      }
-    );
+    logger.info(`Cancelling document ${documentId}`);
+    
+    await documentApi.voidDocument(documentId, { voidReason: 'Cancelled by administrator' });
     
     return {
       success: true,
-      message: 'Document cancelled successfully'
+      documentId: documentId
     };
-  } catch (error: any) {
-    console.error('Error cancelling document:', error.response?.data || error.message);
-    throw new Error(`Failed to cancel document: ${error.response?.data?.message || error.message}`);
+  } catch (error) {
+    logger.error('Error cancelling document:', error);
+    throw new Error(`Failed to cancel document: ${error.message || 'Unknown error'}`);
   }
 }
