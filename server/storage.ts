@@ -42,6 +42,10 @@ export interface IStorage {
   getUserById(id: number, includeArchived?: boolean): Promise<User | undefined>;
   getUserByEmail(email: string, includeArchived?: boolean): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
+  
+  // Replit user methods
+  getReplitUser(id: string): Promise<ReplitUser | undefined>;
+  upsertUser(userData: UpsertUser): Promise<ReplitUser>;
   getAllUsers(): Promise<User[]>;
   updateUser(id: number, userData: Partial<User>): Promise<User>;
   deleteUser(id: number): Promise<void>;
