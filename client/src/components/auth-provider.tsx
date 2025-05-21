@@ -60,8 +60,14 @@ function AuthProviderComponent({ children }: { children: ReactNode }) {
       throw new Error(error.message || 'Login failed');
     }
     
+    // Get the user data from the response
+    const userData = await response.json();
+    
     // Refresh user data after successful login
     await refetch();
+    
+    // Return the user data for additional processing
+    return userData;
   };
   
   // Replit OpenID connect flow

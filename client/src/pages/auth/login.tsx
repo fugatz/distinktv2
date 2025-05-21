@@ -39,26 +39,35 @@ export default function Login() {
   const onSubmit = async (data: LoginFormValues) => {
     try {
       setIsLoading(true);
-      await login(data);
+      // Get user data directly from login function
+      const userData = await login(data);
+      
       toast({
         title: "Login successful",
         description: "You have been logged in successfully.",
       });
       
+      console.log("Login successful - user data:", userData);
+      
       // Determine redirect path based on user role
-      const userData = await fetch('/api/auth/user').then(res => res.json());
       if (userData) {
         let redirectPath = ROUTES.DASHBOARD;
         
         if (userData.role === "admin") {
           redirectPath = ROUTES.ADMIN;
+          console.log("Redirecting to admin dashboard");
         } else if (userData.role === "director") {
           redirectPath = ROUTES.DIRECTOR_DASHBOARD;
+          console.log("Redirecting to director dashboard");
+        } else {
+          console.log("Redirecting to client dashboard");
         }
         
-        navigate(redirectPath);
+        // Navigate with slight delay to ensure state updates
+        setTimeout(() => navigate(redirectPath), 500);
       }
     } catch (error) {
+      console.error("Login error:", error);
       toast({
         title: "Login failed",
         description: error instanceof Error ? error.message : "Please check your credentials and try again.",
