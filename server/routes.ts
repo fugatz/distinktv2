@@ -40,10 +40,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Set up Replit Auth
   await setupAuth(app);
   
+  // Import auth routes
+  const authRoutes = await import("./routes/auth").then(m => m.default);
+  
   // Mount API routes
   app.use("/api/auth", authRoutes);
   
-  // Authentication is already set up in server/index.ts via setupAuth()
+  // Authentication is already set up via setupAuth()
   
   // Public Spotify validation endpoint (must be defined BEFORE auth middleware)
   app.get("/api/public/spotify/validate-username/:username", async (req, res) => {

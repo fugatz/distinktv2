@@ -1,6 +1,15 @@
-import { useAuth } from "@/hooks/useAuth";
+import React from "react";
+import { Route, Redirect } from "wouter";
 import { Loader2 } from "lucide-react";
-import { Redirect, Route } from "wouter";
+import { useAuth } from "./auth-provider";
+
+interface ProtectedRouteProps {
+  path: string;
+  component: React.FC<any>;
+  requiresClientProfile?: boolean;
+  requiresVerified?: boolean;
+  requiresDirectorProfile?: boolean;
+}
 
 /**
  * Protected route component for Replit Authentication
@@ -9,22 +18,25 @@ import { Redirect, Route } from "wouter";
 export function ReplitProtectedRoute({
   path,
   component: Component,
-}: {
-  path: string;
-  component: () => React.JSX.Element;
-}) {
+  requiresClientProfile = false,
+  requiresVerified = false,
+  requiresDirectorProfile = false,
+  ...rest
+}: ProtectedRouteProps) {
   const { user, isLoading, isAuthenticated } = useAuth();
 
+  // Show loading state while authentication is being checked
   if (isLoading) {
     return (
       <Route path={path}>
         <div className="flex items-center justify-center min-h-screen">
-          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+          <Loader2 className="h-8 w-8 animate-spin text-border" />
         </div>
       </Route>
     );
   }
 
+  // If not authenticated, redirect to auth page
   if (!isAuthenticated) {
     return (
       <Route path={path}>
@@ -33,5 +45,10 @@ export function ReplitProtectedRoute({
     );
   }
 
-  return <Route path={path} component={Component} />;
+  // If all checks pass, render the component
+  return (
+    <Route path={path} {...rest}>
+      <Component />
+    </Route>
+  );
 }

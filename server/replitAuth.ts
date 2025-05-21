@@ -165,15 +165,23 @@ export async function setupAuth(app: Express) {
 export const isAuthenticated: RequestHandler = async (req, res, next) => {
   const user = req.user as any;
 
-  if (!req.isAuthenticated() || !user?.expires_at) {
+  if (!req.isAuthenticated()) {
     return res.status(401).json({ message: "Unauthorized" });
+  }
+  
+  // Check if there are valid claims
+  if (!user?.claims?.exp) {
+    return res.status(401).json({ message: "Invalid authentication token" });
   }
 
   const now = Math.floor(Date.now() / 1000);
-  if (now <= user.expires_at) {
+  
+  // Check if token is still valid
+  if (now <= user.claims.exp) {
     return next();
   }
 
+  // Token expired, try to refresh
   const refreshToken = user.refresh_token;
   if (!refreshToken) {
     return res.redirect("/api/login");
@@ -183,9 +191,10 @@ export const isAuthenticated: RequestHandler = async (req, res, next) => {
     const config = await getOidcConfig();
     const tokenResponse = await client.refreshTokenGrant(config, refreshToken);
     updateUserSession(user, tokenResponse);
+    await upsertUser(tokenResponse.claims());
     return next();
   } catch (error) {
-    console.error("Token refresh error:", error);
+    console.error("Token refresh failed:", error);
     return res.redirect("/api/login");
   }
 };

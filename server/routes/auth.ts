@@ -1,31 +1,23 @@
-import { Router } from "express";
+import express from "express";
 import { isAuthenticated } from "../replitAuth";
-import { db } from "../db";
-import { eq } from "drizzle-orm";
-import { replitUsers } from "@shared/schema";
+import { storage } from "../storage";
 
-const router = Router();
+const router = express.Router();
 
-// Get authenticated user information
+// Return the currently authenticated user
 router.get("/me", isAuthenticated, async (req: any, res) => {
   try {
     const userId = req.user.claims.sub;
-    if (!userId) {
-      return res.status(401).json({ message: "Unauthorized" });
-    }
-
-    // Get user from replitUsers table
-    const [user] = await db.select().from(replitUsers).where(eq(replitUsers.id, userId));
+    const user = await storage.getReplitUser(userId);
     
     if (!user) {
       return res.status(404).json({ message: "User not found" });
     }
-
-    // Return user data
-    res.status(200).json(user);
+    
+    res.json(user);
   } catch (error) {
-    console.error("Error fetching user:", error);
-    res.status(500).json({ message: "Failed to fetch user" });
+    console.error("Error retrieving authenticated user:", error);
+    res.status(500).json({ message: "Failed to retrieve user information" });
   }
 });
 

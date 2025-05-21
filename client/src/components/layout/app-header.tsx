@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'wouter';
-import { useAuth } from '@/lib/auth';
+import { useAuth } from '@/components/auth-provider';
 import { useQuery } from '@tanstack/react-query';
 import {
   DropdownMenu,
