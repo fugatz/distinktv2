@@ -12,7 +12,11 @@ export function AuthProviderButtons({ className }: AuthProviderButtonsProps) {
   };
 
   const handleAppleAuth = () => {
-    window.location.href = "/api/auth/apple";
+    window.location.href = "/auth/apple";
+  };
+  
+  const handleReplitAuth = () => {
+    window.location.href = "/api/login";
   };
 
   return (

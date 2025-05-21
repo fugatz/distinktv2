@@ -25,7 +25,7 @@ type LoginFormValues = z.infer<typeof loginSchema>;
 export default function Login() {
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
-  const { login, user, isLoading: authLoading } = useAuth();
+  const { login, loginWithReplit, user, isLoading: authLoading } = useAuth();
   const [, navigate] = useLocation();
   
   const form = useForm<LoginFormValues>({
@@ -44,7 +44,20 @@ export default function Login() {
         title: "Login successful",
         description: "You have been logged in successfully.",
       });
-      // Let useAuth handle the redirect based on user role
+      
+      // Determine redirect path based on user role
+      const userData = await fetch('/api/auth/user').then(res => res.json());
+      if (userData) {
+        let redirectPath = ROUTES.DASHBOARD;
+        
+        if (userData.role === "admin") {
+          redirectPath = ROUTES.ADMIN;
+        } else if (userData.role === "director") {
+          redirectPath = ROUTES.DIRECTOR_DASHBOARD;
+        }
+        
+        navigate(redirectPath);
+      }
     } catch (error) {
       toast({
         title: "Login failed",

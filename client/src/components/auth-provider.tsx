@@ -12,11 +12,17 @@ interface User {
   role?: string;
 }
 
+interface LoginCredentials {
+  email: string;
+  password: string;
+}
+
 interface AuthContextType {
   user: User | null;
   isLoading: boolean;
   error: Error | null;
-  login: () => void;
+  login: (credentials: LoginCredentials) => Promise<void>;
+  loginWithReplit: () => void;
   logout: () => void;
 }
 
@@ -39,8 +45,27 @@ function AuthProviderComponent({ children }: { children: ReactNode }) {
     gcTime: 0, // Don't cache errors
   });
   
-  // Login mutation - this will navigate to the Replit OpenID connect flow
-  const login = () => {
+  // Regular password login
+  const login = async (credentials: LoginCredentials) => {
+    const response = await fetch('/api/login', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(credentials),
+    });
+    
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.message || 'Login failed');
+    }
+    
+    // Refresh user data after successful login
+    await refetch();
+  };
+  
+  // Replit OpenID connect flow
+  const loginWithReplit = () => {
     window.location.href = "/api/login";
   };
   
@@ -55,6 +80,7 @@ function AuthProviderComponent({ children }: { children: ReactNode }) {
     isLoading,
     error: error || null,
     login,
+    loginWithReplit,
     logout,
   };
   

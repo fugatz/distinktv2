@@ -138,12 +138,12 @@ export function setupSocialProviders(app: Express) {
     
     // Apple Auth Routes
     app.get(
-      "/api/auth/apple",
+      "/auth/apple",
       passport.authenticate("apple", { scope: ["name", "email"] })
     );
     
     app.get(
-      "/api/auth/apple/callback",
+      "/auth/apple/callback",
       passport.authenticate("apple", { 
         failureRedirect: "/auth/login?error=apple_auth_failed",
         session: true 
