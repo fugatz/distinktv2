@@ -1,157 +1,111 @@
-import { useEffect } from "react";
-import { useLocation, useRoute } from "wouter";
+import React from "react";
+import { useLocation, Redirect } from "wouter";
 import { Button } from "@/components/ui/button";
-import { useAuth } from "@/hooks/useAuth";
-import { useToast } from "@/hooks/use-toast";
-import { ArrowRight } from "lucide-react";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { useAuth } from "@/components/auth-provider";
+import { Loader2 } from "lucide-react";
+import { DistinktWordmark } from "@/components/ui/logo";
 
 export default function AuthPage() {
+  const [location] = useLocation();
   const { user, isLoading, login } = useAuth();
-  const [, setLocation] = useLocation();
-  const [, params] = useRoute("/auth");
-  const { toast } = useToast();
   
-  // Redirect if user is already logged in
-  useEffect(() => {
-    if (user && !isLoading) {
-      setLocation("/");
-    }
-  }, [user, isLoading, setLocation]);
-
-  // Handle login via Replit Auth
-  const handleLogin = () => {
-    try {
-      login();
-    } catch (error) {
-      console.error("Login error:", error);
-      toast({
-        title: "Login failed",
-        description: "There was an error during authentication. Please try again.",
-        variant: "destructive",
-      });
-    }
-  };
-
-  if (isLoading) {
-    return (
-      <div className="flex h-screen items-center justify-center">
-        <div className="h-8 w-8 animate-spin rounded-full border-b-2 border-primary"></div>
-      </div>
-    );
+  // Redirect to home if already logged in
+  if (user && !isLoading) {
+    return <Redirect to="/" />;
   }
 
   return (
-    <div className="flex min-h-screen w-full">
-      {/* Left section - Auth Form */}
-      <div className="flex w-full flex-col justify-center px-4 sm:w-1/2 sm:px-12 md:px-16 lg:px-20">
-        <div className="mx-auto w-full max-w-md space-y-8">
-          <div className="space-y-2 text-center">
-            <h1 className="text-4xl font-bold tracking-tight">Welcome to Distinkt</h1>
-            <p className="text-muted-foreground">
-              Sign in to access the global platform connecting commercial clients with directors
-            </p>
-          </div>
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-background to-muted/30">
+      <div className="container flex flex-col lg:flex-row items-center justify-center gap-16 py-8">
+        <div className="flex flex-col justify-center max-w-md">
+          <DistinktWordmark className="h-10 mb-8" />
+          <h1 className="text-4xl font-bold tracking-tight mb-4">
+            Sign in to Distinkt.co
+          </h1>
+          <p className="text-muted-foreground mb-8">
+            The global platform connecting commercial directors with clients through intelligent project matching and comprehensive digital agreement management.
+          </p>
 
-          <div className="mt-10">
-            <Button 
-              className="w-full" 
-              size="lg" 
-              onClick={handleLogin}
-            >
-              Sign in with Replit
-              <ArrowRight className="ml-2 h-4 w-4" />
-            </Button>
-            
-            <div className="mt-6 text-sm text-center text-muted-foreground">
-              By signing in, you agree to our{" "}
-              <a href="/terms" className="font-medium text-primary hover:underline">
-                Terms of Service
-              </a>{" "}
-              and{" "}
-              <a href="/privacy" className="font-medium text-primary hover:underline">
-                Privacy Policy
-              </a>
-            </div>
-          </div>
+          <Card className="w-full">
+            <CardHeader>
+              <CardTitle>Welcome</CardTitle>
+              <CardDescription>
+                Sign in to access your account or create a new one
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                {isLoading ? (
+                  <div className="flex justify-center py-4">
+                    <Loader2 className="h-6 w-6 animate-spin text-primary" />
+                  </div>
+                ) : (
+                  <Button
+                    className="w-full"
+                    size="lg"
+                    onClick={login}
+                  >
+                    Sign in with Replit
+                  </Button>
+                )}
+              </div>
+            </CardContent>
+            <CardFooter className="flex flex-col space-y-4">
+              <div className="text-sm text-muted-foreground">
+                By signing in, you agree to our{" "}
+                <a href="/terms" className="underline underline-offset-4 hover:text-primary">
+                  Terms of Service
+                </a>{" "}
+                and{" "}
+                <a href="/privacy" className="underline underline-offset-4 hover:text-primary">
+                  Privacy Policy
+                </a>
+              </div>
+            </CardFooter>
+          </Card>
         </div>
-      </div>
 
-      {/* Right section - Hero Image and Marketing */}
-      <div className="hidden w-1/2 bg-muted sm:block">
-        <div className="flex h-full flex-col items-center justify-center p-8 md:p-12 lg:p-16">
-          <div className="space-y-6 text-center">
-            <h2 className="text-3xl font-bold">Find the perfect director for your next project</h2>
-            <p className="max-w-md text-lg text-muted-foreground">
-              Distinkt connects clients with talented directors worldwide through AI-powered matching and comprehensive digital agreement management.
-            </p>
-            <ul className="space-y-2 text-left">
-              <li className="flex items-start gap-2">
-                <div className="rounded-full bg-primary p-1">
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 20 20"
-                    fill="currentColor"
-                    className="h-4 w-4 text-white"
-                  >
-                    <path
-                      fillRule="evenodd"
-                      d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                      clipRule="evenodd"
-                    />
+        <div className="hidden lg:block flex-1 max-w-lg">
+          <div className="rounded-2xl bg-gradient-to-br from-primary/20 via-primary/10 to-background p-8 shadow-lg">
+            <h2 className="text-2xl font-bold mb-4">Connect with top commercial directors globally</h2>
+            <ul className="space-y-3 mb-6">
+              <li className="flex items-center">
+                <div className="rounded-full bg-primary/10 p-1 mr-3">
+                  <svg className="h-5 w-5 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                   </svg>
                 </div>
-                <div>
-                  <strong>AI-Powered Matching</strong>
-                  <p className="text-sm text-muted-foreground">
-                    Our technology finds the perfect creative match for your project
-                  </p>
-                </div>
+                <span>AI-powered project matching</span>
               </li>
-              <li className="flex items-start gap-2">
-                <div className="rounded-full bg-primary p-1">
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 20 20"
-                    fill="currentColor"
-                    className="h-4 w-4 text-white"
-                  >
-                    <path
-                      fillRule="evenodd"
-                      d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                      clipRule="evenodd"
-                    />
+              <li className="flex items-center">
+                <div className="rounded-full bg-primary/10 p-1 mr-3">
+                  <svg className="h-5 w-5 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                   </svg>
                 </div>
-                <div>
-                  <strong>Seamless Agreements</strong>
-                  <p className="text-sm text-muted-foreground">
-                    Digital agreement management streamlines the production process
-                  </p>
-                </div>
+                <span>Digital agreement management</span>
               </li>
-              <li className="flex items-start gap-2">
-                <div className="rounded-full bg-primary p-1">
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 20 20"
-                    fill="currentColor"
-                    className="h-4 w-4 text-white"
-                  >
-                    <path
-                      fillRule="evenodd"
-                      d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                      clipRule="evenodd"
-                    />
+              <li className="flex items-center">
+                <div className="rounded-full bg-primary/10 p-1 mr-3">
+                  <svg className="h-5 w-5 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                   </svg>
                 </div>
-                <div>
-                  <strong>Global Talent Network</strong>
-                  <p className="text-sm text-muted-foreground">
-                    Access top director talent from around the world
-                  </p>
+                <span>Team collaboration features</span>
+              </li>
+              <li className="flex items-center">
+                <div className="rounded-full bg-primary/10 p-1 mr-3">
+                  <svg className="h-5 w-5 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                  </svg>
                 </div>
+                <span>Secure messaging and project sharing</span>
               </li>
             </ul>
+            <div className="text-sm text-muted-foreground">
+              Join thousands of filmmakers and brands on the platform dedicated to commercial production talent
+            </div>
           </div>
         </div>
       </div>

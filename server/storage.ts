@@ -2943,6 +2943,38 @@ export class DBStorage implements IStorage {
     }
   }
 
+  // Replit User methods
+  async getReplitUser(id: string): Promise<ReplitUser | undefined> {
+    try {
+      const [user] = await db.select().from(replitUsers).where(eq(replitUsers.id, id));
+      return user;
+    } catch (error) {
+      console.error("Error getting Replit user:", error);
+      return undefined;
+    }
+  }
+  
+  async upsertUser(userData: UpsertUser): Promise<ReplitUser> {
+    try {
+      const [user] = await db
+        .insert(replitUsers)
+        .values(userData)
+        .onConflictDoUpdate({
+          target: replitUsers.id,
+          set: {
+            ...userData,
+            updatedAt: new Date(),
+          },
+        })
+        .returning();
+      
+      return user;
+    } catch (error) {
+      console.error("Error upserting Replit user:", error);
+      throw error;
+    }
+  }
+  
   // Company Member methods
   async getCompanyMembers(companyId: number): Promise<(CompanyMember & { user: { id: number, name: string, email: string, profileImageUrl: string | null } })[]> {
     try {

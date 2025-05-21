@@ -1,61 +1,61 @@
-import React, { createContext, ReactNode, useContext } from "react";
+import React, { createContext, useContext, ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ReplitUser } from "@shared/schema";
 import { useToast } from "@/hooks/use-toast";
 
+// Define the User type based on Replit Auth user structure
+interface User {
+  id: string;
+  email: string | null;
+  firstName: string | null;
+  lastName: string | null;
+  profileImageUrl: string | null;
+}
+
+// Auth context interface
 interface AuthContextType {
-  user: ReplitUser | null;
+  user: User | null;
   isLoading: boolean;
-  isAuthenticated: boolean;
+  error: Error | null;
   login: () => void;
   logout: () => void;
 }
 
+// Create the auth context
 const AuthContext = createContext<AuthContextType | null>(null);
 
+// Auth provider component
 export function AuthProvider({ children }: { children: ReactNode }) {
   const { toast } = useToast();
-  
-  // Query to fetch the authenticated user from the server
-  const { data: user, isLoading, error } = useQuery<ReplitUser>({
-    queryKey: ["/api/auth/me"],
+
+  // Get the current user's data
+  const { 
+    data: user, 
+    isLoading, 
+    error 
+  } = useQuery({
+    queryKey: ["/api/auth/user"],
     retry: false,
     refetchOnWindowFocus: true,
-    refetchOnMount: true,
-    staleTime: 1000 * 60 * 5, // 5 minutes
+    refetchInterval: 5 * 60 * 1000, // Refresh every 5 minutes
   });
 
-  /**
-   * Redirect to Replit Auth login
-   */
+  // Login mutation redirects to Replit's authentication page
   const login = () => {
     window.location.href = "/api/login";
   };
 
-  /**
-   * Redirect to Replit Auth logout
-   */
+  // Logout mutation
   const logout = () => {
     window.location.href = "/api/logout";
   };
 
-  // If there's an error fetching the user, show a toast
-  React.useEffect(() => {
-    if (error) {
-      toast({
-        title: "Authentication Error",
-        description: "There was a problem verifying your authentication. Please try logging in again.",
-        variant: "destructive",
-      });
-    }
-  }, [error, toast]);
-
+  // Provide the authentication context
   return (
     <AuthContext.Provider
       value={{
-        user: user || null,
+        user,
         isLoading,
-        isAuthenticated: !!user,
+        error,
         login,
         logout,
       }}
@@ -65,10 +65,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 }
 
+// Custom hook for using auth context
 export function useAuth() {
   const context = useContext(AuthContext);
+  
   if (!context) {
     throw new Error("useAuth must be used within an AuthProvider");
   }
+  
   return context;
 }

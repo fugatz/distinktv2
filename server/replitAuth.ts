@@ -114,10 +114,20 @@ export async function setupAuth(app: Express) {
     tokens: client.TokenEndpointResponse & client.TokenEndpointResponseHelpers,
     verified: passport.AuthenticateCallback
   ) => {
-    const user = {};
-    updateUserSession(user, tokens);
-    await upsertUser(tokens.claims());
-    verified(null, user);
+    try {
+      // Create user object with claims
+      const user: any = {};
+      updateUserSession(user, tokens);
+      
+      // Store user data in database
+      await upsertUser(tokens.claims());
+      
+      // Complete verification
+      verified(null, user);
+    } catch (error) {
+      console.error("Authentication error:", error);
+      verified(error as Error);
+    }
   };
 
   for (const domain of process.env.REPLIT_DOMAINS!.split(",")) {

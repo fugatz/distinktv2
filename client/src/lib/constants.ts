@@ -2,6 +2,7 @@ export const API_BASE_URL = '/api';
 
 export const ROUTES = {
   HOME: '/',
+  AUTH: '/auth',
   LOGIN: '/login',
   REGISTER: '/register',
   REGISTER_DIRECTOR: '/register/director',
@@ -50,10 +51,13 @@ export const ROUTES = {
 };
 
 export const API_ROUTES = {
-  LOGIN: `${API_BASE_URL}/auth/login`,
+  LOGIN: `${API_BASE_URL}/login`,
   REGISTER: `${API_BASE_URL}/auth/register`,
-  LOGOUT: `${API_BASE_URL}/auth/logout`,
-  CURRENT_USER: `${API_BASE_URL}/auth/me`,
+  LOGOUT: `${API_BASE_URL}/logout`,
+  CURRENT_USER: `${API_BASE_URL}/auth/user`,
+  REPLIT_LOGIN: `${API_BASE_URL}/login`,
+  REPLIT_LOGOUT: `${API_BASE_URL}/logout`,
+  REPLIT_USER: `${API_BASE_URL}/auth/user`,
   DIRECTORS: `${API_BASE_URL}/directors`,
   DIRECTOR: (id: string | number) => `${API_BASE_URL}/directors/${id}`,
   DIRECTOR_PROFILE: (id: string | number) => `${API_BASE_URL}/directors/${id}`,
