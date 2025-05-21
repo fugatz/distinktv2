@@ -30,6 +30,7 @@ import { musicMatchingRouter } from "./routes/music-matching-routes";
 import spotifyRoutes from "./routes/spotify-routes";
 import authRoutes from "./routes/auth";
 import { setupAuth } from "./replitAuth";
+import { setupSocialProviders } from "./authProviders";
 import publicRoutes from "./routes/public-routes";
 import * as featureFlagsController from "./controllers/feature-flags-controller";
 import curationRoutes from "./routes/curation";
@@ -39,6 +40,9 @@ import signatureRoutes from "./routes/signature";
 export async function registerRoutes(app: Express): Promise<Server> {
   // Set up Replit Auth
   await setupAuth(app);
+  
+  // Set up Google and Apple Auth
+  setupSocialProviders(app);
   
   // Register auth routes
   const { registerAuthRoutes } = await import("./routes/auth");

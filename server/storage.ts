@@ -1313,6 +1313,70 @@ export class DBStorage implements IStorage {
       throw error;
     }
   }
+  
+  // Provider (Google, Apple) user methods
+  async getProviderUser(provider: string, providerId: string): Promise<ProviderUser | undefined> {
+    try {
+      const [user] = await db
+        .select()
+        .from(providerUsers)
+        .where(
+          and(
+            eq(providerUsers.provider, provider),
+            eq(providerUsers.providerId, providerId)
+          )
+        );
+      return user;
+    } catch (error) {
+      console.error(`Error getting ${provider} user:`, error);
+      return undefined;
+    }
+  }
+
+  async upsertProviderUser(userData: UpsertProviderUser): Promise<ProviderUser> {
+    try {
+      const [user] = await db
+        .insert(providerUsers)
+        .values(userData)
+        .onConflictDoUpdate({
+          target: [providerUsers.provider, providerUsers.providerId],
+          set: {
+            email: userData.email,
+            firstName: userData.firstName,
+            lastName: userData.lastName,
+            profileImageUrl: userData.profileImageUrl,
+            updatedAt: new Date(),
+          },
+        })
+        .returning();
+      return user;
+    } catch (error) {
+      console.error(`Error upserting ${userData.provider} user:`, error);
+      throw error;
+    }
+  }
+
+  async updateProviderUserRole(id: number, role: "client" | "director"): Promise<ProviderUser> {
+    try {
+      const [updatedUser] = await db
+        .update(providerUsers)
+        .set({ 
+          role,
+          updatedAt: new Date()
+        })
+        .where(eq(providerUsers.id, id))
+        .returning();
+        
+      if (!updatedUser) {
+        throw new Error(`Failed to update role for provider user with ID ${id}`);
+      }
+      
+      return updatedUser;
+    } catch (error) {
+      console.error("Error updating provider user role:", error);
+      throw error;
+    }
+  }
   // User methods
   async getUser(id: number): Promise<User | undefined> {
     const result = await db.select().from(users).where(eq(users.id, id));
