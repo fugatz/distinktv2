@@ -7,6 +7,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { ROUTES } from "@/lib/constants";
 import AuthPage from "@/pages/auth-page";
 import ReplitAuthLanding from "@/pages/replit-auth-landing";
+import SelectRole from "@/pages/auth/select-role";
 import { ReplitProtectedRoute } from "@/components/replit-protected-route";
 
 import NotFound from "@/pages/not-found";
@@ -172,6 +173,12 @@ function Router() {
       <Route path="/demo/agreement">
         <PublicLayout>
           <AgreementDemo />
+        </PublicLayout>
+      </Route>
+      
+      <Route path="/auth/select-role">
+        <PublicLayout>
+          <SelectRole />
         </PublicLayout>
       </Route>
       

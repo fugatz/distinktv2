@@ -12,6 +12,8 @@ import { useAuth } from "@/components/auth-provider";
 import { ROUTES } from "@/lib/constants";
 import { Link } from "wouter";
 import { DistinktWordmark } from "@/components/ui/logo";
+import { AuthProviderButtons } from "@/components/auth-provider-buttons";
+import { Separator } from "@/components/ui/separator";
 
 const loginSchema = z.object({
   email: z.string().email("Please enter a valid email address"),
