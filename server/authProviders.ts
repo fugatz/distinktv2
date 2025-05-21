@@ -10,7 +10,7 @@ export function setupSocialProviders(app: Express) {
   const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID;
   const GOOGLE_CLIENT_SECRET = process.env.GOOGLE_CLIENT_SECRET;
   // Using distinkt.co as the primary domain for Google auth
-  const CALLBACK_URL = 'https://distinkt.co/api/auth/google/callback';
+  const CALLBACK_URL = 'https://distinkt.co/auth/google/callback';
 
   // Configuration for Apple Sign In
   const APPLE_CLIENT_ID = process.env.APPLE_CLIENT_ID;
@@ -61,12 +61,12 @@ export function setupSocialProviders(app: Express) {
     
     // Google Auth Routes
     app.get(
-      "/api/auth/google",
+      "/auth/google",
       passport.authenticate("google", { scope: ["profile", "email"] })
     );
     
     app.get(
-      "/api/auth/google/callback",
+      "/auth/google/callback",
       passport.authenticate("google", { 
         failureRedirect: "/auth/login?error=google_auth_failed",
         session: true 

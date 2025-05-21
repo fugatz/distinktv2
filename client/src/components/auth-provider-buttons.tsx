@@ -8,7 +8,7 @@ interface AuthProviderButtonsProps {
 
 export function AuthProviderButtons({ className }: AuthProviderButtonsProps) {
   const handleGoogleAuth = () => {
-    window.location.href = "/api/auth/google";
+    window.location.href = "/auth/google";
   };
 
   const handleAppleAuth = () => {
