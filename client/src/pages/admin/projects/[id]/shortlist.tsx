@@ -27,7 +27,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { useToast } from '@/hooks/use-toast';
-import { useAuth } from '@/lib/auth';
+import { useAuth } from '@/components/auth-provider';
 import AdminLayout from '@/components/admin/layout';
 import { apiRequest, queryClient } from '@/lib/queryClient';
 

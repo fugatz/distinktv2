@@ -7,7 +7,7 @@ import {
   LogOut,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useAuth } from "@/lib/auth";
+import { useAuth } from "@/components/auth-provider";
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
 
