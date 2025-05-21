@@ -223,6 +223,15 @@ function Router() {
       {/* Companies management */}
       <ProtectedRoute path={ROUTES.COMPANIES} component={CompaniesPage} />
       
+      {/* Demo Pages */}
+      <Route path="/demo/agreement">
+        <PublicLayout>
+          <React.Suspense fallback={<div>Loading...</div>}>
+            {React.createElement(React.lazy(() => import('./pages/demo/agreement-demo')))}
+          </React.Suspense>
+        </PublicLayout>
+      </Route>
+      
       <Route>
         <PublicLayout>
           <NotFound />
