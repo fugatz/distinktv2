@@ -39,33 +39,41 @@ export default function Login() {
   const onSubmit = async (data: LoginFormValues) => {
     try {
       setIsLoading(true);
-      // Get user data directly from login function
-      const userData = await login(data);
+      // Process login
+      await login(data);
+      
+      // Check if we're now logged in
+      const userResponse = await fetch('/api/user');
+      if (!userResponse.ok) {
+        throw new Error("Login seemed successful but session wasn't established");
+      }
+      
+      const userData = await userResponse.json();
+      
+      console.log("Login successful - user data:", userData);
       
       toast({
         title: "Login successful",
         description: "You have been logged in successfully.",
       });
       
-      console.log("Login successful - user data:", userData);
-      
       // Determine redirect path based on user role
-      if (userData) {
-        let redirectPath = ROUTES.DASHBOARD;
-        
-        if (userData.role === "admin") {
-          redirectPath = ROUTES.ADMIN;
-          console.log("Redirecting to admin dashboard");
-        } else if (userData.role === "director") {
-          redirectPath = ROUTES.DIRECTOR_DASHBOARD;
-          console.log("Redirecting to director dashboard");
-        } else {
-          console.log("Redirecting to client dashboard");
-        }
-        
-        // Navigate with slight delay to ensure state updates
-        setTimeout(() => navigate(redirectPath), 500);
+      let redirectPath = ROUTES.DASHBOARD;
+      
+      if (userData.role === "admin") {
+        redirectPath = ROUTES.ADMIN;
+        console.log("Redirecting to admin dashboard");
+      } else if (userData.role === "director") {
+        redirectPath = ROUTES.DIRECTOR_DASHBOARD;
+        console.log("Redirecting to director dashboard");
+      } else {
+        console.log("Redirecting to client dashboard");
       }
+      
+      // Add a slight delay before navigation
+      setTimeout(() => {
+        window.location.href = redirectPath;
+      }, 300);
     } catch (error) {
       console.error("Login error:", error);
       toast({

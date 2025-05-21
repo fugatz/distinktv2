@@ -39,7 +39,27 @@ function AuthProviderComponent({ children }: { children: ReactNode }) {
     isLoading,
     refetch,
   } = useQuery<User | null, Error>({
-    queryKey: ["/api/auth/user"],
+    queryKey: ["/api/auth/me"],
+    queryFn: async () => {
+      try {
+        const response = await fetch('/api/auth/me');
+        if (!response.ok) {
+          if (response.status === 401) {
+            // Not authenticated, try the traditional auth endpoint
+            const traditionalResponse = await fetch('/api/user');
+            if (traditionalResponse.ok) {
+              return traditionalResponse.json();
+            }
+            return null;
+          }
+          throw new Error('Failed to fetch user data');
+        }
+        return response.json();
+      } catch (error) {
+        console.error('Error fetching user:', error);
+        return null;
+      }
+    },
     retry: false,
     // The request may 401 when not logged in and that's expected
     gcTime: 0, // Don't cache errors
