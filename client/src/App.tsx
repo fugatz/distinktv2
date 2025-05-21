@@ -5,6 +5,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ROUTES } from "@/lib/constants";
+import AuthPage from "@/pages/auth-page";
 
 import NotFound from "@/pages/not-found";
 import PublicLayout from "@/components/layout/public-layout";
@@ -239,6 +240,12 @@ function Router() {
         </PublicLayout>
       </Route>
       
+      {/* Replit Auth Route */}
+      <Route path="/auth">
+        <PublicLayout hideNavigation={true}>
+          <AuthPage />
+        </PublicLayout>
+      </Route>
       <Route>
         <PublicLayout>
           <NotFound />
