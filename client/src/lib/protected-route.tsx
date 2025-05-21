@@ -1,4 +1,4 @@
-import { useAuth } from "@/lib/auth";
+import { useAuth } from "@/components/auth-provider";
 import { useState, useEffect } from "react";
 import { Loader2 } from "lucide-react";
 import { Redirect, Route, useLocation } from "wouter";
