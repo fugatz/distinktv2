@@ -69,8 +69,8 @@ async function upsertUser(
       email: claims["email"],
       firstName: claims["first_name"],
       lastName: claims["last_name"],
-      profileImageUrl: claims["profile_image_url"],
-      role: "user" // Default role, can be updated by admin later
+      profileImageUrl: claims["profile_image_url"]
+      // Removed role field - not part of ReplitUser schema
     });
   } catch (error) {
     console.error("Error upserting user from Replit claims:", error);
@@ -91,10 +91,20 @@ export async function setupAuth(app: Express) {
     tokens: client.TokenEndpointResponse & client.TokenEndpointResponseHelpers,
     verified: passport.AuthenticateCallback
   ) => {
-    const user = {};
-    updateUserSession(user, tokens);
-    await upsertUser(tokens.claims());
-    verified(null, user);
+    try {
+      // Create the user object with claims and session info
+      const user: any = {};
+      updateUserSession(user, tokens);
+      
+      // Persist user data in database
+      const dbUser = await upsertUser(tokens.claims());
+      
+      // Pass the authenticated user to Passport
+      verified(null, user);
+    } catch (error) {
+      console.error("Error during authentication verification:", error);
+      verified(error as Error);
+    }
   };
 
   // Setup a strategy for each domain in REPLIT_DOMAINS
@@ -141,6 +151,23 @@ export async function setupAuth(app: Express) {
     })(req, res, next);
   });
 
+  // User data endpoint for Replit authenticated users
+  app.get("/api/auth/me", isAuthenticated, (req, res) => {
+    const user = req.user as any;
+    if (!user || !user.claims) {
+      return res.status(401).json({ message: "Not authenticated" });
+    }
+    
+    // Return user information from the claims
+    return res.json({
+      id: user.claims.sub,
+      email: user.claims.email,
+      firstName: user.claims.first_name,
+      lastName: user.claims.last_name,
+      profileImageUrl: user.claims.profile_image_url
+    });
+  });
+  
   // Logout route - clears the session and redirects to Replit for logout
   app.get("/api/logout", (req, res) => {
     req.logout(() => {
