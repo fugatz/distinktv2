@@ -1,155 +1,150 @@
 import React, { useState } from 'react';
-import { useAuth } from '@/hooks/use-auth';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { AlertCircle, CheckCircle2 } from 'lucide-react';
-import { ClientAgreementSigning, DirectorAgreementSigning } from '@/components/agreement';
+import axios from 'axios';
 
-export default function AgreementDemo() {
-  const { user } = useAuth();
-  const [activeTab, setActiveTab] = useState('client');
-  const [signingComplete, setSigningComplete] = useState(false);
+interface SigningURLResponse {
+  documentId: string;
+  embeddedSigningUrl: string;
+}
+
+const AgreementDemo = () => {
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [signingUrl, setSigningUrl] = useState<string | null>(null);
+  const [agreementType, setAgreementType] = useState<'client' | 'director' | null>(null);
+  const [success, setSuccess] = useState(false);
+
+  const initiateSigningProcess = async (type: 'client' | 'director') => {
+    try {
+      setLoading(true);
+      setError(null);
+      setSigningUrl(null);
+      setAgreementType(type);
+      setSuccess(false);
+
+      // Sample user data for testing
+      const userData = {
+        userId: 1, // This would be the actual user ID in a real scenario
+        name: 'Test User',
+        email: 'test@example.com'
+      };
+
+      // Request signing URL from the server
+      const response = await axios.post<SigningURLResponse>(
+        `/api/signature/${type === 'client' ? 'client' : 'director'}`,
+        userData
+      );
+
+      if (response.data && response.data.embeddedSigningUrl) {
+        setSigningUrl(response.data.embeddedSigningUrl);
+      } else {
+        throw new Error('Failed to get signing URL');
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'An unknown error occurred');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleSigningComplete = () => {
-    setSigningComplete(true);
+    setSuccess(true);
+    setSigningUrl(null);
   };
 
   return (
-    <div className="container max-w-5xl mx-auto py-8">
-      <div className="mb-6">
-        <h1 className="text-3xl font-bold">BoldSign E-Signature Demo</h1>
-        <p className="text-muted-foreground mt-2">
-          Test the agreement signing workflow for clients and directors
-        </p>
+    <div className="container mx-auto p-6">
+      <h1 className="text-3xl font-bold mb-6">E-Signature Demo</h1>
+      
+      <div className="grid md:grid-cols-2 gap-6 mb-8">
+        <Card>
+          <CardHeader>
+            <CardTitle>Client Agreement</CardTitle>
+            <CardDescription>
+              Test the client agreement signing process
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Button 
+              onClick={() => initiateSigningProcess('client')}
+              disabled={loading}
+              className="w-full"
+            >
+              {loading && agreementType === 'client' ? 'Loading...' : 'Sign Client Agreement'}
+            </Button>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Director Agreement</CardTitle>
+            <CardDescription>
+              Test the director agreement signing process
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Button 
+              onClick={() => initiateSigningProcess('director')}
+              disabled={loading}
+              className="w-full"
+            >
+              {loading && agreementType === 'director' ? 'Loading...' : 'Sign Director Agreement'}
+            </Button>
+          </CardContent>
+        </Card>
       </div>
 
-      {signingComplete && (
-        <Alert className="mb-6 bg-green-50 text-green-800 border-green-200">
-          <CheckCircle2 className="h-5 w-5" />
-          <AlertTitle>Signing Completed</AlertTitle>
-          <AlertDescription>
-            Thank you for signing the agreement. Your agreement has been successfully processed.
+      {error && (
+        <Alert variant="destructive" className="mb-6">
+          <AlertCircle className="h-4 w-4" />
+          <AlertTitle>Error</AlertTitle>
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
+      )}
+
+      {success && (
+        <Alert className="mb-6 bg-green-50 border-green-500">
+          <CheckCircle2 className="h-4 w-4 text-green-500" />
+          <AlertTitle className="text-green-700">Success!</AlertTitle>
+          <AlertDescription className="text-green-600">
+            Agreement signing completed successfully.
           </AlertDescription>
         </Alert>
       )}
 
-      {!user ? (
-        <Card className="mb-8">
-          <CardHeader>
-            <CardTitle>Authentication Required</CardTitle>
-            <CardDescription>
-              You need to be logged in to test the agreement signing process.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Alert variant="destructive">
-              <AlertCircle className="h-4 w-4" />
-              <AlertTitle>Not Authenticated</AlertTitle>
-              <AlertDescription>
-                Please log in to access the agreement signing demo.
-              </AlertDescription>
-            </Alert>
-          </CardContent>
-          <CardFooter>
-            <Button variant="default" onClick={() => window.location.href = '/auth'}>
-              Go to Login
-            </Button>
-          </CardFooter>
-        </Card>
-      ) : (
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="client">Client Agreement</TabsTrigger>
-            <TabsTrigger value="director">Director Agreement</TabsTrigger>
-          </TabsList>
-          <TabsContent value="client" className="mt-4">
-            <Card>
-              <CardHeader>
-                <CardTitle>Client Agreement Demo</CardTitle>
-                <CardDescription>
-                  Test the client agreement signing process
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="bg-blue-50 p-4 rounded-md mb-4">
-                  <p className="text-blue-800">
-                    <strong>Test User:</strong> {user.name} ({user.email})
-                  </p>
-                  <p className="text-blue-800 mt-1">
-                    <strong>Role:</strong> {user.role}
-                  </p>
-                </div>
-                <ClientAgreementSigning onSuccess={handleSigningComplete} />
-              </CardContent>
-            </Card>
-          </TabsContent>
-          <TabsContent value="director" className="mt-4">
-            <Card>
-              <CardHeader>
-                <CardTitle>Director Agreement Demo</CardTitle>
-                <CardDescription>
-                  Test the director agreement signing process
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="bg-blue-50 p-4 rounded-md mb-4">
-                  <p className="text-blue-800">
-                    <strong>Test User:</strong> {user.name} ({user.email})
-                  </p>
-                  <p className="text-blue-800 mt-1">
-                    <strong>Role:</strong> {user.role}
-                  </p>
-                </div>
-                <DirectorAgreementSigning onSuccess={handleSigningComplete} />
-              </CardContent>
-            </Card>
-          </TabsContent>
-        </Tabs>
+      {signingUrl && (
+        <div className="mt-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>Sign {agreementType === 'client' ? 'Client' : 'Director'} Agreement</CardTitle>
+              <CardDescription>
+                Please review and sign the agreement below
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="border rounded-md overflow-hidden h-[600px]">
+                <iframe 
+                  src={signingUrl}
+                  width="100%"
+                  height="100%"
+                  onLoad={() => console.log("Signing iframe loaded")}
+                  className="border-0"
+                ></iframe>
+              </div>
+              <div className="mt-4">
+                <Button onClick={handleSigningComplete} className="w-full">
+                  Mark as Completed (Testing Only)
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
       )}
-
-      <Card className="mt-8">
-        <CardHeader>
-          <CardTitle>Implementation Details</CardTitle>
-          <CardDescription>
-            How the BoldSign integration works
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-4">
-            <div>
-              <h3 className="font-medium text-lg">Components Created</h3>
-              <ul className="list-disc ml-6 mt-2 space-y-1">
-                <li>EmbeddedSigningView - Displays the BoldSign embedded signing widget</li>
-                <li>ClientAgreementSigning - Handles client agreement signing workflow</li>
-                <li>DirectorAgreementSigning - Handles director agreement signing workflow</li>
-              </ul>
-            </div>
-            
-            <div>
-              <h3 className="font-medium text-lg">Server-Side Implementation</h3>
-              <ul className="list-disc ml-6 mt-2 space-y-1">
-                <li>E-signature service for BoldSign API integration</li>
-                <li>Controllers for handling signature requests</li>
-                <li>API routes for client and director agreements</li>
-                <li>Database schema for tracking signature requests</li>
-              </ul>
-            </div>
-            
-            <div>
-              <h3 className="font-medium text-lg">Signature Flow</h3>
-              <ol className="list-decimal ml-6 mt-2 space-y-1">
-                <li>User initiates signing process</li>
-                <li>Server creates a signature request with BoldSign</li>
-                <li>User reviews and signs document in embedded frame</li>
-                <li>BoldSign notifies application of completed signature</li>
-                <li>Profile updated with agreement status</li>
-              </ol>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
     </div>
   );
-}
+};
+
+export default AgreementDemo;

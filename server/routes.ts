@@ -32,6 +32,7 @@ import publicRoutes from "./routes/public-routes";
 import * as featureFlagsController from "./controllers/feature-flags-controller";
 import curationRoutes from "./routes/curation";
 import esignatureRoutes from "./routes/esignature";
+import signatureRoutes from "./routes/signature";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Authentication is already set up in server/index.ts via setupAuth()

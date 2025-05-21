@@ -1,7 +1,7 @@
 import axios from 'axios';
 import fs from 'fs';
 import path from 'path';
-import * as BoldSign from 'boldsign';
+import { DocumentApi } from 'boldsign';
 import { logger } from '../utils/logger';
 
 // Check if API key is available
@@ -11,12 +11,10 @@ if (!process.env.BOLDSIGN_API_KEY) {
 
 // BoldSign API client configuration
 const apiKey = process.env.BOLDSIGN_API_KEY || '';
-const apiClient = new BoldSign.ApiClient();
-apiClient.setApiKey(apiKey);
 
-// Create document and signing API instance
-const documentApi = new BoldSign.DocumentApi(apiClient);
-const signingLinkApi = new BoldSign.SigningLinkApi(apiClient);
+// Create API instance for document operations
+const documentApi = new DocumentApi();
+documentApi.setApiKey(apiKey);
 
 /**
  * Creates an embedded signing URL for a client agreement
@@ -42,71 +40,57 @@ export async function createClientAgreementSignature(userId: number, name: strin
     const documentTitle = `Client Agreement - ${name} - ${currentDate}`;
     const documentMessage = 'Please review and sign this client agreement for Distinkt.co';
     
-    // Set up signing roles
-    const signers = [
-      {
-        name: name,
-        emailAddress: email,
-        signerType: BoldSign.SignerTypeEnum.Signer,
-        signerOrder: 1,
-        locale: 'en',
-        formFields: []
-      }
-    ];
-    
-    // Create document send request
-    const documentRequest = {
+    // Send document for signature using modern SDK
+    const documentData = {
       title: documentTitle,
       message: documentMessage,
-      signers: signers,
-      files: [
+      signers: [
         {
-          content: fileContent.toString('base64'),
-          fileName: 'client-agreement.pdf',
-          fileContent: null
+          name: name,
+          emailAddress: email,
+          role: 'Signer',
+          signerOrder: 1
         }
       ],
-      signInOrder: false,
-      sendViewOption: BoldSign.SendViewOption.PreparePage,
-      redirectUrl: redirectUrl || '',
+      files: [
+        {
+          fileName: 'client-agreement.pdf',
+          fileContent: fileContent
+        }
+      ],
       enableSigningOrder: false
     };
     
     // Send document for signature
-    const response = await documentApi.sendDocument(documentRequest);
+    const response = await documentApi.createDocument(documentData);
     
     if (!response || !response.documentId) {
       throw new Error('Failed to create signature request');
     }
     
-    // Create embedded signing URL
-    const embeddedSigningRequest = {
+    // Create embedded signing URL with modern SDK
+    const embeddedSigningOptions = {
       documentId: response.documentId,
       signerEmail: email,
       redirectUrl: redirectUrl || '',
-      signCompleteUrl: redirectUrl || '',
-      redirectMode: BoldSign.RedirectMode.FormPost,
       showToolbar: true,
-      showSendButton: true,
-      showSaveButton: true,
       showNavigationButtons: true,
-      showPreviewButton: true,
-      showPrintButton: true
+      showSaveButton: true
     };
     
-    const embeddedSigningResponse = await signingLinkApi.getEmbeddedSignLink(embeddedSigningRequest);
+    const embeddedSigningResponse = await embeddedClient.getSignLink(embeddedSigningOptions);
     
-    if (!embeddedSigningResponse || !embeddedSigningResponse.url) {
+    if (!embeddedSigningResponse || !embeddedSigningResponse.signLink) {
       throw new Error('Failed to create embedded signing URL');
     }
     
     return {
       documentId: response.documentId,
-      embeddedSigningUrl: embeddedSigningResponse.url
+      embeddedSigningUrl: embeddedSigningResponse.signLink
     };
   } catch (error) {
     logger.error('Error creating client agreement signature request:', error);
-    throw new Error(`Failed to create signature request: ${error.message || 'Unknown error'}`);
+    throw new Error(`Failed to create signature request: ${error instanceof Error ? error.message : 'Unknown error'}`);
   }
 }
 
