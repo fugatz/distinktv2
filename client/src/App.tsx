@@ -182,6 +182,12 @@ function Router() {
         </PublicLayout>
       </Route>
       
+      <Route path="/auth/replit-callback">
+        <PublicLayout>
+          <ReplitAuthLanding />
+        </PublicLayout>
+      </Route>
+      
       {/* Protected routes with their own navigation */}
       <ProtectedRoute path={ROUTES.DASHBOARD} component={ClientDashboard} />
       <ProtectedRoute path={ROUTES.CLIENT_DASHBOARD} component={ClientDashboard} />

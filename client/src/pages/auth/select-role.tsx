@@ -1,93 +1,92 @@
 import { useState } from "react";
-import { useLocation, useRoute } from "wouter";
+import { useLocation } from "wouter";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Label } from "@/components/ui/label";
-import { apiRequest } from "@/lib/queryClient";
-import { toast } from "@/hooks/use-toast";
+import { DistinktWordmark } from "@/components/ui/logo";
+import { ROUTES } from "@/lib/constants";
+import { Loader2, User, Users } from "lucide-react";
 
-export default function SelectRolePage() {
-  const [, setLocation] = useLocation();
-  const [role, setRole] = useState<"director" | "client" | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+export default function SelectRole() {
+  const [isLoading, setIsLoading] = useState(false);
+  const [selectedRole, setSelectedRole] = useState<"client" | "director" | null>(null);
+  const [, navigate] = useLocation();
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    
-    if (!role) {
-      toast({
-        title: "Please select a role",
-        description: "You need to select whether you are a director or a client",
-        variant: "destructive",
-      });
-      return;
-    }
-    
-    setIsSubmitting(true);
-    
+  const handleRoleSelection = async (role: "client" | "director") => {
     try {
-      const response = await apiRequest("POST", "/api/auth/provider/set-role", { role });
-      const data = await response.json();
+      setIsLoading(true);
+      setSelectedRole(role);
       
-      if (data.success) {
-        toast({
-          title: "Role selected successfully",
-          description: `You are now registered as a ${role}`,
-        });
-        setLocation(data.redirectTo || "/");
+      // Send the selected role to the server
+      const response = await fetch("/api/auth/role", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ role }),
+      });
+      
+      if (!response.ok) {
+        throw new Error("Failed to set role");
+      }
+      
+      // Redirect to the appropriate registration page
+      if (role === "client") {
+        navigate(ROUTES.REGISTER_CLIENT);
       } else {
-        throw new Error(data.message || "Failed to set role");
+        navigate(ROUTES.REGISTER_DIRECTOR);
       }
     } catch (error) {
-      toast({
-        title: "Error",
-        description: error instanceof Error ? error.message : "Failed to set role",
-        variant: "destructive",
-      });
+      console.error("Error setting role:", error);
     } finally {
-      setIsSubmitting(false);
+      setIsLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-indigo-50 to-white flex items-center justify-center p-4">
+    <div className="flex items-center justify-center min-h-[calc(100vh-200px)] py-12 px-4 sm:px-6 lg:px-8 bg-gray-50">
       <Card className="w-full max-w-md">
-        <CardHeader className="space-y-1">
-          <CardTitle className="text-2xl font-bold text-center">Welcome to Distinkt.co</CardTitle>
+        <CardHeader className="space-y-3">
+          <div className="flex justify-center mb-2">
+            <DistinktWordmark width={180} height={45} />
+          </div>
+          <CardTitle className="text-2xl font-bold text-center">Choose Your Role</CardTitle>
           <CardDescription className="text-center">
-            Please select your role to continue
+            Select how you'd like to use Distinkt.co
           </CardDescription>
         </CardHeader>
-        <form onSubmit={handleSubmit}>
-          <CardContent className="space-y-4">
-            <RadioGroup value={role || ""} onValueChange={(value) => setRole(value as "director" | "client")}>
-              <div className="flex items-start space-x-3 space-y-0 rounded-md border p-4 hover:bg-muted/50 cursor-pointer">
-                <RadioGroupItem value="director" id="role-director" className="mt-1" />
-                <div className="flex-1">
-                  <Label htmlFor="role-director" className="text-base font-medium">Director</Label>
-                  <p className="text-sm text-muted-foreground">
-                    I'm a director looking to showcase my work and connect with potential clients
-                  </p>
-                </div>
-              </div>
-              <div className="flex items-start space-x-3 space-y-0 rounded-md border p-4 hover:bg-muted/50 cursor-pointer">
-                <RadioGroupItem value="client" id="role-client" className="mt-1" />
-                <div className="flex-1">
-                  <Label htmlFor="role-client" className="text-base font-medium">Client</Label>
-                  <p className="text-sm text-muted-foreground">
-                    I'm a client looking to find the perfect director for my project
-                  </p>
-                </div>
-              </div>
-            </RadioGroup>
-          </CardContent>
-          <CardFooter>
-            <Button type="submit" className="w-full" disabled={!role || isSubmitting}>
-              {isSubmitting ? "Processing..." : "Continue"}
+        <CardContent className="space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <Button
+              variant={selectedRole === "client" ? "default" : "outline"}
+              onClick={() => handleRoleSelection("client")}
+              className="h-auto py-6 flex flex-col items-center justify-center gap-2"
+              disabled={isLoading}
+            >
+              <Users className="h-10 w-10 mb-2" />
+              <span className="text-lg font-semibold">I'm a Client</span>
+              <span className="text-xs text-center">Looking to hire directors for projects</span>
             </Button>
-          </CardFooter>
-        </form>
+            
+            <Button
+              variant={selectedRole === "director" ? "default" : "outline"}
+              onClick={() => handleRoleSelection("director")}
+              className="h-auto py-6 flex flex-col items-center justify-center gap-2"
+              disabled={isLoading}
+            >
+              <User className="h-10 w-10 mb-2" />
+              <span className="text-lg font-semibold">I'm a Director</span>
+              <span className="text-xs text-center">Looking to showcase work and get hired</span>
+            </Button>
+          </div>
+        </CardContent>
+        <CardFooter className="flex justify-center">
+          {isLoading && (
+            <div className="flex items-center gap-2">
+              <Loader2 className="h-4 w-4 animate-spin" />
+              <span>Processing...</span>
+            </div>
+          )}
+        </CardFooter>
       </Card>
     </div>
   );

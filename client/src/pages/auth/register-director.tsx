@@ -18,6 +18,8 @@ import { Link } from "wouter";
 import { ArrowLeft, Film, CheckCircle, Circle, ChevronRight, InfoIcon } from "lucide-react";
 import { DirectorAgreementDialog } from "@/components/director/director-agreement-dialog";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { AuthProviderButtons } from "@/components/auth-provider-buttons";
+import { Separator } from "@/components/ui/separator";
 
 // Define the form schema
 const directorRegisterSchema = z.object({
