@@ -166,6 +166,12 @@ function Router() {
         </PublicLayout>
       </Route>
       
+      <Route path="/demo/agreement">
+        <PublicLayout>
+          <AgreementDemo />
+        </PublicLayout>
+      </Route>
+      
       {/* Protected routes with their own navigation */}
       <ProtectedRoute path={ROUTES.DASHBOARD} component={ClientDashboard} />
       <ProtectedRoute path={ROUTES.CLIENT_DASHBOARD} component={ClientDashboard} />
