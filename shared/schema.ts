@@ -33,7 +33,7 @@ export const providerUsers = pgTable("provider_users", {
   id: serial("id").primaryKey(),
   provider: text("provider").notNull(), // "google", "apple", etc.
   providerId: text("provider_id").notNull(),
-  email: varchar("email").unique(),
+  email: varchar("email"),
   firstName: varchar("first_name"),
   lastName: varchar("last_name"),
   profileImageUrl: varchar("profile_image_url"),
