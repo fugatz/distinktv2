@@ -151,19 +151,19 @@ export default function AdminProjects() {
     setSelectedProject(null);
   };
 
-  // Navigate to edit project page
+  // Navigate to edit project page - using wouter for smoother transitions
   const navigateToEdit = (project: any) => {
-    window.location.href = `/admin/projects/${project.id}`;
+    navigate(`/admin/projects/${project.id}`);
   };
 
-  // Navigate to view project page
+  // Navigate to view project page - using wouter for smoother transitions
   const navigateToView = (project: any) => {
-    window.location.href = `/admin/projects/${project.id}/view`;
+    navigate(`/admin/projects/${project.id}/view`);
   };
 
-  // Navigate to add project page
+  // Navigate to add project page - using wouter for smoother transitions
   const navigateToAdd = () => {
-    window.location.href = "/admin/projects/new";
+    navigate("/admin/projects/new");
   };
 
   // Delete project
@@ -247,7 +247,7 @@ export default function AdminProjects() {
             <Button 
               variant="outline"
               className="w-full md:w-auto"
-              onClick={() => window.location.href = ROUTES.ADMIN_PROJECTS_PENDING}
+              onClick={() => navigate(ROUTES.ADMIN_PROJECTS_PENDING)}
             >
               <ClipboardList className="mr-2 h-4 w-4" />
               Pending Review
