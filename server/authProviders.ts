@@ -32,6 +32,24 @@ export function setupSocialProviders(app: Express) {
         },
         async (accessToken, refreshToken, profile, done) => {
           try {
+            // Get email from Google profile
+            const email = profile.emails?.[0]?.value;
+            
+            if (!email) {
+              return done(new Error("No email provided from Google account"), false);
+            }
+            
+            // First check if there's an existing traditional account with this email
+            const existingUser = await storage.getUserByEmail(email);
+            
+            if (existingUser) {
+              // User already has a traditional account
+              return done(null, false, { 
+                message: "existing_account",
+                email: email
+              });
+            }
+            
             // Check if we already have this Google user
             let user = await storage.getProviderUser("google", profile.id);
             
@@ -40,7 +58,7 @@ export function setupSocialProviders(app: Express) {
               user = await storage.upsertProviderUser({
                 provider: "google",
                 providerId: profile.id,
-                email: profile.emails?.[0]?.value || null,
+                email: email,
                 firstName: profile.name?.givenName || null,
                 lastName: profile.name?.familyName || null,
                 profileImageUrl: profile.photos?.[0]?.value || null,
@@ -67,26 +85,43 @@ export function setupSocialProviders(app: Express) {
     
     app.get(
       "/auth/google/callback",
-      passport.authenticate("google", { 
-        failureRedirect: "/auth/login?error=google_auth_failed",
-        session: true 
-      }),
-      (req, res) => {
-        // Check if the user has a role
-        const user = req.user as any;
-        if (user && user.role) {
-          // Redirect to appropriate dashboard based on role
-          if (user.role === "director") {
-            res.redirect("/director/dashboard");
-          } else if (user.role === "client") {
-            res.redirect("/client/dashboard");
-          } else {
-            res.redirect("/");
+      (req, res, next) => {
+        passport.authenticate("google", (err, user, info) => {
+          if (err) {
+            return res.redirect("/auth/login?error=google_auth_failed");
           }
-        } else {
-          // Redirect to role selection page
-          res.redirect("/auth/select-role");
-        }
+          
+          // Check if we found an existing traditional account
+          if (!user && info && info.message === "existing_account") {
+            return res.redirect(`/auth/login?error=existing_account&email=${encodeURIComponent(info.email)}`);
+          }
+          
+          if (!user) {
+            return res.redirect("/auth/login?error=google_auth_failed");
+          }
+          
+          // Log the user in
+          req.login(user, (loginErr) => {
+            if (loginErr) {
+              return res.redirect("/auth/login?error=google_auth_failed");
+            }
+            
+            // Check if the user has a role
+            if (user.role) {
+              // Redirect to appropriate dashboard based on role
+              if (user.role === "director") {
+                return res.redirect("/director/dashboard");
+              } else if (user.role === "client") {
+                return res.redirect("/client/dashboard");
+              } else {
+                return res.redirect("/");
+              }
+            } else {
+              // Redirect to role selection page
+              return res.redirect("/auth/select-role");
+            }
+          });
+        })(req, res, next);
       }
     );
     

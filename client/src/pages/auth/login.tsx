@@ -27,6 +27,29 @@ export default function Login() {
   const { toast } = useToast();
   const { login, loginWithReplit, user, isLoading: authLoading } = useAuth();
   const [, navigate] = useLocation();
+  const [location] = useLocation();
+  
+  // Check for error parameters in URL
+  const searchParams = new URLSearchParams(typeof window !== 'undefined' ? window.location.search : '');
+  const error = searchParams.get('error');
+  const email = searchParams.get('email');
+  
+  // Display error toast when directed from Google auth with existing account
+  useEffect(() => {
+    if (error === 'existing_account' && email) {
+      toast({
+        title: "Account Already Exists",
+        description: `You already have an account with ${email}. Please sign in with your password.`,
+        variant: "warning",
+        duration: 6000,
+      });
+      
+      // Pre-fill the email field
+      if (form) {
+        form.setValue('email', email);
+      }
+    }
+  }, [error, email, toast, form]);
   
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),

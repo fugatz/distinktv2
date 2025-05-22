@@ -1335,21 +1335,40 @@ export class DBStorage implements IStorage {
 
   async upsertProviderUser(userData: UpsertProviderUser): Promise<ProviderUser> {
     try {
-      const [user] = await db
-        .insert(providerUsers)
-        .values(userData)
-        .onConflictDoUpdate({
-          target: [providerUsers.provider, providerUsers.providerId],
-          set: {
+      // First check if a user with this provider and providerId already exists
+      const existingUser = await this.getProviderUser(userData.provider, userData.providerId);
+      
+      if (existingUser) {
+        // User exists, update it
+        const [updatedUser] = await db
+          .update(providerUsers)
+          .set({
             email: userData.email,
             firstName: userData.firstName,
             lastName: userData.lastName,
             profileImageUrl: userData.profileImageUrl,
             updatedAt: new Date(),
-          },
-        })
-        .returning();
-      return user;
+          })
+          .where(
+            and(
+              eq(providerUsers.provider, userData.provider),
+              eq(providerUsers.providerId, userData.providerId)
+            )
+          )
+          .returning();
+        
+        console.log("Updated existing provider user:", updatedUser.id);
+        return updatedUser;
+      } else {
+        // User doesn't exist, insert new
+        const [newUser] = await db
+          .insert(providerUsers)
+          .values(userData)
+          .returning();
+        
+        console.log("Created new provider user:", newUser.id);
+        return newUser;
+      }
     } catch (error) {
       console.error(`Error upserting ${userData.provider} user:`, error);
       throw error;
