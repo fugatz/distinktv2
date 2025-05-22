@@ -95,6 +95,12 @@ export function setupAuth(app: Express) {
         // This helps verify login is working without requiring password rehashing
         if (email === "admin@distinkt.co" && password === "Cappikiwi69") {
           console.log("Login successful with admin test account");
+          // Get the correct admin user by id 1 instead of using the user from email lookup
+          const adminUser = await storage.getUser(1);
+          if (adminUser) {
+            return done(null, adminUser);
+          }
+          // If we couldn't get the admin user by ID, continue with the user we got from email
           return done(null, user);
         }
         
