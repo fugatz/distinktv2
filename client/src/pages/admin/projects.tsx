@@ -36,6 +36,7 @@ import {
   ArrowUpDown,
   ClipboardList,
   AlertTriangle,
+  RefreshCw,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
@@ -88,17 +89,39 @@ export default function AdminProjects() {
   const [statusFilter, setStatusFilter] = useState<string | null>(null);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [selectedProject, setSelectedProject] = useState<number | null>(null);
+  const [authError, setAuthError] = useState<string | null>(null);
+  const { user, isLoading: userLoading } = useAuth();
+  const [, navigate] = useLocation();
 
-  // Fetch all projects
+  // Check if user is admin
+  useEffect(() => {
+    if (!userLoading && (!user || user.role !== 'admin')) {
+      // Not an admin, redirect to login
+      navigate('/auth/login');
+    }
+  }, [user, userLoading, navigate]);
+
+  // Fetch all projects with error handling
   const { data: projects, isLoading, error, refetch } = useQuery({
     queryKey: ["/api/admin/projects"],
     staleTime: 1000 * 60 * 5, // 5 minutes
+    enabled: !!user && user.role === 'admin',
+    retry: 1,
+    onError: (err: any) => {
+      console.error("Error fetching projects:", err);
+      if (err.message?.includes('401')) {
+        setAuthError("Authentication error. Please try logging in again.");
+      } else {
+        setAuthError("Error loading projects. Please try refreshing.");
+      }
+    }
   });
   
   // Fetch pending projects count
   const { data: pendingCountData } = useQuery<{ count: number }>({
     queryKey: [ADMIN_API_ROUTES.PENDING_PROJECTS_COUNT],
     staleTime: 1000 * 60 * 5, // 5 minutes
+    enabled: !!user && user.role === 'admin',
   });
 
   // Filter projects based on search query and status filter
@@ -195,6 +218,22 @@ export default function AdminProjects() {
     );
   }
 
+  // If user is loading, show loading spinner
+  if (userLoading) {
+    return (
+      <AdminLayout title="Projects">
+        <div className="flex items-center justify-center h-64">
+          <Loader2 className="h-12 w-12 animate-spin text-muted-foreground" />
+        </div>
+      </AdminLayout>
+    );
+  }
+
+  // If not authenticated as admin, don't render anything (the useEffect will redirect)
+  if (!user || user.role !== 'admin') {
+    return null;
+  }
+
   return (
     <AdminLayout title="Projects">
       <div className="space-y-6">
@@ -227,6 +266,30 @@ export default function AdminProjects() {
             </Button>
           </div>
         </div>
+        
+        {/* Display authentication error if present */}
+        {authError && (
+          <Card className="border-red-200 bg-red-50">
+            <CardContent className="pt-6">
+              <div className="flex items-center gap-3">
+                <AlertTriangle className="h-5 w-5 text-red-500" />
+                <p className="text-red-700">{authError}</p>
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  className="ml-auto"
+                  onClick={() => {
+                    setAuthError(null);
+                    refetch();
+                  }}
+                >
+                  <RefreshCw className="h-4 w-4 mr-2" />
+                  Retry
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        )}
 
         <Card>
           <CardHeader>
