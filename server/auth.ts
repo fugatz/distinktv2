@@ -192,7 +192,15 @@ export function setupAuth(app: Express) {
       
       req.login(user, (loginErr) => {
         if (loginErr) return next(loginErr);
-        return res.status(200).json(user);
+        // Explicitly set the session userId to ensure it's persisted
+        req.session.userId = user.id;
+        req.session.save((saveErr) => {
+          if (saveErr) {
+            console.error("Error saving session:", saveErr);
+            return next(saveErr);
+          }
+          return res.status(200).json(user);
+        });
       });
     })(req, res, next);
   });
