@@ -43,11 +43,13 @@ export function setupSocialProviders(app: Express) {
             const existingUser = await storage.getUserByEmail(email);
             
             if (existingUser) {
-              // User already has a traditional account
-              return done(null, false, { 
-                message: "existing_account",
-                email: email
-              });
+              // Only show existing account error if the user has a password (traditional account)
+              if (existingUser.password) {
+                return done(null, false, { 
+                  message: "existing_account",
+                  email: email
+                });
+              }
             }
             
             // Check if we already have this Google user
