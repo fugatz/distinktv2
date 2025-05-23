@@ -202,6 +202,8 @@ function Router() {
       <ProtectedRoute path={ROUTES.DIRECTOR_DASHBOARD} component={DirectorDashboard} />
       <ProtectedRoute path="/director/dashboard" component={DirectorDashboard} />
       <ProtectedRoute path="/director/projects" component={DirectorProjects} directorOnly={true} />
+      <ProtectedRoute path="/director/profile" component={DirectorProfile} directorOnly={true} />
+      <ProtectedRoute path="/director/wizard" component={ProfileWizardPage} directorOnly={true} />
       <ProtectedRoute path="/directors/:id" component={DirectorProfile} />
       <ProtectedRoute path="/directors/:id/availability" component={DirectorAvailability} />
       <ProtectedRoute path="/directors/:id/wizard" component={ProfileWizardPage} />
