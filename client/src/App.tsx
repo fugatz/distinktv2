@@ -25,7 +25,7 @@ import DirectorAvailability from "@/pages/director/availability";
 import ProfileWizardPage from "@/pages/director/profile-wizard";
 import DirectorSettings from "@/pages/director/settings";
 import DirectorShowcase from "@/pages/director-showcase";
-import DirectorDashboard from "@/pages/director-dashboard";
+import DirectorDashboard from "@/pages/director/dashboard";
 import DirectorQuestionnairePage from "@/pages/director-questionnaire-page";
 import DirectorProfileEdit from "@/pages/director-profile-edit";
 import Home from "@/pages/home";
