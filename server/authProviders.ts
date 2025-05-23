@@ -9,8 +9,11 @@ export function setupSocialProviders(app: Express) {
   // Configuration for Google OAuth
   const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID;
   const GOOGLE_CLIENT_SECRET = process.env.GOOGLE_CLIENT_SECRET;
-  // Using distinkt.co as the primary domain for Google auth
-  const CALLBACK_URL = 'https://distinkt.co/auth/google/callback';
+  // Dynamic callback URL based on environment
+  const isDevelopment = process.env.NODE_ENV === 'development';
+  const CALLBACK_URL = isDevelopment 
+    ? 'http://localhost:5000/auth/google/callback'
+    : 'https://distinkt.co/auth/google/callback';
 
   // Configuration for Apple Sign In
   const APPLE_CLIENT_ID = process.env.APPLE_CLIENT_ID;

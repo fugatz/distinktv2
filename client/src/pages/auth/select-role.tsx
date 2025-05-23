@@ -17,7 +17,7 @@ export default function SelectRole() {
       setSelectedRole(role);
       
       // Send the selected role to the server
-      const response = await fetch("/api/auth/role", {
+      const response = await fetch("/api/auth/provider/set-role", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
