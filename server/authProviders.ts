@@ -232,16 +232,26 @@ export function setupSocialProviders(app: Express) {
   // Route for updating user role after OAuth authentication
   app.post("/api/auth/provider/set-role", async (req, res) => {
     try {
+      console.log("🎯 SET ROLE REQUEST:");
+      console.log("📝 Request body:", req.body);
+      console.log("🔐 Is authenticated:", req.isAuthenticated());
+      console.log("👤 User session:", req.user);
+      
       if (!req.isAuthenticated()) {
+        console.log("❌ User not authenticated - redirecting to login");
         return res.status(401).json({ message: "Not authenticated" });
       }
       
       const { role } = req.body;
+      console.log("🎭 Requested role:", role);
+      
       if (!role || !["director", "client"].includes(role)) {
+        console.log("❌ Invalid role provided:", role);
         return res.status(400).json({ message: "Invalid role" });
       }
       
       const user = req.user as any;
+      console.log("👤 Current user:", user);
       
       // Update the user's role based on the provider type
       if (user.provider === "google" || user.provider === "apple") {
