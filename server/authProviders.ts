@@ -38,27 +38,40 @@ export function setupSocialProviders(app: Express) {
             // Get email from Google profile
             const email = profile.emails?.[0]?.value;
             
+            console.log("🔍 GOOGLE AUTH DEBUG:");
+            console.log("📧 Google account email:", email);
+            console.log("👤 Google profile ID:", profile.id);
+            
             if (!email) {
+              console.log("❌ No email provided from Google account");
               return done(new Error("No email provided from Google account"), false);
             }
             
             // First check if there's an existing traditional account with this email
+            console.log("🔍 Checking for existing traditional user...");
             const existingUser = await storage.getUserByEmail(email);
+            console.log("🔍 Traditional user lookup result:", existingUser ? "FOUND" : "NOT FOUND");
             
             if (existingUser) {
+              console.log("⚠️ Found existing user:", existingUser);
               // Only show existing account error if the user has a password (traditional account)
               if (existingUser.password) {
+                console.log("❌ User has password - showing existing account error");
                 return done(null, false, { 
                   message: "existing_account",
                   email: email
                 });
               }
+              console.log("✅ User exists but no password - proceeding");
             }
             
             // Check if we already have this Google user
+            console.log("🔍 Checking for existing Google provider user...");
             let user = await storage.getProviderUser("google", profile.id);
+            console.log("🔍 Google provider user lookup result:", user ? "FOUND" : "NOT FOUND");
             
             if (!user) {
+              console.log("✨ Creating new Google provider user...");
               // First time login with Google - create a new user record
               user = await storage.upsertProviderUser({
                 provider: "google",
@@ -71,8 +84,12 @@ export function setupSocialProviders(app: Express) {
                 updatedAt: new Date(),
                 role: null, // Will be set during role selection flow
               });
+              console.log("✅ Created new user:", user);
+            } else {
+              console.log("✅ Using existing Google user:", user);
             }
             
+            console.log("🎉 Google auth successful - returning user");
             return done(null, user);
           } catch (error) {
             console.error("Error in Google auth strategy:", error);
