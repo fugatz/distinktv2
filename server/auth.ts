@@ -70,7 +70,10 @@ export function setupAuth(app: Express) {
       checkPeriod: 86400000 // prune expired entries every 24h
     }),
     cookie: {
-      maxAge: 1000 * 60 * 60 * 24 // 24 hours
+      maxAge: 1000 * 60 * 60 * 24, // 24 hours
+      secure: process.env.NODE_ENV === 'production', // Use secure cookies in production
+      httpOnly: true,
+      sameSite: 'lax' // Allow cross-site requests for OAuth callbacks
     }
   };
 
@@ -127,12 +130,34 @@ export function setupAuth(app: Express) {
     }),
   );
 
-  passport.serializeUser((user, done) => done(null, user.id));
-  passport.deserializeUser(async (id: number, done) => {
+  passport.serializeUser((user: any, done) => {
+    console.log("🔒 Serializing user:", user);
+    // Handle both traditional users and provider-based users
+    if (user.provider) {
+      // For Google/Apple users, serialize the full user object with provider info
+      done(null, { id: user.id, provider: user.provider, email: user.email, name: user.name, role: user.role, profileImageUrl: user.profileImageUrl });
+    } else {
+      // For traditional users, just serialize the ID
+      done(null, user.id);
+    }
+  });
+  
+  passport.deserializeUser(async (data: any, done) => {
     try {
-      const user = await storage.getUser(id);
-      done(null, user);
+      console.log("🔓 Deserializing user data:", data);
+      
+      if (typeof data === 'object' && data.provider) {
+        // This is a provider-based user, return the stored data
+        console.log("✅ Returning provider user:", data);
+        done(null, data);
+      } else {
+        // This is a traditional user ID, fetch from storage
+        const user = await storage.getUser(data);
+        console.log("✅ Returning traditional user:", user);
+        done(null, user);
+      }
     } catch (error) {
+      console.error("❌ Error deserializing user:", error);
       done(error);
     }
   });
