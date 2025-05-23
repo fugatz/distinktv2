@@ -125,11 +125,17 @@ export function setupSocialProviders(app: Express) {
           // Log the user in
           req.login(user, (loginErr) => {
             if (loginErr) {
+              console.log("❌ Login error:", loginErr);
               return res.redirect("/auth/login?error=google_auth_failed");
             }
             
+            console.log("✅ User successfully logged in:", user);
+            console.log("🔑 Session ID:", req.sessionID);
+            console.log("🎭 User role:", user.role);
+            
             // Check if the user has a role
             if (user.role) {
+              console.log("➡️ User has role, redirecting to dashboard");
               // Redirect to appropriate dashboard based on role
               if (user.role === "director") {
                 return res.redirect("/director/dashboard");
@@ -139,6 +145,7 @@ export function setupSocialProviders(app: Express) {
                 return res.redirect("/");
               }
             } else {
+              console.log("➡️ User has no role, redirecting to role selection");
               // Redirect to role selection page
               return res.redirect("/auth/select-role");
             }
