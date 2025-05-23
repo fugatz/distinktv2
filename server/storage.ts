@@ -1492,14 +1492,16 @@ export class DBStorage implements IStorage {
   }
   
   async getUserByEmail(email: string, includeArchived: boolean = false): Promise<User | undefined> {
-    let query = db.select().from(users).where(eq(users.email, email));
+    let whereCondition;
     
     // Only include non-archived users by default
     if (!includeArchived) {
-      query = query.where(sql`${users.status} != 'archived'`);
+      whereCondition = and(eq(users.email, email), sql`${users.status} != 'archived'`);
+    } else {
+      whereCondition = eq(users.email, email);
     }
     
-    const result = await query;
+    const result = await db.select().from(users).where(whereCondition);
     return result[0];
   }
   
