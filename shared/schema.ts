@@ -171,6 +171,10 @@ export const directorProfiles = pgTable("director_profiles", {
   // Spotify integration fields
   spotifyUsername: text("spotify_username"),
   allowPlaylistAnalysis: boolean("allow_playlist_analysis").default(false),
+  spotifyConnected: boolean("spotify_connected").default(false),
+  spotifyAccessToken: text("spotify_access_token"),
+  spotifyRefreshToken: text("spotify_refresh_token"),
+  spotifyTokenExpiry: timestamp("spotify_token_expiry"),
   // Enhanced profile fields
   pressContent: text("press_content"), // For storing press information
   extendedBio: text("extended_bio"), // For the detailed BIO section

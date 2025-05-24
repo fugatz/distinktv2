@@ -1,0 +1,201 @@
+import { Request, Response } from 'express';
+import { spotifyOAuthService } from '../services/spotify-oauth-service';
+import { db } from '../db';
+import { directorProfiles } from '@shared/schema';
+import { eq } from 'drizzle-orm';
+
+/**
+ * Initiate Spotify OAuth flow
+ */
+export async function initiateSpotifyAuth(req: Request, res: Response) {
+  try {
+    if (!req.user) {
+      return res.status(401).json({ message: "Authentication required" });
+    }
+
+    const userId = req.user.id;
+    
+    // Find director profile
+    const [profile] = await db
+      .select({ id: directorProfiles.id })
+      .from(directorProfiles)
+      .where(eq(directorProfiles.userId, userId));
+
+    if (!profile) {
+      return res.status(404).json({ message: "Director profile not found" });
+    }
+
+    // Generate authorization URL
+    const authUrl = spotifyOAuthService.generateAuthUrl(userId);
+    
+    res.json({
+      success: true,
+      authUrl
+    });
+  } catch (error) {
+    console.error('Error initiating Spotify auth:', error);
+    res.status(500).json({ 
+      success: false,
+      message: 'Failed to initiate Spotify authorization' 
+    });
+  }
+}
+
+/**
+ * Handle Spotify OAuth callback
+ */
+export async function handleSpotifyCallback(req: Request, res: Response) {
+  try {
+    const { code, state, error } = req.query;
+    
+    if (error) {
+      console.error('Spotify OAuth error:', error);
+      return res.redirect('/director-questionnaire?spotify_error=access_denied');
+    }
+
+    if (!code || !state) {
+      return res.redirect('/director-questionnaire?spotify_error=missing_params');
+    }
+
+    // Parse state to get director ID
+    const [directorId, stateToken] = (state as string).split(':');
+    const userId = parseInt(directorId);
+
+    if (!userId || isNaN(userId)) {
+      return res.redirect('/director-questionnaire?spotify_error=invalid_state');
+    }
+
+    try {
+      // Exchange code for token
+      const tokenData = await spotifyOAuthService.exchangeCodeForToken(
+        code as string, 
+        userId, 
+        stateToken
+      );
+
+      // Fetch user's Spotify profile to get username
+      const spotifyProfile = await fetchSpotifyUserProfile(tokenData.access_token);
+      
+      if (spotifyProfile) {
+        // Update director profile with Spotify username
+        await db
+          .update(directorProfiles)
+          .set({
+            spotifyUsername: spotifyProfile.id,
+            allowPlaylistAnalysis: true
+          })
+          .where(eq(directorProfiles.userId, userId));
+      }
+
+      // Redirect back to questionnaire with success
+      return res.redirect('/director-questionnaire?spotify_success=true');
+      
+    } catch (tokenError) {
+      console.error('Token exchange error:', tokenError);
+      return res.redirect('/director-questionnaire?spotify_error=token_exchange_failed');
+    }
+  } catch (error) {
+    console.error('Spotify callback error:', error);
+    return res.redirect('/director-questionnaire?spotify_error=callback_failed');
+  }
+}
+
+/**
+ * Check Spotify connection status
+ */
+export async function checkSpotifyConnection(req: Request, res: Response) {
+  try {
+    if (!req.user) {
+      return res.status(401).json({ message: "Authentication required" });
+    }
+
+    const userId = req.user.id;
+    
+    const [profile] = await db
+      .select({
+        spotifyConnected: directorProfiles.spotifyConnected,
+        spotifyUsername: directorProfiles.spotifyUsername,
+        spotifyTokenExpiry: directorProfiles.spotifyTokenExpiry
+      })
+      .from(directorProfiles)
+      .where(eq(directorProfiles.userId, userId));
+
+    if (!profile) {
+      return res.status(404).json({ message: "Director profile not found" });
+    }
+
+    const isTokenValid = profile.spotifyTokenExpiry && 
+      new Date() < new Date(profile.spotifyTokenExpiry.getTime() - 5 * 60 * 1000);
+
+    res.json({
+      success: true,
+      connected: profile.spotifyConnected && isTokenValid,
+      username: profile.spotifyUsername,
+      tokenExpiry: profile.spotifyTokenExpiry
+    });
+  } catch (error) {
+    console.error('Error checking Spotify connection:', error);
+    res.status(500).json({ 
+      success: false,
+      message: 'Failed to check Spotify connection' 
+    });
+  }
+}
+
+/**
+ * Disconnect Spotify account
+ */
+export async function disconnectSpotify(req: Request, res: Response) {
+  try {
+    if (!req.user) {
+      return res.status(401).json({ message: "Authentication required" });
+    }
+
+    const userId = req.user.id;
+    
+    await db
+      .update(directorProfiles)
+      .set({
+        spotifyConnected: false,
+        spotifyAccessToken: null,
+        spotifyRefreshToken: null,
+        spotifyTokenExpiry: null,
+        spotifyUsername: null,
+        allowPlaylistAnalysis: false
+      })
+      .where(eq(directorProfiles.userId, userId));
+
+    res.json({
+      success: true,
+      message: 'Spotify account disconnected successfully'
+    });
+  } catch (error) {
+    console.error('Error disconnecting Spotify:', error);
+    res.status(500).json({ 
+      success: false,
+      message: 'Failed to disconnect Spotify account' 
+    });
+  }
+}
+
+/**
+ * Helper function to fetch Spotify user profile
+ */
+async function fetchSpotifyUserProfile(accessToken: string) {
+  try {
+    const response = await fetch('https://api.spotify.com/v1/me', {
+      headers: {
+        'Authorization': `Bearer ${accessToken}`
+      }
+    });
+
+    if (!response.ok) {
+      throw new Error(`Failed to fetch user profile: ${response.status}`);
+    }
+
+    return await response.json();
+  } catch (error) {
+    console.error('Error fetching Spotify user profile:', error);
+    return null;
+  }
+}

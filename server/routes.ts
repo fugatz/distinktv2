@@ -247,6 +247,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/directors/:id/reset-signature", authController.requireAuth, signaturesController.resetDirectorSignature);
   app.post("/api/clients/:id/signature-request", authController.requireAuth, signaturesController.createClientAgreementSignature);
   app.get("/api/clients/:id/signature-status", authController.requireAuth, signaturesController.getClientSignatureStatus);
+
+  // Spotify OAuth routes
+  const { 
+    initiateSpotifyAuth, 
+    handleSpotifyCallback, 
+    checkSpotifyConnection, 
+    disconnectSpotify 
+  } = await import('./controllers/spotify-oauth-controller');
+  
+  app.get('/api/spotify/auth/initiate', authController.requireAuth, initiateSpotifyAuth);
+  app.get('/api/spotify/callback', handleSpotifyCallback);
+  app.get('/api/spotify/connection/status', authController.requireAuth, checkSpotifyConnection);
+  app.delete('/api/spotify/connection', authController.requireAuth, disconnectSpotify);
   
   // Signature completion webhook/callback
   app.post("/api/signatures/:id/complete", signaturesController.handleSignatureCompletion);
