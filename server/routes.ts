@@ -36,6 +36,11 @@ import * as featureFlagsController from "./controllers/feature-flags-controller"
 import curationRoutes from "./routes/curation";
 import esignatureRoutes from "./routes/esignature";
 import signatureRoutes from "./routes/signature";
+import { db } from "./services/supabase";
+import { eq } from "drizzle-orm";
+import { spotifyConnections } from "@shared/schema";
+import { spotifyService } from "./services/spotify-service";
+import { musicMatchingService } from "./services/music-matching-service";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Set up Replit Auth
