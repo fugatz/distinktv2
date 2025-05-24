@@ -10,9 +10,11 @@ import {
   directorCareerFocus,
   directorOpenEndedResponses,
   directorTags,
+  directorMusicPreferences,
   tags,
   projects,
-  projectTags
+  projectTags,
+  users
 } from "@shared/schema";
 
 // Initialize OpenAI client
@@ -75,6 +77,110 @@ interface ProjectData {
   location: string | null;
   buildRequired: boolean | null;
   tags: string[];
+}
+
+/**
+ * Music personality data structure for enhanced matching
+ */
+interface MusicPersonalityData {
+  spotifyConnected: boolean;
+  spotifyUserId: string | null;
+  genres: string[] | null;
+  artists: string[] | null;
+  personalityAnalysis?: {
+    creativity: {
+      score: number;
+      traits: string[];
+      description: string;
+    };
+    energy: {
+      score: number;
+      description: string;
+    };
+    mood: {
+      primary: string;
+      secondary: string;
+      description: string;
+    };
+    workingStyle: {
+      type: string;
+      description: string;
+      recommendations: string[];
+    };
+    summary: string;
+  };
+}
+
+/**
+ * Fetch music personality data for a director
+ */
+export async function getDirectorMusicPersonalityData(directorId: number): Promise<MusicPersonalityData | null> {
+  try {
+    // Get music preferences
+    const [musicPrefs] = await db
+      .select()
+      .from(directorMusicPreferences)
+      .where(eq(directorMusicPreferences.directorId, directorId));
+
+    if (!musicPrefs) {
+      return null;
+    }
+
+    // If they have Spotify connected, try to generate personality analysis
+    let personalityAnalysis = undefined;
+    if (musicPrefs.spotifyConnected) {
+      try {
+        // Get director profile to find user ID
+        const [directorProfile] = await db
+          .select()
+          .from(directorProfiles)
+          .where(eq(directorProfiles.id, directorId));
+
+        if (directorProfile) {
+          // Import the music personality controller function
+          const { generateMusicPersonalityAnalysis } = await import('../controllers/music-personality-controller');
+          
+          // Create a mock request object for the analysis
+          const mockReq = {
+            params: { userId: directorProfile.userId.toString() }
+          } as any;
+
+          const mockRes = {
+            status: () => ({ json: (data: any) => data }),
+            json: (data: any) => data
+          } as any;
+
+          try {
+            const analysisResult = await generateMusicPersonalityAnalysis(mockReq, mockRes);
+            if (analysisResult && typeof analysisResult === 'object') {
+              personalityAnalysis = {
+                creativity: analysisResult.creativity,
+                energy: analysisResult.energy,
+                mood: analysisResult.mood,
+                workingStyle: analysisResult.workingStyle,
+                summary: analysisResult.summary
+              };
+            }
+          } catch (error) {
+            console.log(`Could not generate personality analysis for director ${directorId}: ${error}`);
+          }
+        }
+      } catch (error) {
+        console.log(`Error getting personality analysis: ${error}`);
+      }
+    }
+
+    return {
+      spotifyConnected: musicPrefs.spotifyConnected || false,
+      spotifyUserId: musicPrefs.spotifyUserId,
+      genres: musicPrefs.genres,
+      artists: musicPrefs.artists,
+      personalityAnalysis
+    };
+  } catch (error) {
+    console.error(`Error fetching music personality data for director ${directorId}:`, error);
+    return null;
+  }
 }
 
 /**
