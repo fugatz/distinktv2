@@ -91,6 +91,11 @@ export default function AdminLayout({ children, title }: AdminLayoutProps) {
               icon: <Brain className="h-5 w-5" />,
             },
             {
+              title: "Music Personality",
+              href: "/admin/music-personality",
+              icon: <Brain className="h-5 w-5" />,
+            },
+            {
               title: "Director Agreements",
               href: "/admin/director-agreements",
               icon: <CheckCircle className="h-5 w-5" />,
