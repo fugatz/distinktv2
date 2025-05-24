@@ -5,6 +5,8 @@ const featureFlags: Record<string, boolean> = {
   'ENABLE_SPOTIFY_INTEGRATION': true,  // Set to true to enable Spotify integration
   'ENABLE_MUSIC_MATCHING': true,      // Set to true to enable music matching
   'ENABLE_AI_RECOMMENDATIONS': false,  // Future feature
+  'music-matching': true,             // Client-side key for music matching
+  'spotify-integration': true,        // Client-side key for Spotify integration
 };
 
 // Get all feature flags

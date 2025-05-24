@@ -435,6 +435,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Feature flag routes - PUBLIC endpoints (no auth required)
   app.get("/api/public/feature-flags", featureFlagsController.getAllFeatureFlags);
   app.get("/api/public/feature-flags/:flag", featureFlagsController.getFeatureFlag);
+  app.get("/api/feature-flags/:flag", featureFlagsController.getFeatureFlag);
   
   // Test routes for Spotify integration (not auth protected for testing)
   app.get("/api/test/spotify", async (req, res) => {
