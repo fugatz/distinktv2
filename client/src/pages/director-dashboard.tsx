@@ -185,7 +185,7 @@ export default function DirectorDashboard() {
     <DirectorLayout>
       <div className="space-y-6 pb-8">
         <div className="flex justify-between items-center">
-          <h1 className="text-3xl font-bold tracking-tight">Director Dashboard</h1>
+          <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
           {/* Top-level button removed to avoid duplication */}
         </div>
         

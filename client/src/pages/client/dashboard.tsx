@@ -216,7 +216,7 @@ export default function ClientDashboard() {
   return (
     <ClientLayout title="Dashboard">
       <Helmet>
-        <title>Client Dashboard | Distinkt</title>
+        <title>Dashboard | Distinkt</title>
       </Helmet>
 
       <div className="flex justify-between items-center mb-8">
