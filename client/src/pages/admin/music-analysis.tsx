@@ -41,10 +41,15 @@ export default function AdminMusicAnalysis() {
   const [selectedUserId, setSelectedUserId] = useState<string>("");
   
   // Query for getting all users with Spotify connections
-  const { data: spotifyUsers, isLoading: usersLoading } = useQuery<MusicAnalysis[]>({
+  const { data: spotifyUsers, isLoading: usersLoading, error: usersError } = useQuery<MusicAnalysis[]>({
     queryKey: ['/api/admin/music-analysis/users'],
     enabled: true,
   });
+
+  // Debug logging
+  console.log('Spotify users data:', spotifyUsers);
+  console.log('Users loading:', usersLoading);
+  console.log('Users error:', usersError);
 
   // Query for specific user's music analysis
   const { data: userAnalysis, isLoading: analysisLoading, refetch } = useQuery<MusicAnalysis>({
