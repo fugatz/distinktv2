@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useAuth } from "@/lib/auth";
+import { useAuth } from "@/components/auth-provider";
 import { MessageList } from "@/components/messaging/message-list";
 import { MessageInterface } from "@/components/messaging/message-interface";
 import { Button } from "@/components/ui/button";
