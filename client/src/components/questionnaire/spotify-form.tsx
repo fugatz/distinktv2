@@ -153,25 +153,28 @@ const SpotifyForm = forwardRef<SpotifyFormRef, SpotifyFormProps>(
           );
           
           if (!res.ok) {
-            const errorData = await res.json();
+            let errorData;
+            try {
+              errorData = await res.json();
+            } catch {
+              errorData = { message: `HTTP ${res.status}: ${res.statusText}` };
+            }
             console.error("API error response:", errorData);
             throw new Error(errorData.message || errorData.error || "Failed to save preferences");
           }
           
-          const responseData = await res.json();
-          console.log("Successfully saved Spotify preferences:", responseData);
-          
-          // Validate and return the response data
-          if (responseData && (responseData.success || responseData.director)) {
-            return responseData;
-          } else {
-            // Return a standardized response for consistency
-            return {
-              success: true,
-              message: "Spotify preferences saved successfully",
-              data: responseData
-            };
+          let responseData;
+          try {
+            responseData = await res.json();
+            console.log("Successfully saved Spotify preferences:", responseData);
+          } catch (parseError) {
+            console.error("Failed to parse response JSON:", parseError);
+            // If we can't parse the response but got a 200, assume success
+            responseData = { success: true, message: "Spotify preferences saved successfully" };
           }
+          
+          // Always return success for 200 responses
+          return responseData;
         } catch (error) {
           console.error("Error in Spotify preferences API call:", error);
           if (error instanceof Error) {
