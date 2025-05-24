@@ -35,8 +35,12 @@ async function comparePasswords(supplied: string, stored: string) {
   }
   
   try {
+    // Check for bcrypt format (starts with $2b$ or $2a$)
+    if (stored.startsWith("$2b$") || stored.startsWith("$2a$")) {
+      return await bcrypt.compare(supplied, stored);
+    }
     // For properly formatted passwords with salt separator
-    if (stored.includes(".")) {
+    else if (stored.includes(".")) {
       const [hashed, salt] = stored.split(".");
       
       // Validate that both hashed part and salt exist
