@@ -12,7 +12,7 @@ import { Switch } from '@/components/ui/switch';
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
 import { API_ROUTES } from '@/lib/constants';
-import { useAuth } from '@/lib/auth';
+import { useAuth } from '@/components/auth-provider';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiRequest } from '@/lib/queryClient';
 import { Loader2, Save } from 'lucide-react';
