@@ -4,6 +4,7 @@ import { Express } from "express";
 import session from "express-session";
 import { scrypt, randomBytes, timingSafeEqual } from "crypto";
 import { promisify } from "util";
+import * as bcrypt from "bcrypt";
 import { storage } from "./storage";
 import { User } from "@shared/schema";
 import MemoryStore from "memorystore";
@@ -35,8 +36,12 @@ async function comparePasswords(supplied: string, stored: string) {
   }
   
   try {
+    // Debug logging
+    console.log(`Comparing password for stored format: ${stored.substring(0, 10)}...`);
+    
     // Check for bcrypt format (starts with $2b$ or $2a$)
     if (stored.startsWith("$2b$") || stored.startsWith("$2a$")) {
+      console.log("Using bcrypt comparison");
       return await bcrypt.compare(supplied, stored);
     }
     // For properly formatted passwords with salt separator
