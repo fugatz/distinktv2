@@ -206,12 +206,20 @@ export async function getCurrentUser(req: Request, res: Response) {
 // Middleware to require authentication
 export async function requireAuth(req: Request, res: Response, next: NextFunction) {
   try {
-    if (!req.session.userId) {
+    // Check for traditional session auth or Google auth
+    if (!req.session.userId && !req.isAuthenticated()) {
       return res.status(401).json({ message: "Authentication required" });
     }
     
-    // Set req.user based on session userId for compatibility with other middleware
-    const user = await storage.getUserById(req.session.userId);
+    let user;
+    if (req.session.userId) {
+      // Traditional session-based auth
+      user = await storage.getUserById(req.session.userId);
+    } else if (req.isAuthenticated() && req.user) {
+      // Google auth or other passport-based auth
+      user = req.user;
+    }
+    
     if (!user) {
       return res.status(401).json({ message: "User not found" });
     }
@@ -237,15 +245,11 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
 // Middleware to require admin role
 export async function requireAdmin(req: Request, res: Response, next: NextFunction) {
   try {
-    const userId = req.session.userId;
+    // Use the user already attached by requireAuth middleware
+    const user = req.user;
     
-    if (!userId) {
-      return res.status(401).json({ message: "Authentication required" });
-    }
-    
-    const user = await storage.getUserById(userId);
     if (!user) {
-      return res.status(401).json({ message: "User not found" });
+      return res.status(401).json({ message: "Authentication required" });
     }
     
     // Check if user is archived
