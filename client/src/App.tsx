@@ -25,7 +25,7 @@ import DirectorAvailability from "@/pages/director/availability";
 import ProfileWizardPage from "@/pages/director/profile-wizard";
 import DirectorSettings from "@/pages/director/settings";
 import DirectorShowcase from "@/pages/director-showcase";
-import DirectorDashboard from "@/pages/director/dashboard";
+import DirectorDashboardMain from "@/pages/director-dashboard";
 import DirectorProjects from "@/pages/director/projects";
 import DirectorQuestionnairePage from "@/pages/director-questionnaire-page";
 import DirectorProfileEdit from "@/pages/director-profile-edit";
@@ -199,8 +199,8 @@ function Router() {
       <ProtectedRoute path={ROUTES.DASHBOARD} component={ClientDashboard} />
       <ProtectedRoute path={ROUTES.CLIENT_DASHBOARD} component={ClientDashboard} />
       <ProtectedRoute path="/client" component={ClientDashboard} />
-      <ProtectedRoute path={ROUTES.DIRECTOR_DASHBOARD} component={DirectorDashboard} />
-      <ProtectedRoute path="/director/dashboard" component={DirectorDashboard} />
+      <ProtectedRoute path={ROUTES.DIRECTOR_DASHBOARD} component={DirectorDashboardMain} />
+      <ProtectedRoute path="/director/dashboard" component={DirectorDashboardMain} />
       <ProtectedRoute path="/director/projects" component={DirectorProjects} directorOnly={true} />
       <ProtectedRoute path="/director/profile" component={DirectorProfile} directorOnly={true} />
       <ProtectedRoute path="/director/wizard" component={ProfileWizardPage} directorOnly={true} />
