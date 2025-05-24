@@ -66,6 +66,7 @@ export function DirectorAgreementCard({ user }: DirectorAgreementCardProps) {
       return await res.json();
     },
     enabled: !!user && user.role === "director",
+    staleTime: 5 * 60 * 1000, // Cache for 5 minutes
   });
   
   // Fetch the director questionnaire to get the director ID as fallback
@@ -88,6 +89,7 @@ export function DirectorAgreementCard({ user }: DirectorAgreementCardProps) {
       return await res.json();
     },
     enabled: !!user && user.role === "director",
+    staleTime: 5 * 60 * 1000, // Cache for 5 minutes
   });
   
   // Extract the director profile ID - first try direct profile, then fallback to questionnaire
@@ -104,6 +106,7 @@ export function DirectorAgreementCard({ user }: DirectorAgreementCardProps) {
       return await apiRequest("GET", API_ROUTES.DIRECTOR_AGREEMENT_STATUS(directorId));
     },
     enabled: !!directorId,
+    staleTime: 30 * 1000, // Cache for 30 seconds
   });
   
   // Fetch agreement version status
@@ -117,6 +120,7 @@ export function DirectorAgreementCard({ user }: DirectorAgreementCardProps) {
       return await apiRequest("GET", API_ROUTES.DIRECTOR_AGREEMENT_VERSION_STATUS(directorId));
     },
     enabled: !!directorId,
+    staleTime: 30 * 1000, // Cache for 30 seconds
   });
   
   // Fetch electronic signature status if available
@@ -135,6 +139,7 @@ export function DirectorAgreementCard({ user }: DirectorAgreementCardProps) {
       return await apiRequest("GET", API_ROUTES.DIRECTOR_SIGNATURE_STATUS(directorId));
     },
     enabled: !!directorId && (agreementStatus?.signatureRequestId !== undefined || agreementStatus?.agreementAccepted === false),
+    staleTime: 30 * 1000, // Cache for 30 seconds
     refetchInterval: 5000
   });
 
