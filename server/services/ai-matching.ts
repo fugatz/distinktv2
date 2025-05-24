@@ -461,9 +461,12 @@ export async function calculateAIMatchScore(projectId: number, directorId: numbe
     return calculateTagMatchScore(projectId, directorId);
   }
 
-  // Create a prompt for OpenAI
+  // Get music personality data for enhanced matching
+  const musicPersonalityData = await getDirectorMusicPersonalityData(directorId);
+
+  // Create a prompt for OpenAI that includes music personality insights
   const prompt = `
-You are an expert in matching film directors with commercial projects based on their styles, preferences, and experience.
+You are an expert in matching film directors with commercial projects based on their styles, preferences, experience, and creative personality traits.
 
 Here is a project brief:
 Project Title: ${projectData.title}
@@ -475,8 +478,36 @@ Location: ${projectData.location || 'Not specified'}
 Build Required: ${projectData.buildRequired ? 'Yes' : 'No'}
 Tags: ${projectData.tags.join(', ')}
 
-And here is information about a director:
+Director Profile & Questionnaire Data:
 ${JSON.stringify(directorData.profile, null, 2)}
+
+${musicPersonalityData?.personalityAnalysis ? `
+Creative Personality Analysis (Based on Music Preferences):
+- Creativity Score: ${musicPersonalityData.personalityAnalysis.creativity.score}/100
+- Creative Traits: ${musicPersonalityData.personalityAnalysis.creativity.traits.join(', ')}
+- Creativity Description: ${musicPersonalityData.personalityAnalysis.creativity.description}
+- Energy Level: ${musicPersonalityData.personalityAnalysis.energy.score}/100 - ${musicPersonalityData.personalityAnalysis.energy.description}
+- Primary Mood: ${musicPersonalityData.personalityAnalysis.mood.primary}
+- Secondary Mood: ${musicPersonalityData.personalityAnalysis.mood.secondary}
+- Mood Description: ${musicPersonalityData.personalityAnalysis.mood.description}
+- Working Style Type: ${musicPersonalityData.personalityAnalysis.workingStyle.type}
+- Working Style Description: ${musicPersonalityData.personalityAnalysis.workingStyle.description}
+- Project Recommendations: ${musicPersonalityData.personalityAnalysis.workingStyle.recommendations.join(', ')}
+- Personality Summary: ${musicPersonalityData.personalityAnalysis.summary}
+
+Musical Background:
+- Spotify Connected: ${musicPersonalityData.spotifyConnected ? 'Yes' : 'No'}
+- Preferred Genres: ${musicPersonalityData.genres?.join(', ') || 'Not available'}
+- Top Artists: ${musicPersonalityData.artists?.join(', ') || 'Not available'}
+` : musicPersonalityData ? `
+Musical Background:
+- Spotify Connected: ${musicPersonalityData.spotifyConnected ? 'Yes' : 'No'}
+- Preferred Genres: ${musicPersonalityData.genres?.join(', ') || 'Not available'}
+- Top Artists: ${musicPersonalityData.artists?.join(', ') || 'Not available'}
+- Note: Detailed personality analysis not available
+` : `
+Musical Background: Not available
+`}
 
 Based on this information, calculate a match score from 0-100 that represents how well this director matches the project needs.
 
@@ -486,6 +517,11 @@ In your analysis, consider:
 3. If the director's working style is appropriate for this specific project
 4. Whether the director's responses to open-ended questions suggest they would be successful with this project
 5. Any potential red flags or mismatches (e.g., the project falls into categories the director avoids)
+6. CREATIVE PERSONALITY MATCH: How the director's creativity score, energy level, and mood align with the project's creative demands
+7. WORKING STYLE COMPATIBILITY: Whether the director's personality-based working style (collaborative, focused, experimental, etc.) fits the project's collaboration needs
+8. ENERGY & PACE ALIGNMENT: How the director's energy level matches the project's pace and intensity requirements
+9. MOOD & TONE MATCH: Whether the director's primary/secondary mood characteristics align with the project's desired emotional tone
+10. MUSIC-BASED INSIGHTS: How the director's musical preferences and personality analysis provide additional context for creative compatibility
 
 Provide your match score as a JSON object with this structure:
 {
