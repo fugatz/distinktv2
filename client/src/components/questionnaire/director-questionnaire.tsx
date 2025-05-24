@@ -17,7 +17,7 @@ import ProjectPreferencesForm, { ProjectPreferencesFormRef } from "./project-pre
 import WorkingStyleForm from "./working-style-form";
 import CareerFocusForm from "./career-focus-form";
 import OpenEndedForm, { OpenEndedFormRef } from "./open-ended-form";
-import SpotifyForm, { SpotifyFormRef } from "./spotify-form";
+import { SpotifyOAuthForm } from "./spotify-oauth-form";
 
 export default function DirectorQuestionnaire() {
   const { user } = useAuth();
@@ -39,7 +39,7 @@ export default function DirectorQuestionnaire() {
   const creativeStyleFormRef = useRef<CreativeStyleFormRef>(null);
   const projectPreferencesFormRef = useRef<ProjectPreferencesFormRef>(null);
   const openEndedFormRef = useRef<OpenEndedFormRef>(null);
-  const spotifyFormRef = useRef<SpotifyFormRef>(null);
+
   
   // Initialize director profile if needed
   const { mutateAsync: initProfile, isPending: isInitializing } = useMutation({

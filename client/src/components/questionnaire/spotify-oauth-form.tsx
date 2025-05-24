@@ -31,7 +31,7 @@ export const SpotifyOAuthForm = forwardRef<any, SpotifyOAuthFormProps>(({ direct
   const [failureMessage, setFailureMessage] = useState<string>('');
 
   // Check if the music matching feature is enabled
-  const { enabled: musicMatchingEnabled, loading: featureLoading } = useFeatureFlag('music-matching');
+  const { isEnabled: musicMatchingEnabled, isLoading: featureLoading } = useFeatureFlag('music-matching');
 
   // Check for OAuth callback parameters in URL
   useEffect(() => {
