@@ -596,7 +596,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Admin Music Analysis endpoints
   app.get("/api/admin/music-analysis/users", authController.requireAuth, authController.requireAdmin, async (req, res) => {
     try {
+      console.log('🎵 Fetching music analysis users...');
       const users = await storage.getAllUsers();
+      console.log('📊 Total users found:', users.length);
+      
       const spotifyUsers = users
         .filter(user => user.role === 'director')
         .map(user => ({
@@ -606,9 +609,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
           spotifyUserId: null
         }));
 
-      res.json(spotifyUsers);
+      console.log('🎯 Directors found for music analysis:', spotifyUsers.length);
+      console.log('🎵 Spotify users data:', JSON.stringify(spotifyUsers, null, 2));
+      
+      res.status(200).json(spotifyUsers);
     } catch (error) {
-      console.error('Error fetching music analysis users:', error);
+      console.error('❌ Error fetching music analysis users:', error);
       res.status(500).json({ message: 'Failed to fetch users' });
     }
   });
