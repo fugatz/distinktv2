@@ -43,7 +43,18 @@ export default function AdminMusicAnalysis() {
   // Query for getting all users with Spotify connections
   const { data: spotifyUsers, isLoading: usersLoading, error: usersError } = useQuery<MusicAnalysis[]>({
     queryKey: ['/api/admin/music-analysis/users'],
-    enabled: true,
+    queryFn: async () => {
+      const response = await fetch('/api/admin/music-analysis/users', {
+        credentials: 'include',
+      });
+      if (!response.ok) {
+        throw new Error(`Failed to fetch users: ${response.statusText}`);
+      }
+      return response.json();
+    },
+    retry: false,
+    staleTime: 0,
+    refetchOnWindowFocus: false,
   });
 
   // Debug logging
