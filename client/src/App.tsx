@@ -57,6 +57,7 @@ import AdminSettingsPage from "@/pages/admin/settings";
 import AgreementDemo from "@/pages/demo/agreement-demo";
 import DirectorAgreementsPage from "@/pages/admin/director-agreements";
 import AgreementsPage from "@/pages/admin/agreements";
+import AdminMusicAnalysis from "@/pages/admin/music-analysis";
 import ProjectEditPage from "@/pages/admin/project-edit";
 import ProjectViewPage from "@/pages/admin/projects/[id]/view";
 import AdminProjectReviewPage from "@/pages/admin/projects/review";
@@ -215,6 +216,7 @@ function Router() {
       <ProtectedRoute path={ROUTES.ADMIN_USERS} component={AdminUsersPage} adminOnly={true} />
       <ProtectedRoute path={ROUTES.ADMIN_TAGS} component={AdminTagsPage} adminOnly={true} />
       <ProtectedRoute path={ROUTES.ADMIN_SETTINGS} component={AdminSettingsPage} adminOnly={true} />
+      <ProtectedRoute path="/admin/music-analysis" component={AdminMusicAnalysis} adminOnly={true} />
       <ProtectedRoute path={ROUTES.ADMIN_DIRECTOR_AGREEMENTS} component={DirectorAgreementsPage} adminOnly={true} />
       <ProtectedRoute path={ROUTES.ADMIN_AGREEMENTS} component={AgreementsPage} adminOnly={true} />
       {/* E-signature debug page removed */}

@@ -593,6 +593,74 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Admin Music Analysis endpoints
+  app.get("/api/admin/music-analysis/users", async (req, res) => {
+    try {
+      if (!req.isAuthenticated() || req.user.role !== 'admin') {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+
+      // For now, return sample data structure - you can connect real data later
+      const sampleUsers = [
+        {
+          userId: 24,
+          userName: "Gibbin Director",
+          spotifyConnected: true,
+          spotifyUserId: "1214197534"
+        }
+      ];
+
+      return res.status(200).json(sampleUsers);
+    } catch (error) {
+      console.error('Error fetching music analysis users:', error);
+      return res.status(500).json({ message: 'Failed to fetch users' });
+    }
+  });
+
+  app.get("/api/admin/music-analysis/user/:userId", async (req, res) => {
+    try {
+      if (!req.isAuthenticated() || req.user.role !== 'admin') {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+
+      const userId = parseInt(req.params.userId);
+      
+      // Sample analysis data for demonstration
+      const sampleAnalysis = {
+        userId: userId,
+        userName: userId === 24 ? "Gibbin Director" : "Sample User",
+        spotifyConnected: userId === 24,
+        spotifyUserId: userId === 24 ? "1214197534" : undefined,
+        analysis: userId === 24 ? {
+          creativityScore: 87,
+          aestheticProfile: ["Experimental", "Cinematic", "Bold", "Atmospheric"],
+          workingStyleTraits: ["Detail-oriented", "Collaborative", "Innovative", "Deadline-focused"],
+          brandCompatibility: {
+            luxury: 78,
+            youth: 65,
+            authentic: 92,
+            innovative: 85
+          },
+          personalityInsights: {
+            openness: 88,
+            conscientiousness: 76,
+            extraversion: 62,
+            agreeableness: 81,
+            neuroticism: 34
+          },
+          topGenres: ["Electronic", "Alternative", "Indie Rock", "Ambient"],
+          musicalComplexity: 73,
+          collaborativeStyle: "Adaptive Team Player"
+        } : undefined
+      };
+
+      return res.status(200).json(sampleAnalysis);
+    } catch (error) {
+      console.error('Error fetching user music analysis:', error);
+      return res.status(500).json({ message: 'Failed to fetch analysis' });
+    }
+  });
+
   // Serve uploaded files statically
   const uploadDir = path.join(process.cwd(), "uploads");
   app.use("/uploads", express.static(uploadDir));

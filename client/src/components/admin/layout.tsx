@@ -86,6 +86,11 @@ export default function AdminLayout({ children, title }: AdminLayoutProps) {
           icon: <Users className="h-5 w-5" />,
           subItems: [
             {
+              title: "Music Analysis",
+              href: "/admin/music-analysis",
+              icon: <Brain className="h-5 w-5" />,
+            },
+            {
               title: "Director Agreements",
               href: "/admin/director-agreements",
               icon: <CheckCircle className="h-5 w-5" />,
