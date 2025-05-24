@@ -562,6 +562,48 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Test endpoint to analyze user's Spotify music personality
+  app.get("/api/spotify/test-analysis", async (req, res) => {
+    try {
+      if (!req.isAuthenticated()) {
+        return res.status(401).json({ message: "Authentication required" });
+      }
+
+      const userId = req.user.id;
+      
+      // Get user's Spotify connection
+      const connection = await storage.getSpotifyConnection(userId);
+      if (!connection) {
+        return res.status(404).json({ message: "No Spotify connection found" });
+      }
+
+      console.log(`🎵 Testing AI analysis for Spotify user: ${connection.spotifyUserId}`);
+      
+      // Get user's playlists for analysis
+      const playlists = await spotifyService.getUserPlaylists(connection.accessToken);
+      const recentTracks = await spotifyService.getRecentlyPlayed(connection.accessToken);
+      
+      // Analyze with AI
+      const analysis = await musicMatchingService.analyzeDirectorMusicProfile(connection.spotifyUserId);
+      
+      return res.status(200).json({
+        success: true,
+        spotifyUserId: connection.spotifyUserId,
+        playlistCount: playlists?.items?.length || 0,
+        recentTrackCount: recentTracks?.items?.length || 0,
+        aiAnalysis: analysis,
+        message: "AI analysis of your musical personality completed!"
+      });
+    } catch (error) {
+      console.error('❌ Music analysis test failed:', error);
+      return res.status(500).json({
+        success: false,
+        message: 'Failed to analyze music personality',
+        error: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
   // Serve uploaded files statically
   const uploadDir = path.join(process.cwd(), "uploads");
   app.use("/uploads", express.static(uploadDir));
