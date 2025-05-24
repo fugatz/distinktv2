@@ -57,6 +57,8 @@ function getFeatureFlagDescription(key: string): string {
     'ENABLE_SPOTIFY_INTEGRATION': 'Enables Spotify integration for director music preferences',
     'ENABLE_MUSIC_MATCHING': 'Enables music matching between directors and projects',
     'ENABLE_AI_RECOMMENDATIONS': 'Enables AI-powered director recommendations',
+    'music-matching': 'Enables music matching between directors and projects',
+    'spotify-integration': 'Enables Spotify integration for director music preferences',
   };
   
   return descriptions[key] || 'No description available';
