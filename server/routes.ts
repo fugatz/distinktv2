@@ -28,6 +28,9 @@ import { photoUpload, portfolioImageUpload } from "./services/uploads";
 import treatmentsRoutes from "./routes/treatments";
 import { musicMatchingRouter } from "./routes/music-matching-routes";
 import spotifyRoutes from "./routes/spotify-routes";
+import { db } from "./db";
+import { directorProfiles, directorMusicPreferences } from "@shared/schema";
+import { eq } from "drizzle-orm";
 
 import { setupAuth } from "./replitAuth";
 import { setupSocialProviders } from "./authProviders";
@@ -620,19 +623,47 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const users = await storage.getAllUsers();
       console.log('📊 Total users found:', users.length);
       
-      const spotifyUsers = users
-        .filter(user => user.role === 'director')
-        .map(user => ({
-          userId: user.id,
-          userName: user.name || user.email || `User ${user.id}`,
-          spotifyConnected: false, // Will be true once Spotify integration is complete
-          spotifyUserId: null
-        }));
+      // Get director profiles and their music preferences
+      const directorsWithProfiles = await Promise.all(
+        users
+          .filter(user => user.role === 'director')
+          .map(async (user) => {
+            // Find director profile
+            const directorProfile = await db
+              .select()
+              .from(directorProfiles)
+              .where(eq(directorProfiles.userId, user.id))
+              .limit(1);
+            
+            if (directorProfile.length === 0) {
+              return {
+                userId: user.id,
+                userName: user.name || user.email || `User ${user.id}`,
+                spotifyConnected: false,
+                spotifyUserId: null
+              };
+            }
+            
+            // Check music preferences for Spotify connection
+            const musicPrefs = await db
+              .select()
+              .from(directorMusicPreferences)
+              .where(eq(directorMusicPreferences.directorId, directorProfile[0].id))
+              .limit(1);
+            
+            return {
+              userId: user.id,
+              userName: user.name || user.email || `User ${user.id}`,
+              spotifyConnected: musicPrefs.length > 0 ? musicPrefs[0].spotifyConnected : false,
+              spotifyUserId: musicPrefs.length > 0 ? musicPrefs[0].spotifyUserId : null
+            };
+          })
+      );
 
-      console.log('🎯 Directors found for music analysis:', spotifyUsers.length);
-      console.log('🎵 Spotify users data:', JSON.stringify(spotifyUsers, null, 2));
+      console.log('🎯 Directors found for music analysis:', directorsWithProfiles.length);
+      console.log('🎵 Spotify users data:', JSON.stringify(directorsWithProfiles, null, 2));
       
-      res.status(200).json(spotifyUsers);
+      res.status(200).json(directorsWithProfiles);
     } catch (error) {
       console.error('❌ Error fetching music analysis users:', error);
       res.status(500).json({ message: 'Failed to fetch users' });
