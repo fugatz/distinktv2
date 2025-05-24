@@ -480,10 +480,10 @@ export default function DirectorQuestionnaire() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <SpotifyForm
+              <SpotifyOAuthForm
                 directorId={directorId}
                 initialData={questionnaireData?.musicPreferences || null}
-                onComplete={() => handleSectionComplete("spotify")}
+                onSubmit={() => handleSectionComplete("spotify")}
               />
             </CardContent>
           </Card>

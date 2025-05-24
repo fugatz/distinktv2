@@ -15,14 +15,12 @@ import { useFeatureFlag } from "@/hooks/use-feature-flag";
 import { useDebouncedCallback } from "@/hooks/use-debounced-callback";
 import { useToast } from "@/hooks/use-toast";
 
-// Define the form schema
-const spotifyFormSchema = z.object({
-  spotifyUsername: z.string().min(1, "Username is required").max(100, "Username is too long"),
-  allowPlaylistAnalysis: z.boolean().default(false),
-});
-
-// Define the form values type
-type SpotifyFormValues = z.infer<typeof spotifyFormSchema>;
+// Define connection status interface
+interface SpotifyConnectionStatus {
+  connected: boolean;
+  username?: string;
+  tokenExpiry?: string;
+}
 
 // Define props for the form
 interface SpotifyFormProps {
