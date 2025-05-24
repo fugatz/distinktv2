@@ -600,10 +600,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ message: "Admin access required" });
       }
 
-      // Note: Spotify fields need to be added to database schema first
-      // For now, return empty array until database migration is complete
-      const spotifyUsers = [];
-      console.log('Music analysis requires Spotify database fields to be migrated first');
+      // Get all directors from the database for music analysis
+      const users = await storage.getAllUsers();
+      const spotifyUsers = users
+        .filter(user => user.role === 'director')
+        .map(user => ({
+          userId: user.id,
+          userName: user.name || user.email || `User ${user.id}`,
+          spotifyConnected: false, // Will be true once Spotify integration is complete
+          spotifyUserId: null
+        }));
 
       return res.status(200).json(spotifyUsers);
     } catch (error) {
