@@ -147,6 +147,16 @@ export const SpotifyOAuthForm = forwardRef<any, SpotifyOAuthFormProps>(({ direct
     }
   }));
 
+  // Auto-trigger completion when successfully connected
+  useEffect(() => {
+    if (connectionStatus?.connected && onSubmit) {
+      // Small delay to ensure UI updates are complete
+      setTimeout(() => {
+        onSubmit();
+      }, 1000);
+    }
+  }, [connectionStatus?.connected, onSubmit]);
+
   // Don't render if feature is disabled
   if (featureLoading) {
     return (
