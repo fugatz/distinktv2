@@ -1,5 +1,5 @@
 import PageContainer from "@/components/layout/page-container";
-import { useAuth } from "@/lib/auth";
+import { useAuth } from "@/components/auth-provider";
 import { useLocation } from "wouter";
 import { PendingProjectsReview } from "@/components/admin/project-review";
 import { ROUTES } from "@/lib/constants";

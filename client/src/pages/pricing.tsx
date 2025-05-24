@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/tooltip";
 import PageContainer from "@/components/layout/page-container";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useAuth } from "@/lib/auth";
+import { useAuth } from "@/components/auth-provider";
 
 type FeatureItem = {
   text: string;
