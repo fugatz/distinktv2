@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { Music, User, Brain, Palette, Users, Target } from "lucide-react";
 import { SiSpotify } from "react-icons/si";
+import AdminLayout from "@/components/admin/layout";
 
 interface MusicAnalysis {
   userId: number;
@@ -75,7 +76,8 @@ export default function AdminMusicAnalysis() {
   };
 
   return (
-    <div className="space-y-6">
+    <AdminLayout>
+      <div className="space-y-6">
       <div className="flex items-center gap-3">
         <Music className="h-8 w-8 text-green-500" />
         <div>
@@ -356,5 +358,6 @@ export default function AdminMusicAnalysis() {
         </Card>
       )}
     </div>
+    </AdminLayout>
   );
 }
