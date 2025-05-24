@@ -46,6 +46,7 @@ export default function DirectorLayout({ children, title }: DirectorLayoutProps)
       return await res.json();
     },
     enabled: !!user && user.role === "director",
+    staleTime: 5 * 60 * 1000, // Cache for 5 minutes to prevent repeated calls
   });
   
   // Extract the director profile ID from the questionnaire data

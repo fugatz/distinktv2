@@ -58,6 +58,7 @@ export default function DirectorDashboard() {
   const { data: directorProfile, isLoading: profileLoading } = useQuery<DirectorProfile>({
     queryKey: ['/api/director/profile'],
     enabled: !!user && user.role === 'director',
+    staleTime: 5 * 60 * 1000, // Cache for 5 minutes
   });
   
   // Define project interface
@@ -170,7 +171,7 @@ export default function DirectorDashboard() {
       : `$${min.toLocaleString()}+`;
   };
   
-  if (authLoading || !user || (user.role === 'director' && profileLoading)) {
+  if (authLoading || !user) {
     return (
       <DirectorLayout>
         <div className="flex justify-center items-center h-[60vh]">
