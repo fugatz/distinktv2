@@ -389,6 +389,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/directors/:directorId/questionnaire/open-ended-responses", authController.requireAuth, questionnaireController.saveOpenEndedResponses);
   app.post("/api/directors/:directorId/questionnaire/complete", authController.requireAuth, questionnaireController.completeQuestionnaire);
   app.get("/api/directors/:directorId/questionnaire/completion", authController.requireAuth, questionnaireController.calculateCompletionPercentage);
+  
+  // Direct Spotify preferences route for questionnaire
+  app.post("/api/directors/:directorId/questionnaire/spotify", authController.requireAuth, async (req, res) => {
+    try {
+      const directorUserId = parseInt(req.params.directorId);
+      const { spotifyUsername, allowPlaylistAnalysis } = req.body;
+      
+      // Get director profile by user ID
+      const directorProfile = await storage.getDirectorProfileByUserId(directorUserId);
+      if (!directorProfile) {
+        return res.status(404).json({ message: "Director profile not found" });
+      }
+      
+      // Check authorization
+      if (req.user!.id !== directorUserId) {
+        return res.status(403).json({ message: "Unauthorized" });
+      }
+      
+      // Update the director profile with Spotify info
+      await storage.updateDirectorProfile(directorProfile.id, {
+        spotifyUsername,
+        allowPlaylistAnalysis
+      });
+      
+      return res.json({ success: true, message: "Spotify preferences saved successfully" });
+    } catch (error) {
+      console.error("Error saving Spotify preferences:", error);
+      return res.status(500).json({ message: "Failed to save Spotify preferences" });
+    }
+  });
 
   // Treatment routes
   app.use("/api/treatments", authController.requireAuth, treatmentsRoutes);
