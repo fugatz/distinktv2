@@ -1,0 +1,460 @@
+injection-tss-mv3.js:1 injection-tss TSS: hosted page injected
+injection-tss-mv3.js:1 injection-tss MBTSS: Nonce:  nonce
+content-scripts.js:1 CONTENT_SHELL: Page is excluded. Skipping shell protection.
+content-scripts.js:1 TSS: excluded result:  true
+content-scripts.js:1 DFP: Breach notification feature flag is enabled. true
+content-scripts.js:1 DFP: Search Hijacking notification feature flag is disabled. Skipping Search Hijacking notification.
+ Browsing Topics API removed
+3530-f124227efbf08327.js:1 Replit version 922d46b6, pid2 version 0.0.1337
+_app-9dd3ff271e1ae21e.js:38 
+      /////////////////////
+   ///////////////////////////
+  ////////@@@@@@@//////////////
+  ////////@@@@@@@//////////////
+  ////////@@@@@@@//////////////        Curious and driven?
+  ///////////////@@@@@@@///////        Work with us!
+  ///////////////@@@@@@@///////
+  ///////////////@@@@@@@///////        https://join.replit.com/hack.with.us
+  ////////@@@@@@@//////////////
+  ////////@@@@@@@//////////////
+  ////////@@@@@@#//////////////
+   ///////////////////////////
+      /////////////////////
+      
+_app-9dd3ff271e1ae21e.js:38  
+cdn.segment.com/v1/projects/dMePKGC4BqfBivpe0Hvl8IoPpzSHgjdX/settings:1 
+            
+            
+           Failed to load resource: net::ERR_BLOCKED_BY_CLIENT
+_app-9dd3ff271e1ae21e.js:38 Failed to fetch
+(anonymous) @ _app-9dd3ff271e1ae21e.js:38
+_app-9dd3ff271e1ae21e.js:38 [analytics.js] Failed to load Analytics.js TypeError: Failed to fetch
+    at _app-9dd3ff271e1ae21e.js:38:9046
+    at o (sdk.min.js:1:23763)
+    at index.ts:34:26
+    at tslib.es6.js:103:23
+    at Object.next (tslib.es6.js:108:37)
+    at tslib.es6.js:80:8
+    at new Promise (<anonymous>)
+    at u (tslib.es6.js:72:27)
+    at re (index.ts:239:4)
+    at index.ts:338:7
+(anonymous) @ _app-9dd3ff271e1ae21e.js:38
+api.segment.io/v1/m:1 
+            
+            
+           Failed to load resource: net::ERR_BLOCKED_BY_CLIENT
+_app-9dd3ff271e1ae21e.js:38 Error sending segment performance metrics TypeError: Failed to fetch
+    at _app-9dd3ff271e1ae21e.js:38:9046
+    at o (sdk.min.js:1:23763)
+    at t.<anonymous> (remote-metrics.ts:138:12)
+    at tslib.es6.js:103:23
+    at Object.next (tslib.es6.js:108:37)
+    at tslib.es6.js:80:8
+    at new Promise (<anonymous>)
+    at u (tslib.es6.js:72:27)
+    at t.send (sdk.min.js:1:22021)
+    at t.<anonymous> (remote-metrics.ts:125:16)
+    at tslib.es6.js:103:23
+    at Object.next (tslib.es6.js:108:37)
+    at tslib.es6.js:80:8
+    at new Promise (<anonymous>)
+    at u (tslib.es6.js:72:27)
+    at t.flush (sdk.min.js:1:21754)
+    at t.increment (remote-metrics.ts:116:12)
+    at fe (standalone.ts:38:21)
+    at standalone.ts:47:5
+    at tslib.es6.js:103:23
+    at Object.throw (tslib.es6.js:108:37)
+    at u (tslib.es6.js:74:102)
+(anonymous) @ _app-9dd3ff271e1ae21e.js:38
+_app-9dd3ff271e1ae21e.js:38 [LaunchDarkly] LaunchDarkly client initialized
+ injection-tss TSS: hosted page injected
+ injection-tss MBTSS: Nonce:  nonce
+ CONTENT_SHELL: Page is excluded. Skipping shell protection.
+ TSS: excluded result:  true
+ DFP: Breach notification feature flag is enabled. true
+ DFP: Search Hijacking notification feature flag is disabled. Skipping Search Hijacking notification.
+ Browsing Topics API removed
+injection-tss-mv3.js:1 injection-tss TSS: hosted page injected
+injection-tss-mv3.js:1 injection-tss MBTSS: Nonce:  nonce
+content-scripts.js:1 CONTENT_SHELL: Page is excluded. Skipping shell protection.
+content-scripts.js:1 TSS: excluded result:  true
+content-scripts.js:1 DFP: Breach notification feature flag is enabled. true
+content-scripts.js:1 DFP: Search Hijacking notification feature flag is disabled. Skipping Search Hijacking notification.
+injection-topics.js:1 Browsing Topics API removed
+injection-tss-mv3.js:1 injection-tss TSS: hosted page injected
+injection-tss-mv3.js:1 injection-tss MBTSS: Nonce:  nonce
+content-scripts.js:1 CONTENT_SHELL: Page is excluded. Skipping shell protection.
+content-scripts.js:1 TSS: excluded result:  true
+content-scripts.js:1 DFP: Breach notification feature flag is enabled. true
+content-scripts.js:1 DFP: Search Hijacking notification feature flag is disabled. Skipping Search Hijacking notification.
+_app-9dd3ff271e1ae21e.js:38 [LaunchDarkly] Opening stream connection to https://clientstream.launchdarkly.com/eval/62b35a865152ab14c5942820/eyJrZXkiOiI0MTkzOTQwMiIsImtpbmQiOiJ1c2VyIiwibmFtZSI6ImdpYmJpbiIsInJvbGVzIjpbImludGVudF9idXNpbmVzcyIsIm9uYm9hcmRpbmdfcm9sZV9leGVjIiwib25ib2FyZGluZ19qb2JfZW50cmVwcmVuZXVyIl0sImVtYWlsIjoiZ2liYmluQHNvbWV0aGluZ21hc3NpdmUuY29tIiwidGltZV9jcmVhdGVkIjoxNzQ1NTkyNDE2OTM3LCJfbWV0YSI6eyJwcml2YXRlQXR0cmlidXRlcyI6WyJlbWFpbCJdfX0
+ Browsing Topics API removed
+ProductPro:1 Banner not shown: beforeinstallpromptevent.preventDefault() called. The page must call beforeinstallpromptevent.prompt() to show the banner.
+injection-tss-mv3.js:1 injection-tss TSS: hosted page injected
+injection-tss-mv3.js:1 injection-tss MBTSS: Nonce:  nonce
+content-scripts.js:1 CONTENT_SHELL: Page is excluded. Skipping shell protection.
+content-scripts.js:1 TSS: excluded result:  true
+content-scripts.js:1 DFP: Breach notification feature flag is enabled. true
+content-scripts.js:1 DFP: Search Hijacking notification feature flag is disabled. Skipping Search Hijacking notification.
+injection-topics.js:1 Browsing Topics API removed
+framework-afbfdf5edeb7b5f1.js:1 Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+_ @ framework-afbfdf5edeb7b5f1.js:1
+framework-afbfdf5edeb7b5f1.js:1 Unrecognized feature: 'ambient-light-sensor'.
+_ @ framework-afbfdf5edeb7b5f1.js:1
+framework-afbfdf5edeb7b5f1.js:1 Unrecognized feature: 'battery'.
+_ @ framework-afbfdf5edeb7b5f1.js:1
+framework-afbfdf5edeb7b5f1.js:1 Unrecognized feature: 'execution-while-not-rendered'.
+_ @ framework-afbfdf5edeb7b5f1.js:1
+framework-afbfdf5edeb7b5f1.js:1 Unrecognized feature: 'execution-while-out-of-viewport'.
+_ @ framework-afbfdf5edeb7b5f1.js:1
+framework-afbfdf5edeb7b5f1.js:1 Unrecognized feature: 'layout-animations'.
+_ @ framework-afbfdf5edeb7b5f1.js:1
+framework-afbfdf5edeb7b5f1.js:1 Unrecognized feature: 'legacy-image-formats'.
+_ @ framework-afbfdf5edeb7b5f1.js:1
+framework-afbfdf5edeb7b5f1.js:1 Unrecognized feature: 'navigation-override'.
+_ @ framework-afbfdf5edeb7b5f1.js:1
+framework-afbfdf5edeb7b5f1.js:1 Unrecognized feature: 'oversized-images'.
+_ @ framework-afbfdf5edeb7b5f1.js:1
+framework-afbfdf5edeb7b5f1.js:1 Unrecognized feature: 'publickey-credentials'.
+_ @ framework-afbfdf5edeb7b5f1.js:1
+framework-afbfdf5edeb7b5f1.js:1 Unrecognized feature: 'speaker-selection'.
+_ @ framework-afbfdf5edeb7b5f1.js:1
+framework-afbfdf5edeb7b5f1.js:1 Unrecognized feature: 'unoptimized-images'.
+_ @ framework-afbfdf5edeb7b5f1.js:1
+framework-afbfdf5edeb7b5f1.js:1 Unrecognized feature: 'unsized-media'.
+_ @ framework-afbfdf5edeb7b5f1.js:1
+framework-afbfdf5edeb7b5f1.js:1 Unrecognized feature: 'pointer-lock'.
+_ @ framework-afbfdf5edeb7b5f1.js:1
+framework-afbfdf5edeb7b5f1.js:1 Allow attribute will take precedence over 'allowfullscreen'.
+_ @ framework-afbfdf5edeb7b5f1.js:1
+framework-afbfdf5edeb7b5f1.js:1 Allow attribute will take precedence over 'allowpaymentrequest'.
+_ @ framework-afbfdf5edeb7b5f1.js:1
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+injection-tss-mv3.js:1 injection-tss TSS: hosted page injected
+injection-tss-mv3.js:1 injection-tss MBTSS: Nonce:  nonce
+content-scripts.js:1 CONTENT_SHELL: Page is excluded. Skipping shell protection.
+content-scripts.js:1 TSS: excluded result:  true
+content-scripts.js:1 DFP: Breach notification feature flag is enabled. true
+content-scripts.js:1 DFP: Search Hijacking notification feature flag is disabled. Skipping Search Hijacking notification.
+injection-topics.js:1 Browsing Topics API removed
+content-scripts.js:1 TSS: Risky TLD, aggressive protection
+injection-tss-mv3.js:1 injection-tss TSS: hosted page injected
+injection-tss-mv3.js:1 injection-tss MBTSS: Nonce:  nonce
+content-scripts.js:1 CONTENT_SHELL: Page is excluded. Skipping shell protection.
+injection-tss-notification.js?nonce=yrktjfu1qzlmy1xd9ja9xpp89t8654dbkt3nacg7awe:1 MBTSS_NOTIFICATION: Nonce:  yrktjfu1qzlmy1xd9ja9xpp89t8654dbkt3nacg7awe
+content-scripts.js:1 TSS: excluded result:  true
+content-scripts.js:1 DFP: Breach notification feature flag is enabled. true
+content-scripts.js:1 DFP: Search Hijacking notification feature flag is disabled. Skipping Search Hijacking notification.
+injection-topics.js:1 Browsing Topics API removed
+attached_assets/image_1748017368110.png:1 
+            
+            
+           Failed to load resource: the server responded with a status of 404 ()
+attached_assets/image_1748100756010.png:1 
+            
+            
+           Failed to load resource: the server responded with a status of 404 ()
+attached_assets/image_1748107785966.png:1 
+            
+            
+           Failed to load resource: the server responded with a status of 404 ()
+attached_assets/image_1748115647857.png:1 
+            
+            
+           Failed to load resource: the server responded with a status of 404 ()
+attached_assets/image_1748113190519.png:1 
+            
+            
+           Failed to load resource: the server responded with a status of 404 ()
+injected.js:5 [USO] Button detection aborting due to timeout.
+events.launchdarkly.com/events/diagnostic/62b35a865152ab14c5942820:1 
+            
+            
+           Failed to load resource: net::ERR_BLOCKED_BY_CLIENT
+events.launchdarkly.com/events/diagnostic/62b35a865152ab14c5942820:1 
+            
+            
+           Failed to load resource: net::ERR_BLOCKED_BY_CLIENT
+injected.js:5 [USO] Button detection aborting due to timeout.
+injected.js:5 [USO] Button detection aborting due to timeout.
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+framework-afbfdf5edeb7b5f1.js:1 Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+_ @ framework-afbfdf5edeb7b5f1.js:1
+workspace_iframe.html:32 Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+workspace_iframe.html:32 Unrecognized feature: 'ambient-light-sensor'.
+workspace_iframe.html:32 Unrecognized feature: 'battery'.
+workspace_iframe.html:32 Unrecognized feature: 'execution-while-not-rendered'.
+workspace_iframe.html:32 Unrecognized feature: 'execution-while-out-of-viewport'.
+workspace_iframe.html:32 Unrecognized feature: 'layout-animations'.
+workspace_iframe.html:32 Unrecognized feature: 'legacy-image-formats'.
+workspace_iframe.html:32 Unrecognized feature: 'navigation-override'.
+workspace_iframe.html:32 Unrecognized feature: 'oversized-images'.
+workspace_iframe.html:32 Unrecognized feature: 'publickey-credentials'.
+workspace_iframe.html:32 Unrecognized feature: 'speaker-selection'.
+workspace_iframe.html:32 Unrecognized feature: 'unoptimized-images'.
+workspace_iframe.html:32 Unrecognized feature: 'unsized-media'.
+workspace_iframe.html:32 Allow attribute will take precedence over 'allowfullscreen'.
+workspace_iframe.html:32 Allow attribute will take precedence over 'allowpaymentrequest'.
+music-analysis:43 X-Frame-Options may only be set via an HTTP header sent along with a document. It may not be set inside <meta>.
+injected.js:5 [USO] Button detection aborting due to timeout.
+injected.js:5 [USO] Button detection aborting due to timeout.
+injected.js:5 [USO] Button detection aborting due to timeout.
+9782f7cc-02a3-47b1-a6c1-30c1928d89ee-00-1jebm5xwo1yui.picard.replit.dev/__replco/workspace_iframe.html?initialPath=%2Fadmin%2F&id=%3Ar1ef%3A:32 Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+9782f7cc-02a3-47b1-a6c1-30c1928d89ee-00-1jebm5xwo1yui.picard.replit.dev/admin/:43 X-Frame-Options may only be set via an HTTP header sent along with a document. It may not be set inside <meta>.
+injected.js:5 [USO] Button detection aborting due to timeout.
+injected.js:5 [USO] Button detection aborting due to timeout.
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+injected.js:5 [USO] Button detection aborting due to timeout.
+injected.js:5 [USO] Button detection aborting due to timeout.
+injected.js:5 [USO] Button detection aborting due to timeout.
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+9782f7cc-02a3-47b1-a6c1-30c1928d89ee-00-1jebm5xwo1yui.picard.replit.dev/__replco/workspace_iframe.html?initialPath=%2Fadmin%2Fusers&id=%3Ar1ef%3A:32 Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+9782f7cc-02a3-47b1-a6c1-30c1928d89ee-00-1jebm5xwo1yui.picard.replit.dev/admin/users:43 X-Frame-Options may only be set via an HTTP header sent along with a document. It may not be set inside <meta>.
+injected.js:5 [USO] Button detection aborting due to timeout.
+injected.js:5 [USO] Button detection aborting due to timeout.
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+_app-9dd3ff271e1ae21e.js:38 TSS: Caught create URL
+_app-9dd3ff271e1ae21e.js:38 TSS: Checking if repeated 500 times for interval 1000 against data:  Object
+injection-tss-mv3.js:1 injection-tss TSS: hosted page injected
+injection-tss-mv3.js:1 injection-tss MBTSS: Nonce:  nonce
+content-scripts.js:1 CONTENT_SHELL: Page is excluded. Skipping shell protection.
+workspace_iframe.html:32 Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+injection-tss-mv3.js:1 injection-tss TSS: hosted page injected
+injection-tss-mv3.js:1 injection-tss MBTSS: Nonce:  nonce
+content-scripts.js:1 TSS: excluded result:  true
+content-scripts.js:1 CONTENT_SHELL: Page is excluded. Skipping shell protection.
+content-scripts.js:1 TSS: excluded result:  true
+content-scripts.js:1 DFP: Breach notification feature flag is enabled. true
+content-scripts.js:1 DFP: Search Hijacking notification feature flag is disabled. Skipping Search Hijacking notification.
+injection-topics.js:1 Browsing Topics API removed
+injection-topics.js:1 Browsing Topics API removed
+content-scripts.js:1 DFP: Breach notification feature flag is enabled. true
+content-scripts.js:1 DFP: Search Hijacking notification feature flag is disabled. Skipping Search Hijacking notification.
+injection-tss-mv3.js:1 injection-tss TSS: hosted page injected
+injection-tss-mv3.js:1 injection-tss MBTSS: Nonce:  nonce
+content-scripts.js:1 CONTENT_SHELL: Page is excluded. Skipping shell protection.
+content-scripts.js:1 TSS: excluded result:  true
+content-scripts.js:1 DFP: Breach notification feature flag is enabled. true
+content-scripts.js:1 DFP: Search Hijacking notification feature flag is disabled. Skipping Search Hijacking notification.
+injection-topics.js:1 Browsing Topics API removed
+music-analysis:43 X-Frame-Options may only be set via an HTTP header sent along with a document. It may not be set inside <meta>.
+Console.js:61 [vite] connecting...
+Console.js:61 [vite] connected.
+events.launchdarkly.com/events/diagnostic/62b35a865152ab14c5942820:1 
+            
+            
+           Failed to load resource: net::ERR_BLOCKED_BY_CLIENT
+events.launchdarkly.com/events/diagnostic/62b35a865152ab14c5942820:1 
+            
+            
+           Failed to load resource: net::ERR_BLOCKED_BY_CLIENT
+Console.js:61 Spotify users data: undefined
+Console.js:61 Users loading: true
+Console.js:61 Users error: null
+Console.js:61 Spotify users data: undefined
+Console.js:61 Users loading: false
+Console.js:61 Users error: SyntaxError: Unexpected token '<', "<!DOCTYPE "... is not valid JSON
+
+                
+          
+          
+          
+         Chrome is moving towards a new experience that allows users to choose to browse without third-party cookies.
+
+                
+          
+          
+          
+         Chrome is moving towards a new experience that allows users to choose to browse without third-party cookies.
+[Violation] Forced reflow while executing JavaScript took 58ms

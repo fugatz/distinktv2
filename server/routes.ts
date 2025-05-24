@@ -28,7 +28,7 @@ import { photoUpload, portfolioImageUpload } from "./services/uploads";
 import treatmentsRoutes from "./routes/treatments";
 import { musicMatchingRouter } from "./routes/music-matching-routes";
 import spotifyRoutes from "./routes/spotify-routes";
-import authRoutes from "./routes/auth";
+
 import { setupAuth } from "./replitAuth";
 import { setupSocialProviders } from "./authProviders";
 import publicRoutes from "./routes/public-routes";
