@@ -571,20 +571,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const userId = req.user.id;
       
-      // Get user's Spotify connection
-      const connection = await storage.getSpotifyConnection(userId);
-      if (!connection) {
+      // Get user's Spotify connection (temporary direct query until storage method is added)
+      const connection = await db
+        .select()
+        .from(spotifyConnections)
+        .where(eq(spotifyConnections.userId, userId))
+        .limit(1);
+      
+      if (!connection || connection.length === 0) {
         return res.status(404).json({ message: "No Spotify connection found" });
       }
+      
+      const spotifyData = connection[0];
 
-      console.log(`🎵 Testing AI analysis for Spotify user: ${connection.spotifyUserId}`);
+      console.log(`🎵 Testing AI analysis for Spotify user: ${spotifyData.spotifyUserId}`);
       
       // Get user's playlists for analysis
-      const playlists = await spotifyService.getUserPlaylists(connection.accessToken);
-      const recentTracks = await spotifyService.getRecentlyPlayed(connection.accessToken);
+      const playlists = await spotifyService.getUserPlaylists(spotifyData.accessToken);
+      const recentTracks = await spotifyService.getRecentlyPlayed(spotifyData.accessToken);
       
       // Analyze with AI
-      const analysis = await musicMatchingService.analyzeDirectorMusicProfile(connection.spotifyUserId);
+      const analysis = await musicMatchingService.analyzeDirectorMusicProfile(spotifyData.spotifyUserId);
       
       return res.status(200).json({
         success: true,
