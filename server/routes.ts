@@ -594,13 +594,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Admin Music Analysis endpoints
-  app.get("/api/admin/music-analysis/users", async (req, res) => {
+  app.get("/api/admin/music-analysis/users", authController.requireAuth, authController.requireAdmin, async (req, res) => {
     try {
-      if (!req.isAuthenticated() || req.user.role !== 'admin') {
-        return res.status(403).json({ message: "Admin access required" });
-      }
-
-      // Get all directors from the database for music analysis
       const users = await storage.getAllUsers();
       const spotifyUsers = users
         .filter(user => user.role === 'director')
@@ -611,10 +606,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
           spotifyUserId: null
         }));
 
-      return res.status(200).json(spotifyUsers);
+      res.json(spotifyUsers);
     } catch (error) {
       console.error('Error fetching music analysis users:', error);
-      return res.status(500).json({ message: 'Failed to fetch users' });
+      res.status(500).json({ message: 'Failed to fetch users' });
     }
   });
 
