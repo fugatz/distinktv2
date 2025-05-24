@@ -45,7 +45,9 @@ export async function generateMusicPersonalityAnalysis(req: Request, res: Respon
       return res.status(400).json({ error: 'Invalid user ID' });
     }
 
-    // Get user info
+    console.log(`🎵 Starting music personality analysis for user ID: ${userId}`);
+
+    // Get user info (this is the users table ID, NOT Spotify ID)
     const [user] = await db
       .select()
       .from(users)
@@ -53,10 +55,13 @@ export async function generateMusicPersonalityAnalysis(req: Request, res: Respon
       .limit(1);
 
     if (!user) {
+      console.log(`❌ User not found for ID: ${userId}`);
       return res.status(404).json({ error: 'User not found' });
     }
 
-    // Get director profile
+    console.log(`✅ Found user: ${user.name || user.email} (ID: ${user.id})`);
+
+    // Get director profile (linked by users.id = directorProfiles.userId)
     const [directorProfile] = await db
       .select()
       .from(directorProfiles)
@@ -64,19 +69,30 @@ export async function generateMusicPersonalityAnalysis(req: Request, res: Respon
       .limit(1);
 
     if (!directorProfile) {
+      console.log(`❌ Director profile not found for user ID: ${userId}`);
       return res.status(404).json({ error: 'Director profile not found' });
     }
 
-    // Get music preferences
+    console.log(`✅ Found director profile: ${directorProfile.id} for user ${userId}`);
+
+    // Get music preferences (linked by directorProfiles.id = directorMusicPreferences.directorId)
     const [musicPrefs] = await db
       .select()
       .from(directorMusicPreferences)
       .where(eq(directorMusicPreferences.directorId, directorProfile.id))
       .limit(1);
 
-    if (!musicPrefs || !musicPrefs.spotifyConnected) {
+    if (!musicPrefs) {
+      console.log(`❌ No music preferences found for director ID: ${directorProfile.id}`);
+      return res.status(400).json({ error: 'No music preferences found for this director' });
+    }
+
+    if (!musicPrefs.spotifyConnected) {
+      console.log(`❌ Spotify not connected for director ID: ${directorProfile.id}`);
       return res.status(400).json({ error: 'Director has not connected Spotify' });
     }
+
+    console.log(`✅ Found music preferences - Spotify User ID: ${musicPrefs.spotifyUserId}, Connected: ${musicPrefs.spotifyConnected}`);
 
     // Generate AI analysis using OpenAI
     const analysisPrompt = `Analyze this director's music personality based on their Spotify preferences and generate a comprehensive creative personality profile.

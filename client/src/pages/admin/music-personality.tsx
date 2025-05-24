@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Loader2, Music, Brain, User, Palette, Heart, Zap } from "lucide-react";
 import { SiSpotify } from "react-icons/si";
-import { AdminLayout } from "@/components/layout/admin-layout";
+import AdminLayout from "@/components/admin/layout";
 import { queryClient } from "@/lib/queryClient";
 
 interface SpotifyUser {

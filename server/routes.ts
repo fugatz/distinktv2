@@ -442,6 +442,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Music matching routes
   app.use("/api/music", authController.requireAuth, musicMatchingRouter);
   
+  // Music personality analysis routes
+  const { generateMusicPersonalityAnalysis } = await import('./controllers/music-personality-controller');
+  app.post('/api/admin/music-personality/analyze/:userId', authController.requireAuth, authController.requireAdmin, generateMusicPersonalityAnalysis);
+  
   // Spotify integration routes
   app.use("/api", authController.requireAuth, spotifyRoutes);
   
