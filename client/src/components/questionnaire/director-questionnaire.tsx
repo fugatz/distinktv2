@@ -205,9 +205,14 @@ export default function DirectorQuestionnaire() {
         setActiveTab(sections[currentIndex + 1]);
       }
       
-      // Invalidate query to refresh data
+      // Invalidate query to refresh data with multiple cache keys
       queryClient.invalidateQueries({
-        queryKey: ["/api/directors", directorId, "questionnaire"],
+        queryKey: [`/api/directors/${directorId}/questionnaire`],
+      });
+      
+      // Also refetch the questionnaire data immediately
+      queryClient.refetchQueries({
+        queryKey: [`/api/directors/${directorId}/questionnaire`],
       });
       
       // Show success toast
