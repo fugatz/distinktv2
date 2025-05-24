@@ -16,6 +16,7 @@ import {
   ChevronRight
 } from "lucide-react";
 import { Link } from "wouter";
+import DirectorLayout from "@/components/director/layout";
 
 export default function DirectorProjects() {
   const { user } = useAuth();
@@ -177,8 +178,8 @@ export default function DirectorProjects() {
   );
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="container mx-auto px-4 py-8">
+    <DirectorLayout title="My Projects">
+      <div className="space-y-6">
         {/* Header */}
         <div className="mb-8">
           <div className="flex items-center gap-2 mb-2">
@@ -308,6 +309,6 @@ export default function DirectorProjects() {
           </TabsContent>
         </Tabs>
       </div>
-    </div>
+    </DirectorLayout>
   );
 }
