@@ -594,7 +594,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Admin Music Analysis endpoints
-  app.get("/api/admin/music-analysis/users", authController.requireAuth, authController.requireAdmin, async (req, res) => {
+  app.get("/api/admin/music-analysis/users", async (req, res) => {
+    // Check authentication - support both traditional and Google auth
+    let isAuthed = false;
+    let isAdmin = false;
+    
+    if (req.session.userId) {
+      const user = await storage.getUserById(req.session.userId);
+      isAuthed = !!user;
+      isAdmin = user?.role === 'admin';
+    } else if (req.isAuthenticated() && req.user) {
+      isAuthed = true;
+      isAdmin = req.user.role === 'admin';
+    }
+    
+    if (!isAuthed) {
+      return res.status(401).json({ message: "Authentication required" });
+    }
+    
+    if (!isAdmin) {
+      return res.status(403).json({ message: "Admin access required" });
+    }
     try {
       console.log('🎵 Fetching music analysis users...');
       const users = await storage.getAllUsers();
