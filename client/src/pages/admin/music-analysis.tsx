@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { Music, User, Brain, Palette, Users, Target } from "lucide-react";
@@ -84,13 +84,19 @@ export default function AdminMusicAnalysis() {
         <CardContent>
           <div className="flex gap-4 items-end">
             <div className="flex-1">
-              <Label htmlFor="userId">User ID</Label>
-              <Input
-                id="userId"
-                placeholder="Enter user ID (e.g., 24)"
-                value={selectedUserId}
-                onChange={(e) => setSelectedUserId(e.target.value)}
-              />
+              <Label htmlFor="userSelect">Select User</Label>
+              <Select value={selectedUserId} onValueChange={setSelectedUserId}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Choose a user to analyze" />
+                </SelectTrigger>
+                <SelectContent>
+                  {spotifyUsers?.map((user) => (
+                    <SelectItem key={user.userId} value={user.userId.toString()}>
+                      {user.userName} ({user.spotifyConnected ? 'Connected' : 'Not Connected'})
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
             <Button onClick={handleAnalyzeUser} disabled={!selectedUserId}>
               <Brain className="h-4 w-4 mr-2" />

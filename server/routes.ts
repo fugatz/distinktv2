@@ -600,17 +600,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ message: "Admin access required" });
       }
 
-      // For now, return sample data structure - you can connect real data later
-      const sampleUsers = [
-        {
-          userId: 24,
-          userName: "Gibbin Director",
-          spotifyConnected: true,
-          spotifyUserId: "1214197534"
-        }
-      ];
+      // Get users with Spotify connections from the database
+      const users = await storage.getAllUsers();
+      // For now, let's get all users and check which ones are directors with Spotify data
+      const allUsersData = users.map(user => ({
+        userId: user.id,
+        userName: user.name || user.email || `User ${user.id}`,
+        spotifyConnected: user.role === 'director', // Simplified check for now
+        spotifyUserId: user.id.toString()
+      }));
 
-      return res.status(200).json(sampleUsers);
+      // Filter to only show users who might have Spotify (directors for now)
+      const spotifyUsers = allUsersData.filter(user => user.spotifyConnected);
+
+      return res.status(200).json(spotifyUsers);
     } catch (error) {
       console.error('Error fetching music analysis users:', error);
       return res.status(500).json({ message: 'Failed to fetch users' });
