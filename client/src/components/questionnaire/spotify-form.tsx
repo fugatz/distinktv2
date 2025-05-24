@@ -148,7 +148,7 @@ const SpotifyForm = forwardRef<SpotifyFormRef, SpotifyFormProps>(
           
           const res = await apiRequest(
             "POST",
-            `/api/directors/${directorId}/music-preferences`,
+            `/api/directors/${directorId}/questionnaire/spotify`,
             data
           );
           
