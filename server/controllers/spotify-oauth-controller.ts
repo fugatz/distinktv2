@@ -1,7 +1,7 @@
 import { Request, Response } from 'express';
 import { spotifyOAuthService } from '../services/spotify-oauth-service';
 import { db } from '../db';
-import { directorProfiles } from '@shared/schema';
+import { directorProfiles, directorMusicPreferences } from '@shared/schema';
 import { eq } from 'drizzle-orm';
 
 /**
@@ -85,6 +85,24 @@ export async function handleSpotifyCallback(req: Request, res: Response) {
             allowPlaylistAnalysis: true
           })
           .where(eq(directorProfiles.userId, userId));
+
+        // Also update music preferences to mark as connected
+        const directorProfile = await db
+          .select()
+          .from(directorProfiles)
+          .where(eq(directorProfiles.userId, userId))
+          .limit(1);
+
+        if (directorProfile.length > 0) {
+          await db
+            .update(directorMusicPreferences)
+            .set({
+              spotifyConnected: true,
+              spotifyUserId: spotifyProfile.id,
+              lastUpdated: new Date()
+            })
+            .where(eq(directorMusicPreferences.directorId, directorProfile[0].id));
+        }
       }
 
       // Redirect back to questionnaire with success
