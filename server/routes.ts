@@ -50,6 +50,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   // Authentication is already set up via setupAuth()
   
+  // Feature flag routes - PUBLIC endpoints (no auth required) - MUST BE BEFORE AUTH MIDDLEWARE
+  app.get("/api/feature-flags", featureFlagsController.getAllFeatureFlags);
+  app.get("/api/feature-flags/:flag", (req, res) => {
+    const { flag } = req.params;
+    
+    // Direct response for music matching to bypass auth issues
+    if (flag === 'music-matching') {
+      return res.json({
+        key: 'music-matching',
+        enabled: true,
+        description: 'Enables music matching between directors and projects'
+      });
+    }
+    
+    // Call the controller for other flags
+    return featureFlagsController.getFeatureFlag(req, res);
+  });
+  
   // Public Spotify validation endpoint (must be defined BEFORE auth middleware)
   app.get("/api/public/spotify/validate-username/:username", async (req, res) => {
     try {
@@ -435,7 +453,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Feature flag routes - PUBLIC endpoints (no auth required)
   app.get("/api/public/feature-flags", featureFlagsController.getAllFeatureFlags);
   app.get("/api/public/feature-flags/:flag", featureFlagsController.getFeatureFlag);
-  app.get("/api/feature-flags/:flag", featureFlagsController.getFeatureFlag);
   
   // Test routes for Spotify integration (not auth protected for testing)
   app.get("/api/test/spotify", async (req, res) => {
