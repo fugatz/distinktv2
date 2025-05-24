@@ -152,29 +152,30 @@ const SpotifyForm = forwardRef<SpotifyFormRef, SpotifyFormProps>(
             data
           );
           
-          if (!res.ok) {
-            let errorData;
+          console.log("Response status:", res.status, "OK:", res.ok);
+          
+          // Handle successful responses (200-299)
+          if (res.ok) {
+            let responseData;
             try {
-              errorData = await res.json();
-            } catch {
-              errorData = { message: `HTTP ${res.status}: ${res.statusText}` };
+              responseData = await res.json();
+              console.log("Successfully saved Spotify preferences:", responseData);
+              return responseData;
+            } catch (parseError) {
+              console.log("Response parsing failed but status was OK, treating as success");
+              return { success: true, message: "Spotify preferences saved successfully" };
             }
-            console.error("API error response:", errorData);
-            throw new Error(errorData.message || errorData.error || "Failed to save preferences");
           }
           
-          let responseData;
+          // Handle error responses (400+)
+          let errorData;
           try {
-            responseData = await res.json();
-            console.log("Successfully saved Spotify preferences:", responseData);
-          } catch (parseError) {
-            console.error("Failed to parse response JSON:", parseError);
-            // If we can't parse the response but got a 200, assume success
-            responseData = { success: true, message: "Spotify preferences saved successfully" };
+            errorData = await res.json();
+          } catch {
+            errorData = { message: `Request failed with status ${res.status}` };
           }
-          
-          // Always return success for 200 responses
-          return responseData;
+          console.error("API error response:", errorData);
+          throw new Error(errorData.message || errorData.error || "Failed to save preferences");
         } catch (error) {
           console.error("Error in Spotify preferences API call:", error);
           if (error instanceof Error) {
