@@ -530,11 +530,17 @@ In your analysis, consider:
 3. If the director's working style is appropriate for this specific project
 4. Whether the director's responses to open-ended questions suggest they would be successful with this project
 5. Any potential red flags or mismatches (e.g., the project falls into categories the director avoids)
+${musicPersonalityData?.personalityAnalysis ? `
 6. CREATIVE PERSONALITY MATCH: How the director's creativity score, energy level, and mood align with the project's creative demands
-7. WORKING STYLE COMPATIBILITY: Whether the director's personality-based working style (collaborative, focused, experimental, etc.) fits the project's collaboration needs
+7. WORKING STYLE COMPATIBILITY: Whether the director's personality-based working style fits the project's collaboration needs
 8. ENERGY & PACE ALIGNMENT: How the director's energy level matches the project's pace and intensity requirements
-9. MOOD & TONE MATCH: Whether the director's primary/secondary mood characteristics align with the project's desired emotional tone
-10. MUSIC-BASED INSIGHTS: How the director's musical preferences and personality analysis provide additional context for creative compatibility
+9. MOOD & TONE MATCH: Whether the director's mood characteristics align with the project's desired emotional tone
+10. MUSIC-BASED INSIGHTS: How the director's musical preferences provide additional context for creative compatibility
+` : `
+6. Focus primarily on the questionnaire responses, professional experience, and portfolio alignment
+7. Consider the director's stated working style and project preferences as the main indicators of compatibility
+8. Note: Music personality data not available - base analysis on traditional filmmaking criteria
+`}
 
 Provide your match score as a JSON object with this structure:
 {
