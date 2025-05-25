@@ -118,12 +118,11 @@ export default function DirectorQuestionnaire() {
   // Skip questionnaire mutation
   const skipMutation = useMutation({
     mutationFn: async () => {
-      const res = await apiRequest(
+      return await apiRequest(
         "POST", 
         `/api/directors/${directorId}/questionnaire/skip`,
         {}
       );
-      return res.json();
     },
     onSuccess: () => {
       toast({
@@ -146,12 +145,11 @@ export default function DirectorQuestionnaire() {
   // Complete questionnaire mutation
   const completeMutation = useMutation({
     mutationFn: async () => {
-      const res = await apiRequest(
+      return await apiRequest(
         "POST", 
         `/api/directors/${directorId}/questionnaire/complete`,
         {}
       );
-      return res.json();
     },
     onSuccess: () => {
       toast({
