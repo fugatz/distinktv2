@@ -70,6 +70,7 @@ import ProjectCurationPage from "@/pages/admin/projects/[id]/curation";
 import ProjectMatchAddAllPage from "@/pages/admin/projects/[id]/match-add-all";
 import AdminProjectShortlistPage from "@/pages/admin/projects/[id]/shortlist";
 import MessagesPage from "@/pages/messages";
+import NotificationsPage from "@/pages/notifications";
 import TeamDashboard from "@/pages/team-dashboard";
 import { ProtectedRoute } from "./lib/protected-route";
 
@@ -205,6 +206,7 @@ function Router() {
       <ProtectedRoute path="/director/dashboard" component={DirectorDashboardMain} />
       <ProtectedRoute path="/director/projects" component={DirectorProjects} directorOnly={true} />
       <ProtectedRoute path="/director/profile" component={DirectorProfile} directorOnly={true} />
+      <ProtectedRoute path="/director/notifications" component={NotificationsPage} directorOnly={true} />
       <ProtectedRoute path="/director/wizard" component={ProfileWizardPage} directorOnly={true} />
       <ProtectedRoute path="/directors/:id" component={DirectorProfile} />
       <ProtectedRoute path="/directors/:id/availability" component={DirectorAvailability} />
