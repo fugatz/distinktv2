@@ -274,6 +274,14 @@ export default function DirectorAvailability() {
     return format(parseISO(dateString), "MMM d, yyyy");
   };
 
+  // Filter out past dates - only show current and future unavailable dates
+  const currentAndFutureUnavailableDates = unavailableDates.filter((date: UnavailableDate) => {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0); // Set to start of day for comparison
+    const endDate = parseISO(date.endDate);
+    return endDate >= today; // Show dates that end today or in the future
+  });
+
   // Check if the current user is the owner of this director profile
   const isOwnProfile = user && director && user.id === director.userId;
 
@@ -508,9 +516,9 @@ export default function DirectorAvailability() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            {unavailableDates && unavailableDates.length > 0 ? (
+            {currentAndFutureUnavailableDates && currentAndFutureUnavailableDates.length > 0 ? (
               <div className="grid gap-4">
-                {unavailableDates.map((date: UnavailableDate) => (
+                {currentAndFutureUnavailableDates.map((date: UnavailableDate) => (
                   <div
                     key={date.id}
                     className="flex items-center justify-between p-4 border rounded-lg hover:bg-accent/20 transition-colors"
