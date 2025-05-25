@@ -47,7 +47,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { 
   Search, Plus, Edit, Trash2, Filter, Lock, Unlock, 
   CheckCircle, XCircle, UserPlus, AlertTriangle, Power, UserCog,
-  Archive, ArchiveRestore, Image, Tag as TagIcon, Eye
+  Archive, ArchiveRestore, Image, Tag as TagIcon, Eye, Music
 } from "lucide-react";
 import { useLocation } from "wouter";
 import DirectorPhotoDialog from "./director-photo-dialog";
@@ -96,6 +96,18 @@ export default function UserManagement() {
   const [verifiedFilter, setVerifiedFilter] = useState<string>("any");
   const [activeTab, setActiveTab] = useState("all");
   const [includeArchived, setIncludeArchived] = useState(false);
+
+  // Fetch Spotify connection data for directors
+  const { data: spotifyUsers = [] } = useQuery({
+    queryKey: ['/api/admin/music-analysis/users'],
+    retry: 1
+  });
+
+  // Helper function to check if user has Spotify connected
+  const getUserSpotifyStatus = (userId: number) => {
+    const spotifyUser = spotifyUsers.find((su: any) => su.userId === userId);
+    return spotifyUser?.spotifyConnected || false;
+  };
 
   // Fetch users
   const { 
