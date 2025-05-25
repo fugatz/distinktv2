@@ -249,6 +249,29 @@ export default function UserManagement() {
     }
   });
 
+  // Generate music analysis mutation
+  const generateMusicAnalysis = useMutation({
+    mutationFn: (userId: number) => {
+      return apiRequest(
+        'POST',
+        `/api/admin/users/${userId}/generate-music-analysis`
+      );
+    },
+    onSuccess: () => {
+      toast({
+        title: "Success",
+        description: "Music analysis generated successfully",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to generate music analysis",
+        variant: "destructive",
+      });
+    }
+  });
+
   // Unarchive user mutation
   const unarchiveUser = useMutation({
     mutationFn: (id: number) => {
