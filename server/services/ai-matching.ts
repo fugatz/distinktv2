@@ -116,7 +116,7 @@ interface MusicPersonalityData {
  */
 export async function getDirectorMusicPersonalityData(directorId: number): Promise<MusicPersonalityData | null> {
   try {
-    // Get music preferences
+    // Get music preferences including stored personality analysis
     const [musicPrefs] = await db
       .select()
       .from(directorMusicPreferences)
@@ -126,9 +126,11 @@ export async function getDirectorMusicPersonalityData(directorId: number): Promi
       return null;
     }
 
-    // If they have Spotify connected, try to generate personality analysis
-    let personalityAnalysis = undefined;
-    if (musicPrefs.spotifyConnected) {
+    // Use stored personality analysis if available
+    let personalityAnalysis = musicPrefs.personalityAnalysis || undefined;
+
+    // If no stored analysis but Spotify is connected, generate and store new analysis
+    if (!personalityAnalysis && musicPrefs.spotifyConnected) {
       try {
         // Get director profile to find user ID
         const [directorProfile] = await db
@@ -160,6 +162,17 @@ export async function getDirectorMusicPersonalityData(directorId: number): Promi
                 workingStyle: analysisResult.workingStyle,
                 summary: analysisResult.summary
               };
+
+              // Store the generated analysis for future use
+              await db
+                .update(directorMusicPreferences)
+                .set({
+                  personalityAnalysis,
+                  personalityAnalysisGeneratedAt: new Date(),
+                })
+                .where(eq(directorMusicPreferences.directorId, directorId));
+
+              console.log(`Generated and stored personality analysis for director ${directorId}`);
             }
           } catch (error) {
             console.log(`Could not generate personality analysis for director ${directorId}: ${error}`);
