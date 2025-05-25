@@ -406,6 +406,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/directors/:directorId/questionnaire/career-focus", authController.requireAuth, questionnaireController.saveCareerFocus);
   app.post("/api/directors/:directorId/questionnaire/open-ended-responses", authController.requireAuth, questionnaireController.saveOpenEndedResponses);
   app.post("/api/directors/:directorId/questionnaire/complete", authController.requireAuth, questionnaireController.completeQuestionnaire);
+  app.post("/api/directors/:directorId/questionnaire/skip", authController.requireAuth, (req, res) => {
+    res.json({ success: true, message: "Questionnaire skipped" });
+  });
   app.get("/api/directors/:directorId/questionnaire/completion", authController.requireAuth, questionnaireController.calculateCompletionPercentage);
   
   // Direct Spotify preferences route for questionnaire
