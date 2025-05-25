@@ -1,6 +1,7 @@
 import DirectorQuestionnaire from "@/components/questionnaire/director-questionnaire";
 import { useAuth } from "@/components/auth-provider";
 import { Redirect } from "wouter";
+import DirectorLayout from "@/components/director/layout";
 
 export default function DirectorQuestionnairePage() {
   const { user } = useAuth();
@@ -16,8 +17,8 @@ export default function DirectorQuestionnairePage() {
   }
 
   return (
-    <div className="container py-10">
+    <DirectorLayout>
       <DirectorQuestionnaire />
-    </div>
+    </DirectorLayout>
   );
 }
