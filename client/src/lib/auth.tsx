@@ -138,11 +138,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     },
     onSuccess: () => {
+      // Immediately clear auth state
       queryClient.setQueryData([API_ROUTES.CURRENT_USER], null);
-      toast({
-        title: "Logged out successfully",
-        description: "You have been logged out of your account.",
-      });
+      // Clear all cached queries to prevent stale data
+      queryClient.clear();
+      // Navigate to home page immediately
+      window.location.href = '/';
     },
     onError: (error) => {
       toast({
