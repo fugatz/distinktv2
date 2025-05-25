@@ -37,6 +37,68 @@ interface PersonalityAnalysis {
   summary: string;
 }
 
+export async function getExistingPersonalityAnalysis(req: Request, res: Response) {
+  try {
+    const userId = parseInt(req.params.userId);
+    
+    if (!userId || isNaN(userId)) {
+      return res.status(400).json({ error: 'Invalid user ID' });
+    }
+
+    console.log(`🔍 Checking for existing analysis for user ID: ${userId}`);
+
+    // Get user info
+    const [user] = await db
+      .select()
+      .from(users)
+      .where(eq(users.id, userId))
+      .limit(1);
+
+    if (!user) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+
+    // Get director profile
+    const [directorProfile] = await db
+      .select()
+      .from(directorProfiles)
+      .where(eq(directorProfiles.userId, userId))
+      .limit(1);
+
+    if (!directorProfile) {
+      return res.status(404).json({ error: 'Director profile not found' });
+    }
+
+    // Check for existing personality analysis in database
+    const [musicPrefs] = await db
+      .select()
+      .from(directorMusicPreferences)
+      .where(eq(directorMusicPreferences.directorId, directorProfile.id))
+      .limit(1);
+
+    if (musicPrefs?.personalityAnalysis && musicPrefs.personalityAnalysisGeneratedAt) {
+      console.log(`✅ Found existing analysis from ${musicPrefs.personalityAnalysisGeneratedAt}`);
+      
+      // Return the stored analysis with user info
+      const existingAnalysis = {
+        userId: user.id,
+        userName: user.name || user.email || `User ${user.id}`,
+        ...(musicPrefs.personalityAnalysis as any)
+      };
+      
+      return res.json(existingAnalysis);
+    }
+
+    // No existing analysis found
+    console.log(`❌ No existing analysis found for user ${userId}`);
+    return res.status(404).json({ error: 'No existing analysis found' });
+
+  } catch (error) {
+    console.error('❌ Error checking existing analysis:', error);
+    return res.status(500).json({ error: 'Failed to check existing analysis' });
+  }
+}
+
 export async function generateMusicPersonalityAnalysis(req: Request, res: Response) {
   try {
     const userId = parseInt(req.params.userId);

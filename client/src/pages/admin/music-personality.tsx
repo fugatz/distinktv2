@@ -50,6 +50,41 @@ interface PersonalityAnalysis {
 export default function AdminMusicPersonality() {
   const [selectedUserId, setSelectedUserId] = useState<string>("");
   const [analysisResults, setAnalysisResults] = useState<PersonalityAnalysis | null>(null);
+  const [location] = useLocation();
+
+  // Check for URL parameter and auto-select user
+  useEffect(() => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const preSelectedUserId = urlParams.get('selectedUserId');
+    if (preSelectedUserId) {
+      setSelectedUserId(preSelectedUserId);
+    }
+  }, [location]);
+
+  // Auto-fetch existing analysis when user is selected
+  useEffect(() => {
+    if (selectedUserId) {
+      checkExistingAnalysis(selectedUserId);
+    }
+  }, [selectedUserId]);
+
+  // Function to check for existing database analysis
+  const checkExistingAnalysis = async (userId: string) => {
+    try {
+      const response = await fetch(`/api/admin/music-personality/existing/${userId}`, {
+        credentials: 'include',
+      });
+      if (response.ok) {
+        const existingData = await response.json();
+        if (existingData) {
+          setAnalysisResults(existingData);
+        }
+      }
+    } catch (error) {
+      console.error('Error checking existing analysis:', error);
+      // Don't show error to user, just continue normally
+    }
+  };
 
   // Get all users with Spotify connections
   const { data: spotifyUsers, isLoading: usersLoading } = useQuery<SpotifyUser[]>({
