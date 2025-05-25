@@ -43,12 +43,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     queryKey: [API_ROUTES.CURRENT_USER],
     queryFn: getQueryFn({ on401: "returnNull" }),
     retry: false,
+    staleTime: 5 * 60 * 1000, // Consider data fresh for 5 minutes
+    refetchOnWindowFocus: false, // Prevent unnecessary refetches
   });
 
   // Remove loading state once user query completes
   useEffect(() => {
     if (!isUserLoading) {
-      setIsInitialLoading(false);
+      // Add a small delay to prevent flash
+      const timer = setTimeout(() => {
+        setIsInitialLoading(false);
+      }, 100);
+      return () => clearTimeout(timer);
     }
   }, [isUserLoading]);
 
@@ -72,7 +78,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return response.json();
     },
     onSuccess: (user) => {
+      // Immediately set the user data to prevent loading states
       queryClient.setQueryData([API_ROUTES.CURRENT_USER], user);
+      // Preload common queries to reduce loading times
+      queryClient.invalidateQueries({ queryKey: ["/api/directors"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/director/projects"] });
+      
       toast({
         title: "Login successful",
         description: `Welcome back, ${user.name}!`,
