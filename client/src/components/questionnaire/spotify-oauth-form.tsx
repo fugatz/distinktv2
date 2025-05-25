@@ -149,15 +149,15 @@ export const SpotifyOAuthForm = forwardRef<any, SpotifyOAuthFormProps>(({ direct
     }
   }));
 
-  // Auto-trigger completion when successfully connected
+  // Auto-trigger completion when connected or has stored profile
   useEffect(() => {
-    if (connectionStatus?.connected && onSubmit) {
+    if ((connectionStatus?.connectionStatus === 'connected' || connectionStatus?.connectionStatus === 'stored') && onSubmit) {
       // Small delay to ensure UI updates are complete
       setTimeout(() => {
         onSubmit();
       }, 1000);
     }
-  }, [connectionStatus?.connected, onSubmit]);
+  }, [connectionStatus?.connectionStatus, onSubmit]);
 
   // Don't render if feature is disabled
   if (featureLoading) {
@@ -207,7 +207,7 @@ export const SpotifyOAuthForm = forwardRef<any, SpotifyOAuthFormProps>(({ direct
             <Loader2 className="h-4 w-4 animate-spin" />
             Checking connection status...
           </div>
-        ) : isConnected ? (
+        ) : connectionStatus?.connectionStatus === 'connected' ? (
           <Alert className="border-green-200 bg-green-50">
             <CheckCircle className="h-4 w-4 text-green-600" />
             <AlertDescription className="text-green-800">
@@ -217,6 +217,22 @@ export const SpotifyOAuthForm = forwardRef<any, SpotifyOAuthFormProps>(({ direct
                   Connected as: {connectionStatus.username}
                 </span>
               )}
+              <span className="block text-xs mt-1 text-green-600">
+                Active connection - can refresh music preferences
+              </span>
+            </AlertDescription>
+          </Alert>
+        ) : connectionStatus?.connectionStatus === 'stored' ? (
+          <Alert className="border-blue-200 bg-blue-50">
+            <CheckCircle className="h-4 w-4 text-blue-600" />
+            <AlertDescription className="text-blue-800">
+              <strong>Music Profile Available</strong>
+              <span className="block text-sm mt-1">
+                We have your music preferences stored for project matching
+              </span>
+              <span className="block text-xs mt-1 text-blue-600">
+                Connection expired but profile data is active for matching
+              </span>
             </AlertDescription>
           </Alert>
         ) : (
@@ -253,7 +269,7 @@ export const SpotifyOAuthForm = forwardRef<any, SpotifyOAuthFormProps>(({ direct
 
         {/* Action Buttons */}
         <div className="flex gap-3">
-          {isConnected ? (
+          {connectionStatus?.connectionStatus === 'connected' ? (
             <Button
               onClick={() => disconnectMutation.mutate()}
               variant="outline"
@@ -266,6 +282,20 @@ export const SpotifyOAuthForm = forwardRef<any, SpotifyOAuthFormProps>(({ direct
                 <XCircle className="h-4 w-4" />
               )}
               Disconnect Spotify
+            </Button>
+          ) : connectionStatus?.connectionStatus === 'stored' ? (
+            <Button
+              onClick={() => connectMutation.mutate()}
+              variant="outline"
+              disabled={isConnecting || connectMutation.isPending}
+              className="flex items-center gap-2"
+            >
+              {isConnecting || connectMutation.isPending ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <ExternalLink className="h-4 w-4" />
+              )}
+              Refresh Connection
             </Button>
           ) : (
             <Button

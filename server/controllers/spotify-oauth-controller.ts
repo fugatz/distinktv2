@@ -145,11 +145,22 @@ export async function checkSpotifyConnection(req: Request, res: Response) {
     const isTokenValid = profile.spotifyTokenExpiry && 
       new Date() < new Date(profile.spotifyTokenExpiry.getTime() - 5 * 60 * 1000);
 
+    // Get the director profile to access the ID
+    const [directorProfile] = await db
+      .select()
+      .from(directorProfiles)
+      .where(eq(directorProfiles.userId, userId))
+      .limit(1);
+
+    if (!directorProfile) {
+      return res.status(404).json({ message: "Director profile not found" });
+    }
+
     // Check if we have stored music preferences (from director_music_preferences table)
     const [musicPrefs] = await db
       .select()
       .from(directorMusicPreferences)
-      .where(eq(directorMusicPreferences.directorId, profile.id))
+      .where(eq(directorMusicPreferences.directorId, directorProfile.id))
       .limit(1);
 
     const hasStoredProfile = !!(musicPrefs?.genres && musicPrefs.genres.length > 0);
