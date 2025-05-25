@@ -28,6 +28,7 @@ import { photoUpload, portfolioImageUpload } from "./services/uploads";
 import treatmentsRoutes from "./routes/treatments";
 import { musicMatchingRouter } from "./routes/music-matching-routes";
 import spotifyRoutes from "./routes/spotify-routes";
+import * as musicPersonalityController from "./controllers/music-personality-controller";
 import { db } from "./db";
 import { directorProfiles, directorMusicPreferences } from "@shared/schema";
 import { eq } from "drizzle-orm";
@@ -341,6 +342,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.patch("/api/admin/users/:id/verify", authController.requireAuth, authController.requireAdmin, adminController.updateUserVerification);
   app.delete("/api/admin/users/:id", authController.requireAuth, authController.requireAdmin, adminController.deleteUser);
   app.post("/api/admin/users/:id/unarchive", authController.requireAuth, authController.requireAdmin, adminController.unarchiveUser);
+  app.post("/api/admin/users/:id/generate-music-analysis", authController.requireAuth, authController.requireAdmin, musicPersonalityController.generateMusicPersonalityAnalysis);
   
   // Pending projects review routes - MUST come before wildcard routes
   app.get("/api/admin/projects/pending", authController.requireAuth, authController.requireAdmin, adminController.getPendingProjects);
