@@ -696,6 +696,20 @@ export default function UserManagement() {
                               <Eye className="h-4 w-4" />
                               <span className="sr-only">Preview Profile</span>
                             </Button>
+                            
+                            {getUserSpotifyStatus(user.id) && (
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => {
+                                  window.open(`/admin/music-analysis?userId=${user.id}`, '_blank');
+                                }}
+                                title="View Music Analysis"
+                              >
+                                <Music className="h-4 w-4 text-green-600" />
+                                <span className="sr-only">Music Analysis</span>
+                              </Button>
+                            )}
                           </>
                         )}
                         {user.status === "inactive" ? (
