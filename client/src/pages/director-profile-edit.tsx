@@ -529,16 +529,11 @@ export default function DirectorProfileEdit() {
         throw new Error("Director profile not found. Please refresh and try again.");
       }
       
-      const res = await apiRequest(
+      return await apiRequest(
         "POST",
         API_ROUTES.DIRECTOR_TAGS(typedDirectorProfile.id),
         { tagId }
       );
-      if (!res.ok) {
-        const errorData = await res.json();
-        throw new Error(errorData.message || "Failed to add tag");
-      }
-      return await res.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [API_ROUTES.DIRECTOR_TAGS(userDirectorProfile?.id || 0)] });
