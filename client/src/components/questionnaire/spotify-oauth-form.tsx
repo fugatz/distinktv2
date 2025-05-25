@@ -12,6 +12,8 @@ import { useToast } from "@/hooks/use-toast";
 // Define connection status interface
 interface SpotifyConnectionStatus {
   connected: boolean;
+  connectionStatus: 'connected' | 'stored' | 'never';
+  hasStoredProfile: boolean;
   username?: string;
   tokenExpiry?: string;
 }

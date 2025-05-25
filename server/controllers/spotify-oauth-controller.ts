@@ -145,9 +145,31 @@ export async function checkSpotifyConnection(req: Request, res: Response) {
     const isTokenValid = profile.spotifyTokenExpiry && 
       new Date() < new Date(profile.spotifyTokenExpiry.getTime() - 5 * 60 * 1000);
 
+    // Check if we have stored music preferences (from director_music_preferences table)
+    const [musicPrefs] = await db
+      .select()
+      .from(directorMusicPreferences)
+      .where(eq(directorMusicPreferences.directorId, profile.id))
+      .limit(1);
+
+    const hasStoredProfile = !!(musicPrefs?.genres && musicPrefs.genres.length > 0);
+    
+    // Determine connection status based on policy:
+    // - "connected" = active token for fresh data
+    // - "stored" = we have profile data but connection expired  
+    // - "never" = never connected
+    let connectionStatus = 'never';
+    if (profile.spotifyConnected && isTokenValid) {
+      connectionStatus = 'connected';
+    } else if (profile.spotifyConnected && hasStoredProfile) {
+      connectionStatus = 'stored';
+    }
+
     res.json({
       success: true,
       connected: profile.spotifyConnected && isTokenValid,
+      connectionStatus,
+      hasStoredProfile,
       username: profile.spotifyUsername,
       tokenExpiry: profile.spotifyTokenExpiry
     });
