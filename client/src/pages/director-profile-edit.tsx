@@ -441,7 +441,7 @@ export default function DirectorProfileEdit() {
         }
         
         // For directors, only show 'self' type tags that aren't already selected
-        return isNotSelected && tag.type === "self";
+        return isNotSelected && tag.type?.toLowerCase() === "self";
       }) as Tag[];
       
       setAvailableTags(available);
