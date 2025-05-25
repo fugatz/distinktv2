@@ -1249,6 +1249,31 @@ export const directorMusicPreferences = pgTable("director_music_preferences", {
   shareMusicProfile: boolean("share_music_profile").default(false),
   allowDataCollection: boolean("allow_data_collection").default(false),
   
+  // Stored Personality Analysis Results
+  personalityAnalysis: jsonb("personality_analysis").$type<{
+    creativity: {
+      score: number;
+      traits: string[];
+      description: string;
+    };
+    energy: {
+      score: number;
+      description: string;
+    };
+    mood: {
+      primary: string;
+      secondary: string;
+      description: string;
+    };
+    workingStyle: {
+      type: string;
+      description: string;
+      recommendations: string[];
+    };
+    summary: string;
+  }>(),
+  personalityAnalysisGeneratedAt: timestamp("personality_analysis_generated_at"),
+  
   // Timestamps
   lastUpdated: timestamp("last_updated").defaultNow(),
   lastAnalyzed: timestamp("last_analyzed"),
