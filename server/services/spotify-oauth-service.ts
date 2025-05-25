@@ -12,13 +12,17 @@ export class SpotifyOAuthService {
     this.clientId = process.env.SPOTIFY_CLIENT_ID!;
     this.clientSecret = process.env.SPOTIFY_CLIENT_SECRET!;
     
-    // Use Replit domain for OAuth callback
-    const replitDomain = process.env.REPLIT_DEV_DOMAIN || process.env.REPL_SLUG;
-    if (replitDomain) {
-      this.redirectUri = `https://${replitDomain}/api/spotify/callback`;
+    // Use custom domain if available, otherwise Replit domain
+    if (process.env.REPLIT_DOMAINS && process.env.REPLIT_DOMAINS.includes('distinkt.co')) {
+      this.redirectUri = 'https://distinkt.co/api/spotify/callback';
     } else {
-      // Fallback to localhost for development
-      this.redirectUri = `${process.env.BASE_URL || 'http://localhost:5000'}/api/spotify/callback`;
+      const replitDomain = process.env.REPLIT_DEV_DOMAIN || process.env.REPL_SLUG;
+      if (replitDomain) {
+        this.redirectUri = `https://${replitDomain}/api/spotify/callback`;
+      } else {
+        // Fallback to localhost for development
+        this.redirectUri = `${process.env.BASE_URL || 'http://localhost:5000'}/api/spotify/callback`;
+      }
     }
     
     console.log('Spotify OAuth redirect URI:', this.redirectUri);
