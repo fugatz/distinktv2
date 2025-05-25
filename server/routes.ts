@@ -674,11 +674,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Add music personality analysis routes
-  const { generateMusicPersonalityAnalysis, getExistingPersonalityAnalysis } = await import('./controllers/music-personality-controller');
+  // Add existing personality analysis route
+  const { getExistingPersonalityAnalysis } = await import('./controllers/music-personality-controller');
   
   app.get("/api/admin/music-personality/existing/:userId", getExistingPersonalityAnalysis);
-  app.post("/api/admin/music-personality/analyze/:userId", generateMusicPersonalityAnalysis);
 
   app.get("/api/admin/music-analysis/user/:userId", async (req, res) => {
     try {
