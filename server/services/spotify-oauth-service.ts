@@ -11,7 +11,17 @@ export class SpotifyOAuthService {
   constructor() {
     this.clientId = process.env.SPOTIFY_CLIENT_ID!;
     this.clientSecret = process.env.SPOTIFY_CLIENT_SECRET!;
-    this.redirectUri = `${process.env.BASE_URL || 'http://localhost:5000'}/api/spotify/callback`;
+    
+    // Use Replit domain for OAuth callback
+    const replitDomain = process.env.REPLIT_DEV_DOMAIN || process.env.REPL_SLUG;
+    if (replitDomain) {
+      this.redirectUri = `https://${replitDomain}/api/spotify/callback`;
+    } else {
+      // Fallback to localhost for development
+      this.redirectUri = `${process.env.BASE_URL || 'http://localhost:5000'}/api/spotify/callback`;
+    }
+    
+    console.log('Spotify OAuth redirect URI:', this.redirectUri);
     
     if (!this.clientId || !this.clientSecret) {
       throw new Error('Spotify Client ID and Secret are required');
