@@ -456,16 +456,11 @@ export default function DirectorProfileEdit() {
         throw new Error("Director profile not found. Please refresh and try again.");
       }
       
-      const res = await apiRequest(
+      return await apiRequest(
         "PATCH",
         API_ROUTES.DIRECTOR(typedDirectorProfile.id),
         data
       );
-      if (!res.ok) {
-        const errorData = await res.json();
-        throw new Error(errorData.message || "Failed to update profile");
-      }
-      return await res.json();
     },
     onSuccess: () => {
       toast({
