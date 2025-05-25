@@ -702,12 +702,13 @@ export default function UserManagement() {
                                 variant="ghost"
                                 size="sm"
                                 onClick={() => {
-                                  window.open(`/admin/music-analysis?userId=${user.id}`, '_blank');
+                                  // Navigate to music analysis page with pre-selected director
+                                  window.location.href = `/admin/music-analysis?selectedUserId=${user.id}`;
                                 }}
-                                title="View Music Analysis"
+                                title={`View Music Analysis for ${user.name}`}
                               >
                                 <Music className="h-4 w-4 text-green-600" />
-                                <span className="sr-only">Music Analysis</span>
+                                <span className="sr-only">Music Analysis for {user.name}</span>
                               </Button>
                             )}
                           </>
