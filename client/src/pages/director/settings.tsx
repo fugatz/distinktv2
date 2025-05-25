@@ -88,11 +88,14 @@ export default function DirectorSettings() {
     mutationFn: async (data: AccountFormValues) => {
       return apiRequest('PATCH', '/api/user/account', data);
     },
-    onSuccess: () => {
+    onSuccess: (updatedUser) => {
       toast({
-        title: "Account updated",
+        title: "Profile saved",
         description: "Your account information has been updated.",
       });
+      // Update the current user cache with the new data
+      queryClient.setQueryData([API_ROUTES.CURRENT_USER], updatedUser);
+      queryClient.invalidateQueries({ queryKey: [API_ROUTES.CURRENT_USER] });
       queryClient.invalidateQueries({ queryKey: ['/api/user'] });
     },
     onError: (error) => {
@@ -138,12 +141,6 @@ export default function DirectorSettings() {
   return (
     <DirectorLayout title="Settings">
       <div className="space-y-6">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">Settings</h1>
-          <p className="text-muted-foreground">
-            Manage your account settings and preferences.
-          </p>
-        </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab}>
           <TabsList className="mb-6">
