@@ -1,0 +1,157 @@
+an to check for potential security risks in your application. Scans are typically complete within minutes. Learn more
+38 potential vulnerabilities found
+Last ran on
+ 
+5:59 am, May 25, 2025
+Detected potential vulnerability in attached_assets/Pasted-injection-tss-mv3-js-1-injection-tss-TSS-hosted-page-injected-injection-tss-mv3-js-1-injection-tss--1748117130855.txt
+Google API Key Detected
+attached_assets/Pasted-injection-tss-mv3-js-1-injection-tss-TSS-hosted-page-injected-injection-tss-mv3-js-1-injection-tss--1748117130855.txt
+_app-9dd3ff271e1ae21e.js:38 Fetch finished loading: GET "https://identitytoolkit.googleapis.com/v2/recaptchaConfig?key=AIzaSyARAzVTWc_KOBojIholLo2wzwNOQ6VKcB8&clientType=CLIENT_TYPE_WEB&version=RECAPTCHA_ENTERPRISE".
+Detected potential vulnerability in attached_assets/Pasted-injection-tss-mv3-js-1-injection-tss-TSS-hosted-page-injected-injection-tss-mv3-js-1-injection-tss--1748117130855.txt
+Google Cloud API Key detected
+attached_assets/Pasted-injection-tss-mv3-js-1-injection-tss-TSS-hosted-page-injected-injection-tss-mv3-js-1-injection-tss--1748117130855.txt
+_app-9dd3ff271e1ae21e.js:38 Fetch finished loading: GET "https://identitytoolkit.googleapis.com/v2/recaptchaConfig?key=AIzaSyARAzVTWc_KOBojIholLo2wzwNOQ6VKcB8&clientType=CLIENT_TYPE_WEB&version=RECAPTCHA_ENTERPRISE".
+Detected potential vulnerability in attached_assets/Pasted-injection-tss-mv3-js-1-injection-tss-TSS-hosted-page-injected-injection-tss-mv3-js-1-injection-tss--1748117130855.txt
+A gitleaks generic-api-key was detected which attempts to identify hard-coded credentials. It is not recommended to store credentials in source-code, as this risks secrets being leaked and used by either an internal or external malicious adversary. It is recommended to use environment variables to securely provide credentials or retrieve credentials from a secure vault or HSM (Hardware Security Module). This rule can introduce a lot of false positives, it is not recommended to be used in PR comments.
+attached_assets/Pasted-injection-tss-mv3-js-1-injection-tss-TSS-hosted-page-injected-injection-tss-mv3-js-1-injection-tss--1748117130855.txt
+_app-9dd3ff271e1ae21e.js:38 Fetch finished loading: POST "https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=AIzaSyARAzVTWc_KOBojIholLo2wzwNOQ6VKcB8".
+Detected potential vulnerability in attached_assets/Pasted-injection-tss-mv3-js-1-injection-tss-TSS-hosted-page-injected-injection-tss-mv3-js-1-injection-tss--1748117130855.txt
+Google API Key Detected
+attached_assets/Pasted-injection-tss-mv3-js-1-injection-tss-TSS-hosted-page-injected-injection-tss-mv3-js-1-injection-tss--1748117130855.txt
+_app-9dd3ff271e1ae21e.js:38 Fetch finished loading: POST "https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=AIzaSyARAzVTWc_KOBojIholLo2wzwNOQ6VKcB8".
+Detected potential vulnerability in attached_assets/Pasted-injection-tss-mv3-js-1-injection-tss-TSS-hosted-page-injected-injection-tss-mv3-js-1-injection-tss--1748117130855.txt
+Google Cloud API Key detected
+attached_assets/Pasted-injection-tss-mv3-js-1-injection-tss-TSS-hosted-page-injected-injection-tss-mv3-js-1-injection-tss--1748117130855.txt
+_app-9dd3ff271e1ae21e.js:38 Fetch finished loading: POST "https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=AIzaSyARAzVTWc_KOBojIholLo2wzwNOQ6VKcB8".
+Detected potential vulnerability in attached_assets/Pasted-injection-tss-mv3-js-1-injection-tss-TSS-hosted-page-injected-injection-tss-mv3-js-1-injection-tss--1748117130855.txt
+A gitleaks gcp-api-key was detected which attempts to identify hard-coded credentials. It is not recommended to store credentials in source-code, as this risks secrets being leaked and used by either an internal or external malicious adversary. It is recommended to use environment variables to securely provide credentials or retrieve credentials from a secure vault or HSM (Hardware Security Module).
+attached_assets/Pasted-injection-tss-mv3-js-1-injection-tss-TSS-hosted-page-injected-injection-tss-mv3-js-1-injection-tss--1748117130855.txt
+_app-9dd3ff271e1ae21e.js:38 Fetch finished loading: POST "https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=AIzaSyARAzVTWc_KOBojIholLo2wzwNOQ6VKcB8".
+Detected potential vulnerability in backups/20250429_161053_distinkt_db_backup.sql
+bcrypt hash detected
+backups/20250429_161053_distinkt_db_backup.sql
+5	contact@globalbrand.com	$2b$10$EpuyUX93yJ40yLCqfj0fluYHbpgYc3m93no02YspM5HeYJANz4d0O	client	Global Brand Co	2025-04-25 16:50:55.638378	\N	f	active
+Detected potential vulnerability in backups/20250429_161053_distinkt_db_backup.sql
+bcrypt hash detected
+backups/20250429_161053_distinkt_db_backup.sql
+7	creative@fashionforward.com	$2b$10$g/KPIaaJuaLbSJY8NlQjqucnRUtPTL7mAdmvHXfT2MnW6d57OGJBm	client	Fashion Forward	2025-04-25 16:50:55.794762	\N	f	active
+Detected potential vulnerability in backups/20250429_161053_distinkt_db_backup.sql
+bcrypt hash detected
+backups/20250429_161053_distinkt_db_backup.sql
+4	aisha@example.com	$2b$10$H/mTQQLJ9nyoRyOGefGEFOIV2YWvbegLrxU4/0iiF2bRPq11pXl4O	director	Aisha Johnson	2025-04-25 16:50:55.380442	https://randomuser.me/api/portraits/women/45.jpg	t	active
+Detected potential vulnerability in backups/20250429_161053_distinkt_db_backup.sql
+bcrypt hash detected
+backups/20250429_161053_distinkt_db_backup.sql
+6	projects@techinnovate.com	$2b$10$4F2TBXndoH.Q.3hsQJr2h.f5H6Ek24qICraSU4bs97qgypy41Qulu	client	Tech Innovate Inc	2025-04-25 16:50:55.721266	\N	t	active
+Detected potential vulnerability in backups/20250429_161053_distinkt_db_backup.sql
+bcrypt hash detected
+backups/20250429_161053_distinkt_db_backup.sql
+25	chris_gibbin@somethingmassivela.com	$2b$10$cJFQ9bEWtD5kINA.AGxjj.s/ZiPgM3uWIoHzbP.R895xYAQdYTfVG	director	test gibbin2	2025-04-26 22:25:30.546078	\N	t	active
+Detected potential vulnerability in backups/20250429_161053_distinkt_db_backup.sql
+bcrypt hash detected
+backups/20250429_161053_distinkt_db_backup.sql
+2	sofia@example.com	$2b$10$WvkMDqkRiIifkzA5ehTZ.u3V6mpsMQx7.65WRyEHMY2zA7i1kkdf2	director	Sofia Garcia	2025-04-25 16:50:55.204	https://randomuser.me/api/portraits/women/12.jpg	f	active
+Detected potential vulnerability in backups/20250429_161053_distinkt_db_backup.sql
+bcrypt hash detected
+backups/20250429_161053_distinkt_db_backup.sql
+8	john.smith@example.com	$2b$10$JoehvgB0wL8QeVdw9.uI9evFcSVuORDpaVnOScF2..PlTOHYpZwoe	director	John Smith	2025-04-25 22:20:27.535629	\N	f	active
+Detected potential vulnerability in backups/20250429_161053_distinkt_db_backup.sql
+bcrypt hash detected
+backups/20250429_161053_distinkt_db_backup.sql
+9	sarah.johnson@example.com	$2b$10$0tC38ttQqFo.FAmt/CrjneelKsvk7VI35.FfBX/IFNJUY7J.lHRza	director	Sarah Johnson	2025-04-25 22:20:27.740079	\N	f	active
+Detected potential vulnerability in backups/20250429_161053_distinkt_db_backup.sql
+bcrypt hash detected
+backups/20250429_161053_distinkt_db_backup.sql
+10	akira.tanaka@example.com	$2b$10$M0EexeBu58NZpWl7NDjisub3MZfTEUQSb3ofOEg2hIWsCJXL0sOJO	director	Akira Tanaka	2025-04-25 22:20:27.93908	\N	f	active
+Detected potential vulnerability in backups/20250429_161053_distinkt_db_backup.sql
+bcrypt hash detected
+backups/20250429_161053_distinkt_db_backup.sql
+11	duggo7@gmail.com	$2b$10$BTHS9e3hmOLhmUBKW0r5eulb4UkfelPexax39.3ucROoWPF3Q99j2	director	Stuart Douglas	2025-04-25 22:23:49.67053	\N	f	active
+Detected potential vulnerability in backups/20250429_161053_distinkt_db_backup.sql
+bcrypt hash detected
+backups/20250429_161053_distinkt_db_backup.sql
+14	sasharainbow@gmail.com	$2b$10$41nojpJCyQidWDcHIiUhmu21BKmQf8Ojr9Ca46dL2vRn6r5sMGsyi	director	Sasha Rainbow	2025-04-25 22:23:50.079015	\N	f	active
+Detected potential vulnerability in backups/20250429_161053_distinkt_db_backup.sql
+bcrypt hash detected
+backups/20250429_161053_distinkt_db_backup.sql
+15	zakemerson@me.com	$2b$10$HVeGuCQLWxtLPiWw9CvJxenIRO6gbMPa0NP4WMkP5D98VrnC9oYoW	director	Zak Emerson	2025-04-25 22:23:50.207611	\N	f	active
+Detected potential vulnerability in backups/20250429_161053_distinkt_db_backup.sql
+bcrypt hash detected
+backups/20250429_161053_distinkt_db_backup.sql
+16	dhmackenzie@gmail.com	$2b$10$vQZHm.0YTrumnpiGWLwJd.PekDkLhVfgTEFgpahANn/vc29qra80C	director	David Mackenzie	2025-04-25 22:23:50.335924	\N	f	active
+Detected potential vulnerability in backups/20250429_161053_distinkt_db_backup.sql
+bcrypt hash detected
+backups/20250429_161053_distinkt_db_backup.sql
+17	joachim@joachimback.com	$2b$10$jUIgHF9PVSxqDh3zXhpjaOrJx4BBHfjdmD2aeRYdlAItoOVJDnid2	director	Joachim Back	2025-04-25 22:23:50.467418	\N	f	active
+Detected potential vulnerability in backups/20250429_161053_distinkt_db_backup.sql
+bcrypt hash detected
+backups/20250429_161053_distinkt_db_backup.sql
+18	remember.greg@gmail.com	$2b$10$K0EX8QBNTNo2JhQjQBid3O7nDHDxwMvi4MbReYo4BjXpRwdGQOKbu	director	Greg Barth	2025-04-25 22:23:50.59569	\N	f	active
+Detected potential vulnerability in backups/20250429_161053_distinkt_db_backup.sql
+bcrypt hash detected
+backups/20250429_161053_distinkt_db_backup.sql
+19	cbevil@gmail.com	$2b$10$6Dc.S31oFdadDLHZkV3J0OY76UASbCIs3HcUKNuKuA/CiJZ7ROeUm	director	Christian Bevilaqua	2025-04-25 22:23:50.724525	\N	f	active
+Detected potential vulnerability in backups/20250429_161053_distinkt_db_backup.sql
+bcrypt hash detected
+backups/20250429_161053_distinkt_db_backup.sql
+3	david@example.com	$2b$10$qS1wglA0uDMMJ3K1LU0eAuZWv60c248J3IGH1WxqsAE.Q9/TRpQyq	director	David Kim	2025-04-25 16:50:55.306716	https://randomuser.me/api/portraits/men/32.jpg	t	archived
+Detected potential vulnerability in backups/20250429_161053_distinkt_db_backup.sql
+bcrypt hash detected
+backups/20250429_161053_distinkt_db_backup.sql
+20	post@kristofferborgli.com	$2b$10$X2HDrQDCW1W31/EPyMIqwOX76zwlG2SvRRr/mQopZcg2LWh4fCKXe	director	Kristoffer Borgli	2025-04-25 22:23:50.853832	/uploads/photos/director-1745621594423-240353771.png	t	active
+Detected potential vulnerability in backups/20250429_161053_distinkt_db_backup.sql
+bcrypt hash detected
+backups/20250429_161053_distinkt_db_backup.sql
+12	phedon@yahoo.com	$2b$10$opx0C25YinaX39ygLyakuuqzz368Ai0pvIyJosFK7wGIB.7WDI7cy	director	Phedon Papamichael	2025-04-25 22:23:49.820194	/uploads/photos/director-1745621879212-924233567.png	t	active
+Detected potential vulnerability in backups/20250429_161053_distinkt_db_backup.sql
+bcrypt hash detected
+backups/20250429_161053_distinkt_db_backup.sql
+13	zoe.neary@gmail.com	$2b$10$ioBqtPORKmkUkvj2pu4EMOVkixkZFXwNDsMyCNYOjy3SmHb3rsjMa	director	Zoe Neary	2025-04-25 22:23:49.948347	\N	t	active
+Detected potential vulnerability in backups/20250429_161053_distinkt_db_backup.sql
+bcrypt hash detected
+backups/20250429_161053_distinkt_db_backup.sql
+21	fincher@seven.com	$2b$10$em4jHw6ocykKaGr2oRK34.TXjXeqUAJ9Mw/dlWWmVNVGNoh54STsm	director	David Fincher	2025-04-26 04:21:43.826429	\N	f	active
+Detected potential vulnerability in backups/20250429_161053_distinkt_db_backup.sql
+bcrypt hash detected
+backups/20250429_161053_distinkt_db_backup.sql
+22	mike@gmail.com	$2b$10$YeUmr6Jkw9cSq6WsQ2tY7OpSK7bR2eYDPyKzjgudPZckphS9zhCZ6	director	mike smith	2025-04-26 05:02:30.77195	\N	f	active
+Detected potential vulnerability in backups/20250429_161053_distinkt_db_backup.sql
+bcrypt hash detected
+backups/20250429_161053_distinkt_db_backup.sql
+1	admin@distinkt.co	$2b$10$nf7zCybXleZ5vKfueH/rQump6LyXE7x32qNrDQZM6qw1mGqSjzaSi	admin	Admin User	2025-04-25 16:29:06.307971	\N	t	active
+Detected potential vulnerability in backups/20250429_161053_distinkt_db_backup.sql
+bcrypt hash detected
+backups/20250429_161053_distinkt_db_backup.sql
+26	clientg@gmail.com	$2b$10$S69HWLbjEO8H2xwqc2pCQeGG2YSkT9hEpw9qyksbZDLXZ0R4ilnKu	client	Client Gibbin	2025-04-28 18:13:47.03393	\N	f	active
+Detected potential vulnerability in backups/20250429_161053_distinkt_db_backup.sql
+bcrypt hash detected
+backups/20250429_161053_distinkt_db_backup.sql
+24	gibbin@gmail.com	$2b$10$x455QiUrvCPlxLB8WxVP.eHRH48K7boq4.f/OeonE4Is0fejbzre6	director	Gibbin Director	2025-04-26 16:38:52.855386	\N	t	active
+Detected potential vulnerability in server/controllers/auth.ts
+Detected user input used to manually construct a SQL string. This is usually bad practice because manual construction could accidentally result in a SQL injection. An attacker could use a SQL injection to steal or modify contents of the database. Instead, use a parameterized query which is available by default in most database engines. Alternatively, consider using an object-relational mapper (ORM) such as Sequelize which will protect your queries.
+server/controllers/auth.ts
+            console.error(`Failed to create director profile for reactivated user ${updatedUser.id}:`, profileError);
+Detected potential vulnerability in server/controllers/auth.ts
+Detected user input used to manually construct a SQL string. This is usually bad practice because manual construction could accidentally result in a SQL injection. An attacker could use a SQL injection to steal or modify contents of the database. Instead, use a parameterized query which is available by default in most database engines. Alternatively, consider using an object-relational mapper (ORM) such as Sequelize which will protect your queries.
+server/controllers/auth.ts
+        console.error(`Failed to create director profile for user ${user.id}:`, profileError);
+Detected potential vulnerability in server/storage.ts
+bcrypt hash detected
+server/storage.ts
+      password: "$2b$10$6Bnl5XLn2TuHiSRXZpGtZ.H.L.QX1xvXYcSlCXIKCBIOkxtHvdl6y", // admin123
+Detected potential vulnerability in server/storage.ts
+bcrypt hash detected
+server/storage.ts
+      password: "$2b$10$6Bnl5XLn2TuHiSRXZpGtZ.H.L.QX1xvXYcSlCXIKCBIOkxtHvdl6y", // admin123
+Detected potential vulnerability in server/storage.ts
+bcrypt hash detected
+server/storage.ts
+      password: "$2b$10$6Bnl5XLn2TuHiSRXZpGtZ.H.L.QX1xvXYcSlCXIKCBIOkxtHvdl6y", // admin123
+Detected potential vulnerability in server/storage.ts
+bcrypt hash detected
+server/storage.ts
+      password: "$2b$10$6Bnl5XLn2TuHiSRXZpGtZ.H.L.QX1xvXYcSlCXIKCBIOkxtHvdl6y", // admin123
+Detected potential vulnerability in server/storage.ts
+bcrypt hash detected
+server/storage.ts
+      password: "$2b$10$6Bnl5XLn2TuHiSRXZpGtZ.H.L.QX1xvXYcSlCXIKCBIOkxtHvdl6y", // admin123
