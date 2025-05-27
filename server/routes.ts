@@ -29,6 +29,7 @@ import treatmentsRoutes from "./routes/treatments";
 import { musicMatchingRouter } from "./routes/music-matching-routes";
 import spotifyRoutes from "./routes/spotify-routes";
 import * as musicPersonalityController from "./controllers/music-personality-controller";
+import * as sitemapController from "./controllers/sitemap";
 import { db } from "./db";
 import { directorProfiles, directorMusicPreferences } from "@shared/schema";
 import { eq } from "drizzle-orm";
