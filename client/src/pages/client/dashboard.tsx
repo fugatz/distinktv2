@@ -244,8 +244,21 @@ export default function ClientDashboard() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-200">
-                {projects.map((project) => (
-                  <tr key={project.id} className="hover:bg-gray-50">
+                {projectsLoading ? (
+                  <tr>
+                    <td colSpan={5} className="px-6 py-12 text-center text-gray-500">
+                      Loading your projects...
+                    </td>
+                  </tr>
+                ) : projects.length === 0 ? (
+                  <tr>
+                    <td colSpan={5} className="px-6 py-12 text-center text-gray-500">
+                      No projects found. Create your first project to get started!
+                    </td>
+                  </tr>
+                ) : (
+                  projects.map((project) => (
+                    <tr key={project.id} className="hover:bg-gray-50">
                     <td className="px-6 py-4">
                       <div>
                         <h3 className="text-sm font-medium text-gray-900">{project.title}</h3>
@@ -254,7 +267,7 @@ export default function ClientDashboard() {
                     </td>
                     <td className="px-6 py-4">
                       <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusColor(project.status)}`}>
-                        {formatStatusText(project.status)}
+                        {formatStatus(project.status)}
                       </span>
                     </td>
                     <td className="px-6 py-4 text-sm text-gray-900">
@@ -272,7 +285,8 @@ export default function ClientDashboard() {
                       </button>
                     </td>
                   </tr>
-                ))}
+                  ))
+                )}
               </tbody>
             </table>
           </div>
