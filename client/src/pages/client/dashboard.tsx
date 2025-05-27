@@ -31,10 +31,12 @@ interface Project {
 }
 
 interface DashboardStats {
+  totalProjects: number;
   activeProjects: number;
   totalDirectorsMatched: number;
   pendingResponses: number;
   completedProjects: number;
+  messageCount: number;
 }
 
 export default function ClientDashboard() {
@@ -278,14 +280,35 @@ export default function ClientDashboard() {
 
               {/* Content overlay */}
               <div className="relative z-10 h-full flex flex-col justify-between p-6 lg:p-8">
-                {/* Icon */}
-                <motion.div
-                  className="flex justify-end"
-                  whileHover={{ scale: 1.2, rotate: 15 }}
-                  transition={{ type: "spring", stiffness: 300 }}
-                >
-                  <block.icon className="w-8 h-8 lg:w-10 lg:h-10 text-white/80" />
-                </motion.div>
+                {/* Top section with icon and number */}
+                <div className="flex justify-between items-start">
+                  <motion.div
+                    className="flex-shrink-0"
+                    whileHover={{ scale: 1.2, rotate: 15 }}
+                    transition={{ type: "spring", stiffness: 300 }}
+                  >
+                    <block.icon className="w-8 h-8 lg:w-10 lg:h-10 text-white/80" />
+                  </motion.div>
+                  
+                  {/* Large number overlay */}
+                  <motion.div
+                    className="text-right"
+                    initial={{ opacity: 0, scale: 0.5 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ delay: 0.3 + index * 0.1, type: "spring", stiffness: 200 }}
+                  >
+                    <motion.span 
+                      className="text-4xl lg:text-5xl xl:text-6xl font-black text-white/90 leading-none block"
+                      animate={{ 
+                        scale: isHovered ? 1.1 : 1,
+                        textShadow: isHovered ? "0 0 20px rgba(255,255,255,0.5)" : "0 0 0px rgba(255,255,255,0)"
+                      }}
+                      transition={{ duration: 0.3 }}
+                    >
+                      {block.number}
+                    </motion.span>
+                  </motion.div>
+                </div>
 
                 {/* Text content */}
                 <div className="space-y-2">

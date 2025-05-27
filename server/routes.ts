@@ -346,16 +346,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: 'Client profile not found' });
       }
 
-      // Calculate dashboard statistics
-      const projects = await storage.getProjectsByClientId(clientProfile.id);
+      // Calculate dashboard statistics from real data
+      const projects = await storage.getProjectsByClient(clientProfile.id);
       
       const stats = {
         totalProjects: projects.length,
-        activeProjects: projects.filter(p => ['matching', 'shortlisting', 'selection'].includes(p.status)).length,
-        completedProjects: projects.filter(p => p.status === 'completed').length,
-        pendingResponses: projects.filter(p => ['pending_review', 'matching'].includes(p.status)).length,
-        totalDirectorsMatched: 8, // Mock for now, will calculate from actual matches
-        messageCount: 8 // Mock for now, will calculate from actual messages
+        activeProjects: projects.filter((p: any) => ['matching', 'shortlisting', 'selection'].includes(p.status)).length,
+        completedProjects: projects.filter((p: any) => p.status === 'completed').length,
+        pendingResponses: projects.filter((p: any) => ['pending_review', 'matching'].includes(p.status)).length,
+        totalDirectorsMatched: projects.reduce((total: number, p: any) => total + (p.shortlistCount || 0), 0),
+        messageCount: projects.reduce((total: number, p: any) => total + (p.messageCount || 0), 0)
       };
 
       res.json(stats);
