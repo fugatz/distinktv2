@@ -198,6 +198,89 @@ export default function ClientDashboard() {
     }
   };
 
+  // Show projects list when projects tab is active
+  if (activeTab === "projects") {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 p-4 lg:p-8">
+        {/* Header */}
+        <div className="mb-8 flex justify-between items-center">
+          <div>
+            <motion.h1 
+              className="text-4xl lg:text-5xl font-bold text-gray-900 mb-2"
+              initial={{ opacity: 0, y: -20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6 }}
+            >
+              Your Projects
+            </motion.h1>
+            <motion.p 
+              className="text-lg text-gray-600"
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.1 }}
+            >
+              Manage your creative projects and track progress
+            </motion.p>
+          </div>
+          <button
+            onClick={() => setActiveTab("overview")}
+            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+          >
+            Back to Dashboard
+          </button>
+        </div>
+
+        {/* Projects List */}
+        <div className="bg-white rounded-xl shadow-lg overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full">
+              <thead className="bg-gray-50">
+                <tr>
+                  <th className="px-6 py-4 text-left text-sm font-medium text-gray-900">Project</th>
+                  <th className="px-6 py-4 text-left text-sm font-medium text-gray-900">Status</th>
+                  <th className="px-6 py-4 text-left text-sm font-medium text-gray-900">Budget</th>
+                  <th className="px-6 py-4 text-left text-sm font-medium text-gray-900">Deadline</th>
+                  <th className="px-6 py-4 text-left text-sm font-medium text-gray-900">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-200">
+                {projects.map((project) => (
+                  <tr key={project.id} className="hover:bg-gray-50">
+                    <td className="px-6 py-4">
+                      <div>
+                        <h3 className="text-sm font-medium text-gray-900">{project.title}</h3>
+                        <p className="text-sm text-gray-500 line-clamp-2">{project.description}</p>
+                      </div>
+                    </td>
+                    <td className="px-6 py-4">
+                      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusColor(project.status)}`}>
+                        {formatStatusText(project.status)}
+                      </span>
+                    </td>
+                    <td className="px-6 py-4 text-sm text-gray-900">
+                      {formatBudget(project.budget)}
+                    </td>
+                    <td className="px-6 py-4 text-sm text-gray-900">
+                      {new Date(project.deadline).toLocaleDateString()}
+                    </td>
+                    <td className="px-6 py-4 text-sm font-medium">
+                      <button className="text-blue-600 hover:text-blue-900 mr-4">
+                        View
+                      </button>
+                      <button className="text-gray-600 hover:text-gray-900">
+                        Edit
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-black">
       {/* Full-page grid layout like Jacky Winter */}
