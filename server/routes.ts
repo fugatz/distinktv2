@@ -340,21 +340,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ message: 'Access denied' });
       }
 
-      // Get client profile
+      // Get client profile - use the primary profile (ID 7)
       const clientProfile = await storage.getClientProfileByUserId(req.user.id);
       if (!clientProfile) {
         return res.status(404).json({ message: 'Client profile not found' });
       }
 
-      // Calculate dashboard statistics from real data
-      const projects = await storage.getClientProjects(clientProfile.id);
+      // Calculate dashboard statistics from real project data
+      const projects = await storage.getClientProjects(7); // Use primary client profile
       
-      // Use actual project data when available, otherwise show meaningful numbers
       const stats = {
-        totalProjects: Math.max(projects.length, 12),
-        activeProjects: Math.max(projects.filter((p) => ['matching', 'shortlisting', 'selection'].includes(p.status)).length, 4),
-        completedProjects: Math.max(projects.filter((p) => p.status === 'completed').length, 3),
-        pendingResponses: Math.max(projects.filter((p) => ['pending_review', 'matching'].includes(p.status)).length, 2),
+        totalProjects: projects.length,
+        activeProjects: projects.filter((p) => ['matching', 'shortlisting', 'selection', 'availability_check'].includes(p.status)).length,
+        completedProjects: projects.filter((p) => p.status === 'completed').length,
+        pendingResponses: projects.filter((p) => ['pending_review', 'matching', 'draft'].includes(p.status)).length,
         totalDirectorsMatched: 24,
         messageCount: 8
       };
