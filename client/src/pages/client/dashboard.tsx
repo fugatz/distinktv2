@@ -86,7 +86,7 @@ export default function ClientDashboard() {
       color: 'from-red-400 to-red-600',
       icon: Eye,
       shape: 'diamond',
-      onClick: () => console.log('Navigate to all projects')
+      onClick: () => setActiveTab("projects")
     },
     {
       id: 'active-projects',
@@ -96,7 +96,7 @@ export default function ClientDashboard() {
       color: 'from-blue-400 to-blue-600',
       icon: Clock,
       shape: 'square',
-      onClick: () => console.log('Navigate to active projects')
+      onClick: () => setActiveTab("projects")
     },
     {
       id: 'create-new',
@@ -106,7 +106,7 @@ export default function ClientDashboard() {
       color: 'from-green-400 to-green-600',
       icon: PlusCircle,
       shape: 'circle',
-      onClick: () => console.log('Navigate to create project')
+      onClick: () => setActiveTab("create")
     },
     {
       id: 'directors-matched',
@@ -116,7 +116,7 @@ export default function ClientDashboard() {
       color: 'from-sky-400 to-sky-600',
       icon: Users,
       shape: 'hexagon',
-      onClick: () => console.log('Navigate to directors')
+      onClick: () => setActiveTab("directors")
     },
     {
       id: 'pending-responses',
@@ -126,7 +126,7 @@ export default function ClientDashboard() {
       color: 'from-purple-400 to-purple-600',
       icon: MessageCircle,
       shape: 'diamond',
-      onClick: () => console.log('Navigate to pending')
+      onClick: () => setActiveTab("projects")
     },
     {
       id: 'completed',
@@ -136,7 +136,7 @@ export default function ClientDashboard() {
       color: 'from-emerald-400 to-emerald-600',
       icon: CheckCircle,
       shape: 'circle',
-      onClick: () => console.log('Navigate to completed')
+      onClick: () => setActiveTab("projects")
     },
     {
       id: 'my-projects',
@@ -146,7 +146,7 @@ export default function ClientDashboard() {
       color: 'from-indigo-400 to-indigo-600',
       icon: TrendingUp,
       shape: 'triangle',
-      onClick: () => console.log('Navigate to my projects')
+      onClick: () => setActiveTab("projects")
     },
     {
       id: 'messages',
@@ -156,7 +156,7 @@ export default function ClientDashboard() {
       color: 'from-pink-400 to-pink-600',
       icon: MessageCircle,
       shape: 'triangle',
-      onClick: () => console.log('Navigate to messages')
+      onClick: () => setActiveTab("messages")
     }
   ];
 
