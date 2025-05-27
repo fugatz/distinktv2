@@ -332,6 +332,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   // Contact form route
   app.post("/api/contact", contactController.handleContactForm);
+
+  // Client dashboard stats endpoint
+  app.get("/api/client/dashboard-stats", authController.requireAuth, async (req, res) => {
+    try {
+      if (!req.user || req.user.role !== 'client') {
+        return res.status(403).json({ message: 'Access denied' });
+      }
+
+      // Get client profile
+      const clientProfile = await storage.getClientProfileByUserId(req.user.id);
+      if (!clientProfile) {
+        return res.status(404).json({ message: 'Client profile not found' });
+      }
+
+      // Calculate dashboard statistics
+      const projects = await storage.getProjectsByClientId(clientProfile.id);
+      
+      const stats = {
+        totalProjects: projects.length,
+        activeProjects: projects.filter(p => ['matching', 'shortlisting', 'selection'].includes(p.status)).length,
+        completedProjects: projects.filter(p => p.status === 'completed').length,
+        pendingResponses: projects.filter(p => ['pending_review', 'matching'].includes(p.status)).length,
+        totalDirectorsMatched: 8, // Mock for now, will calculate from actual matches
+        messageCount: 8 // Mock for now, will calculate from actual messages
+      };
+
+      res.json(stats);
+    } catch (error) {
+      console.error('Error fetching client dashboard stats:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
   
   // Vimeo routes
   app.get("/api/vimeo/thumbnail", vimeoController.getVideoThumbnail);
