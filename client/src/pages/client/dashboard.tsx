@@ -200,6 +200,10 @@ export default function ClientDashboard() {
 
   // Show projects list when projects tab is active
   if (activeTab === "projects") {
+    console.log("Projects data:", projects);
+    console.log("Projects loading:", projectsLoading);
+    console.log("Projects length:", projects?.length);
+    
     return (
       <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 p-4 lg:p-8">
         {/* Header */}
