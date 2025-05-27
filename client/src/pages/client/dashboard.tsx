@@ -250,7 +250,7 @@ export default function ClientDashboard() {
                       Loading your projects...
                     </td>
                   </tr>
-                ) : projects.length === 0 ? (
+                ) : !projects || projects.length === 0 ? (
                   <tr>
                     <td colSpan={5} className="px-6 py-12 text-center text-gray-500">
                       No projects found. Create your first project to get started!
@@ -259,32 +259,32 @@ export default function ClientDashboard() {
                 ) : (
                   projects.map((project) => (
                     <tr key={project.id} className="hover:bg-gray-50">
-                    <td className="px-6 py-4">
-                      <div>
-                        <h3 className="text-sm font-medium text-gray-900">{project.title}</h3>
-                        <p className="text-sm text-gray-500 line-clamp-2">{project.description}</p>
-                      </div>
-                    </td>
-                    <td className="px-6 py-4">
-                      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusColor(project.status)}`}>
-                        {formatStatus(project.status)}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 text-sm text-gray-900">
-                      {formatBudget(project.budget)}
-                    </td>
-                    <td className="px-6 py-4 text-sm text-gray-900">
-                      {new Date(project.deadline).toLocaleDateString()}
-                    </td>
-                    <td className="px-6 py-4 text-sm font-medium">
-                      <button className="text-blue-600 hover:text-blue-900 mr-4">
-                        View
-                      </button>
-                      <button className="text-gray-600 hover:text-gray-900">
-                        Edit
-                      </button>
-                    </td>
-                  </tr>
+                      <td className="px-6 py-4">
+                        <div>
+                          <h3 className="text-sm font-medium text-gray-900">{project.title}</h3>
+                          <p className="text-sm text-gray-500 line-clamp-2">{project.description}</p>
+                        </div>
+                      </td>
+                      <td className="px-6 py-4">
+                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusColor(project.status)}`}>
+                          {formatStatus(project.status)}
+                        </span>
+                      </td>
+                      <td className="px-6 py-4 text-sm text-gray-900">
+                        {formatBudget(project.budget)}
+                      </td>
+                      <td className="px-6 py-4 text-sm text-gray-900">
+                        {new Date(project.deadline).toLocaleDateString()}
+                      </td>
+                      <td className="px-6 py-4 text-sm font-medium">
+                        <button className="text-blue-600 hover:text-blue-900 mr-4">
+                          View
+                        </button>
+                        <button className="text-gray-600 hover:text-gray-900">
+                          Edit
+                        </button>
+                      </td>
+                    </tr>
                   ))
                 )}
               </tbody>
