@@ -6,8 +6,8 @@ export async function generateSitemap(req: Request, res: Response) {
     const baseUrl = `${req.protocol}://${req.get('host')}`;
     
     // Get all active, verified director profiles for public listings
-    const directors = await storage.getDirectors();
-    const activeDirectors = directors.filter((director: any) => 
+    const directorsResult = await storage.getDirectors(1, 1000); // Get up to 1000 directors
+    const activeDirectors = directorsResult.directors.filter((director: any) => 
       director.verified && director.status === 'active'
     );
     
@@ -20,7 +20,7 @@ export async function generateSitemap(req: Request, res: Response) {
     ];
     
     // Director profile pages
-    const directorPages = activeDirectors.map(director => ({
+    const directorPages = activeDirectors.map((director: any) => ({
       url: `/directors/${director.id}`,
       priority: '0.9',
       changefreq: 'weekly',

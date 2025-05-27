@@ -213,6 +213,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // SEO routes - Must be before auth middleware to be publicly accessible
+  app.get("/sitemap.xml", sitemapController.generateSitemap);
+  app.get("/robots.txt", sitemapController.generateRobotsTxt);
+
   // Authentication routes
   app.post("/api/auth/register", authController.register);
   app.post("/api/auth/login", authController.login);
