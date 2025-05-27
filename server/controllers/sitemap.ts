@@ -7,8 +7,12 @@ export async function generateSitemap(req: Request, res: Response) {
     
     // Get all active, verified director profiles for public listings
     const directorsResult = await storage.getDirectors(1, 1000); // Get up to 1000 directors
+    const launchDate = new Date('2025-06-14T00:00:00Z'); // Launch date - only show directors created after this
+    
     const activeDirectors = directorsResult.directors.filter((director: any) => 
-      director.verified && director.status === 'active'
+      director.verified && 
+      director.status === 'active' &&
+      new Date(director.createdAt) >= launchDate // Only include directors created on/after launch
     );
     
     // Static pages
