@@ -253,8 +253,8 @@ function Router() {
       <ProtectedRoute path={ROUTES.CLIENT_PROFILE_CREATE} component={ClientProfileCreate} />
       <ProtectedRoute path={ROUTES.CLIENT_PROFILE} component={ClientProfile} />
       
-      {/* Projects management - require client profile */}
-      <ProtectedRoute path="/projects" component={ProjectsPage} requiresClientProfile={true} />
+      {/* Projects management - redirect to client dashboard */}
+      <ProtectedRoute path="/projects" component={ClientDashboard} requiresClientProfile={true} />
       <ProtectedRoute path="/projects/new" component={CreateProjectPage} requiresClientProfile={true} />
       <ProtectedRoute path="/projects/:id/edit" component={CreateProjectPage} requiresClientProfile={true} />
       <ProtectedRoute path="/projects/:id/directors" component={ProjectDirectorsPage} requiresClientProfile={true} />
