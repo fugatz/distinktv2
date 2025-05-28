@@ -54,12 +54,20 @@ export function ProtectedRoute({
   }, [user, requiresClientProfile, path]);
 
   // Show loading spinner while we're checking authentication status
-  if (isLoading || (requiresClientProfile && user?.role === 'client' && isCheckingProfile)) {
+  // Enhanced: Also wait if user object is still settling (prevents auth flashing)
+  if (isLoading || !user || (requiresClientProfile && user?.role === 'client' && isCheckingProfile)) {
     return (
       <Route path={path}>
         {() => (
-          <div className="flex items-center justify-center min-h-screen">
-            <Loader2 className="h-8 w-8 animate-spin text-border" />
+          <div className="flex items-center justify-center min-h-screen bg-black">
+            <div className="grid grid-cols-2 lg:grid-cols-4 h-screen w-full">
+              {Array.from({ length: 8 }).map((_, index) => (
+                <div
+                  key={index}
+                  className="bg-gradient-to-br from-gray-400 to-gray-600 animate-pulse"
+                />
+              ))}
+            </div>
           </div>
         )}
       </Route>
