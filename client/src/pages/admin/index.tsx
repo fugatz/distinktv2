@@ -48,7 +48,7 @@ const COLORS = [
 export default function AdminDashboard() {
   const { toast } = useToast();
 
-  // Fetch dashboard statistics
+  // Optimized queries with performance improvements
   const { data: dashboardData, isLoading, error } = useQuery<{
     userCount: string;
     directorCount: string;
@@ -58,19 +58,24 @@ export default function AdminDashboard() {
   }>({
     queryKey: ["/api/admin/stats"],
     staleTime: 1000 * 60 * 5, // 5 minutes
+    refetchOnWindowFocus: false,
+    refetchOnMount: false,
   });
   
-  // Fetch tags data
-  const { data: tagsData } = useQuery<Array<{
+  // Fetch tags data with performance optimization
+  const { data: tagsData, isLoading: tagsLoading } = useQuery<Array<{
     id: number;
     name: string;
     type: string;
     category: string;
   }>>({
     queryKey: ["/api/tags"],
+    staleTime: 1000 * 60 * 5, // 5 minutes
+    refetchOnWindowFocus: false,
+    refetchOnMount: false,
   });
   
-  // Fetch unverified users
+  // Fetch unverified users with performance optimization
   const { data: unverifiedData, isLoading: unverifiedLoading } = useQuery<{
     directors: Array<{
       id: number;
@@ -92,7 +97,12 @@ export default function AdminDashboard() {
   }>({
     queryKey: ["/api/admin/users/unverified"],
     staleTime: 1000 * 60 * 2, // 2 minutes
+    refetchOnWindowFocus: false,
+    refetchOnMount: false,
   });
+
+  // Check if dashboard is ready to prevent flashing
+  const isDashboardReady = !isLoading && !tagsLoading && !unverifiedLoading && dashboardData;
   
   // Mutation to verify a user - handles user verification status updates
   const verifyUserMutation = useMutation({
@@ -187,13 +197,19 @@ export default function AdminDashboard() {
     }));
   };
 
-  // Loading state
-  if (isLoading) {
+  // Coordinated loading state - prevents flashing during query transitions
+  if (!isDashboardReady) {
     return (
       <AdminLayout title="Dashboard">
-        <div className="flex items-center justify-center min-h-[60vh]">
-          <Loader2 className="h-12 w-12 animate-spin text-primary" />
-          <span className="ml-3 text-xl">Loading dashboard data...</span>
+        <div className="min-h-screen bg-gradient-to-br from-slate-900 to-slate-800">
+          <div className="grid grid-cols-2 lg:grid-cols-4 h-screen">
+            {Array.from({ length: 8 }).map((_, index) => (
+              <div
+                key={index}
+                className="bg-gradient-to-br from-slate-600 to-slate-700 animate-pulse"
+              />
+            ))}
+          </div>
         </div>
       </AdminLayout>
     );
