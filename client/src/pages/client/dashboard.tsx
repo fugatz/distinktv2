@@ -56,8 +56,11 @@ export default function ClientDashboard() {
     enabled: !!user && user.role === 'client'
   });
 
-  const formatBudget = (budget: { min: number; max: number }) => {
-    return `$${(budget.min / 1000).toFixed(0)}K - $${(budget.max / 1000).toFixed(0)}K`;
+  const formatBudget = (project: any) => {
+    if (!project.budget_min || !project.budget_max) {
+      return 'Budget TBD';
+    }
+    return `$${(project.budget_min / 1000).toFixed(0)}K - $${(project.budget_max / 1000).toFixed(0)}K`;
   };
 
   const getStatusColor = (status: string) => {
@@ -275,7 +278,7 @@ export default function ClientDashboard() {
                         </span>
                       </td>
                       <td className="px-6 py-4 text-sm text-gray-900">
-                        {formatBudget(project.budget)}
+                        {formatBudget(project)}
                       </td>
                       <td className="px-6 py-4 text-sm text-gray-900">
                         {new Date(project.deadline).toLocaleDateString()}
