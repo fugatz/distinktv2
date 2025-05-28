@@ -50,13 +50,19 @@ export default function ClientDashboard() {
   // Fetch client projects
   const { data: projects = [], isLoading: projectsLoading } = useQuery<Project[]>({
     queryKey: ['/api/client/projects'],
-    enabled: !!user && user.role === 'client'
+    enabled: !!user && user.role === 'client',
+    staleTime: 5 * 60 * 1000,
+    refetchOnWindowFocus: false,
+    refetchOnMount: false
   });
 
   // Fetch dashboard stats
   const { data: stats, isLoading: statsLoading } = useQuery<DashboardStats>({
     queryKey: ['/api/client/dashboard-stats'],
-    enabled: !!user && user.role === 'client'
+    enabled: !!user && user.role === 'client',
+    staleTime: 5 * 60 * 1000,
+    refetchOnWindowFocus: false,
+    refetchOnMount: false
   });
 
   // Debug loading states
