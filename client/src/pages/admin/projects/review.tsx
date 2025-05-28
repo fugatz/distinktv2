@@ -1,4 +1,4 @@
-import PageContainer from "@/components/layout/page-container";
+import AdminLayout from "@/components/admin/layout";
 import { useAuth } from "@/components/auth-provider";
 import { useLocation } from "wouter";
 import { PendingProjectsReview } from "@/components/admin/project-review";
@@ -20,8 +20,16 @@ export default function AdminProjectReviewPage() {
   }
 
   return (
-    <PageContainer>
-      <PendingProjectsReview />
-    </PageContainer>
+    <AdminLayout title="Project Review">
+      <div className="space-y-6">
+        <div>
+          <h1 className="text-3xl font-bold">Projects Pending Review</h1>
+          <p className="text-muted-foreground mt-2">
+            Review and approve submitted client projects
+          </p>
+        </div>
+        <PendingProjectsReview />
+      </div>
+    </AdminLayout>
   );
 }
