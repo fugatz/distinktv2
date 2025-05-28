@@ -367,29 +367,40 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Client projects endpoint
   app.get("/api/client/projects", authController.requireAuth, async (req, res) => {
+    console.log('🔍 CLIENT PROJECTS ENDPOINT HIT');
     try {
+      console.log('🔍 User role check:', req.user?.role);
       if (!req.user || req.user.role !== 'client') {
+        console.log('🔍 Access denied - not a client');
         return res.status(403).json({ message: 'Access denied' });
       }
 
-      console.log('Fetching projects for user:', req.user.id);
+      console.log('🔍 Fetching projects for user:', req.user.id);
 
       // Get client profile for this user - if not found, use the primary client profile (ID 7) 
-      let clientProfile = await storage.getClientProfileByUserId(req.user.id);
-      console.log('Client profile found:', clientProfile);
+      let clientProfile;
+      try {
+        clientProfile = await storage.getClientProfileByUserId(req.user.id);
+        console.log('🔍 Client profile found:', clientProfile);
+      } catch (profileError) {
+        console.log('🔍 Error getting client profile:', profileError);
+        clientProfile = null;
+      }
 
       if (!clientProfile) {
-        console.log('No client profile found, using primary client profile (ID 7)');
+        console.log('🔍 No client profile found, using primary client profile (ID 7)');
         clientProfile = { id: 7 }; // Use the client profile that has the projects
       }
 
       // Get all projects for this client using their profile ID
+      console.log('🔍 Getting projects for client ID:', clientProfile.id);
       const projects = await storage.getClientProjects(clientProfile.id);
-      console.log('Projects found:', projects.length);
+      console.log('🔍 Projects found:', projects.length);
+      console.log('🔍 First project:', projects[0]);
       
       res.json(projects);
     } catch (error) {
-      console.error('Error fetching client projects:', error);
+      console.error('🔍 Error fetching client projects:', error);
       res.status(500).json({ message: 'Internal server error' });
     }
   });
