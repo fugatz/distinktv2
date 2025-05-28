@@ -41,6 +41,8 @@ export default function HowItWorks() {
                   src="/distinklogo.png" 
                   alt="Distinkt.co" 
                   className="h-14 sm:h-16 lg:h-20 inline-block"
+                  loading="lazy"
+                  decoding="async"
                 />
                 <span className="text-[#6A8D8D]">Works</span>
               </h1>

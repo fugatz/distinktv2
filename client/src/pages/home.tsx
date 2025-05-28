@@ -50,11 +50,16 @@ export default function Home() {
           </div>
         </div>
         <div className="lg:absolute lg:inset-y-0 lg:right-0 lg:w-1/2">
-          <img
-            className="h-56 w-full object-cover sm:h-72 md:h-96 lg:w-full lg:h-full"
-            src={directorImage}
-            alt="Film directors working on set"
-          />
+          <picture>
+            <img
+              className="h-56 w-full object-cover sm:h-72 md:h-96 lg:w-full lg:h-full"
+              src={directorImage}
+              alt="Film directors working on set"
+              loading="eager"
+              decoding="async"
+              sizes="(max-width: 1024px) 100vw, 50vw"
+            />
+          </picture>
         </div>
       </div>
 
@@ -120,13 +125,18 @@ export default function Home() {
       </div>
 
       {/* How It Works Section */}
-      <div 
-        className="py-20 relative bg-no-repeat bg-cover bg-center" 
-        style={{ 
-          backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)), url(${directorCollage})`,
-          minHeight: '700px'
-        }}
-      >
+      <div className="py-20 relative overflow-hidden" style={{ minHeight: '700px' }}>
+        {/* Optimized background image */}
+        <div className="absolute inset-0">
+          <img
+            src={directorCollage}
+            alt=""
+            className="w-full h-full object-cover"
+            loading="lazy"
+            decoding="async"
+          />
+          <div className="absolute inset-0 bg-black bg-opacity-60"></div>
+        </div>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="lg:text-center">
             <h2 className="text-base text-[#6A8D8D] font-semibold tracking-wide uppercase text-white">
