@@ -53,9 +53,8 @@ export function ProtectedRoute({
     checkClientProfile();
   }, [user, requiresClientProfile, path]);
 
-  // Show loading spinner while we're checking authentication status
-  // Enhanced: Also wait if user object is still settling (prevents auth flashing)
-  if (isLoading || !user || (requiresClientProfile && user?.role === 'client' && isCheckingProfile)) {
+  // Strict Auth Gate: Don't mount children until auth is 100% ready
+  if (isLoading || (requiresClientProfile && user?.role === 'client' && isCheckingProfile)) {
     return (
       <Route path={path}>
         {() => (
