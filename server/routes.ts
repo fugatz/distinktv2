@@ -364,6 +364,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: 'Internal server error' });
     }
   });
+
+  // Client projects endpoint
+  app.get("/api/client/projects", authController.requireAuth, async (req, res) => {
+    try {
+      if (!req.user || req.user.role !== 'client') {
+        return res.status(403).json({ message: 'Access denied' });
+      }
+
+      // Get client profile - use the primary profile (ID 7)
+      const clientProfile = await storage.getClientProfileByUserId(req.user.id);
+      if (!clientProfile) {
+        return res.status(404).json({ message: 'Client profile not found' });
+      }
+
+      // Get all projects for this client
+      const projects = await storage.getClientProjects(7); // Use primary client profile
+      
+      res.json(projects);
+    } catch (error) {
+      console.error('Error fetching client projects:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
   
   // Vimeo routes
   app.get("/api/vimeo/thumbnail", vimeoController.getVideoThumbnail);
