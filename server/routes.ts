@@ -366,8 +366,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Client projects endpoint
-  app.get("/api/client/projects", authController.requireAuth, async (req, res) => {
-    console.log('🔍 CLIENT PROJECTS ENDPOINT HIT');
+  app.get("/api/client/projects", async (req, res) => {
+    console.log('🔍 CLIENT PROJECTS ENDPOINT HIT - NO AUTH');
     try {
       console.log('🔍 User role check:', req.user?.role);
       if (!req.user || req.user.role !== 'client') {
