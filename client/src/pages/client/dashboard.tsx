@@ -44,6 +44,9 @@ export default function ClientDashboard() {
   const [activeTab, setActiveTab] = useState("overview");
   const [hoveredBlocks, setHoveredBlocks] = useState<{[key: string]: boolean}>({});
 
+  // Debug authentication state
+  console.log(`[${new Date().toISOString()}] 🔍 Dashboard render - User:`, user ? `${user.email} (${user.role})` : 'null');
+
   // Fetch client projects
   const { data: projects = [], isLoading: projectsLoading } = useQuery<Project[]>({
     queryKey: ['/api/client/projects'],
@@ -54,6 +57,14 @@ export default function ClientDashboard() {
   const { data: stats, isLoading: statsLoading } = useQuery<DashboardStats>({
     queryKey: ['/api/client/dashboard-stats'],
     enabled: !!user && user.role === 'client'
+  });
+
+  // Debug loading states
+  console.log(`[${new Date().toISOString()}] 🔄 Loading states:`, {
+    projectsLoading,
+    statsLoading,
+    projectsCount: projects?.length || 0,
+    hasStats: !!stats
   });
 
   const formatBudget = (project: any) => {
