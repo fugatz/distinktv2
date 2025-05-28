@@ -67,6 +67,25 @@ export default function ClientDashboard() {
     hasStats: !!stats
   });
 
+  // Coordinated loading state - wait for all critical data before rendering
+  const isDashboardReady = !projectsLoading && !statsLoading;
+
+  // Show loading skeleton until all data is ready
+  if (!isDashboardReady) {
+    return (
+      <div className="min-h-screen bg-black">
+        <div className="grid grid-cols-2 lg:grid-cols-4 h-screen">
+          {Array.from({ length: 8 }).map((_, index) => (
+            <div
+              key={index}
+              className="bg-gradient-to-br from-gray-400 to-gray-600 animate-pulse"
+            />
+          ))}
+        </div>
+      </div>
+    );
+  }
+
   const formatBudget = (project: any) => {
     if (!project.budget_min || !project.budget_max) {
       return 'Budget TBD';
