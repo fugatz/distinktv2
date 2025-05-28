@@ -365,22 +365,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // TEST: Simple endpoint to verify route handling
-  app.get("/api/client/test", (req, res) => {
-    console.log('🔍 TEST ENDPOINT HIT');
-    res.json({ message: "Test endpoint working" });
-  });
-
-  // Client projects endpoint - simplified for debugging
-  app.get("/api/client/projects", async (req, res) => {
-    console.log('🔍 CLIENT PROJECTS ENDPOINT HIT - SIMPLIFIED');
+  // Client projects endpoint
+  app.get("/api/client/projects", authController.requireAuth, async (req, res) => {
     try {
-      // For now, just return the projects for client profile ID 7 directly
-      const projects = await storage.getClientProjects(7);
-      console.log('🔍 Direct query - Projects found:', projects.length);
+      if (!req.user || req.user.role !== 'client') {
+        return res.status(403).json({ message: 'Access denied' });
+      }
+
+      // Get client profile for this user
+      const clientProfile = await storage.getClientProfileByUserId(req.user.id);
+      if (!clientProfile) {
+        return res.status(404).json({ message: 'Client profile not found' });
+      }
+
+      // Get all projects for this client
+      const projects = await storage.getClientProjects(clientProfile.id);
       res.json(projects);
     } catch (error) {
-      console.error('🔍 Error in simplified endpoint:', error);
+      console.error('Error fetching client projects:', error);
       res.status(500).json({ message: 'Internal server error' });
     }
   });
