@@ -340,14 +340,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ message: 'Access denied' });
       }
 
-      // Get client profile - use the primary profile (ID 7)
+      // Get client profile for this user
       const clientProfile = await storage.getClientProfileByUserId(req.user.id);
       if (!clientProfile) {
         return res.status(404).json({ message: 'Client profile not found' });
       }
 
-      // Calculate dashboard statistics from real project data
-      const projects = await storage.getClientProjects(7); // Use primary client profile
+      // Calculate dashboard statistics from real project data using actual client profile ID
+      const projects = await storage.getClientProjects(clientProfile.id);
       
       const stats = {
         totalProjects: projects.length,
@@ -374,7 +374,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       console.log('Fetching projects for user:', req.user.id);
 
-      // Get client profile - use the primary profile (ID 7)
+      // Get client profile for this user
       const clientProfile = await storage.getClientProfileByUserId(req.user.id);
       console.log('Client profile found:', clientProfile);
 
@@ -382,8 +382,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: 'Client profile not found' });
       }
 
-      // Get all projects for this client
-      const projects = await storage.getClientProjects(7); // Use primary client profile
+      // Get all projects for this client using their actual profile ID
+      const projects = await storage.getClientProjects(clientProfile.id);
       console.log('Projects found:', projects.length);
       
       res.json(projects);
