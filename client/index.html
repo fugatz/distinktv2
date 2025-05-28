@@ -16,6 +16,19 @@
     <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="/favicon.ico" />
     
+    <!-- Performance Optimization: Preload Critical Resources -->
+    <link rel="preload" href="/src/main.tsx" as="script" crossorigin />
+    <link rel="preload" href="/src/App.tsx" as="script" crossorigin />
+    <link rel="preload" href="/src/pages/client/dashboard.tsx" as="script" crossorigin />
+    
+    <!-- DNS Prefetch for External Resources -->
+    <link rel="dns-prefetch" href="//fonts.googleapis.com" />
+    <link rel="dns-prefetch" href="//replit.com" />
+    
+    <!-- Preconnect to Critical Third-Party Origins -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin />
+    <link rel="preconnect" href="https://replit.com" crossorigin />
+    
     <!-- For dynamic metadata through react-helmet -->
   </head>
   <body>
