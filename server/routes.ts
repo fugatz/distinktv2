@@ -222,10 +222,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/sitemap.xml", sitemapController.generateSitemap);
   app.get("/robots.txt", sitemapController.generateRobotsTxt);
 
-  // Configure multer for PDF uploads
+  // Configure multer for PDF uploads per PRD specs
   const upload = multer({
     storage: multer.memoryStorage(),
-    limits: { fileSize: 10 * 1024 * 1024 }, // 10MB limit
+    limits: { fileSize: 50 * 1024 * 1024 }, // 50MB limit for PDFs per PRD
     fileFilter: (req, file, cb) => {
       if (file.mimetype === 'application/pdf' || 
           file.mimetype === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' ||
@@ -257,9 +257,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
             let extractedText = '';
             
             if (file.mimetype === 'application/pdf') {
-              const pdf = (await import('pdf-parse')).default;
-              const pdfData = await pdf(file.buffer);
-              extractedText = pdfData.text;
+              try {
+                const pdfParse = require('pdf-parse');
+                const pdfData = await pdfParse(file.buffer);
+                extractedText = pdfData.text;
+              } catch (pdfError) {
+                console.error('PDF parsing error:', pdfError);
+                throw new Error(`Failed to parse PDF: ${file.originalname}`);
+              }
             } else if (file.mimetype === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document') {
               const mammoth = await import('mammoth');
               const result = await mammoth.extractRawText({ buffer: file.buffer });
