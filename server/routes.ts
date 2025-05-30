@@ -376,10 +376,28 @@ Return as JSON with this structure:
 
       const scopeAnalysis = performBudgetScopeAnalysis(extractedData);
       
+      // Debug logging for scope analysis
+      console.log('Scope Analysis Debug:', {
+        budgetExtracted: extractedData.fields?.budget?.value,
+        deliverablesCount: Array.isArray(extractedData.fields?.deliverables?.value) ? extractedData.fields.deliverables.value.length : 0,
+        locationsData: extractedData.fields?.location?.value,
+        scopeSuggestions: scopeAnalysis.suggestions
+      });
+      
       // Combine results with enhanced intelligence
       extractedData.benchmarkData = benchmarkData;
+      
+      // Add scope analysis suggestions to the metadata or suggestions array
       if (scopeAnalysis.suggestions.length > 0) {
-        extractedData.suggestions = [...(extractedData.suggestions || []), ...scopeAnalysis.suggestions];
+        // Check if suggestions are in metadata or top level
+        if (extractedData.metadata?.suggestions) {
+          extractedData.metadata.suggestions = [...extractedData.metadata.suggestions, ...scopeAnalysis.suggestions];
+        } else if (extractedData.suggestions) {
+          extractedData.suggestions = [...extractedData.suggestions, ...scopeAnalysis.suggestions];
+        } else {
+          // Create suggestions array if it doesn't exist
+          extractedData.suggestions = scopeAnalysis.suggestions;
+        }
       }
 
       res.json(extractedData);
