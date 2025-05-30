@@ -21,6 +21,7 @@ import {
   TrendingUp,
   Eye,
   CheckCircle,
+  LogOut,
 } from "lucide-react";
 
 interface Project {
@@ -45,7 +46,7 @@ interface DashboardStats {
 }
 
 export default function ClientDashboard() {
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
   const [, setLocation] = useLocation();
   const [activeTab, setActiveTab] = useState("overview");
   const [hoveredBlocks, setHoveredBlocks] = useState<{
@@ -160,14 +161,14 @@ export default function ClientDashboard() {
       onClick: () => setLocation('/messages')
     },
     {
-      id: 'insights',
-      title: 'Project Insights',
-      subtitle: 'performance analytics',
-      number: '📊',
-      color: 'from-indigo-400 to-indigo-600',
-      icon: TrendingUp,
+      id: 'logout',
+      title: 'Logout',
+      subtitle: 'sign out of your account',
+      number: '→',
+      color: 'from-red-500 to-red-700',
+      icon: LogOut,
       shape: 'hexagon',
-      onClick: () => setLocation('/projects')
+      onClick: () => logout()
     }
   ];
 
