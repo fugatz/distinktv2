@@ -70,7 +70,62 @@ export function DocumentUpload({ projectId, onUploadComplete }: DocumentUploadPr
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
-      setSelectedFile(e.target.files[0]);
+      const file = e.target.files[0];
+      
+      // File type validation according to PRD requirements
+      const allowedTypes = [
+        'application/pdf',
+        'application/msword',
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        'application/vnd.ms-powerpoint',
+        'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+        'text/plain',
+        'image/jpeg',
+        'image/png',
+        'image/gif',
+        'image/webp',
+        'application/zip',
+        'application/x-zip-compressed'
+      ];
+      
+      if (!allowedTypes.includes(file.type)) {
+        toast({
+          title: 'Invalid file type',
+          description: 'Please upload PDF, Word, PowerPoint, text files, images, or ZIP archives only.',
+          variant: 'destructive',
+        });
+        return;
+      }
+      
+      // Size validation according to PRD requirements
+      const maxSizes = {
+        'application/pdf': 50 * 1024 * 1024, // 50MB for PDFs
+        'application/msword': 25 * 1024 * 1024, // 25MB for Word docs
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document': 25 * 1024 * 1024,
+        'application/vnd.ms-powerpoint': 25 * 1024 * 1024,
+        'application/vnd.openxmlformats-officedocument.presentationml.presentation': 25 * 1024 * 1024,
+        'text/plain': 5 * 1024 * 1024, // 5MB for text files
+        'image/jpeg': 10 * 1024 * 1024, // 10MB for images
+        'image/png': 10 * 1024 * 1024,
+        'image/gif': 10 * 1024 * 1024,
+        'image/webp': 10 * 1024 * 1024,
+        'application/zip': 100 * 1024 * 1024, // 100MB for ZIP files
+        'application/x-zip-compressed': 100 * 1024 * 1024
+      };
+      
+      const maxSize = maxSizes[file.type as keyof typeof maxSizes] || 10 * 1024 * 1024;
+      
+      if (file.size > maxSize) {
+        const maxSizeMB = Math.round(maxSize / (1024 * 1024));
+        toast({
+          title: 'File too large',
+          description: `File size exceeds ${maxSizeMB}MB limit for this file type.`,
+          variant: 'destructive',
+        });
+        return;
+      }
+      
+      setSelectedFile(file);
     }
   };
 

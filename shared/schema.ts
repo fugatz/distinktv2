@@ -640,7 +640,35 @@ export const projects = pgTable("projects", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
   status: text("status").$type<ProjectStatus>().notNull().default("draft"),
   adminFeedback: text("admin_feedback"),
+  
+  // AI Extracted fields (PRD requirement)
+  extractedBudgetMin: integer("extracted_budget_min"),
+  extractedBudgetMax: integer("extracted_budget_max"),
+  extractedDeadline: date("extracted_deadline"),
+  extractedProjectType: text("extracted_project_type"),
 });
+
+// AI Extraction Analytics table (PRD requirement)
+export const aiExtractionAnalytics = pgTable("ai_extraction_analytics", {
+  id: serial("id").primaryKey(),
+  projectId: integer("project_id").notNull().references(() => projects.id),
+  extractionTimeMs: integer("extraction_time_ms").notNull(),
+  fieldsExtracted: integer("fields_extracted").notNull(),
+  confidenceScores: jsonb("confidence_scores").notNull(),
+  userModifications: jsonb("user_modifications"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertAiExtractionAnalyticsSchema = createInsertSchema(aiExtractionAnalytics).pick({
+  projectId: true,
+  extractionTimeMs: true,
+  fieldsExtracted: true,
+  confidenceScores: true,
+  userModifications: true,
+});
+
+export type InsertAiExtractionAnalytics = z.infer<typeof insertAiExtractionAnalyticsSchema>;
+export type AiExtractionAnalytics = typeof aiExtractionAnalytics.$inferSelect;
 
 export const insertProjectSchema = createInsertSchema(projects)
   .pick({
@@ -898,27 +926,7 @@ export const insertDirectorUnavailableDateSchema = createInsertSchema(directorUn
 export type InsertDirectorUnavailableDate = z.infer<typeof insertDirectorUnavailableDateSchema>;
 export type DirectorUnavailableDate = typeof directorUnavailableDates.$inferSelect;
 
-// AI Extraction Analytics table
-export const aiExtractionAnalytics = pgTable("ai_extraction_analytics", {
-  id: serial("id").primaryKey(),
-  projectId: integer("project_id").references(() => projects.id),
-  extractionTimeMs: integer("extraction_time_ms"),
-  fieldsExtracted: integer("fields_extracted"),
-  confidenceScores: jsonb("confidence_scores").$type<Record<string, number>>(),
-  userModifications: jsonb("user_modifications").$type<{ field: string; original: string; updated: string }[]>(),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-});
 
-export const insertAiExtractionAnalyticsSchema = createInsertSchema(aiExtractionAnalytics).pick({
-  projectId: true,
-  extractionTimeMs: true,
-  fieldsExtracted: true,
-  confidenceScores: true,
-  userModifications: true,
-});
-
-export type InsertAiExtractionAnalytics = z.infer<typeof insertAiExtractionAnalyticsSchema>;
-export type AiExtractionAnalytics = typeof aiExtractionAnalytics.$inferSelect;
 
 // Treatment submission table
 export const treatments = pgTable("treatments", {
