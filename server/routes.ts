@@ -410,6 +410,61 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // AI brief extraction endpoint
+  app.post('/api/ai/extract-brief', authController.requireAuth, async (req, res) => {
+    try {
+      const { text } = req.body;
+      
+      if (!text) {
+        return res.status(400).json({ error: 'Text is required' });
+      }
+
+      const OpenAI = (await import('openai')).default;
+      const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+
+      const response = await openai.chat.completions.create({
+        model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
+        messages: [
+          {
+            role: "system",
+            content: `You are an AI assistant that extracts structured project information from creative briefs. 
+            Extract the following information and return it as JSON:
+            - title: Project title
+            - description: Brief description
+            - background: Project background
+            - businessChallenge: Business challenge or problem
+            - campaignObjectives: Campaign objectives (as array)
+            - targetAudience: Target audience description
+            - keyInsights: Key insights
+            - campaignProposition: Campaign proposition
+            - toneAndManner: Tone and manner
+            - deliverables: Deliverables (as array)
+            - timing: Timeline or timing information
+            - budgetMin: Minimum budget (number)
+            - budgetMax: Maximum budget (number)
+            - location: Shooting location
+            - additionalConsiderations: Any additional notes
+            
+            If a field cannot be determined, set it to null. For arrays, return empty arrays if no items found.
+            For budget, try to extract numerical values. Return only valid JSON.`
+          },
+          {
+            role: "user",
+            content: text
+          }
+        ],
+        response_format: { type: "json_object" },
+      });
+
+      const extractedData = JSON.parse(response.choices[0].message.content);
+      res.json(extractedData);
+
+    } catch (error) {
+      console.error('AI extraction error:', error);
+      res.status(500).json({ error: 'Failed to process brief with AI' });
+    }
+  });
+
   // Client projects endpoint
   app.get("/api/client/projects", authController.requireAuth, async (req, res) => {
     try {

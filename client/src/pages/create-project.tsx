@@ -22,7 +22,7 @@ import { TagSelector } from '@/components/tags/tag-selector';
 import { useTags, type Tag } from '@/hooks/use-tags';
 import { DocumentUpload, ProjectDocumentList } from '@/components/project/document-upload';
 import { ProjectTypeSelector } from '@/components/selectors/project-type-selector';
-import { DocumentProcessor } from '@/components/ai/document-processor';
+import { AIBriefHelper } from '@/components/project/ai-brief-helper';
 
 interface TagSelectorUIProps {
   projectTags: Tag[];
@@ -276,6 +276,29 @@ const CreateProjectPage: React.FC = () => {
   // AI document processing state
   const [showAIProcessor, setShowAIProcessor] = useState(false);
   const [extractedData, setExtractedData] = useState<any>(null);
+  
+  // Handle AI extracted data
+  const handleExtractedData = (data: any) => {
+    // Update form with extracted data
+    if (data.title) form.setValue('title', data.title);
+    if (data.description) form.setValue('description', data.description);
+    if (data.background) form.setValue('background', data.background);
+    if (data.businessChallenge) form.setValue('businessChallenge', data.businessChallenge);
+    if (data.campaignObjectives) form.setValue('campaignObjectives', data.campaignObjectives.join('\n'));
+    if (data.targetAudience) form.setValue('targetAudience', data.targetAudience);
+    if (data.keyInsights) form.setValue('keyInsights', data.keyInsights);
+    if (data.campaignProposition) form.setValue('campaignProposition', data.campaignProposition);
+    if (data.toneAndManner) form.setValue('toneAndManner', data.toneAndManner);
+    if (data.deliverables) form.setValue('deliverablesString', data.deliverables.join('\n'));
+    if (data.timing) form.setValue('timing', data.timing);
+    if (data.budgetMin) form.setValue('budgetMin', data.budgetMin);
+    if (data.budgetMax) form.setValue('budgetMax', data.budgetMax);
+    if (data.location) form.setValue('location', data.location);
+    if (data.additionalConsiderations) form.setValue('additionalConsiderations', data.additionalConsiderations);
+    
+    setExtractedData(data);
+    setShowAIProcessor(false);
+  };
   
   // Get all available tags
   const { tags: allTags = [], isLoadingTags, tagsError } = useTags();
@@ -698,6 +721,11 @@ const CreateProjectPage: React.FC = () => {
         <div className="lg:col-span-2">
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+              {/* AI Brief Helper */}
+              {currentStep === 1 && !isEditMode && (
+                <AIBriefHelper onExtractedData={handleExtractedData} />
+              )}
+              
               <Card>
                 <CardHeader>
                   <CardTitle>Basic Information</CardTitle>
