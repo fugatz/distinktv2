@@ -485,7 +485,7 @@ export const AIBriefHelper: React.FC<AIBriefHelperProps> = ({ onExtractedData })
                 </div>
               )}
 
-              {extractedData.images.length > 0 && (
+              {extractedData.images && extractedData.images.length > 0 && (
                 <div className="border-t pt-4">
                   <h4 className="text-sm font-medium mb-2 flex items-center gap-2">
                     <Image className="h-4 w-4" />
