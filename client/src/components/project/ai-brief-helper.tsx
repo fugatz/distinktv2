@@ -208,8 +208,8 @@ export const AIBriefHelper: React.FC<AIBriefHelperProps> = ({ onExtractedData })
     }
 
     const formData = new FormData();
-    uploadedFiles.forEach((file, index) => {
-      formData.append(`file${index}`, file);
+    uploadedFiles.forEach((file) => {
+      formData.append('file', file);
     });
     
     processDocument.mutate({ type: 'file', content: formData });

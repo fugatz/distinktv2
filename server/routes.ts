@@ -222,15 +222,62 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/sitemap.xml", sitemapController.generateSitemap);
   app.get("/robots.txt", sitemapController.generateRobotsTxt);
 
+  // Configure multer for PDF uploads
+  const upload = multer({
+    storage: multer.memoryStorage(),
+    limits: { fileSize: 10 * 1024 * 1024 }, // 10MB limit
+    fileFilter: (req, file, cb) => {
+      if (file.mimetype === 'application/pdf' || 
+          file.mimetype === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' ||
+          file.mimetype === 'text/plain') {
+        cb(null, true);
+      } else {
+        cb(new Error('Only PDF, DOCX, and TXT files are allowed'));
+      }
+    }
+  });
+
   // AI brief extraction endpoint - MUST BE BEFORE GLOBAL AUTH MIDDLEWARE
-  app.post('/api/ai/extract-brief', async (req, res) => {
+  app.post('/api/ai/extract-brief', upload.array('file', 5), async (req, res) => {
     const requestStartTime = Date.now();
     try {
       const { text, url, uploadMethod } = req.body;
+      const files = req.files as Express.Multer.File[];
       
-      console.log('Request body:', { text: text ? 'provided' : 'missing', url, uploadMethod });
+      console.log('Request body:', { text: text ? 'provided' : 'missing', url, uploadMethod, filesCount: files?.length || 0 });
       
       let contentToProcess = text;
+      
+      // Handle file uploads
+      if (files && files.length > 0) {
+        try {
+          for (const file of files) {
+            console.log(`Processing file: ${file.originalname} (${file.mimetype})`);
+            
+            let extractedText = '';
+            
+            if (file.mimetype === 'application/pdf') {
+              const pdf = (await import('pdf-parse')).default;
+              const pdfData = await pdf(file.buffer);
+              extractedText = pdfData.text;
+            } else if (file.mimetype === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document') {
+              const mammoth = await import('mammoth');
+              const result = await mammoth.extractRawText({ buffer: file.buffer });
+              extractedText = result.value;
+            } else if (file.mimetype === 'text/plain') {
+              extractedText = file.buffer.toString('utf-8');
+            }
+            
+            if (extractedText && extractedText.trim()) {
+              contentToProcess = contentToProcess ? `${contentToProcess}\n\n${extractedText}` : extractedText;
+              console.log(`Extracted text from ${file.originalname}, length: ${extractedText.length}`);
+            }
+          }
+        } catch (fileError) {
+          console.error('Error processing uploaded files:', fileError);
+          return res.status(400).json({ error: 'Failed to process uploaded files' });
+        }
+      }
       
       // Handle Google Slides URLs
       if (url && uploadMethod === 'url') {
