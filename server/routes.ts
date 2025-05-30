@@ -222,6 +222,87 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/sitemap.xml", sitemapController.generateSitemap);
   app.get("/robots.txt", sitemapController.generateRobotsTxt);
 
+  // AI brief extraction endpoint - MUST BE BEFORE GLOBAL AUTH MIDDLEWARE
+  app.post('/api/ai/extract-brief', async (req, res) => {
+    try {
+      const { text } = req.body;
+      
+      if (!text || !text.trim()) {
+        return res.status(400).json({ error: 'Text content is required' });
+      }
+
+      const OpenAI = (await import('openai')).default;
+      const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+
+      // Enhanced system prompt with confidence scoring and metadata
+      const systemPrompt = `You are an AI assistant that extracts structured project information from creative briefs with confidence scoring and metadata analysis.
+
+Extract the following information and return it as structured JSON with confidence scores:
+
+For each field, provide:
+- value: The extracted content
+- confidence: A description of confidence level ("high", "medium", "low")  
+- confidenceScore: A numerical score between 0 and 1
+
+Required fields:
+- title: Project title
+- description: Brief project description
+- background: Project background/context
+- businessChallenge: Main business challenge
+- campaignObjectives: Array of campaign objectives
+- deliverables: Array of deliverables/outputs
+- budget: Object with min/max numbers and confidence
+- timeline: Timeline information
+- location: Shooting/production location(s)
+- targetAudience: Target audience description
+- projectType: Type of project (commercial, documentary, etc.)
+
+Return as JSON with this structure:
+{
+  "fields": {
+    "title": { "value": "...", "confidence": "high", "confidenceScore": 0.9 },
+    "background": { "value": "...", "confidence": "medium", "confidenceScore": 0.7 }
+    // ... other fields
+  },
+  "metadata": {
+    "extractionQuality": 85,
+    "ambiguities": ["list of unclear elements"],
+    "suggestions": ["list of improvement suggestions"], 
+    "missingFields": ["list of missing key information"]
+  }
+}`;
+
+      const response = await openai.chat.completions.create({
+        model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
+        messages: [
+          {
+            role: "system",
+            content: systemPrompt
+          },
+          {
+            role: "user",
+            content: `Extract project information from this brief:\n\n${text}`
+          }
+        ],
+        response_format: { type: "json_object" },
+        temperature: 0.3,
+        max_tokens: 4000
+      });
+
+      const extractedData = JSON.parse(response.choices[0].message.content || '{}');
+
+      // Add benchmarking data based on historical projects
+      const benchmarkData = await generateBenchmarkData(extractedData);
+      extractedData.benchmarking = benchmarkData;
+
+      res.json(extractedData);
+
+    } catch (error) {
+      console.error('AI extraction error:', error);
+      res.status(500).json({ error: 'Failed to process brief with AI' });
+    }
+  });
+
   // Authentication routes
   app.post("/api/auth/register", authController.register);
   app.post("/api/auth/login", authController.login);
