@@ -98,67 +98,98 @@ export class DocumentProcessor {
       throw new Error('OpenAI API key not configured');
     }
 
-    const systemPrompt = `You are an expert at extracting project brief information from documents. 
-    Extract key project details and provide confidence scores for each field.
-    
-    Return a JSON object with this exact structure:
-    {
-      "fields": {
-        "background": { "value": "string", "confidence": "high|medium|low", "confidenceScore": 0.0-1.0 },
-        "businessChallenge": { "value": "string", "confidence": "high|medium|low", "confidenceScore": 0.0-1.0 },
-        "campaignObjectives": { "value": ["string"], "confidence": "high|medium|low", "confidenceScore": 0.0-1.0 },
-        "deliverables": { "value": ["string"], "confidence": "high|medium|low", "confidenceScore": 0.0-1.0 },
-        "budget": { "value": {"min": number, "max": number}, "confidence": "high|medium|low", "confidenceScore": 0.0-1.0 },
-        "timeline": { "value": {"start": "YYYY-MM-DD", "end": "YYYY-MM-DD"}, "confidence": "high|medium|low", "confidenceScore": 0.0-1.0 },
-        "location": { "value": ["string"], "confidence": "high|medium|low", "confidenceScore": 0.0-1.0 },
-        "targetAudience": { "value": "string", "confidence": "high|medium|low", "confidenceScore": 0.0-1.0 },
-        "projectType": { "value": "string", "confidence": "high|medium|low", "confidenceScore": 0.0-1.0 },
-        "toneAndManner": { "value": "string", "confidence": "high|medium|low", "confidenceScore": 0.0-1.0 },
-        "keyInsights": { "value": "string", "confidence": "high|medium|low", "confidenceScore": 0.0-1.0 },
-        "campaignProposition": { "value": "string", "confidence": "high|medium|low", "confidenceScore": 0.0-1.0 }
-      },
-      "metadata": {
-        "extractionQuality": 0.0-1.0,
-        "ambiguities": ["string"],
-        "suggestions": ["string"],
-        "missingFields": ["string"],
-        "documentMode": "text-heavy|image-heavy|mixed"
-      }
-    }
-    
-    Only include fields where you find relevant information. Use high confidence (0.8-1.0) only when information is explicitly stated.`;
-
     try {
       const response = await openai.chat.completions.create({
         model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
         messages: [
-          { role: "system", content: systemPrompt },
-          { role: "user", content: `Extract project brief information from this document:\n\n${textContent}` }
+          {
+            role: "system",
+            content: `You are an expert at extracting structured data from creative briefs and project documents. 
+            
+            Analyze the provided text and extract all relevant project information with confidence scores.
+            
+            Return a JSON response with this exact structure:
+            {
+              "fields": {
+                "title": {"value": "extracted title", "confidence": "high|medium|low", "confidenceScore": 0.0-1.0},
+                "description": {"value": "extracted description", "confidence": "high|medium|low", "confidenceScore": 0.0-1.0},
+                "background": {"value": "extracted background", "confidence": "high|medium|low", "confidenceScore": 0.0-1.0},
+                "businessChallenge": {"value": "extracted challenge", "confidence": "high|medium|low", "confidenceScore": 0.0-1.0},
+                "campaignObjectives": {"value": ["objective1", "objective2"], "confidence": "high|medium|low", "confidenceScore": 0.0-1.0},
+                "targetAudience": {"value": "extracted audience", "confidence": "high|medium|low", "confidenceScore": 0.0-1.0},
+                "deliverables": {"value": ["deliverable1", "deliverable2"], "confidence": "high|medium|low", "confidenceScore": 0.0-1.0},
+                "budget": {"min": 0, "max": 0, "confidence": "high|medium|low", "confidenceScore": 0.0-1.0},
+                "timeline": {"value": "extracted timeline", "confidence": "high|medium|low", "confidenceScore": 0.0-1.0},
+                "location": {"value": "extracted location", "confidence": "high|medium|low", "confidenceScore": 0.0-1.0},
+                "projectType": {"value": "extracted type", "confidence": "high|medium|low", "confidenceScore": 0.0-1.0}
+              },
+              "metadata": {
+                "extractionQuality": 0.0-1.0,
+                "ambiguities": ["unclear item 1", "unclear item 2"],
+                "suggestions": ["suggestion 1", "suggestion 2"],
+                "missingFields": ["field1", "field2"],
+                "valueOptimizations": ["optimization 1", "optimization 2"]
+              },
+              "benchmarking": {
+                "similarProjectsCount": 0,
+                "averageBudget": {"min": 0, "max": 0},
+                "averageTimeline": "timeline",
+                "industryStandards": "comparison text",
+                "recommendedAdjustments": ["adjustment 1", "adjustment 2"]
+              }
+            }
+            
+            Provide realistic confidence scores based on text clarity and specificity.
+            Include value optimization suggestions for budget, timeline, and scope improvements.
+            Compare against typical industry standards for benchmarking.`
+          },
+          {
+            role: "user",
+            content: `Analyze this document and extract structured project data:\n\n${textContent}`
+          }
         ],
         response_format: { type: "json_object" },
-        temperature: 0.3,
-        max_tokens: 4000
+        temperature: 0.1
       });
 
-      const extractedData = JSON.parse(response.choices[0].message.content);
-      return extractedData as ExtractedBrief;
+      const extractedData = JSON.parse(response.choices[0].message.content || '{}');
+      
+      // Validate and set defaults if needed
+      return {
+        fields: extractedData.fields || {},
+        metadata: {
+          extractionQuality: extractedData.metadata?.extractionQuality || 0.5,
+          ambiguities: extractedData.metadata?.ambiguities || [],
+          suggestions: extractedData.metadata?.suggestions || [],
+          missingFields: extractedData.metadata?.missingFields || [],
+          valueOptimizations: extractedData.metadata?.valueOptimizations || []
+        },
+        benchmarking: extractedData.benchmarking || {
+          similarProjectsCount: 0,
+          averageBudget: { min: 0, max: 0 },
+          averageTimeline: "No data available",
+          industryStandards: "No benchmarking data available",
+          recommendedAdjustments: []
+        }
+      };
     } catch (error) {
       console.error('AI extraction error:', error);
-      throw new Error(`Failed to extract structured data: ${error.message}`);
+      throw new Error(`Failed to extract structured data: ${(error as Error).message}`);
     }
   }
 
-  static validateFile(filePath: string, fileSize: number, fileType: string): { valid: boolean; error?: string } {
-    // Check file size
-    if (fileSize > this.MAX_FILE_SIZE) {
-      return { valid: false, error: `File size exceeds ${this.MAX_FILE_SIZE / (1024 * 1024)}MB limit` };
+  // Process text-only content (for direct text input or URLs)
+  static async processTextContent(textContent: string): Promise<ExtractedBrief> {
+    const startTime = Date.now();
+    
+    try {
+      const extractedData = await this.extractStructuredData(textContent);
+      const processingTimeMs = Date.now() - startTime;
+      
+      return extractedData;
+    } catch (error) {
+      console.error('Text processing error:', error);
+      throw new Error(`Failed to process text content: ${(error as Error).message}`);
     }
-
-    // Check file type
-    if (!this.SUPPORTED_TYPES.includes(fileType)) {
-      return { valid: false, error: `Unsupported file type: ${fileType}` };
-    }
-
-    return { valid: true };
   }
 }
