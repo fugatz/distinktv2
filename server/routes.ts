@@ -324,6 +324,56 @@ Return as JSON with this structure:
       const benchmarkData = await generateBenchmarkData(extractedData);
       
       // Enhanced scope analysis for budget-scope mismatch detection
+      const performBudgetScopeAnalysis = (extractedData: any) => {
+        const suggestions = [];
+        const fields = extractedData.fields || {};
+        
+        // Extract key metrics
+        const budget = fields.budget?.value || fields.budget;
+        const deliverables = fields.deliverables?.value || [];
+        const locations = fields.location?.value || '';
+        
+        let budgetMin = 0;
+        let budgetMax = 0;
+        
+        // Parse budget data
+        if (budget && typeof budget === 'object') {
+          budgetMin = budget.min || 0;
+          budgetMax = budget.max || budgetMin;
+        } else if (budget && typeof budget === 'number') {
+          budgetMin = budgetMax = budget;
+        }
+        
+        // Count complexity factors
+        const deliverableCount = Array.isArray(deliverables) ? deliverables.length : 0;
+        
+        // Handle both array and string formats for locations
+        let locationCount = 1;
+        if (Array.isArray(locations)) {
+          locationCount = locations.length;
+        } else if (typeof locations === 'string' && locations.trim()) {
+          locationCount = locations.split(',').filter((l: string) => l.trim()).length;
+        }
+        const isMultiLocation = locationCount > 1;
+        
+        // Scope analysis rules
+        if (budgetMax > 0 && budgetMax < 10000) {
+          if (deliverableCount >= 4 || isMultiLocation) {
+            suggestions.push(`Budget of $${budgetMax.toLocaleString()} appears insufficient for ${deliverableCount} deliverables${isMultiLocation ? ' across multiple locations' : ''}. Consider budget range of $15,000-$25,000 for this scope.`);
+          }
+        }
+        
+        if (budgetMax > 0 && budgetMax < 20000 && isMultiLocation && deliverableCount >= 3) {
+          suggestions.push(`Multi-location productions typically require $20,000+ budgets. Current budget may limit production quality or deliverable count.`);
+        }
+        
+        if (deliverableCount >= 5 && budgetMax < 30000) {
+          suggestions.push(`Large deliverable scope (${deliverableCount} items) typically requires higher production budgets. Consider prioritizing key deliverables or increasing budget allocation.`);
+        }
+        
+        return { suggestions };
+      };
+
       const scopeAnalysis = performBudgetScopeAnalysis(extractedData);
       
       // Combine results with enhanced intelligence
@@ -530,7 +580,7 @@ Return as JSON with this structure:
   });
 
   // Budget-scope alignment analysis for intelligence features
-  function performScopeAnalysis(extractedData: any) {
+  function performBudgetScopeAnalysis(extractedData: any) {
     const suggestions = [];
     const fields = extractedData.fields || {};
     
