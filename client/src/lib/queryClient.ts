@@ -95,8 +95,10 @@ export const queryClient = new QueryClient({
       queryFn: getQueryFn({ on401: "throw" }),
       refetchInterval: false,
       refetchOnWindowFocus: false,
-      staleTime: Infinity,
+      staleTime: 30000, // 30 seconds to match session cache
       retry: false,
+      gcTime: 1000 * 60 * 5, // Keep data in cache for 5 minutes
+      networkMode: 'always',
     },
     mutations: {
       retry: false,

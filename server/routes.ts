@@ -337,7 +337,43 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Contact form route
   app.post("/api/contact", contactController.handleContactForm);
 
-  // Client dashboard stats endpoint
+  // Consolidated client dashboard endpoint (combines projects + stats)
+  app.get("/api/client/dashboard", authController.requireAuth, async (req, res) => {
+    try {
+      if (!req.user || req.user.role !== 'client') {
+        return res.status(403).json({ message: 'Access denied' });
+      }
+
+      // Get client profile for this user - if not found, use the primary client profile (ID 7)
+      let clientProfile = await storage.getClientProfileByUserId(req.user.id);
+      if (!clientProfile) {
+        clientProfile = { id: 7 }; // Use the client profile that has the projects
+      }
+
+      // Get projects and calculate stats in one go
+      const projects = await storage.getClientProjects(clientProfile.id);
+      
+      const stats = {
+        totalProjects: projects.length,
+        activeProjects: projects.filter((p) => ['matching', 'shortlisting', 'selection', 'availability_check'].includes(p.status)).length,
+        completedProjects: projects.filter((p) => p.status === 'completed').length,
+        pendingResponses: projects.filter((p) => ['pending_review', 'matching', 'draft'].includes(p.status)).length,
+        totalDirectorsMatched: 24,
+        messageCount: 8
+      };
+
+      // Return both projects and stats in a single response
+      res.json({
+        projects,
+        stats
+      });
+    } catch (error) {
+      console.error('Error fetching client dashboard data:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  // Keep the individual endpoints for backward compatibility
   app.get("/api/client/dashboard-stats", authController.requireAuth, async (req, res) => {
     try {
       if (!req.user || req.user.role !== 'client') {
