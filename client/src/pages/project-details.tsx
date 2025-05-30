@@ -28,6 +28,7 @@ import {
   Pencil, 
   User
 } from 'lucide-react';
+import ClientLayout from '@/components/client/layout';
 import { formatCurrency, formatDate, cn } from '@/lib/utils';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { getInitials } from '@/lib/utils';
@@ -115,15 +116,17 @@ const ProjectDetailsPage: React.FC = () => {
 
   if (isLoading) {
     return (
-      <div className="container py-10 flex justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-      </div>
+      <ClientLayout title="Loading Project...">
+        <div className="flex justify-center py-10">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        </div>
+      </ClientLayout>
     );
   }
 
   if (error || !project) {
     return (
-      <div className="container py-10">
+      <ClientLayout title="Project Not Found">
         <Card>
           <CardHeader>
             <CardTitle>Error</CardTitle>
@@ -135,14 +138,15 @@ const ProjectDetailsPage: React.FC = () => {
             </Button>
           </CardContent>
         </Card>
-      </div>
+      </ClientLayout>
     );
   }
 
   return (
-    <div className="container py-10">
-      <div className="flex flex-col md:flex-row items-start md:items-center justify-between mb-8">
-        <div>
+    <ClientLayout title={project.title}>
+      <div className="space-y-8">
+        <div className="flex flex-col md:flex-row items-start md:items-center justify-between">
+          <div>
           <div className="flex items-center gap-2">
             <h1 className="text-3xl font-bold tracking-tight">{project.title}</h1>
             <Badge 
@@ -470,7 +474,7 @@ const ProjectDetailsPage: React.FC = () => {
           </Card>
         </div>
       </div>
-    </div>
+    </ClientLayout>
   );
 };
 
