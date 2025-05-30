@@ -51,12 +51,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Set up Google and Apple Auth - temporarily disabled for testing
   // setupSocialProviders(app);
   
-  // Register auth routes - temporarily disabled for testing
-  // const { registerAuthRoutes } = await import("./routes/auth");
-  // registerAuthRoutes(app);
+  // Register auth routes - enabled for local authentication
+  const { registerAuthRoutes } = await import("./routes/auth");
+  registerAuthRoutes(app);
   
-  // Register unified auth routes - temporarily disabled for testing
-  // registerUnifiedAuthRoutes(app);
+  // Register unified auth routes - enabled for login functionality
+  registerUnifiedAuthRoutes(app);
   
   // Authentication is already set up via setupAuth()
   
