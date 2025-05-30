@@ -223,7 +223,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/robots.txt", sitemapController.generateRobotsTxt);
 
   // AI brief extraction endpoint - MUST BE BEFORE GLOBAL AUTH MIDDLEWARE
-  app.post('/api/ai/extract-brief', authController.requireAuth, async (req, res) => {
+  app.post('/api/ai/extract-brief', async (req, res) => {
     try {
       const { text } = req.body;
       

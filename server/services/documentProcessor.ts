@@ -117,6 +117,7 @@ export class DocumentProcessor {
             
             Return a JSON response with this exact structure:
             {
+              "documentMode": "text-heavy|image-heavy|mixed",
               "fields": {
                 "title": {"value": "extracted title", "confidence": "high|medium|low", "confidenceScore": 0.0-1.0},
                 "description": {"value": "extracted description", "confidence": "high|medium|low", "confidenceScore": 0.0-1.0},
@@ -132,7 +133,6 @@ export class DocumentProcessor {
               },
               "metadata": {
                 "extractionQuality": 0.0-1.0,
-                "documentMode": "text-heavy|image-heavy|mixed",
                 "ambiguities": ["unclear item 1", "unclear item 2"],
                 "suggestions": ["suggestion 1", "suggestion 2"],
                 "missingFields": ["field1", "field2"],
@@ -164,18 +164,26 @@ export class DocumentProcessor {
 
       const extractedData = JSON.parse(response.choices[0].message.content || '{}');
       
-      // Fallback document mode detection if AI doesn't provide it
-      let documentMode = extractedData.metadata?.documentMode;
+      // Add debug logging for raw response
+      console.log("RAW GPT RESPONSE:", JSON.stringify(extractedData, null, 2));
+      
+      // Read documentMode from root level (new format) or fallback to metadata
+      let documentMode = extractedData.documentMode || extractedData.metadata?.documentMode;
+      
+      // Enhanced fallback document mode detection if AI doesn't provide it
       if (!documentMode) {
         const visualIndicators = [
           'google slides', 'presentation', 'slide ', '[', ']', 'chart', 'infographic', 
-          'mood board', 'brand board', 'pie chart', 'visual', 'image', 'graphic'
+          'mood board', 'brand board', 'pie chart', 'visual', 'image', 'graphic',
+          'deck', 'slides:', 'screenshot', 'wireframe', 'mockup'
         ];
         const visualCount = visualIndicators.reduce((count, indicator) => 
           count + (textContent.toLowerCase().split(indicator).length - 1), 0);
         
         documentMode = visualCount > 5 ? 'image-heavy' : 
                      visualCount > 2 ? 'mixed' : 'text-heavy';
+        
+        console.log(`Fallback document mode detection: ${visualCount} visual indicators -> ${documentMode}`);
       }
       
       // Validate and set defaults if needed
