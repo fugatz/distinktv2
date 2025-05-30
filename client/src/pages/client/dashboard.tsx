@@ -92,152 +92,183 @@ export default function ClientDashboard() {
     );
   }
 
+  const dashboardBlocks = [
+    {
+      id: 'view-all-projects',
+      title: 'View All Projects',
+      subtitle: 'Browse your complete project portfolio',
+      number: stats?.totalProjects || 0,
+      color: 'from-red-400 to-red-600',
+      icon: Eye,
+      shape: 'diamond',
+      onClick: () => setLocation('/projects')
+    },
+    {
+      id: 'active-projects',
+      title: 'Active Projects',
+      subtitle: 'projects in progress',
+      number: stats?.activeProjects || 0,
+      color: 'from-blue-400 to-blue-600',
+      icon: Clock,
+      shape: 'square',
+      onClick: () => setLocation('/projects')
+    },
+    {
+      id: 'create-new',
+      title: 'Create New Project',
+      subtitle: 'Start your next creative venture',
+      number: '+',
+      color: 'from-green-400 to-green-600',
+      icon: PlusCircle,
+      shape: 'hexagon',
+      onClick: () => setLocation('/create-project')
+    },
+    {
+      id: 'completed-projects',
+      title: 'Completed Projects',
+      subtitle: 'successful collaborations',
+      number: stats?.completedProjects || 0,
+      color: 'from-purple-400 to-purple-600',
+      icon: CheckCircle,
+      shape: 'triangle',
+      onClick: () => setLocation('/projects')
+    },
+    {
+      id: 'messages',
+      title: 'Messages',
+      subtitle: 'director communications',
+      number: stats?.messageCount || 0,
+      color: 'from-pink-400 to-pink-600',
+      icon: MessageCircle,
+      shape: 'triangle',
+      onClick: () => setLocation('/messages')
+    },
+    {
+      id: 'total-directors',
+      title: 'Directors Matched',
+      subtitle: 'creative connections made',
+      number: stats?.totalDirectorsMatched || 0,
+      color: 'from-orange-400 to-orange-600',
+      icon: Users,
+      shape: 'circle',
+      onClick: () => setLocation('/projects')
+    },
+    {
+      id: 'pending-responses',
+      title: 'Pending Responses',
+      subtitle: 'awaiting director replies',
+      number: stats?.pendingResponses || 0,
+      color: 'from-yellow-400 to-yellow-600',
+      icon: Clock,
+      shape: 'square',
+      onClick: () => setLocation('/messages')
+    },
+    {
+      id: 'insights',
+      title: 'Project Insights',
+      subtitle: 'performance analytics',
+      number: '📊',
+      color: 'from-indigo-400 to-indigo-600',
+      icon: TrendingUp,
+      shape: 'hexagon',
+      onClick: () => setLocation('/projects')
+    }
+  ];
+
+  const getShapeElement = (shape: string, isHovered: boolean) => {
+    const baseClasses = "stroke-white/30 fill-none stroke-2 transition-all duration-500";
+    const hoverClasses = isHovered ? "stroke-white/60 scale-110" : "";
+    
+    switch (shape) {
+      case 'diamond':
+        return (
+          <svg className={`w-32 h-32 ${baseClasses} ${hoverClasses}`} viewBox="0 0 100 100">
+            <polygon points="50,10 90,50 50,90 10,50" />
+          </svg>
+        );
+      case 'circle':
+        return (
+          <svg className={`w-32 h-32 ${baseClasses} ${hoverClasses}`} viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="35" />
+          </svg>
+        );
+      case 'square':
+        return (
+          <svg className={`w-32 h-32 ${baseClasses} ${hoverClasses}`} viewBox="0 0 100 100">
+            <rect x="15" y="15" width="70" height="70" />
+          </svg>
+        );
+      case 'triangle':
+        return (
+          <svg className={`w-32 h-32 ${baseClasses} ${hoverClasses}`} viewBox="0 0 100 100">
+            <polygon points="50,15 85,75 15,75" />
+          </svg>
+        );
+      case 'hexagon':
+        return (
+          <svg className={`w-32 h-32 ${baseClasses} ${hoverClasses}`} viewBox="0 0 100 100">
+            <polygon points="25,20 75,20 90,50 75,80 25,80 10,50" />
+          </svg>
+        );
+      default:
+        return (
+          <svg className={`w-32 h-32 ${baseClasses} ${hoverClasses}`} viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="35" />
+          </svg>
+        );
+    }
+  };
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 p-4 lg:p-8">
-      <div className="mb-8 flex justify-between items-center">
-        <div>
-          <motion.h1
-            className="text-4xl lg:text-5xl font-bold text-gray-900 mb-2"
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-          >
-            Your Dashboard
-          </motion.h1>
-          <motion.p
-            className="text-lg text-gray-600"
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.1 }}
-          >
-            Overview of your projects and activity
-          </motion.p>
-        </div>
-      </div>
-
-      {/* Dashboard Stats Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-        <motion.div
-          className="bg-white rounded-xl shadow-sm p-6 border border-gray-100"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-        >
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-medium text-gray-600">Total Projects</p>
-              <p className="text-3xl font-bold text-gray-900">{stats?.totalProjects || 0}</p>
-            </div>
-            <div className="h-12 w-12 bg-blue-100 rounded-lg flex items-center justify-center">
-              <PlusCircle className="h-6 w-6 text-blue-600" />
-            </div>
-          </div>
-        </motion.div>
-
-        <motion.div
-          className="bg-white rounded-xl shadow-sm p-6 border border-gray-100"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.3 }}
-        >
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-medium text-gray-600">Active Projects</p>
-              <p className="text-3xl font-bold text-gray-900">{stats?.activeProjects || 0}</p>
-            </div>
-            <div className="h-12 w-12 bg-green-100 rounded-lg flex items-center justify-center">
-              <Clock className="h-6 w-6 text-green-600" />
-            </div>
-          </div>
-        </motion.div>
-
-        <motion.div
-          className="bg-white rounded-xl shadow-sm p-6 border border-gray-100"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.4 }}
-        >
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-medium text-gray-600">Completed</p>
-              <p className="text-3xl font-bold text-gray-900">{stats?.completedProjects || 0}</p>
-            </div>
-            <div className="h-12 w-12 bg-purple-100 rounded-lg flex items-center justify-center">
-              <CheckCircle className="h-6 w-6 text-purple-600" />
-            </div>
-          </div>
-        </motion.div>
-
-        <motion.div
-          className="bg-white rounded-xl shadow-sm p-6 border border-gray-100"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.5 }}
-        >
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-medium text-gray-600">Messages</p>
-              <p className="text-3xl font-bold text-gray-900">{stats?.messageCount || 0}</p>
-            </div>
-            <div className="h-12 w-12 bg-orange-100 rounded-lg flex items-center justify-center">
-              <MessageCircle className="h-6 w-6 text-orange-600" />
-            </div>
-          </div>
-        </motion.div>
-      </div>
-
-      {/* Quick Actions */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        <motion.div
-          className="bg-white rounded-xl shadow-sm p-6 border border-gray-100 cursor-pointer hover:shadow-lg transition-shadow"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.6 }}
-          onClick={() => setLocation('/projects')}
-        >
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-lg font-semibold text-gray-900">View All Projects</h3>
-            <Eye className="h-5 w-5 text-gray-400" />
-          </div>
-          <p className="text-gray-600 text-sm">Browse your complete project portfolio</p>
-          <Button className="w-full mt-4" variant="outline">
-            View Projects
-          </Button>
-        </motion.div>
-
-        <motion.div
-          className="bg-white rounded-xl shadow-sm p-6 border border-gray-100 cursor-pointer hover:shadow-lg transition-shadow"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.7 }}
-          onClick={() => setLocation('/create-project')}
-        >
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-lg font-semibold text-gray-900">Create New Project</h3>
-            <PlusCircle className="h-5 w-5 text-gray-400" />
-          </div>
-          <p className="text-gray-600 text-sm">Start your next creative venture</p>
-          <Button className="w-full mt-4">
-            Create Project
-          </Button>
-        </motion.div>
-
-        <motion.div
-          className="bg-white rounded-xl shadow-sm p-6 border border-gray-100 cursor-pointer hover:shadow-lg transition-shadow"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.8 }}
-          onClick={() => setLocation('/messages')}
-        >
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-lg font-semibold text-gray-900">Messages</h3>
-            <MessageCircle className="h-5 w-5 text-gray-400" />
-          </div>
-          <p className="text-gray-600 text-sm">Communicate with directors</p>
-          <Button className="w-full mt-4" variant="outline">
-            View Messages
-          </Button>
-        </motion.div>
+    <div className="min-h-screen bg-black">
+      <div className="grid grid-cols-2 lg:grid-cols-4 h-screen">
+        {dashboardBlocks.map((block, index) => {
+          const Icon = block.icon;
+          return (
+            <motion.div
+              key={block.id}
+              className={`relative bg-gradient-to-br ${block.color} cursor-pointer overflow-hidden group`}
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.6, delay: index * 0.1 }}
+              onMouseEnter={() => setHoveredBlocks(prev => ({ ...prev, [block.id]: true }))}
+              onMouseLeave={() => setHoveredBlocks(prev => ({ ...prev, [block.id]: false }))}
+              onClick={block.onClick}
+            >
+              {/* Background geometric shapes */}
+              <div className="absolute inset-0 flex items-center justify-center opacity-20">
+                {getShapeElement(block.shape, hoveredBlocks[block.id])}
+              </div>
+              
+              {/* Content */}
+              <div className="relative z-10 p-6 h-full flex flex-col justify-between text-white">
+                <div className="flex justify-between items-start">
+                  <div className="text-4xl lg:text-6xl font-bold">
+                    {block.number}
+                  </div>
+                  <Icon className="w-8 h-8 lg:w-10 lg:h-10 opacity-80" />
+                </div>
+                
+                <div className="space-y-1">
+                  <h3 className="text-lg lg:text-xl font-bold leading-tight">
+                    {block.title}
+                  </h3>
+                  <p className="text-sm lg:text-base opacity-90 leading-tight">
+                    {block.subtitle}
+                  </p>
+                </div>
+              </div>
+              
+              {/* Hover effect overlay */}
+              <motion.div
+                className="absolute inset-0 bg-white/10"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: hoveredBlocks[block.id] ? 1 : 0 }}
+                transition={{ duration: 0.3 }}
+              />
+            </motion.div>
+          );
+        })}
       </div>
     </div>
   );
