@@ -351,6 +351,7 @@ class MemStorage implements IStorage {
       email: "admin@distinkt.co",
       password: "$2b$10$6Bnl5XLn2TuHiSRXZpGtZ.H.L.QX1xvXYcSlCXIKCBIOkxtHvdl6y", // admin123
       role: "admin",
+      status: "active",
       createdAt: new Date("2024-01-15"),
       profileImageUrl: null,
       verified: true
@@ -361,6 +362,7 @@ class MemStorage implements IStorage {
       email: "john@example.com",
       password: "$2b$10$6Bnl5XLn2TuHiSRXZpGtZ.H.L.QX1xvXYcSlCXIKCBIOkxtHvdl6y", // admin123
       role: "director",
+      status: "active",
       createdAt: new Date("2024-01-20"),
       profileImageUrl: null,
       verified: true
@@ -371,6 +373,7 @@ class MemStorage implements IStorage {
       email: "jane@example.com",
       password: "$2b$10$6Bnl5XLn2TuHiSRXZpGtZ.H.L.QX1xvXYcSlCXIKCBIOkxtHvdl6y", // admin123
       role: "client",
+      status: "active",
       createdAt: new Date("2024-02-10"),
       profileImageUrl: null,
       verified: true
@@ -381,6 +384,7 @@ class MemStorage implements IStorage {
       email: "bob@example.com",
       password: "$2b$10$6Bnl5XLn2TuHiSRXZpGtZ.H.L.QX1xvXYcSlCXIKCBIOkxtHvdl6y", // admin123
       role: "director",
+      status: "active",
       createdAt: new Date("2024-03-05"),
       profileImageUrl: null,
       verified: false
@@ -391,6 +395,7 @@ class MemStorage implements IStorage {
       email: "alice@example.com",
       password: "$2b$10$6Bnl5XLn2TuHiSRXZpGtZ.H.L.QX1xvXYcSlCXIKCBIOkxtHvdl6y", // admin123
       role: "client",
+      status: "active",
       createdAt: new Date("2024-03-15"),
       profileImageUrl: null,
       verified: false
