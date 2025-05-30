@@ -1,0 +1,105 @@
+🔧 Backend Auth Cleanup Plan: Resolving Session Conflicts and Double Deserialization
+
+🧠 Context
+
+Currently, both email/password auth and Google OAuth are active in the backend. This causes:
+	•	Repeated session deserialization
+	•	Double /api/me requests
+	•	Multiple logs per request cycle
+	•	UI flash and session confusion on the frontend
+
+⸻
+
+✅ Objective
+
+Temporarily disable one authentication system (Google OAuth) to confirm it is the source of the problem, then consolidate session handling for long-term stability.
+
+⸻
+
+🚀 Phase 1: Temporary Disablement of Google OAuth
+
+1. 🔒 Disable Google Strategy Middleware
+
+In your Passport config:
+
+// Comment this block out
+// passport.use(new GoogleStrategy({ ... }))
+
+2. 🛑 Disable Google Auth Routes
+
+In your Express route definitions:
+
+// Comment out or disable these routes
+// app.get('/auth/google', passport.authenticate('google', { scope: [...] }))
+// app.get('/auth/google/callback', ...)
+
+Or return a 403:
+
+app.get('/auth/google', (_, res) => res.status(403).send('OAuth temporarily disabled'));
+
+3. ✅ Restart the Backend
+
+pm run dev   # or however you run your backend
+
+
+⸻
+
+🧪 Phase 2: Confirm Fix with These Tests
+
+✅ Test 1: Watch Log Output
+
+Make a request to a protected route.
+Expected:
+	•	Only one log per session deserialization
+	•	No repeating Deserializing user data: ...
+
+✅ Test 2: Frontend Loads Smoothly
+
+Reload the dashboard.
+Expected:
+	•	No flash or double load
+	•	No secondary call to /api/me
+	•	Single React render
+
+✅ Test 3: Login and Navigation
+
+Log in with email/password and navigate between pages.
+Expected:
+	•	Session persists
+	•	Routes remain protected and context-aware
+
+⸻
+
+🧩 Phase 3: (Optional) Consolidate Session Handling
+
+If the issue is resolved, update your session strategy:
+
+1. Use a single serializer for all strategies:
+
+passport.serializeUser((user, done) => done(null, user.id));
+passport.deserializeUser(async (id, done) => {
+  const user = await getUserById(id);
+  done(null, user);
+});
+
+2. Normalize login callbacks
+
+Whether logging in via Google or password, always call:
+
+req.login(user, (err) => { if (err) handleError(); });
+
+3. Ensure /api/me returns a consistent shape
+
+res.json({ user: { id, email, role, name, avatar } });
+
+
+⸻
+
+📦 Final Notes
+	•	Keep Google OAuth disabled until session behavior is stable.
+	•	Once stabilized, you can reintroduce OAuth if needed, using the shared strategy above.
+	•	Avoid registering multiple passport.use() strategies unless they are clearly isolated in their session management.
+
+⸻
+
+Do not proceed until these tests pass and are validated in both development and staging.
