@@ -149,7 +149,9 @@ export class DocumentProcessor {
             
             Provide realistic confidence scores based on text clarity and specificity.
             Include value optimization suggestions for budget, timeline, and scope improvements.
-            Compare against typical industry standards for benchmarking.`
+            Compare against typical industry standards for benchmarking.
+            
+            IMPORTANT: Always include the "documentMode" field in the metadata section. Analyze the content for visual indicators like [brackets], slide references, presentation links, charts, infographics, etc. to determine if it's "image-heavy", "text-heavy", or "mixed".`
           },
           {
             role: "user",
@@ -162,12 +164,26 @@ export class DocumentProcessor {
 
       const extractedData = JSON.parse(response.choices[0].message.content || '{}');
       
+      // Fallback document mode detection if AI doesn't provide it
+      let documentMode = extractedData.metadata?.documentMode;
+      if (!documentMode) {
+        const visualIndicators = [
+          'google slides', 'presentation', 'slide ', '[', ']', 'chart', 'infographic', 
+          'mood board', 'brand board', 'pie chart', 'visual', 'image', 'graphic'
+        ];
+        const visualCount = visualIndicators.reduce((count, indicator) => 
+          count + (textContent.toLowerCase().split(indicator).length - 1), 0);
+        
+        documentMode = visualCount > 5 ? 'image-heavy' : 
+                     visualCount > 2 ? 'mixed' : 'text-heavy';
+      }
+      
       // Validate and set defaults if needed
       return {
         fields: extractedData.fields || {},
         metadata: {
           extractionQuality: extractedData.metadata?.extractionQuality || 0.5,
-          documentMode: extractedData.metadata?.documentMode || 'text-heavy',
+          documentMode: documentMode,
           ambiguities: extractedData.metadata?.ambiguities || [],
           suggestions: extractedData.metadata?.suggestions || [],
           missingFields: extractedData.metadata?.missingFields || [],
