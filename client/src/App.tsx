@@ -41,6 +41,7 @@ import Pricing from "./pages/pricing";
 import FaqPage from "./pages/faq";
 import { TagsDemo } from "@/pages/tags-demo";
 import { AuthProvider } from "./components/auth-provider";
+import ProjectsPage from "@/pages/projects";
 import ProjectDetailsPage from "@/pages/project-details";
 import CreateProjectPage from "@/pages/create-project";
 import ProjectDirectorsPage from "@/pages/projects/[id]/directors";
