@@ -227,6 +227,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { text, url, uploadMethod } = req.body;
       
+      console.log('Request body:', { text: text ? 'provided' : 'missing', url, uploadMethod });
+      
       let contentToProcess = text;
       
       // Handle Google Slides URLs
@@ -247,12 +249,14 @@ Note: This is a visual presentation document. Extract any project details that w
 - Campaign objectives and deliverables
 
 Provide confidence scores based on the limited text available from a presentation URL.`;
+          console.log('Processing Google Slides URL, content length:', contentToProcess.length);
         } else {
           contentToProcess = `Document URL: ${url}`;
         }
       }
       
       if (!contentToProcess || !contentToProcess.trim()) {
+        console.log('No content to process:', { contentToProcess });
         return res.status(400).json({ error: 'Text content or URL is required' });
       }
 
@@ -581,128 +585,7 @@ Return as JSON with this structure:
     }
   }
 
-  // AI brief extraction endpoint
-  app.post('/api/ai/extract-brief', async (req, res) => {
-    try {
-      const { text } = req.body;
-      
-      if (!text || !text.trim()) {
-        return res.status(400).json({ error: 'Text content is required' });
-      }
 
-      const OpenAI = (await import('openai')).default;
-      const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
-
-      // Enhanced system prompt with confidence scoring and metadata
-      const systemPrompt = `You are an AI assistant that extracts structured project information from creative briefs with confidence scoring and metadata analysis.
-
-Extract the following information and return it as structured JSON with confidence scores:
-
-For each field, provide:
-- value: The extracted content
-- confidence: A description of confidence level ("high", "medium", "low")  
-- confidenceScore: A numerical score between 0 and 1
-
-Required fields:
-- title: Project title
-- description: Brief project description
-- background: Project background/context
-- businessChallenge: Main business challenge
-- campaignObjectives: Array of campaign objectives
-- deliverables: Array of deliverables/outputs
-- budget: Object with min/max numbers and confidence
-- timeline: Timeline information
-- location: Shooting/production location(s)
-- targetAudience: Target audience description
-- projectType: Type of project (commercial, documentary, etc.)
-
-Also provide metadata:
-- extractionQuality: Overall quality score (0-1)
-- ambiguities: Array of unclear or ambiguous elements
-- suggestions: Array of recommendations for improvement
-- missingFields: Array of important missing information
-
-Return the response in this exact JSON structure:
-{
-  "fields": {
-    "title": { "value": "...", "confidence": "high", "confidenceScore": 0.9 },
-    "description": { "value": "...", "confidence": "medium", "confidenceScore": 0.7 },
-    "background": { "value": "...", "confidence": "high", "confidenceScore": 0.8 },
-    "businessChallenge": { "value": "...", "confidence": "medium", "confidenceScore": 0.6 },
-    "campaignObjectives": { "value": ["..."], "confidence": "high", "confidenceScore": 0.9 },
-    "deliverables": { "value": ["..."], "confidence": "high", "confidenceScore": 0.8 },
-    "budget": { "min": 50000, "max": 100000, "confidence": "medium", "confidenceScore": 0.6 },
-    "timeline": { "value": "...", "confidence": "low", "confidenceScore": 0.4 },
-    "location": { "value": "...", "confidence": "high", "confidenceScore": 0.9 },
-    "targetAudience": { "value": "...", "confidence": "medium", "confidenceScore": 0.7 },
-    "projectType": { "value": "...", "confidence": "high", "confidenceScore": 0.8 }
-  },
-  "metadata": {
-    "extractionQuality": 0.75,
-    "ambiguities": ["Budget range unclear"],
-    "suggestions": ["Consider specifying timeline more precisely"],
-    "missingFields": ["Target audience demographics"]
-  },
-  "images": [],
-  "documentMode": "text-heavy"
-}`;
-
-      const response = await openai.chat.completions.create({
-        model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
-        messages: [
-          {
-            role: "system",
-            content: systemPrompt
-          },
-          {
-            role: "user",
-            content: `Extract project information from this brief:\n\n${text}`
-          }
-        ],
-        response_format: { type: "json_object" },
-        temperature: 0.3,
-        max_tokens: 4000
-      });
-
-      const extractedData = JSON.parse(response.choices[0].message.content || '{}');
-
-      // Add benchmarking data based on historical projects
-      const benchmarkData = await generateBenchmarkData(extractedData);
-      extractedData.benchmarking = benchmarkData;
-
-      // Store analytics data for improvement tracking
-      if (extractedData.fields) {
-        const fieldsExtracted = Object.keys(extractedData.fields).length;
-        const confidenceScores = Object.values(extractedData.fields).reduce((acc: any, field: any) => {
-          if (field.confidenceScore) {
-            acc[Math.random().toString(36).substr(2, 9)] = field.confidenceScore;
-          }
-          return acc;
-        }, {});
-
-        // Save extraction analytics (if project ID is provided)
-        if (req.body.projectId) {
-          try {
-            await storage.createAiExtractionAnalytics({
-              projectId: req.body.projectId,
-              extractionTimeMs: Date.now() - Date.now(), // This would be calculated properly
-              fieldsExtracted,
-              confidenceScores,
-              userModifications: []
-            });
-          } catch (error) {
-            console.warn('Failed to store extraction analytics:', error);
-          }
-        }
-      }
-
-      res.json(extractedData);
-
-    } catch (error) {
-      console.error('AI extraction error:', error);
-      res.status(500).json({ error: 'Failed to process brief with AI' });
-    }
-  });
 
   // Note: Authentication is applied individually to each route that requires it
   // Public endpoints like /api/ai/extract-brief remain accessible without auth
