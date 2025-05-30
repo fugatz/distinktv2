@@ -1,5 +1,5 @@
-import { db } from "./services/supabase";
 import { eq, and, like, or, inArray, sql, desc } from "drizzle-orm";
+import { db } from "./db";
 import {
   replitUsers, type ReplitUser, type UpsertUser,
   providerUsers, type ProviderUser, type UpsertProviderUser,
@@ -1258,8 +1258,6 @@ class MemStorage implements IStorage {
 }
 
 // Database Storage implementation using our Postgres database
-import { eq, and, sql, desc, inArray } from "drizzle-orm";
-import { db } from "./db";
 
 export class DBStorage implements IStorage {
   // Replit Auth methods

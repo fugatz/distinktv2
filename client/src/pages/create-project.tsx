@@ -273,6 +273,10 @@ const CreateProjectPage: React.FC = () => {
   const [currentStep, setCurrentStep] = useState(1);
   const totalSteps = 5;
   
+  // AI document processing state
+  const [showAIProcessor, setShowAIProcessor] = useState(false);
+  const [extractedData, setExtractedData] = useState<any>(null);
+  
   // Get all available tags
   const { tags: allTags = [], isLoadingTags, tagsError } = useTags();
   
