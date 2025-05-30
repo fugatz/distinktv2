@@ -149,7 +149,7 @@ export const AIBriefHelper: React.FC<AIBriefHelperProps> = ({ onExtractedData })
       
       toast({
         title: "Analysis Complete",
-        description: `Extracted ${Object.keys(data.fields || {}).length} fields with ${Math.round((data.metadata?.extractionQuality || 0) * 100)}% confidence`,
+        description: `Extracted ${Object.keys(data.fields || {}).length} fields with ${data.metadata?.extractionQuality || 0}% confidence`,
       });
       
       // Convert structured data for form population
@@ -171,7 +171,7 @@ export const AIBriefHelper: React.FC<AIBriefHelperProps> = ({ onExtractedData })
       
       toast({
         title: "Document Processed Successfully",
-        description: `Extracted ${Object.keys(data.fields).length} fields with ${Math.round(data.metadata.extractionQuality * 100)}% confidence.`,
+        description: `Extracted ${Object.keys(data.fields).length} fields with ${data.metadata.extractionQuality}% confidence.`,
       });
     },
     onError: (error: Error) => {
