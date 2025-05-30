@@ -108,6 +108,13 @@ export class DocumentProcessor {
             
             Analyze the provided text and extract all relevant project information with confidence scores.
             
+            Also determine the document mode:
+            - "image-heavy": Contains many visual references, slides, charts, images, or presentation content (Google Slides, PowerPoint, etc.)
+            - "text-heavy": Primarily text-based content with minimal visual elements
+            - "mixed": Combination of text and visual elements
+            
+            Look for indicators like: [brackets], "slide", "Google Slides", "presentation", visual descriptions, charts, infographics, mood boards, etc.
+            
             Return a JSON response with this exact structure:
             {
               "fields": {
@@ -125,6 +132,7 @@ export class DocumentProcessor {
               },
               "metadata": {
                 "extractionQuality": 0.0-1.0,
+                "documentMode": "text-heavy|image-heavy|mixed",
                 "ambiguities": ["unclear item 1", "unclear item 2"],
                 "suggestions": ["suggestion 1", "suggestion 2"],
                 "missingFields": ["field1", "field2"],
@@ -159,6 +167,7 @@ export class DocumentProcessor {
         fields: extractedData.fields || {},
         metadata: {
           extractionQuality: extractedData.metadata?.extractionQuality || 0.5,
+          documentMode: extractedData.metadata?.documentMode || 'text-heavy',
           ambiguities: extractedData.metadata?.ambiguities || [],
           suggestions: extractedData.metadata?.suggestions || [],
           missingFields: extractedData.metadata?.missingFields || [],
