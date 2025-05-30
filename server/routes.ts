@@ -385,7 +385,7 @@ Return as JSON with this structure:
           },
           {
             role: "user",
-            content: `Extract project information from this brief:\n\n${text}`
+            content: `Extract project information from this brief:\n\n${contentToProcess}`
           }
         ],
         response_format: { type: "json_object" },
