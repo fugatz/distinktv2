@@ -43,10 +43,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     queryKey: [API_ROUTES.CURRENT_USER],
     queryFn: getQueryFn({ on401: "returnNull" }),
     retry: false,
-    staleTime: 10 * 60 * 1000, // Consider data fresh for 10 minutes
-    refetchOnWindowFocus: false, // Prevent unnecessary refetches
-    refetchOnMount: false, // Don't refetch when component mounts if data exists
-    refetchOnReconnect: false, // Don't refetch on network reconnect
+    staleTime: 15 * 60 * 1000, // Consider data fresh for 15 minutes
+    refetchOnWindowFocus: false,
+    refetchOnMount: false,
+    refetchOnReconnect: false,
+    refetchInterval: false, // Disable automatic refetching
+    networkMode: 'always', // Always make request even if offline
   });
 
   // Remove loading state once user query completes

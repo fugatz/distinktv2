@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useLocation } from 'wouter';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -118,7 +118,7 @@ export default function ClientDashboard() {
     ).join(' ');
   };
 
-  const dashboardBlocks = [
+  const dashboardBlocks = useMemo(() => [
     {
       id: 'view-all-projects',
       title: 'View All Projects',
@@ -199,7 +199,7 @@ export default function ClientDashboard() {
       shape: 'triangle',
       onClick: () => setActiveTab("messages")
     }
-  ];
+  ], [stats, setLocation]);
 
   const getShapeElement = (shape: string, isHovered: boolean) => {
     const baseClasses = "stroke-white/30 fill-none stroke-2 transition-all duration-500";
