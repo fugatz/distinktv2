@@ -16,8 +16,8 @@ app.use(express.urlencoded({ extended: false }));
 // Serve uploaded files
 app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 
-// Setup authentication - temporarily disabled for testing
-// setupAuth(app);
+// Setup authentication - enabled for login functionality
+setupAuth(app);
 
 // Add security headers for enhanced protection
 app.use((req, res, next) => {
