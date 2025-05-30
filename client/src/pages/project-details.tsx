@@ -148,42 +148,43 @@ const ProjectDetailsPage: React.FC = () => {
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between">
           <div>
             <div className="flex items-center gap-2">
-            <h1 className="text-3xl font-bold tracking-tight">{project.title}</h1>
-            <Badge 
-              variant="outline" 
-              className={getBadgeClasses(project.status || 'draft')}
-            >
-              {project.status ? PROJECT_STATUS_LABELS[project.status as keyof typeof PROJECT_STATUS_LABELS] || project.status : 'Draft'}
-            </Badge>
+              <h1 className="text-3xl font-bold tracking-tight">{project.title}</h1>
+              <Badge 
+                variant="outline" 
+                className={getBadgeClasses(project.status || 'draft')}
+              >
+                {project.status ? PROJECT_STATUS_LABELS[project.status as keyof typeof PROJECT_STATUS_LABELS] || project.status : 'Draft'}
+              </Badge>
+            </div>
+            <p className="text-muted-foreground mt-1">
+              Created {formatDate(new Date(project.createdAt))}
+            </p>
           </div>
-          <p className="text-muted-foreground mt-1">
-            Created {formatDate(new Date(project.createdAt))}
-          </p>
+          
+          <div className="flex gap-2 mt-4 md:mt-0">
+            {/* Allow editing for draft projects and projects in matching stage */}
+            {(project.status === 'draft' || project.status === 'matching') && (
+              <Button asChild>
+                <Link href={`/projects/${project.id}/edit`}>
+                  <Pencil className="mr-2 h-4 w-4" /> Edit Project
+                </Link>
+              </Button>
+            )}
+            {project.status === 'shortlisting' && (
+              <Button asChild>
+                <Link href={`/projects/${project.id}/shortlist`}>
+                  <User className="mr-2 h-4 w-4" /> View Shortlist
+                </Link>
+              </Button>
+            )}
+            {project.status === 'selection' && (
+              <Button asChild>
+                <Link href={`/projects/${project.id}/treatments`}>
+                  <FilePlus className="mr-2 h-4 w-4" /> Review Treatments
+                </Link>
+              </Button>
+            )}
           </div>
-        
-        <div className="flex gap-2 mt-4 md:mt-0">
-          {/* Allow editing for draft projects and projects in matching stage */}
-          {(project.status === 'draft' || project.status === 'matching') && (
-            <Button asChild>
-              <Link href={`/projects/${project.id}/edit`}>
-                <Pencil className="mr-2 h-4 w-4" /> Edit Project
-              </Link>
-            </Button>
-          )}
-          {project.status === 'shortlisting' && (
-            <Button asChild>
-              <Link href={`/projects/${project.id}/shortlist`}>
-                <User className="mr-2 h-4 w-4" /> View Shortlist
-              </Link>
-            </Button>
-          )}
-          {project.status === 'selection' && (
-            <Button asChild>
-              <Link href={`/projects/${project.id}/treatments`}>
-                <FilePlus className="mr-2 h-4 w-4" /> Review Treatments
-              </Link>
-            </Button>
-          )}
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -471,8 +472,8 @@ const ProjectDetailsPage: React.FC = () => {
               </div>
             </CardContent>
           </Card>
+          </div>
         </div>
-      </div>
       </div>
     </ClientLayout>
   );
