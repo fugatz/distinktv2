@@ -118,7 +118,7 @@ export default function ClientDashboard() {
       color: 'from-green-400 to-green-600',
       icon: PlusCircle,
       shape: 'hexagon',
-      onClick: () => setLocation('/create-project')
+      onClick: () => setLocation('/projects/new')
     },
     {
       id: 'completed-projects',
