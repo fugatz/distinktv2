@@ -37,6 +37,22 @@ interface ExtractedBrief {
     suggestions: string[];
     missingFields: string[];
   };
+  benchmarking?: {
+    budgetBenchmark: {
+      average: number;
+      median: number;
+      range: { min: number; max: number };
+    };
+    timelineBenchmark: {
+      average: string;
+      typical: string;
+    };
+    industryComparison: {
+      position: string;
+      note: string;
+    };
+    valueOptimizations: string[];
+  };
   images: {
     url: string;
     caption: string;
@@ -130,6 +146,11 @@ export const AIBriefHelper: React.FC<AIBriefHelperProps> = ({ onExtractedData })
     onSuccess: (data: ExtractedBrief) => {
       setExtractedData(data);
       setProcessingStage('');
+      
+      toast({
+        title: "Analysis Complete",
+        description: `Extracted ${Object.keys(data.fields || {}).length} fields with ${Math.round((data.metadata?.extractionQuality || 0) * 100)}% confidence`,
+      });
       
       // Convert structured data for form population
       const formData = {
@@ -420,8 +441,52 @@ export const AIBriefHelper: React.FC<AIBriefHelperProps> = ({ onExtractedData })
                 </div>
               )}
 
+              {/* Benchmarking Insights */}
+              {extractedData.benchmarking && (
+                <div className="border-t pt-4">
+                  <h4 className="text-sm font-medium mb-3">Benchmarking Insights</h4>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                    <div className="bg-blue-50 p-3 rounded">
+                      <h5 className="font-medium text-blue-800 mb-1">Budget Analysis</h5>
+                      <p className="text-blue-700">
+                        Average: ${extractedData.benchmarking.budgetBenchmark.average.toLocaleString()}
+                      </p>
+                      <p className="text-blue-700">
+                        Range: ${extractedData.benchmarking.budgetBenchmark.range.min.toLocaleString()} - ${extractedData.benchmarking.budgetBenchmark.range.max.toLocaleString()}
+                      </p>
+                      <p className="text-xs mt-1 text-blue-600">
+                        Your project is {extractedData.benchmarking.industryComparison.position}
+                      </p>
+                    </div>
+                    <div className="bg-purple-50 p-3 rounded">
+                      <h5 className="font-medium text-purple-800 mb-1">Timeline Insights</h5>
+                      <p className="text-purple-700">
+                        Typical: {extractedData.benchmarking.timelineBenchmark.typical}
+                      </p>
+                      <p className="text-purple-700">
+                        Average: {extractedData.benchmarking.timelineBenchmark.average}
+                      </p>
+                    </div>
+                  </div>
+                  
+                  {extractedData.benchmarking.valueOptimizations.length > 0 && (
+                    <div className="mt-4 bg-green-50 p-3 rounded">
+                      <h5 className="font-medium text-green-800 mb-2">Value Optimization Recommendations</h5>
+                      <ul className="space-y-1">
+                        {extractedData.benchmarking.valueOptimizations.map((optimization, index) => (
+                          <li key={index} className="flex items-start gap-2 text-green-700">
+                            <span className="text-green-600">•</span>
+                            {optimization}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </div>
+              )}
+
               {extractedData.images.length > 0 && (
-                <div>
+                <div className="border-t pt-4">
                   <h4 className="text-sm font-medium mb-2 flex items-center gap-2">
                     <Image className="h-4 w-4" />
                     Extracted Images:
