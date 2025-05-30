@@ -15,10 +15,11 @@ import * as contactController from "./controllers/contact";
 import * as messagingController from "./controllers/messaging";
 import * as directorDashboardController from "./controllers/director-dashboard";
 
+import * as questionnaireController from "./controllers/questionnaire";
+
 const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,
 });
-import * as questionnaireController from "./controllers/questionnaire";
 import * as teamController from "./controllers/team";
 import * as clientProfilesController from "./controllers/client-profiles";
 import * as vimeoController from "./controllers/vimeo-controller";
@@ -275,36 +276,83 @@ export async function registerRoutes(app: Express): Promise<Server> {
                 if (extractedText.trim().length < 100) {
                   console.log('PDF appears to be image-based, attempting OCR extraction...');
                   
-                  // Convert PDF to base64 for OpenAI vision
-                  const base64Pdf = file.buffer.toString('base64');
-                  
-                  // Use OpenAI vision to extract text from the PDF
-                  const ocrResponse = await openai.chat.completions.create({
-                    model: "gpt-4o",
-                    messages: [
-                      {
-                        role: "user",
-                        content: [
-                          {
-                            type: "text",
-                            text: "Please extract all text content from this PDF document. Focus on extracting any project information, creative briefs, descriptions, specifications, or relevant content that would be useful for understanding the document's purpose."
-                          },
-                          {
-                            type: "image_url",
-                            image_url: {
-                              url: `data:application/pdf;base64,${base64Pdf}`
-                            }
+                  try {
+                    const pdf2pic = await import('pdf2pic');
+                    const fs = await import('fs');
+                    const tmpPath = `/tmp/pdf_${Date.now()}.pdf`;
+                    
+                    // Write PDF buffer to temporary file
+                    await fs.promises.writeFile(tmpPath, file.buffer);
+                    
+                    // Convert first few pages to images
+                    const convert = pdf2pic.fromPath(tmpPath, {
+                      density: 200,
+                      saveFilename: "page",
+                      savePath: "/tmp",
+                      format: "jpg",
+                      width: 2000,
+                      height: 2000
+                    });
+                    
+                    let allOcrText = '';
+                    
+                    // Process first 3 pages (most PDFs have key info on first pages)
+                    for (let pageNum = 1; pageNum <= 3; pageNum++) {
+                      try {
+                        const pageResult = await convert(pageNum, { responseType: "buffer" });
+                        
+                        if (pageResult.buffer) {
+                          const base64Image = pageResult.buffer.toString('base64');
+                          
+                          // Use OpenAI vision to extract text from the page image
+                          const ocrResponse = await openai.chat.completions.create({
+                            model: "gpt-4o",
+                            messages: [
+                              {
+                                role: "user",
+                                content: [
+                                  {
+                                    type: "text",
+                                    text: `Extract all text content from page ${pageNum} of this document. Focus on any project information, creative details, specifications, or relevant content.`
+                                  },
+                                  {
+                                    type: "image_url",
+                                    image_url: {
+                                      url: `data:image/jpeg;base64,${base64Image}`
+                                    }
+                                  }
+                                ],
+                              },
+                            ],
+                            max_tokens: 1500,
+                          });
+                          
+                          const pageText = ocrResponse.choices[0].message.content || '';
+                          if (pageText.trim()) {
+                            allOcrText += `\n--- Page ${pageNum} ---\n${pageText}`;
                           }
-                        ],
-                      },
-                    ],
-                    max_tokens: 2000,
-                  });
-                  
-                  const ocrText = ocrResponse.choices[0].message.content || '';
-                  if (ocrText.length > extractedText.length) {
-                    extractedText = ocrText;
-                    console.log(`OCR extracted ${ocrText.length} characters from image-based PDF`);
+                        }
+                      } catch (pageError) {
+                        console.log(`Could not process page ${pageNum}:`, pageError.message);
+                        break; // Stop if we can't process a page
+                      }
+                    }
+                    
+                    // Clean up temporary file
+                    try {
+                      await fs.promises.unlink(tmpPath);
+                    } catch (cleanupError) {
+                      console.log('Cleanup error:', cleanupError.message);
+                    }
+                    
+                    if (allOcrText.length > extractedText.length) {
+                      extractedText = allOcrText;
+                      console.log(`OCR extracted ${allOcrText.length} characters from image-based PDF`);
+                    }
+                    
+                  } catch (ocrError) {
+                    console.error('OCR processing failed:', ocrError.message);
+                    // Continue with whatever text we have
                   }
                 }
               } catch (pdfError) {
