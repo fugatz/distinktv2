@@ -476,7 +476,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   }
 
   // AI brief extraction endpoint
-  app.post('/api/ai/extract-brief', authController.requireAuth, async (req, res) => {
+  app.post('/api/ai/extract-brief', async (req, res) => {
     try {
       const { text } = req.body;
       
