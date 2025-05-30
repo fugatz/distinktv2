@@ -222,3 +222,166 @@ export const deleteProjectDocument = async (req: Request, res: Response) => {
     res.status(500).json({ error: 'Failed to delete document' });
   }
 };
+
+// AI Document Processing Endpoints
+
+// Process document with AI extraction
+export const processDocument = async (req: Request, res: Response) => {
+  try {
+    const { id } = req.params;
+    
+    if (!id) {
+      return res.status(400).json({ error: 'Document ID is required' });
+    }
+
+    const document = await storage.getProjectDocument(parseInt(id));
+    
+    if (!document) {
+      return res.status(404).json({ error: 'Document not found' });
+    }
+
+    // Check if document already has extraction data
+    if (document.aiExtractedData && document.processingStatus === 'completed') {
+      return res.status(200).json({
+        message: 'Document already processed',
+        extractedData: document.aiExtractedData,
+        status: document.processingStatus
+      });
+    }
+
+    // Update processing status to processing
+    await storage.updateProjectDocument(parseInt(id), {
+      processingStatus: 'processing',
+      processingStartedAt: new Date()
+    });
+
+    // Import the DocumentProcessor
+    const { DocumentProcessor } = await import('../services/documentProcessor');
+
+    // Process the document
+    const result = await DocumentProcessor.processDocument(document.filePath, document.fileType);
+
+    // Update document with extracted data
+    await storage.updateProjectDocument(parseInt(id), {
+      aiExtractedData: result.extractedData,
+      extractionConfidence: result.extractedData.metadata.extractionQuality,
+      processingStatus: 'completed',
+      processingCompletedAt: new Date(),
+      extractedImages: result.extractedImages || []
+    });
+
+    // Store analytics
+    await storage.createAiExtractionAnalytics({
+      projectId: document.projectId,
+      extractionTimeMs: result.processingTimeMs,
+      fieldsExtracted: Object.keys(result.extractedData.fields).length,
+      confidenceScores: Object.fromEntries(
+        Object.entries(result.extractedData.fields).map(([key, field]) => [key, field.confidenceScore])
+      )
+    });
+
+    res.status(200).json({
+      message: 'Document processed successfully',
+      extractedData: result.extractedData,
+      processingTime: result.processingTimeMs,
+      status: 'completed'
+    });
+
+  } catch (error) {
+    console.error('Error processing document:', error);
+    
+    // Update status to failed
+    const { id } = req.params;
+    if (id) {
+      await storage.updateProjectDocument(parseInt(id), {
+        processingStatus: 'failed',
+        processingCompletedAt: new Date()
+      });
+    }
+    
+    res.status(500).json({ 
+      error: 'Failed to process document',
+      details: error instanceof Error ? error.message : 'Unknown error'
+    });
+  }
+};
+
+// Get extraction results for a document
+export const getExtractionResults = async (req: Request, res: Response) => {
+  try {
+    const { id } = req.params;
+    
+    if (!id) {
+      return res.status(400).json({ error: 'Document ID is required' });
+    }
+
+    const document = await storage.getProjectDocument(parseInt(id));
+    
+    if (!document) {
+      return res.status(404).json({ error: 'Document not found' });
+    }
+
+    res.status(200).json({
+      documentId: document.id,
+      processingStatus: document.processingStatus,
+      extractedData: document.aiExtractedData,
+      extractionConfidence: document.extractionConfidence,
+      benchmarkData: document.benchmarkData,
+      extractedImages: document.extractedImages,
+      processingStartedAt: document.processingStartedAt,
+      processingCompletedAt: document.processingCompletedAt
+    });
+
+  } catch (error) {
+    console.error('Error getting extraction results:', error);
+    res.status(500).json({ error: 'Failed to get extraction results' });
+  }
+};
+
+// Submit feedback on extraction results
+export const submitExtractionFeedback = async (req: Request, res: Response) => {
+  try {
+    const { id } = req.params;
+    const { acceptedFields, modifiedFields } = req.body;
+    
+    if (!id) {
+      return res.status(400).json({ error: 'Document ID is required' });
+    }
+
+    const document = await storage.getProjectDocument(parseInt(id));
+    
+    if (!document || !document.aiExtractedData) {
+      return res.status(404).json({ error: 'Document or extraction data not found' });
+    }
+
+    // Update the extracted data with user feedback
+    const updatedExtractedData = {
+      ...document.aiExtractedData,
+      userFeedback: {
+        acceptedFields: acceptedFields || [],
+        modifiedFields: modifiedFields || []
+      }
+    };
+
+    await storage.updateProjectDocument(parseInt(id), {
+      aiExtractedData: updatedExtractedData
+    });
+
+    // Store feedback analytics
+    await storage.createAiExtractionAnalytics({
+      projectId: document.projectId,
+      extractionTimeMs: 0, // No processing time for feedback
+      fieldsExtracted: Object.keys(document.aiExtractedData.fields).length,
+      userModifications: modifiedFields || []
+    });
+
+    res.status(200).json({
+      message: 'Feedback submitted successfully',
+      updatedData: updatedExtractedData
+    });
+
+  } catch (error) {
+    console.error('Error submitting extraction feedback:', error);
+    res.status(500).json({ error: 'Failed to submit feedback' });
+  }
+};

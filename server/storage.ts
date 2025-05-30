@@ -244,6 +244,10 @@ export interface IStorage {
   updateProjectDocument(id: number, document: Partial<ProjectDocument>): Promise<ProjectDocument>;
   deleteProjectDocument(id: number): Promise<void>;
   
+  // AI Extraction Analytics methods
+  createAiExtractionAnalytics(analytics: any): Promise<any>;
+  getAiExtractionAnalytics(projectId: number): Promise<any[]>;
+  
   // Director Availability methods
   createDirectorAvailability(data: InsertDirectorAvailability): Promise<DirectorAvailability>;
   getDirectorAvailability(projectId: number, directorId: number): Promise<DirectorAvailability | undefined>;
@@ -3176,6 +3180,33 @@ export class DBStorage implements IStorage {
     } catch (error) {
       console.error("Error removing company member:", error);
       throw error;
+    }
+  }
+
+  // AI Extraction Analytics methods
+  async createAiExtractionAnalytics(analytics: any): Promise<any> {
+    try {
+      const { aiExtractionAnalytics } = await import('@shared/schema');
+      const [created] = await db.insert(aiExtractionAnalytics)
+        .values(analytics)
+        .returning();
+      
+      return created;
+    } catch (error) {
+      console.error("Error creating AI extraction analytics:", error);
+      throw error;
+    }
+  }
+
+  async getAiExtractionAnalytics(projectId: number): Promise<any[]> {
+    try {
+      const { aiExtractionAnalytics } = await import('@shared/schema');
+      return db.select()
+        .from(aiExtractionAnalytics)
+        .where(eq(aiExtractionAnalytics.projectId, projectId));
+    } catch (error) {
+      console.error("Error getting AI extraction analytics:", error);
+      return [];
     }
   }
 }
