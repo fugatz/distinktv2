@@ -104,16 +104,28 @@ export class DocumentProcessor {
         messages: [
           {
             role: "system",
-            content: `You are an expert at extracting structured data from creative briefs and project documents. 
+            content: `You are an expert at extracting structured data from various types of creative documents including:
+            - Creative briefs and project specifications
+            - Director portfolios and showreels
+            - Presentation decks and pitch materials
+            - Marketing materials and campaign documents
+            - Any document containing project or creative information
             
-            Analyze the provided text and extract all relevant project information with confidence scores.
+            Analyze the provided text and extract all relevant project information with confidence scores. 
             
-            Also determine the document mode:
-            - "image-heavy": Contains many visual references, slides, charts, images, or presentation content (Google Slides, PowerPoint, etc.)
-            - "text-heavy": Primarily text-based content with minimal visual elements
+            For director portfolios or presentation materials, look for:
+            - Project examples and case studies
+            - Creative styles and approaches
+            - Past work and experience
+            - Services offered or capabilities
+            - Any project-related information that could inform a brief
+            
+            Document mode classification:
+            - "image-heavy": Contains many visual references, slides, charts, images, or presentation content
+            - "text-heavy": Primarily text-based content with minimal visual elements  
             - "mixed": Combination of text and visual elements
             
-            Look for indicators like: [brackets], "slide", "Google Slides", "presentation", visual descriptions, charts, infographics, mood boards, etc.
+            Even if the document is not a traditional brief, extract any relevant project information available.
             
             Return a JSON response with this exact structure:
             {
@@ -155,7 +167,18 @@ export class DocumentProcessor {
           },
           {
             role: "user",
-            content: `Analyze this document and extract structured project data:\n\n${textContent}`
+            content: `Analyze this document and extract structured project data. This document appears to be a director's portfolio/presentation deck.
+
+Please extract any relevant information that could inform a creative project brief, including:
+- Creative styles and approaches mentioned
+- Types of projects the director has worked on
+- Target audiences or industries served
+- Production capabilities or specialties
+- Any project examples or case studies
+- Services offered or deliverables mentioned
+
+Document content:
+${textContent}`
           }
         ],
         response_format: { type: "json_object" },
