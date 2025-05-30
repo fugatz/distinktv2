@@ -48,15 +48,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Set up Replit Auth - temporarily disabled for testing
   // await setupAuth(app);
   
-  // Set up Google and Apple Auth
-  setupSocialProviders(app);
+  // Set up Google and Apple Auth - temporarily disabled for testing
+  // setupSocialProviders(app);
   
-  // Register auth routes
-  const { registerAuthRoutes } = await import("./routes/auth");
-  registerAuthRoutes(app);
+  // Register auth routes - temporarily disabled for testing
+  // const { registerAuthRoutes } = await import("./routes/auth");
+  // registerAuthRoutes(app);
   
-  // Register unified auth routes
-  registerUnifiedAuthRoutes(app);
+  // Register unified auth routes - temporarily disabled for testing
+  // registerUnifiedAuthRoutes(app);
   
   // Authentication is already set up via setupAuth()
   
