@@ -54,7 +54,7 @@ export const API_ROUTES = {
   LOGIN: `${API_BASE_URL}/login`,
   REGISTER: `${API_BASE_URL}/auth/register`,
   LOGOUT: `${API_BASE_URL}/logout`,
-  CURRENT_USER: `${API_BASE_URL}/auth/user`,
+  CURRENT_USER: `${API_BASE_URL}/user`,
   REPLIT_LOGIN: `${API_BASE_URL}/login`,
   REPLIT_LOGOUT: `${API_BASE_URL}/logout`,
   REPLIT_USER: `${API_BASE_URL}/auth/user`,
