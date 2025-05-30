@@ -29,12 +29,12 @@ Target Audience: Environmentally conscious millennials aged 25-40, household inc
 Project Type: Commercial video production`;
 
 async function loginAndGetCookie(email, password) {
-  const loginResponse = await fetch('http://localhost:5000/api/login', {
+  const loginResponse = await fetch('http://localhost:5000/api/auth/login', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify({ username: email, password })
+    body: JSON.stringify({ email: email, password: password })
   });
 
   if (!loginResponse.ok) {
@@ -56,7 +56,7 @@ async function testAIExtraction() {
     console.log('Logging in first...\n');
 
     // Login to get authentication cookie
-    const sessionCookie = await loginAndGetCookie('admin@distinkt.co', 'Cappikiwi69');
+    const sessionCookie = await loginAndGetCookie('clientg@gmail.com', 'Cappikiwi69');
     console.log('✅ Authentication successful');
 
     console.log('Testing AI field extraction with clear, structured brief...\n');

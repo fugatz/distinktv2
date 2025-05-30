@@ -394,9 +394,20 @@ class MemStorage implements IStorage {
       createdAt: new Date("2024-03-15"),
       profileImageUrl: null,
       verified: false
+    },
+    {
+      id: 6,
+      name: "Test Client",
+      email: "clientg@gmail.com",
+      password: "$2b$10$Xg.oktkxcfKCz1EEBvvfR.md4wv50Tuapc1sUORbaWlcBnxMn4Js2", // Cappikiwi69
+      role: "client",
+      status: "active",
+      createdAt: new Date("2024-04-01"),
+      profileImageUrl: null,
+      verified: true
     }
   ];
-  private nextUserId = 6;
+  private nextUserId = 7;
   
   private directorProfiles: DirectorProfile[] = [];
   private nextDirectorId = 1;
