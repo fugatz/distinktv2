@@ -224,7 +224,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // AI brief extraction endpoint - MUST BE BEFORE GLOBAL AUTH MIDDLEWARE
   app.post('/api/ai/extract-brief', async (req, res) => {
-    const startTime = Date.now();
+    const requestStartTime = Date.now();
     try {
       const { text, url, uploadMethod } = req.body;
       
@@ -377,6 +377,25 @@ Return as JSON with this structure:
 
       const scopeAnalysis = performBudgetScopeAnalysis(extractedData);
       
+      // Phase 4: Performance tracking and analytics  
+      const endTime = Date.now();
+      const processingTimeMs = endTime - requestStartTime;
+      
+      // Count extracted fields for analytics
+      const fieldsExtracted = Object.keys(extractedData.fields || {}).filter(
+        key => extractedData.fields[key]?.value && extractedData.fields[key].value !== ""
+      ).length;
+      
+      // Log performance metrics for Phase 4 analytics
+      console.log('AI Extraction Performance:', {
+        processingTimeMs,
+        fieldsExtracted,
+        documentType: uploadMethod === 'url' ? 'slides_url' : 'text_paste',
+        benchmarkGenerated: !!benchmarkData,
+        scopeWarnings: scopeAnalysis.suggestions.length,
+        extractionQuality: extractedData.metadata?.extractionQuality || 0
+      });
+
       // Combine results with enhanced intelligence
       extractedData.benchmarkData = benchmarkData;
       
