@@ -404,7 +404,7 @@ export const AIBriefHelper: React.FC<AIBriefHelperProps> = ({ onExtractedData })
                 Extraction Complete
               </CardTitle>
               <div className="flex items-center gap-4 text-sm">
-                <span>Quality: {Math.round(extractedData.metadata.extractionQuality * 100)}%</span>
+                <span>Quality: {extractedData.metadata.extractionQuality}%</span>
                 <span>Fields Extracted: {Object.keys(extractedData.fields).length}</span>
                 <span>Mode: {extractedData.documentMode}</span>
               </div>
