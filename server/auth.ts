@@ -139,6 +139,10 @@ export function setupAuth(app: Express) {
     }),
   );
 
+  // Add a simple in-memory cache to prevent concurrent deserializations
+  const userCache = new Map<string, { user: any; timestamp: number }>();
+  const CACHE_DURATION = 30000; // 30 seconds
+
   passport.serializeUser((user: any, done) => {
     console.log("🔒 Serializing user:", user);
     // Handle both traditional users and provider-based users
@@ -153,18 +157,32 @@ export function setupAuth(app: Express) {
   
   passport.deserializeUser(async (data: any, done) => {
     try {
+      const cacheKey = typeof data === 'object' ? `${data.provider}_${data.id}` : `traditional_${data}`;
+      const now = Date.now();
+      
+      // Check cache first
+      const cached = userCache.get(cacheKey);
+      if (cached && (now - cached.timestamp) < CACHE_DURATION) {
+        console.log("⚡ Returning cached user:", cached.user);
+        return done(null, cached.user);
+      }
+      
       console.log("🔓 Deserializing user data:", data);
       
+      let user;
       if (typeof data === 'object' && data.provider) {
         // This is a provider-based user, return the stored data
         console.log("✅ Returning provider user:", data);
-        done(null, data);
+        user = data;
       } else {
         // This is a traditional user ID, fetch from storage
-        const user = await storage.getUser(data);
+        user = await storage.getUser(data);
         console.log("✅ Returning traditional user:", user);
-        done(null, user);
       }
+      
+      // Cache the result
+      userCache.set(cacheKey, { user, timestamp: now });
+      done(null, user);
     } catch (error) {
       console.error("❌ Error deserializing user:", error);
       done(error);
