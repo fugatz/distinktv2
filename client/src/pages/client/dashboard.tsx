@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { useLocation } from 'wouter';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -41,6 +42,7 @@ interface DashboardStats {
 
 export default function ClientDashboard() {
   const { user } = useAuth();
+  const [, setLocation] = useLocation();
   const [activeTab, setActiveTab] = useState("overview");
   const [hoveredBlocks, setHoveredBlocks] = useState<{[key: string]: boolean}>({});
 
@@ -125,7 +127,7 @@ export default function ClientDashboard() {
       color: 'from-red-400 to-red-600',
       icon: Eye,
       shape: 'diamond',
-      onClick: () => setActiveTab("projects")
+      onClick: () => setLocation('/projects')
     },
     {
       id: 'active-projects',
@@ -135,7 +137,7 @@ export default function ClientDashboard() {
       color: 'from-blue-400 to-blue-600',
       icon: Clock,
       shape: 'square',
-      onClick: () => setActiveTab("projects")
+      onClick: () => setLocation('/projects')
     },
     {
       id: 'create-new',
