@@ -272,87 +272,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
                 const pdfData = await pdfParse(file.buffer);
                 extractedText = pdfData.text;
                 
-                // If minimal text extracted, likely image-based PDF - use OCR
+                // If minimal text extracted, likely image-based PDF
                 if (extractedText.trim().length < 100) {
-                  console.log('PDF appears to be image-based, attempting OCR extraction...');
+                  console.log('PDF appears to be image-based with minimal text content');
+                  console.log(`Only extracted ${extractedText.trim().length} characters from PDF`);
                   
-                  try {
-                    const pdf2pic = await import('pdf2pic');
-                    const fs = await import('fs');
-                    const tmpPath = `/tmp/pdf_${Date.now()}.pdf`;
-                    
-                    // Write PDF buffer to temporary file
-                    await fs.promises.writeFile(tmpPath, file.buffer);
-                    
-                    // Convert first few pages to images
-                    const convert = pdf2pic.fromPath(tmpPath, {
-                      density: 200,
-                      saveFilename: "page",
-                      savePath: "/tmp",
-                      format: "jpg",
-                      width: 2000,
-                      height: 2000
-                    });
-                    
-                    let allOcrText = '';
-                    
-                    // Process first 3 pages (most PDFs have key info on first pages)
-                    for (let pageNum = 1; pageNum <= 3; pageNum++) {
-                      try {
-                        const pageResult = await convert(pageNum, { responseType: "buffer" });
-                        
-                        if (pageResult.buffer) {
-                          const base64Image = pageResult.buffer.toString('base64');
-                          
-                          // Use OpenAI vision to extract text from the page image
-                          const ocrResponse = await openai.chat.completions.create({
-                            model: "gpt-4o",
-                            messages: [
-                              {
-                                role: "user",
-                                content: [
-                                  {
-                                    type: "text",
-                                    text: `Extract all text content from page ${pageNum} of this document. Focus on any project information, creative details, specifications, or relevant content.`
-                                  },
-                                  {
-                                    type: "image_url",
-                                    image_url: {
-                                      url: `data:image/jpeg;base64,${base64Image}`
-                                    }
-                                  }
-                                ],
-                              },
-                            ],
-                            max_tokens: 1500,
-                          });
-                          
-                          const pageText = ocrResponse.choices[0].message.content || '';
-                          if (pageText.trim()) {
-                            allOcrText += `\n--- Page ${pageNum} ---\n${pageText}`;
-                          }
-                        }
-                      } catch (pageError) {
-                        console.log(`Could not process page ${pageNum}:`, pageError.message);
-                        break; // Stop if we can't process a page
-                      }
-                    }
-                    
-                    // Clean up temporary file
-                    try {
-                      await fs.promises.unlink(tmpPath);
-                    } catch (cleanupError) {
-                      console.log('Cleanup error:', cleanupError.message);
-                    }
-                    
-                    if (allOcrText.length > extractedText.length) {
-                      extractedText = allOcrText;
-                      console.log(`OCR extracted ${allOcrText.length} characters from image-based PDF`);
-                    }
-                    
-                  } catch (ocrError) {
-                    console.error('OCR processing failed:', ocrError.message);
-                    // Continue with whatever text we have
+                  // For now, continue with the limited text we have
+                  // Future enhancement: implement OCR conversion when reliable libraries are available
+                  if (extractedText.trim().length === 0) {
+                    extractedText = `[Image-based PDF document: ${file.originalname}. Manual text extraction may be required for complete analysis.]`;
                   }
                 }
               } catch (pdfError) {
