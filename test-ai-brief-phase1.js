@@ -28,17 +28,44 @@ Target Audience: Environmentally conscious millennials aged 25-40, household inc
 
 Project Type: Commercial video production`;
 
+async function loginAndGetCookie(email, password) {
+  const loginResponse = await fetch('http://localhost:5000/api/login', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ username: email, password })
+  });
+
+  if (!loginResponse.ok) {
+    throw new Error(`Login failed: ${loginResponse.status}`);
+  }
+
+  // Extract session cookie from Set-Cookie header
+  const setCookieHeader = loginResponse.headers.get('set-cookie');
+  if (!setCookieHeader) {
+    throw new Error('No session cookie received');
+  }
+
+  return setCookieHeader.split(';')[0]; // Extract just the session part
+}
+
 async function testAIExtraction() {
   try {
     console.log('🧪 Test Case 1.1 - Basic PDF Extraction (Text Version)');
+    console.log('Logging in first...\n');
+
+    // Login to get authentication cookie
+    const sessionCookie = await loginAndGetCookie('admin@distinkt.co', 'Cappikiwi69');
+    console.log('✅ Authentication successful');
+
     console.log('Testing AI field extraction with clear, structured brief...\n');
 
     const response = await fetch('http://localhost:5000/api/ai/extract-brief', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        // Add a simple bypass for testing
-        'X-Test-Mode': 'true'
+        'Cookie': sessionCookie
       },
       body: JSON.stringify({ text: testBrief })
     });
