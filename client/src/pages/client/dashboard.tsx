@@ -95,7 +95,7 @@ export default function ClientDashboard() {
       title: 'View All Projects',
       subtitle: 'Browse your complete project portfolio',
       number: stats?.totalProjects || 0,
-      color: 'from-red-400 to-red-600',
+      color: 'from-[#6A8D8D] to-[#5A7A7A]',
       icon: Eye,
       shape: 'diamond',
       onClick: () => setLocation('/projects')
