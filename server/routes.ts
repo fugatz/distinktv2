@@ -258,8 +258,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
             
             if (file.mimetype === 'application/pdf') {
               try {
-                const pdfParse = require('pdf-parse');
-                const pdfData = await pdfParse(file.buffer);
+                // Use dynamic import for CommonJS module
+                const pdfParse = await eval('import("pdf-parse")');
+                const pdf = pdfParse.default || pdfParse;
+                const pdfData = await pdf(file.buffer);
                 extractedText = pdfData.text;
               } catch (pdfError) {
                 console.error('PDF parsing error:', pdfError);
