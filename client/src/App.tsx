@@ -41,7 +41,6 @@ import Pricing from "./pages/pricing";
 import FaqPage from "./pages/faq";
 import { TagsDemo } from "@/pages/tags-demo";
 import { AuthProvider } from "./components/auth-provider";
-import ProjectsPage from "@/pages/projects";
 import ProjectDetailsPage from "@/pages/project-details";
 import CreateProjectPage from "@/pages/create-project";
 import ProjectDirectorsPage from "@/pages/projects/[id]/directors";
@@ -199,6 +198,7 @@ function Router() {
       </Route>
       
       {/* Protected routes with their own navigation */}
+      {/* Redirect old dashboard to new client dashboard */}
       <ProtectedRoute path={ROUTES.DASHBOARD} component={ClientDashboard} />
       <ProtectedRoute path={ROUTES.CLIENT_DASHBOARD} component={ClientDashboard} />
       <ProtectedRoute path="/client" component={ClientDashboard} />
@@ -253,8 +253,8 @@ function Router() {
       <ProtectedRoute path={ROUTES.CLIENT_PROFILE_CREATE} component={ClientProfileCreate} />
       <ProtectedRoute path={ROUTES.CLIENT_PROFILE} component={ClientProfile} />
       
-      {/* Projects management - redirect to client dashboard */}
-      <ProtectedRoute path="/projects" component={ClientDashboard} requiresClientProfile={true} />
+      {/* Projects management */}
+      <ProtectedRoute path="/projects" component={ProjectsPage} requiresClientProfile={true} />
       <ProtectedRoute path="/projects/new" component={CreateProjectPage} requiresClientProfile={true} />
       <ProtectedRoute path="/projects/:id/edit" component={CreateProjectPage} requiresClientProfile={true} />
       <ProtectedRoute path="/projects/:id/directors" component={ProjectDirectorsPage} requiresClientProfile={true} />
