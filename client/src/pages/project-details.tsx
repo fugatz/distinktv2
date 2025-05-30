@@ -147,7 +147,7 @@ const ProjectDetailsPage: React.FC = () => {
       <div className="space-y-8">
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between">
           <div>
-          <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2">
             <h1 className="text-3xl font-bold tracking-tight">{project.title}</h1>
             <Badge 
               variant="outline" 
@@ -159,7 +159,7 @@ const ProjectDetailsPage: React.FC = () => {
           <p className="text-muted-foreground mt-1">
             Created {formatDate(new Date(project.createdAt))}
           </p>
-        </div>
+          </div>
         
         <div className="flex gap-2 mt-4 md:mt-0">
           {/* Allow editing for draft projects and projects in matching stage */}
@@ -185,14 +185,13 @@ const ProjectDetailsPage: React.FC = () => {
             </Button>
           )}
         </div>
-      </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <div className="lg:col-span-2">
-          <Card className="mb-8">
-            <CardHeader>
-              <CardTitle>Project Details</CardTitle>
-            </CardHeader>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          <div className="lg:col-span-2">
+            <Card className="mb-8">
+              <CardHeader>
+                <CardTitle>Project Details</CardTitle>
+              </CardHeader>
             <CardContent className="space-y-4">
               <div>
                 <h3 className="font-medium mb-2">Description</h3>
@@ -473,6 +472,7 @@ const ProjectDetailsPage: React.FC = () => {
             </CardContent>
           </Card>
         </div>
+      </div>
       </div>
     </ClientLayout>
   );
