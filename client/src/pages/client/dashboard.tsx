@@ -114,7 +114,131 @@ export default function ClientDashboard() {
           </motion.p>
         </div>
       </div>
-      {/* Additional dashboard content would go here */}
+
+      {/* Dashboard Stats Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <motion.div
+          className="bg-white rounded-xl shadow-sm p-6 border border-gray-100"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.2 }}
+        >
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm font-medium text-gray-600">Total Projects</p>
+              <p className="text-3xl font-bold text-gray-900">{stats?.totalProjects || 0}</p>
+            </div>
+            <div className="h-12 w-12 bg-blue-100 rounded-lg flex items-center justify-center">
+              <PlusCircle className="h-6 w-6 text-blue-600" />
+            </div>
+          </div>
+        </motion.div>
+
+        <motion.div
+          className="bg-white rounded-xl shadow-sm p-6 border border-gray-100"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.3 }}
+        >
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm font-medium text-gray-600">Active Projects</p>
+              <p className="text-3xl font-bold text-gray-900">{stats?.activeProjects || 0}</p>
+            </div>
+            <div className="h-12 w-12 bg-green-100 rounded-lg flex items-center justify-center">
+              <Clock className="h-6 w-6 text-green-600" />
+            </div>
+          </div>
+        </motion.div>
+
+        <motion.div
+          className="bg-white rounded-xl shadow-sm p-6 border border-gray-100"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.4 }}
+        >
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm font-medium text-gray-600">Completed</p>
+              <p className="text-3xl font-bold text-gray-900">{stats?.completedProjects || 0}</p>
+            </div>
+            <div className="h-12 w-12 bg-purple-100 rounded-lg flex items-center justify-center">
+              <CheckCircle className="h-6 w-6 text-purple-600" />
+            </div>
+          </div>
+        </motion.div>
+
+        <motion.div
+          className="bg-white rounded-xl shadow-sm p-6 border border-gray-100"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.5 }}
+        >
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm font-medium text-gray-600">Messages</p>
+              <p className="text-3xl font-bold text-gray-900">{stats?.messageCount || 0}</p>
+            </div>
+            <div className="h-12 w-12 bg-orange-100 rounded-lg flex items-center justify-center">
+              <MessageCircle className="h-6 w-6 text-orange-600" />
+            </div>
+          </div>
+        </motion.div>
+      </div>
+
+      {/* Quick Actions */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <motion.div
+          className="bg-white rounded-xl shadow-sm p-6 border border-gray-100 cursor-pointer hover:shadow-lg transition-shadow"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.6 }}
+          onClick={() => setLocation('/projects')}
+        >
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-lg font-semibold text-gray-900">View All Projects</h3>
+            <Eye className="h-5 w-5 text-gray-400" />
+          </div>
+          <p className="text-gray-600 text-sm">Browse your complete project portfolio</p>
+          <Button className="w-full mt-4" variant="outline">
+            View Projects
+          </Button>
+        </motion.div>
+
+        <motion.div
+          className="bg-white rounded-xl shadow-sm p-6 border border-gray-100 cursor-pointer hover:shadow-lg transition-shadow"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.7 }}
+          onClick={() => setLocation('/create-project')}
+        >
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-lg font-semibold text-gray-900">Create New Project</h3>
+            <PlusCircle className="h-5 w-5 text-gray-400" />
+          </div>
+          <p className="text-gray-600 text-sm">Start your next creative venture</p>
+          <Button className="w-full mt-4">
+            Create Project
+          </Button>
+        </motion.div>
+
+        <motion.div
+          className="bg-white rounded-xl shadow-sm p-6 border border-gray-100 cursor-pointer hover:shadow-lg transition-shadow"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.8 }}
+          onClick={() => setLocation('/messages')}
+        >
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-lg font-semibold text-gray-900">Messages</h3>
+            <MessageCircle className="h-5 w-5 text-gray-400" />
+          </div>
+          <p className="text-gray-600 text-sm">Communicate with directors</p>
+          <Button className="w-full mt-4" variant="outline">
+            View Messages
+          </Button>
+        </motion.div>
+      </div>
     </div>
   );
 }
