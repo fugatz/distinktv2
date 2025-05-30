@@ -225,10 +225,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // AI brief extraction endpoint - MUST BE BEFORE GLOBAL AUTH MIDDLEWARE
   app.post('/api/ai/extract-brief', async (req, res) => {
     try {
-      const { text } = req.body;
+      const { text, url, uploadMethod } = req.body;
       
-      if (!text || !text.trim()) {
-        return res.status(400).json({ error: 'Text content is required' });
+      let contentToProcess = text;
+      
+      // Handle Google Slides URLs
+      if (url && uploadMethod === 'url') {
+        if (url.includes('docs.google.com/presentation')) {
+          // For Google Slides, we'll process it as a presentation link
+          contentToProcess = `Google Slides Presentation URL: ${url}
+          
+This is a visual presentation that may contain slides with text, images, and design elements. 
+The content should be analyzed for any visible text, project information, and structural elements that can be extracted from a presentation format.
+
+Note: This is a visual presentation document. Extract any project details that would typically be found in presentation slides, including:
+- Project titles from slide headers
+- Objectives and goals from bullet points
+- Budget information if mentioned
+- Timeline details from project schedules
+- Target audience descriptions
+- Campaign objectives and deliverables
+
+Provide confidence scores based on the limited text available from a presentation URL.`;
+        } else {
+          contentToProcess = `Document URL: ${url}`;
+        }
+      }
+      
+      if (!contentToProcess || !contentToProcess.trim()) {
+        return res.status(400).json({ error: 'Text content or URL is required' });
       }
 
       const OpenAI = (await import('openai')).default;
