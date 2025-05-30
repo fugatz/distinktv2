@@ -279,6 +279,101 @@ export const companyMembers = pgTable("company_members", {
   invitedBy: integer("invited_by").references(() => users.id),
 });
 
+// AI Extraction Analytics table for Phase 4 Scale
+export const aiExtractionAnalytics = pgTable("ai_extraction_analytics", {
+  id: serial("id").primaryKey(),
+  projectId: integer("project_id").references(() => projects.id),
+  extractionTimeMs: integer("extraction_time_ms").notNull(),
+  fieldsExtracted: integer("fields_extracted").notNull(),
+  confidenceScores: jsonb("confidence_scores").$type<Record<string, number>>(),
+  userModifications: jsonb("user_modifications").$type<Record<string, any>>(),
+  documentType: text("document_type"), // pdf, docx, image, slides_url, etc.
+  documentSizeBytes: integer("document_size_bytes"),
+  processingModel: text("processing_model").default("gpt-4o"),
+  errorDetails: jsonb("error_details"),
+  benchmarkDataGenerated: boolean("benchmark_data_generated").default(false),
+  scopeWarningsTriggered: integer("scope_warnings_triggered").default(0),
+  valueOptimizationsCount: integer("value_optimizations_count").default(0),
+  similarityScore: real("similarity_score"), // for benchmark matching
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertAiExtractionAnalyticsSchema = createInsertSchema(aiExtractionAnalytics).pick({
+  projectId: true,
+  extractionTimeMs: true,
+  fieldsExtracted: true,
+  confidenceScores: true,
+  userModifications: true,
+  documentType: true,
+  documentSizeBytes: true,
+  processingModel: true,
+  errorDetails: true,
+  benchmarkDataGenerated: true,
+  scopeWarningsTriggered: true,
+  valueOptimizationsCount: true,
+  similarityScore: true,
+});
+
+export type InsertAiExtractionAnalytics = z.infer<typeof insertAiExtractionAnalyticsSchema>;
+export type AiExtractionAnalytics = typeof aiExtractionAnalytics.$inferSelect;
+
+// Performance Cache table for Phase 4 optimization
+export const performanceCache = pgTable("performance_cache", {
+  id: serial("id").primaryKey(),
+  cacheKey: text("cache_key").notNull().unique(),
+  cacheData: jsonb("cache_data").notNull(),
+  documentHash: text("document_hash"), // for document content-based caching
+  expiresAt: timestamp("expires_at").notNull(),
+  hitCount: integer("hit_count").default(0),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const insertPerformanceCacheSchema = createInsertSchema(performanceCache).pick({
+  cacheKey: true,
+  cacheData: true,
+  documentHash: true,
+  expiresAt: true,
+  hitCount: true,
+});
+
+export type InsertPerformanceCache = z.infer<typeof insertPerformanceCacheSchema>;
+export type PerformanceCache = typeof performanceCache.$inferSelect;
+
+// Advanced Matching Analytics for director-project compatibility
+export const matchingAnalytics = pgTable("matching_analytics", {
+  id: serial("id").primaryKey(),
+  projectId: integer("project_id").references(() => projects.id),
+  directorId: integer("director_id").references(() => directorProfiles.id),
+  compatibilityScore: real("compatibility_score").notNull(),
+  matchingFactors: jsonb("matching_factors").$type<{
+    budget: number;
+    location: number;
+    style: number;
+    experience: number;
+    availability: number;
+  }>(),
+  selectedForShortlist: boolean("selected_for_shortlist").default(false),
+  clientFeedback: text("client_feedback"),
+  directorResponse: text("director_response"),
+  finalOutcome: text("final_outcome"), // hired, declined, no_response, etc.
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertMatchingAnalyticsSchema = createInsertSchema(matchingAnalytics).pick({
+  projectId: true,
+  directorId: true,
+  compatibilityScore: true,
+  matchingFactors: true,
+  selectedForShortlist: true,
+  clientFeedback: true,
+  directorResponse: true,
+  finalOutcome: true,
+});
+
+export type InsertMatchingAnalytics = z.infer<typeof insertMatchingAnalyticsSchema>;
+export type MatchingAnalytics = typeof matchingAnalytics.$inferSelect;
+
 export const insertCompanyMemberSchema = createInsertSchema(companyMembers)
   .pick({
     userId: true,
@@ -648,27 +743,7 @@ export const projects = pgTable("projects", {
   extractedProjectType: text("extracted_project_type"),
 });
 
-// AI Extraction Analytics table (PRD requirement)
-export const aiExtractionAnalytics = pgTable("ai_extraction_analytics", {
-  id: serial("id").primaryKey(),
-  projectId: integer("project_id").notNull().references(() => projects.id),
-  extractionTimeMs: integer("extraction_time_ms").notNull(),
-  fieldsExtracted: integer("fields_extracted").notNull(),
-  confidenceScores: jsonb("confidence_scores").notNull(),
-  userModifications: jsonb("user_modifications"),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-});
 
-export const insertAiExtractionAnalyticsSchema = createInsertSchema(aiExtractionAnalytics).pick({
-  projectId: true,
-  extractionTimeMs: true,
-  fieldsExtracted: true,
-  confidenceScores: true,
-  userModifications: true,
-});
-
-export type InsertAiExtractionAnalytics = z.infer<typeof insertAiExtractionAnalyticsSchema>;
-export type AiExtractionAnalytics = typeof aiExtractionAnalytics.$inferSelect;
 
 export const insertProjectSchema = createInsertSchema(projects)
   .pick({

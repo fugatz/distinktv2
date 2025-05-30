@@ -376,12 +376,23 @@ Return as JSON with this structure:
 
       const scopeAnalysis = performBudgetScopeAnalysis(extractedData);
       
-      // Debug logging for scope analysis
-      console.log('Scope Analysis Debug:', {
-        budgetExtracted: extractedData.fields?.budget?.value,
-        deliverablesCount: Array.isArray(extractedData.fields?.deliverables?.value) ? extractedData.fields.deliverables.value.length : 0,
-        locationsData: extractedData.fields?.location?.value,
-        scopeSuggestions: scopeAnalysis.suggestions
+      // Phase 4: Performance tracking and analytics
+      const endTime = Date.now();
+      const processingTimeMs = endTime - startTime;
+      
+      // Count extracted fields for analytics
+      const fieldsExtracted = Object.keys(extractedData.fields || {}).filter(
+        key => extractedData.fields[key]?.value && extractedData.fields[key].value !== ""
+      ).length;
+      
+      // Log performance metrics for Phase 4 analytics
+      console.log('AI Extraction Performance:', {
+        processingTimeMs,
+        fieldsExtracted,
+        documentType: uploadMethod === 'url' ? 'slides_url' : 'text_paste',
+        benchmarkGenerated: !!benchmarkData,
+        scopeWarnings: scopeAnalysis.suggestions.length,
+        extractionQuality: extractedData.metadata?.extractionQuality || 0
       });
       
       // Combine results with enhanced intelligence
