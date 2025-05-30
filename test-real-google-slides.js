@@ -28,9 +28,20 @@ async function testRealGoogleSlidesExtraction() {
     
     // Analyze extraction results
     const fields = result.fields || {};
-    const fieldsWithData = Object.keys(fields).filter(key => 
-      fields[key] && fields[key].value && fields[key].value.trim() !== ''
-    );
+    const fieldsWithData = Object.keys(fields).filter(key => {
+      const field = fields[key];
+      if (!field || !field.value) return false;
+      
+      // Handle different data types
+      if (typeof field.value === 'string') {
+        return field.value.trim() !== '';
+      } else if (Array.isArray(field.value)) {
+        return field.value.length > 0;
+      } else if (typeof field.value === 'object') {
+        return Object.keys(field.value).length > 0;
+      }
+      return field.value !== null && field.value !== undefined;
+    });
     
     const highConfidenceFields = Object.keys(fields).filter(key => 
       fields[key] && fields[key].confidence >= 0.8
