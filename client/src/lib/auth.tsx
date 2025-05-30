@@ -9,10 +9,22 @@ import { getQueryFn, queryClient } from "./queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { API_ROUTES } from "@/lib/constants";
 
+type NormalizedUser = {
+  id: number;
+  email: string;
+  role: string;
+  name: string | null;
+  profileImageUrl: string | null;
+  verified: boolean | null;
+  status: string;
+  createdAt: Date;
+};
+
 type AuthContextType = {
-  user: User | null;
+  user: NormalizedUser | null;
   isLoading: boolean;
   error: Error | null;
+  isLoggedIn: boolean;
   loginMutation: UseMutationResult<User, Error, LoginData>;
   logoutMutation: UseMutationResult<void, Error, void>;
   registerMutation: UseMutationResult<User, Error, InsertUser>;
@@ -33,23 +45,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const { toast } = useToast();
   const [isInitialLoading, setIsInitialLoading] = useState(true);
   
-  // Query to get the current logged-in user
+  // Query to get the current logged-in user using unified endpoint
   const {
-    data: user,
+    data,
     error,
     isLoading: isUserLoading,
     refetch: refetchUser
-  } = useQuery<User | null, Error>({
-    queryKey: [API_ROUTES.CURRENT_USER],
+  } = useQuery<{ user: NormalizedUser | null }, Error>({
+    queryKey: ["/api/me"],
     queryFn: getQueryFn({ on401: "returnNull" }),
     retry: false,
-    staleTime: 15 * 60 * 1000, // Consider data fresh for 15 minutes
+    staleTime: 5 * 60 * 1000, // Consider data fresh for 5 minutes
     refetchOnWindowFocus: false,
     refetchOnMount: false,
     refetchOnReconnect: false,
     refetchInterval: false, // Disable automatic refetching
     networkMode: 'always', // Always make request even if offline
   });
+
+  const user = data?.user || null;
 
   // Remove loading state once user query completes
   useEffect(() => {

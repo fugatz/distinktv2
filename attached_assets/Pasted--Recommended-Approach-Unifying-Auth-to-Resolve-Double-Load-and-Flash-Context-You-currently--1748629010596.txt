@@ -1,0 +1,110 @@
+🛠️ Recommended Approach: Unifying Auth to Resolve Double Load and Flash
+
+📍 Context
+
+You currently have two parallel authentication strategies:
+	1.	Email/Password Auth (local strategy, session-based)
+	2.	Google OAuth (Passport or similar)
+
+This setup is leading to:
+	•	Double loads and flash on page renders
+	•	Conflicting session behavior
+	•	Components confused about which auth system to trust
+
+⸻
+
+✅ Recommended Fix: Normalize on the Frontend with a Unified Auth Hook
+
+You do not need to fully merge the backend right now.
+Instead, you can create a single source of truth for frontend authentication.
+
+⸻
+
+1. 🔄 Create a Unified API Route
+
+File: # put your API route path here, e.g., /pages/api/me.ts
+
+export default function handler(req, res) {
+  if (!req.user) {
+    return res.status(401).json({ user: null });
+  }
+
+  const { id, email, role, name, avatar } = req.user; // Normalize shape
+  res.json({ user: { id, email, role, name, avatar } });
+}
+
+Ensure that both auth strategies (Google + Email) attach user info to req.user in a consistent format.
+
+⸻
+
+2. 🔧 Create a Unified Auth Hook
+
+File: # put your hook path here, e.g., /lib/auth.ts
+
+import { useQuery } from '@tanstack/react-query';
+
+export function useAuth() {
+  const { data, isLoading } = useQuery(['/api/me'], {
+    staleTime: 5 * 60 * 1000,
+    refetchOnWindowFocus: false,
+  });
+
+  const user = data?.user || null;
+
+  return {
+    user,
+    isLoading,
+    isLoggedIn: !!user,
+  };
+}
+
+
+⸻
+
+3. 🧼 Replace Split-Auth Logic in Components
+
+Replace conditional logic like this:
+
+if (googleUser || emailUser) {
+  // do something
+}
+
+With:
+
+const { user, isLoggedIn } = useAuth();
+if (!isLoggedIn) return <LoginPage />;
+
+
+⸻
+
+4. 🔁 Normalize Session Payload (Optional but Recommended)
+
+File: # your passport serialize/deserialize logic
+
+Ensure that both Google and Email auth flows populate:
+
+req.user = { id, email, role, name, avatar };
+
+So that /api/me always gets a consistent shape.
+
+⸻
+
+✅ Why This Works
+	•	Eliminates frontend race conditions and double renders
+	•	Unifies session context with minimal backend change
+	•	Keeps both strategies functioning for now
+	•	Smooths over useAuth usage across app
+
+⸻
+
+📦 Optional (Future Cleanup)
+	•	Migrate both auth strategies to a shared user store if needed
+	•	Move to JWT instead of session-based if long-term scaling
+	•	Add tests for /api/me to ensure consistent behavior
+
+⸻
+
+🚨 Important
+
+Do not proceed until explicitly approved.
+This plan avoids full refactoring and merges the auth experience in a non-invasive way.

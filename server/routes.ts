@@ -18,6 +18,7 @@ import * as teamController from "./controllers/team";
 import * as clientProfilesController from "./controllers/client-profiles";
 import * as vimeoController from "./controllers/vimeo-controller";
 import * as documentsController from "./controllers/documents";
+import { registerUnifiedAuthRoutes } from "./routes/auth-unified";
 import * as companiesController from "./controllers/companies";
 import * as directorAvailabilityController from "./controllers/director-availability";
 import * as signaturesController from "./controllers/signatures";
@@ -52,6 +53,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Register auth routes
   const { registerAuthRoutes } = await import("./routes/auth");
   registerAuthRoutes(app);
+  
+  // Register unified auth routes
+  registerUnifiedAuthRoutes(app);
   
   // Authentication is already set up via setupAuth()
   
