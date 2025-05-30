@@ -1,6 +1,6 @@
 import { useEffect, useState, useRef } from "react";
 import { useLocation } from "wouter";
-import { useAuth } from "@/components/auth-provider";
+import { useAuth } from "@/lib/auth";
 import { ROUTES } from "@/lib/constants";
 import AdminLayout from "@/components/admin/layout";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";

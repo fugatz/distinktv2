@@ -1,6 +1,6 @@
 import React from "react";
 import SidebarLayout, { NavGroup } from "@/components/layout/sidebar-layout";
-import { useAuth } from "@/components/auth-provider";
+import { useAuth } from "@/lib/auth";
 import { useQuery } from "@tanstack/react-query";
 import { API_ROUTES } from "@/lib/constants";
 import {

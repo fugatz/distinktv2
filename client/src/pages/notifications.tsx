@@ -1,4 +1,4 @@
-import { useAuth } from "@/components/auth-provider";
+import { useAuth } from "@/lib/auth";
 import DirectorLayout from "@/components/director/layout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Bell, BellRing, Check } from "lucide-react";

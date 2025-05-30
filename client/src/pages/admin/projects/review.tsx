@@ -1,5 +1,5 @@
 import AdminLayout from "@/components/admin/layout";
-import { useAuth } from "@/components/auth-provider";
+import { useAuth } from "@/lib/auth";
 import { useLocation } from "wouter";
 import { PendingProjectsReview } from "@/components/admin/project-review";
 import { ROUTES } from "@/lib/constants";
