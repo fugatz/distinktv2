@@ -42,6 +42,7 @@ import * as featureFlagsController from "./controllers/feature-flags-controller"
 import curationRoutes from "./routes/curation";
 import esignatureRoutes from "./routes/esignature";
 import signatureRoutes from "./routes/signature";
+import multer from "multer";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Set up Replit Auth
@@ -410,77 +411,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // AI brief extraction endpoint with file upload support
-  
-  const documentUpload = multer({
-    storage: multer.memoryStorage(),
-    limits: {
-      fileSize: 50 * 1024 * 1024, // 50MB for PDFs
-    },
-    fileFilter: (req, file, cb) => {
-      const allowedTypes = [
-        'application/pdf',
-        'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-        'text/plain'
-      ];
-      if (allowedTypes.includes(file.mimetype)) {
-        cb(null, true);
-      } else {
-        cb(new Error('Only PDF, Word, and text files are supported'));
-      }
-    }
-  });
-
-  app.post('/api/ai/extract-brief', authController.requireAuth, documentUpload.array('files', 10), async (req, res) => {
+  // AI brief extraction endpoint
+  app.post('/api/ai/extract-brief', authController.requireAuth, async (req, res) => {
     try {
-      let extractedText = '';
-      let documentMode: 'text-heavy' | 'image-heavy' | 'mixed' = 'text-heavy';
-      let extractedImages: any[] = [];
-
-      // Handle different input types
-      if (req.files && Array.isArray(req.files) && req.files.length > 0) {
-        // File upload processing
-        const files = req.files as Express.Multer.File[];
-        
-        for (const file of files) {
-          try {
-            if (file.mimetype === 'application/pdf') {
-              const pdfParse = (await import('pdf-parse')).default;
-              const pdfData = await pdfParse(file.buffer);
-              extractedText += pdfData.text + '\n\n';
-            } else if (file.mimetype === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document') {
-              const mammoth = await import('mammoth');
-              const result = await mammoth.extractRawText({ buffer: file.buffer });
-              extractedText += result.value + '\n\n';
-            } else if (file.mimetype === 'text/plain') {
-              extractedText += file.buffer.toString('utf-8') + '\n\n';
-            }
-          } catch (fileError) {
-            console.error(`Error processing file ${file.originalname}:`, fileError);
-          }
-        }
-        
-        if (extractedText.length < 500) {
-          documentMode = 'image-heavy';
-        } else if (extractedText.length > 2000) {
-          documentMode = 'text-heavy';
-        } else {
-          documentMode = 'mixed';
-        }
-      } else if (req.body.text) {
-        // Text input processing
-        extractedText = req.body.text;
-        documentMode = 'text-heavy';
-      } else if (req.body.type === 'url' && req.body.text) {
-        // Google Docs URL processing (placeholder for now)
-        extractedText = req.body.text;
-        documentMode = 'mixed';
-      } else {
-        return res.status(400).json({ error: 'No valid input provided' });
-      }
-
-      if (!extractedText.trim()) {
-        return res.status(400).json({ error: 'No text content could be extracted' });
+      const { text } = req.body;
+      
+      if (!text || !text.trim()) {
+        return res.status(400).json({ error: 'Text content is required' });
       }
 
       const OpenAI = (await import('openai')).default;
@@ -520,10 +457,18 @@ Return the response in this exact JSON structure:
   "fields": {
     "title": { "value": "...", "confidence": "high", "confidenceScore": 0.9 },
     "description": { "value": "...", "confidence": "medium", "confidenceScore": 0.7 },
-    ...
+    "background": { "value": "...", "confidence": "high", "confidenceScore": 0.8 },
+    "businessChallenge": { "value": "...", "confidence": "medium", "confidenceScore": 0.6 },
+    "campaignObjectives": { "value": ["..."], "confidence": "high", "confidenceScore": 0.9 },
+    "deliverables": { "value": ["..."], "confidence": "high", "confidenceScore": 0.8 },
+    "budget": { "min": 50000, "max": 100000, "confidence": "medium", "confidenceScore": 0.6 },
+    "timeline": { "value": "...", "confidence": "low", "confidenceScore": 0.4 },
+    "location": { "value": "...", "confidence": "high", "confidenceScore": 0.9 },
+    "targetAudience": { "value": "...", "confidence": "medium", "confidenceScore": 0.7 },
+    "projectType": { "value": "...", "confidence": "high", "confidenceScore": 0.8 }
   },
   "metadata": {
-    "extractionQuality": 0.85,
+    "extractionQuality": 0.75,
     "ambiguities": ["Budget range unclear"],
     "suggestions": ["Consider specifying timeline more precisely"],
     "missingFields": ["Target audience demographics"]
@@ -541,7 +486,7 @@ Return the response in this exact JSON structure:
           },
           {
             role: "user",
-            content: `Extract project information from this brief:\n\n${extractedText}`
+            content: `Extract project information from this brief:\n\n${text}`
           }
         ],
         response_format: { type: "json_object" },
@@ -549,20 +494,13 @@ Return the response in this exact JSON structure:
         max_tokens: 4000
       });
 
-      const extractedData = JSON.parse(response.choices[0].message.content);
-      
-      // Add document mode and images to response
-      extractedData.documentMode = documentMode;
-      extractedData.images = extractedImages;
-
-      // Store extraction analytics if needed
-      // TODO: Implement analytics storage
+      const extractedData = JSON.parse(response.choices[0].message.content || '{}');
 
       res.json(extractedData);
 
     } catch (error) {
       console.error('AI extraction error:', error);
-      res.status(500).json({ error: 'Failed to process document with AI' });
+      res.status(500).json({ error: 'Failed to process brief with AI' });
     }
   });
 
