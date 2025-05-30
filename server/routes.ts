@@ -223,7 +223,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/robots.txt", sitemapController.generateRobotsTxt);
 
   // AI brief extraction endpoint - MUST BE BEFORE GLOBAL AUTH MIDDLEWARE
-  app.post('/api/ai/extract-brief', async (req, res) => {
+  app.post('/api/ai/extract-brief', authController.requireAuth, async (req, res) => {
     try {
       const { text } = req.body;
       
@@ -495,8 +495,8 @@ Return as JSON with this structure:
   // Benchmarking function for AI brief analysis
   async function generateBenchmarkData(extractedData: any) {
     try {
-      // Get historical project data for benchmarking
-      const projects = await storage.getProjects();
+      // Get historical project data for benchmarking  
+      const projects = await storage.getAllProjects();
       const validProjects = projects.filter(p => p.budget && p.status === 'completed');
       
       if (validProjects.length === 0) {
@@ -874,11 +874,11 @@ Return the response in this exact JSON structure:
   const { generateMusicPersonalityAnalysis } = await import('./controllers/music-personality-controller');
   app.post('/api/admin/music-personality/analyze/:userId', authController.requireAuth, authController.requireAdmin, generateMusicPersonalityAnalysis);
   
-  // Spotify integration routes
-  app.use("/api", authController.requireAuth, spotifyRoutes);
+  // Spotify integration routes - properly scoped
+  app.use("/api/spotify", authController.requireAuth, spotifyRoutes);
   
-  // Apply curation routes
-  app.use("/api", authController.requireAuth, curationRoutes);
+  // Apply curation routes - properly scoped  
+  app.use("/api/curation", authController.requireAuth, curationRoutes);
   
   // Director availability routes
   app.get("/api/directors/:directorId/unavailable-dates", authController.requireAuth, directorAvailabilityController.getUnavailableDates);
