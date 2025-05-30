@@ -279,22 +279,66 @@ const CreateProjectPage: React.FC = () => {
   
   // Handle AI extracted data
   const handleExtractedData = (data: any) => {
+    // Helper function to safely extract values from AI response
+    const getValue = (field: any) => {
+      if (!field) return '';
+      return field.value || field;
+    };
+
+    const getArrayValue = (field: any) => {
+      if (!field) return [];
+      const value = field.value || field;
+      return Array.isArray(value) ? value : [value];
+    };
+
     // Update form with extracted data
-    if (data.title) form.setValue('title', data.title);
-    if (data.description) form.setValue('description', data.description);
-    if (data.background) form.setValue('background', data.background);
-    if (data.businessChallenge) form.setValue('businessChallenge', data.businessChallenge);
-    if (data.campaignObjectives) form.setValue('campaignObjectives', data.campaignObjectives.join('\n'));
-    if (data.targetAudience) form.setValue('targetAudience', data.targetAudience);
-    if (data.keyInsights) form.setValue('keyInsights', data.keyInsights);
-    if (data.campaignProposition) form.setValue('campaignProposition', data.campaignProposition);
-    if (data.toneAndManner) form.setValue('toneAndManner', data.toneAndManner);
-    if (data.deliverables) form.setValue('deliverablesString', data.deliverables.join('\n'));
-    if (data.timing) form.setValue('timing', data.timing);
-    if (data.budgetMin) form.setValue('budgetMin', data.budgetMin);
-    if (data.budgetMax) form.setValue('budgetMax', data.budgetMax);
-    if (data.location) form.setValue('location', data.location);
-    if (data.additionalConsiderations) form.setValue('additionalConsiderations', data.additionalConsiderations);
+    if (data.fields?.title || data.title) {
+      form.setValue('title', getValue(data.fields?.title || data.title));
+    }
+    if (data.fields?.description || data.description) {
+      form.setValue('description', getValue(data.fields?.description || data.description));
+    }
+    if (data.fields?.background || data.background) {
+      form.setValue('background', getValue(data.fields?.background || data.background));
+    }
+    if (data.fields?.businessChallenge || data.businessChallenge) {
+      form.setValue('businessChallenge', getValue(data.fields?.businessChallenge || data.businessChallenge));
+    }
+    if (data.fields?.campaignObjectives || data.campaignObjectives) {
+      const objectives = getArrayValue(data.fields?.campaignObjectives || data.campaignObjectives);
+      form.setValue('campaignObjectives', objectives.join('\n'));
+    }
+    if (data.fields?.targetAudience || data.targetAudience) {
+      form.setValue('targetAudience', getValue(data.fields?.targetAudience || data.targetAudience));
+    }
+    if (data.keyInsights) {
+      form.setValue('keyInsights', getValue(data.keyInsights));
+    }
+    if (data.campaignProposition) {
+      form.setValue('campaignProposition', getValue(data.campaignProposition));
+    }
+    if (data.toneAndManner) {
+      form.setValue('toneAndManner', getValue(data.toneAndManner));
+    }
+    if (data.fields?.deliverables || data.deliverables) {
+      const deliverables = getArrayValue(data.fields?.deliverables || data.deliverables);
+      form.setValue('deliverablesString', deliverables.join('\n'));
+    }
+    if (data.fields?.timeline || data.timing) {
+      form.setValue('timing', getValue(data.fields?.timeline || data.timing));
+    }
+    if (data.fields?.budget || data.budgetMin || data.budgetMax) {
+      const budget = data.fields?.budget?.value || data.fields?.budget || {};
+      if (budget.min || data.budgetMin) form.setValue('budgetMin', budget.min || data.budgetMin);
+      if (budget.max || data.budgetMax) form.setValue('budgetMax', budget.max || data.budgetMax);
+    }
+    if (data.fields?.location || data.location) {
+      const location = getArrayValue(data.fields?.location || data.location);
+      form.setValue('location', location.join(', '));
+    }
+    if (data.additionalConsiderations) {
+      form.setValue('additionalConsiderations', getValue(data.additionalConsiderations));
+    }
     
     setExtractedData(data);
     setShowAIProcessor(false);
