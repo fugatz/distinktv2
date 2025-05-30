@@ -151,7 +151,7 @@ export class DocumentProcessor {
             Include value optimization suggestions for budget, timeline, and scope improvements.
             Compare against typical industry standards for benchmarking.
             
-            IMPORTANT: Always include the "documentMode" field in the metadata section. Analyze the content for visual indicators like [brackets], slide references, presentation links, charts, infographics, etc. to determine if it's "image-heavy", "text-heavy", or "mixed".`
+            MANDATORY: You MUST include "documentMode" as a TOP-LEVEL field (not in metadata). This field is required and must be one of: "text-heavy", "image-heavy", or "mixed". Analyze for visual indicators like [brackets], slides, presentations, charts, infographics to determine the mode.`
           },
           {
             role: "user",
