@@ -161,9 +161,9 @@ export const AppHeader: React.FC = () => {
                   <Avatar>
                     <AvatarImage 
                       src={user.profileImageUrl || undefined} 
-                      alt={user.name} 
+                      alt={user.name || "User"} 
                     />
-                    <AvatarFallback>{getInitials(user.name)}</AvatarFallback>
+                    <AvatarFallback>{getInitials(user.name || user.email || "U")}</AvatarFallback>
                   </Avatar>
                 </Button>
               </DropdownMenuTrigger>

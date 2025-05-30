@@ -96,8 +96,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return response.json();
     },
     onSuccess: (user) => {
-      // Immediately set the user data to prevent loading states
-      queryClient.setQueryData([API_ROUTES.CURRENT_USER], user);
+      // Invalidate the unified auth query to refetch user data
+      queryClient.invalidateQueries({ queryKey: ["/api/me"] });
       // Preload common queries to reduce loading times
       queryClient.invalidateQueries({ queryKey: ["/api/directors"] });
       queryClient.invalidateQueries({ queryKey: ["/api/director/projects"] });
@@ -137,7 +137,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return response.json();
     },
     onSuccess: (user) => {
-      queryClient.setQueryData([API_ROUTES.CURRENT_USER], user);
+      queryClient.invalidateQueries({ queryKey: ["/api/me"] });
       toast({
         title: "Registration successful",
         description: `Welcome to Distinkt.co, ${user.name}!`,
@@ -168,7 +168,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     },
     onSuccess: () => {
       // Immediately clear auth state
-      queryClient.setQueryData([API_ROUTES.CURRENT_USER], null);
+      queryClient.setQueryData(["/api/me"], { user: null });
       // Clear all cached queries to prevent stale data
       queryClient.clear();
       // Navigate to home page immediately
@@ -202,6 +202,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         user: user || null,
         isLoading: isInitialLoading || isUserLoading,
         error,
+        isLoggedIn: !!user,
         loginMutation,
         logoutMutation,
         registerMutation,

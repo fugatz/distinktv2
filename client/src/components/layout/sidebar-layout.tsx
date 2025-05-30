@@ -114,11 +114,11 @@ export default function SidebarLayout({
                   <Button variant="ghost" className="h-10 w-10 rounded-full p-0">
                     <Avatar className="h-8 w-8">
                       <AvatarImage 
-                        src={user.profileImageUrl || user.profile_image_url} 
-                        alt={user.name || user.first_name || "User"} 
+                        src={user.profileImageUrl || ""} 
+                        alt={user.name || "User"} 
                       />
                       <AvatarFallback>
-                        {getInitials(user.name || user.first_name || user.email || "U")}
+                        {getInitials(user.name || user.email || "U")}
                       </AvatarFallback>
                     </Avatar>
                   </Button>
@@ -127,7 +127,7 @@ export default function SidebarLayout({
                   <DropdownMenuLabel className="font-normal">
                     <div className="flex flex-col space-y-1">
                       <p className="text-sm font-medium leading-none">
-                        {user.name || user.first_name || "User"}
+                        {user.name || "User"}
                       </p>
                       <p className="text-xs leading-none text-muted-foreground">
                         {user.email}
