@@ -2,6 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import path from "path";
 import express from "express";
+import OpenAI from "openai";
 import { storage } from "./storage";
 import * as authController from "./controllers/auth";
 import * as directorsController from "./controllers/directors";
@@ -13,6 +14,10 @@ import * as uploadsController from "./controllers/uploads";
 import * as contactController from "./controllers/contact";
 import * as messagingController from "./controllers/messaging";
 import * as directorDashboardController from "./controllers/director-dashboard";
+
+const openai = new OpenAI({
+  apiKey: process.env.OPENAI_API_KEY,
+});
 import * as questionnaireController from "./controllers/questionnaire";
 import * as teamController from "./controllers/team";
 import * as clientProfilesController from "./controllers/client-profiles";
@@ -265,6 +270,43 @@ export async function registerRoutes(app: Express): Promise<Server> {
                 
                 const pdfData = await pdfParse(file.buffer);
                 extractedText = pdfData.text;
+                
+                // If minimal text extracted, likely image-based PDF - use OCR
+                if (extractedText.trim().length < 100) {
+                  console.log('PDF appears to be image-based, attempting OCR extraction...');
+                  
+                  // Convert PDF to base64 for OpenAI vision
+                  const base64Pdf = file.buffer.toString('base64');
+                  
+                  // Use OpenAI vision to extract text from the PDF
+                  const ocrResponse = await openai.chat.completions.create({
+                    model: "gpt-4o",
+                    messages: [
+                      {
+                        role: "user",
+                        content: [
+                          {
+                            type: "text",
+                            text: "Please extract all text content from this PDF document. Focus on extracting any project information, creative briefs, descriptions, specifications, or relevant content that would be useful for understanding the document's purpose."
+                          },
+                          {
+                            type: "image_url",
+                            image_url: {
+                              url: `data:application/pdf;base64,${base64Pdf}`
+                            }
+                          }
+                        ],
+                      },
+                    ],
+                    max_tokens: 2000,
+                  });
+                  
+                  const ocrText = ocrResponse.choices[0].message.content || '';
+                  if (ocrText.length > extractedText.length) {
+                    extractedText = ocrText;
+                    console.log(`OCR extracted ${ocrText.length} characters from image-based PDF`);
+                  }
+                }
               } catch (pdfError) {
                 console.error('PDF parsing error:', pdfError);
                 throw new Error(`Failed to parse PDF: ${file.originalname}`);
