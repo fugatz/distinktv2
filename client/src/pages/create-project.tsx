@@ -22,6 +22,7 @@ import { TagSelector } from '@/components/tags/tag-selector';
 import { useTags, type Tag } from '@/hooks/use-tags';
 import { DocumentUpload, ProjectDocumentList } from '@/components/project/document-upload';
 import { ProjectTypeSelector } from '@/components/selectors/project-type-selector';
+import { DocumentProcessor } from '@/components/ai/document-processor';
 
 interface TagSelectorUIProps {
   projectTags: Tag[];
