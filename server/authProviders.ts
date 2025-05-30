@@ -24,8 +24,7 @@ export function setupSocialProviders(app: Express) {
   const APPLE_CALLBACK_URL = 'https://distinkt.co/api/auth/apple/callback';
 
   // Set up Google Strategy if credentials are provided
-  // TEMPORARILY DISABLED TO FIX DOUBLE AUTHENTICATION ISSUE
-  if (false && GOOGLE_CLIENT_ID && GOOGLE_CLIENT_SECRET) {
+  if (GOOGLE_CLIENT_ID && GOOGLE_CLIENT_SECRET) {
     passport.use(
       new GoogleStrategy(
         {
@@ -100,16 +99,7 @@ export function setupSocialProviders(app: Express) {
       )
     );
     
-    // Google Auth Routes - TEMPORARILY DISABLED
-    app.get("/auth/google", (req, res) => {
-      res.status(403).json({ error: "Google OAuth temporarily disabled" });
-    });
-    
-    app.get("/auth/google/callback", (req, res) => {
-      res.status(403).json({ error: "Google OAuth temporarily disabled" });
-    });
-    
-    /*
+    // Google Auth Routes
     app.get(
       "/auth/google",
       passport.authenticate("google", { scope: ["profile", "email"] })
@@ -163,9 +153,8 @@ export function setupSocialProviders(app: Express) {
         })(req, res, next);
       }
     );
-    */
     
-    console.log("Google authentication temporarily disabled");
+    console.log("Google authentication initialized");
   } else {
     console.log("Google auth credentials not provided. Google auth will not work.");
   }
