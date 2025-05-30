@@ -1,10 +1,49 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
 import { useMutation } from '@tanstack/react-query';
+import { useDropzone } from 'react-dropzone';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
+import { Input } from '@/components/ui/input';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Badge } from '@/components/ui/badge';
+import { Progress } from '@/components/ui/progress';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, FileText, Wand2 } from 'lucide-react';
+import { Loader2, FileText, Wand2, Upload, Link, Image, AlertCircle, CheckCircle } from 'lucide-react';
+
+interface ExtractedField {
+  value: any;
+  confidence: string;
+  confidenceScore: number;
+}
+
+interface ExtractedBrief {
+  fields: {
+    background: ExtractedField;
+    businessChallenge: ExtractedField;
+    campaignObjectives: ExtractedField;
+    deliverables: ExtractedField;
+    budget: { min: number; max: number; confidence: string; confidenceScore: number };
+    timeline: ExtractedField;
+    location: ExtractedField;
+    targetAudience: ExtractedField;
+    projectType: ExtractedField;
+    title: ExtractedField;
+    description: ExtractedField;
+  };
+  metadata: {
+    extractionQuality: number;
+    ambiguities: string[];
+    suggestions: string[];
+    missingFields: string[];
+  };
+  images: {
+    url: string;
+    caption: string;
+    relevance: 'high' | 'medium' | 'low';
+  }[];
+  documentMode: 'text-heavy' | 'image-heavy' | 'mixed';
+}
 
 interface AIBriefHelperProps {
   onExtractedData: (data: any) => void;
@@ -12,32 +51,110 @@ interface AIBriefHelperProps {
 
 export const AIBriefHelper: React.FC<AIBriefHelperProps> = ({ onExtractedData }) => {
   const [briefText, setBriefText] = useState('');
+  const [googleDocsUrl, setGoogleDocsUrl] = useState('');
+  const [uploadedFiles, setUploadedFiles] = useState<File[]>([]);
+  const [processingStage, setProcessingStage] = useState<string>('');
+  const [extractedData, setExtractedData] = useState<ExtractedBrief | null>(null);
   const { toast } = useToast();
 
-  const processBrief = useMutation({
-    mutationFn: async (text: string) => {
-      const response = await fetch('/api/ai/extract-brief', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ text }),
-      });
+  // File drop zone
+  const onDrop = useCallback((acceptedFiles: File[]) => {
+    const validFiles = acceptedFiles.filter(file => {
+      const validTypes = ['application/pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'text/plain'];
+      const maxSize = file.type === 'application/pdf' ? 50 * 1024 * 1024 : 25 * 1024 * 1024;
       
-      if (!response.ok) {
-        throw new Error('Failed to process brief');
+      if (!validTypes.includes(file.type)) {
+        toast({
+          title: "Invalid file type",
+          description: `${file.name} is not a supported format. Please use PDF, Word, or text files.`,
+          variant: "destructive",
+        });
+        return false;
       }
       
+      if (file.size > maxSize) {
+        toast({
+          title: "File too large",
+          description: `${file.name} exceeds the size limit.`,
+          variant: "destructive",
+        });
+        return false;
+      }
+      
+      return true;
+    });
+    
+    setUploadedFiles(prev => [...prev, ...validFiles]);
+  }, [toast]);
+
+  const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    onDrop,
+    accept: {
+      'application/pdf': ['.pdf'],
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document': ['.docx'],
+      'text/plain': ['.txt']
+    },
+    multiple: true
+  });
+
+  // Process document mutation
+  const processDocument = useMutation({
+    mutationFn: async (data: { type: 'text' | 'file' | 'url'; content: string | FormData }) => {
+      setProcessingStage('Uploading document...');
+      
+      let endpoint = '/api/ai/extract-brief';
+      let options: RequestInit = {
+        method: 'POST'
+      };
+
+      if (data.type === 'file') {
+        options.body = data.content as FormData;
+      } else {
+        options.headers = { 'Content-Type': 'application/json' };
+        options.body = JSON.stringify({ 
+          text: data.content,
+          type: data.type 
+        });
+      }
+
+      setProcessingStage('Extracting text content...');
+      const response = await fetch(endpoint, options);
+      
+      if (!response.ok) {
+        throw new Error('Failed to process document');
+      }
+      
+      setProcessingStage('Analyzing content with AI...');
       return response.json();
     },
-    onSuccess: (data) => {
-      onExtractedData(data);
+    onSuccess: (data: ExtractedBrief) => {
+      setExtractedData(data);
+      setProcessingStage('');
+      
+      // Convert structured data for form population
+      const formData = {
+        title: data.fields.title?.value || '',
+        description: data.fields.description?.value || '',
+        background: data.fields.background?.value || '',
+        businessChallenge: data.fields.businessChallenge?.value || '',
+        campaignObjectives: data.fields.campaignObjectives?.value?.join('\n') || '',
+        targetAudience: data.fields.targetAudience?.value || '',
+        deliverables: data.fields.deliverables?.value?.join('\n') || '',
+        budgetMin: data.fields.budget?.min || 0,
+        budgetMax: data.fields.budget?.max || 0,
+        location: data.fields.location?.value || '',
+        timing: data.fields.timeline?.value || ''
+      };
+      
+      onExtractedData(formData);
+      
       toast({
-        title: "Brief Processed Successfully",
-        description: "AI has extracted key information from your brief.",
+        title: "Document Processed Successfully",
+        description: `Extracted ${Object.keys(data.fields).length} fields with ${Math.round(data.metadata.extractionQuality * 100)}% confidence.`,
       });
     },
     onError: (error: Error) => {
+      setProcessingStage('');
       toast({
         title: "Processing Failed",
         description: error.message,
@@ -46,7 +163,7 @@ export const AIBriefHelper: React.FC<AIBriefHelperProps> = ({ onExtractedData })
     },
   });
 
-  const handleProcess = () => {
+  const handleTextProcess = () => {
     if (!briefText.trim()) {
       toast({
         title: "No text provided",
@@ -56,7 +173,54 @@ export const AIBriefHelper: React.FC<AIBriefHelperProps> = ({ onExtractedData })
       return;
     }
     
-    processBrief.mutate(briefText);
+    processDocument.mutate({ type: 'text', content: briefText });
+  };
+
+  const handleFileProcess = () => {
+    if (uploadedFiles.length === 0) {
+      toast({
+        title: "No files selected",
+        description: "Please upload a document to process.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const formData = new FormData();
+    uploadedFiles.forEach((file, index) => {
+      formData.append(`file${index}`, file);
+    });
+    
+    processDocument.mutate({ type: 'file', content: formData });
+  };
+
+  const handleUrlProcess = () => {
+    if (!googleDocsUrl.trim()) {
+      toast({
+        title: "No URL provided",
+        description: "Please enter a Google Docs URL.",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    processDocument.mutate({ type: 'url', content: googleDocsUrl });
+  };
+
+  const removeFile = (index: number) => {
+    setUploadedFiles(prev => prev.filter((_, i) => i !== index));
+  };
+
+  const getConfidenceColor = (score: number) => {
+    if (score >= 0.8) return 'text-green-600';
+    if (score >= 0.6) return 'text-yellow-600';
+    return 'text-red-600';
+  };
+
+  const getConfidenceBadge = (score: number) => {
+    if (score >= 0.8) return <Badge className="bg-green-100 text-green-800">High</Badge>;
+    if (score >= 0.6) return <Badge className="bg-yellow-100 text-yellow-800">Medium</Badge>;
+    return <Badge className="bg-red-100 text-red-800">Low</Badge>;
   };
 
   return (
@@ -67,35 +231,219 @@ export const AIBriefHelper: React.FC<AIBriefHelperProps> = ({ onExtractedData })
           AI Brief Analysis
         </CardTitle>
         <CardDescription>
-          Paste your creative brief below and let AI extract key project details automatically.
+          Upload documents, paste text, or link Google Docs to automatically extract project details with confidence scoring and benchmarking.
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-4">
-        <Textarea
-          placeholder="Paste your creative brief, email, or project document text here..."
-          value={briefText}
-          onChange={(e) => setBriefText(e.target.value)}
-          rows={8}
-          className="min-h-[200px]"
-        />
-        
-        <Button 
-          onClick={handleProcess}
-          disabled={processBrief.isPending || !briefText.trim()}
-          className="w-full"
-        >
-          {processBrief.isPending ? (
-            <>
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              Processing Brief...
-            </>
-          ) : (
-            <>
-              <FileText className="mr-2 h-4 w-4" />
-              Extract Project Details
-            </>
-          )}
-        </Button>
+      <CardContent className="space-y-6">
+        {processDocument.isPending && (
+          <div className="space-y-2">
+            <div className="flex items-center gap-2">
+              <Loader2 className="h-4 w-4 animate-spin" />
+              <span className="text-sm">{processingStage}</span>
+            </div>
+            <Progress value={processingStage === 'Uploading document...' ? 33 : processingStage === 'Extracting text content...' ? 66 : 90} />
+          </div>
+        )}
+
+        <Tabs defaultValue="text" className="w-full">
+          <TabsList className="grid w-full grid-cols-3">
+            <TabsTrigger value="text">
+              <FileText className="h-4 w-4 mr-2" />
+              Paste Text
+            </TabsTrigger>
+            <TabsTrigger value="upload">
+              <Upload className="h-4 w-4 mr-2" />
+              Upload Files
+            </TabsTrigger>
+            <TabsTrigger value="link">
+              <Link className="h-4 w-4 mr-2" />
+              Google Docs
+            </TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="text" className="space-y-4">
+            <Textarea
+              placeholder="Paste your creative brief, email, or project document text here..."
+              value={briefText}
+              onChange={(e) => setBriefText(e.target.value)}
+              rows={8}
+              className="min-h-[200px]"
+            />
+            <Button 
+              onClick={handleTextProcess}
+              disabled={processDocument.isPending || !briefText.trim()}
+              className="w-full"
+            >
+              {processDocument.isPending ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Processing...
+                </>
+              ) : (
+                <>
+                  <FileText className="mr-2 h-4 w-4" />
+                  Extract from Text
+                </>
+              )}
+            </Button>
+          </TabsContent>
+
+          <TabsContent value="upload" className="space-y-4">
+            <div
+              {...getRootProps()}
+              className={`border-2 border-dashed rounded-lg p-6 text-center cursor-pointer transition-colors ${
+                isDragActive ? 'border-blue-500 bg-blue-50' : 'border-gray-300 hover:border-gray-400'
+              }`}
+            >
+              <input {...getInputProps()} />
+              <Upload className="h-8 w-8 mx-auto mb-2 text-gray-400" />
+              <p className="text-sm text-gray-600">
+                {isDragActive ? 
+                  'Drop files here...' : 
+                  'Drag & drop files here, or click to select'
+                }
+              </p>
+              <p className="text-xs text-gray-500 mt-1">
+                Supports: PDF (50MB), Word (25MB), Text (5MB)
+              </p>
+            </div>
+
+            {uploadedFiles.length > 0 && (
+              <div className="space-y-2">
+                <h4 className="text-sm font-medium">Uploaded Files:</h4>
+                {uploadedFiles.map((file, index) => (
+                  <div key={index} className="flex items-center justify-between p-2 bg-gray-50 rounded">
+                    <span className="text-sm">{file.name}</span>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => removeFile(index)}
+                    >
+                      Remove
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <Button 
+              onClick={handleFileProcess}
+              disabled={processDocument.isPending || uploadedFiles.length === 0}
+              className="w-full"
+            >
+              {processDocument.isPending ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Processing...
+                </>
+              ) : (
+                <>
+                  <Upload className="mr-2 h-4 w-4" />
+                  Process Files
+                </>
+              )}
+            </Button>
+          </TabsContent>
+
+          <TabsContent value="link" className="space-y-4">
+            <Input
+              placeholder="https://docs.google.com/document/d/..."
+              value={googleDocsUrl}
+              onChange={(e) => setGoogleDocsUrl(e.target.value)}
+            />
+            <p className="text-xs text-gray-500">
+              Make sure the document is publicly accessible or shared with viewing permissions.
+            </p>
+            <Button 
+              onClick={handleUrlProcess}
+              disabled={processDocument.isPending || !googleDocsUrl.trim()}
+              className="w-full"
+            >
+              {processDocument.isPending ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Processing...
+                </>
+              ) : (
+                <>
+                  <Link className="mr-2 h-4 w-4" />
+                  Extract from URL
+                </>
+              )}
+            </Button>
+          </TabsContent>
+        </Tabs>
+
+        {/* Extraction Results */}
+        {extractedData && (
+          <Card className="border-green-200 bg-green-50">
+            <CardHeader className="pb-3">
+              <CardTitle className="text-lg flex items-center gap-2">
+                <CheckCircle className="h-5 w-5 text-green-600" />
+                Extraction Complete
+              </CardTitle>
+              <div className="flex items-center gap-4 text-sm">
+                <span>Quality: {Math.round(extractedData.metadata.extractionQuality * 100)}%</span>
+                <span>Fields Extracted: {Object.keys(extractedData.fields).length}</span>
+                <span>Mode: {extractedData.documentMode}</span>
+              </div>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {extractedData.metadata.suggestions.length > 0 && (
+                <div>
+                  <h4 className="text-sm font-medium mb-2">AI Suggestions:</h4>
+                  <ul className="text-sm space-y-1">
+                    {extractedData.metadata.suggestions.map((suggestion, index) => (
+                      <li key={index} className="flex items-start gap-2">
+                        <span className="text-blue-600">•</span>
+                        {suggestion}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {extractedData.metadata.ambiguities.length > 0 && (
+                <div>
+                  <h4 className="text-sm font-medium mb-2 flex items-center gap-2">
+                    <AlertCircle className="h-4 w-4 text-yellow-600" />
+                    Please Review:
+                  </h4>
+                  <ul className="text-sm space-y-1">
+                    {extractedData.metadata.ambiguities.map((ambiguity, index) => (
+                      <li key={index} className="flex items-start gap-2">
+                        <span className="text-yellow-600">•</span>
+                        {ambiguity}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {extractedData.images.length > 0 && (
+                <div>
+                  <h4 className="text-sm font-medium mb-2 flex items-center gap-2">
+                    <Image className="h-4 w-4" />
+                    Extracted Images:
+                  </h4>
+                  <div className="grid grid-cols-2 gap-2">
+                    {extractedData.images.map((image, index) => (
+                      <div key={index} className="space-y-1">
+                        <img 
+                          src={image.url} 
+                          alt={image.caption}
+                          className="w-full h-20 object-cover rounded"
+                        />
+                        <p className="text-xs">{image.caption}</p>
+                        {getConfidenceBadge(image.relevance === 'high' ? 0.9 : image.relevance === 'medium' ? 0.7 : 0.4)}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        )}
       </CardContent>
     </Card>
   );

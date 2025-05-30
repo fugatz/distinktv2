@@ -410,58 +410,159 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // AI brief extraction endpoint
-  app.post('/api/ai/extract-brief', authController.requireAuth, async (req, res) => {
+  // AI brief extraction endpoint with file upload support
+  
+  const documentUpload = multer({
+    storage: multer.memoryStorage(),
+    limits: {
+      fileSize: 50 * 1024 * 1024, // 50MB for PDFs
+    },
+    fileFilter: (req, file, cb) => {
+      const allowedTypes = [
+        'application/pdf',
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        'text/plain'
+      ];
+      if (allowedTypes.includes(file.mimetype)) {
+        cb(null, true);
+      } else {
+        cb(new Error('Only PDF, Word, and text files are supported'));
+      }
+    }
+  });
+
+  app.post('/api/ai/extract-brief', authController.requireAuth, documentUpload.array('files', 10), async (req, res) => {
     try {
-      const { text } = req.body;
-      
-      if (!text) {
-        return res.status(400).json({ error: 'Text is required' });
+      let extractedText = '';
+      let documentMode: 'text-heavy' | 'image-heavy' | 'mixed' = 'text-heavy';
+      let extractedImages: any[] = [];
+
+      // Handle different input types
+      if (req.files && Array.isArray(req.files) && req.files.length > 0) {
+        // File upload processing
+        const files = req.files as Express.Multer.File[];
+        
+        for (const file of files) {
+          try {
+            if (file.mimetype === 'application/pdf') {
+              const pdfParse = (await import('pdf-parse')).default;
+              const pdfData = await pdfParse(file.buffer);
+              extractedText += pdfData.text + '\n\n';
+            } else if (file.mimetype === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document') {
+              const mammoth = await import('mammoth');
+              const result = await mammoth.extractRawText({ buffer: file.buffer });
+              extractedText += result.value + '\n\n';
+            } else if (file.mimetype === 'text/plain') {
+              extractedText += file.buffer.toString('utf-8') + '\n\n';
+            }
+          } catch (fileError) {
+            console.error(`Error processing file ${file.originalname}:`, fileError);
+          }
+        }
+        
+        if (extractedText.length < 500) {
+          documentMode = 'image-heavy';
+        } else if (extractedText.length > 2000) {
+          documentMode = 'text-heavy';
+        } else {
+          documentMode = 'mixed';
+        }
+      } else if (req.body.text) {
+        // Text input processing
+        extractedText = req.body.text;
+        documentMode = 'text-heavy';
+      } else if (req.body.type === 'url' && req.body.text) {
+        // Google Docs URL processing (placeholder for now)
+        extractedText = req.body.text;
+        documentMode = 'mixed';
+      } else {
+        return res.status(400).json({ error: 'No valid input provided' });
+      }
+
+      if (!extractedText.trim()) {
+        return res.status(400).json({ error: 'No text content could be extracted' });
       }
 
       const OpenAI = (await import('openai')).default;
       const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+
+      // Enhanced system prompt with confidence scoring and metadata
+      const systemPrompt = `You are an AI assistant that extracts structured project information from creative briefs with confidence scoring and metadata analysis.
+
+Extract the following information and return it as structured JSON with confidence scores:
+
+For each field, provide:
+- value: The extracted content
+- confidence: A description of confidence level ("high", "medium", "low")  
+- confidenceScore: A numerical score between 0 and 1
+
+Required fields:
+- title: Project title
+- description: Brief project description
+- background: Project background/context
+- businessChallenge: Main business challenge
+- campaignObjectives: Array of campaign objectives
+- deliverables: Array of deliverables/outputs
+- budget: Object with min/max numbers and confidence
+- timeline: Timeline information
+- location: Shooting/production location(s)
+- targetAudience: Target audience description
+- projectType: Type of project (commercial, documentary, etc.)
+
+Also provide metadata:
+- extractionQuality: Overall quality score (0-1)
+- ambiguities: Array of unclear or ambiguous elements
+- suggestions: Array of recommendations for improvement
+- missingFields: Array of important missing information
+
+Return the response in this exact JSON structure:
+{
+  "fields": {
+    "title": { "value": "...", "confidence": "high", "confidenceScore": 0.9 },
+    "description": { "value": "...", "confidence": "medium", "confidenceScore": 0.7 },
+    ...
+  },
+  "metadata": {
+    "extractionQuality": 0.85,
+    "ambiguities": ["Budget range unclear"],
+    "suggestions": ["Consider specifying timeline more precisely"],
+    "missingFields": ["Target audience demographics"]
+  },
+  "images": [],
+  "documentMode": "text-heavy"
+}`;
 
       const response = await openai.chat.completions.create({
         model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
         messages: [
           {
             role: "system",
-            content: `You are an AI assistant that extracts structured project information from creative briefs. 
-            Extract the following information and return it as JSON:
-            - title: Project title
-            - description: Brief description
-            - background: Project background
-            - businessChallenge: Business challenge or problem
-            - campaignObjectives: Campaign objectives (as array)
-            - targetAudience: Target audience description
-            - keyInsights: Key insights
-            - campaignProposition: Campaign proposition
-            - toneAndManner: Tone and manner
-            - deliverables: Deliverables (as array)
-            - timing: Timeline or timing information
-            - budgetMin: Minimum budget (number)
-            - budgetMax: Maximum budget (number)
-            - location: Shooting location
-            - additionalConsiderations: Any additional notes
-            
-            If a field cannot be determined, set it to null. For arrays, return empty arrays if no items found.
-            For budget, try to extract numerical values. Return only valid JSON.`
+            content: systemPrompt
           },
           {
             role: "user",
-            content: text
+            content: `Extract project information from this brief:\n\n${extractedText}`
           }
         ],
         response_format: { type: "json_object" },
+        temperature: 0.3,
+        max_tokens: 4000
       });
 
       const extractedData = JSON.parse(response.choices[0].message.content);
+      
+      // Add document mode and images to response
+      extractedData.documentMode = documentMode;
+      extractedData.images = extractedImages;
+
+      // Store extraction analytics if needed
+      // TODO: Implement analytics storage
+
       res.json(extractedData);
 
     } catch (error) {
       console.error('AI extraction error:', error);
-      res.status(500).json({ error: 'Failed to process brief with AI' });
+      res.status(500).json({ error: 'Failed to process document with AI' });
     }
   });
 
