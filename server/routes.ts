@@ -307,6 +307,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/projects/:projectId/documents", authController.requireAuth, documentsController.getProjectDocuments);
   app.get("/api/documents/:id", authController.requireAuth, documentsController.getProjectDocument);
   app.delete("/api/documents/:id", authController.requireAuth, documentsController.deleteProjectDocument);
+  
+  // AI Document Processing routes
+  app.post("/api/documents/:id/process", authController.requireAuth, documentsController.processDocument);
+  app.get("/api/documents/:id/extraction", authController.requireAuth, documentsController.getExtractionResults);
+  app.post("/api/documents/:id/feedback", authController.requireAuth, documentsController.submitExtractionFeedback);
 
   // Tag routes
   app.get("/api/tags", tagsController.getAllTags);

@@ -534,6 +534,75 @@ export const documentTypes = [
 ] as const;
 export type DocumentType = typeof documentTypes[number];
 
+// AI Processing types
+export const processingStatuses = [
+  "pending",
+  "processing", 
+  "completed",
+  "failed",
+  "requires_review"
+] as const;
+export type ProcessingStatus = typeof processingStatuses[number];
+
+// AI Extraction types
+export interface ExtractedField<T = string> {
+  value: T;
+  confidence: "high" | "medium" | "low";
+  confidenceScore: number; // 0.0 to 1.0
+}
+
+export interface ExtractedBrief {
+  fields: {
+    background?: ExtractedField<string>;
+    businessChallenge?: ExtractedField<string>;
+    campaignObjectives?: ExtractedField<string[]>;
+    deliverables?: ExtractedField<string[]>;
+    budget?: ExtractedField<{ min: number; max: number }>;
+    timeline?: ExtractedField<{ start: string; end: string }>;
+    location?: ExtractedField<string[]>;
+    targetAudience?: ExtractedField<string>;
+    projectType?: ExtractedField<string>;
+    toneAndManner?: ExtractedField<string>;
+    keyInsights?: ExtractedField<string>;
+    campaignProposition?: ExtractedField<string>;
+  };
+  metadata: {
+    extractionQuality: number; // 0.0 to 1.0
+    ambiguities: string[];
+    suggestions: string[];
+    missingFields: string[];
+    documentMode: "text-heavy" | "image-heavy" | "mixed";
+  };
+  userFeedback?: {
+    acceptedFields: string[];
+    modifiedFields: { field: string; original: string; updated: string }[];
+  };
+}
+
+export interface ExtractedImage {
+  url: string;
+  caption: string;
+  relevance: "high" | "medium" | "low";
+  extractedAt: string;
+}
+
+export interface BenchmarkData {
+  similarProjects: number;
+  budgetComparison: {
+    percentile: number;
+    suggestion: string;
+  };
+  timelineComparison: {
+    typical: string;
+    suggestion: string;
+  };
+  bundleOpportunities: {
+    service: string;
+    savings: number;
+    description: string;
+  }[];
+}
+
 // Projects table
 export const projects = pgTable("projects", {
   id: serial("id").primaryKey(),
@@ -632,6 +701,15 @@ export const projectDocuments = pgTable("project_documents", {
   uploadedAt: timestamp("uploaded_at").defaultNow().notNull(),
   uploadedBy: integer("uploaded_by").notNull().references(() => users.id),
   textContent: text("text_content"),  // Extracted text for AI processing
+  
+  // AI Extraction fields
+  aiExtractedData: jsonb("ai_extracted_data").$type<ExtractedBrief>(),
+  extractionConfidence: numeric("extraction_confidence", { precision: 3, scale: 2 }),
+  benchmarkData: jsonb("benchmark_data").$type<BenchmarkData>(),
+  processingStatus: text("processing_status").$type<ProcessingStatus>().default("pending"),
+  extractedImages: jsonb("extracted_images").$type<ExtractedImage[]>(),
+  processingStartedAt: timestamp("processing_started_at"),
+  processingCompletedAt: timestamp("processing_completed_at"),
 });
 
 export const insertProjectDocumentSchema = createInsertSchema(projectDocuments).pick({
@@ -644,6 +722,13 @@ export const insertProjectDocumentSchema = createInsertSchema(projectDocuments).
   description: true,
   uploadedBy: true,
   textContent: true,
+  aiExtractedData: true,
+  extractionConfidence: true,
+  benchmarkData: true,
+  processingStatus: true,
+  extractedImages: true,
+  processingStartedAt: true,
+  processingCompletedAt: true,
 });
 
 export type InsertProjectDocument = z.infer<typeof insertProjectDocumentSchema>;
@@ -812,6 +897,28 @@ export const insertDirectorUnavailableDateSchema = createInsertSchema(directorUn
 
 export type InsertDirectorUnavailableDate = z.infer<typeof insertDirectorUnavailableDateSchema>;
 export type DirectorUnavailableDate = typeof directorUnavailableDates.$inferSelect;
+
+// AI Extraction Analytics table
+export const aiExtractionAnalytics = pgTable("ai_extraction_analytics", {
+  id: serial("id").primaryKey(),
+  projectId: integer("project_id").references(() => projects.id),
+  extractionTimeMs: integer("extraction_time_ms"),
+  fieldsExtracted: integer("fields_extracted"),
+  confidenceScores: jsonb("confidence_scores").$type<Record<string, number>>(),
+  userModifications: jsonb("user_modifications").$type<{ field: string; original: string; updated: string }[]>(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertAiExtractionAnalyticsSchema = createInsertSchema(aiExtractionAnalytics).pick({
+  projectId: true,
+  extractionTimeMs: true,
+  fieldsExtracted: true,
+  confidenceScores: true,
+  userModifications: true,
+});
+
+export type InsertAiExtractionAnalytics = z.infer<typeof insertAiExtractionAnalyticsSchema>;
+export type AiExtractionAnalytics = typeof aiExtractionAnalytics.$inferSelect;
 
 // Treatment submission table
 export const treatments = pgTable("treatments", {

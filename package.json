@@ -70,6 +70,7 @@
     "hellosign-sdk": "^2.1.0",
     "input-otp": "^1.4.2",
     "lucide-react": "^0.453.0",
+    "mammoth": "^1.9.1",
     "marked": "^15.0.11",
     "memoizee": "^0.4.17",
     "memorystore": "^1.6.7",
