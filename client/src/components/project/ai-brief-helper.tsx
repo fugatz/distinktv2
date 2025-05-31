@@ -534,6 +534,25 @@ export const AIBriefHelper: React.FC<AIBriefHelperProps> = ({ onExtractedData })
                   </div>
                 </div>
               )}
+
+              {/* Use Data Button */}
+              <div className="flex justify-end pt-4 border-t">
+                <Button 
+                  onClick={() => {
+                    console.log("🔍 TAG DEBUG - Sending extracted data to parent:", {
+                      mapped_tags: extractedData.mapped_tags,
+                      canonicalTags: extractedData.canonicalTags,
+                      rawTagInsights: extractedData.rawTagInsights,
+                      raw_tag_insights: extractedData.raw_tag_insights,
+                      allKeys: Object.keys(extractedData)
+                    });
+                    onExtractedData(extractedData);
+                  }}
+                  className="bg-green-600 hover:bg-green-700"
+                >
+                  Use This Data
+                </Button>
+              </div>
             </CardContent>
           </Card>
         )}
