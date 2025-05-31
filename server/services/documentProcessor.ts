@@ -182,15 +182,18 @@ export class DocumentProcessor {
           },
           {
             role: "user",
-            content: `Analyze this document and extract structured project data. This document appears to be a director's portfolio/presentation deck.
+            content: `Analyze this document and extract structured project data. This document appears to be a creative brief or project specification.
 
-Please extract any relevant information that could inform a creative project brief, including:
-- Creative styles and approaches mentioned
-- Types of projects the director has worked on
-- Target audiences or industries served
-- Production capabilities or specialties
-- Any project examples or case studies
-- Services offered or deliverables mentioned
+Please extract project information AND analyze creative/production tags according to the enhanced tag strategy.
+
+For the TAG ANALYSIS section, carefully examine the content for:
+- Creative styles (cinematic, minimalist, dramatic, etc.)
+- Production techniques (handheld, steadicam, drone, etc.)
+- Visual approaches (natural styling, bold, elegant, etc.)
+- Content types (commercial, narrative, documentary, etc.)
+- Technical elements (motion graphics, animation, etc.)
+
+IMPORTANT: You MUST include the "tags" section in your response with both mapped_tags and raw_tag_insights arrays.
 
 Document content:
 ${textContent}`
