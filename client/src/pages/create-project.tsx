@@ -392,11 +392,17 @@ const CreateProjectPage: React.FC = () => {
     if (data.fields?.timeline || data.timing) {
       form.setValue('timing', getValue(data.fields?.timeline || data.timing));
     }
+    // Enhanced budget handling with detailed debugging
+    console.log("🔍 BUDGET DEBUG - Full data object:", data);
+    console.log("🔍 BUDGET DEBUG - Budget field specifically:", data.fields?.budget);
+    
     if (data.fields?.budget || data.budgetMin || data.budgetMax) {
       const budget = data.fields?.budget || {};
       // Handle both old format (budget.value.min) and new enhanced format (budget.min)
       const budgetMin = budget.min || budget.value?.min || data.budgetMin;
       const budgetMax = budget.max || budget.value?.max || data.budgetMax;
+      
+      console.log("🔍 BUDGET DEBUG - Extracted values:", { budgetMin, budgetMax });
       
       if (budgetMin) {
         form.setValue('budgetMin', budgetMin);
@@ -406,6 +412,8 @@ const CreateProjectPage: React.FC = () => {
         form.setValue('budgetMax', budgetMax);
         console.log("🔍 BUDGET DEBUG - Setting budgetMax:", budgetMax);
       }
+    } else {
+      console.log("🔍 BUDGET DEBUG - No budget data found in response");
     }
     if (data.fields?.location || data.location) {
       const location = getArrayValue(data.fields?.location || data.location);
