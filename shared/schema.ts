@@ -714,6 +714,7 @@ export const projects = pgTable("projects", {
   keyInsights: text("key_insights"),
   campaignProposition: text("campaign_proposition"),
   toneAndManner: text("tone_and_manner"),
+  creativeDirection: text("creative_direction"),
   
   // Technical details
   creativeLinks: jsonb("creative_links").$type<string[]>(),

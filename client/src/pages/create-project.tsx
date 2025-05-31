@@ -315,14 +315,18 @@ const CreateProjectPage: React.FC = () => {
     if (data.fields?.targetAudience || data.targetAudience) {
       form.setValue('targetAudience', getValue(data.fields?.targetAudience || data.targetAudience));
     }
-    if (data.keyInsights) {
-      form.setValue('keyInsights', getValue(data.keyInsights));
+    // Handle strategic fields from enhanced AI extraction
+    if (data.fields?.keyInsights || data.keyInsights) {
+      form.setValue('keyInsights', getValue(data.fields?.keyInsights || data.keyInsights));
     }
-    if (data.campaignProposition) {
-      form.setValue('campaignProposition', getValue(data.campaignProposition));
+    if (data.fields?.campaignProposition || data.campaignProposition) {
+      form.setValue('campaignProposition', getValue(data.fields?.campaignProposition || data.campaignProposition));
     }
-    if (data.toneAndManner) {
-      form.setValue('toneAndManner', getValue(data.toneAndManner));
+    if (data.fields?.toneAndManner || data.toneAndManner) {
+      form.setValue('toneAndManner', getValue(data.fields?.toneAndManner || data.toneAndManner));
+    }
+    if (data.fields?.creativeDirection) {
+      form.setValue('creativeDirection', getValue(data.fields.creativeDirection));
     }
     if (data.fields?.deliverables || data.deliverables) {
       const deliverables = getArrayValue(data.fields?.deliverables || data.deliverables);

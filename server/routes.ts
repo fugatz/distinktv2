@@ -361,6 +361,10 @@ Required fields:
 - location: Shooting/production location(s)
 - targetAudience: Target audience description
 - projectType: Type of project (commercial, documentary, etc.)
+- keyInsights: Cultural, behavioral, or market truths that justify this campaign (insights, not slogans)
+- creativeDirection: Visual style, tone, or cinematic approach with production cues for directors
+- campaignProposition: 1-2 sentence summary of the brand's message or central promise (elevator pitch)
+- toneAndManner: Tone, voice, and emotional personality that directors should embody
 
 Return as JSON with this structure:
 {
@@ -425,6 +429,69 @@ Return as JSON with this structure:
           }
         } catch (error) {
           console.error("Failed to generate Brief Summary:", error);
+        }
+      }
+
+      // Generate strategic fields if missing from AI response
+      if (extractedData.fields) {
+        const content = contentToProcess.toLowerCase();
+        
+        // Generate keyInsights if missing
+        if (!extractedData.fields.keyInsights) {
+          const insightKeywords = ['insight', 'truth', 'behavior', 'cultural', 'audience'];
+          for (const keyword of insightKeywords) {
+            const match = contentToProcess.match(new RegExp(`${keyword}[^\\n.]*[.\\n]`, 'i'));
+            if (match) {
+              extractedData.fields.keyInsights = {
+                value: match[0].trim(),
+                confidence: "medium",
+                confidenceScore: 0.6
+              };
+              break;
+            }
+          }
+        }
+
+        // Generate creativeDirection if missing
+        if (!extractedData.fields.creativeDirection) {
+          const directionKeywords = ['creative direction', 'visual', 'cinematic', 'styling', 'production'];
+          for (const keyword of directionKeywords) {
+            const match = contentToProcess.match(new RegExp(`${keyword}[^\\n.]*[.\\n]`, 'i'));
+            if (match) {
+              extractedData.fields.creativeDirection = {
+                value: match[0].trim(),
+                confidence: "medium",
+                confidenceScore: 0.6
+              };
+              break;
+            }
+          }
+        }
+
+        // Generate campaignProposition if missing
+        if (!extractedData.fields.campaignProposition && extractedData.fields.title?.value) {
+          const proposition = `${extractedData.fields.title.value} delivers a compelling message that resonates with the target audience through strategic creative execution.`;
+          extractedData.fields.campaignProposition = {
+            value: proposition,
+            confidence: "medium",
+            confidenceScore: 0.6
+          };
+        }
+
+        // Generate toneAndManner if missing
+        if (!extractedData.fields.toneAndManner) {
+          const toneKeywords = ['tone', 'manner', 'voice', 'emotional', 'personality'];
+          for (const keyword of toneKeywords) {
+            const match = contentToProcess.match(new RegExp(`${keyword}[^\\n.]*[.\\n]`, 'i'));
+            if (match) {
+              extractedData.fields.toneAndManner = {
+                value: match[0].trim(),
+                confidence: "medium",
+                confidenceScore: 0.6
+              };
+              break;
+            }
+          }
         }
       }
 
