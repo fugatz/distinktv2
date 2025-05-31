@@ -308,9 +308,6 @@ function App() {
         <TooltipProvider>
           <Toaster />
           <div className="flex flex-col min-h-screen">
-            {/* AppHeader and Footer are only rendered for public pages or pages 
-                that don't use a sidebar layout. Pages with SidebarLayout 
-                (AdminLayout, DirectorLayout, ClientLayout) handle their own navigation */}
             <Router />
           </div>
         </TooltipProvider>
