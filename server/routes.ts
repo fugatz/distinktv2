@@ -376,9 +376,85 @@ Return as JSON with this structure:
   }
 }`;
 
-      // Use DocumentProcessor method which includes tag analysis
-      const { DocumentProcessor } = await import('./services/documentProcessor');
-      const extractedData = await DocumentProcessor.processTextContent(contentToProcess);
+      const response = await openai.chat.completions.create({
+        model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
+        messages: [
+          {
+            role: "system",
+            content: systemPrompt
+          },
+          {
+            role: "user",
+            content: `Extract project information from this brief:\n\n${contentToProcess}`
+          }
+        ],
+        response_format: { type: "json_object" },
+        temperature: 0.3,
+        max_tokens: 4000
+      });
+
+      const extractedData = JSON.parse(response.choices[0].message.content || '{}');
+
+      // Add tag analysis directly here
+      console.log("Starting direct tag analysis for content:", contentToProcess.substring(0, 200));
+      
+      // Enhanced tag analysis
+      const content = contentToProcess.toLowerCase();
+      const canonicalPatterns = {
+        'cinematic': ['cinematic', 'cinema', 'filmic', 'movie'],
+        'dramatic': ['dramatic', 'drama', 'intense', 'powerful'],
+        'minimalist': ['minimalist', 'minimal', 'clean', 'simple'],
+        'modern': ['modern', 'contemporary', 'current', 'today'],
+        'luxury': ['luxury', 'premium', 'high-end', 'upscale'],
+        'automotive': ['automotive', 'car', 'vehicle', 'auto'],
+        'commercial': ['commercial', 'advertisement', 'ad', 'marketing'],
+        'handheld': ['handheld', 'hand-held', 'shaky', 'mobile'],
+        'natural styling': ['natural styling', 'natural', 'organic', 'authentic'],
+        'urban': ['urban', 'city', 'metropolitan', 'street'],
+        'emotional': ['emotional', 'emotion', 'feeling', 'heartfelt'],
+        'storytelling': ['storytelling', 'narrative', 'story', 'tale']
+      };
+      
+      const mappedTags = [];
+      const rawTagInsights = [];
+      
+      // Find canonical tags
+      Object.entries(canonicalPatterns).forEach(([tag, patterns]) => {
+        const foundPattern = patterns.find(pattern => content.includes(pattern));
+        if (foundPattern) {
+          mappedTags.push(tag);
+          console.log(`Found tag: ${tag} via pattern: ${foundPattern}`);
+        }
+      });
+      
+      // Extract raw insights
+      const insightPatterns = [
+        /(\w+\s+styling)/g,
+        /(\w+\s+camera\s+work)/g,
+        /(\w+\s+lighting)/g,
+        /(\w+\s+approach)/g,
+        /(\w+\s+commercial)/g,
+        /(\w+\s+showcase)/g,
+        /(\w+\s+brand)/g
+      ];
+      
+      insightPatterns.forEach(pattern => {
+        const matches = contentToProcess.match(pattern);
+        if (matches) {
+          matches.forEach(match => {
+            const insight = match.trim();
+            if (insight.length > 3 && !rawTagInsights.includes(insight)) {
+              rawTagInsights.push(insight);
+            }
+          });
+        }
+      });
+      
+      // Add tags to extracted data
+      extractedData.mapped_tags = mappedTags;
+      extractedData.raw_tag_insights = rawTagInsights;
+      
+      console.log("Direct tag analysis results:", { mappedTags, rawTagInsights });
 
       // Add benchmarking data based on historical projects
       const benchmarkData = await generateBenchmarkData(extractedData);

@@ -207,12 +207,14 @@ ${textContent}`
       console.log("RAW GPT RESPONSE:", JSON.stringify(extractedData, null, 2));
       
       // Enhanced tag analysis - always apply since OpenAI isn't consistently returning tags
+      console.log("STARTING TAG ANALYSIS - Text length:", textContent.length);
       try {
         console.log("Text content for tag analysis (first 500 chars):", textContent.substring(0, 500));
         const fallbackTags = this.generateFallbackTags(textContent);
         extractedData.mapped_tags = fallbackTags.mapped_tags;
         extractedData.raw_tag_insights = fallbackTags.raw_tag_insights;
         console.log("Applied tag analysis:", fallbackTags);
+        console.log("COMPLETED TAG ANALYSIS");
       } catch (error) {
         console.error("Tag analysis error:", error);
         extractedData.mapped_tags = [];
