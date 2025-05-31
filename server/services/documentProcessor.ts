@@ -361,6 +361,27 @@ ${textContent}`
       const extractedData = await this.extractStructuredData(textContent);
       const processingTimeMs = Date.now() - startTime;
       
+      // Final transformation to ensure enhanced budget format
+      if (extractedData.fields?.budget?.value) {
+        const oldBudget = extractedData.fields.budget;
+        const min = oldBudget.value.min || 0;
+        const max = oldBudget.value.max || min;
+        
+        extractedData.fields.budget = {
+          min: min,
+          max: max,
+          confirmed: this.determineBudgetConfirmation(textContent),
+          confidence: oldBudget.confidence || "medium",
+          confidenceScore: oldBudget.confidenceScore || 0.5,
+          notes: this.generateBudgetNotes(textContent, min, max)
+        };
+      }
+      
+      // Ensure document mode is properly set
+      if (!extractedData.documentMode) {
+        extractedData.documentMode = this.classifyDocumentMode(textContent);
+      }
+
       return extractedData;
     } catch (error) {
       console.error('Text processing error:', error);
