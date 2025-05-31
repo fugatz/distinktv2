@@ -158,8 +158,6 @@ const TagSelectorUI: React.FC<TagSelectorUIProps> = ({
           )}
           
           <div className="space-y-4">
-            <h4 className="text-sm font-medium">Current Tags</h4>
-            
             {["style", "industry", "deliverable", "budget"].map((category) => {
               const availableTags = Array.isArray(allTags) 
                 ? allTags.filter((tag: Tag) => 
@@ -1682,7 +1680,7 @@ const CreateProjectPage: React.FC = () => {
         
         <div>
           <Card>
-            <CardHeader>
+            <CardHeader className="flex flex-col space-y-1.5 p-6 pl-[15px] pr-[15px] pt-[15px] pb-[15px] text-[16px]">
               <CardTitle>How It Works</CardTitle>
             </CardHeader>
             <CardContent className="space-y-5">
