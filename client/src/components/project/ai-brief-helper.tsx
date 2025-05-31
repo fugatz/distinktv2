@@ -185,6 +185,12 @@ export const AIBriefHelper: React.FC<AIBriefHelperProps> = ({ onExtractedData })
       onExtractedData(completeData);
       console.log("🔍 AI HELPER DEBUG - onExtractedData callback completed");
       
+      // Also store in window for persistence across component re-renders
+      if (typeof window !== 'undefined') {
+        (window as any).lastExtractedData = completeData;
+        console.log("🔍 AI HELPER DEBUG - Data stored in window.lastExtractedData");
+      }
+      
       toast({
         title: "Analysis Complete",
         description: `Extracted ${Object.keys(data.fields || {}).length} fields with ${data.metadata?.extractionQuality || 0}% confidence`,

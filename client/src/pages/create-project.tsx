@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useLocation, useParams, Link } from 'wouter';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -334,7 +334,9 @@ const CreateProjectPage: React.FC = () => {
   const [showAIProcessor, setShowAIProcessor] = useState(false);
   const [extractedData, setExtractedData] = useState<any>(null);
   
-  // Handle AI extracted data
+  // Handle AI extracted data - Use useRef to ensure callback persists across re-renders
+  const handleExtractedDataRef = useRef<((data: any) => void) | null>(null);
+  
   const handleExtractedData = (data: any) => {
     console.log("🔍 FORM MAPPING DEBUG - handleExtractedData called with:", data);
     
@@ -991,9 +993,9 @@ const CreateProjectPage: React.FC = () => {
         <div className="lg:col-span-2">
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-              {/* AI Brief Helper */}
+              {/* AI Brief Helper - Always render to maintain callback reference */}
               {currentStep === 1 && !isEditMode && (
-                <AIBriefHelper onExtractedData={handleExtractedData} />
+                <AIBriefHelper onExtractedData={handleExtractedDataRef.current || handleExtractedData} />
               )}
               
               <Card>
