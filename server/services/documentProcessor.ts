@@ -143,10 +143,8 @@ export class DocumentProcessor {
                 "location": {"value": "extracted location", "confidence": "high|medium|low", "confidenceScore": 0.0-1.0},
                 "projectType": {"value": "extracted type", "confidence": "high|medium|low", "confidenceScore": 0.0-1.0}
               },
-              "tags": {
-                "mapped_tags": ["tag1", "tag2", "tag3"],
-                "raw_tag_insights": ["phrase1", "phrase2", "phrase3"]
-              },
+              "mapped_tags": ["tag1", "tag2", "tag3"],
+              "raw_tag_insights": ["phrase1", "phrase2", "phrase3"],
               "metadata": {
                 "extractionQuality": 0.0-1.0,
                 "ambiguities": ["unclear item 1", "unclear item 2"],

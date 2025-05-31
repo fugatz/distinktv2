@@ -472,9 +472,8 @@ Return as JSON with this structure:
 
       // Enhanced Tag Processing (PRD v2.3)
       const processTagStrategy = async (extractedData: any) => {
-        const tags = extractedData.tags || {};
-        const mappedTags = tags.mapped_tags || [];
-        const rawTagInsights = tags.raw_tag_insights || [];
+        const mappedTags = extractedData.mapped_tags || [];
+        const rawTagInsights = extractedData.raw_tag_insights || [];
         
         console.log('Processing enhanced tag strategy:', { mappedTags, rawTagInsights });
         
