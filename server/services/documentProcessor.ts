@@ -191,7 +191,7 @@ For the TAG ANALYSIS section, carefully examine the content for:
 - Content types (commercial, narrative, documentary, etc.)
 - Technical elements (motion graphics, animation, etc.)
 
-IMPORTANT: You MUST include the "tags" section in your response with both mapped_tags and raw_tag_insights arrays.
+CRITICAL: You MUST include "mapped_tags" and "raw_tag_insights" as TOP-LEVEL fields in your JSON response. These are mandatory fields that cannot be empty. Analyze the content for 5-10 creative elements and include them even if brief. Example for cinematic content: "mapped_tags": ["cinematic", "dramatic"], "raw_tag_insights": ["luxury showcase", "urban setting"]
 
 Document content:
 ${textContent}`
@@ -205,6 +205,14 @@ ${textContent}`
       
       // Add debug logging for raw response
       console.log("RAW GPT RESPONSE:", JSON.stringify(extractedData, null, 2));
+      
+      // Enhanced tag analysis fallback if OpenAI doesn't provide tags
+      if (!extractedData.mapped_tags || extractedData.mapped_tags.length === 0) {
+        const fallbackTags = this.generateFallbackTags(textContent);
+        extractedData.mapped_tags = fallbackTags.mapped_tags;
+        extractedData.raw_tag_insights = fallbackTags.raw_tag_insights;
+        console.log("Applied fallback tag analysis:", fallbackTags);
+      }
       
       // Read documentMode from root level (new format) or fallback to metadata
       let documentMode = extractedData.documentMode || extractedData.metadata?.documentMode;
@@ -263,5 +271,70 @@ ${textContent}`
       console.error('Text processing error:', error);
       throw new Error(`Failed to process text content: ${(error as Error).message}`);
     }
+  }
+
+  static generateFallbackTags(textContent: string): { mapped_tags: string[], raw_tag_insights: string[] } {
+    const content = textContent.toLowerCase();
+    
+    // Canonical tag patterns based on PRD v2.3
+    const canonicalPatterns = {
+      'cinematic': ['cinematic', 'cinema', 'filmic', 'movie'],
+      'dramatic': ['dramatic', 'drama', 'intense', 'powerful'],
+      'minimalist': ['minimalist', 'minimal', 'clean', 'simple'],
+      'modern': ['modern', 'contemporary', 'current', 'today'],
+      'luxury': ['luxury', 'premium', 'high-end', 'upscale'],
+      'automotive': ['automotive', 'car', 'vehicle', 'auto'],
+      'commercial': ['commercial', 'advertisement', 'ad', 'marketing'],
+      'handheld': ['handheld', 'hand-held', 'shaky', 'mobile'],
+      'natural styling': ['natural styling', 'natural', 'organic', 'authentic'],
+      'urban': ['urban', 'city', 'metropolitan', 'street'],
+      'emotional': ['emotional', 'emotion', 'feeling', 'heartfelt'],
+      'storytelling': ['storytelling', 'narrative', 'story', 'tale']
+    };
+    
+    const mappedTags: string[] = [];
+    const rawTagInsights: string[] = [];
+    
+    // Find canonical tags
+    Object.entries(canonicalPatterns).forEach(([tag, patterns]) => {
+      if (patterns.some(pattern => content.includes(pattern))) {
+        mappedTags.push(tag);
+      }
+    });
+    
+    // Extract raw insights - unique phrases that provide context
+    const insightPatterns = [
+      /(\w+\s+styling)/g,
+      /(\w+\s+camera\s+work)/g,
+      /(\w+\s+lighting)/g,
+      /(\w+\s+approach)/g,
+      /(\w+\s+commercial)/g,
+      /(\w+\s+showcase)/g,
+      /(\w+\s+brand)/g
+    ];
+    
+    insightPatterns.forEach(pattern => {
+      const matches = textContent.match(pattern);
+      if (matches) {
+        matches.forEach(match => {
+          const insight = match.trim();
+          if (insight.length > 3 && !rawTagInsights.includes(insight)) {
+            rawTagInsights.push(insight);
+          }
+        });
+      }
+    });
+    
+    // Ensure we have at least some tags for content analysis
+    if (mappedTags.length === 0 && content.length > 10) {
+      if (content.includes('commercial') || content.includes('advertisement')) mappedTags.push('commercial');
+      if (content.includes('video') || content.includes('film')) mappedTags.push('video production');
+      if (content.includes('brand') || content.includes('company')) mappedTags.push('branding');
+    }
+    
+    return {
+      mapped_tags: mappedTags.slice(0, 10), // Limit to 10 as per PRD
+      raw_tag_insights: rawTagInsights.slice(0, 10)
+    };
   }
 }
