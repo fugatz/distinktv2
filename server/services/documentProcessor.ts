@@ -249,6 +249,8 @@ ${textContent}`
           missingFields: extractedData.metadata?.missingFields || [],
           valueOptimizations: extractedData.metadata?.valueOptimizations || []
         },
+        mapped_tags: extractedData.mapped_tags || [],
+        raw_tag_insights: extractedData.raw_tag_insights || [],
         benchmarking: extractedData.benchmarking || {
           similarProjectsCount: 0,
           averageBudget: { min: 0, max: 0 },
@@ -280,6 +282,7 @@ ${textContent}`
 
   static generateFallbackTags(textContent: string): { mapped_tags: string[], raw_tag_insights: string[] } {
     const content = textContent.toLowerCase();
+    console.log("Tag analysis - processing content:", content.substring(0, 200));
     
     // Canonical tag patterns based on PRD v2.3
     const canonicalPatterns = {
@@ -302,8 +305,10 @@ ${textContent}`
     
     // Find canonical tags
     Object.entries(canonicalPatterns).forEach(([tag, patterns]) => {
-      if (patterns.some(pattern => content.includes(pattern))) {
+      const foundPattern = patterns.find(pattern => content.includes(pattern));
+      if (foundPattern) {
         mappedTags.push(tag);
+        console.log(`Found tag: ${tag} via pattern: ${foundPattern}`);
       }
     });
     
