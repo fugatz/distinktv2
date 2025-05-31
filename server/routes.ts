@@ -403,6 +403,9 @@ Return as JSON with this structure:
 
       const extractedData = JSON.parse(response.choices[0].message.content || '{}');
 
+      // Log what the AI returns for document mode debugging
+      console.log("📄 AI RAW RESPONSE documentMode:", extractedData.documentMode);
+
       // Transform budget to enhanced PRD v2.3 format if needed
       if (extractedData.fields?.budget?.value) {
         console.log("🔄 TRANSFORMING BUDGET TO ENHANCED PRD v2.3 FORMAT");
@@ -437,14 +440,19 @@ Return as JSON with this structure:
         console.log("✅ BUDGET TRANSFORMED TO ENHANCED FORMAT:", extractedData.fields.budget);
       }
 
-      // Document mode fallback logic if missing from AI response
-      if (!extractedData.documentMode) {
+      // Document mode validation and fallback logic
+      const validModes = ["text-heavy", "image-heavy", "mixed"];
+      if (!extractedData.documentMode || !validModes.includes(extractedData.documentMode)) {
         const docContent = contentToProcess.toLowerCase();
         extractedData.documentMode =
-          docContent.includes("deck") || docContent.includes("slide") || docContent.includes("visual")
+          docContent.includes("deck") || docContent.includes("slide") || docContent.includes("visual") || docContent.includes("presentation")
             ? "image-heavy"
+            : docContent.includes("pdf") && docContent.includes("text")
+            ? "mixed"
             : "text-heavy";
-        console.log("📄 DOCUMENT MODE FALLBACK APPLIED:", extractedData.documentMode);
+        console.log("📄 DOCUMENT MODE VALIDATION/FALLBACK APPLIED:", extractedData.documentMode);
+      } else {
+        console.log("📄 DOCUMENT MODE FROM AI:", extractedData.documentMode);
       }
 
       // Generate Brief Summary if missing from AI response
