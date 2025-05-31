@@ -45,10 +45,6 @@ const TagSelectorUI: React.FC<TagSelectorUIProps> = ({
   
   return (
     <div className="space-y-4">
-      <p className="text-sm text-muted-foreground">
-        Select tags that best describe your project's style, industry, and requirements
-      </p>
-    
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div className="border rounded-lg p-4 h-full">
           <h3 className="text-lg font-medium mb-2">Your Selected Tags</h3>
