@@ -53,76 +53,56 @@ const TagSelectorUI: React.FC<TagSelectorUIProps> = ({
         </p>
         
         {projectTags.length === 0 ? (
-            <div className="text-center py-8 text-muted-foreground">
-              <p>You haven't added any tags yet.</p>
-              <p className="text-sm">Tags help us match your project with the right directors.</p>
-            </div>
-          ) : (
-            <div className="space-y-4">
-              {/* Dynamically get all unique categories from project tags */}
-              {Array.from(new Set(projectTags.map(tag => tag.category || 'Uncategorized'))).map((category) => {
-                const tagsInCategory = projectTags.filter(tag => 
-                  (tag.category || 'Uncategorized') === category
-                );
-                
-                const getCategoryDescription = (cat: string) => {
-                  const lowerCat = cat.toLowerCase();
-                  if (lowerCat.includes('curator') || lowerCat.includes('staff') || lowerCat.includes('curated')) {
-                    return 'This tag is applied by our staff to certain director profiles, the AI has identified this as a good match for your brief';
-                  } else if (lowerCat.includes('style') || lowerCat.includes('ai') || lowerCat.includes('identified')) {
-                    return 'This is what the AI has identified based on your brief';
-                  } else if (lowerCat.includes('self') || lowerCat.includes('director') || lowerCat.includes('personal')) {
-                    return 'This is a tag a director has added to their profile and the AI uses this to look for directors who have added this tag';
-                  } else {
-                    return 'Tags that help match your project with suitable directors';
-                  }
-                };
-
-                return (
-                  <div key={category} className="space-y-2">
-                    <div className="space-y-1">
-                      <h4 className="text-sm font-medium capitalize">{category}</h4>
-                      <p className="text-xs text-muted-foreground">{getCategoryDescription(category)}</p>
-                    </div>
-                    
-                    <div className="flex flex-wrap gap-2">
-                      {tagsInCategory.map((tag) => (
-                        <div 
-                          key={tag.id} 
-                          className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-sm
-                          bg-gray-100 text-gray-800 border border-gray-300"
-                        >
-                          <span>{tag.name}</span>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              const updatedTags = projectTags.filter(t => t.id !== tag.id);
-                              setProjectTags(updatedTags);
-                              
-                              // Remove the tag via API if project exists
-                              if (projectId > 0) {
-                                try {
-                                  apiRequest(
-                                    "DELETE", 
-                                    `/api/projects/${projectId}/tags/${tag.id}`
-                                  );
-                                } catch (error) {
-                                  console.error("Failed to remove tag:", error);
-                                }
-                              }
-                            }}
-                            className="text-gray-500 hover:text-gray-800 ml-1"
-                          >
-                            ×
-                          </button>
-                        </div>
-                      ))}
-                    </div>
+          <div className="text-center py-8 text-muted-foreground">
+            <p>You haven't added any tags yet.</p>
+            <p className="text-sm">Tags help us match your project with the right directors.</p>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            {Array.from(new Set(projectTags.map(tag => tag.category || 'Uncategorized'))).map((category) => {
+              const tagsInCategory = projectTags.filter(tag => 
+                (tag.category || 'Uncategorized') === category
+              );
+              
+              return (
+                <div key={category} className="space-y-2">
+                  <div className="space-y-1">
+                    <h4 className="text-sm font-medium capitalize">{category}</h4>
                   </div>
-                );
-              })}
-            </div>
-          )}
+                  
+                  <div className="flex flex-wrap gap-2">
+                    {tagsInCategory.map((tag) => (
+                      <div 
+                        key={tag.id} 
+                        className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-sm bg-gray-100 text-gray-800 border border-gray-300"
+                      >
+                        <span>{tag.name}</span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const updatedTags = projectTags.filter(t => t.id !== tag.id);
+                            setProjectTags(updatedTags);
+                            
+                            if (projectId > 0) {
+                              try {
+                                apiRequest("DELETE", `/api/projects/${projectId}/tags/${tag.id}`);
+                              } catch (error) {
+                                console.error("Failed to remove tag:", error);
+                              }
+                            }
+                          }}
+                          className="text-gray-500 hover:text-gray-800 ml-1"
+                        >
+                          ×
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </div>
       
       {/* Available Tags - Bottom Section */}
@@ -131,127 +111,114 @@ const TagSelectorUI: React.FC<TagSelectorUIProps> = ({
         <p className="text-sm text-muted-foreground mb-4">
           Click tags to add them to your project
         </p>
+        
+        <div className="space-y-6">
+          {aiSuggestedTags.length > 0 && (
+            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+              <h4 className="text-sm font-medium text-blue-900 mb-2 flex items-center gap-2">
+                <span className="inline-block w-2 h-2 bg-blue-500 rounded-full"></span>
+                AI Detected Tags
+              </h4>
+              <p className="text-xs text-blue-700 mb-3">
+                Our AI identified these tags from your creative brief
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {aiSuggestedTags.map((tag: Tag) => {
+                  const isAlreadyInProject = projectTags.some(pt => pt.id === tag.id);
+                  return (
+                    <div
+                      key={tag.id}
+                      className={`rounded-full px-3 py-1 text-sm border flex items-center gap-2 ${
+                        isAlreadyInProject 
+                          ? 'border-green-300 bg-green-50 text-green-800'
+                          : 'border-blue-300 bg-blue-100 text-blue-800 cursor-pointer hover:bg-blue-200'
+                      }`}
+                      onClick={() => {
+                        if (!isAlreadyInProject) {
+                          setProjectTags([...projectTags, tag]);
+                          if (projectId > 0) {
+                            try {
+                              apiRequest("POST", `/api/projects/${projectId}/tags`, { tagId: tag.id });
+                            } catch (error) {
+                              console.error("Failed to add tag:", error);
+                            }
+                          }
+                        }
+                      }}
+                    >
+                      {tag.name}
+                      {isAlreadyInProject && (
+                        <span className="text-xs">✓</span>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
           
-          <div className="space-y-6">
-            {/* AI Suggestions Section */}
-            {aiSuggestedTags.length > 0 && (
-              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                <h4 className="text-sm font-medium text-blue-900 mb-2 flex items-center gap-2">
-                  <span className="inline-block w-2 h-2 bg-blue-500 rounded-full"></span>
-                  AI Detected Tags
-                </h4>
-                <p className="text-xs text-blue-700 mb-3">
-                  Our AI identified these tags from your creative brief
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {aiSuggestedTags.map((tag: Tag) => {
-                    const isAlreadyInProject = projectTags.some(pt => pt.id === tag.id);
-                    return (
-                      <div
+          <div className="space-y-4">
+            <h4 className="text-sm font-medium">Current Tags</h4>
+            
+            {["style", "industry", "deliverable", "budget"].map((category) => {
+              const availableTags = Array.isArray(allTags) 
+                ? allTags.filter((tag: Tag) => 
+                    (tag.category === category || tag.category.toLowerCase() === category) && 
+                    !projectTags.some(pt => pt.id === tag.id))
+                : [];
+                
+              if (availableTags.length === 0) {
+                return null;
+              }
+              
+              return (
+                <div key={category} className="space-y-2">
+                  <h5 className="text-sm font-medium capitalize">{category}</h5>
+                  
+                  <div className="flex flex-wrap gap-2">
+                    {availableTags.map((tag: Tag) => (
+                      <button
                         key={tag.id}
-                        className={`rounded-full px-3 py-1 text-sm border flex items-center gap-2 ${
-                          isAlreadyInProject 
-                            ? 'border-green-300 bg-green-50 text-green-800'
-                            : 'border-blue-300 bg-blue-100 text-blue-800 cursor-pointer hover:bg-blue-200'
-                        }`}
+                        type="button"
                         onClick={() => {
-                          if (!isAlreadyInProject) {
-                            setProjectTags([...projectTags, tag]);
-                            if (projectId > 0) {
-                              try {
-                                apiRequest("POST", `/api/projects/${projectId}/tags`, { tagId: tag.id });
-                              } catch (error) {
-                                console.error("Failed to add tag:", error);
-                              }
+                          setProjectTags([...projectTags, tag]);
+                          
+                          if (projectId > 0) {
+                            try {
+                              apiRequest("POST", `/api/projects/${projectId}/tags`, { tagId: tag.id });
+                            } catch (error) {
+                              console.error("Failed to add tag:", error);
                             }
                           }
                         }}
+                        className="rounded-full px-3 py-1 text-sm border border-gray-300 text-gray-800 bg-white hover:bg-gray-50"
                       >
                         {tag.name}
-                        {isAlreadyInProject && (
-                          <span className="text-xs">✓</span>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-            
-            <div className="space-y-4">
-              <h4 className="text-sm font-medium">Current Tags</h4>
-              
-              {["style", "industry", "deliverable", "budget"].map((category) => {
-                // Get available tags that aren't already selected
-                const availableTags = Array.isArray(allTags) 
-                  ? allTags.filter((tag: Tag) => 
-                      (tag.category === category || tag.category.toLowerCase() === category) && 
-                      !projectTags.some(pt => pt.id === tag.id))
-                  : [];
-                  
-                if (availableTags.length === 0) {
-                  return null;
-                }
-                
-                return (
-                  <div key={category} className="space-y-2">
-                    <h5 className="text-sm font-medium capitalize">{category}</h5>
-                    
-                    <div className="flex flex-wrap gap-2">
-                      {availableTags.map((tag: Tag) => (
-                        <button
-                          key={tag.id}
-                          type="button"
-                          onClick={() => {
-                            // Add tag to local state
-                            setProjectTags([...projectTags, tag]);
-                            
-                            // Add tag via API if project exists
-                            if (projectId > 0) {
-                              try {
-                                apiRequest(
-                                  "POST", 
-                                  `/api/projects/${projectId}/tags`, 
-                                  { tagId: tag.id }
-                                );
-                              } catch (error) {
-                                console.error("Failed to add tag:", error);
-                              }
-                            }
-                          }}
-                          className="rounded-full px-3 py-1 text-sm border 
-                            border-gray-300 text-gray-800 bg-white hover:bg-gray-50"
-                        >
-                          {tag.name}
-                        </button>
-                      ))}
-                    </div>
+                      </button>
+                    ))}
                   </div>
-                );
-              })}
-            </div>
-            
-            {/* Create New Tag button */}
-            <div className="flex justify-end mt-4">
-              <Button 
-                type="button"
-                variant="outline" 
-                onClick={() => {
-                  // Dialog for creating new tag would go here
-                  toast({
-                    title: "Create tag",
-                    description: "Tag creation will be implemented soon",
-                  });
-                }}
-              >
-                Create New Tag
-              </Button>
-            </div>
+                </div>
+              );
+            })}
+          </div>
+          
+          <div className="flex justify-end mt-4">
+            <Button 
+              type="button"
+              variant="outline" 
+              onClick={() => {
+                toast({
+                  title: "Create tag",
+                  description: "Tag creation will be implemented soon",
+                });
+              }}
+            >
+              Create New Tag
+            </Button>
           </div>
         </div>
       </div>
       
-      {/* Save Button */}
       <div className="flex justify-end mt-6">
         <Button 
           type="submit" 
