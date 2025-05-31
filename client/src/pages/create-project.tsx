@@ -278,7 +278,7 @@ const CreateProjectPage: React.FC = () => {
   const [extractedData, setExtractedData] = useState<any>(null);
   
   // Handle AI extracted data
-  const handleExtractedData = (data: any) => {
+  const handleExtractedData = async (data: any) => {
     // Helper function to safely extract values from AI response
     const getValue = (field: any) => {
       if (!field) return '';
@@ -343,25 +343,35 @@ const CreateProjectPage: React.FC = () => {
     // Process and add extracted tags automatically
     if (data.mapped_tags || data.canonicalTags) {
       const extractedTags = data.mapped_tags || data.canonicalTags || [];
+      console.log("Processing extracted tags:", extractedTags);
       
+      // Process tags and add them to the project
+      const tagsToAdd: Tag[] = [];
+      
+      extractedTags.forEach((tagName: string) => {
+        // Check if tag already exists in available tags
+        const existingTag = allTags.find((tag: Tag) => 
+          tag.name.toLowerCase() === tagName.toLowerCase()
+        );
+        
+        if (existingTag && !projectTags.some(pt => pt.id === existingTag.id)) {
+          tagsToAdd.push(existingTag);
+        }
+      });
+      
+      // Add all found tags to the project
+      if (tagsToAdd.length > 0) {
+        setProjectTags(prev => [...prev, ...tagsToAdd]);
+      }
+      
+      // Create new tags for any that don't exist
       extractedTags.forEach(async (tagName: string) => {
-        try {
-          // Check if tag already exists in available tags
-          const existingTag = allTags.find((tag: Tag) => 
-            tag.name.toLowerCase() === tagName.toLowerCase()
-          );
-          
-          if (existingTag && !projectTags.some(pt => pt.id === existingTag.id)) {
-            // Add existing tag to project
-            setProjectTags(prev => [...prev, existingTag]);
-            
-            if (projectId > 0) {
-              await apiRequest("POST", `/api/projects/${projectId}/tags`, { 
-                tagId: existingTag.id 
-              });
-            }
-          } else if (!existingTag) {
-            // Create new tag for creative style category
+        const existingTag = allTags.find((tag: Tag) => 
+          tag.name.toLowerCase() === tagName.toLowerCase()
+        );
+        
+        if (!existingTag) {
+          try {
             const newTagResponse = await apiRequest("POST", "/api/tags", {
               name: tagName,
               category: "style",
@@ -369,16 +379,17 @@ const CreateProjectPage: React.FC = () => {
             });
             
             const newTag = await newTagResponse.json();
-            setProjectTags(prev => [...prev, newTag]);
             
-            if (projectId > 0) {
-              await apiRequest("POST", `/api/projects/${projectId}/tags`, { 
-                tagId: newTag.id 
-              });
-            }
+            // Add new tag to project tags immediately
+            setProjectTags(prev => {
+              if (!prev.some(pt => pt.id === newTag.id)) {
+                return [...prev, newTag];
+              }
+              return prev;
+            });
+          } catch (error) {
+            console.error(`Failed to create tag "${tagName}":`, error);
           }
-        } catch (error) {
-          console.error(`Failed to process tag "${tagName}":`, error);
         }
       });
     }
