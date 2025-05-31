@@ -133,6 +133,7 @@ export class DocumentProcessor {
               "fields": {
                 "title": {"value": "extracted title", "confidence": "high|medium|low", "confidenceScore": 0.0-1.0},
                 "description": {"value": "extracted description", "confidence": "high|medium|low", "confidenceScore": 0.0-1.0},
+                "briefSummary": {"value": "polished 2-3 sentence creative summary", "confidence": "high|medium|low", "confidenceScore": 0.0-1.0},
                 "background": {"value": "extracted background", "confidence": "high|medium|low", "confidenceScore": 0.0-1.0},
                 "businessChallenge": {"value": "extracted challenge", "confidence": "high|medium|low", "confidenceScore": 0.0-1.0},
                 "campaignObjectives": {"value": ["objective1", "objective2"], "confidence": "high|medium|low", "confidenceScore": 0.0-1.0},
@@ -175,6 +176,17 @@ export class DocumentProcessor {
               "mapped_tags": ["tag1", "tag2"], // Only tags that match the canonical list
               "raw_tag_insights": ["unique phrase 1", "specific style note 2"] // Creative insights for internal use
             }
+            
+            BRIEF SUMMARY GENERATION:
+            Generate a polished "briefSummary" field that contains a 2-3 sentence creative summary including:
+            1. The core campaign concept or creative idea
+            2. Tone and stylistic guidance (e.g., "cinematic," "satirical," "minimalist")
+            3. Product or branding hook worth highlighting
+            
+            This summary should be natural, polished, and suitable for a creative project overview—not copied directly from the text.
+            It should function as an "elevator pitch" for the project that creative professionals can understand at a glance.
+            
+            Example: "A social-first, cinematic campaign for Pup-Peroni that satirizes influencer culture through the lens of stylish dogs dining in a trendy restaurant. 'Treat the Best to the Best' highlights the product's 2.5-hour slow-cooked quality while leaning into irony, humor, and elevated production."
             
             MANDATORY: You MUST include "documentMode" as a TOP-LEVEL field (not in metadata). This field is required and must be one of: "text-heavy", "image-heavy", or "mixed". Analyze for visual indicators like [brackets], slides, presentations, charts, infographics to determine the mode.`
           },

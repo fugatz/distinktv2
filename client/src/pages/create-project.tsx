@@ -298,6 +298,10 @@ const CreateProjectPage: React.FC = () => {
     if (data.fields?.description || data.description) {
       form.setValue('description', getValue(data.fields?.description || data.description));
     }
+    // Handle Brief Summary - populate the brief field with AI-generated summary
+    if (data.fields?.briefSummary) {
+      form.setValue('brief', getValue(data.fields.briefSummary));
+    }
     if (data.fields?.background || data.background) {
       form.setValue('background', getValue(data.fields?.background || data.background));
     }
