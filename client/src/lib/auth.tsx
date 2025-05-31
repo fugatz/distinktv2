@@ -43,7 +43,6 @@ const AuthContext = createContext<AuthContextType | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const { toast } = useToast();
-  const [isInitializing, setIsInitializing] = useState(true);
   
   // Query to get the current logged-in user using unified endpoint
   const {
@@ -64,13 +63,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   });
 
   const user = data?.user || null;
-
-  // Remove initialization state once query completes
-  useEffect(() => {
-    if (!isUserLoading) {
-      setIsInitializing(false);
-    }
-  }, [isUserLoading]);
 
   // Login mutation
   const loginMutation = useMutation<User, Error, LoginData>({
@@ -189,18 +181,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const logout = async () => {
     await logoutMutation.mutateAsync();
   };
-
-  // Show minimal loading screen during initial auth check
-  if (isInitializing) {
-    return (
-      <div className="fixed inset-0 bg-white flex items-center justify-center">
-        <div className="text-center">
-          <div className="w-8 h-8 border-2 border-gray-200 border-t-blue-500 rounded-full animate-spin mx-auto mb-4"></div>
-          <p className="text-sm text-gray-600">Loading...</p>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <AuthContext.Provider
