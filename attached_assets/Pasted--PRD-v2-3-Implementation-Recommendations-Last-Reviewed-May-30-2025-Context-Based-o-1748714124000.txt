@@ -1,0 +1,93 @@
+
+# ✅ PRD v2.3 Implementation Recommendations
+
+**Last Reviewed:** May 30, 2025  
+**Context:** Based on the latest system test (`status_check.js`) for AI brief extraction.
+
+---
+
+## 🟢 Fully Implemented (No Action Required)
+
+### 1. Strategic Fields Extraction
+- ✅ keyInsights
+- ✅ creativeDirection
+- ✅ campaignProposition
+- ✅ toneAndManner
+
+### 2. Tag Analysis
+- ✅ mapped_tags successfully populated
+- ✅ raw_tag_insights captured for context
+- ✅ Enhanced Tag Strategy is active and working
+
+### 3. General Extraction Quality
+- ✅ 85% field completion
+- ✅ High-confidence scores
+- ✅ Processing time ~7s
+
+---
+
+## 🟡 Needs Refinement
+
+### 1. Budget Field Format
+
+**Issue:**
+- The budget is currently returned in legacy format:
+```json
+"budget": { "value": { "min": 400000, "max": 650000 } }
+```
+
+**Expected Format:**
+```json
+"budget": {
+  "min": 400000,
+  "max": 650000,
+  "confirmed": false,
+  "confidence": "medium",
+  "confidenceScore": 0.82,
+  "notes": "Base budget confirmed at $400K, team pushing for $650K for premium-tier director."
+}
+```
+
+**Action:**
+- ✅ Update OpenAI prompt to instruct GPT to return flat budget structure (see prompt spec)
+- ✅ Or add a `normalizeBudgetFormat()` function in the post-processor to auto-convert legacy `"value"` field
+
+---
+
+### 2. Document Mode Classification
+
+**Issue:**
+- `"documentMode"` not reliably returned in root JSON object
+
+**Expected Values:**
+- `"text-heavy"`
+- `"image-heavy"`
+- `"mixed"`
+
+**Action:**
+- ✅ Update GPT prompt to include:  
+  `“Return documentMode at the root level of the response with one of: text-heavy, image-heavy, mixed.”`
+- ✅ Ensure your parser looks for `documentMode` at the top level, not inside `metadata`
+
+---
+
+## 🎯 Prioritized Next Steps
+
+1. Finalize budget format output (GPT or transformer)
+2. Activate and verify document mode classification
+3. Re-run integration tests (target: 95–100% PRD v2.3 compliance)
+4. Confirm all updated fields match downstream schema for:
+   - UI prepopulation
+   - Matching logic
+   - Reporting dashboard
+
+---
+
+## Optional
+
+- Add a runtime check to log when legacy `"budget.value"` shape is returned, triggering normalization
+- Ensure all test cases include documents with:
+  - Single budget
+  - Tiered budgets (base + aspirational)
+  - Qualitative budget references only (e.g., "tight budget")
+

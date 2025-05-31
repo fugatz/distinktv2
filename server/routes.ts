@@ -400,6 +400,40 @@ Return as JSON with this structure:
 
       const extractedData = JSON.parse(response.choices[0].message.content || '{}');
 
+      // Transform budget to enhanced PRD v2.3 format if needed
+      if (extractedData.fields?.budget?.value) {
+        console.log("🔄 TRANSFORMING BUDGET TO ENHANCED PRD v2.3 FORMAT");
+        const oldBudget = extractedData.fields.budget;
+        const min = oldBudget.value.min || 0;
+        const max = oldBudget.value.max || min;
+        
+        // Determine confirmation status from content
+        const confirmationKeywords = ['confirmed', 'approved', 'finalized', 'locked', 'secured'];
+        const confirmed = confirmationKeywords.some(keyword => 
+          contentToProcess.toLowerCase().includes(keyword)
+        );
+        
+        // Generate contextual notes
+        let notes = '';
+        if (contentToProcess.toLowerCase().includes('pushing for') || contentToProcess.toLowerCase().includes('additional')) {
+          notes = `Base budget confirmed at $${min.toLocaleString()}. Team exploring additional funding up to $${max.toLocaleString()} for enhanced production scope.`;
+        } else if (contentToProcess.toLowerCase().includes('pending') || contentToProcess.toLowerCase().includes('not finalized')) {
+          notes = `Budget range $${min.toLocaleString()} - $${max.toLocaleString()} under review. Final approval pending.`;
+        } else {
+          notes = `Project budget range: $${min.toLocaleString()} - $${max.toLocaleString()}.`;
+        }
+        
+        extractedData.fields.budget = {
+          min: min,
+          max: max,
+          confirmed: confirmed,
+          confidence: oldBudget.confidence || "medium",
+          confidenceScore: oldBudget.confidenceScore || 0.5,
+          notes: notes
+        };
+        console.log("✅ BUDGET TRANSFORMED TO ENHANCED FORMAT:", extractedData.fields.budget);
+      }
+
       // Generate Brief Summary if missing from AI response
       if (extractedData.fields && !extractedData.fields.briefSummary) {
         try {

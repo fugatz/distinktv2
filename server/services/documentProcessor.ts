@@ -361,8 +361,12 @@ ${textContent}`
       const extractedData = await this.extractStructuredData(textContent);
       const processingTimeMs = Date.now() - startTime;
       
+      // Debug budget structure before transformation
+      console.log("🔍 BUDGET BEFORE TRANSFORMATION:", JSON.stringify(extractedData.fields?.budget, null, 2));
+      
       // Final transformation to ensure enhanced budget format
       if (extractedData.fields?.budget?.value) {
+        console.log("🔄 TRANSFORMING BUDGET TO ENHANCED FORMAT");
         const oldBudget = extractedData.fields.budget;
         const min = oldBudget.value.min || 0;
         const max = oldBudget.value.max || min;
@@ -375,6 +379,9 @@ ${textContent}`
           confidenceScore: oldBudget.confidenceScore || 0.5,
           notes: this.generateBudgetNotes(textContent, min, max)
         };
+        console.log("✅ BUDGET TRANSFORMED:", extractedData.fields.budget);
+      } else {
+        console.log("⚠️ BUDGET TRANSFORMATION SKIPPED - No budget.value found");
       }
       
       // Ensure document mode is properly set
