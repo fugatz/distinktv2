@@ -1562,28 +1562,7 @@ const CreateProjectPage: React.FC = () => {
                       </Button>
                     )}
                     
-                    {/* Development testing button - not for production */}
-                    {process.env.NODE_ENV === 'development' && (
-                      <Button 
-                        type="button" 
-                        variant="secondary"
-                        onClick={() => {
-                          const testValues = {
-                            title: "Test Project " + Date.now(),
-                            description: "This is a test project for debugging form submission",
-                            brief: "Test brief content",
-                            projectType: PROJECT_TYPES[0] || "Commercial",
-                            status: "draft",
-                            creativeLinks: [],
-                            deliverables: []
-                          };
-                          console.log('Submitting test data:', testValues);
-                          saveProject.mutate(testValues as any);
-                        }}
-                      >
-                        Create Test Project
-                      </Button>
-                    )}
+
                     
                     {/* When creating a new project, offer both save as draft and submit for review options */}
                     {!isEditMode && (
