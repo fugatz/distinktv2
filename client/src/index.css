@@ -2,13 +2,13 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Prevent white flash during initial load */
+/* Prevent flash during initial load - use white background consistently */
 html {
-  background-color: hsl(var(--background));
+  background-color: white;
 }
 
 body {
-  background-color: hsl(var(--background));
+  background-color: white;
   color: hsl(var(--foreground));
 }
 
