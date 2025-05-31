@@ -121,6 +121,51 @@ const TagSelectorUI: React.FC<TagSelectorUIProps> = ({
           </p>
           
           <div className="space-y-6">
+            {/* AI Suggestions Section */}
+            {aiSuggestedTags.length > 0 && (
+              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                <h4 className="text-sm font-medium text-blue-900 mb-2 flex items-center gap-2">
+                  <span className="inline-block w-2 h-2 bg-blue-500 rounded-full"></span>
+                  AI Detected Tags
+                </h4>
+                <p className="text-xs text-blue-700 mb-3">
+                  Our AI identified these tags from your creative brief
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {aiSuggestedTags.map((tag: Tag) => {
+                    const isAlreadyInProject = projectTags.some(pt => pt.id === tag.id);
+                    return (
+                      <div
+                        key={tag.id}
+                        className={`rounded-full px-3 py-1 text-sm border flex items-center gap-2 ${
+                          isAlreadyInProject 
+                            ? 'border-green-300 bg-green-50 text-green-800'
+                            : 'border-blue-300 bg-blue-100 text-blue-800 cursor-pointer hover:bg-blue-200'
+                        }`}
+                        onClick={() => {
+                          if (!isAlreadyInProject) {
+                            setProjectTags([...projectTags, tag]);
+                            if (projectId > 0) {
+                              try {
+                                apiRequest("POST", `/api/projects/${projectId}/tags`, { tagId: tag.id });
+                              } catch (error) {
+                                console.error("Failed to add tag:", error);
+                              }
+                            }
+                          }
+                        }}
+                      >
+                        {tag.name}
+                        {isAlreadyInProject && (
+                          <span className="text-xs">✓</span>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+            
             <div className="space-y-4">
               <h4 className="text-sm font-medium">Current Tags</h4>
               
@@ -396,6 +441,7 @@ const CreateProjectPage: React.FC = () => {
         // Find existing tags that match the extracted ones
         const tagsToAdd: Tag[] = [];
         const tagsToCreate: string[] = [];
+        const allSuggestedTags: Tag[] = []; // For UI display
         
         extractedTags.forEach((tagName: string) => {
           console.log(`🔍 TAG DEBUG - Looking for existing tag: "${tagName}"`);
@@ -405,11 +451,15 @@ const CreateProjectPage: React.FC = () => {
           
           if (existingTag) {
             console.log(`🔍 TAG DEBUG - Found existing tag:`, existingTag);
+            // Always add to suggested tags for UI display
+            allSuggestedTags.push(existingTag);
+            
+            // Only add to tagsToAdd if not already in project (prevent duplicates)
             if (!projectTags.some(pt => pt.id === existingTag.id)) {
               tagsToAdd.push(existingTag);
               console.log(`🔍 TAG DEBUG - Will add existing tag: ${existingTag.name}`);
             } else {
-              console.log(`🔍 TAG DEBUG - Tag already in project: ${existingTag.name}`);
+              console.log(`🔍 TAG DEBUG - Tag already in project: ${existingTag.name} (but still showing in suggestions)`);
             }
           } else {
             console.log(`🔍 TAG DEBUG - Tag not found, will create: ${tagName}`);
@@ -469,6 +519,12 @@ const CreateProjectPage: React.FC = () => {
         } else {
           console.log("🔍 TAG DEBUG - No new tags to create");
         }
+        
+        // Store suggested tags for UI display
+        if (allSuggestedTags.length > 0) {
+          console.log("🔍 TAG DEBUG - AI suggested tags for display:", allSuggestedTags.map(t => t.name));
+          setAiSuggestedTags(allSuggestedTags);
+        }
       } else {
         console.log("🔍 TAG DEBUG - No extracted tags found");
       }
@@ -480,6 +536,9 @@ const CreateProjectPage: React.FC = () => {
       });
     }
   }, [extractedData, allTags, isLoadingTags, projectTags]);
+  
+  // State for AI suggested tags
+  const [aiSuggestedTags, setAiSuggestedTags] = useState<Tag[]>([]);
   
   // Allow users to create custom tags
   const allowCustomTags = true; // This could be dynamic based on user role
