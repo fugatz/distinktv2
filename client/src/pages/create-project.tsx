@@ -70,15 +70,15 @@ const TagSelectorUI: React.FC<TagSelectorUIProps> = ({
                 );
                 
                 const getCategoryDescription = (cat: string) => {
-                  switch(cat.toLowerCase()) {
-                    case 'curator':
-                      return 'This tag is applied by our staff to certain director profiles, the AI has identified this as a good match for your brief';
-                    case 'style':
-                      return 'This is what the AI has identified based on your brief';
-                    case 'self':
-                      return 'This is a tag a director has added to their profile and the AI uses this to look for directors who have added this tag';
-                    default:
-                      return 'Tags that help match your project with suitable directors';
+                  const lowerCat = cat.toLowerCase();
+                  if (lowerCat.includes('curator') || lowerCat.includes('staff') || lowerCat.includes('curated')) {
+                    return 'This tag is applied by our staff to certain director profiles, the AI has identified this as a good match for your brief';
+                  } else if (lowerCat.includes('style') || lowerCat.includes('ai') || lowerCat.includes('identified')) {
+                    return 'This is what the AI has identified based on your brief';
+                  } else if (lowerCat.includes('self') || lowerCat.includes('director') || lowerCat.includes('personal')) {
+                    return 'This is a tag a director has added to their profile and the AI uses this to look for directors who have added this tag';
+                  } else {
+                    return 'Tags that help match your project with suitable directors';
                   }
                 };
 
