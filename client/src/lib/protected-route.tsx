@@ -53,8 +53,8 @@ export function ProtectedRoute({
     checkClientProfile();
   }, [user, requiresClientProfile, path]);
 
-  // Strict Auth Gate: Don't mount children until auth is 100% ready
-  if (isLoading || (requiresClientProfile && user?.role === 'client' && isCheckingProfile)) {
+  // Only show loading for profile checks, not auth loading
+  if (requiresClientProfile && user?.role === 'client' && isCheckingProfile) {
     return (
       <Route path={path}>
         {() => (
