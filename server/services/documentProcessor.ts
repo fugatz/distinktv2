@@ -128,26 +128,28 @@ Generate a polished, natural 2–3 sentence summary including:
 - Tone and stylistic guidance
 - Any product or brand hook
 
-### 💸 Budget Extraction
-Return a full budget object:
+### 💸 Budget Extraction - CRITICAL FORMAT
+NEVER use nested "value" structure. Use this EXACT flat structure:
 ```json
-{
-  "min": 0,
-  "max": 0,
-  "confirmed": true|false,
-  "confidence": "high|medium|low",
-  "confidenceScore": 0.0–1.0,
-  "notes": "Dynamic summary based on the brief. If multiple budgets are mentioned, explain them clearly."
+"budget": {
+  "min": 500000,
+  "max": 800000,
+  "confirmed": false,
+  "confidence": "high",
+  "confidenceScore": 0.9,
+  "notes": "Base budget of $500K confirmed, but team is pursuing additional $300K for premium talent and international locations. Final budget pending internal approval."
 }
 ```
 
-Budget Instructions:
-- Set min to the lowest explicitly stated amount
-- Set max to the highest possible amount mentioned
-- If only one value is mentioned, use it for both
-- Set confirmed to true if budget is approved, final, or confirmed
-- Set confirmed to false if terms like "pushing for more", "trying to get", "aspirational", "not finalized", "still in discussion"
-- Generate dynamic, natural-language explanation in notes field
+IMPORTANT: The budget object must contain these exact keys at the root level:
+- min (number)
+- max (number) 
+- confirmed (boolean)
+- confidence (string)
+- confidenceScore (number)
+- notes (string)
+
+Do NOT use { "value": { "min": ..., "max": ... } } format.
 
 ### 🏷️ Tag Analysis (Enhanced Tag Strategy)
 - Match creative language to known tags: ["cinematic", "natural styling", "parody", "beauty", "food styling", "fashion", "product", "social media", "viral", "emotional", "humorous", "dramatic", "minimalist", "bold", "elegant", "retro", "modern", "vintage", "urban", "outdoor", "studio", "handheld", "steadicam", "drone", "macro", "time-lapse", "slow motion", "commercial", "lifestyle", "automotive", "documentary", "narrative", "animation", "motion graphics", "sports", "music video", "corporate", "testimonial"]
@@ -183,12 +185,12 @@ Each should be 1–3 sentences and include a confidence level.
     "targetAudience": { "value": "", "confidence": "", "confidenceScore": 0.0 },
     "deliverables": { "value": [], "confidence": "", "confidenceScore": 0.0 },
     "budget": {
-      "min": 0,
-      "max": 0,
-      "confirmed": true,
-      "confidence": "medium",
-      "confidenceScore": 0.8,
-      "notes": ""
+      "min": 500000,
+      "max": 800000,
+      "confirmed": false,
+      "confidence": "high",
+      "confidenceScore": 0.9,
+      "notes": "Base budget of $500K confirmed, pursuing additional $300K for premium talent"
     },
     "timeline": { "value": "", "confidence": "", "confidenceScore": 0.0 },
     "location": { "value": "", "confidence": "", "confidenceScore": 0.0 },
