@@ -340,6 +340,49 @@ const CreateProjectPage: React.FC = () => {
       form.setValue('additionalConsiderations', getValue(data.additionalConsiderations));
     }
     
+    // Process and add extracted tags automatically
+    if (data.mapped_tags || data.canonicalTags) {
+      const extractedTags = data.mapped_tags || data.canonicalTags || [];
+      
+      extractedTags.forEach(async (tagName: string) => {
+        try {
+          // Check if tag already exists in available tags
+          const existingTag = allTags.find((tag: Tag) => 
+            tag.name.toLowerCase() === tagName.toLowerCase()
+          );
+          
+          if (existingTag && !projectTags.some(pt => pt.id === existingTag.id)) {
+            // Add existing tag to project
+            setProjectTags(prev => [...prev, existingTag]);
+            
+            if (projectId > 0) {
+              await apiRequest("POST", `/api/projects/${projectId}/tags`, { 
+                tagId: existingTag.id 
+              });
+            }
+          } else if (!existingTag) {
+            // Create new tag for creative style category
+            const newTagResponse = await apiRequest("POST", "/api/tags", {
+              name: tagName,
+              category: "style",
+              description: `Auto-detected creative tag: ${tagName}`
+            });
+            
+            const newTag = await newTagResponse.json();
+            setProjectTags(prev => [...prev, newTag]);
+            
+            if (projectId > 0) {
+              await apiRequest("POST", `/api/projects/${projectId}/tags`, { 
+                tagId: newTag.id 
+              });
+            }
+          }
+        } catch (error) {
+          console.error(`Failed to process tag "${tagName}":`, error);
+        }
+      });
+    }
+    
     setExtractedData(data);
     setShowAIProcessor(false);
   };
