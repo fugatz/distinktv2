@@ -144,6 +144,14 @@ export const AIBriefHelper: React.FC<AIBriefHelperProps> = ({ onExtractedData })
       return response.json();
     },
     onSuccess: (data: ExtractedBrief) => {
+      console.log("🔍 TAG DEBUG - AI Component received data:", {
+        mapped_tags: data.mapped_tags,
+        canonicalTags: data.canonicalTags,
+        rawTagInsights: data.rawTagInsights,
+        raw_tag_insights: data.raw_tag_insights,
+        allKeys: Object.keys(data)
+      });
+      
       setExtractedData(data);
       setProcessingStage('');
       
