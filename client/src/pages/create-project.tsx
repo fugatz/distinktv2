@@ -351,62 +351,110 @@ const CreateProjectPage: React.FC = () => {
 
   // Process extracted tags when both extractedData and allTags are available
   useEffect(() => {
+    console.log("🔍 TAG DEBUG - useEffect triggered:", {
+      hasExtractedData: !!extractedData,
+      isLoadingTags,
+      allTagsCount: allTags.length,
+      projectTagsCount: projectTags.length,
+      extractedDataKeys: extractedData ? Object.keys(extractedData) : []
+    });
+
     if (extractedData && !isLoadingTags && allTags.length > 0) {
       const extractedTags = extractedData.mapped_tags || extractedData.canonicalTags || [];
       
+      console.log("🔍 TAG DEBUG - Extracted tags found:", {
+        mapped_tags: extractedData.mapped_tags,
+        canonicalTags: extractedData.canonicalTags,
+        finalExtractedTags: extractedTags
+      });
+      
       if (extractedTags.length > 0) {
-        console.log("Processing extracted tags after data load:", extractedTags);
+        console.log("🔍 TAG DEBUG - Processing extracted tags:", extractedTags);
         
         // Find existing tags that match the extracted ones
         const tagsToAdd: Tag[] = [];
+        const tagsToCreate: string[] = [];
         
         extractedTags.forEach((tagName: string) => {
+          console.log(`🔍 TAG DEBUG - Looking for existing tag: "${tagName}"`);
           const existingTag = allTags.find((tag: Tag) => 
             tag.name.toLowerCase() === tagName.toLowerCase()
           );
           
-          if (existingTag && !projectTags.some(pt => pt.id === existingTag.id)) {
-            tagsToAdd.push(existingTag);
+          if (existingTag) {
+            console.log(`🔍 TAG DEBUG - Found existing tag:`, existingTag);
+            if (!projectTags.some(pt => pt.id === existingTag.id)) {
+              tagsToAdd.push(existingTag);
+              console.log(`🔍 TAG DEBUG - Will add existing tag: ${existingTag.name}`);
+            } else {
+              console.log(`🔍 TAG DEBUG - Tag already in project: ${existingTag.name}`);
+            }
+          } else {
+            console.log(`🔍 TAG DEBUG - Tag not found, will create: ${tagName}`);
+            tagsToCreate.push(tagName);
           }
         });
         
         // Add all found tags to the project
         if (tagsToAdd.length > 0) {
-          console.log("Adding tags to project:", tagsToAdd.map(t => t.name));
-          setProjectTags(prev => [...prev, ...tagsToAdd]);
+          console.log("🔍 TAG DEBUG - Adding existing tags to project:", tagsToAdd.map(t => t.name));
+          setProjectTags(prev => {
+            const newTags = [...prev, ...tagsToAdd];
+            console.log("🔍 TAG DEBUG - Project tags after adding existing:", newTags.map(t => t.name));
+            return newTags;
+          });
+        } else {
+          console.log("🔍 TAG DEBUG - No existing tags to add");
         }
         
         // Create new tags for any that don't exist yet
-        extractedTags.forEach(async (tagName: string) => {
-          const existingTag = allTags.find((tag: Tag) => 
-            tag.name.toLowerCase() === tagName.toLowerCase()
-          );
-          
-          if (!existingTag) {
+        if (tagsToCreate.length > 0) {
+          console.log("🔍 TAG DEBUG - Creating new tags:", tagsToCreate);
+          tagsToCreate.forEach(async (tagName: string) => {
             try {
-              console.log(`Creating new tag: ${tagName}`);
+              console.log(`🔍 TAG DEBUG - API call to create tag: ${tagName}`);
               const newTagResponse = await apiRequest("POST", "/api/tags", {
                 name: tagName,
                 category: "style",
                 description: `Auto-detected creative tag: ${tagName}`
               });
               
+              if (!newTagResponse.ok) {
+                console.error(`🔍 TAG DEBUG - Failed to create tag ${tagName}:`, newTagResponse.status, newTagResponse.statusText);
+                return;
+              }
+              
               const newTag = await newTagResponse.json();
+              console.log(`🔍 TAG DEBUG - New tag created:`, newTag);
               
               // Add new tag to project tags
               setProjectTags(prev => {
                 if (!prev.some(pt => pt.id === newTag.id)) {
-                  console.log(`Adding newly created tag: ${newTag.name}`);
-                  return [...prev, newTag];
+                  console.log(`🔍 TAG DEBUG - Adding newly created tag: ${newTag.name}`);
+                  const updatedTags = [...prev, newTag];
+                  console.log("🔍 TAG DEBUG - Project tags after adding new tag:", updatedTags.map(t => t.name));
+                  return updatedTags;
+                } else {
+                  console.log(`🔍 TAG DEBUG - New tag already exists in project: ${newTag.name}`);
+                  return prev;
                 }
-                return prev;
               });
             } catch (error) {
-              console.error(`Failed to create tag "${tagName}":`, error);
+              console.error(`🔍 TAG DEBUG - Error creating tag "${tagName}":`, error);
             }
-          }
-        });
+          });
+        } else {
+          console.log("🔍 TAG DEBUG - No new tags to create");
+        }
+      } else {
+        console.log("🔍 TAG DEBUG - No extracted tags found");
       }
+    } else {
+      console.log("🔍 TAG DEBUG - Conditions not met:", {
+        hasExtractedData: !!extractedData,
+        isLoadingTags,
+        hasAllTags: allTags.length > 0
+      });
     }
   }, [extractedData, allTags, isLoadingTags, projectTags]);
   
