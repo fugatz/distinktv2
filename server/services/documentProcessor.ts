@@ -196,6 +196,8 @@ export class DocumentProcessor {
 
 Please extract project information AND analyze creative/production tags according to the enhanced tag strategy.
 
+BRIEF SUMMARY REQUIREMENT: You MUST generate a "briefSummary" field within the "fields" object that contains a polished 2-3 sentence creative summary including: (1) the main creative idea, (2) tone/style cues, and (3) any product/brand hook worth highlighting. This summary should be natural, polished, and suitable for a creative project overview.
+
 For the TAG ANALYSIS section, carefully examine the content for:
 - Creative styles (cinematic, minimalist, dramatic, etc.)
 - Production techniques (handheld, steadicam, drone, etc.)

@@ -351,6 +351,7 @@ For each field, provide:
 Required fields:
 - title: Project title
 - description: Brief project description
+- briefSummary: A polished 2-3 sentence creative summary that includes the core campaign concept, tone/style cues, and any product/brand hook worth highlighting
 - background: Project background/context
 - businessChallenge: Main business challenge
 - campaignObjectives: Array of campaign objectives
@@ -394,6 +395,38 @@ Return as JSON with this structure:
       });
 
       const extractedData = JSON.parse(response.choices[0].message.content || '{}');
+
+      // Generate Brief Summary if missing from AI response
+      if (extractedData.fields && !extractedData.fields.briefSummary) {
+        try {
+          const { title, background, businessChallenge } = extractedData.fields;
+          let briefSummaryText = '';
+          
+          if (title?.value && background?.value) {
+            // Create a polished 2-3 sentence summary
+            const concept = title.value;
+            const context = background.value;
+            const challenge = businessChallenge?.value || '';
+            
+            briefSummaryText = `${concept} aims to ${context.toLowerCase()}`;
+            if (challenge) {
+              briefSummaryText += ` by addressing ${challenge.toLowerCase()}`;
+            }
+            briefSummaryText += '. This campaign combines strategic storytelling with authentic creative execution to deliver impactful brand messaging.';
+          }
+          
+          if (briefSummaryText) {
+            extractedData.fields.briefSummary = {
+              value: briefSummaryText,
+              confidence: "medium",
+              confidenceScore: 0.7
+            };
+            console.log("Generated Brief Summary:", briefSummaryText);
+          }
+        } catch (error) {
+          console.error("Failed to generate Brief Summary:", error);
+        }
+      }
 
       // Add tag analysis directly here
       console.log("Starting direct tag analysis for content:", contentToProcess.substring(0, 200));
