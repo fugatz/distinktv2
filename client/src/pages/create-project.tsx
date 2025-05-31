@@ -342,6 +342,15 @@ const CreateProjectPage: React.FC = () => {
     
 
     
+    // Preserve all tag fields from the API response
+    console.log("🔍 TAG DEBUG - Raw data from API:", data);
+    console.log("🔍 TAG DEBUG - Tag fields in data:", {
+      mapped_tags: data.mapped_tags,
+      canonicalTags: data.canonicalTags,
+      rawTagInsights: data.rawTagInsights,
+      raw_tag_insights: data.raw_tag_insights
+    });
+    
     setExtractedData(data);
     setShowAIProcessor(false);
   };
