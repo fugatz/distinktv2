@@ -7,28 +7,14 @@ import { Loader2 } from "lucide-react";
 export default function LoginSuccess() {
   const { user, isLoading } = useAuth();
 
-  // Only try to refresh auth data once, using a more gentle approach
+  // Handle authentication state and redirect immediately
   useEffect(() => {
-    // We'll add a small delay before checking authentication status
-    // This prevents rapid reloads that cause flickering
-    let timeoutId: NodeJS.Timeout;
-    
-    if (!isLoading && !user) {
-      // Instead of immediately reloading, we'll wait a moment
-      // This gives auth context time to update naturally
-      timeoutId = setTimeout(() => {
-        // Only reload if we still don't have user data after the delay
-        if (!user) {
-          console.log("No user data after delay, redirecting to login");
-          // Use Redirect component instead of reload for smoother transition
-          window.location.href = ROUTES.LOGIN;
-        }
-      }, 1500);
+    if (!isLoading) {
+      if (!user) {
+        // If no user after loading, redirect to login immediately
+        window.location.href = ROUTES.LOGIN;
+      }
     }
-    
-    return () => {
-      if (timeoutId) clearTimeout(timeoutId);
-    };
   }, [isLoading, user]);
 
   if (isLoading) {

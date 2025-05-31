@@ -58,14 +58,10 @@ export function ProtectedRoute({
     return (
       <Route path={path}>
         {() => (
-          <div className="flex items-center justify-center min-h-screen bg-black">
-            <div className="grid grid-cols-2 lg:grid-cols-4 h-screen w-full">
-              {Array.from({ length: 8 }).map((_, index) => (
-                <div
-                  key={index}
-                  className="bg-gradient-to-br from-gray-400 to-gray-600 animate-pulse"
-                />
-              ))}
+          <div className="flex items-center justify-center min-h-screen bg-white">
+            <div className="flex flex-col items-center space-y-4">
+              <Loader2 className="h-8 w-8 animate-spin text-gray-600" />
+              <p className="text-sm text-gray-600">Loading...</p>
             </div>
           </div>
         )}

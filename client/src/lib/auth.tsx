@@ -43,7 +43,6 @@ const AuthContext = createContext<AuthContextType | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const { toast } = useToast();
-  const [isInitialLoading, setIsInitialLoading] = useState(true);
   
   // Query to get the current logged-in user using unified endpoint
   const {
@@ -55,26 +54,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     queryKey: ["/api/me"],
     queryFn: getQueryFn({ on401: "returnNull" }),
     retry: false,
-    staleTime: 5 * 60 * 1000, // Consider data fresh for 5 minutes
+    staleTime: 0, // Always fetch fresh data
     refetchOnWindowFocus: false,
-    refetchOnMount: false,
+    refetchOnMount: true,
     refetchOnReconnect: false,
-    refetchInterval: false, // Disable automatic refetching
-    networkMode: 'always', // Always make request even if offline
+    refetchInterval: false,
+    networkMode: 'always',
   });
 
   const user = data?.user || null;
-
-  // Remove loading state once user query completes
-  useEffect(() => {
-    if (!isUserLoading) {
-      // Add a small delay to prevent flash
-      const timer = setTimeout(() => {
-        setIsInitialLoading(false);
-      }, 100);
-      return () => clearTimeout(timer);
-    }
-  }, [isUserLoading]);
 
   // Login mutation
   const loginMutation = useMutation<User, Error, LoginData>({
@@ -96,11 +84,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return response.json();
     },
     onSuccess: (user) => {
-      // Invalidate the unified auth query to refetch user data
-      queryClient.invalidateQueries({ queryKey: ["/api/me"] });
-      // Preload common queries to reduce loading times
-      queryClient.invalidateQueries({ queryKey: ["/api/directors"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/director/projects"] });
+      // Set user data directly instead of invalidating to prevent refetch
+      queryClient.setQueryData(["/api/me"], { user });
       
       toast({
         title: "Login successful",
@@ -137,7 +122,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return response.json();
     },
     onSuccess: (user) => {
-      queryClient.invalidateQueries({ queryKey: ["/api/me"] });
+      // Set user data directly instead of invalidating to prevent refetch
+      queryClient.setQueryData(["/api/me"], { user });
       toast({
         title: "Registration successful",
         description: `Welcome to Distinkt.co, ${user.name}!`,
@@ -200,7 +186,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     <AuthContext.Provider
       value={{
         user: user || null,
-        isLoading: isInitialLoading || isUserLoading,
+        isLoading: isUserLoading,
         error,
         isLoggedIn: !!user,
         loginMutation,
