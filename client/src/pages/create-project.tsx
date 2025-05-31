@@ -351,16 +351,23 @@ const CreateProjectPage: React.FC = () => {
       raw_tag_insights: data.raw_tag_insights
     });
     
-    setExtractedData(data);
+    // Preserve the complete data object including tag fields
+    const completeData = {
+      ...data,
+      // Ensure tag fields are explicitly preserved
+      mapped_tags: data.mapped_tags || data.canonicalTags || [],
+      canonicalTags: data.canonicalTags || data.mapped_tags || [],
+      rawTagInsights: data.rawTagInsights || data.raw_tag_insights || [],
+      raw_tag_insights: data.raw_tag_insights || data.rawTagInsights || []
+    };
     
-    // Automatically process and add extracted tags to project selection
-    if (data.mapped_tags || data.canonicalTags) {
-      const extractedTags = data.mapped_tags || data.canonicalTags || [];
-      console.log("🔍 TAG DEBUG - Auto-processing extracted tags:", extractedTags);
-      
-      // Process extracted tags immediately without user approval
-      // The existing useEffect will handle the tag processing automatically
-    }
+    console.log("🔍 TAG DEBUG - Setting complete extracted data:", {
+      mapped_tags: completeData.mapped_tags,
+      canonicalTags: completeData.canonicalTags,
+      dataKeys: Object.keys(completeData)
+    });
+    
+    setExtractedData(completeData);
     
     setShowAIProcessor(false);
   };
