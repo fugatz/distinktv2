@@ -366,8 +366,11 @@ Required fields:
 - campaignProposition: 1-2 sentence summary of the brand's message or central promise (elevator pitch)
 - toneAndManner: Tone, voice, and emotional personality that directors should embody
 
+Set documentMode to one of: "text-heavy", "image-heavy", or "mixed" and return it at the top level of the JSON response.
+
 Return as JSON with this structure:
 {
+  "documentMode": "text-heavy",
   "fields": {
     "title": { "value": "...", "confidence": "high", "confidenceScore": 0.9 },
     "background": { "value": "...", "confidence": "medium", "confidenceScore": 0.7 }
@@ -432,6 +435,16 @@ Return as JSON with this structure:
           notes: notes
         };
         console.log("✅ BUDGET TRANSFORMED TO ENHANCED FORMAT:", extractedData.fields.budget);
+      }
+
+      // Document mode fallback logic if missing from AI response
+      if (!extractedData.documentMode) {
+        const docContent = contentToProcess.toLowerCase();
+        extractedData.documentMode =
+          docContent.includes("deck") || docContent.includes("slide") || docContent.includes("visual")
+            ? "image-heavy"
+            : "text-heavy";
+        console.log("📄 DOCUMENT MODE FALLBACK APPLIED:", extractedData.documentMode);
       }
 
       // Generate Brief Summary if missing from AI response
