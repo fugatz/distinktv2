@@ -278,7 +278,7 @@ const CreateProjectPage: React.FC = () => {
   const [extractedData, setExtractedData] = useState<any>(null);
   
   // Handle AI extracted data
-  const handleExtractedData = async (data: any) => {
+  const handleExtractedData = (data: any) => {
     // Helper function to safely extract values from AI response
     const getValue = (field: any) => {
       if (!field) return '';
@@ -340,59 +340,7 @@ const CreateProjectPage: React.FC = () => {
       form.setValue('additionalConsiderations', getValue(data.additionalConsiderations));
     }
     
-    // Process and add extracted tags automatically
-    if (data.mapped_tags || data.canonicalTags) {
-      const extractedTags = data.mapped_tags || data.canonicalTags || [];
-      console.log("Processing extracted tags:", extractedTags);
-      
-      // Process tags and add them to the project
-      const tagsToAdd: Tag[] = [];
-      
-      extractedTags.forEach((tagName: string) => {
-        // Check if tag already exists in available tags
-        const existingTag = allTags.find((tag: Tag) => 
-          tag.name.toLowerCase() === tagName.toLowerCase()
-        );
-        
-        if (existingTag && !projectTags.some(pt => pt.id === existingTag.id)) {
-          tagsToAdd.push(existingTag);
-        }
-      });
-      
-      // Add all found tags to the project
-      if (tagsToAdd.length > 0) {
-        setProjectTags(prev => [...prev, ...tagsToAdd]);
-      }
-      
-      // Create new tags for any that don't exist
-      extractedTags.forEach(async (tagName: string) => {
-        const existingTag = allTags.find((tag: Tag) => 
-          tag.name.toLowerCase() === tagName.toLowerCase()
-        );
-        
-        if (!existingTag) {
-          try {
-            const newTagResponse = await apiRequest("POST", "/api/tags", {
-              name: tagName,
-              category: "style",
-              description: `Auto-detected creative tag: ${tagName}`
-            });
-            
-            const newTag = await newTagResponse.json();
-            
-            // Add new tag to project tags immediately
-            setProjectTags(prev => {
-              if (!prev.some(pt => pt.id === newTag.id)) {
-                return [...prev, newTag];
-              }
-              return prev;
-            });
-          } catch (error) {
-            console.error(`Failed to create tag "${tagName}":`, error);
-          }
-        }
-      });
-    }
+
     
     setExtractedData(data);
     setShowAIProcessor(false);
@@ -400,6 +348,67 @@ const CreateProjectPage: React.FC = () => {
   
   // Get all available tags
   const { tags: allTags = [], isLoadingTags, tagsError } = useTags();
+
+  // Process extracted tags when both extractedData and allTags are available
+  useEffect(() => {
+    if (extractedData && !isLoadingTags && allTags.length > 0) {
+      const extractedTags = extractedData.mapped_tags || extractedData.canonicalTags || [];
+      
+      if (extractedTags.length > 0) {
+        console.log("Processing extracted tags after data load:", extractedTags);
+        
+        // Find existing tags that match the extracted ones
+        const tagsToAdd: Tag[] = [];
+        
+        extractedTags.forEach((tagName: string) => {
+          const existingTag = allTags.find((tag: Tag) => 
+            tag.name.toLowerCase() === tagName.toLowerCase()
+          );
+          
+          if (existingTag && !projectTags.some(pt => pt.id === existingTag.id)) {
+            tagsToAdd.push(existingTag);
+          }
+        });
+        
+        // Add all found tags to the project
+        if (tagsToAdd.length > 0) {
+          console.log("Adding tags to project:", tagsToAdd.map(t => t.name));
+          setProjectTags(prev => [...prev, ...tagsToAdd]);
+        }
+        
+        // Create new tags for any that don't exist yet
+        extractedTags.forEach(async (tagName: string) => {
+          const existingTag = allTags.find((tag: Tag) => 
+            tag.name.toLowerCase() === tagName.toLowerCase()
+          );
+          
+          if (!existingTag) {
+            try {
+              console.log(`Creating new tag: ${tagName}`);
+              const newTagResponse = await apiRequest("POST", "/api/tags", {
+                name: tagName,
+                category: "style",
+                description: `Auto-detected creative tag: ${tagName}`
+              });
+              
+              const newTag = await newTagResponse.json();
+              
+              // Add new tag to project tags
+              setProjectTags(prev => {
+                if (!prev.some(pt => pt.id === newTag.id)) {
+                  console.log(`Adding newly created tag: ${newTag.name}`);
+                  return [...prev, newTag];
+                }
+                return prev;
+              });
+            } catch (error) {
+              console.error(`Failed to create tag "${tagName}":`, error);
+            }
+          }
+        });
+      }
+    }
+  }, [extractedData, allTags, isLoadingTags, projectTags]);
   
   // Allow users to create custom tags
   const allowCustomTags = true; // This could be dynamic based on user role
