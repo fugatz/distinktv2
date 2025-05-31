@@ -44,15 +44,15 @@ const TagSelectorUI: React.FC<TagSelectorUIProps> = ({
   const { toast } = useToast();
   
   return (
-    <div className="space-y-4">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="border rounded-lg p-4 h-full">
-          <h3 className="text-lg font-medium mb-2">Your Selected Tags</h3>
-          <p className="text-sm text-muted-foreground mb-4">
-            These tags help us find the perfect director match
-          </p>
-          
-          {projectTags.length === 0 ? (
+    <div className="space-y-6">
+      {/* Your Selected Tags - Top Section */}
+      <div className="border rounded-lg p-4">
+        <h3 className="text-lg font-medium mb-2">Your Selected Tags</h3>
+        <p className="text-sm text-muted-foreground mb-4">
+          These tags help us find the perfect director match
+        </p>
+        
+        {projectTags.length === 0 ? (
             <div className="text-center py-8 text-muted-foreground">
               <p>You haven't added any tags yet.</p>
               <p className="text-sm">Tags help us match your project with the right directors.</p>
@@ -123,13 +123,14 @@ const TagSelectorUI: React.FC<TagSelectorUIProps> = ({
               })}
             </div>
           )}
-        </div>
-        
-        <div className="border rounded-lg p-4 h-full">
-          <h3 className="text-lg font-medium mb-2">Available Tags</h3>
-          <p className="text-sm text-muted-foreground mb-4">
-            Click tags to add them to your project
-          </p>
+      </div>
+      
+      {/* Available Tags - Bottom Section */}
+      <div className="border rounded-lg p-4">
+        <h3 className="text-lg font-medium mb-2">Available Tags</h3>
+        <p className="text-sm text-muted-foreground mb-4">
+          Click tags to add them to your project
+        </p>
           
           <div className="space-y-6">
             {/* AI Suggestions Section */}
@@ -250,6 +251,7 @@ const TagSelectorUI: React.FC<TagSelectorUIProps> = ({
         </div>
       </div>
       
+      {/* Save Button */}
       <div className="flex justify-end mt-6">
         <Button 
           type="submit" 
