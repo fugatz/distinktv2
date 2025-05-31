@@ -155,6 +155,25 @@ export const AIBriefHelper: React.FC<AIBriefHelperProps> = ({ onExtractedData })
       setExtractedData(data);
       setProcessingStage('');
       
+      // Pass the complete data object to parent, including both form fields and tag data
+      const completeData = {
+        ...data.fields,  // Form fields like title, description, etc.
+        mapped_tags: data.mapped_tags,
+        canonicalTags: data.canonicalTags,
+        rawTagInsights: data.rawTagInsights,
+        raw_tag_insights: data.raw_tag_insights
+      };
+      
+      console.log("🔍 TAG DEBUG - Passing to parent:", {
+        formFields: Object.keys(data.fields || {}),
+        tagFields: {
+          mapped_tags: completeData.mapped_tags,
+          canonicalTags: completeData.canonicalTags
+        }
+      });
+      
+      onExtractedData(completeData);
+      
       toast({
         title: "Analysis Complete",
         description: `Extracted ${Object.keys(data.fields || {}).length} fields with ${data.metadata?.extractionQuality || 0}% confidence`,
