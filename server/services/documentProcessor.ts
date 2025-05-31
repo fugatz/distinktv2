@@ -242,6 +242,53 @@ ${textContent}`
 
       const extractedData = JSON.parse(response.choices[0].message.content || '{}');
       
+      // Transform budget to enhanced format if OpenAI returned old format
+      console.log("🔍 CHECKING BUDGET FORMAT - Raw budget:", JSON.stringify(extractedData.fields?.budget, null, 2));
+      
+      if (extractedData.fields?.budget) {
+        const budget = extractedData.fields.budget;
+        
+        // Check if it's the old nested format
+        if (budget.value && typeof budget.value === 'object' && 
+            (budget.value.min !== undefined || budget.value.max !== undefined)) {
+          
+          console.log("🔄 TRANSFORMING BUDGET - Old format detected");
+          const min = budget.value.min || 0;
+          const max = budget.value.max || min;
+          
+          extractedData.fields.budget = {
+            min: min,
+            max: max,
+            confirmed: this.determineBudgetConfirmation(textContent),
+            confidence: budget.confidence || "medium",
+            confidenceScore: budget.confidenceScore || 0.5,
+            notes: this.generateBudgetNotes(textContent, min, max)
+          };
+          console.log("✅ BUDGET TRANSFORMED - New format:", JSON.stringify(extractedData.fields.budget, null, 2));
+          
+        } else if (budget.min !== undefined && budget.confirmed !== undefined) {
+          console.log("ℹ️ BUDGET ALREADY IN ENHANCED FORMAT");
+        } else {
+          console.log("⚠️ BUDGET FORMAT UNKNOWN - applying fallback transformation");
+          // Fallback for other unexpected formats
+          extractedData.fields.budget = {
+            min: 0,
+            max: 0,
+            confirmed: false,
+            confidence: "low",
+            confidenceScore: 0.3,
+            notes: "Budget information not clearly specified in the brief"
+          };
+        }
+      } else {
+        console.log("⚠️ NO BUDGET FIELD FOUND");
+      }
+      
+      // Ensure document mode is set
+      if (!extractedData.documentMode) {
+        extractedData.documentMode = this.classifyDocumentMode(textContent);
+      }
+      
       // Add debug logging for raw response
       console.log("RAW GPT RESPONSE:", JSON.stringify(extractedData, null, 2));
       
@@ -319,6 +366,47 @@ ${textContent}`
       console.error('Text processing error:', error);
       throw new Error(`Failed to process text content: ${(error as Error).message}`);
     }
+  }
+
+  private static determineBudgetConfirmation(textContent: string): boolean {
+    const text = textContent.toLowerCase();
+    const confirmedKeywords = ['confirmed', 'approved', 'finalized', 'locked in', 'secured', 'guaranteed'];
+    const unconfirmedKeywords = ['pushing for', 'trying to get', 'hoping for', 'aspirational', 'not finalized', 'pending approval', 'still negotiating', 'under discussion'];
+    
+    const hasUnconfirmed = unconfirmedKeywords.some(keyword => text.includes(keyword));
+    if (hasUnconfirmed) return false;
+    
+    const hasConfirmed = confirmedKeywords.some(keyword => text.includes(keyword));
+    return hasConfirmed;
+  }
+
+  private static generateBudgetNotes(textContent: string, min: number, max: number): string {
+    const text = textContent.toLowerCase();
+    
+    // Extract key budget-related phrases
+    if (text.includes('pushing for') || text.includes('trying to get')) {
+      return `Base budget of $${min?.toLocaleString()} confirmed, but team is pursuing additional funding to reach $${max?.toLocaleString()}. Final budget pending approval.`;
+    }
+    
+    if (text.includes('confirmed') && text.includes('additional')) {
+      return `$${min?.toLocaleString()} confirmed for production, with additional $${(max - min)?.toLocaleString()} being pursued for enhanced scope.`;
+    }
+    
+    if (min === max) {
+      return `Fixed budget of $${min?.toLocaleString()} confirmed for production.`;
+    }
+    
+    return `Budget range from $${min?.toLocaleString()} to $${max?.toLocaleString()}. Scope and final allocation subject to client approval.`;
+  }
+
+  private static classifyDocumentMode(textContent: string): string {
+    const length = textContent.length;
+    const hasStructuredFields = textContent.toLowerCase().includes('brief') || textContent.toLowerCase().includes('background');
+    
+    if (length > 2000 && hasStructuredFields) return 'comprehensive_brief';
+    if (length > 500 && hasStructuredFields) return 'minimal_brief';
+    if (textContent.toLowerCase().includes('budget')) return 'budget_only';
+    return 'text_paste';
   }
 
   static generateFallbackTags(textContent: string): { mapped_tags: string[], raw_tag_insights: string[] } {
