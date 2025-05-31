@@ -397,21 +397,22 @@ const CreateProjectPage: React.FC = () => {
     // Enhanced budget handling with detailed debugging
     console.log("🔍 BUDGET DEBUG - Full data object:", data);
     console.log("🔍 BUDGET DEBUG - Budget field specifically:", data.fields?.budget);
+    console.log("🔍 BUDGET DEBUG - Budget at top level:", { budget: data.budget, budgetMin: data.budgetMin, budgetMax: data.budgetMax });
     
-    if (data.fields?.budget || data.budgetMin || data.budgetMax) {
-      const budget = data.fields?.budget || {};
+    if (data.fields?.budget || data.budget || data.budgetMin || data.budgetMax) {
+      const budget = data.fields?.budget || data.budget || {};
       // Handle both old format (budget.value.min) and new enhanced format (budget.min)
       const budgetMin = budget.min || budget.value?.min || data.budgetMin;
       const budgetMax = budget.max || budget.value?.max || data.budgetMax;
       
       console.log("🔍 BUDGET DEBUG - Extracted values:", { budgetMin, budgetMax });
       
-      if (budgetMin) {
-        form.setValue('budgetMin', budgetMin);
+      if (budgetMin && budgetMin > 0) {
+        form.setValue('budgetMin', Number(budgetMin));
         console.log("🔍 BUDGET DEBUG - Setting budgetMin:", budgetMin);
       }
-      if (budgetMax) {
-        form.setValue('budgetMax', budgetMax);
+      if (budgetMax && budgetMax > 0) {
+        form.setValue('budgetMax', Number(budgetMax));
         console.log("🔍 BUDGET DEBUG - Setting budgetMax:", budgetMax);
       }
     } else {
