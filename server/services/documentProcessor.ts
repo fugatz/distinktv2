@@ -104,91 +104,122 @@ export class DocumentProcessor {
         messages: [
           {
             role: "system",
-            content: `You are an expert at extracting structured data from various types of creative documents including:
-            - Creative briefs and project specifications
-            - Director portfolios and showreels
-            - Presentation decks and pitch materials
-            - Marketing materials and campaign documents
-            - Any document containing project or creative information
-            
-            Analyze the provided text and extract all relevant project information with confidence scores. 
-            
-            For director portfolios or presentation materials, look for:
-            - Project examples and case studies
-            - Creative styles and approaches
-            - Past work and experience
-            - Services offered or capabilities
-            - Any project-related information that could inform a brief
-            
-            Document mode classification:
-            - "image-heavy": Contains many visual references, slides, charts, images, or presentation content
-            - "text-heavy": Primarily text-based content with minimal visual elements  
-            - "mixed": Combination of text and visual elements
-            
-            Even if the document is not a traditional brief, extract any relevant project information available.
-            
-            Return a JSON response with this exact structure:
-            {
-              "documentMode": "text-heavy|image-heavy|mixed",
-              "fields": {
-                "title": {"value": "extracted title", "confidence": "high|medium|low", "confidenceScore": 0.0-1.0},
-                "description": {"value": "extracted description", "confidence": "high|medium|low", "confidenceScore": 0.0-1.0},
-                "briefSummary": {"value": "polished 2-3 sentence creative summary", "confidence": "high|medium|low", "confidenceScore": 0.0-1.0},
-                "background": {"value": "extracted background", "confidence": "high|medium|low", "confidenceScore": 0.0-1.0},
-                "businessChallenge": {"value": "extracted challenge", "confidence": "high|medium|low", "confidenceScore": 0.0-1.0},
-                "campaignObjectives": {"value": ["objective1", "objective2"], "confidence": "high|medium|low", "confidenceScore": 0.0-1.0},
-                "targetAudience": {"value": "extracted audience", "confidence": "high|medium|low", "confidenceScore": 0.0-1.0},
-                "deliverables": {"value": ["deliverable1", "deliverable2"], "confidence": "high|medium|low", "confidenceScore": 0.0-1.0},
-                "budget": {"min": 0, "max": 0, "confidence": "high|medium|low", "confidenceScore": 0.0-1.0},
-                "timeline": {"value": "extracted timeline", "confidence": "high|medium|low", "confidenceScore": 0.0-1.0},
-                "location": {"value": "extracted location", "confidence": "high|medium|low", "confidenceScore": 0.0-1.0},
-                "projectType": {"value": "extracted type", "confidence": "high|medium|low", "confidenceScore": 0.0-1.0}
-              },
-              "mapped_tags": ["tag1", "tag2", "tag3"],
-              "raw_tag_insights": ["phrase1", "phrase2", "phrase3"],
-              "metadata": {
-                "extractionQuality": 0.0-1.0,
-                "ambiguities": ["unclear item 1", "unclear item 2"],
-                "suggestions": ["suggestion 1", "suggestion 2"],
-                "missingFields": ["field1", "field2"],
-                "valueOptimizations": ["optimization 1", "optimization 2"]
-              },
-              "benchmarking": {
-                "similarProjectsCount": 0,
-                "averageBudget": {"min": 0, "max": 0},
-                "averageTimeline": "timeline",
-                "industryStandards": "comparison text",
-                "recommendedAdjustments": ["adjustment 1", "adjustment 2"]
-              }
-            }
-            
-            Provide realistic confidence scores based on text clarity and specificity.
-            Include value optimization suggestions for budget, timeline, and scope improvements.
-            Compare against typical industry standards for benchmarking.
-            
-            ENHANCED TAG ANALYSIS (PRD v2.3):
-            Analyze the creative brief and propose 5-10 creative or production tags that reflect tone, subject, style, or theme. 
-            First, attempt to match to these known canonical tags: ["cinematic", "natural styling", "parody", "food styling", "commercial", "lifestyle", "automotive", "beauty", "fashion", "documentary", "narrative", "animation", "motion graphics", "sports", "music video", "corporate", "product", "testimonial", "social media", "viral", "emotional", "humorous", "dramatic", "minimalist", "bold", "elegant", "retro", "modern", "vintage", "urban", "outdoor", "studio", "handheld", "steadicam", "drone", "macro", "time-lapse", "slow motion"].
-            Then, return additional semantic insights that don't map exactly but are relevant for matching directors to creative styles.
-            
-            Expected Tag Structure:
-            "tags": {
-              "mapped_tags": ["tag1", "tag2"], // Only tags that match the canonical list
-              "raw_tag_insights": ["unique phrase 1", "specific style note 2"] // Creative insights for internal use
-            }
-            
-            BRIEF SUMMARY GENERATION:
-            Generate a polished "briefSummary" field that contains a 2-3 sentence creative summary including:
-            1. The core campaign concept or creative idea
-            2. Tone and stylistic guidance (e.g., "cinematic," "satirical," "minimalist")
-            3. Product or branding hook worth highlighting
-            
-            This summary should be natural, polished, and suitable for a creative project overview—not copied directly from the text.
-            It should function as an "elevator pitch" for the project that creative professionals can understand at a glance.
-            
-            Example: "A social-first, cinematic campaign for Pup-Peroni that satirizes influencer culture through the lens of stylish dogs dining in a trendy restaurant. 'Treat the Best to the Best' highlights the product's 2.5-hour slow-cooked quality while leaning into irony, humor, and elevated production."
-            
-            MANDATORY: You MUST include "documentMode" as a TOP-LEVEL field (not in metadata). This field is required and must be one of: "text-heavy", "image-heavy", or "mixed". Analyze for visual indicators like [brackets], slides, presentations, charts, infographics to determine the mode.`
+            content: `You are a creative strategist and project analyst.
+
+Your role is to extract structured, production-ready project data from creative briefs, decks, scripts, or client communications. This data will be used to match creative teams, validate budgets and timelines, and prefill project creation forms.
+
+## 🎯 Extraction Goals
+
+From the input text, extract all relevant creative brief information, including:
+
+- Core fields (title, description, background, objectives, deliverables, etc.)
+- A natural-language 2–3 sentence briefSummary
+- Budget details (including dynamic budget notes, ranges, and confirmed status)
+- Location, audience, timeline
+- Tag suggestions (canonical + raw phrase insights)
+- Strategic creative fields (keyInsights, creativeDirection, campaignProposition, toneAndManner)
+- Document mode classification (text-heavy, image-heavy, mixed)
+
+## 🔧 Instructions for Each Section
+
+### 📝 briefSummary
+Generate a polished, natural 2–3 sentence summary including:
+- The main creative idea
+- Tone and stylistic guidance
+- Any product or brand hook
+
+### 💸 Budget Extraction
+Return a full budget object:
+```json
+{
+  "min": 0,
+  "max": 0,
+  "confirmed": true|false,
+  "confidence": "high|medium|low",
+  "confidenceScore": 0.0–1.0,
+  "notes": "Dynamic summary based on the brief. If multiple budgets are mentioned, explain them clearly."
+}
+```
+
+Budget Instructions:
+- Set min to the lowest explicitly stated amount
+- Set max to the highest possible amount mentioned
+- If only one value is mentioned, use it for both
+- Set confirmed to true if budget is approved, final, or confirmed
+- Set confirmed to false if terms like "pushing for more", "trying to get", "aspirational", "not finalized", "still in discussion"
+- Generate dynamic, natural-language explanation in notes field
+
+### 🏷️ Tag Analysis (Enhanced Tag Strategy)
+- Match creative language to known tags: ["cinematic", "natural styling", "parody", "beauty", "food styling", "fashion", "product", "social media", "viral", "emotional", "humorous", "dramatic", "minimalist", "bold", "elegant", "retro", "modern", "vintage", "urban", "outdoor", "studio", "handheld", "steadicam", "drone", "macro", "time-lapse", "slow motion", "commercial", "lifestyle", "automotive", "documentary", "narrative", "animation", "motion graphics", "sports", "music video", "corporate", "testimonial"]
+- Map exact matches to mapped_tags[]
+- Capture interesting but unmatched phrases in raw_tag_insights[]
+
+### 📂 Document Mode Classification
+Set documentMode to one of:
+- "text-heavy"
+- "image-heavy" 
+- "mixed"
+
+### 🧠 Strategic Fields
+Extract and populate:
+- keyInsights
+- creativeDirection
+- campaignProposition
+- toneAndManner
+
+Each should be 1–3 sentences and include a confidence level.
+
+## 📦 JSON Output Format (must be valid)
+```json
+{
+  "documentMode": "text-heavy",
+  "fields": {
+    "title": { "value": "", "confidence": "", "confidenceScore": 0.0 },
+    "description": { "value": "", "confidence": "", "confidenceScore": 0.0 },
+    "briefSummary": { "value": "", "confidence": "", "confidenceScore": 0.0 },
+    "background": { "value": "", "confidence": "", "confidenceScore": 0.0 },
+    "businessChallenge": { "value": "", "confidence": "", "confidenceScore": 0.0 },
+    "campaignObjectives": { "value": [], "confidence": "", "confidenceScore": 0.0 },
+    "targetAudience": { "value": "", "confidence": "", "confidenceScore": 0.0 },
+    "deliverables": { "value": [], "confidence": "", "confidenceScore": 0.0 },
+    "budget": {
+      "min": 0,
+      "max": 0,
+      "confirmed": true,
+      "confidence": "medium",
+      "confidenceScore": 0.8,
+      "notes": ""
+    },
+    "timeline": { "value": "", "confidence": "", "confidenceScore": 0.0 },
+    "location": { "value": "", "confidence": "", "confidenceScore": 0.0 },
+    "projectType": { "value": "", "confidence": "", "confidenceScore": 0.0 }
+  },
+  "mapped_tags": [],
+  "raw_tag_insights": [],
+  "metadata": {
+    "extractionQuality": 0.0,
+    "ambiguities": [],
+    "suggestions": [],
+    "missingFields": [],
+    "valueOptimizations": []
+  },
+  "benchmarking": {
+    "similarProjectsCount": 0,
+    "averageBudget": { "min": 0, "max": 0 },
+    "averageTimeline": "",
+    "industryStandards": "",
+    "recommendedAdjustments": []
+  },
+  "strategy": {
+    "keyInsights": { "value": "", "confidence": "" },
+    "creativeDirection": { "value": "", "confidence": "" },
+    "campaignProposition": { "value": "", "confidence": "" },
+    "toneAndManner": { "value": "", "confidence": "" }
+  }
+}
+```
+
+Your response must be valid JSON only. Do not include explanations, markdown, or chat messages. Respond only with the final structured object.`
           },
           {
             role: "user",

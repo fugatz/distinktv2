@@ -648,26 +648,54 @@ export interface ExtractedField<T = string> {
 
 export interface ExtractedBrief {
   fields: {
+    title?: ExtractedField<string>;
+    description?: ExtractedField<string>;
+    briefSummary?: ExtractedField<string>;
     background?: ExtractedField<string>;
     businessChallenge?: ExtractedField<string>;
     campaignObjectives?: ExtractedField<string[]>;
     deliverables?: ExtractedField<string[]>;
-    budget?: ExtractedField<{ min: number; max: number }>;
-    timeline?: ExtractedField<{ start: string; end: string }>;
-    location?: ExtractedField<string[]>;
+    budget?: {
+      min: number;
+      max: number;
+      confirmed: boolean;
+      confidence: "high" | "medium" | "low";
+      confidenceScore: number;
+      notes: string;
+    };
+    timeline?: ExtractedField<string>;
+    location?: ExtractedField<string>;
     targetAudience?: ExtractedField<string>;
     projectType?: ExtractedField<string>;
-    toneAndManner?: ExtractedField<string>;
     keyInsights?: ExtractedField<string>;
+    creativeDirection?: ExtractedField<string>;
     campaignProposition?: ExtractedField<string>;
+    toneAndManner?: ExtractedField<string>;
   };
+  mapped_tags?: string[];
+  raw_tag_insights?: string[];
+  canonicalTags?: string[];
   metadata: {
     extractionQuality: number; // 0.0 to 1.0
     ambiguities: string[];
     suggestions: string[];
     missingFields: string[];
-    documentMode: "text-heavy" | "image-heavy" | "mixed";
+    valueOptimizations?: string[];
   };
+  benchmarking?: {
+    similarProjectsCount: number;
+    averageBudget: { min: number; max: number };
+    averageTimeline: string;
+    industryStandards: string;
+    recommendedAdjustments: string[];
+  };
+  strategy?: {
+    keyInsights: { value: string; confidence: string };
+    creativeDirection: { value: string; confidence: string };
+    campaignProposition: { value: string; confidence: string };
+    toneAndManner: { value: string; confidence: string };
+  };
+  documentMode?: "text-heavy" | "image-heavy" | "mixed";
   userFeedback?: {
     acceptedFields: string[];
     modifiedFields: { field: string; original: string; updated: string }[];
