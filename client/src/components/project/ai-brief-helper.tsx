@@ -179,22 +179,8 @@ export const AIBriefHelper: React.FC<AIBriefHelperProps> = ({ onExtractedData })
         description: `Extracted ${Object.keys(data.fields || {}).length} fields with ${data.metadata?.extractionQuality || 0}% confidence`,
       });
       
-      // Convert structured data for form population
-      const formData = {
-        title: data.fields.title?.value || '',
-        description: data.fields.description?.value || '',
-        background: data.fields.background?.value || '',
-        businessChallenge: data.fields.businessChallenge?.value || '',
-        campaignObjectives: data.fields.campaignObjectives?.value?.join('\n') || '',
-        targetAudience: data.fields.targetAudience?.value || '',
-        deliverables: data.fields.deliverables?.value?.join('\n') || '',
-        budgetMin: data.fields.budget?.min || 0,
-        budgetMax: data.fields.budget?.max || 0,
-        location: data.fields.location?.value || '',
-        timing: data.fields.timeline?.value || ''
-      };
-      
-      onExtractedData(formData);
+      // Note: We already called onExtractedData above with the complete data including tags
+      // No need to call it again here as it would overwrite the tag data
       
       toast({
         title: "Document Processed Successfully",
