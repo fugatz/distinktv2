@@ -206,12 +206,17 @@ ${textContent}`
       // Add debug logging for raw response
       console.log("RAW GPT RESPONSE:", JSON.stringify(extractedData, null, 2));
       
-      // Enhanced tag analysis fallback if OpenAI doesn't provide tags
-      if (!extractedData.mapped_tags || extractedData.mapped_tags.length === 0) {
+      // Enhanced tag analysis - always apply since OpenAI isn't consistently returning tags
+      try {
+        console.log("Text content for tag analysis (first 500 chars):", textContent.substring(0, 500));
         const fallbackTags = this.generateFallbackTags(textContent);
         extractedData.mapped_tags = fallbackTags.mapped_tags;
         extractedData.raw_tag_insights = fallbackTags.raw_tag_insights;
-        console.log("Applied fallback tag analysis:", fallbackTags);
+        console.log("Applied tag analysis:", fallbackTags);
+      } catch (error) {
+        console.error("Tag analysis error:", error);
+        extractedData.mapped_tags = [];
+        extractedData.raw_tag_insights = [];
       }
       
       // Read documentMode from root level (new format) or fallback to metadata
