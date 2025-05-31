@@ -393,9 +393,19 @@ const CreateProjectPage: React.FC = () => {
       form.setValue('timing', getValue(data.fields?.timeline || data.timing));
     }
     if (data.fields?.budget || data.budgetMin || data.budgetMax) {
-      const budget = data.fields?.budget?.value || data.fields?.budget || {};
-      if (budget.min || data.budgetMin) form.setValue('budgetMin', budget.min || data.budgetMin);
-      if (budget.max || data.budgetMax) form.setValue('budgetMax', budget.max || data.budgetMax);
+      const budget = data.fields?.budget || {};
+      // Handle both old format (budget.value.min) and new enhanced format (budget.min)
+      const budgetMin = budget.min || budget.value?.min || data.budgetMin;
+      const budgetMax = budget.max || budget.value?.max || data.budgetMax;
+      
+      if (budgetMin) {
+        form.setValue('budgetMin', budgetMin);
+        console.log("🔍 BUDGET DEBUG - Setting budgetMin:", budgetMin);
+      }
+      if (budgetMax) {
+        form.setValue('budgetMax', budgetMax);
+        console.log("🔍 BUDGET DEBUG - Setting budgetMax:", budgetMax);
+      }
     }
     if (data.fields?.location || data.location) {
       const location = getArrayValue(data.fields?.location || data.location);
