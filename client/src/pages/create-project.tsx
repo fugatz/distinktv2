@@ -1096,7 +1096,7 @@ const CreateProjectPage: React.FC = () => {
                 <CardHeader>
                   <CardTitle>Project Tags</CardTitle>
                   <CardDescription>
-                    Add tags to help us match your project with the right directors
+                    Select tags that best describe your project's style, industry, and requirements
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -1106,10 +1106,6 @@ const CreateProjectPage: React.FC = () => {
                       name="projectTags"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Project Tags</FormLabel>
-                          <FormDescription>
-                            Select tags that best describe your project's style, industry, and requirements
-                          </FormDescription>
                           <FormControl>
                             <div className="w-full">
                               <TagSelectorUI 
