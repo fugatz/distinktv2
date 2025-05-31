@@ -181,7 +181,9 @@ export const AIBriefHelper: React.FC<AIBriefHelperProps> = ({ onExtractedData })
         }
       });
       
+      console.log("🔍 AI HELPER DEBUG - About to call onExtractedData with:", completeData);
       onExtractedData(completeData);
+      console.log("🔍 AI HELPER DEBUG - onExtractedData callback completed");
       
       toast({
         title: "Analysis Complete",
