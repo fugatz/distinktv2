@@ -344,6 +344,7 @@ const CreateProjectPage: React.FC = () => {
     
     // Preserve all tag fields from the API response
     console.log("🔍 TAG DEBUG - Raw data from API:", data);
+    console.log("🔍 TAG DEBUG - Full data object keys:", Object.keys(data));
     console.log("🔍 TAG DEBUG - Tag fields in data:", {
       mapped_tags: data.mapped_tags,
       canonicalTags: data.canonicalTags,
@@ -351,23 +352,9 @@ const CreateProjectPage: React.FC = () => {
       raw_tag_insights: data.raw_tag_insights
     });
     
-    // Preserve the complete data object including tag fields
-    const completeData = {
-      ...data,
-      // Ensure tag fields are explicitly preserved
-      mapped_tags: data.mapped_tags || data.canonicalTags || [],
-      canonicalTags: data.canonicalTags || data.mapped_tags || [],
-      rawTagInsights: data.rawTagInsights || data.raw_tag_insights || [],
-      raw_tag_insights: data.raw_tag_insights || data.rawTagInsights || []
-    };
-    
-    console.log("🔍 TAG DEBUG - Setting complete extracted data:", {
-      mapped_tags: completeData.mapped_tags,
-      canonicalTags: completeData.canonicalTags,
-      dataKeys: Object.keys(completeData)
-    });
-    
-    setExtractedData(completeData);
+    // The tag data comes from the AI Brief Helper component
+    // We need to use the original data object that contains the tags
+    setExtractedData(data);
     
     setShowAIProcessor(false);
   };
