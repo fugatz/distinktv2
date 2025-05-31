@@ -227,6 +227,7 @@ const projectFormSchema = z.object({
   keyInsights: z.string().optional(),
   campaignProposition: z.string().optional(),
   toneAndManner: z.string().optional(),
+  creativeDirection: z.string().optional(),
   
   // Technical details
   creativeLinks: z.array(z.string()).optional(),
@@ -496,6 +497,7 @@ const CreateProjectPage: React.FC = () => {
     keyInsights: '',
     campaignProposition: '',
     toneAndManner: '',
+    creativeDirection: '',
     
     // Technical details
     creativeLinks: [],
