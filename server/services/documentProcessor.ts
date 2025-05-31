@@ -223,22 +223,14 @@ Your response must be valid JSON only. Do not include explanations, markdown, or
           },
           {
             role: "user",
-            content: `Analyze this document and extract structured project data. This document appears to be a creative brief or project specification.
+            content: `Extract structured project data from this creative brief. Follow the exact JSON format specified in the system prompt.
 
-Please extract project information AND analyze creative/production tags according to the enhanced tag strategy.
+CRITICAL REQUIREMENTS:
+1. Include "documentMode" as a top-level field
+2. Use the enhanced budget structure with min, max, confirmed, confidence, confidenceScore, and notes
+3. Include strategic fields in the "strategy" section
+4. Generate a polished briefSummary in the fields section
 
-BRIEF SUMMARY REQUIREMENT: You MUST generate a "briefSummary" field within the "fields" object that contains a polished 2-3 sentence creative summary including: (1) the main creative idea, (2) tone/style cues, and (3) any product/brand hook worth highlighting. This summary should be natural, polished, and suitable for a creative project overview.
-
-For the TAG ANALYSIS section, carefully examine the content for:
-- Creative styles (cinematic, minimalist, dramatic, etc.)
-- Production techniques (handheld, steadicam, drone, etc.)
-- Visual approaches (natural styling, bold, elegant, etc.)
-- Content types (commercial, narrative, documentary, etc.)
-- Technical elements (motion graphics, animation, etc.)
-
-CRITICAL: You MUST include "mapped_tags" and "raw_tag_insights" as TOP-LEVEL fields in your JSON response. These are mandatory fields that cannot be empty. Analyze the content for 5-10 creative elements and include them even if brief. Example for cinematic content: "mapped_tags": ["cinematic", "dramatic"], "raw_tag_insights": ["luxury showcase", "urban setting"]
-
-Document content:
 ${textContent}`
           }
         ],
