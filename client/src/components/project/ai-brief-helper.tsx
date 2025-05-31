@@ -155,9 +155,13 @@ export const AIBriefHelper: React.FC<AIBriefHelperProps> = ({ onExtractedData })
       setExtractedData(data);
       setProcessingStage('');
       
-      // Pass the complete data object to parent, including both form fields and tag data
+      // Pass the complete data object to parent, including all fields, budget, and tag data
       const completeData = {
-        ...data.fields,  // Form fields like title, description, etc.
+        fields: data.fields,     // Preserve the fields structure
+        budget: data.fields?.budget,  // Include budget at top level for compatibility
+        budgetMin: data.fields?.budget?.min,  // Include flat budget values
+        budgetMax: data.fields?.budget?.max,
+        ...data.fields,          // Form fields like title, description, etc.
         mapped_tags: data.mapped_tags,
         canonicalTags: data.canonicalTags,
         rawTagInsights: data.rawTagInsights,
@@ -166,6 +170,11 @@ export const AIBriefHelper: React.FC<AIBriefHelperProps> = ({ onExtractedData })
       
       console.log("🔍 TAG DEBUG - Passing to parent:", {
         formFields: Object.keys(data.fields || {}),
+        budgetData: {
+          budget: completeData.budget,
+          budgetMin: completeData.budgetMin,
+          budgetMax: completeData.budgetMax
+        },
         tagFields: {
           mapped_tags: completeData.mapped_tags,
           canonicalTags: completeData.canonicalTags
