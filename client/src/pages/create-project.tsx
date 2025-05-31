@@ -352,6 +352,16 @@ const CreateProjectPage: React.FC = () => {
     });
     
     setExtractedData(data);
+    
+    // Automatically process and add extracted tags to project selection
+    if (data.mapped_tags || data.canonicalTags) {
+      const extractedTags = data.mapped_tags || data.canonicalTags || [];
+      console.log("🔍 TAG DEBUG - Auto-processing extracted tags:", extractedTags);
+      
+      // Process extracted tags immediately without user approval
+      // The existing useEffect will handle the tag processing automatically
+    }
+    
     setShowAIProcessor(false);
   };
   
