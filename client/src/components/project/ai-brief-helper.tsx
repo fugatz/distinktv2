@@ -410,6 +410,34 @@ export const AIBriefHelper: React.FC<AIBriefHelperProps> = ({ onExtractedData })
               </div>
             </CardHeader>
             <CardContent className="space-y-4">
+              {/* Extracted Tags */}
+              {(extractedData.mapped_tags?.length > 0 || extractedData.canonicalTags?.length > 0) && (
+                <div>
+                  <h4 className="text-sm font-medium mb-2">Creative Tags Detected:</h4>
+                  <div className="flex flex-wrap gap-2 mb-2">
+                    {(extractedData.mapped_tags || extractedData.canonicalTags || []).map((tag, index) => (
+                      <Badge key={index} variant="secondary" className="bg-blue-100 text-blue-800">
+                        {tag}
+                      </Badge>
+                    ))}
+                  </div>
+                </div>
+              )}
+              
+              {/* Tag Insights */}
+              {(extractedData.raw_tag_insights?.length > 0 || extractedData.rawTagInsights?.length > 0) && (
+                <div>
+                  <h4 className="text-sm font-medium mb-2">Creative Insights:</h4>
+                  <div className="flex flex-wrap gap-2 mb-2">
+                    {(extractedData.raw_tag_insights || extractedData.rawTagInsights || []).map((insight, index) => (
+                      <Badge key={index} variant="outline" className="text-purple-700 border-purple-300">
+                        {insight}
+                      </Badge>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               {extractedData.metadata.suggestions.length > 0 && (
                 <div>
                   <h4 className="text-sm font-medium mb-2">AI Suggestions:</h4>
