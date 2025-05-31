@@ -69,9 +69,25 @@ const TagSelectorUI: React.FC<TagSelectorUIProps> = ({
                   (tag.category || 'Uncategorized') === category
                 );
                 
+                const getCategoryDescription = (cat: string) => {
+                  switch(cat.toLowerCase()) {
+                    case 'curator':
+                      return 'This tag is applied by our staff to certain director profiles, the AI has identified this as a good match for your brief';
+                    case 'style':
+                      return 'This is what the AI has identified based on your brief';
+                    case 'self':
+                      return 'This is a tag a director has added to their profile and the AI uses this to look for directors who have added this tag';
+                    default:
+                      return 'Tags that help match your project with suitable directors';
+                  }
+                };
+
                 return (
                   <div key={category} className="space-y-2">
-                    <h4 className="text-sm font-medium capitalize">{category}</h4>
+                    <div className="space-y-1">
+                      <h4 className="text-sm font-medium capitalize">{category}</h4>
+                      <p className="text-xs text-muted-foreground">{getCategoryDescription(category)}</p>
+                    </div>
                     
                     <div className="flex flex-wrap gap-2">
                       {tagsInCategory.map((tag) => (
