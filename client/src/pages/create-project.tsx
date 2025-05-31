@@ -425,6 +425,7 @@ const CreateProjectPage: React.FC = () => {
               const newTagResponse = await apiRequest("POST", "/api/tags", {
                 name: tagName,
                 category: "style",
+                type: "style",
                 description: `Auto-detected creative tag: ${tagName}`
               });
               
