@@ -569,6 +569,15 @@ Return as JSON with this structure:
         }
       }
 
+      // Debug: Log what we're sending to frontend
+      console.log("🔍 SENDING TO FRONTEND:", {
+        mapped_tags: extractedData.mapped_tags,
+        canonicalTags: extractedData.canonicalTags,
+        rawTagInsights: extractedData.rawTagInsights,
+        raw_tag_insights: extractedData.raw_tag_insights,
+        allKeys: Object.keys(extractedData)
+      });
+
       res.json(extractedData);
 
     } catch (error) {
