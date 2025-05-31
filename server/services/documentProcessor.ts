@@ -143,6 +143,10 @@ export class DocumentProcessor {
                 "location": {"value": "extracted location", "confidence": "high|medium|low", "confidenceScore": 0.0-1.0},
                 "projectType": {"value": "extracted type", "confidence": "high|medium|low", "confidenceScore": 0.0-1.0}
               },
+              "tags": {
+                "mapped_tags": ["tag1", "tag2", "tag3"],
+                "raw_tag_insights": ["phrase1", "phrase2", "phrase3"]
+              },
               "metadata": {
                 "extractionQuality": 0.0-1.0,
                 "ambiguities": ["unclear item 1", "unclear item 2"],
@@ -162,6 +166,17 @@ export class DocumentProcessor {
             Provide realistic confidence scores based on text clarity and specificity.
             Include value optimization suggestions for budget, timeline, and scope improvements.
             Compare against typical industry standards for benchmarking.
+            
+            ENHANCED TAG ANALYSIS (PRD v2.3):
+            Analyze the creative brief and propose 5-10 creative or production tags that reflect tone, subject, style, or theme. 
+            First, attempt to match to these known canonical tags: ["cinematic", "natural styling", "parody", "food styling", "commercial", "lifestyle", "automotive", "beauty", "fashion", "documentary", "narrative", "animation", "motion graphics", "sports", "music video", "corporate", "product", "testimonial", "social media", "viral", "emotional", "humorous", "dramatic", "minimalist", "bold", "elegant", "retro", "modern", "vintage", "urban", "outdoor", "studio", "handheld", "steadicam", "drone", "macro", "time-lapse", "slow motion"].
+            Then, return additional semantic insights that don't map exactly but are relevant for matching directors to creative styles.
+            
+            Expected Tag Structure:
+            "tags": {
+              "mapped_tags": ["tag1", "tag2"], // Only tags that match the canonical list
+              "raw_tag_insights": ["unique phrase 1", "specific style note 2"] // Creative insights for internal use
+            }
             
             MANDATORY: You MUST include "documentMode" as a TOP-LEVEL field (not in metadata). This field is required and must be one of: "text-heavy", "image-heavy", or "mixed". Analyze for visual indicators like [brackets], slides, presentations, charts, infographics to determine the mode.`
           },

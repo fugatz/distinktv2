@@ -470,6 +470,29 @@ Return as JSON with this structure:
         extractionQuality: extractedData.metadata?.extractionQuality || 0
       });
 
+      // Enhanced Tag Processing (PRD v2.3)
+      const processTagStrategy = async (extractedData: any) => {
+        const tags = extractedData.tags || {};
+        const mappedTags = tags.mapped_tags || [];
+        const rawTagInsights = tags.raw_tag_insights || [];
+        
+        console.log('Processing enhanced tag strategy:', { mappedTags, rawTagInsights });
+        
+        // Store the raw insights for future analysis and director matching refinement
+        if (rawTagInsights.length > 0) {
+          extractedData.rawTagInsights = rawTagInsights;
+        }
+        
+        // Auto-assign canonical tags to projects (when project is created)
+        // This will be handled in the project creation flow
+        extractedData.canonicalTags = mappedTags;
+        
+        return { mappedTags, rawTagInsights };
+      };
+      
+      // Process tag strategy
+      await processTagStrategy(extractedData);
+
       // Combine results with enhanced intelligence
       extractedData.benchmarkData = benchmarkData;
       

@@ -1,0 +1,103 @@
+📦 PRD: AI-Powered Brief Analysis, Benchmarking & Value Insights
+
+Version: 2.3
+Last Updated: May 30, 2025
+Status: In Review
+Owner: Product Team
+
+⸻
+
+🎯 Executive Summary
+
+Problem Statement
+
+Clients currently spend 15–30 minutes manually filling project briefs, often providing incomplete or inconsistent information. This leads to:
+	•	40% of projects requiring clarification calls
+	•	Missed opportunities for service bundling (est. $2M annual revenue)
+	•	Inconsistent project scoping and pricing
+	•	Creative alignment mismatches with AI-recommended directors
+	•	Tag sprawl due to unstructured and overly specific phrasing
+
+Solution
+
+An AI-powered document parsing system that automatically extracts project requirements from uploaded documents, benchmarks against historical data, provides structured tag suggestions, and offers intelligent recommendations to improve project outcomes and maximize value.
+
+Expected Impact
+	•	Reduce brief creation time by 70% (from 20 min to 6 min)
+	•	Increase service bundling by 25% through smart recommendations
+	•	Improve brief quality score by 40% (measured by completeness)
+	•	Decrease project clarification requests by 60%
+	•	Improve creative alignment score between client and director by 30%
+	•	Prevent tag fragmentation by 80%
+
+⸻
+
+🧩 Updated Tag Strategy: Canonical + Raw Tag Layering
+
+Background
+
+In the original system, all user-selected tags were saved directly to project_tags. This caused exponential tag growth, reduced utility of filtering, and weakened AI matching accuracy.
+
+New Model
+
+Split AI-derived tag data into two layers:
+	1.	Canonical Tags (mapped_tags) → tags stored in tags table (for matching/filtering)
+	2.	Raw Tag Insights (raw_tag_insights) → freeform phrases captured during AI parsing (for internal alignment, rationale, tone matching)
+
+Matching Logic
+	•	AI attempts to map extracted tag candidates to existing entries in tags
+	•	If no match found, it stores the phrase as a raw_tag_insight
+	•	Admin or periodic audit can review popular unmapped phrases for new tag inclusion
+
+Database Schema Update
+
+-- New column in project_documents
+ALTER TABLE project_documents
+ADD COLUMN raw_tag_insights TEXT[];
+
+-- Existing project_tags and tags remain in use
+-- Canonical tags only are added to project_tags
+
+Example Output (OpenAI response excerpt)
+
+{
+  "mapped_tags": ["natural styling", "cinematic", "parody", "dog-focused", "food styling"],
+  "raw_tag_insights": [
+    "natural dog styling",
+    "influencer spoof",
+    "judgy poodle with bangs",
+    "slow-cooked food parody",
+    "social media satire"
+  ]
+}
+
+Instructions for OpenAI Tag Deduction
+
+Prompt Extension:
+
+Analyze the creative brief and propose 5–10 creative or production tags that reflect tone, subject, style, or theme. First, attempt to match to the provided list of known tags (canonical). Then, return additional insights that don’t map exactly but are semantically relevant.
+
+Expected Structure in Response:
+
+{
+  "mapped_tags": [...],
+  "raw_tag_insights": [...]
+}
+
+
+⸻
+
+✅ Engineering Tasks
+	•	Automatically assign mapped_tags[] to the project_tags table by matching each to the canonical tags.id
+
+-- Example: auto-assign mapped tag to project
+INSERT INTO project_tags (project_id, tag_id)
+SELECT :project_id, t.id FROM tags t
+WHERE t.name = ANY(:mapped_tags);
+
+	•	Store raw_tag_insights[] in project_documents
+	•	Canonical mapped_tags stored in project_tags
+	•	Display both in the admin brief review interface
+	•	Enable tag selection UI to confirm/remove mapped_tags
+	•	Auto-weight mapped_tags in ai_matching_results.match_factors
+	•	Log unmapped raw_tag_insights for future tag system expansion

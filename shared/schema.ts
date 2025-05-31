@@ -813,6 +813,9 @@ export const projectDocuments = pgTable("project_documents", {
   extractedImages: jsonb("extracted_images").$type<ExtractedImage[]>(),
   processingStartedAt: timestamp("processing_started_at"),
   processingCompletedAt: timestamp("processing_completed_at"),
+  
+  // Enhanced Tag Strategy - PRD v2.3
+  rawTagInsights: text("raw_tag_insights").array(), // Freeform phrases captured during AI parsing
 });
 
 export const insertProjectDocumentSchema = createInsertSchema(projectDocuments).pick({
@@ -832,6 +835,7 @@ export const insertProjectDocumentSchema = createInsertSchema(projectDocuments).
   extractedImages: true,
   processingStartedAt: true,
   processingCompletedAt: true,
+  rawTagInsights: true,
 });
 
 export type InsertProjectDocument = z.infer<typeof insertProjectDocumentSchema>;
