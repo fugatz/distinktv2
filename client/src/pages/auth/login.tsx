@@ -14,6 +14,7 @@ import { Link } from "wouter";
 import { DistinktWordmark } from "@/components/ui/logo";
 import { AuthProviderButtons } from "@/components/auth-provider-buttons";
 import { Separator } from "@/components/ui/separator";
+import { queryClient } from "@/lib/queryClient";
 
 const loginSchema = z.object({
   email: z.string().email("Please enter a valid email address"),
@@ -25,7 +26,7 @@ type LoginFormValues = z.infer<typeof loginSchema>;
 export default function Login() {
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
-  const { login, loginWithReplit, user, isLoading: authLoading } = useAuth();
+  const { login, user, isLoading: authLoading } = useAuth();
   const [, navigate] = useLocation();
   const [location] = useLocation();
   
@@ -76,31 +77,36 @@ export default function Login() {
         description: "You have been logged in successfully.",
       });
       
-      // Determine redirect path based on user role
-      let redirectPath = ROUTES.DASHBOARD;
-      
-      if (userData.role === "admin") {
-        redirectPath = ROUTES.ADMIN;
-        console.log("Redirecting to admin dashboard");
-      } else if (userData.role === "director") {
-        redirectPath = ROUTES.DIRECTOR_DASHBOARD;
-        console.log("Redirecting to director dashboard");
-      } else {
+      // Preload dashboard data based on user role before redirect
+      if (userData.role === "client") {
         console.log("Redirecting to client dashboard");
+        // Prefetch client dashboard data to eliminate loading flash
+        try {
+          await queryClient.prefetchQuery({
+            queryKey: ["/api/client/dashboard"],
+            queryFn: () => fetch('/api/client/dashboard', { credentials: 'include' }).then(res => res.json()),
+            staleTime: 5 * 60 * 1000,
+          });
+        } catch (prefetchError) {
+          console.log("Dashboard prefetch failed, but continuing with redirect");
+        }
+        // Direct redirect to dashboard - skip login-success page
+        navigate('/client/dashboard');
+      } else if (userData.role === "admin") {
+        console.log("Redirecting to admin dashboard");
+        navigate('/admin');
+      } else if (userData.role === "director") {
+        console.log("Redirecting to director dashboard");
+        navigate('/director/dashboard');
+      } else {
+        // Fallback to login success page for unknown roles
+        navigate('/login-success');
       }
       
-      // Success message
       toast({
         title: "Login successful!",
-        description: "Redirecting to your dashboard...",
+        description: "Welcome back!",
       });
-      
-      console.log("Login successful - redirecting to login success handler");
-      
-      // Redirect to our special login success page that handles role-based redirection
-      setTimeout(() => {
-        window.location.href = "/login-success";
-      }, 800);
     } catch (error) {
       console.error("Login error:", error);
       toast({
