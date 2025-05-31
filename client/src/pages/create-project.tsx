@@ -336,6 +336,8 @@ const CreateProjectPage: React.FC = () => {
   
   // Handle AI extracted data
   const handleExtractedData = (data: any) => {
+    console.log("🔍 FORM MAPPING DEBUG - handleExtractedData called with:", data);
+    
     // Helper function to safely extract values from AI response
     const getValue = (field: any) => {
       if (!field) return '';
