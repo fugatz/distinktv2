@@ -951,8 +951,8 @@ const CreateProjectPage: React.FC = () => {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        <div className="lg:col-span-8">
+      <div className="w-full">
+        <div>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
               {/* AI Brief Helper - Always render to maintain callback reference */}
@@ -1676,58 +1676,6 @@ const CreateProjectPage: React.FC = () => {
               </CardContent>
             </Card>
           )}
-        </div>
-        
-        <div className="lg:col-span-4">
-          <Card>
-            <CardHeader className="flex flex-col space-y-1.5 p-6 pl-[15px] pr-[15px] pt-[15px] pb-[15px] text-[16px]">
-              <CardTitle>How It Works</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-5">
-              <div className="space-y-2">
-                <h3 className="font-medium">1. Create Your Project</h3>
-                <p className="text-sm text-muted-foreground">
-                  Fill out the details of your project including the brief, budget, and requirements.
-                </p>
-              </div>
-              
-              <Separator />
-              
-              <div className="space-y-2">
-                <h3 className="font-medium">2. Match with Directors</h3>
-                <p className="text-sm text-muted-foreground">
-                  Our AI will match your project with the most suitable directors based on your requirements.
-                </p>
-              </div>
-              
-              <Separator />
-              
-              <div className="space-y-2">
-                <h3 className="font-medium">3. Review Shortlist</h3>
-                <p className="text-sm text-muted-foreground">
-                  Review the shortlisted directors and their portfolios to find the perfect match.
-                </p>
-              </div>
-              
-              <Separator />
-              
-              <div className="space-y-2">
-                <h3 className="font-medium">4. Select Directors</h3>
-                <p className="text-sm text-muted-foreground">
-                  Invite your selected directors to create treatments for your project.
-                </p>
-              </div>
-              
-              <Separator />
-              
-              <div className="space-y-2">
-                <h3 className="font-medium">5. Review Treatments</h3>
-                <p className="text-sm text-muted-foreground">
-                  Review the treatments and select the winning director to produce your project.
-                </p>
-              </div>
-            </CardContent>
-          </Card>
         </div>
       </div>
     </div>
