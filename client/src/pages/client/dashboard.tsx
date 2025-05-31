@@ -74,20 +74,8 @@ export default function ClientDashboard() {
   const stats = dashboardData?.stats;
   const isDashboardReady = !dashboardLoading;
 
-  if (!isDashboardReady) {
-    return (
-      <div className="min-h-screen bg-black">
-        <div className="grid grid-cols-2 lg:grid-cols-4 h-screen">
-          {Array.from({ length: 8 }).map((_, index) => (
-            <div
-              key={index}
-              className="bg-gradient-to-br from-gray-400 to-gray-600 animate-pulse"
-            />
-          ))}
-        </div>
-      </div>
-    );
-  }
+  // Show content immediately, let individual components handle their loading states
+  // This prevents the flash effect from a full-screen loading screen
 
   const dashboardBlocks = [
     {
