@@ -63,52 +63,57 @@ const TagSelectorUI: React.FC<TagSelectorUIProps> = ({
             </div>
           ) : (
             <div className="space-y-4">
-              {["style", "industry", "deliverable", "budget"].map((category) => {
+              {["style", "industry", "deliverable", "budget", "curator", "self"].map((category) => {
                 const tagsInCategory = projectTags.filter(tag => 
-                  tag.category === category || tag.category.toLowerCase() === category
+                  tag.category && (
+                    tag.category.toLowerCase() === category.toLowerCase() ||
+                    tag.category === category ||
+                    (category === "style" && tag.category.toLowerCase() === "style") ||
+                    (category === "industry" && tag.category.toLowerCase() === "industry") ||
+                    (category === "curator" && tag.category.toLowerCase() === "curator") ||
+                    (category === "self" && tag.category.toLowerCase() === "self")
+                  )
                 );
+                
+                if (tagsInCategory.length === 0) return null;
                 
                 return (
                   <div key={category} className="space-y-2">
                     <h4 className="text-sm font-medium capitalize">{category}</h4>
                     
-                    {tagsInCategory.length > 0 ? (
-                      <div className="flex flex-wrap gap-2">
-                        {tagsInCategory.map((tag) => (
-                          <div 
-                            key={tag.id} 
-                            className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-sm
-                            bg-gray-100 text-gray-800 border border-gray-300"
-                          >
-                            <span>{tag.name}</span>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                const updatedTags = projectTags.filter(t => t.id !== tag.id);
-                                setProjectTags(updatedTags);
-                                
-                                // Remove the tag via API if project exists
-                                if (projectId > 0) {
-                                  try {
-                                    apiRequest(
-                                      "DELETE", 
-                                      `/api/projects/${projectId}/tags/${tag.id}`
-                                    );
-                                  } catch (error) {
-                                    console.error("Failed to remove tag:", error);
-                                  }
+                    <div className="flex flex-wrap gap-2">
+                      {tagsInCategory.map((tag) => (
+                        <div 
+                          key={tag.id} 
+                          className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-sm
+                          bg-gray-100 text-gray-800 border border-gray-300"
+                        >
+                          <span>{tag.name}</span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const updatedTags = projectTags.filter(t => t.id !== tag.id);
+                              setProjectTags(updatedTags);
+                              
+                              // Remove the tag via API if project exists
+                              if (projectId > 0) {
+                                try {
+                                  apiRequest(
+                                    "DELETE", 
+                                    `/api/projects/${projectId}/tags/${tag.id}`
+                                  );
+                                } catch (error) {
+                                  console.error("Failed to remove tag:", error);
                                 }
-                              }}
-                              className="text-gray-500 hover:text-gray-800 ml-1"
-                            >
-                              ×
-                            </button>
-                          </div>
-                        ))}
-                      </div>
-                    ) : (
-                      <p className="text-sm text-muted-foreground">No {category} tags added</p>
-                    )}
+                              }
+                            }}
+                            className="text-gray-500 hover:text-gray-800 ml-1"
+                          >
+                            ×
+                          </button>
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 );
               })}
