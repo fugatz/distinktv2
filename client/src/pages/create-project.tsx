@@ -941,18 +941,13 @@ const CreateProjectPage: React.FC = () => {
 
   return (
     <div className="container py-10">
-      <div className="flex flex-col md:flex-row items-start md:items-center justify-between mb-8">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">
-            {isEditMode ? 'Edit Project' : 'Create New Project'}
-          </h1>
-          <p className="text-muted-foreground mt-1">
-            {isEditMode 
-              ? 'Update your project details' 
-              : 'Enter the details of your project to find the perfect director'
-            }
-          </p>
-        </div>
+      <div className="mb-8">
+        <p className="text-muted-foreground">
+          {isEditMode 
+            ? 'Update your project details' 
+            : 'Enter the details of your project to find the perfect director'
+          }
+        </p>
       </div>
       
       {/* Progress indicator */}
