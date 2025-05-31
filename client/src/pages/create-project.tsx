@@ -30,6 +30,7 @@ interface TagSelectorUIProps {
   allTags: Tag[];
   projectId: number;
   saveProject: any;
+  aiSuggestedTags: Tag[];
 }
 
 const TagSelectorUI: React.FC<TagSelectorUIProps> = ({ 
@@ -37,7 +38,8 @@ const TagSelectorUI: React.FC<TagSelectorUIProps> = ({
   setProjectTags, 
   allTags,
   projectId,
-  saveProject
+  saveProject,
+  aiSuggestedTags
 }) => {
   const { toast } = useToast();
   
@@ -1106,6 +1108,7 @@ const CreateProjectPage: React.FC = () => {
                                 allTags={allTags}
                                 projectId={projectId}
                                 saveProject={saveProject}
+                                aiSuggestedTags={aiSuggestedTags}
                               />
                             </div>
                           </FormControl>
