@@ -63,19 +63,11 @@ const TagSelectorUI: React.FC<TagSelectorUIProps> = ({
             </div>
           ) : (
             <div className="space-y-4">
-              {["style", "industry", "deliverable", "budget", "curator", "self"].map((category) => {
+              {/* Dynamically get all unique categories from project tags */}
+              {Array.from(new Set(projectTags.map(tag => tag.category || 'Uncategorized'))).map((category) => {
                 const tagsInCategory = projectTags.filter(tag => 
-                  tag.category && (
-                    tag.category.toLowerCase() === category.toLowerCase() ||
-                    tag.category === category ||
-                    (category === "style" && tag.category.toLowerCase() === "style") ||
-                    (category === "industry" && tag.category.toLowerCase() === "industry") ||
-                    (category === "curator" && tag.category.toLowerCase() === "curator") ||
-                    (category === "self" && tag.category.toLowerCase() === "self")
-                  )
+                  (tag.category || 'Uncategorized') === category
                 );
-                
-                if (tagsInCategory.length === 0) return null;
                 
                 return (
                   <div key={category} className="space-y-2">
