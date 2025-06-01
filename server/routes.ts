@@ -28,6 +28,7 @@ import { registerUnifiedAuthRoutes } from "./routes/auth-unified";
 import * as companiesController from "./controllers/companies";
 import * as directorAvailabilityController from "./controllers/director-availability";
 import * as signaturesController from "./controllers/signatures";
+import * as aiHelpController from "./controllers/ai-help";
 import * as systemSettingsController from "./controllers/system-settings";
 import * as agreementsController from "./controllers/agreements";
 import { handleFileUpload, getFile } from "./controllers/upload";
@@ -858,6 +859,9 @@ Return as JSON with this structure:
   app.post("/api/projects/:projectId/generate-matches", authController.requireAuth, authController.requireAdmin, aiMatchingController.generateMatches);
   app.post("/api/projects/:projectId/start-availability-check", authController.requireAuth, authController.requireAdmin, projectsController.startAvailabilityCheck);
   app.post("/api/projects/:projectId/generate-shortlist", authController.requireAuth, authController.requireAdmin, aiMatchingController.generateShortlist);
+
+  // AI Contextual Help routes
+  app.post("/api/ai/contextual-help", authController.requireAuth, aiHelpController.getContextualHelp);
   
   // Contact form route
   app.post("/api/contact", contactController.handleContactForm);
