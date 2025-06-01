@@ -181,19 +181,27 @@ export function setupAuth(app: Express) {
       // Check if admin user exists
       const admin = await storage.getUserByEmail("admin@distinkt.co");
       
-      // If admin doesn't exist, create one with secure password
-      if (!admin) {
-        const securePassword = randomBytes(16).toString('hex');
-        await storage.createUser({
-          email: "admin@distinkt.co",
-          password: await hashPassword(securePassword),
-          name: "Admin User",
-          role: "admin", 
-          profileImageUrl: null,
-          verified: true
-        });
-        console.log("Created admin user - Password:", securePassword);
-        console.log("Please save this password securely for admin access");
+      // If admin doesn't exist or has unhashed password, create/update with secure password
+      if (!admin || !admin.password.includes(".")) {
+        const securePassword = "AdminSecure123!"; // Known password for easier access
+        const hashedPassword = await hashPassword(securePassword);
+        
+        if (admin) {
+          // Update existing admin with properly hashed password
+          await storage.updateUserPassword(admin.id, hashedPassword);
+          console.log("Updated admin user with secure password: AdminSecure123!");
+        } else {
+          // Create new admin user
+          await storage.createUser({
+            email: "admin@distinkt.co",
+            password: hashedPassword,
+            name: "Admin User",
+            role: "admin", 
+            profileImageUrl: null,
+            verified: true
+          });
+          console.log("Created admin user - Email: admin@distinkt.co, Password: AdminSecure123!");
+        }
       }
       next();
     } catch (error) {

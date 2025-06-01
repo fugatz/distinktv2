@@ -55,6 +55,7 @@ export interface IStorage {
   updateProviderUserRole(id: number, role: "client" | "director"): Promise<ProviderUser>;
   getAllUsers(): Promise<User[]>;
   updateUser(id: number, userData: Partial<User>): Promise<User>;
+  updateUserPassword(userId: number, hashedPassword: string): Promise<User>;
   deleteUser(id: number): Promise<void>;
   
   // Director profile methods
@@ -3217,6 +3218,16 @@ export class DBStorage implements IStorage {
       console.error("Error getting AI extraction analytics:", error);
       return [];
     }
+  }
+
+  async updateUserPassword(userId: number, hashedPassword: string): Promise<User> {
+    const result = await db
+      .update(users)
+      .set({ password: hashedPassword })
+      .where(eq(users.id, userId))
+      .returning();
+    
+    return result[0];
   }
 }
 
