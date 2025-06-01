@@ -3,7 +3,7 @@ import path from 'path';
 import mammoth from 'mammoth';
 const pdfParse = require('pdf-parse');
 import { openai } from '../utils/openaiClient';
-import type { ExtractedBrief, ProcessingStatus } from '@shared/schema';
+import type { ExtractedBrief, ExtractedField, ProcessingStatus } from '@shared/schema';
 import { z } from 'zod';
 
 // Enhanced validation schema for OpenAI v5 structured responses
@@ -235,11 +235,11 @@ Focus on accuracy and provide confidence scores based on text clarity.`
           confidenceScore: fields.timeline.confidenceScore
         } : undefined
       },
-      metadata: enhancedData.metadata || {
-        extractionQuality: 0.5,
-        ambiguities: [],
-        suggestions: [],
-        missingFields: []
+      metadata: {
+        extractionQuality: enhancedData.metadata?.extractionQuality || 50,
+        ambiguities: enhancedData.metadata?.ambiguities || [],
+        suggestions: enhancedData.metadata?.suggestions || [],
+        missingFields: enhancedData.metadata?.missingFields || []
       }
     };
   }
@@ -293,15 +293,37 @@ Focus on accuracy and provide confidence scores based on text clarity.`
     const budgetMatch = this.extractBudgetWithRegex(textContent);
     
     return {
-      title: textContent.slice(0, 100).trim() || 'Document Analysis Required',
-      briefSummary: 'Document uploaded for analysis. Manual review recommended.',
-      background: '',
-      budget: budgetMatch ? `$${budgetMatch.min.toLocaleString()} - $${budgetMatch.max.toLocaleString()}` : '',
-      deliverables: [],
-      timeline: '',
-      targetAudience: '',
-      creativeRequirements: '',
-      technicalSpecs: ''
+      fields: {
+        title: {
+          value: textContent.slice(0, 100).trim() || 'Document Analysis Required',
+          confidence: "low",
+          confidenceScore: 0.3
+        },
+        briefSummary: {
+          value: 'Document uploaded for analysis. Manual review recommended.',
+          confidence: "low",
+          confidenceScore: 0.3
+        },
+        background: {
+          value: textContent.slice(0, 200).trim(),
+          confidence: "low",
+          confidenceScore: 0.2
+        },
+        budget: budgetMatch ? {
+          min: budgetMatch.min,
+          max: budgetMatch.max,
+          confirmed: budgetMatch.confirmed,
+          confidence: "low",
+          confidenceScore: 0.4,
+          notes: budgetMatch.notes
+        } : undefined
+      },
+      metadata: {
+        extractionQuality: 30,
+        ambiguities: ["AI extraction failed", "Manual review required"],
+        suggestions: ["Upload a clearer document", "Provide structured brief"],
+        missingFields: ["deliverables", "timeline", "targetAudience"]
+      }
     };
   }
 }
