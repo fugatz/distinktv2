@@ -54,6 +54,7 @@ export interface IStorage {
   upsertProviderUser(userData: UpsertProviderUser): Promise<ProviderUser>;
   updateProviderUserRole(id: number, role: "client" | "director"): Promise<ProviderUser>;
   getAllUsers(): Promise<User[]>;
+  countUsers(): Promise<number>;
   updateUser(id: number, userData: Partial<User>): Promise<User>;
   updateUserPassword(userId: number, hashedPassword: string): Promise<User>;
   deleteUser(id: number): Promise<void>;
@@ -1391,6 +1392,11 @@ export class DBStorage implements IStorage {
 
   async getAllUsers(): Promise<User[]> {
     return await db.select().from(users);
+  }
+
+  async countUsers(): Promise<number> {
+    const result = await db.select({ count: sql<number>`count(*)` }).from(users);
+    return result[0]?.count || 0;
   }
 
   async updateUser(id: number, userData: Partial<User>): Promise<User> {
