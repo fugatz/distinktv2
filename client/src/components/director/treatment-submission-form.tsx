@@ -25,7 +25,7 @@ import { insertTreatmentSchema, type InsertTreatment, type Shortlist, type Proje
 // Create a custom treatment form schema
 const treatmentFormSchema = insertTreatmentSchema.extend({
   files: z.instanceof(FileList).optional(),
-}).omit({ createdAt: true });
+});
 
 type TreatmentFormValues = z.infer<typeof treatmentFormSchema>;
 
