@@ -4,6 +4,43 @@ import mammoth from 'mammoth';
 const pdfParse = require('pdf-parse');
 import { openai } from '../utils/openaiClient';
 import type { ExtractedBrief, ProcessingStatus } from '@shared/schema';
+import { z } from 'zod';
+
+// Enhanced validation schema for OpenAI v5 structured responses
+const extractionFieldSchema = z.object({
+  value: z.any(),
+  confidence: z.enum(['high', 'medium', 'low']),
+  confidenceScore: z.number().min(0).max(1)
+});
+
+const budgetValueSchema = z.object({
+  min: z.number(),
+  max: z.number(),
+  notes: z.string(),
+  confirmed: z.boolean()
+});
+
+const extractedBriefSchema = z.object({
+  documentMode: z.enum(['text-heavy', 'image-heavy', 'mixed']),
+  fields: z.object({
+    title: extractionFieldSchema.optional(),
+    briefSummary: extractionFieldSchema.optional(),
+    background: extractionFieldSchema.optional(),
+    budget: extractionFieldSchema.extend({
+      value: budgetValueSchema
+    }).optional(),
+    deliverables: extractionFieldSchema.extend({
+      value: z.array(z.string())
+    }).optional(),
+    timeline: extractionFieldSchema.optional()
+  }),
+  metadata: z.object({
+    extractionQuality: z.number().min(0).max(100),
+    ambiguities: z.array(z.string()),
+    suggestions: z.array(z.string()),
+    missingFields: z.array(z.string())
+  })
+});
 
 export interface DocumentProcessingResult {
   textContent: string;
@@ -153,7 +190,58 @@ Focus on accuracy and provide confidence scores based on text clarity.`
       throw new Error('Empty response from OpenAI');
     }
 
-    return JSON.parse(rawResponse);
+    const enhancedData = JSON.parse(rawResponse);
+    
+    // Convert enhanced format to original ExtractedBrief format
+    return this.convertToOriginalFormat(enhancedData);
+  }
+
+  private static convertToOriginalFormat(enhancedData: any): ExtractedBrief {
+    const fields = enhancedData.fields || {};
+    
+    return {
+      fields: {
+        title: fields.title ? {
+          value: fields.title.value,
+          confidence: fields.title.confidence,
+          confidenceScore: fields.title.confidenceScore
+        } : undefined,
+        briefSummary: fields.briefSummary ? {
+          value: fields.briefSummary.value,
+          confidence: fields.briefSummary.confidence,
+          confidenceScore: fields.briefSummary.confidenceScore
+        } : undefined,
+        background: fields.background ? {
+          value: fields.background.value,
+          confidence: fields.background.confidence,
+          confidenceScore: fields.background.confidenceScore
+        } : undefined,
+        budget: fields.budget?.value ? {
+          min: fields.budget.value.min,
+          max: fields.budget.value.max,
+          confirmed: fields.budget.value.confirmed,
+          confidence: fields.budget.confidence,
+          confidenceScore: fields.budget.confidenceScore,
+          notes: fields.budget.value.notes
+        } : undefined,
+        deliverables: fields.deliverables ? {
+          value: fields.deliverables.value,
+          confidence: fields.deliverables.confidence,
+          confidenceScore: fields.deliverables.confidenceScore
+        } : undefined,
+        timeline: fields.timeline ? {
+          value: fields.timeline.value,
+          confidence: fields.timeline.confidence,
+          confidenceScore: fields.timeline.confidenceScore
+        } : undefined
+      },
+      metadata: enhancedData.metadata || {
+        extractionQuality: 0.5,
+        ambiguities: [],
+        suggestions: [],
+        missingFields: []
+      }
+    };
   }
 
   private static async applyFallbackStrategies(textContent: string, extractedData: any): Promise<ExtractedBrief> {
@@ -201,26 +289,19 @@ Focus on accuracy and provide confidence scores based on text clarity.`
   }
 
   private static createFallbackExtraction(textContent: string): ExtractedBrief {
+    // Try basic regex patterns first
+    const budgetMatch = this.extractBudgetWithRegex(textContent);
+    
     return {
-      documentMode: "text-heavy",
-      fields: {
-        title: { 
-          value: "Document Analysis Required", 
-          confidence: "low", 
-          confidenceScore: 0.3 
-        },
-        briefSummary: { 
-          value: "Document uploaded for analysis. Manual review recommended.", 
-          confidence: "low", 
-          confidenceScore: 0.3 
-        }
-      },
-      metadata: {
-        extractionQuality: 30,
-        ambiguities: ["AI extraction failed"],
-        suggestions: ["Manual review recommended"],
-        missingFields: ["title", "budget", "deliverables", "timeline"]
-      }
+      title: textContent.slice(0, 100).trim() || 'Document Analysis Required',
+      briefSummary: 'Document uploaded for analysis. Manual review recommended.',
+      background: '',
+      budget: budgetMatch ? `$${budgetMatch.min.toLocaleString()} - $${budgetMatch.max.toLocaleString()}` : '',
+      deliverables: [],
+      timeline: '',
+      targetAudience: '',
+      creativeRequirements: '',
+      technicalSpecs: ''
     };
   }
 }
