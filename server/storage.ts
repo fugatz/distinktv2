@@ -772,10 +772,6 @@ class MemStorage implements IStorage {
     return this.tagsList.filter(tag => directorTagIds.includes(tag.id));
   }
 
-  async addDirectorTag(typescript
-tag.id));
-  }
-
   async addDirectorTag(directorId: number, tagId: number): Promise<DirectorTag> {
     const id = this.nextDirectorTagId++;
 
