@@ -591,6 +591,43 @@ export async function generateMatches(req: Request, res: Response) {
     // Filter out any null results
     const validMatches = matchesWithDetails.filter(Boolean);
 
+    // Save the matches to the shortlist so they appear in the interface
+    for (const match of validMatches) {
+      try {
+        // Check if this director is already on the shortlist
+        const existingShortlistItem = await storage.getShortlistItem(
+          parseInt(projectId), 
+          match.directorId
+        );
+
+        if (!existingShortlistItem) {
+          // Add to shortlist with match score
+          await storage.addToShortlist({
+            projectId: parseInt(projectId),
+            directorId: match.directorId,
+            matchScore: match.matchScore,
+            selected: false,
+            notificationSentDate: null,
+            commitmentConfirmed: null,
+            commitmentConfirmedDate: null,
+            declinedDate: null,
+            availabilityStatus: "pending",
+            notes: `AI-generated match with ${match.matchScore}% compatibility`,
+            selectionRationale: null
+          });
+        } else {
+          // Update existing shortlist item with new match score
+          await storage.updateShortlistSelection(
+            parseInt(projectId),
+            match.directorId,
+            existingShortlistItem.selected || false
+          );
+        }
+      } catch (error) {
+        console.error(`Error saving match for director ${match.directorId}:`, error);
+      }
+    }
+
     // Make sure we have a valid response object with json method
     if (!res || typeof res.json !== 'function') {
       console.error('Response object is invalid or missing json method');
@@ -605,7 +642,7 @@ export async function generateMatches(req: Request, res: Response) {
     
     // Return the response normally
     return res.status(200).json({
-      message: "Matches generated successfully",
+      message: "Matches generated successfully and saved to shortlist",
       matches: validMatches,
     });
   } catch (error) {

@@ -1876,6 +1876,25 @@ export class DBStorage implements IStorage {
       .where(eq(projectTags.projectId, projectId));
   }
 
+  async getProjectMetrics(projectId: number): Promise<ProjectMetrics | undefined> {
+    const result = await db
+      .select()
+      .from(projectMetrics)
+      .where(eq(projectMetrics.projectId, projectId))
+      .limit(1);
+    
+    return result[0];
+  }
+
+  async getProjectMetricsByProjectId(projectId: number): Promise<ProjectMetrics | undefined> {
+    return this.getProjectMetrics(projectId);
+  }
+
+  async createProjectMetrics(metrics: InsertProjectMetrics): Promise<ProjectMetrics> {
+    const result = await db.insert(projectMetrics).values(metrics).returning();
+    return result[0];
+  }
+
   async updateProjectMetrics(id: number, metrics: Partial<ProjectMetrics>): Promise<ProjectMetrics> {
     try {
       const result = await db.update(projectMetrics)
