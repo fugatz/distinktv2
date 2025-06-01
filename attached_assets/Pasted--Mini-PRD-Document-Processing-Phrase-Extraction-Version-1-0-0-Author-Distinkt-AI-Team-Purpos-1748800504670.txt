@@ -1,0 +1,135 @@
+🧠 Mini PRD: Document Processing & Phrase Extraction
+
+Version: 1.0.0
+Author: Distinkt AI Team
+Purpose: Improve document ingestion and phrase-based field extraction using OpenAI SDK v5.0.1, structured validation, and optional fallback strategies.
+
+⸻
+
+🎯 Goal
+
+Enable the platform to:
+	•	Accept document uploads (PDF, Word, plain text)
+	•	Extract structured project fields (e.g. budget, deliverables, summary)
+	•	Return a consistent JSON object with confidence scoring
+	•	Gracefully handle AI omissions using fallback logic (e.g. regex, defaults)
+
+⸻
+
+🧰 Tools Being Used
+
+Tool	Purpose	Status
+pdf-extraction	Extract text content from uploaded PDFs	✅ Selected
+OpenAI SDK v5.0.1	Run structured JSON completions (GPT-4o)	✅ Selected
+zod	Validate extracted data conforms to schema	✅ Selected
+Regex Matchers	Fallback for missing fields like budget	✅ Partial
+text-splitter	(Optional) Split long text for token efficiency	⬛ Optional
+
+
+⸻
+
+🛠️ Flow Overview
+	1.	Upload or paste document
+	2.	Extract text using pdf-extraction
+	3.	Send to OpenAI via chat.completions.create()
+	4.	Validate returned JSON using Zod schema
+	5.	Store or inject structured values into UI
+	6.	If values are missing, attempt regex fallback
+
+⸻
+
+📦 Modules & Code Snippets
+
+A. PDF Extraction
+
+import fs from "fs";
+import pdf from "pdf-extraction";
+
+async function extractTextFromPDF(filePath: string): Promise<string> {
+  const buffer = fs.readFileSync(filePath);
+  const data = await pdf(buffer);
+  return data.text;
+}
+
+B. OpenAI v5 Structured Completion
+
+import OpenAI from "openai";
+const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+
+const response = await openai.chat.completions.create({
+  model: "gpt-4o",
+  response_format: "json",
+  messages: [
+    {
+      role: "system",
+      content: `Extract structured brief data:
+      - budget: { min, max, notes, confidence }
+      - timeline: string
+      - deliverables: string[]
+      - summary: 2-3 sentence campaign overview
+      Return valid JSON only.`
+    },
+    { role: "user", content: extractedText }
+  ]
+});
+const parsed = response.choices[0]?.message?.content;
+
+C. Schema Validation
+
+import { z } from "zod";
+
+const briefSchema = z.object({
+  budget: z.object({
+    min: z.number(),
+    max: z.number(),
+    notes: z.string(),
+    confidence: z.enum(["high", "medium", "low"])
+  }),
+  timeline: z.string(),
+  deliverables: z.array(z.string()),
+  summary: z.string()
+});
+
+const safeData = briefSchema.parse(JSON.parse(parsed));
+
+D. Regex Backup (Fallback)
+
+function extractBudget(text: string) {
+  const match = text.match(/\$?\d{1,3}(,\d{3})*(k|K)?/g);
+  return match || [];
+}
+
+
+⸻
+
+🔄 Sample Output Format
+
+{
+  "budget": {
+    "min": 400000,
+    "max": 650000,
+    "notes": "Client confirmed $400K, exploring $650K for premium tier",
+    "confidence": "high"
+  },
+  "timeline": "Q4 2025",
+  "deliverables": ["30s spot", "15s cutdown", "BTS montage"],
+  "summary": "A premium cinematic campaign targeting Gen Z with elevated production values and emotional storytelling."
+}
+
+
+⸻
+
+✅ Success Criteria
+	•	Valid JSON parsed and saved with 90%+ field coverage
+	•	Confidence scores are included per field
+	•	AI response time < 10s end-to-end
+	•	Server doesn’t crash on malformed responses
+	•	Optional fallback returns minimal viable values (budget, summary)
+
+⸻
+
+📈 Next Steps
+	•	Implement logging for extraction confidence
+	•	Benchmark performance on various creative brief styles
+	•	Integrate with existing project form UI mapping logic
+	•	Validate compatibility with director/photographer/editor flow

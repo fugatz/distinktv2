@@ -113,26 +113,70 @@ export class DocumentProcessor {
     }
 
     try {
-      const response = await openai.chat.completions.create({
-        model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
-        messages: [
-          {
-            role: "system",
-            content: `You are a creative strategist and project analyst.
+      // First attempt: OpenAI structured extraction
+      const extractedData = await this.performOpenAIExtraction(textContent);
+      
+      // Apply fallback strategies for missing fields
+      const enhancedData = await this.applyFallbackStrategies(textContent, extractedData);
+      
+      return enhancedData;
+    } catch (error) {
+      console.error('OpenAI extraction failed, applying full fallback:', error);
+      return this.createFallbackExtraction(textContent);
+    }
+  }
 
-Your role is to extract structured, production-ready project data from creative briefs, decks, scripts, or client communications. This data will be used to match creative teams, validate budgets and timelines, and prefill project creation forms.
+  private static async performOpenAIExtraction(textContent: string): Promise<ExtractedBrief> {
+    const response = await openai.chat.completions.create({
+      model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
+      messages: [
+        {
+          role: "system",
+          content: `You are a creative strategist and project analyst.
 
-## 🎯 Extraction Goals
+Extract structured project data from creative briefs with confidence scoring per field.
 
-From the input text, extract all relevant creative brief information, including:
+Return valid JSON with this exact structure:
+{
+  "documentMode": "text-heavy" | "image-heavy" | "mixed",
+  "fields": {
+    "title": { "value": "string", "confidence": "high|medium|low", "confidenceScore": 0.0-1.0 },
+    "briefSummary": { "value": "2-3 sentence summary", "confidence": "high|medium|low", "confidenceScore": 0.0-1.0 },
+    "background": { "value": "string", "confidence": "high|medium|low", "confidenceScore": 0.0-1.0 },
+    "budget": { 
+      "value": { "min": number, "max": number, "notes": "string", "confirmed": boolean }, 
+      "confidence": "high|medium|low", 
+      "confidenceScore": 0.0-1.0 
+    },
+    "deliverables": { "value": ["string"], "confidence": "high|medium|low", "confidenceScore": 0.0-1.0 },
+    "timeline": { "value": "string", "confidence": "high|medium|low", "confidenceScore": 0.0-1.0 }
+  },
+  "metadata": {
+    "extractionQuality": 0-100,
+    "ambiguities": ["string"],
+    "suggestions": ["string"],
+    "missingFields": ["string"]
+  }
+}
 
-- Core fields (title, description, background, objectives, deliverables, etc.)
-- A natural-language 2–3 sentence briefSummary
-- Budget details (including dynamic budget notes, ranges, and confirmed status)
-- Location, audience, timeline
-- Tag suggestions (canonical + raw phrase insights)
-- Strategic creative fields (keyInsights, creativeDirection, campaignProposition, toneAndManner)
-- Document mode classification (text-heavy, image-heavy, mixed)
+Focus on accuracy and provide confidence scores based on text clarity.`
+        },
+        {
+          role: "user", 
+          content: `Extract project information from this brief:\n\n${textContent}`
+        }
+      ],
+      response_format: { type: "json_object" },
+      temperature: 0.3,
+      max_tokens: 4000
+    });
+
+    const rawResponse = response.choices[0].message.content;
+    if (!rawResponse) {
+      throw new Error('Empty response from OpenAI');
+    }
+
+    return JSON.parse(rawResponse);
 
 ## 🔧 Instructions for Each Section
 
