@@ -1,6 +1,6 @@
 import { promises as fs } from 'fs';
 import path from 'path';
-import { PDFExtract } from 'pdf-extraction';
+const { PDFExtract } = require('pdf-extraction');
 import mammoth from 'mammoth';
 import OpenAI from 'openai';
 import type { ExtractedBrief, ProcessingStatus } from '@shared/schema';
