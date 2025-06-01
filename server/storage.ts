@@ -1878,38 +1878,34 @@ export class DBStorage implements IStorage {
 
   // Shortlist methods
   async getProjectShortlist(projectId: number): Promise<ShortlistItem[]> {
-    const result = await db
-      .select({
-        id: shortlists.id,
-        createdAt: shortlists.createdAt,
-        directorId: shortlists.directorId,
-        projectId: shortlists.projectId,
-        matchScore: shortlists.matchScore,
-        selected: shortlists.selected,
-        notificationSentDate: shortlists.notificationSentDate,
-        commitmentConfirmed: shortlists.commitmentConfirmed,
-        commitmentConfirmedDate: shortlists.commitmentConfirmedDate,
-        declinedDate: shortlists.declinedDate,
-        availabilityStatus: shortlists.availabilityStatus,
-        notes: shortlists.notes,
-        selectionRationale: shortlists.selectionRationale,
-        // Director info
-        directorName: users.name,
-        directorProfileImageUrl: users.profileImageUrl,
-      })
-      .from(shortlists)
-      .innerJoin(directorProfiles, eq(shortlists.directorId, directorProfiles.id))
-      .innerJoin(users, eq(directorProfiles.userId, users.id))
-      .where(eq(shortlists.projectId, projectId));
+    try {
+      const result = await db
+        .select()
+        .from(shortlists)
+        .where(eq(shortlists.projectId, projectId));
 
-    return result.map(item => ({
-      ...item,
-      director: {
-        id: item.directorId,
-        name: item.directorName,
-        profileImageUrl: item.directorProfileImageUrl || undefined,
-      }
-    }));
+      // Get director details separately to avoid complex joins that cause errors
+      const shortlistWithDirectors = await Promise.all(
+        result.map(async (shortlistItem) => {
+          const director = await this.getDirectorProfile(shortlistItem.directorId);
+          const user = director ? await this.getUser(director.userId) : null;
+          
+          return {
+            ...shortlistItem,
+            director: {
+              id: shortlistItem.directorId,
+              name: user?.name || "Unknown Director",
+              profileImageUrl: user?.profileImageUrl || undefined,
+            }
+          };
+        })
+      );
+
+      return shortlistWithDirectors;
+    } catch (error) {
+      console.error("Error getting project shortlist:", error);
+      return [];
+    }
   }
 
   async getShortlistItem(projectId: number, directorId: number): Promise<Shortlist | undefined> {
