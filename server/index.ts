@@ -62,9 +62,9 @@ app.use((req, res, next) => {
   let capturedJsonResponse: Record<string, any> | undefined = undefined;
 
   const originalResJson = res.json;
-  res.json = function (bodyJson, ...args) {
+  res.json = function (bodyJson: any) {
     capturedJsonResponse = bodyJson;
-    return originalResJson.apply(res, [bodyJson, ...args]);
+    return originalResJson.call(this, bodyJson);
   };
 
   res.on("finish", () => {
@@ -89,12 +89,32 @@ app.use((req, res, next) => {
 (async () => {
   const server = await registerRoutes(app);
 
-  app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
+  // Global error handler with conditional stack traces
+  app.use((err: any, req: Request, res: Response, next: NextFunction) => {
     const status = err.status || err.statusCode || 500;
     const message = err.message || "Internal Server Error";
+    
+    // Log error details for debugging
+    console.error(`Error ${status} on ${req.method} ${req.path}:`, err.message);
+    
+    // Response object for error
+    const errorResponse: any = { message };
+    
+    // Include stack trace in development
+    if (process.env.NODE_ENV === 'development' && err.stack) {
+      errorResponse.stack = err.stack;
+      errorResponse.details = err;
+    }
 
-    res.status(status).json({ message });
-    throw err;
+    // Only send response if not already sent
+    if (!res.headersSent) {
+      res.status(status).json(errorResponse);
+    }
+    
+    // Log error without throwing (prevents crash)
+    if (status >= 500) {
+      console.error('Server error stack:', err.stack);
+    }
   });
 
   // importantly only setup vite in development and after

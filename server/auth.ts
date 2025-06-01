@@ -111,12 +111,9 @@ export function setupAuth(app: Express) {
             return done(null, user);
           }
         } else {
-          // Fall back to direct comparison for legacy passwords
-          // This is less secure but maintains compatibility
-          if (password === user.password) {
-            console.log("Login successful with legacy password");
-            return done(null, user);
-          }
+          // No legacy password support - all passwords must be properly hashed
+          console.log("Password format invalid - requires secure hash");
+          return done(null, false);
         }
         
         console.log("Invalid password for user:", email);
@@ -229,7 +226,7 @@ export function setupAuth(app: Express) {
   });
 
   app.post("/api/login", (req, res, next) => {
-    passport.authenticate("local", (err, user, info) => {
+    passport.authenticate("local", (err: any, user: any, info: any) => {
       if (err) return next(err);
       if (!user) return res.status(401).json({ message: "Invalid email or password" });
       
