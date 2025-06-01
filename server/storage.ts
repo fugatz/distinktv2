@@ -1876,6 +1876,99 @@ export class DBStorage implements IStorage {
       .where(eq(projectTags.projectId, projectId));
   }
 
+  // Shortlist methods
+  async getProjectShortlist(projectId: number): Promise<ShortlistItem[]> {
+    const result = await db
+      .select({
+        id: shortlists.id,
+        createdAt: shortlists.createdAt,
+        directorId: shortlists.directorId,
+        projectId: shortlists.projectId,
+        matchScore: shortlists.matchScore,
+        selected: shortlists.selected,
+        notificationSentDate: shortlists.notificationSentDate,
+        commitmentConfirmed: shortlists.commitmentConfirmed,
+        commitmentConfirmedDate: shortlists.commitmentConfirmedDate,
+        declinedDate: shortlists.declinedDate,
+        availabilityStatus: shortlists.availabilityStatus,
+        notes: shortlists.notes,
+        selectionRationale: shortlists.selectionRationale,
+        // Director info
+        directorName: users.name,
+        directorProfileImageUrl: users.profileImageUrl,
+      })
+      .from(shortlists)
+      .innerJoin(directorProfiles, eq(shortlists.directorId, directorProfiles.id))
+      .innerJoin(users, eq(directorProfiles.userId, users.id))
+      .where(eq(shortlists.projectId, projectId));
+
+    return result.map(item => ({
+      ...item,
+      director: {
+        id: item.directorId,
+        name: item.directorName,
+        profileImageUrl: item.directorProfileImageUrl || undefined,
+      }
+    }));
+  }
+
+  async getShortlistItem(projectId: number, directorId: number): Promise<Shortlist | undefined> {
+    const result = await db
+      .select()
+      .from(shortlists)
+      .where(
+        and(
+          eq(shortlists.projectId, projectId),
+          eq(shortlists.directorId, directorId)
+        )
+      )
+      .limit(1);
+
+    return result[0];
+  }
+
+  async addToShortlist(shortlist: InsertShortlist): Promise<Shortlist> {
+    const result = await db
+      .insert(shortlists)
+      .values(shortlist)
+      .returning();
+
+    return result[0];
+  }
+
+  async removeFromShortlist(projectId: number, directorId: number): Promise<void> {
+    await db
+      .delete(shortlists)
+      .where(
+        and(
+          eq(shortlists.projectId, projectId),
+          eq(shortlists.directorId, directorId)
+        )
+      );
+  }
+
+  async resetSelectedDirectors(projectId: number): Promise<void> {
+    await db
+      .update(shortlists)
+      .set({ selected: false })
+      .where(eq(shortlists.projectId, projectId));
+  }
+
+  async updateShortlistSelection(projectId: number, directorId: number, selected: boolean): Promise<Shortlist> {
+    const result = await db
+      .update(shortlists)
+      .set({ selected })
+      .where(
+        and(
+          eq(shortlists.projectId, projectId),
+          eq(shortlists.directorId, directorId)
+        )
+      )
+      .returning();
+
+    return result[0];
+  }
+
   async getProjectMetrics(projectId: number): Promise<ProjectMetrics | undefined> {
     const result = await db
       .select()
