@@ -1,7 +1,7 @@
 import { promises as fs } from 'fs';
 import path from 'path';
-const { PDFExtract } = require('pdf-extraction');
 import mammoth from 'mammoth';
+const pdfParse = require('pdf-parse');
 import OpenAI from 'openai';
 import type { ExtractedBrief, ProcessingStatus } from '@shared/schema';
 
@@ -74,30 +74,22 @@ export class DocumentProcessor {
 
   private static async extractFromPDF(filePath: string): Promise<{ text: string; images: string[] }> {
     try {
-      const pdfExtract = new PDFExtract();
-      const data = await new Promise<any>((resolve, reject) => {
-        pdfExtract.extract(filePath, {}, (err: any, data: any) => {
-          if (err) reject(err);
-          else resolve(data);
-        });
-      });
+      console.log('Extracting PDF text from:', filePath);
+      const dataBuffer = await fs.readFile(filePath);
+      console.log(`PDF file size: ${Math.round(dataBuffer.length / 1024)} KB`);
       
-      // Extract text from all pages
-      let fullText = '';
-      if (data && data.pages) {
-        for (const page of data.pages) {
-          if (page.content) {
-            for (const item of page.content) {
-              if (item.str) {
-                fullText += item.str + ' ';
-              }
-            }
-            fullText += '\n';
-          }
-        }
+      const data = await pdfParse(dataBuffer);
+      console.log(`Extracted ${data.text.length} characters from PDF`);
+      
+      if (data.text.length === 0) {
+        console.warn('No text extracted - PDF may be image-based');
+        return { 
+          text: `[Image-based PDF document. File: ${path.basename(filePath)}. Manual text extraction may be required for complete analysis.]`, 
+          images: [] 
+        };
       }
       
-      return { text: fullText.trim(), images: [] };
+      return { text: data.text.trim(), images: [] };
     } catch (error) {
       console.error('PDF extraction error:', error);
       const errorMessage = error instanceof Error ? error.message : String(error);
