@@ -62,14 +62,18 @@ async function generateContextualSuggestions(context: string, data?: any): Promi
       messages: [
         {
           role: "system",
-          content: `You are an expert consultant for a creative matchmaking platform. Provide contextual suggestions that help users optimize their profiles, projects, and workflows. 
+          content: `You are an expert consultant for a creative matchmaking platform. Provide contextual suggestions based on the user's role and context.
+
+IMPORTANT: Pay attention to the user type in the data:
+- For CLIENTS: Focus on project clarity, communication, budget planning, director selection
+- For DIRECTORS: Focus on portfolio presentation, skill showcasing, client appeal, availability
 
 Return suggestions in JSON format as an array of objects with these fields:
 - type: "tip" | "warning" | "improvement" | "insight"  
 - title: brief descriptive title (max 50 chars)
 - description: actionable advice (max 150 chars)
 
-Provide 3-5 relevant suggestions. Focus on actionable, specific advice.`
+Provide 3-5 relevant suggestions. Focus on actionable, specific advice tailored to the user's role.`
         },
         {
           role: "user",
@@ -108,7 +112,11 @@ Review the project details and suggest improvements for better director matching
 Context: User is editing their profile
 Data: ${data ? JSON.stringify(data, null, 2) : 'No additional data'}
 
-Analyze the profile information and suggest improvements for portfolio presentation, skill highlighting, experience showcase, and client appeal.`,
+IMPORTANT: Check the userType in the data to provide role-specific advice:
+- If userType is "client": Focus on company information clarity, contact details completeness, project communication preferences, and providing clear briefs
+- If userType is "director": Focus on portfolio presentation, skill highlighting, experience showcase, and client appeal
+
+Analyze the profile information and provide appropriate suggestions based on the user's role.`,
 
     "budget-planning": `
 Context: User is setting project budget
@@ -165,18 +173,18 @@ function getFallbackSuggestions(context: string): HelpSuggestion[] {
     "profile-editing": [
       {
         type: "tip",
-        title: "Showcase your best work",
-        description: "Add recent portfolio pieces that demonstrate your skills and current style."
+        title: "Complete contact information",
+        description: "Add multiple contact methods so directors can reach you easily during projects."
       },
       {
         type: "improvement",
-        title: "Complete all sections",
-        description: "Fill out experience, skills, and contact info to increase visibility to clients."
+        title: "Clarify company details",
+        description: "Provide clear company information and website to help directors understand your business."
       },
       {
         type: "insight",
-        title: "Add client testimonials",
-        description: "Include quotes from satisfied clients to build trust and credibility."
+        title: "Specify communication preferences",
+        description: "Indicate your preferred communication methods and response times for project updates."
       }
     ],
 
