@@ -52,15 +52,11 @@ export default function ClientProfile() {
   // Update profile mutation
   const updateProfileMutation = useMutation({
     mutationFn: async (profileData: any) => {
-      const response = await apiRequest(
+      return await apiRequest(
         "PATCH",
         "/api/clients/profile",
         profileData
       );
-      if (!response.ok) {
-        throw new Error("Failed to update profile");
-      }
-      return response.json();
     },
     onSuccess: () => {
       toast({

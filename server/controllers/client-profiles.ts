@@ -163,6 +163,7 @@ export async function updateClientProfile(req: Request, res: Response) {
     // Update profile
     const updatedProfile = await storage.updateClientProfile(clientProfile.id, sanitizedData);
     
+    console.log("Update successful, sending response with profile:", updatedProfile);
     res.setHeader('Content-Type', 'application/json');
     return res.status(200).json(updatedProfile);
   } catch (error) {
