@@ -1887,17 +1887,33 @@ export class DBStorage implements IStorage {
       // Get director details separately to avoid complex joins that cause errors
       const shortlistWithDirectors = await Promise.all(
         result.map(async (shortlistItem) => {
-          const director = await this.getDirectorProfile(shortlistItem.directorId);
-          const user = director ? await this.getUser(director.userId) : null;
-          
-          return {
-            ...shortlistItem,
-            director: {
-              id: shortlistItem.directorId,
-              name: user?.name || "Unknown Director",
-              profileImageUrl: user?.profileImageUrl || undefined,
-            }
-          };
+          try {
+            console.log(`Looking up director profile for ID: ${shortlistItem.directorId}`);
+            const director = await this.getDirectorProfile(shortlistItem.directorId);
+            console.log(`Director profile found:`, director ? `ID ${director.id}, userId ${director.userId}` : 'Not found');
+            
+            const user = director ? await this.getUser(director.userId) : null;
+            console.log(`User found:`, user ? `ID ${user.id}, name ${user.name}` : 'Not found');
+            
+            return {
+              ...shortlistItem,
+              director: {
+                id: shortlistItem.directorId,
+                name: user?.name || `Director ${shortlistItem.directorId}`,
+                profileImageUrl: user?.profileImageUrl || undefined,
+              }
+            };
+          } catch (error) {
+            console.error(`Error getting director ${shortlistItem.directorId} details:`, error);
+            return {
+              ...shortlistItem,
+              director: {
+                id: shortlistItem.directorId,
+                name: `Director ${shortlistItem.directorId}`,
+                profileImageUrl: undefined,
+              }
+            };
+          }
         })
       );
 
