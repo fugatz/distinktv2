@@ -30,9 +30,9 @@ export default function ClientProfile() {
   const [businessPhone, setBusinessPhone] = useState("");
   const [isEditing, setIsEditing] = useState(false);
 
-  // Fetch client profile data (in a real implementation, this would be a separate endpoint)
+  // Fetch client profile data
   const { data: profileData, isLoading: isLoadingProfile } = useQuery<any>({
-    queryKey: ["/api/auth/me"],
+    queryKey: ["/api/client-profile"],
     enabled: !!user,
   });
 
@@ -67,7 +67,7 @@ export default function ClientProfile() {
         title: "Profile updated",
         description: "Your profile has been updated successfully.",
       });
-      queryClient.invalidateQueries({ queryKey: ["/api/auth/me"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/client-profile"] });
       setIsEditing(false);
     },
     onError: (error: Error) => {
