@@ -47,6 +47,7 @@ import CreateProjectPage from "@/pages/create-project";
 import ProjectDirectorsPage from "@/pages/projects/[id]/directors";
 import ClientProfileCreate from "@/pages/client-profile-create";
 import CompaniesPage from "@/pages/companies";
+import { FloatingAssistant } from "@/components/help/floating-assistant";
 
 // Admin Pages
 import AdminDashboardPage from "@/pages/admin/index";
@@ -309,6 +310,7 @@ function App() {
           <Toaster />
           <div className="flex flex-col min-h-screen">
             <Router />
+            <FloatingAssistant />
           </div>
         </TooltipProvider>
       </AuthProvider>
