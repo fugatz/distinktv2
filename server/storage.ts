@@ -1888,12 +1888,8 @@ export class DBStorage implements IStorage {
       const shortlistWithDirectors = await Promise.all(
         result.map(async (shortlistItem) => {
           try {
-            console.log(`Looking up director profile for ID: ${shortlistItem.directorId}`);
             const director = await this.getDirectorProfile(shortlistItem.directorId);
-            console.log(`Director profile found:`, director ? `ID ${director.id}, userId ${director.userId}` : 'Not found');
-            
             const user = director ? await this.getUser(director.userId) : null;
-            console.log(`User found:`, user ? `ID ${user.id}, name ${user.name}` : 'Not found');
             
             return {
               ...shortlistItem,

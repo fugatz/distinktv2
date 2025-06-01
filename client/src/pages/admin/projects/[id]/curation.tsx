@@ -760,17 +760,17 @@ export default function ProjectCurationPage() {
                                 <div className="w-[60px] h-2 bg-gray-200 rounded-full overflow-hidden">
                                   <div 
                                     className={`h-full rounded-full ${
-                                      director && director.score > 80 
+                                      director && director.matchScore > 80 
                                         ? "bg-green-500" 
-                                        : director && director.score > 60 
+                                        : director && director.matchScore > 60 
                                         ? "bg-amber-500" 
                                         : "bg-gray-400"
                                     }`}
-                                    style={{ width: `${director && director.score ? director.score : 0}%` }}
+                                    style={{ width: `${director && director.matchScore ? director.matchScore : 0}%` }}
                                   />
                                 </div>
                                 <span className="text-sm font-medium">
-                                  {director && director.score ? director.score : 0}%
+                                  {director && director.matchScore ? Math.round(director.matchScore) : 0}%
                                 </span>
                               </div>
                             </TableCell>
