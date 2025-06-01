@@ -292,9 +292,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
               extractedText = file.buffer.toString('utf-8');
             }
             
+            console.log(`Raw extracted text length: ${extractedText?.length || 0}`);
+            console.log(`First 100 chars: ${extractedText?.substring(0, 100) || 'No content'}`);
+            
             if (extractedText && extractedText.trim()) {
               contentToProcess = contentToProcess ? `${contentToProcess}\n\n${extractedText}` : extractedText;
-              console.log(`Extracted text from ${file.originalname}, length: ${extractedText.length}`);
+              console.log(`Successfully extracted text from ${file.originalname}, total length: ${extractedText.length}`);
+            } else {
+              console.log(`No text extracted from ${file.originalname}`);
             }
           }
         } catch (fileError) {
