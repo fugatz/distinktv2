@@ -1,6 +1,6 @@
 import { promises as fs } from 'fs';
 import path from 'path';
-import pdf from 'pdf-parse';
+import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.js';
 import mammoth from 'mammoth';
 import OpenAI from 'openai';
 import type { ExtractedBrief, ProcessingStatus } from '@shared/schema';
@@ -73,14 +73,32 @@ export class DocumentProcessor {
   }
 
   private static async extractFromPDF(filePath: string): Promise<{ text: string; images: string[] }> {
-    const dataBuffer = await fs.readFile(filePath);
-    const data = await pdf(dataBuffer);
-
-    // For now, return empty images array - would need additional PDF processing for images
-    return {
-      text: data.text,
-      images: []
-    };
+    try {
+      const dataBuffer = await fs.readFile(filePath);
+      const loadingTask = pdfjsLib.getDocument({ data: dataBuffer });
+      const pdfDocument = await loadingTask.promise;
+      
+      let fullText = '';
+      const images: string[] = [];
+      
+      // Extract text from each page
+      for (let pageNum = 1; pageNum <= pdfDocument.numPages; pageNum++) {
+        const page = await pdfDocument.getPage(pageNum);
+        const textContent = await page.getTextContent();
+        
+        // Combine text items from the page
+        const pageText = textContent.items
+          .map((item: any) => item.str)
+          .join(' ');
+        
+        fullText += pageText + '\n';
+      }
+      
+      return { text: fullText.trim(), images };
+    } catch (error) {
+      console.error('PDF extraction error:', error);
+      throw new Error(`Failed to extract text from PDF: ${error.message}`);
+    }
   }
 
   private static async extractFromWord(filePath: string): Promise<string> {
