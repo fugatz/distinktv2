@@ -1,11 +1,7 @@
 import { Request, Response } from "express";
-import OpenAI from "openai";
 import { z } from "zod";
 import { fromZodError } from "zod-validation-error";
-
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
-});
+import { openai } from "../utils/openaiClient";
 
 // Request schema for contextual help
 const contextualHelpSchema = z.object({
