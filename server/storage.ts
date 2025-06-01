@@ -1755,7 +1755,7 @@ export class DBStorage implements IStorage {
       } else if (typeof sanitizedData.deadline === 'string') {
         try {
           // Convert string to a proper JavaScript Date object
-          console.log(`Converting deadline string "${sanitizedData.deadline}" to Date`);
+          console.log(`Converting deadline string '${sanitizedData.deadline}' to Date`);
           sanitizedData.deadline = new Date(sanitizedData.deadline);
 
           // Validate the Date object is valid
@@ -1785,7 +1785,7 @@ export class DBStorage implements IStorage {
       } else if (typeof sanitizedData.awardDate === 'string') {
         try {
           // Convert string to Date
-          console.log(`Converting awardDate string "${sanitizedData.awardDate}" to Date`);
+          console.log(`Converting awardDate string '${sanitizedData.awardDate}' to Date`);
           sanitizedData.awardDate = new Date(sanitizedData.awardDate);
 
           if (isNaN(sanitizedData.awardDate.getTime())) {
