@@ -17,6 +17,7 @@ import { getInitials } from "@/lib/utils";
 import { Loader2, Save, Phone } from "lucide-react";
 import PhoneInput from "react-phone-number-input";
 import "react-phone-number-input/style.css";
+import { ProfileEditingHelper } from "@/components/help/profile-helpers";
 
 export default function ClientProfile() {
   const { user } = useAuth();
@@ -102,11 +103,24 @@ export default function ClientProfile() {
                 <CardTitle>Client Profile</CardTitle>
                 <CardDescription>Manage your personal information and company details</CardDescription>
               </div>
-              {!isEditing ? (
-                <Button onClick={() => setIsEditing(true)} className="ml-auto">
-                  Edit Profile
-                </Button>
-              ) : null}
+              <div className="flex items-center gap-2">
+                <ProfileEditingHelper 
+                  profileData={{
+                    name,
+                    bio,
+                    companyName,
+                    website: companyWebsite,
+                    cellPhone,
+                    businessPhone
+                  }}
+                  variant="icon"
+                />
+                {!isEditing ? (
+                  <Button onClick={() => setIsEditing(true)} className="ml-auto">
+                    Edit Profile
+                  </Button>
+                ) : null}
+              </div>
             </div>
           </CardHeader>
 
