@@ -28,6 +28,7 @@ import {
   treatmentFeedback, type TreatmentFeedback, type InsertTreatmentFeedback,
   portfolioItems, type PortfolioItem, type InsertPortfolioItem,
   projectDocuments, type ProjectDocument, type InsertProjectDocument,
+  availabilityChecks, type AvailabilityCheck, type InsertAvailabilityCheck,
   directorAvailability, type DirectorAvailability, type InsertDirectorAvailability,
   // New company-related imports
   companies, type Company, type InsertCompany,
@@ -209,6 +210,11 @@ export interface IStorage {
     treatments: Treatment[];
     interest?: DirectorProjectInterest;
   }[]>;
+
+  // Availability check methods
+  createAvailabilityCheck(check: { projectId: number; directorId: number; status: string; sentAt: Date }): Promise<any>;
+  getAvailabilityChecks(projectId: number): Promise<any[]>;
+  updateAvailabilityCheck(id: number, updates: any): Promise<any>;
 
 
 
@@ -615,6 +621,8 @@ class MemStorage implements IStorage {
 
   private treatments: Treatment[] = [];
   private nextTreatmentId = 1;
+
+  private availabilityChecks: any[] = [];
 
   // User methods
   async getUser(id: number): Promise<User | undefined> {
@@ -1269,6 +1277,34 @@ class MemStorage implements IStorage {
     );
 
     return result;
+  }
+
+  // Availability check methods
+  async createAvailabilityCheck(check: { projectId: number; directorId: number; status: string; sentAt: Date }): Promise<any> {
+    const availabilityCheck = {
+      id: this.availabilityChecks.length + 1,
+      ...check,
+      createdAt: new Date(),
+      updatedAt: new Date()
+    };
+    this.availabilityChecks.push(availabilityCheck);
+    return availabilityCheck;
+  }
+
+  async getAvailabilityChecks(projectId: number): Promise<any[]> {
+    return this.availabilityChecks.filter(check => check.projectId === projectId);
+  }
+
+  async updateAvailabilityCheck(id: number, updates: any): Promise<any> {
+    const index = this.availabilityChecks.findIndex(check => check.id === id);
+    if (index === -1) throw new Error('Availability check not found');
+    
+    this.availabilityChecks[index] = {
+      ...this.availabilityChecks[index],
+      ...updates,
+      updatedAt: new Date()
+    };
+    return this.availabilityChecks[index];
   }
 }
 
@@ -2762,6 +2798,36 @@ export class DBStorage implements IStorage {
       .update(users)
       .set({ password: hashedPassword })
       .where(eq(users.id, userId))
+      .returning();
+
+    return result[0];
+  }
+
+  // Availability check methods
+  async createAvailabilityCheck(check: { projectId: number; directorId: number; status: string; sentAt: Date }): Promise<any> {
+    const result = await db.insert(availabilityChecks).values({
+      projectId: check.projectId,
+      directorId: check.directorId,
+      status: check.status as any,
+      sentAt: check.sentAt,
+      createdAt: new Date(),
+      updatedAt: new Date()
+    }).returning();
+
+    return result[0];
+  }
+
+  async getAvailabilityChecks(projectId: number): Promise<any[]> {
+    return await db.select().from(availabilityChecks).where(eq(availabilityChecks.projectId, projectId));
+  }
+
+  async updateAvailabilityCheck(id: number, updates: any): Promise<any> {
+    const result = await db.update(availabilityChecks)
+      .set({
+        ...updates,
+        updatedAt: new Date()
+      })
+      .where(eq(availabilityChecks.id, id))
       .returning();
 
     return result[0];
