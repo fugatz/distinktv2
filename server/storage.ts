@@ -43,12 +43,12 @@ export interface IStorage {
   getUserById(id: number, includeArchived?: boolean): Promise<User | undefined>;
   getUserByEmail(email: string, includeArchived?: boolean): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
-  
+
   // Replit user methods
   getReplitUser(id: string): Promise<ReplitUser | undefined>;
   upsertUser(userData: UpsertUser): Promise<ReplitUser>;
   updateReplitUserRole(id: string, role: "client" | "director"): Promise<ReplitUser>;
-  
+
   // Provider (Google, Apple) user methods
   getProviderUser(provider: string, providerId: string): Promise<ProviderUser | undefined>;
   upsertProviderUser(userData: UpsertProviderUser): Promise<ProviderUser>;
@@ -57,7 +57,7 @@ export interface IStorage {
   updateUser(id: number, userData: Partial<User>): Promise<User>;
   updateUserPassword(userId: number, hashedPassword: string): Promise<User>;
   deleteUser(id: number): Promise<void>;
-  
+
   // Director profile methods
   getDirectorProfile(id: number): Promise<DirectorProfile | undefined>;
   getDirectorProfileByUserId(userId: number): Promise<DirectorProfile | undefined>;
@@ -68,7 +68,7 @@ export interface IStorage {
   getDirectorTags(directorId: number): Promise<Tag[]>;
   addDirectorTag(directorId: number, tagId: number): Promise<DirectorTag>;
   removeDirectorTag(directorId: number, tagId: number): Promise<void>;
-  
+
   // Director questionnaire methods
   getDirectorQuestionnaire(directorId: number): Promise<DirectorQuestionnaire | undefined>;
   getDirectorCreativeStyle(directorId: number): Promise<DirectorCreativeStyle | undefined>;
@@ -76,21 +76,21 @@ export interface IStorage {
   getDirectorWorkingStyle(directorId: number): Promise<DirectorWorkingStyle | undefined>;
   getDirectorCareerFocus(directorId: number): Promise<DirectorCareerFocus | undefined>;
   getDirectorOpenEndedResponses(directorId: number): Promise<DirectorOpenEndedResponse | undefined>;
-  
+
   createDirectorCreativeStyle(data: InsertDirectorCreativeStyle): Promise<DirectorCreativeStyle>;
   createDirectorProjectPreference(data: InsertDirectorProjectPreference): Promise<DirectorProjectPreference>;
   createDirectorWorkingStyle(data: InsertDirectorWorkingStyle): Promise<DirectorWorkingStyle>;
   createDirectorCareerFocus(data: InsertDirectorCareerFocus): Promise<DirectorCareerFocus>;
   createDirectorOpenEndedResponses(data: InsertDirectorOpenEndedResponse): Promise<DirectorOpenEndedResponse>;
   createDirectorQuestionnaire(data: InsertDirectorQuestionnaire): Promise<DirectorQuestionnaire>;
-  
+
   updateDirectorCreativeStyle(id: number, data: Partial<DirectorCreativeStyle>): Promise<DirectorCreativeStyle>;
   updateDirectorProjectPreference(id: number, data: Partial<DirectorProjectPreference>): Promise<DirectorProjectPreference>;
   updateDirectorWorkingStyle(id: number, data: Partial<DirectorWorkingStyle>): Promise<DirectorWorkingStyle>;
   updateDirectorCareerFocus(id: number, data: Partial<DirectorCareerFocus>): Promise<DirectorCareerFocus>;
   updateDirectorOpenEndedResponses(id: number, data: Partial<DirectorOpenEndedResponse>): Promise<DirectorOpenEndedResponse>;
   updateDirectorQuestionnaire(id: number, data: Partial<DirectorQuestionnaire>): Promise<DirectorQuestionnaire>;
-  
+
   // Get full questionnaire data with all related sections
   getCompleteQuestionnaireData(directorId: number): Promise<{
     questionnaire: DirectorQuestionnaire | null;
@@ -100,20 +100,20 @@ export interface IStorage {
     careerFocus: DirectorCareerFocus | null;
     openEndedResponses: DirectorOpenEndedResponse | null;
   }>;
-  
+
   // Director portfolio methods
   getDirectorPortfolio(directorId: number): Promise<PortfolioItem[]>;
   addDirectorPortfolioItem(directorId: number, item: PortfolioItemData): Promise<PortfolioItem>;
   removeDirectorPortfolioItem(itemId: number): Promise<void>;
   getPortfolioItem(itemId: number): Promise<PortfolioItem | undefined>;
-  
+
   // Client profile methods
   getClientProfile(id: number): Promise<ClientProfile | undefined>;
   getClientProfileByUserId(userId: number): Promise<ClientProfile | undefined>;
   createClientProfile(profile: InsertClientProfile): Promise<ClientProfile>;
   updateClientProfile(id: number, profileData: Partial<ClientProfile>): Promise<ClientProfile>;
   getAllClientProfiles(): Promise<ClientProfile[]>;
-  
+
   // Company methods
   getCompany(id: number): Promise<Company | undefined>;
   getCompanyByName(name: string): Promise<Company | undefined>;
@@ -121,7 +121,7 @@ export interface IStorage {
   getAllCompanies(): Promise<Company[]>;
   createCompany(company: InsertCompany): Promise<Company>;
   updateCompany(id: number, companyData: Partial<Company>): Promise<Company>;
-  
+
   // Company Member methods
   getCompanyMembers(companyId: number): Promise<(CompanyMember & { user: { id: number, name: string, email: string, profileImageUrl: string | null } })[]>;
   getCompanyMember(id: number): Promise<CompanyMember | undefined>;
@@ -129,7 +129,7 @@ export interface IStorage {
   createCompanyMember(member: InsertCompanyMember): Promise<CompanyMember>;
   updateCompanyMember(id: number, memberData: Partial<CompanyMember>): Promise<CompanyMember>;
   removeCompanyMember(id: number): Promise<void>;
-  
+
   // Tag methods
   getTags(): Promise<Tag[]>;
   getTagsByType(type: string): Promise<Tag[]>;
@@ -137,7 +137,7 @@ export interface IStorage {
   getTagsByCategoryAndType(category: string, type: string): Promise<Tag[]>;
   getTag(id: number): Promise<Tag | undefined>;
   createTag(tag: InsertTag): Promise<Tag>;
-  
+
   // Project methods
   getProject(id: number): Promise<Project | undefined>;
   getAllProjects(): Promise<Project[]>;
@@ -147,12 +147,12 @@ export interface IStorage {
   createProject(project: InsertProject): Promise<Project>;
   updateProject(id: number, projectData: Partial<Project>): Promise<Project>;
   deleteProject(id: number): Promise<void>;
-  
+
   // Project tag methods
   getProjectTags(projectId: number): Promise<Tag[]>;
   addProjectTag(projectId: number, tagId: number): Promise<ProjectTag>;
   removeProjectTags(projectId: number): Promise<void>;
-  
+
   // Shortlist methods
   getProjectShortlist(projectId: number): Promise<ShortlistItem[]>;
   getShortlistItem(projectId: number, directorId: number): Promise<Shortlist | undefined>;
@@ -160,7 +160,7 @@ export interface IStorage {
   removeFromShortlist(projectId: number, directorId: number): Promise<void>;
   resetSelectedDirectors(projectId: number): Promise<void>;
   updateShortlistSelection(projectId: number, directorId: number, selected: boolean): Promise<Shortlist>;
-  
+
   // Message methods
   getMessages(userId: number): Promise<Message[]>;
   getConversation(userId1: number, userId2: number, projectId?: number): Promise<Message[]>;
@@ -169,37 +169,37 @@ export interface IStorage {
   markMessageAsRead(messageId: number): Promise<Message>;
   flagMessage(messageId: number, flagged: boolean): Promise<Message>;
   moderateMessage(messageId: number, moderated: boolean): Promise<Message>;
-  
+
   // Statistics methods
   countUsers(): Promise<number>;
   countDirectors(): Promise<number>;
   countClients(): Promise<number>;
   countProjects(): Promise<number>;
   countActiveProjects(): Promise<number>;
-  
+
   // Treatment methods
   getTreatmentsByShortlistId(shortlistId: number): Promise<Treatment[]>;
   getTreatmentById(id: number): Promise<Treatment | undefined>;
   createTreatment(treatment: InsertTreatment): Promise<Treatment>;
   updateTreatment(id: number, treatment: Partial<Treatment>): Promise<Treatment>;
   getShortlistById(id: number): Promise<Shortlist | undefined>;
-  
+
   // Treatment Evaluation methods
   createTreatmentEvaluation(evaluation: InsertTreatmentEvaluation): Promise<TreatmentEvaluation>;
   getTreatmentEvaluations(treatmentId: number): Promise<TreatmentEvaluation[]>;
-  
+
   // Director Project Interest methods
   getDirectorProjectInterests(projectId: number): Promise<DirectorProjectInterest[]>;
   getDirectorProjectInterest(projectId: number, directorId: number): Promise<DirectorProjectInterest | undefined>;
   createDirectorProjectInterest(interest: InsertDirectorProjectInterest): Promise<DirectorProjectInterest>;
   updateDirectorProjectInterest(id: number, interest: Partial<DirectorProjectInterest>): Promise<DirectorProjectInterest>;
-  
+
   // Project Metrics methods
   getProjectMetrics(projectId: number): Promise<ProjectMetrics | undefined>;
   getProjectMetricsByProjectId(projectId: number): Promise<ProjectMetrics | undefined>;
   createProjectMetrics(metrics: InsertProjectMetrics): Promise<ProjectMetrics>;
   updateProjectMetrics(id: number, metrics: Partial<ProjectMetrics>): Promise<ProjectMetrics>;
-  
+
   // Director dashboard methods
   getDirectorShortlistProjects(directorProfileId: number): Promise<{
     project: Project;
@@ -208,9 +208,9 @@ export interface IStorage {
     treatments: Treatment[];
     interest?: DirectorProjectInterest;
   }[]>;
-  
 
-  
+
+
   // Team member methods
   getTeamMembers(clientProfileId: number): Promise<TeamMember[]>;
   getTeamMember(id: number): Promise<TeamMember | undefined>;
@@ -218,18 +218,18 @@ export interface IStorage {
   createTeamMember(teamMember: InsertTeamMember): Promise<TeamMember>;
   updateTeamMember(id: number, teamMember: Partial<TeamMember>): Promise<TeamMember>;
   deleteTeamMember(id: number): Promise<void>;
-  
+
   // Feedback methods
   getReelFeedbackByDirector(directorProfileId: number, projectId?: number): Promise<ReelFeedback[]>;
   createReelFeedback(feedback: InsertReelFeedback): Promise<ReelFeedback>;
   updateReelFeedback(id: number, feedback: Partial<ReelFeedback>): Promise<ReelFeedback>;
   deleteReelFeedback(id: number): Promise<void>;
-  
+
   getTreatmentFeedbackByTreatment(treatmentId: number): Promise<TreatmentFeedback[]>;
   createTreatmentFeedback(feedback: InsertTreatmentFeedback): Promise<TreatmentFeedback>;
   updateTreatmentFeedback(id: number, feedback: Partial<TreatmentFeedback>): Promise<TreatmentFeedback>;
   deleteTreatmentFeedback(id: number): Promise<void>;
-  
+
   // Team member dashboard methods
   getTeamMemberProjectsData(teamMemberId: number): Promise<{
     project: Project;
@@ -237,36 +237,36 @@ export interface IStorage {
     shortlists: ShortlistItem[];
     treatments: Treatment[];
   }[]>;
-  
+
   // Project Documents methods
   getProjectDocuments(projectId: number): Promise<ProjectDocument[]>;
   getProjectDocument(id: number): Promise<ProjectDocument | undefined>;
   createProjectDocument(document: InsertProjectDocument): Promise<ProjectDocument>;
   updateProjectDocument(id: number, document: Partial<ProjectDocument>): Promise<ProjectDocument>;
   deleteProjectDocument(id: number): Promise<void>;
-  
+
   // AI Extraction Analytics methods
   createAiExtractionAnalytics(analytics: any): Promise<any>;
   getAiExtractionAnalytics(projectId: number): Promise<any[]>;
-  
+
   // Director Availability methods
   createDirectorAvailability(data: InsertDirectorAvailability): Promise<DirectorAvailability>;
   getDirectorAvailability(projectId: number, directorId: number): Promise<DirectorAvailability | undefined>;
   updateDirectorAvailability(id: number, data: Partial<DirectorAvailability>): Promise<DirectorAvailability>;
   getProjectAvailabilities(projectId: number): Promise<DirectorAvailability[]>;
-  
+
   // Admin User method
   getAdminUser(): Promise<User | undefined>;
-  
+
   // System settings methods
   getSystemSettings(): Promise<SystemSettingsData | undefined>;
   getSystemSettingByKey(key: string): Promise<any>;
   updateSystemSettings(settings: Partial<SystemSettingsData>): Promise<SystemSettingsData>;
-  
+
   // Replit Auth methods
   getReplitUser(id: string): Promise<ReplitUser | undefined>;
   upsertUser(userData: UpsertUser): Promise<ReplitUser>;
-  
+
   // E-Signature methods for BoldSign integration
   createSignatureRequest(data: {
     documentId: string;
@@ -275,7 +275,7 @@ export interface IStorage {
     status: string;
     embeddedSigningUrl?: string;
   }): Promise<{ id: number; documentId: string }>;
-  
+
   getSignatureRequestByDocumentId(documentId: string): Promise<{
     id: number;
     documentId: string;
@@ -285,22 +285,22 @@ export interface IStorage {
     embeddedSigningUrl?: string;
     createdAt: Date;
   } | undefined>;
-  
+
   updateSignatureRequest(documentId: string, data: {
     status?: string;
     embeddedSigningUrl?: string;
   }): Promise<boolean>;
-  
+
   getClientProfileBySignatureRequestId(documentId: string): Promise<ClientProfile | undefined>;
   getDirectorProfileBySignatureRequestId(documentId: string): Promise<DirectorProfile | undefined>;
-  
+
   updateClientAgreement(profileId: number, data: {
     agreementAccepted: boolean;
     agreementAcceptedDate: Date;
     signatureRequestId: string;
     signatureUrl?: string;
   }): Promise<ClientProfile>;
-  
+
   updateDirectorAgreement(profileId: number, data: {
     agreementAccepted: boolean;
     agreementAcceptedDate: Date;
@@ -414,10 +414,10 @@ class MemStorage implements IStorage {
     }
   ];
   private nextUserId = 7;
-  
+
   private directorProfiles: DirectorProfile[] = [];
   private nextDirectorId = 1;
-  
+
   private clientProfiles: ClientProfile[] = [
     {
       id: 1,                // This matches the ID used in projects
@@ -437,7 +437,7 @@ class MemStorage implements IStorage {
     }
   ];
   private nextClientId = 3;
-  
+
   // Initialize with some sample tags
   private tagsList: Tag[] = [
     { id: 1, name: "Documentary", type: "style", category: "self" },
@@ -454,10 +454,10 @@ class MemStorage implements IStorage {
     { id: 12, name: "Sports", type: "industry", category: "curator" }
   ];
   private nextTagId = 13;
-  
+
   private directorTagsList: DirectorTag[] = [];
   private nextDirectorTagId = 1;
-  
+
   private projectsList: Project[] = [
     {
       id: 1,
@@ -521,13 +521,13 @@ class MemStorage implements IStorage {
     }
   ];
   private nextProjectId = 6;
-  
+
   private projectTagsList: ProjectTag[] = [];
   private nextProjectTagId = 1;
-  
+
   private shortlistsList: Shortlist[] = [];
   private nextShortlistId = 1;
-  
+
   private messagesList: Message[] = [
     {
       id: 1,
@@ -608,128 +608,128 @@ class MemStorage implements IStorage {
     }
   ];
   private nextMessageId = 8;
-  
+
   private portfolioItems: PortfolioItem[] = [];
   private nextPortfolioId = 1;
-  
+
   private treatments: Treatment[] = [];
   private nextTreatmentId = 1;
-  
+
   // User methods
   async getUser(id: number): Promise<User | undefined> {
     return this.users.find(user => user.id === id);
   }
-  
+
   async getUserByEmail(email: string, includeArchived: boolean = false): Promise<User | undefined> {
     if (includeArchived) {
       return this.users.find(user => user.email === email);
     }
     return this.users.find(user => user.email === email && user.status !== "archived");
   }
-  
+
   async createUser(userData: InsertUser): Promise<User> {
     const id = this.nextUserId++;
     const createdAt = new Date();
     const verified = false;
-    
+
     const user: User = {
       id,
       ...userData,
       createdAt,
       verified,
     };
-    
+
     this.users.push(user);
     return user;
   }
-  
+
   async getAllUsers(): Promise<User[]> {
     return this.users;
   }
-  
+
   async updateUser(id: number, userData: Partial<User>): Promise<User> {
     const userIndex = this.users.findIndex(u => u.id === id);
-    
+
     if (userIndex === -1) {
       throw new Error(`User with id ${id} not found`);
     }
-    
+
     this.users[userIndex] = {
       ...this.users[userIndex],
       ...userData,
     };
-    
+
     return this.users[userIndex];
   }
-  
+
   async deleteUser(id: number): Promise<void> {
     const userIndex = this.users.findIndex(u => u.id === id);
-    
+
     if (userIndex === -1) {
       throw new Error(`User with id ${id} not found`);
     }
-    
+
     this.users.splice(userIndex, 1);
   }
-  
+
   // Director profile methods
   async getDirectorProfile(id: number): Promise<DirectorProfile | undefined> {
     return this.directorProfiles.find(profile => profile.id === id);
   }
-  
+
   async getDirectorProfileByUserId(userId: number): Promise<DirectorProfile | undefined> {
     return this.directorProfiles.find(profile => profile.userId === userId);
   }
-  
+
   async getAllDirectorProfiles(): Promise<DirectorProfile[]> {
     return this.directorProfiles;
   }
-  
+
   async createDirectorProfile(profile: InsertDirectorProfile): Promise<DirectorProfile> {
     const id = this.nextDirectorId++;
-    
+
     const directorProfile: DirectorProfile = {
       id,
       ...profile,
     };
-    
+
     this.directorProfiles.push(directorProfile);
     return directorProfile;
   }
-  
+
   async updateDirectorProfile(id: number, profileData: Partial<DirectorProfile>): Promise<DirectorProfile> {
     const profileIndex = this.directorProfiles.findIndex(p => p.id === id);
-    
+
     if (profileIndex === -1) {
       throw new Error(`Director profile with id ${id} not found`);
     }
-    
+
     this.directorProfiles[profileIndex] = {
       ...this.directorProfiles[profileIndex],
       ...profileData,
     };
-    
+
     return this.directorProfiles[profileIndex];
   }
-  
+
   async getDirectors(options: DirectorFilterOptions): Promise<{ directors: (DirectorProfile & { name: string, tags: Tag[] })[], totalPages: number }> {
     const { page, limit, style, industry, experience } = options;
     const offset = (page - 1) * limit;
-    
+
     // Get all director profiles
     let filteredDirectors = [...this.directorProfiles];
-    
+
     // Apply filters
     if (experience && experience !== "any") {
       filteredDirectors = filteredDirectors.filter(director => director.experienceLevel === experience);
     }
-    
+
     // Get usernames for directors
     const directorsWithNames = await Promise.all(
       filteredDirectors.map(async (director) => {
         const user = await this.getUser(director.userId);
         const directorTags = await this.getDirectorTags(director.id);
-        
+
         return {
           ...director,
           name: user?.name || "Unknown",
@@ -738,252 +738,253 @@ class MemStorage implements IStorage {
         };
       })
     );
-    
+
     // Filter by tags if specified (in memory since it requires joins)
     let result = directorsWithNames;
-    
+
     if (style && style.length > 0) {
       result = result.filter(director => 
         director.tags.some(tag => style.includes(tag.name))
       );
     }
-    
+
     if (industry && industry.length > 0) {
       result = result.filter(director => 
         director.tags.some(tag => industry.includes(tag.name))
       );
     }
-    
+
     // Apply pagination
     const paginatedDirectors = result.slice(offset, offset + limit);
     const totalPages = Math.ceil(result.length / limit);
-    
+
     return {
       directors: paginatedDirectors,
       totalPages,
     };
   }
-  
+
   async getDirectorTags(directorId: number): Promise<Tag[]> {
     const directorTagIds = this.directorTagsList
       .filter(dt => dt.directorId === directorId)
       .map(dt => dt.tagId);
-    
-    return this.tagsList.filter(tag => directorTagIds.includes(tag.id));
+
+    return this.tagsList.filter(tag => directorTagIds.includes```typescript
+tag.id));
   }
-  
+
   async addDirectorTag(directorId: number, tagId: number): Promise<DirectorTag> {
     const id = this.nextDirectorTagId++;
-    
+
     const directorTag: DirectorTag = {
       id,
       directorId,
       tagId,
     };
-    
+
     this.directorTagsList.push(directorTag);
     return directorTag;
   }
-  
+
   async removeDirectorTag(directorId: number, tagId: number): Promise<void> {
     this.directorTagsList = this.directorTagsList.filter(
       dt => !(dt.directorId === directorId && dt.tagId === tagId)
     );
   }
-  
+
   async getDirectorPortfolio(directorId: number): Promise<PortfolioItem[]> {
     return this.portfolioItems.filter(item => item.directorId === directorId);
   }
-  
+
   async addDirectorPortfolioItem(directorId: number, item: PortfolioItemData): Promise<PortfolioItem> {
     const newItem: PortfolioItem = {
       id: this.nextPortfolioId++,
       directorId,
       ...item,
     };
-    
+
     this.portfolioItems.push(newItem);
     return newItem;
   }
-  
+
   async removeDirectorPortfolioItem(itemId: number): Promise<void> {
     this.portfolioItems = this.portfolioItems.filter(item => item.id !== itemId);
   }
-  
+
   async getPortfolioItem(itemId: number): Promise<PortfolioItem | undefined> {
     return this.portfolioItems.find(item => item.id === itemId);
   }
-  
+
   // Client profile methods
   async getClientProfile(id: number): Promise<ClientProfile | undefined> {
     return this.clientProfiles.find(profile => profile.id === id);
   }
-  
+
   async getClientProfileByUserId(userId: number): Promise<ClientProfile | undefined> {
     return this.clientProfiles.find(profile => profile.userId === userId);
   }
-  
+
   async getAllClientProfiles(): Promise<ClientProfile[]> {
     return this.clientProfiles;
   }
-  
+
   async createClientProfile(profile: InsertClientProfile): Promise<ClientProfile> {
     const id = this.nextClientId++;
-    
+
     const clientProfile: ClientProfile = {
       id,
       ...profile,
     };
-    
+
     this.clientProfiles.push(clientProfile);
     return clientProfile;
   }
-  
+
   async updateClientProfile(id: number, profileData: Partial<ClientProfile>): Promise<ClientProfile> {
     const profileIndex = this.clientProfiles.findIndex(p => p.id === id);
-    
+
     if (profileIndex === -1) {
       throw new Error(`Client profile with id ${id} not found`);
     }
-    
+
     this.clientProfiles[profileIndex] = {
       ...this.clientProfiles[profileIndex],
       ...profileData,
     };
-    
+
     return this.clientProfiles[profileIndex];
   }
-  
+
   // Tag methods
   async getTags(): Promise<Tag[]> {
     return this.tagsList;
   }
-  
+
   async getTagsByType(type: string): Promise<Tag[]> {
     return this.tagsList.filter(tag => tag.type === type);
   }
-  
+
   async getTagsByCategory(category: string): Promise<Tag[]> {
     return this.tagsList.filter(tag => tag.category === category);
   }
-  
+
   async getTagsByCategoryAndType(category: string, type: string): Promise<Tag[]> {
     return this.tagsList.filter(tag => tag.category === category && tag.type === type);
   }
-  
+
   async getTag(id: number): Promise<Tag | undefined> {
     return this.tagsList.find(tag => tag.id === id);
   }
-  
+
   async createTag(tagData: InsertTag): Promise<Tag> {
     const id = this.nextTagId++;
-    
+
     const tag: Tag = {
       id,
       ...tagData,
     };
-    
+
     this.tagsList.push(tag);
     return tag;
   }
-  
+
   // Project methods
   async getProject(id: number): Promise<Project | undefined> {
     return this.projectsList.find(project => project.id === id);
   }
-  
+
   async getAllProjects(): Promise<Project[]> {
     return this.projectsList;
   }
-  
+
   async getProjectsByStatus(status: ProjectStatus): Promise<Project[]> {
     return this.projectsList.filter(project => project.status === status);
   }
-  
+
   async getClientProjects(clientId: number): Promise<Project[]> {
     return this.projectsList.filter(project => project.clientId === clientId);
   }
-  
+
   async getDirectorProjects(directorId: number): Promise<Project[]> {
     const shortlistedProjectIds = this.shortlistsList
       .filter(s => s.directorId === directorId)
       .map(s => s.projectId);
-    
+
     return this.projectsList.filter(project => shortlistedProjectIds.includes(project.id));
   }
-  
+
   async createProject(projectData: InsertProject): Promise<Project> {
     const id = this.nextProjectId++;
     const createdAt = new Date();
-    
+
     const project: Project = {
       id,
       ...projectData,
       createdAt,
     };
-    
+
     this.projectsList.push(project);
     return project;
   }
-  
+
   async updateProject(id: number, projectData: Partial<Project>): Promise<Project> {
     const projectIndex = this.projectsList.findIndex(p => p.id === id);
-    
+
     if (projectIndex === -1) {
       throw new Error(`Project with id ${id} not found`);
     }
-    
+
     this.projectsList[projectIndex] = {
       ...this.projectsList[projectIndex],
       ...projectData,
     };
-    
+
     return this.projectsList[projectIndex];
   }
-  
+
   async deleteProject(id: number): Promise<void> {
     this.projectsList = this.projectsList.filter(project => project.id !== id);
-    
+
     // Also remove associated shortlists and tags
     this.shortlistsList = this.shortlistsList.filter(s => s.projectId !== id);
     this.projectTagsList = this.projectTagsList.filter(pt => pt.projectId !== id);
   }
-  
+
   // Project tag methods
   async getProjectTags(projectId: number): Promise<Tag[]> {
     const projectTagIds = this.projectTagsList
       .filter(pt => pt.projectId === projectId)
       .map(pt => pt.tagId);
-    
+
     return this.tagsList.filter(tag => projectTagIds.includes(tag.id));
   }
-  
+
   async addProjectTag(projectId: number, tagId: number): Promise<ProjectTag> {
     const id = this.nextProjectTagId++;
-    
+
     const projectTag: ProjectTag = {
       id,
       projectId,
       tagId,
     };
-    
+
     this.projectTagsList.push(projectTag);
     return projectTag;
   }
-  
+
   async removeProjectTags(projectId: number): Promise<void> {
     this.projectTagsList = this.projectTagsList.filter(pt => pt.projectId !== projectId);
   }
-  
+
   // Shortlist methods
   async getProjectShortlist(projectId: number): Promise<ShortlistItem[]> {
     const shortlist = this.shortlistsList.filter(s => s.projectId === projectId);
-    
+
     const shortlistItems = await Promise.all(
       shortlist.map(async (item) => {
         const director = await this.getDirectorProfile(item.directorId);
         const user = director ? await this.getUser(director.userId) : null;
-        
+
         return {
           ...item,
           director: {
@@ -994,83 +995,83 @@ class MemStorage implements IStorage {
         };
       })
     );
-    
+
     return shortlistItems;
   }
-  
+
   async getShortlistItem(projectId: number, directorId: number): Promise<Shortlist | undefined> {
     return this.shortlistsList.find(
       s => s.projectId === projectId && s.directorId === directorId
     );
   }
-  
+
   async addToShortlist(shortlistData: InsertShortlist): Promise<Shortlist> {
     const id = this.nextShortlistId++;
     const createdAt = new Date();
-    
+
     const shortlist: Shortlist = {
       id,
       ...shortlistData,
       createdAt,
     };
-    
+
     this.shortlistsList.push(shortlist);
     return shortlist;
   }
-  
+
   async removeFromShortlist(projectId: number, directorId: number): Promise<void> {
     this.shortlistsList = this.shortlistsList.filter(
       s => !(s.projectId === projectId && s.directorId === directorId)
     );
   }
-  
+
   async resetSelectedDirectors(projectId: number): Promise<void> {
     this.shortlistsList = this.shortlistsList.map(s => 
       s.projectId === projectId ? { ...s, selected: false } : s
     );
   }
-  
+
   async updateShortlistSelection(projectId: number, directorId: number, selected: boolean): Promise<Shortlist> {
     const shortlistIndex = this.shortlistsList.findIndex(
       s => s.projectId === projectId && s.directorId === directorId
     );
-    
+
     if (shortlistIndex === -1) {
       throw new Error(`Shortlist item not found for project ${projectId} and director ${directorId}`);
     }
-    
+
     this.shortlistsList[shortlistIndex] = {
       ...this.shortlistsList[shortlistIndex],
       selected,
     };
-    
+
     return this.shortlistsList[shortlistIndex];
   }
-  
+
   // Message methods
   async getMessages(userId: number): Promise<Message[]> {
     return this.messagesList.filter(
       m => m.toUserId === userId || m.fromUserId === userId
     );
   }
-  
+
   async getConversation(userId1: number, userId2: number, projectId?: number): Promise<Message[]> {
     let messages = this.messagesList.filter(
       m => (m.fromUserId === userId1 && m.toUserId === userId2) ||
            (m.fromUserId === userId2 && m.toUserId === userId1)
     );
-    
+
     if (projectId !== undefined) {
       messages = messages.filter(m => m.projectId === projectId);
     }
-    
+
     return messages.sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
   }
-  
+
   async createMessage(messageData: InsertMessage): Promise<Message> {
     const id = this.nextMessageId++;
     const createdAt = new Date();
-    
+
     const message: Message = {
       id,
       ...messageData,
@@ -1079,56 +1080,56 @@ class MemStorage implements IStorage {
       flagged: false,
       moderated: false,
     };
-    
+
     this.messagesList.push(message);
     return message;
   }
-  
+
   async markMessageAsRead(messageId: number): Promise<Message> {
     const messageIndex = this.messagesList.findIndex(m => m.id === messageId);
-    
+
     if (messageIndex === -1) {
       throw new Error(`Message with id ${messageId} not found`);
     }
-    
+
     this.messagesList[messageIndex] = {
       ...this.messagesList[messageIndex],
       read: true,
     };
-    
+
     return this.messagesList[messageIndex];
   }
-  
+
   async flagMessage(messageId: number, flagged: boolean): Promise<Message> {
     const messageIndex = this.messagesList.findIndex(m => m.id === messageId);
-    
+
     if (messageIndex === -1) {
       throw new Error(`Message with id ${messageId} not found`);
     }
-    
+
     this.messagesList[messageIndex] = {
       ...this.messagesList[messageIndex],
       flagged,
     };
-    
+
     return this.messagesList[messageIndex];
   }
-  
+
   async moderateMessage(messageId: number, moderated: boolean): Promise<Message> {
     const messageIndex = this.messagesList.findIndex(m => m.id === messageId);
-    
+
     if (messageIndex === -1) {
       throw new Error(`Message with id ${messageId} not found`);
     }
-    
+
     this.messagesList[messageIndex] = {
       ...this.messagesList[messageIndex],
       moderated,
     };
-    
+
     return this.messagesList[messageIndex];
   }
-  
+
   async getAllConversations(): Promise<any[]> {
     // Get unique conversation pairs
     const conversations = new Map<string, {
@@ -1138,21 +1139,21 @@ class MemStorage implements IStorage {
       unreadCount: number,
       messageCount: number
     }>();
-    
+
     // Group messages by conversation
     for (const message of this.messagesList) {
       const participants = [message.fromUserId, message.toUserId].sort();
       const key = `${participants[0]}-${participants[1]}-${message.projectId || 0}`;
-      
+
       if (!conversations.has(key)) {
         const convoMessages = this.messagesList.filter(m => 
           (m.fromUserId === participants[0] && m.toUserId === participants[1] && m.projectId === message.projectId) || 
           (m.fromUserId === participants[1] && m.toUserId === participants[0] && m.projectId === message.projectId)
         );
-        
+
         const unreadCount = convoMessages.filter(m => !m.read).length;
         const lastMessage = convoMessages.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())[0];
-        
+
         conversations.set(key, {
           participants,
           lastMessage,
@@ -1162,7 +1163,7 @@ class MemStorage implements IStorage {
         });
       }
     }
-    
+
     return Array.from(conversations.values());
   }
 
@@ -1188,38 +1189,38 @@ class MemStorage implements IStorage {
     const activeStatuses: ProjectStatus[] = ["matching", "shortlisting", "selection", "in_progress"];
     return this.projectsList.filter(project => activeStatuses.includes(project.status)).length;
   }
-  
+
   // Treatment methods (using database implementation)
-  
+
   async createTreatment(treatmentData: InsertTreatment): Promise<Treatment> {
     const id = this.nextTreatmentId++;
     const createdAt = new Date();
-    
+
     const treatment: Treatment = {
       id,
       createdAt,
       ...treatmentData,
     };
-    
+
     this.treatments.push(treatment);
     return treatment;
   }
-  
+
   async updateTreatment(id: number, treatmentData: Partial<Treatment>): Promise<Treatment> {
     const treatmentIndex = this.treatments.findIndex(t => t.id === id);
-    
+
     if (treatmentIndex === -1) {
       throw new Error(`Treatment with id ${id} not found`);
     }
-    
+
     this.treatments[treatmentIndex] = {
       ...this.treatments[treatmentIndex],
       ...treatmentData,
     };
-    
+
     return this.treatments[treatmentIndex];
   }
-  
+
   // Director dashboard methods
   async getDirectorShortlistProjects(directorProfileId: number): Promise<{
     project: Project;
@@ -1229,30 +1230,30 @@ class MemStorage implements IStorage {
   }[]> {
     // Get all shortlists for this director
     const shortlists = this.shortlistsList.filter(s => s.directorId === directorProfileId);
-    
+
     // Get all corresponding projects, client info, and treatments
     const result = await Promise.all(
       shortlists.map(async (shortlist) => {
         const project = await this.getProject(shortlist.projectId);
-        
+
         if (!project) {
           throw new Error(`Project with id ${shortlist.projectId} not found`);
         }
-        
+
         const clientProfile = await this.getClientProfile(project.clientId);
-        
+
         if (!clientProfile) {
           throw new Error(`Client profile with id ${project.clientId} not found`);
         }
-        
+
         const user = await this.getUser(clientProfile.userId);
-        
+
         if (!user) {
           throw new Error(`User with id ${clientProfile.userId} not found`);
         }
-        
+
         const treatments = await this.getTreatmentsByShortlistId(shortlist.id);
-        
+
         return {
           project,
           shortlist,
@@ -1266,7 +1267,7 @@ class MemStorage implements IStorage {
         };
       })
     );
-    
+
     return result;
   }
 }
@@ -1275,166 +1276,31 @@ class MemStorage implements IStorage {
 
 export class DBStorage implements IStorage {
   // Replit Auth methods
-  async getReplitUser(id: string): Promise<ReplitUser | undefined> {
-    try {
-      const [user] = await db.select().from(replitUsers).where(eq(replitUsers.id, id));
-      return user;
-    } catch (error) {
-      console.error("Error getting Replit user:", error);
-      return undefined;
-    }
-  }
-  
-  async upsertUser(userData: UpsertUser): Promise<ReplitUser> {
-    try {
-      const [user] = await db
-        .insert(replitUsers)
-        .values({
-          ...userData,
-          updatedAt: new Date()
-        })
-        .onConflictDoUpdate({
-          target: replitUsers.id,
-          set: {
-            ...userData,
-            updatedAt: new Date(),
-          },
-        })
-        .returning();
-      return user;
-    } catch (error) {
-      console.error("Error upserting Replit user:", error);
-      throw error;
-    }
-  }
-  
-  async updateReplitUserRole(id: string, role: "client" | "director"): Promise<ReplitUser> {
-    try {
-      const [updatedUser] = await db
-        .update(replitUsers)
-        .set({
-          role,
-          updatedAt: new Date(),
-        })
-        .where(eq(replitUsers.id, id))
-        .returning();
-      
-      if (!updatedUser) {
-        throw new Error(`Failed to update role for user with ID ${id}`);
-      }
-      
-      return updatedUser;
-    } catch (error) {
-      console.error("Error updating Replit user role:", error);
-      throw error;
-    }
-  }
-  
-  // Provider (Google, Apple) user methods
-  async getProviderUser(provider: string, providerId: string): Promise<ProviderUser | undefined> {
-    try {
-      const [user] = await db
-        .select()
-        .from(providerUsers)
-        .where(
-          and(
-            eq(providerUsers.provider, provider),
-            eq(providerUsers.providerId, providerId)
-          )
-        );
-      return user;
-    } catch (error) {
-      console.error(`Error getting ${provider} user:`, error);
-      return undefined;
-    }
-  }
 
-  async upsertProviderUser(userData: UpsertProviderUser): Promise<ProviderUser> {
-    try {
-      // First check if a user with this provider and providerId already exists
-      const existingUser = await this.getProviderUser(userData.provider, userData.providerId);
-      
-      if (existingUser) {
-        // User exists, update it
-        const [updatedUser] = await db
-          .update(providerUsers)
-          .set({
-            email: userData.email,
-            firstName: userData.firstName,
-            lastName: userData.lastName,
-            profileImageUrl: userData.profileImageUrl,
-            updatedAt: new Date(),
-          })
-          .where(
-            and(
-              eq(providerUsers.provider, userData.provider),
-              eq(providerUsers.providerId, userData.providerId)
-            )
-          )
-          .returning();
-        
-        console.log("Updated existing provider user:", updatedUser.id);
-        return updatedUser;
-      } else {
-        // User doesn't exist, insert new
-        const [newUser] = await db
-          .insert(providerUsers)
-          .values(userData)
-          .returning();
-        
-        console.log("Created new provider user:", newUser.id);
-        return newUser;
-      }
-    } catch (error) {
-      console.error(`Error upserting ${userData.provider} user:`, error);
-      throw error;
-    }
-  }
 
-  async updateProviderUserRole(id: number, role: "client" | "director"): Promise<ProviderUser> {
-    try {
-      const [updatedUser] = await db
-        .update(providerUsers)
-        .set({ 
-          role,
-          updatedAt: new Date()
-        })
-        .where(eq(providerUsers.id, id))
-        .returning();
-        
-      if (!updatedUser) {
-        throw new Error(`Failed to update role for provider user with ID ${id}`);
-      }
-      
-      return updatedUser;
-    } catch (error) {
-      console.error("Error updating provider user role:", error);
-      throw error;
-    }
-  }
   // User methods
   async getUser(id: number): Promise<User | undefined> {
     const result = await db.select().from(users).where(eq(users.id, id));
     return result[0];
   }
-  
+
   async getUserById(id: number, includeArchived: boolean = false): Promise<User | undefined> {
     let query;
-    
+
     // Only include non-archived users by default
     if (!includeArchived) {
       query = db.select().from(users).where(and(eq(users.id, id), sql`${users.status} != 'archived'`));
     } else {
       query = db.select().from(users).where(eq(users.id, id));
     }
-    
+
     const result = await query;
     return result[0];
   }
-  
+
   // Treatment methods
 
-  
+
   // Method to get all projects where a director is shortlisted
   async getDirectorShortlistProjects(directorProfileId: number): Promise<{
     project: Project;
@@ -1451,7 +1317,7 @@ export class DBStorage implements IStorage {
     const shortlistResults = await db.select()
       .from(shortlists)
       .where(eq(shortlists.directorId, directorProfileId));
-    
+
     // Get all corresponding projects, client info, and treatments
     const result = await Promise.all(
       shortlistResults.map(async (shortlist) => {
@@ -1459,35 +1325,35 @@ export class DBStorage implements IStorage {
         const projectResult = await db.select()
           .from(projects)
           .where(eq(projects.id, shortlist.projectId));
-        
+
         const project = projectResult[0];
         if (!project) {
           throw new Error(`Project with id ${shortlist.projectId} not found`);
         }
-        
+
         // Get client profile
         const clientProfileResult = await db.select()
           .from(clientProfiles)
           .where(eq(clientProfiles.id, project.clientId));
-        
+
         const clientProfile = clientProfileResult[0];
         if (!clientProfile) {
           throw new Error(`Client profile with id ${project.clientId} not found`);
         }
-        
+
         // Get client user details
         const userResult = await db.select()
           .from(users)
           .where(eq(users.id, clientProfile.userId));
-        
+
         const user = userResult[0];
         if (!user) {
           throw new Error(`User with id ${clientProfile.userId} not found`);
         }
-        
+
         // Get treatments for this shortlist
         const treatmentsResult = await this.getTreatmentsByShortlistId(shortlist.id);
-        
+
         return {
           project,
           shortlist,
@@ -1501,97 +1367,97 @@ export class DBStorage implements IStorage {
         };
       })
     );
-    
+
     return result;
   }
-  
+
   async getUserByEmail(email: string, includeArchived: boolean = false): Promise<User | undefined> {
     let whereCondition;
-    
+
     // Only include non-archived users by default
     if (!includeArchived) {
       whereCondition = and(eq(users.email, email), sql`${users.status} != 'archived'`);
     } else {
       whereCondition = eq(users.email, email);
     }
-    
+
     const result = await db.select().from(users).where(whereCondition);
     return result[0];
   }
-  
+
   async createUser(userData: InsertUser): Promise<User> {
     const result = await db.insert(users).values(userData).returning();
     return result[0];
   }
-  
+
   async getAllUsers(): Promise<User[]> {
     return await db.select().from(users);
   }
-  
+
   async updateUser(id: number, userData: Partial<User>): Promise<User> {
     const result = await db
       .update(users)
       .set(userData)
       .where(eq(users.id, id))
       .returning();
-    
+
     if (!result[0]) {
       throw new Error(`User with id ${id} not found`);
     }
-    
+
     return result[0];
   }
-  
+
   async deleteUser(id: number): Promise<void> {
     await db
       .delete(users)
       .where(eq(users.id, id));
   }
-  
+
   // Director profile methods
   async getDirectorProfile(id: number): Promise<DirectorProfile | undefined> {
     const result = await db.select().from(directorProfiles).where(eq(directorProfiles.id, id));
     return result[0];
   }
-  
+
   async getDirectorProfileByUserId(userId: number): Promise<DirectorProfile | undefined> {
     const result = await db.select().from(directorProfiles).where(eq(directorProfiles.userId, userId));
     return result[0];
   }
-  
+
   async getAllDirectorProfiles(): Promise<DirectorProfile[]> {
     return await db.select().from(directorProfiles);
   }
-  
+
   async createDirectorProfile(profile: InsertDirectorProfile): Promise<DirectorProfile> {
     const result = await db.insert(directorProfiles).values(profile).returning();
     return result[0];
   }
-  
+
   async updateDirectorProfile(id: number, profileData: Partial<DirectorProfile>): Promise<DirectorProfile> {
     // Make a copy of profileData to avoid modifying the original
     const processedData = { ...profileData };
-    
+
     // Handle date fields specially - convert to proper format for database
     const dateFields = ['agreementAcceptedDate', 'lastAgreementReminderSent'];
-    
+
     for (const field of dateFields) {
       if (field in processedData) {
         const value = processedData[field];
-        
+
         if (!value) {
           // Explicit null for empty values
           processedData[field] = null;
           continue;
         }
-        
+
         try {
           // If it's already a Date object, use it
           if (value instanceof Date) {
             // No change needed, Drizzle handles Date objects correctly
             continue;
           }
-          
+
           // If it's a string, try to parse it as a Date
           if (typeof value === 'string') {
             const date = new Date(value);
@@ -1600,7 +1466,7 @@ export class DBStorage implements IStorage {
               continue;
             }
           }
-          
+
           // If we can't process it, set to null
           console.log(`Invalid date format for ${field}:`, value);
           processedData[field] = null;
@@ -1610,20 +1476,20 @@ export class DBStorage implements IStorage {
         }
       }
     }
-    
+
     const result = await db
       .update(directorProfiles)
       .set(processedData)
       .where(eq(directorProfiles.id, id))
       .returning();
-    
+
     return result[0];
   }
-  
+
   async getDirectors(options: DirectorFilterOptions): Promise<{ directors: (DirectorProfile & { name: string, tags: Tag[] })[], totalPages: number }> {
     const { page, limit, style, industry, experience, budgetMin, budgetMax } = options;
     const offset = (page - 1) * limit;
-    
+
     // Start with a base query
     let query = db
       .select({
@@ -1640,25 +1506,25 @@ export class DBStorage implements IStorage {
       })
       .from(directorProfiles)
       .innerJoin(users, eq(directorProfiles.userId, users.id));
-    
+
     // Apply filters
     const conditions = [];
-    
+
     if (experience && experience !== "any") {
       conditions.push(eq(directorProfiles.experienceLevel, experience));
     }
-    
+
     // Execute the query
     const result = await query.limit(limit).offset(offset);
-    
+
     // Get total count for pagination
     const countResult = await db
       .select({ count: sql<number>`count(*)` })
       .from(directorProfiles);
-    
+
     const totalCount = countResult[0]?.count || 0;
     const totalPages = Math.ceil(totalCount / limit);
-    
+
     // Get tags for each director
     const directors = await Promise.all(
       result.map(async (director) => {
@@ -1669,28 +1535,28 @@ export class DBStorage implements IStorage {
         };
       })
     );
-    
+
     // Filter by tags if specified (in memory since it requires joins)
     let filteredDirectors = directors;
-    
+
     if (style && style.length > 0) {
       filteredDirectors = filteredDirectors.filter(director => 
         director.tags.some(tag => style.includes(tag.name))
       );
     }
-    
+
     if (industry && industry.length > 0) {
       filteredDirectors = filteredDirectors.filter(director => 
         director.tags.some(tag => industry.includes(tag.name))
       );
     }
-    
+
     return {
       directors: filteredDirectors,
       totalPages,
     };
   }
-  
+
   async getDirectorTags(directorId: number): Promise<Tag[]> {
     const result = await db
       .select({
@@ -1702,10 +1568,10 @@ export class DBStorage implements IStorage {
       .from(tags)
       .innerJoin(directorTags, eq(tags.id, directorTags.tagId))
       .where(eq(directorTags.directorId, directorId));
-    
+
     return result;
   }
-  
+
   async addDirectorTag(directorId: number, tagId: number): Promise<DirectorTag> {
     const result = await db
       .insert(directorTags)
@@ -1714,10 +1580,10 @@ export class DBStorage implements IStorage {
         tagId,
       })
       .returning();
-    
+
     return result[0];
   }
-  
+
   async removeDirectorTag(directorId: number, tagId: number): Promise<void> {
     await db
       .delete(directorTags)
@@ -1728,7 +1594,7 @@ export class DBStorage implements IStorage {
         )
       );
   }
-  
+
   // Portfolio methods - using the database
   async getDirectorPortfolio(directorId: number): Promise<PortfolioItem[]> {
     return await db.select()
@@ -1736,12 +1602,12 @@ export class DBStorage implements IStorage {
       .where(eq(portfolioItems.directorId, directorId))
       .orderBy(portfolioItems.sortOrder);
   }
-  
+
   async addDirectorPortfolioItem(directorId: number, item: InsertPortfolioItem): Promise<PortfolioItem> {
     try {
       // Make sure we don't try to manually set timestamps, let the database handle that
       const { createdAt, updatedAt, ...cleanedItem } = (item as any);
-      
+
       const [newItem] = await db.insert(portfolioItems)
         .values({
           ...cleanedItem,
@@ -1750,47 +1616,47 @@ export class DBStorage implements IStorage {
           category: cleanedItem.category || 'commercials'
         })
         .returning();
-      
+
       return newItem;
     } catch (error) {
       console.error("Error adding portfolio item:", error);
       throw error;
     }
   }
-  
+
   async removeDirectorPortfolioItem(itemId: number): Promise<void> {
     await db.delete(portfolioItems)
       .where(eq(portfolioItems.id, itemId));
   }
-  
+
   async getPortfolioItem(itemId: number): Promise<PortfolioItem | undefined> {
     const result = await db.select()
       .from(portfolioItems)
       .where(eq(portfolioItems.id, itemId));
-    
+
     return result[0];
   }
-  
+
   // Client profile methods
   async getClientProfile(id: number): Promise<ClientProfile | undefined> {
     const result = await db.select().from(clientProfiles).where(eq(clientProfiles.id, id));
     return result[0];
   }
-  
+
   async getClientProfileByUserId(userId: number): Promise<ClientProfile | undefined> {
     const result = await db.select().from(clientProfiles).where(eq(clientProfiles.userId, userId));
     return result[0];
   }
-  
+
   async getAllClientProfiles(): Promise<ClientProfile[]> {
     return await db.select().from(clientProfiles);
   }
-  
+
   async createClientProfile(profile: InsertClientProfile): Promise<ClientProfile> {
     const result = await db.insert(clientProfiles).values(profile).returning();
     return result[0];
   }
-  
+
   async updateClientProfile(id: number, profileData: Partial<ClientProfile>): Promise<ClientProfile> {
     const result = await db
       .update(clientProfiles)
@@ -1799,20 +1665,20 @@ export class DBStorage implements IStorage {
       .returning();
     return result[0];
   }
-  
+
   // Tag methods
   async getTags(): Promise<Tag[]> {
     return db.select().from(tags);
   }
-  
+
   async getTagsByType(type: string): Promise<Tag[]> {
     return db.select().from(tags).where(eq(tags.type, type));
   }
-  
+
   async getTagsByCategory(category: string): Promise<Tag[]> {
     return db.select().from(tags).where(eq(tags.category, category));
   }
-  
+
   async getTagsByCategoryAndType(category: string, type: string): Promise<Tag[]> {
     return db.select().from(tags).where(
       and(
@@ -1821,35 +1687,35 @@ export class DBStorage implements IStorage {
       )
     );
   }
-  
+
   async getTag(id: number): Promise<Tag | undefined> {
     const result = await db.select().from(tags).where(eq(tags.id, id));
     return result[0];
   }
-  
+
   async createTag(tagData: InsertTag): Promise<Tag> {
     const result = await db.insert(tags).values(tagData).returning();
     return result[0];
   }
-  
+
   // Project methods
   async getProject(id: number): Promise<Project | undefined> {
     const result = await db.select().from(projects).where(eq(projects.id, id));
     return result[0];
   }
-  
+
   async getAllProjects(): Promise<Project[]> {
     return db.select().from(projects);
   }
-  
+
   async getProjectsByStatus(status: ProjectStatus): Promise<Project[]> {
     return db.select().from(projects).where(eq(projects.status, status));
   }
-  
+
   async getClientProjects(clientId: number): Promise<Project[]> {
     return db.select().from(projects).where(eq(projects.clientId, clientId));
   }
-  
+
   async getDirectorProjects(directorId: number): Promise<Project[]> {
     const result = await db
       .select({
@@ -1867,20 +1733,20 @@ export class DBStorage implements IStorage {
       .from(projects)
       .innerJoin(shortlists, eq(projects.id, shortlists.projectId))
       .where(eq(shortlists.directorId, directorId));
-    
+
     return result;
   }
-  
+
   async createProject(projectData: InsertProject): Promise<Project> {
     const result = await db.insert(projects).values(projectData).returning();
     return result[0];
   }
-  
+
   async updateProject(id: number, projectData: Partial<Project>): Promise<Project> {
     // Create a new sanitized object to avoid reference issues
     const sanitizedData = { ...projectData };
     console.log('Project data received in storage:', sanitizedData);
-    
+
     // Process date fields with explicit Date object conversion
     if ('deadline' in sanitizedData) {
       if (sanitizedData.deadline === null || sanitizedData.deadline === undefined || sanitizedData.deadline === '') {
@@ -1892,7 +1758,7 @@ export class DBStorage implements IStorage {
           // Convert string to a proper JavaScript Date object
           console.log(`Converting deadline string "${sanitizedData.deadline}" to Date`);
           sanitizedData.deadline = new Date(sanitizedData.deadline);
-          
+
           // Validate the Date object is valid
           if (isNaN(sanitizedData.deadline.getTime())) {
             console.error(`Invalid date format for deadline: ${projectData.deadline}`);
@@ -1910,10 +1776,10 @@ export class DBStorage implements IStorage {
         delete sanitizedData.deadline;
       }
     }
-    
+
     // Handle awardDate similarly with explicit Date object conversion
     if ('awardDate' in sanitizedData) {
-      if (sanitizedData.awardDate === null || sanitizedData.awardDate === undefined || sanitizedData.awardDate === '') {
+      if (sanitizedData```typescript.awardDate === null || sanitizedData.awardDate === undefined || sanitizedData.awardDate === '') {
         // Handle null case
         console.log('Setting awardDate to null');
         sanitizedData.awardDate = null;
@@ -1922,7 +1788,7 @@ export class DBStorage implements IStorage {
           // Convert string to Date
           console.log(`Converting awardDate string "${sanitizedData.awardDate}" to Date`);
           sanitizedData.awardDate = new Date(sanitizedData.awardDate);
-          
+
           if (isNaN(sanitizedData.awardDate.getTime())) {
             console.error(`Invalid date format for awardDate: ${projectData.awardDate}`);
             delete sanitizedData.awardDate;
@@ -1938,13 +1804,13 @@ export class DBStorage implements IStorage {
         delete sanitizedData.awardDate;
       }
     }
-    
+
     console.log('Sanitized project data before DB update:', 
       Object.entries(sanitizedData).map(([k, v]) => 
         `${k}: ${v instanceof Date ? v.toISOString() : v} (${typeof v}${v instanceof Date ? ' [Date]' : ''})`
       )
     );
-    
+
     // For debugging, show what the SQL query would look like
     if ('deadline' in sanitizedData) {
       const formattedDeadline = sanitizedData.deadline instanceof Date
@@ -1952,25 +1818,25 @@ export class DBStorage implements IStorage {
         : (typeof sanitizedData.deadline === 'string' 
           ? sanitizedData.deadline.replace('T', ' ').substring(0, 19) 
           : null);
-      
+
       console.log(`For debugging: Direct SQL would be: 
         UPDATE projects SET deadline = '${formattedDeadline}' 
         WHERE id = ${id}`);
     }
-    
+
     const result = await db
       .update(projects)
       .set(sanitizedData)
       .where(eq(projects.id, id))
       .returning();
-    
+
     return result[0];
   }
-  
+
   async deleteProject(id: number): Promise<void> {
     await db.delete(projects).where(eq(projects.id, id));
   }
-  
+
   // Project tag methods
   async getProjectTags(projectId: number): Promise<Tag[]> {
     const result = await db
@@ -1983,10 +1849,10 @@ export class DBStorage implements IStorage {
       .from(tags)
       .innerJoin(projectTags, eq(tags.id, projectTags.tagId))
       .where(eq(projectTags.projectId, projectId));
-    
+
     return result;
   }
-  
+
   async addProjectTag(projectId: number, tagId: number): Promise<ProjectTag> {
     const result = await db
       .insert(projectTags)
@@ -1995,16 +1861,16 @@ export class DBStorage implements IStorage {
         tagId,
       })
       .returning();
-    
+
     return result[0];
   }
-  
+
   async removeProjectTags(projectId: number): Promise<void> {
     await db
       .delete(projectTags)
       .where(eq(projectTags.projectId, projectId));
   }
-  
+
   // Shortlist methods
   async getProjectShortlist(projectId: number): Promise<ShortlistItem[]> {
     const result = await db
@@ -2020,7 +1886,7 @@ export class DBStorage implements IStorage {
       .from(shortlists)
       .innerJoin(directorProfiles, eq(shortlists.directorId, directorProfiles.id))
       .where(eq(shortlists.projectId, projectId));
-    
+
     // Get director names and profile images
     const shortlistItems = await Promise.all(
       result.map(async (item) => {
@@ -2040,10 +1906,10 @@ export class DBStorage implements IStorage {
         };
       })
     );
-    
+
     return shortlistItems;
   }
-  
+
   async getShortlistItem(projectId: number, directorId: number): Promise<Shortlist | undefined> {
     const result = await db
       .select()
@@ -2054,15 +1920,15 @@ export class DBStorage implements IStorage {
           eq(shortlists.directorId, directorId)
         )
       );
-    
+
     return result[0];
   }
-  
+
   async addToShortlist(shortlistData: InsertShortlist): Promise<Shortlist> {
     const result = await db.insert(shortlists).values(shortlistData).returning();
     return result[0];
   }
-  
+
   async removeFromShortlist(projectId: number, directorId: number): Promise<void> {
     await db
       .delete(shortlists)
@@ -2073,14 +1939,14 @@ export class DBStorage implements IStorage {
         )
       );
   }
-  
+
   async resetSelectedDirectors(projectId: number): Promise<void> {
     await db
       .update(shortlists)
       .set({ selected: false })
       .where(eq(shortlists.projectId, projectId));
   }
-  
+
   async updateShortlistSelection(projectId: number, directorId: number, selected: boolean): Promise<Shortlist> {
     const result = await db
       .update(shortlists)
@@ -2092,10 +1958,10 @@ export class DBStorage implements IStorage {
         )
       )
       .returning();
-    
+
     return result[0];
   }
-  
+
   // Message methods
   async getMessages(userId: number): Promise<Message[]> {
     return db
@@ -2109,7 +1975,7 @@ export class DBStorage implements IStorage {
       )
       .orderBy(messages.createdAt);
   }
-  
+
   async getConversation(userId1: number, userId2: number, projectId?: number): Promise<Message[]> {
     let query = db
       .select()
@@ -2128,49 +1994,49 @@ export class DBStorage implements IStorage {
           )
         )
       );
-    
+
     if (projectId !== undefined) {
       query = query.where(eq(messages.projectId, projectId));
     }
-    
+
     return query.orderBy(messages.createdAt);
   }
-  
+
   async createMessage(messageData: InsertMessage): Promise<Message> {
     const result = await db.insert(messages).values(messageData).returning();
     return result[0];
   }
-  
+
   async markMessageAsRead(messageId: number): Promise<Message> {
     const result = await db
       .update(messages)
       .set({ read: true })
       .where(eq(messages.id, messageId))
       .returning();
-    
+
     return result[0];
   }
-  
+
   async flagMessage(messageId: number, flagged: boolean): Promise<Message> {
     const result = await db
       .update(messages)
       .set({ flagged })
       .where(eq(messages.id, messageId))
       .returning();
-    
+
     return result[0];
   }
-  
+
   async moderateMessage(messageId: number, moderated: boolean): Promise<Message> {
     const result = await db
       .update(messages)
       .set({ moderated })
       .where(eq(messages.id, messageId))
       .returning();
-    
+
     return result[0];
   }
-  
+
   async getAllConversations(): Promise<any[]> {
     // This is a complex query that could be optimized with a SQL view
     // For now, we'll get all messages and process them in memory
@@ -2178,7 +2044,7 @@ export class DBStorage implements IStorage {
       .select()
       .from(messages)
       .orderBy(desc(messages.createdAt));
-    
+
     // Create a map of unique conversations
     const conversations = new Map<string, {
       participants: number[],
@@ -2187,21 +2053,21 @@ export class DBStorage implements IStorage {
       unreadCount: number,
       messageCount: number
     }>();
-    
+
     // Count messages by conversation
     for (const message of allMessages) {
       const participants = [message.fromUserId, message.toUserId].sort();
       const key = `${participants[0]}-${participants[1]}-${message.projectId || 0}`;
-      
+
       if (!conversations.has(key)) {
         // Find all messages in this conversation
         const convoMessages = allMessages.filter(m => 
           (m.fromUserId === participants[0] && m.toUserId === participants[1] && m.projectId === message.projectId) || 
           (m.fromUserId === participants[1] && m.toUserId === participants[0] && m.projectId === message.projectId)
         );
-        
+
         const unreadCount = convoMessages.filter(m => !m.read).length;
-        
+
         conversations.set(key, {
           participants,
           lastMessage: convoMessages[0], // First message is the latest due to ordering
@@ -2211,7 +2077,7 @@ export class DBStorage implements IStorage {
         });
       }
     }
-    
+
     return Array.from(conversations.values());
   }
 
@@ -2248,7 +2114,7 @@ export class DBStorage implements IStorage {
       .where(inArray(projects.status, activeStatuses));
     return result[0]?.count || 0;
   }
-  
+
   // Treatment methods
   async getTreatmentsByShortlistId(shortlistId: number): Promise<Treatment[]> {
     // Check if the treatments table exists
@@ -2264,33 +2130,33 @@ export class DBStorage implements IStorage {
       return [];
     }
   }
-  
+
   async getTreatmentById(id: number): Promise<Treatment | undefined> {
     try {
       const result = await db.select()
         .from(treatments)
         .where(eq(treatments.id, id));
-      
+
       return result[0];
     } catch (error: any) {
       console.log("Error getting treatment by ID:", error.message);
       return undefined;
     }
   }
-  
+
   async getShortlistById(id: number): Promise<Shortlist | undefined> {
     try {
       const result = await db.select()
         .from(shortlists)
         .where(eq(shortlists.id, id));
-      
+
       return result[0];
     } catch (error: any) {
       console.log("Error getting shortlist by ID:", error.message);
       return undefined;
     }
   }
-  
+
   async createTreatment(treatmentData: InsertTreatment): Promise<Treatment> {
     try {
       const result = await db.insert(treatments)
@@ -2303,18 +2169,18 @@ export class DBStorage implements IStorage {
       throw new Error(`Failed to create treatment: ${error.message}`);
     }
   }
-  
+
   async updateTreatment(id: number, treatmentData: Partial<Treatment>): Promise<Treatment> {
     try {
       const result = await db.update(treatments)
         .set(treatmentData)
         .where(eq(treatments.id, id))
         .returning();
-      
+
       if (!result[0]) {
         throw new Error(`Treatment with id ${id} not found`);
       }
-      
+
       return result[0];
     } catch (error: any) {
       console.log("Error updating treatment:", error.message);
@@ -2322,7 +2188,7 @@ export class DBStorage implements IStorage {
       throw new Error(`Failed to update treatment: ${error.message}`);
     }
   }
-  
+
   // Director Project Interest methods
   async getDirectorProjectInterests(projectId: number): Promise<DirectorProjectInterest[]> {
     try {
@@ -2334,7 +2200,7 @@ export class DBStorage implements IStorage {
       return [];
     }
   }
-  
+
   async getDirectorProjectInterest(projectId: number, directorId: number): Promise<DirectorProjectInterest | undefined> {
     try {
       const results = await db.select()
@@ -2351,7 +2217,7 @@ export class DBStorage implements IStorage {
       return undefined;
     }
   }
-  
+
   async createDirectorProjectInterest(interest: InsertDirectorProjectInterest): Promise<DirectorProjectInterest> {
     try {
       const result = await db.insert(directorProjectInterests)
@@ -2363,7 +2229,7 @@ export class DBStorage implements IStorage {
       throw error;
     }
   }
-  
+
   async updateDirectorProjectInterest(id: number, interest: Partial<DirectorProjectInterest>): Promise<DirectorProjectInterest> {
     try {
       const result = await db.update(directorProjectInterests)
@@ -2376,7 +2242,7 @@ export class DBStorage implements IStorage {
       throw error;
     }
   }
-  
+
   // Treatment Evaluation methods
   async createTreatmentEvaluation(evaluation: InsertTreatmentEvaluation): Promise<TreatmentEvaluation> {
     try {
@@ -2389,7 +2255,7 @@ export class DBStorage implements IStorage {
       throw error;
     }
   }
-  
+
   async getTreatmentEvaluations(treatmentId: number): Promise<TreatmentEvaluation[]> {
     try {
       return await db.select()
@@ -2400,7 +2266,7 @@ export class DBStorage implements IStorage {
       return [];
     }
   }
-  
+
   // Project Metrics methods
   async getProjectMetrics(projectId: number): Promise<ProjectMetrics | undefined> {
     try {
@@ -2413,11 +2279,11 @@ export class DBStorage implements IStorage {
       return undefined;
     }
   }
-  
+
   async getProjectMetricsByProjectId(projectId: number): Promise<ProjectMetrics | undefined> {
     return this.getProjectMetrics(projectId);
   }
-  
+
   async createProjectMetrics(metrics: InsertProjectMetrics): Promise<ProjectMetrics> {
     try {
       const result = await db.insert(projectMetrics)
@@ -2429,7 +2295,7 @@ export class DBStorage implements IStorage {
       throw error;
     }
   }
-  
+
   async updateProjectMetrics(id: number, metrics: Partial<ProjectMetrics>): Promise<ProjectMetrics> {
     try {
       const result = await db.update(projectMetrics)
@@ -2442,7 +2308,7 @@ export class DBStorage implements IStorage {
       throw error;
     }
   }
-  
+
   // Director dashboard methods
   async getDirectorShortlistProjects(directorProfileId: number): Promise<{
     project: Project;
@@ -2455,7 +2321,7 @@ export class DBStorage implements IStorage {
     const shortlistResults = await db.select()
       .from(shortlists)
       .where(eq(shortlists.directorId, directorProfileId));
-    
+
     // Get all corresponding projects, client info, and treatments
     const result = await Promise.all(
       shortlistResults.map(async (shortlist) => {
@@ -2463,35 +2329,35 @@ export class DBStorage implements IStorage {
         const projectResult = await db.select()
           .from(projects)
           .where(eq(projects.id, shortlist.projectId));
-        
+
         const project = projectResult[0];
         if (!project) {
           throw new Error(`Project with id ${shortlist.projectId} not found`);
         }
-        
+
         // Get client profile
         const clientProfileResult = await db.select()
           .from(clientProfiles)
           .where(eq(clientProfiles.id, project.clientId));
-        
+
         const clientProfile = clientProfileResult[0];
         if (!clientProfile) {
           throw new Error(`Client profile with id ${project.clientId} not found`);
         }
-        
+
         // Get client user details
         const userResult = await db.select()
           .from(users)
           .where(eq(users.id, clientProfile.userId));
-        
+
         const user = userResult[0];
         if (!user) {
           throw new Error(`User with id ${clientProfile.userId} not found`);
         }
-        
+
         // Get treatments for this shortlist
         const treatmentsResult = await this.getTreatmentsByShortlistId(shortlist.id);
-        
+
         // Get director's interest/availability status for this project
         let interest;
         try {
@@ -2501,7 +2367,7 @@ export class DBStorage implements IStorage {
           console.log("Could not get director interest (may not exist yet):", error);
           // No interest record exists yet, which is fine
         }
-        
+
         return {
           project,
           shortlist,
@@ -2516,7 +2382,7 @@ export class DBStorage implements IStorage {
         };
       })
     );
-    
+
     return result;
   }
 
@@ -2525,63 +2391,63 @@ export class DBStorage implements IStorage {
     const result = await db.select().from(directorQuestionnaires).where(eq(directorQuestionnaires.directorId, directorId));
     return result[0];
   }
-  
+
   async getDirectorCreativeStyle(directorId: number): Promise<DirectorCreativeStyle | undefined> {
     const result = await db.select().from(directorCreativeStyles).where(eq(directorCreativeStyles.directorId, directorId));
     return result[0];
   }
-  
+
   async getDirectorProjectPreference(directorId: number): Promise<DirectorProjectPreference | undefined> {
     const result = await db.select().from(directorProjectPreferences).where(eq(directorProjectPreferences.directorId, directorId));
     return result[0];
   }
-  
+
   async getDirectorWorkingStyle(directorId: number): Promise<DirectorWorkingStyle | undefined> {
     const result = await db.select().from(directorWorkingStyles).where(eq(directorWorkingStyles.directorId, directorId));
     return result[0];
   }
-  
+
   async getDirectorCareerFocus(directorId: number): Promise<DirectorCareerFocus | undefined> {
     const result = await db.select().from(directorCareerFocus).where(eq(directorCareerFocus.directorId, directorId));
     return result[0];
   }
-  
+
   async getDirectorOpenEndedResponses(directorId: number): Promise<DirectorOpenEndedResponse | undefined> {
     const result = await db.select().from(directorOpenEndedResponses).where(eq(directorOpenEndedResponses.directorId, directorId));
     return result[0];
   }
-  
+
   // Create methods
   async createDirectorCreativeStyle(data: InsertDirectorCreativeStyle): Promise<DirectorCreativeStyle> {
     const result = await db.insert(directorCreativeStyles).values(data).returning();
     return result[0];
   }
-  
+
   async createDirectorProjectPreference(data: InsertDirectorProjectPreference): Promise<DirectorProjectPreference> {
     const result = await db.insert(directorProjectPreferences).values(data).returning();
     return result[0];
   }
-  
+
   async createDirectorWorkingStyle(data: InsertDirectorWorkingStyle): Promise<DirectorWorkingStyle> {
     const result = await db.insert(directorWorkingStyles).values(data).returning();
     return result[0];
   }
-  
+
   async createDirectorCareerFocus(data: InsertDirectorCareerFocus): Promise<DirectorCareerFocus> {
     const result = await db.insert(directorCareerFocus).values(data).returning();
     return result[0];
   }
-  
+
   async createDirectorOpenEndedResponses(data: InsertDirectorOpenEndedResponse): Promise<DirectorOpenEndedResponse> {
     const result = await db.insert(directorOpenEndedResponses).values(data).returning();
     return result[0];
   }
-  
+
   async createDirectorQuestionnaire(data: InsertDirectorQuestionnaire): Promise<DirectorQuestionnaire> {
     const result = await db.insert(directorQuestionnaires).values(data).returning();
     return result[0];
   }
-  
+
   // Update methods
   async updateDirectorCreativeStyle(id: number, data: Partial<DirectorCreativeStyle>): Promise<DirectorCreativeStyle> {
     const result = await db
@@ -2589,84 +2455,84 @@ export class DBStorage implements IStorage {
       .set(data)
       .where(eq(directorCreativeStyles.id, id))
       .returning();
-    
+
     if (!result[0]) {
       throw new Error(`DirectorCreativeStyle with id ${id} not found`);
     }
-    
+
     return result[0];
   }
-  
+
   async updateDirectorProjectPreference(id: number, data: Partial<DirectorProjectPreference>): Promise<DirectorProjectPreference> {
     const result = await db
       .update(directorProjectPreferences)
       .set(data)
       .where(eq(directorProjectPreferences.id, id))
       .returning();
-    
+
     if (!result[0]) {
       throw new Error(`DirectorProjectPreference with id ${id} not found`);
     }
-    
+
     return result[0];
   }
-  
+
   async updateDirectorWorkingStyle(id: number, data: Partial<DirectorWorkingStyle>): Promise<DirectorWorkingStyle> {
     const result = await db
       .update(directorWorkingStyles)
       .set(data)
       .where(eq(directorWorkingStyles.id, id))
       .returning();
-    
+
     if (!result[0]) {
       throw new Error(`DirectorWorkingStyle with id ${id} not found`);
     }
-    
+
     return result[0];
   }
-  
+
   async updateDirectorCareerFocus(id: number, data: Partial<DirectorCareerFocus>): Promise<DirectorCareerFocus> {
     const result = await db
       .update(directorCareerFocus)
       .set(data)
       .where(eq(directorCareerFocus.id, id))
       .returning();
-    
+
     if (!result[0]) {
       throw new Error(`DirectorCareerFocus with id ${id} not found`);
     }
-    
+
     return result[0];
   }
-  
+
   async updateDirectorOpenEndedResponses(id: number, data: Partial<DirectorOpenEndedResponse>): Promise<DirectorOpenEndedResponse> {
     const result = await db
       .update(directorOpenEndedResponses)
       .set(data)
       .where(eq(directorOpenEndedResponses.id, id))
       .returning();
-    
+
     if (!result[0]) {
       throw new Error(`DirectorOpenEndedResponse with id ${id} not found`);
     }
-    
+
     return result[0];
   }
-  
+
   async updateDirectorQuestionnaire(id: number, data: Partial<DirectorQuestionnaire>): Promise<DirectorQuestionnaire> {
     const result = await db
       .update(directorQuestionnaires)
       .set(data)
       .where(eq(directorQuestionnaires.id, id))
       .returning();
-    
+
     if (!result[0]) {
       throw new Error(`DirectorQuestionnaire with id ${id} not found`);
     }
-    
+
     return result[0];
   }
-  
+
   // Method to get all questionnaire data for a director in one call
   async getCompleteQuestionnaireData(directorId: number): Promise<{
     questionnaire: DirectorQuestionnaire | null;
@@ -2691,7 +2557,7 @@ export class DBStorage implements IStorage {
       this.getDirectorCareerFocus(directorId).then(result => result || null),
       this.getDirectorOpenEndedResponses(directorId).then(result => result || null)
     ]);
-    
+
     return {
       questionnaire,
       creativeStyle,
@@ -2701,55 +2567,55 @@ export class DBStorage implements IStorage {
       openEndedResponses
     };
   }
-  
+
   // Project Document methods
   async getProjectDocuments(projectId: number): Promise<ProjectDocument[]> {
     const documents = await db
       .select()
       .from(projectDocuments)
       .where(eq(projectDocuments.projectId, projectId));
-    
+
     return documents;
   }
-  
+
   async getProjectDocument(id: number): Promise<ProjectDocument | undefined> {
     const [document] = await db
       .select()
       .from(projectDocuments)
       .where(eq(projectDocuments.id, id));
-    
+
     return document;
   }
-  
+
   async createProjectDocument(document: InsertProjectDocument): Promise<ProjectDocument> {
     const [createdDocument] = await db
       .insert(projectDocuments)
       .values(document)
       .returning();
-    
+
     return createdDocument;
   }
-  
+
   async updateProjectDocument(id: number, document: Partial<ProjectDocument>): Promise<ProjectDocument> {
     const [updatedDocument] = await db
       .update(projectDocuments)
       .set(document)
       .where(eq(projectDocuments.id, id))
       .returning();
-    
+
     if (!updatedDocument) {
       throw new Error(`Document with id ${id} not found`);
     }
-    
+
     return updatedDocument;
   }
-  
+
   async deleteProjectDocument(id: number): Promise<void> {
     await db
       .delete(projectDocuments)
       .where(eq(projectDocuments.id, id));
   }
-  
+
   // Admin user method
   async getAdminUser(): Promise<User | undefined> {
     try {
@@ -2758,19 +2624,19 @@ export class DBStorage implements IStorage {
         .from(users)
         .where(eq(users.role, "admin"))
         .limit(1);
-      
+
       return adminUser;
     } catch (error) {
       console.error("Error getting admin user:", error);
       return undefined;
     }
   }
-  
+
   // System settings methods
   async getSystemSettings(): Promise<SystemSettingsData | undefined> {
     try {
       const allSettings = await db.select().from(systemSettings);
-      
+
       // Convert array of key-value pairs to a single object
       const settingsObject = allSettings.reduce((acc, setting) => {
         try {
@@ -2786,22 +2652,22 @@ export class DBStorage implements IStorage {
         }
         return acc;
       }, {} as SystemSettingsData);
-      
+
       return settingsObject;
     } catch (error) {
       console.error("Error getting system settings:", error);
       return undefined;
     }
   }
-  
+
   async getSystemSettingByKey(key: string): Promise<any> {
     try {
       const [setting] = await db.select().from(systemSettings).where(eq(systemSettings.key, key));
-      
+
       if (!setting) {
         return null;
       }
-      
+
       // Try to parse JSON if the value appears to be JSON
       if (typeof setting.value === 'string' && (setting.value.startsWith('{') || setting.value.startsWith('['))) {
         try {
@@ -2811,34 +2677,34 @@ export class DBStorage implements IStorage {
           return setting.value;
         }
       }
-      
+
       return setting.value;
     } catch (error) {
       console.error(`Error getting system setting for key ${key}:`, error);
       return null;
     }
   }
-  
+
   async updateSystemSettings(settings: Partial<SystemSettingsData>): Promise<SystemSettingsData> {
     try {
       const entries = Object.entries(settings);
-      
+
       // Process each key-value pair
       for (const [key, value] of entries) {
         // Prepare the value for storage
         let storableValue = value;
-        
+
         // Convert objects and arrays to JSON strings
         if (typeof value === 'object' && value !== null) {
           storableValue = JSON.stringify(value);
         }
-        
+
         // Check if setting exists
         const [existingSetting] = await db
           .select()
           .from(systemSettings)
           .where(eq(systemSettings.key, key));
-        
+
         if (existingSetting) {
           // Update existing setting
           await db
@@ -2860,7 +2726,7 @@ export class DBStorage implements IStorage {
             });
         }
       }
-      
+
       // Return updated settings
       return await this.getSystemSettings() as SystemSettingsData;
     } catch (error) {
@@ -2868,23 +2734,23 @@ export class DBStorage implements IStorage {
       throw error;
     }
   }
-  
+
   async setSystemSetting(key: string, value: any): Promise<void> {
     try {
       // Prepare the value for storage
       let storableValue = value;
-      
+
       // Convert objects and arrays to JSON strings
       if (typeof value === 'object' && value !== null) {
         storableValue = JSON.stringify(value);
       }
-      
+
       // Check if setting exists
       const [existingSetting] = await db
         .select()
         .from(systemSettings)
         .where(eq(systemSettings.key, key));
-      
+
       if (existingSetting) {
         // Update existing setting
         await db
@@ -2910,15 +2776,16 @@ export class DBStorage implements IStorage {
       throw error;
     }
   }
-  
+
   // Director Availability methods
   async createDirectorAvailability(data: InsertDirectorAvailability): Promise<DirectorAvailability> {
+    ```typescript
     try {
       const [availability] = await db
         .insert(directorAvailability)
         .values(data)
         .returning();
-      
+
       return availability;
     } catch (error) {
       console.error("Error creating director availability:", error);
@@ -2937,7 +2804,7 @@ export class DBStorage implements IStorage {
             eq(directorAvailability.directorId, directorId)
           )
         );
-      
+
       return availability;
     } catch (error) {
       console.error("Error getting director availability:", error);
@@ -2952,11 +2819,11 @@ export class DBStorage implements IStorage {
         .set(data)
         .where(eq(directorAvailability.id, id))
         .returning();
-      
+
       if (!updatedAvailability) {
         throw new Error(`Director availability with id ${id} not found`);
       }
-      
+
       return updatedAvailability;
     } catch (error) {
       console.error("Error updating director availability:", error);
@@ -2970,14 +2837,14 @@ export class DBStorage implements IStorage {
         .select()
         .from(directorAvailability)
         .where(eq(directorAvailability.projectId, projectId));
-      
+
       return availabilities;
     } catch (error) {
       console.error("Error getting project availabilities:", error);
       return [];
     }
   }
-  
+
   // Company methods
   async getCompany(id: number): Promise<Company | undefined> {
     try {
@@ -3006,13 +2873,13 @@ export class DBStorage implements IStorage {
       })
       .from(companyMembers)
       .where(eq(companyMembers.userId, userId));
-      
+
       if (memberRecords.length === 0) {
         return [];
       }
-      
+
       const companyIds = memberRecords.map(record => record.companyId);
-      
+
       let companyData;
       if (companyIds.length === 1) {
         companyData = await db.select()
@@ -3023,7 +2890,7 @@ export class DBStorage implements IStorage {
           .from(companies)
           .where(inArray(companies.id, companyIds));
       }
-      
+
       return companyData;
     } catch (error) {
       console.error("Error getting user companies:", error);
@@ -3045,7 +2912,7 @@ export class DBStorage implements IStorage {
       const [createdCompany] = await db.insert(companies)
         .values(company)
         .returning();
-      
+
       return createdCompany;
     } catch (error) {
       console.error("Error creating company:", error);
@@ -3059,11 +2926,11 @@ export class DBStorage implements IStorage {
         .set(companyData)
         .where(eq(companies.id, id))
         .returning();
-      
+
       if (!updatedCompany) {
         throw new Error(`Company with id ${id} not found`);
       }
-      
+
       return updatedCompany;
     } catch (error) {
       console.error("Error updating company:", error);
@@ -3072,37 +2939,8 @@ export class DBStorage implements IStorage {
   }
 
   // Replit User methods
-  async getReplitUser(id: string): Promise<ReplitUser | undefined> {
-    try {
-      const [user] = await db.select().from(replitUsers).where(eq(replitUsers.id, id));
-      return user;
-    } catch (error) {
-      console.error("Error getting Replit user:", error);
-      return undefined;
-    }
-  }
-  
-  async upsertUser(userData: UpsertUser): Promise<ReplitUser> {
-    try {
-      const [user] = await db
-        .insert(replitUsers)
-        .values(userData)
-        .onConflictDoUpdate({
-          target: replitUsers.id,
-          set: {
-            ...userData,
-            updatedAt: new Date(),
-          },
-        })
-        .returning();
-      
-      return user;
-    } catch (error) {
-      console.error("Error upserting Replit user:", error);
-      throw error;
-    }
-  }
-  
+
+
   // Company Member methods
   async getCompanyMembers(companyId: number): Promise<(CompanyMember & { user: { id: number, name: string, email: string, profileImageUrl: string | null } })[]> {
     try {
@@ -3129,7 +2967,7 @@ export class DBStorage implements IStorage {
       const [member] = await db.select()
         .from(companyMembers)
         .where(eq(companyMembers.id, id));
-      
+
       return member;
     } catch (error) {
       console.error("Error getting company member:", error);
@@ -3157,7 +2995,7 @@ export class DBStorage implements IStorage {
       const [createdMember] = await db.insert(companyMembers)
         .values(member)
         .returning();
-      
+
       return createdMember;
     } catch (error) {
       console.error("Error creating company member:", error);
@@ -3171,11 +3009,11 @@ export class DBStorage implements IStorage {
         .set(memberData)
         .where(eq(companyMembers.id, id))
         .returning();
-      
+
       if (!updatedMember) {
         throw new Error(`Company member with id ${id} not found`);
       }
-      
+
       return updatedMember;
     } catch (error) {
       console.error("Error updating company member:", error);
@@ -3200,7 +3038,7 @@ export class DBStorage implements IStorage {
       const [created] = await db.insert(aiExtractionAnalytics)
         .values(analytics)
         .returning();
-      
+
       return created;
     } catch (error) {
       console.error("Error creating AI extraction analytics:", error);
@@ -3226,7 +3064,7 @@ export class DBStorage implements IStorage {
       .set({ password: hashedPassword })
       .where(eq(users.id, userId))
       .returning();
-    
+
     return result[0];
   }
 }

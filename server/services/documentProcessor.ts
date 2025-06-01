@@ -27,7 +27,7 @@ export class DocumentProcessor {
 
   static async processDocument(filePath: string, fileType: string): Promise<DocumentProcessingResult> {
     const startTime = Date.now();
-    
+
     // Validate file type
     if (!this.SUPPORTED_TYPES.includes(fileType)) {
       throw new Error(`Unsupported file type: ${fileType}`);
@@ -57,7 +57,7 @@ export class DocumentProcessor {
 
       // Process with AI
       const extractedData = await this.extractStructuredData(textContent);
-      
+
       const processingTimeMs = Date.now() - startTime;
 
       return {
@@ -75,7 +75,7 @@ export class DocumentProcessor {
   private static async extractFromPDF(filePath: string): Promise<{ text: string; images: string[] }> {
     const dataBuffer = await fs.readFile(filePath);
     const data = await pdf(dataBuffer);
-    
+
     // For now, return empty images array - would need additional PDF processing for images
     return {
       text: data.text,
@@ -239,21 +239,21 @@ ${textContent}`
       });
 
       const extractedData = JSON.parse(response.choices[0].message.content || '{}');
-      
+
       // Transform budget to enhanced format if OpenAI returned old format
       console.log("🔍 CHECKING BUDGET FORMAT - Raw budget:", JSON.stringify(extractedData.fields?.budget, null, 2));
-      
+
       if (extractedData.fields?.budget) {
         const budget = extractedData.fields.budget;
-        
+
         // Check if it's the old nested format
         if (budget.value && typeof budget.value === 'object' && 
             (budget.value.min !== undefined || budget.value.max !== undefined)) {
-          
+
           console.log("🔄 TRANSFORMING BUDGET - Old format detected");
           const min = budget.value.min || 0;
           const max = budget.value.max || min;
-          
+
           extractedData.fields.budget = {
             min: min,
             max: max,
@@ -263,7 +263,7 @@ ${textContent}`
             notes: this.generateBudgetNotes(textContent, min, max)
           };
           console.log("✅ BUDGET TRANSFORMED - New format:", JSON.stringify(extractedData.fields.budget, null, 2));
-          
+
         } else if (budget.min !== undefined && budget.confirmed !== undefined) {
           console.log("ℹ️ BUDGET ALREADY IN ENHANCED FORMAT");
         } else {
@@ -281,15 +281,15 @@ ${textContent}`
       } else {
         console.log("⚠️ NO BUDGET FIELD FOUND");
       }
-      
+
       // Ensure document mode is set
       if (!extractedData.documentMode) {
         extractedData.documentMode = this.classifyDocumentMode(textContent);
       }
-      
+
       // Add debug logging for raw response
       console.log("RAW GPT RESPONSE:", JSON.stringify(extractedData, null, 2));
-      
+
       // Enhanced tag analysis - always apply since OpenAI isn't consistently returning tags
       console.log("STARTING TAG ANALYSIS - Text length:", textContent.length);
       try {
@@ -304,10 +304,10 @@ ${textContent}`
         extractedData.mapped_tags = [];
         extractedData.raw_tag_insights = [];
       }
-      
+
       // Read documentMode from root level (new format) or fallback to metadata
       let documentMode = extractedData.documentMode || extractedData.metadata?.documentMode;
-      
+
       // Enhanced fallback document mode detection if AI doesn't provide it
       if (!documentMode) {
         const visualIndicators = [
@@ -317,13 +317,13 @@ ${textContent}`
         ];
         const visualCount = visualIndicators.reduce((count, indicator) => 
           count + (textContent.toLowerCase().split(indicator).length - 1), 0);
-        
+
         documentMode = visualCount > 5 ? 'image-heavy' : 
                      visualCount > 2 ? 'mixed' : 'text-heavy';
-        
+
         console.log(`Fallback document mode detection: ${visualCount} visual indicators -> ${documentMode}`);
       }
-      
+
       // Validate and set defaults if needed
       return {
         fields: extractedData.fields || {},
@@ -354,21 +354,21 @@ ${textContent}`
   // Process text-only content (for direct text input or URLs)
   static async processTextContent(textContent: string): Promise<ExtractedBrief> {
     const startTime = Date.now();
-    
+
     try {
       const extractedData = await this.extractStructuredData(textContent);
       const processingTimeMs = Date.now() - startTime;
-      
+
       // Debug budget structure before transformation
       console.log("🔍 BUDGET BEFORE TRANSFORMATION:", JSON.stringify(extractedData.fields?.budget, null, 2));
-      
+
       // Final transformation to ensure enhanced budget format
       if (extractedData.fields?.budget?.value) {
         console.log("🔄 TRANSFORMING BUDGET TO ENHANCED FORMAT");
         const oldBudget = extractedData.fields.budget;
         const min = oldBudget.value.min || 0;
         const max = oldBudget.value.max || min;
-        
+
         extractedData.fields.budget = {
           min: min,
           max: max,
@@ -381,7 +381,7 @@ ${textContent}`
       } else {
         console.log("⚠️ BUDGET TRANSFORMATION SKIPPED - No budget.value found");
       }
-      
+
       // Ensure document mode is properly set
       if (!extractedData.documentMode) {
         extractedData.documentMode = this.classifyDocumentMode(textContent);
@@ -398,37 +398,37 @@ ${textContent}`
     const text = textContent.toLowerCase();
     const confirmedKeywords = ['confirmed', 'approved', 'finalized', 'locked in', 'secured', 'guaranteed'];
     const unconfirmedKeywords = ['pushing for', 'trying to get', 'hoping for', 'aspirational', 'not finalized', 'pending approval', 'still negotiating', 'under discussion'];
-    
+
     const hasUnconfirmed = unconfirmedKeywords.some(keyword => text.includes(keyword));
     if (hasUnconfirmed) return false;
-    
+
     const hasConfirmed = confirmedKeywords.some(keyword => text.includes(keyword));
     return hasConfirmed;
   }
 
   private static generateBudgetNotes(textContent: string, min: number, max: number): string {
     const text = textContent.toLowerCase();
-    
+
     // Extract key budget-related phrases
     if (text.includes('pushing for') || text.includes('trying to get')) {
       return `Base budget of $${min?.toLocaleString()} confirmed, but team is pursuing additional funding to reach $${max?.toLocaleString()}. Final budget pending approval.`;
     }
-    
+
     if (text.includes('confirmed') && text.includes('additional')) {
       return `$${min?.toLocaleString()} confirmed for production, with additional $${(max - min)?.toLocaleString()} being pursued for enhanced scope.`;
     }
-    
+
     if (min === max) {
       return `Fixed budget of $${min?.toLocaleString()} confirmed for production.`;
     }
-    
+
     return `Budget range from $${min?.toLocaleString()} to $${max?.toLocaleString()}. Scope and final allocation subject to client approval.`;
   }
 
   private static classifyDocumentMode(textContent: string): string {
     const length = textContent.length;
     const hasStructuredFields = textContent.toLowerCase().includes('brief') || textContent.toLowerCase().includes('background');
-    
+
     if (length > 2000 && hasStructuredFields) return 'comprehensive_brief';
     if (length > 500 && hasStructuredFields) return 'minimal_brief';
     if (textContent.toLowerCase().includes('budget')) return 'budget_only';
@@ -438,7 +438,7 @@ ${textContent}`
   static generateFallbackTags(textContent: string): { mapped_tags: string[], raw_tag_insights: string[] } {
     const content = textContent.toLowerCase();
     console.log("Tag analysis - processing content:", content.substring(0, 200));
-    
+
     // Canonical tag patterns based on PRD v2.3
     const canonicalPatterns = {
       'cinematic': ['cinematic', 'cinema', 'filmic', 'movie'],
@@ -454,10 +454,10 @@ ${textContent}`
       'emotional': ['emotional', 'emotion', 'feeling', 'heartfelt'],
       'storytelling': ['storytelling', 'narrative', 'story', 'tale']
     };
-    
+
     const mappedTags: string[] = [];
     const rawTagInsights: string[] = [];
-    
+
     // Find canonical tags
     Object.entries(canonicalPatterns).forEach(([tag, patterns]) => {
       const foundPattern = patterns.find(pattern => content.includes(pattern));
@@ -466,7 +466,7 @@ ${textContent}`
         console.log(`Found tag: ${tag} via pattern: ${foundPattern}`);
       }
     });
-    
+
     // Extract raw insights - unique phrases that provide context
     const insightPatterns = [
       /(\w+\s+styling)/g,
@@ -477,7 +477,7 @@ ${textContent}`
       /(\w+\s+showcase)/g,
       /(\w+\s+brand)/g
     ];
-    
+
     insightPatterns.forEach(pattern => {
       const matches = textContent.match(pattern);
       if (matches) {
@@ -489,14 +489,14 @@ ${textContent}`
         });
       }
     });
-    
+
     // Ensure we have at least some tags for content analysis
     if (mappedTags.length === 0 && content.length > 10) {
       if (content.includes('commercial') || content.includes('advertisement')) mappedTags.push('commercial');
       if (content.includes('video') || content.includes('film')) mappedTags.push('video production');
       if (content.includes('brand') || content.includes('company')) mappedTags.push('branding');
     }
-    
+
     return {
       mapped_tags: mappedTags.slice(0, 10), // Limit to 10 as per PRD
       raw_tag_insights: rawTagInsights.slice(0, 10)
