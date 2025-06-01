@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useParams, useLocation } from "wouter";
-import { ArrowLeft, RefreshCw, Edit, Plus, Trash2, XCircle, Save, UserPlus, UserCheck, UserMinus } from "lucide-react";
+import { ArrowLeft, RefreshCw, Edit, Plus, Trash2, XCircle, Save, UserPlus, UserCheck, UserMinus, Loader2 } from "lucide-react";
 
 import AdminLayout from "@/components/admin/layout";
 import { Button } from "@/components/ui/button";
@@ -115,6 +115,7 @@ export default function ProjectCurationPage() {
   const [isAddingDirector, setIsAddingDirector] = useState(false);
   const [selectedDirector, setSelectedDirector] = useState<Director | null>(null);
   const [curationReason, setCurationReason] = useState("");
+  const [sendingAvailabilityCheck, setSendingAvailabilityCheck] = useState(false);
 
   // Fetch project details
   const {
@@ -244,6 +245,52 @@ export default function ProjectCurationPage() {
       });
     },
   });
+
+  // Send availability check mutation
+  const sendAvailabilityCheckMutation = useMutation({
+    mutationFn: async () => {
+      return await apiRequest(
+        "POST",
+        `/api/projects/${projectId}/availability-check`
+      );
+    },
+    onSuccess: () => {
+      toast({
+        title: "Availability checks sent",
+        description: "Availability requests have been sent to all shortlisted directors",
+      });
+      // Refetch relevant data
+      queryClient.invalidateQueries({
+        queryKey: [`/api/projects/${projectId}/shortlist`]
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error sending availability checks",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Handle send availability check
+  const handleSendAvailabilityCheck = async () => {
+    if (!shortlistedDirectors?.length) {
+      toast({
+        title: "No directors to check",
+        description: "There are no shortlisted directors to send availability checks to",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setSendingAvailabilityCheck(true);
+    try {
+      await sendAvailabilityCheckMutation.mutateAsync();
+    } finally {
+      setSendingAvailabilityCheck(false);
+    }
+  };
 
   // Delete curation note mutation
   const deleteCurationNoteMutation = useMutation({
@@ -935,6 +982,32 @@ export default function ProjectCurationPage() {
                         })}
                       </TableBody>
                     </Table>
+                    
+                    {/* Send Availability Check Button */}
+                    <div className="mt-6 p-4 bg-gray-50 border-t">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <h4 className="font-medium">Ready for Availability Check?</h4>
+                          <p className="text-sm text-muted-foreground">
+                            Send availability requests to {shortlistedDirectors.length} directors
+                          </p>
+                        </div>
+                        <Button 
+                          onClick={handleSendAvailabilityCheck}
+                          disabled={sendingAvailabilityCheck}
+                          className="shrink-0"
+                        >
+                          {sendingAvailabilityCheck ? (
+                            <>
+                              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                              Sending...
+                            </>
+                          ) : (
+                            "Send Availability Checks"
+                          )}
+                        </Button>
+                      </div>
+                    </div>
                   </div>
                 ) : (
                   <div className="border rounded-md p-6 text-center">

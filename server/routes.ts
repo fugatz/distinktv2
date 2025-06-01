@@ -1248,6 +1248,43 @@ Return as JSON with this structure:
   
   // Apply curation routes - properly scoped  
   app.use("/api/curation", authController.requireAuth, curationRoutes);
+
+  // Availability check routes
+  app.post("/api/projects/:projectId/availability-check", authController.requireAuth, authController.requireAdmin, async (req, res) => {
+    try {
+      const projectId = parseInt(req.params.projectId);
+      
+      // Get shortlisted directors for the project
+      const shortlistedDirectors = await storage.getProjectShortlist(projectId);
+      if (!shortlistedDirectors || shortlistedDirectors.length === 0) {
+        return res.status(400).json({ message: "No directors shortlisted for this project" });
+      }
+
+      // Create availability checks for each shortlisted director
+      const availabilityChecks = [];
+      for (const director of shortlistedDirectors) {
+        const availabilityCheck = await storage.createAvailabilityCheck({
+          projectId,
+          directorId: director.directorId,
+          status: "pending",
+          sentAt: new Date()
+        });
+        availabilityChecks.push(availabilityCheck);
+      }
+
+      // Update project status to availability_check
+      await storage.updateProject(projectId, { status: "availability_check" });
+
+      res.json({ 
+        success: true, 
+        message: `Availability checks sent to ${availabilityChecks.length} directors`,
+        availabilityChecks 
+      });
+    } catch (error) {
+      console.error("Error sending availability checks:", error);
+      res.status(500).json({ message: "Failed to send availability checks" });
+    }
+  });
   
   // Director availability routes
   app.get("/api/directors/:directorId/unavailable-dates", authController.requireAuth, directorAvailabilityController.getUnavailableDates);
