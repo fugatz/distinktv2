@@ -142,6 +142,8 @@ export async function updateClientProfile(req: Request, res: Response) {
       industry: z.string().optional().nullable(),
       website: z.string().url().optional().nullable().or(z.literal('')),
       companySize: z.string().optional().nullable(),
+      cellPhone: z.string().optional().nullable(),
+      businessPhone: z.string().optional().nullable(),
     });
     
     const validatedData = updateSchema.parse(req.body);

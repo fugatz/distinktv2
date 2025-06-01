@@ -78,3 +78,37 @@ body {
   }
 }
 
+
+/* Phone input styling to match shadcn/ui components */
+.PhoneInputInput {
+  border: none !important;
+  outline: none !important;
+  background: transparent !important;
+  font-size: 0.875rem !important;
+  flex: 1 !important;
+}
+
+.PhoneInputCountrySelect {
+  border: none !important;
+  outline: none !important;
+  background: transparent !important;
+  margin-right: 0.5rem !important;
+  font-size: 0.875rem !important;
+}
+
+.PhoneInputCountrySelectArrow {
+  border-color: hsl(var(--muted-foreground)) transparent transparent transparent !important;
+  opacity: 0.6 !important;
+}
+
+.PhoneInput {
+  display: flex !important;
+  align-items: center !important;
+}
+
+.PhoneInput--focus {
+  outline: 2px solid hsl(var(--ring)) !important;
+  outline-offset: 2px !important;
+}
+
+

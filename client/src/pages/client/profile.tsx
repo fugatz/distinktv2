@@ -14,7 +14,9 @@ import { useAuth } from "@/lib/auth";
 import { User } from "@shared/schema";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { getInitials } from "@/lib/utils";
-import { Loader2, Save } from "lucide-react";
+import { Loader2, Save, Phone } from "lucide-react";
+import PhoneInput from "react-phone-number-input";
+import "react-phone-number-input/style.css";
 
 export default function ClientProfile() {
   const { user } = useAuth();
@@ -24,6 +26,8 @@ export default function ClientProfile() {
   const [companyName, setCompanyName] = useState("");
   const [companyWebsite, setCompanyWebsite] = useState("");
   const [bio, setBio] = useState("");
+  const [cellPhone, setCellPhone] = useState("");
+  const [businessPhone, setBusinessPhone] = useState("");
   const [isEditing, setIsEditing] = useState(false);
 
   // Fetch client profile data (in a real implementation, this would be a separate endpoint)
@@ -40,6 +44,8 @@ export default function ClientProfile() {
       setCompanyName(profileData.companyName || "");
       setCompanyWebsite(profileData.companyWebsite || "");
       setBio(profileData.bio || "");
+      setCellPhone(profileData.cellPhone || "");
+      setBusinessPhone(profileData.businessPhone || "");
     }
   }, [profileData]);
 
@@ -81,6 +87,8 @@ export default function ClientProfile() {
       companyName,
       companyWebsite,
       bio,
+      cellPhone,
+      businessPhone,
     });
   };
 
@@ -154,13 +162,30 @@ export default function ClientProfile() {
                       </div>
 
                       <div>
-                        <h3 className="text-lg font-medium mb-2">About</h3>
-                        {profileData?.bio ? (
-                          <p className="whitespace-pre-line">{profileData.bio}</p>
-                        ) : (
-                          <p className="text-muted-foreground">No bio provided</p>
+                        <h3 className="text-lg font-medium mb-2">Contact Information</h3>
+                        {profileData?.cellPhone && (
+                          <p className="mt-1">
+                            <span className="font-medium">Cell Phone:</span> {profileData.cellPhone}
+                          </p>
+                        )}
+                        {profileData?.businessPhone && (
+                          <p className="mt-1">
+                            <span className="font-medium">Business Phone:</span> {profileData.businessPhone}
+                          </p>
+                        )}
+                        {!profileData?.cellPhone && !profileData?.businessPhone && (
+                          <p className="text-muted-foreground">No phone numbers provided</p>
                         )}
                       </div>
+                    </div>
+
+                    <div className="mt-6">
+                      <h3 className="text-lg font-medium mb-2">About</h3>
+                      {profileData?.bio ? (
+                        <p className="whitespace-pre-line">{profileData.bio}</p>
+                      ) : (
+                        <p className="text-muted-foreground">No bio provided</p>
+                      )}
                     </div>
                   </>
                 ) : (
@@ -212,6 +237,38 @@ export default function ClientProfile() {
                             value={companyWebsite}
                             onChange={(e) => setCompanyWebsite(e.target.value)}
                             placeholder="https://example.com"
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <div>
+                        <Label htmlFor="cellPhone">Cell Phone</Label>
+                        <div className="mt-1">
+                          <PhoneInput
+                            international
+                            countryCallingCodeEditable={false}
+                            defaultCountry="US"
+                            value={cellPhone}
+                            onChange={(value) => setCellPhone(value || "")}
+                            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                            placeholder="Enter cell phone number"
+                          />
+                        </div>
+                      </div>
+
+                      <div>
+                        <Label htmlFor="businessPhone">Business Phone</Label>
+                        <div className="mt-1">
+                          <PhoneInput
+                            international
+                            countryCallingCodeEditable={false}
+                            defaultCountry="US"
+                            value={businessPhone}
+                            onChange={(value) => setBusinessPhone(value || "")}
+                            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                            placeholder="Enter business phone number"
                           />
                         </div>
                       </div>

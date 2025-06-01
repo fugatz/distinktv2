@@ -395,6 +395,9 @@ export const clientProfiles = pgTable("client_profiles", {
   website: text("website"),
   companySize: text("company_size"),
   useCompanyResources: boolean("use_company_resources").default(false),
+  // Contact fields
+  cellPhone: text("cell_phone"),
+  businessPhone: text("business_phone"),
   // Agreement fields
   agreementAccepted: boolean("agreement_accepted").default(false),
   agreementAcceptedDate: timestamp("agreement_accepted_date"),
@@ -414,6 +417,9 @@ export const insertClientProfileSchema = createInsertSchema(clientProfiles)
     website: true,
     companySize: true,
     useCompanyResources: true,
+    // Contact fields
+    cellPhone: true,
+    businessPhone: true,
     // Agreement fields
     agreementAccepted: true,
     agreementAcceptedDate: true,
