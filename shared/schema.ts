@@ -340,6 +340,47 @@ export const insertPerformanceCacheSchema = createInsertSchema(performanceCache)
 export type InsertPerformanceCache = z.infer<typeof insertPerformanceCacheSchema>;
 export type PerformanceCache = typeof performanceCache.$inferSelect;
 
+// Availability Check table - implements DirectorAvailabilityFlow.md
+export const availabilityChecks = pgTable("availability_checks", {
+  id: serial("id").primaryKey(),
+  projectId: integer("project_id").references(() => projects.id).notNull(),
+  directorId: integer("director_id").references(() => directorProfiles.id).notNull(),
+  role: text("role").notNull().default("director"), // director, editor, photographer
+  status: text("status").notNull().default("pending"), // pending, available, unavailable, no_response
+  requestSentAt: timestamp("request_sent_at"),
+  responseReceivedAt: timestamp("response_received_at"),
+  message: text("message"), // Custom message sent to director
+  directorResponse: text("director_response"), // Director's response message
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  // Calendar conflict tracking
+  hasCalendarConflict: boolean("has_calendar_conflict").default(false),
+  conflictDates: jsonb("conflict_dates").$type<string[]>(), // ISO date strings
+  // Response deadline
+  responseDeadline: timestamp("response_deadline"),
+  remindersSent: integer("reminders_sent").default(0),
+  lastReminderSent: timestamp("last_reminder_sent"),
+});
+
+export const insertAvailabilityCheckSchema = createInsertSchema(availabilityChecks).pick({
+  projectId: true,
+  directorId: true,
+  role: true,
+  status: true,
+  requestSentAt: true,
+  responseReceivedAt: true,
+  message: true,
+  directorResponse: true,
+  hasCalendarConflict: true,
+  conflictDates: true,
+  responseDeadline: true,
+  remindersSent: true,
+  lastReminderSent: true,
+});
+
+export type InsertAvailabilityCheck = z.infer<typeof insertAvailabilityCheckSchema>;
+export type AvailabilityCheck = typeof availabilityChecks.$inferSelect;
+
 // Advanced Matching Analytics for director-project compatibility
 export const matchingAnalytics = pgTable("matching_analytics", {
   id: serial("id").primaryKey(),

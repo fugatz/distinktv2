@@ -837,12 +837,12 @@ export default function ProjectCurationPage() {
               </CardContent>
             </Card>
 
-            {/* Current Shortlist Card */}
+            {/* Availability Check Card */}
             <Card>
               <CardHeader>
-                <CardTitle>Current Shortlist</CardTitle>
+                <CardTitle>Availability Check</CardTitle>
                 <CardDescription>
-                  Directors currently shortlisted for this project
+                  Directors pending availability confirmation for this project
                 </CardDescription>
               </CardHeader>
               <CardContent>
