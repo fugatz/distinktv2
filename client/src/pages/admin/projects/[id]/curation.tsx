@@ -873,22 +873,22 @@ export default function ProjectCurationPage() {
                               <TableCell>
                                 <div className="flex items-center gap-3">
                                   <div className="h-10 w-10 rounded-full bg-gray-200 flex items-center justify-center overflow-hidden">
-                                    {director && director.profileImageUrl ? (
+                                    {director && director.director && director.director.profileImageUrl ? (
                                       <img
-                                        src={director.profileImageUrl}
-                                        alt={director.name}
+                                        src={director.director.profileImageUrl}
+                                        alt={director.director.name}
                                         className="h-full w-full object-cover"
                                       />
-                                    ) : director && director.name ? (
+                                    ) : director && director.director && director.director.name ? (
                                       <span className="text-sm font-medium">
-                                        {director.name.charAt(0)}
+                                        {director.director.name.charAt(0)}
                                       </span>
                                     ) : (
                                       <span className="text-sm font-medium">?</span>
                                     )}
                                   </div>
                                   <div>
-                                    <p className="font-medium">{director && director.name ? director.name : 'Unknown'}</p>
+                                    <p className="font-medium">{director && director.director && director.director.name ? director.director.name : 'Unknown'}</p>
                                   </div>
                                 </div>
                               </TableCell>
@@ -897,17 +897,17 @@ export default function ProjectCurationPage() {
                                   <div className="w-[60px] h-2 bg-gray-200 rounded-full overflow-hidden">
                                     <div 
                                       className={`h-full rounded-full ${
-                                        director && director.score > 80 
+                                        director && director.matchScore > 80 
                                           ? "bg-green-500" 
-                                          : director && director.score > 60 
+                                          : director && director.matchScore > 60 
                                           ? "bg-amber-500" 
                                           : "bg-gray-400"
                                       }`}
-                                      style={{ width: `${director && director.score ? director.score : 0}%` }}
+                                      style={{ width: `${director && director.matchScore ? director.matchScore : 0}%` }}
                                     />
                                   </div>
                                   <span className="text-sm font-medium">
-                                    {director && director.score ? director.score : 0}%
+                                    {director && director.matchScore ? Math.round(director.matchScore) : 0}%
                                   </span>
                                 </div>
                               </TableCell>
