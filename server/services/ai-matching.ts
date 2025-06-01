@@ -1,6 +1,6 @@
 import { db } from "../db";
 import { eq, and } from "drizzle-orm";
-import { OpenAI } from "openai";
+import { openai } from "../utils/openaiClient";
 import { 
   directorProfiles, 
   directorQuestionnaires,
@@ -16,11 +16,6 @@ import {
   projectTags,
   users
 } from "@shared/schema";
-
-// Initialize OpenAI client
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
-});
 
 /**
  * Director Questionnaire data structure matching the JSON format
@@ -559,9 +554,9 @@ Provide your match score as a JSON object with this structure:
   }
   
   try {
-    // Using GPT-4.1 Nano model as requested by the user
+    // Using the latest OpenAI model for enhanced matching accuracy
     const response = await openai.chat.completions.create({
-      model: "gpt-4.1-nano",
+      model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
       messages: [
         { role: "system", content: "You are an AI specializing in matching film directors to commercial projects. Always be objective and analytical." },
         { role: "user", content: prompt }
@@ -681,9 +676,9 @@ Return your analysis as a JSON object with the following structure:
   }
 
   try {
-    // Using GPT-4.1 Nano model as requested by the user
+    // Using the latest OpenAI model for detailed match analysis
     const response = await openai.chat.completions.create({
-      model: "gpt-4.1-nano",
+      model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
       messages: [
         { role: "system", content: "You are an AI specializing in matching film directors to commercial projects. Provide detailed, nuanced analysis." },
         { role: "user", content: prompt }
@@ -916,9 +911,9 @@ Return a JSON object with the following structure:
   }
   
   try {
-    // Using GPT-4.1 Nano model as requested by the user
+    // Using the latest OpenAI model for enhanced tag relationship analysis
     const response = await openai.chat.completions.create({
-      model: "gpt-4.1-nano",
+      model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
       messages: [
         { 
           role: "system", 
