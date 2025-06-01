@@ -446,12 +446,24 @@ export async function updateDirectorCurationStatus(req: Request, res: Response) 
         .returning();
         
       // Update project shortlist if needed
-      // This would usually use a service call, but directly integrating here for simplicity
       if (status === "added") {
-        // Add to shortlist via appropriate endpoint or function
-        // This will depend on how your shortlist is implemented
+        // Check if director is already in shortlist
+        const existingShortlist = await storage.getShortlistItem(projectId, directorId);
+        if (!existingShortlist) {
+          // Add to shortlist with default match score
+          await storage.addToShortlist({
+            projectId,
+            directorId,
+            matchScore: 0.75, // Default score for manually curated directors
+            selected: false,
+          });
+        }
       } else if (status === "removed") {
-        // Remove from shortlist via appropriate endpoint or function
+        // Remove from shortlist if exists
+        const existingShortlist = await storage.getShortlistItem(projectId, directorId);
+        if (existingShortlist) {
+          await storage.removeFromShortlist(projectId, directorId);
+        }
       }
         
       return res.status(201).json(newStatus);
