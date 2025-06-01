@@ -72,7 +72,7 @@ export function setupAuth(app: Express) {
   const MemStore = MemoryStore(session);
   
   const sessionSettings: session.SessionOptions = {
-    secret: process.env.SESSION_SECRET || "distinkt-secret-key",
+    secret: process.env.SESSION_SECRET || randomBytes(32).toString('hex'),
     resave: false,
     saveUninitialized: false,
     store: new MemStore({
@@ -80,9 +80,9 @@ export function setupAuth(app: Express) {
     }),
     cookie: {
       maxAge: 1000 * 60 * 60 * 24, // 24 hours
-      secure: process.env.NODE_ENV === 'production', // Use secure cookies in production
+      secure: process.env.NODE_ENV === 'production',
       httpOnly: true,
-      sameSite: 'lax' // Allow cross-site requests for OAuth callbacks
+      sameSite: 'lax'
     }
   };
 
@@ -103,18 +103,7 @@ export function setupAuth(app: Express) {
           return done(null, false);
         }
         
-        // For testing - allow direct password comparison for specific test accounts
-        // This helps verify login is working without requiring password rehashing
-        if (email === "admin@distinkt.co" && password === "Cappikiwi69") {
-          console.log("Login successful with admin test account");
-          // Get the correct admin user by id 1 instead of using the user from email lookup
-          const adminUser = await storage.getUser(1);
-          if (adminUser) {
-            return done(null, adminUser);
-          }
-          // If we couldn't get the admin user by ID, continue with the user we got from email
-          return done(null, user);
-        }
+        // Use secure password comparison for all accounts
         
         // Try the secure comparison if salt is present
         if (user.password && user.password.includes(".")) {
@@ -189,27 +178,29 @@ export function setupAuth(app: Express) {
     }
   });
 
-  // Add a mock admin user for development
+  // Ensure admin user exists for development
   app.use(async (req, res, next) => {
     try {
       // Check if admin user exists
       const admin = await storage.getUserByEmail("admin@distinkt.co");
       
-      // If admin doesn't exist, create one
+      // If admin doesn't exist, create one with secure password
       if (!admin) {
+        const securePassword = randomBytes(16).toString('hex');
         await storage.createUser({
           email: "admin@distinkt.co",
-          password: await hashPassword("admin123"),
+          password: await hashPassword(securePassword),
           name: "Admin User",
           role: "admin", 
           profileImageUrl: null,
           verified: true
         });
-        console.log("Created mock admin user for development");
+        console.log("Created admin user - Password:", securePassword);
+        console.log("Please save this password securely for admin access");
       }
       next();
     } catch (error) {
-      console.error("Error setting up mock admin:", error);
+      console.error("Error setting up admin user:", error);
       next();
     }
   });

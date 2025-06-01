@@ -19,15 +19,32 @@ app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 // Setup authentication - enabled for login functionality
 setupAuth(app);
 
-// Add security headers for enhanced protection
+// Add comprehensive security headers for enhanced protection
 app.use((req, res, next) => {
-  // Set security headers
-  res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  // Comprehensive Content Security Policy
+  const cspDirectives = [
+    "default-src 'self'",
+    "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://replit.com https://api.replit.com",
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    "img-src 'self' data: https: blob:",
+    "font-src 'self' https://fonts.gstatic.com",
+    "connect-src 'self' https: wss: ws:",
+    "media-src 'self' https:",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'none'",
+    "upgrade-insecure-requests"
+  ].join('; ');
+
+  // Set comprehensive security headers
+  res.setHeader('Content-Security-Policy', cspDirectives);
+  res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'DENY');
   res.setHeader('X-XSS-Protection', '1; mode=block');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
-  res.setHeader('Content-Security-Policy', "upgrade-insecure-requests");
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
   
   next();
 });

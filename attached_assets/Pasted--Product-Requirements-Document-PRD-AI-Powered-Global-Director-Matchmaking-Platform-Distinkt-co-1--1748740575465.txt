@@ -1,0 +1,459 @@
+
+Product Requirements Document (PRD)
+AI-Powered Global Director Matchmaking Platform
+Distinkt.co
+
+1. Executive Summary
+The AI-Powered Global Director Matchmaking Platform is a specialized online service designed to connect commercial directors with clients (agencies, brands, and production companies) through intelligent matching based on project requirements and director capabilities. The platform functions similarly to Uber, but for creative talent in the commercial production industry, enabling efficient discovery, vetting, and collaboration between parties. The system leverages AI to evaluate project briefs against director profiles, streamlining the traditionally time-consuming and relationship-dependent process of finding the right director for a specific project.
+
+2. Product Overview
+2.1 Product Vision
+To revolutionize how creative professionals in the commercial directing space are discovered and hired globally, democratizing access to opportunities while maintaining quality through curation.
+
+2.2 Target Users
+• Directors: Freelance commercial directors seeking projects and broader exposure
+• Clients: Agencies, brands, and production companies seeking directors for commercial projects
+• Administrators: Platform staff who manage user verification, content moderation, and system oversight
+
+2.3 Business Objectives
+• Create a scalable, global marketplace for commercial directing talent
+• Reduce time spent on director discovery and selection processes
+• Improve match quality between project requirements and director capabilities
+• Generate revenue through commission on successful project placements
+• Build a comprehensive database of director talent for efficient discovery
+
+3. User Personas
+3.1 Director Persona
+Commercial directors with varying levels of experience, from emerging talent to established professionals, who want to expand their client base and efficiently find relevant projects.
+
+3.2 Client Persona
+Creative decision-makers at agencies, brands, and production companies who need to find qualified directors for specific commercial projects with particular style, technical requirements, and budget constraints.
+
+3.3 Administrator Persona
+Platform staff responsible for verifying users, moderating content, providing support, and ensuring the quality of the ecosystem.
+
+4. User Journeys
+4.1 Core Platform Flow
+1. Client creates a project brief with detailed requirements
+2. AI analyzes the brief and matches with appropriate directors
+3. Administrators review and refine the AI-generated shortlist
+4. Client approves the shortlist of recommended directors
+5. Selected directors receive invitations to pitch for the project
+6. Directors submit treatments and supporting materials
+7. Client reviews submissions and selects a director
+8. Platform facilitates contracting, billing, and project tracking
+
+4.2 Director Onboarding Journey
+1. Director receives invitation or signs up via website
+2. Director completes verification and profile information
+3. Director uploads portfolio and categorizes their work
+4. Director previews their public profile
+5. Director applies self-tags to their work and specialties
+6. Director accepts terms of service
+7. Director receives dashboard access and profile sharing links
+
+4.3 Client Onboarding Journey
+1. Client creates account with company information
+2. Client completes verification process
+3. Client sets up profile with brand assets and parameters
+4. Client creates first project brief
+5. Client explores director recommendations
+6. Client manages shortlist and review process
+7. Client selects winning director
+
+5. Functional Requirements
+5.1 User Management System
+5.1.1 Director Management
+• Registration and onboarding workflow
+• Identity and credential verification
+• Portfolio and reel management
+• Profile customization tools
+• Availability calendar
+• Project invitation and response mechanism
+• Treatment submission tools
+• Account status controls (active, suspended, closed)
+
+5.1.2 Client Management
+• Company registration and verification
+• Team member access controls
+• Project brief creation tools
+• Director discovery interface
+• Shortlist management
+• Submission review tools
+• Contracting and payment workflow
+• Project tracking dashboard
+
+5.1.3 Admin Controls
+• User verification and approval workflows
+• Content moderation tools
+• AI matching oversight and manual adjustments
+• System configuration controls
+• Tag management interface
+• Analytics and reporting dashboard
+• Audit logging and compliance tools
+
+5.2 AI Matching System
+• Natural language processing for project briefs
+• Multi-dimensional matching algorithm using standardized tags
+• Director recommendation engine with confidence scoring
+• Manual override capabilities for administrators
+• Machine learning improvement based on selection outcomes
+• Automated tagging suggestions for content and profiles
+
+5.3 Project Management System
+• Project brief template with comprehensive fields
+• Shortlist creation and management
+• Treatment submission portal
+• Review and feedback mechanism
+• Selection and award process
+• Project actuals tracking
+• Post-project evaluation
+
+5.4 Communication System
+• In-platform messaging between parties
+• Notification system for key events
+• Automated reminders for deadlines
+• Email integration for external notifications
+• Document sharing capabilities
+• Feedback collection tools
+
+5.5 Financial System
+• Invoice generation
+• Payment processing
+• Commission calculation
+• Director payment disbursement
+• Financial reporting
+• Tax documentation
+
+5.6 Tagging System
+5.6.1 Dual Tagging Structure
+• Implementation of a two-tier tagging system:
+  - Self-identified tags (visible to directors and clients)
+  - Distinkt.co curation tags (visible only to clients and administrators)
+
+5.6.2 Self-Identified Tags
+• Directors can select from standardized category tags for their work
+• Directors can add custom descriptive tags for their style and specialties
+• Self-tagged attributes for technical capabilities and experience
+• Self-assessment for project preferences and strengths
+• UI controls for directors to manage their tag selections
+• Tag validation system to prevent misuse
+
+5.6.3 Distinkt.co Curation Tags
+• Administrator interface for adding expert assessment tags
+• Structured evaluation framework for consistent curation
+• Quality and style markers not visible to directors
+• Performance history indicators based on past project outcomes
+• Distinctive strength identifiers from industry perspective
+• Comparative positioning tags relative to other directors
+• Confidence scoring for each assigned tag
+
+5.6.4 Tag Management
+• Centralized tag library with standardized taxonomy
+• Tag approval workflow for new tag creation
+• Regular tag audit and cleanup process
+• Tag usage analytics for system improvement
+• Tag relevance scoring based on selection outcomes
+• Localization of tags for international markets
+
+6. Technical Requirements
+6.1 Database Architecture
+Supabase PostgreSQL database with the following core tables:
+• Directors Table
+• Director Profile Table
+• Clients Table
+• Project Brief Table
+• Shortlist Table
+• Submissions Table
+• Project Actuals Table
+• Billing Table
+• Self Tags Table
+• Curation Tags Table
+• Tag Relationships Table
+• Tag Categories Table
+• Admin Controls Table
+• Messaging Table
+• Audit Logs Table
+• Support Table
+
+6.2 AI Components
+• Natural Language Processing (NLP) engine for brief interpretation
+• Recommendation engine based on multi-factor analysis
+• Automated tagging system with human verification
+• Machine learning model for improved matching over time
+• Integration with Supabase's database for storing and retrieving AI model results
+
+6.3 Security Requirements
+• SOC 2 compliance
+• GDPR and CCPA compliance
+• Encrypted data storage utilizing Supabase's security features
+• Secure file transfer for media assets through Supabase Storage
+• Role-based access control implemented through Supabase's Row Level Security (RLS)
+• Two-factor authentication through Supabase Auth
+• Comprehensive audit logging
+
+6.4 API Requirements
+• Node.js backend server
+• Supabase API architecture with PostgreSQL functions
+• Authentication and authorization through Supabase Auth
+• Rate limiting and usage monitoring
+• External service integrations (payment, communication, etc.)
+• Webhook support for notifications through Supabase's Realtime features
+
+6.5 Scalability Requirements
+• Node.js server deployment with containerization
+• Supabase cloud infrastructure
+• Horizontal scaling capabilities
+• Media asset storage through Supabase Storage
+• Database optimization strategy
+• Edge caching implementation
+
+6.6 Frontend Technology Stack
+• Node.js development environment
+• React.js frontend framework
+• Tailwind CSS for styling and responsive design
+• Component-based architecture
+• Server-side rendering capabilities
+• Progressive Web App (PWA) implementation
+
+7. User Interface Requirements
+7.1 Director Interface
+• Responsive dashboard design using Tailwind CSS
+• Portfolio management tools
+• Profile editor with preview capability
+• Self-tagging interface with tag suggestions
+• Project invitation review interface
+• Treatment submission portal
+• Communication center
+• Account and billing management
+
+7.2 Client Interface
+• Project brief creation wizard with Tailwind CSS styling
+• Director discovery and filtering tools with dual-tag filtering system
+• Tag-based search with weighted relevance
+• Shortlist management dashboard
+• Submission review interface
+• Project tracking visualization
+• Team collaboration features
+• Billing and payment portal
+
+7.3 Admin Interface
+• User management dashboard with Tailwind CSS components
+• Content moderation queue
+• System configuration controls
+• Director curation tagging interface
+• Tag management and analytics dashboard
+• Analytics and reporting tools
+• Support ticket system
+• Audit log viewer
+
+8. Non-Functional Requirements
+8.1 Performance
+• Page load time under 2 seconds
+• Search response time under 500ms
+• Video playback start under 1 second
+• File upload handling for large media assets
+• System availability of 99.9%
+
+8.2 Scalability
+• Support for 10,000+ director profiles
+• Handling of 1,000+ concurrent users
+• Storage for terabytes of portfolio media
+• Processing of 500+ project briefs per day
+
+8.3 Localization
+• Multi-language support for interface
+• Regional compliance adaptations
+• Internationalized payment processing
+• Time zone awareness for scheduling
+
+8.4 Accessibility
+• WCAG 2.1 AA compliance
+• Screen reader compatibility
+• Keyboard navigation support
+• Color contrast requirements
+
+9. Data Requirements
+9.1 Director Data
+• Comprehensive personal and professional information
+• Portfolio assets and categorization
+• Technical capabilities and experience
+• Self-identified tags and descriptors
+• Financial and legal information
+• Availability and preferences
+
+9.2 Client Data
+• Company information and verification
+• Team structure and permissions
+• Project history and preferences
+• Tag preference weighting profiles
+• Financial and legal information
+• Communication preferences
+
+9.3 Project Data
+• Creative brief specifications
+• Budget and timeline parameters
+• Rights and usage requirements
+• Special production elements
+• Review and selection criteria
+
+9.4 Analytics Data
+• User engagement metrics
+• Conversion rates for projects
+• Director performance statistics
+• Search and filter usage patterns
+• Platform growth indicators
+
+9.5 Tag Data
+• Self-Tag Catalog: Complete list of available self-tags with descriptions
+• Curation Tag Catalog: Comprehensive distinkt.co evaluation criteria
+• Tag Relationships: Mapping of related and complementary tags
+• Tag Usage Metrics: Data on tag selection frequency and effectiveness
+• Tag Conversion Analytics: Correlation between tags and successful matches
+
+10. Integration Requirements
+10.1 External Systems
+• Payment processing integration
+• Email delivery system
+• SMS notification service
+• Supabase Storage for media files
+• Video hosting and transcoding services
+
+10.2 Authentication Systems
+• Supabase Auth for all authentication needs:
+  - Email/password authentication
+  - Social login providers (Google, Apple, etc.)
+  - Magic link authentication
+  - Phone authentication with SMS OTP
+  - Enterprise SSO through custom OAuth connection
+• Role-based authorization through Supabase's Row Level Security
+• User session management through Supabase Auth
+
+11. Implementation Phases
+11.1 Phase 1: MVP (3 months)
+• Core user registration and profiles with Supabase Auth
+• Basic project brief submission
+• Manual director matching
+• Simple self-tagging system
+• Simple treatment submission
+• Fundamental billing system
+• Tailwind CSS responsive interface implementation
+
+11.2 Phase 2: Enhanced Matching (3 months)
+• AI matching algorithm implementation
+• Expanded profile capabilities
+• Advanced search and filtering
+• Curator tagging system implementation
+• Tag relationship mapping
+• Improved submission tools
+• Reporting and analytics
+
+11.3 Phase 3: Full Feature Set (6 months)
+• Complete project management workflow
+• Advanced AI recommendation engine with dual-tag intelligence
+• Tag-based director clustering and discovery tools
+• Mobile application development with Tailwind CSS
+• Comprehensive financial system
+• Global localization support
+
+12. Success Metrics
+12.1 User Adoption
+• Number of verified directors
+• Number of active clients
+• Geographic coverage
+• Portfolio diversity
+
+12.2 Platform Activity
+• Projects submitted per month
+• Director to client ratio
+• Average shortlist size
+• Submission conversion rate
+
+12.3 Business Performance
+• Total project value facilitated
+• Commission revenue
+• Customer acquisition cost
+• Lifetime value of clients and directors
+
+13. Risks and Mitigations
+13.1 Identified Risks
+• Insufficient director diversity
+• Low quality submissions
+• Payment disputes
+• Content rights violations
+• AI bias in matching
+
+13.2 Mitigation Strategies
+• Proactive recruiting of diverse directors
+• Clear submission guidelines and templates
+• Escrow payment system
+• Rights management education and tools
+• Regular AI bias auditing and correction
+
+14. Future Considerations
+14.1 Expansion Opportunities
+• Additional creative roles (DPs, editors, etc.)
+• Production resource marketplace
+• Talent development programs
+• Industry analytics and reports
+• Educational content and workshops
+
+14.2 Technology Roadmap
+• Advanced AI integration with Supabase Vector for creative evaluation
+• Virtual production integration
+• Real-time collaboration features using Supabase Realtime
+• Node.js microservices architecture for enhanced scalability
+• Immersive portfolio experiences
+• Predictive project matching
+• Edge Functions for optimized global performance
+• Progressive Web App implementation with Tailwind CSS
+
+15. Appendices
+15.1 Technical Architecture Diagram
+[Architecture diagram placeholder showing Node.js backend, Supabase components, and frontend with Tailwind CSS]
+
+15.2 Database Schema
+[Database schema placeholder for Supabase PostgreSQL]
+
+15.3 User Interface Mockups
+[UI mockups placeholder with Tailwind CSS styling]
+
+15.4 API Documentation
+[API documentation placeholder for Supabase functions]
+
+Product Requirements Document (PRD) CHART with ID numbers
+Functional Requirements
+Requirement ID | Description | User Story | Expected Behavior/Outcome
+FR001 | Director Registration | As a director, I want to create an account on the platform so I can be discovered for commercial projects. | The system should provide a comprehensive registration and onboarding workflow for directors that includes identity verification and profile creation using Supabase Auth.
+FR002 | Director Profile Management | As a director, I want to manage my portfolio and credentials so clients can see my capabilities. | The system should allow directors to upload, organize, and categorize their portfolio, reels, and professional information.
+FR003 | Director Availability | As a director, I want to indicate my availability for projects so I'm only considered for projects I can take on. | The system should provide an availability calendar for directors to mark their schedule and preferences. And sent weekly reminder to Directors to update their avails.
+FR004 | Client Registration | As a client, I want to register my company so I can find directors for my projects. | The system should provide a company registration and verification process for agencies, brands, and production companies using Supabase Auth.
+FR005 | Team Management | As a client, I want to add team members with different permissions so we can collaborate on finding directors. | The system should support team member access controls with role-based permissions through Supabase RLS.
+FR006 | Project Brief Creation | As a client, I want to create detailed project briefs so I can communicate my requirements clearly. | The system should provide comprehensive project brief templates with all necessary fields for creative, budget, and timeline specifications.
+FR007 | AI Matching | As a client, I want the system to automatically match my project with suitable directors so I don't have to manually search. | The system should analyze project briefs using NLP and match them with appropriate directors based on multiple factors including both self-tags and curation tags.
+FR008 | Director Discovery | As a client, I want to search and filter directors based on specific criteria so I can find exactly what I need. | The system should provide a robust search and filtering interface with multiple parameters including the dual-tag system.
+FR009 | Shortlist Management | As a client, I want to create and manage shortlists of potential directors so I can organize my selection process. | The system should allow clients to create, edit, and share shortlists of directors for specific projects.
+FR010 | Director Invitation | As a client, I want to invite selected directors to pitch for my project so I can evaluate their approach. | The system should send project invitations to shortlisted directors with all relevant brief information.
+FR011 | Treatment Submission | As a director, I want to submit my treatment and supporting materials for a project so clients can evaluate my vision. | The system should provide tools for directors to upload, format, and submit treatments and supporting materials.
+FR012 | Submission Review | As a client, I want to review all director submissions in a structured format so I can compare them effectively. | The system should present all director submissions in a consistent, comparable format with tools for feedback and collaboration.
+FR013 | Director Selection | As a client, I want to select a winning director and notify all participants so we can move forward with the project. | The system should facilitate the selection process with notification to all parties and next steps guidance.
+FR014 | Project Tracking | As both a client and director, I want to track project progress so I can stay informed of status and milestones. | The system should provide a project tracking dashboard with status updates, milestones, and communication tools.
+FR015 | In-Platform Communication | As both a client and director, I want to communicate within the platform so all project conversations are centralized. | The system should provide messaging capabilities between parties with notification systems and document sharing using Supabase Realtime.
+FR016 | Financial Processing | As both a client and director, I want secure payment processing so financial transactions are handled properly. | The system should facilitate invoicing, payment processing, commission calculation, and payment disbursement.
+FR017 | User Verification | As an administrator, I want to verify the identity and credentials of users so we maintain a trusted ecosystem. | The system should provide tools for administrators to review and verify user information and documentation.
+FR018 | Content Moderation | As an administrator, I want to moderate user content so we maintain quality and appropriate standards. | The system should provide tools for administrators to review, approve, or reject user-submitted content.
+FR019 | AI Matching Oversight | As an administrator, I want to review and adjust AI matching results so we ensure quality recommendations. | The system should allow administrators to review AI-generated matches and make manual adjustments when necessary.
+FR020 | Analytics Dashboard | As an administrator, I want access to platform analytics so I can monitor system performance and user engagement. | The system should provide comprehensive analytics and reporting tools for user activity, projects, and business metrics.
+FR021 | Self-Tagging System | As a director, I want to tag my work and skills so clients can better understand my capabilities and style. | The system should provide an intuitive tagging interface with standardized options and custom tag capabilities.
+FR022 | Curation Tagging | As an administrator, I want to add expert assessment tags to directors so clients can benefit from our professional evaluation. | The system should provide a curation interface for administrators to add and manage tags that are only visible to clients.
+
+Non-Functional Requirements
+Requirement ID | Description | User Story | Expected Behavior/Outcome
+NFR001 | Performance | As a user, I want the platform to load and respond quickly so I can work efficiently. | Page load time should be under 2 seconds, search response time under 500ms, and video playback start under 1 second.
+NFR002 | Scalability | As a stakeholder, I want the platform to handle growing user numbers and content without performance degradation. | The system should support 10,000+ director profiles, 1,000+ concurrent users, storage for terabytes of media, and 500+ project briefs per day.
+NFR003 | Availability | As a user, I want the platform to be consistently available when I need it. | The system should maintain 99.9% uptime with appropriate redundancy and failover mechanisms.
+NFR004 | Security | As a user, I want my data and content to be secure and protected. | The system should implement SOC 2 compliance, encrypted data storage, secure file transfer, role-based access control through Supabase RLS, and two-factor authentication through Supabase Auth.
+NFR005 | Compliance | As a stakeholder, I want the platform to comply with relevant regulations. | The system should be GDPR and CCPA compliant with comprehensive audit logging.
+NFR006 | Localization | As an international user, I want the platform to support multiple languages and regional differences. | The system should support multi-language interfaces, regional compliance adaptations, internationalized payment processing, and time zone awareness.
+NFR007 | Accessibility | As a user with disabilities, I want to fully access all platform features. | The system should comply with WCAG 2.1 AA standards with screen reader compatibility, keyboard navigation support, and appropriate color contrast through Tailwind CSS accessibility features.
+NFR008 | Media Handling | As a user, I want to upload and view high-quality media assets efficiently. | The system should handle large file uploads, implement efficient transcoding, and utilize Supabase Storage for fast global delivery.
