@@ -372,13 +372,6 @@ export async function getCurationStatus(req: Request, res: Response) {
 // Update a director's curation status (add/remove)
 export async function updateDirectorCurationStatus(req: Request, res: Response) {
   try {
-    console.log('🎯 Manual director curation request:', {
-      projectId: req.params.projectId,
-      directorId: req.params.directorId,
-      body: req.body,
-      user: req.user?.id
-    });
-    
     const projectId = parseInt(req.params.projectId);
     const directorId = parseInt(req.params.directorId);
     const { status, reason } = req.body;
