@@ -1,6 +1,6 @@
 import { promises as fs } from 'fs';
 import path from 'path';
-import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.js';
+import { PDFExtract } from 'pdf-extraction';
 import mammoth from 'mammoth';
 import OpenAI from 'openai';
 import type { ExtractedBrief, ProcessingStatus } from '@shared/schema';
@@ -74,30 +74,34 @@ export class DocumentProcessor {
 
   private static async extractFromPDF(filePath: string): Promise<{ text: string; images: string[] }> {
     try {
-      const dataBuffer = await fs.readFile(filePath);
-      const loadingTask = pdfjsLib.getDocument({ data: dataBuffer });
-      const pdfDocument = await loadingTask.promise;
+      const pdfExtract = new PDFExtract();
+      const data = await new Promise<any>((resolve, reject) => {
+        pdfExtract.extract(filePath, {}, (err: any, data: any) => {
+          if (err) reject(err);
+          else resolve(data);
+        });
+      });
       
+      // Extract text from all pages
       let fullText = '';
-      const images: string[] = [];
-      
-      // Extract text from each page
-      for (let pageNum = 1; pageNum <= pdfDocument.numPages; pageNum++) {
-        const page = await pdfDocument.getPage(pageNum);
-        const textContent = await page.getTextContent();
-        
-        // Combine text items from the page
-        const pageText = textContent.items
-          .map((item: any) => item.str)
-          .join(' ');
-        
-        fullText += pageText + '\n';
+      if (data && data.pages) {
+        for (const page of data.pages) {
+          if (page.content) {
+            for (const item of page.content) {
+              if (item.str) {
+                fullText += item.str + ' ';
+              }
+            }
+            fullText += '\n';
+          }
+        }
       }
       
-      return { text: fullText.trim(), images };
+      return { text: fullText.trim(), images: [] };
     } catch (error) {
       console.error('PDF extraction error:', error);
-      throw new Error(`Failed to extract text from PDF: ${error.message}`);
+      const errorMessage = error instanceof Error ? error.message : String(error);
+      throw new Error(`Failed to extract text from PDF: ${errorMessage}`);
     }
   }
 
