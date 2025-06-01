@@ -112,6 +112,7 @@ export async function getClientProfile(req: Request, res: Response) {
       return res.status(404).json({ message: "Client profile not found" });
     }
     
+    res.setHeader('Content-Type', 'application/json');
     return res.status(200).json(clientProfile);
   } catch (error) {
     console.error("Error getting client profile:", error);
@@ -162,6 +163,7 @@ export async function updateClientProfile(req: Request, res: Response) {
     // Update profile
     const updatedProfile = await storage.updateClientProfile(clientProfile.id, sanitizedData);
     
+    res.setHeader('Content-Type', 'application/json');
     return res.status(200).json(updatedProfile);
   } catch (error) {
     if (error instanceof ZodError) {
