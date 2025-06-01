@@ -1838,6 +1838,44 @@ export class DBStorage implements IStorage {
     return result[0];
   }
 
+  async deleteProject(id: number): Promise<void> {
+    await db.delete(projects).where(eq(projects.id, id));
+  }
+
+  // Project tag methods
+  async getProjectTags(projectId: number): Promise<Tag[]> {
+    const result = await db
+      .select({
+        id: tags.id,
+        name: tags.name,
+        category: tags.category,
+        type: tags.type,
+      })
+      .from(tags)
+      .innerJoin(projectTags, eq(tags.id, projectTags.tagId))
+      .where(eq(projectTags.projectId, projectId));
+
+    return result;
+  }
+
+  async addProjectTag(projectId: number, tagId: number): Promise<ProjectTag> {
+    const result = await db
+      .insert(projectTags)
+      .values({
+        projectId,
+        tagId,
+      })
+      .returning();
+
+    return result[0];
+  }
+
+  async removeProjectTags(projectId: number): Promise<void> {
+    await db
+      .delete(projectTags)
+      .where(eq(projectTags.projectId, projectId));
+  }
+
   async updateProjectMetrics(id: number, metrics: Partial<ProjectMetrics>): Promise<ProjectMetrics> {
     try {
       const result = await db.update(projectMetrics)
