@@ -2,8 +2,8 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import path from "path";
 import express from "express";
-import OpenAI from "openai";
 import { storage } from "./storage";
+import { openai } from "./utils/openaiClient";
 import * as authController from "./controllers/auth";
 import * as directorsController from "./controllers/directors";
 import * as projectsController from "./controllers/projects";
@@ -16,10 +16,6 @@ import * as messagingController from "./controllers/messaging";
 import * as directorDashboardController from "./controllers/director-dashboard";
 
 import * as questionnaireController from "./controllers/questionnaire";
-
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
-});
 import * as teamController from "./controllers/team";
 import * as clientProfilesController from "./controllers/client-profiles";
 import * as vimeoController from "./controllers/vimeo-controller";
