@@ -1188,10 +1188,7 @@ class MemStorage implements IStorage {
     return this.projectsList.filter(project => activeStatuses.includes(project.status)).length;
   }
   
-  // Treatment methods
-  async getTreatmentsByShortlistId(shortlistId: number): Promise<Treatment[]> {
-    return this.treatments.filter(treatment => treatment.shortlistId === shortlistId);
-  }
+  // Treatment methods (using database implementation)
   
   async createTreatment(treatmentData: InsertTreatment): Promise<Treatment> {
     const id = this.nextTreatmentId++;
@@ -1435,9 +1432,7 @@ export class DBStorage implements IStorage {
   }
   
   // Treatment methods
-  async getTreatmentsByShortlistId(shortlistId: number): Promise<Treatment[]> {
-    return db.select().from(treatments).where(eq(treatments.shortlistId, shortlistId));
-  }
+
   
   // Method to get all projects where a director is shortlisted
   async getDirectorShortlistProjects(directorProfileId: number): Promise<{
