@@ -130,16 +130,16 @@ Generate a polished, natural 2–3 sentence summary including:
 
 ### 💸 Budget Extraction - CRITICAL FORMAT
 NEVER use nested "value" structure. Use this EXACT flat structure:
-```json
-"budget": {
-  "min": 500000,
-  "max": 800000,
-  "confirmed": false,
-  "confidence": "high",
-  "confidenceScore": 0.9,
-  "notes": "Base budget of $500K confirmed, but team is pursuing additional $300K for premium talent and international locations. Final budget pending internal approval."
+{
+  "budget": {
+    "min": 500000,
+    "max": 800000,
+    "confirmed": false,
+    "confidence": "high",
+    "confidenceScore": 0.9,
+    "notes": "Base budget of $500K confirmed, but team is pursuing additional $300K for premium talent and international locations. Final budget pending internal approval."
+  }
 }
-```
 
 IMPORTANT: The budget object must contain these exact keys at the root level:
 - min (number)
@@ -172,7 +172,6 @@ Extract and populate:
 Each should be 1–3 sentences and include a confidence level.
 
 ## 📦 JSON Output Format (must be valid)
-```json
 {
   "documentMode": "text-heavy",
   "fields": {
@@ -219,7 +218,6 @@ Each should be 1–3 sentences and include a confidence level.
     "toneAndManner": { "value": "", "confidence": "" }
   }
 }
-```
 
 Your response must be valid JSON only. Do not include explanations, markdown, or chat messages. Respond only with the final structured object.`
           },
