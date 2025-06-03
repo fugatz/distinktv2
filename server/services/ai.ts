@@ -77,8 +77,9 @@ export class AIMatchingService {
 
     const directorMatches: DirectorMatch[] = [];
 
-    // Process only pre-filtered directors with AI
-    for (const director of eligibleDirectors.slice(0, 15)) { // Further limit to top 15 for speed
+    // Process only pre-filtered directors with AI (configurable limit)
+    const maxDirectorsToProcess = process.env.AI_MATCHING_LIMIT ? parseInt(process.env.AI_MATCHING_LIMIT) : 20;
+    for (const director of eligibleDirectors.slice(0, maxDirectorsToProcess)) {
       try {
         // Simplified matching without portfolio analysis for speed
         const matchResult = await this.calculateMatchScore(project, director, projectTags, director.tags, []);

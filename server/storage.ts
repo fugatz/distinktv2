@@ -249,6 +249,14 @@ export interface IStorage {
     treatments: Treatment[];
   }[]>;
 
+  // Tiered AI Matching methods
+  createAiMatchingConfiguration(config: InsertAiMatchingConfiguration): Promise<AiMatchingConfiguration>;
+  getAiMatchingConfiguration(id: number): Promise<AiMatchingConfiguration | undefined>;
+  updateAiMatchingConfiguration(id: number, updates: Partial<AiMatchingConfiguration>): Promise<AiMatchingConfiguration>;
+  getAiMatchingResults(configurationId: number): Promise<AiMatchingResult[]>;
+  saveAiMatchingResults(results: InsertAiMatchingResult[]): Promise<void>;
+  getEvaluatedDirectorIds(configurationId: number): Promise<number[]>;
+
   // Project Documents methods
   getProjectDocuments(projectId: number): Promise<ProjectDocument[]>;
   getProjectDocument(id: number): Promise<ProjectDocument | undefined>;
@@ -2857,6 +2865,56 @@ export class DBStorage implements IStorage {
       .returning();
 
     return result[0];
+  }
+
+  // Tiered AI Matching methods
+  async createAiMatchingConfiguration(config: InsertAiMatchingConfiguration): Promise<AiMatchingConfiguration> {
+    const result = await db
+      .insert(aiMatchingConfigurations)
+      .values(config)
+      .returning();
+    return result[0];
+  }
+
+  async getAiMatchingConfiguration(id: number): Promise<AiMatchingConfiguration | undefined> {
+    const result = await db
+      .select()
+      .from(aiMatchingConfigurations)
+      .where(eq(aiMatchingConfigurations.id, id))
+      .limit(1);
+    return result[0];
+  }
+
+  async updateAiMatchingConfiguration(id: number, updates: Partial<AiMatchingConfiguration>): Promise<AiMatchingConfiguration> {
+    const result = await db
+      .update(aiMatchingConfigurations)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(aiMatchingConfigurations.id, id))
+      .returning();
+    return result[0];
+  }
+
+  async getAiMatchingResults(configurationId: number): Promise<AiMatchingResult[]> {
+    return await db
+      .select()
+      .from(aiMatchingResults)
+      .where(eq(aiMatchingResults.configurationId, configurationId))
+      .orderBy(aiMatchingResults.batchNumber, aiMatchingResults.matchScore);
+  }
+
+  async saveAiMatchingResults(results: InsertAiMatchingResult[]): Promise<void> {
+    if (results.length > 0) {
+      await db.insert(aiMatchingResults).values(results);
+    }
+  }
+
+  async getEvaluatedDirectorIds(configurationId: number): Promise<number[]> {
+    const results = await db
+      .select({ directorId: aiMatchingResults.directorId })
+      .from(aiMatchingResults)
+      .where(eq(aiMatchingResults.configurationId, configurationId));
+    
+    return results.map(r => r.directorId);
   }
 }
 

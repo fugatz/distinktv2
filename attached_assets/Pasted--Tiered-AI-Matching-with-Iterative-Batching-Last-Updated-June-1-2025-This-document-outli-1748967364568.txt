@@ -1,0 +1,113 @@
+# 🧠 Tiered AI Matching with Iterative Batching
+
+**Last Updated:** June 1, 2025
+
+This document outlines the architecture and logic for implementing a scalable AI director matching strategy using iterative batching, match score thresholds, and admin-configurable options.
+
+---
+
+## 🎯 Objectives
+
+- Optimize performance and cost by batching OpenAI calls
+- Maximize match quality through tiered search depth
+- Enable admin control over matching strategy at runtime
+- Support large datasets (1,000+ directors)
+- Ensure previously evaluated candidates are excluded from future AI calls
+
+---
+
+## 🔁 Matching Flow Overview
+
+### 1. Admin Starts Matching
+- Admin clicks "Run AI Matching"
+- New modal/page is presented with matching configuration:
+  - `Batch Size` (default: 20)
+  - `Minimum Match Score` (e.g. 85%)
+  - `Day Rate Variance` (% flexibility from profile rate)
+  - `Max Batches` (optional)
+
+### 2. SQL Pre-Filtering
+- Directors filtered by:
+  - `isAvailableForWork = true`
+  - `day_rate <= budget * (1 + variance%)`
+  - `location compatibility`
+  - `profile completeness`
+  - `NOT IN previouslyMatchedDirectors`
+
+```ts
+SELECT * FROM director_profiles
+WHERE available_for_work = true
+  AND (day_rate IS NULL OR day_rate <= $project_budget * (1 + $rate_variance))
+  AND location ILIKE ANY($project_locations)
+  AND LENGTH(bio) > 50
+  AND id NOT IN ($previouslyMatchedIds)
+LIMIT $batchSize;
+```
+
+### 3. AI Scoring Call
+- Each director is scored against the project brief
+- JSON response includes:
+```json
+{
+  "directorId": 123,
+  "matchScore": 0.91,
+  "confidence": "high"
+}
+```
+- Only directors with `matchScore >= minThreshold` are stored
+- Those below threshold are logged but not saved for shortlist
+
+### 4. Save to Matching Results Table
+```ts
+INSERT INTO ai_matching_results (project_id, director_id, match_score, confidence_level)
+VALUES (...)
+WHERE match_score >= $minScore;
+```
+
+### 5. Repeat in Batches Until Goal
+- If admin selected max count or match count threshold, continue batch runs
+- New queries always exclude previously evaluated IDs
+
+```ts
+SELECT *
+FROM director_profiles
+WHERE id NOT IN (
+  SELECT director_id FROM ai_matching_results WHERE project_id = $projectId
+);
+```
+
+---
+
+## ⚙️ Configurable Admin Options (New UI Page)
+
+| Option                | Description                                                                 |
+|----------------------|-----------------------------------------------------------------------------|
+| `Batch Size`         | Number of directors per iteration (default 20, suggested 20–30)            |
+| `Min Match Score`    | Threshold for saving result (default 0.85)                                 |
+| `Day Rate Variance`  | Percentage flex from posted rate (e.g. 15% allows $11.5K from $10K profile) |
+| `Max Batches`        | Max number of batches before stopping (optional)                           |
+
+---
+
+## 🧪 Testing Strategy
+
+1. Test single batch with 5, 20, and 50 directors
+2. Verify SQL filtering respects day rate variance
+3. Confirm exclusion of previously evaluated directors
+4. Test cutoff score functionality (exclude < threshold)
+5. Validate UI accepts and passes config params
+6. Ensure only final results are persisted
+
+---
+
+## 💡 Benefits of This Model
+
+- Matches scale linearly with dataset size
+- High match scores prioritized first
+- Admins can tweak strategy per project
+- Efficient use of OpenAI API resources
+- Handles high-value projects differently (via config)
+
+---
+
+Let me know if you'd like this wired into your admin panel as a full module or tested with a mock dataset.

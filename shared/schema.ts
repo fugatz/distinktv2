@@ -1185,6 +1185,69 @@ export const insertProjectMetricsSchema = createInsertSchema(projectMetrics).pic
 export type InsertProjectMetrics = z.infer<typeof insertProjectMetricsSchema>;
 export type ProjectMetrics = typeof projectMetrics.$inferSelect;
 
+// AI Matching Configuration table for tiered batching
+export const aiMatchingConfigurations = pgTable("ai_matching_configurations", {
+  id: serial("id").primaryKey(),
+  projectId: integer("project_id").notNull().references(() => projects.id),
+  batchSize: integer("batch_size").default(20).notNull(),
+  minMatchScore: numeric("min_match_score", { precision: 3, scale: 2 }).default("0.85").notNull(),
+  dayRateVariance: numeric("day_rate_variance", { precision: 3, scale: 2 }).default("0.15").notNull(),
+  maxBatches: integer("max_batches"),
+  currentBatch: integer("current_batch").default(1).notNull(),
+  totalProcessed: integer("total_processed").default(0).notNull(),
+  totalMatched: integer("total_matched").default(0).notNull(),
+  status: text("status").$type<"running" | "completed" | "paused" | "error">().default("running").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  createdBy: integer("created_by").notNull().references(() => users.id),
+});
+
+export const insertAiMatchingConfigurationSchema = createInsertSchema(aiMatchingConfigurations).pick({
+  projectId: true,
+  batchSize: true,
+  minMatchScore: true,
+  dayRateVariance: true,
+  maxBatches: true,
+  createdBy: true,
+});
+
+export type InsertAiMatchingConfiguration = z.infer<typeof insertAiMatchingConfigurationSchema>;
+export type AiMatchingConfiguration = typeof aiMatchingConfigurations.$inferSelect;
+
+// AI Matching Results table for storing batch results
+export const aiMatchingResults = pgTable("ai_matching_results", {
+  id: serial("id").primaryKey(),
+  configurationId: integer("configuration_id").notNull().references(() => aiMatchingConfigurations.id),
+  projectId: integer("project_id").notNull().references(() => projects.id),
+  directorId: integer("director_id").notNull().references(() => directorProfiles.id),
+  batchNumber: integer("batch_number").notNull(),
+  matchScore: numeric("match_score", { precision: 3, scale: 2 }).notNull(),
+  confidenceLevel: text("confidence_level").$type<"high" | "medium" | "low">().notNull(),
+  reasoning: text("reasoning"),
+  matchFactors: jsonb("match_factors").$type<string[]>(),
+  processingTime: integer("processing_time_ms"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+}, (table) => [
+  index("idx_ai_matching_results_project_director").on(table.projectId, table.directorId),
+  index("idx_ai_matching_results_configuration").on(table.configurationId),
+  index("idx_ai_matching_results_match_score").on(table.matchScore),
+]);
+
+export const insertAiMatchingResultSchema = createInsertSchema(aiMatchingResults).pick({
+  configurationId: true,
+  projectId: true,
+  directorId: true,
+  batchNumber: true,
+  matchScore: true,
+  confidenceLevel: true,
+  reasoning: true,
+  matchFactors: true,
+  processingTime: true,
+});
+
+export type InsertAiMatchingResult = z.infer<typeof insertAiMatchingResultSchema>;
+export type AiMatchingResult = typeof aiMatchingResults.$inferSelect;
+
 // Director Questionnaire Tables
 
 // Creative style and influences
