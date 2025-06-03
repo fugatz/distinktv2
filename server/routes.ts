@@ -8,6 +8,7 @@ import * as authController from "./controllers/auth";
 import * as directorsController from "./controllers/directors";
 import * as projectsController from "./controllers/projects";
 import * as aiMatchingController from "./controllers/ai-matching";
+import * as tieredAIMatchingController from "./controllers/tiered-ai-matching";
 import * as tagsController from "./controllers/tags";
 import * as adminController from "./controllers/admin";
 import * as uploadsController from "./controllers/uploads";
@@ -860,6 +861,12 @@ Return as JSON with this structure:
   app.post("/api/projects/:projectId/generate-matches", authController.requireAuth, authController.requireAdmin, aiMatchingController.generateMatches);
   app.post("/api/projects/:projectId/start-availability-check", authController.requireAuth, authController.requireAdmin, projectsController.startAvailabilityCheck);
   app.post("/api/projects/:projectId/generate-shortlist", authController.requireAuth, authController.requireAdmin, aiMatchingController.generateShortlist);
+
+  // Tiered AI Matching routes
+  app.post("/api/tiered-matching/start", authController.requireAuth, tieredAIMatchingController.startTieredMatching);
+  app.post("/api/tiered-matching/continue", authController.requireAuth, tieredAIMatchingController.continueMatching);
+  app.get("/api/tiered-matching/:configurationId/progress", authController.requireAuth, tieredAIMatchingController.getMatchingProgress);
+  app.get("/api/projects/:projectId/tiered-results", authController.requireAuth, tieredAIMatchingController.getProjectMatchingResults);
 
   // AI Contextual Help routes
   app.post("/api/ai/contextual-help", authController.requireAuth, aiHelpController.getContextualHelp);
