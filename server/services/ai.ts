@@ -46,70 +46,70 @@ export class AIMatchingService {
    * @returns Promise with array of director matches
    */
   async findMatchingDirectors(projectId: number, limit: number = 5): Promise<DirectorMatch[]> {
-    // Get the project details
+    // First check if we already have stored match results for this project
+    const existingMatches = await storage.getProjectShortlist(projectId);
+    
+    if (existingMatches && existingMatches.length > 0) {
+      console.log(`Using existing match results for project ${projectId}`);
+      return existingMatches.slice(0, limit).map(match => ({
+        directorId: match.directorId,
+        matchScore: match.matchScore || 50,
+        matchReasons: [match.matchReasoning || "Previously calculated match"],
+        matchTags: match.matchTags || []
+      }));
+    }
+
+    // If no existing matches, run AI matching and store results
     const project = await storage.getProject(projectId);
     if (!project) {
       throw new Error(`Project with ID ${projectId} not found`);
     }
 
+    console.log(`Running AI matching for project ${projectId} - this may take a moment...`);
+    
     // Get project tags
     const projectTags = await storage.getProjectTags(projectId);
     
-    // Get all directors
+    // Get directors with a smaller initial batch for faster processing
     const { directors } = await storage.getDirectors({ 
       page: 1, 
-      limit: 100,
-      // Don't filter here, we'll do matching in the algorithm
+      limit: 20, // Limit to top 20 directors to reduce processing time
     });
 
     const directorMatches: DirectorMatch[] = [];
 
-    // Process directors in batches to improve performance
-    const batchSize = 5;
-    const batches = [];
-    for (let i = 0; i < directors.length; i += batchSize) {
-      batches.push(directors.slice(i, i + batchSize));
-    }
-
-    // Process batches concurrently with rate limiting
-    for (const batch of batches) {
-      const batchPromises = batch.map(async (director) => {
-        try {
-          // Get director's portfolio items
-          const portfolio = await storage.getDirectorPortfolio(director.id);
-          
-          // Generate a comprehensive match score using OpenAI
-          const matchResult = await this.calculateMatchScore(project, director, projectTags, director.tags, portfolio);
-          
-          return {
-            directorId: director.id,
-            matchScore: matchResult.overallScore,
-            matchReasons: [matchResult.explanation],
-            matchTags: director.tags.map(tag => tag.name)
-          };
-        } catch (error) {
-          console.warn(`Error processing director ${director.id}:`, error);
-          // Return a fallback match with low score
-          return {
-            directorId: director.id,
-            matchScore: 0,
-            matchReasons: ["Error processing director profile"],
-            matchTags: director.tags.map(tag => tag.name)
-          };
-        }
-      });
-
-      const batchResults = await Promise.all(batchPromises);
-      directorMatches.push(...batchResults);
-      
-      // Add delay between batches to respect API rate limits
-      if (batches.indexOf(batch) < batches.length - 1) {
-        await new Promise(resolve => setTimeout(resolve, 1000));
+    // Process directors sequentially to avoid API rate limits
+    for (const director of directors) {
+      try {
+        // Simplified matching without portfolio analysis for speed
+        const matchResult = await this.calculateMatchScore(project, director, projectTags, director.tags, []);
+        
+        const match = {
+          directorId: director.id,
+          matchScore: matchResult.overallScore,
+          matchReasons: [matchResult.explanation],
+          matchTags: director.tags.map(tag => tag.name)
+        };
+        
+        directorMatches.push(match);
+        
+        // Store the match result immediately for future use
+        await storage.addToShortlist(projectId, director.id, {
+          matchScore: matchResult.overallScore,
+          matchReasoning: matchResult.explanation,
+          matchTags: director.tags.map(tag => tag.name)
+        });
+        
+      } catch (error) {
+        console.warn(`Error processing director ${director.id}:`, error);
+        // Continue with next director instead of failing
       }
     }
 
     // Sort directors by match score in descending order
     directorMatches.sort((a, b) => b.matchScore - a.matchScore);
+    
+    console.log(`AI matching completed for project ${projectId}, found ${directorMatches.length} matches`);
     
     // Return the top matches based on limit
     return directorMatches.slice(0, limit);
@@ -132,17 +132,8 @@ export class AIMatchingService {
     directorTags: Tag[],
     portfolio: any[]
   ): Promise<DetailedMatchResults> {
-    // Check cache first
-    const cacheKey = getCacheKey(project.id, director.id);
-    const cachedResult = matchCache.get(cacheKey);
-    
-    if (cachedResult && isCacheValid(cachedResult.timestamp)) {
-      console.log(`Using cached result for project ${project.id} and director ${director.id}`);
-      return cachedResult.result;
-    }
-
     // Create a simplified prompt for faster processing
-    const prompt = this.createOptimizedMatchPrompt(project, director, projectTags, directorTags);
+    const prompt = this.createSimplifiedMatchPrompt(project, director, projectTags, directorTags);
 
     try {
       // Call the OpenAI API to analyze the match with optimized settings
@@ -151,7 +142,7 @@ export class AIMatchingService {
         messages: [
           {
             role: "system",
-            content: "You are a fast talent matching system. Analyze the match and return a JSON score from 0-100 with brief explanation."
+            content: "You are a fast talent matching system. Analyze the director-project match and return a JSON with score (0-100) and brief explanation."
           },
           {
             role: "user",
@@ -159,32 +150,25 @@ export class AIMatchingService {
           }
         ],
         response_format: { type: "json_object" },
-        temperature: 0.2, // Lower temperature for more consistent results
+        temperature: 0.1, // Lower temperature for faster, more consistent results
+        max_tokens: 200, // Limit response size for speed
       });
 
       // Parse the response
       const result = JSON.parse(response.choices[0].message.content);
       
-      const matchResult = {
-        overallScore: result.overallScore || result.score || 50,
+      return {
+        overallScore: result.score || 50,
         categoryScores: {
-          style: result.style || 50,
-          industry: result.industry || 50,
-          experience: result.experience || 50,
-          budget: result.budget || 50,
-          availability: result.availability || 50,
-          portfolio: result.portfolio || 50
+          style: result.score || 50,
+          industry: result.score || 50,
+          experience: result.score || 50,
+          budget: result.score || 50,
+          availability: result.score || 50,
+          portfolio: result.score || 50
         },
-        explanation: result.explanation || result.reason || "AI analysis completed"
+        explanation: result.explanation || "AI analysis completed"
       };
-      
-      // Cache the result
-      matchCache.set(cacheKey, {
-        result: matchResult,
-        timestamp: Date.now()
-      });
-      
-      return matchResult;
     } catch (error) {
       console.error("Error calculating match score:", error);
       // Return a default/fallback score if AI fails
@@ -201,6 +185,30 @@ export class AIMatchingService {
         explanation: "Unable to calculate detailed match score due to service error."
       };
     }
+  }
+
+  /**
+   * Create a simplified prompt for faster AI matching
+   */
+  private createSimplifiedMatchPrompt(
+    project: Project,
+    director: DirectorProfile & { name: string, tags: Tag[] },
+    projectTags: Tag[],
+    directorTags: Tag[]
+  ): string {
+    return `
+Project: ${project.title}
+Budget: ${project.budget || 'Not specified'}
+Industry: ${projectTags.map(t => t.name).join(', ') || 'General'}
+
+Director: ${director.name}
+Experience: ${director.experienceLevel || 'Not specified'}
+Location: ${director.location || 'Not specified'}
+Skills: ${directorTags.map(t => t.name).join(', ') || 'General'}
+
+Rate this match 0-100 and explain briefly.
+Return JSON: {"score": number, "explanation": "brief reason"}
+`;
   }
 
   /**
