@@ -2916,6 +2916,14 @@ export class DBStorage implements IStorage {
     
     return results.map(r => r.directorId);
   }
+
+  async getAiMatchingConfigurations(projectId: number): Promise<AiMatchingConfiguration[]> {
+    return await db
+      .select()
+      .from(aiMatchingConfigurations)
+      .where(eq(aiMatchingConfigurations.projectId, projectId))
+      .orderBy(aiMatchingConfigurations.createdAt);
+  }
 }
 
 // Initialize with DB storage

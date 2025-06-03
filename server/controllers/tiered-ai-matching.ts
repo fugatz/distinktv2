@@ -122,30 +122,45 @@ export async function getProjectMatchingResults(req: Request, res: Response) {
       return res.status(400).json({ error: "Invalid project ID" });
     }
 
-    // For now, return placeholder structure since we need to implement getAiMatchingConfigurations
-    return res.json({
-      success: true,
-      data: {
-        hasResults: false,
-        message: "No matching process has been run for this project"
+    try {
+      // Get the latest configuration for this project
+      const configurations = await storage.getAiMatchingConfigurations(projectId);
+      
+      if (configurations.length === 0) {
+        return res.json({
+          success: true,
+          data: {
+            hasResults: false,
+            message: "No matching process has been run for this project"
+          }
+        });
       }
-    });
 
-    res.json({
-      success: true,
-      data: {
-        hasResults: true,
-        configuration: latestConfig,
-        results: results.map(result => ({
-          directorId: result.directorId,
-          matchScore: parseFloat(result.matchScore),
-          confidence: result.confidenceLevel,
-          reasoning: result.reasoning,
-          matchFactors: result.matchFactors,
-          batchNumber: result.batchNumber
-        }))
-      }
-    });
+      const latestConfig = configurations[configurations.length - 1];
+      const results = await storage.getAiMatchingResults(latestConfig.id);
+
+      res.json({
+        success: true,
+        data: {
+          hasResults: true,
+          configuration: latestConfig,
+          results: results.map(result => ({
+            directorId: result.directorId,
+            matchScore: parseFloat(result.matchScore),
+            confidence: result.confidenceLevel,
+            reasoning: result.reasoning,
+            matchFactors: result.matchFactors,
+            batchNumber: result.batchNumber
+          }))
+        }
+      });
+    } catch (error) {
+      console.error("Error getting project matching results:", error);
+      res.status(500).json({
+        error: "Failed to get matching results",
+        message: error instanceof Error ? error.message : "Unknown error"
+      });
+    }
   } catch (error) {
     console.error("Error getting project matching results:", error);
     res.status(500).json({
