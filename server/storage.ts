@@ -56,6 +56,8 @@ export interface IStorage {
   updateProviderUserRole(id: number, role: "client" | "director"): Promise<ProviderUser>;
   getAllUsers(): Promise<User[]>;
   countUsers(): Promise<number>;
+  countProjects(): Promise<number>;
+  countActiveProjects(): Promise<number>;
   updateUser(id: number, userData: Partial<User>): Promise<User>;
   updateUserPassword(userId: number, hashedPassword: string): Promise<User>;
   deleteUser(id: number): Promise<void>;
@@ -1444,6 +1446,18 @@ export class DBStorage implements IStorage {
 
   async countClients(): Promise<number> {
     const result = await db.select({ count: sql<number>`count(*)` }).from(users).where(eq(users.role, 'client'));
+    return result[0]?.count || 0;
+  }
+
+  async countProjects(): Promise<number> {
+    const result = await db.select({ count: sql<number>`count(*)` }).from(projects);
+    return result[0]?.count || 0;
+  }
+
+  async countActiveProjects(): Promise<number> {
+    const activeStatuses = ['matching', 'shortlisting', 'selection', 'availability_check'];
+    const result = await db.select({ count: sql<number>`count(*)` }).from(projects)
+      .where(inArray(projects.status, activeStatuses));
     return result[0]?.count || 0;
   }
 
