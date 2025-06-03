@@ -67,6 +67,7 @@ export interface IStorage {
   createDirectorProfile(profile: InsertDirectorProfile): Promise<DirectorProfile>;
   updateDirectorProfile(id: number, profileData: Partial<DirectorProfile>): Promise<DirectorProfile>;
   getDirectors(options: DirectorFilterOptions): Promise<{ directors: (DirectorProfile & { name: string, tags: Tag[] })[], totalPages: number }>;
+  countDirectors(): Promise<number>;
   getDirectorTags(directorId: number): Promise<Tag[]>;
   addDirectorTag(directorId: number, tagId: number): Promise<DirectorTag>;
   removeDirectorTag(directorId: number, tagId: number): Promise<void>;
@@ -1432,6 +1433,11 @@ export class DBStorage implements IStorage {
 
   async countUsers(): Promise<number> {
     const result = await db.select({ count: sql<number>`count(*)` }).from(users);
+    return result[0]?.count || 0;
+  }
+
+  async countDirectors(): Promise<number> {
+    const result = await db.select({ count: sql<number>`count(*)` }).from(users).where(eq(users.role, 'director'));
     return result[0]?.count || 0;
   }
 
