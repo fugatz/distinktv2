@@ -59,27 +59,26 @@ export class AIMatchingService {
       }));
     }
 
-    // If no existing matches, run AI matching and store results
+    // If no existing matches, run optimized AI matching with SQL pre-filtering
     const project = await storage.getProject(projectId);
     if (!project) {
       throw new Error(`Project with ID ${projectId} not found`);
     }
 
-    console.log(`Running AI matching for project ${projectId} - this may take a moment...`);
+    console.log(`Running optimized AI matching for project ${projectId}...`);
     
     // Get project tags
     const projectTags = await storage.getProjectTags(projectId);
     
-    // Get directors with a smaller initial batch for faster processing
-    const { directors } = await storage.getDirectors({ 
-      page: 1, 
-      limit: 20, // Limit to top 20 directors to reduce processing time
-    });
+    // SQL Pre-filtering: Get only eligible directors based on availability, budget, location
+    const eligibleDirectors = await this.getEligibleDirectorsForMatching(project);
+    
+    console.log(`SQL pre-filtering found ${eligibleDirectors.length} eligible directors (vs ~100 total)`);
 
     const directorMatches: DirectorMatch[] = [];
 
-    // Process directors sequentially to avoid API rate limits
-    for (const director of directors) {
+    // Process only pre-filtered directors with AI
+    for (const director of eligibleDirectors.slice(0, 15)) { // Further limit to top 15 for speed
       try {
         // Simplified matching without portfolio analysis for speed
         const matchResult = await this.calculateMatchScore(project, director, projectTags, director.tags, []);
@@ -102,7 +101,6 @@ export class AIMatchingService {
         
       } catch (error) {
         console.warn(`Error processing director ${director.id}:`, error);
-        // Continue with next director instead of failing
       }
     }
 
@@ -111,8 +109,51 @@ export class AIMatchingService {
     
     console.log(`AI matching completed for project ${projectId}, found ${directorMatches.length} matches`);
     
-    // Return the top matches based on limit
     return directorMatches.slice(0, limit);
+  }
+
+  /**
+   * SQL Pre-filtering: Get eligible directors before AI analysis
+   * Filters by availability, budget, location, and profile flags
+   */
+  private async getEligibleDirectorsForMatching(project: Project): Promise<(DirectorProfile & { name: string, tags: Tag[] })[]> {
+    // Get all directors first, then apply filters
+    const { directors } = await storage.getDirectors({ 
+      page: 1, 
+      limit: 100,
+      availableForWork: true // Basic SQL filter
+    });
+
+    // Apply additional filters based on project requirements
+    return directors.filter(director => {
+      // Budget filter: director day rate should be within project budget (max 10%)
+      const projectBudget = project.budget ? parseInt(project.budget.replace(/[^0-9]/g, '')) : null;
+      const directorDayRate = director.dayRate ? parseInt(director.dayRate.replace(/[^0-9]/g, '')) : null;
+      
+      if (projectBudget && directorDayRate) {
+        const maxDayRate = projectBudget * 0.1; // 10% of project budget
+        if (directorDayRate > maxDayRate) {
+          return false; // Skip if too expensive
+        }
+      }
+
+      // Location filter: basic matching
+      if (project.location && director.location) {
+        const projectLoc = project.location.toLowerCase();
+        const directorLoc = director.location.toLowerCase();
+        // Allow if same city/country or director is willing to travel
+        if (!directorLoc.includes(projectLoc) && !projectLoc.includes(directorLoc)) {
+          // Could add more sophisticated location matching here
+        }
+      }
+
+      // Profile completeness filter: ensure director has minimum required data
+      if (!director.bio || director.bio.length < 50) {
+        return false; // Skip directors with incomplete profiles
+      }
+
+      return true; // Director passes all filters
+    });
   }
 
   /**

@@ -1,0 +1,142 @@
+# 🎯 Scalable Director Matching Flow (AI + SQL Pre-Filtering)
+
+**Filename:** `director-matching-flow.md`  
+**Last Updated:** 2025-06-01  
+**Purpose:** Define an optimized, scalable system for matching creative directors using pre-query SQL filtering and AI-based relevance scoring.
+
+---
+
+## 🧩 Overview
+This document outlines the ideal order of operations to:
+
+- Ensure scalability with thousands of directors
+- Minimize OpenAI API usage and costs
+- Return highly relevant, available, and budget-compliant matches
+
+---
+
+## ✅ System Flow
+
+### 1. SQL Pre-Filter: Narrow the Candidate Pool
+Before any AI analysis, use SQL to restrict the pool based on availability, budget, location, and profile flags.
+
+#### 📦 Sample SQL Query
+```sql
+SELECT *
+FROM director_profiles
+WHERE
+  -- Exclude unavailable directors
+  id NOT IN (
+    SELECT director_id
+    FROM unavailable_dates
+    WHERE start_date <= :project_end
+      AND end_date >= :project_start
+  )
+
+  -- Match work authorization (location-based filter)
+  AND (
+    :project_location IS NULL
+    OR visa_details::jsonb @> to_jsonb(:project_location)
+  )
+
+  -- Respect project budget (max 10% for day rate)
+  AND day_rate <= (:budget_max * 0.1)
+
+  -- Actively looking for work
+  AND available_for_work = TRUE
+
+ORDER BY last_matched_at NULLS FIRST
+LIMIT 100;
+```
+
+> 🎯 Only directors that pass this filter proceed to AI-based analysis.
+
+---
+
+### 2. AI Matching Engine: Creative Fit Analysis
+Use GPT-4o or similar to compare director styles, past work, tone, and tags with the project brief.
+
+#### 🧠 OpenAI Call Sample (Node.js)
+```ts
+const openai = new OpenAI({ apiKey: process.env.OPENAI_KEY });
+
+const response = await openai.chat.completions.create({
+  model: "gpt-4o",
+  messages: [
+    {
+      role: "system",
+      content: `You are an expert creative matchmaker. Score and explain matches between project briefs and director portfolios.`
+    },
+    {
+      role: "user",
+      content: `Match this director to the project.\n\nProject: ${briefText}\n\nDirector: ${directorProfileText}`
+    }
+  ],
+  temperature: 0.2,
+  response_format: { type: "json_object" },
+  max_tokens: 1000
+});
+```
+
+#### 🎯 AI Output JSON Format
+```json
+{
+  "match_score": 0.87,
+  "confidence_level": 0.9,
+  "reasoning": "Director has strong comedic food styling examples matching project tone.",
+  "match_factors": ["food styling", "satirical tone", "commercial format"]
+}
+```
+
+---
+
+### 3. Store Matching Results
+Save AI results to your DB for reuse:
+
+```ts
+await db.insert("ai_matching_results").values({
+  project_id,
+  director_id,
+  match_score: result.match_score,
+  confidence_level: result.confidence_level,
+  reasoning: result.reasoning,
+  match_factors: result.match_factors,
+  created_at: new Date()
+});
+```
+
+---
+
+### 4. Serve Top Matches to Clients
+Only after matching, return the best N results:
+
+```sql
+SELECT *
+FROM ai_matching_results
+WHERE project_id = :project_id
+ORDER BY match_score DESC
+LIMIT 10;
+```
+
+---
+
+## 🛡️ Benefits
+| Feature                  | Benefit                               |
+|--------------------------|----------------------------------------|
+| SQL pre-filtering        | Cuts down AI usage and improves speed  |
+| Budget & legal filtering | Ensures client-fit before AI scoring   |
+| Cached results           | Instant subsequent loads               |
+| AI match confidence      | Transparency for client decisions      |
+| Scalable architecture    | Future-proof for thousands of directors|
+
+---
+
+## 📌 Next Steps
+- [ ] Implement SQL filters in `server/storage.ts`
+- [ ] Modify AI pipeline to accept variable pool from SQL
+- [ ] Add UI indicator of pre-filtered directors count
+- [ ] Monitor OpenAI usage reduction via logs
+
+---
+
+For questions or improvements, see `/ai-matching-system/README.md`
