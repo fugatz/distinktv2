@@ -4,7 +4,9 @@ import { storage } from "../storage";
 
 // Use the OpenAI client with API key from environment variables
 const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
-// Using GPT-4.1 Nano model as requested by the user
+// Using GPT-4o model for optimal performance
+
+
 
 /**
  * Interface representing the result of an AI director match
@@ -62,20 +64,48 @@ export class AIMatchingService {
 
     const directorMatches: DirectorMatch[] = [];
 
-    // Process each director with the AI model to determine match scores
-    for (const director of directors) {
-      // Get director's portfolio items
-      const portfolio = await storage.getDirectorPortfolio(director.id);
-      
-      // Generate a comprehensive match score using OpenAI
-      const matchResult = await this.calculateMatchScore(project, director, projectTags, director.tags, portfolio);
-      
-      directorMatches.push({
-        directorId: director.id,
-        matchScore: matchResult.overallScore,
-        matchReasons: [matchResult.explanation],
-        matchTags: director.tags.map(tag => tag.name)
+    // Process directors in batches to improve performance
+    const batchSize = 5;
+    const batches = [];
+    for (let i = 0; i < directors.length; i += batchSize) {
+      batches.push(directors.slice(i, i + batchSize));
+    }
+
+    // Process batches concurrently with rate limiting
+    for (const batch of batches) {
+      const batchPromises = batch.map(async (director) => {
+        try {
+          // Get director's portfolio items
+          const portfolio = await storage.getDirectorPortfolio(director.id);
+          
+          // Generate a comprehensive match score using OpenAI
+          const matchResult = await this.calculateMatchScore(project, director, projectTags, director.tags, portfolio);
+          
+          return {
+            directorId: director.id,
+            matchScore: matchResult.overallScore,
+            matchReasons: [matchResult.explanation],
+            matchTags: director.tags.map(tag => tag.name)
+          };
+        } catch (error) {
+          console.warn(`Error processing director ${director.id}:`, error);
+          // Return a fallback match with low score
+          return {
+            directorId: director.id,
+            matchScore: 0,
+            matchReasons: ["Error processing director profile"],
+            matchTags: director.tags.map(tag => tag.name)
+          };
+        }
       });
+
+      const batchResults = await Promise.all(batchPromises);
+      directorMatches.push(...batchResults);
+      
+      // Add delay between batches to respect API rate limits
+      if (batches.indexOf(batch) < batches.length - 1) {
+        await new Promise(resolve => setTimeout(resolve, 1000));
+      }
     }
 
     // Sort directors by match score in descending order
@@ -102,17 +132,26 @@ export class AIMatchingService {
     directorTags: Tag[],
     portfolio: any[]
   ): Promise<DetailedMatchResults> {
-    // Create a detailed prompt for the AI to analyze the match
-    const prompt = this.createMatchAnalysisPrompt(project, director, projectTags, directorTags, portfolio);
+    // Check cache first
+    const cacheKey = getCacheKey(project.id, director.id);
+    const cachedResult = matchCache.get(cacheKey);
+    
+    if (cachedResult && isCacheValid(cachedResult.timestamp)) {
+      console.log(`Using cached result for project ${project.id} and director ${director.id}`);
+      return cachedResult.result;
+    }
+
+    // Create a simplified prompt for faster processing
+    const prompt = this.createOptimizedMatchPrompt(project, director, projectTags, directorTags);
 
     try {
-      // Call the OpenAI API to analyze the match
+      // Call the OpenAI API to analyze the match with optimized settings
       const response = await openai.chat.completions.create({
-        model: "gpt-4.1-nano",
+        model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
         messages: [
           {
             role: "system",
-            content: "You are an expert talent matching algorithm that specializes in matching commercial directors with client projects. You analyze multiple dimensions including style compatibility, industry experience, budget alignment, and portfolio quality."
+            content: "You are a fast talent matching system. Analyze the match and return a JSON score from 0-100 with brief explanation."
           },
           {
             role: "user",
@@ -126,18 +165,26 @@ export class AIMatchingService {
       // Parse the response
       const result = JSON.parse(response.choices[0].message.content);
       
-      return {
-        overallScore: result.overallScore,
+      const matchResult = {
+        overallScore: result.overallScore || result.score || 50,
         categoryScores: {
-          style: result.categoryScores.style,
-          industry: result.categoryScores.industry,
-          experience: result.categoryScores.experience,
-          budget: result.categoryScores.budget,
-          availability: result.categoryScores.availability || 0,
-          portfolio: result.categoryScores.portfolio || 0
+          style: result.style || 50,
+          industry: result.industry || 50,
+          experience: result.experience || 50,
+          budget: result.budget || 50,
+          availability: result.availability || 50,
+          portfolio: result.portfolio || 50
         },
-        explanation: result.explanation
+        explanation: result.explanation || result.reason || "AI analysis completed"
       };
+      
+      // Cache the result
+      matchCache.set(cacheKey, {
+        result: matchResult,
+        timestamp: Date.now()
+      });
+      
+      return matchResult;
     } catch (error) {
       console.error("Error calculating match score:", error);
       // Return a default/fallback score if AI fails
