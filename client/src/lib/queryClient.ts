@@ -1,4 +1,5 @@
 import { QueryClient, QueryFunction } from "@tanstack/react-query";
+import { PerformanceMonitor } from "./performance";
 
 async function throwIfResNotOk(res: Response) {
   if (!res.ok) {
@@ -12,22 +13,23 @@ export async function apiRequest<T = any>(
   url: string,
   data?: any
 ): Promise<T> {
-  // Create options object with correct method and credentials
-  const options: RequestInit = {
-    method,
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    credentials: "include",
-  };
-  
-  // Add body for non-GET requests if data is provided
-  if (method !== 'GET' && data !== undefined) {
-    options.body = JSON.stringify(data);
-  }
-  
-  try {
-    const res = await fetch(url, options);
+  return PerformanceMonitor.measureAsync(`API ${method} ${url}`, async () => {
+    // Create options object with correct method and credentials
+    const options: RequestInit = {
+      method,
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      credentials: "include",
+    };
+    
+    // Add body for non-GET requests if data is provided
+    if (method !== 'GET' && data !== undefined) {
+      options.body = JSON.stringify(data);
+    }
+    
+    try {
+      const res = await fetch(url, options);
     
     // Check if response is OK
     if (!res.ok) {
@@ -56,19 +58,20 @@ export async function apiRequest<T = any>(
       throw new Error(`${res.status}: ${errorMessage}`);
     }
     
-    // For successful responses, handle empty responses correctly
-    const contentType = res.headers.get('content-type');
-    if (contentType && contentType.includes('application/json')) {
-      return await res.json();
-    } else {
-      // If response isn't JSON, return empty object as fallback
-      console.warn('Response is not JSON:', url);
-      return {} as T;
+      // For successful responses, handle empty responses correctly
+      const contentType = res.headers.get('content-type');
+      if (contentType && contentType.includes('application/json')) {
+        return await res.json();
+      } else {
+        // If response isn't JSON, return empty object as fallback
+        console.warn('Response is not JSON:', url);
+        return {} as T;
+      }
+    } catch (error) {
+      console.error('API request error:', error);
+      throw error;
     }
-  } catch (error) {
-    console.error('API request error:', error);
-    throw error;
-  }
+  });
 }
 
 type UnauthorizedBehavior = "returnNull" | "throw";
