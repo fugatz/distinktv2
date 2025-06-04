@@ -518,6 +518,13 @@ export default function ProjectCurationPage() {
           Back to Project Matching
         </Button>
         
+        {/* Workflow Navigation */}
+        <WorkflowNavigation 
+          projectId={projectId}
+          currentStep="curation"
+          projectStatus={project.status}
+        />
+        
         <PageHeader
           heading={`Expert Curation: ${project.title}`}
           description="Manually curate the algorithmically matched directors for this project"
