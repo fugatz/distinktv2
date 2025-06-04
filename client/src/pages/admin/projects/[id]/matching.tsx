@@ -4,6 +4,7 @@ import { useParams, useLocation } from "wouter";
 import { ArrowLeft, RefreshCw, Zap, UserCheck, Users, Brain, ListFilter, ClipboardEdit, Clock, Loader2 } from "lucide-react";
 
 import AdminLayout from "@/components/admin/layout";
+import { WorkflowNavigation } from "@/components/admin/workflow-navigation";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -350,6 +351,13 @@ export default function ProjectMatchingPage() {
           <ArrowLeft className="mr-2 h-4 w-4" />
           Back to Matching Projects
         </Button>
+        
+        {/* Workflow Navigation */}
+        <WorkflowNavigation 
+          projectId={projectId}
+          currentStep="matching"
+          projectStatus={project.status}
+        />
         
         <div className="flex justify-between items-center">
           <PageHeader

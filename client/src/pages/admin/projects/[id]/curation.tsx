@@ -4,6 +4,7 @@ import { useParams, useLocation } from "wouter";
 import { ArrowLeft, RefreshCw, Edit, Plus, Trash2, XCircle, Save, UserPlus, UserCheck, UserMinus, Loader2 } from "lucide-react";
 
 import AdminLayout from "@/components/admin/layout";
+import { WorkflowNavigation } from "@/components/admin/workflow-navigation";
 import { Button } from "@/components/ui/button";
 import {
   Card,
