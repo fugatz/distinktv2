@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useParams, useLocation } from "wouter";
 import { ArrowLeft, RefreshCw, Zap, UserCheck, Users, Brain, ListFilter, ClipboardEdit, Clock, Loader2 } from "lucide-react";
@@ -71,7 +71,14 @@ export default function ProjectMatchingPage() {
   const [, navigate] = useLocation();
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  const [activeTab, setActiveTab] = useState("matches");
+  const [activeTab, setActiveTab] = useState("overview");
+
+  // Automatically switch to matches tab when directors are available
+  useEffect(() => {
+    if (matchingDirectors && matchingDirectors.length > 0 && activeTab === "overview") {
+      setActiveTab("matches");
+    }
+  }, [matchingDirectors, activeTab]);
 
   // Fetch project details
   const {
