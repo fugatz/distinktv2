@@ -674,17 +674,17 @@ export default function ProjectMatchingPage() {
                             <div className="w-[60px] h-2 bg-gray-200 rounded-full overflow-hidden">
                               <div 
                                 className={`h-full rounded-full ${
-                                  director.score > 80 
+                                  director.matchScore || director.score > 80 
                                     ? "bg-green-500" 
-                                    : director.score > 60 
+                                    : director.matchScore || director.score > 60 
                                     ? "bg-amber-500" 
                                     : "bg-gray-400"
                                 }`}
-                                style={{ width: `${director.score}%` }}
+                                style={{ width: `${director.matchScore || director.score}%` }}
                               />
                             </div>
                             <span className="text-sm font-medium">
-                              {director.score}%
+                              {director.matchScore || director.score}%
                             </span>
                           </div>
                         </TableCell>
@@ -802,17 +802,17 @@ export default function ProjectMatchingPage() {
                             <div className="w-[60px] h-2 bg-gray-200 rounded-full overflow-hidden">
                               <div 
                                 className={`h-full rounded-full ${
-                                  director.score > 80 
+                                  director.matchScore || director.score > 80 
                                     ? "bg-green-500" 
-                                    : director.score > 60 
+                                    : director.matchScore || director.score > 60 
                                     ? "bg-amber-500" 
                                     : "bg-gray-400"
                                 }`}
-                                style={{ width: `${director.score}%` }}
+                                style={{ width: `${director.matchScore || director.score}%` }}
                               />
                             </div>
                             <span className="text-sm font-medium">
-                              {director.score}%
+                              {director.matchScore || director.score}%
                             </span>
                           </div>
                         </TableCell>
