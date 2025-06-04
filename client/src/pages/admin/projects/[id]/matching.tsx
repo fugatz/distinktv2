@@ -695,9 +695,9 @@ export default function ProjectMatchingPage() {
                                 {tag.name}
                               </Badge>
                             ))}
-                            {director.tags.length > 3 && (
+                            {Array.isArray(director.tags) ? director.tags.length : 0 > 3 && (
                               <Badge variant="outline" className="text-xs">
-                                +{director.tags.length - 3} more
+                                +{Array.isArray(director.tags) ? director.tags.length : 0 - 3} more
                               </Badge>
                             )}
                           </div>
@@ -823,9 +823,9 @@ export default function ProjectMatchingPage() {
                                 {tag.name}
                               </Badge>
                             ))}
-                            {director.tags.length > 3 && (
+                            {Array.isArray(director.tags) ? director.tags.length : 0 > 3 && (
                               <Badge variant="outline" className="text-xs">
-                                +{director.tags.length - 3} more
+                                +{Array.isArray(director.tags) ? director.tags.length : 0 - 3} more
                               </Badge>
                             )}
                           </div>
