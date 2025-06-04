@@ -690,7 +690,7 @@ export default function ProjectMatchingPage() {
                         </TableCell>
                         <TableCell>
                           <div className="flex flex-wrap gap-1">
-                            {director.tags.slice(0, 3).map((tag) => (
+                            {director.tags?.slice(0, 3)?.map((tag) => (
                               <Badge key={tag.id} variant="outline" className="text-xs">
                                 {tag.name}
                               </Badge>
@@ -818,7 +818,7 @@ export default function ProjectMatchingPage() {
                         </TableCell>
                         <TableCell>
                           <div className="flex flex-wrap gap-1">
-                            {director.tags.slice(0, 3).map((tag) => (
+                            {director.tags?.slice(0, 3)?.map((tag) => (
                               <Badge key={tag.id} variant="outline" className="text-xs">
                                 {tag.name}
                               </Badge>
