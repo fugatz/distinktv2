@@ -73,13 +73,6 @@ export default function ProjectMatchingPage() {
   const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState("overview");
 
-  // Automatically switch to matches tab when directors are available
-  useEffect(() => {
-    if (matchingDirectors && matchingDirectors.length > 0 && activeTab === "overview") {
-      setActiveTab("matches");
-    }
-  }, [matchingDirectors, activeTab]);
-
   // Fetch project details
   const {
     data: project,
@@ -113,6 +106,13 @@ export default function ProjectMatchingPage() {
     enabled: !!projectId,  // Always fetch shortlist even if tab not active
   });
   
+  // Automatically switch to matches tab when directors are available
+  useEffect(() => {
+    if (matchingDirectors && matchingDirectors.length > 0 && activeTab === "overview") {
+      setActiveTab("matches");
+    }
+  }, [matchingDirectors, activeTab]);
+
   // Log data for debugging
   console.log("Project data:", project);
   console.log("Matching directors:", matchingDirectors);
