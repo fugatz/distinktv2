@@ -875,6 +875,8 @@ export default function ProjectMatchingPage() {
           </TabsContent>
         </Tabs>
       </div>
+    </div>
+    </div>
     </AdminLayout>
   );
 }

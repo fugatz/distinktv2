@@ -63,6 +63,7 @@ import AdminMusicAnalysis from "@/pages/admin/music-analysis";
 import AdminMusicPersonality from "@/pages/admin/music-personality";
 import ProjectEditPage from "@/pages/admin/project-edit";
 import ProjectViewPage from "@/pages/admin/projects/[id]/view";
+import ProjectMatchingPage from "@/pages/admin/projects/[id]/matching";
 import AdminProjectReviewPage from "@/pages/admin/projects/review";
 import AdminPendingProjectsPage from "@/pages/admin/projects/pending-review";
 import AdminMatchingProjectsPage from "@/pages/admin/projects/matching";
@@ -242,7 +243,7 @@ function Router() {
       <ProtectedRoute path="/admin/projects/matching" component={AdminMatchingProjectsPage} adminOnly={true} />
       <ProtectedRoute path="/admin/projects/new" component={ProjectEditPage} adminOnly={true} />
       <ProtectedRoute path="/admin/projects/:id/match-add-all" component={ProjectMatchAddAllPage} adminOnly={true} />
-      <ProtectedRoute path="/admin/projects/:id/matching" component={ProjectViewPage} adminOnly={true} />
+      <ProtectedRoute path="/admin/projects/:id/matching" component={ProjectMatchingPage} adminOnly={true} />
       <ProtectedRoute path="/admin/projects/:id/curation" component={ProjectCurationPage} adminOnly={true} />
       <ProtectedRoute path="/admin/projects/:id/shortlist" component={AdminProjectShortlistPage} adminOnly={true} />
       <ProtectedRoute path="/admin/projects/:id/view" component={ProjectViewPage} adminOnly={true} />
