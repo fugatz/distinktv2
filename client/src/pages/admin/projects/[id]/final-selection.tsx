@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useParams } from "wouter";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import AdminLayout from "@/components/admin/layout";
+import { WorkflowNavigation } from "@/components/admin/workflow-navigation";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -268,6 +269,13 @@ export default function AdminFinalSelectionPage() {
   return (
     <AdminLayout>
       <div className="space-y-6">
+        {/* Workflow Navigation */}
+        <WorkflowNavigation 
+          projectId={projectId}
+          currentStep="final-selection"
+          projectStatus={project?.status || "draft"}
+        />
+        
         {/* Header */}
         <div className="flex items-center justify-between">
           <div>

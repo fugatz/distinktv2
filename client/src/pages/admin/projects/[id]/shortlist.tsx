@@ -29,6 +29,7 @@ import {
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/components/auth-provider';
 import AdminLayout from '@/components/admin/layout';
+import { WorkflowNavigation } from '@/components/admin/workflow-navigation';
 import { apiRequest, queryClient } from '@/lib/queryClient';
 
 interface Director {
@@ -182,6 +183,13 @@ export default function AdminProjectShortlistPage() {
       <Helmet>
         <title>Project Shortlist | Admin | Distinkt</title>
       </Helmet>
+      
+      {/* Workflow Navigation */}
+      <WorkflowNavigation 
+        projectId={projectId}
+        currentStep="shortlist"
+        projectStatus={project?.status || "draft"}
+      />
       
       <div className="flex justify-between items-center mb-6">
         <div className="flex items-center">

@@ -202,6 +202,13 @@ export default function AdminClientSelectionPage() {
   return (
     <AdminLayout>
       <div className="space-y-6">
+        {/* Workflow Navigation */}
+        <WorkflowNavigation 
+          projectId={projectId}
+          currentStep="client-selection"
+          projectStatus={project?.status || "draft"}
+        />
+        
         {/* Header */}
         <div className="flex items-center justify-between">
           <div>
