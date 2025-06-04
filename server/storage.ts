@@ -2917,12 +2917,9 @@ export class DBStorage implements IStorage {
     return results.map(r => r.directorId);
   }
 
-  async getAiMatchingConfigurations(projectId: number): Promise<AiMatchingConfiguration[]> {
-    return await db
-      .select()
-      .from(aiMatchingConfigurations)
-      .where(eq(aiMatchingConfigurations.projectId, projectId))
-      .orderBy(aiMatchingConfigurations.createdAt);
+  async getAiMatchingConfigurations(projectId: number): Promise<any[]> {
+    // For now, return empty array since the tiered matching tables aren't deployed yet
+    return [];
   }
 }
 
