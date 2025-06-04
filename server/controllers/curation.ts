@@ -445,7 +445,7 @@ export async function updateDirectorCurationStatus(req: Request, res: Response) 
         .values(insertData)
         .returning();
         
-      // Update project shortlist if needed
+      // Update project shortlist and availability check if needed
       if (status === "added") {
         // Check if director is already in shortlist
         const existingShortlist = await storage.getShortlistItem(projectId, directorId);
@@ -458,11 +458,28 @@ export async function updateDirectorCurationStatus(req: Request, res: Response) 
             selected: false,
           });
         }
+        
+        // Automatically add to availability check list
+        const existingAvailabilityResponse = await storage.getAvailabilityResponse(projectId, directorId);
+        if (!existingAvailabilityResponse) {
+          await storage.createAvailabilityResponse({
+            projectId,
+            directorId,
+            status: "pending",
+            followUpCount: 0,
+          });
+        }
       } else if (status === "removed") {
         // Remove from shortlist if exists
         const existingShortlist = await storage.getShortlistItem(projectId, directorId);
         if (existingShortlist) {
           await storage.removeFromShortlist(projectId, directorId);
+        }
+        
+        // Remove from availability check list if exists
+        const existingAvailabilityResponse = await storage.getAvailabilityResponse(projectId, directorId);
+        if (existingAvailabilityResponse) {
+          await storage.deleteAvailabilityResponse(projectId, directorId);
         }
       }
         
