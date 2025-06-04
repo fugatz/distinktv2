@@ -32,10 +32,7 @@ import {
   Users,
   Eye,
   Brain,
-  UserCheck,
-  Cog,
   Edit as FileEdit,
-  Clock,
 } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 
@@ -98,30 +95,7 @@ export default function ProjectViewPage() {
     enabled: !!project, // Only fetch when project data is available
   });
   
-  // Start availability check mutation
-  const startAvailabilityCheckMutation = useMutation({
-    mutationFn: async () => {
-      return await apiRequest(
-        "POST",
-        `/api/projects/${projectId}/start-availability-check`,
-        {}
-      );
-    },
-    onSuccess: () => {
-      toast({
-        title: "Availability Check Started",
-        description: "The project status has been updated to 'Checking Availability'",
-      });
-      queryClient.invalidateQueries({ queryKey: [`/api/admin/projects/${projectId}`] });
-    },
-    onError: (error: Error) => {
-      toast({
-        title: "Error Starting Availability Check",
-        description: error.message,
-        variant: "destructive",
-      });
-    },
-  });
+
 
   // Ensure clientProfiles is always an array
   const clientProfiles = React.useMemo(() => {
@@ -142,11 +116,6 @@ export default function ProjectViewPage() {
   const navigateToMatching = () => {
     console.log("Navigating to matching page:", `/admin/projects/${projectId}/matching`);
     setLocation(`/admin/projects/${projectId}/matching`);
-  };
-  
-  // Navigate to curation page
-  const navigateToCuration = () => {
-    setLocation(`/admin/projects/${projectId}/curation`);
   };
 
   // Loading state
@@ -204,6 +173,7 @@ export default function ProjectViewPage() {
           </div>
           <div className="flex flex-col md:flex-row gap-2">
             <Button onClick={navigateToEdit}>
+              <FileEdit className="mr-2 h-4 w-4" />
               Edit Project
             </Button>
             <Button 
@@ -213,39 +183,6 @@ export default function ProjectViewPage() {
             >
               <Brain className="mr-2 h-4 w-4" />
               AI Matching
-            </Button>
-            {project.status === 'matching' && (
-              <>
-                <Button 
-                  variant="default" 
-                  onClick={() => setLocation(`/admin/projects/${projectId}/match-add-all`)}
-                  className="flex items-center bg-blue-600 hover:bg-blue-700 text-white"
-                >
-                  <UserCheck className="mr-2 h-4 w-4" />
-                  Accept All Matches
-                </Button>
-                <Button 
-                  variant="default" 
-                  onClick={() => startAvailabilityCheckMutation.mutate()}
-                  className="flex items-center bg-purple-600 hover:bg-purple-700 text-white"
-                  disabled={startAvailabilityCheckMutation.isPending}
-                >
-                  {startAvailabilityCheckMutation.isPending ? (
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  ) : (
-                    <Clock className="mr-2 h-4 w-4" />
-                  )}
-                  Start Availability Check
-                </Button>
-              </>
-            )}
-            <Button 
-              variant="outline" 
-              onClick={navigateToCuration}
-              className="flex items-center"
-            >
-              <FileEdit className="mr-2 h-4 w-4" />
-              Expert Curation
             </Button>
           </div>
         </div>
