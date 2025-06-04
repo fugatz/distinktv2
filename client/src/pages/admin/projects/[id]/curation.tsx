@@ -339,6 +339,14 @@ export default function ProjectCurationPage() {
       setCurationReason("");
       refetchCurationStatus();
       refetchShortlist();
+      
+      // Invalidate availability check queries for real-time updates
+      queryClient.invalidateQueries({
+        queryKey: [`/api/projects/${projectId}/availability-responses`]
+      });
+      queryClient.invalidateQueries({
+        queryKey: [`/api/projects/${projectId}/availability`]
+      });
     },
     onError: (error: Error) => {
       toast({
@@ -367,6 +375,14 @@ export default function ProjectCurationPage() {
       setCurationReason("");
       refetchCurationStatus();
       refetchShortlist();
+      
+      // Invalidate availability check queries for real-time updates
+      queryClient.invalidateQueries({
+        queryKey: [`/api/projects/${projectId}/availability-responses`]
+      });
+      queryClient.invalidateQueries({
+        queryKey: [`/api/projects/${projectId}/availability`]
+      });
     },
     onError: (error: Error) => {
       toast({
