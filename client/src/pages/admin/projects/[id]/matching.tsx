@@ -138,6 +138,11 @@ export default function ProjectMatchingPage() {
       });
       refetchMatches();
       queryClient.invalidateQueries({ queryKey: [`/api/admin/projects/${projectId}`] });
+      
+      // Navigate to the matches view after successful generation
+      setTimeout(() => {
+        navigate(`/admin/projects/${projectId}/match-add-all`);
+      }, 1000);
     },
     onError: (error: Error) => {
       toast({
