@@ -72,6 +72,10 @@ import DirectorQuestionnaireAdminPage from "@/pages/admin/director-questionnaire
 import ProjectCurationPage from "@/pages/admin/projects/[id]/curation";
 import ProjectMatchAddAllPage from "@/pages/admin/projects/[id]/match-add-all";
 import AdminProjectShortlistPage from "@/pages/admin/projects/[id]/shortlist";
+import AdminProjectAvailabilityPage from "@/pages/admin/projects/[id]/availability";
+import AdminProjectProspectsPage from "@/pages/admin/projects/[id]/prospects";
+import AdminClientSelectionPage from "@/pages/admin/projects/[id]/client-selection";
+import AdminFinalSelectionPage from "@/pages/admin/projects/[id]/final-selection";
 import MessagesPage from "@/pages/messages";
 import NotificationsPage from "@/pages/notifications";
 import TeamDashboard from "@/pages/team-dashboard";
@@ -245,6 +249,10 @@ function Router() {
       <ProtectedRoute path="/admin/projects/:id/match-add-all" component={ProjectMatchAddAllPage} adminOnly={true} />
       <ProtectedRoute path="/admin/projects/:id/matching" component={ProjectMatchingPage} adminOnly={true} />
       <ProtectedRoute path="/admin/projects/:id/curation" component={ProjectCurationPage} adminOnly={true} />
+      <ProtectedRoute path="/admin/projects/:id/availability" component={AdminProjectAvailabilityPage} adminOnly={true} />
+      <ProtectedRoute path="/admin/projects/:id/prospects" component={AdminProjectProspectsPage} adminOnly={true} />
+      <ProtectedRoute path="/admin/projects/:id/client-selection" component={AdminClientSelectionPage} adminOnly={true} />
+      <ProtectedRoute path="/admin/projects/:id/final-selection" component={AdminFinalSelectionPage} adminOnly={true} />
       <ProtectedRoute path="/admin/projects/:id/shortlist" component={AdminProjectShortlistPage} adminOnly={true} />
       <ProtectedRoute path="/admin/projects/:id/view" component={ProjectViewPage} adminOnly={true} />
       <ProtectedRoute path="/admin/projects/:id" component={ProjectEditPage} adminOnly={true} />
