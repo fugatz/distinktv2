@@ -53,6 +53,22 @@ export function ProtectedRoute({
     checkClientProfile();
   }, [user, requiresClientProfile, path]);
 
+  // Show loading state while authentication is being resolved
+  if (isLoading) {
+    return (
+      <Route path={path}>
+        {() => (
+          <div className="flex items-center justify-center min-h-screen bg-white">
+            <div className="flex flex-col items-center space-y-4">
+              <Loader2 className="h-8 w-8 animate-spin text-gray-600" />
+              <p className="text-sm text-gray-600">Loading...</p>
+            </div>
+          </div>
+        )}
+      </Route>
+    );
+  }
+
   // Only show loading for profile checks, not auth loading
   if (requiresClientProfile && user?.role === 'client' && isCheckingProfile) {
     return (
