@@ -49,6 +49,7 @@ import ProjectDirectorsPage from "@/pages/projects/[id]/directors";
 import ClientProfileCreate from "@/pages/client-profile-create";
 import CompaniesPage from "@/pages/companies";
 import { FloatingAssistant } from "@/components/help/floating-assistant";
+import { RoleBasedRedirect } from "@/components/role-based-redirect";
 
 // Admin Pages
 import AdminDashboardPage from "@/pages/admin/index";
@@ -216,8 +217,10 @@ function Router() {
       </Route>
       
       {/* Protected routes with their own navigation */}
-      {/* Redirect old dashboard to new client dashboard */}
-      <ProtectedRoute path={ROUTES.DASHBOARD} component={ClientDashboard} />
+      {/* Role-based dashboard redirect */}
+      <Route path={ROUTES.DASHBOARD}>
+        <RoleBasedRedirect />
+      </Route>
       <ProtectedRoute path={ROUTES.CLIENT_DASHBOARD} component={ClientDashboard} />
       <ProtectedRoute path="/client" component={ClientDashboard} />
       <ProtectedRoute path={ROUTES.DIRECTOR_DASHBOARD} component={DirectorDashboardMain} />
