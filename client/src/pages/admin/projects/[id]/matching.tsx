@@ -660,7 +660,7 @@ export default function ProjectMatchingPage() {
                                 />
                               ) : (
                                 <span className="text-sm font-medium">
-                                  {director.name.charAt(0)}
+                                  {director.name?.charAt(0) || "?"}
                                 </span>
                               )}
                             </div>
@@ -788,7 +788,7 @@ export default function ProjectMatchingPage() {
                                 />
                               ) : (
                                 <span className="text-sm font-medium">
-                                  {director.name.charAt(0)}
+                                  {director.name?.charAt(0) || "?"}
                                 </span>
                               )}
                             </div>
