@@ -313,13 +313,8 @@ export default function MatchingProjectsPage() {
       <Dialog open={isMatchesDialogOpen} onOpenChange={setIsMatchesDialogOpen}>
         <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle className="flex items-center justify-between">
-              <span>Matched Directors</span>
-              <DialogClose asChild>
-                <Button variant="ghost" size="icon">
-                  <X className="h-4 w-4" />
-                </Button>
-              </DialogClose>
+            <DialogTitle>
+              Matched Directors
             </DialogTitle>
             <DialogDescription>
               {projects.find(p => p.id === selectedProject)?.title || "Project"} - Director matches
