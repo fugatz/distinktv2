@@ -16,7 +16,6 @@ import {
 } from "../services/ai-matching";
 import { DirectorMatchResult } from "../services/openai";
 import { directorProfiles, shortlists, projects, projectMetrics, clientProfiles, users } from "@shared/schema";
-import { desc } from "drizzle-orm";
 
 /**
  * Calculate match score between a project and director
@@ -337,7 +336,7 @@ export async function findTopMatches(req: Request, res: Response) {
       const formattedMatches = cachedMatches.map(match => ({
         id: match.directorId,
         directorId: match.directorId,
-        matchScore: (match.matchScore || 0) * 100, // Convert to percentage
+        matchScore: match.matchScore || 0, // Use stored score as-is
         director: {
           id: match.directorId,
           name: match.name,
