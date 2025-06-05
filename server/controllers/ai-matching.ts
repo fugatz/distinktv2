@@ -1,7 +1,7 @@
 import { Request, Response } from "express";
 import { storage } from "../storage";
 import { db } from "../db";
-import { eq, and } from "drizzle-orm";
+import { eq, and, desc } from "drizzle-orm";
 import { 
   generateAIMatches,
   generateDirectorMatchExplanation,
@@ -16,6 +16,7 @@ import {
 } from "../services/ai-matching";
 import { DirectorMatchResult } from "../services/openai";
 import { directorProfiles, shortlists, projects, projectMetrics, clientProfiles, users } from "@shared/schema";
+import { desc } from "drizzle-orm";
 
 /**
  * Calculate match score between a project and director
@@ -310,7 +311,47 @@ export async function findTopMatches(req: Request, res: Response) {
       return res.status(404).json({ error: "Project not found" });
     }
 
-    // Find best director matches using the new service
+    // First, try to get cached matches from the shortlists table
+    const cachedMatches = await db
+      .select({
+        id: shortlists.directorId,
+        directorId: shortlists.directorId,
+        matchScore: shortlists.matchScore,
+        createdAt: shortlists.createdAt,
+        name: users.name,
+        profileImageUrl: directorProfiles.photoUrl,
+        location: directorProfiles.location,
+        experienceLevel: directorProfiles.experienceLevel
+      })
+      .from(shortlists)
+      .innerJoin(directorProfiles, eq(shortlists.directorId, directorProfiles.id))
+      .innerJoin(users, eq(directorProfiles.userId, users.id))
+      .where(eq(shortlists.projectId, parseInt(projectId)))
+      .orderBy(desc(shortlists.matchScore))
+      .limit(parseInt(limit as string));
+
+    // If we have cached matches, return them immediately
+    if (cachedMatches.length > 0) {
+      console.log(`⚡ Found ${cachedMatches.length} cached matches for project ${projectId}`);
+      
+      const formattedMatches = cachedMatches.map(match => ({
+        id: match.directorId,
+        directorId: match.directorId,
+        matchScore: (match.matchScore || 0) * 100, // Convert to percentage
+        director: {
+          id: match.directorId,
+          name: match.name,
+          photoUrl: match.profileImageUrl,
+          location: match.location || "Not specified",
+          experienceLevel: match.experienceLevel || "Not specified"
+        }
+      }));
+
+      return res.status(200).json(formattedMatches);
+    }
+
+    // Fall back to AI matching if no cached results
+    console.log(`⏱️ No cached results found, generating AI matches for project ${projectId}`);
     const topMatches = await generateAIMatches(
       parseInt(projectId),
       {
