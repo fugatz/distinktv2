@@ -251,10 +251,10 @@ function Router() {
       <ProtectedRoute path="/admin/projects/matching" component={AdminMatchingProjectsPage} adminOnly={true} />
       <ProtectedRoute path="/admin/projects/availability" component={AdminAvailabilityCheckPage} adminOnly={true} />
       <ProtectedRoute path="/admin/projects/new" component={ProjectEditPage} adminOnly={true} />
+      <ProtectedRoute path="/admin/projects/:id/availability" component={AdminProjectAvailabilityPage} adminOnly={true} />
       <ProtectedRoute path="/admin/projects/:id/match-add-all" component={ProjectMatchAddAllPage} adminOnly={true} />
       <ProtectedRoute path="/admin/projects/:id/matching" component={ProjectMatchingPage} adminOnly={true} />
       <ProtectedRoute path="/admin/projects/:id/curation" component={ProjectCurationPage} adminOnly={true} />
-      <ProtectedRoute path="/admin/projects/:id/availability" component={AdminProjectAvailabilityPage} adminOnly={true} />
       <ProtectedRoute path="/admin/projects/:id/prospects" component={AdminProjectProspectsPage} adminOnly={true} />
       <ProtectedRoute path="/admin/projects/:id/client-selection" component={AdminClientSelectionPage} adminOnly={true} />
       <ProtectedRoute path="/admin/projects/:id/final-selection" component={AdminFinalSelectionPage} adminOnly={true} />

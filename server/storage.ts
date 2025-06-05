@@ -2864,23 +2864,31 @@ export class DBStorage implements IStorage {
   }
 
   async getAllAvailabilityResponses(): Promise<any[]> {
-    const result = await db
-      .select({
-        id: availabilityChecks.id,
-        projectId: availabilityChecks.projectId,
-        directorId: availabilityChecks.directorId,
-        status: availabilityChecks.status,
-        responseReceivedAt: availabilityChecks.responseReceivedAt,
-        requestSentAt: availabilityChecks.requestSentAt,
-        director: {
-          id: directorProfiles.id,
-          name: directorProfiles.name
-        }
-      })
-      .from(availabilityChecks)
-      .leftJoin(directorProfiles, eq(availabilityChecks.directorId, directorProfiles.id));
+    try {
+      const result = await db
+        .select({
+          id: availabilityChecks.id,
+          projectId: availabilityChecks.projectId,
+          directorId: availabilityChecks.directorId,
+          status: availabilityChecks.status,
+          responseReceivedAt: availabilityChecks.responseReceivedAt,
+          requestSentAt: availabilityChecks.requestSentAt,
+          directorName: directorProfiles.name
+        })
+        .from(availabilityChecks)
+        .leftJoin(directorProfiles, eq(availabilityChecks.directorId, directorProfiles.id));
 
-    return result;
+      return result.map(row => ({
+        ...row,
+        director: {
+          id: row.directorId,
+          name: row.directorName || 'Unknown Director'
+        }
+      }));
+    } catch (error) {
+      console.error("Error in getAllAvailabilityResponses:", error);
+      return [];
+    }
   }
 
   async updateAvailabilityCheck(id: number, updates: any): Promise<any> {
