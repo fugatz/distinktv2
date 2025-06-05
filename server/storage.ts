@@ -218,6 +218,7 @@ export interface IStorage {
   // Availability check methods
   createAvailabilityCheck(check: { projectId: number; directorId: number; status: string; sentAt: Date }): Promise<any>;
   getAvailabilityChecks(projectId: number): Promise<any[]>;
+  getAllAvailabilityResponses(): Promise<any[]>;
   updateAvailabilityCheck(id: number, updates: any): Promise<any>;
 
 
@@ -1305,6 +1306,13 @@ class MemStorage implements IStorage {
 
   async getAvailabilityChecks(projectId: number): Promise<any[]> {
     return this.availabilityChecks.filter(check => check.projectId === projectId);
+  }
+
+  async getAllAvailabilityResponses(): Promise<any[]> {
+    return this.availabilityChecks.map(check => ({
+      ...check,
+      director: this.directors.find(d => d.id === check.directorId) || { id: check.directorId, name: 'Unknown Director' }
+    }));
   }
 
   async updateAvailabilityCheck(id: number, updates: any): Promise<any> {
@@ -2853,6 +2861,26 @@ export class DBStorage implements IStorage {
 
   async getAvailabilityChecks(projectId: number): Promise<any[]> {
     return await db.select().from(availabilityChecks).where(eq(availabilityChecks.projectId, projectId));
+  }
+
+  async getAllAvailabilityResponses(): Promise<any[]> {
+    const result = await db
+      .select({
+        id: availabilityChecks.id,
+        projectId: availabilityChecks.projectId,
+        directorId: availabilityChecks.directorId,
+        status: availabilityChecks.status,
+        responseReceivedAt: availabilityChecks.responseReceivedAt,
+        requestSentAt: availabilityChecks.requestSentAt,
+        director: {
+          id: directorProfiles.id,
+          name: directorProfiles.name
+        }
+      })
+      .from(availabilityChecks)
+      .leftJoin(directorProfiles, eq(availabilityChecks.directorId, directorProfiles.id));
+
+    return result;
   }
 
   async updateAvailabilityCheck(id: number, updates: any): Promise<any> {
