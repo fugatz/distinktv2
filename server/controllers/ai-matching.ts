@@ -332,6 +332,7 @@ export async function findTopMatches(req: Request, res: Response) {
     // If we have cached matches, return them immediately
     if (cachedMatches.length > 0) {
       console.log(`⚡ Found ${cachedMatches.length} cached matches for project ${projectId}`);
+      console.log('Raw cached match data:', cachedMatches[0]); // Debug first match
       
       const formattedMatches = cachedMatches.map(match => ({
         id: match.directorId,
@@ -339,7 +340,7 @@ export async function findTopMatches(req: Request, res: Response) {
         matchScore: match.matchScore || 0, // Use stored score as-is
         director: {
           id: match.directorId,
-          name: match.name,
+          name: match.name || `Director ${match.directorId}`,
           photoUrl: match.profileImageUrl,
           location: match.location || "Not specified",
           experienceLevel: match.experienceLevel || "Not specified"
