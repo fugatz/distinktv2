@@ -338,10 +338,6 @@ export async function findTopMatches(req: Request, res: Response) {
         id: match.directorId,
         directorId: match.directorId,
         matchScore: match.matchScore || 0, // Use stored score as-is
-        name: match.name || `Director ${match.directorId}`,
-        profileImageUrl: match.profileImageUrl,
-        location: match.location || "Not specified",
-        experienceLevel: match.experienceLevel || "Not specified",
         director: {
           id: match.directorId,
           name: match.name || `Director ${match.directorId}`,

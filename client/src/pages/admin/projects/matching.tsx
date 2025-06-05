@@ -375,7 +375,7 @@ export default function MatchingProjectsPage() {
                           </span>
                         )}
                       </div>
-                      {director.name || "Unknown Director"}
+                      {director.director?.name || director.name || "Unknown Director"}
                       <Badge className="ml-auto" variant={director.matchScore >= 75 ? "default" : "outline"}>
                         {director.matchScore}% Match
                       </Badge>
