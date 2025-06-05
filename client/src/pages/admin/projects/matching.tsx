@@ -337,7 +337,7 @@ export default function MatchingProjectsPage() {
                 onClick={() => setMatchingAlgorithm("ai")}
               >
                 <Brain className="h-4 w-4 mr-2" />
-                AI Matching
+                {matchedDirectors.length > 0 ? "Regenerate Matches" : "AI Matching"}
               </Button>
               <Button
                 size="sm"
