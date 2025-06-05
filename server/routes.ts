@@ -870,6 +870,39 @@ Return as JSON with this structure:
 
   // AI Contextual Help routes
   app.post("/api/ai/contextual-help", authController.requireAuth, aiHelpController.getContextualHelp);
+
+  // Availability Check Overview routes
+  app.get("/api/admin/projects/availability-check", authController.requireAuth, authController.requireAdmin, async (req, res) => {
+    try {
+      const projects = await storage.getProjectsByStatus("availability_check");
+      
+      // Get client names for projects
+      const projectsWithClientNames = await Promise.all(
+        projects.map(async (project) => {
+          const clientProfile = await storage.getClientProfile(project.clientId);
+          return {
+            ...project,
+            clientName: clientProfile?.companyName || "Unknown Client"
+          };
+        })
+      );
+      
+      res.json(projectsWithClientNames);
+    } catch (error) {
+      console.error("Error fetching availability check projects:", error);
+      res.status(500).json({ error: "Failed to fetch projects" });
+    }
+  });
+
+  app.get("/api/admin/availability-responses", authController.requireAuth, authController.requireAdmin, async (req, res) => {
+    try {
+      const responses = await storage.getAllAvailabilityResponses();
+      res.json(responses);
+    } catch (error) {
+      console.error("Error fetching availability responses:", error);
+      res.status(500).json({ error: "Failed to fetch responses" });
+    }
+  });
   
   // Contact form route
   app.post("/api/contact", contactController.handleContactForm);

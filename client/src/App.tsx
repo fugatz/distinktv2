@@ -74,6 +74,7 @@ import ProjectCurationPage from "@/pages/admin/projects/[id]/curation";
 import ProjectMatchAddAllPage from "@/pages/admin/projects/[id]/match-add-all";
 import AdminProjectShortlistPage from "@/pages/admin/projects/[id]/shortlist";
 import AdminProjectAvailabilityPage from "@/pages/admin/projects/[id]/availability";
+import AdminAvailabilityCheckPage from "@/pages/admin/projects/availability";
 import AdminProjectProspectsPage from "@/pages/admin/projects/[id]/prospects";
 import AdminClientSelectionPage from "@/pages/admin/projects/[id]/client-selection";
 import AdminFinalSelectionPage from "@/pages/admin/projects/[id]/final-selection";
@@ -248,6 +249,7 @@ function Router() {
       <ProtectedRoute path="/admin/projects/review" component={AdminProjectReviewPage} adminOnly={true} />
       <ProtectedRoute path="/admin/projects/pending" component={AdminPendingProjectsPage} adminOnly={true} />
       <ProtectedRoute path="/admin/projects/matching" component={AdminMatchingProjectsPage} adminOnly={true} />
+      <ProtectedRoute path="/admin/projects/availability" component={AdminAvailabilityCheckPage} adminOnly={true} />
       <ProtectedRoute path="/admin/projects/new" component={ProjectEditPage} adminOnly={true} />
       <ProtectedRoute path="/admin/projects/:id/match-add-all" component={ProjectMatchAddAllPage} adminOnly={true} />
       <ProtectedRoute path="/admin/projects/:id/matching" component={ProjectMatchingPage} adminOnly={true} />
