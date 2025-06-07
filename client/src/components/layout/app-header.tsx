@@ -94,12 +94,20 @@ export const AppHeader: React.FC = () => {
           <Link href="/">
             <div className="flex items-center">
               <DistinktWordmark 
-                width={150}
-                height={40}
                 className="cursor-pointer" 
               />
             </div>
           </Link>
+          
+          {/* Public Navigation - always visible */}
+          <nav className="flex items-center gap-6">
+            <a href="#about" className="text-sm font-medium transition-colors hover:text-[#6A8D8D] cursor-pointer">
+              About
+            </a>
+            <a href="#how-it-works" className="text-sm font-medium transition-colors hover:text-[#6A8D8D] cursor-pointer">
+              How it works
+            </a>
+          </nav>
 
           {user && (
             <nav className="hidden md:flex items-center gap-6">
