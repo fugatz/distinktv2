@@ -2,6 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import path from "path";
 import express from "express";
+import { randomBytes } from "crypto";
 import { storage } from "./storage";
 import { openai } from "./utils/openaiClient";
 import * as authController from "./controllers/auth";
@@ -61,6 +62,62 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   // Register unified auth routes - enabled for login functionality
   registerUnifiedAuthRoutes(app);
+  
+  // Password reset routes (public endpoints)
+  app.post("/api/auth/forgot-password", async (req, res) => {
+    try {
+      const { email } = req.body;
+      
+      if (!email) {
+        return res.status(400).json({ message: "Email is required" });
+      }
+      
+      // Find user by email
+      const user = await storage.getUserByEmail(email);
+      
+      if (!user) {
+        // Don't reveal if email exists or not for security
+        return res.json({ message: "If an account with that email exists, we've sent password reset instructions." });
+      }
+      
+      // Generate reset token
+      const resetToken = randomBytes(32).toString('hex');
+      const expiresAt = new Date(Date.now() + 60 * 60 * 1000); // 1 hour from now
+      
+      // Store reset token (simplified implementation without database table for now)
+      // In production, this would be stored in the passwordResetTokens table
+      
+      // For now, we'll just return success
+      // TODO: Implement email sending and token storage
+      console.log(`Password reset requested for ${email}, token: ${resetToken}`);
+      
+      res.json({ message: "If an account with that email exists, we've sent password reset instructions." });
+    } catch (error) {
+      console.error("Forgot password error:", error);
+      res.status(500).json({ message: "Failed to process password reset request" });
+    }
+  });
+  
+  app.post("/api/auth/reset-password", async (req, res) => {
+    try {
+      const { token, password } = req.body;
+      
+      if (!token || !password) {
+        return res.status(400).json({ message: "Token and password are required" });
+      }
+      
+      if (password.length < 8) {
+        return res.status(400).json({ message: "Password must be at least 8 characters long" });
+      }
+      
+      // For now, return an error since we need to implement token validation
+      // TODO: Implement token validation and password update
+      res.status(400).json({ message: "Password reset functionality is being set up. Please use the change password feature in your profile settings." });
+    } catch (error) {
+      console.error("Reset password error:", error);
+      res.status(500).json({ message: "Failed to reset password" });
+    }
+  });
   
   // Authentication is already set up via setupAuth()
   
