@@ -9,9 +9,9 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import PageContainer from "@/components/layout/page-container";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAuth } from "@/lib/auth";
+import { Helmet } from 'react-helmet';
 
 type FeatureItem = {
   text: string;
@@ -320,22 +320,27 @@ const Pricing = () => {
   const [activeTab, setActiveTab] = useState(initialTab);
 
   return (
-    <PageContainer>
-      <div className="py-12 sm:py-16">
-        <div className="text-center max-w-4xl mx-auto px-4">
-          <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-primary">
-            Pricing Plans
-          </h1>
-          <p className="mt-6 text-xl text-muted-foreground max-w-2xl mx-auto">
-            Choose the perfect plan for your needs on the Distinkt.co platform.
-          </p>
+    <>
+      <Helmet>
+        <title>Pricing | Distinkt.co</title>
+      </Helmet>
+      
+      <div className="min-h-screen bg-[#6a8d8d]">
+        <div className="py-12 sm:py-16">
+          <div className="text-center max-w-4xl mx-auto px-6">
+            <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-black">
+              Pricing Plans
+            </h1>
+            <p className="mt-6 text-xl text-black max-w-2xl mx-auto">
+              Choose the perfect plan for your needs on the Distinkt.co platform.
+            </p>
 
-          <div className="mt-8">
-            <Tabs
-              defaultValue={activeTab}
-              className="w-full max-w-md mx-auto"
-              onValueChange={setActiveTab}
-            >
+            <div className="mt-8">
+              <Tabs
+                defaultValue={activeTab}
+                className="w-full max-w-md mx-auto"
+                onValueChange={setActiveTab}
+              >
               <TabsList className="grid w-full grid-cols-2">
                 <TabsTrigger value="client">For Clients</TabsTrigger>
                 <TabsTrigger value="director">For Directors</TabsTrigger>
@@ -352,11 +357,11 @@ const Pricing = () => {
                   Join our roster of exceptional directors and benefit from our industry-standard representation model.
                 </p>
               </TabsContent>
-            </Tabs>
+              </Tabs>
+            </div>
           </div>
-        </div>
 
-        {activeTab === "client" ? (
+          {activeTab === "client" ? (
           <>
             <PricingTiers tiers={clientTiers} />
             <ClientBenefits />
@@ -369,8 +374,9 @@ const Pricing = () => {
         )}
 
         <ContactSection />
+        </div>
       </div>
-    </PageContainer>
+    </>
   );
 };
 
