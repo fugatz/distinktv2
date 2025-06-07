@@ -143,14 +143,14 @@ export default function Login() {
 
   // Show login form if not authenticated
   return (
-    <div className="flex items-center justify-center min-h-[calc(100vh-200px)] py-12 px-4 sm:px-6 lg:px-8 bg-gray-50">
-      <Card className="w-full max-w-md">
+    <div className="flex items-center justify-center min-h-[calc(100vh-200px)] py-12 px-4 sm:px-6 lg:px-8 bg-[#6a8d8d]">
+      <Card className="w-full max-w-md bg-white border-0 shadow-xl">
         <CardHeader className="space-y-3">
           <div className="flex justify-center mb-2">
             <DistinktWordmark width={180} height={45} />
           </div>
-          <CardTitle className="text-2xl font-bold text-center">Sign in to your account</CardTitle>
-          <CardDescription className="text-center">
+          <CardTitle className="text-2xl font-bold text-center text-black">Sign in to your account</CardTitle>
+          <CardDescription className="text-center text-black/70">
             Enter your email and password to sign in
           </CardDescription>
         </CardHeader>
