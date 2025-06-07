@@ -32,15 +32,11 @@ export default function Home() {
       </nav>
 
       {/* Hero Section */}
-      <div className="relative">
-        <div className="mx-auto max-w-7xl px-6 py-24 lg:px-8 lg:py-32">
-          <div className="mx-auto max-w-4xl text-left">
-            <h1 className="text-6xl font-bold tracking-tight text-black sm:text-7xl lg:text-8xl leading-none">
-              CONNECTING<br />
-              BRANDS TO<br />
-              DIRECTORS,<br />
-              PHOTOGRAPHERS,<br />
-              EDITORS
+      <div className="relative overflow-x-auto">
+        <div className="mx-auto px-6 py-24 lg:px-8 lg:py-32">
+          <div className="text-left">
+            <h1 className="text-2xl font-bold tracking-tight text-black sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl leading-none">
+              CONNECTING BRANDS TO DIRECTORS, PHOTOGRAPHERS, EDITORS
             </h1>
             
             {/* Scroll indicator */}
