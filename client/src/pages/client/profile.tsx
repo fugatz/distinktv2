@@ -18,6 +18,7 @@ import { Loader2, Save, Phone } from "lucide-react";
 import PhoneInput from "react-phone-number-input";
 import "react-phone-number-input/style.css";
 import { ProfileEditingHelper } from "@/components/help/profile-helpers";
+import { ChangePasswordForm } from "@/components/auth/change-password-form";
 
 export default function ClientProfile() {
   const { user } = useAuth();
@@ -324,11 +325,13 @@ export default function ClientProfile() {
 
         <Card>
           <CardHeader>
-            <CardTitle>Notification Preferences</CardTitle>
-            <CardDescription>Manage how you receive notifications about projects and director matches</CardDescription>
+            <CardTitle>Security Settings</CardTitle>
+            <CardDescription>Manage your account security and password</CardDescription>
           </CardHeader>
           <CardContent>
-            <p className="text-muted-foreground">Notification preferences will be available in a future update.</p>
+            <div className="flex justify-center">
+              <ChangePasswordForm />
+            </div>
           </CardContent>
         </Card>
       </div>

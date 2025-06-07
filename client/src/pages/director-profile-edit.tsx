@@ -27,6 +27,7 @@ import { Separator } from "@/components/ui/separator";
 import { Loader2, Save, ArrowLeft, Tag as TagIcon, PlusCircle, X, Edit, Trash2, FileVideo, Image as ImageIcon, Download, Music, Upload, User } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogTrigger } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
+import { ChangePasswordForm } from "@/components/auth/change-password-form";
 
 // Define the form schema
 const directProfileSchema = z.object({
@@ -919,6 +920,7 @@ export default function DirectorProfileEdit() {
             <TabsTrigger value="portfolio">Portfolio</TabsTrigger>
             <TabsTrigger value="tags">Tags & Categories</TabsTrigger>
             <TabsTrigger value="spotify">Spotify</TabsTrigger>
+            <TabsTrigger value="security">Security</TabsTrigger>
           </TabsList>
 
           <Form {...form}>
@@ -2972,6 +2974,22 @@ export default function DirectorProfileEdit() {
                     Save Changes
                   </Button>
                 </CardFooter>
+              </Card>
+            </TabsContent>
+
+            <TabsContent value="security">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Security Settings</CardTitle>
+                  <CardDescription>
+                    Manage your account security and password
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="flex justify-center">
+                    <ChangePasswordForm />
+                  </div>
+                </CardContent>
               </Card>
             </TabsContent>
           </Form>
