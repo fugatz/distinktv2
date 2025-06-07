@@ -141,20 +141,7 @@ export default function Home() {
           </div>
         </div>
       </div>
-      {/* Footer */}
-      <footer className="py-12 bg-[#6a8d8d] border-t border-black">
-        <div className="mx-auto max-w-7xl px-6 lg:px-8">
-          <div className="flex justify-between items-center">
-            <div>
-              <h3 className="text-xl font-bold text-black">Distinkt.co</h3>
-              <p className="text-black mt-2">AI-powered creative matchmaking</p>
-            </div>
-            <div className="text-black">
-              <p>&copy; 2024 Distinkt.co. All rights reserved.</p>
-            </div>
-          </div>
-        </div>
-      </footer>
+
     </div>
   );
 }
