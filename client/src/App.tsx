@@ -274,6 +274,9 @@ function Router() {
       {/* User messaging */}
       <ProtectedRoute path={ROUTES.MESSAGES} component={MessagesPage} />
       
+      {/* User settings */}
+      <ProtectedRoute path="/settings" component={SettingsPage} />
+      
       {/* Team collaboration */}
       <ProtectedRoute path={ROUTES.TEAM_DASHBOARD} component={TeamDashboard} />
       
