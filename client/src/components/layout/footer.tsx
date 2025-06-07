@@ -15,7 +15,7 @@ export const Footer: React.FC = () => {
       <div className="container">
         <div className="flex flex-col md:flex-row justify-between gap-8">
           <div className="space-y-4">
-            <DistinktWordmark width={180} height={45} />
+            <DistinktWordmark className="text-xl" />
             <p className="text-sm text-muted-foreground max-w-sm">
               Connecting commercial directors with clients through intelligent project matching.
             </p>
@@ -27,21 +27,21 @@ export const Footer: React.FC = () => {
               <ul className="space-y-2 text-sm">
                 <li>
                   <Link href="/how-it-works" onClick={() => window.scrollTo(0, 0)}>
-                    <div className="text-muted-foreground hover:text-foreground transition-colors cursor-pointer">
+                    <div className="text-muted-foreground hover:text-[#FFA500] transition-colors cursor-pointer">
                       How it works
                     </div>
                   </Link>
                 </li>
                 <li>
                   <Link href="/services" onClick={() => window.scrollTo(0, 0)}>
-                    <div className="text-muted-foreground hover:text-foreground transition-colors cursor-pointer">
+                    <div className="text-muted-foreground hover:text-[#FFA500] transition-colors cursor-pointer">
                       Services
                     </div>
                   </Link>
                 </li>
                 <li>
                   <Link href="/pricing" onClick={() => window.scrollTo(0, 0)}>
-                    <div className="text-muted-foreground hover:text-foreground transition-colors cursor-pointer">
+                    <div className="text-muted-foreground hover:text-[#FFA500] transition-colors cursor-pointer">
                       Pricing
                     </div>
                   </Link>
@@ -54,7 +54,7 @@ export const Footer: React.FC = () => {
               <ul className="space-y-2 text-sm">
                 <li>
                   <Link href="/about" onClick={() => window.scrollTo(0, 0)}>
-                    <div className="text-muted-foreground hover:text-foreground transition-colors cursor-pointer">
+                    <div className="text-muted-foreground hover:text-[#FFA500] transition-colors cursor-pointer">
                       About us
                     </div>
                   </Link>
@@ -62,7 +62,7 @@ export const Footer: React.FC = () => {
                 
                 <li>
                   <Link href="/faq" onClick={() => window.scrollTo(0, 0)}>
-                    <div className="text-muted-foreground hover:text-foreground transition-colors cursor-pointer">
+                    <div className="text-muted-foreground hover:text-[#FFA500] transition-colors cursor-pointer">
                       FAQ
                     </div>
                   </Link>
@@ -70,7 +70,7 @@ export const Footer: React.FC = () => {
 
                 <li>
                   <Link href="/contact" onClick={() => window.scrollTo(0, 0)}>
-                    <div className="text-muted-foreground hover:text-foreground transition-colors cursor-pointer">
+                    <div className="text-muted-foreground hover:text-[#FFA500] transition-colors cursor-pointer">
                       Contact
                     </div>
                   </Link>
@@ -83,14 +83,14 @@ export const Footer: React.FC = () => {
               <ul className="space-y-2 text-sm">
                 <li>
                   <Link href="/terms" onClick={() => window.scrollTo(0, 0)}>
-                    <div className="text-muted-foreground hover:text-foreground transition-colors cursor-pointer">
+                    <div className="text-muted-foreground hover:text-[#FFA500] transition-colors cursor-pointer">
                       Terms of Service
                     </div>
                   </Link>
                 </li>
                 <li>
                   <Link href="/privacy-policy" onClick={() => window.scrollTo(0, 0)}>
-                    <div className="text-muted-foreground hover:text-foreground transition-colors cursor-pointer">
+                    <div className="text-muted-foreground hover:text-[#FFA500] transition-colors cursor-pointer">
                       Privacy Policy
                     </div>
                   </Link>
