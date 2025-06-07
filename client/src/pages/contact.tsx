@@ -1,5 +1,4 @@
 import { useState } from "react";
-import PageContainer from "@/components/layout/page-container";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { contactFormSchema, type ContactFormData } from "@shared/schema";
@@ -14,6 +13,7 @@ import { API_ROUTES } from "@/lib/constants";
 import { apiRequest } from "@/lib/queryClient";
 import { Send, Check, Loader2 } from "lucide-react";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Helmet } from 'react-helmet';
 
 export default function ContactPage() {
   const { toast } = useToast();
@@ -80,22 +80,27 @@ export default function ContactPage() {
   };
 
   return (
-    <PageContainer title="Contact Us">
-      <div className="mx-auto max-w-5xl px-4 py-16 sm:px-6 lg:px-8">
-        <div className="mb-16 text-center">
-          <h1 className="text-4xl font-extrabold tracking-tight text-gray-900 sm:text-5xl">
-            Get in Touch
-          </h1>
-          <p className="mt-4 text-xl text-gray-500">
-            Have questions about Distinkt.co? We'd love to hear from you.
-          </p>
-        </div>
+    <>
+      <Helmet>
+        <title>Contact Us | Distinkt.co</title>
+      </Helmet>
+      
+      <div className="min-h-screen bg-[#6a8d8d]">
+        <div className="mx-auto max-w-5xl px-6 py-16 sm:py-24 lg:px-8">
+          <div className="mb-16 text-center">
+            <h1 className="text-4xl font-bold tracking-tight text-black sm:text-5xl">
+              Get in Touch
+            </h1>
+            <p className="mt-4 text-xl text-black">
+              Have questions about Distinkt.co? We'd love to hear from you.
+            </p>
+          </div>
 
-        <div className="grid grid-cols-1 gap-16 lg:grid-cols-5">
-          {/* Contact Information */}
-          <div className="lg:col-span-2">
-            <div className="space-y-8">
-              <Card>
+          <div className="grid grid-cols-1 gap-16 lg:grid-cols-5">
+            {/* Contact Information */}
+            <div className="lg:col-span-2">
+              <div className="space-y-8">
+                <Card className="bg-white border-0 shadow-xl">
                 <CardHeader>
                   <CardTitle>Our Information</CardTitle>
                   <CardDescription>How to reach Distinkt.co</CardDescription>
@@ -146,10 +151,10 @@ export default function ContactPage() {
                 </CardFooter>
               </Card>
             ) : (
-              <Card>
+              <Card className="bg-white border-0 shadow-xl">
                 <CardHeader>
-                  <CardTitle>Contact Form</CardTitle>
-                  <CardDescription>Send us a message and we'll get back to you</CardDescription>
+                  <CardTitle className="text-black">Contact Form</CardTitle>
+                  <CardDescription className="text-black/70">Send us a message and we'll get back to you</CardDescription>
                 </CardHeader>
                 <CardContent>
                   <Form {...form}>
@@ -251,9 +256,10 @@ export default function ContactPage() {
                 </CardContent>
               </Card>
             )}
+            </div>
           </div>
         </div>
       </div>
-    </PageContainer>
+    </>
   );
 }

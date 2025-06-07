@@ -19,14 +19,14 @@ export default function Register() {
   };
 
   return (
-    <div className="flex items-center justify-center min-h-[calc(100vh-200px)] py-12 px-4 sm:px-6 lg:px-8 bg-[#f9f7f3]">
+    <div className="flex items-center justify-center min-h-[calc(100vh-200px)] py-12 px-4 sm:px-6 lg:px-8 bg-[#6a8d8d]">
       <div className="w-full max-w-4xl">
         <div className="text-center mb-10">
           <div className="flex justify-center mb-4">
             <DistinktWordmark width={200} height={50} />
           </div>
-          <h1 className="text-4xl font-bold tracking-tight text-gray-900 mb-3">Join the Community</h1>
-          <p className="text-xl text-gray-600">Select the account type that best describes you</p>
+          <h1 className="text-4xl font-bold tracking-tight text-black mb-3">Join the Community</h1>
+          <p className="text-xl text-black">Select the account type that best describes you</p>
         </div>
         
         <div className="mb-12">
