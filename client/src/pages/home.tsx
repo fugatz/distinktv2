@@ -65,7 +65,7 @@ export default function Home() {
         </div>
       </div>
       {/* About Section */}
-      <div id="about" className="py-24 bg-black">
+      <div id="about" className="py-24 bg-black pt-[82px] pb-[82px]">
         <div className="mx-auto max-w-7xl px-6 lg:px-8">
           <div className="mx-auto max-w-4xl">
             <h2 className="text-4xl font-bold text-[#6a8d8d] mb-8">
