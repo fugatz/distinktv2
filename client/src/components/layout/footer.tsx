@@ -102,12 +102,10 @@ export const Footer: React.FC = () => {
         </div>
         
         {/* Copyright */}
-        <div className="mt-12 pt-8 border-t">
-          <div className="flex justify-center">
-            <p className="text-center text-sm text-[#6A8D8D]/80">
-              &copy; {new Date().getFullYear()} <span className="font-medium">Distinkt.co</span>. All rights reserved.
-            </p>
-          </div>
+        <div className="mt-8 pt-4 border-t">
+          <p className="text-center text-sm text-muted-foreground">
+            &copy; {new Date().getFullYear()} Distinkt.co. All rights reserved.
+          </p>
         </div>
       </div>
     </footer>
