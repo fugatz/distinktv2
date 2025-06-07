@@ -81,6 +81,7 @@ import AdminFinalSelectionPage from "@/pages/admin/projects/[id]/final-selection
 import MessagesPage from "@/pages/messages";
 import NotificationsPage from "@/pages/notifications";
 import TeamDashboard from "@/pages/team-dashboard";
+import SettingsPage from "@/pages/settings";
 import { ProtectedRoute } from "./lib/protected-route";
 
 function Router() {

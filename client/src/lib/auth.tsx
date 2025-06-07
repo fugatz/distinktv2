@@ -177,6 +177,48 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     },
   });
 
+  // Change password mutation
+  const changePasswordMutation = useMutation<{message: string}, Error, ChangePasswordData>({
+    mutationFn: async (data) => {
+      const response = await fetch("/api/auth/change-password", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(data),
+        credentials: "include",
+      });
+      
+      if (!response.ok) {
+        const errorText = await response.text();
+        let errorMessage = "Password change failed";
+        try {
+          const errorData = JSON.parse(errorText);
+          errorMessage = errorData.message || errorMessage;
+        } catch {
+          errorMessage = errorText || errorMessage;
+        }
+        throw new Error(errorMessage);
+      }
+      
+      return response.json();
+    },
+    onSuccess: (result) => {
+      toast({
+        title: "Password updated",
+        description: result.message || "Your password has been successfully updated.",
+      });
+    },
+    onError: (error) => {
+      console.error("Password change error:", error);
+      toast({
+        title: "Password change failed",
+        description: error.message || "Please check your current password and try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
   // Convenience methods for components
   const login = async (credentials: LoginData) => {
     await loginMutation.mutateAsync(credentials);
@@ -190,6 +232,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await logoutMutation.mutateAsync();
   };
 
+  const changePassword = async (data: ChangePasswordData) => {
+    await changePasswordMutation.mutateAsync(data);
+  };
+
   return (
     <AuthContext.Provider
       value={{
@@ -200,9 +246,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         loginMutation,
         logoutMutation,
         registerMutation,
+        changePasswordMutation,
         login,
         logout,
-        register
+        register,
+        changePassword
       }}
     >
       {children}
