@@ -29,7 +29,7 @@ const AccountTypeSelector: React.FC<AccountTypeSelectorProps> = ({
         className="flex-1 py-5 px-6 border border-[#6A8D8D] rounded-lg bg-transparent hover:bg-[#f9f7f3] transition-colors flex items-center justify-center text-xl font-medium text-gray-700"
       >
         <VideoIcon className="w-5 h-5 mr-2 text-[#6A8D8D]" />
-        I'm a Director
+        I'm Talent
       </button>
       
       <button
