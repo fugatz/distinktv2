@@ -173,33 +173,33 @@ export default function DirectorRegistration() {
   };
 
   return (
-    <div className="flex flex-col min-h-[calc(100vh-200px)] py-12 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-gray-50 to-gray-100">
+    <div className="flex flex-col min-h-[calc(100vh-200px)] py-12 px-4 sm:px-6 lg:px-8 bg-[#6a8d8d]">
       <div className="w-full max-w-3xl mx-auto mb-8">
         <Button
           variant="ghost"
           onClick={() => navigate(ROUTES.REGISTER)}
-          className="mb-6"
+          className="mb-6 text-black hover:bg-black hover:text-white"
         >
           <ArrowLeft className="mr-2 h-4 w-4" />
           Back to account selection
         </Button>
         
         <div className="flex items-center mb-8">
-          <Film className="h-8 w-8 text-primary mr-4" />
+          <Film className="h-8 w-8 text-black mr-4" />
           <div>
-            <h1 className="text-3xl font-bold tracking-tight text-gray-900">Create Your Director Account</h1>
-            <p className="text-gray-600 mt-1">Showcase your work and connect with potential clients</p>
+            <h1 className="text-3xl font-bold tracking-tight text-black">Create Your Creative Partner Account</h1>
+            <p className="text-black mt-1">Showcase your work and connect with potential clients</p>
           </div>
         </div>
 
         <div className="mb-8">
           <div className="flex justify-between items-center mb-2">
-            <span className="text-sm font-medium">Profile Completion: {completion}%</span>
-            <span className="text-sm text-primary font-medium">{getCompletionMessage()}</span>
+            <span className="text-sm font-medium text-black">Profile Completion: {completion}%</span>
+            <span className="text-sm text-black font-medium">{getCompletionMessage()}</span>
           </div>
           <Progress value={completion} className="h-2" />
           
-          <div className="mt-2 flex justify-between text-xs text-gray-500">
+          <div className="mt-2 flex justify-between text-xs text-black">
             <div className="flex items-center">
               {completion >= 50 ? (
                 <CheckCircle className="h-4 w-4 text-primary mr-1" />
@@ -233,19 +233,19 @@ export default function DirectorRegistration() {
               key={index}
               className={`flex items-center ${
                 index + 1 === step 
-                  ? "text-primary font-medium" 
+                  ? "text-black font-medium" 
                   : index + 1 < step 
-                    ? "text-gray-600" 
-                    : "text-gray-400"
+                    ? "text-black" 
+                    : "text-gray-700"
               }`}
             >
               <div
                 className={`h-8 w-8 rounded-full flex items-center justify-center mr-2 ${
                   index + 1 === step 
-                    ? "bg-primary text-white" 
+                    ? "bg-black text-white" 
                     : index + 1 < step 
-                      ? "bg-gray-200 text-gray-700" 
-                      : "bg-gray-100 text-gray-400"
+                      ? "bg-white text-black" 
+                      : "bg-gray-200 text-gray-500"
                 }`}
               >
                 {index + 1 < step ? (
@@ -261,7 +261,7 @@ export default function DirectorRegistration() {
           ))}
         </div>
 
-        <Card>
+        <Card className="bg-white border-none shadow-lg">
           <CardHeader>
             <CardTitle>
               {step === 1 ? "Account Information" : step === 2 ? "Professional Profile" : "Portfolio & Settings"}
@@ -568,11 +568,11 @@ export default function DirectorRegistration() {
                   )}
                   
                   {step < totalSteps ? (
-                    <Button type="button" onClick={goToNextStep}>
+                    <Button type="button" onClick={goToNextStep} className="bg-[#6a8d8d] hover:bg-[#FFA500] text-black">
                       Continue
                     </Button>
                   ) : (
-                    <Button type="submit" disabled={isLoading || !form.formState.isValid}>
+                    <Button type="submit" disabled={isLoading || !form.formState.isValid} className="bg-[#6a8d8d] hover:bg-[#FFA500] text-black">
                       {isLoading ? "Creating account..." : "Create account"}
                     </Button>
                   )}

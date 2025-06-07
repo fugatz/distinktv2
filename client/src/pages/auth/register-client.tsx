@@ -146,34 +146,34 @@ export default function ClientRegistration() {
   };
 
   return (
-    <div className="flex flex-col min-h-[calc(100vh-200px)] py-12 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-gray-50 to-gray-100">
+    <div className="flex flex-col min-h-[calc(100vh-200px)] py-12 px-4 sm:px-6 lg:px-8 bg-[#6a8d8d]">
       <div className="w-full max-w-3xl mx-auto mb-8">
         <Button
           variant="ghost"
           onClick={() => navigate(ROUTES.REGISTER)}
-          className="mb-6"
+          className="mb-6 text-black hover:bg-black hover:text-white"
         >
           <ArrowLeft className="mr-2 h-4 w-4" />
           Back to account selection
         </Button>
         
         <div className="flex items-center mb-8">
-          <Building2 className="h-8 w-8 text-primary mr-4" />
+          <Building2 className="h-8 w-8 text-black mr-4" />
           <div>
-            <h1 className="text-3xl font-bold tracking-tight text-gray-900">Create Your Client Account</h1>
-            <p className="text-gray-600 mt-1">Find the perfect director for your project</p>
+            <h1 className="text-3xl font-bold tracking-tight text-black">Create Your Client Account</h1>
+            <p className="text-black mt-1">Find the perfect creative talent for your project</p>
           </div>
         </div>
 
         <div className="mb-8">
           <div className="flex justify-between items-center mb-2">
-            <span className="text-sm font-medium">Profile Completion: {completion}%</span>
-            <span className="text-sm text-primary font-medium">{getCompletionMessage()}</span>
+            <span className="text-sm font-medium text-black">Profile Completion: {completion}%</span>
+            <span className="text-sm text-black font-medium">{getCompletionMessage()}</span>
           </div>
           <Progress value={completion} className="h-2" />
         </div>
 
-        <Card>
+        <Card className="bg-white border-none shadow-lg">
           <CardHeader>
             <CardTitle>Account Information</CardTitle>
             <CardDescription>Create your client account credentials</CardDescription>
