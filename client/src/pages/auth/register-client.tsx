@@ -294,7 +294,7 @@ export default function ClientRegistration() {
                     Cancel
                   </Button>
                   
-                  <Button type="submit" disabled={isLoading || !form.formState.isValid}>
+                  <Button type="submit" disabled={isLoading || !form.formState.isValid} className="bg-[#6a8d8d] hover:bg-[#FFA500] text-black">
                     {isLoading ? "Processing..." : "Continue to Agreement"}
                   </Button>
                 </div>
