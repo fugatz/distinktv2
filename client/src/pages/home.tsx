@@ -37,7 +37,7 @@ export default function Home() {
                   showDirectors ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
                 }`}
               >
-                DIRECTORS,
+                CREATIVE PARTNERS,
               </span><br />
               <span 
                 className={`inline-block transition-all duration-700 ${
@@ -72,7 +72,7 @@ export default function Home() {
               AI-Powered Talent Matching for Creative Projects
             </h2>
             <p className="text-xl text-white leading-relaxed">
-              Discover the smartest way to hire top-tier creative talent. Distinkt.co uses advanced AI to connect brands with the ideal directors, photographers, and editors—based on project goals, visual style, and real creative insight. Whether you're producing a global campaign or a fast-turn branded spot, our system finds the perfect match to bring your vision to life.
+              Discover the smartest way to hire top-tier creative talent. Distinkt.co uses advanced AI to connect brands with the ideal Creative Partners, photographers, and editors—based on project goals, visual style, and real creative insight. Whether you're producing a global campaign or a fast-turn branded spot, our system finds the perfect match to bring your vision to life.
             </p>
           </div>
         </div>

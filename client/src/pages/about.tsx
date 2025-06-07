@@ -11,7 +11,7 @@ export default function AboutPage() {
       <div className="min-h-screen bg-[#6a8d8d]">
         <div className="mx-auto max-w-7xl px-6 py-16 sm:py-24 lg:px-8">
           <div className="mx-auto max-w-4xl">
-            <h1 className="text-4xl md:text-5xl font-bold mb-12 text-center text-black">ABOUT DISTINKT.CO</h1>
+            
             
             <div className="space-y-12">
               {/* Main content section with dark background */}
@@ -39,8 +39,8 @@ export default function AboutPage() {
                   </p>
                   
                   <p className="text-lg leading-relaxed">
-                    Now, with Distinkt.co, we're harnessing artificial intelligence to connect exceptional directorial 
-                    vision with brands that share our commitment to brave, authentic storytelling—writing the next 
+                    Now, with Distinkt.co, we're harnessing artificial intelligence to connect exceptional Creative Partners 
+                    with brands that share our commitment to brave, authentic storytelling—writing the next 
                     chapter in media's ongoing evolution.
                   </p>
                 </div>
@@ -51,7 +51,7 @@ export default function AboutPage() {
                 <div className="bg-white rounded-lg p-8 shadow-xl">
                   <h3 className="text-xl font-bold mb-4 text-black">Our Mission</h3>
                   <p className="text-black leading-relaxed">
-                    To revolutionize creative matchmaking by connecting visionary directors with forward-thinking 
+                    To revolutionize creative matchmaking by connecting visionary Creative Partners with forward-thinking 
                     brands through intelligent technology and deep industry expertise.
                   </p>
                 </div>
@@ -59,7 +59,7 @@ export default function AboutPage() {
                 <div className="bg-black rounded-lg p-8 shadow-xl">
                   <h3 className="text-xl font-bold mb-4 text-white">Our Vision</h3>
                   <p className="text-white leading-relaxed">
-                    A future where every creative project finds its perfect directorial match, fostering 
+                    A future where every creative project finds its perfect Creative Partner match, fostering 
                     authentic storytelling that resonates across cultures and generations.
                   </p>
                 </div>
