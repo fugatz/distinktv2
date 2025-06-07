@@ -134,7 +134,7 @@ export default function Home() {
             </p>
             <Button
               onClick={() => navigate(ROUTES.REGISTER)}
-              className="bg-[#6a8d8d] text-black hover:bg-opacity-80 px-12 py-4 text-xl font-bold"
+              className="bg-[#6a8d8d] text-black hover:bg-[#FFA500] px-12 py-4 text-xl font-bold"
             >
               GET STARTED TODAY
             </Button>
