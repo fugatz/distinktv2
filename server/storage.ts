@@ -34,7 +34,9 @@ import {
   companies, type Company, type InsertCompany,
   companyMembers, type CompanyMember, type InsertCompanyMember,
   // System settings import
-  systemSettings, type SystemSettings, type SystemSettingsData
+  systemSettings, type SystemSettings, type SystemSettingsData,
+  // Password reset tokens import
+  passwordResetTokens, type PasswordResetToken, type InsertPasswordResetToken
 } from "@shared/schema";
 
 // Extend this interface as needed

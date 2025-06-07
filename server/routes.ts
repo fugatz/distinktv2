@@ -84,12 +84,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const resetToken = randomBytes(32).toString('hex');
       const expiresAt = new Date(Date.now() + 60 * 60 * 1000); // 1 hour from now
       
-      // Store reset token (simplified implementation without database table for now)
-      // In production, this would be stored in the passwordResetTokens table
+      // Store reset token in database
+      await storage.createPasswordResetToken({
+        userId: user.id,
+        token: resetToken,
+        expiresAt,
+      });
       
-      // For now, we'll just return success
-      // TODO: Implement email sending and token storage
-      console.log(`Password reset requested for ${email}, token: ${resetToken}`);
+      // Send password reset email
+      const { emailService } = await import("./services/email-service");
+      const emailSent = await emailService.sendPasswordResetEmail(email, resetToken);
+      
+      if (!emailSent) {
+        console.error(`Failed to send password reset email to ${email}`);
+        // Still return success message for security
+      } else {
+        console.log(`Password reset email sent to ${email}`);
+      }
       
       res.json({ message: "If an account with that email exists, we've sent password reset instructions." });
     } catch (error) {
