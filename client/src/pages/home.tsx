@@ -29,7 +29,7 @@ export default function Home() {
       <div className="relative">
         <div className="mx-auto max-w-7xl px-6 py-24 lg:px-8 lg:py-32 pt-[80px] pb-[80px] pl-[28px] pr-[28px]">
           <div className="mx-auto max-w-4xl text-left">
-            <h1 className="text-6xl font-bold tracking-tight text-black sm:text-7xl lg:text-8xl leading-none">
+            <h1 className="font-bold tracking-tight text-black sm:text-7xl lg:text-8xl text-[70px]">
               CONNECTING<br />
               BRANDS TO<br />
               <span 
