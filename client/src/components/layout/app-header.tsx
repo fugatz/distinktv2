@@ -90,21 +90,21 @@ export const AppHeader: React.FC = () => {
   return (
     <header className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container flex h-16 items-center justify-between">
-        <div className="flex items-center gap-6">
+        <div className="flex items-center gap-3 sm:gap-6">
           <Link href="/">
             <div className="flex items-center">
               <DistinktWordmark 
-                className="cursor-pointer" 
+                className="cursor-pointer text-base sm:text-xl" 
               />
             </div>
           </Link>
           
           {/* Public Navigation - always visible */}
-          <nav className="flex items-center gap-4 sm:gap-6">
-            <a href="#about" className="text-sm font-medium transition-colors hover:text-[#FFA500] cursor-pointer whitespace-nowrap">
+          <nav className="flex items-center gap-2 sm:gap-4 lg:gap-6">
+            <a href="#about" className="text-xs sm:text-sm font-medium transition-colors hover:text-[#FFA500] cursor-pointer whitespace-nowrap">
               About
             </a>
-            <a href="#how-it-works" className="text-sm font-medium transition-colors hover:text-[#FFA500] cursor-pointer whitespace-nowrap">
+            <a href="#how-it-works" className="text-xs sm:text-sm font-medium transition-colors hover:text-[#FFA500] cursor-pointer whitespace-nowrap">
               How it works
             </a>
           </nav>
@@ -161,11 +161,11 @@ export const AppHeader: React.FC = () => {
           )}
         </div>
 
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2 sm:gap-4">
           {user ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className="relative h-10 w-10 rounded-full">
+                <Button variant="ghost" className="relative h-8 w-8 sm:h-10 sm:w-10 rounded-full">
                   <Avatar>
                     <AvatarImage 
                       src={user.profileImageUrl || undefined} 
@@ -298,14 +298,14 @@ export const AppHeader: React.FC = () => {
               </DropdownMenuContent>
             </DropdownMenu>
           ) : (
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-2 sm:gap-4">
               <Link href="/login">
-                <Button variant="outline" className="text-sm font-medium">
+                <Button variant="outline" className="text-xs sm:text-sm font-medium h-8 px-3 sm:h-10 sm:px-4">
                   Log in
                 </Button>
               </Link>
               <Link href="/register">
-                <Button className="bg-black text-[#6a8d8d] hover:bg-gray-800 text-sm font-medium">
+                <Button className="bg-black text-[#6a8d8d] hover:bg-gray-800 text-xs sm:text-sm font-medium h-8 px-3 sm:h-10 sm:px-4">
                   Sign up
                 </Button>
               </Link>
