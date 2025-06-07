@@ -9,6 +9,8 @@ import { PerformanceMonitor } from "./lib/performance";
 import AuthPage from "@/pages/auth-page";
 import ReplitAuthLanding from "@/pages/replit-auth-landing";
 import SelectRole from "@/pages/auth/select-role";
+import ForgotPassword from "@/pages/auth/forgot-password";
+import ResetPassword from "@/pages/auth/reset-password";
 import { ReplitProtectedRoute } from "@/components/replit-protected-route";
 
 import NotFound from "@/pages/not-found";
@@ -120,6 +122,16 @@ function Router() {
       <Route path={ROUTES.REGISTER}>
         <PublicLayout>
           <Register />
+        </PublicLayout>
+      </Route>
+      <Route path="/forgot-password">
+        <PublicLayout>
+          <ForgotPassword />
+        </PublicLayout>
+      </Route>
+      <Route path="/reset-password">
+        <PublicLayout>
+          <ResetPassword />
         </PublicLayout>
       </Route>
       <Route path={ROUTES.REGISTER_DIRECTOR}>

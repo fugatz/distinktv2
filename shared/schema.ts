@@ -45,6 +45,19 @@ export const providerUsers = pgTable("provider_users", {
 export type UpsertProviderUser = typeof providerUsers.$inferInsert;
 export type ProviderUser = typeof providerUsers.$inferSelect;
 
+// Password Reset Tokens table
+export const passwordResetTokens = pgTable("password_reset_tokens", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull(),
+  token: text("token").notNull().unique(),
+  expiresAt: timestamp("expires_at").notNull(),
+  used: boolean("used").default(false),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export type PasswordResetToken = typeof passwordResetTokens.$inferSelect;
+export type InsertPasswordResetToken = typeof passwordResetTokens.$inferInsert;
+
 // System Settings table
 export const systemSettings = pgTable("system_settings", {
   id: serial("id").primaryKey(),
