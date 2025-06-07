@@ -121,9 +121,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Password must be at least 8 characters long" });
       }
       
-      // For now, return an error since we need to implement token validation
-      // TODO: Implement token validation and password update
-      res.status(400).json({ message: "Password reset functionality is being set up. Please use the change password feature in your profile settings." });
+      // Validate the reset token
+      const resetToken = await storage.getPasswordResetToken(token);
+      
+      if (!resetToken) {
+        return res.status(400).json({ message: "Invalid or expired reset token" });
+      }
+      
+      // Get the user associated with the token
+      const user = await storage.getUser(resetToken.userId);
+      
+      if (!user) {
+        return res.status(400).json({ message: "User not found" });
+      }
+      
+      // Hash the new password and update the user
+      const { hashSync } = await import("bcrypt");
+      const hashedPassword = hashSync(password, 10);
+      
+      await storage.updateUserPassword(resetToken.userId, hashedPassword);
+      
+      // Mark the token as used
+      await storage.markPasswordResetTokenUsed(token);
+      
+      console.log(`Password reset successful for user ID: ${resetToken.userId}`);
+      
+      res.json({ message: "Password reset successful. You can now log in with your new password." });
     } catch (error) {
       console.error("Reset password error:", error);
       res.status(500).json({ message: "Failed to reset password" });

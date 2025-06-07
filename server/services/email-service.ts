@@ -1,5 +1,4 @@
 import nodemailer from 'nodemailer';
-import { createTransporter } from './gmail-transporter';
 
 export interface EmailOptions {
   to: string;
@@ -17,9 +16,32 @@ export class EmailService {
 
   private async initializeTransporter() {
     try {
-      this.transporter = await createTransporter();
+      // Check for required environment variables
+      const gmailUser = process.env.GMAIL_USER;
+      const gmailPassword = process.env.GMAIL_APP_PASSWORD;
+
+      if (!gmailUser || !gmailPassword) {
+        console.error('Gmail credentials not configured. Please set GMAIL_USER and GMAIL_APP_PASSWORD environment variables.');
+        return;
+      }
+
+      // Create transporter using Gmail SMTP
+      this.transporter = nodemailer.createTransport({
+        service: 'gmail',
+        auth: {
+          user: gmailUser,
+          pass: gmailPassword,
+        },
+        secure: true, // Use TLS
+        port: 465,
+      });
+
+      // Verify connection
+      await this.transporter.verify();
+      console.log('Gmail SMTP connection verified successfully');
     } catch (error) {
-      console.error('Failed to initialize email transporter:', error);
+      console.error('Gmail SMTP connection failed:', error);
+      this.transporter = null;
     }
   }
 

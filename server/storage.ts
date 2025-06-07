@@ -64,6 +64,11 @@ export interface IStorage {
   updateUserPassword(userId: number, hashedPassword: string): Promise<User>;
   deleteUser(id: number): Promise<void>;
 
+  // Password reset token methods
+  createPasswordResetToken(tokenData: InsertPasswordResetToken): Promise<PasswordResetToken>;
+  getPasswordResetToken(token: string): Promise<PasswordResetToken | undefined>;
+  markPasswordResetTokenUsed(token: string): Promise<void>;
+
   // Director profile methods
   getDirectorProfile(id: number): Promise<DirectorProfile | undefined>;
   getDirectorProfileByUserId(userId: number): Promise<DirectorProfile | undefined>;
@@ -2958,6 +2963,34 @@ export class DBStorage implements IStorage {
   async getAiMatchingConfigurations(projectId: number): Promise<any[]> {
     // For now, return empty array since the tiered matching tables aren't deployed yet
     return [];
+  }
+
+  // Password reset token methods
+  async createPasswordResetToken(tokenData: InsertPasswordResetToken): Promise<PasswordResetToken> {
+    const [token] = await db
+      .insert(passwordResetTokens)
+      .values(tokenData)
+      .returning();
+    return token;
+  }
+
+  async getPasswordResetToken(token: string): Promise<PasswordResetToken | undefined> {
+    const [resetToken] = await db
+      .select()
+      .from(passwordResetTokens)
+      .where(and(
+        eq(passwordResetTokens.token, token),
+        eq(passwordResetTokens.used, false),
+        sql`${passwordResetTokens.expiresAt} > NOW()`
+      ));
+    return resetToken;
+  }
+
+  async markPasswordResetTokenUsed(token: string): Promise<void> {
+    await db
+      .update(passwordResetTokens)
+      .set({ used: true })
+      .where(eq(passwordResetTokens.token, token));
   }
 }
 
