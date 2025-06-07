@@ -160,7 +160,7 @@ export default function HowItWorks() {
                 variant="outline"
                 className="border-black text-black hover:bg-black hover:text-[#6a8d8d] px-8 py-3 text-lg"
               >
-                I'm a Director
+                I'm Talent
               </Button>
             </div>
           </div>
