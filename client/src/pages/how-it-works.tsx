@@ -60,7 +60,7 @@ export default function HowItWorks() {
               </div>
               <h3 className="text-xl font-bold text-black mb-4">3. CONNECT & CREATE</h3>
               <p className="text-black leading-relaxed">
-                Review curated matches and connect directly with your ideal director, photographer, or editor.
+                Review curated matches and connect directly with your ideal Creative Partner, photographer, or editor.
               </p>
             </div>
           </div>
@@ -81,7 +81,7 @@ export default function HowItWorks() {
                   className="text-white data-[state=active]:bg-[#6a8d8d] data-[state=active]:text-black"
                 >
                   <Video className="w-5 h-5 mr-2" />
-                  For Directors
+                  For Creative Partners
                 </TabsTrigger>
               </TabsList>
 
