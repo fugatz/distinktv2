@@ -25,7 +25,6 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-[#6a8d8d]">
-
       {/* Hero Section */}
       <div className="relative">
         <div className="mx-auto max-w-7xl px-6 py-24 lg:px-8 lg:py-32">
@@ -65,7 +64,6 @@ export default function Home() {
           </div>
         </div>
       </div>
-
       {/* About Section */}
       <div id="about" className="py-24 bg-black">
         <div className="mx-auto max-w-7xl px-6 lg:px-8">
@@ -79,9 +77,8 @@ export default function Home() {
           </div>
         </div>
       </div>
-
       {/* How It Works Section */}
-      <div id="how-it-works" className="py-24 bg-[#6a8d8d]">
+      <div id="how-it-works" className="py-24 bg-[#6a8d8d] pt-[70px] pb-[70px]">
         <div className="mx-auto max-w-7xl px-6 lg:px-8">
           <div className="mx-auto max-w-4xl">
             <h2 className="text-4xl font-bold text-black mb-16 text-center">
@@ -125,7 +122,6 @@ export default function Home() {
           </div>
         </div>
       </div>
-
       {/* CTA Section */}
       <div className="py-24 bg-black">
         <div className="mx-auto max-w-7xl px-6 lg:px-8">
@@ -145,7 +141,6 @@ export default function Home() {
           </div>
         </div>
       </div>
-
       {/* Footer */}
       <footer className="py-12 bg-[#6a8d8d] border-t border-black">
         <div className="mx-auto max-w-7xl px-6 lg:px-8">
