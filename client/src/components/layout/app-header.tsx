@@ -290,20 +290,16 @@ export const AppHeader: React.FC = () => {
               </DropdownMenuContent>
             </DropdownMenu>
           ) : (
-            <div className="flex gap-2">
+            <div className="flex items-center gap-4">
               <Link href="/login">
-                <div>
-                  <Button variant="outline" size="sm">
-                    Log in
-                  </Button>
-                </div>
+                <Button variant="outline" className="text-sm font-medium">
+                  Log in
+                </Button>
               </Link>
               <Link href="/register">
-                <div>
-                  <Button size="sm">
-                    Sign up
-                  </Button>
-                </div>
+                <Button className="bg-black text-[#6a8d8d] hover:bg-gray-800 text-sm font-medium">
+                  Sign up
+                </Button>
               </Link>
             </div>
           )}

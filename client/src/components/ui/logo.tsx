@@ -1,5 +1,4 @@
 import React from 'react';
-import wordmarkImage from '../../assets/distinkt-wordmark.png';
 
 interface LogoProps {
   className?: string;
@@ -35,19 +34,23 @@ export const DistinktLogo: React.FC<LogoProps> = ({
   );
 };
 
-export const DistinktWordmark: React.FC<LogoProps> = ({
+export const DistinktWordmark: React.FC<Pick<LogoProps, 'className' | 'color'>> = ({
   className = "",
-  width = 140,
-  height = 30
+  color = "#6A8D8D"
 }) => {
   return (
-    <img 
-      src={wordmarkImage} 
-      alt="Distinkt.co" 
-      width={width} 
-      height={height}
+    <span
       className={className}
-      style={{ objectFit: 'contain' }}
-    />
+      style={{
+        fontSize: '1.5rem',
+        fontWeight: 700,
+        color: color,
+        letterSpacing: '-0.02em',
+        lineHeight: 1,
+        fontFamily: 'system-ui, -apple-system, sans-serif'
+      }}
+    >
+      distinkt.co
+    </span>
   );
 };
