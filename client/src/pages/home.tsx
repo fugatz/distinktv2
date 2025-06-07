@@ -10,18 +10,18 @@ export default function Home() {
     <div className="min-h-screen bg-[#6a8d8d]">
       {/* Navigation */}
       <nav className="flex items-center justify-between p-6 lg:px-8">
-        <div className="flex lg:flex-1">
+        <div className="flex items-center gap-12">
           <h1 className="text-2xl font-bold text-black">Distinkt.co</h1>
+          <div className="flex gap-x-12">
+            <a href="#about" className="text-lg font-medium leading-6 text-black hover:text-gray-800">
+              About
+            </a>
+            <a href="#how-it-works" className="text-lg font-medium leading-6 text-black hover:text-gray-800">
+              How it works
+            </a>
+          </div>
         </div>
-        <div className="hidden lg:flex lg:gap-x-12">
-          <a href="#about" className="text-lg font-medium leading-6 text-black hover:text-gray-800">
-            About
-          </a>
-          <a href="#how-it-works" className="text-lg font-medium leading-6 text-black hover:text-gray-800">
-            How it works
-          </a>
-        </div>
-        <div className="flex lg:flex-1 lg:justify-end">
+        <div>
           <Button
             onClick={() => navigate(ROUTES.REGISTER)}
             className="bg-black text-[#6a8d8d] hover:bg-gray-800 px-6 py-2 text-lg font-semibold"
@@ -32,11 +32,15 @@ export default function Home() {
       </nav>
 
       {/* Hero Section */}
-      <div className="relative overflow-x-auto">
-        <div className="mx-auto px-6 py-24 lg:px-8 lg:py-32">
-          <div className="text-left">
-            <h1 className="text-2xl font-bold tracking-tight text-black sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl leading-none">
-              CONNECTING BRANDS TO DIRECTORS, PHOTOGRAPHERS, EDITORS
+      <div className="relative">
+        <div className="mx-auto max-w-7xl px-6 py-24 lg:px-8 lg:py-32">
+          <div className="mx-auto max-w-4xl text-left">
+            <h1 className="text-6xl font-bold tracking-tight text-black sm:text-7xl lg:text-8xl leading-none">
+              CONNECTING<br />
+              BRANDS TO<br />
+              DIRECTORS,<br />
+              PHOTOGRAPHERS,<br />
+              EDITORS
             </h1>
             
             {/* Scroll indicator */}
