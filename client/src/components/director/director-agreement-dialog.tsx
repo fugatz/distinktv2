@@ -240,7 +240,7 @@ export function DirectorAgreementDialog({
             </head>
             <body>
               <div class="content">
-                <h1>Distinkt.co Director Agreement</h1>
+                <h1>Distinkt.co Talent Agency Agreement</h1>
                 <div>${documentContent}</div>
                 <div class="no-print" style="text-align: center; margin-top: 30px;">
                   <button onclick="window.print()">Print Agreement</button>
@@ -390,91 +390,162 @@ export function DirectorAgreementDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[750px]">
         <DialogHeader>
-          <DialogTitle>Distinkt.co Director Agreement</DialogTitle>
+          <DialogTitle>Distinkt.co Talent Agency Agreement</DialogTitle>
           <DialogDescription>
             {isRegistrationFlow ? 
-              "Please review our Director Agreement. You'll be asked to officially sign this agreement after completing registration." : 
-              "Please read the following agreement carefully before accepting. This agreement outlines the terms and conditions for directors on the Distinkt.co platform."}
+              "Please review our Talent Agency Agreement. You'll be asked to officially sign this agreement after completing registration." : 
+              "Please read the following agreement carefully before accepting. This agreement outlines the terms and conditions for talent on the Distinkt.co platform."}
           </DialogDescription>
         </DialogHeader>
         
         <ScrollArea className="h-[400px] rounded-md border p-4">
           <div id="agreement-content">
-            <h3 className="text-lg font-bold mb-4 text-center">DIRECTOR AGREEMENT</h3>
-            <p className="mb-4">This Director Agreement (the "Agreement") is entered into between Distinkt.co ("Distinkt") and the Director ("you" or "Director") who registers for the Distinkt.co platform.</p>
+            <h3 className="text-lg font-bold mb-4 text-center">TALENT AGENCY AGREEMENT</h3>
+            <p className="mb-4">This Talent Agency Agreement (the "Agreement") is entered into between Distinkt.co, a talent agency with its principal place of business in Los Angeles, California ("Agency"), and the undersigned creative professional ("Talent").</p>
 
-            <h4 className="font-bold mt-6 mb-2">1. Services</h4>
-            <p className="mb-4">Director agrees to provide commercial directing services to clients ("Clients") matched through the Distinkt.co platform, according to the specific project requirements and agreed-upon terms for each engagement.</p>
+            <h4 className="font-bold mt-6 mb-2">1. DEFINITIONS</h4>
+            
+            <h5 className="font-semibold mt-4 mb-2">1.1 "Platform"</h5>
+            <p className="mb-4">Means the Distinkt.co website, mobile application, and all related digital services, tools, and technologies used to connect Talent with Clients.</p>
+            
+            <h5 className="font-semibold mt-4 mb-2">1.2 "Client"</h5>
+            <p className="mb-4">Means any individual, company, or entity seeking creative professional services through the Platform, including but not limited to advertising agencies, production companies, brands, content creators, and other businesses requiring creative talent.</p>
+            
+            <h5 className="font-semibold mt-4 mb-2">1.3 "Platform Engagements"</h5>
+            <p className="mb-4">Means any work engagement, project, or assignment that is initially introduced, sourced, or facilitated through the Platform, regardless of where the final contract negotiations occur or where the work is ultimately performed.</p>
+            
+            <h5 className="font-semibold mt-4 mb-2">1.4 "Follow-on Work"</h5>
+            <p className="mb-4">Means any additional projects, contract extensions, related assignments, or subsequent engagements with the same Client that arise from or are related to an initial Platform Engagement, including but not limited to additional campaigns, sequels, expanded project scope, or ongoing retainer relationships.</p>
+            
+            <h5 className="font-semibold mt-4 mb-2">1.5 "Material Breach"</h5>
+            <p className="mb-4">Means a violation of this Agreement that substantially affects the benefits that either party expected to receive, including but not limited to failure to pay commissions, circumventing the Platform to avoid fees, engaging in conduct that damages the other party's reputation, or violating confidentiality obligations.</p>
+            
+            <h5 className="font-semibold mt-4 mb-2">1.6 "Confidential Information"</h5>
+            <p className="mb-4">Means all non-public, proprietary information disclosed by Agency or Clients, including but not limited to client lists, contact information, project briefs, creative concepts, business strategies, pricing information, platform technology, and any other information marked as confidential or that would reasonably be considered confidential.</p>
+            
+            <h5 className="font-semibold mt-4 mb-2">1.7 "Gross Compensation"</h5>
+            <p className="mb-4">Means all forms of compensation received for a Platform Engagement, including but not limited to fees, royalties, residuals, deferred compensation, bonuses, usage rights, licensing fees, and any other monetary or valuable consideration. Gross Compensation expressly excludes verified third-party expense reimbursements for actual out-of-pocket costs incurred by Talent in connection with the Platform Engagement.</p>
 
-            <h4 className="font-bold mt-6 mb-2">2. Platform Participation</h4>
-            <p className="mb-4">By registering as a Director on Distinkt.co, you agree to:</p>
+            <h4 className="font-bold mt-6 mb-2">2. ENGAGEMENT</h4>
+            
+            <h5 className="font-semibold mt-4 mb-2">2.1 Appointment</h5>
+            <p className="mb-4">Talent hereby appoints Agency as Talent's exclusive talent agency with respect to all Platform Engagements. This appointment grants Agency the exclusive right to negotiate and secure Platform Engagements on Talent's behalf.</p>
+            
+            <h5 className="font-semibold mt-4 mb-2">2.2 Scope of Exclusivity</h5>
+            <p className="mb-4">This exclusivity applies only to Platform Engagements. Talent remains free to secure work through other channels and representation for engagements not sourced through the Platform.</p>
+            
+            <h5 className="font-semibold mt-4 mb-2">2.3 Term</h5>
+            <p className="mb-4">This Agreement shall commence upon Talent's acceptance and shall continue until terminated pursuant to the terms herein.</p>
+
+            <h4 className="font-bold mt-6 mb-2">3. AGENCY SERVICES</h4>
+            
+            <h5 className="font-semibold mt-4 mb-2">3.1 Representation Services</h5>
+            <p className="mb-4">Agency agrees to provide the following services to Talent:</p>
             <ul className="list-disc pl-6 mb-4">
-              <li>Maintain an accurate and up-to-date profile on the platform</li>
-              <li>Respond to project inquiries and communications in a timely manner</li>
-              <li>Provide high-quality services consistent with the skills, experience, and portfolio presented on your profile</li>
-              <li>Comply with all platform policies, terms of service, and applicable laws and regulations</li>
+              <li>Market Talent's services to potential Clients through the Platform</li>
+              <li>Match Talent with appropriate project opportunities based on skills, expertise, style, and availability</li>
+              <li>Facilitate introductions to potential Clients</li>
+              <li>Assist with negotiation of engagement terms when requested</li>
+              <li>Provide administrative support for contracting and payment processing</li>
+              <li>Offer curation and guidance to enhance Talent's marketability</li>
+              <li>Maintain Talent's professional profile and portfolio on the Platform</li>
             </ul>
 
-            <h4 className="font-bold mt-6 mb-2">3. Compensation</h4>
-            <p className="mb-4">
-              3.1 Director's compensation for services rendered will be negotiated directly with Clients for each project.
-            </p>
-            <p className="mb-4">
-              3.2 Distinkt.co charges a platform fee of 15% of the total project budget, which will be transparently communicated during the project negotiation phase.
-            </p>
-            <p className="mb-4">
-              3.3 Payment processing and disbursement will be handled through the platform's secure payment system, with payments released according to the agreed-upon project milestones.
-            </p>
+            <h4 className="font-bold mt-6 mb-2">4. COMPENSATION AND PAYMENT</h4>
+            
+            <h5 className="font-semibold mt-4 mb-2">4.1 Agency Commission</h5>
+            <p className="mb-4">Talent agrees that Agency will deduct a commission equal to ten percent (10%) of all Gross Compensation earned by Talent for any Platform Engagement. Talent understands and acknowledges that this commission is deducted from Talent's compensation and is not added on top of the Client's payment.</p>
+            
+            <h5 className="font-semibold mt-4 mb-2">4.2 Payment Obligation</h5>
+            <p className="mb-4">Talent explicitly acknowledges and agrees that:</p>
+            <ul className="list-disc pl-6 mb-4">
+              <li>If Agency introduces Talent to a Client through the Platform and Talent is selected for an engagement, Talent is obligated to pay Agency the agreed-upon commission.</li>
+              <li>This payment obligation applies even if the final contract negotiations occur outside the Platform or if the engagement extends beyond the initial project scope.</li>
+              <li>The obligation to pay commission continues for any Follow-on Work with the same Client for a period of twenty-four (24) months following the initial introduction.</li>
+            </ul>
+            
+            <h5 className="font-semibold mt-4 mb-2">4.3 Payment Process</h5>
+            <p className="mb-4">Unless otherwise agreed in writing:</p>
+            <ul className="list-disc pl-6 mb-4">
+              <li>Agency will invoice the Client directly for Talent's services.</li>
+              <li>Upon receipt of payment from the Client, Agency will calculate Talent's compensation by deducting the ten percent (10%) commission from the total amount received.</li>
+              <li>Agency will remit to Talent the remaining ninety percent (90%) of the payment received.</li>
+              <li>Agency will provide Talent with a detailed accounting of all payments received and commissions deducted.</li>
+              <li>Payment to Talent will be made within one (1) business day of the first day of production or service delivery, as applicable to the type of engagement.</li>
+            </ul>
 
-            <h4 className="font-bold mt-6 mb-2">4. Intellectual Property</h4>
-            <p className="mb-4">
-              4.1 Director retains ownership of all pre-existing intellectual property brought to any client project.
-            </p>
-            <p className="mb-4">
-              4.2 Intellectual property rights for work created during a client project will be governed by the specific client agreement for each project.
-            </p>
-            <p className="mb-4">
-              4.3 Director grants Distinkt.co a non-exclusive license to use Director's name, likeness, portfolio items, and project outcomes for promotional purposes on the platform and in Distinkt.co marketing materials.
-            </p>
+            <h4 className="font-bold mt-6 mb-2">5. TALENT OBLIGATIONS</h4>
+            
+            <h5 className="font-semibold mt-4 mb-2">5.1 Exclusive Agency Acknowledgment</h5>
+            <p className="mb-4">Talent acknowledges that for all Platform Engagements, Agency acts as Talent's exclusive talent agency. Talent agrees not to:</p>
+            <ul className="list-disc pl-6 mb-4">
+              <li>Negotiate Platform Engagements directly with Clients introduced through the Platform</li>
+              <li>Engage other representatives to negotiate on Talent's behalf for Platform Engagements</li>
+              <li>Attempt to circumvent Agency's commission by redirecting Platform Engagements outside the Platform</li>
+            </ul>
+            
+            <h5 className="font-semibold mt-4 mb-2">5.2 Professional Conduct</h5>
+            <p className="mb-4">Talent agrees to:</p>
+            <ul className="list-disc pl-6 mb-4">
+              <li>Maintain professional standards in all interactions with Clients</li>
+              <li>Respond promptly to project invitations and communications</li>
+              <li>Deliver work of professional quality consistent with Talent's portfolio and industry standards</li>
+              <li>Adhere to agreed-upon project timelines, specifications, and technical requirements</li>
+              <li>Notify Agency promptly of any issues or disputes with Clients</li>
+              <li>Not engage in any conduct that would reflect negatively on Agency</li>
+              <li>Maintain appropriate licenses, certifications, or credentials required for their services</li>
+            </ul>
 
-            <h4 className="font-bold mt-6 mb-2">5. Confidentiality</h4>
-            <p className="mb-4">
-              Director agrees to maintain strict confidentiality regarding client information, project details, and proprietary information accessed through the platform, both during and after project completion.
-            </p>
+            <h4 className="font-bold mt-6 mb-2">6. INTELLECTUAL PROPERTY</h4>
+            
+            <h5 className="font-semibold mt-4 mb-2">6.1 Talent's Content</h5>
+            <p className="mb-4">Talent retains all intellectual property rights to their portfolio materials, creative work samples, and proprietary techniques. Talent grants Agency a limited license to use such materials for marketing and matching purposes on the Platform.</p>
+            
+            <h5 className="font-semibold mt-4 mb-2">6.2 Client Engagements</h5>
+            <p className="mb-4">Intellectual property rights with respect to work created for Clients shall be governed by the specific agreements between Talent and Clients. Agency will not claim any ownership interest in such work.</p>
 
-            <h4 className="font-bold mt-6 mb-2">6. Term and Termination</h4>
-            <p className="mb-4">
-              6.1 This Agreement remains in effect as long as Director maintains an active account on the Distinkt.co platform.
-            </p>
-            <p className="mb-4">
-              6.2 Either party may terminate this Agreement with 30 days' written notice.
-            </p>
-            <p className="mb-4">
-              6.3 Distinkt.co reserves the right to suspend or terminate Director's account for violations of this Agreement, the platform's Terms of Service, or applicable laws.
-            </p>
-            <p className="mb-4">
-              6.4 Upon termination, Director remains obligated to complete any active projects and maintain confidentiality obligations.
-            </p>
+            <h4 className="font-bold mt-6 mb-2">7. CONFIDENTIALITY</h4>
+            
+            <h5 className="font-semibold mt-4 mb-2">7.1 Confidential Information</h5>
+            <p className="mb-4">Talent agrees to maintain the confidentiality of all Confidential Information disclosed by Agency or Clients.</p>
+            
+            <h5 className="font-semibold mt-4 mb-2">7.2 Non-Disclosure</h5>
+            <p className="mb-4">Talent shall not disclose Confidential Information to any third party without prior written consent, except as required by law or court order.</p>
 
-            <h4 className="font-bold mt-6 mb-2">7. Independent Contractor Status</h4>
-            <p className="mb-4">
-              Director acknowledges that they are acting as an independent contractor and not an employee of Distinkt.co or its Clients. Director is responsible for their own taxes, insurance, and business expenses.
-            </p>
+            <h4 className="font-bold mt-6 mb-2">8. TERM AND TERMINATION</h4>
+            
+            <h5 className="font-semibold mt-4 mb-2">8.1 Term</h5>
+            <p className="mb-4">This Agreement shall remain in effect until terminated by either party in accordance with the terms herein.</p>
+            
+            <h5 className="font-semibold mt-4 mb-2">8.2 Termination by Talent</h5>
+            <p className="mb-4">Talent may terminate this Agreement by providing thirty (30) days' written notice to Agency. Such termination shall not affect Talent's obligation to pay commissions on any Platform Engagements secured or introduced prior to the effective date of termination.</p>
+            
+            <h5 className="font-semibold mt-4 mb-2">8.3 Termination by Agency</h5>
+            <p className="mb-4">Agency may terminate this Agreement:</p>
+            <ul className="list-disc pl-6 mb-4">
+              <li>With thirty (30) days' written notice to Talent</li>
+              <li>Immediately for Material Breach by Talent</li>
+              <li>Immediately if Talent engages in conduct that could damage Agency's reputation</li>
+            </ul>
 
-            <h4 className="font-bold mt-6 mb-2">8. Dispute Resolution</h4>
-            <p className="mb-4">
-              Any disputes arising from this Agreement shall first be attempted to be resolved through good faith negotiation. If unsuccessful, disputes will be subject to binding arbitration in accordance with the rules of the American Arbitration Association.
-            </p>
+            <h4 className="font-bold mt-6 mb-2">9. REPRESENTATIONS AND WARRANTIES</h4>
+            
+            <h5 className="font-semibold mt-4 mb-2">9.1 Talent Representations</h5>
+            <p className="mb-4">Talent represents and warrants that:</p>
+            <ul className="list-disc pl-6 mb-4">
+              <li>Talent has the legal capacity to enter into this Agreement</li>
+              <li>All information provided to Agency is accurate and complete</li>
+              <li>Talent's portfolio materials do not infringe on any third-party rights</li>
+              <li>Talent has the necessary rights to grant the license to Agency as specified in Section 6.1</li>
+              <li>Talent has the necessary skills, experience, and equipment to perform the services offered</li>
+              <li>Talent will comply with all applicable laws, regulations, and industry standards</li>
+            </ul>
 
-            <h4 className="font-bold mt-6 mb-2">9. Governing Law</h4>
-            <p className="mb-4">
-              This Agreement shall be governed by and construed in accordance with the laws of the State of Delaware, without giving effect to any choice of law or conflict of law provisions.
-            </p>
+            <h4 className="font-bold mt-6 mb-2">10. GOVERNING LAW</h4>
+            <p className="mb-4">This Agreement shall be governed by and construed in accordance with the laws of the State of California, without regard to its conflict of law principles.</p>
 
-            <h4 className="font-bold mt-6 mb-2">10. Acknowledgment</h4>
-            <p className="mb-4">
-              By accepting this Agreement, Director acknowledges that they have read, understood, and agree to be bound by all terms and conditions contained herein.
-            </p>
+            <h4 className="font-bold mt-6 mb-2">11. ACKNOWLEDGMENT</h4>
+            <p className="mb-4">By accepting this agreement during the registration process, you acknowledge that you have read, understood, and agree to be bound by all terms and conditions outlined above.</p>
           </div>
         </ScrollArea>
         

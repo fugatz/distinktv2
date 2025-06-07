@@ -534,7 +534,7 @@ export default function DirectorRegistration() {
                       <div className="space-y-1">
                         <h4 className="font-medium">Director Agreement</h4>
                         <p className="text-sm text-gray-500">
-                          All directors must review and sign the{" "}
+                          All talent must review and sign the{" "}
                           <Button 
                             variant="link" 
                             className="p-0 h-auto text-primary font-normal hover:underline"
@@ -543,7 +543,7 @@ export default function DirectorRegistration() {
                               setAgreementDialogOpen(true);
                             }}
                           >
-                            Director Agreement
+                            Talent Agency Agreement
                           </Button>
                           {" "}to be matched with clients.
                           <span className="block text-amber-600 mt-1">
