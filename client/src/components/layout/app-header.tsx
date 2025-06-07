@@ -101,10 +101,10 @@ export const AppHeader: React.FC = () => {
           
           {/* Public Navigation - always visible */}
           <nav className="flex items-center gap-6">
-            <a href="#about" className="text-sm font-medium transition-colors hover:text-[#957272] cursor-pointer">
+            <a href="#about" className="text-sm font-medium transition-colors hover:text-[#b01932] cursor-pointer">
               About
             </a>
-            <a href="#how-it-works" className="text-sm font-medium transition-colors hover:text-[#957272] cursor-pointer">
+            <a href="#how-it-works" className="text-sm font-medium transition-colors hover:text-[#b01932] cursor-pointer">
               How it works
             </a>
           </nav>
