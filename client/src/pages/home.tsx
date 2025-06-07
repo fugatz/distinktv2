@@ -27,7 +27,7 @@ export default function Home() {
     <div className="min-h-screen bg-[#6a8d8d]">
       {/* Hero Section */}
       <div className="relative">
-        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-32">
+        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-32 pt-[118px] pb-[118px]">
           <div className="mx-auto max-w-4xl text-left">
             <h1 className="font-bold tracking-tight text-black text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl 2xl:text-8xl leading-tight">
               CONNECTING<br />
