@@ -748,6 +748,7 @@ Return as JSON with this structure:
   app.post("/api/auth/register", authController.register);
   app.post("/api/auth/login", authController.login);
   app.post("/api/auth/logout", authController.logout);
+  app.post("/api/auth/change-password", authController.requireAuth, authController.changePassword);
   app.get("/api/auth/me", authController.getCurrentUser);
   app.get("/api/auth/users", authController.requireAuth, authController.getUsers);
 

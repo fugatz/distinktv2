@@ -28,14 +28,22 @@ type AuthContextType = {
   loginMutation: UseMutationResult<User, Error, LoginData>;
   logoutMutation: UseMutationResult<void, Error, void>;
   registerMutation: UseMutationResult<User, Error, InsertUser>;
+  changePasswordMutation: UseMutationResult<{message: string}, Error, ChangePasswordData>;
   login: (credentials: LoginData) => Promise<void>;
   logout: () => Promise<void>;
   register: (userData: InsertUser) => Promise<void>;
+  changePassword: (data: ChangePasswordData) => Promise<void>;
 };
 
 type LoginData = {
   email: string;
   password: string;
+};
+
+type ChangePasswordData = {
+  currentPassword: string;
+  newPassword: string;
+  confirmPassword: string;
 };
 
 // Create the context

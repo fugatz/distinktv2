@@ -19,6 +19,59 @@ const loginSchema = z.object({
   password: z.string().min(6, "Password must be at least 6 characters"),
 });
 
+// Password change validation schema
+const changePasswordSchema = z.object({
+  currentPassword: z.string().min(1, "Current password is required"),
+  newPassword: z.string().min(6, "New password must be at least 6 characters"),
+  confirmPassword: z.string().min(1, "Password confirmation is required"),
+}).refine((data) => data.newPassword === data.confirmPassword, {
+  message: "Passwords don't match",
+  path: ["confirmPassword"],
+});
+
+// Change password handler
+export async function changePassword(req: Request, res: Response) {
+  try {
+    const userId = req.session.userId;
+    
+    if (!userId) {
+      return res.status(401).json({ message: "Not authenticated" });
+    }
+    
+    // Validate request data
+    const { currentPassword, newPassword } = changePasswordSchema.parse(req.body);
+    
+    // Get current user
+    const user = await storage.getUserById(userId);
+    if (!user || user.status === "archived") {
+      return res.status(401).json({ message: "User not found or archived" });
+    }
+    
+    // For traditional auth users, verify current password
+    if (user.password) {
+      const passwordMatch = compareSync(currentPassword, user.password);
+      if (!passwordMatch) {
+        return res.status(400).json({ message: "Current password is incorrect" });
+      }
+    } else {
+      // This is a social auth user (Google/Replit) - they need to set up a password
+      // We'll allow them to set a password without verifying current password
+    }
+    
+    // Hash new password and update
+    const hashedPassword = hashSync(newPassword, 10);
+    await storage.updateUser(userId, { password: hashedPassword });
+    
+    return res.status(200).json({ message: "Password updated successfully" });
+  } catch (error) {
+    if (error instanceof ZodError) {
+      const validationError = fromZodError(error);
+      return res.status(400).json({ message: validationError.message });
+    }
+    return res.status(500).json({ message: "Failed to change password" });
+  }
+}
+
 // Registration handler
 export async function register(req: Request, res: Response) {
   try {
