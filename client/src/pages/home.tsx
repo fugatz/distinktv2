@@ -2,9 +2,26 @@ import { Button } from "@/components/ui/button";
 import { useLocation } from "wouter";
 import { ROUTES } from "@/lib/constants";
 import { ArrowDown, Play, Users, Target, Zap } from "lucide-react";
+import { useEffect, useState } from "react";
 
 export default function Home() {
   const [, navigate] = useLocation();
+  const [showDirectors, setShowDirectors] = useState(false);
+  const [showPhotographers, setShowPhotographers] = useState(false);
+  const [showEditors, setShowEditors] = useState(false);
+
+  useEffect(() => {
+    // Start animations after page load
+    const timer1 = setTimeout(() => setShowDirectors(true), 800);
+    const timer2 = setTimeout(() => setShowPhotographers(true), 1200);
+    const timer3 = setTimeout(() => setShowEditors(true), 1600);
+
+    return () => {
+      clearTimeout(timer1);
+      clearTimeout(timer2);
+      clearTimeout(timer3);
+    };
+  }, []);
 
   return (
     <div className="min-h-screen bg-[#6a8d8d]">
@@ -16,9 +33,27 @@ export default function Home() {
             <h1 className="text-6xl font-bold tracking-tight text-black sm:text-7xl lg:text-8xl leading-none">
               CONNECTING<br />
               BRANDS TO<br />
-              DIRECTORS,<br />
-              PHOTOGRAPHERS,<br />
-              EDITORS
+              <span 
+                className={`inline-block transition-all duration-700 ${
+                  showDirectors ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
+                }`}
+              >
+                DIRECTORS,
+              </span><br />
+              <span 
+                className={`inline-block transition-all duration-700 ${
+                  showPhotographers ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
+                }`}
+              >
+                PHOTOGRAPHERS,
+              </span><br />
+              <span 
+                className={`inline-block transition-all duration-700 ${
+                  showEditors ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
+                }`}
+              >
+                EDITORS
+              </span>
             </h1>
             
             {/* Scroll indicator */}
