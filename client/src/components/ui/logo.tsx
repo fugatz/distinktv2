@@ -40,12 +40,11 @@ export const DistinktWordmark: React.FC<Pick<LogoProps, 'className' | 'color'>> 
 }) => {
   return (
     <span
-      className={`${className} text-2xl font-bold tracking-tight text-black`}
+      className="cursor-pointer font-bold tracking-tight text-black text-[20px]"
       style={{
         fontFamily: 'system-ui, -apple-system, sans-serif'
       }}
-    >
-      DISTINKT.CO
-    </span>
+    >DISTINKT.CO
+          </span>
   );
 };
