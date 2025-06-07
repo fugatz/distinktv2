@@ -12,7 +12,7 @@ import {
 export const Footer: React.FC = () => {
   return (
     <footer className="border-t py-8 md:py-12">
-      <div className="container">
+      <div className="container px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col md:flex-row justify-between gap-8">
           <div className="space-y-4">
             <DistinktWordmark className="text-xl" />
@@ -21,7 +21,7 @@ export const Footer: React.FC = () => {
             </p>
           </div>
           
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 sm:gap-8">
             <div className="space-y-4">
               <h4 className="text-sm font-medium">Platform</h4>
               <ul className="space-y-2 text-sm">
