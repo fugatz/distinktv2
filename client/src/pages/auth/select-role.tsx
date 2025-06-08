@@ -90,7 +90,7 @@ export default function SelectRole() {
           <Card className="w-full transition-all duration-300 hover:shadow-lg border border-[#6A8D8D]/20 bg-white">
             <CardHeader className="text-center pb-2">
               <Film className="h-16 w-16 mx-auto text-[#6A8D8D] mb-2" />
-              <CardTitle className="text-2xl">Director Benefits</CardTitle>
+              <CardTitle className="text-2xl">Creative Partner Benefits</CardTitle>
               <CardDescription>
                 Connect with clients, showcase your work, get matched to projects
               </CardDescription>
@@ -103,11 +103,11 @@ export default function SelectRole() {
                 </li>
                 <li className="flex items-start">
                   <ChevronRight className="h-5 w-5 text-[#6A8D8D] flex-shrink-0 mt-0.5 mr-2" />
-                  <span className="text-sm text-gray-700">Get matched with relevant commercial projects that align with your creative vision</span>
+                  <span className="text-sm text-gray-700">Get matched with relevant projects that align with your creative vision and expertise</span>
                 </li>
                 <li className="flex items-start">
                   <ChevronRight className="h-5 w-5 text-[#6A8D8D] flex-shrink-0 mt-0.5 mr-2" />
-                  <span className="text-sm text-gray-700">Connect directly with top brands and agencies worldwide</span>
+                  <span className="text-sm text-gray-700">Connect directly with top brands, agencies, and production companies worldwide</span>
                 </li>
                 <li className="flex items-start">
                   <ChevronRight className="h-5 w-5 text-[#6A8D8D] flex-shrink-0 mt-0.5 mr-2" />

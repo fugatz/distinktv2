@@ -23,7 +23,7 @@ export default function Register() {
       <div className="w-full max-w-4xl">
         <div className="text-center mb-10">
           <div className="flex justify-center mb-4">
-            <DistinktWordmark width={200} height={50} />
+            <DistinktWordmark className="w-48 h-12" />
           </div>
           <h1 className="text-4xl font-bold tracking-tight text-black mb-3">Join the Community</h1>
           <p className="text-xl text-black">Select the account type that best describes you</p>
@@ -37,7 +37,7 @@ export default function Register() {
           <Card className="w-full transition-all duration-300 hover:shadow-lg border border-[#6A8D8D]/20 bg-white">
             <CardHeader className="text-center pb-2">
               <Film className="h-16 w-16 mx-auto text-[#6A8D8D] mb-2" />
-              <CardTitle className="text-2xl">Director Benefits</CardTitle>
+              <CardTitle className="text-2xl">Creative Partner Benefits</CardTitle>
               <CardDescription>
                 Connect with clients, showcase your work, get matched to projects
               </CardDescription>
@@ -50,11 +50,11 @@ export default function Register() {
                 </li>
                 <li className="flex items-start">
                   <ChevronRight className="h-5 w-5 text-[#6A8D8D] flex-shrink-0 mt-0.5 mr-2" />
-                  <span>Get matched with relevant commercial projects that align with your creative vision</span>
+                  <span>Get matched with relevant projects that align with your creative vision and expertise</span>
                 </li>
                 <li className="flex items-start">
                   <ChevronRight className="h-5 w-5 text-[#6A8D8D] flex-shrink-0 mt-0.5 mr-2" />
-                  <span>Connect directly with top brands and agencies worldwide</span>
+                  <span>Connect directly with top brands, agencies, and production companies worldwide</span>
                 </li>
                 <li className="flex items-start">
                   <ChevronRight className="h-5 w-5 text-[#6A8D8D] flex-shrink-0 mt-0.5 mr-2" />
@@ -69,18 +69,18 @@ export default function Register() {
               <Building2 className="h-16 w-16 mx-auto text-[#6A8D8D] mb-2" />
               <CardTitle className="text-2xl">Client Benefits</CardTitle>
               <CardDescription>
-                Find the perfect director for your project, manage production easily
+                Find the perfect creative talent for your project, manage production easily
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4 px-6">
               <ul className="space-y-3">
                 <li className="flex items-start">
                   <ChevronRight className="h-5 w-5 text-[#6A8D8D] flex-shrink-0 mt-0.5 mr-2" />
-                  <span>Access our curated network of talented commercial directors</span>
+                  <span>Access our curated network of talented creative professionals</span>
                 </li>
                 <li className="flex items-start">
                   <ChevronRight className="h-5 w-5 text-[#6A8D8D] flex-shrink-0 mt-0.5 mr-2" />
-                  <span>Use AI-powered matching to find directors who align with your project needs</span>
+                  <span>Use AI-powered matching to find creative talent who align with your project needs</span>
                 </li>
                 <li className="flex items-start">
                   <ChevronRight className="h-5 w-5 text-[#6A8D8D] flex-shrink-0 mt-0.5 mr-2" />
