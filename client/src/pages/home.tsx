@@ -101,7 +101,7 @@ export default function Home() {
                 <div className="w-16 h-16 bg-black rounded-full flex items-center justify-center mx-auto mb-6">
                   <Zap className="w-8 h-8 text-[#6a8d8d]" />
                 </div>
-                <h3 className="text-xl font-bold text-black mb-4">2. AI MATCHING</h3>
+                <h3 className="text-xl font-bold text-black mb-4">2. AI<br/>MATCHING</h3>
                 <p className="text-black min-h-[80px] flex items-center justify-center">
                   Our advanced algorithm matches your project with creatives whose 
                   portfolios and expertise align perfectly with your vision.
