@@ -18,6 +18,7 @@ import { Link } from "wouter";
 import { ArrowLeft, Film, CheckCircle, Circle, ChevronRight, InfoIcon } from "lucide-react";
 import { DirectorAgreementDialog } from "@/components/director/director-agreement-dialog";
 import { TermsOfServiceDialog } from "@/components/legal/terms-of-service-dialog";
+import { PrivacyPolicyDialog } from "@/components/legal/privacy-policy-dialog";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { AuthProviderButtons } from "@/components/auth-provider-buttons";
 import { Separator } from "@/components/ui/separator";
@@ -53,6 +54,7 @@ export default function DirectorRegistration() {
   const totalSteps = 3;
   const [agreementDialogOpen, setAgreementDialogOpen] = useState(false);
   const [showTerms, setShowTerms] = useState(false);
+  const [showPrivacy, setShowPrivacy] = useState(false);
 
   const form = useForm<DirectorRegisterFormValues>({
     resolver: zodResolver(directorRegisterSchema),
@@ -537,7 +539,16 @@ export default function DirectorRegistration() {
                                 Terms of Service
                               </Button>
                               {" "}and{" "}
-                              <a href="/privacy-policy" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">Privacy Policy</a>
+                              <Button 
+                                variant="link" 
+                                className="p-0 h-auto text-primary font-normal hover:underline"
+                                onClick={(e) => {
+                                  e.preventDefault();
+                                  setShowPrivacy(true);
+                                }}
+                              >
+                                Privacy Policy
+                              </Button>
                             </p>
                           </div>
                         </FormItem>
@@ -692,6 +703,12 @@ export default function DirectorRegistration() {
       <TermsOfServiceDialog
         open={showTerms}
         onOpenChange={setShowTerms}
+      />
+
+      {/* Privacy Policy Dialog */}
+      <PrivacyPolicyDialog
+        open={showPrivacy}
+        onOpenChange={setShowPrivacy}
       />
     </div>
   );

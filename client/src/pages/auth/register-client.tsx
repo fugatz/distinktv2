@@ -19,6 +19,7 @@ import { ArrowLeft, Building2, CheckCircle, Circle, ChevronRight, InfoIcon, Brie
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { ClientAgreementDialog } from "@/components/client/client-agreement-dialog";
 import { TermsOfServiceDialog } from "@/components/legal/terms-of-service-dialog";
+import { PrivacyPolicyDialog } from "@/components/legal/privacy-policy-dialog";
 import { AuthProviderButtons } from "@/components/auth-provider-buttons";
 import { Separator } from "@/components/ui/separator";
 
@@ -55,6 +56,7 @@ export default function ClientRegistration() {
   const [isLoading, setIsLoading] = useState(false);
   const [showAgreement, setShowAgreement] = useState(false);
   const [showTerms, setShowTerms] = useState(false);
+  const [showPrivacy, setShowPrivacy] = useState(false);
   const [formData, setFormData] = useState<ClientRegisterFormValues | null>(null);
   
   const form = useForm<ClientRegisterFormValues>({
@@ -291,7 +293,16 @@ export default function ClientRegistration() {
                             Terms of Service
                           </Button>
                           {" "}and{" "}
-                          <a href="/privacy-policy" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">Privacy Policy</a>
+                          <Button 
+                            variant="link" 
+                            className="p-0 h-auto text-primary font-normal hover:underline"
+                            onClick={(e) => {
+                              e.preventDefault();
+                              setShowPrivacy(true);
+                            }}
+                          >
+                            Privacy Policy
+                          </Button>
                         </p>
                       </div>
                     </FormItem>
@@ -410,6 +421,12 @@ export default function ClientRegistration() {
       <TermsOfServiceDialog
         open={showTerms}
         onOpenChange={setShowTerms}
+      />
+
+      {/* Privacy Policy Dialog */}
+      <PrivacyPolicyDialog
+        open={showPrivacy}
+        onOpenChange={setShowPrivacy}
       />
     </div>
   );
