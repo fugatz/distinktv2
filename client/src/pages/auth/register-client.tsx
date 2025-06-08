@@ -17,8 +17,7 @@ import { ROUTES, INDUSTRY_OPTIONS } from "@/lib/constants";
 import { Link } from "wouter";
 import { ArrowLeft, Building2, CheckCircle, Circle, ChevronRight, InfoIcon, Briefcase, Loader2 } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import ClientAgreementPreview from "@/components/agreement/client-agreement-preview";
+import { ClientAgreementDialog } from "@/components/client/client-agreement-dialog";
 import { AuthProviderButtons } from "@/components/auth-provider-buttons";
 import { Separator } from "@/components/ui/separator";
 
@@ -386,24 +385,12 @@ export default function ClientRegistration() {
       </div>
       
       {/* Client Agreement Dialog */}
-      <Dialog open={showAgreement} onOpenChange={setShowAgreement}>
-        <DialogContent className="max-w-4xl w-[90vw] max-h-[90vh]">
-          <DialogHeader>
-            <DialogTitle>Client Agreement</DialogTitle>
-            <DialogDescription>
-              Please review our client agreement before creating your account.
-            </DialogDescription>
-          </DialogHeader>
-          
-          <div className="flex-1 overflow-auto py-2">
-            <ClientAgreementPreview 
-              onAgree={handleAgreementAccepted}
-              onClose={() => setShowAgreement(false)}
-              showActions={true}
-            />
-          </div>
-        </DialogContent>
-      </Dialog>
+      <ClientAgreementDialog
+        open={showAgreement}
+        onOpenChange={setShowAgreement}
+        isRegistrationFlow={true}
+        onAccepted={handleAgreementAccepted}
+      />
     </div>
   );
 }
