@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { useLocation } from "wouter";
 import { ROUTES } from "@/lib/constants";
-import { ArrowDown, Play, Users, Target, Zap } from "lucide-react";
+import { ArrowDown, Play, Users, Target, Zap, Award } from "lucide-react";
 import { useEffect, useState } from "react";
 
 export default function Home() {
@@ -85,7 +85,7 @@ export default function Home() {
               HOW IT WORKS
             </h2>
             
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
               <div className="text-center">
                 <div className="w-16 h-16 bg-black rounded-full flex items-center justify-center mx-auto mb-6">
                   <Target className="w-8 h-8 text-[#6a8d8d]" />
@@ -103,8 +103,19 @@ export default function Home() {
                 </div>
                 <h3 className="text-xl font-bold text-black mb-4">2. AI MATCHING</h3>
                 <p className="text-black">
-                  Our advanced algorithm matches your project with directors whose 
+                  Our advanced algorithm matches your project with creatives whose 
                   portfolios and expertise align perfectly with your vision.
+                </p>
+              </div>
+              
+              <div className="text-center">
+                <div className="w-16 h-16 bg-black rounded-full flex items-center justify-center mx-auto mb-6">
+                  <Award className="w-8 h-8 text-[#6a8d8d]" />
+                </div>
+                <h3 className="text-xl font-bold text-black mb-4">3. EXPERT CURATION</h3>
+                <p className="text-black">
+                  Our Producers' decades of experience powers intelligent curation that goes 
+                  beyond algorithms to deliver talent recommendations you can trust.
                 </p>
               </div>
               
@@ -112,7 +123,7 @@ export default function Home() {
                 <div className="w-16 h-16 bg-black rounded-full flex items-center justify-center mx-auto mb-6">
                   <Users className="w-8 h-8 text-[#6a8d8d]" />
                 </div>
-                <h3 className="text-xl font-bold text-black mb-4">3. CONNECT & CREATE</h3>
+                <h3 className="text-xl font-bold text-black mb-4">4. CONNECT & CREATE</h3>
                 <p className="text-black">
                   Review curated matches, connect with your chosen creatives, 
                   and bring your vision to life with the perfect team.
