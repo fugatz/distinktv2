@@ -18,6 +18,7 @@ import { Link } from "wouter";
 import { ArrowLeft, Building2, CheckCircle, Circle, ChevronRight, InfoIcon, Briefcase, Loader2 } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { ClientAgreementDialog } from "@/components/client/client-agreement-dialog";
+import { TermsOfServiceDialog } from "@/components/legal/terms-of-service-dialog";
 import { AuthProviderButtons } from "@/components/auth-provider-buttons";
 import { Separator } from "@/components/ui/separator";
 
@@ -53,6 +54,7 @@ export default function ClientRegistration() {
   const [, navigate] = useLocation();
   const [isLoading, setIsLoading] = useState(false);
   const [showAgreement, setShowAgreement] = useState(false);
+  const [showTerms, setShowTerms] = useState(false);
   const [formData, setFormData] = useState<ClientRegisterFormValues | null>(null);
   
   const form = useForm<ClientRegisterFormValues>({
@@ -277,7 +279,19 @@ export default function ClientRegistration() {
                       <div className="space-y-1 leading-none">
                         <FormLabel>Accept Terms of Service</FormLabel>
                         <p className="text-sm text-gray-500">
-                          I agree to Distinkt.co's <a href="/terms" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">Terms of Service</a> and <a href="/privacy-policy" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">Privacy Policy</a>
+                          I agree to Distinkt.co's{" "}
+                          <Button 
+                            variant="link" 
+                            className="p-0 h-auto text-primary font-normal hover:underline"
+                            onClick={(e) => {
+                              e.preventDefault();
+                              setShowTerms(true);
+                            }}
+                          >
+                            Terms of Service
+                          </Button>
+                          {" "}and{" "}
+                          <a href="/privacy-policy" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">Privacy Policy</a>
                         </p>
                       </div>
                     </FormItem>
@@ -390,6 +404,12 @@ export default function ClientRegistration() {
         onOpenChange={setShowAgreement}
         isRegistrationFlow={true}
         onAccepted={handleAgreementAccepted}
+      />
+
+      {/* Terms of Service Dialog */}
+      <TermsOfServiceDialog
+        open={showTerms}
+        onOpenChange={setShowTerms}
       />
     </div>
   );
