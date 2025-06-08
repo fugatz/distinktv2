@@ -91,7 +91,7 @@ export default function Home() {
                   <Target className="w-8 h-8 text-[#6a8d8d]" />
                 </div>
                 <h3 className="text-xl font-bold text-black mb-4">1. SUBMIT YOUR BRIEF</h3>
-                <p className="text-black">
+                <p className="text-black min-h-[80px] flex items-center justify-center">
                   Upload your creative brief and let our AI analyze your project requirements, 
                   style preferences, and budget parameters.
                 </p>
@@ -102,7 +102,7 @@ export default function Home() {
                   <Zap className="w-8 h-8 text-[#6a8d8d]" />
                 </div>
                 <h3 className="text-xl font-bold text-black mb-4">2. AI MATCHING</h3>
-                <p className="text-black">
+                <p className="text-black min-h-[80px] flex items-center justify-center">
                   Our advanced algorithm matches your project with creatives whose 
                   portfolios and expertise align perfectly with your vision.
                 </p>
@@ -113,7 +113,7 @@ export default function Home() {
                   <Award className="w-8 h-8 text-[#6a8d8d]" />
                 </div>
                 <h3 className="text-xl font-bold text-black mb-4">3. EXPERT CURATION</h3>
-                <p className="text-black">
+                <p className="text-black min-h-[80px] flex items-center justify-center">
                   Our Producers' decades of experience powers intelligent curation that goes 
                   beyond algorithms to deliver talent recommendations you can trust.
                 </p>
@@ -124,7 +124,7 @@ export default function Home() {
                   <Users className="w-8 h-8 text-[#6a8d8d]" />
                 </div>
                 <h3 className="text-xl font-bold text-black mb-4">4. CONNECT & CREATE</h3>
-                <p className="text-black">
+                <p className="text-black min-h-[80px] flex items-center justify-center">
                   Review curated matches, connect with your chosen creatives, 
                   and bring your vision to life with the perfect team.
                 </p>
