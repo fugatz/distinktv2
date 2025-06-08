@@ -216,6 +216,7 @@ export default function ClientDashboard() {
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.6, delay: index * 0.1 }}
+              whileTap={{ scale: 0.85 }}
               onMouseEnter={() => setHoveredBlocks(prev => ({ ...prev, [block.id]: true }))}
               onMouseLeave={() => setHoveredBlocks(prev => ({ ...prev, [block.id]: false }))}
               onClick={block.onClick}

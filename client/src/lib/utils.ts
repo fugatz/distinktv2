@@ -49,6 +49,14 @@ export function isValidEmail(email: string): boolean {
   return emailRegex.test(email);
 }
 
+export function calculateMatchPercentage(score: number): number {
+  return Math.round(score * 100);
+}
+
+export function truncateText(text: string, maxLength: number): string {
+  return truncate(text, maxLength);
+}
+
 export function debounce<T extends (...args: any[]) => any>(
   fn: T,
   delay: number

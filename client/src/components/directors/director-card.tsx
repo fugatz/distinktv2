@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { Link } from "wouter";
+import { motion } from "framer-motion";
 import { Play } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { calculateMatchPercentage, truncateText } from "@/lib/utils";
+import { cn, calculateMatchPercentage, truncateText } from "@/lib/utils";
 import { ROUTES } from "@/lib/constants";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 
@@ -42,13 +43,15 @@ export function DirectorCard({ director, onShortlist }: DirectorCardProps) {
         />
         {director.reelUrl && (
           <div className="absolute inset-0 flex items-center justify-center">
-            <button
+            <motion.button
               type="button"
               onClick={() => setVideoModalOpen(true)}
               className="bg-white bg-opacity-75 p-3 rounded-full hover:bg-opacity-100 transition-all duration-200"
+              whileTap={{ scale: 0.85 }}
+              transition={{ type: "spring", stiffness: 400, damping: 17 }}
             >
               <Play className="h-8 w-8 text-primary" />
-            </button>
+            </motion.button>
           </div>
         )}
       </div>
