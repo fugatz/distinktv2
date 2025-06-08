@@ -200,7 +200,9 @@ export function ClientAgreementDialog({
 
   // If the agreement is already accepted, show a confirmation
   if (agreementStatus?.agreementAccepted) {
-    const acceptedDate = new Date(agreementStatus.agreementAcceptedDate).toLocaleDateString();
+    const acceptedDate = agreementStatus.agreementAcceptedDate 
+      ? new Date(agreementStatus.agreementAcceptedDate).toLocaleDateString()
+      : 'Unknown';
     const acceptedByAdmin = agreementStatus.agreementAcceptedByAdmin;
     
     return (
