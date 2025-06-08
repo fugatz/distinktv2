@@ -494,6 +494,7 @@ export default function DirectorRegistration() {
                             <Input 
                               placeholder="https://vimeo.com/yourreel" 
                               {...field} 
+                              className="bg-white border-gray-300 text-gray-900 placeholder:text-gray-500"
                             />
                           </FormControl>
                           <FormMessage />
@@ -505,11 +506,12 @@ export default function DirectorRegistration() {
                       control={form.control}
                       name="availableForWork"
                       render={({ field }) => (
-                        <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
+                        <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border border-gray-300 bg-white p-4">
                           <FormControl>
                             <Checkbox
                               checked={field.value}
                               onCheckedChange={field.onChange}
+                              className="border-gray-300"
                             />
                           </FormControl>
                           <div className="space-y-1 leading-none">
@@ -526,11 +528,12 @@ export default function DirectorRegistration() {
                       control={form.control}
                       name="agreeToTerms"
                       render={({ field }) => (
-                        <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
+                        <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border border-gray-300 bg-white p-4">
                           <FormControl>
                             <Checkbox
                               checked={field.value}
                               onCheckedChange={field.onChange}
+                              className="border-gray-300"
                             />
                           </FormControl>
                           <div className="space-y-1 leading-none">
@@ -564,7 +567,7 @@ export default function DirectorRegistration() {
                       )}
                     />
                     
-                    <div className="rounded-md border p-4">
+                    <div className="rounded-md border border-gray-300 bg-white p-4">
                       <div className="space-y-1">
                         <h4 className="font-medium">Director Agreement</h4>
                         <p className="text-sm text-gray-500">
