@@ -47,7 +47,7 @@ export default function SelectRole() {
       <div className="w-full max-w-4xl">
         <div className="text-center mb-10">
           <div className="flex justify-center mb-4">
-            <DistinktWordmark width={200} height={50} />
+            <DistinktWordmark className="w-48 h-12" />
           </div>
           <h1 className="text-4xl font-bold tracking-tight text-gray-900 mb-3">Join the Community</h1>
           <p className="text-xl text-gray-600">Select the account type that best describes you</p>
@@ -122,18 +122,18 @@ export default function SelectRole() {
               <FileText className="h-16 w-16 mx-auto text-[#6A8D8D] mb-2" />
               <CardTitle className="text-2xl">Client Benefits</CardTitle>
               <CardDescription>
-                Find the perfect director for your project, manage production easily
+                Find the perfect creative talent for your project, manage production easily
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4 px-6">
               <ul className="space-y-3">
                 <li className="flex items-start">
                   <ChevronRight className="h-5 w-5 text-[#6A8D8D] flex-shrink-0 mt-0.5 mr-2" />
-                  <span className="text-sm text-gray-700">Access our curated network of talented commercial directors</span>
+                  <span className="text-sm text-gray-700">Access our curated network of talented creative professionals</span>
                 </li>
                 <li className="flex items-start">
                   <ChevronRight className="h-5 w-5 text-[#6A8D8D] flex-shrink-0 mt-0.5 mr-2" />
-                  <span className="text-sm text-gray-700">Use AI-powered matching to find directors who align with your project needs</span>
+                  <span className="text-sm text-gray-700">Use AI-powered matching to find creative talent who align with your project needs</span>
                 </li>
                 <li className="flex items-start">
                   <ChevronRight className="h-5 w-5 text-[#6A8D8D] flex-shrink-0 mt-0.5 mr-2" />
