@@ -305,7 +305,11 @@ export default function DirectorRegistration() {
                         <FormItem>
                           <FormLabel>Full Name</FormLabel>
                           <FormControl>
-                            <Input placeholder="John Doe" {...field} />
+                            <Input 
+                              placeholder="John Doe" 
+                              {...field} 
+                              className="bg-white border-gray-300 text-gray-900 placeholder:text-gray-500"
+                            />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -323,6 +327,7 @@ export default function DirectorRegistration() {
                               placeholder="name@example.com" 
                               type="email" 
                               {...field} 
+                              className="bg-white border-gray-300 text-gray-900 placeholder:text-gray-500"
                             />
                           </FormControl>
                           <FormMessage />
@@ -341,6 +346,7 @@ export default function DirectorRegistration() {
                               placeholder="••••••••" 
                               type="password" 
                               {...field} 
+                              className="bg-white border-gray-300 text-gray-900 placeholder:text-gray-500"
                             />
                           </FormControl>
                           <FormMessage />
@@ -359,6 +365,7 @@ export default function DirectorRegistration() {
                               placeholder="••••••••" 
                               type="password" 
                               {...field} 
+                              className="bg-white border-gray-300 text-gray-900 placeholder:text-gray-500"
                             />
                           </FormControl>
                           <FormMessage />
@@ -391,7 +398,7 @@ export default function DirectorRegistration() {
                           <FormControl>
                             <Textarea 
                               placeholder="Share your directing style, experiences, and unique perspective..." 
-                              className="min-h-32"
+                              className="min-h-32 bg-white border-gray-300 text-gray-900 placeholder:text-gray-500"
                               {...field} 
                             />
                           </FormControl>
@@ -410,6 +417,7 @@ export default function DirectorRegistration() {
                             <Input 
                               placeholder="New York, USA" 
                               {...field} 
+                              className="bg-white border-gray-300 text-gray-900 placeholder:text-gray-500"
                             />
                           </FormControl>
                           <FormMessage />
@@ -425,7 +433,7 @@ export default function DirectorRegistration() {
                           <FormLabel>Experience Level</FormLabel>
                           <Select onValueChange={field.onChange} defaultValue={field.value}>
                             <FormControl>
-                              <SelectTrigger>
+                              <SelectTrigger className="bg-white border-gray-300 text-gray-900">
                                 <SelectValue placeholder="Select your experience level" />
                               </SelectTrigger>
                             </FormControl>
@@ -456,6 +464,7 @@ export default function DirectorRegistration() {
                             <Input 
                               placeholder="https://yourwebsite.com" 
                               {...field} 
+                              className="bg-white border-gray-300 text-gray-900 placeholder:text-gray-500"
                             />
                           </FormControl>
                           <FormMessage />
