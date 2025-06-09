@@ -68,17 +68,17 @@ export default function HowItWorks() {
           {/* Tabs Section */}
           <div className="max-w-4xl mx-auto">
             <Tabs defaultValue="client" onValueChange={setActiveTab} className="w-full">
-              <TabsList className="grid w-full grid-cols-2 mb-8 bg-black">
+              <TabsList className="grid w-full grid-cols-2 mb-8 bg-black p-1 gap-1">
                 <TabsTrigger 
                   value="client" 
-                  className="text-white data-[state=active]:bg-[#6a8d8d] data-[state=active]:text-black"
+                  className="text-white data-[state=active]:bg-[#6a8d8d] data-[state=active]:text-black flex-1 justify-center"
                 >
                   <Building2 className="w-5 h-5 mr-2" />
                   For Clients
                 </TabsTrigger>
                 <TabsTrigger 
                   value="director" 
-                  className="text-white data-[state=active]:bg-[#6a8d8d] data-[state=active]:text-black"
+                  className="text-white data-[state=active]:bg-[#6a8d8d] data-[state=active]:text-black flex-1 justify-center"
                 >
                   <Video className="w-5 h-5 mr-2" />
                   For Creative Partners
