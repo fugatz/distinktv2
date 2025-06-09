@@ -18,27 +18,31 @@ export default function AboutPage() {
                 <h2 className="text-2xl lg:text-3xl font-bold mb-8 text-white">The Evolution of Story</h2>
                 <div className="space-y-6 text-white">
                   <p className="text-lg leading-relaxed">
-                    From the Lumière brothers' first public screening to today's AI-driven creative landscape, visual storytelling has undergone a remarkable transformation. In this ever-changing world of story, we've seen and done a lot.
+                    From the Lumière brothers' first screening to the AI-driven tools reshaping creativity today, visual storytelling has never stopped evolving—and neither have we.
+                  </p>
+                  
+                  <p className="text-lg leading-relaxed font-medium">
+                    Why trust us with your brand's story?
                   </p>
                   
                   <p className="text-lg leading-relaxed">
-                    Why trust us with your brand's story? It's not just because we've spent decades working with and collaborating with visionary filmmakers like David Fincher, James Brooks, and Cameron Crowe alongside master cinematographers such as Darius Khondji, Janusz Kaminski, Phedon Papamichael, Sven Nykvist, Ed Lachman, Tak Fujimoto, Ueli Steiger, Amir Mokri, and Haskell Wexler. We've learned from masters and delivered at the highest levels.
+                    It's not just because we've spent decades collaborating with visionary filmmakers like David Fincher, James L. Brooks, and Cameron Crowe—or master cinematographers like Darius Khondji, Janusz Kamiński, Phedon Papamichael, Sven Nykvist, Ed Lachman, Tak Fujimoto, Ueli Steiger, Amir Mokri, and Haskell Wexler. We've learned from the best and delivered at the highest levels.
                   </p>
                   
                   <p className="text-lg leading-relaxed">
-                    Or that we've founded and helmed agencies, built pioneering digital agencies and production companies. Or that we've earned Cannes Lions and Clio Awards for groundbreaking work with Maverick Records and 20th Century Fox, while employing creative talent around the world. Our global production networks have delivered award-winning campaigns for Toyota, Coca-Cola, Anheuser-Busch, and AT&T—shooting everywhere from Prague, Czechoslovakia to Beckley, West Virginia, from Tidewater, Virginia to Calexico, California.
+                    It's not just because we've founded and led ad agencies and production companies, or pioneered social-first production companies. Or because we've won Cannes Lions and Clio Awards for groundbreaking work with Maverick Records and 20th Century Fox. Or because our global production network has created award-winning campaigns for Toyota, Coca-Cola, Anheuser-Busch, and AT&T—filming everywhere from Prague to Beckley, Baltimore to London.
                   </p>
                   
                   <p className="text-lg leading-relaxed">
-                    We've produced and sold feature films that premiered at Sundance and Tribeca, created innovative content for major studios like Sony Pictures and Universal, and adapted to each technological shift that has reshaped our industry.
+                    We've even produced and sold feature films that premiered at Sundance and Tribeca. We've created innovative content for major studios like Sony Pictures and Universal. And with every technological shift, we've stayed ahead of the curve.
                   </p>
                   
                   <p className="text-lg leading-relaxed">
-                    It's because we understand that storytelling has always been evolving—from cave art to AI. How we tell stories is never stagnant, and neither are we.
+                    You should trust us because we believe storytelling is always in motion—from cave walls to cinema screens to machine learning models. The medium changes, but the mission doesn't.
                   </p>
                   
                   <p className="text-lg leading-relaxed">
-                    At Distinkt.co, we're bringing this deep experience to the AI era. We're not tech bros hopped up on Adderall—we're seasoned producers connecting exceptional Creative Partners with brands that share our commitment to brave, authentic storytelling. We want to make it easier to find the right partner, so you can focus your efforts on great storytelling instead of finding talent or your next job.
+                    At Distinkt.co, we bring this belief—and a deep well of experience—into the AI era. We're not tech bros hopped up on hype. We're seasoned producers connecting exceptional Creative Partners with brands that believe in bold, honest storytelling. Our platform makes it easier to find the right creative match—so you can spend less time searching, and more time telling stories that matter.
                   </p>
                 </div>
               </div>
