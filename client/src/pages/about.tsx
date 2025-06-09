@@ -7,7 +7,6 @@ export default function AboutPage() {
       <Helmet>
         <title>About Us | Distinkt.co</title>
       </Helmet>
-      
       <div className="min-h-screen bg-[#6a8d8d]">
         <div className="mx-auto max-w-7xl px-6 py-16 sm:py-24 lg:px-8">
           <div className="mx-auto max-w-4xl">
@@ -16,7 +15,7 @@ export default function AboutPage() {
             <div className="space-y-12">
               {/* Main content section with dark background */}
               <div className="bg-black rounded-lg p-8 lg:p-12 shadow-xl">
-                <h2 className="text-2xl lg:text-3xl font-bold mb-8 text-white">The Evolution of Vision</h2>
+                <h2 className="text-2xl lg:text-3xl font-bold mb-8 text-white">The Evolution of Story</h2>
                 <div className="space-y-6 text-white">
                   <p className="text-lg leading-relaxed">
                     From the Lumière brothers' first public screening to today's AI-driven creative landscape, 
