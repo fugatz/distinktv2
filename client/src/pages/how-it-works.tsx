@@ -150,13 +150,21 @@ export default function HowItWorks() {
             <h2 className="text-3xl font-bold text-black mb-8">Ready to Get Started?</h2>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button 
-                onClick={() => navigate(ROUTES.REGISTER_CLIENT)}
+                onClick={() => {
+                  setTimeout(() => {
+                    navigate(ROUTES.REGISTER_CLIENT);
+                  }, 200);
+                }}
                 className="bg-black text-[#6a8d8d] hover:bg-gray-800 px-8 py-3 text-lg"
               >
                 I'm a Client
               </Button>
               <Button 
-                onClick={() => navigate(ROUTES.REGISTER_DIRECTOR)}
+                onClick={() => {
+                  setTimeout(() => {
+                    navigate(ROUTES.REGISTER_DIRECTOR);
+                  }, 200);
+                }}
                 variant="outline"
                 className="border-black text-black hover:bg-black hover:text-[#6a8d8d] px-8 py-3 text-lg"
               >

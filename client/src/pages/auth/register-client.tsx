@@ -313,7 +313,11 @@ export default function ClientRegistration() {
                   <Button 
                     type="button" 
                     variant="outline" 
-                    onClick={() => navigate(ROUTES.REGISTER)}
+                    onClick={() => {
+                      setTimeout(() => {
+                        navigate(ROUTES.REGISTER);
+                      }, 200);
+                    }}
                   >
                     Cancel
                   </Button>

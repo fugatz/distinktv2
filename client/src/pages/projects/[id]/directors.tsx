@@ -69,7 +69,11 @@ export default function ProjectDirectorsPage() {
         <div className="flex flex-col items-center justify-center h-[60vh]">
           <h2 className="text-2xl font-bold mb-2">Project Not Found</h2>
           <p className="text-muted-foreground mb-4">The requested project could not be found or you don't have permission to view it.</p>
-          <Button onClick={() => navigate('/client')}>Return to Dashboard</Button>
+          <Button onClick={() => {
+            setTimeout(() => {
+              navigate('/client');
+            }, 200);
+          }}>Return to Dashboard</Button>
         </div>
       </ClientLayout>
     );

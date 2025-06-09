@@ -27,7 +27,11 @@ export default function Services() {
               <div className="flex flex-wrap gap-4 pt-4">
                 <Button 
                   size="lg" 
-                  onClick={() => navigate(ROUTES.REGISTER)}
+                  onClick={() => {
+                    setTimeout(() => {
+                      navigate(ROUTES.REGISTER);
+                    }, 200);
+                  }}
                   className="bg-[#6A8D8D] hover:bg-[#5a7a7a] text-white px-8"
                 >
                   Get started
@@ -35,7 +39,11 @@ export default function Services() {
                 <Button 
                   variant="outline" 
                   size="lg"
-                  onClick={() => navigate(ROUTES.HOW_IT_WORKS)}
+                  onClick={() => {
+                    setTimeout(() => {
+                      navigate(ROUTES.HOW_IT_WORKS);
+                    }, 200);
+                  }}
                   className="border-gray-300 text-gray-700"
                 >
                   Learn more
@@ -154,7 +162,11 @@ export default function Services() {
           <div className="md:w-1/3 flex justify-center md:justify-end">
             <Button 
               size="lg"
-              onClick={() => navigate(ROUTES.REGISTER)}
+              onClick={() => {
+                setTimeout(() => {
+                  navigate(ROUTES.REGISTER);
+                }, 200);
+              }}
               className="bg-white text-primary hover:bg-gray-100 px-8"
             >
               Get Started
