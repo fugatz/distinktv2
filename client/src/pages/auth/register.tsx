@@ -46,6 +46,10 @@ export default function Register() {
               <ul className="space-y-3">
                 <li className="flex items-start">
                   <ChevronRight className="h-5 w-5 text-[#6A8D8D] flex-shrink-0 mt-0.5 mr-2" />
+                  <span><strong>No cost to you unless we book a job for you</strong></span>
+                </li>
+                <li className="flex items-start">
+                  <ChevronRight className="h-5 w-5 text-[#6A8D8D] flex-shrink-0 mt-0.5 mr-2" />
                   <span>Build a comprehensive profile showcasing your unique style and expertise</span>
                 </li>
                 <li className="flex items-start">
