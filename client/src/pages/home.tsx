@@ -50,9 +50,7 @@ export default function Home() {
                 className={`inline-block transition-all duration-700 ${
                   showEditors ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
                 }`}
-              >
-                EDITORS
-              </span>
+              >EDITORS, CREATORS</span>
             </h1>
             
             {/* Scroll indicator */}
