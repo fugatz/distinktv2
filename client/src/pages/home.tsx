@@ -31,7 +31,7 @@ export default function Home() {
           <div className="mx-auto max-w-4xl text-left">
             <h1 className="font-bold tracking-tight text-black text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl 2xl:text-8xl leading-tight">
               CONNECTING<br />
-              BRANDS TO<br />
+              BRANDS:<br />
               <span 
                 className={`inline-block transition-all duration-700 ${
                   showDirectors ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
