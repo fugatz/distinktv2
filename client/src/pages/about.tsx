@@ -18,29 +18,27 @@ export default function AboutPage() {
                 <h2 className="text-2xl lg:text-3xl font-bold mb-8 text-white">The Evolution of Story</h2>
                 <div className="space-y-6 text-white">
                   <p className="text-lg leading-relaxed">
-                    From the Lumière brothers' first public screening to today's AI-driven creative landscape, 
-                    the art of visual storytelling has undergone a remarkable transformation. Our founders have 
-                    been an integral part of this journey, collaborating with visionary filmmakers like David Fincher, 
-                    James Brooks, and Cameron Crowe alongside master cinematographers such as Darius Khondji, 
-                    Janusz Kaminski, and Phedon Papamichael.
+                    From the Lumière brothers' first public screening to today's AI-driven creative landscape, visual storytelling has undergone a remarkable transformation. In this ever-changing world of story, we've seen and done a lot.
                   </p>
                   
                   <p className="text-lg leading-relaxed">
-                    This rich legacy includes building pioneering digital agencies in the 1990s, earning Clio Awards 
-                    for groundbreaking work with Maverick Records and 20th Century Fox, and developing global production 
-                    networks that delivered award-winning campaigns for Toyota, Coca-Cola, Anheuser-Busch, and AT&T.
+                    Why trust us with your brand's story? It's not just because we've spent decades working with and collaborating with visionary filmmakers like David Fincher, James Brooks, and Cameron Crowe alongside master cinematographers such as Darius Khondji, Janusz Kaminski, Phedon Papamichael, Sven Nykvist, Ed Lachman, Tak Fujimoto, Ueli Steiger, Amir Mokri, and Haskell Wexler. We've learned from masters and delivered at the highest levels.
                   </p>
                   
                   <p className="text-lg leading-relaxed">
-                    Our evolution continued through producing feature films that premiered at Sundance and Tribeca, 
-                    creating innovative content for major studios like Sony Pictures and Universal, and consistently 
-                    embracing each technological revolution that has reshaped our industry.
+                    Or that we've founded and helmed agencies, built pioneering digital agencies and production companies. Or that we've earned Cannes Lions and Clio Awards for groundbreaking work with Maverick Records and 20th Century Fox, while employing creative talent around the world. Our global production networks have delivered award-winning campaigns for Toyota, Coca-Cola, Anheuser-Busch, and AT&T—shooting everywhere from Prague, Czechoslovakia to Beckley, West Virginia, from Tidewater, Virginia to Calexico, California.
                   </p>
                   
                   <p className="text-lg leading-relaxed">
-                    Now, with Distinkt.co, we're harnessing artificial intelligence to connect exceptional Creative Partners 
-                    with brands that share our commitment to brave, authentic storytelling—writing the next 
-                    chapter in media's ongoing evolution.
+                    We've produced and sold feature films that premiered at Sundance and Tribeca, created innovative content for major studios like Sony Pictures and Universal, and adapted to each technological shift that has reshaped our industry.
+                  </p>
+                  
+                  <p className="text-lg leading-relaxed">
+                    It's because we understand that storytelling has always been evolving—from cave art to AI. How we tell stories is never stagnant, and neither are we.
+                  </p>
+                  
+                  <p className="text-lg leading-relaxed">
+                    At Distinkt.co, we're bringing this deep experience to the AI era. We're not tech bros hopped up on Adderall—we're seasoned producers connecting exceptional Creative Partners with brands that share our commitment to brave, authentic storytelling. We want to make it easier to find the right partner, so you can focus your efforts on great storytelling instead of finding talent or your next job.
                   </p>
                 </div>
               </div>
