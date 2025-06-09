@@ -11,9 +11,6 @@ export default function FaqPage() {
   return (
     <PageContainer title="Frequently Asked Questions">
       <div className="max-w-4xl mx-auto my-12">
-        <h1 className="text-3xl font-bold mb-6 text-center">
-          Frequently Asked Questions
-        </h1>
         <p className="text-muted-foreground mb-10 text-center text-lg">
           Find answers to common questions about the Distinkt.co platform
         </p>
