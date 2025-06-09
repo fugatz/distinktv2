@@ -353,10 +353,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
             
             if (file.mimetype === 'application/pdf') {
               try {
-                // Import pdf-parse with proper buffer handling
-                const moduleLib = await import('module');
-                const require = moduleLib.createRequire(import.meta.url);
-                const pdfParse = require('pdf-parse');
+                // Dynamic import of pdf-parse for ES module compatibility
+                const pdfParse = (await import('pdf-parse')).default;
                 
                 const pdfData = await pdfParse(file.buffer);
                 extractedText = pdfData.text;

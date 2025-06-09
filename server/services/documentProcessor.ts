@@ -1,7 +1,6 @@
 import { promises as fs } from 'fs';
 import path from 'path';
 import mammoth from 'mammoth';
-const pdfParse = require('pdf-parse');
 import { openai } from '../utils/openaiClient';
 import type { ExtractedBrief, ExtractedField, ProcessingStatus } from '@shared/schema';
 import { z } from 'zod';
