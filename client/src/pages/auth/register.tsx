@@ -110,7 +110,7 @@ export default function Register() {
         <div className="mt-8 text-center">
           <p className="text-sm text-gray-600">
             Already have an account?{" "}
-            <Link href={ROUTES.LOGIN} className="text-primary hover:underline font-medium">
+            <Link href={ROUTES.LOGIN} className="text-primary hover:text-[#FFA500] hover:underline font-medium transition-colors">
               Sign in
             </Link>
           </p>
