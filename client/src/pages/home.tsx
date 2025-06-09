@@ -147,7 +147,7 @@ export default function Home() {
               onClick={() => {
                 setTimeout(() => {
                   navigate(ROUTES.REGISTER);
-                }, 150);
+                }, 200);
               }}
               className="bg-[#6a8d8d] text-black hover:bg-[#FFA500] px-12 py-4 text-xl font-bold"
             >
