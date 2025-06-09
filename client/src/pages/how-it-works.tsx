@@ -68,7 +68,8 @@ export default function HowItWorks() {
           {/* Tabs Section */}
           <div className="max-w-4xl mx-auto">
             <Tabs defaultValue="client" onValueChange={setActiveTab} className="w-full">
-              <TabsList className="grid w-full grid-cols-2 mb-8 bg-black p-1 gap-1">
+              <div className="flex justify-center mb-8">
+                <TabsList className="grid grid-cols-2 bg-black p-1 gap-1 w-full max-w-2xl">
                 <TabsTrigger 
                   value="client" 
                   className="text-white data-[state=active]:bg-[#6a8d8d] data-[state=active]:text-black flex-1 justify-center"
@@ -84,6 +85,7 @@ export default function HowItWorks() {
                   For Creative Partners
                 </TabsTrigger>
               </TabsList>
+              </div>
 
               <TabsContent value="client" className="space-y-8">
                 <div className="bg-black p-8 rounded-lg">
