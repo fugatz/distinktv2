@@ -1,6 +1,5 @@
 import { Button } from "@/components/ui/button";
 import { FcGoogle } from "react-icons/fc";
-import { SiApple } from "react-icons/si";
 
 interface AuthProviderButtonsProps {
   className?: string;
@@ -9,10 +8,6 @@ interface AuthProviderButtonsProps {
 export function AuthProviderButtons({ className }: AuthProviderButtonsProps) {
   const handleGoogleAuth = () => {
     window.location.href = "/auth/google";
-  };
-
-  const handleAppleAuth = () => {
-    window.location.href = "/auth/apple";
   };
   
   const handleReplitAuth = () => {
@@ -29,15 +24,6 @@ export function AuthProviderButtons({ className }: AuthProviderButtonsProps) {
       >
         <FcGoogle className="h-5 w-5" />
         <span>Continue with Google</span>
-      </Button>
-      <Button
-        variant="outline"
-        type="button"
-        onClick={handleAppleAuth}
-        className="flex items-center justify-center gap-2 bg-black text-white hover:bg-gray-800"
-      >
-        <SiApple className="h-5 w-5" />
-        <span>Continue with Apple</span>
       </Button>
     </div>
   );
