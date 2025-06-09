@@ -281,7 +281,11 @@ export default function MatchingProjectsPage() {
                         <Button
                           variant="outline"
                           size="sm"
-                          onClick={() => navigate(`/admin/projects/${project.id}/matching`)}
+                          onClick={() => {
+                            setTimeout(() => {
+                              navigate(`/admin/projects/${project.id}/matching`);
+                            }, 200);
+                          }}
                         >
                           Manage Matches
                         </Button>
@@ -301,7 +305,11 @@ export default function MatchingProjectsPage() {
             </p>
             <Button
               variant="outline"
-              onClick={() => navigate('/admin/projects/review')}
+              onClick={() => {
+                setTimeout(() => {
+                  navigate('/admin/projects/review');
+                }, 200);
+              }}
             >
               Go to Project Reviews
             </Button>

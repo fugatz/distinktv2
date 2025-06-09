@@ -247,7 +247,11 @@ export default function AdminProjects() {
             <Button 
               variant="outline"
               className="w-full md:w-auto"
-              onClick={() => navigate(ROUTES.ADMIN_PROJECTS_PENDING)}
+              onClick={() => {
+                setTimeout(() => {
+                  navigate(ROUTES.ADMIN_PROJECTS_PENDING);
+                }, 200);
+              }}
             >
               <ClipboardList className="mr-2 h-4 w-4" />
               Pending Review
@@ -368,14 +372,22 @@ export default function AdminProjects() {
                             <Button 
                               size="icon" 
                               variant="ghost"
-                              onClick={() => navigateToView(project)}
+                              onClick={() => {
+                                setTimeout(() => {
+                                  navigateToView(project);
+                                }, 200);
+                              }}
                             >
                               <Eye className="h-4 w-4" />
                             </Button>
                             <Button 
                               size="icon" 
                               variant="ghost"
-                              onClick={() => navigateToEdit(project)}
+                              onClick={() => {
+                                setTimeout(() => {
+                                  navigateToEdit(project);
+                                }, 200);
+                              }}
                             >
                               <Pencil className="h-4 w-4" />
                             </Button>

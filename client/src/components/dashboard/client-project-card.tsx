@@ -259,7 +259,11 @@ export function ClientProjectCard({ project, onViewShortlist }: ClientProjectCar
           <Button 
             variant="outline" 
             size="sm" 
-            onClick={() => navigate(`/projects/${project.id}`)}
+            onClick={() => {
+              setTimeout(() => {
+                navigate(`/projects/${project.id}`);
+              }, 200);
+            }}
           >
             View Details
           </Button>
@@ -268,7 +272,11 @@ export function ClientProjectCard({ project, onViewShortlist }: ClientProjectCar
             <Button 
               size="sm"
               className="bg-blue-500 hover:bg-blue-600" 
-              onClick={() => navigate(`/projects/${project.id}/edit`)}
+              onClick={() => {
+                setTimeout(() => {
+                  navigate(`/projects/${project.id}/edit`);
+                }, 200);
+              }}
             >
               Continue Editing
             </Button>
