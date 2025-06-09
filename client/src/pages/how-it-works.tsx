@@ -33,14 +33,14 @@ export default function HowItWorks() {
           </div>
 
           {/* Process Steps */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-12 mb-16">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-16">
             <div className="text-center">
               <div className="w-16 h-16 bg-black rounded-full flex items-center justify-center mx-auto mb-6">
                 <FileText className="w-8 h-8 text-[#6a8d8d]" />
               </div>
               <h3 className="text-xl font-bold text-black mb-4">1. SUBMIT YOUR BRIEF</h3>
               <p className="text-black leading-relaxed">
-                Share your project details and creative vision with our AI system for intelligent analysis.
+                Upload your creative brief and let our AI analyze your project requirements, style preferences, and budget parameters.
               </p>
             </div>
             
@@ -50,7 +50,17 @@ export default function HowItWorks() {
               </div>
               <h3 className="text-xl font-bold text-black mb-4">2. AI MATCHING</h3>
               <p className="text-black leading-relaxed">
-                Our advanced algorithms analyze your needs and match you with the perfect creative talent.
+                Our advanced algorithm matches your project with creatives whose portfolios and expertise align perfectly with your vision.
+              </p>
+            </div>
+
+            <div className="text-center">
+              <div className="w-16 h-16 bg-black rounded-full flex items-center justify-center mx-auto mb-6">
+                <Award className="w-8 h-8 text-[#6a8d8d]" />
+              </div>
+              <h3 className="text-xl font-bold text-black mb-4">3. EXPERT CURATION</h3>
+              <p className="text-black leading-relaxed">
+                Our Producers' decades of experience powers intelligent curation that goes beyond algorithms to deliver talent recommendations you can trust.
               </p>
             </div>
             
@@ -58,9 +68,9 @@ export default function HowItWorks() {
               <div className="w-16 h-16 bg-black rounded-full flex items-center justify-center mx-auto mb-6">
                 <Star className="w-8 h-8 text-[#6a8d8d]" />
               </div>
-              <h3 className="text-xl font-bold text-black mb-4">3. CONNECT & CREATE</h3>
+              <h3 className="text-xl font-bold text-black mb-4">4. CONNECT & CREATE</h3>
               <p className="text-black leading-relaxed">
-                Review curated matches and connect directly with your ideal Creative Partner, photographer, or editor.
+                Review curated matches, connect with your chosen creatives, and bring your vision to life with the perfect team.
               </p>
             </div>
           </div>
