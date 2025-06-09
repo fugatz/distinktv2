@@ -100,26 +100,88 @@ export default function HowItWorks() {
               <TabsContent value="client" className="space-y-8">
                 <div className="bg-black p-8 rounded-lg">
                   <h3 className="text-2xl font-bold text-[#6a8d8d] mb-6">Client Journey</h3>
-                  <div className="space-y-6">
+                  <div className="space-y-8">
                     <div className="flex items-start gap-4">
                       <CheckCircle className="w-6 h-6 text-[#6a8d8d] mt-1 flex-shrink-0" />
                       <div>
-                        <h4 className="font-semibold text-white mb-2">Upload Your Creative Brief</h4>
-                        <p className="text-white/80">Share your project goals, timeline, and creative vision</p>
+                        <h4 className="font-semibold text-white mb-3">1. Upload Your Creative Brief</h4>
+                        <h5 className="text-[#6a8d8d] font-medium mb-2">Share Your Vision with Confidence</h5>
+                        <ul className="text-white/80 space-y-1 text-sm">
+                          <li>• Submit your project goals, timeline, budget parameters, and creative vision through our streamlined platform</li>
+                          <li>• <strong className="text-white">Set your budget upfront</strong> - define your price range and only see talent who will work within it</li>
+                          <li>• Include reference materials, style preferences, and specific requirements</li>
+                          <li>• Define your ideal outcomes and any must-have criteria</li>
+                          <li>• Rest assured knowing your brief is reviewed by industry professionals who understand your needs</li>
+                        </ul>
                       </div>
                     </div>
+                    
                     <div className="flex items-start gap-4">
                       <CheckCircle className="w-6 h-6 text-[#6a8d8d] mt-1 flex-shrink-0" />
                       <div>
-                        <h4 className="font-semibold text-white mb-2">AI Analysis & Matching</h4>
-                        <p className="text-white/80">Our system analyzes your needs and finds perfect creative matches</p>
+                        <h4 className="font-semibold text-white mb-3">2. AI-Powered Analysis & Expert Curation</h4>
+                        <h5 className="text-[#6a8d8d] font-medium mb-2">Where Technology Meets Human Expertise</h5>
+                        <ul className="text-white/80 space-y-1 text-sm">
+                          <li>• Our advanced AI system instantly analyzes your project requirements against our talent database</li>
+                          <li>• <strong className="text-white">Every creative is pre-vetted</strong> - we personally review each portfolio and reel before they join our platform</li>
+                          <li>• We verify past work, client testimonials, and professional credentials</li>
+                          <li>• <strong className="text-white">Real-time availability matching</strong> ensures we only present talent who can meet your deadlines</li>
+                          <li>• <strong className="text-white">Budget-aligned filtering</strong> - we only show creatives who have agreed to work within your price range</li>
+                          <li>• Our team adds a human touch, considering nuanced factors AI might miss</li>
+                        </ul>
                       </div>
                     </div>
+                    
                     <div className="flex items-start gap-4">
                       <CheckCircle className="w-6 h-6 text-[#6a8d8d] mt-1 flex-shrink-0" />
                       <div>
-                        <h4 className="font-semibold text-white mb-2">Review & Connect</h4>
-                        <p className="text-white/80">Browse curated talent profiles and initiate direct communication</p>
+                        <h4 className="font-semibold text-white mb-3">3. Curated Matches Delivered Fast</h4>
+                        <h5 className="text-[#6a8d8d] font-medium mb-2">Quality Options, Not Endless Browsing</h5>
+                        <ul className="text-white/80 space-y-1 text-sm">
+                          <li>• Receive an availability list of 3-7 perfectly matched creatives within days, not weeks</li>
+                          <li>• Each match includes availability confirmation aligned with your project timeline</li>
+                          <li>• View comprehensive profiles including relevant work samples, rates, and availability</li>
+                          <li>• <strong className="text-white">No surprise fee negotiations</strong> - all presented talent have already agreed to your budget parameters</li>
+                          <li>• <strong className="text-white">No overwhelming searches</strong> - we present only the most relevant options</li>
+                          <li>• Compare candidates side-by-side with clear differentiators</li>
+                        </ul>
+                      </div>
+                    </div>
+                    
+                    <div className="flex items-start gap-4">
+                      <CheckCircle className="w-6 h-6 text-[#6a8d8d] mt-1 flex-shrink-0" />
+                      <div>
+                        <h4 className="font-semibold text-white mb-3">4. Review & Connect with Confidence</h4>
+                        <h5 className="text-[#6a8d8d] font-medium mb-2">Seamless Communication, Guaranteed Quality</h5>
+                        <ul className="text-white/80 space-y-1 text-sm">
+                          <li>• Initiate direct communication with pre-qualified talent through our secure platform</li>
+                          <li>• <strong className="text-white">Skip the awkward budget talks</strong> - pricing is already agreed upon</li>
+                          <li>• Schedule interviews or request additional work samples with one click</li>
+                          <li>• Access our project management tools to streamline collaboration</li>
+                          <li>• Benefit from our quality guarantee - if a match doesn't work out, we'll find alternatives immediately</li>
+                          <li>• Enjoy ongoing support from our team throughout your project</li>
+                        </ul>
+                      </div>
+                    </div>
+
+                    <div className="mt-8 pt-6 border-t border-gray-700">
+                      <h4 className="font-semibold text-[#6a8d8d] mb-4">Why This Works</h4>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                        <div className="text-white/80">
+                          <strong className="text-white">Speed:</strong> Matches delivered in days, not weeks
+                        </div>
+                        <div className="text-white/80">
+                          <strong className="text-white">Quality:</strong> Every creative personally vetted by our team
+                        </div>
+                        <div className="text-white/80">
+                          <strong className="text-white">Reliability:</strong> Real-time availability ensures no delays
+                        </div>
+                        <div className="text-white/80">
+                          <strong className="text-white">Transparency:</strong> Set your price, see only talent who accept it - no surprises
+                        </div>
+                        <div className="text-white/80 md:col-span-2">
+                          <strong className="text-white">Efficiency:</strong> Curated options mean less time searching, more time creating
+                        </div>
                       </div>
                     </div>
                   </div>
