@@ -144,7 +144,11 @@ export default function Home() {
               Join brands and creatives who trust Distinkt.co for their most important projects.
             </p>
             <Button
-              onClick={() => navigate(ROUTES.REGISTER)}
+              onClick={() => {
+                setTimeout(() => {
+                  navigate(ROUTES.REGISTER);
+                }, 150);
+              }}
               className="bg-[#6a8d8d] text-black hover:bg-[#FFA500] px-12 py-4 text-xl font-bold"
             >
               GET STARTED TODAY
