@@ -1,6 +1,6 @@
-import React from 'react';
-import PageContainer from '@/components/layout/page-container';
-import { 
+import React from "react";
+import PageContainer from "@/components/layout/page-container";
+import {
   Accordion,
   AccordionContent,
   AccordionItem,
@@ -11,192 +11,256 @@ export default function FaqPage() {
   return (
     <PageContainer title="Frequently Asked Questions">
       <div className="max-w-4xl mx-auto my-12">
-        <h1 className="text-3xl font-bold mb-6 text-center">Frequently Asked Questions</h1>
-        <p className="text-muted-foreground mb-10 text-center">
+        <h1 className="text-3xl font-bold mb-6 text-center">
+          Frequently Asked Questions
+        </h1>
+        <p className="text-muted-foreground mb-10 text-center text-lg">
           Find answers to common questions about the Distinkt.co platform
         </p>
 
-        {/* Intellectual Property Section */}
-        <div className="mb-10">
-          <h2 className="text-2xl font-semibold mb-4 text-[#6A8D8D]">Intellectual Property</h2>
-          <Accordion type="single" collapsible className="w-full">
-            <AccordionItem value="ip-1" className="border-b border-gray-200">
-              <AccordionTrigger className="text-base font-medium hover:no-underline">
-                Who owns the creative work produced through Distinkt.co projects?
-              </AccordionTrigger>
-              <AccordionContent className="text-muted-foreground">
-                <p className="mb-3">
-                  Unless otherwise specified in project agreements, most engagements facilitated through Distinkt.co are considered "work for hire" under copyright law. This means the intellectual property rights to the work product are assigned to the client upon payment. Directors should understand that when accepting projects through our platform, they are typically transferring ownership of their creative work to the client.
-                </p>
-                <p className="text-sm font-medium">
-                  Note: Actual classification as "work for hire" depends on specific contract terms and local laws. Directors are encouraged to review contracts independently.
-                </p>
-              </AccordionContent>
-            </AccordionItem>
-
-            <AccordionItem value="ip-2" className="border-b border-gray-200">
-              <AccordionTrigger className="text-base font-medium hover:no-underline">
-                Are there exceptions to the work-for-hire arrangement?
-              </AccordionTrigger>
-              <AccordionContent className="text-muted-foreground">
-                <p>
-                  Yes, in certain jurisdictions where local law restricts work-for-hire provisions or requires specific types of assignments, our contracts will include appropriate language to comply with these requirements while still ensuring clients receive the rights they need. Our legal team stays current on intellectual property laws globally to ensure proper handling of these matters.
-                </p>
-              </AccordionContent>
-            </AccordionItem>
-
-            <AccordionItem value="ip-3" className="border-b border-gray-200">
-              <AccordionTrigger className="text-base font-medium hover:no-underline">
-                Can directors retain any rights to their work?
-              </AccordionTrigger>
-              <AccordionContent className="text-muted-foreground">
-                <p className="mb-3">
-                  This depends entirely on the specific agreement negotiated for each project. While the standard arrangement transfers full rights to the client, some projects may involve negotiated terms that allow directors to retain certain rights, such as including the work in their portfolio or reels, or retaining rights in specific territories. Any such arrangements must be explicitly documented in the project contract before work begins.
-                </p>
-                <p className="text-sm font-medium">
-                  Directors may request portfolio use rights during contracting, but such usage is not guaranteed unless explicitly agreed to in writing.
-                </p>
-              </AccordionContent>
-            </AccordionItem>
-          </Accordion>
-        </div>
-
-        {/* Directors with Existing Representation */}
-        <div className="mb-10">
-          <h2 className="text-2xl font-semibold mb-4 text-[#6A8D8D]">Directors with Existing Representation</h2>
-          <Accordion type="single" collapsible className="w-full">
-            <AccordionItem value="rep-1" className="border-b border-gray-200">
-              <AccordionTrigger className="text-base font-medium hover:no-underline">
-                What if I already have representation in certain markets?
-              </AccordionTrigger>
-              <AccordionContent className="text-muted-foreground">
-                <p className="mb-3">
-                  Distinkt.co understands that many directors have existing representation agreements in specific territories or markets. Our platform is designed to accommodate these arrangements. Directors can easily mark off specific countries or territories where they are not available for representation due to existing exclusivity agreements. This ensures we only promote and match you for projects in markets where you're free to work through our platform.
-                </p>
-                <p className="text-sm font-medium">
-                  Directors are by default considered available globally unless they explicitly restrict territories during onboarding.
-                </p>
-              </AccordionContent>
-            </AccordionItem>
-
-            <AccordionItem value="rep-2" className="border-b border-gray-200">
-              <AccordionTrigger className="text-base font-medium hover:no-underline">
-                How do I indicate my territory restrictions?
-              </AccordionTrigger>
-              <AccordionContent className="text-muted-foreground">
-                <p>
-                  During the onboarding process and within your director dashboard, you'll find a territory management section where you can specify exactly which countries or regions should be excluded from your availability. You can update these settings at any time as your representation agreements change. Our matching algorithm respects these boundaries and will only present you with opportunities in territories where you've indicated availability.
-                </p>
-              </AccordionContent>
-            </AccordionItem>
-          </Accordion>
-        </div>
-
         {/* About Distinkt.co */}
         <div className="mb-10">
-          <h2 className="text-2xl font-semibold mb-4 text-[#6A8D8D]">About Distinkt.co</h2>
+          <h2 className="text-2xl font-semibold mb-4 text-[#6A8D8D]">
+            About Distinkt.co
+          </h2>
           <Accordion type="single" collapsible className="w-full">
             <AccordionItem value="about-1" className="border-b border-gray-200">
-              <AccordionTrigger className="text-base font-medium hover:no-underline">
+              <AccordionTrigger className="text-lg font-medium hover:no-underline">
                 What is Distinkt.co?
               </AccordionTrigger>
-              <AccordionContent className="text-muted-foreground">
+              <AccordionContent className="text-muted-foreground text-base">
                 <p>
-                  Distinkt.co is an AI-powered platform that represents the creative evolution of the traditional talent agency. We connect commercial directors with clients (agencies, brands, and production companies) through intelligent matching based on project requirements and director capabilities. Based in Hollywood, California, we represent talent worldwide.
+                  Distinkt.co is an AI-powered platform that represents the
+                  creative evolution of the traditional talent agency. We
+                  connect creative professionals ("Talent") including directors,
+                  photographers, editors, and other creative professionals with
+                  clients ("Clients") such as agencies, brands, and production
+                  companies. Based in Los Angeles, California, we facilitate
+                  connections between Talent and Clients worldwide.
                 </p>
               </AccordionContent>
             </AccordionItem>
 
             <AccordionItem value="about-2" className="border-b border-gray-200">
-              <AccordionTrigger className="text-base font-medium hover:no-underline">
-                Who created Distinkt.co?
+              <AccordionTrigger className="text-lg font-medium hover:no-underline">
+                What role does Distinkt.co play in projects?
               </AccordionTrigger>
-              <AccordionContent className="text-muted-foreground">
-                <p>
-                  Distinkt.co was founded by award-winning commercial producers with over 40 years of industry experience. Our team brings unparalleled expertise to the challenge of connecting creative talent with the right opportunities. As a Hollywood-based company, we combine cutting-edge technology with deep industry connections.
+              <AccordionContent className="text-muted-foreground text-base">
+                <p className="mb-3">
+                  Distinkt.co operates exclusively as a talent agency and
+                  platform for connecting Clients with Talent. We facilitate
+                  connections, process payments, and provide matching services.
+                </p>
+                <p className="text-sm font-medium">
+                  Important: We are NOT a production company and do not provide
+                  production services, equipment, insurance, or assume any
+                  responsibility for the actual production process, safety, or
+                  logistics of any project. Clients are solely responsible for
+                  all production-related matters.
                 </p>
               </AccordionContent>
             </AccordionItem>
 
             <AccordionItem value="about-3" className="border-b border-gray-200">
-              <AccordionTrigger className="text-base font-medium hover:no-underline">
-                What types of projects does Distinkt.co support?
+              <AccordionTrigger className="text-lg font-medium hover:no-underline">
+                Who created Distinkt.co?
               </AccordionTrigger>
-              <AccordionContent className="text-muted-foreground">
+              <AccordionContent className="text-muted-foreground text-base">
                 <p>
-                  We've built a comprehensive platform that handles projects of every scale—from quick social media assets to high-end broadcast commercials and everything in between. Our platform is designed to support all commercial production needs, regardless of project scope or budget.
+                  Distinkt.co was founded by award-winning commercial producers
+                  with over 40 years of industry experience. As a
+                  Hollywood-based company, we combine cutting-edge AI technology
+                  with deep industry connections to revolutionize how creative
+                  talent connects with opportunities.
                 </p>
               </AccordionContent>
             </AccordionItem>
           </Accordion>
         </div>
 
-        {/* For Directors */}
+        {/* Getting Started */}
         <div className="mb-10">
-          <h2 className="text-2xl font-semibold mb-4 text-[#6A8D8D]">For Directors</h2>
+          <h2 className="text-2xl font-semibold mb-4 text-[#6A8D8D]">
+            Getting Started
+          </h2>
           <Accordion type="single" collapsible className="w-full">
-            <AccordionItem value="dir-1" className="border-b border-gray-200">
-              <AccordionTrigger className="text-base font-medium hover:no-underline">
-                How do I join Distinkt.co as a director?
+            <AccordionItem value="start-1" className="border-b border-gray-200">
+              <AccordionTrigger className="text-lg font-medium hover:no-underline">
+                How do I join the platform?
               </AccordionTrigger>
-              <AccordionContent className="text-muted-foreground">
-                <p>
-                  You can sign up through our website. The process includes creating a profile, uploading your portfolio, and completing our director questionnaire which helps us understand your unique style and preferences.
+              <AccordionContent className="text-muted-foreground text-base">
+                <p className="mb-3">
+                  You can create an account through our website. However,
+                  creating an account does not guarantee access to Platform
+                  services. All accounts must be authorized by Distinkt.co
+                  before accessing Platform features beyond basic browsing.
+                </p>
+                <p className="mb-3">
+                  We maintain sole discretion to approve or deny account
+                  authorization based on our quality standards and platform
+                  needs. Authorization decisions are final and at our sole
+                  discretion.
+                </p>
+                <p className="text-sm font-medium">
+                  Note: Full platform access requires our explicit
+                  authorization, and we may maintain a waitlist or selective
+                  approval process.
                 </p>
               </AccordionContent>
             </AccordionItem>
 
-            <AccordionItem value="dir-2" className="border-b border-gray-200">
-              <AccordionTrigger className="text-base font-medium hover:no-underline">
-                Is there a fee to join as a director?
+            <AccordionItem value="start-2" className="border-b border-gray-200">
+              <AccordionTrigger className="text-lg font-medium hover:no-underline">
+                What agreements do I need to sign?
               </AccordionTrigger>
-              <AccordionContent className="text-muted-foreground">
+              <AccordionContent className="text-muted-foreground text-base">
+                <p className="mb-3">
+                  All users must accept our Terms of Service to access the
+                  platform. To engage in commercial activities, additional
+                  agreements are required:
+                </p>
+                <ul className="list-disc pl-6 space-y-2">
+                  <li>
+                    <strong>Talent:</strong> Must sign a Talent Agency Agreement
+                    to receive project opportunities and participate in Platform
+                    Engagements
+                  </li>
+                  <li>
+                    <strong>Clients:</strong> Must sign a Client Agreement to
+                    post projects and hire Talent
+                  </li>
+                </ul>
+                <p className="mt-3 text-sm font-medium">
+                  These separate agreements contain specific terms regarding
+                  payments, commissions, intellectual property, and
+                  project-specific obligations.
+                </p>
+              </AccordionContent>
+            </AccordionItem>
+          </Accordion>
+        </div>
+
+        {/* For Talent */}
+        <div className="mb-10">
+          <h2 className="text-2xl font-semibold mb-4 text-[#6A8D8D]">
+            For Talent
+          </h2>
+          <Accordion type="single" collapsible className="w-full">
+            <AccordionItem
+              value="talent-1"
+              className="border-b border-gray-200"
+            >
+              <AccordionTrigger className="text-lg font-medium hover:no-underline">
+                How does the commission structure work?
+              </AccordionTrigger>
+              <AccordionContent className="text-muted-foreground text-base">
+                <p className="mb-3">
+                  Distinkt.co charges a 10% commission on all Gross Compensation
+                  earned through Platform Engagements. This commission is
+                  deducted from your compensation - it is not added on top of
+                  the Client's payment.
+                </p>
                 <p>
-                  There is no fee to join the platform. Distinkt.co operates on a commission-based model, taking 10% of your compensation when you secure a project through our platform.
+                  Gross Compensation includes all forms of compensation (fees,
+                  royalties, residuals, bonuses, usage rights, licensing fees)
+                  but excludes verified third-party expense reimbursements for
+                  actual out-of-pocket costs, provided proper documentation is
+                  submitted.
                 </p>
               </AccordionContent>
             </AccordionItem>
 
-            <AccordionItem value="dir-3" className="border-b border-gray-200">
-              <AccordionTrigger className="text-base font-medium hover:no-underline">
-                How does Distinkt.co match me with projects?
+            <AccordionItem
+              value="talent-2"
+              className="border-b border-gray-200"
+            >
+              <AccordionTrigger className="text-lg font-medium hover:no-underline">
+                Can I work through my Loan Out Company?
               </AccordionTrigger>
-              <AccordionContent className="text-muted-foreground">
+              <AccordionContent className="text-muted-foreground text-base">
                 <p>
-                  We use a combination of AI technology and human curation to match directors with appropriate projects. Our platform analyzes both project requirements and director capabilities, including your portfolio, experience, and responses to our creative questionnaire.
+                  Yes, you may elect to provide services through a Loan Out
+                  Company. A separate Loan Out Agreement between Distinkt.co and
+                  your Loan Out Company is required before any Platform
+                  Engagements can proceed. All commission obligations and other
+                  terms remain in full force and effect, and you remain
+                  personally responsible for all obligations under the Talent
+                  Agency Agreement.
                 </p>
               </AccordionContent>
             </AccordionItem>
 
-            <AccordionItem value="dir-4" className="border-b border-gray-200">
-              <AccordionTrigger className="text-base font-medium hover:no-underline">
-                How is the 10% commission handled?
-              </AccordionTrigger>
-              <AccordionContent className="text-muted-foreground">
-                <p>
-                  When you're selected for a project through our platform, the client pays Distinkt.co for your services. We deduct our 10% commission from the total amount and remit the remaining 90% to you.
-                </p>
-              </AccordionContent>
-            </AccordionItem>
-
-            <AccordionItem value="dir-5" className="border-b border-gray-200">
-              <AccordionTrigger className="text-base font-medium hover:no-underline">
+            <AccordionItem
+              value="talent-3"
+              className="border-b border-gray-200"
+            >
+              <AccordionTrigger className="text-lg font-medium hover:no-underline">
                 Am I exclusively represented by Distinkt.co?
               </AccordionTrigger>
-              <AccordionContent className="text-muted-foreground">
+              <AccordionContent className="text-muted-foreground text-base">
                 <p>
-                  No. Our exclusivity applies only to engagements sourced through our platform. You remain free to secure work through other channels and representation.
+                  No. Our exclusivity applies only to Platform Engagements -
+                  work sourced through our platform. You remain free to secure
+                  work through other channels and representation for engagements
+                  not sourced through the Platform.
                 </p>
               </AccordionContent>
             </AccordionItem>
 
-            <AccordionItem value="dir-6" className="border-b border-gray-200">
-              <AccordionTrigger className="text-base font-medium hover:no-underline">
-                What happens if I get follow-up work from a client I met through Distinkt.co?
+            <AccordionItem
+              value="talent-4"
+              className="border-b border-gray-200"
+            >
+              <AccordionTrigger className="text-lg font-medium hover:no-underline">
+                What if I already have representation in certain markets?
               </AccordionTrigger>
-              <AccordionContent className="text-muted-foreground">
+              <AccordionContent className="text-muted-foreground text-base">
                 <p>
-                  For any follow-on work with clients introduced through our platform within 24 months of the initial introduction, you are obligated to process payment through Distinkt.co and the same commission structure applies.
+                  During onboarding and within your dashboard, you can specify
+                  territories where you have existing exclusive representation.
+                  Our matching algorithm respects these boundaries and will only
+                  present you with opportunities in territories where you've
+                  indicated availability. You can update these settings at any
+                  time as your representation agreements change.
+                </p>
+              </AccordionContent>
+            </AccordionItem>
+
+            <AccordionItem
+              value="talent-5"
+              className="border-b border-gray-200"
+            >
+              <AccordionTrigger className="text-lg font-medium hover:no-underline">
+                What about follow-on work with clients I meet through
+                Distinkt.co?
+              </AccordionTrigger>
+              <AccordionContent className="text-muted-foreground text-base">
+                <p>
+                  For any Follow-on Work with clients introduced through our
+                  platform within 24 months of the initial introduction, you
+                  must process payment through Distinkt.co and the same
+                  commission structure applies. This includes additional
+                  campaigns, sequels, expanded project scope, or ongoing
+                  retainer relationships.
+                </p>
+              </AccordionContent>
+            </AccordionItem>
+
+            <AccordionItem
+              value="talent-6"
+              className="border-b border-gray-200"
+            >
+              <AccordionTrigger className="text-lg font-medium hover:no-underline">
+                How quickly will I be paid?
+              </AccordionTrigger>
+              <AccordionContent className="text-muted-foreground text-base">
+                <p>
+                  Payment to Talent is made within one (1) business day of the
+                  first day of production or service delivery, as applicable to
+                  the type of engagement. We deduct our 10% commission and remit
+                  the remaining 90% to you. For milestone-based projects, you'll
+                  be paid as each milestone is completed and the client pays for
+                  that phase.
                 </p>
               </AccordionContent>
             </AccordionItem>
@@ -205,193 +269,330 @@ export default function FaqPage() {
 
         {/* For Clients */}
         <div className="mb-10">
-          <h2 className="text-2xl font-semibold mb-4 text-[#6A8D8D]">For Clients</h2>
+          <h2 className="text-2xl font-semibold mb-4 text-[#6A8D8D]">
+            For Clients
+          </h2>
           <Accordion type="single" collapsible className="w-full">
-            <AccordionItem value="client-1" className="border-b border-gray-200">
-              <AccordionTrigger className="text-base font-medium hover:no-underline">
-                How do I find directors for my project?
+            <AccordionItem
+              value="client-1"
+              className="border-b border-gray-200"
+            >
+              <AccordionTrigger className="text-lg font-medium hover:no-underline">
+                How do I find talent for my project?
               </AccordionTrigger>
-              <AccordionContent className="text-muted-foreground">
+              <AccordionContent className="text-muted-foreground text-base">
                 <p>
-                  Simply create an account, submit your project brief with detailed requirements, and our platform will match you with appropriate directors based on your needs. You'll receive both AI-matched and human-curated recommendations.
+                  Once your account is authorized, you can post project briefs
+                  with detailed requirements. Our AI-powered matching system
+                  analyzes your needs and presents suitable Talent. You'll
+                  receive both AI-matched and human-curated recommendations
+                  based on skills, expertise, style, and availability.
                 </p>
               </AccordionContent>
             </AccordionItem>
 
-            <AccordionItem value="client-2" className="border-b border-gray-200">
-              <AccordionTrigger className="text-base font-medium hover:no-underline">
-                Is there a fee to use Distinkt.co as a client?
+            <AccordionItem
+              value="client-2"
+              className="border-b border-gray-200"
+            >
+              <AccordionTrigger className="text-lg font-medium hover:no-underline">
+                Is there a fee for using Distinkt.co as a client?
               </AccordionTrigger>
-              <AccordionContent className="text-muted-foreground">
+              <AccordionContent className="text-muted-foreground text-base">
                 <p>
-                  There is no direct fee for clients. The directors pay a commission to Distinkt.co from their compensation.
+                  Our 10% service fee is included in all amounts quoted to you.
+                  When you pay for Talent services, we deduct 10% as our
+                  commission and remit 90% to the Talent. There are no
+                  additional fees for clients beyond the quoted project costs.
                 </p>
               </AccordionContent>
             </AccordionItem>
 
-            <AccordionItem value="client-3" className="border-b border-gray-200">
-              <AccordionTrigger className="text-base font-medium hover:no-underline">
-                How are directors vetted?
+            <AccordionItem
+              value="client-3"
+              className="border-b border-gray-200"
+            >
+              <AccordionTrigger className="text-lg font-medium hover:no-underline">
+                What production services does Distinkt.co provide?
               </AccordionTrigger>
-              <AccordionContent className="text-muted-foreground">
+              <AccordionContent className="text-muted-foreground text-base">
+                <p className="mb-3">
+                  Distinkt.co operates exclusively as a talent agency. We do NOT
+                  provide production services. Clients are solely responsible
+                  for all production-related matters including:
+                </p>
+                <ul className="list-disc pl-6 space-y-1">
+                  <li>Production insurance and liability coverage</li>
+                  <li>Equipment rental and technical support</li>
+                  <li>Location permits and releases</li>
+                  <li>Crew hiring (beyond the Talent)</li>
+                  <li>Safety protocols and risk management</li>
+                  <li>Travel and accommodation arrangements</li>
+                </ul>
+              </AccordionContent>
+            </AccordionItem>
+
+            <AccordionItem
+              value="client-4"
+              className="border-b border-gray-200"
+            >
+              <AccordionTrigger className="text-lg font-medium hover:no-underline">
+                How does payment work?
+              </AccordionTrigger>
+              <AccordionContent className="text-muted-foreground text-base">
+                <p className="mb-3">
+                  Payment schedules vary by project type and are detailed in
+                  each engagement contract:
+                </p>
+                <ul className="list-disc pl-6 space-y-2">
+                  <li>
+                    <strong>Single-day projects:</strong> Payment due before
+                    production begins
+                  </li>
+                  <li>
+                    <strong>Multi-day productions:</strong> Often split into
+                    installments (e.g., 50% upon contract, 50% at production
+                    start)
+                  </li>
+                  <li>
+                    <strong>Extended engagements:</strong> Monthly or
+                    milestone-based payments
+                  </li>
+                </ul>
+                <p className="mt-3">
+                  All payments are processed through Distinkt.co. Work will not
+                  proceed to the next phase until payment for the current phase
+                  is received.
+                </p>
+              </AccordionContent>
+            </AccordionItem>
+
+            <AccordionItem
+              value="client-5"
+              className="border-b border-gray-200"
+            >
+              <AccordionTrigger className="text-lg font-medium hover:no-underline">
+                How are Talent vetted?
+              </AccordionTrigger>
+              <AccordionContent className="text-muted-foreground text-base">
                 <p>
-                  All directors on our platform go through a verification process. Additionally, our curation team evaluates directors' work and assigns curation tags that help match them with appropriate projects.
+                  All Talent undergo a comprehensive vetting process including
+                  portfolio quality assessment, professional experience
+                  verification, technical capability evaluation, and industry
+                  reputation checks. Our curation team maintains high standards
+                  to ensure you're connected with qualified professionals.
                 </p>
               </AccordionContent>
             </AccordionItem>
           </Accordion>
         </div>
 
-        {/* Legal & Technical */}
+        {/* Intellectual Property */}
         <div className="mb-10">
-          <h2 className="text-2xl font-semibold mb-4 text-[#6A8D8D]">Legal & Technical</h2>
+          <h2 className="text-2xl font-semibold mb-4 text-[#6A8D8D]">
+            Intellectual Property
+          </h2>
           <Accordion type="single" collapsible className="w-full">
-            <AccordionItem value="legal-1" className="border-b border-gray-200">
-              <AccordionTrigger className="text-base font-medium hover:no-underline">
+            <AccordionItem value="ip-1" className="border-b border-gray-200">
+              <AccordionTrigger className="text-lg font-medium hover:no-underline">
+                Who owns the creative work produced through Distinkt.co
+                projects?
+              </AccordionTrigger>
+              <AccordionContent className="text-muted-foreground text-base">
+                <p>
+                  Unless otherwise agreed in the specific engagement contract,
+                  Clients will own all rights to the final delivered work
+                  product. Talent typically retains rights to use the work for
+                  portfolio and promotional purposes. Agency may use project
+                  information for case studies and marketing materials with
+                  Client's consent.
+                </p>
+              </AccordionContent>
+            </AccordionItem>
+
+            <AccordionItem value="ip-2" className="border-b border-gray-200">
+              <AccordionTrigger className="text-lg font-medium hover:no-underline">
+                What happens with my content on the platform?
+              </AccordionTrigger>
+              <AccordionContent className="text-muted-foreground text-base">
+                <p>
+                  By submitting content to our Platform, you retain ownership
+                  but grant us a non-exclusive, worldwide, royalty-free license
+                  to display your content, process it through AI systems for
+                  matching purposes, and create anonymized derivatives solely
+                  for improving Platform matching. This license is limited to
+                  employment facilitation purposes only and does not transfer
+                  ownership of your content.
+                </p>
+              </AccordionContent>
+            </AccordionItem>
+          </Accordion>
+        </div>
+
+        {/* Privacy and Data */}
+        <div className="mb-10">
+          <h2 className="text-2xl font-semibold mb-4 text-[#6A8D8D]">
+            Privacy and Data
+          </h2>
+          <Accordion type="single" collapsible className="w-full">
+            <AccordionItem
+              value="privacy-1"
+              className="border-b border-gray-200"
+            >
+              <AccordionTrigger className="text-lg font-medium hover:no-underline">
                 How is my data used on the platform?
               </AccordionTrigger>
-              <AccordionContent className="text-muted-foreground">
-                <p>
-                  Information shared on the platform may be processed by artificial intelligence systems for the purpose of matching directors with client projects and improving our services. This data is also used for internal AI training purposes to enhance our matching algorithms and platform functionality. All data usage complies with our privacy policy and is restricted to improving the experience and effectiveness of the Distinkt.co platform.
+              <AccordionContent className="text-muted-foreground text-base">
+                <p className="mb-3">
+                  Information you provide may be processed by AI systems
+                  specifically for employment matching purposes. Your data will
+                  be used to train and improve our matching algorithms
+                  exclusively for connecting Talent with Clients. All AI
+                  training is limited to employment-related purposes.
+                </p>
+                <p className="text-sm font-medium">
+                  We do not sell personal data to third parties. Commission
+                  structures are business terms, not sale of personal data. See
+                  our Privacy Policy for full details.
                 </p>
               </AccordionContent>
             </AccordionItem>
 
-            <AccordionItem value="legal-2" className="border-b border-gray-200">
-              <AccordionTrigger className="text-base font-medium hover:no-underline">
+            <AccordionItem
+              value="privacy-2"
+              className="border-b border-gray-200"
+            >
+              <AccordionTrigger className="text-lg font-medium hover:no-underline">
+                What are my privacy rights?
+              </AccordionTrigger>
+              <AccordionContent className="text-muted-foreground text-base">
+                <p className="mb-3">
+                  Depending on your location, you may have rights to access,
+                  correct, delete, export, restrict, or object to processing of
+                  your personal data. California residents have additional
+                  rights under CCPA. To exercise these rights, contact
+                  privacy@distinkt.co.
+                </p>
+                <p className="text-sm font-medium">
+                  Note: For users outside the US, data will be transferred to
+                  and processed in the United States. By using our Platform, you
+                  explicitly consent to this transfer.
+                </p>
+              </AccordionContent>
+            </AccordionItem>
+          </Accordion>
+        </div>
+
+        {/* International Users */}
+        <div className="mb-10">
+          <h2 className="text-2xl font-semibold mb-4 text-[#6A8D8D]">
+            International Users
+          </h2>
+          <Accordion type="single" collapsible className="w-full">
+            <AccordionItem value="intl-1" className="border-b border-gray-200">
+              <AccordionTrigger className="text-lg font-medium hover:no-underline">
+                Can I use Distinkt.co from outside the United States?
+              </AccordionTrigger>
+              <AccordionContent className="text-muted-foreground text-base">
+                <p className="mb-3">
+                  Yes, but important restrictions apply. The Platform is
+                  operated from the United States and governed by US law. By
+                  using the Platform from outside the US, you:
+                </p>
+                <ul className="list-disc pl-6 space-y-2">
+                  <li>
+                    Accept US jurisdiction and waive claims under your local
+                    laws
+                  </li>
+                  <li>Are solely responsible for compliance with local laws</li>
+                  <li>
+                    Acknowledge we have not reviewed the Platform for use in
+                    your location
+                  </li>
+                  <li>Consent to data transfer to the United States</li>
+                  <li>Must ensure payments comply with your local laws</li>
+                </ul>
+                <p className="mt-3 text-sm font-medium">
+                  All disputes must be resolved through US arbitration in Los
+                  Angeles, California.
+                </p>
+              </AccordionContent>
+            </AccordionItem>
+
+            <AccordionItem value="intl-2" className="border-b border-gray-200">
+              <AccordionTrigger className="text-lg font-medium hover:no-underline">
+                How are international payments handled?
+              </AccordionTrigger>
+              <AccordionContent className="text-muted-foreground text-base">
+                <p className="mb-3">
+                  All transactions are in US Dollars unless explicitly agreed
+                  otherwise. International users are responsible for:
+                </p>
+                <ul className="list-disc pl-6 space-y-1">
+                  <li>Currency conversion fees</li>
+                  <li>International transaction fees</li>
+                  <li>Ensuring payments comply with local laws</li>
+                  <li>Any taxes or duties in their jurisdiction</li>
+                </ul>
+                <p className="mt-3">
+                  We may restrict payment methods based on your location.
+                  Distinkt.co is not responsible for exchange rate fluctuations.
+                </p>
+              </AccordionContent>
+            </AccordionItem>
+          </Accordion>
+        </div>
+
+        {/* Dispute Resolution */}
+        <div className="mb-10">
+          <h2 className="text-2xl font-semibold mb-4 text-[#6A8D8D]">
+            Dispute Resolution
+          </h2>
+          <Accordion type="single" collapsible className="w-full">
+            <AccordionItem
+              value="dispute-1"
+              className="border-b border-gray-200"
+            >
+              <AccordionTrigger className="text-lg font-medium hover:no-underline">
                 How are disputes handled?
               </AccordionTrigger>
-              <AccordionContent className="text-muted-foreground">
-                <p>
-                  We encourage parties to resolve disputes informally whenever possible. If that's not possible, our terms outline a dispute resolution process that includes mediation followed by arbitration. All disputes are governed by the laws of the State of California, and arbitration will be conducted in Los Angeles unless otherwise agreed. Claims over $250,000 will be handled through JAMS arbitration.
+              <AccordionContent className="text-muted-foreground text-base">
+                <p className="mb-3">
+                  We encourage informal resolution first. If that fails,
+                  disputes proceed to mediation, then binding arbitration:
+                </p>
+                <ul className="list-disc pl-6 space-y-2">
+                  <li>
+                    <strong>Claims under $250,000:</strong> American Arbitration
+                    Association
+                  </li>
+                  <li>
+                    <strong>Claims $250,000 or more:</strong> JAMS arbitration
+                  </li>
+                </ul>
+                <p className="mt-3">
+                  All arbitration takes place in Los Angeles, California. The
+                  prevailing party may recover reasonable attorneys' fees and
+                  costs. You waive the right to participate in class actions.
                 </p>
               </AccordionContent>
             </AccordionItem>
 
-            <AccordionItem value="legal-3" className="border-b border-gray-200">
-              <AccordionTrigger className="text-base font-medium hover:no-underline">
-                Does Distinkt.co handle payments?
+            <AccordionItem
+              value="dispute-2"
+              className="border-b border-gray-200"
+            >
+              <AccordionTrigger className="text-lg font-medium hover:no-underline">
+                What if I have an issue with my profile after termination?
               </AccordionTrigger>
-              <AccordionContent className="text-muted-foreground">
+              <AccordionContent className="text-muted-foreground text-base">
                 <p>
-                  Yes, Distinkt.co facilitates payments between clients and directors. Clients pay Distinkt.co directly, and we disburse payment to directors after deducting our commission.
-                </p>
-              </AccordionContent>
-            </AccordionItem>
-          </Accordion>
-        </div>
-
-        {/* Employment and Compliance */}
-        <div className="mb-10">
-          <h2 className="text-2xl font-semibold mb-4 text-[#6A8D8D]">Employment and Compliance</h2>
-          <Accordion type="single" collapsible className="w-full">
-            <AccordionItem value="emp-1" className="border-b border-gray-200">
-              <AccordionTrigger className="text-base font-medium hover:no-underline">
-                Who serves as the Employer of Record?
-              </AccordionTrigger>
-              <AccordionContent className="text-muted-foreground">
-                <p>
-                  The Employer of Record (EOR) arrangement can vary depending on several factors including the director selected, location of work performed, and nationality of the director. We partner with trusted international Employer of Record (EOR) providers and legal advisors to ensure proper classification and compliance across jurisdictions.
-                </p>
-              </AccordionContent>
-            </AccordionItem>
-
-            <AccordionItem value="emp-2" className="border-b border-gray-200">
-              <AccordionTrigger className="text-base font-medium hover:no-underline">
-                What about tax documentation and payments?
-              </AccordionTrigger>
-              <AccordionContent className="text-muted-foreground">
-                <p>
-                  Distinkt.co manages U.S. tax compliance and works with international partners to assist with cross-border payment and reporting. This includes handling W-9 forms, 1099s, international tax treaties, and any required withholding. Directors are responsible for ensuring compliance with local tax obligations in their country of residence. Our payment systems accommodate various currencies and international banking requirements.
-                </p>
-              </AccordionContent>
-            </AccordionItem>
-          </Accordion>
-        </div>
-
-        {/* International Projects */}
-        <div className="mb-10">
-          <h2 className="text-2xl font-semibold mb-4 text-[#6A8D8D]">International Projects</h2>
-          <Accordion type="single" collapsible className="w-full">
-            <AccordionItem value="int-1" className="border-b border-gray-200">
-              <AccordionTrigger className="text-base font-medium hover:no-underline">
-                How do you handle international projects and directors?
-              </AccordionTrigger>
-              <AccordionContent className="text-muted-foreground">
-                <p>
-                  For international engagements, we navigate the complex legal and tax requirements across different jurisdictions. Depending on the situation, we may utilize our network of local partners, establish appropriate legal entities, or implement specific contractor agreements to ensure proper compliance. Our global expertise allows directors and clients to focus on creative work while we handle the administrative complexities.
-                </p>
-              </AccordionContent>
-            </AccordionItem>
-
-            <AccordionItem value="int-2" className="border-b border-gray-200">
-              <AccordionTrigger className="text-base font-medium hover:no-underline">
-                What about tax documentation and payments?
-              </AccordionTrigger>
-              <AccordionContent className="text-muted-foreground">
-                <p>
-                  Distinkt.co manages U.S. tax compliance and works with international partners to assist with cross-border payment and reporting. This includes handling W-9 forms, 1099s, international tax treaties, and any required withholding. Directors are responsible for ensuring compliance with local tax obligations in their country of residence. Our payment systems accommodate various currencies and international banking requirements.
-                </p>
-              </AccordionContent>
-            </AccordionItem>
-          </Accordion>
-        </div>
-
-        {/* The Matching Process */}
-        <div className="mb-10">
-          <h2 className="text-2xl font-semibold mb-4 text-[#6A8D8D]">The Matching Process</h2>
-          <Accordion type="single" collapsible className="w-full">
-            <AccordionItem value="match-1" className="border-b border-gray-200">
-              <AccordionTrigger className="text-base font-medium hover:no-underline">
-                How does the AI matching work?
-              </AccordionTrigger>
-              <AccordionContent className="text-muted-foreground">
-                <p>
-                  Our AI analyzes multiple factors including project requirements, director portfolios, technical capabilities, creative preferences, and responses to our questionnaire. It uses this information to identify directors whose style and experience align with the project's needs.
-                </p>
-              </AccordionContent>
-            </AccordionItem>
-
-            <AccordionItem value="match-2" className="border-b border-gray-200">
-              <AccordionTrigger className="text-base font-medium hover:no-underline">
-                What role do humans play in the curation process?
-              </AccordionTrigger>
-              <AccordionContent className="text-muted-foreground">
-                <p>
-                  While our AI provides initial matches, our expert team reviews and refines these recommendations. We add curation tags that aren't visible to directors but help clients find the right talent for their projects.
-                </p>
-              </AccordionContent>
-            </AccordionItem>
-
-            <AccordionItem value="match-3" className="border-b border-gray-200">
-              <AccordionTrigger className="text-base font-medium hover:no-underline">
-                How long does the matching process take?
-              </AccordionTrigger>
-              <AccordionContent className="text-muted-foreground">
-                <p>
-                  Initial AI matches are generated immediately after submitting your project brief. Our team then reviews these matches within 24-48 hours to provide refined recommendations.
-                </p>
-              </AccordionContent>
-            </AccordionItem>
-
-            <AccordionItem value="match-4" className="border-b border-gray-200">
-              <AccordionTrigger className="text-base font-medium hover:no-underline">
-                How are directors' creative styles evaluated?
-              </AccordionTrigger>
-              <AccordionContent className="text-muted-foreground">
-                <p>
-                  We use a combination of portfolio analysis and our director questionnaire, which includes both structured questions about creative preferences and open-ended questions about their approach and philosophy.
-                </p>
-              </AccordionContent>
-            </AccordionItem>
-
-            <AccordionItem value="match-5" className="border-b border-gray-200">
-              <AccordionTrigger className="text-base font-medium hover:no-underline">
-                What if I'm not satisfied with my matches?
-              </AccordionTrigger>
-              <AccordionContent className="text-muted-foreground">
-                <p>
-                  Contact our team, and we'll work with you to refine your brief or provide additional recommendations based on more specific criteria.
+                  If your profile remains visible after account termination, we
+                  have a 30-day cure period from receipt of written notice to
+                  address the issue. We will use commercially reasonable efforts
+                  to remove or correct the identified content. You waive any
+                  claims related to content that is removed within this cure
+                  period.
                 </p>
               </AccordionContent>
             </AccordionItem>
@@ -400,12 +601,42 @@ export default function FaqPage() {
 
         {/* Contact Information */}
         <div className="mt-16 text-center">
-          <p className="text-muted-foreground">
-            If you have additional questions not covered here, please contact us at{" "}
-            <a href="mailto:info@distinkt.co" className="text-[#6A8D8D] hover:underline">
-              info@distinkt.co
-            </a>.
+          <p className="text-muted-foreground mb-4">
+            Still have questions? Here's how to reach us:
           </p>
+          <div className="space-y-2">
+            <p className="text-sm">
+              <strong>General Support:</strong>{" "}
+              <a
+                href="mailto:support@distinkt.co"
+                className="text-[#6A8D8D] hover:underline"
+              >
+                support@distinkt.co
+              </a>
+            </p>
+            <p className="text-sm">
+              <strong>Privacy Inquiries:</strong>{" "}
+              <a
+                href="mailto:privacy@distinkt.co"
+                className="text-[#6A8D8D] hover:underline"
+              >
+                privacy@distinkt.co
+              </a>
+            </p>
+            <p className="text-sm">
+              <strong>Legal Questions:</strong>{" "}
+              <a
+                href="mailto:legal@distinkt.co"
+                className="text-[#6A8D8D] hover:underline"
+              >
+                legal@distinkt.co
+              </a>
+            </p>
+            <p className="text-sm mt-4">
+              <strong>Mailing Address:</strong> Distinkt.co, Los Angeles, CA,
+              USA
+            </p>
+          </div>
         </div>
       </div>
     </PageContainer>
