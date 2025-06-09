@@ -37,7 +37,7 @@ export default function Register() {
           <Card className="w-full transition-all duration-300 hover:shadow-lg border border-[#6A8D8D]/20 bg-white">
             <CardHeader className="text-center pb-2">
               <Film className="h-16 w-16 mx-auto text-[#6A8D8D] mb-2" />
-              <CardTitle className="text-2xl">Creative Partner Benefits</CardTitle>
+              <CardTitle className="text-2xl">Talent Benefits</CardTitle>
               <CardDescription>
                 Connect with clients, showcase your work, get matched to projects
               </CardDescription>
