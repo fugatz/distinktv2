@@ -2,7 +2,7 @@ import React from 'react';
 import { useLocation } from 'wouter';
 import { motion } from 'framer-motion';
 import { ROUTES } from '@/lib/constants';
-import { VideoIcon } from 'lucide-react';
+import { VideoIcon, BriefcaseIcon } from 'lucide-react';
 
 interface AccountTypeSelectorProps {
   className?: string;
@@ -41,6 +41,7 @@ const AccountTypeSelector: React.FC<AccountTypeSelectorProps> = ({
         whileTap={{ scale: 0.85 }}
         transition={{ type: "spring", stiffness: 400, damping: 17 }}
       >
+        <BriefcaseIcon className="w-6 h-6 mr-3" />
         I'm a Client
       </motion.button>
     </div>
