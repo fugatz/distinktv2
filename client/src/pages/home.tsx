@@ -36,9 +36,7 @@ export default function Home() {
                 className={`inline-block transition-all duration-700 ${
                   showDirectors ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
                 }`}
-              >
-                CREATIVE PARTNERS,
-              </span><br />
+              >DIRECTORS,</span><br />
               <span 
                 className={`inline-block transition-all duration-700 ${
                   showPhotographers ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
