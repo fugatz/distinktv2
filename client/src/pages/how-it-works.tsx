@@ -153,6 +153,7 @@ export default function HowItWorks() {
                 onClick={() => {
                   setTimeout(() => {
                     navigate(ROUTES.REGISTER_CLIENT);
+                    window.scrollTo(0, 0);
                   }, 200);
                 }}
                 className="bg-black text-[#6a8d8d] hover:bg-gray-800 px-8 py-3 text-lg"
@@ -163,6 +164,7 @@ export default function HowItWorks() {
                 onClick={() => {
                   setTimeout(() => {
                     navigate(ROUTES.REGISTER_DIRECTOR);
+                    window.scrollTo(0, 0);
                   }, 200);
                 }}
                 variant="outline"

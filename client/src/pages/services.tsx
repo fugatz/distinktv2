@@ -165,6 +165,7 @@ export default function Services() {
               onClick={() => {
                 setTimeout(() => {
                   navigate(ROUTES.REGISTER);
+                  window.scrollTo(0, 0);
                 }, 200);
               }}
               className="bg-white text-primary hover:bg-gray-100 px-8"
