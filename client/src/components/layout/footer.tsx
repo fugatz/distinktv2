@@ -16,9 +16,7 @@ export const Footer: React.FC = () => {
         <div className="flex flex-col md:flex-row justify-between gap-8">
           <div className="space-y-4">
             <DistinktWordmark className="text-xl" />
-            <p className="text-sm text-muted-foreground max-w-sm">
-              Connecting commercial directors with clients through intelligent project matching.
-            </p>
+            <p className="text-sm text-muted-foreground max-w-sm">Connecting Creative Talent with clients through intelligent project matching.</p>
           </div>
           
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 sm:gap-8">
