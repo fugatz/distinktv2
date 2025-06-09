@@ -50,6 +50,10 @@ export default function Register() {
                 </li>
                 <li className="flex items-start">
                   <ChevronRight className="h-5 w-5 text-[#6A8D8D] flex-shrink-0 mt-0.5 mr-2" />
+                  <span><strong>Pay only 10% commission</strong></span>
+                </li>
+                <li className="flex items-start">
+                  <ChevronRight className="h-5 w-5 text-[#6A8D8D] flex-shrink-0 mt-0.5 mr-2" />
                   <span>Build a comprehensive profile showcasing your unique style and expertise</span>
                 </li>
                 <li className="flex items-start">
