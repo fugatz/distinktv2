@@ -72,14 +72,14 @@ export default function HowItWorks() {
                 <TabsList className="grid grid-cols-2 bg-black p-1 gap-1 w-full max-w-2xl">
                 <TabsTrigger 
                   value="client" 
-                  className="text-white data-[state=active]:bg-[#6a8d8d] data-[state=active]:text-black flex-1 justify-center"
+                  className="text-white data-[state=active]:bg-[#6a8d8d] data-[state=active]:text-black flex-1 flex items-center justify-center"
                 >
                   <Building2 className="w-5 h-5 mr-2" />
                   For Clients
                 </TabsTrigger>
                 <TabsTrigger 
                   value="director" 
-                  className="text-white data-[state=active]:bg-[#6a8d8d] data-[state=active]:text-black flex-1 justify-center"
+                  className="text-white data-[state=active]:bg-[#6a8d8d] data-[state=active]:text-black flex-1 flex items-center justify-center"
                 >
                   <Video className="w-5 h-5 mr-2" />
                   For Creative Partners
