@@ -190,27 +190,107 @@ export default function HowItWorks() {
 
               <TabsContent value="director" className="space-y-8">
                 <div className="bg-black p-8 rounded-lg">
-                  <h3 className="text-2xl font-bold text-[#6a8d8d] mb-6">Director Journey</h3>
-                  <div className="space-y-6">
+                  <h3 className="text-2xl font-bold text-[#6a8d8d] mb-6">Creative Talent Journey</h3>
+                  <div className="space-y-8">
                     <div className="flex items-start gap-4">
                       <CheckCircle className="w-6 h-6 text-[#6a8d8d] mt-1 flex-shrink-0" />
                       <div>
-                        <h4 className="font-semibold text-white mb-2">Create Your Profile</h4>
-                        <p className="text-white/80">Showcase your portfolio, style, and creative expertise</p>
+                        <h4 className="font-semibold text-white mb-3">1. Join a Vetted Community</h4>
+                        <h5 className="text-[#6a8d8d] font-medium mb-2">Your Work Gets the Respect It Deserves</h5>
+                        <ul className="text-white/80 space-y-1 text-sm">
+                          <li>• Submit your portfolio once - no repetitive applications for every project</li>
+                          <li>• Get verified by industry professionals who understand your craft</li>
+                          <li>• Join an exclusive community of serious creatives, not a crowded marketplace</li>
+                          <li>• Set your rates and availability upfront - work on your terms</li>
+                          <li>• Build a profile that showcases your best work, not just keywords</li>
+                          <li>• <strong className="text-white">Zero upfront costs</strong> - it's free to join and create your profile</li>
+                        </ul>
                       </div>
                     </div>
+                    
                     <div className="flex items-start gap-4">
                       <CheckCircle className="w-6 h-6 text-[#6a8d8d] mt-1 flex-shrink-0" />
                       <div>
-                        <h4 className="font-semibold text-white mb-2">Get Matched</h4>
-                        <p className="text-white/80">Receive notifications about projects that align with your skills</p>
+                        <h4 className="font-semibold text-white mb-3">2. Receive Quality Matches Only</h4>
+                        <h5 className="text-[#6a8d8d] font-medium mb-2">No More Wasting Time on Bad Fits</h5>
+                        <ul className="text-white/80 space-y-1 text-sm">
+                          <li>• <strong className="text-white">Only see projects within your rate range</strong> - no insulting lowball offers</li>
+                          <li>• Get matched with clients whose budgets align with your worth</li>
+                          <li>• Receive detailed creative briefs before committing any time</li>
+                          <li>• <strong className="text-white">Pre-qualified clients only</strong> - we verify they're serious and funded</li>
+                          <li>• Focus on 3-7 quality opportunities instead of 100 time-wasters</li>
+                        </ul>
                       </div>
                     </div>
+                    
                     <div className="flex items-start gap-4">
                       <CheckCircle className="w-6 h-6 text-[#6a8d8d] mt-1 flex-shrink-0" />
                       <div>
-                        <h4 className="font-semibold text-white mb-2">Build Your Network</h4>
-                        <p className="text-white/80">Connect with brands and expand your creative opportunities</p>
+                        <h4 className="font-semibold text-white mb-3">3. Pitch with Purpose, Not Desperation</h4>
+                        <h5 className="text-[#6a8d8d] font-medium mb-2">Equal Footing, Real Opportunities</h5>
+                        <ul className="text-white/80 space-y-1 text-sm">
+                          <li>• <strong className="text-white">Shortlisted means genuinely considered</strong> - when you pitch, you're one of 3-7 pre-selected creatives</li>
+                          <li>• No spec work or free "test projects" required</li>
+                          <li>• <strong className="text-white">Matched by talent and availability</strong>, not just lowest bid</li>
+                          <li>• Clients approach you because your style fits their vision</li>
+                          <li>• Direct communication without intermediary confusion</li>
+                          <li>• Every creative in the pitch has been vetted and matches the brief</li>
+                        </ul>
+                      </div>
+                    </div>
+                    
+                    <div className="flex items-start gap-4">
+                      <CheckCircle className="w-6 h-6 text-[#6a8d8d] mt-1 flex-shrink-0" />
+                      <div>
+                        <h4 className="font-semibold text-white mb-3">4. Work with Confidence</h4>
+                        <h5 className="text-[#6a8d8d] font-medium mb-2">Professional Projects, Protected Payments</h5>
+                        <ul className="text-white/80 space-y-1 text-sm">
+                          <li>• Clear project scope and timeline from day one</li>
+                          <li>• <strong className="text-white">No surprise budget negotiations</strong> - rates are pre-agreed</li>
+                          <li>• <strong className="text-white">It costs you nothing unless you get paid</strong> - we only succeed when you do</li>
+                          <li>• Payment terms secured through our platform</li>
+                          <li>• Professional clients who value creative work</li>
+                          <li>• Build long-term relationships, not one-off gigs</li>
+                        </ul>
+                      </div>
+                    </div>
+                    
+                    <div className="flex items-start gap-4">
+                      <CheckCircle className="w-6 h-6 text-[#6a8d8d] mt-1 flex-shrink-0" />
+                      <div>
+                        <h4 className="font-semibold text-white mb-3">5. Grow Your Career</h4>
+                        <h5 className="text-[#6a8d8d] font-medium mb-2">Beyond Just Another Gig</h5>
+                        <ul className="text-white/80 space-y-1 text-sm">
+                          <li>• Access to premium clients and interesting projects</li>
+                          <li>• Build a reputation within a quality network</li>
+                          <li>• Get discovered for your actual talent, not SEO skills</li>
+                          <li>• Expand your portfolio with diverse, well-funded projects</li>
+                          <li>• Connect with other top-tier creatives in the community</li>
+                        </ul>
+                      </div>
+                    </div>
+
+                    <div className="mt-8 pt-6 border-t border-gray-700">
+                      <h4 className="font-semibold text-[#6a8d8d] mb-4">Why Top Creatives Choose Us</h4>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                        <div className="text-white/80">
+                          <strong className="text-white">No Risk:</strong> Zero fees until you book and complete projects
+                        </div>
+                        <div className="text-white/80">
+                          <strong className="text-white">Respect:</strong> Your time and talent are valued appropriately
+                        </div>
+                        <div className="text-white/80">
+                          <strong className="text-white">Efficiency:</strong> Spend time creating, not pitching endlessly
+                        </div>
+                        <div className="text-white/80">
+                          <strong className="text-white">Transparency:</strong> Know the budget before you engage
+                        </div>
+                        <div className="text-white/80">
+                          <strong className="text-white">Quality:</strong> Work with clients who understand creative value
+                        </div>
+                        <div className="text-white/80">
+                          <strong className="text-white">Growth:</strong> Build a sustainable creative business, not just find gigs
+                        </div>
                       </div>
                     </div>
                   </div>
