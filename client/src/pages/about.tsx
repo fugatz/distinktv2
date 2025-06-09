@@ -38,7 +38,7 @@ export default function AboutPage() {
                   </p>
                   
                   <p className="text-lg leading-relaxed">
-                    You should trust us because we believe storytelling is always in motion—from cave walls to cinema screens to machine learning models. The medium changes, but the mission doesn't.
+                    You should trust us because we believe storytelling is always in motion—from cave walls to iPhone screens. The medium changes, but the mission doesn't.
                   </p>
                   
                   <p className="text-lg leading-relaxed">
