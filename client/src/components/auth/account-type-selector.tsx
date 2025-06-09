@@ -27,17 +27,17 @@ const AccountTypeSelector: React.FC<AccountTypeSelectorProps> = ({
     <div className={`flex flex-col md:flex-row gap-4 w-full max-w-xl mx-auto ${className}`}>
       <motion.button
         onClick={navigateToDirectorRegister}
-        className="flex-1 py-5 px-6 border border-[#6A8D8D] rounded-lg bg-transparent hover:bg-[#f9f7f3] transition-colors flex items-center justify-center text-xl font-medium text-gray-700"
+        className="flex-1 py-6 px-8 border-2 border-[#6A8D8D] rounded-lg bg-white hover:bg-[#6A8D8D] hover:text-white transition-all duration-200 flex items-center justify-center text-xl font-semibold text-[#6A8D8D] shadow-md hover:shadow-lg"
         whileTap={{ scale: 0.85 }}
         transition={{ type: "spring", stiffness: 400, damping: 17 }}
       >
-        <VideoIcon className="w-5 h-5 mr-2 text-[#6A8D8D]" />
+        <VideoIcon className="w-6 h-6 mr-3" />
         I'm Talent
       </motion.button>
       
       <motion.button
         onClick={navigateToClientRegister}
-        className="flex-1 py-5 px-6 bg-[#6A8D8D] rounded-lg hover:bg-[#5a7a7a] transition-colors flex items-center justify-center text-xl font-medium text-white"
+        className="flex-1 py-6 px-8 bg-[#6A8D8D] rounded-lg hover:bg-[#FFA500] transition-all duration-200 flex items-center justify-center text-xl font-semibold text-white shadow-md hover:shadow-lg border-2 border-[#6A8D8D] hover:border-[#FFA500]"
         whileTap={{ scale: 0.85 }}
         transition={{ type: "spring", stiffness: 400, damping: 17 }}
       >
