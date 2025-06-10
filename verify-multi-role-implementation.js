@@ -212,10 +212,6 @@ async function main() {
   await pool.end();
 }
 
-// Handle fetch polyfill for Node.js
-if (typeof fetch === 'undefined') {
-  console.log('Installing fetch for Node.js...');
-  global.fetch = require('node-fetch');
-}
+// ES module setup complete
 
 main().catch(console.error);
