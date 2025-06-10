@@ -628,20 +628,6 @@ export default function DirectorRegistration() {
                         type="button"
                         variant="outline"
                         className="w-full"
-                        onClick={() => window.location.href = "/api/login"}
-                      >
-                        <img 
-                          src="https://replit.com/public/images/logo-small.png" 
-                          alt="Replit Logo" 
-                          className="h-5 w-5 mr-2"
-                        />
-                        Continue with Replit
-                      </Button>
-                      
-                      <Button 
-                        type="button"
-                        variant="outline"
-                        className="w-full"
                         onClick={() => window.location.href = "/auth/google"}
                       >
                         <svg viewBox="0 0 24 24" className="h-5 w-5 mr-2" xmlns="http://www.w3.org/2000/svg">
@@ -652,8 +638,6 @@ export default function DirectorRegistration() {
                         </svg>
                         Continue with Google
                       </Button>
-                      
-
                     </div>
                   </>
                 )}
