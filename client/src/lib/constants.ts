@@ -5,10 +5,15 @@ export const ROUTES = {
   AUTH: '/auth',
   LOGIN: '/login',
   REGISTER: '/register',
+  ROLE_SELECTION: '/auth/role-selection',
   REGISTER_DIRECTOR: '/register/director',
+  REGISTER_PHOTOGRAPHER: '/register/photographer',
+  REGISTER_EDITOR: '/register/editor',
   REGISTER_CLIENT: '/register/client',
   DASHBOARD: '/dashboard',
   DIRECTOR_DASHBOARD: '/director-dashboard',
+  PHOTOGRAPHER_DASHBOARD: '/photographer-dashboard',
+  EDITOR_DASHBOARD: '/editor-dashboard',
   DIRECTOR_PROFILE_EDIT: '/director-profile-edit',
   DIRECTOR_QUESTIONNAIRE: '/director-questionnaire',
   DIRECTORS: '/directors',
@@ -49,6 +54,13 @@ export const ROUTES = {
   ADMIN_DIRECTOR_QUESTIONNAIRE: (id?: string | number) => 
     id ? `/admin/director-questionnaire/${id}` : '/admin/director-questionnaire',
 };
+
+export const EXPERIENCE_LEVELS = [
+  { id: "emerging", label: "Emerging (0-2 years)", value: "emerging" },
+  { id: "mid-level", label: "Mid-Level (3-7 years)", value: "mid-level" },
+  { id: "established", label: "Established (8-15 years)", value: "established" },
+  { id: "veteran", label: "Veteran (15+ years)", value: "veteran" }
+];
 
 export const API_ROUTES = {
   LOGIN: `${API_BASE_URL}/login`,
@@ -164,12 +176,7 @@ export const STYLE_OPTIONS = [
   "Product-focused",
 ];
 
-export const EXPERIENCE_LEVELS = [
-  { id: "emerging", label: "Emerging Talent" },
-  { id: "established", label: "Established" },
-  { id: "award-winning", label: "Award-Winning" },
-  { id: "any", label: "Any Level" },
-];
+
 
 export const BUDGET_RANGES = [
   { min: 10000, max: 25000 },
