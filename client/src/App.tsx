@@ -30,6 +30,8 @@ import DirectorProfile from "@/pages/director/profile";
 import DirectorAvailability from "@/pages/director/availability";
 import ProfileWizardPage from "@/pages/director/profile-wizard";
 import DirectorSettings from "@/pages/director/settings";
+import PhotographerDashboard from "@/pages/photographer/dashboard";
+import EditorDashboard from "@/pages/editor/dashboard";
 import DirectorShowcase from "@/pages/director-showcase";
 import DirectorDashboardMain from "@/pages/director-dashboard";
 import DirectorProjects from "@/pages/director/projects";
@@ -266,6 +268,14 @@ function Router() {
       <ProtectedRoute path="/directors/:id/wizard" component={ProfileWizardPage} />
       <ProtectedRoute path="/directors/wizard" component={ProfileWizardPage} />
       <ProtectedRoute path="/director/settings" component={DirectorSettings} directorOnly={true} />
+      
+      {/* Photographer Routes - protected and photographer only */}
+      <ProtectedRoute path="/photographer/dashboard" component={PhotographerDashboard} photographerOnly={true} />
+      <ProtectedRoute path="/photographer" component={PhotographerDashboard} photographerOnly={true} />
+      
+      {/* Editor Routes - protected and editor only */}
+      <ProtectedRoute path="/editor/dashboard" component={EditorDashboard} editorOnly={true} />
+      <ProtectedRoute path="/editor" component={EditorDashboard} editorOnly={true} />
       
       {/* Admin Routes - protected and admin only */}
       <ProtectedRoute path={ROUTES.ADMIN} component={AdminDashboardPage} adminOnly={true} />
