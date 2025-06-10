@@ -76,6 +76,8 @@ import AdminProjectReviewPage from "@/pages/admin/projects/review";
 import AdminPendingProjectsPage from "@/pages/admin/projects/pending-review";
 import AdminMatchingProjectsPage from "@/pages/admin/projects/matching";
 import AdminMessagesPage from "@/pages/admin/messages";
+import AdminPhotographersPage from "@/pages/admin/photographers";
+import AdminEditorsPage from "@/pages/admin/editors";
 import DirectorQuestionnaireAdminPage from "@/pages/admin/director-questionnaire-admin";
 import ProjectCurationPage from "@/pages/admin/projects/[id]/curation";
 import ProjectMatchAddAllPage from "@/pages/admin/projects/[id]/match-add-all";
@@ -304,8 +306,8 @@ function Router() {
       <ProtectedRoute path="/admin/projects/:id" component={ProjectEditPage} adminOnly={true} />
       <ProtectedRoute path={ROUTES.ADMIN_PROJECTS} component={AdminProjectsPage} adminOnly={true} />
       <ProtectedRoute path={ROUTES.ADMIN_MESSAGES} component={AdminMessagesPage} adminOnly={true} />
-      <ProtectedRoute path="/admin/photographers" component={() => React.createElement(React.lazy(() => import('./pages/admin/photographers')))} adminOnly={true} />
-      <ProtectedRoute path="/admin/editors" component={() => React.createElement(React.lazy(() => import('./pages/admin/editors')))} adminOnly={true} />
+      <ProtectedRoute path="/admin/photographers" component={AdminPhotographersPage} adminOnly={true} />
+      <ProtectedRoute path="/admin/editors" component={AdminEditorsPage} adminOnly={true} />
       <ProtectedRoute path="/admin/director-questionnaire/:id?" component={DirectorQuestionnaireAdminPage} adminOnly={true} />
       
       {/* Director Routes - protected and director only */}
