@@ -47,6 +47,7 @@ import * as featureFlagsController from "./controllers/feature-flags-controller"
 import curationRoutes from "./routes/curation";
 import esignatureRoutes from "./routes/esignature";
 import signatureRoutes from "./routes/signature";
+import { multiRoleService } from "./services/multi-role-service";
 import multer from "multer";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -1696,6 +1697,217 @@ Return as JSON with this structure:
   app.use("/api/public", publicRoutes);
 
   const httpServer = createServer(app);
+
+  // Multi-role API endpoints for photographers and editors
+  
+  // Photographer profile endpoints
+  app.get("/api/photographers/profile/:userId", async (req, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      if (isNaN(userId)) {
+        return res.status(400).json({ error: 'Invalid user ID' });
+      }
+      
+      const profile = await multiRoleService.getPhotographerProfile(userId);
+      if (!profile) {
+        return res.status(404).json({ error: 'Photographer profile not found' });
+      }
+      
+      res.json(profile);
+    } catch (error) {
+      console.error('Error fetching photographer profile:', error);
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.post("/api/photographers/profile", authController.requireAuth, async (req, res) => {
+    try {
+      const userId = req.user!.id;
+      const profile = await multiRoleService.upsertPhotographerProfile(userId, req.body);
+      res.json(profile);
+    } catch (error) {
+      console.error('Error saving photographer profile:', error);
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.get("/api/photographers/search", async (req, res) => {
+    try {
+      const filters = {
+        location: req.query.location as string,
+        available: req.query.available === 'true',
+        minRate: req.query.minRate ? parseInt(req.query.minRate as string) : undefined,
+        maxRate: req.query.maxRate ? parseInt(req.query.maxRate as string) : undefined,
+        experienceLevel: req.query.experienceLevel as string,
+        page: req.query.page ? parseInt(req.query.page as string) : 1,
+        limit: req.query.limit ? parseInt(req.query.limit as string) : 20
+      };
+      
+      const results = await multiRoleService.searchPhotographers(filters);
+      res.json(results);
+    } catch (error) {
+      console.error('Error searching photographers:', error);
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.get("/api/photographers/portfolio/:photographerId", async (req, res) => {
+    try {
+      const photographerId = parseInt(req.params.photographerId);
+      if (isNaN(photographerId)) {
+        return res.status(400).json({ error: 'Invalid photographer ID' });
+      }
+      
+      const portfolio = await multiRoleService.getPhotographerPortfolio(photographerId);
+      res.json(portfolio);
+    } catch (error) {
+      console.error('Error fetching photographer portfolio:', error);
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.post("/api/photographers/portfolio", authController.requireAuth, async (req, res) => {
+    try {
+      const userId = req.user!.id;
+      const profile = await multiRoleService.getPhotographerProfile(userId);
+      
+      if (!profile) {
+        return res.status(404).json({ error: 'Photographer profile not found' });
+      }
+      
+      const portfolioItem = await multiRoleService.addPhotographerPortfolioItem(profile.id, req.body);
+      res.status(201).json(portfolioItem);
+    } catch (error) {
+      console.error('Error adding photographer portfolio item:', error);
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  // Editor profile endpoints
+  app.get("/api/editors/profile/:userId", async (req, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      if (isNaN(userId)) {
+        return res.status(400).json({ error: 'Invalid user ID' });
+      }
+      
+      const profile = await multiRoleService.getEditorProfile(userId);
+      if (!profile) {
+        return res.status(404).json({ error: 'Editor profile not found' });
+      }
+      
+      res.json(profile);
+    } catch (error) {
+      console.error('Error fetching editor profile:', error);
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.post("/api/editors/profile", authController.requireAuth, async (req, res) => {
+    try {
+      const userId = req.user!.id;
+      const profile = await multiRoleService.upsertEditorProfile(userId, req.body);
+      res.json(profile);
+    } catch (error) {
+      console.error('Error saving editor profile:', error);
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.get("/api/editors/search", async (req, res) => {
+    try {
+      const filters = {
+        location: req.query.location as string,
+        available: req.query.available === 'true',
+        minRate: req.query.minRate ? parseInt(req.query.minRate as string) : undefined,
+        maxRate: req.query.maxRate ? parseInt(req.query.maxRate as string) : undefined,
+        experienceLevel: req.query.experienceLevel as string,
+        page: req.query.page ? parseInt(req.query.page as string) : 1,
+        limit: req.query.limit ? parseInt(req.query.limit as string) : 20
+      };
+      
+      const results = await multiRoleService.searchEditors(filters);
+      res.json(results);
+    } catch (error) {
+      console.error('Error searching editors:', error);
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.get("/api/editors/portfolio/:editorId", async (req, res) => {
+    try {
+      const editorId = parseInt(req.params.editorId);
+      if (isNaN(editorId)) {
+        return res.status(400).json({ error: 'Invalid editor ID' });
+      }
+      
+      const portfolio = await multiRoleService.getEditorPortfolio(editorId);
+      res.json(portfolio);
+    } catch (error) {
+      console.error('Error fetching editor portfolio:', error);
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.post("/api/editors/portfolio", authController.requireAuth, async (req, res) => {
+    try {
+      const userId = req.user!.id;
+      const profile = await multiRoleService.getEditorProfile(userId);
+      
+      if (!profile) {
+        return res.status(404).json({ error: 'Editor profile not found' });
+      }
+      
+      const portfolioItem = await multiRoleService.addEditorPortfolioItem(profile.id, req.body);
+      res.status(201).json(portfolioItem);
+    } catch (error) {
+      console.error('Error adding editor portfolio item:', error);
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  // Multi-role search endpoint
+  app.get("/api/creatives/search", async (req, res) => {
+    try {
+      const role = req.query.role as string;
+      const filters = {
+        location: req.query.location as string,
+        available: req.query.available === 'true',
+        minRate: req.query.minRate ? parseInt(req.query.minRate as string) : undefined,
+        maxRate: req.query.maxRate ? parseInt(req.query.maxRate as string) : undefined,
+        experienceLevel: req.query.experienceLevel as string,
+        page: req.query.page ? parseInt(req.query.page as string) : 1,
+        limit: req.query.limit ? parseInt(req.query.limit as string) : 20
+      };
+      
+      let results;
+      if (role === 'photographer') {
+        results = await multiRoleService.searchPhotographers(filters);
+      } else if (role === 'editor') {
+        results = await multiRoleService.searchEditors(filters);
+      } else {
+        // Return combined results for all roles
+        const [photographerResults, editorResults] = await Promise.all([
+          multiRoleService.searchPhotographers(filters),
+          multiRoleService.searchEditors(filters)
+        ]);
+        
+        results = {
+          photographers: photographerResults.photographers,
+          editors: editorResults.editors,
+          totalPhotographers: photographerResults.total,
+          totalEditors: editorResults.total,
+          page: filters.page,
+          limit: filters.limit
+        };
+      }
+      
+      res.json(results);
+    } catch (error) {
+      console.error('Error searching creatives:', error);
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
 
   return httpServer;
 }

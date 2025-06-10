@@ -1,9 +1,8 @@
 import { Router } from 'express';
-import { z } from 'zod';
 import { db } from '../db';
-import { photographerProfiles, photographerPortfolioItems, photographerTags, users, tags } from '@shared/schema';
+import { photographerProfiles, photographerPortfolioItems, photographerTags, users } from '@shared/schema';
 import { eq, and, ilike, gte, lte, count, desc, sql } from 'drizzle-orm';
-import { requireAuth, requireRole } from '../middleware/auth';
+import { requireAuth, requireAdmin } from '../controllers/auth';
 
 const router = Router();
 
@@ -16,11 +15,7 @@ router.get('/profile/:userId', async (req, res) => {
     }
 
     const profile = await db
-      .select({
-        ...photographerProfiles,
-        userName: users.name,
-        userEmail: users.email,
-      })
+      .select()
       .from(photographerProfiles)
       .innerJoin(users, eq(photographerProfiles.userId, users.id))
       .where(eq(photographerProfiles.userId, userId))
