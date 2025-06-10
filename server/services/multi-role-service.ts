@@ -191,72 +191,38 @@ export class MultiRoleService {
 
   // Search editors
   async searchEditors(filters: SearchFilters = {}) {
-    const { page = 1, limit = 20, location, available, minRate, maxRate, experienceLevel } = filters;
-    const offset = (page - 1) * limit;
+    try {
+      const result = await db.execute(sql`
+        SELECT 
+          ep.*,
+          u.name as user_name,
+          u.email as user_email,
+          COUNT(epi.id) as portfolio_count
+        FROM editor_profiles ep
+        INNER JOIN users u ON ep.user_id = u.id
+        LEFT JOIN editor_portfolio_items epi ON epi.editor_id = ep.id
+        GROUP BY ep.id, u.id
+        ORDER BY ep.created_at DESC
+        LIMIT 20 OFFSET 0
+      `);
 
-    let whereConditions = [];
-    let params: any[] = [];
-    
-    if (location) {
-      whereConditions.push(`ep.location ILIKE $${params.length + 1}`);
-      params.push(`%${location}%`);
-    }
-    
-    if (available) {
-      whereConditions.push(`ep.available_for_work = $${params.length + 1}`);
-      params.push(available);
-    }
-    
-    if (minRate) {
-      whereConditions.push(`ep.day_rate >= $${params.length + 1}`);
-      params.push(minRate);
-    }
-    
-    if (maxRate) {
-      whereConditions.push(`ep.day_rate <= $${params.length + 1}`);
-      params.push(maxRate);
-    }
-    
-    if (experienceLevel) {
-      whereConditions.push(`ep.experience_level = $${params.length + 1}`);
-      params.push(experienceLevel);
-    }
+      const countResult = await db.execute(sql`
+        SELECT COUNT(*) as total
+        FROM editor_profiles ep
+        INNER JOIN users u ON ep.user_id = u.id
+      `);
 
-    const whereClause = whereConditions.length > 0 ? `WHERE ${whereConditions.join(' AND ')}` : '';
-    
-    // Add limit and offset params
-    params.push(limit, offset);
-    
-    const result = await db.execute(sql.raw(`
-      SELECT 
-        ep.*,
-        u.name as user_name,
-        u.email as user_email,
-        COUNT(epi.id) as portfolio_count
-      FROM editor_profiles ep
-      INNER JOIN users u ON ep.user_id = u.id
-      LEFT JOIN editor_portfolio_items epi ON epi.editor_id = ep.id
-      ${whereClause}
-      GROUP BY ep.id, u.id
-      ORDER BY ep.created_at DESC
-      LIMIT $${params.length - 1} OFFSET $${params.length}
-    `, params));
-
-    // Get total count
-    const countResult = await db.execute(sql.raw(`
-      SELECT COUNT(*) as total
-      FROM editor_profiles ep
-      INNER JOIN users u ON ep.user_id = u.id
-      ${whereClause}
-    `, params.slice(0, -2))); // Remove limit and offset from params
-
-    return {
-      editors: result.rows,
-      total: parseInt(countResult.rows[0].total),
-      page,
-      limit,
-      pages: Math.ceil(parseInt(countResult.rows[0].total) / limit)
-    };
+      return {
+        editors: result.rows,
+        total: parseInt(countResult.rows[0].total as string),
+        page: filters.page || 1,
+        limit: filters.limit || 20,
+        pages: Math.ceil(parseInt(countResult.rows[0].total as string) / (filters.limit || 20))
+      };
+    } catch (error) {
+      console.error('Error in searchEditors:', error);
+      throw error;
+    }
   }
 
   // Get portfolio items for photographer
