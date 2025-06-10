@@ -12,8 +12,6 @@ export const ROUTES = {
   REGISTER_CLIENT: '/register/client',
   DASHBOARD: '/dashboard',
   DIRECTOR_DASHBOARD: '/director-dashboard',
-  PHOTOGRAPHER_DASHBOARD: '/photographer-dashboard',
-  EDITOR_DASHBOARD: '/editor-dashboard',
   DIRECTOR_PROFILE_EDIT: '/director-profile-edit',
   DIRECTOR_QUESTIONNAIRE: '/director-questionnaire',
   DIRECTORS: '/directors',

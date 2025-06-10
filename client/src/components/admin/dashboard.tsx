@@ -24,18 +24,18 @@ import {
 
 // Sample data for charts
 const monthlyUserData = [
-  { name: 'Jan', directors: 20, clients: 15 },
-  { name: 'Feb', directors: 25, clients: 18 },
-  { name: 'Mar', directors: 28, clients: 22 },
-  { name: 'Apr', directors: 32, clients: 26 },
-  { name: 'May', directors: 35, clients: 30 },
-  { name: 'Jun', directors: 38, clients: 34 },
-  { name: 'Jul', directors: 45, clients: 40 },
-  { name: 'Aug', directors: 50, clients: 44 },
-  { name: 'Sep', directors: 55, clients: 50 },
-  { name: 'Oct', directors: 60, clients: 55 },
-  { name: 'Nov', directors: 65, clients: 60 },
-  { name: 'Dec', directors: 70, clients: 65 },
+  { name: 'Jan', directors: 20, photographers: 12, editors: 8, clients: 15 },
+  { name: 'Feb', directors: 25, photographers: 15, editors: 10, clients: 18 },
+  { name: 'Mar', directors: 28, photographers: 18, editors: 12, clients: 22 },
+  { name: 'Apr', directors: 32, photographers: 20, editors: 14, clients: 26 },
+  { name: 'May', directors: 35, photographers: 22, editors: 16, clients: 30 },
+  { name: 'Jun', directors: 38, photographers: 25, editors: 18, clients: 34 },
+  { name: 'Jul', directors: 45, photographers: 28, editors: 20, clients: 40 },
+  { name: 'Aug', directors: 50, photographers: 30, editors: 22, clients: 44 },
+  { name: 'Sep', directors: 55, photographers: 32, editors: 24, clients: 50 },
+  { name: 'Oct', directors: 60, photographers: 35, editors: 26, clients: 55 },
+  { name: 'Nov', directors: 65, photographers: 38, editors: 28, clients: 60 },
+  { name: 'Dec', directors: 70, photographers: 40, editors: 30, clients: 65 },
 ];
 
 const projectStatusData = [
@@ -65,12 +65,14 @@ export default function AdminDashboard() {
     // This would fetch the actual stats in a real app
     initialData: {
       users: {
-        total: 220,
+        total: 320,
         directors: 70,
+        photographers: 40,
+        editors: 30,
         clients: 65,
         admins: 5,
         verifiedPercentage: 85,
-        newThisMonth: 15
+        newThisMonth: 25
       },
       projects: {
         total: 150,
@@ -238,9 +240,9 @@ export default function AdminDashboard() {
           <TabsContent value="users" className="space-y-4">
             <Card>
               <CardHeader>
-                <CardTitle>User Growth (2023)</CardTitle>
+                <CardTitle>Creative Talent Growth (2023)</CardTitle>
                 <CardDescription>
-                  Monthly growth of directors and clients on the platform
+                  Monthly growth of directors, photographers, editors, and clients on the platform
                 </CardDescription>
               </CardHeader>
               <CardContent className="h-[350px]">

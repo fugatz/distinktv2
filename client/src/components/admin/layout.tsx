@@ -81,10 +81,25 @@ export default function AdminLayout({ children, title }: AdminLayoutProps) {
           ]
         },
         {
-          title: "Users & Directors",
+          title: "Creative Talent",
           href: "/admin/users",
           icon: <Users className="h-5 w-5" />,
           subItems: [
+            {
+              title: "Directors",
+              href: "/admin/directors",
+              icon: <Users className="h-5 w-5" />,
+            },
+            {
+              title: "Photographers",
+              href: "/admin/photographers",
+              icon: <Users className="h-5 w-5" />,
+            },
+            {
+              title: "Editors",
+              href: "/admin/editors",
+              icon: <Users className="h-5 w-5" />,
+            },
             {
               title: "Music Analysis",
               href: "/admin/music-analysis",
