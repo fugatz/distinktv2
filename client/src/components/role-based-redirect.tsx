@@ -28,6 +28,10 @@ export function RoleBasedRedirect() {
       return <Redirect to="/admin" />;
     case "director":
       return <Redirect to="/director-dashboard" />;
+    case "photographer":
+      return <Redirect to="/photographer/dashboard" />;
+    case "editor":
+      return <Redirect to="/editor/dashboard" />;
     case "client":
       return <Redirect to="/client" />;
     default:

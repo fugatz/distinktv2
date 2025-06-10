@@ -41,6 +41,12 @@ export const ROUTES = {
   CLIENT_MESSAGES: '/client/messages',
   COMPANIES: '/companies',
   
+  // Photographer routes
+  PHOTOGRAPHER_DASHBOARD: '/photographer/dashboard',
+  
+  // Editor routes
+  EDITOR_DASHBOARD: '/editor/dashboard',
+  
   // Admin routes
   ADMIN: '/admin',
   ADMIN_USERS: '/admin/users',
