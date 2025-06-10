@@ -13,7 +13,8 @@ import {
   Eye,
   MessageSquare,
   Calendar,
-  TrendingUp
+  TrendingUp,
+  Image
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -57,6 +58,11 @@ const PhotographerDashboard: React.FC = () => {
       (Object.values(photographerProfile).filter(val => val !== null && val !== '').length / 
        Object.keys(photographerProfile).length) * 100
     ) : 0;
+
+  // Safe data access with proper typing
+  const safeProfile = photographerProfile || {};
+  const safePortfolio = portfolioItems || [];
+  const safeProjects = recentProjects || [];
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#E8F4F8] to-[#D1E7DD]">
@@ -121,21 +127,33 @@ const PhotographerDashboard: React.FC = () => {
                   
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
-                      <span className="text-sm text-gray-600">Specialization</span>
+                      <span className="text-sm text-gray-600">Specialty</span>
                       <span className="text-sm font-medium">
-                        {photographerProfile?.specialization || 'Not specified'}
+                        {(safeProfile as any)?.specialty ? (Array.isArray((safeProfile as any).specialty) ? (safeProfile as any).specialty.join(', ') : (safeProfile as any).specialty) : 'Not specified'}
                       </span>
                     </div>
                     <div className="flex items-center justify-between">
                       <span className="text-sm text-gray-600">Experience</span>
                       <span className="text-sm font-medium">
-                        {photographerProfile?.experienceLevel || 'Not specified'}
+                        {(safeProfile as any)?.experienceLevel || 'Not specified'}
                       </span>
                     </div>
                     <div className="flex items-center justify-between">
                       <span className="text-sm text-gray-600">Location</span>
                       <span className="text-sm font-medium">
-                        {photographerProfile?.location || 'Not specified'}
+                        {(safeProfile as any)?.location || 'Not specified'}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm text-gray-600">Day Rate</span>
+                      <span className="text-sm font-medium">
+                        {(safeProfile as any)?.dayRate ? `$${(safeProfile as any).dayRate}` : 'Not specified'}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm text-gray-600">Studio Access</span>
+                      <span className="text-sm font-medium">
+                        {(safeProfile as any)?.studioAccess ? 'Yes' : 'No'}
                       </span>
                     </div>
                   </div>
@@ -167,13 +185,13 @@ const PhotographerDashboard: React.FC = () => {
                   <div className="grid grid-cols-2 gap-4">
                     <div className="text-center">
                       <div className="text-2xl font-bold text-[#6A8D8D]">
-                        {portfolioItems?.length || 0}
+                        {Array.isArray(safePortfolio) ? safePortfolio.length : 0}
                       </div>
                       <div className="text-xs text-gray-600">Portfolio Items</div>
                     </div>
                     <div className="text-center">
                       <div className="text-2xl font-bold text-[#6A8D8D]">
-                        {recentProjects?.length || 0}
+                        {Array.isArray(safeProjects) ? safeProjects.length : 0}
                       </div>
                       <div className="text-xs text-gray-600">Active Projects</div>
                     </div>
@@ -210,9 +228,9 @@ const PhotographerDashboard: React.FC = () => {
                   </Button>
                 </CardHeader>
                 <CardContent>
-                  {portfolioItems && portfolioItems.length > 0 ? (
+                  {Array.isArray(safePortfolio) && safePortfolio.length > 0 ? (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      {portfolioItems.slice(0, 4).map((item: any) => (
+                      {safePortfolio.slice(0, 4).map((item: any) => (
                         <div key={item.id} className="border rounded-lg p-4 hover:shadow-md transition-shadow">
                           <div className="flex items-center justify-between mb-2">
                             <h4 className="font-medium text-[#2C5530]">{item.title}</h4>
