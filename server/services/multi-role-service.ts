@@ -188,10 +188,9 @@ export class MultiRoleService {
 
     const whereClause = whereConditions.length > 0 ? `WHERE ${whereConditions.join(' AND ')}` : '';
     
-    // Add limit and offset params
-    params.push(limit, offset);
+    const searchParams = [...params, limit, offset];
     
-    const result = await db.execute(sql.raw(`
+    const query = `
       SELECT 
         pp.*,
         u.name as user_name,
@@ -203,16 +202,20 @@ export class MultiRoleService {
       ${whereClause}
       GROUP BY pp.id, u.id
       ORDER BY pp.created_at DESC
-      LIMIT $${params.length - 1} OFFSET $${params.length}
-    `, params));
+      LIMIT $${searchParams.length - 1} OFFSET $${searchParams.length}
+    `;
+    
+    const result = await db.execute(sql.raw(query, searchParams));
 
     // Get total count
-    const countResult = await db.execute(sql.raw(`
+    const countQuery = `
       SELECT COUNT(*) as total
       FROM photographer_profiles pp
       INNER JOIN users u ON pp.user_id = u.id
       ${whereClause}
-    `, params.slice(0, -2))); // Remove limit and offset from params
+    `;
+    
+    const countResult = await db.execute(sql.raw(countQuery, params));
 
     return {
       photographers: result.rows,
