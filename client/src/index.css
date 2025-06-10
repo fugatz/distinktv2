@@ -76,6 +76,17 @@ body {
   body {
     @apply font-sans antialiased bg-background text-foreground;
   }
+
+  /* Force input fields to have white backgrounds */
+  input {
+    background-color: white !important;
+    color: black !important;
+  }
+  
+  input:focus {
+    background-color: white !important;
+    color: black !important;
+  }
 }
 
 
