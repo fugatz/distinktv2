@@ -124,7 +124,7 @@ function Router() {
       </Route>
       <Route path={ROUTES.REGISTER}>
         <PublicLayout>
-          <Register />
+          <RoleSelection />
         </PublicLayout>
       </Route>
       <Route path="/forgot-password">

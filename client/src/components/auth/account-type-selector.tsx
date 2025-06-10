@@ -14,7 +14,7 @@ const AccountTypeSelector: React.FC<AccountTypeSelectorProps> = ({
   const [, navigate] = useLocation();
 
   const navigateToDirectorRegister = () => {
-    navigate(ROUTES.REGISTER_DIRECTOR);
+    navigate(ROUTES.ROLE_SELECTION);
     window.scrollTo(0, 0);
   };
 
