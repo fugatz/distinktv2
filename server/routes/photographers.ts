@@ -297,12 +297,11 @@ router.get('/search', async (req, res) => {
     }
 
     // Apply conditions if any exist
-    let finalQuery = query;
     if (conditions.length > 0) {
-      finalQuery = query.where(and(...conditions));
+      query = query.where(and(...conditions));
     }
 
-    const results = await finalQuery
+    const results = await query
       .groupBy(photographerProfiles.id, users.id)
       .orderBy(desc(photographerProfiles.createdAt))
       .limit(limitNum)
