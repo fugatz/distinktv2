@@ -304,6 +304,8 @@ function Router() {
       <ProtectedRoute path="/admin/projects/:id" component={ProjectEditPage} adminOnly={true} />
       <ProtectedRoute path={ROUTES.ADMIN_PROJECTS} component={AdminProjectsPage} adminOnly={true} />
       <ProtectedRoute path={ROUTES.ADMIN_MESSAGES} component={AdminMessagesPage} adminOnly={true} />
+      <ProtectedRoute path="/admin/photographers" component={() => React.createElement(React.lazy(() => import('./pages/admin/photographers')))} adminOnly={true} />
+      <ProtectedRoute path="/admin/editors" component={() => React.createElement(React.lazy(() => import('./pages/admin/editors')))} adminOnly={true} />
       <ProtectedRoute path="/admin/director-questionnaire/:id?" component={DirectorQuestionnaireAdminPage} adminOnly={true} />
       
       {/* Director Routes - protected and director only */}

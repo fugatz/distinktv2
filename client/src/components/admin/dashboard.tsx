@@ -262,6 +262,8 @@ export default function AdminDashboard() {
                       stroke="#8884d8"
                       activeDot={{ r: 8 }}
                     />
+                    <Line type="monotone" dataKey="photographers" stroke="#00C49F" />
+                    <Line type="monotone" dataKey="editors" stroke="#FFBB28" />
                     <Line type="monotone" dataKey="clients" stroke="#82ca9d" />
                   </ReLineChart>
                 </ResponsiveContainer>
@@ -282,6 +284,8 @@ export default function AdminDashboard() {
                       <Pie
                         data={[
                           { name: 'Directors', value: stats.users.directors },
+                          { name: 'Photographers', value: stats.users.photographers },
+                          { name: 'Editors', value: stats.users.editors },
                           { name: 'Clients', value: stats.users.clients },
                           { name: 'Admins', value: stats.users.admins },
                         ]}

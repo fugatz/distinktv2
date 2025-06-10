@@ -139,6 +139,12 @@ export const API_ROUTES = {
   ADMIN_SETTINGS: `${API_BASE_URL}/admin/settings`,
   ADMIN_MESSAGES: `${API_BASE_URL}/admin/messages`,
   ADMIN_DIRECTOR_AGREEMENTS: `${API_BASE_URL}/admin/director-agreements`,
+  
+  // Multi-role admin endpoints
+  PHOTOGRAPHERS: `${API_BASE_URL}/photographers`,
+  PHOTOGRAPHER: (id: string | number) => `${API_BASE_URL}/photographers/${id}`,
+  EDITORS: `${API_BASE_URL}/editors`,
+  EDITOR: (id: string | number) => `${API_BASE_URL}/editors/${id}`,
 };
 
 export const INDUSTRIES = [
@@ -232,4 +238,6 @@ export const CLIENT_TYPES = [
 export const ADMIN_API_ROUTES = {
   PENDING_PROJECTS_COUNT: `${API_BASE_URL}/admin/projects/pending/count`,
   PENDING_PROJECTS: `${API_BASE_URL}/admin/projects/pending`,
+  PHOTOGRAPHERS: `${API_BASE_URL}/admin/photographers`,
+  EDITORS: `${API_BASE_URL}/admin/editors`,
 };
