@@ -61,8 +61,8 @@ const PhotographerDashboard: React.FC = () => {
 
   // Safe data access with proper typing
   const safeProfile = photographerProfile || {};
-  const safePortfolio = portfolioItems || [];
-  const safeProjects = recentProjects || [];
+  const safePortfolio = Array.isArray(portfolioItems) ? portfolioItems : [];
+  const safeProjects = Array.isArray(recentProjects) ? recentProjects : [];
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#E8F4F8] to-[#D1E7DD]">
@@ -282,9 +282,9 @@ const PhotographerDashboard: React.FC = () => {
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
-                  {recentProjects && recentProjects.length > 0 ? (
+                  {Array.isArray(safeProjects) && safeProjects.length > 0 ? (
                     <div className="space-y-4">
-                      {recentProjects.slice(0, 3).map((project: any) => (
+                      {safeProjects.slice(0, 3).map((project: any) => (
                         <div key={project.id} className="border rounded-lg p-4 hover:shadow-md transition-shadow">
                           <div className="flex items-center justify-between mb-2">
                             <h4 className="font-medium text-[#2C5530]">{project.title}</h4>

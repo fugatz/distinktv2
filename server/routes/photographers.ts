@@ -4,6 +4,21 @@ import { photographerProfiles, photographerPortfolioItems, photographerTags, use
 import { eq, and, ilike, gte, lte, count, desc, sql } from 'drizzle-orm';
 import { requireAuth, requireAdmin } from '../controllers/auth';
 
+// Helper function for role-based access control
+function requireRole(roles: string[]) {
+  return (req: any, res: any, next: any) => {
+    if (!req.user) {
+      return res.status(401).json({ error: 'Authentication required' });
+    }
+    
+    if (!roles.includes(req.user.role)) {
+      return res.status(403).json({ error: 'Insufficient permissions' });
+    }
+    
+    next();
+  };
+}
+
 const router = Router();
 
 // Get photographer profile by user ID
@@ -235,7 +250,17 @@ router.get('/search', async (req, res) => {
 
     let query = db
       .select({
-        ...photographerProfiles,
+        id: photographerProfiles.id,
+        userId: photographerProfiles.userId,
+        bio: photographerProfiles.bio,
+        location: photographerProfiles.location,
+        website: photographerProfiles.website,
+        availableForWork: photographerProfiles.availableForWork,
+        experienceLevel: photographerProfiles.experienceLevel,
+        portfolioUrls: photographerProfiles.portfolioUrls,
+        photoUrl: photographerProfiles.photoUrl,
+        specialty: photographerProfiles.specialty,
+        dayRate: photographerProfiles.dayRate,
         userName: users.name,
         userEmail: users.email,
         portfolioCount: count(photographerPortfolioItems.id),
@@ -271,11 +296,13 @@ router.get('/search', async (req, res) => {
       conditions.push(eq(photographerProfiles.experienceLevel, experienceLevel as string));
     }
 
+    // Apply conditions if any exist
+    let finalQuery = query;
     if (conditions.length > 0) {
-      query = query.where(and(...conditions));
+      finalQuery = query.where(and(...conditions));
     }
 
-    const results = await query
+    const results = await finalQuery
       .groupBy(photographerProfiles.id, users.id)
       .orderBy(desc(photographerProfiles.createdAt))
       .limit(limitNum)
@@ -286,12 +313,13 @@ router.get('/search', async (req, res) => {
       .select({ count: count() })
       .from(photographerProfiles)
       .innerJoin(users, eq(photographerProfiles.userId, users.id));
-
+    
     if (conditions.length > 0) {
       countQuery = countQuery.where(and(...conditions));
     }
 
-    const [{ count: totalCount }] = await countQuery;
+    const countResult = await countQuery;
+    const totalCount = countResult[0]?.count || 0;
 
     res.json({
       photographers: results,
