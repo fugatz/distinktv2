@@ -137,9 +137,24 @@ function Router() {
           <ResetPassword />
         </PublicLayout>
       </Route>
+      <Route path={ROUTES.ROLE_SELECTION}>
+        <PublicLayout>
+          <RoleSelection />
+        </PublicLayout>
+      </Route>
       <Route path={ROUTES.REGISTER_DIRECTOR}>
         <PublicLayout>
           <DirectorRegistration />
+        </PublicLayout>
+      </Route>
+      <Route path={ROUTES.REGISTER_PHOTOGRAPHER}>
+        <PublicLayout>
+          <PhotographerRegistration />
+        </PublicLayout>
+      </Route>
+      <Route path={ROUTES.REGISTER_EDITOR}>
+        <PublicLayout>
+          <EditorRegistration />
         </PublicLayout>
       </Route>
       <Route path={ROUTES.REGISTER_CLIENT}>
