@@ -115,8 +115,8 @@ export const contactFormSchema = z.object({
 
 export type ContactFormData = z.infer<typeof contactFormSchema>;
 
-// User types and roles
-export const userRoles = ["director", "client", "admin", "team_member"] as const;
+// User types and roles - expanded for multi-role platform
+export const userRoles = ["director", "photographer", "editor", "client", "admin", "team_member"] as const;
 export type UserRole = typeof userRoles[number];
 
 // User status types
@@ -241,6 +241,196 @@ export const insertDirectorProfileSchema = createInsertSchema(directorProfiles).
 
 export type InsertDirectorProfile = z.infer<typeof insertDirectorProfileSchema>;
 export type DirectorProfile = typeof directorProfiles.$inferSelect;
+
+// Photographer profile table
+export const photographerProfiles = pgTable("photographer_profiles", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id).unique(),
+  bio: text("bio"),
+  location: text("location"),
+  website: text("website"),
+  availableForWork: boolean("available_for_work").default(true),
+  experienceLevel: text("experience_level"), // 'emerging', 'mid-level', 'established', 'veteran'
+  portfolioUrls: jsonb("portfolio_urls").$type<string[]>().default([]),
+  photoUrl: text("photo_url"),
+  
+  // Photographer-specific fields
+  specialty: text("specialty").array(), // ['fashion', 'commercial', 'portrait', 'product', 'editorial']
+  equipmentList: jsonb("equipment_list").$type<{[key: string]: any}>().default({}),
+  studioAccess: boolean("studio_access").default(false),
+  studioLocation: text("studio_location"),
+  portfolioWebsite: text("portfolio_website"),
+  publicationCredits: jsonb("publication_credits").$type<string[]>().default([]),
+  shootingStyle: text("shooting_style"),
+  postProductionCapable: boolean("post_production_capable").default(true),
+  
+  // Common professional fields
+  gender: text("gender"),
+  nationality: text("nationality"),
+  territories: text("territories"),
+  dayRate: integer("day_rate"),
+  passports: jsonb("passports").$type<string[]>().default([]),
+  instagramUrl: text("instagram_url"),
+  snapchatUrl: text("snapchat_url"),
+  phoneNumber: text("phone_number"),
+  immigrationStatus: text("immigration_status"),
+  
+  // Agreement fields
+  agreementAccepted: boolean("agreement_accepted").default(false),
+  agreementAcceptedDate: timestamp("agreement_accepted_date"),
+  agreementAcceptedByAdmin: boolean("agreement_accepted_by_admin").default(false),
+  agreementVersion: text("agreement_version"),
+  signatureRequestId: text("signature_request_id"),
+  signatureUrl: text("signature_url"),
+  signatureStatus: text("signature_status").default("not_started"),
+  signatureCompletedAt: timestamp("signature_completed_at"),
+  
+  // Extended info
+  pressContent: text("press_content"),
+  extendedBio: text("extended_bio"),
+  contactInfo: text("contact_info"),
+  visaDetails: jsonb("visa_details").$type<{country: string, type: string, expiration: string}[]>(),
+  workRestrictions: text("work_restrictions"),
+  
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertPhotographerProfileSchema = createInsertSchema(photographerProfiles).pick({
+  userId: true,
+  bio: true,
+  location: true,
+  website: true,
+  availableForWork: true,
+  experienceLevel: true,
+  portfolioUrls: true,
+  photoUrl: true,
+  specialty: true,
+  equipmentList: true,
+  studioAccess: true,
+  studioLocation: true,
+  portfolioWebsite: true,
+  publicationCredits: true,
+  shootingStyle: true,
+  postProductionCapable: true,
+  gender: true,
+  nationality: true,
+  territories: true,
+  dayRate: true,
+  passports: true,
+  instagramUrl: true,
+  snapchatUrl: true,
+  phoneNumber: true,
+  immigrationStatus: true,
+  agreementAccepted: true,
+  agreementAcceptedDate: true,
+  agreementAcceptedByAdmin: true,
+  agreementVersion: true,
+  signatureRequestId: true,
+  signatureUrl: true,
+  signatureStatus: true,
+  signatureCompletedAt: true,
+  pressContent: true,
+  extendedBio: true,
+  contactInfo: true,
+  visaDetails: true,
+  workRestrictions: true,
+});
+
+export type InsertPhotographerProfile = z.infer<typeof insertPhotographerProfileSchema>;
+export type PhotographerProfile = typeof photographerProfiles.$inferSelect;
+
+// Editor profile table
+export const editorProfiles = pgTable("editor_profiles", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id).unique(),
+  bio: text("bio"),
+  location: text("location"),
+  website: text("website"),
+  availableForWork: boolean("available_for_work").default(true),
+  experienceLevel: text("experience_level"), // 'emerging', 'mid-level', 'established', 'veteran'
+  portfolioUrls: jsonb("portfolio_urls").$type<string[]>().default([]),
+  photoUrl: text("photo_url"),
+  
+  // Editor-specific fields
+  softwareProficiency: jsonb("software_proficiency").$type<{[key: string]: string}>().default({}), // {premiere: "expert", resolve: "intermediate"}
+  editingStyle: text("editing_style"),
+  specialties: text("specialties").array(), // ['narrative', 'commercial', 'music_video', 'documentary']
+  colorGradingCapable: boolean("color_grading_capable").default(false),
+  motionGraphicsCapable: boolean("motion_graphics_capable").default(false),
+  soundDesignCapable: boolean("sound_design_capable").default(false),
+  hardwareSetup: text("hardware_setup"),
+  remoteCapable: boolean("remote_capable").default(true),
+  
+  // Common professional fields
+  gender: text("gender"),
+  nationality: text("nationality"),
+  territories: text("territories"),
+  dayRate: integer("day_rate"),
+  passports: jsonb("passports").$type<string[]>().default([]),
+  instagramUrl: text("instagram_url"),
+  phoneNumber: text("phone_number"),
+  immigrationStatus: text("immigration_status"),
+  
+  // Agreement fields
+  agreementAccepted: boolean("agreement_accepted").default(false),
+  agreementAcceptedDate: timestamp("agreement_accepted_date"),
+  signatureRequestId: text("signature_request_id"),
+  signatureUrl: text("signature_url"),
+  signatureStatus: text("signature_status").default("not_started"),
+  signatureCompletedAt: timestamp("signature_completed_at"),
+  
+  // Extended info
+  pressContent: text("press_content"),
+  extendedBio: text("extended_bio"),
+  contactInfo: text("contact_info"),
+  visaDetails: jsonb("visa_details").$type<{country: string, type: string, expiration: string}[]>(),
+  workRestrictions: text("work_restrictions"),
+  
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertEditorProfileSchema = createInsertSchema(editorProfiles).pick({
+  userId: true,
+  bio: true,
+  location: true,
+  website: true,
+  availableForWork: true,
+  experienceLevel: true,
+  portfolioUrls: true,
+  photoUrl: true,
+  softwareProficiency: true,
+  editingStyle: true,
+  specialties: true,
+  colorGradingCapable: true,
+  motionGraphicsCapable: true,
+  soundDesignCapable: true,
+  hardwareSetup: true,
+  remoteCapable: true,
+  gender: true,
+  nationality: true,
+  territories: true,
+  dayRate: true,
+  passports: true,
+  instagramUrl: true,
+  phoneNumber: true,
+  immigrationStatus: true,
+  agreementAccepted: true,
+  agreementAcceptedDate: true,
+  signatureRequestId: true,
+  signatureUrl: true,
+  signatureStatus: true,
+  signatureCompletedAt: true,
+  pressContent: true,
+  extendedBio: true,
+  contactInfo: true,
+  visaDetails: true,
+  workRestrictions: true,
+});
+
+export type InsertEditorProfile = z.infer<typeof insertEditorProfileSchema>;
+export type EditorProfile = typeof editorProfiles.$inferSelect;
 
 // Company table
 export const companies = pgTable("companies", {
@@ -664,6 +854,161 @@ export const insertPortfolioItemSchema = createInsertSchema(portfolioItems).pick
 export type InsertPortfolioItem = z.infer<typeof insertPortfolioItemSchema>;
 export type PortfolioItem = typeof portfolioItems.$inferSelect;
 
+// Photographer portfolio items table
+export const photographerPortfolioItems = pgTable("photographer_portfolio_items", {
+  id: serial("id").primaryKey(),
+  photographerId: integer("photographer_id").notNull().references(() => photographerProfiles.id),
+  title: text("title").notNull(),
+  description: text("description"),
+  category: text("category"), // 'fashion', 'commercial', 'editorial', etc.
+  clientName: text("client_name"),
+  agencyName: text("agency_name"),
+  year: integer("year"),
+  
+  // Media fields for photos
+  mediaType: text("media_type").default("image"), // 'image', 'gallery', 'video'
+  mediaUrls: jsonb("media_urls").$type<{primary: string, thumbnail: string, gallery?: string[]}>().notNull(),
+  platform: text("platform"), // 'cloudinary', 'instagram', 'behance'
+  platformId: text("platform_id"),
+  
+  // Categorization
+  styleTags: jsonb("style_tags").$type<string[]>().default([]),
+  categoryTags: jsonb("category_tags").$type<string[]>().default([]),
+  shootingConditions: text("shooting_conditions").array(), // ['studio', 'outdoor', 'underwater', 'aerial']
+  
+  // Professional details
+  role: text("role").default("primary photographer"),
+  teamCredits: jsonb("team_credits").$type<{[key: string]: string}>().default({}), // {stylist: "Name", makeup: "Name"}
+  budgetTier: text("budget_tier"),
+  usageRights: text("usage_rights"),
+  
+  featured: boolean("featured").default(false),
+  displayOrder: integer("display_order").default(0),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertPhotographerPortfolioItemSchema = createInsertSchema(photographerPortfolioItems).pick({
+  photographerId: true,
+  title: true,
+  description: true,
+  category: true,
+  clientName: true,
+  agencyName: true,
+  year: true,
+  mediaType: true,
+  mediaUrls: true,
+  platform: true,
+  platformId: true,
+  styleTags: true,
+  categoryTags: true,
+  shootingConditions: true,
+  role: true,
+  teamCredits: true,
+  budgetTier: true,
+  usageRights: true,
+  featured: true,
+  displayOrder: true,
+});
+
+export type InsertPhotographerPortfolioItem = z.infer<typeof insertPhotographerPortfolioItemSchema>;
+export type PhotographerPortfolioItem = typeof photographerPortfolioItems.$inferSelect;
+
+// Editor portfolio items table
+export const editorPortfolioItems = pgTable("editor_portfolio_items", {
+  id: serial("id").primaryKey(),
+  editorId: integer("editor_id").notNull().references(() => editorProfiles.id),
+  title: text("title").notNull(),
+  description: text("description"),
+  category: text("category"),
+  clientName: text("client_name"),
+  agencyName: text("agency_name"),
+  year: integer("year"),
+  
+  // Media fields
+  mediaType: text("media_type").default("video"),
+  videoUrl: text("video_url"),
+  thumbnailUrl: text("thumbnail_url"),
+  vimeoId: text("vimeo_id"),
+  youtubeId: text("youtube_id"),
+  
+  // Editor-specific details
+  projectType: text("project_type"), // 'commercial', 'feature', 'short', 'music_video'
+  durationSeconds: integer("duration_seconds"),
+  directorName: text("director_name"),
+  role: text("role").default("editor"), // 'editor', 'assistant_editor', 'colorist'
+  softwareUsed: text("software_used").array(),
+  
+  // Categorization
+  styleTags: jsonb("style_tags").$type<string[]>().default([]),
+  categoryTags: jsonb("category_tags").$type<string[]>().default([]),
+  
+  featured: boolean("featured").default(false),
+  displayOrder: integer("display_order").default(0),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertEditorPortfolioItemSchema = createInsertSchema(editorPortfolioItems).pick({
+  editorId: true,
+  title: true,
+  description: true,
+  category: true,
+  clientName: true,
+  agencyName: true,
+  year: true,
+  mediaType: true,
+  videoUrl: true,
+  thumbnailUrl: true,
+  vimeoId: true,
+  youtubeId: true,
+  projectType: true,
+  durationSeconds: true,
+  directorName: true,
+  role: true,
+  softwareUsed: true,
+  styleTags: true,
+  categoryTags: true,
+  featured: true,
+  displayOrder: true,
+});
+
+export type InsertEditorPortfolioItem = z.infer<typeof insertEditorPortfolioItemSchema>;
+export type EditorPortfolioItem = typeof editorPortfolioItems.$inferSelect;
+
+// Multi-role tag junction tables
+export const photographerTags = pgTable("photographer_tags", {
+  id: serial("id").primaryKey(),
+  photographerId: integer("photographer_id").notNull().references(() => photographerProfiles.id),
+  tagId: integer("tag_id").notNull().references(() => tags.id),
+}, (table) => [
+  index("idx_photographer_tags_unique").on(table.photographerId, table.tagId),
+]);
+
+export const insertPhotographerTagSchema = createInsertSchema(photographerTags).pick({
+  photographerId: true,
+  tagId: true,
+});
+
+export type InsertPhotographerTag = z.infer<typeof insertPhotographerTagSchema>;
+export type PhotographerTag = typeof photographerTags.$inferSelect;
+
+export const editorTags = pgTable("editor_tags", {
+  id: serial("id").primaryKey(),
+  editorId: integer("editor_id").notNull().references(() => editorProfiles.id),
+  tagId: integer("tag_id").notNull().references(() => tags.id),
+}, (table) => [
+  index("idx_editor_tags_unique").on(table.editorId, table.tagId),
+]);
+
+export const insertEditorTagSchema = createInsertSchema(editorTags).pick({
+  editorId: true,
+  tagId: true,
+});
+
+export type InsertEditorTag = z.infer<typeof insertEditorTagSchema>;
+export type EditorTag = typeof editorTags.$inferSelect;
+
 // Project status enum
 export const projectStatuses = [
   "draft",
@@ -943,6 +1288,76 @@ export const insertProjectTagSchema = createInsertSchema(projectTags).pick({
 
 export type InsertProjectTag = z.infer<typeof insertProjectTagSchema>;
 export type ProjectTag = typeof projectTags.$inferSelect;
+
+// Multi-role project requirements table
+export const projectRoleRequirements = pgTable("project_role_requirements", {
+  id: serial("id").primaryKey(),
+  projectId: integer("project_id").notNull().references(() => projects.id),
+  role: text("role").$type<UserRole>().notNull(),
+  quantityNeeded: integer("quantity_needed").default(1),
+  specificRequirements: text("specific_requirements"),
+  budgetMin: integer("budget_min"),
+  budgetMax: integer("budget_max"),
+  experienceLevelRequired: text("experience_level_required"),
+  requiredSkills: jsonb("required_skills").$type<string[]>().default([]),
+  niceToHaveSkills: jsonb("nice_to_have_skills").$type<string[]>().default([]),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertProjectRoleRequirementSchema = createInsertSchema(projectRoleRequirements).pick({
+  projectId: true,
+  role: true,
+  quantityNeeded: true,
+  specificRequirements: true,
+  budgetMin: true,
+  budgetMax: true,
+  experienceLevelRequired: true,
+  requiredSkills: true,
+  niceToHaveSkills: true,
+});
+
+export type InsertProjectRoleRequirement = z.infer<typeof insertProjectRoleRequirementSchema>;
+export type ProjectRoleRequirement = typeof projectRoleRequirements.$inferSelect;
+
+// Generic availability for any creative role
+export const creativeAvailabilityChecks = pgTable("creative_availability_checks", {
+  id: serial("id").primaryKey(),
+  projectId: integer("project_id").notNull().references(() => projects.id),
+  userId: integer("user_id").notNull().references(() => users.id),
+  role: text("role").$type<UserRole>().notNull(),
+  status: text("status").default("pending"),
+  requestSentAt: timestamp("request_sent_at"),
+  responseReceivedAt: timestamp("response_received_at"),
+  message: text("message"),
+  creativeResponse: text("creative_response"),
+  hasCalendarConflict: boolean("has_calendar_conflict").default(false),
+  conflictDates: jsonb("conflict_dates").$type<string[]>(),
+  responseDeadline: timestamp("response_deadline"),
+  remindersSent: integer("reminders_sent").default(0),
+  lastReminderSent: timestamp("last_reminder_sent"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertCreativeAvailabilityCheckSchema = createInsertSchema(creativeAvailabilityChecks).pick({
+  projectId: true,
+  userId: true,
+  role: true,
+  status: true,
+  requestSentAt: true,
+  responseReceivedAt: true,
+  message: true,
+  creativeResponse: true,
+  hasCalendarConflict: true,
+  conflictDates: true,
+  responseDeadline: true,
+  remindersSent: true,
+  lastReminderSent: true,
+});
+
+export type InsertCreativeAvailabilityCheck = z.infer<typeof insertCreativeAvailabilityCheckSchema>;
+export type CreativeAvailabilityCheck = typeof creativeAvailabilityChecks.$inferSelect;
 
 // Director Interest/Availability Status types
 export const availabilityStatuses = ["available", "unavailable", "tentative"] as const;
