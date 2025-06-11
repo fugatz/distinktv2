@@ -12,15 +12,24 @@ const scryptAsync = promisify(scrypt);
 
 // Custom password comparison for scrypt-based hashes
 async function comparePasswords(supplied: string, stored: string): Promise<boolean> {
-  // Check if this is a scrypt hash (contains a dot separator)
-  if (stored.includes('.')) {
-    const [hashed, salt] = stored.split('.');
-    const hashedBuf = Buffer.from(hashed, 'hex');
-    const suppliedBuf = (await scryptAsync(supplied, salt, 64)) as Buffer;
-    return timingSafeEqual(hashedBuf, suppliedBuf);
-  } else {
-    // Fall back to bcrypt for other hashes
-    return compareSync(supplied, stored);
+  try {
+    // Check if this is a scrypt hash (contains a dot separator)
+    if (stored.includes('.')) {
+      const [hashed, salt] = stored.split('.');
+      const hashedBuf = Buffer.from(hashed, 'hex');
+      const suppliedBuf = (await scryptAsync(supplied, salt, 64)) as Buffer;
+      const result = timingSafeEqual(hashedBuf, suppliedBuf);
+      console.log(`Scrypt password verification result: ${result}`);
+      return result;
+    } else {
+      // Fall back to bcrypt for other hashes
+      const result = compareSync(supplied, stored);
+      console.log(`Bcrypt password verification result: ${result}`);
+      return result;
+    }
+  } catch (error) {
+    console.error('Password verification error:', error);
+    return false;
   }
 }
 
@@ -217,13 +226,20 @@ export async function login(req: Request, res: Response) {
     // Verify password
     console.log("Login attempt for:", email);
     console.log("Password format in DB:", user.password);
+    console.log("Testing password:", password);
     
-    const passwordMatch = compareSync(password, user.password);
-    if (!passwordMatch) {
-      console.log("Password verification failed");
+    try {
+      const passwordMatch = await comparePasswords(password, user.password);
+      console.log("Password verification completed, result:", passwordMatch);
+      if (!passwordMatch) {
+        console.log("Password verification failed");
+        return res.status(401).json({ message: "Invalid email or password" });
+      }
+      console.log("Password verification succeeded");
+    } catch (error) {
+      console.error("Error during password verification:", error);
       return res.status(401).json({ message: "Invalid email or password" });
     }
-    console.log("Password verification succeeded");
     
     // Set user session
     req.session.userId = user.id;
