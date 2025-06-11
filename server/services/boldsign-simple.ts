@@ -152,29 +152,15 @@ class BoldsignService {
 
   async getEmbeddedSigningUrl(documentId: string, signerEmail: string, redirectUrl?: string): Promise<string> {
     try {
-      logger.info('Getting embedded signing URL via REST API', { documentId, signerEmail });
+      logger.info('Getting embedded signing URL via DocumentApi', { documentId, signerEmail });
 
-      // Use direct REST API call instead of SDK method
-      const response = await fetch(`${this.config.baseUrl}/v1/document/getEmbeddedSignLink`, {
-        method: 'POST',
-        headers: this.getHeaders(),
-        body: JSON.stringify({
-          documentId: documentId,
-          signerEmail: signerEmail,
-          redirectUrl: redirectUrl || 'https://distinkt.co/agreements/complete',
-          showToolbar: true,
-          showNavigationButtons: true,
-          showSaveButton: true
-        })
-      });
+      const embeddedSignRequest = {
+        documentId,
+        recipientEmail: signerEmail,
+        redirectUrl: redirectUrl || 'https://distinkt.co/agreements/complete'
+      };
 
-      if (!response.ok) {
-        const errorText = await response.text();
-        logger.error('Failed to get embedded signing URL', { status: response.status, error: errorText });
-        throw new Error(`Boldsign API error: ${response.status} ${response.statusText} - ${errorText}`);
-      }
-
-      const result = await response.json();
+      const result = await this.documentApi.getEmbeddedSignLink(embeddedSignRequest);
       logger.info('Embedded signing URL retrieved', { documentId, url: result.signLink });
       
       return result.signLink;
@@ -318,35 +304,21 @@ JVBERi0xLjQKMSAwIG9iago8PAovVHlwZSAvQ2F0YWxvZwovUGFnZXMgMiAwIFIKPj4KZW5kb2JqCjIg
       logger.warn('Template creation failed, falling back to PDF', { status: response.status, error: errorText });
     }
     
-    // Fallback: Create document with embedded PDF
+    // Create document using proper API structure
     const request = {
       title: `Client Agreement - ${name}`,
       message: `Dear ${name}, please review and sign this client agreement to proceed with your project.`,
-      signers: [{
-        name: name,
-        emailAddress: email,
-        signerType: 'Signer',
-        signerOrder: 1,
-        locale: 'EN',
+      recipients: [{
+        recipientName: name,
+        recipientEmail: email,
+        role: 'Signer',
         enableEmbeddedSigning: true,
-        formFields: [{
-          fieldType: 'Signature',
-          pageNumber: 1,
-          bounds: {
-            x: 100,
-            y: 100,
-            width: 200,
-            height: 50
-          },
-          isRequired: true
-        }]
+        signingOrder: 1
       }],
       files: [{
         fileName: 'client-agreement.pdf',
-        fileData: `data:application/pdf;base64,${clientAgreementContent.trim()}`
-      }],
-      enableSigningOrder: false,
-      hideDocumentId: false
+        base64: clientAgreementContent.trim()
+      }]
     };
 
     if (redirectUrl) {
@@ -355,23 +327,8 @@ JVBERi0xLjQKMSAwIG9iago8PAovVHlwZSAvQ2F0YWxvZwovUGFnZXMgMiAwIFIKPj4KZW5kb2JqCjIg
 
     logger.info('Creating client agreement document', { name, email });
 
-    // Create document using correct endpoint and format
-    const response = await fetch(`${boldsignService['config'].baseUrl}/document/send`, {
-      method: 'POST',
-      headers: {
-        'X-API-KEY': boldsignService['config'].apiKey,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify(request)
-    });
-
-    if (!response.ok) {
-      const errorText = await response.text();
-      logger.error('Client agreement creation failed', { status: response.status, error: errorText });
-      throw new Error(`Failed to create client agreement: ${response.status} ${errorText}`);
-    }
-
-    const result = await response.json();
+    // Create document using DocumentApi.sendDocument
+    const result = await boldsignService.documentApi.sendDocument(request);
     logger.info('Client agreement created successfully', { documentId: result.documentId, signers: result.signers });
 
     // Find the signer for embedded signing
@@ -466,35 +423,21 @@ JVBERi0xLjQKMSAwIG9iago8PAovVHlwZSAvQ2F0YWxvZwovUGFnZXMgMiAwIFIKPj4KZW5kb2JqCjIg
       logger.warn('Director template creation failed, falling back to PDF', { status: response.status, error: errorText });
     }
     
-    // Fallback: Create document with embedded PDF
+    // Create document using proper API structure
     const request = {
       title: `Director Agreement - ${name}`,
       message: `Dear ${name}, please review and sign this director agreement to join our talent network.`,
-      signers: [{
-        name: name,
-        emailAddress: email,
-        signerType: 'Signer',
-        signerOrder: 1,
-        locale: 'EN',
+      recipients: [{
+        recipientName: name,
+        recipientEmail: email,
+        role: 'Signer',
         enableEmbeddedSigning: true,
-        formFields: [{
-          fieldType: 'Signature',
-          pageNumber: 1,
-          bounds: {
-            x: 100,
-            y: 150,
-            width: 200,
-            height: 50
-          },
-          isRequired: true
-        }]
+        signingOrder: 1
       }],
       files: [{
         fileName: 'director-agreement.pdf',
         fileData: `data:application/pdf;base64,${directorAgreementContent.trim()}`
-      }],
-      enableSigningOrder: false,
-      hideDocumentId: false
+      }]
     };
 
     if (redirectUrl) {
@@ -503,23 +446,8 @@ JVBERi0xLjQKMSAwIG9iago8PAovVHlwZSAvQ2F0YWxvZwovUGFnZXMgMiAwIFIKPj4KZW5kb2JqCjIg
 
     logger.info('Creating director agreement document', { name, email });
 
-    // Create document using correct endpoint and format
-    const response = await fetch(`${boldsignService['config'].baseUrl}/document/send`, {
-      method: 'POST',
-      headers: {
-        'X-API-KEY': boldsignService['config'].apiKey,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify(request)
-    });
-
-    if (!response.ok) {
-      const errorText = await response.text();
-      logger.error('Director agreement creation failed', { status: response.status, error: errorText });
-      throw new Error(`Failed to create director agreement: ${response.status} ${errorText}`);
-    }
-
-    const result = await response.json();
+    // Create document using DocumentApi.sendDocument
+    const result = await boldsignService.documentApi.sendDocument(request);
     logger.info('Director agreement created successfully', { documentId: result.documentId, signers: result.signers });
 
     // Find the signer for embedded signing
