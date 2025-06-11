@@ -352,22 +352,25 @@ JVBERi0xLjQKMSAwIG9iago8PAovVHlwZSAvQ2F0YWxvZwovUGFnZXMgMiAwIFIKPj4KZW5kb2JqCjIg
       apiKey: process.env.BOLDSIGN_API_KEY!
     };
 
-    const formData = new FormData();
-    formData.append('documentName', request.documentName);
-    formData.append('message', request.message);
-    formData.append('recipients', JSON.stringify(request.recipients));
-    formData.append('files', pdfBuffer, 'client-agreement.pdf');
-    
-    if (redirectUrl) {
-      formData.append('redirectUrl', redirectUrl);
-    }
+    // Create request payload with base64 encoded file
+    const requestPayload = {
+      documentName: request.documentName,
+      message: request.message,
+      recipients: request.recipients,
+      files: [{
+        fileName: 'client-agreement.pdf',
+        fileData: pdfBuffer.toString('base64')
+      }],
+      redirectUrl: redirectUrl || 'https://distinkt.co/agreements/complete'
+    };
 
     const response = await fetch(`${config.baseUrl}/v1/document/send`, {
       method: 'POST',
       headers: {
         'X-API-KEY': config.apiKey,
+        'Content-Type': 'application/json'
       },
-      body: formData
+      body: JSON.stringify(requestPayload)
     });
 
     if (!response.ok) {
@@ -388,12 +391,31 @@ JVBERi0xLjQKMSAwIG9iago8PAovVHlwZSAvQ2F0YWxvZwovUGFnZXMgMiAwIFIKPj4KZW5kb2JqCjIg
       throw new Error('Signer not found in document creation response');
     }
 
-    // Get embedded signing URL using recipient ID
-    const embeddedSigningUrl = await boldsignService.getEmbeddedSigningUrl(
-      result.documentId, 
-      email, 
-      redirectUrl
-    );
+    // Get embedded signing URL using REST API for client agreement
+    const embeddedSigningUrlResponse = await fetch(`${config.baseUrl}/v1/document/getEmbeddedSignLink`, {
+      method: 'POST',
+      headers: {
+        'X-API-KEY': config.apiKey,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        documentId: result.documentId,
+        signerEmail: email,
+        redirectUrl: redirectUrl || 'https://distinkt.co/agreements/complete'
+      })
+    });
+
+    if (!embeddedSigningUrlResponse.ok) {
+      const errorText = await embeddedSigningUrlResponse.text();
+      logger.error('Failed to get embedded signing URL for client', { 
+        status: embeddedSigningUrlResponse.status, 
+        error: errorText 
+      });
+      throw new Error(`Failed to get embedded signing URL: ${embeddedSigningUrlResponse.status} - ${errorText}`);
+    }
+
+    const embeddedResult = await embeddedSigningUrlResponse.json();
+    const embeddedSigningUrl = embeddedResult.signLink;
 
     return {
       documentId: result.documentId,
@@ -504,22 +526,25 @@ JVBERi0xLjQKMSAwIG9iago8PAovVHlwZSAvQ2F0YWxvZwovUGFnZXMgMiAwIFIKPj4KZW5kb2JqCjIg
       apiKey: process.env.BOLDSIGN_API_KEY!
     };
 
-    const formData = new FormData();
-    formData.append('documentName', request.documentName);
-    formData.append('message', request.message);
-    formData.append('recipients', JSON.stringify(request.recipients));
-    formData.append('files', pdfBuffer, 'director-agreement.pdf');
-    
-    if (redirectUrl) {
-      formData.append('redirectUrl', redirectUrl);
-    }
+    // Create request payload with base64 encoded file
+    const requestPayload = {
+      documentName: request.documentName,
+      message: request.message,
+      recipients: request.recipients,
+      files: [{
+        fileName: 'director-agreement.pdf',
+        fileData: pdfBuffer.toString('base64')
+      }],
+      redirectUrl: redirectUrl || 'https://distinkt.co/agreements/complete'
+    };
 
     const response = await fetch(`${config.baseUrl}/v1/document/send`, {
       method: 'POST',
       headers: {
         'X-API-KEY': config.apiKey,
+        'Content-Type': 'application/json'
       },
-      body: formData
+      body: JSON.stringify(requestPayload)
     });
 
     if (!response.ok) {
