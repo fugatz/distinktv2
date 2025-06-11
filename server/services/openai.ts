@@ -48,6 +48,16 @@ export interface DirectorProfileMatchingData {
     challengingProject: string;
     dreamProject: string;
   };
+  geographicProfile?: {
+    baseLocation: string;
+    territories: string[];
+    availableRegions: string[];
+    travelWillingness: string;
+    remoteCapable: boolean;
+    travelDayRateMultiplier: number;
+    passports: string[];
+    workRestrictions: string;
+  };
   portfolioProjects?: {
     title: string;
     description: string;
@@ -140,7 +150,14 @@ export async function generateDirectorMatches(
       - Visual style compatibility
       - Budget alignment with director's typical range
       - Experience level match 
-      - Geographic proximity/preference match
+      - Geographic compatibility and travel logistics:
+        * Director's base location vs project location
+        * Travel willingness (local/regional/national/international)
+        * Available regions and territories where director can work
+        * Remote work capability for pre/post production
+        * Travel day rate multipliers and budget impact
+        * Visa/passport requirements for international projects
+        * Work authorization and restrictions
       - Industry experience
       - Working style compatibility with client needs
       - Cultural background and how it influences their perspective

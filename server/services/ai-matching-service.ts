@@ -204,8 +204,18 @@ export async function getDirectorMatchingData(directorId: number): Promise<Direc
         preferredIndustries: directorTagsData
           .filter(tag => tag.tagCategory === 'industry' || tag.tagCategory === 'Industry')
           .map(tag => tag.tagName),
-        internationalPreference: profile.territories || 'Local'
+        internationalPreference: profile.travelWillingness || 'local'
       } : undefined,
+      geographicProfile: {
+        baseLocation: profile.location || '',
+        territories: profile.territories || [],
+        availableRegions: profile.availableRegions || [],
+        travelWillingness: profile.travelWillingness || 'local',
+        remoteCapable: profile.remoteCapable || false,
+        travelDayRateMultiplier: profile.travelDayRateMultiplier || 1.0,
+        passports: profile.passports || [],
+        workRestrictions: profile.workRestrictions || ''
+      },
       workingStyle: workingStyle ? {
         directingStyle: workingStyle.directingStyle || '',
         talentApproach: workingStyle.talentApproach || '',
