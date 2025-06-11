@@ -36,7 +36,10 @@ import {
   // System settings import
   systemSettings, type SystemSettings, type SystemSettingsData,
   // Password reset tokens import
-  passwordResetTokens, type PasswordResetToken, type InsertPasswordResetToken
+  passwordResetTokens, type PasswordResetToken, type InsertPasswordResetToken,
+  // Tag junction table imports
+  photographerTags, type PhotographerTag, type InsertPhotographerTag,
+  editorTags, type EditorTag, type InsertEditorTag
 } from "@shared/schema";
 
 // Extend this interface as needed
@@ -102,6 +105,16 @@ export interface IStorage {
   getDirectorTags(directorId: number): Promise<Tag[]>;
   addDirectorTag(directorId: number, tagId: number): Promise<DirectorTag>;
   removeDirectorTag(directorId: number, tagId: number): Promise<void>;
+
+  // Photographer tag methods
+  getPhotographerTags(photographerId: number): Promise<Tag[]>;
+  addPhotographerTag(photographerId: number, tagId: number): Promise<PhotographerTag>;
+  removePhotographerTag(photographerId: number, tagId: number): Promise<void>;
+
+  // Editor tag methods
+  getEditorTags(editorId: number): Promise<Tag[]>;
+  addEditorTag(editorId: number, tagId: number): Promise<EditorTag>;
+  removeEditorTag(editorId: number, tagId: number): Promise<void>;
 
   // Director questionnaire methods
   getDirectorQuestionnaire(directorId: number): Promise<DirectorQuestionnaire | undefined>;
@@ -524,6 +537,10 @@ class MemStorage implements IStorage {
 
   private directorTagsList: DirectorTag[] = [];
   private nextDirectorTagId = 1;
+  private photographerTagsList: PhotographerTag[] = [];
+  private nextPhotographerTagId = 1;
+  private editorTagsList: EditorTag[] = [];
+  private nextEditorTagId = 1;
 
   private projectsList: Project[] = [
     {
@@ -857,6 +874,62 @@ class MemStorage implements IStorage {
   async removeDirectorTag(directorId: number, tagId: number): Promise<void> {
     this.directorTagsList = this.directorTagsList.filter(
       dt => !(dt.directorId === directorId && dt.tagId === tagId)
+    );
+  }
+
+  // Photographer tag methods
+  async getPhotographerTags(photographerId: number): Promise<Tag[]> {
+    const photographerTagIds = this.photographerTagsList
+      .filter(pt => pt.photographerId === photographerId)
+      .map(pt => pt.tagId);
+
+    return this.tagsList.filter(tag => photographerTagIds.includes(tag.id));
+  }
+
+  async addPhotographerTag(photographerId: number, tagId: number): Promise<PhotographerTag> {
+    const id = this.nextPhotographerTagId++;
+
+    const photographerTag: PhotographerTag = {
+      id,
+      photographerId,
+      tagId,
+    };
+
+    this.photographerTagsList.push(photographerTag);
+    return photographerTag;
+  }
+
+  async removePhotographerTag(photographerId: number, tagId: number): Promise<void> {
+    this.photographerTagsList = this.photographerTagsList.filter(
+      pt => !(pt.photographerId === photographerId && pt.tagId === tagId)
+    );
+  }
+
+  // Editor tag methods
+  async getEditorTags(editorId: number): Promise<Tag[]> {
+    const editorTagIds = this.editorTagsList
+      .filter(et => et.editorId === editorId)
+      .map(et => et.tagId);
+
+    return this.tagsList.filter(tag => editorTagIds.includes(tag.id));
+  }
+
+  async addEditorTag(editorId: number, tagId: number): Promise<EditorTag> {
+    const id = this.nextEditorTagId++;
+
+    const editorTag: EditorTag = {
+      id,
+      editorId,
+      tagId,
+    };
+
+    this.editorTagsList.push(editorTag);
+    return editorTag;
+  }
+
+  async removeEditorTag(editorId: number, tagId: number): Promise<void> {
+    this.editorTagsList = this.editorTagsList.filter(
+      et => !(et.editorId === editorId && et.tagId === tagId)
     );
   }
 
@@ -1850,6 +1923,84 @@ export class DBStorage implements IStorage {
         and(
           eq(directorTags.directorId, directorId),
           eq(directorTags.tagId, tagId)
+        )
+      );
+  }
+
+  // Photographer tag methods
+  async getPhotographerTags(photographerId: number): Promise<Tag[]> {
+    const result = await db
+      .select({
+        id: tags.id,
+        name: tags.name,
+        category: tags.category,
+        type: tags.type,
+      })
+      .from(tags)
+      .innerJoin(photographerTags, eq(tags.id, photographerTags.tagId))
+      .where(eq(photographerTags.photographerId, photographerId));
+
+    return result;
+  }
+
+  async addPhotographerTag(photographerId: number, tagId: number): Promise<PhotographerTag> {
+    const result = await db
+      .insert(photographerTags)
+      .values({
+        photographerId,
+        tagId,
+      })
+      .returning();
+
+    return result[0];
+  }
+
+  async removePhotographerTag(photographerId: number, tagId: number): Promise<void> {
+    await db
+      .delete(photographerTags)
+      .where(
+        and(
+          eq(photographerTags.photographerId, photographerId),
+          eq(photographerTags.tagId, tagId)
+        )
+      );
+  }
+
+  // Editor tag methods
+  async getEditorTags(editorId: number): Promise<Tag[]> {
+    const result = await db
+      .select({
+        id: tags.id,
+        name: tags.name,
+        category: tags.category,
+        type: tags.type,
+      })
+      .from(tags)
+      .innerJoin(editorTags, eq(tags.id, editorTags.tagId))
+      .where(eq(editorTags.editorId, editorId));
+
+    return result;
+  }
+
+  async addEditorTag(editorId: number, tagId: number): Promise<EditorTag> {
+    const result = await db
+      .insert(editorTags)
+      .values({
+        editorId,
+        tagId,
+      })
+      .returning();
+
+    return result[0];
+  }
+
+  async removeEditorTag(editorId: number, tagId: number): Promise<void> {
+    await db
+      .delete(editorTags)
+      .where(
+        and(
+          eq(editorTags.editorId, editorId),
+          eq(editorTags.tagId, tagId)
         )
       );
   }
