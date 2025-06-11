@@ -239,7 +239,7 @@ export async function createClientAgreementSignature(
   try {
     // Use Boldsign template instead of local file
     const request = {
-      templateId: process.env.BOLDSIGN_CLIENT_TEMPLATE_ID || 'f7755aff-c142-48df-b639-52fa01d5670d',
+      templateId: process.env.BOLDSIGN_CLIENT_TEMPLATE_ID || '9aecd49e-d9f3-40dd-bd5f-542396f62d0d',
       title: `Client Agreement - ${name}`,
       message: 'Please review and sign the client agreement to proceed with your project.',
       signers: [{

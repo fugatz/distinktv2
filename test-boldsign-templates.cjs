@@ -44,69 +44,69 @@ async function testBoldsignTemplates() {
     console.log(`\n2️⃣ Testing document creation with your client template...`);
 
     const createRequest = {
-      templateId: 'f7755aff-c142-48df-b639-52fa01d5670d',
-        title: `Test Agreement - ${new Date().toISOString()}`,
-        message: 'Please review and sign this test agreement.',
-        signers: [{
-          name: 'Test User',
-          emailAddress: 'test@example.com',
-          signerType: 'Signer',
-          signerOrder: 1
-        }],
-        enableSigningOrder: false
-      };
+      templateId: '9aecd49e-d9f3-40dd-bd5f-542396f62d0d',
+      title: `Test Client Agreement - ${new Date().getTime()}`,
+      message: 'Please review and sign this client agreement to proceed.',
+      roles: [{
+        roleIndex: 1,
+        signerName: 'Test Client',
+        signerEmail: 'test@example.com'
+      }],
+      brandId: '',
+      enableSigningOrder: false,
+      hideDocumentId: false
+    };
 
-      const createResponse = await fetch(`${BASE_URL}/template/send`, {
-        method: 'POST',
-        headers: {
-          'X-API-KEY': BOLDSIGN_API_KEY,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(createRequest)
-      });
+    const createResponse = await fetch(`${BASE_URL}/template/send`, {
+      method: 'POST',
+      headers: {
+        'X-API-KEY': BOLDSIGN_API_KEY,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(createRequest)
+    });
 
-      if (createResponse.ok) {
-        const createResult = await createResponse.json();
-        console.log('✅ Document created successfully');
-        console.log(`📄 Document ID: ${createResult.documentId}`);
+    if (createResponse.ok) {
+      const createResult = await createResponse.json();
+      console.log('✅ Document created successfully');
+      console.log(`📄 Document ID: ${createResult.documentId}`);
 
-        // Test 3: Get embedded signing URL
-        if (createResult.documentId) {
-          console.log('\n3️⃣ Testing embedded signing URL generation...');
-          
-          const embeddedRequest = {
-            documentId: createResult.documentId,
-            signerEmail: 'test@example.com',
-            redirectUrl: 'https://distinkt.co/signature-complete',
-            showToolbar: true,
-            showNavigationButtons: true,
-            showSaveButton: true
-          };
+      // Test 3: Get embedded signing URL
+      if (createResult.documentId) {
+        console.log('\n3️⃣ Testing embedded signing URL generation...');
+        
+        const embeddedRequest = {
+          documentId: createResult.documentId,
+          signerEmail: 'test@example.com',
+          redirectUrl: 'https://distinkt.co/signature-complete',
+          showToolbar: true,
+          showNavigationButtons: true,
+          showSaveButton: true
+        };
 
-          const embeddedResponse = await fetch(`${BASE_URL}/document/getEmbeddedSignLink`, {
-            method: 'POST',
-            headers: {
-              'X-API-KEY': BOLDSIGN_API_KEY,
-              'Content-Type': 'application/json'
-            },
-            body: JSON.stringify(embeddedRequest)
-          });
+        const embeddedResponse = await fetch(`${BASE_URL}/document/getEmbeddedSignLink`, {
+          method: 'POST',
+          headers: {
+            'X-API-KEY': BOLDSIGN_API_KEY,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(embeddedRequest)
+        });
 
-          if (embeddedResponse.ok) {
-            const embeddedResult = await embeddedResponse.json();
-            console.log('✅ Embedded signing URL generated');
-            console.log(`🔗 Signing URL: ${embeddedResult.signLink?.substring(0, 50)}...`);
-          } else {
-            console.error('❌ Failed to generate embedded signing URL');
-            const errorText = await embeddedResponse.text();
-            console.error('Error details:', errorText);
-          }
+        if (embeddedResponse.ok) {
+          const embeddedResult = await embeddedResponse.json();
+          console.log('✅ Embedded signing URL generated');
+          console.log(`🔗 Signing URL: ${embeddedResult.signLink?.substring(0, 50)}...`);
+        } else {
+          console.error('❌ Failed to generate embedded signing URL');
+          const errorText = await embeddedResponse.text();
+          console.error('Error details:', errorText);
         }
-      } else {
-        console.error('❌ Document creation failed');
-        const errorText = await createResponse.text();
-        console.error('Error details:', errorText);
       }
+    } else {
+      console.error('❌ Document creation failed');
+      const errorText = await createResponse.text();
+      console.error('Error details:', errorText);
     }
 
     console.log('\n🎉 Boldsign template integration test completed!');
