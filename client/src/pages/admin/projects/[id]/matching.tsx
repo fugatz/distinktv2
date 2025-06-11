@@ -30,6 +30,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { formatDate, formatDateTime } from "@/lib/date-utils";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { GeographicMatchDisplay, MatchScoreBreakdown } from "@/components/admin/geographic-match-display";
 
 // Types
 type Project = {

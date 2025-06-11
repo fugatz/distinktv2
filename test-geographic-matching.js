@@ -1,8 +1,8 @@
 // Test geographic matching fields and AI matching
-const { db } = require('./server/db.js');
-const { directorProfiles, projects } = require('./shared/schema.js');
-const { eq } = require('drizzle-orm');
-const { generateAIMatches } = require('./server/services/ai-matching-service.js');
+import { db } from './server/db.js';
+import { directorProfiles, projects } from './shared/schema.js';
+import { eq } from 'drizzle-orm';
+import { generateAIMatches } from './server/services/ai-matching-service.js';
 
 async function testGeographicMatching() {
   console.log('Testing Geographic Matching Fields...\n');
