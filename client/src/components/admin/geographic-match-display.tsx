@@ -3,7 +3,7 @@ import { Badge } from '@/components/ui/badge';
 import { MapPin, Plane, Wifi, DollarSign } from 'lucide-react';
 
 interface GeographicProfile {
-  baseLocation?: string;
+  location?: string;
   territories?: string[];
   availableRegions?: string[];
   travelWillingness?: string;
@@ -41,14 +41,14 @@ interface GeographicMatchDisplayProps {
 }
 
 export function GeographicMatchDisplay({ director, projectLocation }: GeographicMatchDisplayProps) {
-  const geoProfile = director.geographicProfile || director.director;
-  const baseLocation = geoProfile?.baseLocation || director.director?.location;
-  const territories = geoProfile?.territories || [];
-  const availableRegions = geoProfile?.availableRegions || [];
-  const travelWillingness = geoProfile?.travelWillingness || 'local';
-  const remoteCapable = geoProfile?.remoteCapable || false;
-  const travelMultiplier = geoProfile?.travelDayRateMultiplier || 1.0;
-  const dayRate = director.director?.dayRate;
+  const directorProfile = director.director;
+  const baseLocation = directorProfile?.location;
+  const territories = directorProfile?.territories || [];
+  const availableRegions = directorProfile?.availableRegions || [];
+  const travelWillingness = directorProfile?.travelWillingness || 'local';
+  const remoteCapable = directorProfile?.remoteCapable || false;
+  const travelMultiplier = directorProfile?.travelDayRateMultiplier || 1.0;
+  const dayRate = directorProfile?.dayRate;
 
   const getTravelWillingnessColor = (willingness: string) => {
     switch (willingness) {
