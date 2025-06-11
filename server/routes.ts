@@ -1909,5 +1909,183 @@ Return as JSON with this structure:
     }
   });
 
+  // Directors search and management endpoints
+  app.get('/api/directors/search', async (req, res) => {
+    try {
+      const {
+        search,
+        location,
+        experienceLevel,
+        available,
+        page = '1',
+        limit = '20'
+      } = req.query;
+
+      const pageNum = parseInt(page as string) || 1;
+      const limitNum = parseInt(limit as string) || 20;
+      const offset = (pageNum - 1) * limitNum;
+
+      // Build search query with filters
+      let whereConditions = [];
+      let queryParams = [];
+      let paramIndex = 1;
+
+      if (search) {
+        whereConditions.push(`(u.name ILIKE $${paramIndex} OR dp.bio ILIKE $${paramIndex + 1})`);
+        queryParams.push(`%${search}%`, `%${search}%`);
+        paramIndex += 2;
+      }
+
+      if (location) {
+        whereConditions.push(`dp.location ILIKE $${paramIndex}`);
+        queryParams.push(`%${location}%`);
+        paramIndex++;
+      }
+
+      if (experienceLevel) {
+        whereConditions.push(`dp.experience_level = $${paramIndex}`);
+        queryParams.push(experienceLevel);
+        paramIndex++;
+      }
+
+      if (available === 'true') {
+        whereConditions.push(`dp.available_for_work = true`);
+      } else if (available === 'false') {
+        whereConditions.push(`dp.available_for_work = false`);
+      }
+
+      const whereClause = whereConditions.length > 0 ? `WHERE ${whereConditions.join(' AND ')}` : '';
+
+      // Main search query
+      const searchQuery = `
+        SELECT 
+          dp.*,
+          u.name as user_name,
+          u.email as user_email,
+          COUNT(dpi.id) as portfolio_count,
+          COALESCE(ARRAY_AGG(t.name) FILTER (WHERE t.name IS NOT NULL), '{}') as tags
+        FROM director_profiles dp
+        INNER JOIN users u ON dp.user_id = u.id
+        LEFT JOIN director_portfolio_items dpi ON dpi.director_id = dp.id
+        LEFT JOIN director_tags dt ON dt.director_id = dp.id
+        LEFT JOIN tags t ON t.id = dt.tag_id
+        ${whereClause}
+        GROUP BY dp.id, u.id
+        ORDER BY dp.created_at DESC
+        LIMIT $${paramIndex} OFFSET $${paramIndex + 1}
+      `;
+
+      queryParams.push(limitNum, offset);
+
+      const searchResults = await db.execute(sql.raw(searchQuery, queryParams));
+
+      // Count query
+      const countQuery = `
+        SELECT COUNT(DISTINCT dp.id) as total
+        FROM director_profiles dp
+        INNER JOIN users u ON dp.user_id = u.id
+        ${whereClause}
+      `;
+
+      const countParams = queryParams.slice(0, -2); // Remove limit and offset
+      const countResult = await db.execute(sql.raw(countQuery, countParams));
+      const totalCount = parseInt(countResult.rows[0]?.total as string) || 0;
+
+      res.json({
+        directors: searchResults.rows,
+        total: totalCount,
+        page: pageNum,
+        limit: limitNum,
+        pages: Math.ceil(totalCount / limitNum)
+      });
+    } catch (error) {
+      console.error('Error searching directors:', error);
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  // Directors statistics endpoint for admin
+  app.get('/api/admin/directors/stats', authController.requireAuth, async (req, res) => {
+    try {
+      // Total directors count
+      const totalResult = await db.execute(sql`
+        SELECT COUNT(*) as total FROM director_profiles
+      `);
+      const totalDirectors = parseInt(totalResult.rows[0]?.total as string) || 0;
+
+      // Available directors count
+      const availableResult = await db.execute(sql`
+        SELECT COUNT(*) as available FROM director_profiles WHERE available_for_work = true
+      `);
+      const availableDirectors = parseInt(availableResult.rows[0]?.available as string) || 0;
+
+      // Experience level distribution
+      const experienceResult = await db.execute(sql`
+        SELECT experience_level, COUNT(*) as count 
+        FROM director_profiles 
+        WHERE experience_level IS NOT NULL
+        GROUP BY experience_level
+      `);
+      const experienceLevels = {};
+      experienceResult.rows.forEach((row: any) => {
+        experienceLevels[row.experience_level] = parseInt(row.count as string);
+      });
+
+      // Top locations
+      const locationResult = await db.execute(sql`
+        SELECT location, COUNT(*) as count 
+        FROM director_profiles 
+        WHERE location IS NOT NULL AND location != ''
+        GROUP BY location 
+        ORDER BY count DESC 
+        LIMIT 10
+      `);
+      const topLocations = locationResult.rows.map((row: any) => ({
+        location: row.location,
+        count: parseInt(row.count as string)
+      }));
+
+      // Recent signups (last 30 days)
+      const recentResult = await db.execute(sql`
+        SELECT COUNT(*) as recent 
+        FROM director_profiles 
+        WHERE created_at >= NOW() - INTERVAL '30 days'
+      `);
+      const recentSignups = parseInt(recentResult.rows[0]?.recent as string) || 0;
+
+      res.json({
+        totalDirectors,
+        availableDirectors,
+        experienceLevels,
+        topLocations,
+        recentSignups
+      });
+    } catch (error) {
+      console.error('Error fetching director statistics:', error);
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  // Delete director endpoint for admin
+  app.delete('/api/admin/directors/:id', authController.requireAuth, async (req, res) => {
+    try {
+      const directorId = parseInt(req.params.id);
+      
+      if (!directorId) {
+        return res.status(400).json({ error: 'Invalid director ID' });
+      }
+
+      // Delete director profile and related data
+      await db.execute(sql`
+        DELETE FROM director_profiles WHERE id = ${directorId}
+      `);
+
+      res.json({ success: true, message: 'Director profile deleted successfully' });
+    } catch (error) {
+      console.error('Error deleting director:', error);
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
   return httpServer;
 }

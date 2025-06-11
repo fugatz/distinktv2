@@ -78,6 +78,7 @@ import AdminMatchingProjectsPage from "@/pages/admin/projects/matching";
 import AdminMessagesPage from "@/pages/admin/messages";
 import AdminPhotographersPage from "@/pages/admin/photographers";
 import AdminEditorsPage from "@/pages/admin/editors";
+import AdminDirectorsPage from "@/pages/admin/directors";
 import DirectorQuestionnaireAdminPage from "@/pages/admin/director-questionnaire-admin";
 import ProjectCurationPage from "@/pages/admin/projects/[id]/curation";
 import ProjectMatchAddAllPage from "@/pages/admin/projects/[id]/match-add-all";
@@ -306,6 +307,7 @@ function Router() {
       <ProtectedRoute path="/admin/projects/:id" component={ProjectEditPage} adminOnly={true} />
       <ProtectedRoute path={ROUTES.ADMIN_PROJECTS} component={AdminProjectsPage} adminOnly={true} />
       <ProtectedRoute path={ROUTES.ADMIN_MESSAGES} component={AdminMessagesPage} adminOnly={true} />
+      <ProtectedRoute path="/admin/directors" component={AdminDirectorsPage} adminOnly={true} />
       <ProtectedRoute path="/admin/photographers" component={AdminPhotographersPage} adminOnly={true} />
       <ProtectedRoute path="/admin/editors" component={AdminEditorsPage} adminOnly={true} />
       <ProtectedRoute path="/admin/director-questionnaire/:id?" component={DirectorQuestionnaireAdminPage} adminOnly={true} />
