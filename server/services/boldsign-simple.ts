@@ -347,6 +347,11 @@ JVBERi0xLjQKMSAwIG9iago8PAovVHlwZSAvQ2F0YWxvZwovUGFnZXMgMiAwIFIKPj4KZW5kb2JqCjIg
     logger.info('Creating client agreement document', { name, email });
 
     // Use raw REST API instead of SDK due to stream compatibility issues
+    const config = {
+      baseUrl: process.env.BOLDSIGN_API_URL || 'https://api.boldsign.com',
+      apiKey: process.env.BOLDSIGN_API_KEY!
+    };
+
     const formData = new FormData();
     formData.append('documentName', request.documentName);
     formData.append('message', request.message);
@@ -357,10 +362,10 @@ JVBERi0xLjQKMSAwIG9iago8PAovVHlwZSAvQ2F0YWxvZwovUGFnZXMgMiAwIFIKPj4KZW5kb2JqCjIg
       formData.append('redirectUrl', redirectUrl);
     }
 
-    const response = await fetch(`${boldsignService.config.baseUrl}/v1/document/send`, {
+    const response = await fetch(`${config.baseUrl}/v1/document/send`, {
       method: 'POST',
       headers: {
-        'X-API-KEY': boldsignService.config.apiKey,
+        'X-API-KEY': config.apiKey,
       },
       body: formData
     });
@@ -494,6 +499,11 @@ JVBERi0xLjQKMSAwIG9iago8PAovVHlwZSAvQ2F0YWxvZwovUGFnZXMgMiAwIFIKPj4KZW5kb2JqCjIg
     logger.info('Creating director agreement document', { name, email });
 
     // Use raw REST API instead of SDK due to stream compatibility issues
+    const config = {
+      baseUrl: process.env.BOLDSIGN_API_URL || 'https://api.boldsign.com',
+      apiKey: process.env.BOLDSIGN_API_KEY!
+    };
+
     const formData = new FormData();
     formData.append('documentName', request.documentName);
     formData.append('message', request.message);
@@ -504,10 +514,10 @@ JVBERi0xLjQKMSAwIG9iago8PAovVHlwZSAvQ2F0YWxvZwovUGFnZXMgMiAwIFIKPj4KZW5kb2JqCjIg
       formData.append('redirectUrl', redirectUrl);
     }
 
-    const response = await fetch(`${boldsignService.config.baseUrl}/v1/document/send`, {
+    const response = await fetch(`${config.baseUrl}/v1/document/send`, {
       method: 'POST',
       headers: {
-        'X-API-KEY': boldsignService.config.apiKey,
+        'X-API-KEY': config.apiKey,
       },
       body: formData
     });
@@ -530,12 +540,31 @@ JVBERi0xLjQKMSAwIG9iago8PAovVHlwZSAvQ2F0YWxvZwovUGFnZXMgMiAwIFIKPj4KZW5kb2JqCjIg
       throw new Error('Signer not found in document creation response');
     }
 
-    // Get embedded signing URL using recipient ID
-    const embeddedSigningUrl = await boldsignService.getEmbeddedSigningUrl(
-      result.documentId, 
-      email, 
-      redirectUrl
-    );
+    // Get embedded signing URL using REST API for director agreement
+    const embeddedSigningUrlResponse = await fetch(`${config.baseUrl}/v1/document/getEmbeddedSignLink`, {
+      method: 'POST',
+      headers: {
+        'X-API-KEY': config.apiKey,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        documentId: result.documentId,
+        signerEmail: email,
+        redirectUrl: redirectUrl || 'https://distinkt.co/agreements/complete'
+      })
+    });
+
+    if (!embeddedSigningUrlResponse.ok) {
+      const errorText = await embeddedSigningUrlResponse.text();
+      logger.error('Failed to get embedded signing URL for director', { 
+        status: embeddedSigningUrlResponse.status, 
+        error: errorText 
+      });
+      throw new Error(`Failed to get embedded signing URL: ${embeddedSigningUrlResponse.status} - ${errorText}`);
+    }
+
+    const embeddedResult = await embeddedSigningUrlResponse.json();
+    const embeddedSigningUrl = embeddedResult.signLink;
 
     return {
       documentId: result.documentId,
