@@ -148,6 +148,21 @@ export interface IStorage {
   updateClientProfile(id: number, profileData: Partial<ClientProfile>): Promise<ClientProfile>;
   getAllClientProfiles(): Promise<ClientProfile[]>;
 
+  // Photographer profile methods
+  getPhotographerProfile(id: number): Promise<any>;
+  getPhotographerProfileByUserId(userId: number): Promise<any>;
+  getAllPhotographerProfiles(): Promise<any[]>;
+  getPhotographersForMatching(filters?: any): Promise<any[]>;
+
+  // Editor profile methods
+  getEditorProfile(id: number): Promise<any>;
+  getEditorProfileByUserId(userId: number): Promise<any>;
+  getAllEditorProfiles(): Promise<any[]>;
+  getEditorsForMatching(filters?: any): Promise<any[]>;
+
+  // Multi-role matching support
+  getDirectorsForMatching(filters?: any): Promise<any[]>;
+
   // Company methods
   getCompany(id: number): Promise<Company | undefined>;
   getCompanyByName(name: string): Promise<Company | undefined>;
@@ -3078,6 +3093,132 @@ export class DBStorage implements IStorage {
       .returning();
 
     return result[0];
+  }
+
+  // Photographer profile methods
+  async getPhotographerProfile(id: number): Promise<any> {
+    try {
+      const { photographerProfiles } = await import('@shared/schema');
+      const [profile] = await db.select().from(photographerProfiles).where(eq(photographerProfiles.id, id));
+      return profile;
+    } catch (error) {
+      console.error("Error getting photographer profile:", error);
+      return undefined;
+    }
+  }
+
+  async getPhotographerProfileByUserId(userId: number): Promise<any> {
+    try {
+      const { photographerProfiles } = await import('@shared/schema');
+      const [profile] = await db.select().from(photographerProfiles).where(eq(photographerProfiles.userId, userId));
+      return profile;
+    } catch (error) {
+      console.error("Error getting photographer profile by user ID:", error);
+      return undefined;
+    }
+  }
+
+  async getAllPhotographerProfiles(): Promise<any[]> {
+    try {
+      const { photographerProfiles } = await import('@shared/schema');
+      return await db.select().from(photographerProfiles);
+    } catch (error) {
+      console.error("Error getting all photographer profiles:", error);
+      return [];
+    }
+  }
+
+  async getPhotographersForMatching(filters?: any): Promise<any[]> {
+    try {
+      const { photographerProfiles } = await import('@shared/schema');
+      let query = db.select().from(photographerProfiles).where(eq(photographerProfiles.availableForWork, true));
+      
+      if (filters?.location) {
+        query = query.where(like(photographerProfiles.location, `%${filters.location}%`));
+      }
+      
+      if (filters?.specialty) {
+        query = query.where(eq(photographerProfiles.specialty, filters.specialty));
+      }
+      
+      return await query.limit(20);
+    } catch (error) {
+      console.error("Error getting photographers for matching:", error);
+      return [];
+    }
+  }
+
+  // Editor profile methods
+  async getEditorProfile(id: number): Promise<any> {
+    try {
+      const { editorProfiles } = await import('@shared/schema');
+      const [profile] = await db.select().from(editorProfiles).where(eq(editorProfiles.id, id));
+      return profile;
+    } catch (error) {
+      console.error("Error getting editor profile:", error);
+      return undefined;
+    }
+  }
+
+  async getEditorProfileByUserId(userId: number): Promise<any> {
+    try {
+      const { editorProfiles } = await import('@shared/schema');
+      const [profile] = await db.select().from(editorProfiles).where(eq(editorProfiles.userId, userId));
+      return profile;
+    } catch (error) {
+      console.error("Error getting editor profile by user ID:", error);
+      return undefined;
+    }
+  }
+
+  async getAllEditorProfiles(): Promise<any[]> {
+    try {
+      const { editorProfiles } = await import('@shared/schema');
+      return await db.select().from(editorProfiles);
+    } catch (error) {
+      console.error("Error getting all editor profiles:", error);
+      return [];
+    }
+  }
+
+  async getEditorsForMatching(filters?: any): Promise<any[]> {
+    try {
+      const { editorProfiles } = await import('@shared/schema');
+      let query = db.select().from(editorProfiles).where(eq(editorProfiles.availableForWork, true));
+      
+      if (filters?.location) {
+        query = query.where(like(editorProfiles.location, `%${filters.location}%`));
+      }
+      
+      if (filters?.remoteCapable !== undefined) {
+        query = query.where(eq(editorProfiles.remoteCapable, filters.remoteCapable));
+      }
+      
+      return await query.limit(20);
+    } catch (error) {
+      console.error("Error getting editors for matching:", error);
+      return [];
+    }
+  }
+
+  // Multi-role matching support
+  async getDirectorsForMatching(filters?: any): Promise<any[]> {
+    try {
+      let query = db.select().from(directorProfiles).where(eq(directorProfiles.availableForWork, true));
+      
+      if (filters?.location) {
+        query = query.where(like(directorProfiles.location, `%${filters.location}%`));
+      }
+      
+      if (filters?.experienceLevel) {
+        query = query.where(eq(directorProfiles.experienceLevel, filters.experienceLevel));
+      }
+      
+      return await query.limit(20);
+    } catch (error) {
+      console.error("Error getting directors for matching:", error);
+      return [];
+    }
   }
 
   // Tiered AI Matching methods
