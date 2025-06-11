@@ -50,7 +50,13 @@ export default function AdminDirectorsPage() {
   const itemsPerPage = 12;
 
   // Fetch directors with filters
-  const { data: directorsData, isLoading: directorsLoading } = useQuery({
+  const { data: directorsData, isLoading: directorsLoading } = useQuery<{
+    directors: DirectorProfile[];
+    total: number;
+    page: number;
+    limit: number;
+    pages: number;
+  }>({
     queryKey: ["/api/directors/search", {
       search: searchTerm,
       location: selectedLocation,

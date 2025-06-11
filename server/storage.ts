@@ -90,6 +90,13 @@ export interface IStorage {
     limit: number;
     pages: number;
   }>;
+  getDirectorStatistics(): Promise<{
+    totalDirectors: number;
+    availableDirectors: number;
+    experienceLevels: Record<string, number>;
+    topLocations: Array<{ location: string; count: number }>;
+    recentSignups: number;
+  }>;
   countDirectors(): Promise<number>;
   countClients(): Promise<number>;
   getDirectorTags(directorId: number): Promise<Tag[]>;
@@ -913,6 +920,53 @@ class MemStorage implements IStorage {
       page: filters.page,
       limit: filters.limit,
       pages
+    };
+  }
+
+  async getDirectorStatistics(): Promise<{
+    totalDirectors: number;
+    availableDirectors: number;
+    experienceLevels: Record<string, number>;
+    topLocations: Array<{ location: string; count: number }>;
+    recentSignups: number;
+  }> {
+    const totalDirectors = this.directorProfilesList.length;
+    const availableDirectors = this.directorProfilesList.filter(p => p.availableForWork).length;
+
+    // Experience level distribution
+    const experienceLevels: Record<string, number> = {};
+    this.directorProfilesList.forEach(profile => {
+      if (profile.experienceLevel) {
+        experienceLevels[profile.experienceLevel] = (experienceLevels[profile.experienceLevel] || 0) + 1;
+      }
+    });
+
+    // Top locations
+    const locationCounts: Record<string, number> = {};
+    this.directorProfilesList.forEach(profile => {
+      if (profile.location) {
+        locationCounts[profile.location] = (locationCounts[profile.location] || 0) + 1;
+      }
+    });
+
+    const topLocations = Object.entries(locationCounts)
+      .map(([location, count]) => ({ location, count }))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 10);
+
+    // Recent signups (last 30 days)
+    const thirtyDaysAgo = new Date();
+    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+    const recentSignups = this.directorProfilesList.filter(profile => 
+      profile.createdAt && new Date(profile.createdAt) >= thirtyDaysAgo
+    ).length;
+
+    return {
+      totalDirectors,
+      availableDirectors,
+      experienceLevels,
+      topLocations,
+      recentSignups
     };
   }
 
