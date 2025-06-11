@@ -378,7 +378,16 @@ export async function addPhotographerTag(req: Request, res: Response) {
     }
     
     // Add the tag
-    const photographerTag = await storage.addPhotographerTag(photographerId, tagId);
+    let photographerTag;
+    try {
+      photographerTag = await storage.addPhotographerTag(photographerId, tagId);
+    } catch (dbError: any) {
+      // Handle duplicate key constraint error specifically
+      if (dbError.code === '23505' && dbError.constraint === 'photographer_tags_photographer_id_tag_id_key') {
+        return res.status(409).json({ message: "Tag is already assigned to this photographer" });
+      }
+      throw dbError; // Re-throw other database errors
+    }
     
     // Invalidate photographer tags cache
     cache.invalidatePattern(`photographer_tags:${photographerId}`);

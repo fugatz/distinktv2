@@ -73,10 +73,13 @@ export default function AdminPhotographerDetail() {
       });
     },
     onError: (error: Error) => {
+      const isDuplicateError = error.message.includes("already assigned");
       toast({
-        title: "Error",
-        description: error.message,
-        variant: "destructive",
+        title: isDuplicateError ? "Tag Already Added" : "Error",
+        description: isDuplicateError 
+          ? "This tag is already assigned to this photographer." 
+          : error.message,
+        variant: isDuplicateError ? "default" : "destructive",
       });
     }
   });
