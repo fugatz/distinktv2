@@ -720,6 +720,36 @@ export const insertDirectorTagSchema = createInsertSchema(directorTags).pick({
 export type InsertDirectorTag = z.infer<typeof insertDirectorTagSchema>;
 export type DirectorTag = typeof directorTags.$inferSelect;
 
+// Photographer Tags junction table
+export const photographerTags = pgTable("photographer_tags", {
+  id: serial("id").primaryKey(),
+  photographerId: integer("photographer_id").notNull().references(() => photographerProfiles.id),
+  tagId: integer("tag_id").notNull().references(() => tags.id),
+});
+
+export const insertPhotographerTagSchema = createInsertSchema(photographerTags).pick({
+  photographerId: true,
+  tagId: true,
+});
+
+export type InsertPhotographerTag = z.infer<typeof insertPhotographerTagSchema>;
+export type PhotographerTag = typeof photographerTags.$inferSelect;
+
+// Editor Tags junction table
+export const editorTags = pgTable("editor_tags", {
+  id: serial("id").primaryKey(),
+  editorId: integer("editor_id").notNull().references(() => editorProfiles.id),
+  tagId: integer("tag_id").notNull().references(() => tags.id),
+});
+
+export const insertEditorTagSchema = createInsertSchema(editorTags).pick({
+  editorId: true,
+  tagId: true,
+});
+
+export type InsertEditorTag = z.infer<typeof insertEditorTagSchema>;
+export type EditorTag = typeof editorTags.$inferSelect;
+
 // Portfolio item category enum
 export const portfolioCategories = [
   "features",
@@ -984,38 +1014,7 @@ export const insertEditorPortfolioItemSchema = createInsertSchema(editorPortfoli
 export type InsertEditorPortfolioItem = z.infer<typeof insertEditorPortfolioItemSchema>;
 export type EditorPortfolioItem = typeof editorPortfolioItems.$inferSelect;
 
-// Multi-role tag junction tables
-export const photographerTags = pgTable("photographer_tags", {
-  id: serial("id").primaryKey(),
-  photographerId: integer("photographer_id").notNull().references(() => photographerProfiles.id),
-  tagId: integer("tag_id").notNull().references(() => tags.id),
-}, (table) => [
-  index("idx_photographer_tags_unique").on(table.photographerId, table.tagId),
-]);
 
-export const insertPhotographerTagSchema = createInsertSchema(photographerTags).pick({
-  photographerId: true,
-  tagId: true,
-});
-
-export type InsertPhotographerTag = z.infer<typeof insertPhotographerTagSchema>;
-export type PhotographerTag = typeof photographerTags.$inferSelect;
-
-export const editorTags = pgTable("editor_tags", {
-  id: serial("id").primaryKey(),
-  editorId: integer("editor_id").notNull().references(() => editorProfiles.id),
-  tagId: integer("tag_id").notNull().references(() => tags.id),
-}, (table) => [
-  index("idx_editor_tags_unique").on(table.editorId, table.tagId),
-]);
-
-export const insertEditorTagSchema = createInsertSchema(editorTags).pick({
-  editorId: true,
-  tagId: true,
-});
-
-export type InsertEditorTag = z.infer<typeof insertEditorTagSchema>;
-export type EditorTag = typeof editorTags.$inferSelect;
 
 // Project status enum
 export const projectStatuses = [
