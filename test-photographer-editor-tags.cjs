@@ -81,7 +81,7 @@ async function testPhotographerEditorTags() {
     const tagResult = await pool.query(`
       SELECT id, name 
       FROM tags 
-      WHERE category = 'industry' 
+      WHERE category = 'Industry' 
       LIMIT 1
     `);
     

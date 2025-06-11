@@ -1,5 +1,5 @@
-import React from "react";
-import { useQuery } from "@tanstack/react-query";
+import React, { useState } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRoute } from "wouter";
 import AdminLayout from "@/components/admin/layout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -7,6 +7,9 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { 
   Camera, 
   MapPin, 
@@ -18,19 +21,85 @@ import {
   Calendar,
   Award,
   Eye,
-  ExternalLink
+  ExternalLink,
+  Plus,
+  X,
+  Tag,
+  Search
 } from "lucide-react";
 import { useLocation } from "wouter";
+import { apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 
 export default function AdminPhotographerDetail() {
   const [, params] = useRoute("/admin/photographers/:id");
   const [, navigate] = useLocation();
   const photographerId = params?.id;
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+
+  // Tag management state
+  const [selectedTagCategory, setSelectedTagCategory] = useState<string>("");
+  const [searchTerm, setSearchTerm] = useState("");
 
   // Fetch photographer data
   const { data: photographer, isLoading } = useQuery({
     queryKey: [`/api/admin/photographers/${photographerId}`],
     enabled: !!photographerId
+  });
+
+  // Fetch all available tags
+  const { data: allTags = [] } = useQuery({
+    queryKey: ["/api/tags"],
+  });
+
+  // Fetch photographer's current tags
+  const { data: photographerTags = [] } = useQuery({
+    queryKey: [`/api/photographers/${photographerId}/tags`],
+    enabled: !!photographerId
+  });
+
+  // Add tag mutation
+  const addTagMutation = useMutation({
+    mutationFn: async (tagId: number) => {
+      const response = await apiRequest("POST", `/api/photographers/${photographerId}/tags`, { tagId });
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [`/api/photographers/${photographerId}/tags`] });
+      toast({
+        title: "Tag Added",
+        description: "Tag successfully added to photographer profile.",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message,
+        variant: "destructive",
+      });
+    }
+  });
+
+  // Remove tag mutation
+  const removeTagMutation = useMutation({
+    mutationFn: async (tagId: number) => {
+      await apiRequest("DELETE", `/api/photographers/${photographerId}/tags/${tagId}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [`/api/photographers/${photographerId}/tags`] });
+      toast({
+        title: "Tag Removed",
+        description: "Tag successfully removed from photographer profile.",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message,
+        variant: "destructive",
+      });
+    }
   });
 
   if (isLoading) {
@@ -150,6 +219,7 @@ export default function AdminPhotographerDetail() {
           <TabsList>
             <TabsTrigger value="profile">Profile</TabsTrigger>
             <TabsTrigger value="portfolio">Portfolio</TabsTrigger>
+            <TabsTrigger value="tags">Tags</TabsTrigger>
             <TabsTrigger value="projects">Projects</TabsTrigger>
             <TabsTrigger value="settings">Settings</TabsTrigger>
           </TabsList>
@@ -244,6 +314,188 @@ export default function AdminPhotographerDetail() {
                   </div>
                 ) : (
                   <p className="text-muted-foreground">No portfolio items uploaded yet.</p>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+          
+          <TabsContent value="tags" className="space-y-4">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {/* Current Tags */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Tag className="h-5 w-5" />
+                    Current Tags ({photographerTags.length})
+                  </CardTitle>
+                  <CardDescription>
+                    Tags currently assigned to this photographer
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  {photographerTags.length > 0 ? (
+                    <div className="flex flex-wrap gap-2">
+                      {photographerTags.map((tag: any) => (
+                        <Badge
+                          key={tag.id}
+                          variant="secondary"
+                          className="flex items-center gap-1 pr-1"
+                        >
+                          <span className="text-xs text-muted-foreground">
+                            {tag.category}:
+                          </span>
+                          {tag.name}
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="h-4 w-4 p-0 hover:bg-destructive hover:text-destructive-foreground"
+                            onClick={() => removeTagMutation.mutate(tag.id)}
+                            disabled={removeTagMutation.isPending}
+                          >
+                            <X className="h-3 w-3" />
+                          </Button>
+                        </Badge>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-muted-foreground">No tags assigned yet.</p>
+                  )}
+                </CardContent>
+              </Card>
+
+              {/* Add New Tags */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Plus className="h-5 w-5" />
+                    Add Tags
+                  </CardTitle>
+                  <CardDescription>
+                    Search and add tags to categorize this photographer
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  {/* Tag Category Filter */}
+                  <div className="space-y-2">
+                    <Label htmlFor="tag-category">Filter by Category</Label>
+                    <Select value={selectedTagCategory} onValueChange={setSelectedTagCategory}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="All categories" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="">All categories</SelectItem>
+                        {Array.from(new Set(allTags.map((tag: any) => tag.category))).map((category: string) => (
+                          <SelectItem key={category} value={category}>
+                            {category}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  {/* Search Tags */}
+                  <div className="space-y-2">
+                    <Label htmlFor="tag-search">Search Tags</Label>
+                    <div className="relative">
+                      <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                      <Input
+                        id="tag-search"
+                        placeholder="Search tags..."
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                        className="pl-10"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Available Tags */}
+                  <div className="space-y-2">
+                    <Label>Available Tags</Label>
+                    <div className="max-h-64 overflow-y-auto border rounded-md p-3 space-y-2">
+                      {allTags
+                        .filter((tag: any) => {
+                          // Filter by category if selected
+                          if (selectedTagCategory && tag.category !== selectedTagCategory) return false;
+                          
+                          // Filter by search term
+                          if (searchTerm && !tag.name.toLowerCase().includes(searchTerm.toLowerCase())) return false;
+                          
+                          // Exclude already assigned tags
+                          return !photographerTags.some((pTag: any) => pTag.id === tag.id);
+                        })
+                        .map((tag: any) => (
+                          <div
+                            key={tag.id}
+                            className="flex items-center justify-between p-2 border rounded hover:bg-accent cursor-pointer"
+                            onClick={() => addTagMutation.mutate(tag.id)}
+                          >
+                            <div className="flex items-center gap-2">
+                              <Badge variant="outline" className="text-xs">
+                                {tag.category}
+                              </Badge>
+                              <span className="text-sm">{tag.name}</span>
+                            </div>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              disabled={addTagMutation.isPending}
+                              className="h-6 w-6 p-0"
+                            >
+                              <Plus className="h-3 w-3" />
+                            </Button>
+                          </div>
+                        ))}
+                      
+                      {allTags
+                        .filter((tag: any) => {
+                          if (selectedTagCategory && tag.category !== selectedTagCategory) return false;
+                          if (searchTerm && !tag.name.toLowerCase().includes(searchTerm.toLowerCase())) return false;
+                          return !photographerTags.some((pTag: any) => pTag.id === tag.id);
+                        }).length === 0 && (
+                        <p className="text-muted-foreground text-sm text-center py-4">
+                          {searchTerm || selectedTagCategory 
+                            ? "No matching tags found" 
+                            : "All available tags have been assigned"}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Tag Summary by Category */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Tag Summary by Category</CardTitle>
+                <CardDescription>
+                  Overview of tags organized by category
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                {photographerTags.length > 0 ? (
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {Object.entries(
+                      photographerTags.reduce((acc: any, tag: any) => {
+                        if (!acc[tag.category]) acc[tag.category] = [];
+                        acc[tag.category].push(tag);
+                        return acc;
+                      }, {})
+                    ).map(([category, tags]: [string, any[]]) => (
+                      <div key={category} className="space-y-2">
+                        <h4 className="font-medium text-sm">{category}</h4>
+                        <div className="flex flex-wrap gap-1">
+                          {tags.map((tag: any) => (
+                            <Badge key={tag.id} variant="outline" className="text-xs">
+                              {tag.name}
+                            </Badge>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-muted-foreground">No tags to summarize yet.</p>
                 )}
               </CardContent>
             </Card>
