@@ -807,22 +807,22 @@ export default function ProjectCurationPage() {
                             <TableCell>
                               <div className="flex items-center gap-3">
                                 <div className="h-10 w-10 rounded-full bg-gray-200 flex items-center justify-center overflow-hidden">
-                                  {director && director.profileImageUrl ? (
+                                  {(director.director?.photoUrl || director.profileImageUrl) ? (
                                     <img
-                                      src={director.profileImageUrl}
-                                      alt={director.name}
+                                      src={director.director?.photoUrl || director.profileImageUrl}
+                                      alt={director.director?.name || director.name}
                                       className="h-full w-full object-cover"
                                     />
-                                  ) : director && director.name ? (
+                                  ) : (director.director?.name || director.name) ? (
                                     <span className="text-sm font-medium">
-                                      {director.name.charAt(0)}
+                                      {(director.director?.name || director.name).charAt(0)}
                                     </span>
                                   ) : (
                                     <span className="text-sm font-medium">?</span>
                                   )}
                                 </div>
                                 <div>
-                                  <p className="font-medium">{director && director.name ? director.name : 'Unknown'}</p>
+                                  <p className="font-medium">{director.director?.name || director.name || 'Unknown'}</p>
                                 </div>
                               </div>
                             </TableCell>
