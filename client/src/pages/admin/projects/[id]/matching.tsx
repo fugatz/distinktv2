@@ -663,17 +663,17 @@ export default function ProjectMatchingPage() {
                               {director.profileImageUrl ? (
                                 <img
                                   src={director.profileImageUrl}
-                                  alt={director.name}
+                                  alt={director.director?.name || director.name}
                                   className="h-full w-full object-cover"
                                 />
                               ) : (
                                 <span className="text-sm font-medium">
-                                  {director.name?.charAt(0) || "?"}
+                                  {director.director?.name || director.name?.charAt(0) || "?"}
                                 </span>
                               )}
                             </div>
                             <div>
-                              <p className="font-medium">{director.name}</p>
+                              <p className="font-medium">{director.director?.name || director.name}</p>
                             </div>
                           </div>
                         </TableCell>
@@ -791,17 +791,17 @@ export default function ProjectMatchingPage() {
                               {director.profileImageUrl ? (
                                 <img
                                   src={director.profileImageUrl}
-                                  alt={director.name}
+                                  alt={director.director?.name || director.name}
                                   className="h-full w-full object-cover"
                                 />
                               ) : (
                                 <span className="text-sm font-medium">
-                                  {director.name?.charAt(0) || "?"}
+                                  {director.director?.name || director.name?.charAt(0) || "?"}
                                 </span>
                               )}
                             </div>
                             <div>
-                              <p className="font-medium">{director.name}</p>
+                              <p className="font-medium">{director.director?.name || director.name}</p>
                             </div>
                           </div>
                         </TableCell>
