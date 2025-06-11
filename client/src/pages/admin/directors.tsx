@@ -101,9 +101,9 @@ export default function AdminDirectorsPage() {
 
   const clearFilters = () => {
     setSearchTerm("");
-    setSelectedLocation("");
-    setSelectedExperience("");
-    setAvailabilityFilter("");
+    setSelectedLocation("all");
+    setSelectedExperience("all");
+    setAvailabilityFilter("all");
     setCurrentPage(1);
   };
 
@@ -218,7 +218,7 @@ export default function AdminDirectorsPage() {
                       <SelectValue placeholder="All locations" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="">All locations</SelectItem>
+                      <SelectItem value="all">All locations</SelectItem>
                       <SelectItem value="Los Angeles, CA">Los Angeles, CA</SelectItem>
                       <SelectItem value="New York, NY">New York, NY</SelectItem>
                       <SelectItem value="London, UK">London, UK</SelectItem>
@@ -234,7 +234,7 @@ export default function AdminDirectorsPage() {
                       <SelectValue placeholder="All levels" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="">All levels</SelectItem>
+                      <SelectItem value="all">All levels</SelectItem>
                       <SelectItem value="junior">Junior</SelectItem>
                       <SelectItem value="mid-level">Mid-Level</SelectItem>
                       <SelectItem value="senior">Senior</SelectItem>
@@ -250,7 +250,7 @@ export default function AdminDirectorsPage() {
                       <SelectValue placeholder="All statuses" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="">All statuses</SelectItem>
+                      <SelectItem value="all">All statuses</SelectItem>
                       <SelectItem value="true">Available</SelectItem>
                       <SelectItem value="false">Busy</SelectItem>
                     </SelectContent>

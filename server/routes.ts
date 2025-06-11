@@ -38,7 +38,7 @@ import * as musicPersonalityController from "./controllers/music-personality-con
 import * as sitemapController from "./controllers/sitemap";
 import { db } from "./db";
 import { directorProfiles, directorMusicPreferences } from "@shared/schema";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 
 import { setupAuth } from "./replitAuth";
 import { setupSocialProviders } from "./authProviders";
@@ -1977,7 +1977,7 @@ Return as JSON with this structure:
 
       queryParams.push(limitNum, offset);
 
-      const searchResults = await db.execute(sql.raw(searchQuery, queryParams));
+      const searchResults = await db.execute(sql.raw(searchQuery, ...queryParams));
 
       // Count query
       const countQuery = `
