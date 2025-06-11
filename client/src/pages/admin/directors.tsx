@@ -9,7 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
-import { Search, Filter, Users, Calendar, Star, MapPin, Briefcase, Eye, Edit, Trash2, Plus } from "lucide-react";
+import { Search, Filter, Users, Calendar, Star, MapPin, Briefcase, Eye, Edit, Trash2, Plus, Music, Globe } from "lucide-react";
 import { queryClient } from "@/lib/queryClient";
 
 interface DirectorProfile {
