@@ -35,7 +35,7 @@ const clientTiers: PricingTier[] = [
   {
     name: "Discovery Access",
     price: "Free",
-    description: "Perfect for exploring what Distinkt.co can offer your production needs.",
+    description: "Everything you need to staff your next spot.",
     features: [
       { text: "AI-powered Creative Partner matching", included: true, tooltip: "Our AI matches Creative Partners to your project brief based on style, experience, and past work" },
       { text: "Curated staff picks", included: true, tooltip: "Handpicked Creative Partner recommendations tailored to your specific production needs" },
