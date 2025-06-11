@@ -152,14 +152,32 @@ class BoldsignService {
 
   async getEmbeddedSigningUrl(documentId: string, signerEmail: string, redirectUrl?: string): Promise<string> {
     try {
-      logger.info('Getting embedded signing URL using DocumentApi', { documentId, signerEmail });
+      logger.info('Getting embedded signing URL via REST API', { documentId, signerEmail });
 
-      // Use the DocumentApi for embedded signing - this is the correct approach
-      const embeddedSignLink = await this.documentApi.getEmbeddedSignLink(documentId, signerEmail);
+      // Use direct REST API call instead of SDK method
+      const response = await fetch(`${this.config.baseUrl}/v1/document/getEmbeddedSignLink`, {
+        method: 'POST',
+        headers: this.getHeaders(),
+        body: JSON.stringify({
+          documentId: documentId,
+          signerEmail: signerEmail,
+          redirectUrl: redirectUrl || 'https://distinkt.co/agreements/complete',
+          showToolbar: true,
+          showNavigationButtons: true,
+          showSaveButton: true
+        })
+      });
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        logger.error('Failed to get embedded signing URL', { status: response.status, error: errorText });
+        throw new Error(`Boldsign API error: ${response.status} ${response.statusText} - ${errorText}`);
+      }
+
+      const result = await response.json();
+      logger.info('Embedded signing URL retrieved', { documentId, url: result.signLink });
       
-      logger.info('Embedded signing URL retrieved', { documentId, url: embeddedSignLink });
-      
-      return embeddedSignLink;
+      return result.signLink;
     } catch (error) {
       logger.error('Error getting embedded signing URL:', error);
       throw error;
@@ -310,6 +328,7 @@ JVBERi0xLjQKMSAwIG9iago8PAovVHlwZSAvQ2F0YWxvZwovUGFnZXMgMiAwIFIKPj4KZW5kb2JqCjIg
         signerType: 'Signer',
         signerOrder: 1,
         locale: 'EN',
+        enableEmbeddedSigning: true,
         formFields: [{
           fieldType: 'Signature',
           pageNumber: 1,
@@ -353,9 +372,15 @@ JVBERi0xLjQKMSAwIG9iago8PAovVHlwZSAvQ2F0YWxvZwovUGFnZXMgMiAwIFIKPj4KZW5kb2JqCjIg
     }
 
     const result = await response.json();
-    logger.info('Client agreement created successfully', { documentId: result.documentId });
+    logger.info('Client agreement created successfully', { documentId: result.documentId, signers: result.signers });
 
-    // Get embedded signing URL
+    // Find the signer for embedded signing
+    const signer = result.signers?.find((s: any) => s.signerEmail === email);
+    if (!signer) {
+      throw new Error('Signer not found in document creation response');
+    }
+
+    // Get embedded signing URL using recipient ID
     const embeddedSigningUrl = await boldsignService.getEmbeddedSigningUrl(
       result.documentId, 
       email, 
@@ -364,7 +389,8 @@ JVBERi0xLjQKMSAwIG9iago8PAovVHlwZSAvQ2F0YWxvZwovUGFnZXMgMiAwIFIKPj4KZW5kb2JqCjIg
 
     return {
       documentId: result.documentId,
-      embeddedSigningUrl
+      embeddedSigningUrl,
+      signerId: signer.signerId
     };
   } catch (error) {
     logger.error('Error creating client agreement signature:', error);
@@ -450,6 +476,7 @@ JVBERi0xLjQKMSAwIG9iago8PAovVHlwZSAvQ2F0YWxvZwovUGFnZXMgMiAwIFIKPj4KZW5kb2JqCjIg
         signerType: 'Signer',
         signerOrder: 1,
         locale: 'EN',
+        enableEmbeddedSigning: true,
         formFields: [{
           fieldType: 'Signature',
           pageNumber: 1,
@@ -464,7 +491,7 @@ JVBERi0xLjQKMSAwIG9iago8PAovVHlwZSAvQ2F0YWxvZwovUGFnZXMgMiAwIFIKPj4KZW5kb2JqCjIg
       }],
       files: [{
         fileName: 'director-agreement.pdf',
-        base64: `data:application/pdf;base64,${directorAgreementContent.trim()}`
+        fileData: `data:application/pdf;base64,${directorAgreementContent.trim()}`
       }],
       enableSigningOrder: false,
       hideDocumentId: false
@@ -493,9 +520,15 @@ JVBERi0xLjQKMSAwIG9iago8PAovVHlwZSAvQ2F0YWxvZwovUGFnZXMgMiAwIFIKPj4KZW5kb2JqCjIg
     }
 
     const result = await response.json();
-    logger.info('Director agreement created successfully', { documentId: result.documentId });
+    logger.info('Director agreement created successfully', { documentId: result.documentId, signers: result.signers });
 
-    // Get embedded signing URL
+    // Find the signer for embedded signing
+    const signer = result.signers?.find((s: any) => s.signerEmail === email);
+    if (!signer) {
+      throw new Error('Signer not found in document creation response');
+    }
+
+    // Get embedded signing URL using recipient ID
     const embeddedSigningUrl = await boldsignService.getEmbeddedSigningUrl(
       result.documentId, 
       email, 
@@ -504,7 +537,8 @@ JVBERi0xLjQKMSAwIG9iago8PAovVHlwZSAvQ2F0YWxvZwovUGFnZXMgMiAwIFIKPj4KZW5kb2JqCjIg
 
     return {
       documentId: result.documentId,
-      embeddedSigningUrl
+      embeddedSigningUrl,
+      signerId: signer.signerId
     };
   } catch (error) {
     logger.error('Error creating director agreement signature:', error);
