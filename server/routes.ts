@@ -1980,5 +1980,91 @@ Return as JSON with this structure:
     }
   });
 
+  // Individual photographer endpoints for admin
+  app.get('/api/admin/photographers/:id', authController.requireAuth, async (req, res) => {
+    try {
+      const photographerId = parseInt(req.params.id);
+      
+      if (!photographerId) {
+        return res.status(400).json({ error: 'Invalid photographer ID' });
+      }
+
+      const photographer = await storage.getPhotographerById(photographerId);
+      
+      if (!photographer) {
+        return res.status(404).json({ error: 'Photographer not found' });
+      }
+
+      res.json(photographer);
+    } catch (error) {
+      console.error('Error fetching photographer:', error);
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.put('/api/admin/photographers/:id', authController.requireAuth, async (req, res) => {
+    try {
+      const photographerId = parseInt(req.params.id);
+      
+      if (!photographerId) {
+        return res.status(400).json({ error: 'Invalid photographer ID' });
+      }
+
+      const updatedPhotographer = await storage.updatePhotographerById(photographerId, req.body);
+      
+      if (!updatedPhotographer) {
+        return res.status(404).json({ error: 'Photographer not found' });
+      }
+
+      res.json(updatedPhotographer);
+    } catch (error) {
+      console.error('Error updating photographer:', error);
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  // Individual editor endpoints for admin
+  app.get('/api/admin/editors/:id', authController.requireAuth, async (req, res) => {
+    try {
+      const editorId = parseInt(req.params.id);
+      
+      if (!editorId) {
+        return res.status(400).json({ error: 'Invalid editor ID' });
+      }
+
+      const editor = await storage.getEditorById(editorId);
+      
+      if (!editor) {
+        return res.status(404).json({ error: 'Editor not found' });
+      }
+
+      res.json(editor);
+    } catch (error) {
+      console.error('Error fetching editor:', error);
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.put('/api/admin/editors/:id', authController.requireAuth, async (req, res) => {
+    try {
+      const editorId = parseInt(req.params.id);
+      
+      if (!editorId) {
+        return res.status(400).json({ error: 'Invalid editor ID' });
+      }
+
+      const updatedEditor = await storage.updateEditorById(editorId, req.body);
+      
+      if (!updatedEditor) {
+        return res.status(404).json({ error: 'Editor not found' });
+      }
+
+      res.json(updatedEditor);
+    } catch (error) {
+      console.error('Error updating editor:', error);
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
   return httpServer;
 }

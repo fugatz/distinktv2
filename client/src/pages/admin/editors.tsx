@@ -273,11 +273,19 @@ export default function AdminEditors() {
                     </div>
                     
                     <div className="flex items-center space-x-2">
-                      <Button variant="outline" size="sm">
+                      <Button 
+                        variant="outline" 
+                        size="sm"
+                        onClick={() => navigate(`/admin/editors/${editor.id}`)}
+                      >
                         <Eye className="h-4 w-4 mr-2" />
                         View
                       </Button>
-                      <Button variant="outline" size="sm">
+                      <Button 
+                        variant="outline" 
+                        size="sm"
+                        onClick={() => navigate(`/admin/editors/${editor.id}/edit`)}
+                      >
                         <Edit className="h-4 w-4 mr-2" />
                         Edit
                       </Button>

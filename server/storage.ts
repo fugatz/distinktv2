@@ -153,12 +153,16 @@ export interface IStorage {
   getPhotographerProfileByUserId(userId: number): Promise<any>;
   getAllPhotographerProfiles(): Promise<any[]>;
   getPhotographersForMatching(filters?: any): Promise<any[]>;
+  getPhotographerById(id: number): Promise<any>;
+  updatePhotographerById(id: number, data: any): Promise<any>;
 
   // Editor profile methods
   getEditorProfile(id: number): Promise<any>;
   getEditorProfileByUserId(userId: number): Promise<any>;
   getAllEditorProfiles(): Promise<any[]>;
   getEditorsForMatching(filters?: any): Promise<any[]>;
+  getEditorById(id: number): Promise<any>;
+  updateEditorById(id: number, data: any): Promise<any>;
 
   // Multi-role matching support
   getDirectorsForMatching(filters?: any): Promise<any[]>;
