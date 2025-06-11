@@ -660,9 +660,9 @@ export default function ProjectMatchingPage() {
                         <TableCell>
                           <div className="flex items-center gap-3">
                             <div className="h-10 w-10 rounded-full bg-gray-200 flex items-center justify-center overflow-hidden">
-                              {director.profileImageUrl ? (
+                              {director.director?.photoUrl || director.profileImageUrl ? (
                                 <img
-                                  src={director.profileImageUrl}
+                                  src={director.director?.photoUrl || director.profileImageUrl}
                                   alt={director.director?.name || director.name}
                                   className="h-full w-full object-cover"
                                 />
@@ -788,9 +788,9 @@ export default function ProjectMatchingPage() {
                         <TableCell>
                           <div className="flex items-center gap-3">
                             <div className="h-10 w-10 rounded-full bg-gray-200 flex items-center justify-center overflow-hidden">
-                              {director.profileImageUrl ? (
+                              {director.director?.photoUrl || director.profileImageUrl ? (
                                 <img
-                                  src={director.profileImageUrl}
+                                  src={director.director?.photoUrl || director.profileImageUrl}
                                   alt={director.director?.name || director.name}
                                   className="h-full w-full object-cover"
                                 />
