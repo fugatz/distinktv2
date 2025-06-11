@@ -67,9 +67,10 @@ export async function createClientAgreementSignature(userId: number, name: strin
     signer.signerType = DocumentSigner.SignerTypeEnum.Signer;
 
     // Create file object
-    const requestFile = new RequestFile();
-    requestFile.fileName = 'client-agreement.pdf';
-    requestFile.fileData = fileContent;
+    const requestFile = {
+      fileName: 'client-agreement.pdf',
+      fileData: fileContent
+    };
 
     // Create send for sign request
     const sendForSign = new SendForSign();
@@ -147,9 +148,10 @@ export async function createDirectorAgreementSignature(userId: number, name: str
     signer.signerType = DocumentSigner.SignerTypeEnum.Signer;
 
     // Create file object
-    const requestFile = new RequestFile();
-    requestFile.fileName = 'director-agreement.pdf';
-    requestFile.fileData = fileContent;
+    const requestFile = {
+      fileName: 'director-agreement.pdf',
+      fileData: fileContent
+    };
 
     // Create send for sign request
     const sendForSign = new SendForSign();
