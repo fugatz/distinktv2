@@ -938,6 +938,16 @@ Return as JSON with this structure:
   app.get("/api/directors/:directorId/tags", tagsController.getDirectorTags);
   app.post("/api/directors/:directorId/tags", authController.requireAuth, tagsController.addDirectorTag);
   app.delete("/api/directors/:directorId/tags/:tagId", authController.requireAuth, tagsController.removeDirectorTag);
+
+  // Photographer tag routes
+  app.get("/api/photographers/:photographerId/tags", tagsController.getPhotographerTags);
+  app.post("/api/photographers/:photographerId/tags", authController.requireAuth, tagsController.addPhotographerTag);
+  app.delete("/api/photographers/:photographerId/tags/:tagId", authController.requireAuth, tagsController.removePhotographerTag);
+
+  // Editor tag routes
+  app.get("/api/editors/:editorId/tags", tagsController.getEditorTags);
+  app.post("/api/editors/:editorId/tags", authController.requireAuth, tagsController.addEditorTag);
+  app.delete("/api/editors/:editorId/tags/:tagId", authController.requireAuth, tagsController.removeEditorTag);
   
   // Project tag routes
   app.post("/api/projects/:projectId/tags", authController.requireAuth, tagsController.addProjectTag);

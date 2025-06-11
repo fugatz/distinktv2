@@ -305,6 +305,262 @@ export async function removeDirectorTag(req: Request, res: Response) {
   }
 }
 
+// === PHOTOGRAPHER TAG METHODS ===
+
+// Get tags assigned to a specific photographer
+export async function getPhotographerTags(req: Request, res: Response) {
+  try {
+    const photographerId = parseInt(req.params.photographerId);
+    
+    if (isNaN(photographerId)) {
+      return res.status(400).json({ message: "Valid photographerId required" });
+    }
+    
+    // Cache key for photographer tags
+    const cacheKey = `photographer_tags:${photographerId}`;
+    const tags = await cache.getOrSet(
+      cacheKey,
+      () => storage.getPhotographerTags(photographerId),
+      MEDIUM_TTL
+    );
+    
+    return res.status(200).json(tags);
+  } catch (error) {
+    console.error("Error getting photographer tags:", error);
+    return res.status(500).json({ message: "Failed to get photographer tags" });
+  }
+}
+
+// Add a tag to a photographer profile
+export async function addPhotographerTag(req: Request, res: Response) {
+  try {
+    const userId = req.session.userId!;
+    const photographerId = parseInt(req.params.photographerId);
+    const { tagId } = req.body;
+    
+    if (isNaN(photographerId) || !tagId) {
+      return res.status(400).json({ message: "Valid photographerId and tagId required" });
+    }
+    
+    // Check if the photographer profile exists
+    const profile = await storage.getPhotographerProfile(photographerId);
+    if (!profile) {
+      return res.status(404).json({ message: "Photographer profile not found" });
+    }
+    
+    // Check if the user has permission
+    const tag = await storage.getTag(tagId);
+    if (!tag) {
+      return res.status(404).json({ message: "Tag not found" });
+    }
+    
+    // Check if user is admin or the owner of the profile
+    const user = await storage.getUser(userId);
+    const isAdmin = user && user.role === "admin";
+    const isOwner = profile.userId === userId;
+    
+    // Admins can add any tag type
+    // For non-admins: only profile owners can add self tags
+    if (isAdmin) {
+      // Allow admin to add any tag
+    } else if (tag.type === "curator") {
+      return res.status(403).json({ message: "Only admins can assign curator tags" });
+    } else if (!isOwner) {
+      return res.status(403).json({ message: "You can only add self tags to your own profile" });
+    }
+    
+    // Add the tag
+    const photographerTag = await storage.addPhotographerTag(photographerId, tagId);
+    
+    // Invalidate photographer tags cache
+    cache.invalidatePattern(`photographer_tags:${photographerId}`);
+    
+    return res.status(201).json(photographerTag);
+  } catch (error) {
+    console.error("Error adding tag to photographer:", error);
+    return res.status(500).json({ message: "Failed to add tag to photographer" });
+  }
+}
+
+// Remove a tag from a photographer profile
+export async function removePhotographerTag(req: Request, res: Response) {
+  try {
+    const userId = req.session.userId!;
+    const photographerId = parseInt(req.params.photographerId);
+    const tagId = parseInt(req.params.tagId);
+    
+    if (isNaN(photographerId) || isNaN(tagId)) {
+      return res.status(400).json({ message: "Valid photographerId and tagId required" });
+    }
+    
+    // Check if the photographer profile belongs to the user
+    const profile = await storage.getPhotographerProfile(photographerId);
+    if (!profile) {
+      return res.status(404).json({ message: "Photographer profile not found" });
+    }
+    
+    // Check if the user has permission
+    const tag = await storage.getTag(tagId);
+    if (!tag) {
+      return res.status(404).json({ message: "Tag not found" });
+    }
+    
+    // Check if user is admin or the owner of the profile
+    const user = await storage.getUser(userId);
+    const isAdmin = user && user.role === "admin";
+    const isOwner = profile.userId === userId;
+    
+    // Admins can remove any tag type
+    // For non-admins: only profile owners can remove self tags
+    if (isAdmin) {
+      // Allow admin to remove any tag
+    } else if (tag.type === "curator") {
+      return res.status(403).json({ message: "Only admins can remove curator tags" });
+    } else if (!isOwner) {
+      return res.status(403).json({ message: "You can only remove self tags from your own profile" });
+    }
+    
+    // Remove the tag
+    await storage.removePhotographerTag(photographerId, tagId);
+    
+    // Invalidate photographer tags cache
+    cache.invalidatePattern(`photographer_tags:${photographerId}`);
+    
+    return res.status(200).json({ message: "Tag removed successfully" });
+  } catch (error) {
+    console.error("Error removing tag from photographer:", error);
+    return res.status(500).json({ message: "Failed to remove tag from photographer" });
+  }
+}
+
+// === EDITOR TAG METHODS ===
+
+// Get tags assigned to a specific editor
+export async function getEditorTags(req: Request, res: Response) {
+  try {
+    const editorId = parseInt(req.params.editorId);
+    
+    if (isNaN(editorId)) {
+      return res.status(400).json({ message: "Valid editorId required" });
+    }
+    
+    // Cache key for editor tags
+    const cacheKey = `editor_tags:${editorId}`;
+    const tags = await cache.getOrSet(
+      cacheKey,
+      () => storage.getEditorTags(editorId),
+      MEDIUM_TTL
+    );
+    
+    return res.status(200).json(tags);
+  } catch (error) {
+    console.error("Error getting editor tags:", error);
+    return res.status(500).json({ message: "Failed to get editor tags" });
+  }
+}
+
+// Add a tag to an editor profile
+export async function addEditorTag(req: Request, res: Response) {
+  try {
+    const userId = req.session.userId!;
+    const editorId = parseInt(req.params.editorId);
+    const { tagId } = req.body;
+    
+    if (isNaN(editorId) || !tagId) {
+      return res.status(400).json({ message: "Valid editorId and tagId required" });
+    }
+    
+    // Check if the editor profile exists
+    const profile = await storage.getEditorProfile(editorId);
+    if (!profile) {
+      return res.status(404).json({ message: "Editor profile not found" });
+    }
+    
+    // Check if the user has permission
+    const tag = await storage.getTag(tagId);
+    if (!tag) {
+      return res.status(404).json({ message: "Tag not found" });
+    }
+    
+    // Check if user is admin or the owner of the profile
+    const user = await storage.getUser(userId);
+    const isAdmin = user && user.role === "admin";
+    const isOwner = profile.userId === userId;
+    
+    // Admins can add any tag type
+    // For non-admins: only profile owners can add self tags
+    if (isAdmin) {
+      // Allow admin to add any tag
+    } else if (tag.type === "curator") {
+      return res.status(403).json({ message: "Only admins can assign curator tags" });
+    } else if (!isOwner) {
+      return res.status(403).json({ message: "You can only add self tags to your own profile" });
+    }
+    
+    // Add the tag
+    const editorTag = await storage.addEditorTag(editorId, tagId);
+    
+    // Invalidate editor tags cache
+    cache.invalidatePattern(`editor_tags:${editorId}`);
+    
+    return res.status(201).json(editorTag);
+  } catch (error) {
+    console.error("Error adding tag to editor:", error);
+    return res.status(500).json({ message: "Failed to add tag to editor" });
+  }
+}
+
+// Remove a tag from an editor profile
+export async function removeEditorTag(req: Request, res: Response) {
+  try {
+    const userId = req.session.userId!;
+    const editorId = parseInt(req.params.editorId);
+    const tagId = parseInt(req.params.tagId);
+    
+    if (isNaN(editorId) || isNaN(tagId)) {
+      return res.status(400).json({ message: "Valid editorId and tagId required" });
+    }
+    
+    // Check if the editor profile belongs to the user
+    const profile = await storage.getEditorProfile(editorId);
+    if (!profile) {
+      return res.status(404).json({ message: "Editor profile not found" });
+    }
+    
+    // Check if the user has permission
+    const tag = await storage.getTag(tagId);
+    if (!tag) {
+      return res.status(404).json({ message: "Tag not found" });
+    }
+    
+    // Check if user is admin or the owner of the profile
+    const user = await storage.getUser(userId);
+    const isAdmin = user && user.role === "admin";
+    const isOwner = profile.userId === userId;
+    
+    // Admins can remove any tag type
+    // For non-admins: only profile owners can remove self tags
+    if (isAdmin) {
+      // Allow admin to remove any tag
+    } else if (tag.type === "curator") {
+      return res.status(403).json({ message: "Only admins can remove curator tags" });
+    } else if (!isOwner) {
+      return res.status(403).json({ message: "You can only remove self tags from your own profile" });
+    }
+    
+    // Remove the tag
+    await storage.removeEditorTag(editorId, tagId);
+    
+    // Invalidate editor tags cache
+    cache.invalidatePattern(`editor_tags:${editorId}`);
+    
+    return res.status(200).json({ message: "Tag removed successfully" });
+  } catch (error) {
+    console.error("Error removing tag from editor:", error);
+    return res.status(500).json({ message: "Failed to remove tag from editor" });
+  }
+}
+
 // Add a tag to a project
 export async function addProjectTag(req: Request, res: Response) {
   try {
