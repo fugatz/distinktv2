@@ -1,5 +1,39 @@
 import OpenAI from "openai";
 
+// Retry utility function with exponential backoff
+async function retryWithBackoff<T>(
+  fn: () => Promise<T>,
+  maxRetries: number = 3,
+  baseDelay: number = 1000
+): Promise<T> {
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    try {
+      return await fn();
+    } catch (error) {
+      const lastError = error as Error;
+      
+      // Don't retry on authentication errors or invalid requests
+      if (error instanceof Error && (
+        error.message.includes('401') || 
+        error.message.includes('invalid_api_key') ||
+        error.message.includes('400')
+      )) {
+        throw error;
+      }
+      
+      if (attempt === maxRetries) {
+        throw lastError;
+      }
+      
+      // Exponential backoff with jitter
+      const delay = baseDelay * Math.pow(2, attempt) + Math.random() * 1000;
+      await new Promise(resolve => setTimeout(resolve, delay));
+    }
+  }
+  
+  throw new Error("Max retries exceeded");
+}
+
 // Initialize OpenAI client with proper fallback
 const openai = process.env.OPENAI_API_KEY
   ? new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
@@ -122,11 +156,16 @@ export async function generateDirectorMatches(
   directorProfiles: DirectorProfileMatchingData[],
   topN: number = 5
 ): Promise<DirectorMatchResult[]> {
+  const startTime = Date.now();
+  
   try {
     // Check if OpenAI client is available
     if (!openai) {
+      console.error("AI Matching Error: OpenAI API key not configured");
       throw new Error("OpenAI API key not configured. Please set OPENAI_API_KEY environment variable.");
     }
+
+    console.log(`Starting AI matching for project "${projectBrief.title}" with ${directorProfiles.length} directors (requesting top ${topN})`);
 
     // Set up the system prompt with detailed instructions on how to match directors to project briefs
     const systemPrompt = `
@@ -216,8 +255,9 @@ export async function generateDirectorMatches(
       Additional Details: ${projectBrief.additionalDetails}
     `;
 
-    // Limit to only topN directors to avoid token limits if there are many directors
-    const limitedDirectors = directorProfiles.slice(0, Math.min(directorProfiles.length, 10));
+    // Dynamic director limiting based on topN or estimated token usage
+    const maxDirectors = Math.max(topN, Math.min(directorProfiles.length, 15));
+    const limitedDirectors = directorProfiles.slice(0, maxDirectors);
     
     // Create a user message with the project brief and director profiles
     const userMessage = `
@@ -229,16 +269,18 @@ export async function generateDirectorMatches(
       Please analyze each director and return a JSON array of the top ${topN} matches with their match scores and details.
     `;
 
-    // Call OpenAI API
-    const response = await openai!.chat.completions.create({
-      model: DEFAULT_MODEL,
-      messages: [
-        { role: "system", content: systemPrompt },
-        { role: "user", content: userMessage }
-      ],
-      response_format: { type: "json_object" },
-      temperature: 0.5, // Lower temperature for more consistent results
-    });
+    // Call OpenAI API with retry logic
+    const response = await retryWithBackoff(() => 
+      openai!.chat.completions.create({
+        model: DEFAULT_MODEL,
+        messages: [
+          { role: "system", content: systemPrompt },
+          { role: "user", content: userMessage }
+        ],
+        response_format: { type: "json_object" },
+        temperature: 0.5, // Lower temperature for more consistent results
+      })
+    );
 
     // Parse the response
     const content = response.choices[0].message.content;
@@ -351,11 +393,13 @@ export async function generateMatchExplanation(
       }
     `;
 
-    const response = await openai.chat.completions.create({
-      model: DEFAULT_MODEL,
-      messages: [{ role: "user", content: prompt }],
-      temperature: 0.7,
-    });
+    const response = await retryWithBackoff(() =>
+      openai!.chat.completions.create({
+        model: DEFAULT_MODEL,
+        messages: [{ role: "user", content: prompt }],
+        temperature: 0.7,
+      })
+    );
 
     return response.choices[0].message.content || "No explanation available";
   } catch (error) {
