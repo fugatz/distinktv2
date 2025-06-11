@@ -1,11 +1,13 @@
 import OpenAI from "openai";
 
-// Initialize OpenAI client
-if (!process.env.OPENAI_API_KEY) {
+// Initialize OpenAI client with proper fallback
+const openai = process.env.OPENAI_API_KEY
+  ? new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
+  : null;
+
+if (!openai) {
   console.warn("OPENAI_API_KEY is not set, AI-powered features will not work");
 }
-
-const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 
 // Using GPT-4.1 Nano model as requested
 const DEFAULT_MODEL = "gpt-4.1-nano";
@@ -121,6 +123,11 @@ export async function generateDirectorMatches(
   topN: number = 5
 ): Promise<DirectorMatchResult[]> {
   try {
+    // Check if OpenAI client is available
+    if (!openai) {
+      throw new Error("OpenAI API key not configured. Please set OPENAI_API_KEY environment variable.");
+    }
+
     // Set up the system prompt with detailed instructions on how to match directors to project briefs
     const systemPrompt = `
       You are an AI-powered director matching system for a commercial director platform called Distinkt.co.
@@ -197,7 +204,7 @@ export async function generateDirectorMatches(
       PROJECT BRIEF:
       Title: ${projectBrief.title}
       Description: ${projectBrief.description}
-      Budget: $${projectBrief.budget.min.toLocaleString()}-$${projectBrief.budget.max.toLocaleString()}
+      Budget: ${new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 0 }).format(projectBrief.budget.min)}-${new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 0 }).format(projectBrief.budget.max)}
       Timeline: ${new Date(projectBrief.timeline.start).toLocaleDateString()} to ${new Date(projectBrief.timeline.end).toLocaleDateString()}
       Location: ${projectBrief.location}
       Industry: ${projectBrief.industry}
@@ -223,7 +230,7 @@ export async function generateDirectorMatches(
     `;
 
     // Call OpenAI API
-    const response = await openai.chat.completions.create({
+    const response = await openai!.chat.completions.create({
       model: DEFAULT_MODEL,
       messages: [
         { role: "system", content: systemPrompt },
@@ -297,6 +304,11 @@ export async function generateMatchExplanation(
   matchResult: DirectorMatchResult
 ): Promise<string> {
   try {
+    // Check if OpenAI client is available
+    if (!openai) {
+      throw new Error("OpenAI API key not configured. Please set OPENAI_API_KEY environment variable.");
+    }
+
     const prompt = `
       You are an AI-powered director matching assistant for the Distinkt.co commercial director platform.
       
