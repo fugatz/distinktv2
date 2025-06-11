@@ -2171,12 +2171,32 @@ export class DBStorage implements IStorage {
   }
 
   async addToShortlist(shortlist: InsertShortlist): Promise<Shortlist> {
-    const result = await db
-      .insert(shortlists)
-      .values(shortlist)
-      .returning();
+    // Check if the entry already exists
+    const existing = await this.getShortlistItem(shortlist.projectId, shortlist.directorId);
+    
+    if (existing) {
+      // Update existing entry
+      const result = await db
+        .update(shortlists)
+        .set(shortlist)
+        .where(
+          and(
+            eq(shortlists.projectId, shortlist.projectId),
+            eq(shortlists.directorId, shortlist.directorId)
+          )
+        )
+        .returning();
+      
+      return result[0];
+    } else {
+      // Insert new entry
+      const result = await db
+        .insert(shortlists)
+        .values(shortlist)
+        .returning();
 
-    return result[0];
+      return result[0];
+    }
   }
 
   async removeFromShortlist(projectId: number, directorId: number): Promise<void> {
@@ -3358,21 +3378,24 @@ export class DBStorage implements IStorage {
   }
 
   async getConversation(userId1: number, userId2: number, projectId?: number): Promise<Message[]> {
-    let query = db
-      .select()
-      .from(messages)
-      .where(
-        or(
-          and(eq(messages.fromUserId, userId1), eq(messages.toUserId, userId2)),
-          and(eq(messages.fromUserId, userId2), eq(messages.toUserId, userId1))
-        )
-      );
+    let whereCondition = or(
+      and(eq(messages.fromUserId, userId1), eq(messages.toUserId, userId2)),
+      and(eq(messages.fromUserId, userId2), eq(messages.toUserId, userId1))
+    );
 
     if (projectId !== undefined) {
-      query = query.where(eq(messages.projectId, projectId));
+      whereCondition = and(
+        whereCondition,
+        eq(messages.projectId, projectId)
+      );
     }
 
-    const result = await query.orderBy(messages.createdAt);
+    const result = await db
+      .select()
+      .from(messages)
+      .where(whereCondition)
+      .orderBy(messages.createdAt);
+    
     return result;
   }
 
