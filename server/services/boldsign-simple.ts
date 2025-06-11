@@ -245,17 +245,20 @@ JVBERi0xLjQKMSAwIG9iago8PAovVHlwZSAvQ2F0YWxvZwovUGFnZXMgMiAwIFIKPj4KZW5kb2JqCjIg
     // Check if we have a valid template ID first
     const templateId = process.env.BOLDSIGN_CLIENT_TEMPLATE_ID;
     
-    if (templateId && templateId.length > 10 && templateId !== '9aecd49e-d9f3-40dd-bd5f-542396f62d0d') {
-      // Use template-based approach
+    if (templateId && templateId.length > 10) {
+      // Use template-based approach with correct Boldsign API format
       const request = {
         templateId: templateId,
-        recipientList: [{
-          name: name,
-          emailAddress: email,
-          signerOrder: 1,
-          signerType: 'Signer'
+        title: `Client Agreement - ${name}`,
+        message: `Dear ${name}, please review and sign this client agreement to proceed with your project.`,
+        roles: [{
+          roleIndex: 1,
+          signerName: name,
+          signerEmail: email,
+          signerOrder: 1
         }],
-        fields: []
+        enableSigningOrder: false,
+        hideDocumentId: false
       };
       
       if (redirectUrl) {
@@ -264,7 +267,8 @@ JVBERi0xLjQKMSAwIG9iago8PAovVHlwZSAvQ2F0YWxvZwovUGFnZXMgMiAwIFIKPj4KZW5kb2JqCjIg
       
       logger.info('Creating document from template', { templateId, name, email });
       
-      const response = await fetch(`${boldsignService['config'].baseUrl}/document/send`, {
+      // Use the template/send endpoint for template-based documents
+      const response = await fetch(`${boldsignService['config'].baseUrl}/template/send`, {
         method: 'POST',
         headers: {
           'X-API-KEY': boldsignService['config'].apiKey,
@@ -381,17 +385,20 @@ JVBERi0xLjQKMSAwIG9iago8PAovVHlwZSAvQ2F0YWxvZwovUGFnZXMgMiAwIFIKPj4KZW5kb2JqCjIg
     // Check if we have a valid template ID first
     const templateId = process.env.BOLDSIGN_DIRECTOR_TEMPLATE_ID;
     
-    if (templateId && templateId.length > 10 && templateId !== 'f7755aff-c142-48df-b639-52fa01d5670d') {
-      // Use template-based approach
+    if (templateId && templateId.length > 10) {
+      // Use template-based approach with correct Boldsign API format
       const request = {
         templateId: templateId,
-        recipientList: [{
-          name: name,
-          emailAddress: email,
-          signerOrder: 1,
-          signerType: 'Signer'
+        title: `Director Agreement - ${name}`,
+        message: `Dear ${name}, please review and sign this director agreement to join our talent network.`,
+        roles: [{
+          roleIndex: 1,
+          signerName: name,
+          signerEmail: email,
+          signerOrder: 1
         }],
-        fields: []
+        enableSigningOrder: false,
+        hideDocumentId: false
       };
       
       if (redirectUrl) {
@@ -400,7 +407,8 @@ JVBERi0xLjQKMSAwIG9iago8PAovVHlwZSAvQ2F0YWxvZwovUGFnZXMgMiAwIFIKPj4KZW5kb2JqCjIg
       
       logger.info('Creating director document from template', { templateId, name, email });
       
-      const response = await fetch(`${boldsignService['config'].baseUrl}/document/send`, {
+      // Use the template/send endpoint for template-based documents
+      const response = await fetch(`${boldsignService['config'].baseUrl}/template/send`, {
         method: 'POST',
         headers: {
           'X-API-KEY': boldsignService['config'].apiKey,
