@@ -1,10 +1,28 @@
 import { Request, Response, NextFunction } from "express";
 import { storage } from "../storage";
 import { compareSync, hashSync } from "bcrypt";
+import { scrypt, timingSafeEqual } from "crypto";
+import { promisify } from "util";
 import { insertUserSchema, UserRole } from "@shared/schema";
 import { z, ZodError } from "zod";
 import { fromZodError } from "zod-validation-error";
 import { initDirectorProfile } from "./questionnaire";
+
+const scryptAsync = promisify(scrypt);
+
+// Custom password comparison for scrypt-based hashes
+async function comparePasswords(supplied: string, stored: string): Promise<boolean> {
+  // Check if this is a scrypt hash (contains a dot separator)
+  if (stored.includes('.')) {
+    const [hashed, salt] = stored.split('.');
+    const hashedBuf = Buffer.from(hashed, 'hex');
+    const suppliedBuf = (await scryptAsync(supplied, salt, 64)) as Buffer;
+    return timingSafeEqual(hashedBuf, suppliedBuf);
+  } else {
+    // Fall back to bcrypt for other hashes
+    return compareSync(supplied, stored);
+  }
+}
 
 // Custom type for the session with user
 declare module "express-session" {
