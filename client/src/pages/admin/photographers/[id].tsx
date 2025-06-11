@@ -39,7 +39,7 @@ export default function AdminPhotographerDetail() {
   const { toast } = useToast();
 
   // Tag management state
-  const [selectedTagCategory, setSelectedTagCategory] = useState<string>("");
+  const [selectedTagCategory, setSelectedTagCategory] = useState<string>("all");
   const [searchTerm, setSearchTerm] = useState("");
 
   // Fetch photographer data
@@ -383,7 +383,7 @@ export default function AdminPhotographerDetail() {
                         <SelectValue placeholder="All categories" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="">All categories</SelectItem>
+                        <SelectItem value="all">All categories</SelectItem>
                         {Array.from(new Set(allTags.map((tag: any) => tag.category))).map((category: string) => (
                           <SelectItem key={category} value={category}>
                             {category}
@@ -415,7 +415,7 @@ export default function AdminPhotographerDetail() {
                       {allTags
                         .filter((tag: any) => {
                           // Filter by category if selected
-                          if (selectedTagCategory && tag.category !== selectedTagCategory) return false;
+                          if (selectedTagCategory && selectedTagCategory !== "all" && tag.category !== selectedTagCategory) return false;
                           
                           // Filter by search term
                           if (searchTerm && !tag.name.toLowerCase().includes(searchTerm.toLowerCase())) return false;
@@ -448,7 +448,7 @@ export default function AdminPhotographerDetail() {
                       
                       {allTags
                         .filter((tag: any) => {
-                          if (selectedTagCategory && tag.category !== selectedTagCategory) return false;
+                          if (selectedTagCategory && selectedTagCategory !== "all" && tag.category !== selectedTagCategory) return false;
                           if (searchTerm && !tag.name.toLowerCase().includes(searchTerm.toLowerCase())) return false;
                           return !photographerTags.some((pTag: any) => pTag.id === tag.id);
                         }).length === 0 && (
