@@ -369,6 +369,14 @@ export async function addPhotographerTag(req: Request, res: Response) {
       return res.status(403).json({ message: "You can only add self tags to your own profile" });
     }
     
+    // Check if tag is already assigned to this photographer
+    const existingTags = await storage.getPhotographerTags(photographerId);
+    const isTagAlreadyAssigned = existingTags.some(existingTag => existingTag.id === tagId);
+    
+    if (isTagAlreadyAssigned) {
+      return res.status(409).json({ message: "Tag is already assigned to this photographer" });
+    }
+    
     // Add the tag
     const photographerTag = await storage.addPhotographerTag(photographerId, tagId);
     
