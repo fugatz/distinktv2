@@ -242,13 +242,14 @@ export async function createClientAgreementSignature(
       templateId: process.env.BOLDSIGN_CLIENT_TEMPLATE_ID || '9aecd49e-d9f3-40dd-bd5f-542396f62d0d',
       title: `Client Agreement - ${name}`,
       message: 'Please review and sign the client agreement to proceed with your project.',
-      signers: [{
-        name,
-        emailAddress: email,
-        signerType: 'Signer' as const,
-        signerOrder: 1
+      roles: [{
+        roleIndex: 1,
+        signerName: name,
+        signerEmail: email
       }],
+      brandId: '',
       enableSigningOrder: false,
+      hideDocumentId: false,
       redirectUrl
     };
 
