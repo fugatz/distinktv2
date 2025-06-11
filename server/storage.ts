@@ -3340,6 +3340,93 @@ export class DBStorage implements IStorage {
       };
     }
   }
+
+  // Message methods
+  async createMessage(messageData: InsertMessage): Promise<Message> {
+    const result = await db.insert(messages).values(messageData).returning();
+    return result[0];
+  }
+
+  async getMessages(userId: number): Promise<Message[]> {
+    const result = await db
+      .select()
+      .from(messages)
+      .where(or(eq(messages.toUserId, userId), eq(messages.fromUserId, userId)))
+      .orderBy(desc(messages.createdAt));
+    
+    return result;
+  }
+
+  async getConversation(userId1: number, userId2: number, projectId?: number): Promise<Message[]> {
+    let query = db
+      .select()
+      .from(messages)
+      .where(
+        or(
+          and(eq(messages.fromUserId, userId1), eq(messages.toUserId, userId2)),
+          and(eq(messages.fromUserId, userId2), eq(messages.toUserId, userId1))
+        )
+      );
+
+    if (projectId !== undefined) {
+      query = query.where(eq(messages.projectId, projectId));
+    }
+
+    const result = await query.orderBy(messages.createdAt);
+    return result;
+  }
+
+  async getAllConversations(): Promise<any[]> {
+    // This is a simplified implementation - in a real app you'd want more sophisticated conversation grouping
+    const result = await db
+      .select()
+      .from(messages)
+      .orderBy(desc(messages.createdAt));
+    
+    return result;
+  }
+
+  async markMessageAsRead(messageId: number): Promise<Message> {
+    const result = await db
+      .update(messages)
+      .set({ read: true })
+      .where(eq(messages.id, messageId))
+      .returning();
+
+    if (!result[0]) {
+      throw new Error(`Message with id ${messageId} not found`);
+    }
+
+    return result[0];
+  }
+
+  async flagMessage(messageId: number, flagged: boolean): Promise<Message> {
+    const result = await db
+      .update(messages)
+      .set({ flagged })
+      .where(eq(messages.id, messageId))
+      .returning();
+
+    if (!result[0]) {
+      throw new Error(`Message with id ${messageId} not found`);
+    }
+
+    return result[0];
+  }
+
+  async moderateMessage(messageId: number, moderated: boolean): Promise<Message> {
+    const result = await db
+      .update(messages)
+      .set({ moderated })
+      .where(eq(messages.id, messageId))
+      .returning();
+
+    if (!result[0]) {
+      throw new Error(`Message with id ${messageId} not found`);
+    }
+
+    return result[0];
+  }
 }
 
 // Initialize with DB storage
