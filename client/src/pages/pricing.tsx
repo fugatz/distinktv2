@@ -59,7 +59,7 @@ const clientTiers: PricingTier[] = [
       { text: "Full database access with advanced filtering", included: true, tooltip: "Access our complete database with detailed filtering options for finding the perfect Creative Partner" },
       { text: "Priority introduction to top Creative Partners", included: true, tooltip: "Jump the queue and get introduced to in-demand Creative Partners first" },
       { text: "Contract negotiation assistance", included: true },
-      { text: "Regular support from agency representatives", included: true },
+      { text: "Regular support from Distinkt.co representatives", included: true },
       { text: "Monthly industry insights report", included: true, tooltip: "Exclusive reports on industry trends, Creative Partner availability, and market conditions" },
       { text: "Dedicated project manager", included: false },
       { text: "Strategic talent planning", included: false },
