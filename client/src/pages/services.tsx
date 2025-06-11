@@ -122,7 +122,7 @@ export default function Services() {
         <h2 className="text-sm text-[#6A8D8D] font-semibold tracking-wide uppercase mb-2">HOW IT WORKS</h2>
         <h3 className="text-3xl font-bold mb-10">Simple, Effective Process</h3>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
           <div className="flex flex-col">
             <div className="rounded-full h-12 w-12 flex items-center justify-center bg-[#6A8D8D] text-white text-xl font-bold mb-5">1</div>
             <h4 className="text-xl font-bold text-gray-900 mb-3">Submit Your Brief</h4>
@@ -138,12 +138,20 @@ export default function Services() {
               Our algorithm analyzes your requirements and identifies the most suitable directors from our curated network.
             </p>
           </div>
-          
+
           <div className="flex flex-col">
             <div className="rounded-full h-12 w-12 flex items-center justify-center bg-[#6A8D8D] text-white text-xl font-bold mb-5">3</div>
+            <h4 className="text-xl font-bold text-gray-900 mb-3">Expert Curation</h4>
+            <p className="text-gray-600">
+              Our industry experts review the AI matches and curate a refined shortlist based on project nuances and director availability.
+            </p>
+          </div>
+          
+          <div className="flex flex-col">
+            <div className="rounded-full h-12 w-12 flex items-center justify-center bg-[#6A8D8D] text-white text-xl font-bold mb-5">4</div>
             <h4 className="text-xl font-bold text-gray-900 mb-3">Get Connected</h4>
             <p className="text-gray-600">
-              Review our curated shortlist, select your favorites, and connect directly with the perfect directors for your project.
+              Review our expertly curated shortlist, select your favorites, and connect directly with the perfect directors for your project.
             </p>
           </div>
         </div>
