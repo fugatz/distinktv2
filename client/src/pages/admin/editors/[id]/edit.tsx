@@ -93,10 +93,26 @@ export default function AdminEditorEdit() {
         availableForWork: editor.availableForWork ?? true,
         dayRate: editor.dayRate || 0,
         editingStyle: editor.editingStyle || "",
-        softwareProficiency: editor.softwareProficiency || [],
-        projectTypes: editor.projectTypes || [],
-        technicalSpecialties: editor.technicalSpecialties || [],
-        portfolioUrls: editor.portfolioUrls || [],
+        softwareProficiency: Array.isArray(editor.softwareProficiency) 
+          ? editor.softwareProficiency 
+          : (typeof editor.softwareProficiency === 'string' 
+              ? editor.softwareProficiency.split(',').filter(s => s.trim()) 
+              : []),
+        projectTypes: Array.isArray(editor.projectTypes) 
+          ? editor.projectTypes 
+          : (typeof editor.projectTypes === 'string' 
+              ? editor.projectTypes.split(',').filter(s => s.trim()) 
+              : []),
+        technicalSpecialties: Array.isArray(editor.technicalSpecialties) 
+          ? editor.technicalSpecialties 
+          : (typeof editor.technicalSpecialties === 'string' 
+              ? editor.technicalSpecialties.split(',').filter(s => s.trim()) 
+              : []),
+        portfolioUrls: Array.isArray(editor.portfolioUrls) 
+          ? editor.portfolioUrls 
+          : (typeof editor.portfolioUrls === 'string' 
+              ? editor.portfolioUrls.split(',').filter(s => s.trim()) 
+              : []),
         reelUrl: editor.reelUrl || "",
         remoteWorkCapable: editor.remoteWorkCapable ?? true,
         colorGradingCapable: editor.colorGradingCapable ?? false,
