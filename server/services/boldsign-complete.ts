@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import { DocumentApi, SendForSign, DocumentSigner, RequestFile } from 'boldsign';
+import { DocumentApi, SendForSign, DocumentSigner } from 'boldsign';
 import { logger } from '../utils/logger';
 
 // Check if API key is available

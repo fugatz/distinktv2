@@ -29,6 +29,7 @@ import * as signaturesController from "./controllers/signatures";
 import * as aiHelpController from "./controllers/ai-help";
 import * as systemSettingsController from "./controllers/system-settings";
 import * as agreementsController from "./controllers/agreements";
+import * as boldsignController from "./controllers/boldsign-fixed";
 import { handleFileUpload, getFile } from "./controllers/upload";
 import { photoUpload, portfolioImageUpload } from "./services/uploads";
 import treatmentsRoutes from "./routes/treatments";
@@ -896,6 +897,15 @@ Return as JSON with this structure:
   
   // Signature demo routes - intentionally not auth protected for easier testing
   app.use("/api/signature", signatureRoutes);
+  
+  // Boldsign e-signature integration routes
+  app.post("/api/boldsign/create", authController.requireAuth, boldsignController.createSignatureRequest);
+  app.get("/api/boldsign/status/:documentId", authController.requireAuth, boldsignController.getSignatureStatus);
+  app.post("/api/boldsign/refresh/:documentId", authController.requireAuth, boldsignController.refreshSigningUrl);
+  app.get("/api/boldsign/download/:documentId", authController.requireAuth, boldsignController.downloadDocument);
+  app.delete("/api/boldsign/cancel/:documentId", authController.requireAuth, boldsignController.cancelSignatureRequest);
+  app.post("/api/boldsign/webhook", boldsignController.handleWebhook); // No auth for webhooks
+  app.get("/api/boldsign/health", boldsignController.checkServiceHealth);
   
   // Director music preferences routes
   app.get("/api/directors/:id/music-preferences", authController.requireAuth, directorsController.getMusicPreferences);
