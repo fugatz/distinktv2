@@ -1,12 +1,16 @@
+import React, { useState } from "react";
 import { useParams } from "wouter";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "wouter";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Separator } from "@/components/ui/separator";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { 
   Edit3, 
   MapPin, 
@@ -19,15 +23,81 @@ import {
   Video,
   Award,
   Users,
-  ArrowLeft
+  ArrowLeft,
+  Plus,
+  X,
+  Tag,
+  Search
 } from "lucide-react";
+import { apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 
 export default function AdminEditorDetail() {
   const params = useParams();
   const editorId = params.id;
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+
+  // Tag management state
+  const [selectedTagCategory, setSelectedTagCategory] = useState<string>("");
+  const [searchTerm, setSearchTerm] = useState("");
 
   const { data: editor, isLoading, error } = useQuery({
     queryKey: [`/api/admin/editors/${editorId}`],
+  });
+
+  // Fetch all available tags
+  const { data: allTags = [] } = useQuery({
+    queryKey: ["/api/tags"],
+  });
+
+  // Fetch editor's current tags
+  const { data: editorTags = [] } = useQuery({
+    queryKey: [`/api/editors/${editorId}/tags`],
+    enabled: !!editorId
+  });
+
+  // Add tag mutation
+  const addTagMutation = useMutation({
+    mutationFn: async (tagId: number) => {
+      const response = await apiRequest("POST", `/api/editors/${editorId}/tags`, { tagId });
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [`/api/editors/${editorId}/tags`] });
+      toast({
+        title: "Tag Added",
+        description: "Tag successfully added to editor profile.",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message,
+        variant: "destructive",
+      });
+    }
+  });
+
+  // Remove tag mutation
+  const removeTagMutation = useMutation({
+    mutationFn: async (tagId: number) => {
+      await apiRequest("DELETE", `/api/editors/${editorId}/tags/${tagId}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [`/api/editors/${editorId}/tags`] });
+      toast({
+        title: "Tag Removed",
+        description: "Tag successfully removed from editor profile.",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message,
+        variant: "destructive",
+      });
+    }
   });
 
   if (isLoading) {
@@ -132,9 +202,10 @@ export default function AdminEditorDetail() {
 
       {/* Detailed Information Tabs */}
       <Tabs defaultValue="profile" className="w-full">
-        <TabsList className="grid w-full grid-cols-4">
+        <TabsList className="grid w-full grid-cols-5">
           <TabsTrigger value="profile">Profile</TabsTrigger>
           <TabsTrigger value="portfolio">Portfolio</TabsTrigger>
+          <TabsTrigger value="tags">Tags</TabsTrigger>
           <TabsTrigger value="projects">Projects</TabsTrigger>
           <TabsTrigger value="settings">Settings</TabsTrigger>
         </TabsList>
@@ -358,6 +429,166 @@ export default function AdminEditorDetail() {
             </CardHeader>
             <CardContent>
               <p className="text-gray-600">Portfolio items will be displayed here when implemented.</p>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="tags" className="space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center">
+                <Tag className="h-5 w-5 mr-2" />
+                Tag Management
+              </CardTitle>
+              <CardDescription>
+                Manage tags for this editor to improve matchmaking and categorization
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              {/* Current Tags Section */}
+              <div>
+                <Label className="text-sm font-medium">Current Tags ({editorTags.length})</Label>
+                <div className="mt-2 min-h-[60px] p-3 border rounded-lg bg-gray-50">
+                  {editorTags.length > 0 ? (
+                    <div className="flex flex-wrap gap-2">
+                      {editorTags.map((tag: any) => (
+                        <div key={tag.id} className="flex items-center">
+                          <Badge 
+                            variant="secondary" 
+                            className="text-xs px-2 py-1 mr-1"
+                          >
+                            {tag.name}
+                            {tag.category && (
+                              <span className="ml-1 text-gray-500">
+                                ({tag.category})
+                              </span>
+                            )}
+                          </Badge>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            className="h-5 w-5 p-0 hover:bg-red-100"
+                            onClick={() => removeTagMutation.mutate(tag.id)}
+                            disabled={removeTagMutation.isPending}
+                          >
+                            <X className="h-3 w-3 text-red-500" />
+                          </Button>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-gray-500 text-sm">No tags assigned yet</p>
+                  )}
+                </div>
+              </div>
+
+              {/* Add New Tags Section */}
+              <div className="space-y-4">
+                <Label className="text-sm font-medium">Add New Tags</Label>
+                
+                {/* Filter Controls */}
+                <div className="flex gap-4">
+                  <div className="flex-1">
+                    <div className="relative">
+                      <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+                      <Input
+                        placeholder="Search tags..."
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                        className="pl-10"
+                      />
+                    </div>
+                  </div>
+                  <div className="w-48">
+                    <Select value={selectedTagCategory} onValueChange={setSelectedTagCategory}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Filter by category" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="">All Categories</SelectItem>
+                        <SelectItem value="visual_style">Visual Style</SelectItem>
+                        <SelectItem value="mood_tone">Mood & Tone</SelectItem>
+                        <SelectItem value="technical_skills">Technical Skills</SelectItem>
+                        <SelectItem value="industry_expertise">Industry Expertise</SelectItem>
+                        <SelectItem value="software_proficiency">Software Proficiency</SelectItem>
+                        <SelectItem value="project_scale">Project Scale</SelectItem>
+                        <SelectItem value="color_grading">Color Grading</SelectItem>
+                        <SelectItem value="editing_style">Editing Style</SelectItem>
+                        <SelectItem value="specialization">Specialization</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+
+                {/* Available Tags */}
+                <div className="border rounded-lg p-4 max-h-96 overflow-y-auto">
+                  <div className="space-y-3">
+                    {(() => {
+                      // Filter tags based on search term and category
+                      const filteredTags = allTags.filter((tag: any) => {
+                        const matchesSearch = !searchTerm || 
+                          tag.name.toLowerCase().includes(searchTerm.toLowerCase());
+                        const matchesCategory = !selectedTagCategory || 
+                          tag.category === selectedTagCategory;
+                        const notAlreadyAssigned = !editorTags.some((pt: any) => pt.id === tag.id);
+                        return matchesSearch && matchesCategory && notAlreadyAssigned;
+                      });
+
+                      // Group by category
+                      const groupedTags = filteredTags.reduce((acc: any, tag: any) => {
+                        const category = tag.category || 'uncategorized';
+                        if (!acc[category]) acc[category] = [];
+                        acc[category].push(tag);
+                        return acc;
+                      }, {});
+
+                      if (Object.keys(groupedTags).length === 0) {
+                        return (
+                          <p className="text-gray-500 text-sm text-center py-4">
+                            No available tags found
+                          </p>
+                        );
+                      }
+
+                      return Object.entries(groupedTags).map(([category, categoryTags]: [string, any]) => (
+                        <div key={category}>
+                          <h4 className="text-sm font-medium text-gray-700 mb-2 capitalize">
+                            {category.replace('_', ' ')}
+                          </h4>
+                          <div className="flex flex-wrap gap-2 mb-4">
+                            {categoryTags.map((tag: any) => (
+                              <Button
+                                key={tag.id}
+                                variant="outline"
+                                size="sm"
+                                className="h-8 text-xs"
+                                onClick={() => addTagMutation.mutate(tag.id)}
+                                disabled={addTagMutation.isPending}
+                              >
+                                <Plus className="h-3 w-3 mr-1" />
+                                {tag.name}
+                              </Button>
+                            ))}
+                          </div>
+                        </div>
+                      ));
+                    })()}
+                  </div>
+                </div>
+              </div>
+
+              {/* Action Buttons */}
+              <div className="flex justify-end space-x-2 pt-4 border-t">
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setSearchTerm("");
+                    setSelectedTagCategory("");
+                  }}
+                >
+                  Clear Filters
+                </Button>
+              </div>
             </CardContent>
           </Card>
         </TabsContent>
