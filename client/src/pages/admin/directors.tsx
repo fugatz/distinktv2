@@ -43,9 +43,9 @@ interface DirectorStats {
 export default function AdminDirectorsPage() {
   const { toast } = useToast();
   const [searchTerm, setSearchTerm] = useState("");
-  const [selectedLocation, setSelectedLocation] = useState<string>("");
-  const [selectedExperience, setSelectedExperience] = useState<string>("");
-  const [availabilityFilter, setAvailabilityFilter] = useState<string>("");
+  const [selectedLocation, setSelectedLocation] = useState<string>("all");
+  const [selectedExperience, setSelectedExperience] = useState<string>("all");
+  const [availabilityFilter, setAvailabilityFilter] = useState<string>("all");
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 12;
 

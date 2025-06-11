@@ -76,6 +76,20 @@ export interface IStorage {
   createDirectorProfile(profile: InsertDirectorProfile): Promise<DirectorProfile>;
   updateDirectorProfile(id: number, profileData: Partial<DirectorProfile>): Promise<DirectorProfile>;
   getDirectors(options: DirectorFilterOptions): Promise<{ directors: (DirectorProfile & { name: string, tags: Tag[] })[], totalPages: number }>;
+  searchDirectors(filters: {
+    search?: string;
+    location?: string; 
+    experienceLevel?: string;
+    available?: string;
+    page: number;
+    limit: number;
+  }): Promise<{
+    directors: any[];
+    total: number;
+    page: number;
+    limit: number;
+    pages: number;
+  }>;
   countDirectors(): Promise<number>;
   countClients(): Promise<number>;
   getDirectorTags(directorId: number): Promise<Tag[]>;
@@ -818,6 +832,88 @@ class MemStorage implements IStorage {
     this.directorTagsList = this.directorTagsList.filter(
       dt => !(dt.directorId === directorId && dt.tagId === tagId)
     );
+  }
+
+  async searchDirectors(filters: {
+    search?: string;
+    location?: string;
+    experienceLevel?: string;
+    available?: string;
+    page: number;
+    limit: number;
+  }): Promise<{
+    directors: any[];
+    total: number;
+    page: number;
+    limit: number;
+    pages: number;
+  }> {
+    let filteredDirectors = this.directorProfilesList;
+
+    // Apply search filter
+    if (filters.search) {
+      const searchTerm = filters.search.toLowerCase();
+      filteredDirectors = filteredDirectors.filter(profile => {
+        const user = this.usersList.find(u => u.id === profile.userId);
+        return (
+          user?.name?.toLowerCase().includes(searchTerm) ||
+          profile.bio?.toLowerCase().includes(searchTerm)
+        );
+      });
+    }
+
+    // Apply location filter
+    if (filters.location && filters.location !== 'all') {
+      filteredDirectors = filteredDirectors.filter(profile =>
+        profile.location?.toLowerCase().includes(filters.location!.toLowerCase())
+      );
+    }
+
+    // Apply experience level filter
+    if (filters.experienceLevel && filters.experienceLevel !== 'all') {
+      filteredDirectors = filteredDirectors.filter(profile =>
+        profile.experienceLevel === filters.experienceLevel
+      );
+    }
+
+    // Apply availability filter
+    if (filters.available && filters.available !== 'all') {
+      const isAvailable = filters.available === 'true';
+      filteredDirectors = filteredDirectors.filter(profile =>
+        profile.availableForWork === isAvailable
+      );
+    }
+
+    const total = filteredDirectors.length;
+    const pages = Math.ceil(total / filters.limit);
+    const offset = (filters.page - 1) * filters.limit;
+    const paginatedDirectors = filteredDirectors.slice(offset, offset + filters.limit);
+
+    // Map to include user data and portfolio count
+    const directors = paginatedDirectors.map(profile => {
+      const user = this.usersList.find(u => u.id === profile.userId);
+      const portfolioCount = this.portfolioItems.filter(item => item.directorId === profile.id).length;
+      const directorTagIds = this.directorTagsList
+        .filter(dt => dt.directorId === profile.id)
+        .map(dt => dt.tagId);
+      const tags = this.tagsList.filter(tag => directorTagIds.includes(tag.id)).map(tag => tag.name);
+
+      return {
+        ...profile,
+        user_name: user?.name || '',
+        user_email: user?.email || '',
+        portfolio_count: portfolioCount,
+        tags
+      };
+    });
+
+    return {
+      directors,
+      total,
+      page: filters.page,
+      limit: filters.limit,
+      pages
+    };
   }
 
   async getDirectorPortfolio(directorId: number): Promise<PortfolioItem[]> {
