@@ -367,6 +367,8 @@ export default function UserManagement() {
         
         const matchesTab = activeTab === "all" || 
           (activeTab === "directors" && user.role === "director") ||
+          (activeTab === "photographers" && user.role === "photographer") ||
+          (activeTab === "editors" && user.role === "editor") ||
           (activeTab === "clients" && user.role === "client") ||
           (activeTab === "admins" && user.role === "admin") ||
           (activeTab === "archived" && user.status === "inactive");
@@ -381,11 +383,13 @@ export default function UserManagement() {
 
   // Get user counts for tabs
   const getUserCounts = () => {
-    if (!users) return { all: 0, directors: 0, clients: 0, admins: 0, archived: 0 };
+    if (!users) return { all: 0, directors: 0, photographers: 0, editors: 0, clients: 0, admins: 0, archived: 0 };
     
     return {
       all: users.length,
       directors: users.filter((u: User) => u.role === "director").length,
+      photographers: users.filter((u: User) => u.role === "photographer").length,
+      editors: users.filter((u: User) => u.role === "editor").length,
       clients: users.filter((u: User) => u.role === "client").length,
       admins: users.filter((u: User) => u.role === "admin").length,
       archived: users.filter((u: User) => u.status === "inactive").length,
@@ -442,6 +446,14 @@ export default function UserManagement() {
             <TabsTrigger value="directors">
               Directors
               <Badge variant="outline" className="ml-2">{userCounts.directors}</Badge>
+            </TabsTrigger>
+            <TabsTrigger value="photographers">
+              Photographers
+              <Badge variant="outline" className="ml-2">{userCounts.photographers}</Badge>
+            </TabsTrigger>
+            <TabsTrigger value="editors">
+              Editors
+              <Badge variant="outline" className="ml-2">{userCounts.editors}</Badge>
             </TabsTrigger>
             <TabsTrigger value="clients">
               Clients
