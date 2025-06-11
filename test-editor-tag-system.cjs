@@ -14,7 +14,7 @@ async function testEditorTagSystem() {
     const tableCheck = await pool.query(`
       SELECT column_name, data_type, is_nullable
       FROM information_schema.columns 
-      WHERE table_name = 'editortags'
+      WHERE table_name = 'editor_tags'
       ORDER BY ordinal_position;
     `);
     
@@ -36,8 +36,9 @@ async function testEditorTagSystem() {
     // Test 3: Find an editor to test with
     console.log('\n3. Finding an editor for testing...');
     const editorQuery = await pool.query(`
-      SELECT u.id, u.name, u.email 
+      SELECT u.id as user_id, u.name, u.email, ep.id as editor_id
       FROM users u 
+      JOIN editor_profiles ep ON u.id = ep.user_id
       WHERE u.role = 'editor' 
       LIMIT 1
     `);
@@ -48,16 +49,16 @@ async function testEditorTagSystem() {
     }
 
     const testEditor = editorQuery.rows[0];
-    console.log(`✅ Using test editor: ${testEditor.name} (ID: ${testEditor.id})`);
+    console.log(`✅ Using test editor: ${testEditor.name} (User ID: ${testEditor.user_id}, Editor ID: ${testEditor.editor_id})`);
 
     // Test 4: Check current editor tags
     console.log('\n4. Checking current editor tags...');
     const currentTags = await pool.query(`
-      SELECT et.id, et.editorid, et.tagid, t.name, t.category
-      FROM editortags et
-      JOIN tags t ON et.tagid = t.id
-      WHERE et.editorid = $1
-    `, [testEditor.id]);
+      SELECT et.id, et.editor_id, et.tag_id, t.name, t.category
+      FROM editor_tags et
+      JOIN tags t ON et.tag_id = t.id
+      WHERE et.editor_id = $1
+    `, [testEditor.editor_id]);
     
     console.log(`✅ Current tags for editor: ${currentTags.rows.length}`);
     currentTags.rows.forEach(tag => {
@@ -70,7 +71,7 @@ async function testEditorTagSystem() {
       SELECT t.id, t.name, t.category 
       FROM tags t 
       WHERE t.id NOT IN (
-        SELECT tagid FROM editortags WHERE editorid = $1
+        SELECT tag_id FROM editor_tags WHERE editor_id = $1
       )
       LIMIT 1
     `, [testEditor.id]);
@@ -80,7 +81,7 @@ async function testEditorTagSystem() {
       console.log(`   Adding tag: ${tagToAdd.name} (${tagToAdd.category})`);
       
       const insertResult = await pool.query(`
-        INSERT INTO editortags (editorid, tagid) 
+        INSERT INTO editor_tags (editor_id, tag_id) 
         VALUES ($1, $2) 
         RETURNING id
       `, [testEditor.id, tagToAdd.id]);
@@ -91,8 +92,8 @@ async function testEditorTagSystem() {
       console.log('\n6. Verifying tag addition...');
       const verifyAdd = await pool.query(`
         SELECT COUNT(*) as count 
-        FROM editortags 
-        WHERE editorid = $1 AND tagid = $2
+        FROM editor_tags 
+        WHERE editor_id = $1 AND tag_id = $2
       `, [testEditor.id, tagToAdd.id]);
       
       if (verifyAdd.rows[0].count === '1') {
@@ -104,8 +105,8 @@ async function testEditorTagSystem() {
       // Test 7: Remove the tag
       console.log('\n7. Testing tag removal...');
       const deleteResult = await pool.query(`
-        DELETE FROM editortags 
-        WHERE editorid = $1 AND tagid = $2
+        DELETE FROM editor_tags 
+        WHERE editor_id = $1 AND tag_id = $2
       `, [testEditor.id, tagToAdd.id]);
       
       console.log(`✅ Tag removed (${deleteResult.rowCount} row affected)`);
@@ -114,8 +115,8 @@ async function testEditorTagSystem() {
       console.log('\n8. Verifying tag removal...');
       const verifyRemove = await pool.query(`
         SELECT COUNT(*) as count 
-        FROM editortags 
-        WHERE editorid = $1 AND tagid = $2
+        FROM editor_tags 
+        WHERE editor_id = $1 AND tag_id = $2
       `, [testEditor.id, tagToAdd.id]);
       
       if (verifyRemove.rows[0].count === '0') {
@@ -132,14 +133,14 @@ async function testEditorTagSystem() {
     const apiTestQuery = await pool.query(`
       SELECT 
         et.id,
-        et.editorid,
-        et.tagid,
+        et.editor_id,
+        et.tag_id,
         t.name,
         t.category,
         t.type
-      FROM editortags et
-      JOIN tags t ON et.tagid = t.id
-      WHERE et.editorid = $1
+      FROM editor_tags et
+      JOIN tags t ON et.tag_id = t.id
+      WHERE et.editor_id = $1
       ORDER BY t.category, t.name
     `, [testEditor.id]);
 
