@@ -276,117 +276,134 @@ export default function AdminDirectorsPage() {
             </CardContent>
           </Card>
 
-          {/* Directors Grid */}
+          {/* Directors List */}
           {directorsLoading ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="space-y-4">
               {[...Array(6)].map((_, i) => (
                 <Card key={i} className="animate-pulse">
-                  <CardContent className="p-6">
-                    <div className="h-32 bg-gray-200 rounded"></div>
+                  <CardContent className="pt-6">
+                    <div className="flex items-center space-x-4">
+                      <div className="h-12 w-12 bg-gray-200 rounded-full"></div>
+                      <div className="space-y-2 flex-1">
+                        <div className="h-4 bg-gray-200 rounded w-1/4"></div>
+                        <div className="h-3 bg-gray-200 rounded w-1/2"></div>
+                      </div>
+                    </div>
                   </CardContent>
                 </Card>
               ))}
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="space-y-4">
               {directors.map((director: DirectorProfile) => (
-                <Card key={director.id} className="hover:shadow-lg transition-shadow">
-                  <CardContent className="p-6">
-                    <div className="flex items-start justify-between mb-4">
-                      <div className="flex items-center space-x-3">
+                <Card key={director.id}>
+                  <CardContent className="pt-6">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center space-x-4">
                         <Avatar className="h-12 w-12">
                           <AvatarImage src={director.photoUrl} alt={director.userName} />
                           <AvatarFallback>
                             {director.userName?.split(' ').map(n => n[0]).join('')}
                           </AvatarFallback>
                         </Avatar>
-                        <div>
-                          <h3 className="font-semibold text-lg">{director.userName}</h3>
-                          <p className="text-sm text-gray-600">{director.userEmail}</p>
+                        
+                        <div className="space-y-1">
+                          <div className="flex items-center space-x-2">
+                            <h3 className="font-semibold">{director.userName}</h3>
+                            <Badge 
+                              variant={director.availableForWork ? "default" : "secondary"}
+                              className={director.availableForWork ? "bg-green-100 text-green-800" : "text-xs"}
+                            >
+                              {director.availableForWork ? "Available" : "Busy"}
+                            </Badge>
+                            {director.spotifyConnected && (
+                              <Badge variant="outline" className="text-xs">
+                                <Music className="h-3 w-3 mr-1" />
+                                Spotify
+                              </Badge>
+                            )}
+                          </div>
+                          
+                          <div className="flex items-center space-x-4 text-sm text-muted-foreground">
+                            <span>{director.userEmail}</span>
+                            <span className="flex items-center">
+                              <MapPin className="h-3 w-3 mr-1" />
+                              {director.location || "Location not specified"}
+                            </span>
+                            <span className="flex items-center">
+                              <Briefcase className="h-3 w-3 mr-1" />
+                              {director.experienceLevel || "Experience not specified"}
+                            </span>
+                          </div>
+                          
+                          <div className="flex items-center space-x-4 text-sm">
+                            <span className="flex items-center">
+                              <Star className="h-3 w-3 mr-1 text-yellow-500" />
+                              {director.portfolioCount || 0} portfolio items
+                            </span>
+                            {director.website && (
+                              <span className="flex items-center">
+                                <Globe className="h-3 w-3 mr-1" />
+                                Website available
+                              </span>
+                            )}
+                            <span className="flex items-center text-gray-500">
+                              ID: {director.id}
+                            </span>
+                          </div>
+                          
+                          {director.tags && director.tags.length > 0 && (
+                            <div className="flex flex-wrap gap-1 mt-2">
+                              {director.tags.slice(0, 3).map((tag, index) => (
+                                <Badge key={index} variant="outline" className="text-xs">
+                                  {tag}
+                                </Badge>
+                              ))}
+                              {director.tags.length > 3 && (
+                                <Badge variant="outline" className="text-xs">
+                                  +{director.tags.length - 3} more
+                                </Badge>
+                              )}
+                            </div>
+                          )}
                         </div>
                       </div>
-                      <Badge 
-                        variant={director.availableForWork ? "default" : "secondary"}
-                        className={director.availableForWork ? "bg-green-100 text-green-800" : ""}
-                      >
-                        {director.availableForWork ? "Available" : "Busy"}
-                      </Badge>
-                    </div>
-
-                    <div className="space-y-2 mb-4">
-                      <div className="flex items-center text-sm text-gray-600">
-                        <MapPin className="w-4 h-4 mr-2" />
-                        {director.location || 'Location not specified'}
-                      </div>
-                      <div className="flex items-center text-sm text-gray-600">
-                        <Briefcase className="w-4 h-4 mr-2" />
-                        <Badge className={getExperienceBadgeColor(director.experienceLevel)}>
-                          {director.experienceLevel || 'Not specified'}
-                        </Badge>
-                      </div>
-                      <div className="flex items-center text-sm text-gray-600">
-                        <Star className="w-4 h-4 mr-2" />
-                        {director.portfolioCount} portfolio items
-                      </div>
-                    </div>
-
-                    {director.bio && (
-                      <p className="text-sm text-gray-700 mb-4 line-clamp-2">
-                        {director.bio}
-                      </p>
-                    )}
-
-                    {director.tags && director.tags.length > 0 && (
-                      <div className="flex flex-wrap gap-1 mb-4">
-                        {director.tags.slice(0, 3).map((tag, index) => (
-                          <Badge key={index} variant="outline" className="text-xs">
-                            {tag}
-                          </Badge>
-                        ))}
-                        {director.tags.length > 3 && (
-                          <Badge variant="outline" className="text-xs">
-                            +{director.tags.length - 3} more
-                          </Badge>
-                        )}
-                      </div>
-                    )}
-
-                    <div className="flex justify-between items-center pt-4 border-t">
-                      <div className="flex space-x-2">
-                        <Button size="sm" variant="outline">
-                          <Eye className="w-4 h-4 mr-1" />
+                      
+                      <div className="flex items-center space-x-2">
+                        <Button variant="outline" size="sm">
+                          <Eye className="h-4 w-4 mr-2" />
                           View
                         </Button>
-                        <Button size="sm" variant="outline">
-                          <Edit className="w-4 h-4 mr-1" />
+                        <Button variant="outline" size="sm">
+                          <Edit className="h-4 w-4 mr-2" />
                           Edit
                         </Button>
-                      </div>
-                      <Dialog>
-                        <DialogTrigger asChild>
-                          <Button size="sm" variant="destructive">
-                            <Trash2 className="w-4 h-4" />
-                          </Button>
-                        </DialogTrigger>
-                        <DialogContent>
-                          <DialogHeader>
-                            <DialogTitle>Delete Director</DialogTitle>
-                            <DialogDescription>
-                              Are you sure you want to delete {director.userName}'s profile? This action cannot be undone.
-                            </DialogDescription>
-                          </DialogHeader>
-                          <div className="flex justify-end space-x-2">
-                            <Button variant="outline">Cancel</Button>
-                            <Button 
-                              variant="destructive"
-                              onClick={() => deleteDirectorMutation.mutate(director.id)}
-                              disabled={deleteDirectorMutation.isPending}
-                            >
-                              {deleteDirectorMutation.isPending ? "Deleting..." : "Delete"}
+                        <Dialog>
+                          <DialogTrigger asChild>
+                            <Button size="sm" variant="destructive">
+                              <Trash2 className="w-4 h-4" />
                             </Button>
-                          </div>
-                        </DialogContent>
-                      </Dialog>
+                          </DialogTrigger>
+                          <DialogContent>
+                            <DialogHeader>
+                              <DialogTitle>Delete Director</DialogTitle>
+                              <DialogDescription>
+                                Are you sure you want to delete {director.userName}'s profile? This action cannot be undone.
+                              </DialogDescription>
+                            </DialogHeader>
+                            <div className="flex justify-end space-x-2">
+                              <Button variant="outline">Cancel</Button>
+                              <Button 
+                                variant="destructive"
+                                onClick={() => deleteDirectorMutation.mutate(director.id)}
+                                disabled={deleteDirectorMutation.isPending}
+                              >
+                                {deleteDirectorMutation.isPending ? "Deleting..." : "Delete"}
+                              </Button>
+                            </div>
+                          </DialogContent>
+                        </Dialog>
+                      </div>
                     </div>
                   </CardContent>
                 </Card>
