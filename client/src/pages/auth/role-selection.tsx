@@ -65,7 +65,7 @@ export default function RoleSelection() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-sage-50 via-white to-teal-50 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-gradient-to-br from-sage-50 via-white to-teal-50 flex items-center justify-center p-4 pt-[13px] pb-[13px]">
       <div className="w-full max-w-4xl">
         {/* Header */}
         <div className="text-center mb-8">
@@ -135,20 +135,17 @@ export default function RoleSelection() {
                 relative px-12 py-4 text-lg font-semibold rounded-xl
                 transition-all duration-200 transform
                 ${selectedRole 
-                  ? 'bg-gradient-to-r from-sage-600 to-sage-700 hover:from-sage-700 hover:to-sage-800 shadow-lg hover:shadow-xl hover:scale-105 ring-2 ring-sage-300 ring-opacity-50' 
+                  ? 'bg-[#6a8d8d] hover:bg-[#FFA500] shadow-lg hover:shadow-xl hover:scale-105 ring-2 ring-[#6a8d8d]/30 ring-opacity-50' 
                   : 'bg-gray-400 cursor-not-allowed opacity-50'
                 }
                 text-white border-0
-                ${selectedRole ? 'animate-pulse' : ''}
               `}
             >
               <span className="flex items-center">
                 Continue as {selectedRole ? creativeRoles.find(r => r.id === selectedRole)?.title : 'Creative'}
                 <ChevronRight className="ml-2 w-5 h-5" />
               </span>
-              {selectedRole && (
-                <div className="absolute inset-0 bg-white opacity-20 rounded-xl animate-ping"></div>
-              )}
+
             </Button>
           </div>
           
