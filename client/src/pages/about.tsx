@@ -22,23 +22,27 @@ export default function AboutPage() {
                   </p>
                   
                   <p className="text-lg leading-relaxed font-medium">
-                    Why trust us with your brand's story?
+                    So why trust us with your brand's story?
                   </p>
                   
                   <p className="text-lg leading-relaxed">
-                    It's not just because we've spent decades collaborating with visionary filmmakers like David Fincher, James L. Brooks, and Cameron Crowe—or master cinematographers like Darius Khondji, Janusz Kamiński, Phedon Papamichael, Sven Nykvist, Ed Lachman, Tak Fujimoto, Ueli Steiger, Amir Mokri, and Haskell Wexler. We've learned from the best and delivered at the highest levels.
+                    It shouldn't be because we've won Cannes Lions, Clios, D&ADs, while producing award-winning campaigns for brands like Adidas, Nike, Apple, BMW, Amazon, Coca-Cola, Warner Bros., Halo 5, Microsoft, Honda, AB InBev, and Chase.
                   </p>
                   
                   <p className="text-lg leading-relaxed">
-                    It's not just because we've founded and led ad agencies and production companies, or pioneered social-first production companies. Or because we've won Cannes Lions and Clio Awards for groundbreaking work with Maverick Records and 20th Century Fox. Or because our global production network has created award-winning campaigns for Toyota, Coca-Cola, Anheuser-Busch, and AT&T—filming everywhere from Prague to Beckley, Baltimore to London.
+                    Or because we've spent decades collaborating with visionary filmmakers like David Fincher, James L. Brooks, and Cameron Crowe—or master cinematographers like Darius Khondji, Janusz Kamiński, Phedon Papamichael, Sven Nykvist, Ed Lachman, Tak Fujimoto, Ueli Steiger, Amir Mokri, and Haskell Wexler. We've learned from the best and delivered at the highest levels.
                   </p>
                   
                   <p className="text-lg leading-relaxed">
-                    We've even produced and sold feature films that premiered at Sundance and Tribeca. We've created innovative content for major studios like Sony Pictures and Universal. And with every technological shift, we've stayed ahead of the curve.
+                    It's not just because we've founded and led ad agencies and production companies, or pioneered social-first, multi-discipline studios that embrace global talent. Or because we've scaled companies into international networks—launching offices in São Paulo, Moscow, Prague, Stockholm, Shanghai, Tokyo, Paris, Berlin, London, and Los Angeles—serving clients across entertainment, advertising, music, and the arts.
                   </p>
                   
                   <p className="text-lg leading-relaxed">
-                    You should trust us because we believe storytelling is always in motion—from cave walls to iPhone screens. The medium changes, but the mission doesn't.
+                    Or even because we've launched platforms to develop young directors, working alongside storytellers like Wim Wenders, Colin Firth, Paul Schrader, and Bill Pullman. We've produced and sold feature films that premiered at Sundance and Tribeca. And with every technological shift, we've stayed ahead of the curve.
+                  </p>
+                  
+                  <p className="text-lg leading-relaxed font-medium">
+                    No—you should trust us because we believe storytelling is always in motion—from cave walls to iPhone screens. The medium changes, but the mission doesn't.
                   </p>
                   
                   <p className="text-lg leading-relaxed">

@@ -138,7 +138,7 @@ export default function HowItWorks() {
                         <h4 className="font-semibold text-white mb-3">3. Curated Matches Delivered Fast</h4>
                         <h5 className="text-[#6a8d8d] font-medium mb-2">Quality Options, Not Endless Browsing</h5>
                         <ul className="text-white/80 space-y-1 text-sm">
-                          <li>• Receive an availability list of 3-7 perfectly matched creatives within days, not weeks</li>
+                          <li>• Receive an availability list of 3-7 perfectly matched creatives</li>
                           <li>• Each match includes availability confirmation aligned with your project timeline</li>
                           <li>• View comprehensive profiles including relevant work samples, rates, and availability</li>
                           <li>• <strong className="text-white">No surprise fee negotiations</strong> - all presented talent have already agreed to your budget parameters</li>
@@ -168,7 +168,7 @@ export default function HowItWorks() {
                       <h4 className="font-semibold text-[#6a8d8d] mb-4">Why This Works</h4>
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
                         <div className="text-white/80">
-                          <strong className="text-white">Speed:</strong> Matches delivered in days, not weeks
+                          <strong className="text-white">Speed:</strong> Matches delivered in hours, not days
                         </div>
                         <div className="text-white/80">
                           <strong className="text-white">Quality:</strong> Every creative personally vetted by our team
@@ -274,7 +274,7 @@ export default function HowItWorks() {
                       <h4 className="font-semibold text-[#6a8d8d] mb-4">Why Top Creatives Choose Us</h4>
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
                         <div className="text-white/80">
-                          <strong className="text-white">No Risk:</strong> Zero fees until you book and complete projects
+                          <strong className="text-white">No Risk:</strong> Zero fees until you book and get paid
                         </div>
                         <div className="text-white/80">
                           <strong className="text-white">Respect:</strong> Your time and talent are valued appropriately

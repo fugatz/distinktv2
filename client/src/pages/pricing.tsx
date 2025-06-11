@@ -102,14 +102,12 @@ const directorTiers: PricingTier[] = [
       { text: "Portfolio showcase", included: true },
       { text: "Standard contract negotiation", included: true },
       { text: "Professional client introductions", included: true, tooltip: "We handle all communications and introductions with potential clients" },
-
       { text: "Client feedback management", included: true },
       { text: "Career development guidance", included: true },
       { text: "Enhanced promotion to clients", included: true, tooltip: "Your work is highlighted in curated selections to premium clients" },
     ],
     buttonText: "Apply Now",
     highlight: true,
-    badge: "Standard Rate",
   },
 ];
 
