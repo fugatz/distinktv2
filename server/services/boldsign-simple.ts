@@ -237,9 +237,11 @@ export async function createClientAgreementSignature(
   redirectUrl?: string
 ): Promise<{ documentId: string; embeddedSigningUrl: string }> {
   try {
-    // Use Boldsign template instead of local file
+    // Use your specific client template ID
+    const templateId = process.env.BOLDSIGN_CLIENT_TEMPLATE_ID || '9aecd49e-d9f3-40dd-bd5f-542396f62d0d';
+    
     const request = {
-      templateId: process.env.BOLDSIGN_CLIENT_TEMPLATE_ID || '9aecd49e-d9f3-40dd-bd5f-542396f62d0d',
+      templateId: templateId,
       title: `Client Agreement - ${name}`,
       message: 'Please review and sign the client agreement to proceed with your project.',
       roles: [{
@@ -247,13 +249,17 @@ export async function createClientAgreementSignature(
         signerName: name,
         signerEmail: email
       }],
-      brandId: '',
       enableSigningOrder: false,
-      hideDocumentId: false,
-      redirectUrl
+      hideDocumentId: false
     };
 
-    // Create document from template
+    if (redirectUrl) {
+      request['redirectUrl'] = redirectUrl;
+    }
+
+    logger.info('Creating document from template', { templateId, name, email });
+
+    // Create document from template using correct endpoint
     const response = await fetch(`${boldsignService['config'].baseUrl}/template/send`, {
       method: 'POST',
       headers: {
@@ -265,10 +271,14 @@ export async function createClientAgreementSignature(
 
     if (!response.ok) {
       const errorText = await response.text();
+      logger.error('Template send failed', { status: response.status, error: errorText });
       throw new Error(`Failed to create document from template: ${response.status} ${errorText}`);
     }
 
     const result = await response.json();
+    logger.info('Document created from template', { documentId: result.documentId });
+
+    // Get embedded signing URL
     const embeddedSigningUrl = await boldsignService.getEmbeddedSigningUrl(
       result.documentId, 
       email, 
@@ -293,19 +303,26 @@ export async function createDirectorAgreementSignature(
 ): Promise<{ documentId: string; embeddedSigningUrl: string }> {
   try {
     // Use Boldsign template instead of local file
+    const templateId = process.env.BOLDSIGN_TALENT_TEMPLATE_ID || 'f7755aff-c142-48df-b639-52fa01d5670d';
+    
     const request = {
-      templateId: process.env.BOLDSIGN_DIRECTOR_TEMPLATE_ID || 'director-template-id',
+      templateId: templateId,
       title: `Director Agreement - ${name}`,
       message: 'Please review and sign the director agreement to join our platform.',
-      signers: [{
-        name,
-        emailAddress: email,
-        signerType: 'Signer' as const,
-        signerOrder: 1
+      roles: [{
+        roleIndex: 1,
+        signerName: name,
+        signerEmail: email
       }],
       enableSigningOrder: false,
-      redirectUrl
+      hideDocumentId: false
     };
+
+    if (redirectUrl) {
+      request['redirectUrl'] = redirectUrl;
+    }
+
+    logger.info('Creating director document from template', { templateId, name, email });
 
     // Create document from template
     const response = await fetch(`${boldsignService['config'].baseUrl}/template/send`, {
@@ -319,10 +336,13 @@ export async function createDirectorAgreementSignature(
 
     if (!response.ok) {
       const errorText = await response.text();
-      throw new Error(`Failed to create document from template: ${response.status} ${errorText}`);
+      logger.error('Director template send failed', { status: response.status, error: errorText });
+      throw new Error(`Failed to create director document from template: ${response.status} ${errorText}`);
     }
 
     const result = await response.json();
+    logger.info('Director document created from template', { documentId: result.documentId });
+
     const embeddedSigningUrl = await boldsignService.getEmbeddedSigningUrl(
       result.documentId, 
       email, 
@@ -339,7 +359,14 @@ export async function createDirectorAgreementSignature(
   }
 }
 
+// Export helper functions for testing API connectivity
 export function isBoldsignConfigured(): boolean {
+  return boldsignService.isConfigured();
+}
+
+export async function testBoldsignConnection(): Promise<boolean> {
+  return await boldsignService.testConnection();
+}
   return boldsignService.isConfigured();
 }
 
