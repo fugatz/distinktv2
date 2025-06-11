@@ -8,10 +8,13 @@ if (!process.env.BOLDSIGN_API_KEY) {
   logger.warn('BOLDSIGN_API_KEY environment variable is not set. E-signature features will not work.');
 }
 
-// Initialize BoldSign API
+// Initialize BoldSign API with correct authentication
 const documentApi = new DocumentApi();
 if (process.env.BOLDSIGN_API_KEY) {
-  documentApi.setApiKey(process.env.BOLDSIGN_API_KEY);
+  // Set the API key in the correct header format
+  documentApi.defaultHeaders = {
+    'X-API-KEY': process.env.BOLDSIGN_API_KEY
+  };
 }
 
 export interface SignatureRecipient {

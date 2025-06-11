@@ -29,7 +29,7 @@ import * as signaturesController from "./controllers/signatures";
 import * as aiHelpController from "./controllers/ai-help";
 import * as systemSettingsController from "./controllers/system-settings";
 import * as agreementsController from "./controllers/agreements";
-import * as boldsignController from "./controllers/boldsign-fixed";
+import * as boldsignController from "./controllers/boldsign-working";
 import { handleFileUpload, getFile } from "./controllers/upload";
 import { photoUpload, portfolioImageUpload } from "./services/uploads";
 import treatmentsRoutes from "./routes/treatments";
