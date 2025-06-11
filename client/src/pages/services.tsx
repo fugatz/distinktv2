@@ -56,11 +56,10 @@ export default function Services() {
           </div>
         </div>
       </div>
-
       {/* Introduction Section */}
       <div className="max-w-7xl mx-auto py-12">
         <h2 className="text-sm text-[#6A8D8D] font-semibold tracking-wide uppercase mb-2">FEATURED</h2>
-        <h3 className="text-3xl font-bold mb-6">A better way to find directors</h3>
+        <h3 className="text-3xl font-bold mb-6">A better way to find talent</h3>
         <div className="text-gray-600 space-y-4">
           <p>
             Our streamlined process eliminates the traditional headaches of director discovery for both sides of the equation. For clients, we solve the frustration of being presented with talent who are unavailable, outside your budget range, or uninterested in your project type. For directors, we end the endless cycle of unsuitable project inquiries.
@@ -70,7 +69,6 @@ export default function Services() {
           </p>
         </div>
       </div>
-
       {/* Services Grid */}
       <div className="max-w-7xl mx-auto py-12">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -119,7 +117,6 @@ export default function Services() {
           </div>
         </div>
       </div>
-
       {/* Process Section */}
       <div className="max-w-7xl mx-auto py-12 border-t border-gray-100">
         <h2 className="text-sm text-[#6A8D8D] font-semibold tracking-wide uppercase mb-2">HOW IT WORKS</h2>
@@ -151,7 +148,6 @@ export default function Services() {
           </div>
         </div>
       </div>
-
       {/* CTA Section */}
       <div className="max-w-7xl mx-auto py-16">
         <div className="bg-primary rounded-lg py-12 px-8 md:px-16 flex flex-col md:flex-row items-center justify-between">
