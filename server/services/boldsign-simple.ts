@@ -152,25 +152,15 @@ class BoldsignService {
 
   async getEmbeddedSigningUrl(documentId: string, signerEmail: string, redirectUrl?: string): Promise<string> {
     try {
-      logger.info('Getting embedded signing URL via REST API', { documentId, signerEmail });
+      logger.info('Getting embedded signing URL via DocumentApi', { documentId, signerEmail });
 
-      const response = await fetch(`${this.config.baseUrl}/v1/document/getEmbeddedSignLink`, {
-        method: 'POST',
-        headers: this.getHeaders(),
-        body: JSON.stringify({
-          documentId: documentId,
-          recipientEmail: signerEmail,
-          redirectUrl: redirectUrl || 'https://distinkt.co/agreements/complete'
-        })
-      });
+      const embeddedSignRequest = {
+        documentId,
+        recipientEmail: signerEmail,
+        redirectUrl: redirectUrl || 'https://distinkt.co/agreements/complete'
+      };
 
-      if (!response.ok) {
-        const errorText = await response.text();
-        logger.error('Failed to get embedded signing URL', { status: response.status, error: errorText });
-        throw new Error(`Boldsign API error: ${response.status} ${response.statusText} - ${errorText}`);
-      }
-
-      const result = await response.json();
+      const result = await this.documentApi.getEmbeddedSignLink(embeddedSignRequest);
       logger.info('Embedded signing URL retrieved', { documentId, url: result.signLink });
       
       return result.signLink;
@@ -327,7 +317,7 @@ JVBERi0xLjQKMSAwIG9iago8PAovVHlwZSAvQ2F0YWxvZwovUGFnZXMgMiAwIFIKPj4KZW5kb2JqCjIg
       }],
       files: [{
         fileName: 'client-agreement.pdf',
-        base64: clientAgreementContent.trim()
+        fileData: Buffer.from(clientAgreementContent.trim(), 'base64')
       }]
     };
 
@@ -337,20 +327,8 @@ JVBERi0xLjQKMSAwIG9iago8PAovVHlwZSAvQ2F0YWxvZwovUGFnZXMgMiAwIFIKPj4KZW5kb2JqCjIg
 
     logger.info('Creating client agreement document', { name, email });
 
-    // Create document using direct REST API call with correct structure
-    const response = await fetch(`${this.config.baseUrl}/v1/document/send`, {
-      method: 'POST',
-      headers: this.getHeaders(),
-      body: JSON.stringify(request)
-    });
-
-    if (!response.ok) {
-      const errorText = await response.text();
-      logger.error('Client agreement creation failed', { status: response.status, error: errorText });
-      throw new Error(`Failed to create client agreement: ${response.status} ${errorText}`);
-    }
-
-    const result = await response.json();
+    // Create document using DocumentApi.sendDocument with correct file structure
+    const result = await boldsignService.documentApi.sendDocument(request);
     logger.info('Client agreement created successfully', { documentId: result.documentId, signers: result.signers });
 
     // Find the signer for embedded signing
@@ -458,7 +436,7 @@ JVBERi0xLjQKMSAwIG9iago8PAovVHlwZSAvQ2F0YWxvZwovUGFnZXMgMiAwIFIKPj4KZW5kb2JqCjIg
       }],
       files: [{
         fileName: 'director-agreement.pdf',
-        base64: directorAgreementContent.trim()
+        fileData: Buffer.from(directorAgreementContent.trim(), 'base64')
       }]
     };
 
@@ -468,20 +446,8 @@ JVBERi0xLjQKMSAwIG9iago8PAovVHlwZSAvQ2F0YWxvZwovUGFnZXMgMiAwIFIKPj4KZW5kb2JqCjIg
 
     logger.info('Creating director agreement document', { name, email });
 
-    // Create document using direct REST API call with correct structure
-    const response = await fetch(`${this.config.baseUrl}/v1/document/send`, {
-      method: 'POST',
-      headers: this.getHeaders(),
-      body: JSON.stringify(request)
-    });
-
-    if (!response.ok) {
-      const errorText = await response.text();
-      logger.error('Director agreement creation failed', { status: response.status, error: errorText });
-      throw new Error(`Failed to create director agreement: ${response.status} ${errorText}`);
-    }
-
-    const result = await response.json();
+    // Create document using DocumentApi.sendDocument with correct file structure
+    const result = await boldsignService.documentApi.sendDocument(request);
     logger.info('Director agreement created successfully', { documentId: result.documentId, signers: result.signers });
 
     // Find the signer for embedded signing
