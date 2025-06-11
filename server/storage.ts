@@ -3205,6 +3205,60 @@ export class DBStorage implements IStorage {
     }
   }
 
+  // Individual photographer retrieval and update methods
+  async getPhotographerById(id: number): Promise<any> {
+    try {
+      const { photographerProfiles } = await import('@shared/schema');
+      const [profile] = await db.select().from(photographerProfiles).where(eq(photographerProfiles.id, id));
+      return profile;
+    } catch (error) {
+      console.error("Error getting photographer by id:", error);
+      return undefined;
+    }
+  }
+
+  async updatePhotographerById(id: number, data: any): Promise<any> {
+    try {
+      const { photographerProfiles } = await import('@shared/schema');
+      const [updatedProfile] = await db
+        .update(photographerProfiles)
+        .set(data)
+        .where(eq(photographerProfiles.id, id))
+        .returning();
+      return updatedProfile;
+    } catch (error) {
+      console.error("Error updating photographer by id:", error);
+      return undefined;
+    }
+  }
+
+  // Individual editor retrieval and update methods
+  async getEditorById(id: number): Promise<any> {
+    try {
+      const { editorProfiles } = await import('@shared/schema');
+      const [profile] = await db.select().from(editorProfiles).where(eq(editorProfiles.id, id));
+      return profile;
+    } catch (error) {
+      console.error("Error getting editor by id:", error);
+      return undefined;
+    }
+  }
+
+  async updateEditorById(id: number, data: any): Promise<any> {
+    try {
+      const { editorProfiles } = await import('@shared/schema');
+      const [updatedProfile] = await db
+        .update(editorProfiles)
+        .set(data)
+        .where(eq(editorProfiles.id, id))
+        .returning();
+      return updatedProfile;
+    } catch (error) {
+      console.error("Error updating editor by id:", error);
+      return undefined;
+    }
+  }
+
   // Multi-role matching support
   async getDirectorsForMatching(filters?: any): Promise<any[]> {
     try {
