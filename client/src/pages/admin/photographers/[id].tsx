@@ -63,7 +63,7 @@ export default function AdminPhotographerDetail() {
   const addTagMutation = useMutation({
     mutationFn: async (tagId: number) => {
       const response = await apiRequest("POST", `/api/photographers/${photographerId}/tags`, { tagId });
-      return response.json();
+      return response;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [`/api/photographers/${photographerId}/tags`] });

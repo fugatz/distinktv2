@@ -61,7 +61,7 @@ export default function AdminEditorDetail() {
   const addTagMutation = useMutation({
     mutationFn: async (tagId: number) => {
       const response = await apiRequest("POST", `/api/editors/${editorId}/tags`, { tagId });
-      return response.json();
+      return response;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [`/api/editors/${editorId}/tags`] });
