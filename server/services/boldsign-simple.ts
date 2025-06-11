@@ -152,15 +152,33 @@ class BoldsignService {
 
   async getEmbeddedSigningUrl(documentId: string, signerEmail: string, redirectUrl?: string): Promise<string> {
     try {
-      logger.info('Getting embedded signing URL via DocumentApi', { documentId, signerEmail });
+      logger.info('Getting embedded signing URL via REST API', { documentId, signerEmail });
 
-      const embeddedSignRequest = {
+      const requestBody = {
         documentId,
-        recipientEmail: signerEmail,
+        signerEmail,
         redirectUrl: redirectUrl || 'https://distinkt.co/agreements/complete'
       };
 
-      const result = await this.documentApi.getEmbeddedSignLink(embeddedSignRequest);
+      const response = await fetch(`${this.config.baseUrl}/v1/document/getEmbeddedSignLink`, {
+        method: 'POST',
+        headers: {
+          'X-API-KEY': this.config.apiKey,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(requestBody)
+      });
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        logger.error('Failed to get embedded signing URL', { 
+          status: response.status, 
+          error: errorText 
+        });
+        throw new Error(`Failed to get embedded signing URL: ${response.status} ${response.statusText} - ${errorText}`);
+      }
+
+      const result = await response.json();
       logger.info('Embedded signing URL retrieved', { documentId, url: result.signLink });
       
       return result.signLink;
@@ -339,10 +357,10 @@ JVBERi0xLjQKMSAwIG9iago8PAovVHlwZSAvQ2F0YWxvZwovUGFnZXMgMiAwIFIKPj4KZW5kb2JqCjIg
       formData.append('redirectUrl', redirectUrl);
     }
 
-    const response = await fetch(`${this.config.baseUrl}/v1/document/send`, {
+    const response = await fetch(`${boldsignService.config.baseUrl}/v1/document/send`, {
       method: 'POST',
       headers: {
-        'X-API-KEY': this.config.apiKey,
+        'X-API-KEY': boldsignService.config.apiKey,
       },
       body: formData
     });
@@ -475,8 +493,35 @@ JVBERi0xLjQKMSAwIG9iago8PAovVHlwZSAvQ2F0YWxvZwovUGFnZXMgMiAwIFIKPj4KZW5kb2JqCjIg
 
     logger.info('Creating director agreement document', { name, email });
 
-    // Create document using DocumentApi.sendDocument with correct file structure
-    const result = await boldsignService.documentApi.sendDocument(request);
+    // Use raw REST API instead of SDK due to stream compatibility issues
+    const formData = new FormData();
+    formData.append('documentName', request.documentName);
+    formData.append('message', request.message);
+    formData.append('recipients', JSON.stringify(request.recipients));
+    formData.append('files', pdfBuffer, 'director-agreement.pdf');
+    
+    if (redirectUrl) {
+      formData.append('redirectUrl', redirectUrl);
+    }
+
+    const response = await fetch(`${boldsignService.config.baseUrl}/v1/document/send`, {
+      method: 'POST',
+      headers: {
+        'X-API-KEY': boldsignService.config.apiKey,
+      },
+      body: formData
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      logger.error('Failed to create director agreement document', { 
+        status: response.status, 
+        error: errorText 
+      });
+      throw new Error(`Document creation failed: ${response.status} ${response.statusText} - ${errorText}`);
+    }
+
+    const result = await response.json();
     logger.info('Director agreement created successfully', { documentId: result.documentId, signers: result.signers });
 
     // Find the signer for embedded signing
