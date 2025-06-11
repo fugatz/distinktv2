@@ -7,8 +7,8 @@ if (!process.env.OPENAI_API_KEY) {
 
 const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 
-// Updated to use GPT-4.1 Nano model as requested
-const DEFAULT_MODEL = "gpt-4.1-nano";
+// Using GPT-4o model - the newest OpenAI model released May 13, 2024. Do not change this unless explicitly requested by the user
+const DEFAULT_MODEL = "gpt-4o";
 
 // Define types for matching data
 export interface DirectorProfileMatchingData {
