@@ -39,7 +39,7 @@ export default function AdminEditorDetail() {
   const { toast } = useToast();
 
   // Tag management state
-  const [selectedTagCategory, setSelectedTagCategory] = useState<string>("");
+  const [selectedTagCategory, setSelectedTagCategory] = useState<string>("all");
   const [searchTerm, setSearchTerm] = useState("");
 
   const { data: editor, isLoading, error } = useQuery({
@@ -505,7 +505,7 @@ export default function AdminEditorDetail() {
                         <SelectValue placeholder="Filter by category" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="">All Categories</SelectItem>
+                        <SelectItem value="all">All Categories</SelectItem>
                         <SelectItem value="visual_style">Visual Style</SelectItem>
                         <SelectItem value="mood_tone">Mood & Tone</SelectItem>
                         <SelectItem value="technical_skills">Technical Skills</SelectItem>
@@ -528,7 +528,7 @@ export default function AdminEditorDetail() {
                       const filteredTags = allTags.filter((tag: any) => {
                         const matchesSearch = !searchTerm || 
                           tag.name.toLowerCase().includes(searchTerm.toLowerCase());
-                        const matchesCategory = !selectedTagCategory || 
+                        const matchesCategory = !selectedTagCategory || selectedTagCategory === "all" || 
                           tag.category === selectedTagCategory;
                         const notAlreadyAssigned = !editorTags.some((pt: any) => pt.id === tag.id);
                         return matchesSearch && matchesCategory && notAlreadyAssigned;
