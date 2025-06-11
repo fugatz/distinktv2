@@ -1909,8 +1909,8 @@ Return as JSON with this structure:
     }
   });
 
-  // Directors search and management endpoints
-  app.get('/api/directors/search', async (req, res) => {
+  // Directors search and management endpoints (use existing director-search endpoint)
+  app.get('/api/admin/directors/search', authController.requireAuth, async (req, res) => {
     try {
       const {
         search,
@@ -1923,9 +1923,8 @@ Return as JSON with this structure:
 
       const pageNum = parseInt(page as string) || 1;
       const limitNum = parseInt(limit as string) || 20;
-      const offset = (pageNum - 1) * limitNum;
 
-      // Use Drizzle queries instead of raw SQL
+      // Use storage layer for search
       const results = await storage.searchDirectors({
         search: search as string,
         location: location as string,

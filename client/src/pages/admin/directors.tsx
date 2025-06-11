@@ -57,7 +57,7 @@ export default function AdminDirectorsPage() {
     limit: number;
     pages: number;
   }>({
-    queryKey: ["/api/directors/search", {
+    queryKey: ["/api/admin/directors/search", {
       search: searchTerm,
       location: selectedLocation,
       experienceLevel: selectedExperience,
