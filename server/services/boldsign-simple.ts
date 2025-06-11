@@ -237,34 +237,37 @@ export async function createClientAgreementSignature(
   redirectUrl?: string
 ): Promise<{ documentId: string; embeddedSigningUrl: string }> {
   try {
-    // Load client agreement template
-    const templatePath = path.join(process.cwd(), 'public', 'agreements', 'client', 'agreement-v1.0.pdf');
-    
-    if (!fs.existsSync(templatePath)) {
-      throw new Error('Client agreement template not found');
-    }
-
-    const fileBuffer = fs.readFileSync(templatePath);
-    const fileData = fileBuffer.toString('base64');
-
-    const request: SendForSignRequest = {
+    // Use Boldsign template instead of local file
+    const request = {
+      templateId: process.env.BOLDSIGN_CLIENT_TEMPLATE_ID || 'f7755aff-c142-48df-b639-52fa01d5670d',
       title: `Client Agreement - ${name}`,
       message: 'Please review and sign the client agreement to proceed with your project.',
       signers: [{
         name,
         emailAddress: email,
-        signerType: 'Signer',
+        signerType: 'Signer' as const,
         signerOrder: 1
-      }],
-      files: [{
-        fileName: 'client-agreement.pdf',
-        fileData
       }],
       enableSigningOrder: false,
       redirectUrl
     };
 
-    const result = await boldsignService.createDocument(request);
+    // Create document from template
+    const response = await fetch(`${boldsignService['config'].baseUrl}/template/send`, {
+      method: 'POST',
+      headers: {
+        'X-API-KEY': boldsignService['config'].apiKey,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(request)
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      throw new Error(`Failed to create document from template: ${response.status} ${errorText}`);
+    }
+
+    const result = await response.json();
     const embeddedSigningUrl = await boldsignService.getEmbeddedSigningUrl(
       result.documentId, 
       email, 
@@ -288,34 +291,37 @@ export async function createDirectorAgreementSignature(
   redirectUrl?: string
 ): Promise<{ documentId: string; embeddedSigningUrl: string }> {
   try {
-    // Load director agreement template
-    const templatePath = path.join(process.cwd(), 'public', 'agreements', 'director', 'agreement-v1.0.pdf');
-    
-    if (!fs.existsSync(templatePath)) {
-      throw new Error('Director agreement template not found');
-    }
-
-    const fileBuffer = fs.readFileSync(templatePath);
-    const fileData = fileBuffer.toString('base64');
-
-    const request: SendForSignRequest = {
+    // Use Boldsign template instead of local file
+    const request = {
+      templateId: process.env.BOLDSIGN_DIRECTOR_TEMPLATE_ID || 'director-template-id',
       title: `Director Agreement - ${name}`,
       message: 'Please review and sign the director agreement to join our platform.',
       signers: [{
         name,
         emailAddress: email,
-        signerType: 'Signer',
+        signerType: 'Signer' as const,
         signerOrder: 1
-      }],
-      files: [{
-        fileName: 'director-agreement.pdf',
-        fileData
       }],
       enableSigningOrder: false,
       redirectUrl
     };
 
-    const result = await boldsignService.createDocument(request);
+    // Create document from template
+    const response = await fetch(`${boldsignService['config'].baseUrl}/template/send`, {
+      method: 'POST',
+      headers: {
+        'X-API-KEY': boldsignService['config'].apiKey,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(request)
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      throw new Error(`Failed to create document from template: ${response.status} ${errorText}`);
+    }
+
+    const result = await response.json();
     const embeddedSigningUrl = await boldsignService.getEmbeddedSigningUrl(
       result.documentId, 
       email, 
