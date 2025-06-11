@@ -367,9 +367,3 @@ export function isBoldsignConfigured(): boolean {
 export async function testBoldsignConnection(): Promise<boolean> {
   return await boldsignService.testConnection();
 }
-  return boldsignService.isConfigured();
-}
-
-export async function testBoldsignConnection(): Promise<boolean> {
-  return boldsignService.testConnection();
-}
