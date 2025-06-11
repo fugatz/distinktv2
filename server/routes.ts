@@ -948,6 +948,13 @@ Return as JSON with this structure:
   app.get("/api/projects/:projectId/directors/:directorId/match-score", authController.requireAuth, aiMatchingController.calculateMatchScore);
   app.get("/api/projects/:projectId/directors/:directorId/match-analysis", authController.requireAuth, aiMatchingController.getMatchAnalysis);
   app.get("/api/projects/:projectId/match-analysis/:directorId", authController.requireAuth, aiMatchingController.getMatchAnalysis);
+
+  // Multi-role AI Matching routes
+  const { generateMultiRoleMatches, generateDirectorMatches, generatePhotographerMatches, generateEditorMatches } = await import("./controllers/multi-role-ai-matching");
+  app.post("/api/projects/:projectId/ai-match/multi-role", generateMultiRoleMatches);
+  app.post("/api/projects/:projectId/ai-match/directors", generateDirectorMatches);
+  app.post("/api/projects/:projectId/ai-match/photographers", generatePhotographerMatches);
+  app.post("/api/projects/:projectId/ai-match/editors", generateEditorMatches);
   app.get("/api/projects/:projectId/directors/:directorId/semantic-matches", authController.requireAuth, aiMatchingController.getSemanticTagMatches);
   app.post("/api/projects/:projectId/generate-matches", authController.requireAuth, authController.requireAdmin, aiMatchingController.generateMatches);
   app.post("/api/projects/:projectId/start-availability-check", authController.requireAuth, authController.requireAdmin, projectsController.startAvailabilityCheck);

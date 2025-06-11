@@ -269,6 +269,38 @@ export default function ProjectMatchingPage() {
     },
   });
   
+  // Multi-role AI matching mutation
+  const [multiRoleMatches, setMultiRoleMatches] = useState<any>(null);
+  const [multiRoleLoading, setMultiRoleLoading] = useState(false);
+
+  const generateMultiRoleMatchesMutation = useMutation({
+    mutationFn: async (roleRequirements: any) => {
+      setMultiRoleLoading(true);
+      const response = await apiRequest(
+        "POST",
+        `/api/projects/${projectId}/ai-match/multi-role`,
+        { roleRequirements }
+      );
+      return response;
+    },
+    onSuccess: (data) => {
+      setMultiRoleMatches(data);
+      setMultiRoleLoading(false);
+      toast({
+        title: "Multi-role matching complete",
+        description: `Found ${data.summary?.totalMatches || 0} potential creative matches`,
+      });
+    },
+    onError: (error: Error) => {
+      setMultiRoleLoading(false);
+      toast({
+        title: "Multi-role matching failed",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
   // Add all current matches to shortlist mutation
   const addAllMatchesToShortlistMutation = useMutation({
     mutationFn: async () => {
@@ -615,6 +647,89 @@ export default function ProjectMatchingPage() {
           </TabsContent>
           
           <TabsContent value="matches" className="space-y-4 mt-4">
+            {/* Multi-Role AI Matching Panel */}
+            <Card className="bg-gradient-to-r from-purple-50 to-blue-50 border-purple-200">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Brain className="h-5 w-5 text-purple-600" />
+                  Multi-Role AI Matching
+                </CardTitle>
+                <CardDescription>
+                  Find the perfect creative team for your project using advanced AI matching
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="flex gap-4 mb-4">
+                  <Button
+                    variant="default"
+                    className="bg-purple-600 hover:bg-purple-700"
+                    onClick={() => generateMultiRoleMatchesMutation.mutate({
+                      directors: 3,
+                      photographers: 2,
+                      editors: 2
+                    })}
+                    disabled={multiRoleLoading}
+                  >
+                    {multiRoleLoading ? (
+                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                    ) : (
+                      <Zap className="h-4 w-4 mr-2" />
+                    )}
+                    {multiRoleLoading ? "Matching..." : "Generate Complete Team"}
+                  </Button>
+                </div>
+
+                {multiRoleMatches && (
+                  <div className="space-y-4">
+                    <div className="grid grid-cols-3 gap-4">
+                      {multiRoleMatches.matches?.directors && (
+                        <div className="space-y-2">
+                          <h4 className="font-medium text-sm text-purple-700">Directors ({multiRoleMatches.matches.directors.length})</h4>
+                          {multiRoleMatches.matches.directors.slice(0, 2).map((match: any) => (
+                            <div key={match.creativeId} className="p-2 bg-white rounded border text-xs">
+                              <div className="font-medium">{match.creativeProfile?.identity || `Director ${match.creativeId}`}</div>
+                              <div className="text-purple-600">Score: {match.matchScore}%</div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+
+                      {multiRoleMatches.matches?.photographers && (
+                        <div className="space-y-2">
+                          <h4 className="font-medium text-sm text-blue-700">Photographers ({multiRoleMatches.matches.photographers.length})</h4>
+                          {multiRoleMatches.matches.photographers.slice(0, 2).map((match: any) => (
+                            <div key={match.creativeId} className="p-2 bg-white rounded border text-xs">
+                              <div className="font-medium">{match.creativeProfile?.identity || `Photographer ${match.creativeId}`}</div>
+                              <div className="text-blue-600">Score: {match.matchScore}%</div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+
+                      {multiRoleMatches.matches?.editors && (
+                        <div className="space-y-2">
+                          <h4 className="font-medium text-sm text-green-700">Editors ({multiRoleMatches.matches.editors.length})</h4>
+                          {multiRoleMatches.matches.editors.slice(0, 2).map((match: any) => (
+                            <div key={match.creativeId} className="p-2 bg-white rounded border text-xs">
+                              <div className="font-medium">{match.creativeProfile?.identity || `Editor ${match.creativeId}`}</div>
+                              <div className="text-green-600">Score: {match.matchScore}%</div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+
+                    {multiRoleMatches.summary && (
+                      <div className="text-xs text-gray-600 p-2 bg-white rounded border">
+                        Total matches: {multiRoleMatches.summary.totalMatches} | 
+                        Processing time: {multiRoleMatches.summary.processingTimeMs}ms
+                      </div>
+                    )}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+
             <div className="flex justify-between items-center">
               <h3 className="text-lg font-semibold">
                 Top Matching Directors
