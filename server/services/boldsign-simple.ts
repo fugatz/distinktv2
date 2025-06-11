@@ -356,10 +356,10 @@ JVBERi0xLjQKMSAwIG9iago8PAovVHlwZSAvQ2F0YWxvZwovUGFnZXMgMiAwIFIKPj4KZW5kb2JqCjIg
     const requestPayload = {
       documentName: request.documentName,
       message: request.message,
-      recipients: request.recipients,
+      signers: request.recipients,
       files: [{
         fileName: 'client-agreement.pdf',
-        fileData: pdfBuffer.toString('base64')
+        base64: pdfBuffer.toString('base64')
       }],
       redirectUrl: redirectUrl || 'https://distinkt.co/agreements/complete'
     };
@@ -530,10 +530,10 @@ JVBERi0xLjQKMSAwIG9iago8PAovVHlwZSAvQ2F0YWxvZwovUGFnZXMgMiAwIFIKPj4KZW5kb2JqCjIg
     const requestPayload = {
       documentName: request.documentName,
       message: request.message,
-      recipients: request.recipients,
+      signers: request.recipients,
       files: [{
         fileName: 'director-agreement.pdf',
-        fileData: pdfBuffer.toString('base64')
+        base64: pdfBuffer.toString('base64')
       }],
       redirectUrl: redirectUrl || 'https://distinkt.co/agreements/complete'
     };
