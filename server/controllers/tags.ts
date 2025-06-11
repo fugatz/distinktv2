@@ -514,8 +514,25 @@ export async function addEditorTag(req: Request, res: Response) {
       return res.status(403).json({ message: "You can only add self tags to your own profile" });
     }
     
+    // Check if tag is already assigned to this editor
+    const existingTags = await storage.getEditorTags(editorId);
+    const isTagAlreadyAssigned = existingTags.some(existingTag => existingTag.id === tagId);
+    
+    if (isTagAlreadyAssigned) {
+      return res.status(409).json({ message: "Tag is already assigned to this editor" });
+    }
+    
     // Add the tag
-    const editorTag = await storage.addEditorTag(editorId, tagId);
+    let editorTag;
+    try {
+      editorTag = await storage.addEditorTag(editorId, tagId);
+    } catch (dbError: any) {
+      // Handle duplicate key constraint error specifically
+      if (dbError.code === '23505' && dbError.constraint === 'editor_tags_editor_id_tag_id_key') {
+        return res.status(409).json({ message: "Tag is already assigned to this editor" });
+      }
+      throw dbError; // Re-throw other database errors
+    }
     
     // Invalidate editor tags cache
     cache.invalidatePattern(`editor_tags:${editorId}`);
