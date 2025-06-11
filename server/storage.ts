@@ -3800,6 +3800,187 @@ export class DBStorage implements IStorage {
 
     return result[0];
   }
+
+  // E-Signature methods for BoldSign integration
+  async createSignatureRequest(data: {
+    documentId: string;
+    userId: number;
+    userType: 'client' | 'director';
+    status: string;
+    embeddedSigningUrl?: string;
+  }): Promise<{ id: number; documentId: string }> {
+    try {
+      const result = await db
+        .insert(signatureRequests)
+        .values({
+          documentId: data.documentId,
+          userId: data.userId,
+          userType: data.userType,
+          status: data.status,
+          embeddedSigningUrl: data.embeddedSigningUrl,
+          agreementType: data.userType, // Use userType as agreementType
+        })
+        .returning();
+
+      return {
+        id: result[0].id,
+        documentId: result[0].documentId
+      };
+    } catch (error) {
+      console.error('Error creating signature request:', error);
+      throw error;
+    }
+  }
+
+  async getSignatureRequestByDocumentId(documentId: string): Promise<{
+    id: number;
+    documentId: string;
+    userId: number;
+    userType: 'client' | 'director';
+    status: string;
+    embeddedSigningUrl?: string;
+    createdAt: Date;
+  } | undefined> {
+    try {
+      const result = await db
+        .select()
+        .from(signatureRequests)
+        .where(eq(signatureRequests.documentId, documentId));
+
+      if (!result[0]) {
+        return undefined;
+      }
+
+      return {
+        id: result[0].id,
+        documentId: result[0].documentId,
+        userId: result[0].userId,
+        userType: result[0].userType as 'client' | 'director',
+        status: result[0].status,
+        embeddedSigningUrl: result[0].embeddedSigningUrl || undefined,
+        createdAt: result[0].createdAt
+      };
+    } catch (error) {
+      console.error('Error getting signature request by document ID:', error);
+      return undefined;
+    }
+  }
+
+  async updateSignatureRequest(documentId: string, data: {
+    status?: string;
+    embeddedSigningUrl?: string;
+  }): Promise<boolean> {
+    try {
+      const updateData: any = {
+        updatedAt: new Date()
+      };
+
+      if (data.status) {
+        updateData.status = data.status;
+      }
+
+      if (data.embeddedSigningUrl) {
+        updateData.embeddedSigningUrl = data.embeddedSigningUrl;
+      }
+
+      const result = await db
+        .update(signatureRequests)
+        .set(updateData)
+        .where(eq(signatureRequests.documentId, documentId))
+        .returning();
+
+      return result.length > 0;
+    } catch (error) {
+      console.error('Error updating signature request:', error);
+      return false;
+    }
+  }
+
+  async getClientProfileBySignatureRequestId(documentId: string): Promise<ClientProfile | undefined> {
+    try {
+      const signatureRequest = await this.getSignatureRequestByDocumentId(documentId);
+      if (!signatureRequest || signatureRequest.userType !== 'client') {
+        return undefined;
+      }
+
+      return await this.getClientProfile(signatureRequest.userId);
+    } catch (error) {
+      console.error('Error getting client profile by signature request ID:', error);
+      return undefined;
+    }
+  }
+
+  async getDirectorProfileBySignatureRequestId(documentId: string): Promise<DirectorProfile | undefined> {
+    try {
+      const signatureRequest = await this.getSignatureRequestByDocumentId(documentId);
+      if (!signatureRequest || signatureRequest.userType !== 'director') {
+        return undefined;
+      }
+
+      return await this.getDirectorProfile(signatureRequest.userId);
+    } catch (error) {
+      console.error('Error getting director profile by signature request ID:', error);
+      return undefined;
+    }
+  }
+
+  async updateClientAgreement(profileId: number, data: {
+    agreementAccepted: boolean;
+    agreementAcceptedDate: Date;
+    signatureRequestId: string;
+    signatureUrl?: string;
+  }): Promise<ClientProfile> {
+    try {
+      const result = await db
+        .update(clientProfiles)
+        .set({
+          agreementAccepted: data.agreementAccepted,
+          agreementAcceptedDate: data.agreementAcceptedDate,
+          signatureRequestId: data.signatureRequestId,
+          signatureUrl: data.signatureUrl,
+        })
+        .where(eq(clientProfiles.id, profileId))
+        .returning();
+
+      if (!result[0]) {
+        throw new Error(`Client profile with id ${profileId} not found`);
+      }
+
+      return result[0];
+    } catch (error) {
+      console.error('Error updating client agreement:', error);
+      throw error;
+    }
+  }
+
+  async updateDirectorAgreement(profileId: number, data: {
+    agreementAccepted: boolean;
+    agreementAcceptedDate: Date;
+    signatureRequestId: string;
+    signatureUrl?: string;
+  }): Promise<DirectorProfile> {
+    try {
+      const result = await db
+        .update(directorProfiles)
+        .set({
+          agreementAccepted: data.agreementAccepted,
+          agreementAcceptedDate: data.agreementAcceptedDate,
+          signatureRequestId: data.signatureRequestId,
+          signatureUrl: data.signatureUrl,
+        })
+        .where(eq(directorProfiles.id, profileId))
+        .returning();
+
+      if (!result[0]) {
+        throw new Error(`Director profile with id ${profileId} not found`);
+      }
+
+      return result[0];
+    } catch (error) {
+      console.error('Error updating director agreement:', error);
+      throw error;
+    }
+  }
 }
 
 // Initialize with DB storage
