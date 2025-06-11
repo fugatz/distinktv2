@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { ArrowLeft, Camera, Film, Edit3, CheckCircle } from "lucide-react";
+import { ArrowLeft, Camera, Film, Edit3, CheckCircle, ChevronRight } from "lucide-react";
 import { Link } from "wouter";
 
 const creativeRoles = [
@@ -125,20 +125,39 @@ export default function RoleSelection() {
         </div>
 
         {/* Continue Button */}
-        <div className="text-center">
-          <Button 
-            onClick={handleContinue}
-            disabled={!selectedRole}
-            size="lg"
-            className="px-8 py-3 bg-sage-600 hover:bg-sage-700 text-white disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            Continue as {selectedRole ? creativeRoles.find(r => r.id === selectedRole)?.title : 'Creative'}
-          </Button>
+        <div className="text-center mb-8">
+          <div className={`transition-all duration-300 ${selectedRole ? 'scale-100 opacity-100' : 'scale-95 opacity-75'}`}>
+            <Button 
+              onClick={handleContinue}
+              disabled={!selectedRole}
+              size="lg"
+              className={`
+                relative px-12 py-4 text-lg font-semibold rounded-xl
+                transition-all duration-200 transform
+                ${selectedRole 
+                  ? 'bg-gradient-to-r from-sage-600 to-sage-700 hover:from-sage-700 hover:to-sage-800 shadow-lg hover:shadow-xl hover:scale-105 ring-2 ring-sage-300 ring-opacity-50' 
+                  : 'bg-gray-400 cursor-not-allowed opacity-50'
+                }
+                text-white border-0
+                ${selectedRole ? 'animate-pulse' : ''}
+              `}
+            >
+              <span className="flex items-center">
+                Continue as {selectedRole ? creativeRoles.find(r => r.id === selectedRole)?.title : 'Creative'}
+                <ChevronRight className="ml-2 w-5 h-5" />
+              </span>
+              {selectedRole && (
+                <div className="absolute inset-0 bg-white opacity-20 rounded-xl animate-ping"></div>
+              )}
+            </Button>
+          </div>
           
           {selectedRole && (
-            <p className="text-sm text-gray-500 mt-4">
-              You'll be able to add additional roles to your profile later
-            </p>
+            <div className="mt-6 p-4 bg-sage-50 rounded-lg border border-sage-200">
+              <p className="text-sm text-sage-700 font-medium">
+                ✓ You'll be able to add additional roles to your profile later
+              </p>
+            </div>
           )}
         </div>
 
