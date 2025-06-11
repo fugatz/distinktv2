@@ -332,8 +332,24 @@ export async function generateDirectorMatches(
       throw new Error("Failed to parse matching results");
     }
   } catch (error) {
-    console.error("Error in OpenAI matching:", error);
-    throw new Error("AI matching service unavailable");
+    const duration = Date.now() - startTime;
+    console.error(`AI Matching failed after ${duration}ms for project "${projectBrief.title}":`, error);
+    
+    // Provide helpful error context
+    if (error instanceof Error) {
+      if (error.message.includes('401') || error.message.includes('invalid_api_key')) {
+        throw new Error("OpenAI API authentication failed. Please check your API key configuration.");
+      } else if (error.message.includes('429')) {
+        throw new Error("OpenAI API rate limit exceeded. Please try again in a few moments.");
+      } else if (error.message.includes('timeout')) {
+        throw new Error("AI matching request timed out. The system is experiencing high load.");
+      }
+    }
+    
+    throw error;
+  } finally {
+    const duration = Date.now() - startTime;
+    console.log(`AI matching completed in ${duration}ms`);
   }
 }
 
