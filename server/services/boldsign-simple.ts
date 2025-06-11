@@ -237,17 +237,88 @@ export async function createClientAgreementSignature(
   redirectUrl?: string
 ): Promise<{ documentId: string; embeddedSigningUrl: string }> {
   try {
-    // Use your specific client template ID
-    const templateId = process.env.BOLDSIGN_CLIENT_TEMPLATE_ID || '9aecd49e-d9f3-40dd-bd5f-542396f62d0d';
+    // Create a simple client agreement document without templates
+    const clientAgreementContent = `
+JVBERi0xLjQKMSAwIG9iago8PAovVHlwZSAvQ2F0YWxvZwovUGFnZXMgMiAwIFIKPj4KZW5kb2JqCjIgMCBvYmoKPDwKL1R5cGUgL1BhZ2VzCi9LaWRzIFszIDAgUl0KL0NvdW50IDEKPj4KZW5kb2JqCjMgMCBvYmoKPDwKL1R5cGUgL1BhZ2UKL1BhcmVudCAyIDAgUgovTWVkaWFCb3ggWzAgMCA2MTIgNzkyXQovUmVzb3VyY2VzIDw8Ci9Gb250IDQgMCISD4KPj4KL0NvbnRlbnRzIDUgMCBSCj4+CmVuZG9iago0IDAgb2JqCjw8Ci9GMSA2IDAgUgo+PgplbmRvYmoKNSAwIG9iago8PAovTGVuZ3RoIDQ0Cj4+CnN0cmVhbQpCVAovRjEgMTIgVGYKNzIgNzIwIFRkCihDbGllbnQgQWdyZWVtZW50KSBUagpFVApzdHJlYW0KZW5kb2JqCjYgMCBvYmoKPDwKL1R5cGUgL0ZvbnQKL1N1YnR5cGUgL1R5cGUxCi9CYXNlRm9udCAvSGVsdmV0aWNhCj4+CmVuZG9iagp4cmVmCjAgNwowMDAwMDAwMDAwIDY1NTM1IGYgCjAwMDAwMDAwMDkgMDAwMDAgbiAKMDAwMDAwMDA1OCAwMDAwMCBuIAowMDAwMDAwMTE1IDAwMDAwIG4gCjAwMDAwMDAyNDUgMDAwMDAgbiAKMDAwMDAwMDI3NyAwMDAwMCBuIAowMDAwMDAwMzcxIDAwMDAwIG4gCnRyYWlsZXIKPDwKL1NpemUgNwovUm9vdCAxIDAgUgo+PgpzdGFydHhyZWYKNDY5CiUlRU9G
+`;
+
+    // Check if we have a valid template ID first
+    const templateId = process.env.BOLDSIGN_CLIENT_TEMPLATE_ID;
     
+    if (templateId && templateId.length > 10) {
+      // Use template-based approach
+      const request = {
+        templateId: templateId,
+        recipientList: [{
+          name: name,
+          emailAddress: email,
+          signerOrder: 1,
+          signerType: 'Signer'
+        }],
+        fields: []
+      };
+      
+      if (redirectUrl) {
+        request['redirectUrl'] = redirectUrl;
+      }
+      
+      logger.info('Creating document from template', { templateId, name, email });
+      
+      const response = await fetch(`${boldsignService['config'].baseUrl}/document/send`, {
+        method: 'POST',
+        headers: {
+          'X-API-KEY': boldsignService['config'].apiKey,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(request)
+      });
+      
+      if (response.ok) {
+        const result = await response.json();
+        logger.info('Document created from template', { documentId: result.documentId });
+        
+        const embeddedSigningUrl = await boldsignService.getEmbeddedSigningUrl(
+          result.documentId, 
+          email, 
+          redirectUrl
+        );
+        
+        return {
+          documentId: result.documentId,
+          embeddedSigningUrl
+        };
+      }
+      
+      // Template failed, fall back to PDF creation
+      const errorText = await response.text();
+      logger.warn('Template creation failed, falling back to PDF', { status: response.status, error: errorText });
+    }
+    
+    // Fallback: Create document with embedded PDF
     const request = {
-      templateId: templateId,
       title: `Client Agreement - ${name}`,
-      message: 'Please review and sign the client agreement to proceed with your project.',
-      roles: [{
-        roleIndex: 1,
-        signerName: name,
-        signerEmail: email
+      message: `Dear ${name}, please review and sign this client agreement to proceed with your project.`,
+      signers: [{
+        name: name,
+        emailAddress: email,
+        signerType: 'Signer',
+        signerOrder: 1,
+        locale: 'EN',
+        formFields: [{
+          fieldType: 'Signature',
+          pageNumber: 1,
+          bounds: {
+            x: 100,
+            y: 100,
+            width: 200,
+            height: 50
+          },
+          isRequired: true
+        }]
+      }],
+      files: [{
+        fileName: 'client-agreement.pdf',
+        base64: clientAgreementContent
       }],
       enableSigningOrder: false,
       hideDocumentId: false
@@ -257,10 +328,10 @@ export async function createClientAgreementSignature(
       request['redirectUrl'] = redirectUrl;
     }
 
-    logger.info('Creating document from template', { templateId, name, email });
+    logger.info('Creating client agreement document', { name, email });
 
-    // Create document from template using correct endpoint
-    const response = await fetch(`${boldsignService['config'].baseUrl}/template/send`, {
+    // Create document using correct endpoint and format
+    const response = await fetch(`${boldsignService['config'].baseUrl}/document/send`, {
       method: 'POST',
       headers: {
         'X-API-KEY': boldsignService['config'].apiKey,
@@ -271,12 +342,12 @@ export async function createClientAgreementSignature(
 
     if (!response.ok) {
       const errorText = await response.text();
-      logger.error('Template send failed', { status: response.status, error: errorText });
-      throw new Error(`Failed to create document from template: ${response.status} ${errorText}`);
+      logger.error('Client agreement creation failed', { status: response.status, error: errorText });
+      throw new Error(`Failed to create client agreement: ${response.status} ${errorText}`);
     }
 
     const result = await response.json();
-    logger.info('Document created from template', { documentId: result.documentId });
+    logger.info('Client agreement created successfully', { documentId: result.documentId });
 
     // Get embedded signing URL
     const embeddedSigningUrl = await boldsignService.getEmbeddedSigningUrl(
