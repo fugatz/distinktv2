@@ -152,17 +152,16 @@ export default function FaqPage() {
               </AccordionTrigger>
               <AccordionContent className="text-muted-foreground text-base">
                 <p className="mb-3">
-                  Distinkt.co charges a 10% commission on all Gross Compensation
-                  earned through Platform Engagements. This commission is
-                  deducted from your compensation - it is not added on top of
-                  the Client's payment.
+                  Distinkt.co charges a 10% commission on all Gross Compensation earned by talent through engagements facilitated by the platform.
+                </p>
+                <p className="mb-3">
+                  This commission is deducted from the talent's earnings, not added to the client's payment amount.
+                </p>
+                <p className="mb-3">
+                  Gross Compensation includes all forms of payment received by the talent—such as fees, royalties, residuals, bonuses, usage rights, and licensing fees.
                 </p>
                 <p>
-                  Gross Compensation includes all forms of compensation (fees,
-                  royalties, residuals, bonuses, usage rights, licensing fees)
-                  but excludes verified third-party expense reimbursements for
-                  actual out-of-pocket costs, provided proper documentation is
-                  submitted.
+                  It does not include verified, third-party expense reimbursements for actual out-of-pocket costs, provided that proper documentation is submitted.
                 </p>
               </AccordionContent>
             </AccordionItem>
