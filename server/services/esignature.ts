@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import BoldSign from 'boldsign';
+import { DocumentApi } from 'boldsign';
 import { logger } from '../utils/logger';
 
 // Check if API key is available
@@ -8,10 +8,9 @@ if (!process.env.BOLDSIGN_API_KEY) {
   logger.warn('BOLDSIGN_API_KEY environment variable is not set. E-signature features will not work.');
 }
 
-// Initialize BoldSign client with API key from environment variables
-const boldSignClient = new BoldSign({
-  apiKey: process.env.BOLDSIGN_API_KEY || ''
-});
+// Initialize BoldSign API
+const documentApi = new DocumentApi();
+documentApi.setApiKey(process.env.BOLDSIGN_API_KEY || '');
 
 /**
  * Creates an embedded signing URL for a client agreement
