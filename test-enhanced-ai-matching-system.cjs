@@ -40,7 +40,7 @@ async function testEnhancedAIMatchingSystem() {
     const directorsResult = await pool.query(`
       SELECT id, user_id, location, experience_level
       FROM director_profiles 
-      ORDER BY created_at DESC
+      ORDER BY id DESC
       LIMIT 10
     `);
     
