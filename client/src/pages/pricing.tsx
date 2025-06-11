@@ -67,7 +67,6 @@ const clientTiers: PricingTier[] = [
     ],
     buttonText: "Start Free Trial",
     highlight: true,
-    badge: "Popular",
   },
   {
     name: "Production Partner",
@@ -103,7 +102,7 @@ const directorTiers: PricingTier[] = [
       { text: "Portfolio showcase", included: true },
       { text: "Standard contract negotiation", included: true },
       { text: "Professional client introductions", included: true, tooltip: "We handle all communications and introductions with potential clients" },
-      { text: "Treatment submission support", included: true },
+
       { text: "Client feedback management", included: true },
       { text: "Career development guidance", included: true },
       { text: "Enhanced promotion to clients", included: true, tooltip: "Your work is highlighted in curated selections to premium clients" },
@@ -111,24 +110,6 @@ const directorTiers: PricingTier[] = [
     buttonText: "Apply Now",
     highlight: true,
     badge: "Standard Rate",
-  },
-  {
-    name: "Premium Partnership",
-    price: "10% Commission",
-    description: "Additional benefits for directors with established track records.",
-    features: [
-      { text: "All Standard Representation features", included: true },
-      { text: "Featured placement in searches", included: true, tooltip: "Priority positioning when clients search for directors with your specialties" },
-      { text: "Advanced project pipeline access", included: true },
-      { text: "Exclusive industry networking events", included: true },
-      { text: "Enhanced treatment development support", included: true },
-      { text: "Production team recommendations", included: true },
-      { text: "Strategic career planning sessions", included: true, tooltip: "Quarterly sessions to review your portfolio and plan your career trajectory" },
-      { text: "Custom showreel development", included: true },
-      { text: "Press and awards submission support", included: true },
-    ],
-    buttonText: "Apply Now",
-    buttonVariant: "outline",
   },
 ];
 
@@ -341,7 +322,7 @@ const Pricing = () => {
               >
               <TabsList className="grid w-full grid-cols-2">
                 <TabsTrigger value="client">For Clients</TabsTrigger>
-                <TabsTrigger value="director">For Directors</TabsTrigger>
+                <TabsTrigger value="director">Talent</TabsTrigger>
               </TabsList>
               
               <TabsContent value="client" className="mt-6 text-left">
