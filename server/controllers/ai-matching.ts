@@ -318,7 +318,8 @@ export async function findTopMatches(req: Request, res: Response) {
         matchScore: shortlists.matchScore,
         createdAt: shortlists.createdAt,
         name: users.name,
-        profileImageUrl: directorProfiles.photoUrl,
+        profileImageUrl: users.profileImageUrl,
+        photoUrl: directorProfiles.photoUrl,
         location: directorProfiles.location,
         experienceLevel: directorProfiles.experienceLevel
       })
@@ -341,7 +342,7 @@ export async function findTopMatches(req: Request, res: Response) {
         director: {
           id: match.directorId,
           name: match.name || `Director ${match.directorId}`,
-          photoUrl: match.profileImageUrl,
+          photoUrl: match.profileImageUrl || match.photoUrl,
           location: match.location || "Not specified",
           experienceLevel: match.experienceLevel || "Not specified"
         }
