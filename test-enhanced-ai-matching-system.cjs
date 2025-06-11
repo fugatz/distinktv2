@@ -19,7 +19,7 @@ async function testEnhancedAIMatchingSystem() {
     // Test 1: Verify sample projects exist
     console.log('\n📋 Step 1: Verifying sample projects...');
     const projectsResult = await pool.query(`
-      SELECT id, title, budget_min, budget_max, location, industry
+      SELECT id, title, budget_min, budget_max, location, project_type
       FROM projects 
       WHERE title LIKE '%Test Project%' OR title LIKE '%Tesla%' OR title LIKE '%Samsung%'
       ORDER BY created_at DESC
@@ -38,15 +38,15 @@ async function testEnhancedAIMatchingSystem() {
     // Test 2: Verify directors exist
     console.log('\n👥 Step 2: Verifying directors...');
     const directorsResult = await pool.query(`
-      SELECT id, name, location, experience_level
-      FROM directors 
+      SELECT id, user_id, location, experience_level
+      FROM director_profiles 
       ORDER BY created_at DESC
       LIMIT 10
     `);
     
     console.log(`Found ${directorsResult.rows.length} directors:`);
     directorsResult.rows.forEach(director => {
-      console.log(`  - ${director.name} (${director.location}, ${director.experience_level})`);
+      console.log(`  - Director ID ${director.id} (${director.location}, ${director.experience_level})`);
     });
     
     if (directorsResult.rows.length === 0) {
