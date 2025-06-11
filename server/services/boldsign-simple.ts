@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { logger } from '../utils/logger';
+import { DocumentApi } from 'boldsign';
 
 // Simple Boldsign service using direct HTTP requests with correct authentication
 const BOLDSIGN_BASE_URL = 'https://api.boldsign.com/v1';
@@ -51,11 +52,17 @@ interface DocumentStatus {
 class BoldsignService {
   private config: BoldsignConfig;
 
+  private documentApi: DocumentApi;
+
   constructor() {
     this.config = {
       apiKey: process.env.BOLDSIGN_API_KEY || '',
       baseUrl: BOLDSIGN_BASE_URL
     };
+    
+    // Initialize DocumentApi for embedded signing
+    this.documentApi = new DocumentApi();
+    this.documentApi.setApiKey(this.config.apiKey);
   }
 
   private getHeaders(): Record<string, string> {
@@ -145,19 +152,14 @@ class BoldsignService {
 
   async getEmbeddedSigningUrl(documentId: string, signerEmail: string, redirectUrl?: string): Promise<string> {
     try {
-      const params = new URLSearchParams({
-        documentId,
-        signerEmail
-      });
-      
-      if (redirectUrl) {
-        params.append('redirectUrl', redirectUrl);
-      }
+      logger.info('Getting embedded signing URL using DocumentApi', { documentId, signerEmail });
 
-      const response = await this.makeRequest(`/document/getEmbeddedSignLink?${params}`);
-      const result = await response.json();
+      // Use the DocumentApi for embedded signing - this is the correct approach
+      const embeddedSignLink = await this.documentApi.getEmbeddedSignLink(documentId, signerEmail);
       
-      return result.signLink;
+      logger.info('Embedded signing URL retrieved', { documentId, url: embeddedSignLink });
+      
+      return embeddedSignLink;
     } catch (error) {
       logger.error('Error getting embedded signing URL:', error);
       throw error;
@@ -322,7 +324,7 @@ JVBERi0xLjQKMSAwIG9iago8PAovVHlwZSAvQ2F0YWxvZwovUGFnZXMgMiAwIFIKPj4KZW5kb2JqCjIg
       }],
       files: [{
         fileName: 'client-agreement.pdf',
-        base64: `data:application/pdf;base64,${clientAgreementContent.trim()}`
+        fileData: `data:application/pdf;base64,${clientAgreementContent.trim()}`
       }],
       enableSigningOrder: false,
       hideDocumentId: false
