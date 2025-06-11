@@ -163,14 +163,14 @@ export default function AdminPhotographerDetail() {
               <Avatar className="h-24 w-24">
                 <AvatarImage src={photographer.profileImageUrl} />
                 <AvatarFallback className="text-lg">
-                  {photographer.name.split(' ').map(n => n[0]).join('')}
+                  {photographer.name ? photographer.name.split(' ').map(n => n[0]).join('') : 'PH'}
                 </AvatarFallback>
               </Avatar>
               
               <div className="flex-1 space-y-4">
                 <div>
                   <div className="flex items-center space-x-3 mb-2">
-                    <h2 className="text-2xl font-bold">{photographer.name}</h2>
+                    <h2 className="text-2xl font-bold">{photographer.name || 'Unnamed Photographer'}</h2>
                     {photographer.verified && (
                       <Badge variant="secondary">
                         <Award className="h-3 w-3 mr-1" />
@@ -189,11 +189,11 @@ export default function AdminPhotographerDetail() {
                     </span>
                     <span className="flex items-center">
                       <MapPin className="h-4 w-4 mr-1" />
-                      {photographer.location}
+                      {photographer.location || 'Location not specified'}
                     </span>
                     <span className="flex items-center">
                       <Camera className="h-4 w-4 mr-1" />
-                      {photographer.specialization}
+                      {photographer.specialization || 'Specialization not specified'}
                     </span>
                   </div>
                 </div>
