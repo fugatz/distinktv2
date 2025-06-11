@@ -304,20 +304,21 @@ JVBERi0xLjQKMSAwIG9iago8PAovVHlwZSAvQ2F0YWxvZwovUGFnZXMgMiAwIFIKPj4KZW5kb2JqCjIg
       logger.warn('Template creation failed, falling back to PDF', { status: response.status, error: errorText });
     }
     
-    // Create document using proper API structure
+    // Convert base64 to Buffer for SDK compatibility  
+    const pdfBuffer = Buffer.from(clientAgreementContent.trim(), 'base64');
+
     const request = {
-      title: `Client Agreement - ${name}`,
+      documentName: `Client Agreement - ${name}`,
       message: `Dear ${name}, please review and sign this client agreement to proceed with your project.`,
       recipients: [{
         recipientName: name,
         recipientEmail: email,
         role: 'Signer',
-        enableEmbeddedSigning: true,
-        signingOrder: 1
+        enableEmbeddedSigning: true
       }],
       files: [{
         fileName: 'client-agreement.pdf',
-        fileData: Buffer.from(clientAgreementContent.trim(), 'base64')
+        fileData: pdfBuffer
       }]
     };
 
@@ -327,8 +328,35 @@ JVBERi0xLjQKMSAwIG9iago8PAovVHlwZSAvQ2F0YWxvZwovUGFnZXMgMiAwIFIKPj4KZW5kb2JqCjIg
 
     logger.info('Creating client agreement document', { name, email });
 
-    // Create document using DocumentApi.sendDocument with correct file structure
-    const result = await boldsignService.documentApi.sendDocument(request);
+    // Use raw REST API instead of SDK due to stream compatibility issues
+    const formData = new FormData();
+    formData.append('documentName', request.documentName);
+    formData.append('message', request.message);
+    formData.append('recipients', JSON.stringify(request.recipients));
+    formData.append('files', pdfBuffer, 'client-agreement.pdf');
+    
+    if (redirectUrl) {
+      formData.append('redirectUrl', redirectUrl);
+    }
+
+    const response = await fetch(`${this.config.baseUrl}/v1/document/send`, {
+      method: 'POST',
+      headers: {
+        'X-API-KEY': this.config.apiKey,
+      },
+      body: formData
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      logger.error('Failed to create client agreement document', { 
+        status: response.status, 
+        error: errorText 
+      });
+      throw new Error(`Document creation failed: ${response.status} ${response.statusText} - ${errorText}`);
+    }
+
+    const result = await response.json();
     logger.info('Client agreement created successfully', { documentId: result.documentId, signers: result.signers });
 
     // Find the signer for embedded signing
@@ -423,20 +451,21 @@ JVBERi0xLjQKMSAwIG9iago8PAovVHlwZSAvQ2F0YWxvZwovUGFnZXMgMiAwIFIKPj4KZW5kb2JqCjIg
       logger.warn('Director template creation failed, falling back to PDF', { status: response.status, error: errorText });
     }
     
-    // Create document using proper API structure
+    // Convert base64 to Buffer for SDK compatibility
+    const pdfBuffer = Buffer.from(directorAgreementContent.trim(), 'base64');
+
     const request = {
-      title: `Director Agreement - ${name}`,
+      documentName: `Director Agreement - ${name}`,
       message: `Dear ${name}, please review and sign this director agreement to join our talent network.`,
       recipients: [{
         recipientName: name,
         recipientEmail: email,
         role: 'Signer',
-        enableEmbeddedSigning: true,
-        signingOrder: 1
+        enableEmbeddedSigning: true
       }],
       files: [{
         fileName: 'director-agreement.pdf',
-        fileData: Buffer.from(directorAgreementContent.trim(), 'base64')
+        fileData: pdfBuffer
       }]
     };
 
