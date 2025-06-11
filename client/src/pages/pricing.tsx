@@ -43,8 +43,6 @@ const clientTiers: PricingTier[] = [
       { text: "Self-service Creative Partner selection", included: true },
       { text: "Standard contract templates", included: true },
       { text: "Agency staff support", included: false },
-      { text: "Advanced filtering", included: false },
-      { text: "Priority Creative Partner introductions", included: false },
       { text: "Contract negotiation assistance", included: false },
       { text: "Dedicated project manager", included: false },
     ],
