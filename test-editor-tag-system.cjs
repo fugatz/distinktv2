@@ -74,7 +74,7 @@ async function testEditorTagSystem() {
         SELECT tag_id FROM editor_tags WHERE editor_id = $1
       )
       LIMIT 1
-    `, [testEditor.id]);
+    `, [testEditor.editor_id]);
 
     if (availableTag.rows.length > 0) {
       const tagToAdd = availableTag.rows[0];
@@ -84,7 +84,7 @@ async function testEditorTagSystem() {
         INSERT INTO editor_tags (editor_id, tag_id) 
         VALUES ($1, $2) 
         RETURNING id
-      `, [testEditor.id, tagToAdd.id]);
+      `, [testEditor.editor_id, tagToAdd.id]);
       
       console.log(`✅ Tag added successfully (ID: ${insertResult.rows[0].id})`);
 
@@ -94,7 +94,7 @@ async function testEditorTagSystem() {
         SELECT COUNT(*) as count 
         FROM editor_tags 
         WHERE editor_id = $1 AND tag_id = $2
-      `, [testEditor.id, tagToAdd.id]);
+      `, [testEditor.editor_id, tagToAdd.id]);
       
       if (verifyAdd.rows[0].count === '1') {
         console.log('✅ Tag addition verified');
@@ -107,7 +107,7 @@ async function testEditorTagSystem() {
       const deleteResult = await pool.query(`
         DELETE FROM editor_tags 
         WHERE editor_id = $1 AND tag_id = $2
-      `, [testEditor.id, tagToAdd.id]);
+      `, [testEditor.editor_id, tagToAdd.id]);
       
       console.log(`✅ Tag removed (${deleteResult.rowCount} row affected)`);
 
@@ -117,7 +117,7 @@ async function testEditorTagSystem() {
         SELECT COUNT(*) as count 
         FROM editor_tags 
         WHERE editor_id = $1 AND tag_id = $2
-      `, [testEditor.id, tagToAdd.id]);
+      `, [testEditor.editor_id, tagToAdd.id]);
       
       if (verifyRemove.rows[0].count === '0') {
         console.log('✅ Tag removal verified');
@@ -142,7 +142,7 @@ async function testEditorTagSystem() {
       JOIN tags t ON et.tag_id = t.id
       WHERE et.editor_id = $1
       ORDER BY t.category, t.name
-    `, [testEditor.id]);
+    `, [testEditor.editor_id]);
 
     console.log(`✅ API-compatible query successful (${apiTestQuery.rows.length} tags)`);
 
