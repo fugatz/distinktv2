@@ -214,7 +214,7 @@ const PricingTiers = ({ tiers }: { tiers: PricingTier[] }) => (
         <CardFooter className="pt-6">
           <Button
             variant={tier.buttonVariant || "default"}
-            className={`w-full ${tier.highlight ? "bg-primary hover:bg-primary/90" : ""}`}
+            className={`w-full hover:bg-orange-500 transition-colors ${tier.highlight ? "bg-primary" : ""}`}
           >
             {tier.buttonText}
           </Button>
