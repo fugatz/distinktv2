@@ -80,6 +80,8 @@ import AdminPhotographersPage from "@/pages/admin/photographers";
 import AdminPhotographerDetail from "@/pages/admin/photographers/[id]";
 import AdminPhotographerEdit from "@/pages/admin/photographers/[id]/edit";
 import AdminEditorsPage from "@/pages/admin/editors";
+import AdminEditorDetail from "@/pages/admin/editors/[id]";
+import AdminEditorEdit from "@/pages/admin/editors/[id]/edit";
 import AdminDirectorsPage from "@/pages/admin/directors";
 import DirectorQuestionnaireAdminPage from "@/pages/admin/director-questionnaire-admin";
 import ProjectCurationPage from "@/pages/admin/projects/[id]/curation";
@@ -313,6 +315,8 @@ function Router() {
       <ProtectedRoute path="/admin/photographers/:id/edit" component={AdminPhotographerEdit} adminOnly={true} />
       <ProtectedRoute path="/admin/photographers/:id" component={AdminPhotographerDetail} adminOnly={true} />
       <ProtectedRoute path="/admin/photographers" component={AdminPhotographersPage} adminOnly={true} />
+      <ProtectedRoute path="/admin/editors/:id/edit" component={AdminEditorEdit} adminOnly={true} />
+      <ProtectedRoute path="/admin/editors/:id" component={AdminEditorDetail} adminOnly={true} />
       <ProtectedRoute path="/admin/editors" component={AdminEditorsPage} adminOnly={true} />
       <ProtectedRoute path="/admin/director-questionnaire/:id?" component={DirectorQuestionnaireAdminPage} adminOnly={true} />
       
