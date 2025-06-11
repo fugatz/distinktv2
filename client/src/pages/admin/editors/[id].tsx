@@ -57,6 +57,7 @@ export default function AdminEditorDetail() {
   }
 
   const getInitials = (name: string) => {
+    if (!name) return 'E';
     return name
       .split(' ')
       .map(n => n[0])
