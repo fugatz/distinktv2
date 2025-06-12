@@ -271,6 +271,7 @@ const projectFormSchema = z.object({
   measurementCriteria: z.string().optional(),
   additionalConsiderations: z.string().optional(),
   deadline: z.string().optional(),
+  awardDate: z.string().optional(),
   creativeLinksString: z.string().optional(),
   status: z.enum(["draft", "pending_review", "matching", "shortlisting", "selection", "completed", "cancelled"], {
     required_error: "Please select a project status",
@@ -325,6 +326,72 @@ const CreateProjectPage: React.FC = () => {
       // Handle null values from enhanced prompt
       if (value === null) return [];
       return Array.isArray(value) ? value : [value];
+    };
+
+    // Parse timeline text to extract specific dates
+    const parseTimelineDates = (timelineText: string) => {
+      const dates: { deadline?: string; awardDate?: string } = {};
+      
+      // Define date patterns with context keywords
+      const patterns = [
+        // Award date patterns
+        { type: 'awardDate', regex: /award(?:\s+(?:on|date))?\s*:?\s*([A-Za-z]+\s+\d{1,2}(?:st|nd|rd|th)?)/i },
+        { type: 'awardDate', regex: /(?:awarded|awarding)\s+(?:on\s+)?([A-Za-z]+\s+\d{1,2}(?:st|nd|rd|th)?)/i },
+        
+        // Deadline patterns (bids due, treatments due, deadline)
+        { type: 'deadline', regex: /(?:bids?|treatments?|submissions?)\s+due\s+([A-Za-z]+\s+\d{1,2}(?:st|nd|rd|th)?)/i },
+        { type: 'deadline', regex: /deadline\s*:?\s*([A-Za-z]+\s+\d{1,2}(?:st|nd|rd|th)?)/i },
+        { type: 'deadline', regex: /due\s+(?:by\s+)?([A-Za-z]+\s+\d{1,2}(?:st|nd|rd|th)?)/i },
+      ];
+      
+      patterns.forEach(pattern => {
+        const match = timelineText.match(pattern.regex);
+        if (match && match[1]) {
+          const dateStr = match[1].trim();
+          const parsedDate = parseDateString(dateStr);
+          if (parsedDate) {
+            dates[pattern.type as keyof typeof dates] = parsedDate;
+          }
+        }
+      });
+      
+      return dates;
+    };
+
+    // Convert natural language date to YYYY-MM-DD format
+    const parseDateString = (dateStr: string): string | null => {
+      try {
+        // Handle formats like "June 26", "July 21st", "July 2"
+        const currentYear = new Date().getFullYear();
+        
+        // Clean up ordinal indicators (st, nd, rd, th)
+        const cleanDateStr = dateStr.replace(/(\d+)(?:st|nd|rd|th)/i, '$1');
+        
+        // Try parsing with current year
+        const withYear = `${cleanDateStr}, ${currentYear}`;
+        const parsed = new Date(withYear);
+        
+        // Check if the date is valid and not in the past (assuming project dates are future)
+        if (!isNaN(parsed.getTime())) {
+          // If the parsed date is more than 30 days in the past, assume it's next year
+          const now = new Date();
+          const daysDiff = (parsed.getTime() - now.getTime()) / (1000 * 60 * 60 * 24);
+          
+          if (daysDiff < -30) {
+            const nextYear = `${cleanDateStr}, ${currentYear + 1}`;
+            const parsedNextYear = new Date(nextYear);
+            if (!isNaN(parsedNextYear.getTime())) {
+              return parsedNextYear.toISOString().split('T')[0];
+            }
+          }
+          
+          return parsed.toISOString().split('T')[0];
+        }
+      } catch (error) {
+        console.warn('Failed to parse date:', dateStr, error);
+      }
+      
+      return null;
     };
 
     // Enhanced mapping with all new fields from improved prompt
@@ -432,6 +499,31 @@ const CreateProjectPage: React.FC = () => {
       const location = getArrayValue(data.fields?.location || data.location);
       form.setValue('location', location.join(', '));
     }
+    
+    // Enhanced timeline parsing to extract specific dates
+    if (data.fields?.timeline || data.timeline || data.timing) {
+      const timelineText = getValue(data.fields?.timeline || data.timeline || data.timing);
+      console.log("🔍 TIMELINE DEBUG - Raw timeline text:", timelineText);
+      
+      if (timelineText) {
+        // Parse dates from timeline text
+        const parsedDates = parseTimelineDates(timelineText);
+        console.log("🔍 TIMELINE DEBUG - Parsed dates:", parsedDates);
+        
+        if (parsedDates.deadline) {
+          form.setValue('deadline', parsedDates.deadline);
+          console.log("🔍 TIMELINE DEBUG - Setting deadline:", parsedDates.deadline);
+        }
+        if (parsedDates.awardDate) {
+          (form.setValue as any)('awardDate', parsedDates.awardDate);
+          console.log("🔍 TIMELINE DEBUG - Setting award date:", parsedDates.awardDate);
+        }
+        
+        // Set the full timeline text in timing field as well
+        form.setValue('timing', timelineText);
+      }
+    }
+    
     if (data.additionalConsiderations) {
       form.setValue('additionalConsiderations', getValue(data.additionalConsiderations));
     }
