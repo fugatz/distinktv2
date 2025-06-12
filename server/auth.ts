@@ -276,6 +276,10 @@ export function setupAuth(app: Express) {
           });
           console.log("🔑 User-Agent:", req.headers['user-agent']);
           
+          // Safari workaround: store session mapping for Replit environments
+          global.safariSessionStore[req.sessionID] = user.id;
+          console.log("🔑 Safari session stored:", req.sessionID, "->", user.id);
+          
           // Safari workaround: include session token in response for Replit environments
           const responseData = {
             ...user,
