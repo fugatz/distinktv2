@@ -210,9 +210,9 @@ export async function login(req: Request, res: Response) {
     const { email, password } = loginSchema.parse(req.body);
     
     // Find user by email - we pass true to getUserByEmail to include archived users
-    console.log("Looking up user with email:", email);
+    console.log("🔍 Looking up user with email:", email);
     const user = await storage.getUserByEmail(email, true);
-    console.log("User lookup result:", user ? `Found user ID ${user.id}` : "User not found");
+    console.log("🔍 User lookup result:", user ? `Found user ID ${user.id}` : "User not found");
     
     if (!user) {
       console.log("User not found with email:", email);

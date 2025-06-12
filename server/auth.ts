@@ -234,19 +234,34 @@ export function setupAuth(app: Express) {
   });
 
   app.post("/api/login", (req, res, next) => {
+    console.log("🔑 Passport login attempt:", req.body.email);
     passport.authenticate("local", (err: any, user: any, info: any) => {
-      if (err) return next(err);
-      if (!user) return res.status(401).json({ message: "Invalid email or password" });
+      console.log("🔑 Passport auth result:", { err: !!err, user: !!user, info });
+      if (err) {
+        console.error("🔑 Passport auth error:", err);
+        return next(err);
+      }
+      if (!user) {
+        console.log("🔑 Passport auth failed - no user returned");
+        return res.status(401).json({ message: "Invalid email or password" });
+      }
       
+      console.log("🔑 Attempting req.login for user:", user.id);
       req.login(user, (loginErr) => {
-        if (loginErr) return next(loginErr);
+        if (loginErr) {
+          console.error("🔑 req.login error:", loginErr);
+          return next(loginErr);
+        }
+        console.log("🔑 req.login successful, setting session userId:", user.id);
         // Explicitly set the session userId to ensure it's persisted
         req.session.userId = user.id;
         req.session.save((saveErr) => {
           if (saveErr) {
-            console.error("Error saving session:", saveErr);
+            console.error("🔑 Error saving session:", saveErr);
             return next(saveErr);
           }
+          console.log("🔑 Session saved successfully, session ID:", req.sessionID);
+          console.log("🔑 Session data:", req.session);
           return res.status(200).json(user);
         });
       });
