@@ -17,9 +17,9 @@ import { ROUTES, INDUSTRY_OPTIONS } from "@/lib/constants";
 import { Link } from "wouter";
 import { ArrowLeft, Building2, CheckCircle, Circle, ChevronRight, InfoIcon, Briefcase, Loader2 } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { ClientAgreementDialog } from "@/components/client/client-agreement-dialog";
 import { TermsOfServiceDialog } from "@/components/legal/terms-of-service-dialog";
 import { PrivacyPolicyDialog } from "@/components/legal/privacy-policy-dialog";
+import { PlatformTermsDialog } from "@/components/legal/platform-terms-dialog";
 import { AuthProviderButtons } from "@/components/auth-provider-buttons";
 import { Separator } from "@/components/ui/separator";
 
@@ -57,10 +57,9 @@ export default function ClientRegistration() {
   const { register } = useAuth();
   const [, navigate] = useLocation();
   const [isLoading, setIsLoading] = useState(false);
-  const [showAgreement, setShowAgreement] = useState(false);
   const [showTerms, setShowTerms] = useState(false);
   const [showPrivacy, setShowPrivacy] = useState(false);
-  const [formData, setFormData] = useState<ClientRegisterFormValues | null>(null);
+  const [showPlatformTerms, setShowPlatformTerms] = useState(false);
   
   const form = useForm<ClientRegisterFormValues>({
     resolver: zodResolver(clientRegisterSchema),
@@ -308,6 +307,38 @@ export default function ClientRegistration() {
                     </FormItem>
                   )}
                 />
+                
+                <FormField
+                  control={form.control}
+                  name="acknowledgePlatformTerms"
+                  render={({ field }) => (
+                    <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4 bg-blue-50">
+                      <FormControl>
+                        <Checkbox
+                          checked={field.value}
+                          onCheckedChange={field.onChange}
+                        />
+                      </FormControl>
+                      <div className="space-y-1 leading-none">
+                        <FormLabel>Acknowledge Platform Terms</FormLabel>
+                        <p className="text-sm text-gray-600">
+                          I acknowledge that I have read, understood, and agree to operate under the{" "}
+                          <Button 
+                            variant="link" 
+                            className="p-0 h-auto text-primary font-normal hover:underline"
+                            onClick={(e) => {
+                              e.preventDefault();
+                              setShowPlatformTerms(true);
+                            }}
+                          >
+                            Distinkt.co Platform Terms of Service
+                          </Button>
+                          . These terms explain how our platform works and the responsibilities of all parties involved.
+                        </p>
+                      </div>
+                    </FormItem>
+                  )}
+                />
 
                 <div className="flex justify-between pt-4">
                   <Button 
@@ -323,7 +354,7 @@ export default function ClientRegistration() {
                   </Button>
                   
                   <Button type="submit" disabled={isLoading || !form.formState.isValid} className="bg-[#6a8d8d] hover:bg-[#FFA500] text-black">
-                    {isLoading ? "Processing..." : "Continue to Agreement"}
+                    {isLoading ? "Creating Account..." : "Create Account"}
                   </Button>
                 </div>
                 
@@ -387,14 +418,6 @@ export default function ClientRegistration() {
         </div>
       </div>
       
-      {/* Client Agreement Dialog */}
-      <ClientAgreementDialog
-        open={showAgreement}
-        onOpenChange={setShowAgreement}
-        isRegistrationFlow={true}
-        onAccepted={handleAgreementAccepted}
-      />
-
       {/* Terms of Service Dialog */}
       <TermsOfServiceDialog
         open={showTerms}
@@ -405,6 +428,12 @@ export default function ClientRegistration() {
       <PrivacyPolicyDialog
         open={showPrivacy}
         onOpenChange={setShowPrivacy}
+      />
+
+      {/* Platform Terms Dialog */}
+      <PlatformTermsDialog
+        open={showPlatformTerms}
+        onOpenChange={setShowPlatformTerms}
       />
     </div>
   );
