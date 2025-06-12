@@ -42,6 +42,9 @@ const clientRegisterSchema = z.object({
   agreeToTerms: z.boolean().refine(value => value === true, {
     message: "You must agree to the terms of service",
   }),
+  acknowledgePlatformTerms: z.boolean().refine(value => value === true, {
+    message: "You must acknowledge the platform terms to proceed",
+  }),
 }).refine((data) => data.password === data.confirmPassword, {
   message: "Passwords do not match",
   path: ["confirmPassword"],
@@ -68,13 +71,14 @@ export default function ClientRegistration() {
       password: "",
       confirmPassword: "",
       agreeToTerms: false,
+      acknowledgePlatformTerms: false,
     },
   });
 
   // Calculate profile completion percentage based on field completion
   const calculateCompletion = () => {
     const formValues = form.getValues();
-    const requiredFields = ['name', 'email', 'password', 'confirmPassword', 'agreeToTerms'];
+    const requiredFields = ['name', 'email', 'password', 'confirmPassword', 'agreeToTerms', 'acknowledgePlatformTerms'];
     
     // Calculate completion based on required fields
     const requiredFieldsCompletion = requiredFields
@@ -93,7 +97,7 @@ export default function ClientRegistration() {
     return "Ready to create your account!";
   };
 
-  // Form submission - first step: validate form and show agreement
+  // Form submission - directly register the user
   const onSubmit = async (data: ClientRegisterFormValues) => {
     if (!data.agreeToTerms) {
       toast({
@@ -104,28 +108,25 @@ export default function ClientRegistration() {
       return;
     }
 
-    // Store the form data and show the agreement
-    setFormData(data);
-    setShowAgreement(true);
-  };
-  
-  // Handle agreement acceptance - second step: register the user
-  const handleAgreementAccepted = async () => {
-    if (!formData) return;
+    if (!data.acknowledgePlatformTerms) {
+      toast({
+        title: "Platform Terms Acknowledgment Required",
+        description: "You must acknowledge the platform terms to proceed.",
+        variant: "destructive",
+      });
+      return;
+    }
     
     try {
       setIsLoading(true);
       
       // Register the user account
       await register({
-        name: formData.name,
-        email: formData.email,
-        password: formData.password,
+        name: data.name,
+        email: data.email,
+        password: data.password,
         role: "client",
       });
-
-      // Close the agreement dialog
-      setShowAgreement(false);
 
       // Account creation successful, redirect to profile creation
       toast({
@@ -137,7 +138,6 @@ export default function ClientRegistration() {
       navigate(ROUTES.CLIENT_PROFILE_CREATE);
       
     } catch (error) {
-      setShowAgreement(false);
       toast({
         title: "Registration failed",
         description: error instanceof Error ? error.message : "There was an error creating your account.",

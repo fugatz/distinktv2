@@ -250,13 +250,11 @@ export default function FaqPage() {
                 How quickly will I be paid?
               </AccordionTrigger>
               <AccordionContent className="text-muted-foreground text-base">
+                <p className="mb-3">
+                  Payment to Talent is made within four (4) business days following completion of service delivery. Distinkt.co deducts a 10% commission and remits the remaining 90% to you.
+                </p>
                 <p>
-                  Payment to Talent is made within one (1) business day of the
-                  first day of production or service delivery, as applicable to
-                  the type of engagement. We deduct our 10% commission and remit
-                  the remaining 90% to you. For milestone-based projects, you'll
-                  be paid as each milestone is completed and the client pays for
-                  that phase.
+                  For milestone-based projects, payment is issued within four (4) business days of each milestone's completion and client payment for that phase.
                 </p>
               </AccordionContent>
             </AccordionItem>
@@ -395,13 +393,11 @@ export default function FaqPage() {
                 projects?
               </AccordionTrigger>
               <AccordionContent className="text-muted-foreground text-base">
+                <p className="mb-3">
+                  Unless otherwise specified in the engagement contract, Clients will receive the rights necessary to use the final delivered work product for the agreed purpose. In some cases—particularly with photography, illustration, or other licensed creative work—Talent may retain ownership and grant a limited-use license to the Client.
+                </p>
                 <p>
-                  Unless otherwise agreed in the specific engagement contract,
-                  Clients will own all rights to the final delivered work
-                  product. Talent typically retains rights to use the work for
-                  portfolio and promotional purposes. Agency may use project
-                  information for case studies and marketing materials with
-                  Client's consent.
+                  Talent typically retains the right to use the work for portfolio and self-promotional purposes. Distinkt.co may showcase project details in case studies and marketing materials with the Client's prior consent.
                 </p>
               </AccordionContent>
             </AccordionItem>
