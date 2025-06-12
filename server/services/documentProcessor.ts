@@ -149,6 +149,13 @@ export class DocumentProcessor {
 
 Extract structured project data from creative briefs with confidence scoring per field.
 
+BUDGET EXTRACTION PRIORITY: Pay special attention to budget information, even when expressed informally or casually. Look for patterns like:
+- "Max $250K x 1 day" 
+- "Budget: not more than $75k"
+- "$500K (and not a penny more)"
+- "ballpark of $100k"
+- Amounts followed by jokes, emojis, or casual comments
+
 Return valid JSON with this exact structure:
 {
   "documentMode": "text-heavy" | "image-heavy" | "mixed",
@@ -172,7 +179,7 @@ Return valid JSON with this exact structure:
   }
 }
 
-Focus on accuracy and provide confidence scores based on text clarity.`
+Focus on accuracy and provide confidence scores based on text clarity. For budget, extract any amount mentioned even if casual or joking.`
         },
         {
           role: "user", 
@@ -261,27 +268,51 @@ Focus on accuracy and provide confidence scores based on text clarity.`
   }
 
   private static extractBudgetWithRegex(text: string): any | null {
-    // Look for budget patterns like $500K, $1M, $250,000
-    const budgetPattern = /\$?\d{1,3}(,\d{3})*(k|K|m|M)?/g;
-    const matches = text.match(budgetPattern);
+    // Enhanced budget patterns to catch informal expressions
+    const budgetPatterns = [
+      // Standard patterns: $500K, $1M, $250,000
+      /(?:budget|Budget)[:\-]?\s*(?:max|Max)?\s*\$?(\d{1,3}(?:,\d{3})*(?:[kK]|[mM])?)/gi,
+      // Informal patterns: "Max $250K", "not more than $75k"
+      /(?:max|Max|maximum|not\s+more\s+than|up\s+to)\s*\$?(\d{1,3}(?:,\d{3})*(?:[kK]|[mM])?)/gi,
+      // Direct currency patterns
+      /\$(\d{1,3}(?:,\d{3})*(?:[kK]|[mM])?)/g
+    ];
     
-    if (matches && matches.length > 0) {
-      // Convert first match to numeric value
-      const budgetStr = matches[0].replace(/\$|,/g, '');
-      let amount = parseFloat(budgetStr);
-      
-      if (budgetStr.toLowerCase().includes('k')) {
-        amount *= 1000;
-      } else if (budgetStr.toLowerCase().includes('m')) {
-        amount *= 1000000;
+    for (const pattern of budgetPatterns) {
+      const matches = Array.from(text.matchAll(pattern));
+      if (matches && matches.length > 0) {
+        // Use the first meaningful match
+        const budgetStr = matches[0][1].replace(/,/g, '');
+        let amount = parseFloat(budgetStr);
+        
+        if (budgetStr.toLowerCase().includes('k')) {
+          amount *= 1000;
+        } else if (budgetStr.toLowerCase().includes('m')) {
+          amount *= 1000000;
+        }
+        
+        // Check for confirmation indicators
+        const confirmationKeywords = ['confirmed', 'approved', 'finalized', 'locked', 'secured'];
+        const confirmed = confirmationKeywords.some(keyword => 
+          text.toLowerCase().includes(keyword)
+        );
+        
+        // Generate contextual notes based on detected patterns
+        let notes = `Extracted from text: ${matches[0][0]}`;
+        if (text.toLowerCase().includes('max') || text.toLowerCase().includes('not more than')) {
+          notes += '. Appears to be maximum budget constraint.';
+        }
+        if (text.toLowerCase().includes(':)') || text.toLowerCase().includes('😊')) {
+          notes += ' Informal tone detected.';
+        }
+        
+        return {
+          min: amount * 0.8, // Conservative range
+          max: amount,
+          notes: notes,
+          confirmed: confirmed
+        };
       }
-      
-      return {
-        min: amount * 0.8, // Assume 20% range
-        max: amount * 1.2,
-        notes: `Estimated from text: ${matches[0]}`,
-        confirmed: false
-      };
     }
     
     return null;

@@ -341,6 +341,7 @@ function Router() {
       {/* Projects management */}
       <ProtectedRoute path="/projects" component={ProjectsPage} requiresClientProfile={true} />
       <ProtectedRoute path="/projects/new" component={CreateProjectPage} requiresClientProfile={true} />
+      <ProtectedRoute path="/create-project" component={CreateProjectPage} requiresClientProfile={true} />
       <ProtectedRoute path="/projects/:id/edit" component={CreateProjectPage} requiresClientProfile={true} />
       <ProtectedRoute path="/projects/:id/directors" component={ProjectDirectorsPage} requiresClientProfile={true} />
       <ProtectedRoute path="/projects/:id" component={ProjectDetailsPage} requiresClientProfile={true} />
