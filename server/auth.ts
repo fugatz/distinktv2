@@ -82,7 +82,8 @@ export function setupAuth(app: Express) {
       maxAge: 1000 * 60 * 60 * 24, // 24 hours
       secure: process.env.NODE_ENV === 'production',
       httpOnly: true,
-      sameSite: 'lax'
+      sameSite: 'lax',
+      domain: process.env.NODE_ENV === 'production' ? '.replit.app' : undefined
     }
   };
 

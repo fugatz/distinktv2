@@ -63,7 +63,7 @@ export default function Login() {
       await login(data);
       
       // Check if we're now logged in
-      const userResponse = await fetch('/api/user');
+      const userResponse = await fetch('/api/user', { credentials: 'include' });
       if (!userResponse.ok) {
         throw new Error("Login seemed successful but session wasn't established");
       }

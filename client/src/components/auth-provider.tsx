@@ -42,11 +42,11 @@ function AuthProviderComponent({ children }: { children: ReactNode }) {
     queryKey: ["/api/auth/me"],
     queryFn: async () => {
       try {
-        const response = await fetch('/api/auth/me');
+        const response = await fetch('/api/auth/me', { credentials: 'include' });
         if (!response.ok) {
           if (response.status === 401) {
             // Not authenticated, try the traditional auth endpoint
-            const traditionalResponse = await fetch('/api/user');
+            const traditionalResponse = await fetch('/api/user', { credentials: 'include' });
             if (traditionalResponse.ok) {
               return traditionalResponse.json();
             }
@@ -72,6 +72,7 @@ function AuthProviderComponent({ children }: { children: ReactNode }) {
       headers: {
         'Content-Type': 'application/json',
       },
+      credentials: 'include',
       body: JSON.stringify({
         email: credentials.email,
         password: credentials.password
