@@ -307,35 +307,50 @@ const CreateProjectPage: React.FC = () => {
   const handleExtractedData = (data: any) => {
     console.log("🔍 FORM MAPPING DEBUG - handleExtractedData called with:", data);
     
-    // Helper function to safely extract values from AI response
+    // Enhanced helper function that respects confidence scores and null values
     const getValue = (field: any) => {
       if (!field) return '';
-      return field.value || field;
+      // Handle new structured format with confidence scoring
+      if (field.value !== undefined) {
+        // Skip fields with null values (per enhanced prompt)
+        return field.value === null ? '' : field.value;
+      }
+      // Fallback to direct value for backward compatibility
+      return field || '';
     };
 
     const getArrayValue = (field: any) => {
       if (!field) return [];
-      const value = field.value || field;
+      const value = field.value !== undefined ? field.value : field;
+      // Handle null values from enhanced prompt
+      if (value === null) return [];
       return Array.isArray(value) ? value : [value];
     };
 
-    // Update form with extracted data
+    // Enhanced mapping with all new fields from improved prompt
+    
+    // Core project information
     if (data.fields?.title || data.title) {
       form.setValue('title', getValue(data.fields?.title || data.title));
     }
     if (data.fields?.description || data.description) {
       form.setValue('description', getValue(data.fields?.description || data.description));
     }
-    // Handle Brief Summary - populate the brief field with AI-generated summary
+    
+    // Brief Summary - enhanced with better creative specifics detection
     if (data.fields?.briefSummary || data.briefSummary) {
       form.setValue('brief', getValue(data.fields?.briefSummary || data.briefSummary));
     }
+    
+    // Context and background
     if (data.fields?.background || data.background) {
       form.setValue('background', getValue(data.fields?.background || data.background));
     }
     if (data.fields?.businessChallenge || data.businessChallenge) {
       form.setValue('businessChallenge', getValue(data.fields?.businessChallenge || data.businessChallenge));
     }
+    
+    // Campaign strategy
     if (data.fields?.campaignObjectives || data.campaignObjectives) {
       const objectives = getArrayValue(data.fields?.campaignObjectives || data.campaignObjectives);
       form.setValue('campaignObjectives', objectives.join('\n'));
@@ -343,25 +358,39 @@ const CreateProjectPage: React.FC = () => {
     if (data.fields?.targetAudience || data.targetAudience) {
       form.setValue('targetAudience', getValue(data.fields?.targetAudience || data.targetAudience));
     }
-    // Handle strategic fields from enhanced AI extraction
+    
+    // Enhanced strategic fields with better extraction
     if (data.fields?.keyInsights || data.keyInsights) {
       form.setValue('keyInsights', getValue(data.fields?.keyInsights || data.keyInsights));
     }
     if (data.fields?.campaignProposition || data.campaignProposition) {
       form.setValue('campaignProposition', getValue(data.fields?.campaignProposition || data.campaignProposition));
     }
+    
+    // Creative direction with enhanced tone detection
     if (data.fields?.toneAndManner || data.toneAndManner) {
       form.setValue('toneAndManner', getValue(data.fields?.toneAndManner || data.toneAndManner));
     }
     if (data.fields?.creativeDirection || data.creativeDirection) {
       form.setValue('creativeDirection', getValue(data.fields?.creativeDirection || data.creativeDirection));
     }
+    
+    // Project specifications
     if (data.fields?.deliverables || data.deliverables) {
       const deliverables = getArrayValue(data.fields?.deliverables || data.deliverables);
       form.setValue('deliverablesString', deliverables.join('\n'));
     }
     if (data.fields?.timeline || data.timing) {
       form.setValue('timing', getValue(data.fields?.timeline || data.timing));
+    }
+    
+    // Project type mapping - new field from enhanced prompt
+    if (data.fields?.projectType || data.projectType) {
+      const projectType = getValue(data.fields?.projectType || data.projectType);
+      // Map common project types to form fields
+      if (projectType.toLowerCase().includes('commercial')) {
+        form.setValue('description', form.getValues('description') + (form.getValues('description') ? ' ' : '') + '[TV Commercial]');
+      }
     }
     // Enhanced budget handling with detailed debugging
     console.log("🔍 BUDGET DEBUG - Full data object:", data);
