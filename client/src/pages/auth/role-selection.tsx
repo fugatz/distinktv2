@@ -2,10 +2,23 @@ import { useState } from "react";
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { ArrowLeft, Camera, Film, Edit3, CheckCircle, ChevronRight } from "lucide-react";
+import { ArrowLeft, Camera, Film, Edit3, CheckCircle, ChevronRight, Building2 } from "lucide-react";
 import { Link } from "wouter";
 
-const creativeRoles = [
+const userRoles = [
+  {
+    id: "client",
+    title: "Client",
+    description: "Find and hire top creative talent for your projects",
+    icon: Building2,
+    features: [
+      "Access vetted creative professionals",
+      "AI-powered talent matching",
+      "Streamlined project management",
+      "Secure payment processing"
+    ],
+    route: "/register/client"
+  },
   {
     id: "director",
     title: "Director",
@@ -57,7 +70,7 @@ export default function RoleSelection() {
 
   const handleContinue = () => {
     if (selectedRole) {
-      const role = creativeRoles.find(r => r.id === selectedRole);
+      const role = userRoles.find(r => r.id === selectedRole);
       if (role) {
         navigate(role.route);
       }
@@ -74,12 +87,12 @@ export default function RoleSelection() {
             Back to sign in
           </Link>
           <h1 className="text-3xl font-bold text-gray-900 mb-2">Join Distinkt</h1>
-          <p className="text-lg text-gray-600">Choose your creative role to get started</p>
+          <p className="text-lg text-gray-600">Choose your role to get started</p>
         </div>
 
         {/* Role Selection Grid */}
-        <div className="grid md:grid-cols-3 gap-6 mb-8">
-          {creativeRoles.map((role) => {
+        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+          {userRoles.map((role) => {
             const IconComponent = role.icon;
             const isSelected = selectedRole === role.id;
             
@@ -142,17 +155,25 @@ export default function RoleSelection() {
               `}
             >
               <span className="flex items-center">
-                Continue as {selectedRole ? creativeRoles.find(r => r.id === selectedRole)?.title : 'Creative'}
+                Continue as {selectedRole ? userRoles.find(r => r.id === selectedRole)?.title : 'User'}
                 <ChevronRight className="ml-2 w-5 h-5" />
               </span>
 
             </Button>
           </div>
           
-          {selectedRole && (
+          {selectedRole && selectedRole !== 'client' && (
             <div className="mt-6 p-4 bg-sage-50 rounded-lg border border-sage-200">
               <p className="text-sm text-sage-700 font-medium">
-                ✓ You'll be able to add additional roles to your profile later
+                ✓ You'll be able to add additional creative roles to your profile later
+              </p>
+            </div>
+          )}
+          
+          {selectedRole === 'client' && (
+            <div className="mt-6 p-4 bg-blue-50 rounded-lg border border-blue-200">
+              <p className="text-sm text-blue-700 font-medium">
+                ✓ Connect with vetted creative professionals through our AI-powered platform
               </p>
             </div>
           )}
