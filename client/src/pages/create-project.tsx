@@ -392,7 +392,7 @@ const CreateProjectPage: React.FC = () => {
         form.setValue('description', form.getValues('description') + (form.getValues('description') ? ' ' : '') + '[TV Commercial]');
       }
     }
-    // Enhanced budget handling with detailed debugging
+    // Enhanced budget handling - fix for single value extraction
     console.log("🔍 BUDGET DEBUG - Full data object:", data);
     console.log("🔍 BUDGET DEBUG - Budget field specifically:", data.fields?.budget);
     console.log("🔍 BUDGET DEBUG - Budget at top level:", { budget: data.budget, budgetMin: data.budgetMin, budgetMax: data.budgetMax });
@@ -400,12 +400,24 @@ const CreateProjectPage: React.FC = () => {
     if (data.fields?.budget || data.budget || data.budgetMin || data.budgetMax) {
       const budget = data.fields?.budget || data.budget || {};
       // Handle both old format (budget.value.min) and new enhanced format (budget.min)
-      const budgetMin = budget.min || budget.value?.min || data.budgetMin;
-      const budgetMax = budget.max || budget.value?.max || data.budgetMax;
+      let budgetMin = budget.min || budget.value?.min || data.budgetMin;
+      let budgetMax = budget.max || budget.value?.max || data.budgetMax;
       
-      console.log("🔍 BUDGET DEBUG - Extracted values:", { budgetMin, budgetMax });
+      // Fix: If only max is provided, set min to 0 to ensure budget displays
+      if (!budgetMin && budgetMax) {
+        budgetMin = 0;
+        console.log("🔍 BUDGET DEBUG - Only max provided, setting min to 0 for display");
+      }
       
-      if (budgetMin && budgetMin > 0) {
+      // Fix: If only min is provided, set max equal to min
+      if (budgetMin && !budgetMax) {
+        budgetMax = budgetMin;
+        console.log("🔍 BUDGET DEBUG - Only min provided, setting max equal to min");
+      }
+      
+      console.log("🔍 BUDGET DEBUG - Final values:", { budgetMin, budgetMax });
+      
+      if (budgetMin !== undefined && budgetMin >= 0) {
         form.setValue('budgetMin', Number(budgetMin));
         console.log("🔍 BUDGET DEBUG - Setting budgetMin:", budgetMin);
       }
