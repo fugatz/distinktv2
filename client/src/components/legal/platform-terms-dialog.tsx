@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Download, Printer } from "lucide-react";
 
 interface PlatformTermsDialogProps {
   open: boolean;
@@ -16,18 +17,54 @@ interface PlatformTermsDialogProps {
 }
 
 export function PlatformTermsDialog({ open, onOpenChange }: PlatformTermsDialogProps) {
+  const handlePrint = () => {
+    window.print();
+  };
+
+  const handleDownload = () => {
+    const content = document.getElementById('platform-terms-content');
+    if (content) {
+      const printWindow = window.open('', '_blank');
+      if (printWindow) {
+        printWindow.document.write(`
+          <html>
+            <head>
+              <title>Distinkt.co Platform Use Policy</title>
+              <style>
+                body { font-family: Arial, sans-serif; line-height: 1.6; padding: 20px; max-width: 800px; margin: 0 auto; }
+                h1 { color: #333; border-bottom: 2px solid #333; padding-bottom: 10px; }
+                h2 { color: #555; margin-top: 30px; }
+                h3 { color: #666; margin-top: 20px; }
+                ul { margin-left: 20px; }
+                p { margin-bottom: 15px; }
+                .effective-date { font-style: italic; color: #666; }
+              </style>
+            </head>
+            <body>
+              ${content.innerHTML}
+            </body>
+          </html>
+        `);
+        printWindow.document.close();
+        printWindow.focus();
+        printWindow.print();
+        printWindow.close();
+      }
+    }
+  };
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-4xl max-h-[80vh]">
         <DialogHeader>
-          <DialogTitle>Distinkt.co Platform Terms of Service</DialogTitle>
+          <DialogTitle>Distinkt.co Platform Use Policy</DialogTitle>
           <DialogDescription>
-            Please read the platform terms carefully to understand how our platform works and your responsibilities.
+            Platform-specific terms explaining how our talent matchmaking service operates and your responsibilities as a client.
           </DialogDescription>
         </DialogHeader>
         
         <ScrollArea className="h-[60vh] pr-4">
-          <div className="space-y-6 text-sm">
+          <div id="platform-terms-content" className="space-y-6 text-sm">
             <section>
               <p className="text-muted-foreground mb-4">
                 <em>Effective Date: [Date]</em>
@@ -286,7 +323,17 @@ export function PlatformTermsDialog({ open, onOpenChange }: PlatformTermsDialogP
           </div>
         </ScrollArea>
         
-        <DialogFooter>
+        <DialogFooter className="flex justify-between">
+          <div className="flex gap-2">
+            <Button variant="outline" onClick={handlePrint}>
+              <Printer className="h-4 w-4 mr-2" />
+              Print
+            </Button>
+            <Button variant="outline" onClick={handleDownload}>
+              <Download className="h-4 w-4 mr-2" />
+              Download
+            </Button>
+          </div>
           <Button onClick={() => onOpenChange(false)}>
             Close
           </Button>

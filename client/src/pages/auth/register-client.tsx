@@ -43,7 +43,7 @@ const clientRegisterSchema = z.object({
     message: "You must agree to the terms of service",
   }),
   acknowledgePlatformTerms: z.boolean().refine(value => value === true, {
-    message: "You must acknowledge the platform terms to proceed",
+    message: "You must agree to the Platform Use Policy to proceed",
   }),
 }).refine((data) => data.password === data.confirmPassword, {
   message: "Passwords do not match",
@@ -109,8 +109,8 @@ export default function ClientRegistration() {
 
     if (!data.acknowledgePlatformTerms) {
       toast({
-        title: "Platform Terms Acknowledgment Required",
-        description: "You must acknowledge the platform terms to proceed.",
+        title: "Platform Use Policy Required",
+        description: "You must agree to the Platform Use Policy to proceed.",
         variant: "destructive",
       });
       return;
@@ -280,7 +280,7 @@ export default function ClientRegistration() {
                       <div className="space-y-1 leading-none">
                         <FormLabel>Accept Terms of Service</FormLabel>
                         <p className="text-sm text-gray-500">
-                          I agree to Distinkt.co's{" "}
+                          I agree to Distinkt.co's standard{" "}
                           <Button 
                             variant="link" 
                             className="p-0 h-auto text-primary font-normal hover:underline"
@@ -302,6 +302,7 @@ export default function ClientRegistration() {
                           >
                             Privacy Policy
                           </Button>
+                          {" "}(general website terms)
                         </p>
                       </div>
                     </FormItem>
@@ -320,9 +321,9 @@ export default function ClientRegistration() {
                         />
                       </FormControl>
                       <div className="space-y-1 leading-none">
-                        <FormLabel>Acknowledge Platform Terms</FormLabel>
+                        <FormLabel>Agree to Platform Use Policy</FormLabel>
                         <p className="text-sm text-gray-600">
-                          I acknowledge that I have read, understood, and agree to operate under the{" "}
+                          I agree to operate under the{" "}
                           <Button 
                             variant="link" 
                             className="p-0 h-auto text-primary font-normal hover:underline"
@@ -331,9 +332,9 @@ export default function ClientRegistration() {
                               setShowPlatformTerms(true);
                             }}
                           >
-                            Distinkt.co Platform Terms of Service
+                            Platform Use Policy
                           </Button>
-                          . These terms explain how our platform works and the responsibilities of all parties involved.
+                          {" "}(specific platform operations and responsibilities)
                         </p>
                       </div>
                     </FormItem>
