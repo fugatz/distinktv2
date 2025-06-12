@@ -87,6 +87,12 @@ function AuthProviderComponent({ children }: { children: ReactNode }) {
     // Get the user data from the response
     const userData = await response.json();
     
+    // Safari workaround: store session token for Replit environments
+    if (userData.sessionToken && navigator.userAgent.includes('Safari')) {
+      localStorage.setItem('safari-session-token', userData.sessionToken);
+      console.log('🍎 Safari: Stored session token for cookie workaround');
+    }
+    
     // Refresh user data after successful login
     await refetch();
     

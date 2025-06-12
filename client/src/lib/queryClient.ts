@@ -14,12 +14,23 @@ export async function apiRequest<T = any>(
   data?: any
 ): Promise<T> {
   return PerformanceMonitor.measureAsync(`API ${method} ${url}`, async () => {
+    // Create headers object
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+    };
+    
+    // Safari workaround: add session token for Replit environments
+    if (navigator.userAgent.includes('Safari')) {
+      const sessionToken = localStorage.getItem('safari-session-token');
+      if (sessionToken) {
+        headers['X-Session-Token'] = sessionToken;
+      }
+    }
+    
     // Create options object with correct method and credentials
     const options: RequestInit = {
       method,
-      headers: {
-        'Content-Type': 'application/json',
-      },
+      headers,
       credentials: "include",
     };
     
@@ -80,8 +91,20 @@ export const getQueryFn: <T>(options: {
 }) => QueryFunction<T> =
   ({ on401: unauthorizedBehavior }) =>
   async ({ queryKey }) => {
+    // Create headers object for Safari workaround
+    const headers: Record<string, string> = {};
+    
+    // Safari workaround: add session token for Replit environments
+    if (navigator.userAgent.includes('Safari')) {
+      const sessionToken = localStorage.getItem('safari-session-token');
+      if (sessionToken) {
+        headers['X-Session-Token'] = sessionToken;
+      }
+    }
+    
     const res = await fetch(queryKey[0] as string, {
       credentials: "include",
+      headers,
     });
 
     if (unauthorizedBehavior === "returnNull" && res.status === 401) {

@@ -68,6 +68,11 @@ async function comparePasswords(supplied: string, stored: string) {
 }
 
 export function setupAuth(app: Express) {
+  // Initialize Safari session store for Replit environments
+  if (!global.safariSessionStore) {
+    global.safariSessionStore = {};
+  }
+  
   // Create a memory store for session storage
   const MemStore = MemoryStore(session);
   
@@ -270,7 +275,14 @@ export function setupAuth(app: Express) {
             domain: req.session.cookie.domain
           });
           console.log("🔑 User-Agent:", req.headers['user-agent']);
-          return res.status(200).json(user);
+          
+          // Safari workaround: include session token in response for Replit environments
+          const responseData = {
+            ...user,
+            sessionToken: req.sessionID // Include session ID for Safari fallback
+          };
+          
+          return res.status(200).json(responseData);
         });
       });
     })(req, res, next);

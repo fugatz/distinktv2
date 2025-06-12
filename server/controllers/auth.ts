@@ -309,13 +309,27 @@ export async function getCurrentUser(req: Request, res: Response) {
 // Middleware to require authentication
 export async function requireAuth(req: Request, res: Response, next: NextFunction) {
   try {
+    const sessionToken = req.headers['x-session-token'] as string;
+    const isSafari = req.headers['user-agent']?.includes('Safari');
+    
     console.log("🔍 Safari Debug - Session check:", {
       sessionId: req.sessionID,
       userId: req.session?.userId,
       isAuthenticated: req.isAuthenticated?.(),
-      userAgent: req.headers['user-agent']?.includes('Safari') ? 'Safari' : 'Other',
-      cookies: req.headers.cookie ? 'Present' : 'Missing'
+      userAgent: isSafari ? 'Safari' : 'Other',
+      cookies: req.headers.cookie ? 'Present' : 'Missing',
+      hasSessionToken: !!sessionToken
     });
+    
+    // Safari workaround: try to restore session from token if cookies missing
+    if (isSafari && sessionToken && !req.session.userId) {
+      // Simple token lookup - the token is the session ID
+      const userId = global.safariSessionStore?.[sessionToken];
+      if (userId) {
+        req.session.userId = userId;
+        console.log("🔍 Safari Debug - Session restored from token for user:", userId);
+      }
+    }
     
     // Check for traditional session auth or Google auth
     if (!req.session.userId && !req.isAuthenticated()) {
