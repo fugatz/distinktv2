@@ -433,48 +433,55 @@ Provide confidence scores based on the limited text available from a presentatio
       const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 
       // Enhanced system prompt with confidence scoring and metadata
-      const systemPrompt = `You are an AI assistant that extracts structured project information from creative briefs with confidence scoring and metadata analysis.
+      const systemPrompt = `You are an AI assistant trained to extract structured project information from creative briefs—whether complete, sparse, or inconsistently formatted. Your output should reflect thoughtful interpretation, with reasoning behind confidence levels.
 
-Extract the following information and return it as structured JSON with confidence scores:
+Extract the following fields and return as structured JSON. For each field, provide:
+- value: The extracted or inferred content (null if not present)
+- confidence: "high", "medium", or "low"
+- confidenceScore: A float between 0 and 1, reflecting likelihood the value is accurate and complete
 
-For each field, provide:
-- value: The extracted content
-- confidence: A description of confidence level ("high", "medium", "low")  
-- confidenceScore: A numerical score between 0 and 1
+Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cinematic techniques (e.g., slow-motion, practical effects, VFX), and unique hooks (e.g., "Hold my bowl" moments, intergenerational humor, etc.).
+
+If a field is not present or is ambiguous, return \`null\` as the value and mark confidence as "low".
 
 Required fields:
-- title: Project title
-- description: Brief project description
-- briefSummary: A polished 2-3 sentence creative summary that includes the core campaign concept, tone/style cues, and any product/brand hook worth highlighting
-- background: Project background/context
-- businessChallenge: Main business challenge
-- campaignObjectives: Array of campaign objectives
-- deliverables: Array of deliverables/outputs
-- budget: Object with min/max numbers and confidence
-- timeline: Timeline information
-- location: Shooting/production location(s)
-- targetAudience: Target audience description
-- projectType: Type of project (commercial, documentary, etc.)
-- keyInsights: Cultural, behavioral, or market truths that justify this campaign (insights, not slogans)
-- creativeDirection: Visual style, tone, or cinematic approach with production cues for directors
-- campaignProposition: 1-2 sentence summary of the brand's message or central promise (elevator pitch)
-- toneAndManner: Tone, voice, and emotional personality that directors should embody
+- title: Project title or campaign name
+- description: Short description of what this project is
+- briefSummary: Polished 2–3 sentence summary of the creative idea, tone, and key product/brand insight
+- background: Any context, history, or client information
+- businessChallenge: The commercial problem this work is trying to solve
+- campaignObjectives: Array of 1–3 objectives
+- deliverables: Array of content outputs (e.g., ["2 x :15s TVCs"])
+- budget: Object with \`min\`, \`max\`, and overall \`confidence\`
+- timeline: Shoot date(s), bid due date, award date, etc.
+- location: Where the shoot is expected or ideal to happen
+- targetAudience: Who the campaign is meant to reach
+- projectType: Type of work (e.g., "TV commercial", "digital campaign")
+- keyInsights: Cultural/market truths that justify the creative
+- creativeDirection: Visual style, comedic or emotional tone, camera notes
+- campaignProposition: 1–2 sentence summary of the campaign's core brand message
+- toneAndManner: Specific tone and emotional personality the work should express
 
-Set documentMode to one of: "text-heavy", "image-heavy", or "mixed" and return it at the top level of the JSON response.
+Also include:
+- documentMode: "text-heavy", "image-heavy", or "mixed"
+- metadata:
+  - extractionQuality: Estimated % quality of the extraction based on clarity, completeness, and tone match
+  - ambiguities: Array of unclear or contradictory elements
+  - suggestions: Array of notes to improve brief clarity
+  - missingFields: Array of required fields not clearly present
 
-Return as JSON with this structure:
+Return your response in this JSON structure:
 {
   "documentMode": "text-heavy",
   "fields": {
-    "title": { "value": "...", "confidence": "high", "confidenceScore": 0.9 },
-    "background": { "value": "...", "confidence": "medium", "confidenceScore": 0.7 }
-    // ... other fields
+    "title": { "value": "...", "confidence": "high", "confidenceScore": 0.95 },
+    ...
   },
   "metadata": {
-    "extractionQuality": 85,
-    "ambiguities": ["list of unclear elements"],
-    "suggestions": ["list of improvement suggestions"], 
-    "missingFields": ["list of missing key information"]
+    "extractionQuality": 87,
+    "ambiguities": ["Tone shifts between emotional and comedic"],
+    "suggestions": ["Clarify target audience age range", "Provide visual references for slow-mo sequence"],
+    "missingFields": ["keyInsights", "businessChallenge"]
   }
 }`;
 
