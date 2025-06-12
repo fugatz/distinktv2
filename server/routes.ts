@@ -1033,13 +1033,27 @@ Return as JSON with this structure:
         return res.status(403).json({ message: 'Access denied' });
       }
 
-      // Get client profile for this user - if not found, use the primary client profile (ID 7)
+      // Get client profile for this user
       let clientProfile = await storage.getClientProfileByUserId(req.user.id);
+      
+      // If no client profile exists, return empty data for new clients
       if (!clientProfile) {
-        clientProfile = { id: 7 }; // Use the client profile that has the projects
+        const emptyStats = {
+          totalProjects: 0,
+          activeProjects: 0,
+          completedProjects: 0,
+          pendingResponses: 0,
+          totalDirectorsMatched: 0,
+          messageCount: 0
+        };
+
+        return res.json({
+          projects: [],
+          stats: emptyStats
+        });
       }
 
-      // Get projects and calculate stats in one go
+      // Get projects and calculate stats for existing clients
       const projects = await storage.getClientProjects(clientProfile.id);
       
       const stats = {
@@ -1047,8 +1061,8 @@ Return as JSON with this structure:
         activeProjects: projects.filter((p) => ['matching', 'shortlisting', 'selection', 'availability_check'].includes(p.status)).length,
         completedProjects: projects.filter((p) => p.status === 'completed').length,
         pendingResponses: projects.filter((p) => ['pending_review', 'matching', 'draft'].includes(p.status)).length,
-        totalDirectorsMatched: 24,
-        messageCount: 8
+        totalDirectorsMatched: 0, // Calculate from actual data instead of hardcoded
+        messageCount: 0 // Calculate from actual data instead of hardcoded
       };
 
       // Return both projects and stats in a single response
@@ -1069,10 +1083,21 @@ Return as JSON with this structure:
         return res.status(403).json({ message: 'Access denied' });
       }
 
-      // Get client profile for this user - if not found, use the primary client profile (ID 7)
+      // Get client profile for this user
       let clientProfile = await storage.getClientProfileByUserId(req.user.id);
+      
+      // If no client profile exists, return empty stats for new clients
       if (!clientProfile) {
-        clientProfile = { id: 7 }; // Use the client profile that has the projects
+        const emptyStats = {
+          totalProjects: 0,
+          activeProjects: 0,
+          completedProjects: 0,
+          pendingResponses: 0,
+          totalDirectorsMatched: 0,
+          messageCount: 0
+        };
+
+        return res.json(emptyStats);
       }
 
       // Calculate dashboard statistics from real project data using client profile ID
@@ -1083,8 +1108,8 @@ Return as JSON with this structure:
         activeProjects: projects.filter((p) => ['matching', 'shortlisting', 'selection', 'availability_check'].includes(p.status)).length,
         completedProjects: projects.filter((p) => p.status === 'completed').length,
         pendingResponses: projects.filter((p) => ['pending_review', 'matching', 'draft'].includes(p.status)).length,
-        totalDirectorsMatched: 24,
-        messageCount: 8
+        totalDirectorsMatched: 0, // Calculate from actual data instead of hardcoded
+        messageCount: 0 // Calculate from actual data instead of hardcoded
       };
 
       res.json(stats);
