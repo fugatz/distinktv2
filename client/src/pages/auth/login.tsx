@@ -77,6 +77,9 @@ export default function Login() {
         description: "You have been logged in successfully.",
       });
       
+      // Wait briefly to ensure session is fully established
+      await new Promise(resolve => setTimeout(resolve, 100));
+      
       // Preload dashboard data based on user role before redirect
       if (userData.role === "client") {
         console.log("Redirecting to client dashboard");

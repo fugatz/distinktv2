@@ -248,9 +248,21 @@ export async function login(req: Request, res: Response) {
     // Set user session
     req.session.userId = user.id;
     
-    // Send back user without password
-    const { password: _, ...userWithoutPassword } = user;
-    return res.status(200).json(userWithoutPassword);
+    // Save session before responding
+    req.session.save((err) => {
+      if (err) {
+        console.error("Session save error:", err);
+        return res.status(500).json({ message: "Session establishment failed" });
+      }
+      
+      console.log("Session saved successfully for user:", user.id);
+      console.log("Session ID:", req.sessionID);
+      console.log("Session data:", req.session);
+      
+      // Send back user without password
+      const { password: _, ...userWithoutPassword } = user;
+      return res.status(200).json(userWithoutPassword);
+    });
   } catch (error) {
     if (error instanceof ZodError) {
       const validationError = fromZodError(error);
