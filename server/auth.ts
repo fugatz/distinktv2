@@ -81,8 +81,8 @@ export function setupAuth(app: Express) {
     cookie: {
       maxAge: 1000 * 60 * 60 * 24, // 24 hours
       secure: process.env.NODE_ENV === 'production',
-      httpOnly: true,
-      sameSite: 'lax',
+      httpOnly: false, // Safari sometimes blocks httpOnly cookies in development
+      sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
       domain: process.env.NODE_ENV === 'production' ? '.replit.app' : undefined
     }
   };
@@ -263,6 +263,13 @@ export function setupAuth(app: Express) {
           }
           console.log("🔑 Session saved successfully, session ID:", req.sessionID);
           console.log("🔑 Session data:", req.session);
+          console.log("🔑 Cookie settings:", {
+            secure: req.session.cookie.secure,
+            httpOnly: req.session.cookie.httpOnly,
+            sameSite: req.session.cookie.sameSite,
+            domain: req.session.cookie.domain
+          });
+          console.log("🔑 User-Agent:", req.headers['user-agent']);
           return res.status(200).json(user);
         });
       });

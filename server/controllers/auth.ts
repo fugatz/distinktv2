@@ -309,8 +309,17 @@ export async function getCurrentUser(req: Request, res: Response) {
 // Middleware to require authentication
 export async function requireAuth(req: Request, res: Response, next: NextFunction) {
   try {
+    console.log("🔍 Safari Debug - Session check:", {
+      sessionId: req.sessionID,
+      userId: req.session?.userId,
+      isAuthenticated: req.isAuthenticated?.(),
+      userAgent: req.headers['user-agent']?.includes('Safari') ? 'Safari' : 'Other',
+      cookies: req.headers.cookie ? 'Present' : 'Missing'
+    });
+    
     // Check for traditional session auth or Google auth
     if (!req.session.userId && !req.isAuthenticated()) {
+      console.log("🔍 Safari Debug - Auth failed, no session or passport auth");
       return res.status(401).json({ message: "Authentication required" });
     }
     
