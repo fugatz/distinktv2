@@ -124,7 +124,7 @@ const ClientProfileCreate: React.FC = () => {
         description: 'Your client profile has been created successfully.',
       });
       queryClient.invalidateQueries({ queryKey: ['/api/auth/me'] });
-      setLocation('/projects');
+      setLocation('/client/dashboard');
     },
     onError: (error: any) => {
       console.error('Error creating client profile:', error);
