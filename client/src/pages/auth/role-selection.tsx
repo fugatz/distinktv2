@@ -4,21 +4,23 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ArrowLeft, Camera, Film, Edit3, CheckCircle, ChevronRight, Building2 } from "lucide-react";
 import { Link } from "wouter";
+import { cn } from "@/lib/utils";
 
-const userRoles = [
-  {
-    id: "client",
-    title: "Client",
-    description: "Find and hire top creative talent for your projects",
-    icon: Building2,
-    features: [
-      "Access vetted creative professionals",
-      "AI-powered talent matching",
-      "Streamlined project management",
-      "Secure payment processing"
-    ],
-    route: "/register/client"
-  },
+const clientRole = {
+  id: "client",
+  title: "Client",
+  description: "Find and hire top creative talent for your projects",
+  icon: Building2,
+  features: [
+    "Access vetted creative professionals",
+    "AI-powered talent matching",
+    "Streamlined project management",
+    "Secure payment processing"
+  ],
+  route: "/register/client"
+};
+
+const talentRoles = [
   {
     id: "director",
     title: "Director",
@@ -63,6 +65,7 @@ const userRoles = [
 export default function RoleSelection() {
   const [, navigate] = useLocation();
   const [selectedRole, setSelectedRole] = useState<string>("");
+  const [viewMode, setViewMode] = useState<'client' | 'talent'>('talent'); // Default to talent
 
   const handleRoleSelect = (roleId: string) => {
     setSelectedRole(roleId);
@@ -70,11 +73,22 @@ export default function RoleSelection() {
 
   const handleContinue = () => {
     if (selectedRole) {
-      const role = userRoles.find(r => r.id === selectedRole);
-      if (role) {
-        navigate(role.route);
+      if (selectedRole === 'client') {
+        navigate(clientRole.route);
+      } else {
+        const role = talentRoles.find(r => r.id === selectedRole);
+        if (role) {
+          navigate(role.route);
+        }
       }
     }
+  };
+
+  const currentRoles = viewMode === 'client' ? [clientRole] : talentRoles;
+  const getRoleTitle = () => {
+    if (selectedRole === 'client') return 'Client';
+    const role = talentRoles.find(r => r.id === selectedRole);
+    return role?.title || 'User';
   };
 
   return (
@@ -90,9 +104,46 @@ export default function RoleSelection() {
           <p className="text-lg text-gray-600">Choose your role to get started</p>
         </div>
 
+        {/* Filter Buttons */}
+        <div className="flex justify-center mb-6">
+          <div className="inline-flex bg-gray-100 rounded-lg p-1">
+            <button
+              onClick={() => {
+                setViewMode('talent');
+                setSelectedRole('');
+              }}
+              className={cn(
+                "px-4 py-2 rounded-md text-sm font-medium transition-all duration-200",
+                viewMode === 'talent'
+                  ? "bg-white text-gray-900 shadow-sm"
+                  : "text-gray-600 hover:text-gray-900"
+              )}
+            >
+              Talent
+            </button>
+            <button
+              onClick={() => {
+                setViewMode('client');
+                setSelectedRole('');
+              }}
+              className={cn(
+                "px-4 py-2 rounded-md text-sm font-medium transition-all duration-200",
+                viewMode === 'client'
+                  ? "bg-white text-gray-900 shadow-sm"
+                  : "text-gray-600 hover:text-gray-900"
+              )}
+            >
+              Client
+            </button>
+          </div>
+        </div>
+
         {/* Role Selection Grid */}
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-          {userRoles.map((role) => {
+        <div className={cn(
+          "grid gap-6 mb-8",
+          viewMode === 'client' ? "grid-cols-1 max-w-md mx-auto" : "md:grid-cols-2 lg:grid-cols-3"
+        )}>
+          {currentRoles.map((role) => {
             const IconComponent = role.icon;
             const isSelected = selectedRole === role.id;
             
@@ -155,7 +206,7 @@ export default function RoleSelection() {
               `}
             >
               <span className="flex items-center">
-                Continue as {selectedRole ? userRoles.find(r => r.id === selectedRole)?.title : 'User'}
+                Continue as {getRoleTitle()}
                 <ChevronRight className="ml-2 w-5 h-5" />
               </span>
 
