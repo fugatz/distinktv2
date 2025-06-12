@@ -279,8 +279,7 @@ const ClientProfileCreate: React.FC = () => {
                       <FormLabel>Company Website</FormLabel>
                       <FormControl>
                         <Input 
-                          type="url"
-                          placeholder="https://yourcompany.com" 
+                          placeholder="yourcompany.com" 
                           {...field} 
                           onChange={(e) => {
                             // Allow empty values for optional URL field
@@ -290,7 +289,7 @@ const ClientProfileCreate: React.FC = () => {
                         />
                       </FormControl>
                       <FormDescription>
-                        Enter your company website URL or leave blank.
+                        Enter your company website (e.g., ruffian.co) or leave blank.
                       </FormDescription>
                       <FormMessage />
                     </FormItem>
