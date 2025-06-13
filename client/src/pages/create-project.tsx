@@ -1854,7 +1854,7 @@ const CreateProjectPage: React.FC = () => {
               </CardHeader>
               <CardContent className="space-y-6">
                 <div className="border-b pb-6">
-                  <h3 className="text-lg font-medium mb-3">Upload New Document</h3>
+                  <h3 className="text-lg font-medium mb-3">Add More Documents/References</h3>
                   <DocumentUpload 
                     projectId={isEditMode && existingProject?.id ? existingProject.id : (savedProject?.id || 0)} 
                   />
