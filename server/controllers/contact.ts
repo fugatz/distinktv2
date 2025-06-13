@@ -1,8 +1,34 @@
 import { Request, Response } from "express";
 import { contactFormSchema } from "@shared/schema";
 import nodemailer from "nodemailer";
+import fetch from "node-fetch";
 
 const CONTACT_EMAIL = process.env.CONTACT_EMAIL || "contact@distinkt.co";
+
+// Verify reCAPTCHA token with Google
+async function verifyRecaptcha(token: string): Promise<boolean> {
+  const secretKey = process.env.RECAPTCHA_SECRET_KEY;
+  if (!secretKey) {
+    console.warn("RECAPTCHA_SECRET_KEY not configured");
+    return true; // Allow in development if not configured
+  }
+
+  try {
+    const response = await fetch('https://www.google.com/recaptcha/api/siteverify', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+      },
+      body: `secret=${secretKey}&response=${token}`,
+    });
+
+    const data = await response.json() as { success: boolean; score?: number };
+    return data.success && (data.score ? data.score > 0.5 : true); // v3 requires score check
+  } catch (error) {
+    console.error("reCAPTCHA verification error:", error);
+    return false;
+  }
+}
 
 // Create transporter for email sending
 const createTransporter = () => {
@@ -20,13 +46,17 @@ export async function handleContactForm(req: Request, res: Response) {
     // Validate the form data
     const validatedData = contactFormSchema.parse(req.body);
     
-    // Verify reCAPTCHA token here (if needed)
-    // This would typically involve making a request to Google's reCAPTCHA verification API
-    // For now, we're just checking that a token exists
-    
+    // Verify reCAPTCHA token
     if (!validatedData.recaptchaToken) {
       return res.status(400).json({ 
-        message: "reCAPTCHA verification failed" 
+        message: "reCAPTCHA verification required" 
+      });
+    }
+
+    const recaptchaValid = await verifyRecaptcha(validatedData.recaptchaToken);
+    if (!recaptchaValid) {
+      return res.status(400).json({ 
+        message: "Security verification failed. Please try again." 
       });
     }
     

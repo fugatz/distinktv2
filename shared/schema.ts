@@ -142,7 +142,7 @@ export const contactFormSchema = z.object({
   phoneNumber: z.string().optional(),
   
   // System fields
-  recaptchaToken: z.string().min(1, { message: "Please complete the reCAPTCHA verification." }),
+  recaptchaToken: z.string().optional(),
 }).refine((data) => {
   // Require company for business inquiries
   if (['sales', 'client_inquiry', 'partnership'].includes(data.inquiryType) && !data.company) {
