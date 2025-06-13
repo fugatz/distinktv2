@@ -515,11 +515,23 @@ const CreateProjectPage: React.FC = () => {
       
       // Handle both string and object timeline formats
       if (typeof rawTimeline === 'object' && rawTimeline !== null) {
-        // Convert object to readable text
-        const timelineEntries = Object.entries(rawTimeline)
-          .map(([key, value]) => `${key}: ${value}`)
-          .join(', ');
-        timelineText = timelineEntries;
+        // Check if it's an ExtractedField with a value property
+        if (rawTimeline.value && typeof rawTimeline.value === 'object') {
+          // Convert nested object to readable text
+          const timelineEntries = Object.entries(rawTimeline.value)
+            .map(([key, value]) => `${key}: ${value}`)
+            .join(', ');
+          timelineText = timelineEntries;
+        } else if (rawTimeline.value && typeof rawTimeline.value === 'string') {
+          // Use the string value directly
+          timelineText = rawTimeline.value;
+        } else {
+          // Convert object to readable text
+          const timelineEntries = Object.entries(rawTimeline)
+            .map(([key, value]) => `${key}: ${value}`)
+            .join(', ');
+          timelineText = timelineEntries;
+        }
       } else {
         timelineText = getValue(rawTimeline);
       }
