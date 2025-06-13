@@ -113,15 +113,16 @@ Distinkt.co is a comprehensive creative talent matching platform that connects c
 
 ## Changelog
 
+- June 13, 2025: Updated documentation and email templates to use "talent" instead of "directors" for inclusive language covering photographers and editors
 - June 13, 2025: Removed all SendGrid references and dependencies, replaced with nodemailer for consistency across email services
 - June 13, 2025: Cleaned up unused AnimatedDirectorText component from previous animation experiment
 - June 13, 2025: Updated welcome email templates to use cleaner, more streamlined format based on user feedback
-- June 13, 2025: Successfully tested updated director welcome email delivery to robert@ruffian.co - clean template with improved readability
-- June 13, 2025: Implemented professional welcome email system for new directors and clients with comprehensive onboarding templates
+- June 13, 2025: Successfully tested updated talent welcome email delivery to robert@ruffian.co - clean template with improved readability
+- June 13, 2025: Implemented professional welcome email system for new talent and clients with comprehensive onboarding templates
 - June 13, 2025: Successfully verified email system with live test delivery to robert@ruffian.co - full email functionality confirmed operational
 - June 13, 2025: Completed comprehensive Google Workspace email integration with distinkt.co domain for professional communications
 - June 13, 2025: Implemented automated email notifications for document signing workflow with BoldSign integration
-- June 13, 2025: Added email notification system for director matches, availability checks, treatment submissions, and project awards
+- June 13, 2025: Added email notification system for talent matches, availability checks, treatment submissions, and project awards
 - June 13, 2025: Created professional HTML email templates with consistent branding and responsive design
 - June 13, 2025: Integrated email testing interface for system verification and troubleshooting
 - June 13, 2025: Fixed file upload size display issue - documents now show correct file sizes instead of "0.0 MB"

@@ -525,22 +525,22 @@ export class EmailService {
     });
   }
 
-  // Welcome email for new directors
-  static async sendDirectorWelcomeEmail(
-    directorEmail: string,
-    directorName: string,
+  // Welcome email for new talent (directors, photographers, editors)
+  static async sendTalentWelcomeEmail(
+    talentEmail: string,
+    talentName: string,
     profileUrl: string
   ): Promise<boolean> {
     const content = `
       <h2>Welcome aboard!</h2>
-      <p>Hi ${directorName},</p>
-      <p>Welcome aboard! As a standout <strong>Director</strong>, you're now part of a talent pool connecting with real gigs and creative projects.</p>
+      <p>Hi ${talentName},</p>
+      <p>Welcome aboard! As standout creative <strong>Talent</strong>, you're now part of our network connecting with real gigs and creative projects.</p>
       
       <div class="info">
         <h3>Here's what to expect next:</h3>
         <ul>
           <li><strong>Tailored Gig Alerts</strong><br>
-              You'll receive notifications when new opportunities closely match your Director expertise.</li>
+              You'll receive notifications when new opportunities closely match your creative expertise.</li>
           <li><strong>Quick Setup Tools</strong><br>
               Build your profile, showcase your skills, and start pitching in just a few minutes.</li>
           <li><strong>Dedicated Support</strong><br>
