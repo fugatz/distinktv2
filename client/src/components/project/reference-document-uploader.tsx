@@ -43,7 +43,7 @@ export const ReferenceDocumentUploader: React.FC<ReferenceDocumentUploaderProps>
   const uploadMutation = useMutation({
     mutationFn: async (file: File) => {
       const formData = new FormData();
-      formData.append('file', file);
+      formData.append('document', file);
       formData.append('documentType', documentType);
       formData.append('description', '');
 
