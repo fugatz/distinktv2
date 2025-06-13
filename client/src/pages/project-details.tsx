@@ -152,8 +152,11 @@ const ProjectDetailsPage: React.FC = () => {
           </div>
           
           <div className="flex gap-2 mt-4 md:mt-0">
-            {/* Allow editing for draft projects and projects in matching stage */}
-            {(project.status === 'draft' || project.status === 'matching') && (
+            {/* Allow editing for draft projects, projects in matching stage, or when required materials are missing */}
+            {(project.status === 'draft' || 
+              project.status === 'matching' || 
+              !project.creativeLinks || 
+              project.creativeLinks.length === 0) && (
               <Button asChild>
                 <Link href={`/projects/${project.id}/edit`}>
                   <Pencil className="mr-2 h-4 w-4" /> Edit Project
@@ -176,6 +179,27 @@ const ProjectDetailsPage: React.FC = () => {
             )}
           </div>
         </div>
+
+        {/* Missing materials alert */}
+        {(!project.creativeLinks || project.creativeLinks.length === 0) && project.status !== 'draft' && (
+          <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
+            <div className="flex items-start">
+              <div className="flex-shrink-0">
+                <svg className="h-5 w-5 text-amber-400" viewBox="0 0 20 20" fill="currentColor">
+                  <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                </svg>
+              </div>
+              <div className="ml-3">
+                <h3 className="text-sm font-medium text-amber-800">
+                  Missing Creative Materials
+                </h3>
+                <div className="mt-2 text-sm text-amber-700">
+                  <p>Your project is missing the creative deck upload. You can still edit your project to add the required materials.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <div className="lg:col-span-2">

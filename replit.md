@@ -113,6 +113,9 @@ Distinkt.co is a comprehensive creative talent matching platform that connects c
 
 ## Changelog
 
+- June 13, 2025: Fixed client project editing permissions - clients can now edit projects when required materials (creative deck) are missing, regardless of project status
+- June 13, 2025: Added visual warning indicator on project details page when creative materials are missing
+- June 13, 2025: Resolved port conflict issues preventing application startup with proper error handling
 - June 13, 2025: Added robust PostgreSQL error handling with connection pooling and retry logic to prevent application crashes
 - June 13, 2025: Fixed double header display issue on project details page  
 - June 13, 2025: Added submit buttons to both top and bottom of project edit page for improved UX
