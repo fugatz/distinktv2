@@ -1,5 +1,5 @@
 import { eq, and, like, or, inArray, sql, desc } from "drizzle-orm";
-import { db } from "./db";
+import { DatabaseWrapper, db } from "./db-wrapper";
 import {
   replitUsers, type ReplitUser, type UpsertUser,
   providerUsers, type ProviderUser, type UpsertProviderUser,

@@ -113,7 +113,10 @@ Distinkt.co is a comprehensive creative talent matching platform that connects c
 
 ## Changelog
 
-- June 13, 2025. Initial setup
+- June 13, 2025: Added robust PostgreSQL error handling with connection pooling and retry logic to prevent application crashes
+- June 13, 2025: Fixed double header display issue on project details page  
+- June 13, 2025: Added submit buttons to both top and bottom of project edit page for improved UX
+- June 13, 2025: Initial setup
 
 ## User Preferences
 
