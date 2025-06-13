@@ -3,6 +3,7 @@ import { useLocation } from "wouter";
 import { ROUTES } from "@/lib/constants";
 import { ArrowDown, Play, Users, Target, Zap, Award } from "lucide-react";
 import { useEffect, useState } from "react";
+import AnimatedDirectorText from "@/components/animated-director-text";
 
 export default function Home() {
   const [, navigate] = useLocation();
