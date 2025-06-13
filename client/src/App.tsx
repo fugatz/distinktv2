@@ -350,6 +350,9 @@ function Router() {
       {/* Companies management */}
       <ProtectedRoute path={ROUTES.COMPANIES} component={CompaniesPage} />
       
+      {/* Email Test Page - Admin access */}
+      <ProtectedRoute path="/admin/email-test" component={EmailTest} adminOnly={true} />
+      
       {/* Demo Pages */}
       <Route path="/demo/agreement">
         <PublicLayout>

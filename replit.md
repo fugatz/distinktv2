@@ -113,6 +113,11 @@ Distinkt.co is a comprehensive creative talent matching platform that connects c
 
 ## Changelog
 
+- June 13, 2025: Completed comprehensive Google Workspace email integration with distinkt.co domain for professional communications
+- June 13, 2025: Implemented automated email notifications for document signing workflow with BoldSign integration
+- June 13, 2025: Added email notification system for director matches, availability checks, treatment submissions, and project awards
+- June 13, 2025: Created professional HTML email templates with consistent branding and responsive design
+- June 13, 2025: Integrated email testing interface for system verification and troubleshooting
 - June 13, 2025: Fixed file upload size display issue - documents now show correct file sizes instead of "0.0 MB"
 - June 13, 2025: Increased multer file size limit from 10MB to 50MB to match frontend expectations  
 - June 13, 2025: Added comprehensive file upload validation to prevent incomplete uploads from being stored
