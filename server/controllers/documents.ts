@@ -131,16 +131,36 @@ async function extractTextFromDocument(filePath: string, mimeType: string): Prom
 // Controller for handling document upload
 export const uploadProjectDocument = async (req: Request, res: Response) => {
   try {
-    console.log('📤 Upload request received:', {
-      hasFile: !!req.file,
-      body: req.body,
-      headers: req.headers['content-type'],
-      file: req.file ? { name: req.file.originalname, size: req.file.size } : null
-    });
-    
+    // Validate that multer processed the file completely
     if (!req.file) {
       return res.status(400).json({ error: 'No document file uploaded' });
     }
+
+    // Validate file data integrity after multer processing
+    if (!req.file.size || req.file.size === 0) {
+      console.error('Upload failed: file size missing or zero', {
+        file: req.file,
+        originalname: req.file.originalname,
+        size: req.file.size,
+        mimetype: req.file.mimetype
+      });
+      return res.status(400).json({ error: 'Upload did not complete properly. File size is missing.' });
+    }
+
+    if (!req.file.mimetype || req.file.mimetype === 'application/json') {
+      console.error('Upload failed: invalid mimetype', {
+        file: req.file,
+        mimetype: req.file.mimetype
+      });
+      return res.status(400).json({ error: 'Upload did not complete properly. Invalid file type detected.' });
+    }
+
+    console.log('📤 Upload completed successfully:', {
+      fileName: req.file.originalname,
+      fileSize: req.file.size,
+      mimeType: req.file.mimetype,
+      filePath: req.file.path
+    });
 
     const { projectId, documentType, description } = req.body;
     
@@ -162,7 +182,7 @@ export const uploadProjectDocument = async (req: Request, res: Response) => {
     // Extract text content from the document for AI processing
     const textContent = await extractTextFromDocument(req.file.path, req.file.mimetype);
 
-    // Create document record in database
+    // Create document record in database with validated file data
     const document = await storage.createProjectDocument({
       projectId: parseInt(projectId),
       fileName: req.file.originalname,
@@ -175,10 +195,13 @@ export const uploadProjectDocument = async (req: Request, res: Response) => {
       textContent: textContent || null
     });
 
-    console.log('📁 Document created with size:', {
-      originalSize: req.file.size,
-      savedDocument: document,
-      fileSizeInResponse: document.fileSize
+    console.log('📁 Document created successfully:', {
+      id: document.id,
+      fileName: document.fileName,
+      fileSize: document.fileSize,
+      fileType: document.fileType,
+      requestFileSize: req.file.size,
+      requestMimeType: req.file.mimetype
     });
 
     res.status(201).json(document);

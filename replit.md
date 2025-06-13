@@ -113,6 +113,10 @@ Distinkt.co is a comprehensive creative talent matching platform that connects c
 
 ## Changelog
 
+- June 13, 2025: Fixed file upload size display issue - documents now show correct file sizes instead of "0.0 MB"
+- June 13, 2025: Increased multer file size limit from 10MB to 50MB to match frontend expectations  
+- June 13, 2025: Added comprehensive file upload validation to prevent incomplete uploads from being stored
+- June 13, 2025: Improved error handling for file uploads with specific error messages for different failure types
 - June 13, 2025: Fixed client project editing permissions - clients can now edit projects when required materials (creative deck) are missing, regardless of project status
 - June 13, 2025: Added visual warning indicator on project details page when creative materials are missing
 - June 13, 2025: Resolved port conflict issues preventing application startup with proper error handling

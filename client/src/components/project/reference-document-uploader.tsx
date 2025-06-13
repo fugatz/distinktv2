@@ -84,10 +84,22 @@ export const ReferenceDocumentUploader: React.FC<ReferenceDocumentUploaderProps>
         description: `${data.fileName} has been uploaded successfully`,
       });
     },
-    onError: (error) => {
+    onError: (error: Error) => {
+      console.error('📁 Frontend upload error:', error);
+      
+      let errorMessage = "Failed to upload the file. Please try again.";
+      
+      if (error.message.includes('File too large')) {
+        errorMessage = "File is too large. Maximum size is 50MB.";
+      } else if (error.message.includes('Invalid file type')) {
+        errorMessage = "Invalid file type. Please upload PDF, Word, PowerPoint, text, image, or ZIP files only.";
+      } else if (error.message.includes('Upload did not complete')) {
+        errorMessage = "Upload was interrupted. Please check your connection and try again.";
+      }
+      
       toast({
         title: "Upload failed",
-        description: "Failed to upload the file. Please try again.",
+        description: errorMessage,
         variant: "destructive",
       });
     }
