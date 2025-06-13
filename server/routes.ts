@@ -14,6 +14,7 @@ import * as tagsController from "./controllers/tags";
 import * as adminController from "./controllers/admin";
 import * as uploadsController from "./controllers/uploads";
 import * as contactController from "./controllers/contact";
+import * as emailController from "./controllers/email";
 import * as messagingController from "./controllers/messaging";
 import * as directorDashboardController from "./controllers/director-dashboard";
 

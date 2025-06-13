@@ -104,13 +104,57 @@ const customUrlValidation = () => z.string().optional().or(z.literal('')).refine
   { message: "Please enter a valid website URL" }
 );
 
-// Contact form schema (not stored in database)
+// Contact form inquiry types for dynamic branching
+export const inquiryTypes = [
+  "general",
+  "support", 
+  "sales",
+  "talent_inquiry",
+  "client_inquiry",
+  "partnership",
+  "media"
+] as const;
+export type InquiryType = typeof inquiryTypes[number];
+
+// Contact form schema with enhanced fields and dynamic branching
 export const contactFormSchema = z.object({
+  // Step 1: Basic contact info
   name: z.string().min(2, { message: "Name must be at least 2 characters." }),
   email: z.string().email({ message: "Please enter a valid email address." }),
-  subject: z.string().min(5, { message: "Subject must be at least 5 characters." }),
+  inquiryType: z.enum(inquiryTypes, { message: "Please select an inquiry type." }),
+  
+  // Step 2: Conditional fields based on inquiry type
+  subject: z.string().min(5, { message: "Subject must be at least 5 characters." }).optional(),
   message: z.string().min(10, { message: "Message must be at least 10 characters." }),
+  
+  // Conditional fields for specific inquiry types
+  company: z.string().optional(),
+  budget: z.string().optional(),
+  timeline: z.string().optional(),
+  projectType: z.string().optional(),
+  
+  // File attachment support
+  hasAttachment: z.boolean().default(false),
+  attachmentDescription: z.string().optional(),
+  
+  // Contact preferences
+  preferredContactMethod: z.enum(["email", "phone", "video_call"]).default("email"),
+  phoneNumber: z.string().optional(),
+  
+  // System fields
   recaptchaToken: z.string().min(1, { message: "Please complete the reCAPTCHA verification." }),
+}).refine((data) => {
+  // Require company for business inquiries
+  if (['sales', 'client_inquiry', 'partnership'].includes(data.inquiryType) && !data.company) {
+    return false;
+  }
+  // Require phone for phone contact preference
+  if (data.preferredContactMethod === 'phone' && !data.phoneNumber) {
+    return false;
+  }
+  return true;
+}, {
+  message: "Please fill in all required fields for your inquiry type.",
 });
 
 export type ContactFormData = z.infer<typeof contactFormSchema>;
