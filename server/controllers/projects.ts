@@ -328,6 +328,57 @@ export async function updateProject(req: Request, res: Response) {
     // Update project
     const updatedProject = await storage.updateProject(projectId, projectData);
     
+    // Handle reference documents updates (creativeDecks and productionDocs)
+    if (req.body.creativeDecks && Array.isArray(req.body.creativeDecks)) {
+      // Remove existing creative deck documents
+      const existingCreativeDecks = await storage.getProjectDocuments(projectId);
+      for (const doc of existingCreativeDecks.filter(d => d.documentType === 'creative_deck')) {
+        await storage.deleteProjectDocument(doc.id);
+      }
+      
+      // Add new creative deck documents
+      for (const doc of req.body.creativeDecks) {
+        if (doc.url) {
+          await storage.createProjectDocument({
+            projectId: projectId,
+            fileName: doc.name || 'Creative Deck',
+            filePath: doc.url,
+            fileSize: 0,
+            fileType: 'application/json',
+            documentType: 'creative_deck',
+            description: 'Creative reference deck',
+            uploadedBy: userId,
+            textContent: null,
+          });
+        }
+      }
+    }
+    
+    if (req.body.productionDocs && Array.isArray(req.body.productionDocs)) {
+      // Remove existing production documents
+      const existingProductionDocs = await storage.getProjectDocuments(projectId);
+      for (const doc of existingProductionDocs.filter(d => d.documentType === 'production_requirements')) {
+        await storage.deleteProjectDocument(doc.id);
+      }
+      
+      // Add new production documents
+      for (const doc of req.body.productionDocs) {
+        if (doc.url) {
+          await storage.createProjectDocument({
+            projectId: projectId,
+            fileName: doc.name || 'Production Document',
+            filePath: doc.url,
+            fileSize: 0,
+            fileType: 'application/json',
+            documentType: 'production_requirements',
+            description: 'Production requirements document',
+            uploadedBy: userId,
+            textContent: null,
+          });
+        }
+      }
+    }
+    
     // If tags are provided, update them
     if (req.body.tags && Array.isArray(req.body.tags)) {
       console.log(`Updating tags for project ${projectId}:`, req.body.tags);
