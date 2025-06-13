@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { FileText, Loader2, Paperclip, Trash2, Upload, X } from 'lucide-react';
+import { FileText, Loader2, Paperclip, Trash2, Upload, X, Download } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 
 interface DocumentUploadProps {
@@ -373,9 +373,9 @@ export function ProjectDocumentList({ projectId, onDeleteDocument }: ProjectDocu
                   className="h-8 w-8"
                   asChild
                 >
-                  <a href={`/api/documents/${doc.id}`} target="_blank" rel="noopener noreferrer">
-                    <FileText className="h-4 w-4" />
-                    <span className="sr-only">View document</span>
+                  <a href={`/api/documents/${doc.id}`} download={doc.fileName}>
+                    <Download className="h-4 w-4" />
+                    <span className="sr-only">Download document</span>
                   </a>
                 </Button>
                 <Button
