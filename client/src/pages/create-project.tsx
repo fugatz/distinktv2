@@ -303,6 +303,10 @@ const CreateProjectPage: React.FC = () => {
   const [showAIProcessor, setShowAIProcessor] = useState(false);
   const [extractedData, setExtractedData] = useState<any>(null);
   
+  // Reference document state
+  const [creativeDecks, setCreativeDecks] = useState<{id: string, name: string, size: number, type: string, thumbnail?: string}[]>([]);
+  const [productionDocs, setProductionDocs] = useState<{id: string, name: string, size: number, type: string, thumbnail?: string}[]>([]);
+  
   // Handle AI extracted data - Use useRef to ensure callback persists across re-renders
   const handleExtractedDataRef = useRef<((data: any) => void) | null>(null);
   
@@ -969,7 +973,13 @@ const CreateProjectPage: React.FC = () => {
   const onSubmit = (values: ProjectFormValues) => {
     console.log('Form submitted with values:', values);
     try {
-      saveProject.mutate(values);
+      // Include reference documents in submission
+      const projectData = {
+        ...values,
+        creativeDecks,
+        productionDocs
+      };
+      saveProject.mutate(projectData);
     } catch (error) {
       console.error('Error submitting form:', error);
       toast({
