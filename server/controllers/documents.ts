@@ -168,7 +168,7 @@ export const getProjectDocuments = async (req: Request, res: Response) => {
   }
 };
 
-// Get a single document by ID
+// Get a single document by ID and serve the file
 export const getProjectDocument = async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
@@ -183,10 +183,32 @@ export const getProjectDocument = async (req: Request, res: Response) => {
       return res.status(404).json({ error: 'Document not found' });
     }
 
-    res.status(200).json(document);
+    // Check if file exists on disk
+    if (!fs.existsSync(document.filePath)) {
+      return res.status(404).json({ error: 'File not found on disk' });
+    }
+
+    // Set appropriate headers for file download
+    res.setHeader('Content-Type', document.fileType || 'application/octet-stream');
+    res.setHeader('Content-Disposition', `attachment; filename="${document.fileName}"`);
+    res.setHeader('Content-Length', document.fileSize?.toString() || '0');
+
+    // Stream the file
+    const fileStream = fs.createReadStream(document.filePath);
+    fileStream.pipe(res);
+
+    fileStream.on('error', (error) => {
+      console.error('Error streaming file:', error);
+      if (!res.headersSent) {
+        res.status(500).json({ error: 'Failed to stream file' });
+      }
+    });
+
   } catch (error) {
     console.error('Error retrieving document:', error);
-    res.status(500).json({ error: 'Failed to retrieve document' });
+    if (!res.headersSent) {
+      res.status(500).json({ error: 'Failed to retrieve document' });
+    }
   }
 };
 
