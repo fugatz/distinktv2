@@ -113,6 +113,8 @@ Distinkt.co is a comprehensive creative talent matching platform that connects c
 
 ## Changelog
 
+- June 13, 2025: Updated contact form email address from hello@distinkt.co to enquiries@distinkt.co for better brand consistency
+- June 13, 2025: Implemented comprehensive enhanced contact form with multi-step design, dynamic branching based on inquiry type, smart validation, and professional UI/UX improvements
 - June 13, 2025: Updated documentation and email templates to use "talent" instead of "directors" for inclusive language covering photographers and editors
 - June 13, 2025: Removed all SendGrid references and dependencies, replaced with nodemailer for consistency across email services
 - June 13, 2025: Cleaned up unused AnimatedDirectorText component from previous animation experiment

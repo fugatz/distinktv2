@@ -256,8 +256,8 @@ export default function ContactPage() {
                         <Mail className="w-5 h-5 text-[#6a8d8d]" />
                         <div>
                           <p className="font-medium">Email</p>
-                          <a href="mailto:hello@distinkt.co" className="text-[#6a8d8d] hover:underline">
-                            hello@distinkt.co
+                          <a href="mailto:enquiries@distinkt.co" className="text-[#6a8d8d] hover:underline">
+                            enquiries@distinkt.co
                           </a>
                         </div>
                       </div>
