@@ -322,7 +322,7 @@ export function ProjectDocumentList({ projectId, onDeleteDocument }: ProjectDocu
     queryFn: async () => {
       if (!projectId) return [];
       const response = await apiRequest('GET', `/api/projects/${projectId}/documents`);
-      return response.json();
+      return response;
     },
     enabled: !!projectId
   });

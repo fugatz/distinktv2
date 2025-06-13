@@ -1861,7 +1861,7 @@ const CreateProjectPage: React.FC = () => {
                 </div>
                 
                 <div>
-                  <h3 className="text-lg font-medium mb-3">Project Documents</h3>
+                  <h3 className="text-lg font-medium mb-3">All Project Documents</h3>
                   <ProjectDocumentList 
                     projectId={isEditMode && existingProject?.id ? existingProject.id : (savedProject?.id || 0)}
                   />
