@@ -82,7 +82,7 @@ Distinkt.co is a comprehensive creative talent matching platform that connects c
 ### Core Services
 - **OpenAI API**: GPT-4 for intelligent matching and document processing
 - **BoldSign API**: Digital signature and agreement management
-- **SendGrid**: Transactional email delivery
+- **Google Workspace Email**: Professional email delivery via nodemailer
 - **PostgreSQL**: Primary database with session storage
 
 ### Template IDs
@@ -113,6 +113,8 @@ Distinkt.co is a comprehensive creative talent matching platform that connects c
 
 ## Changelog
 
+- June 13, 2025: Removed all SendGrid references and dependencies, replaced with nodemailer for consistency across email services
+- June 13, 2025: Cleaned up unused AnimatedDirectorText component from previous animation experiment
 - June 13, 2025: Updated welcome email templates to use cleaner, more streamlined format based on user feedback
 - June 13, 2025: Successfully tested updated director welcome email delivery to robert@ruffian.co - clean template with improved readability
 - June 13, 2025: Implemented professional welcome email system for new directors and clients with comprehensive onboarding templates

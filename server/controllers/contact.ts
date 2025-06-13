@@ -1,15 +1,19 @@
 import { Request, Response } from "express";
 import { contactFormSchema } from "@shared/schema";
-import sgMail from "@sendgrid/mail";
+import nodemailer from "nodemailer";
 
-// We'll check for the SENDGRID_API_KEY environment variable before sending emails
-const SENDGRID_API_KEY = process.env.SENDGRID_API_KEY;
-const CONTACT_EMAIL = process.env.CONTACT_EMAIL || "contact@distinkt.co"; // Default fallback
+const CONTACT_EMAIL = process.env.CONTACT_EMAIL || "contact@distinkt.co";
 
-// Initialize SendGrid if API key is available
-if (SENDGRID_API_KEY) {
-  sgMail.setApiKey(SENDGRID_API_KEY);
-}
+// Create transporter for email sending
+const createTransporter = () => {
+  return nodemailer.createTransport({
+    service: 'gmail',
+    auth: {
+      user: process.env.GOOGLE_EMAIL_ADDRESS,
+      pass: process.env.GOOGLE_APP_PASSWORD
+    }
+  });
+};
 
 export async function handleContactForm(req: Request, res: Response) {
   try {
@@ -26,33 +30,9 @@ export async function handleContactForm(req: Request, res: Response) {
       });
     }
     
-    // Prepare the email content
-    const emailContent = {
-      to: CONTACT_EMAIL,
-      from: CONTACT_EMAIL, // Use your verified sender in SendGrid
-      subject: `Contact Form: ${validatedData.subject}`,
-      text: `
-        Name: ${validatedData.name}
-        Email: ${validatedData.email}
-        
-        Message:
-        ${validatedData.message}
-      `,
-      html: `
-        <strong>New contact form submission from Distinkt.co</strong>
-        <p><strong>Name:</strong> ${validatedData.name}</p>
-        <p><strong>Email:</strong> ${validatedData.email}</p>
-        <p><strong>Subject:</strong> ${validatedData.subject}</p>
-        <p><strong>Message:</strong><br>${validatedData.message.replace(/\n/g, '<br>')}</p>
-      `,
-    };
-    
-    // If SendGrid API key is available, send the email
-    if (SENDGRID_API_KEY) {
-      await sgMail.send(emailContent);
-      return res.status(200).json({ message: "Message sent successfully" });
-    } else {
-      // Log the message instead if no API key is available
+    // Check if email credentials are available
+    if (!process.env.GOOGLE_EMAIL_ADDRESS || !process.env.GOOGLE_APP_PASSWORD) {
+      // Log the message if no email credentials are available
       console.log("Contact form submission received:");
       console.log(`From: ${validatedData.name} (${validatedData.email})`);
       console.log(`Subject: ${validatedData.subject}`);
@@ -60,7 +40,40 @@ export async function handleContactForm(req: Request, res: Response) {
       
       return res.status(200).json({ 
         message: "Message received successfully",
-        note: "Currently in development mode - email will be sent when configured"
+        note: "Email will be sent when configured"
+      });
+    }
+
+    // Send email using nodemailer
+    try {
+      const transporter = createTransporter();
+      
+      const mailOptions = {
+        from: `"Distinkt.co Contact" <${process.env.GOOGLE_EMAIL_ADDRESS}>`,
+        to: CONTACT_EMAIL,
+        subject: `Contact Form: ${validatedData.subject}`,
+        text: `
+Name: ${validatedData.name}
+Email: ${validatedData.email}
+
+Message:
+${validatedData.message}
+        `,
+        html: `
+          <strong>New contact form submission from Distinkt.co</strong>
+          <p><strong>Name:</strong> ${validatedData.name}</p>
+          <p><strong>Email:</strong> ${validatedData.email}</p>
+          <p><strong>Subject:</strong> ${validatedData.subject}</p>
+          <p><strong>Message:</strong><br>${validatedData.message.replace(/\n/g, '<br>')}</p>
+        `,
+      };
+
+      await transporter.sendMail(mailOptions);
+      return res.status(200).json({ message: "Message sent successfully" });
+    } catch (emailError) {
+      console.error("Error sending contact email:", emailError);
+      return res.status(500).json({ 
+        message: "Failed to send message" 
       });
     }
   } catch (error) {
