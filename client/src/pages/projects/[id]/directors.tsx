@@ -117,7 +117,7 @@ export default function ProjectDirectorsPage() {
             <div>
               <h3 className="text-sm font-medium text-muted-foreground mb-1">Budget Range</h3>
               <p className="font-medium">
-                ${project.budgetMin?.toLocaleString() || 'N/A'} - ${project.budgetMax?.toLocaleString() || 'N/A'}
+                ${(project.extractedBudgetMin || project.budgetMin)?.toLocaleString() || 'N/A'} - ${(project.extractedBudgetMax || project.budgetMax)?.toLocaleString() || 'N/A'}
               </p>
             </div>
             <div>

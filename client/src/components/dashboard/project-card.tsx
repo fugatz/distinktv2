@@ -37,8 +37,8 @@ export function ProjectCard({ project, onViewShortlist }: ProjectCardProps) {
         <div className="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
           <dt className="text-sm font-medium text-gray-500">Budget Range</dt>
           <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
-            {project.budgetMin && project.budgetMax
-              ? `${formatCurrency(project.budgetMin)} - ${formatCurrency(project.budgetMax)}`
+            {(project.extractedBudgetMin && project.extractedBudgetMax) || (project.budgetMin && project.budgetMax)
+              ? `${formatCurrency((project.extractedBudgetMin || project.budgetMin)!)} - ${formatCurrency((project.extractedBudgetMax || project.budgetMax)!)}`
               : "Not specified"}
           </dd>
         </div>

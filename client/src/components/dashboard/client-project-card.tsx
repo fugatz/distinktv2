@@ -161,8 +161,8 @@ export function ClientProjectCard({ project, onViewShortlist }: ClientProjectCar
             <div>
               <p className="font-medium text-gray-500">Budget</p>
               <p className="text-gray-800">
-                {project.budgetMin && project.budgetMax
-                  ? `${formatCurrency(project.budgetMin)} - ${formatCurrency(project.budgetMax)}`
+                {(project.extractedBudgetMin && project.extractedBudgetMax) || (project.budgetMin && project.budgetMax)
+                  ? `${formatCurrency((project.extractedBudgetMin || project.budgetMin)!)} - ${formatCurrency((project.extractedBudgetMax || project.budgetMax)!)}`
                   : "Not specified"}
               </p>
             </div>

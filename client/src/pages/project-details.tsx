@@ -254,8 +254,8 @@ const ProjectDetailsPage: React.FC = () => {
                     <li className="flex items-center">
                       <DollarSign className="h-4 w-4 mr-2 text-muted-foreground" />
                       <span>
-                        Budget: {project.budgetMin && project.budgetMax 
-                          ? `${formatCurrency(project.budgetMin)} - ${formatCurrency(project.budgetMax)}`
+                        Budget: {(project.extractedBudgetMin && project.extractedBudgetMax) || (project.budgetMin && project.budgetMax)
+                          ? `${formatCurrency((project.extractedBudgetMin || project.budgetMin)!)} - ${formatCurrency((project.extractedBudgetMax || project.budgetMax)!)}`
                           : 'Not specified'}
                       </span>
                     </li>
