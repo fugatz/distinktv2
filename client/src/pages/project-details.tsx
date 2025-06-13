@@ -113,6 +113,11 @@ const ProjectDetailsPage: React.FC = () => {
     enabled: Boolean(projectId),
   });
 
+  const { data: documents = [] } = useQuery({
+    queryKey: [`/api/projects/${projectId}/documents`],
+    enabled: Boolean(projectId),
+  });
+
   if (isLoading) {
     return (
       <ClientLayout title="Loading Project...">
@@ -155,8 +160,8 @@ const ProjectDetailsPage: React.FC = () => {
             {/* Allow editing for draft projects, projects in matching stage, or when required materials are missing */}
             {(project.status === 'draft' || 
               project.status === 'matching' || 
-              !project.creativeLinks || 
-              project.creativeLinks.length === 0) && (
+              (!project.creativeLinks || project.creativeLinks.length === 0) && 
+              !documents.some((doc: any) => doc.documentType === 'creative_deck')) && (
               <Button asChild>
                 <Link href={`/projects/${project.id}/edit`}>
                   <Pencil className="mr-2 h-4 w-4" /> Edit Project
@@ -180,8 +185,10 @@ const ProjectDetailsPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Missing materials alert */}
-        {(!project.creativeLinks || project.creativeLinks.length === 0) && project.status !== 'draft' && (
+        {/* Missing materials alert - check for uploaded creative deck documents */}
+        {(!project.creativeLinks || project.creativeLinks.length === 0) && 
+         !documents.some((doc: any) => doc.documentType === 'creative_deck') && 
+         project.status !== 'draft' && (
           <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
             <div className="flex items-start">
               <div className="flex-shrink-0">
