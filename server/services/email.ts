@@ -252,7 +252,96 @@ export class EmailService {
 
     return await this.sendEmail({
       to: directorEmail,
-      subject: `Availability Check: ${projectTitle} - ${clientName}`,
+      subject: `Availability Check: ${projectTitle}`,
+      html: getEmailTemplate(content, 'Availability Check Required'),
+    });
+  }
+
+  // Document signing notifications
+  static async notifyDocumentSigning(
+    recipientEmail: string,
+    recipientName: string,
+    documentType: string,
+    documentTitle: string,
+    signingUrl: string
+  ): Promise<boolean> {
+    const content = `
+      <h2>Document Ready for Signature</h2>
+      <p>Hi ${recipientName},</p>
+      <p>Your ${documentType} is ready for your signature.</p>
+      
+      <div class="info">
+        <h3>Document Details:</h3>
+        <p><strong>Document:</strong> ${documentTitle}</p>
+        <p><strong>Type:</strong> ${documentType}</p>
+      </div>
+      
+      <div class="alert">
+        <p><strong>Action Required:</strong> Please sign the document using the secure link provided in your Distinkt.co dashboard.</p>
+      </div>
+      
+      <p>Once signed, you'll have full access to all platform features.</p>
+      <p>Best regards,<br>The Distinkt.co Team</p>
+    `;
+
+    return await this.sendEmail({
+      to: recipientEmail,
+      subject: `Document Ready for Signature: ${documentTitle}`,
+      html: getEmailTemplate(content, 'Document Signing Required'),
+    });
+  }
+
+  static async notifyDocumentCompleted(
+    recipientEmail: string,
+    recipientName: string,
+    documentType: string,
+    documentTitle: string
+  ): Promise<boolean> {
+    const content = `
+      <h2>Document Signed Successfully</h2>
+      <p>Hi ${recipientName},</p>
+      <p>Great news! Your ${documentType} has been successfully signed and processed.</p>
+      
+      <div class="success">
+        <h3>Document Status:</h3>
+        <p><strong>Document:</strong> ${documentTitle}</p>
+        <p><strong>Status:</strong> ✅ Completed</p>
+      </div>
+      
+      <p>You now have full access to all platform features. Welcome to Distinkt.co!</p>
+      <p>Best regards,<br>The Distinkt.co Team</p>
+    `;
+
+    return await this.sendEmail({
+      to: recipientEmail,
+      subject: `Document Signed Successfully: ${documentTitle}`,
+      html: getEmailTemplate(content, 'Document Completed'),
+    });
+  }
+
+  // Availability check for directors
+  static async sendAvailabilityCheck(
+    recipientEmail: string,
+    recipientName: string,
+    projectTitle: string,
+    deadline: string
+  ): Promise<boolean> {
+    const content = `
+      <h2>Availability Check</h2>
+      <p>Hi ${recipientName},</p>
+      <p>We have a project that might be a great fit for you: <strong>"${projectTitle}"</strong></p>
+      
+      <div class="alert">
+        <p><strong>Response Required by:</strong> ${deadline}</p>
+      </div>
+      
+      <p>Could you please confirm your availability? This is an exciting opportunity to work on a creative project that matches your style and expertise.</p>
+      <p>Best regards,<br>The Distinkt.co Team</p>
+    `;
+
+    return await this.sendEmail({
+      to: recipientEmail,
+      subject: `Availability Check: ${projectTitle}`,
       html: getEmailTemplate(content, 'Availability Check'),
     });
   }

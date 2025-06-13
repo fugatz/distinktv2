@@ -96,6 +96,7 @@ import MessagesPage from "@/pages/messages";
 import NotificationsPage from "@/pages/notifications";
 import TeamDashboard from "@/pages/team-dashboard";
 import SettingsPage from "@/pages/settings";
+import EmailTest from "@/pages/email-test";
 import { ProtectedRoute } from "./lib/protected-route";
 
 function Router() {

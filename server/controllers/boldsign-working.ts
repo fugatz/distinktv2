@@ -349,16 +349,48 @@ async function handleDocumentCompleted(webhookData: any) {
     // Update user profile agreement status
     const signatureRequest = await storage.getSignatureRequestByDocumentId(documentId);
     if (signatureRequest) {
+      let userDetails = null;
+      let documentType = '';
+      
       if (signatureRequest.userType === 'client') {
+        userDetails = await storage.getClientByUserId(signatureRequest.userId);
+        documentType = 'Client Agreement';
         await storage.updateClientAgreement(signatureRequest.userId, {
           agreementAccepted: true,
           agreementAcceptedDate: new Date()
         });
       } else {
+        userDetails = await storage.getDirectorByUserId(signatureRequest.userId);
+        documentType = 'Director Agreement';
         await storage.updateDirectorAgreement(signatureRequest.userId, {
           agreementAccepted: true,
           agreementAcceptedDate: new Date()
         });
+      }
+
+      // Send completion email notification
+      if (userDetails) {
+        try {
+          const userEmail = userDetails.email || userDetails.username;
+          const userName = userDetails.name || userDetails.firstName || 'User';
+          
+          await EmailService.notifyDocumentCompleted(
+            userEmail,
+            userName,
+            documentType,
+            'Platform Agreement'
+          );
+          
+          logger.info('Document completion notification sent', { 
+            documentId, 
+            userEmail: userEmail?.replace(/(.{3}).*(@.*)/, '$1***$2') 
+          });
+        } catch (emailError) {
+          logger.warn('Failed to send document completion notification', { 
+            documentId, 
+            error: emailError 
+          });
+        }
       }
     }
 
