@@ -225,7 +225,8 @@ export const ReferenceDocumentUploader: React.FC<ReferenceDocumentUploaderProps>
 export const CreativeDecksUploader: React.FC<{
   onDocumentsChange: (documents: ReferenceDocument[]) => void;
   documents: ReferenceDocument[];
-}> = ({ onDocumentsChange, documents }) => (
+  projectId: number;
+}> = ({ onDocumentsChange, documents, projectId }) => (
   <ReferenceDocumentUploader
     title="Creative Reference"
     description="Upload creative decks, mood boards, or visual references"
@@ -233,13 +234,16 @@ export const CreativeDecksUploader: React.FC<{
     icon={Image}
     onDocumentsChange={onDocumentsChange}
     documents={documents}
+    projectId={projectId}
+    documentType="creative_deck"
   />
 );
 
 export const ProductionRequirementsUploader: React.FC<{
   onDocumentsChange: (documents: ReferenceDocument[]) => void;
   documents: ReferenceDocument[];
-}> = ({ onDocumentsChange, documents }) => (
+  projectId: number;
+}> = ({ onDocumentsChange, documents, projectId }) => (
   <ReferenceDocumentUploader
     title="Production Requirements"
     description="Upload schedules, budgets, technical specs, or production calendars"
@@ -247,5 +251,7 @@ export const ProductionRequirementsUploader: React.FC<{
     icon={Calendar}
     onDocumentsChange={onDocumentsChange}
     documents={documents}
+    projectId={projectId}
+    documentType="production_requirements"
   />
 );

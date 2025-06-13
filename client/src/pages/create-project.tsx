@@ -1155,13 +1155,21 @@ const CreateProjectPage: React.FC = () => {
               {currentStep === 1 && !isEditMode && (
                 <div className="space-y-6">
                   <SpotBriefHelper onExtractedData={handleExtractedDataRef.current || handleExtractedData} />
+                </div>
+              )}
+              
+              {/* Reference document uploaders - only in edit mode when we have a valid projectId */}
+              {isEditMode && projectId && (
+                <div className="space-y-6">
                   <CreativeDecksUploader 
                     onDocumentsChange={setCreativeDecks}
                     documents={creativeDecks}
+                    projectId={projectId}
                   />
                   <ProductionRequirementsUploader 
                     onDocumentsChange={setProductionDocs}
                     documents={productionDocs}
+                    projectId={projectId}
                   />
                 </div>
               )}
