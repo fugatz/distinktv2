@@ -1,0 +1,298 @@
+import React, { useState, useCallback } from 'react';
+import { useMutation } from '@tanstack/react-query';
+import { useDropzone } from 'react-dropzone';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Textarea } from '@/components/ui/textarea';
+import { Input } from '@/components/ui/input';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Badge } from '@/components/ui/badge';
+import { Progress } from '@/components/ui/progress';
+import { useToast } from '@/hooks/use-toast';
+import { Loader2, FileText, Wand2, Upload, Link } from 'lucide-react';
+
+interface SpotBriefHelperProps {
+  onExtractedData: (data: any) => void;
+}
+
+export const SpotBriefHelper: React.FC<SpotBriefHelperProps> = ({ onExtractedData }) => {
+  const [briefText, setBriefText] = useState('');
+  const [googleDocsUrl, setGoogleDocsUrl] = useState('');
+  const [uploadedFiles, setUploadedFiles] = useState<File[]>([]);
+  const [processingStage, setProcessingStage] = useState<string>('');
+  const { toast } = useToast();
+
+  // File drop zone for brief documents only
+  const onDrop = useCallback((acceptedFiles: File[]) => {
+    const validFiles = acceptedFiles.filter(file => {
+      const validTypes = ['application/pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'text/plain'];
+      const maxSize = file.type === 'application/pdf' ? 50 * 1024 * 1024 : 25 * 1024 * 1024;
+      
+      if (!validTypes.includes(file.type)) {
+        toast({
+          title: "Invalid file type",
+          description: `${file.name} is not a supported format. Please use PDF, Word, or text files.`,
+          variant: "destructive",
+        });
+        return false;
+      }
+      
+      if (file.size > maxSize) {
+        toast({
+          title: "File too large",
+          description: `${file.name} exceeds the size limit.`,
+          variant: "destructive",
+        });
+        return false;
+      }
+      
+      return true;
+    });
+    
+    setUploadedFiles(prev => [...prev, ...validFiles]);
+  }, [toast]);
+
+  const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    onDrop,
+    accept: {
+      'application/pdf': ['.pdf'],
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document': ['.docx'],
+      'text/plain': ['.txt']
+    },
+    multiple: false // Only allow one brief document
+  });
+
+  // Process brief mutation
+  const processBrief = useMutation({
+    mutationFn: async (data: { type: 'text' | 'file' | 'url'; content: string | FormData }) => {
+      setProcessingStage('Processing brief...');
+      
+      if (data.type === 'text') {
+        const response = await fetch('/api/ai/extract-brief', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text: data.content })
+        });
+        return response.json();
+      } else if (data.type === 'file') {
+        const response = await fetch('/api/ai/extract-brief', {
+          method: 'POST',
+          body: data.content as FormData
+        });
+        return response.json();
+      } else if (data.type === 'url') {
+        const response = await fetch('/api/ai/extract-brief', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url: data.content, uploadMethod: 'url' })
+        });
+        return response.json();
+      }
+    },
+    onSuccess: (data) => {
+      console.log('🔍 AI HELPER DEBUG - Mutation success, calling onExtractedData');
+      onExtractedData(data);
+      setProcessingStage('');
+      toast({
+        title: "Brief processed successfully",
+        description: "Project information has been extracted and populated in the form.",
+      });
+    },
+    onError: (error) => {
+      console.error('Brief processing error:', error);
+      setProcessingStage('');
+      toast({
+        title: "Processing failed",
+        description: "There was an issue processing your brief. Please try again.",
+        variant: "destructive",
+      });
+    }
+  });
+
+  const handleProcessText = () => {
+    if (!briefText.trim()) {
+      toast({
+        title: "No text provided",
+        description: "Please enter some brief text to process.",
+        variant: "destructive",
+      });
+      return;
+    }
+    processBrief.mutate({ type: 'text', content: briefText });
+  };
+
+  const handleProcessFiles = () => {
+    if (uploadedFiles.length === 0) {
+      toast({
+        title: "No files selected",
+        description: "Please upload a brief document to process.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const formData = new FormData();
+    uploadedFiles.forEach(file => {
+      formData.append('files', file);
+    });
+
+    processBrief.mutate({ type: 'file', content: formData });
+  };
+
+  const handleProcessUrl = () => {
+    if (!googleDocsUrl.trim()) {
+      toast({
+        title: "No URL provided",
+        description: "Please enter a Google Docs URL to process.",
+        variant: "destructive",
+      });
+      return;
+    }
+    processBrief.mutate({ type: 'url', content: googleDocsUrl });
+  };
+
+  const removeFile = (index: number) => {
+    setUploadedFiles(prev => prev.filter((_, i) => i !== index));
+  };
+
+  return (
+    <Card className="w-full">
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2">
+          <Wand2 className="h-5 w-5" />
+          Spot Brief AI Assistant
+        </CardTitle>
+        <CardDescription>
+          Upload your creative brief document or paste text for AI-powered field extraction
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <Tabs defaultValue="paste" className="w-full">
+          <TabsList className="grid w-full grid-cols-3">
+            <TabsTrigger value="paste">Paste Text</TabsTrigger>
+            <TabsTrigger value="upload">Upload Brief</TabsTrigger>
+            <TabsTrigger value="url">Google Docs</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="paste" className="space-y-4">
+            <Textarea
+              placeholder="Paste your creative brief text here..."
+              value={briefText}
+              onChange={(e) => setBriefText(e.target.value)}
+              className="min-h-[200px]"
+            />
+            <Button 
+              onClick={handleProcessText} 
+              disabled={processBrief.isPending || !briefText.trim()}
+              className="w-full"
+            >
+              {processBrief.isPending ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  {processingStage}
+                </>
+              ) : (
+                <>
+                  <Wand2 className="mr-2 h-4 w-4" />
+                  Extract Project Details
+                </>
+              )}
+            </Button>
+          </TabsContent>
+
+          <TabsContent value="upload" className="space-y-4">
+            <div
+              {...getRootProps()}
+              className={`border-2 border-dashed rounded-lg p-6 text-center cursor-pointer transition-colors ${
+                isDragActive ? 'border-primary bg-primary/5' : 'border-gray-300 hover:border-gray-400'
+              }`}
+            >
+              <input {...getInputProps()} />
+              <Upload className="mx-auto h-12 w-12 text-gray-400 mb-4" />
+              {isDragActive ? (
+                <p>Drop your brief document here...</p>
+              ) : (
+                <div>
+                  <p className="text-lg font-medium">Drop your brief document here</p>
+                  <p className="text-sm text-gray-500 mt-1">
+                    or click to select (PDF, Word, or text files)
+                  </p>
+                </div>
+              )}
+            </div>
+
+            {uploadedFiles.length > 0 && (
+              <div className="space-y-2">
+                <h4 className="font-medium">Uploaded Brief:</h4>
+                {uploadedFiles.map((file, index) => (
+                  <div key={index} className="flex items-center justify-between p-2 bg-gray-50 rounded">
+                    <div className="flex items-center gap-2">
+                      <FileText className="h-4 w-4" />
+                      <span className="text-sm">{file.name}</span>
+                      <Badge variant="secondary" className="text-xs">
+                        {(file.size / 1024 / 1024).toFixed(1)} MB
+                      </Badge>
+                    </div>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => removeFile(index)}
+                    >
+                      Remove
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <Button 
+              onClick={handleProcessFiles} 
+              disabled={processBrief.isPending || uploadedFiles.length === 0}
+              className="w-full"
+            >
+              {processBrief.isPending ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  {processingStage}
+                </>
+              ) : (
+                <>
+                  <Wand2 className="mr-2 h-4 w-4" />
+                  Extract Project Details
+                </>
+              )}
+            </Button>
+          </TabsContent>
+
+          <TabsContent value="url" className="space-y-4">
+            <div className="space-y-2">
+              <label className="text-sm font-medium">Google Docs URL</label>
+              <Input
+                placeholder="https://docs.google.com/document/d/..."
+                value={googleDocsUrl}
+                onChange={(e) => setGoogleDocsUrl(e.target.value)}
+              />
+            </div>
+            <Button 
+              onClick={handleProcessUrl} 
+              disabled={processBrief.isPending || !googleDocsUrl.trim()}
+              className="w-full"
+            >
+              {processBrief.isPending ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  {processingStage}
+                </>
+              ) : (
+                <>
+                  <Link className="mr-2 h-4 w-4" />
+                  Process Google Doc
+                </>
+              )}
+            </Button>
+          </TabsContent>
+        </Tabs>
+      </CardContent>
+    </Card>
+  );
+};

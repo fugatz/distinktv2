@@ -1182,6 +1182,10 @@ export const projects = pgTable("projects", {
   extractedBudgetMax: integer("extracted_budget_max"),
   extractedDeadline: date("extracted_deadline"),
   extractedProjectType: text("extracted_project_type"),
+  
+  // Reference documents
+  creativeDecks: jsonb("creative_decks").$type<{id: string, name: string, size: number, type: string, thumbnail?: string}[]>().default([]),
+  productionDocs: jsonb("production_docs").$type<{id: string, name: string, size: number, type: string, thumbnail?: string}[]>().default([]),
 });
 
 

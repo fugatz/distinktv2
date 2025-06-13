@@ -22,7 +22,8 @@ import { TagSelector } from '@/components/tags/tag-selector';
 import { useTags, type Tag } from '@/hooks/use-tags';
 import { DocumentUpload, ProjectDocumentList } from '@/components/project/document-upload';
 import { ProjectTypeSelector } from '@/components/selectors/project-type-selector';
-import { AIBriefHelper } from '@/components/project/ai-brief-helper';
+import { SpotBriefHelper } from '@/components/project/spot-brief-helper';
+import { CreativeDecksUploader, ProductionRequirementsUploader } from '@/components/project/reference-document-uploader';
 
 interface TagSelectorUIProps {
   projectTags: Tag[];
@@ -1088,9 +1089,19 @@ const CreateProjectPage: React.FC = () => {
         <div>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-              {/* AI Brief Helper - Always render to maintain callback reference */}
+              {/* Three-section upload structure */}
               {currentStep === 1 && !isEditMode && (
-                <AIBriefHelper onExtractedData={handleExtractedDataRef.current || handleExtractedData} />
+                <div className="space-y-6">
+                  <SpotBriefHelper onExtractedData={handleExtractedDataRef.current || handleExtractedData} />
+                  <CreativeDecksUploader 
+                    onDocumentsChange={setCreativeDecks}
+                    documents={creativeDecks}
+                  />
+                  <ProductionRequirementsUploader 
+                    onDocumentsChange={setProductionDocs}
+                    documents={productionDocs}
+                  />
+                </div>
               )}
               
               <Card>
