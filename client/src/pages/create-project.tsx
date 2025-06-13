@@ -889,16 +889,33 @@ const CreateProjectPage: React.FC = () => {
         }
       }
       
-      console.log('Submitting data:', projectData);
+      // Add reference documents to the project data
+      const submissionData = {
+        ...projectData,
+        creativeDecks: creativeDecks.map(doc => ({
+          name: doc.name,
+          url: `/uploads/${doc.id}`, // Use the uploaded file path
+          size: doc.size,
+          type: doc.type
+        })),
+        productionDocs: productionDocs.map(doc => ({
+          name: doc.name,
+          url: `/uploads/${doc.id}`, // Use the uploaded file path
+          size: doc.size,
+          type: doc.type
+        }))
+      };
+      
+      console.log('Submitting data:', submissionData);
       
       try {
         let responseData;
         if (isEditMode) {
           // Update existing project
-          responseData = await apiRequest('PUT', API_ROUTES.PROJECT(projectId || ''), projectData);
+          responseData = await apiRequest('PUT', API_ROUTES.PROJECT(projectId || ''), submissionData);
         } else {
           // Create new project
-          responseData = await apiRequest('POST', API_ROUTES.PROJECTS, projectData);
+          responseData = await apiRequest('POST', API_ROUTES.PROJECTS, submissionData);
         }
         
         // Handle saving tags after project is created/updated
