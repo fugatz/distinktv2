@@ -156,6 +156,13 @@ BUDGET EXTRACTION PRIORITY: Pay special attention to budget information, even wh
 - "ballpark of $100k"
 - Amounts followed by jokes, emojis, or casual comments
 
+NOTES FIELD EXTRACTION: For the notes field, capture creative content that doesn't fit other structured fields:
+- Script examples (e.g., "Tea Service (:30)", "The Big Game (:30)")
+- Spot concepts and creative executions
+- Sample dialogue or voice-over text
+- Creative scenarios or story outlines
+- Any creative elements that provide context but don't fit title, background, or deliverables
+
 Return valid JSON with this exact structure:
 {
   "documentMode": "text-heavy" | "image-heavy" | "mixed",
@@ -169,7 +176,8 @@ Return valid JSON with this exact structure:
       "confidenceScore": 0.0-1.0 
     },
     "deliverables": { "value": ["string"], "confidence": "high|medium|low", "confidenceScore": 0.0-1.0 },
-    "timeline": { "value": "string", "confidence": "high|medium|low", "confidenceScore": 0.0-1.0 }
+    "timeline": { "value": "string", "confidence": "high|medium|low", "confidenceScore": 0.0-1.0 },
+    "notes": { "value": "string", "confidence": "high|medium|low", "confidenceScore": 0.0-1.0 }
   },
   "metadata": {
     "extractionQuality": 0-100,
@@ -239,6 +247,11 @@ Focus on accuracy and provide confidence scores based on text clarity. For budge
           value: fields.timeline.value,
           confidence: fields.timeline.confidence,
           confidenceScore: fields.timeline.confidenceScore
+        } : undefined,
+        notes: fields.notes ? {
+          value: fields.notes.value,
+          confidence: fields.notes.confidence,
+          confidenceScore: fields.notes.confidenceScore
         } : undefined
       },
       metadata: {
