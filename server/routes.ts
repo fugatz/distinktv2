@@ -517,7 +517,8 @@ Schema:
     "keyInsights": { "value": string|null, "confidence": "high"|"medium"|"low", "confidenceScore": number },
     "creativeDirection": { "value": string|null, "confidence": "high"|"medium"|"low", "confidenceScore": number },
     "campaignProposition": { "value": string|null, "confidence": "high"|"medium"|"low", "confidenceScore": number },
-    "toneAndManner": { "value": string|null, "confidence": "high"|"medium"|"low", "confidenceScore": number }
+    "toneAndManner": { "value": string|null, "confidence": "high"|"medium"|"low", "confidenceScore": number },
+    "notes": { "value": string|null, "confidence": "high"|"medium"|"low", "confidenceScore": number }
   },
   "metadata": {
     "extractionQuality": number,            // 0–100

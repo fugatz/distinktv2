@@ -1171,6 +1171,7 @@ export const projects = pgTable("projects", {
   // Project tracking
   measurementCriteria: text("measurement_criteria"),
   additionalConsiderations: text("additional_considerations"),
+  notes: text("notes"), // Catch-all for extracted text that doesn't fit specific fields (script examples, etc.)
   awardDate: timestamp("award_date"),
   deadline: timestamp("deadline"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
@@ -1221,6 +1222,7 @@ export const insertProjectSchema = createInsertSchema(projects)
     // Project tracking
     measurementCriteria: true,
     additionalConsiderations: true,
+    notes: true,
     awardDate: true,
     deadline: true,
     status: true,
