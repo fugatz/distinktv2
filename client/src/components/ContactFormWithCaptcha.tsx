@@ -49,14 +49,24 @@ export function ContactFormWithCaptcha() {
 
   const { mutate, isPending } = useMutation({
     mutationFn: async (data: ContactFormData) => {
+      console.log("Making API request to:", API_ROUTES.CONTACT);
+      console.log("Request data:", data);
+      
       const response = await apiRequest("POST", API_ROUTES.CONTACT, data);
+      console.log("API response status:", response.status);
+      
       if (!response.ok) {
         const errorData = await response.json();
+        console.error("API error response:", errorData);
         throw new Error(errorData.message || "Failed to send message");
       }
-      return response.json();
+      
+      const result = await response.json();
+      console.log("API success response:", result);
+      return result;
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
+      console.log("Mutation success:", data);
       toast({
         title: "Message sent successfully!",
         description: "We've received your inquiry and will get back to you within 24 hours.",
@@ -65,6 +75,7 @@ export function ContactFormWithCaptcha() {
       setSubmitted(true);
     },
     onError: (error) => {
+      console.error("Mutation error:", error);
       toast({
         title: "Oops! Something went wrong",
         description: error.message || "We couldn't send your message right now. Please try again or contact us directly.",
@@ -74,7 +85,10 @@ export function ContactFormWithCaptcha() {
   });
 
   async function onSubmit(data: ContactFormData) {
+    console.log("Form submission started", data);
+    
     if (!executeRecaptcha) {
+      console.error("executeRecaptcha not available");
       toast({
         title: "Security verification unavailable",
         description: "Please refresh the page and try again.",
@@ -85,13 +99,19 @@ export function ContactFormWithCaptcha() {
 
     try {
       // Execute reCAPTCHA v3 with 'contact' action
+      console.log("Executing reCAPTCHA...");
       const recaptchaToken = await executeRecaptcha('contact');
+      console.log("reCAPTCHA token received:", recaptchaToken ? "✓" : "✗");
       
-      mutate({
+      const submitData = {
         ...data,
         recaptchaToken,
-      });
+      };
+      console.log("Submitting data:", submitData);
+      
+      mutate(submitData);
     } catch (error) {
+      console.error("Form submission error:", error);
       toast({
         title: "Security verification failed",
         description: "Please try again or contact us directly.",
