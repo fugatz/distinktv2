@@ -156,15 +156,17 @@ BUDGET EXTRACTION PRIORITY: Pay special attention to budget information, even wh
 - "ballpark of $100k"
 - Amounts followed by jokes, emojis, or casual comments
 
-NOTES FIELD EXTRACTION: For the notes field, capture ALL creative content and script examples that don't fit other structured fields. Be comprehensive and include FULL details:
-- ALL script examples with durations (e.g., "Tea Service (:30) w :15 lift", "The Big Game (:30) w :15 lift", "Morning Ritual (:15)")
-- Complete spot concepts and creative executions
+NOTES FIELD EXTRACTION: For the notes field, capture ALL creative content and script examples exactly as written, preserving ALL formatting and duration details:
+- ALL script examples with EXACT durations and formats (e.g., "Tea Service (:30) w :15 lift", "The Big Game (:30) w :15 lift", "Morning Ritual (:30) w :15 lift", "Evening Routine (:30) w :15 lift")
+- Preserve parentheses, colons, abbreviations like "w :15 lift" exactly as written
+- Complete spot concepts and creative executions with full descriptions
 - Full sample dialogue, voice-over text, or scenarios
 - Detailed creative scenarios, story outlines, or execution ideas
-- Any numbered lists of creative concepts (include ALL items)
+- Any numbered lists of creative concepts (include ALL items with exact formatting)
 - Complete video/commercial descriptions that show creative execution
 - Producer names, agency details, and other creative context
-- CRITICAL: Extract the COMPLETE text for creative elements - do not truncate or summarize
+- CRITICAL: Copy the EXACT text for creative elements - preserve original formatting, punctuation, and abbreviations
+- Do NOT paraphrase, summarize, or rewrite creative content - extract it verbatim
 - IMPORTANT: Always populate the notes field when ANY creative examples are present in the document
 
 Return valid JSON with this exact structure:
@@ -181,7 +183,7 @@ Return valid JSON with this exact structure:
     },
     "deliverables": { "value": ["string"], "confidence": "high|medium|low", "confidenceScore": 0.0-1.0 },
     "timeline": { "value": "string", "confidence": "high|medium|low", "confidenceScore": 0.0-1.0 },
-    "notes": { "value": "string", "confidence": "high|medium|low", "confidenceScore": 0.0-1.0 }
+    "notes": { "value": "Extract ALL creative content verbatim. Example: 'Tea Service (:30) w :15 lift, The Big Game (:30) w :15 lift, Morning Ritual (:30) w :15 lift, Evening Routine (:30) w :15 lift'", "confidence": "high|medium|low", "confidenceScore": 0.0-1.0 }
   },
   "metadata": {
     "extractionQuality": 0-100,
