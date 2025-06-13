@@ -766,7 +766,7 @@ const CreateProjectPage: React.FC = () => {
         }));
       
       const productionDocsFromDB = projectDocuments
-        .filter(doc => doc.documentType === 'production_requirements')
+        .filter(doc => doc.documentType === 'schedule')
         .map(doc => ({
           id: doc.id.toString(),
           name: doc.fileName,
