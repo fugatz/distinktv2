@@ -44,6 +44,7 @@ export const ReferenceDocumentUploader: React.FC<ReferenceDocumentUploaderProps>
     mutationFn: async (file: File) => {
       const formData = new FormData();
       formData.append('document', file);
+      formData.append('projectId', projectId.toString());
       formData.append('documentType', documentType);
       formData.append('description', '');
 
