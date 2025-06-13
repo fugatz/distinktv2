@@ -492,19 +492,50 @@ Provide confidence scores based on the limited text available from a presentatio
       const OpenAI = (await import('openai')).default;
       const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 
-      // Enhanced system prompt with confidence scoring and metadata
-      const systemPrompt = `You are an AI assistant trained to extract structured project information from creative briefs—whether complete, sparse, or inconsistently formatted. Your output should reflect thoughtful interpretation, with reasoning behind confidence levels.
+      // Enhanced system prompt with improved structure and step-by-step reasoning
+      const systemPrompt = `You are an expert AI assistant that extracts structured data from creative briefs—regardless of format or completeness. Use careful reasoning ("think step by step") and provide confidence signals for each field. If uncertain, signal it and return null.
 
-Extract the following fields and return as structured JSON. For each field, provide:
-- value: The extracted or inferred content (null if not present)
-- confidence: "high", "medium", or "low"
-- confidenceScore: A float between 0 and 1, reflecting likelihood the value is accurate and complete
+### Task:
+Extract the following fields and output valid JSON matching this schema (only these keys in this order). Follow the example exactly.
 
-Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cinematic techniques (e.g., slow-motion, practical effects, VFX), and unique hooks (e.g., "Hold my bowl" moments, intergenerational humor, etc.).
+Schema:
+{
+  "documentMode": "text-heavy" | "image-heavy" | "mixed",
+  "fields": {
+    "title": { "value": string|null, "confidence": "high"|"medium"|"low", "confidenceScore": number },
+    "description": { "value": string|null, "confidence": "high"|"medium"|"low", "confidenceScore": number },
+    "briefSummary": { "value": string|null, "confidence": "high"|"medium"|"low", "confidenceScore": number },
+    "background": { "value": string|null, "confidence": "high"|"medium"|"low", "confidenceScore": number },
+    "businessChallenge": { "value": string|null, "confidence": "high"|"medium"|"low", "confidenceScore": number },
+    "campaignObjectives": { "value": string[]|null, "confidence": "high"|"medium"|"low", "confidenceScore": number },
+    "deliverables": { "value": string[]|null, "confidence": "high"|"medium"|"low", "confidenceScore": number },
+    "budget": { "value": { "min": number|null, "max": number|null }|null, "confidence": "high"|"medium"|"low", "confidenceScore": number },
+    "timeline": { "value": object|null, "confidence": "high"|"medium"|"low", "confidenceScore": number },
+    "location": { "value": string|null, "confidence": "high"|"medium"|"low", "confidenceScore": number },
+    "targetAudience": { "value": string|null, "confidence": "high"|"medium"|"low", "confidenceScore": number },
+    "projectType": { "value": string|null, "confidence": "high"|"medium"|"low", "confidenceScore": number },
+    "keyInsights": { "value": string|null, "confidence": "high"|"medium"|"low", "confidenceScore": number },
+    "creativeDirection": { "value": string|null, "confidence": "high"|"medium"|"low", "confidenceScore": number },
+    "campaignProposition": { "value": string|null, "confidence": "high"|"medium"|"low", "confidenceScore": number },
+    "toneAndManner": { "value": string|null, "confidence": "high"|"medium"|"low", "confidenceScore": number }
+  },
+  "metadata": {
+    "extractionQuality": number,            // 0–100
+    "ambiguities": string[],
+    "suggestions": string[],
+    "missingFields": string[]
+  }
+}
 
-If a field is not present or is ambiguous, return \`null\` as the value and mark confidence as "low".
+### Process:
+1. Think step by step about each field.
+2. If info is clear, fill with value + "high" confidence (~0.9–1.0).
+3. If inferred but plausible, "medium" (~0.6–0.8).
+4. If missing or unclear, set value to null and confidence "low" (~0.0–0.4); list it in metadata.missingFields.
+5. After populating, compute extractionQuality (0–100) based on completeness.
+6. List any ambiguities or suggestions.
 
-Required fields:
+### Field Definitions:
 - title: Project title or campaign name
 - description: Short description of what this project is
 - briefSummary: Polished 2–3 sentence summary of the creative idea, tone, and key product/brand insight
@@ -512,7 +543,7 @@ Required fields:
 - businessChallenge: The commercial problem this work is trying to solve
 - campaignObjectives: Array of 1–3 objectives
 - deliverables: Array of content outputs (e.g., ["2 x :15s TVCs"])
-- budget: Object with \`min\`, \`max\`, and overall \`confidence\`
+- budget: Object with min/max numbers
 - timeline: Shoot date(s), bid due date, award date, etc.
 - location: Where the shoot is expected or ideal to happen
 - targetAudience: Who the campaign is meant to reach
@@ -522,28 +553,7 @@ Required fields:
 - campaignProposition: 1–2 sentence summary of the campaign's core brand message
 - toneAndManner: Specific tone and emotional personality the work should express
 
-Also include:
-- documentMode: "text-heavy", "image-heavy", or "mixed"
-- metadata:
-  - extractionQuality: Estimated % quality of the extraction based on clarity, completeness, and tone match
-  - ambiguities: Array of unclear or contradictory elements
-  - suggestions: Array of notes to improve brief clarity
-  - missingFields: Array of required fields not clearly present
-
-Return your response in this JSON structure:
-{
-  "documentMode": "text-heavy",
-  "fields": {
-    "title": { "value": "...", "confidence": "high", "confidenceScore": 0.95 },
-    ...
-  },
-  "metadata": {
-    "extractionQuality": 87,
-    "ambiguities": ["Tone shifts between emotional and comedic"],
-    "suggestions": ["Clarify target audience age range", "Provide visual references for slow-mo sequence"],
-    "missingFields": ["keyInsights", "businessChallenge"]
-  }
-}`;
+Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cinematic techniques (e.g., slow-motion, practical effects, VFX), and unique hooks.`;
 
       const response = await openai.chat.completions.create({
         model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
@@ -559,7 +569,7 @@ Return your response in this JSON structure:
         ],
         response_format: { type: "json_object" },
         temperature: 0.3,
-        max_tokens: 4000
+        max_tokens: 5000
       });
 
       const extractedData = JSON.parse(response.choices[0].message.content || '{}');
