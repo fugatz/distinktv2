@@ -156,12 +156,14 @@ BUDGET EXTRACTION PRIORITY: Pay special attention to budget information, even wh
 - "ballpark of $100k"
 - Amounts followed by jokes, emojis, or casual comments
 
-NOTES FIELD EXTRACTION: For the notes field, capture creative content that doesn't fit other structured fields:
-- Script examples (e.g., "Tea Service (:30)", "The Big Game (:30)")
+NOTES FIELD EXTRACTION: For the notes field, capture ALL creative content and script examples that don't fit other structured fields:
+- Script examples with durations (e.g., "Tea Service (:30)", "The Big Game (:30)", "Morning Ritual (:15)")
 - Spot concepts and creative executions
-- Sample dialogue or voice-over text
-- Creative scenarios or story outlines
-- Any creative elements that provide context but don't fit title, background, or deliverables
+- Sample dialogue, voice-over text, or scenarios
+- Creative scenarios, story outlines, or execution ideas
+- Any numbered lists of creative concepts
+- Video/commercial descriptions that show creative execution
+- IMPORTANT: Always populate the notes field when creative examples are present in the document
 
 Return valid JSON with this exact structure:
 {

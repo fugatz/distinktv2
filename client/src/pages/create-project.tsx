@@ -508,8 +508,23 @@ const CreateProjectPage: React.FC = () => {
     
     // Enhanced timeline parsing to extract specific dates
     if (data.fields?.timeline || data.timeline || data.timing) {
-      const timelineText = getValue(data.fields?.timeline || data.timeline || data.timing);
-      console.log("🔍 TIMELINE DEBUG - Raw timeline text:", timelineText);
+      const rawTimeline = data.fields?.timeline || data.timeline || data.timing;
+      console.log("🔍 TIMELINE DEBUG - Raw timeline data:", rawTimeline);
+      
+      let timelineText;
+      
+      // Handle both string and object timeline formats
+      if (typeof rawTimeline === 'object' && rawTimeline !== null) {
+        // Convert object to readable text
+        const timelineEntries = Object.entries(rawTimeline)
+          .map(([key, value]) => `${key}: ${value}`)
+          .join(', ');
+        timelineText = timelineEntries;
+      } else {
+        timelineText = getValue(rawTimeline);
+      }
+      
+      console.log("🔍 TIMELINE DEBUG - Processed timeline text:", timelineText);
       
       if (timelineText) {
         // Parse dates from timeline text

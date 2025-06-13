@@ -1083,6 +1083,7 @@ export interface ExtractedBrief {
     creativeDirection?: ExtractedField<string>;
     campaignProposition?: ExtractedField<string>;
     toneAndManner?: ExtractedField<string>;
+    notes?: ExtractedField<string>;
   };
   mapped_tags?: string[];
   raw_tag_insights?: string[];
