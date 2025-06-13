@@ -53,9 +53,17 @@ export function DocumentProcessor({ projectId, onExtractionComplete }: DocumentP
       formData.append("documentType", "brief");
       formData.append("description", "AI-processed project brief");
 
-      const response = await apiRequest("POST", `/api/projects/${projectId}/documents`, formData, {
-        headers: {},
+      const response = await fetch(`/api/projects/${projectId}/documents`, {
+        method: 'POST',
+        body: formData,
+        credentials: 'include',
       });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to upload document');
+      }
+
       return response.json();
     },
     onSuccess: (document: ProjectDocument) => {
