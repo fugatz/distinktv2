@@ -76,7 +76,10 @@ export default function ContactPage() {
   });
 
   function onSubmit(data: ContactFormData) {
-    if (!recaptchaToken) {
+    // Only require reCAPTCHA if it's configured
+    const isRecaptchaRequired = !!import.meta.env.VITE_RECAPTCHA_SITE_KEY;
+    
+    if (isRecaptchaRequired && !recaptchaToken) {
       toast({
         title: "Almost there!",
         description: "Please complete the reCAPTCHA verification to send your message.",
@@ -87,7 +90,7 @@ export default function ContactPage() {
 
     mutate({
       ...data,
-      recaptchaToken: recaptchaToken,
+      recaptchaToken: recaptchaToken || "not_required",
     });
   }
 
@@ -728,10 +731,18 @@ export default function ContactPage() {
                           {/* reCAPTCHA */}
                           <div className="space-y-2">
                             <FormLabel>Security Verification</FormLabel>
-                            <ReCAPTCHA
-                              sitekey={import.meta.env.VITE_RECAPTCHA_SITE_KEY}
-                              onChange={handleRecaptchaChange}
-                            />
+                            {import.meta.env.VITE_RECAPTCHA_SITE_KEY ? (
+                              <ReCAPTCHA
+                                sitekey={import.meta.env.VITE_RECAPTCHA_SITE_KEY}
+                                onChange={handleRecaptchaChange}
+                              />
+                            ) : (
+                              <div className="p-4 border border-gray-300 rounded bg-gray-50">
+                                <p className="text-sm text-gray-600">
+                                  Security verification is temporarily unavailable. Your message will be processed manually for verification.
+                                </p>
+                              </div>
+                            )}
                             <FormDescription>
                               This helps us prevent spam and keep our platform secure
                             </FormDescription>
@@ -747,7 +758,7 @@ export default function ContactPage() {
                             </Button>
                             <Button 
                               type="submit" 
-                              disabled={isPending || !recaptchaToken}
+                              disabled={isPending || (import.meta.env.VITE_RECAPTCHA_SITE_KEY && !recaptchaToken)}
                               className="bg-[#6a8d8d] hover:bg-[#5a7d7d]"
                             >
                               {isPending ? (
