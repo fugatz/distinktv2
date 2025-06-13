@@ -271,6 +271,7 @@ const projectFormSchema = z.object({
   // Project tracking
   measurementCriteria: z.string().optional(),
   additionalConsiderations: z.string().optional(),
+  notes: z.string().optional(),
   deadline: z.string().optional(),
   awardDate: z.string().optional(),
   creativeLinksString: z.string().optional(),
@@ -533,6 +534,11 @@ const CreateProjectPage: React.FC = () => {
       form.setValue('additionalConsiderations', getValue(data.additionalConsiderations));
     }
     
+    // Notes field - catch-all for script examples and creative content
+    if (data.fields?.notes || data.notes) {
+      form.setValue('notes', getValue(data.fields?.notes || data.notes));
+    }
+    
 
     
     // Preserve all tag fields from the API response
@@ -715,6 +721,7 @@ const CreateProjectPage: React.FC = () => {
     // Project tracking
     measurementCriteria: '',
     additionalConsiderations: '',
+    notes: '',
     deadline: '',
     creativeLinksString: '',
     status: 'draft'
@@ -859,6 +866,7 @@ const CreateProjectPage: React.FC = () => {
         location: data.location || null,
         measurementCriteria: data.measurementCriteria || null,
         additionalConsiderations: data.additionalConsiderations || null,
+        notes: data.notes || null,
         
         // Boolean fields as booleans
         buildRequired: Boolean(data.buildRequired),
@@ -1765,6 +1773,27 @@ const CreateProjectPage: React.FC = () => {
                         </FormControl>
                         <FormDescription>
                           Include any other relevant information, constraints, or special requirements.
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  
+                  <FormField
+                    control={form.control}
+                    name="notes"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Creative Notes & Script Examples</FormLabel>
+                        <FormControl>
+                          <Textarea 
+                            placeholder="Script examples, creative executions, or additional creative content" 
+                            {...field}
+                            className="min-h-[120px]"
+                          />
+                        </FormControl>
+                        <FormDescription>
+                          Capture script examples, spot concepts, or other creative elements that don't fit in specific fields above.
                         </FormDescription>
                         <FormMessage />
                       </FormItem>
