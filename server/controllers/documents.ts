@@ -107,6 +107,12 @@ async function extractTextFromDocument(filePath: string, mimeType: string): Prom
 // Controller for handling document upload
 export const uploadProjectDocument = async (req: Request, res: Response) => {
   try {
+    console.log('📤 Upload request received:', {
+      hasFile: !!req.file,
+      body: req.body,
+      headers: req.headers['content-type']
+    });
+    
     if (!req.file) {
       return res.status(400).json({ error: 'No document file uploaded' });
     }
