@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { contactFormSchema, type ContactFormData, type InquiryType, inquiryTypes } from "@shared/schema";
@@ -25,7 +25,7 @@ export function ContactFormWithCaptcha() {
   const [submitted, setSubmitted] = useState(false);
   const [currentStep, setCurrentStep] = useState(1);
   const [selectedInquiryType, setSelectedInquiryType] = useState<InquiryType | null>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
+
 
   const form = useForm<ContactFormData>({
     resolver: zodResolver(contactFormSchema),
@@ -39,8 +39,7 @@ export function ContactFormWithCaptcha() {
       budget: "",
       timeline: "",
       projectType: "",
-      hasAttachment: false,
-      attachmentDescription: "",
+
       preferredContactMethod: "email",
       phoneNumber: "",
       recaptchaToken: "",
@@ -573,61 +572,26 @@ export function ContactFormWithCaptcha() {
               </div>
             )}
 
-            {/* Step 3: File Attachments & Final Review */}
+            {/* Step 3: Final Review & Submit */}
             {currentStep === 3 && (
               <div className="space-y-6">
                 <Alert>
                   <FileText className="h-4 w-4" />
                   <AlertDescription>
-                    <strong>Ready to submit!</strong> File attachments are completely optional - you can submit your message with or without files.
+                    <strong>Ready to submit!</strong> Review your message and send it to our team.
                   </AlertDescription>
                 </Alert>
 
-                {/* File attachment option */}
-                <FormField
-                  control={form.control}
-                  name="hasAttachment"
-                  render={({ field }) => (
-                    <FormItem className="flex flex-row items-start space-x-3 space-y-0">
-                      <FormControl>
-                        <Checkbox
-                          checked={field.value}
-                          onCheckedChange={field.onChange}
-                        />
-                      </FormControl>
-                      <div className="space-y-1 leading-none">
-                        <FormLabel>
-                          I have files to attach (briefs, portfolios, references)
-                        </FormLabel>
-                        <FormDescription>
-                          Attachments help us understand your needs better
-                        </FormDescription>
-                      </div>
-                    </FormItem>
-                  )}
-                />
-
-                {form.watch("hasAttachment") && (
-                  <FormField
-                    control={form.control}
-                    name="attachmentDescription"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Describe your attachments</FormLabel>
-                        <FormControl>
-                          <Textarea 
-                            placeholder="Briefly describe the files you'd like to send (we'll follow up about how to share them securely)"
-                            {...field} 
-                          />
-                        </FormControl>
-                        <FormDescription>
-                          For security, we'll provide secure upload instructions in our response
-                        </FormDescription>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                )}
+                {/* Message summary */}
+                <div className="p-4 bg-gray-50 border border-gray-200 rounded-lg">
+                  <h3 className="font-semibold text-gray-900 mb-2">Your Message Summary</h3>
+                  <div className="space-y-2 text-sm text-gray-600">
+                    <p><strong>Name:</strong> {form.watch("name")}</p>
+                    <p><strong>Email:</strong> {form.watch("email")}</p>
+                    <p><strong>Inquiry Type:</strong> {form.watch("inquiryType")}</p>
+                    <p><strong>Message:</strong> {form.watch("message")?.substring(0, 100)}...</p>
+                  </div>
+                </div>
 
                 {/* Security verification info */}
                 <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">

@@ -133,9 +133,7 @@ export const contactFormSchema = z.object({
   timeline: z.string().optional(),
   projectType: z.string().optional(),
   
-  // File attachment support
-  hasAttachment: z.boolean().default(false),
-  attachmentDescription: z.string().optional(),
+
   
   // Contact preferences
   preferredContactMethod: z.enum(["email", "phone", "video_call"]).default("email"),
