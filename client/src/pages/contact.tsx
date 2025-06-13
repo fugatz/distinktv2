@@ -432,16 +432,23 @@ export default function ContactPage() {
                             )}
                           />
 
-                          <div className="flex justify-end">
+                          <div className="flex justify-end pt-4 border-t">
                             <Button 
                               type="button" 
                               onClick={nextStep}
                               disabled={!canProceedToStep2()}
-                              className="bg-[#6a8d8d] hover:bg-[#5a7d7d]"
+                              className="bg-[#6a8d8d] hover:bg-[#5a7d7d] px-8 py-3"
+                              size="lg"
                             >
-                              Next Step <ArrowRight className="w-4 h-4 ml-2" />
+                              Continue to Step 2 <ArrowRight className="w-4 h-4 ml-2" />
                             </Button>
                           </div>
+                          
+                          {!canProceedToStep2() && (
+                            <div className="text-sm text-gray-500 text-center mt-2">
+                              Please fill in all fields above to continue
+                            </div>
+                          )}
                         </div>
                       )}
 
