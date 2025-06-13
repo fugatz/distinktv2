@@ -807,9 +807,30 @@ const CreateProjectPage: React.FC = () => {
         }
       }
       
-      // Reset form with existing values
+      // Reset form with existing values, ensuring null values become empty strings
       form.reset({
-        ...existingProject,
+        title: existingProject.title || '',
+        description: existingProject.description || '',
+        brief: existingProject.brief || '',
+        background: existingProject.background || '',
+        businessChallenge: existingProject.businessChallenge || '',
+        campaignObjectives: existingProject.campaignObjectives || '',
+        targetAudience: existingProject.targetAudience || '',
+        keyInsights: existingProject.keyInsights || '',
+        campaignProposition: existingProject.campaignProposition || '',
+        toneAndManner: existingProject.toneAndManner || '',
+        creativeDirection: existingProject.creativeDirection || '',
+        timing: existingProject.timing || '',
+        projectType: existingProject.projectType || '',
+        location: existingProject.location || '',
+        measurementCriteria: existingProject.measurementCriteria || '',
+        additionalConsiderations: existingProject.additionalConsiderations || '',
+        budgetMin: existingProject.budgetMin || undefined,
+        budgetMax: existingProject.budgetMax || undefined,
+        buildRequired: existingProject.buildRequired || false,
+        prelightDays: existingProject.prelightDays || undefined,
+        fullProductionBid: existingProject.fullProductionBid || false,
+        status: existingProject.status || 'draft',
         creativeLinksString,
         deliverablesString,
         deadline: formattedDeadline,
