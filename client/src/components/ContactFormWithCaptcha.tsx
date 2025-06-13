@@ -559,7 +559,7 @@ export function ContactFormWithCaptcha() {
                 <Alert>
                   <FileText className="h-4 w-4" />
                   <AlertDescription>
-                    Almost done! You can optionally attach files and then submit your message.
+                    <strong>Ready to submit!</strong> File attachments are completely optional - you can submit your message with or without files.
                   </AlertDescription>
                 </Alert>
 
@@ -641,7 +641,7 @@ export function ContactFormWithCaptcha() {
                     ) : (
                       <>
                         <Send className="w-4 h-4 mr-2" />
-                        Send Message
+                        Send My Message
                       </>
                     )}
                   </Button>
