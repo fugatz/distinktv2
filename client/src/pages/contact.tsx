@@ -76,10 +76,7 @@ export default function ContactPage() {
   });
 
   function onSubmit(data: ContactFormData) {
-    // Only require reCAPTCHA if it's configured
-    const isRecaptchaRequired = !!import.meta.env.VITE_RECAPTCHA_SITE_KEY;
-    
-    if (isRecaptchaRequired && !recaptchaToken) {
+    if (!recaptchaToken) {
       toast({
         title: "Almost there!",
         description: "Please complete the reCAPTCHA verification to send your message.",
@@ -90,7 +87,7 @@ export default function ContactPage() {
 
     mutate({
       ...data,
-      recaptchaToken: recaptchaToken || "not_required",
+      recaptchaToken: recaptchaToken,
     });
   }
 
@@ -731,18 +728,16 @@ export default function ContactPage() {
                           {/* reCAPTCHA */}
                           <div className="space-y-2">
                             <FormLabel>Security Verification</FormLabel>
-                            {import.meta.env.VITE_RECAPTCHA_SITE_KEY ? (
-                              <ReCAPTCHA
-                                sitekey={import.meta.env.VITE_RECAPTCHA_SITE_KEY}
-                                onChange={handleRecaptchaChange}
-                              />
-                            ) : (
-                              <div className="p-4 border border-gray-300 rounded bg-gray-50">
-                                <p className="text-sm text-gray-600">
-                                  Security verification is temporarily unavailable. Your message will be processed manually for verification.
-                                </p>
-                              </div>
-                            )}
+                            {(() => {
+                              // Use Google's test key for development, or configured key for production
+                              const siteKey = import.meta.env.VITE_RECAPTCHA_SITE_KEY || "6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI";
+                              return (
+                                <ReCAPTCHA
+                                  sitekey={siteKey}
+                                  onChange={handleRecaptchaChange}
+                                />
+                              );
+                            })()}
                             <FormDescription>
                               This helps us prevent spam and keep our platform secure
                             </FormDescription>
@@ -758,7 +753,7 @@ export default function ContactPage() {
                             </Button>
                             <Button 
                               type="submit" 
-                              disabled={isPending || (import.meta.env.VITE_RECAPTCHA_SITE_KEY && !recaptchaToken)}
+                              disabled={isPending || !recaptchaToken}
                               className="bg-[#6a8d8d] hover:bg-[#5a7d7d]"
                             >
                               {isPending ? (
