@@ -738,12 +738,47 @@ const CreateProjectPage: React.FC = () => {
     enabled: isEditMode && !!projectId,
   });
 
+  // Query to fetch project documents if in edit mode
+  const { data: projectDocuments } = useQuery({
+    queryKey: ['/api/projects', projectId, 'documents'],
+    queryFn: () => apiRequest('GET', `/api/projects/${projectId}/documents`),
+    enabled: isEditMode && !!projectId,
+  });
+
   // Update project tags when data is loaded
   React.useEffect(() => {
     if (projectTagsData && Array.isArray(projectTagsData)) {
       setProjectTags(projectTagsData);
     }
   }, [projectTagsData]);
+
+  // Update reference documents when project documents are loaded
+  React.useEffect(() => {
+    if (isEditMode && projectDocuments && Array.isArray(projectDocuments)) {
+      const creativeDecksFromDB = projectDocuments
+        .filter(doc => doc.documentType === 'creative_deck')
+        .map(doc => ({
+          id: doc.id.toString(),
+          name: doc.fileName,
+          size: doc.fileSize || 0,
+          type: doc.fileType || 'application/pdf',
+          thumbnail: undefined
+        }));
+      
+      const productionDocsFromDB = projectDocuments
+        .filter(doc => doc.documentType === 'production_requirements')
+        .map(doc => ({
+          id: doc.id.toString(),
+          name: doc.fileName,
+          size: doc.fileSize || 0,
+          type: doc.fileType || 'application/pdf',
+          thumbnail: undefined
+        }));
+      
+      setCreativeDecks(creativeDecksFromDB);
+      setProductionDocs(productionDocsFromDB);
+    }
+  }, [isEditMode, projectDocuments]);
 
   // Update form with existing project data when available
   React.useEffect(() => {
