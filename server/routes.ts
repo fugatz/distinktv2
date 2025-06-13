@@ -355,8 +355,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
             
             if (file.mimetype === 'application/pdf') {
               try {
-                // Dynamic import of pdf-parse for ES module compatibility
-                const pdfParse = (await import('pdf-parse')).default;
+                // Use require for pdf-parse to avoid ES module issues
+                const pdfParse = require('pdf-parse');
                 
                 const pdfData = await pdfParse(file.buffer);
                 extractedText = pdfData.text;
@@ -374,7 +374,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
                 }
               } catch (pdfError) {
                 console.error('PDF parsing error:', pdfError);
-                throw new Error(`Failed to parse PDF: ${file.originalname}`);
+                console.error('PDF file details:', {
+                  filename: file.originalname,
+                  size: file.buffer?.length,
+                  mimetype: file.mimetype
+                });
+                
+                // Instead of throwing, continue with a fallback message
+                extractedText = `[PDF processing failed for ${file.originalname}. This may be an image-based PDF requiring manual text extraction.]`;
+                console.log('Continuing with fallback text for PDF processing failure');
               }
             } else if (file.mimetype === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document') {
               const mammoth = await import('mammoth');
