@@ -348,15 +348,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Handle file uploads
       if (files && files.length > 0) {
         try {
+          // Classify document types based on filename patterns
+          const classifyDocument = (filename: string) => {
+            const lower = filename.toLowerCase();
+            if (lower.includes('brief') || lower.includes('briefing')) return 'brief';
+            if (lower.includes('creative') || lower.includes('deck') || lower.includes('presentation')) return 'creative_deck';
+            if (lower.includes('calendar') || lower.includes('schedule') || lower.includes('timeline')) return 'schedule';
+            if (lower.includes('budget') || lower.includes('cost')) return 'budget';
+            if (lower.includes('contract') || lower.includes('agreement')) return 'contract';
+            return 'reference'; // Default for other supporting documents
+          };
+
+          const documentsByType: { [key: string]: string[] } = {
+            brief: [],
+            creative_deck: [],
+            schedule: [],
+            budget: [],
+            contract: [],
+            reference: []
+          };
+
           for (const file of files) {
             console.log(`Processing file: ${file.originalname} (${file.mimetype})`);
+            
+            const docType = classifyDocument(file.originalname);
+            console.log(`Classified as: ${docType}`);
             
             let extractedText = '';
             
             if (file.mimetype === 'application/pdf') {
               try {
-                // Use require for pdf-parse to avoid ES module issues
-                const pdfParse = require('pdf-parse');
+                // Import pdf-parse dynamically for ES module compatibility
+                const { default: pdfParse } = await import('pdf-parse');
                 
                 const pdfData = await pdfParse(file.buffer);
                 extractedText = pdfData.text;
@@ -396,12 +419,41 @@ export async function registerRoutes(app: Express): Promise<Server> {
             console.log(`First 100 chars: ${extractedText?.substring(0, 100) || 'No content'}`);
             
             if (extractedText && extractedText.trim()) {
-              contentToProcess = contentToProcess ? `${contentToProcess}\n\n${extractedText}` : extractedText;
               console.log(`Successfully extracted text from ${file.originalname}, total length: ${extractedText.length}`);
+              
+              // Store document by type instead of combining all text
+              documentsByType[docType].push(`--- ${file.originalname} ---\n${extractedText}`);
             } else {
               console.log(`No text extracted from ${file.originalname}`);
+              // Still track the document even if no text was extracted
+              documentsByType[docType].push(`--- ${file.originalname} ---\n[Document processed but no text extracted - may be image-based]`);
             }
           }
+          // Process documents differently based on their type
+          let briefText = '';
+          let referenceDocuments = [];
+
+          // Only use brief documents for field extraction
+          if (documentsByType.brief.length > 0) {
+            briefText = documentsByType.brief.join('\n\n');
+            console.log(`Found ${documentsByType.brief.length} brief document(s) for field extraction`);
+          }
+
+          // Store other document types as reference links
+          ['creative_deck', 'schedule', 'budget', 'contract', 'reference'].forEach(type => {
+            if (documentsByType[type].length > 0) {
+              referenceDocuments.push({
+                type: type.replace('_', ' '),
+                count: documentsByType[type].length,
+                documents: documentsByType[type]
+              });
+              console.log(`Found ${documentsByType[type].length} ${type} document(s) - storing as reference`);
+            }
+          });
+
+          // Use brief text for AI extraction, or fallback to creative deck if no brief found
+          contentToProcess = briefText || documentsByType.creative_deck.join('\n\n') || documentsByType.reference.join('\n\n');
+
         } catch (fileError) {
           console.error('Error processing uploaded files:', fileError);
           return res.status(400).json({ error: 'Failed to process uploaded files' });
