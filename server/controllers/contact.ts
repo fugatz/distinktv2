@@ -22,8 +22,16 @@ async function verifyRecaptcha(token: string): Promise<boolean> {
       body: `secret=${secretKey}&response=${token}`,
     });
 
-    const data = await response.json() as { success: boolean; score?: number };
-    return data.success && (data.score ? data.score > 0.5 : true); // v3 requires score check
+    const result = await response.json();
+    const data = result as { success: boolean; score?: number; 'error-codes'?: string[] };
+    
+    // For v3, check both success and score
+    if (data.success && data.score !== undefined) {
+      return data.score > 0.5;
+    }
+    
+    // For v2 or if no score, just check success
+    return data.success;
   } catch (error) {
     console.error("reCAPTCHA verification error:", error);
     return false;
