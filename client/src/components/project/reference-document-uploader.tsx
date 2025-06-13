@@ -47,7 +47,18 @@ export const ReferenceDocumentUploader: React.FC<ReferenceDocumentUploaderProps>
       formData.append('documentType', documentType);
       formData.append('description', '');
 
-      return apiRequest('POST', `/api/projects/${projectId}/documents`, formData);
+      const response = await fetch(`/api/projects/${projectId}/documents`, {
+        method: 'POST',
+        body: formData,
+        credentials: 'include',
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to upload document');
+      }
+
+      return response.json();
     },
     onSuccess: (data) => {
       // Add the uploaded document to local state
