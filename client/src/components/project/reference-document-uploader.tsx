@@ -1,10 +1,12 @@
 import React, { useState, useCallback } from 'react';
 import { useDropzone } from 'react-dropzone';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { apiRequest } from '@/lib/queryClient';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
-import { Upload, FileText, X, Image, Calendar, FileSpreadsheet, File } from 'lucide-react';
+import { Upload, FileText, X, Image, Calendar, FileSpreadsheet, File, Loader2 } from 'lucide-react';
 
 interface ReferenceDocument {
   id: string;
@@ -21,6 +23,8 @@ interface ReferenceDocumentUploaderProps {
   icon: React.ComponentType<{ className?: string }>;
   onDocumentsChange: (documents: ReferenceDocument[]) => void;
   documents: ReferenceDocument[];
+  projectId: number;
+  documentType: 'creative_deck' | 'production_requirements';
 }
 
 export const ReferenceDocumentUploader: React.FC<ReferenceDocumentUploaderProps> = ({
@@ -29,9 +33,49 @@ export const ReferenceDocumentUploader: React.FC<ReferenceDocumentUploaderProps>
   acceptedTypes,
   icon: Icon,
   onDocumentsChange,
-  documents
+  documents,
+  projectId,
+  documentType,
 }) => {
   const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  const uploadMutation = useMutation({
+    mutationFn: async (file: File) => {
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('documentType', documentType);
+      formData.append('description', '');
+
+      return apiRequest('POST', `/api/projects/${projectId}/documents`, formData);
+    },
+    onSuccess: (data) => {
+      // Add the uploaded document to local state
+      const newDocument: ReferenceDocument = {
+        id: data.id.toString(),
+        name: data.fileName,
+        size: data.fileSize || 0,
+        type: data.fileType || 'application/pdf',
+        thumbnail: undefined
+      };
+      onDocumentsChange([...documents, newDocument]);
+      
+      // Invalidate the documents query to refresh the list
+      queryClient.invalidateQueries({ queryKey: [`/api/projects/${projectId}/documents`] });
+      
+      toast({
+        title: "Upload successful",
+        description: `${data.fileName} has been uploaded successfully`,
+      });
+    },
+    onError: (error) => {
+      toast({
+        title: "Upload failed",
+        description: "Failed to upload the file. Please try again.",
+        variant: "destructive",
+      });
+    }
+  });
 
   const onDrop = useCallback((acceptedFiles: File[]) => {
     const validFiles = acceptedFiles.filter(file => {
@@ -49,16 +93,11 @@ export const ReferenceDocumentUploader: React.FC<ReferenceDocumentUploaderProps>
       return true;
     });
 
-    const newDocuments: ReferenceDocument[] = validFiles.map(file => ({
-      id: crypto.randomUUID(),
-      name: file.name,
-      size: file.size,
-      type: file.type,
-      // TODO: Generate thumbnail for PDFs
-    }));
-
-    onDocumentsChange([...documents, ...newDocuments]);
-  }, [documents, onDocumentsChange, toast]);
+    // Upload each file
+    validFiles.forEach(file => {
+      uploadMutation.mutate(file);
+    });
+  }, [uploadMutation, toast]);
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
@@ -108,12 +147,22 @@ export const ReferenceDocumentUploader: React.FC<ReferenceDocumentUploaderProps>
         <div
           {...getRootProps()}
           className={`border-2 border-dashed rounded-lg p-6 text-center cursor-pointer transition-colors ${
-            isDragActive ? 'border-primary bg-primary/5' : 'border-gray-300 hover:border-gray-400'
+            uploadMutation.isPending 
+              ? 'border-gray-200 bg-gray-50 cursor-not-allowed' 
+              : isDragActive 
+                ? 'border-primary bg-primary/5' 
+                : 'border-gray-300 hover:border-gray-400'
           }`}
         >
-          <input {...getInputProps()} />
-          <Upload className="mx-auto h-8 w-8 text-gray-400 mb-2" />
-          {isDragActive ? (
+          <input {...getInputProps()} disabled={uploadMutation.isPending} />
+          {uploadMutation.isPending ? (
+            <Loader2 className="mx-auto h-8 w-8 text-gray-400 mb-2 animate-spin" />
+          ) : (
+            <Upload className="mx-auto h-8 w-8 text-gray-400 mb-2" />
+          )}
+          {uploadMutation.isPending ? (
+            <p className="text-gray-500">Uploading files...</p>
+          ) : isDragActive ? (
             <p>Drop your files here...</p>
           ) : (
             <div>
