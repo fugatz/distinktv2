@@ -9,12 +9,12 @@ export const sendTestEmail = async (req: Request, res: Response) => {
       return res.status(401).json({ error: 'Not authenticated' });
     }
 
-    const success = await EmailService.sendTestEmail(req.user.email);
+    const success = await EmailService.sendTestEmail(req.user.email || req.user.username);
     
     if (success) {
       res.json({ 
         message: 'Test email sent successfully',
-        recipient: req.user.email 
+        recipient: req.user.email || req.user.username 
       });
     } else {
       res.status(500).json({ error: 'Failed to send test email' });

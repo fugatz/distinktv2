@@ -986,6 +986,11 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
   app.delete("/api/boldsign/cancel/:documentId", authController.requireAuth, boldsignController.cancelSignatureRequest);
   app.post("/api/boldsign/webhook", boldsignController.handleWebhook); // No auth for webhooks
   app.get("/api/boldsign/health", boldsignController.checkServiceHealth);
+
+  // Email notification routes
+  app.post("/api/email/test", authController.requireAuth, emailController.sendTestEmail);
+  app.post("/api/email/notify-director-match", authController.requireAuth, emailController.notifyDirectorMatch);
+  app.post("/api/email/availability-check", authController.requireAuth, emailController.sendAvailabilityCheck);
   
   // Director music preferences routes
   app.get("/api/directors/:id/music-preferences", authController.requireAuth, directorsController.getMusicPreferences);

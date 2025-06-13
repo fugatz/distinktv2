@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import { storage } from '../storage';
 import { logger } from '../utils/logger';
+import { EmailService } from '../services/email';
 import {
   boldsignService,
   createClientAgreementSignature,
@@ -79,6 +80,31 @@ export async function createSignatureRequest(req: Request, res: Response, next: 
         signatureUrl: result.embeddedSigningUrl,
         agreementAccepted: false
       });
+    }
+
+    // Send email notification for document signing
+    try {
+      const documentType = agreementType === 'client' ? 'Client Agreement' : 'Director Agreement';
+      const signingUrl = `${process.env.FRONTEND_URL || 'https://distinkt.co'}/signature/${result.documentId}`;
+      
+      await EmailService.notifyDocumentSigning(
+        recipientEmail,
+        recipientName,
+        documentType,
+        'Platform Agreement',
+        signingUrl
+      );
+      
+      logger.info('Document signing notification sent', { 
+        documentId: result.documentId, 
+        recipientEmail: recipientEmail.replace(/(.{3}).*(@.*)/, '$1***$2') 
+      });
+    } catch (emailError) {
+      logger.warn('Failed to send document signing notification email', { 
+        documentId: result.documentId, 
+        error: emailError 
+      });
+      // Don't fail the request if email fails
     }
 
     res.status(201).json({
