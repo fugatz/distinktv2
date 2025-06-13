@@ -151,7 +151,7 @@ export function DocumentUpload({ projectId, onUploadComplete }: DocumentUploadPr
     }
 
     const formData = new FormData();
-    formData.append('document', selectedFile);
+    formData.append('file', selectedFile);
     formData.append('projectId', projectId.toString());
     formData.append('documentType', documentType);
     if (description) {
