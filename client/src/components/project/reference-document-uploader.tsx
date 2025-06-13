@@ -62,6 +62,8 @@ export const ReferenceDocumentUploader: React.FC<ReferenceDocumentUploaderProps>
       return response.json();
     },
     onSuccess: (data) => {
+      console.log('📁 Frontend received upload response:', data);
+      
       // Add the uploaded document to local state
       const newDocument: ReferenceDocument = {
         id: data.id.toString(),
@@ -70,6 +72,8 @@ export const ReferenceDocumentUploader: React.FC<ReferenceDocumentUploaderProps>
         type: data.fileType || 'application/pdf',
         thumbnail: undefined
       };
+      
+      console.log('📁 Created document object with size:', newDocument.size, 'bytes');
       onDocumentsChange([...documents, newDocument]);
       
       // Invalidate the documents query to refresh the list

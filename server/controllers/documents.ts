@@ -151,6 +151,12 @@ export const uploadProjectDocument = async (req: Request, res: Response) => {
       textContent: textContent || null
     });
 
+    console.log('📁 Document created with size:', {
+      originalSize: req.file.size,
+      savedDocument: document,
+      fileSizeInResponse: document.fileSize
+    });
+
     res.status(201).json(document);
   } catch (error) {
     console.error('Error uploading document:', error);
