@@ -1,0 +1,120 @@
+# Distinkt.co - Creative Talent Matching Platform
+
+## Overview
+
+Distinkt.co is a comprehensive creative talent matching platform that connects clients with directors, photographers, and editors for commercial projects. The platform leverages AI-powered intelligent matching to analyze project briefs and recommend the best creative talent based on compatibility across creative, technical, practical, and personal dimensions.
+
+## System Architecture
+
+### Frontend Architecture
+- **React 18** with TypeScript for type safety
+- **Vite** for fast development and optimized builds
+- **Tailwind CSS** with shadcn/ui component library for consistent UI
+- **React Query** for server state management and caching
+- **React Hook Form** with Zod validation for form handling
+
+### Backend Architecture
+- **Node.js/Express** server with TypeScript
+- **Session-based authentication** with PostgreSQL session storage
+- **RESTful API** design with role-based access control
+- **Drizzle ORM** for type-safe database operations
+- **OpenAI GPT-4** integration for AI-powered matching and document processing
+
+### Database Architecture
+- **PostgreSQL 16** as primary database
+- **Multi-role user system** supporting clients, directors, photographers, and editors
+- **Comprehensive profile schemas** with questionnaire responses and portfolio management
+- **Geographic matching capabilities** with travel preferences and territory mapping
+- **Tag-based categorization** system for skills and specializations
+
+## Key Components
+
+### AI-Powered Matching System
+- **Intelligent Brief Analysis**: Document processing with field extraction using OpenAI
+- **Multi-dimensional Scoring**: Creative, technical, practical, and personal compatibility
+- **Geographic Compatibility**: Location-based matching with travel willingness assessment
+- **Budget-Scope Analysis**: Intelligent validation of project scope against budget constraints
+- **Benchmark Comparison**: Historical project data analysis for optimization recommendations
+
+### Authentication & User Management
+- **Multi-provider Authentication**: Replit, OAuth (Google, Apple), and traditional email/password
+- **Role-based Access Control**: Client, Director, Photographer, Editor, and Admin roles
+- **Profile Completion System**: Comprehensive questionnaires for creative talent
+- **Agreement Management**: Digital signature integration with BoldSign
+
+### Document Processing & Intelligence
+- **PDF/Word Document Processing**: Text extraction with mammoth.js and pdf-parse
+- **AI Field Extraction**: Automated brief analysis with confidence scoring
+- **Multi-format Support**: PDF, Word, Google Slides content handling
+- **Intelligence Features**: Budget validation, scope analysis, and value optimization
+
+### E-Signature Integration
+- **BoldSign API Integration**: Template-based agreement creation
+- **Embedded Signing**: Seamless signing workflow within platform
+- **Webhook Processing**: Real-time signature status updates
+- **Agreement Tracking**: Complete audit trail for legal compliance
+
+## Data Flow
+
+### Project Creation Flow
+1. Client uploads project brief (PDF/Word/text)
+2. AI processes document and extracts structured fields
+3. System validates budget-scope compatibility
+4. Intelligence engine provides optimization recommendations
+5. Project enters matching queue for creative talent discovery
+
+### Matching Flow
+1. AI analyzes project requirements against creative talent profiles
+2. Geographic compatibility assessment based on location/travel preferences
+3. Multi-dimensional scoring across creative, technical, practical, and personal factors
+4. Ranked recommendations with detailed match reasoning
+5. Client reviews and creates shortlists for project awards
+
+### Agreement Flow
+1. Project award triggers agreement generation
+2. BoldSign creates personalized agreements from templates
+3. Digital signature workflow with embedded signing
+4. Webhook updates track completion status
+5. Signed agreements stored with full audit trail
+
+## External Dependencies
+
+### Core Services
+- **OpenAI API**: GPT-4 for intelligent matching and document processing
+- **BoldSign API**: Digital signature and agreement management
+- **SendGrid**: Transactional email delivery
+- **PostgreSQL**: Primary database with session storage
+
+### Template IDs
+- **Client Agreement Template**: `9aecd49e-d9f3-40dd-bd5f-542396f62d0d`
+- **Director Agreement Template**: `f7755aff-c142-48df-b639-52fa01d5670d`
+
+### File Processing
+- **pdf-parse**: PDF text extraction
+- **mammoth.js**: Word document processing
+- **multer**: File upload handling
+
+## Deployment Strategy
+
+### Development Environment
+- **Replit**: Primary development environment with PostgreSQL 16
+- **Hot Reload**: Vite dev server with Express backend
+- **Environment Variables**: Secure API key management
+
+### Production Build
+- **Vite Build**: Optimized frontend bundle
+- **esbuild**: Backend bundling for Node.js deployment
+- **Auto-scaling**: Replit autoscale deployment target
+
+### Database Management
+- **Drizzle Kit**: Schema migrations and database management
+- **Connection Pooling**: PostgreSQL connection optimization
+- **Backup Strategy**: Automated database backups
+
+## Changelog
+
+- June 13, 2025. Initial setup
+
+## User Preferences
+
+Preferred communication style: Simple, everyday language.

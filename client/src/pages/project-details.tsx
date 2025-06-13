@@ -142,20 +142,11 @@ const ProjectDetailsPage: React.FC = () => {
   }
 
   return (
-    <ClientLayout title={project.title}>
+    <ClientLayout title={`${project.title} - ${project.status ? PROJECT_STATUS_LABELS[project.status as keyof typeof PROJECT_STATUS_LABELS] || project.status : 'Draft'}`}>
       <div className="space-y-8">
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between">
           <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-3xl font-bold tracking-tight">{project.title}</h1>
-              <Badge 
-                variant="outline" 
-                className={getBadgeClasses(project.status || 'draft')}
-              >
-                {project.status ? PROJECT_STATUS_LABELS[project.status as keyof typeof PROJECT_STATUS_LABELS] || project.status : 'Draft'}
-              </Badge>
-            </div>
-            <p className="text-muted-foreground mt-1">
+            <p className="text-muted-foreground">
               Created {formatDate(new Date(project.createdAt))}
             </p>
           </div>
