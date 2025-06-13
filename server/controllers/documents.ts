@@ -1,4 +1,4 @@
-import { Request, Response } from 'express';
+import { Request, Response, NextFunction } from 'express';
 import multer, { FileFilterCallback } from 'multer';
 import path from 'path';
 import fs from 'fs';
@@ -56,12 +56,36 @@ const upload = multer({
   storage: fileStorage,
   fileFilter: fileFilter,
   limits: {
-    fileSize: 10 * 1024 * 1024  // 10MB limit
+    fileSize: 50 * 1024 * 1024  // 50MB limit to match frontend
   }
 });
 
-// Middleware to handle file upload with multer
-export const uploadDocumentMiddleware = upload.single('document');
+// Middleware to handle file upload with multer and better error handling
+export const uploadDocumentMiddleware = (req: Request, res: Response, next: NextFunction) => {
+  upload.single('document')(req, res, (err: any) => {
+    if (err) {
+      console.error('Multer upload error:', err);
+      
+      if (err.code === 'LIMIT_FILE_SIZE') {
+        return res.status(400).json({ 
+          error: 'File too large. Maximum size is 50MB.' 
+        });
+      }
+      
+      if (err.message.includes('Only PDF, Word, PowerPoint')) {
+        return res.status(400).json({ 
+          error: 'Invalid file type. Only PDF, Word, PowerPoint, text, image, and ZIP files are allowed.' 
+        });
+      }
+      
+      return res.status(400).json({ 
+        error: err.message || 'File upload failed' 
+      });
+    }
+    
+    next();
+  });
+};
 
 // Extract text from document for AI processing based on file type
 async function extractTextFromDocument(filePath: string, mimeType: string): Promise<string> {
