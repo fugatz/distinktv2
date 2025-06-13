@@ -991,6 +991,8 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
   app.post("/api/email/test", authController.requireAuth, emailController.sendTestEmail);
   app.post("/api/email/notify-director-match", authController.requireAuth, emailController.notifyDirectorMatch);
   app.post("/api/email/availability-check", authController.requireAuth, emailController.sendAvailabilityCheck);
+  app.post("/api/email/welcome-director", authController.requireAuth, emailController.sendDirectorWelcome);
+  app.post("/api/email/welcome-client", authController.requireAuth, emailController.sendClientWelcome);
   
   // Director music preferences routes
   app.get("/api/directors/:id/music-preferences", authController.requireAuth, directorsController.getMusicPreferences);

@@ -103,3 +103,77 @@ export const sendAvailabilityCheck = async (req: Request, res: Response) => {
     res.status(500).json({ error: 'Failed to send availability check' });
   }
 };
+
+// Send welcome email to new directors
+export const sendDirectorWelcome = async (req: Request, res: Response) => {
+  try {
+    const { recipientEmail } = req.body;
+    
+    if (!req.user || req.user.role !== 'admin') {
+      return res.status(403).json({ error: 'Admin access required' });
+    }
+
+    if (!recipientEmail) {
+      return res.status(400).json({ error: 'Recipient email required' });
+    }
+
+    // Extract name from email for personalization (you can enhance this)
+    const recipientName = recipientEmail.split('@')[0].replace(/[._]/g, ' ');
+    const profileUrl = `${process.env.FRONTEND_URL || 'https://distinkt.co'}/profile/director`;
+
+    const success = await EmailService.sendDirectorWelcomeEmail(
+      recipientEmail,
+      recipientName,
+      profileUrl
+    );
+
+    if (success) {
+      res.json({ 
+        message: 'Director welcome email sent successfully',
+        recipient: recipientEmail 
+      });
+    } else {
+      res.status(500).json({ error: 'Failed to send welcome email' });
+    }
+  } catch (error) {
+    console.error('Director welcome email error:', error);
+    res.status(500).json({ error: 'Failed to send welcome email' });
+  }
+};
+
+// Send welcome email to new clients
+export const sendClientWelcome = async (req: Request, res: Response) => {
+  try {
+    const { recipientEmail } = req.body;
+    
+    if (!req.user || req.user.role !== 'admin') {
+      return res.status(403).json({ error: 'Admin access required' });
+    }
+
+    if (!recipientEmail) {
+      return res.status(400).json({ error: 'Recipient email required' });
+    }
+
+    // Extract name from email for personalization
+    const recipientName = recipientEmail.split('@')[0].replace(/[._]/g, ' ');
+    const dashboardUrl = `${process.env.FRONTEND_URL || 'https://distinkt.co'}/dashboard`;
+
+    const success = await EmailService.sendClientWelcomeEmail(
+      recipientEmail,
+      recipientName,
+      dashboardUrl
+    );
+
+    if (success) {
+      res.json({ 
+        message: 'Client welcome email sent successfully',
+        recipient: recipientEmail 
+      });
+    } else {
+      res.status(500).json({ error: 'Failed to send welcome email' });
+    }
+  } catch (error) {
+    console.error('Client welcome email error:', error);
+    res.status(500).json({ error: 'Failed to send welcome email' });
+  }
+};
