@@ -4,7 +4,7 @@ import { Express } from "express";
 import session from "express-session";
 import { scrypt, randomBytes, timingSafeEqual } from "crypto";
 import { promisify } from "util";
-import * as bcrypt from "bcrypt";
+import bcrypt from "bcrypt";
 import { storage } from "./storage";
 import { User } from "@shared/schema";
 import MemoryStore from "memorystore";
