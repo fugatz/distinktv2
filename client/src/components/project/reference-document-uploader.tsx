@@ -24,7 +24,7 @@ interface ReferenceDocumentUploaderProps {
   onDocumentsChange: (documents: ReferenceDocument[]) => void;
   documents: ReferenceDocument[];
   projectId: number;
-  documentType: 'creative_deck' | 'production_requirements';
+  documentType: 'creative_deck' | 'schedule';
 }
 
 export const ReferenceDocumentUploader: React.FC<ReferenceDocumentUploaderProps> = ({
@@ -264,6 +264,6 @@ export const ProductionRequirementsUploader: React.FC<{
     onDocumentsChange={onDocumentsChange}
     documents={documents}
     projectId={projectId}
-    documentType="production_requirements"
+    documentType="schedule"
   />
 );
