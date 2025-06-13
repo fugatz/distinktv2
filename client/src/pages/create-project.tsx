@@ -1204,6 +1204,108 @@ const CreateProjectPage: React.FC = () => {
         </div>
       </div>
 
+      {/* Action buttons at top of form */}
+      <div className="w-full mb-6">
+        <div className="flex flex-col sm:flex-row gap-3 justify-end">
+          {/* When editing a draft project, show submit for review button */}
+          {isEditMode && existingProject?.status === 'draft' && (
+            <Button 
+              type="button"
+              onClick={() => {
+                const formData = form.getValues();
+                saveProject.mutate({
+                  ...formData,
+                  status: 'pending_review'
+                });
+              }}
+              disabled={saveProject.isPending}
+            >
+              {saveProject.isPending ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Submitting...
+                </>
+              ) : (
+                'Submit for Review'
+              )}
+            </Button>
+          )}
+          
+          {/* When creating a new project, offer both save as draft and submit for review options */}
+          {!isEditMode && (
+            <>
+              <Button 
+                type="button"
+                variant="outline"
+                onClick={() => {
+                  const formData = form.getValues();
+                  saveProject.mutate({
+                    ...formData,
+                    status: 'draft'
+                  });
+                }}
+                disabled={saveProject.isPending}
+              >
+                {saveProject.isPending ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Saving...
+                  </>
+                ) : (
+                  'Save as Draft'
+                )}
+              </Button>
+              <Button 
+                type="button"
+                onClick={() => {
+                  const formData = form.getValues();
+                  const isValid = form.trigger();
+                  isValid.then(valid => {
+                    if (valid) {
+                      saveProject.mutate({
+                        ...formData,
+                        status: 'pending_review'
+                      });
+                    }
+                  });
+                }}
+                disabled={saveProject.isPending}
+              >
+                {saveProject.isPending ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Submitting...
+                  </>
+                ) : (
+                  'Submit for Review'
+                )}
+              </Button>
+            </>
+          )}
+          
+          {/* When editing a project that's not in draft status */}
+          {isEditMode && existingProject?.status !== 'draft' && (
+            <Button 
+              type="button"
+              onClick={() => {
+                const formData = form.getValues();
+                saveProject.mutate(formData);
+              }}
+              disabled={saveProject.isPending}
+            >
+              {saveProject.isPending ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Updating...
+                </>
+              ) : (
+                'Update Project'
+              )}
+            </Button>
+          )}
+        </div>
+      </div>
+
       <div className="w-full">
         <div>
           <Form {...form}>
