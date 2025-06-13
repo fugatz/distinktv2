@@ -415,7 +415,7 @@ const ProjectDetailsPage: React.FC = () => {
                 </div>
                 <div className="flex items-center">
                   <div className={`mr-3 h-2.5 w-2.5 rounded-full ${project.status === 'matching' ? 'bg-primary' : 'bg-muted'}`}></div>
-                  <span className={`font-medium ${project.status === 'matching' ? 'text-primary' : ''}`}>Director Matching</span>
+                  <span className={`font-medium ${project.status === 'matching' ? 'text-primary' : ''}`}>Talent Matching</span>
                 </div>
                 <div className="flex items-center">
                   <div className={`mr-3 h-2.5 w-2.5 rounded-full ${project.status === 'shortlisting' ? 'bg-primary' : 'bg-muted'}`}></div>
@@ -423,7 +423,7 @@ const ProjectDetailsPage: React.FC = () => {
                 </div>
                 <div className="flex items-center">
                   <div className={`mr-3 h-2.5 w-2.5 rounded-full ${project.status === 'selection' ? 'bg-primary' : 'bg-muted'}`}></div>
-                  <span className={`font-medium ${project.status === 'selection' ? 'text-primary' : ''}`}>Director Selection</span>
+                  <span className={`font-medium ${project.status === 'selection' ? 'text-primary' : ''}`}>Talent Selection</span>
                 </div>
                 <div className="flex items-center">
                   <div className={`mr-3 h-2.5 w-2.5 rounded-full ${project.status === 'completed' ? 'bg-primary' : 'bg-muted'}`}></div>
