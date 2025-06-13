@@ -553,8 +553,9 @@ Schema:
 - creativeDirection: Visual style, comedic or emotional tone, camera notes
 - campaignProposition: 1–2 sentence summary of the campaign's core brand message
 - toneAndManner: Specific tone and emotional personality the work should express
+- notes: Catch-all for any additional creative content that doesn't fit other fields, including script examples, spot concepts, creative executions, or unique creative elements
 
-Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cinematic techniques (e.g., slow-motion, practical effects, VFX), and unique hooks.`;
+Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cinematic techniques (e.g., slow-motion, practical effects, VFX), unique hooks, script examples, and spot concepts. Extract any script examples or creative executions into the notes field.`;
 
       const response = await openai.chat.completions.create({
         model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user

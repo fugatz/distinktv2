@@ -825,6 +825,7 @@ const CreateProjectPage: React.FC = () => {
         location: existingProject.location || '',
         measurementCriteria: existingProject.measurementCriteria || '',
         additionalConsiderations: existingProject.additionalConsiderations || '',
+        notes: existingProject.notes || '',
         budgetMin: existingProject.budgetMin || undefined,
         budgetMax: existingProject.budgetMax || undefined,
         buildRequired: existingProject.buildRequired || false,
