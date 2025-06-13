@@ -130,6 +130,19 @@ app.use((req, res, next) => {
   // this serves both the API and the client.
   // It is the only port that is not firewalled.
   const port = 5000;
+  
+  // Handle port conflicts gracefully
+  server.on('error', (err: any) => {
+    if (err.code === 'EADDRINUSE') {
+      console.error(`Port ${port} is already in use. Attempting to restart...`);
+      // Try to gracefully shutdown and restart
+      process.exit(1);
+    } else {
+      console.error('Server error:', err);
+      throw err;
+    }
+  });
+
   server.listen({
     port,
     host: "0.0.0.0",
