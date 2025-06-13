@@ -157,6 +157,43 @@ export async function createProject(req: Request, res: Response) {
     // Create project
     const project = await storage.createProject(projectData);
     
+    // Handle reference documents (creativeDecks and productionDocs)
+    if (req.body.creativeDecks && Array.isArray(req.body.creativeDecks)) {
+      for (const doc of req.body.creativeDecks) {
+        if (doc.url) {
+          await storage.createProjectDocument({
+            projectId: project.id,
+            fileName: doc.name || 'Creative Deck',
+            filePath: doc.url,
+            fileSize: 0,
+            fileType: 'application/json',
+            documentType: 'creative_deck',
+            description: 'Creative reference deck',
+            uploadedBy: userId,
+            textContent: null,
+          });
+        }
+      }
+    }
+    
+    if (req.body.productionDocs && Array.isArray(req.body.productionDocs)) {
+      for (const doc of req.body.productionDocs) {
+        if (doc.url) {
+          await storage.createProjectDocument({
+            projectId: project.id,
+            fileName: doc.name || 'Production Document',
+            filePath: doc.url,
+            fileSize: 0,
+            fileType: 'application/json',
+            documentType: 'production_requirements',
+            description: 'Production requirements document',
+            uploadedBy: userId,
+            textContent: null,
+          });
+        }
+      }
+    }
+    
     // If tags are provided, add them to the project
     if (req.body.tags && Array.isArray(req.body.tags) && req.body.tags.length > 0) {
       console.log(`Adding ${req.body.tags.length} tags to project ${project.id}:`, req.body.tags);
