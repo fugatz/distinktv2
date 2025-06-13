@@ -3,7 +3,6 @@ import { useLocation } from "wouter";
 import { ROUTES } from "@/lib/constants";
 import { ArrowDown, Play, Users, Target, Zap, Award } from "lucide-react";
 import { useEffect, useState } from "react";
-import AnimatedDirectorText from "@/components/animated-director-text";
 
 export default function Home() {
   const [, navigate] = useLocation();
@@ -33,10 +32,11 @@ export default function Home() {
             <h1 className="font-bold tracking-tight text-black text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl 2xl:text-8xl leading-tight">
               CONNECTING<br />
               BRANDS TO:<br />
-              <AnimatedDirectorText 
-                shouldStart={showDirectors} 
-                className="inline-block"
-              />,<br />
+              <span 
+                className={`inline-block transition-all duration-700 ${
+                  showDirectors ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
+                }`}
+              >DIRECTORS,</span><br />
               <span 
                 className={`inline-block transition-all duration-700 ${
                   showPhotographers ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
