@@ -618,22 +618,24 @@ export default function ContactPage() {
                       )}
 
                       {/* reCAPTCHA */}
-                      <div className="space-y-2">
-                        <FormLabel>Security Verification</FormLabel>
-                        <ReCAPTCHA
-                          sitekey={import.meta.env.VITE_RECAPTCHA_SITE_KEY}
-                          onChange={handleRecaptchaChange}
-                        />
-                        <FormDescription>
-                          This helps us prevent spam and keep our platform secure
-                        </FormDescription>
-                      </div>
+                      {import.meta.env.VITE_RECAPTCHA_SITE_KEY && (
+                        <div className="space-y-2">
+                          <FormLabel>Security Verification</FormLabel>
+                          <ReCAPTCHA
+                            sitekey={import.meta.env.VITE_RECAPTCHA_SITE_KEY}
+                            onChange={handleRecaptchaChange}
+                          />
+                          <FormDescription>
+                            This helps us prevent spam and keep our platform secure
+                          </FormDescription>
+                        </div>
+                      )}
 
                       {/* Submit Button */}
                       <div className="flex justify-end pt-4 border-t">
                         <Button 
                           type="submit" 
-                          disabled={isPending || !recaptchaToken}
+                          disabled={isPending || (import.meta.env.VITE_RECAPTCHA_SITE_KEY && !recaptchaToken)}
                           className="bg-[#6a8d8d] hover:bg-[#5a7d7d] px-8 py-3"
                           size="lg"
                         >
