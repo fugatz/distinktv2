@@ -49,7 +49,6 @@ interface ProjectWithRelations {
   description: string;
   brief: string | null;
   creativeLinks: string[] | null;
-  budgetMin: number | null;
   budgetMax: number | null;
   projectType: string | null;
   location: string | null;
@@ -254,8 +253,8 @@ const ProjectDetailsPage: React.FC = () => {
                     <li className="flex items-center">
                       <DollarSign className="h-4 w-4 mr-2 text-muted-foreground" />
                       <span>
-                        Budget: {(project.extractedBudgetMin && project.extractedBudgetMax) || (project.budgetMin && project.budgetMax)
-                          ? `${formatCurrency((project.extractedBudgetMin || project.budgetMin)!)} - ${formatCurrency((project.extractedBudgetMax || project.budgetMax)!)}`
+                        Budget: {project.budgetMax
+                          ? `${formatCurrency(project.budgetMax)}`
                           : 'Not specified'}
                       </span>
                     </li>

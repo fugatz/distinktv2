@@ -91,11 +91,11 @@ export function ProjectReviewCard({ project, onRefresh }: ProjectReviewCardProps
         <p className="text-sm text-muted-foreground mb-4">{project.description}</p>
         
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
-          {project.budgetMin && project.budgetMax && (
+          {project.budgetMax && (
             <div className="flex items-center">
               <DollarSign className="h-4 w-4 mr-2 text-muted-foreground" />
               <span className="text-sm">
-                {formatCurrency(project.budgetMin)} - {formatCurrency(project.budgetMax)}
+                {formatCurrency(project.budgetMax)}
               </span>
             </div>
           )}
