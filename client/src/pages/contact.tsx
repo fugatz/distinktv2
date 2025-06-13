@@ -162,7 +162,8 @@ export default function ContactPage() {
 
   const canProceedToStep2 = () => {
     const values = form.getValues();
-    return values.name && values.email && values.inquiryType;
+    console.log("Step 2 check:", values); // Debug log
+    return !!(values.name && values.email && values.inquiryType);
   };
 
   const canProceedToStep3 = () => {
@@ -338,119 +339,317 @@ export default function ContactPage() {
                 <CardHeader>
                   <CardTitle>Send us a message</CardTitle>
                   <CardDescription>
-                    Step {currentStep} of 3 - Let's understand how we can help you
+                    Let us know how we can help you
                   </CardDescription>
-                  
-                  {/* Progress indicator */}
-                  <div className="flex space-x-2 mt-4">
-                    {[1, 2, 3].map((step) => (
-                      <div
-                        key={step}
-                        className={`h-2 flex-1 rounded ${
-                          step <= currentStep ? 'bg-[#6a8d8d]' : 'bg-gray-200'
-                        }`}
-                      />
-                    ))}
-                  </div>
                 </CardHeader>
 
                 <CardContent>
                   <Form {...form}>
                     <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
                       
-                      {/* Step 1: Basic Info & Inquiry Type */}
-                      {currentStep === 1 && (
-                        <div className="space-y-6">
-                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <FormField
-                              control={form.control}
-                              name="name"
-                              render={({ field }) => (
-                                <FormItem>
-                                  <FormLabel>Your Name</FormLabel>
-                                  <FormControl>
-                                    <Input placeholder="John Doe" {...field} />
-                                  </FormControl>
-                                  <FormMessage />
-                                </FormItem>
-                              )}
-                            />
+                      {/* Basic Contact Information */}
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <FormField
+                          control={form.control}
+                          name="name"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Your Name</FormLabel>
+                              <FormControl>
+                                <Input placeholder="John Doe" {...field} />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
 
-                            <FormField
-                              control={form.control}
-                              name="email"
-                              render={({ field }) => (
-                                <FormItem>
-                                  <FormLabel>Email Address</FormLabel>
-                                  <FormControl>
-                                    <Input placeholder="your.email@example.com" type="email" {...field} />
-                                  </FormControl>
-                                  <FormDescription>
-                                    We'll use this to respond to your inquiry
-                                  </FormDescription>
-                                  <FormMessage />
-                                </FormItem>
-                              )}
-                            />
-                          </div>
+                        <FormField
+                          control={form.control}
+                          name="email"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Email Address</FormLabel>
+                              <FormControl>
+                                <Input placeholder="your.email@example.com" type="email" {...field} />
+                              </FormControl>
+                              <FormDescription>
+                                We'll use this to respond to your inquiry
+                              </FormDescription>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      </div>
 
+                      {/* Inquiry Type */}
+                      <FormField
+                        control={form.control}
+                        name="inquiryType"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>What can we help you with?</FormLabel>
+                            <Select onValueChange={field.onChange} defaultValue={field.value}>
+                              <FormControl>
+                                <SelectTrigger>
+                                  <SelectValue placeholder="Select inquiry type" />
+                                </SelectTrigger>
+                              </FormControl>
+                              <SelectContent>
+                                {inquiryTypes.map((type) => {
+                                  const config = getInquiryTypeConfig(type);
+                                  const IconComponent = config.icon;
+                                  return (
+                                    <SelectItem key={type} value={type}>
+                                      <div className="flex items-center space-x-2">
+                                        <IconComponent className="w-4 h-4" />
+                                        <div>
+                                          <p className="font-medium">{config.title}</p>
+                                          <p className="text-xs text-gray-500">{config.description}</p>
+                                        </div>
+                                      </div>
+                                    </SelectItem>
+                                  );
+                                })}
+                              </SelectContent>
+                            </Select>
+                            <FormDescription>
+                              This helps us route your message to the right team
+                            </FormDescription>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      {/* Conditional Fields Based on Inquiry Type */}
+                      {watchedInquiryType && ['sales', 'client_inquiry', 'partnership'].includes(watchedInquiryType) && (
+                        <FormField
+                          control={form.control}
+                          name="company"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Company Name</FormLabel>
+                              <FormControl>
+                                <Input placeholder="Your company name" {...field} />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      )}
+
+                      {watchedInquiryType === 'client_inquiry' && (
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                           <FormField
                             control={form.control}
-                            name="inquiryType"
+                            name="budget"
                             render={({ field }) => (
                               <FormItem>
-                                <FormLabel>What can we help you with?</FormLabel>
+                                <FormLabel>Budget Range</FormLabel>
                                 <Select onValueChange={field.onChange} defaultValue={field.value}>
                                   <FormControl>
                                     <SelectTrigger>
-                                      <SelectValue placeholder="Select inquiry type" />
+                                      <SelectValue placeholder="Select budget range" />
                                     </SelectTrigger>
                                   </FormControl>
                                   <SelectContent>
-                                    {inquiryTypes.map((type) => {
-                                      const config = getInquiryTypeConfig(type);
-                                      const IconComponent = config.icon;
-                                      return (
-                                        <SelectItem key={type} value={type}>
-                                          <div className="flex items-center space-x-2">
-                                            <IconComponent className="w-4 h-4" />
-                                            <div>
-                                              <p className="font-medium">{config.title}</p>
-                                              <p className="text-xs text-gray-500">{config.description}</p>
-                                            </div>
-                                          </div>
-                                        </SelectItem>
-                                      );
-                                    })}
+                                    <SelectItem value="under-50k">Under $50K</SelectItem>
+                                    <SelectItem value="50k-100k">$50K - $100K</SelectItem>
+                                    <SelectItem value="100k-250k">$100K - $250K</SelectItem>
+                                    <SelectItem value="250k-500k">$250K - $500K</SelectItem>
+                                    <SelectItem value="500k-plus">$500K+</SelectItem>
+                                    <SelectItem value="discuss">Prefer to discuss</SelectItem>
                                   </SelectContent>
                                 </Select>
-                                <FormDescription>
-                                  This helps us route your message to the right team
-                                </FormDescription>
                                 <FormMessage />
                               </FormItem>
                             )}
                           />
 
-                          <div className="flex justify-end pt-4 border-t">
-                            <Button 
-                              type="button" 
-                              onClick={nextStep}
-                              disabled={!canProceedToStep2()}
-                              className="bg-[#6a8d8d] hover:bg-[#5a7d7d] px-8 py-3"
-                              size="lg"
-                            >
-                              Continue to Step 2 <ArrowRight className="w-4 h-4 ml-2" />
-                            </Button>
-                          </div>
-                          
-                          {!canProceedToStep2() && (
-                            <div className="text-sm text-gray-500 text-center mt-2">
-                              Please fill in all fields above to continue
-                            </div>
-                          )}
+                          <FormField
+                            control={form.control}
+                            name="timeline"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>Project Timeline</FormLabel>
+                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                  <FormControl>
+                                    <SelectTrigger>
+                                      <SelectValue placeholder="When do you need to start?" />
+                                    </SelectTrigger>
+                                  </FormControl>
+                                  <SelectContent>
+                                    <SelectItem value="asap">ASAP (Rush job)</SelectItem>
+                                    <SelectItem value="1-2weeks">1-2 weeks</SelectItem>
+                                    <SelectItem value="1month">Within a month</SelectItem>
+                                    <SelectItem value="2-3months">2-3 months</SelectItem>
+                                    <SelectItem value="flexible">Flexible timing</SelectItem>
+                                  </SelectContent>
+                                </Select>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
                         </div>
                       )}
+
+                      {/* Message Field - Always Shown */}
+                      <FormField
+                        control={form.control}
+                        name="message"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Your Message</FormLabel>
+                            <FormControl>
+                              <Textarea 
+                                placeholder="Tell us more about your needs, questions, or how we can help..."
+                                className="min-h-[120px]"
+                                {...field} 
+                              />
+                            </FormControl>
+                            <FormDescription>
+                              The more details you provide, the better we can assist you
+                            </FormDescription>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      {/* Contact Preferences for applicable inquiries */}
+                      {watchedInquiryType && ['support', 'sales', 'talent_inquiry', 'partnership', 'media'].includes(watchedInquiryType) && (
+                        <FormField
+                          control={form.control}
+                          name="preferredContactMethod"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>How would you prefer we contact you?</FormLabel>
+                              <FormControl>
+                                <RadioGroup
+                                  onValueChange={field.onChange}
+                                  defaultValue={field.value}
+                                  className="flex flex-col space-y-2"
+                                >
+                                  <div className="flex items-center space-x-2">
+                                    <RadioGroupItem value="email" id="email" />
+                                    <Mail className="w-4 h-4" />
+                                    <label htmlFor="email">Email (recommended)</label>
+                                  </div>
+                                  <div className="flex items-center space-x-2">
+                                    <RadioGroupItem value="phone" id="phone" />
+                                    <Phone className="w-4 h-4" />
+                                    <label htmlFor="phone">Phone call</label>
+                                  </div>
+                                  <div className="flex items-center space-x-2">
+                                    <RadioGroupItem value="video_call" id="video" />
+                                    <Video className="w-4 h-4" />
+                                    <label htmlFor="video">Video call</label>
+                                  </div>
+                                </RadioGroup>
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      )}
+
+                      {/* Phone number if phone contact selected */}
+                      {watchedContactMethod === "phone" && (
+                        <FormField
+                          control={form.control}
+                          name="phoneNumber"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Phone Number</FormLabel>
+                              <FormControl>
+                                <Input placeholder="+1 (555) 123-4567" {...field} />
+                              </FormControl>
+                              <FormDescription>
+                                Required since you selected phone contact
+                              </FormDescription>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      )}
+
+                      {/* File attachment option */}
+                      <FormField
+                        control={form.control}
+                        name="hasAttachment"
+                        render={({ field }) => (
+                          <FormItem className="flex flex-row items-start space-x-3 space-y-0">
+                            <FormControl>
+                              <Checkbox
+                                checked={field.value}
+                                onCheckedChange={field.onChange}
+                              />
+                            </FormControl>
+                            <div className="space-y-1 leading-none">
+                              <FormLabel>
+                                I have files to attach (briefs, portfolios, references)
+                              </FormLabel>
+                              <FormDescription>
+                                Attachments help us understand your needs better
+                              </FormDescription>
+                            </div>
+                          </FormItem>
+                        )}
+                      />
+
+                      {form.watch("hasAttachment") && (
+                        <FormField
+                          control={form.control}
+                          name="attachmentDescription"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Describe your attachments</FormLabel>
+                              <FormControl>
+                                <Textarea 
+                                  placeholder="Briefly describe the files you'd like to send (we'll follow up about how to share them securely)"
+                                  {...field} 
+                                />
+                              </FormControl>
+                              <FormDescription>
+                                For security, we'll provide secure upload instructions in our response
+                              </FormDescription>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      )}
+
+                      {/* reCAPTCHA */}
+                      <div className="space-y-2">
+                        <FormLabel>Security Verification</FormLabel>
+                        <ReCAPTCHA
+                          sitekey={import.meta.env.VITE_RECAPTCHA_SITE_KEY}
+                          onChange={handleRecaptchaChange}
+                        />
+                        <FormDescription>
+                          This helps us prevent spam and keep our platform secure
+                        </FormDescription>
+                      </div>
+
+                      {/* Submit Button */}
+                      <div className="flex justify-end pt-4 border-t">
+                        <Button 
+                          type="submit" 
+                          disabled={isPending || !recaptchaToken}
+                          className="bg-[#6a8d8d] hover:bg-[#5a7d7d] px-8 py-3"
+                          size="lg"
+                        >
+                          {isPending ? (
+                            <>
+                              <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                              Sending...
+                            </>
+                          ) : (
+                            <>
+                              <Send className="w-4 h-4 mr-2" />
+                              Send Message
+                            </>
+                          )}
+                        </Button>
+                      </div>
 
                       {/* Step 2: Dynamic Fields Based on Inquiry Type */}
                       {currentStep === 2 && selectedInquiryType && (
