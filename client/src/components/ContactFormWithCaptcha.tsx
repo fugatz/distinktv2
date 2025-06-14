@@ -26,6 +26,10 @@ export function ContactFormWithCaptcha() {
   const [currentStep, setCurrentStep] = useState(1);
   const [selectedInquiryType, setSelectedInquiryType] = useState<InquiryType | null>(null);
 
+  // Debug reCAPTCHA availability
+  console.log("reCAPTCHA executeRecaptcha available:", !!executeRecaptcha);
+  console.log("Site key from env:", import.meta.env.VITE_RECAPTCHA_SITE_KEY);
+
 
   const form = useForm<ContactFormData>({
     resolver: zodResolver(contactFormSchema),

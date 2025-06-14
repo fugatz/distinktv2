@@ -122,7 +122,15 @@ export default function ContactPage() {
 
             {/* Enhanced Multi-Step Form with reCAPTCHA v3 */}
             <div className="lg:col-span-3">
-              <GoogleReCaptchaProvider reCaptchaKey={recaptchaSiteKey}>
+              <GoogleReCaptchaProvider
+                reCaptchaKey={recaptchaSiteKey}
+                scriptProps={{
+                  async: true,
+                  defer: true,
+                  appendTo: "head",
+                  nonce: undefined,
+                }}
+              >
                 <ContactFormWithCaptcha />
               </GoogleReCaptchaProvider>
             </div>
