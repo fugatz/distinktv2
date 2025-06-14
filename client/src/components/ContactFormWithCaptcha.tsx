@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { contactFormSchema, type ContactFormData, type InquiryType, inquiryTypes } from "@shared/schema";
@@ -10,7 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Checkbox } from "@/components/ui/checkbox";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useToast } from "@/hooks/use-toast";
-import { useGoogleReCaptcha } from "react-google-recaptcha-v3";
+// Removed reCAPTCHA React wrapper - using direct implementation
 import { useMutation } from "@tanstack/react-query";
 import { API_ROUTES } from "@/lib/constants";
 import { apiRequest } from "@/lib/queryClient";
@@ -21,14 +21,39 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 
 export function ContactFormWithCaptcha() {
   const { toast } = useToast();
-  const { executeRecaptcha } = useGoogleReCaptcha();
   const [submitted, setSubmitted] = useState(false);
   const [currentStep, setCurrentStep] = useState(1);
   const [selectedInquiryType, setSelectedInquiryType] = useState<InquiryType | null>(null);
 
-  // Debug reCAPTCHA availability
-  console.log("reCAPTCHA executeRecaptcha available:", !!executeRecaptcha);
-  console.log("Site key from env:", import.meta.env.VITE_RECAPTCHA_SITE_KEY);
+  // Load reCAPTCHA script manually
+  const [recaptchaReady, setRecaptchaReady] = useState(false);
+  
+  useEffect(() => {
+    // Check if reCAPTCHA script is already loaded
+    if (window.grecaptcha && window.grecaptcha.ready) {
+      setRecaptchaReady(true);
+      return;
+    }
+    
+    // Load reCAPTCHA script
+    const script = document.createElement('script');
+    script.src = 'https://www.google.com/recaptcha/api.js?render=6LdjTGArAAAAANLe7RUjYe9_LlMvtm1VnUldLDtD';
+    script.onload = () => {
+      window.grecaptcha.ready(() => {
+        setRecaptchaReady(true);
+        console.log("reCAPTCHA script loaded and ready");
+      });
+    };
+    document.head.appendChild(script);
+    
+    return () => {
+      // Clean up script if component unmounts
+      const existingScript = document.querySelector('script[src*="recaptcha"]');
+      if (existingScript) {
+        existingScript.remove();
+      }
+    };
+  }, []);
 
 
   const form = useForm<ContactFormData>({
@@ -93,11 +118,11 @@ export function ContactFormWithCaptcha() {
     try {
       let recaptchaToken = "development-bypass";
       
-      // Execute reCAPTCHA on form submission (like in the HTML example)
-      if (executeRecaptcha) {
+      // Execute reCAPTCHA on form submission using direct API
+      if (window.grecaptcha && recaptchaReady) {
         console.log("Executing reCAPTCHA with 'submit' action...");
         try {
-          recaptchaToken = await executeRecaptcha('submit');
+          recaptchaToken = await window.grecaptcha.execute('6LdjTGArAAAAANLe7RUjYe9_LlMvtm1VnUldLDtD', {action: 'submit'});
           console.log("reCAPTCHA token received:", recaptchaToken ? "✓" : "✗");
         } catch (recaptchaError) {
           console.warn("reCAPTCHA failed, using bypass token:", recaptchaError);

@@ -4,6 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Helmet } from 'react-helmet';
 import { Badge } from "@/components/ui/badge";
 import { Mail, Phone } from "lucide-react";
+import { useEffect } from "react";
 
 export default function ContactPage() {
   // Use actual reCAPTCHA site key (environment variable loading issue)
@@ -126,17 +127,7 @@ export default function ContactPage() {
 
             {/* Enhanced Multi-Step Form with reCAPTCHA v3 */}
             <div className="lg:col-span-3">
-              <GoogleReCaptchaProvider
-                reCaptchaKey={recaptchaSiteKey}
-                scriptProps={{
-                  async: true,
-                  defer: true,
-                  appendTo: "head",
-                  nonce: undefined,
-                }}
-              >
-                <ContactFormWithCaptcha />
-              </GoogleReCaptchaProvider>
+              <ContactFormWithCaptcha />
             </div>
           </div>
         </div>
