@@ -14,20 +14,17 @@ async function verifyRecaptcha(token: string): Promise<boolean> {
   }
 
   try {
-    const response = await fetch('https://www.google.com/recaptcha/api/siteverify', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/x-www-form-urlencoded',
-      },
-      body: `secret=${secretKey}&response=${token}`,
-    });
+    const response = await fetch(
+      `https://www.google.com/recaptcha/api/siteverify?secret=${secretKey}&response=${token}`,
+      { method: 'POST' }
+    );
 
-    const result = await response.json();
-    const data = result as { success: boolean; score?: number; 'error-codes'?: string[] };
+    const data = await response.json() as { success: boolean; score?: number; 'error-codes'?: string[] };
+    console.log("reCAPTCHA verification response:", data);
     
-    // For v3, check both success and score
+    // For v3, check both success and score (>= 0.5)
     if (data.success && data.score !== undefined) {
-      return data.score > 0.5;
+      return data.score >= 0.5;
     }
     
     // For v2 or if no score, just check success
