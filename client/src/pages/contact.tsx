@@ -6,8 +6,12 @@ import { Badge } from "@/components/ui/badge";
 import { Mail, Phone } from "lucide-react";
 
 export default function ContactPage() {
-  // Get reCAPTCHA site key, use test key if not configured
-  const recaptchaSiteKey = import.meta.env.VITE_RECAPTCHA_SITE_KEY || "6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI";
+  // Use actual reCAPTCHA site key (environment variable loading issue)
+  const recaptchaSiteKey = import.meta.env.VITE_RECAPTCHA_SITE_KEY || "6LdjTGArAAAAANLe7RUjYe9_LlMvtm1VnUldLDtD";
+  
+  // Debug environment variables
+  console.log("Contact page - VITE_RECAPTCHA_SITE_KEY:", import.meta.env.VITE_RECAPTCHA_SITE_KEY);
+  console.log("Contact page - recaptchaSiteKey:", recaptchaSiteKey);
 
   return (
     <>
