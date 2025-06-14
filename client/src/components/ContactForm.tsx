@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
@@ -15,6 +15,41 @@ import { Send, Shield, CheckCircle } from "lucide-react";
 
 export function ContactForm() {
   const { toast } = useToast();
+  
+  // Check if reCAPTCHA is available
+  const recaptchaSiteKey = import.meta.env.VITE_RECAPTCHA_SITE_KEY || "6LeJ6mArAAAAAKzAfFB2rIOKAJ2q6dEYxtDPf9zK";
+  const hasRecaptcha = recaptchaSiteKey && recaptchaSiteKey !== "undefined";
+  const [recaptchaReady, setRecaptchaReady] = useState(false);
+  
+  // Load reCAPTCHA script if available
+  useEffect(() => {
+    if (!hasRecaptcha) return;
+    
+    // Check if already loaded
+    if ((window as any).grecaptcha) {
+      setRecaptchaReady(true);
+      return;
+    }
+    
+    const script = document.createElement('script');
+    script.src = `https://www.google.com/recaptcha/api.js?render=${recaptchaSiteKey}`;
+    script.async = true;
+    
+    script.onload = () => {
+      if ((window as any).grecaptcha) {
+        (window as any).grecaptcha.ready(() => {
+          setRecaptchaReady(true);
+        });
+      }
+    };
+    
+    script.onerror = () => {
+      console.warn("reCAPTCHA failed to load, form will work without it");
+      setRecaptchaReady(false);
+    };
+    
+    document.head.appendChild(script);
+  }, [hasRecaptcha, recaptchaSiteKey]);
   
   const form = useForm<ContactFormData>({
     resolver: zodResolver(contactFormSchema),
@@ -63,7 +98,24 @@ export function ContactForm() {
 
   async function onSubmit(data: ContactFormData) {
     console.log("Form submission:", data);
-    mutate(data);
+    
+    let recaptchaToken = "development-bypass";
+    
+    // Use reCAPTCHA if available and ready
+    if (hasRecaptcha && recaptchaReady && (window as any).grecaptcha) {
+      try {
+        console.log("Executing reCAPTCHA verification...");
+        recaptchaToken = await (window as any).grecaptcha.execute(recaptchaSiteKey, {action: 'submit'});
+        console.log("reCAPTCHA token obtained successfully");
+      } catch (error) {
+        console.warn("reCAPTCHA execution failed, using bypass token:", error);
+      }
+    }
+    
+    mutate({
+      ...data,
+      recaptchaToken
+    });
   }
 
   const getInquiryTypeConfig = (type: InquiryType) => {
@@ -228,7 +280,10 @@ export function ContactForm() {
             {/* Security Notice */}
             <div className="flex items-center space-x-2 text-sm text-gray-500">
               <Shield className="h-4 w-4" />
-              <span>Your message is secure and will be delivered to our team</span>
+              <span>
+                Your message is secure and will be delivered to our team
+                {hasRecaptcha && recaptchaReady && " · Protected by reCAPTCHA"}
+              </span>
             </div>
 
             {/* Submit Button */}
