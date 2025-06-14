@@ -591,6 +591,11 @@ export function ContactFormWithCaptcha() {
                     <p><strong>Inquiry Type:</strong> {form.watch("inquiryType")}</p>
                     <p><strong>Message:</strong> {form.watch("message")?.substring(0, 100)}...</p>
                   </div>
+                  <div className="mt-3 text-xs text-gray-500">
+                    Form Valid: {form.formState.isValid ? "✓" : "✗"} | 
+                    Errors: {Object.keys(form.formState.errors).length} |
+                    reCAPTCHA: {executeRecaptcha ? "✓" : "✗"}
+                  </div>
                 </div>
 
                 {/* Security verification info */}
@@ -614,8 +619,8 @@ export function ContactFormWithCaptcha() {
                   </Button>
                   <Button 
                     type="submit" 
-                    disabled={isPending}
-                    className="bg-[#6a8d8d] hover:bg-[#5a7d7d]"
+                    disabled={isPending || !form.formState.isValid}
+                    className="bg-[#6a8d8d] hover:bg-[#5a7d7d] disabled:opacity-50"
                   >
                     {isPending ? (
                       <>
