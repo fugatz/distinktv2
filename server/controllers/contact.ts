@@ -3,7 +3,7 @@ import { contactFormSchema } from "@shared/schema";
 import nodemailer from "nodemailer";
 import fetch from "node-fetch";
 
-const CONTACT_EMAIL = process.env.CONTACT_EMAIL || "contact@distinkt.co";
+const CONTACT_EMAIL = process.env.CONTACT_EMAIL || "enquiries@distinkt.co";
 
 // Verify reCAPTCHA token with Google
 async function verifyRecaptcha(token: string): Promise<boolean> {

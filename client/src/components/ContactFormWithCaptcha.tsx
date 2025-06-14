@@ -42,26 +42,42 @@ export function ContactFormWithCaptcha() {
     // Check if reCAPTCHA script is already loaded
     if ((window as any).grecaptcha && (window as any).grecaptcha.ready) {
       setRecaptchaReady(true);
+      console.log("reCAPTCHA already available");
       return;
     }
     
-    // Load reCAPTCHA script
+    // Try to load reCAPTCHA script
     const script = document.createElement('script');
     script.src = 'https://www.google.com/recaptcha/api.js?render=6LdjTGArAAAAANLe7RUjYe9_LlMvtm1VnUldLDtD';
+    script.async = true;
+    script.defer = true;
+    
+    const loadTimeout = setTimeout(() => {
+      console.warn("reCAPTCHA script loading timeout - proceeding without reCAPTCHA");
+      setRecaptchaReady(false);
+    }, 10000); // 10 second timeout
+    
     script.onload = () => {
-      (window as any).grecaptcha.ready(() => {
-        setRecaptchaReady(true);
-        console.log("reCAPTCHA script loaded and ready");
-      });
+      clearTimeout(loadTimeout);
+      console.log("reCAPTCHA script loaded successfully");
+      if ((window as any).grecaptcha) {
+        (window as any).grecaptcha.ready(() => {
+          setRecaptchaReady(true);
+          console.log("reCAPTCHA initialized and ready");
+        });
+      }
     };
+    
+    script.onerror = (error) => {
+      clearTimeout(loadTimeout);
+      console.warn("reCAPTCHA script failed to load - form will work without it:", error);
+      setRecaptchaReady(false);
+    };
+    
     document.head.appendChild(script);
     
     return () => {
-      // Clean up script if component unmounts
-      const existingScript = document.querySelector('script[src*="recaptcha"]');
-      if (existingScript) {
-        existingScript.remove();
-      }
+      clearTimeout(loadTimeout);
     };
   }, []);
 
@@ -123,7 +139,12 @@ export function ContactFormWithCaptcha() {
   });
 
   async function onSubmit(data: ContactFormData) {
-    console.log("Form submission started", data);
+    console.log("=== FORM SUBMISSION DEBUG ===");
+    console.log("Form data:", data);
+    console.log("Form errors:", form.formState.errors);
+    console.log("Form valid:", form.formState.isValid);
+    console.log("reCAPTCHA ready:", recaptchaReady);
+    console.log("grecaptcha available:", !!(window as any).grecaptcha);
     
     try {
       let recaptchaToken = "development-bypass";
@@ -145,7 +166,8 @@ export function ContactFormWithCaptcha() {
         ...data,
         recaptchaToken,
       };
-      console.log("Submitting data:", submitData);
+      console.log("Final submit data:", submitData);
+      console.log("Making API call...");
       
       mutate(submitData);
     } catch (error) {
