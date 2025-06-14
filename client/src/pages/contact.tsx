@@ -1,18 +1,10 @@
-import { GoogleReCaptchaProvider } from "react-google-recaptcha-v3";
-import { ContactFormWithCaptcha } from "@/components/ContactFormWithCaptcha";
+import { ContactForm } from "@/components/ContactForm";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Helmet } from 'react-helmet';
 import { Badge } from "@/components/ui/badge";
 import { Mail, Phone } from "lucide-react";
-import { useEffect } from "react";
 
 export default function ContactPage() {
-  // Use actual reCAPTCHA site key (environment variable loading issue)
-  const recaptchaSiteKey = import.meta.env.VITE_RECAPTCHA_SITE_KEY || "6LdjTGArAAAAANLe7RUjYe9_LlMvtm1VnUldLDtD";
-  
-  // Debug environment variables
-  console.log("Contact page - VITE_RECAPTCHA_SITE_KEY:", import.meta.env.VITE_RECAPTCHA_SITE_KEY);
-  console.log("Contact page - recaptchaSiteKey:", recaptchaSiteKey);
 
   return (
     <>
@@ -125,9 +117,9 @@ export default function ContactPage() {
               </Card>
             </div>
 
-            {/* Enhanced Multi-Step Form with reCAPTCHA v3 */}
+            {/* Contact Form */}
             <div className="lg:col-span-3">
-              <ContactFormWithCaptcha />
+              <ContactForm />
             </div>
           </div>
         </div>

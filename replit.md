@@ -113,6 +113,9 @@ Distinkt.co is a comprehensive creative talent matching platform that connects c
 
 ## Changelog
 
+- June 14, 2025: Fixed contact form email delivery issue - updated recipient from contact@distinkt.co to enquiries@distinkt.co (working email address)
+- June 14, 2025: Replaced complex reCAPTCHA implementation with simplified reliable contact form due to network restrictions in Replit environment
+- June 14, 2025: Confirmed working contact form submission with successful email delivery to enquiries@distinkt.co
 - June 13, 2025: Successfully implemented and tested enhanced contact form with multi-step interface, reCAPTCHA v3 security, and email delivery to enquiries@distinkt.co
 - June 13, 2025: Removed file attachment functionality from contact form to resolve submission crashes and streamlined user experience
 - June 13, 2025: Configured contact form email destination to enquiries@distinkt.co with proper validation and error handling

@@ -67,25 +67,37 @@ export function ContactForm() {
   }
 
   const getInquiryTypeConfig = (type: InquiryType) => {
-    const configs = {
+    const configs: Record<InquiryType, {title: string; description: string}> = {
       general: {
         title: "General Inquiry",
         description: "Questions about our services or how we work"
       },
-      project: {
-        title: "New Project",
-        description: "Looking to hire talent for a commercial project"
+      support: {
+        title: "Support Request",
+        description: "Technical help or account assistance"
       },
-      talent: {
+      sales: {
+        title: "Sales Inquiry",
+        description: "Information about pricing and packages"
+      },
+      talent_inquiry: {
         title: "Join as Talent",
         description: "Interested in joining our network of creatives"
+      },
+      client_inquiry: {
+        title: "Client Services",
+        description: "Information about hiring creative talent"
       },
       partnership: {
         title: "Partnership",
         description: "Business partnerships and collaboration opportunities"
+      },
+      media: {
+        title: "Media Inquiry",
+        description: "Press and media related questions"
       }
     };
-    return configs[type] || configs.general;
+    return configs[type];
   };
 
   if (isSuccess) {
@@ -169,9 +181,12 @@ export function ContactForm() {
                     </FormControl>
                     <SelectContent>
                       <SelectItem value="general">General Inquiry</SelectItem>
-                      <SelectItem value="project">New Project</SelectItem>
-                      <SelectItem value="talent">Join as Talent</SelectItem>
+                      <SelectItem value="support">Support Request</SelectItem>
+                      <SelectItem value="sales">Sales Inquiry</SelectItem>
+                      <SelectItem value="talent_inquiry">Join as Talent</SelectItem>
+                      <SelectItem value="client_inquiry">Client Services</SelectItem>
                       <SelectItem value="partnership">Partnership</SelectItem>
+                      <SelectItem value="media">Media Inquiry</SelectItem>
                     </SelectContent>
                   </Select>
                   <FormMessage />
