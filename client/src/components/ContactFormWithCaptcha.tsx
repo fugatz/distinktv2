@@ -29,6 +29,7 @@ export function ContactFormWithCaptcha() {
 
   const form = useForm<ContactFormData>({
     resolver: zodResolver(contactFormSchema),
+    mode: "onChange",
     defaultValues: {
       name: "",
       email: "",
@@ -39,7 +40,6 @@ export function ContactFormWithCaptcha() {
       budget: "",
       timeline: "",
       projectType: "",
-
       preferredContactMethod: "email",
       phoneNumber: "",
       recaptchaToken: "",
@@ -89,11 +89,11 @@ export function ContactFormWithCaptcha() {
     try {
       let recaptchaToken = "development-bypass";
       
-      // Try to execute reCAPTCHA if available
+      // Execute reCAPTCHA on form submission (like in the HTML example)
       if (executeRecaptcha) {
-        console.log("Executing reCAPTCHA...");
+        console.log("Executing reCAPTCHA with 'submit' action...");
         try {
-          recaptchaToken = await executeRecaptcha('contact');
+          recaptchaToken = await executeRecaptcha('submit');
           console.log("reCAPTCHA token received:", recaptchaToken ? "✓" : "✗");
         } catch (recaptchaError) {
           console.warn("reCAPTCHA failed, using bypass token:", recaptchaError);
