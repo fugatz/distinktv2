@@ -19,6 +19,16 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 
+// TypeScript declaration for reCAPTCHA
+declare global {
+  interface Window {
+    grecaptcha: {
+      ready: (callback: () => void) => void;
+      execute: (siteKey: string, options: {action: string}) => Promise<string>;
+    };
+  }
+}
+
 export function ContactFormWithCaptcha() {
   const { toast } = useToast();
   const [submitted, setSubmitted] = useState(false);
@@ -30,7 +40,7 @@ export function ContactFormWithCaptcha() {
   
   useEffect(() => {
     // Check if reCAPTCHA script is already loaded
-    if (window.grecaptcha && window.grecaptcha.ready) {
+    if ((window as any).grecaptcha && (window as any).grecaptcha.ready) {
       setRecaptchaReady(true);
       return;
     }
@@ -39,7 +49,7 @@ export function ContactFormWithCaptcha() {
     const script = document.createElement('script');
     script.src = 'https://www.google.com/recaptcha/api.js?render=6LdjTGArAAAAANLe7RUjYe9_LlMvtm1VnUldLDtD';
     script.onload = () => {
-      window.grecaptcha.ready(() => {
+      (window as any).grecaptcha.ready(() => {
         setRecaptchaReady(true);
         console.log("reCAPTCHA script loaded and ready");
       });
@@ -119,10 +129,10 @@ export function ContactFormWithCaptcha() {
       let recaptchaToken = "development-bypass";
       
       // Execute reCAPTCHA on form submission using direct API
-      if (window.grecaptcha && recaptchaReady) {
+      if ((window as any).grecaptcha && recaptchaReady) {
         console.log("Executing reCAPTCHA with 'submit' action...");
         try {
-          recaptchaToken = await window.grecaptcha.execute('6LdjTGArAAAAANLe7RUjYe9_LlMvtm1VnUldLDtD', {action: 'submit'});
+          recaptchaToken = await (window as any).grecaptcha.execute('6LdjTGArAAAAANLe7RUjYe9_LlMvtm1VnUldLDtD', {action: 'submit'});
           console.log("reCAPTCHA token received:", recaptchaToken ? "✓" : "✗");
         } catch (recaptchaError) {
           console.warn("reCAPTCHA failed, using bypass token:", recaptchaError);
@@ -623,7 +633,7 @@ export function ContactFormWithCaptcha() {
                   <div className="mt-3 text-xs text-gray-500">
                     Form Valid: {form.formState.isValid ? "✓" : "✗"} | 
                     Errors: {Object.keys(form.formState.errors).length} |
-                    reCAPTCHA: {executeRecaptcha ? "✓" : "✗"}
+                    reCAPTCHA: {recaptchaReady ? "✓" : "✗"}
                   </div>
                 </div>
 
