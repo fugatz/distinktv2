@@ -39,7 +39,14 @@ import {
   passwordResetTokens, type PasswordResetToken, type InsertPasswordResetToken,
   // Tag junction table imports
   photographerTags, type PhotographerTag, type InsertPhotographerTag,
-  editorTags, type EditorTag, type InsertEditorTag
+  editorTags, type EditorTag, type InsertEditorTag,
+  // Creator-related imports
+  creatorProfiles, type CreatorProfile, type InsertCreatorProfile,
+  creatorSocialAccounts, type CreatorSocialAccount, type InsertCreatorSocialAccount,
+  creatorContentPackages, type CreatorContentPackage, type InsertCreatorContentPackage,
+  creatorPortfolioItems, type CreatorPortfolioItem, type InsertCreatorPortfolioItem,
+  creatorAnalyticsHistory, type CreatorAnalyticsHistory, type InsertCreatorAnalyticsHistory,
+  creatorProjectMatches, type CreatorProjectMatch, type InsertCreatorProjectMatch
 } from "@shared/schema";
 
 // Extend this interface as needed
