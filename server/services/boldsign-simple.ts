@@ -567,6 +567,80 @@ JVBERi0xLjQKMSAwIG9iago8PAovVHlwZSAvQ2F0YWxvZwovUGFnZXMgMiAwIFIKPj4KZW5kb2JqCjIg
   }
 }
 
+export async function createCreatorAgreementSignature(
+  name: string,
+  email: string,
+  socialHandles: string,
+  redirectUrl?: string
+): Promise<{ documentId: string; embeddedSigningUrl: string }> {
+  
+  if (!boldsignService.isConfigured()) {
+    throw new Error('BoldSign service not configured');
+  }
+
+  try {
+    // Use the director template ID for creators (we can create a separate template later)
+    const templateId = process.env.BOLDSIGN_DIRECTOR_TEMPLATE_ID || 'f7755aff-c142-48df-b639-52fa01d5670d';
+    
+    const request = {
+      templateId: templateId,
+      title: `Creator Agency Agreement - ${name}`,
+      message: `Dear ${name}, please review and sign this creator agency agreement to complete your registration.`,
+      roles: [{
+        roleIndex: 1,
+        signerName: name,
+        signerEmail: email,
+        signerOrder: 1
+      }],
+      enableSigningOrder: false,
+      hideDocumentId: true
+    };
+    
+    if (redirectUrl) {
+      (request as any)['redirectUrl'] = redirectUrl;
+    }
+    
+    logger.info('Creating creator document from template', { templateId, name, email });
+    
+    const response = await fetch(`${boldsignService['config'].baseUrl}/template/send`, {
+      method: 'POST',
+      headers: {
+        'X-API-KEY': boldsignService['config'].apiKey,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(request)
+    });
+    
+    if (response.ok) {
+      const result = await response.json();
+      logger.info('Creator document created from template', { documentId: result.documentId });
+      
+      // Get embedded signing URL
+      const embeddedUrl = await boldsignService.getEmbeddedSigningUrl(
+        result.documentId,
+        email,
+        redirectUrl
+      );
+
+      return {
+        documentId: result.documentId,
+        embeddedSigningUrl: embeddedUrl
+      };
+    } else {
+      const errorText = await response.text();
+      logger.error('Failed to create creator document from template', { 
+        status: response.status, 
+        error: errorText 
+      });
+      throw new Error(`Failed to create creator agreement: ${response.status} ${response.statusText} - ${errorText}`);
+    }
+    
+  } catch (error) {
+    logger.error('Error creating creator agreement signature:', error);
+    throw error;
+  }
+}
+
 export async function createDirectorAgreementSignature(
   userId: number, 
   name: string, 
@@ -741,44 +815,7 @@ JVBERi0xLjQKMSAwIG9iago8PAovVHlwZSAvQ2F0YWxvZwovUGFnZXMgMiAwIFIKPj4KZW5kb2JqCjIg
   }
 }
 
-// Export helper functions for testing API connectivity
-export async function createCreatorAgreementSignature(
-  creatorId: number,
-  name: string, 
-  email: string,
-  socialHandles: string,
-  redirectUrl?: string
-): Promise<{ documentId: string; embeddedSigningUrl: string }> {
-  try {
-    // Create creator agreement document
-    const document = await boldsignService.createCreatorAgreement({
-      name,
-      email,
-      socialHandles
-    });
-
-    // Get embedded signing URL
-    const embeddedSigningUrl = await boldsignService.getEmbeddedSigningUrl(
-      document.documentId, 
-      email, 
-      redirectUrl || 'https://distinkt.co/creator/dashboard?agreement=completed'
-    );
-
-    logger.info('Creator agreement signature created', { 
-      creatorId, 
-      documentId: document.documentId,
-      email 
-    });
-
-    return {
-      documentId: document.documentId,
-      embeddedSigningUrl
-    };
-  } catch (error) {
-    logger.error('Error creating creator agreement signature:', error);
-    throw error;
-  }
-}
+// Helper functions for testing API connectivity
 
 export function isBoldsignConfigured(): boolean {
   return boldsignService.isConfigured();
