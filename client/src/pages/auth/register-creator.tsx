@@ -99,21 +99,33 @@ export default function RegisterCreator() {
 
     try {
       // Register user account
-      const response = await apiRequest("/auth/register", {
+      const response = await fetch("/api/auth/register", {
         method: "POST",
-        body: {
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
           email: formData.email,
           password: formData.password,
           name: `${formData.firstName} ${formData.lastName}`,
           role: "creator"
-        }
+        })
       });
 
-      if (response.user) {
+      if (!response.ok) {
+        throw new Error("Failed to create user account");
+      }
+
+      const userData = await response.json();
+
+      if (userData.user) {
         // Create creator profile
-        await apiRequest("/creators", {
+        const profileResponse = await fetch("/api/creators", {
           method: "POST",
-          body: {
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
             displayName: formData.displayName,
             bio: formData.bio,
             location: formData.location,
@@ -125,8 +137,12 @@ export default function RegisterCreator() {
             averageViews: parseInt(formData.averageViews) || 0,
             collaborationRate: parseFloat(formData.collaborationRate) || 0,
             availableForWork: formData.availableForWork
-          }
+          })
         });
+
+        if (!profileResponse.ok) {
+          throw new Error("Failed to create creator profile");
+        }
 
         toast({
           title: "Registration Successful!",

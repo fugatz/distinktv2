@@ -175,6 +175,11 @@ function Router() {
           <EditorRegistration />
         </PublicLayout>
       </Route>
+      <Route path={ROUTES.REGISTER_CREATOR}>
+        <PublicLayout>
+          <CreatorRegistration />
+        </PublicLayout>
+      </Route>
       <Route path={ROUTES.REGISTER_CLIENT}>
         <PublicLayout>
           <ClientRegistration />
