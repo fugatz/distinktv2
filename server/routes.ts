@@ -2806,8 +2806,38 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       // Get all creator profiles with related data
       const allCreators = await storage.getAllCreatorProfiles();
       
+      // Enhance creators with portfolio, social accounts, and content packages
+      const enhancedCreators = await Promise.all(
+        allCreators.map(async (creator) => {
+          const [portfolioItems, socialAccounts, contentPackages] = await Promise.all([
+            storage.getCreatorPortfolioItems(creator.id),
+            storage.getCreatorSocialAccounts(creator.id),
+            storage.getCreatorContentPackages(creator.id)
+          ]);
+
+          // Calculate performance metrics from portfolio
+          const totalViews = portfolioItems.reduce((sum, item) => sum + (item.views || 0), 0);
+          const totalLikes = portfolioItems.reduce((sum, item) => sum + (item.likes || 0), 0);
+          const totalComments = portfolioItems.reduce((sum, item) => sum + (item.comments || 0), 0);
+          const totalShares = portfolioItems.reduce((sum, item) => sum + (item.shares || 0), 0);
+          
+          const totalEngagement = totalLikes + totalComments + totalShares;
+          const engagementRate = totalViews > 0 ? (totalEngagement / totalViews) * 100 : 0;
+          const averageViews = portfolioItems.length > 0 ? totalViews / portfolioItems.length : 0;
+
+          return {
+            ...creator,
+            portfolioItems: portfolioItems.slice(0, 3), // Top 3 for discovery display
+            socialAccounts,
+            packages: contentPackages,
+            engagementRate: parseFloat(engagementRate.toFixed(2)),
+            averageViews: Math.round(averageViews)
+          };
+        })
+      );
+      
       // Filter creators based on search criteria
-      let filteredCreators = allCreators;
+      let filteredCreators = enhancedCreators;
 
       // Apply search query filter
       if (filters.query) {

@@ -48,8 +48,17 @@ export interface CreatorProfileMatchingData {
     description: string;
     platform: string;
     contentType: string;
+    format: string;
     views: number;
+    likes: number;
+    comments: number;
+    shares: number;
     engagement: number;
+    engagementRate: number;
+    brandName?: string;
+    featured: boolean;
+    publishedAt: string;
+    contentCategories?: string[];
   }[];
 }
 
@@ -85,6 +94,8 @@ export interface CreatorMatchResult {
     brandFit: number;
     budgetAlignment: number;
     experienceLevel: number;
+    portfolioQuality: number;
+    performanceMetrics: number;
   };
   matchReasons: string[];
   potentialConcerns: string[];
