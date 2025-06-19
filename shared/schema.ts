@@ -158,7 +158,7 @@ export const contactFormSchema = z.object({
 export type ContactFormData = z.infer<typeof contactFormSchema>;
 
 // User types and roles - expanded for multi-role platform
-export const userRoles = ["director", "photographer", "editor", "client", "admin", "team_member"] as const;
+export const userRoles = ["director", "photographer", "editor", "creator", "client", "admin", "team_member"] as const;
 export type UserRole = typeof userRoles[number];
 
 // User status types
@@ -481,6 +481,467 @@ export const insertEditorProfileSchema = createInsertSchema(editorProfiles).pick
 
 export type InsertEditorProfile = z.infer<typeof insertEditorProfileSchema>;
 export type EditorProfile = typeof editorProfiles.$inferSelect;
+
+// Creator profile table
+export const creatorProfiles = pgTable("creator_profiles", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id).unique(),
+  
+  // Basic information
+  displayName: text("display_name").notNull(),
+  bio: text("bio"),
+  shortBio: text("short_bio"), // 150 char limit for cards
+  location: text("location"),
+  website: text("website"),
+  availableForWork: boolean("available_for_work").default(true),
+  
+  // Creator classification
+  experienceLevel: text("experience_level").$type<"micro" | "emerging" | "established" | "top_tier">().default("emerging"),
+  creatorType: text("creator_type").$type<"content_creator" | "influencer" | "hybrid">().default("content_creator"),
+  
+  // Primary platform and niche
+  primaryPlatform: text("primary_platform").$type<"tiktok" | "youtube" | "instagram" | "multi_platform">().notNull(),
+  contentNiche: text("content_niche").array().notNull().default([]),
+  secondaryNiches: text("secondary_niches").array().default([]),
+  
+  // Audience metrics (aggregated from all platforms)
+  totalFollowers: integer("total_followers").default(0),
+  avgEngagementRate: numeric("avg_engagement_rate", { precision: 5, scale: 2 }).default("0"),
+  audienceDemographics: jsonb("audience_demographics").$type<{
+    ageRanges: { "13-17": number, "18-24": number, "25-34": number, "35-44": number, "45+": number },
+    genderSplit: { male: number, female: number, other: number },
+    topCountries: string[],
+    topCities: string[],
+    interests: string[]
+  }>(),
+  
+  // Work preferences
+  turnaroundTime: text("turnaround_time").$type<"24-48h" | "3-5days" | "1week" | "2weeks">().default("3-5days"),
+  responseTime: text("response_time").$type<"instant" | "same_day" | "24h" | "48h">().default("24h"),
+  preferredBrands: text("preferred_brands").array().default([]),
+  avoidBrands: text("avoid_brands").array().default([]), // Competitor exclusions
+  
+  // Language capabilities
+  languages: text("languages").array().default(["English"]),
+  captionLanguages: text("caption_languages").array().default(["English"]),
+  
+  // Pricing structure
+  baseContentRate: integer("base_content_rate"), // Starting price per piece in cents
+  preferredDealStructure: text("preferred_deal_structure").$type<"per_post" | "package" | "campaign" | "flexible">().default("flexible"),
+  minProjectBudget: integer("min_project_budget"), // Minimum project size in cents
+  
+  // Professional details
+  hasMediaKit: boolean("has_media_kit").default(false),
+  mediaKitUrl: text("media_kit_url"),
+  hasRateCard: boolean("has_rate_card").default(false),
+  rateCardUrl: text("rate_card_url"),
+  
+  // Career progression
+  commercialExperience: boolean("commercial_experience").default(false),
+  traditionalMediaInterest: boolean("traditional_media_interest").default(false),
+  completedBrandDeals: integer("completed_brand_deals").default(0),
+  totalEarnings: integer("total_earnings").default(0), // Track platform earnings
+  
+  // Geographic availability
+  availableRegions: jsonb("available_regions").$type<string[]>().default([]),
+  travelWillingness: text("travel_willingness").$type<"local_only" | "regional" | "national" | "international">().default("local_only"),
+  remoteContentCapable: boolean("remote_content_capable").default(true),
+  
+  // Platform features
+  verifiedStatus: jsonb("verified_status").$type<Record<string, boolean>>().default({}), // {tiktok: true, instagram: false}
+  specialAccess: jsonb("special_access").$type<string[]>().default([]), // ["instagram_reels_play", "youtube_shorts_fund"]
+  
+  // Agreement and compliance
+  agreementAccepted: boolean("agreement_accepted").default(false),
+  agreementAcceptedDate: timestamp("agreement_accepted_date"),
+  agreementVersion: text("agreement_version"),
+  signatureRequestId: text("signature_request_id"),
+  signatureUrl: text("signature_url"),
+  signatureStatus: text("signature_status").default("not_started"),
+  signatureCompletedAt: timestamp("signature_completed_at"),
+  
+  // Profile completeness
+  profileCompleteness: integer("profile_completeness").default(0), // 0-100 percentage
+  lastActiveAt: timestamp("last_active_at").defaultNow(),
+  
+  // Metadata
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const insertCreatorProfileSchema = createInsertSchema(creatorProfiles).pick({
+  userId: true,
+  displayName: true,
+  bio: true,
+  shortBio: true,
+  location: true,
+  website: true,
+  availableForWork: true,
+  experienceLevel: true,
+  creatorType: true,
+  primaryPlatform: true,
+  contentNiche: true,
+  secondaryNiches: true,
+  totalFollowers: true,
+  avgEngagementRate: true,
+  audienceDemographics: true,
+  turnaroundTime: true,
+  responseTime: true,
+  preferredBrands: true,
+  avoidBrands: true,
+  languages: true,
+  captionLanguages: true,
+  baseContentRate: true,
+  preferredDealStructure: true,
+  minProjectBudget: true,
+  hasMediaKit: true,
+  mediaKitUrl: true,
+  hasRateCard: true,
+  rateCardUrl: true,
+  commercialExperience: true,
+  traditionalMediaInterest: true,
+  completedBrandDeals: true,
+  availableRegions: true,
+  travelWillingness: true,
+  remoteContentCapable: true,
+  verifiedStatus: true,
+  specialAccess: true,
+}).extend({
+  // Validations
+  shortBio: z.string().max(150).optional(),
+  website: z.string().url().optional().or(z.literal("")),
+  mediaKitUrl: z.string().url().optional().or(z.literal("")),
+  rateCardUrl: z.string().url().optional().or(z.literal("")),
+});
+
+export type InsertCreatorProfile = z.infer<typeof insertCreatorProfileSchema>;
+export type CreatorProfile = typeof creatorProfiles.$inferSelect;
+
+// Creator social media accounts
+export const creatorSocialAccounts = pgTable("creator_social_accounts", {
+  id: serial("id").primaryKey(),
+  creatorId: integer("creator_id").notNull().references(() => creatorProfiles.id, { onDelete: "cascade" }),
+  
+  // Platform identification
+  platform: text("platform").$type<"tiktok" | "youtube" | "instagram" | "twitter" | "linkedin" | "facebook">().notNull(),
+  username: text("username").notNull(),
+  profileUrl: text("profile_url").notNull(),
+  profileImageUrl: text("profile_image_url"),
+  
+  // Authentication (encrypted)
+  platformUserId: text("platform_user_id"),
+  accessToken: text("access_token"), // Encrypted
+  refreshToken: text("refresh_token"), // Encrypted
+  tokenExpiry: timestamp("token_expiry"),
+  scopesGranted: text("scopes_granted").array().default([]),
+  
+  // Account metrics
+  followers: integer("followers").default(0),
+  following: integer("following").default(0),
+  totalPosts: integer("total_posts").default(0),
+  avgViews: integer("avg_views").default(0),
+  avgLikes: integer("avg_likes").default(0),
+  avgComments: integer("avg_comments").default(0),
+  avgShares: integer("avg_shares").default(0),
+  engagementRate: numeric("engagement_rate", { precision: 5, scale: 2 }).default("0"),
+  
+  // Platform-specific metrics
+  platformMetrics: jsonb("platform_metrics").$type<Record<string, any>>().default({}),
+  
+  // Audience insights
+  audienceGender: jsonb("audience_gender").$type<{ male: number, female: number, other: number }>(),
+  audienceAge: jsonb("audience_age").$type<Record<string, number>>(),
+  audienceLocation: jsonb("audience_location").$type<{ countries: Record<string, number>, cities: Record<string, number> }>(),
+  audienceInterests: text("audience_interests").array().default([]),
+  
+  // Sync configuration
+  syncEnabled: boolean("sync_enabled").default(true),
+  syncFrequency: text("sync_frequency").$type<"hourly" | "daily" | "weekly" | "manual">().default("daily"),
+  lastSyncedAt: timestamp("last_synced_at"),
+  lastSyncError: text("last_sync_error"),
+  syncAttempts: integer("sync_attempts").default(0),
+  
+  // Verification and status
+  isVerified: boolean("is_verified").default(false),
+  verificationDate: timestamp("verification_date"),
+  accountStatus: text("account_status").$type<"active" | "inactive" | "suspended" | "deleted">().default("active"),
+  
+  // Metadata
+  addedAt: timestamp("added_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, (table) => [
+  // Ensure unique platform accounts per creator
+  index("idx_creator_platform_unique").on(table.creatorId, table.platform),
+]);
+
+export const insertCreatorSocialAccountSchema = createInsertSchema(creatorSocialAccounts).pick({
+  creatorId: true,
+  platform: true,
+  username: true,
+  profileUrl: true,
+  profileImageUrl: true,
+  platformUserId: true,
+  followers: true,
+  following: true,
+  totalPosts: true,
+  avgViews: true,
+  avgLikes: true,
+  avgComments: true,
+  avgShares: true,
+  engagementRate: true,
+  platformMetrics: true,
+  audienceGender: true,
+  audienceAge: true,
+  audienceLocation: true,
+  audienceInterests: true,
+  syncEnabled: true,
+  syncFrequency: true,
+  isVerified: true,
+  accountStatus: true,
+}).extend({
+  profileUrl: z.string().url(),
+  profileImageUrl: z.string().url().optional(),
+});
+
+export type InsertCreatorSocialAccount = z.infer<typeof insertCreatorSocialAccountSchema>;
+export type CreatorSocialAccount = typeof creatorSocialAccounts.$inferSelect;
+
+// Creator content packages
+export const creatorContentPackages = pgTable("creator_content_packages", {
+  id: serial("id").primaryKey(),
+  creatorId: integer("creator_id").notNull().references(() => creatorProfiles.id, { onDelete: "cascade" }),
+  
+  // Package identification
+  packageName: text("package_name").notNull(),
+  packageType: text("package_type").$type<"standard" | "premium" | "custom" | "bulk">().notNull(),
+  description: text("description"),
+  shortDescription: text("short_description"), // For cards
+  
+  // Content specifications
+  contentTypes: text("content_types").array().notNull(), // ["post", "story", "reel", "video"]
+  platforms: text("platforms").array().notNull(), // ["instagram", "tiktok", "youtube"]
+  deliverableCount: integer("deliverable_count").notNull(),
+  revisionRounds: integer("revision_rounds").default(2),
+  
+  // Pricing structure
+  basePrice: integer("base_price").notNull(), // In cents
+  currency: text("currency").default("USD"),
+  pricePerDeliverable: integer("price_per_deliverable"), // If applicable
+  
+  // Timeline
+  turnaroundDays: integer("turnaround_days").notNull(),
+  rushAvailable: boolean("rush_available").default(false),
+  rushUpcharge: integer("rush_upcharge").default(0), // Percentage or fixed amount
+  
+  // Content specifications
+  contentSpecs: jsonb("content_specs").$type<{
+    videoLength?: { min: number, max: number }, // seconds
+    imageSpecs?: { width: number, height: number, formats: string[] },
+    captionLength?: { min: number, max: number }, // characters
+    hashtagsIncluded?: boolean,
+    brandMentionRequired?: boolean,
+    callToActionIncluded?: boolean,
+    contentThemes?: string[],
+    stylRequirements?: string[]
+  }>(),
+  
+  // Usage rights and licensing
+  usageRights: jsonb("usage_rights").$type<{
+    duration: string, // "30_days", "90_days", "1_year", "perpetual"
+    platforms: string[], // Where brand can repost
+    modifications: boolean, // Can brand edit content
+    commercial: boolean, // Commercial usage allowed
+    exclusivity: boolean, // Exclusive to this brand
+    geography: string[], // Geographic restrictions
+    additionalTerms?: string[]
+  }>(),
+  
+  // Add-ons and extras
+  availableAddons: jsonb("available_addons").$type<Array<{
+    name: string,
+    description: string,
+    price: number, // In cents
+    type: "content" | "service" | "rights"
+  }>>().default([]),
+  
+  // Performance and requirements
+  minimumFollowers: integer("minimum_followers").default(0),
+  targetAudience: text("target_audience").array().default([]),
+  contentCategories: text("content_categories").array().default([]),
+  brandRestrictions: text("brand_restrictions").array().default([]),
+  
+  // Package status and visibility
+  isActive: boolean("is_active").default(true),
+  isPublic: boolean("is_public").default(true),
+  isFeatured: boolean("is_featured").default(false),
+  displayOrder: integer("display_order").default(0),
+  
+  // Performance tracking
+  viewCount: integer("view_count").default(0),
+  inquiryCount: integer("inquiry_count").default(0),
+  bookingCount: integer("booking_count").default(0),
+  completionRate: numeric("completion_rate", { precision: 5, scale: 2 }).default("0"),
+  averageRating: numeric("average_rating", { precision: 3, scale: 2 }).default("0"),
+  
+  // Metadata
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, (table) => [
+  index("idx_creator_packages_active").on(table.creatorId, table.isActive),
+  index("idx_packages_featured").on(table.isFeatured, table.displayOrder),
+]);
+
+export const insertCreatorContentPackageSchema = createInsertSchema(creatorContentPackages).pick({
+  creatorId: true,
+  packageName: true,
+  packageType: true,
+  description: true,
+  shortDescription: true,
+  contentTypes: true,
+  platforms: true,
+  deliverableCount: true,
+  revisionRounds: true,
+  basePrice: true,
+  currency: true,
+  pricePerDeliverable: true,
+  turnaroundDays: true,
+  rushAvailable: true,
+  rushUpcharge: true,
+  contentSpecs: true,
+  usageRights: true,
+  availableAddons: true,
+  minimumFollowers: true,
+  targetAudience: true,
+  contentCategories: true,
+  brandRestrictions: true,
+  isActive: true,
+  isPublic: true,
+  isFeatured: true,
+  displayOrder: true,
+}).extend({
+  shortDescription: z.string().max(200).optional(),
+  basePrice: z.number().min(1),
+  turnaroundDays: z.number().min(1),
+});
+
+export type InsertCreatorContentPackage = z.infer<typeof insertCreatorContentPackageSchema>;
+export type CreatorContentPackage = typeof creatorContentPackages.$inferSelect;
+
+// Creator portfolio items
+export const creatorPortfolioItems = pgTable("creator_portfolio_items", {
+  id: serial("id").primaryKey(),
+  creatorId: integer("creator_id").notNull().references(() => creatorProfiles.id, { onDelete: "cascade" }),
+  
+  // Content identification
+  title: text("title").notNull(),
+  description: text("description"),
+  contentType: text("content_type").$type<"post" | "story" | "reel" | "video" | "carousel" | "live">().notNull(),
+  platform: text("platform").$type<"tiktok" | "youtube" | "instagram" | "twitter" | "linkedin" | "facebook">().notNull(),
+  
+  // Content URLs and media
+  contentUrl: text("content_url"), // Original platform URL
+  thumbnailUrl: text("thumbnail_url"),
+  mediaUrls: text("media_urls").array().default([]), // Downloaded/cached media
+  embedCode: text("embed_code"), // For embedding on external sites
+  
+  // Performance metrics
+  views: integer("views").default(0),
+  likes: integer("likes").default(0),
+  comments: integer("comments").default(0),
+  shares: integer("shares").default(0),
+  saves: integer("saves").default(0),
+  engagementRate: numeric("engagement_rate", { precision: 5, scale: 2 }).default("0"),
+  
+  // Content details
+  publishedAt: timestamp("published_at"),
+  contentTags: text("content_tags").array().default([]),
+  contentCategory: text("content_category"),
+  brandMention: text("brand_mention"), // If sponsored content
+  isSponsored: boolean("is_sponsored").default(false),
+  
+  // Technical specifications
+  duration: integer("duration"), // For video content in seconds
+  dimensions: jsonb("dimensions").$type<{ width: number, height: number }>(),
+  fileSize: integer("file_size"), // In bytes
+  format: text("format"), // mp4, jpg, png, etc.
+  
+  // Portfolio management
+  isFeature: boolean("is_featured").default(false),
+  displayOrder: integer("display_order").default(0),
+  isPublic: boolean("is_public").default(true),
+  portfolioCategory: text("portfolio_category"), // Custom creator categories
+  
+  // Campaign and brand information
+  campaignName: text("campaign_name"),
+  brandName: text("brand_name"),
+  campaignObjective: text("campaign_objective"),
+  targetAudience: text("target_audience").array().default([]),
+  
+  // Performance tracking over time
+  metricsHistory: jsonb("metrics_history").$type<Array<{
+    date: string,
+    views: number,
+    likes: number,
+    comments: number,
+    shares: number,
+    saves?: number
+  }>>().default([]),
+  
+  // Sync and validation
+  lastSyncedAt: timestamp("last_synced_at"),
+  isValid: boolean("is_valid").default(true), // Content still exists on platform
+  validationError: text("validation_error"),
+  
+  // Metadata
+  addedAt: timestamp("added_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, (table) => [
+  index("idx_creator_portfolio_featured").on(table.creatorId, table.isFeature),
+  index("idx_portfolio_performance").on(table.creatorId, table.engagementRate),
+  index("idx_portfolio_category").on(table.creatorId, table.portfolioCategory),
+]);
+
+export const insertCreatorPortfolioItemSchema = createInsertSchema(creatorPortfolioItems).pick({
+  creatorId: true,
+  title: true,
+  description: true,
+  contentType: true,
+  platform: true,
+  contentUrl: true,
+  thumbnailUrl: true,
+  mediaUrls: true,
+  embedCode: true,
+  views: true,
+  likes: true,
+  comments: true,
+  shares: true,
+  saves: true,
+  engagementRate: true,
+  publishedAt: true,
+  contentTags: true,
+  contentCategory: true,
+  brandMention: true,
+  isSponsored: true,
+  duration: true,
+  dimensions: true,
+  fileSize: true,
+  format: true,
+  isFeature: true,
+  displayOrder: true,
+  isPublic: true,
+  portfolioCategory: true,
+  campaignName: true,
+  brandName: true,
+  campaignObjective: true,
+  targetAudience: true,
+}).extend({
+  contentUrl: z.string().url().optional(),
+  thumbnailUrl: z.string().url().optional(),
+  mediaUrls: z.array(z.string().url()).optional(),
+});
+
+export type InsertCreatorPortfolioItem = z.infer<typeof insertCreatorPortfolioItemSchema>;
+export type CreatorPortfolioItem = typeof creatorPortfolioItems.$inferSelect;
 
 // Company table
 export const companies = pgTable("companies", {
