@@ -2345,11 +2345,31 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
         return res.status(404).json({ message: 'Creator profile not found' });
       }
       
+      // Extract content types and platforms from deliverables
+      const deliverables = req.body.deliverables || [];
+      const contentTypes = [...new Set(deliverables.map(d => d.contentType).filter(Boolean))];
+      const platforms = [...new Set(deliverables.map(d => d.platform).filter(Boolean))];
+      
+      console.log('Debug package creation:', {
+        deliverables,
+        contentTypes,
+        platforms,
+        body: req.body
+      });
+      
       const packageData = { 
         ...req.body, 
         creatorId: profile.id,
-        packageType: req.body.packageType || 'custom'
+        packageType: req.body.packageType || 'custom',
+        contentTypes: contentTypes.length > 0 ? contentTypes : ['post'],
+        platforms: platforms.length > 0 ? platforms : ['instagram'],
+        deliverableCount: deliverables.length || 1,
+        // Ensure required fields have defaults
+        basePrice: req.body.basePrice || 25000,
+        turnaroundDays: req.body.turnaroundDays || 5
       };
+      
+      console.log('Final package data:', packageData);
       const createdPackage = await storage.createCreatorContentPackage(packageData);
       res.status(201).json(createdPackage);
     } catch (error) {

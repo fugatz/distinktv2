@@ -43,6 +43,7 @@ async function testSection7PackageBuilder() {
     
     const testPackageData = {
       packageName: 'Test Package - Admin Created',
+      packageType: 'custom',
       description: 'Test package created during Section 7 verification',
       deliverables: [
         {
