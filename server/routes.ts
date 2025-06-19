@@ -2597,28 +2597,182 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       if (creatorProfiles.length === 0) {
         return res.json({ matches: [], message: 'No eligible creators found' });
       }
+
+      // Import Section 6 AI matching service
+      const { findBestCreatorMatches: section6FindBestMatches } = await import('./services/section6-ai-matching');
       
-      // Import creator matching service
-      const { generateCreatorMatches, storeCreatorMatchResults } = await import('./services/creator-ai-matching');
-      
-      // Generate AI matches
-      const matches = await generateCreatorMatches(projectBrief, creatorProfiles, topN);
-      
-      // Store results in database
-      await storeCreatorMatchResults(projectId, matches);
+      // Use Section 6 AI matching algorithm
+      const matches = await section6FindBestMatches(projectId, topN, true);
       
       res.json({ 
         matches,
         projectId,
         totalCreatorsAnalyzed: creatorProfiles.length,
-        matchingTimestamp: new Date().toISOString()
+        matchingAlgorithm: 'section6-ai-enhanced',
+        timestamp: new Date().toISOString()
       });
       
     } catch (error) {
       console.error('Error generating creator matches:', error);
       res.status(500).json({ 
-        error: 'Failed to generate creator matches',
-        details: error instanceof Error ? error.message : 'Unknown error'
+        message: 'Failed to generate creator matches',
+        error: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
+  // Get detailed analysis for a specific creator-project match
+  app.get('/api/projects/:projectId/creator-matches/:creatorId', requireAuth, async (req, res) => {
+    try {
+      const projectId = parseInt(req.params.projectId);
+      const creatorId = parseInt(req.params.creatorId);
+      
+      // Verify project exists and user has access
+      const project = await storage.getProject(projectId);
+      if (!project) {
+        return res.status(404).json({ message: 'Project not found' });
+      }
+      
+      // Only clients and admins can view detailed matches
+      if (req.user.role !== 'client' && req.user.role !== 'admin') {
+        return res.status(403).json({ message: 'Access denied' });
+      }
+      
+      // Import Section 6 AI matching service
+      const { getDetailedCreatorMatchAnalysis: section6GetDetailedAnalysis } = await import('./services/section6-ai-matching');
+      
+      // Get detailed analysis
+      const analysis = await section6GetDetailedAnalysis(projectId, creatorId);
+      
+      if (!analysis) {
+        return res.status(404).json({ message: 'Match analysis not found' });
+      }
+      
+      res.json({
+        analysis,
+        projectId,
+        creatorId,
+        timestamp: new Date().toISOString()
+      });
+      
+    } catch (error) {
+      console.error('Error getting detailed creator match analysis:', error);
+      res.status(500).json({ 
+        message: 'Failed to get match analysis',
+        error: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
+  // Get creator match history for a project
+  app.get('/api/projects/:projectId/creator-match-history', requireAuth, async (req, res) => {
+    try {
+      const projectId = parseInt(req.params.projectId);
+      
+      // Verify project exists and user has access
+      const project = await storage.getProject(projectId);
+      if (!project) {
+        return res.status(404).json({ message: 'Project not found' });
+      }
+      
+      // Only clients and admins can view match history
+      if (req.user.role !== 'client' && req.user.role !== 'admin') {
+        return res.status(403).json({ message: 'Access denied' });
+      }
+      
+      // Get match history from database
+      const matchHistory = await storage.getCreatorProjectMatchHistory(projectId);
+      
+      res.json({
+        matchHistory,
+        projectId,
+        totalMatches: matchHistory.length,
+        timestamp: new Date().toISOString()
+      });
+      
+    } catch (error) {
+      console.error('Error getting creator match history:', error);
+      res.status(500).json({ 
+        message: 'Failed to get match history',
+        error: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
+  // Update creator match status (approve, reject, shortlist)
+  app.patch('/api/creator-matches/:matchId/status', requireAuth, async (req, res) => {
+    try {
+      const matchId = parseInt(req.params.matchId);
+      const { status, notes } = req.body;
+      
+      // Validate status
+      const validStatuses = ['pending', 'shortlisted', 'approved', 'rejected', 'contacted'];
+      if (!validStatuses.includes(status)) {
+        return res.status(400).json({ message: 'Invalid status' });
+      }
+      
+      // Only clients and admins can update match status
+      if (req.user.role !== 'client' && req.user.role !== 'admin') {
+        return res.status(403).json({ message: 'Access denied' });
+      }
+      
+      // Update match status
+      const updatedMatch = await storage.updateCreatorProjectMatchStatus(matchId, {
+        matchStatus: status,
+        statusNotes: notes,
+        statusUpdatedAt: new Date(),
+        statusUpdatedBy: req.user.id
+      });
+      
+      if (!updatedMatch) {
+        return res.status(404).json({ message: 'Match not found' });
+      }
+      
+      res.json({
+        match: updatedMatch,
+        message: `Match status updated to ${status}`,
+        timestamp: new Date().toISOString()
+      });
+      
+    } catch (error) {
+      console.error('Error updating creator match status:', error);
+      res.status(500).json({ 
+        message: 'Failed to update match status',
+        error: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
+  // Get creator match analytics for a project
+  app.get('/api/projects/:projectId/creator-match-analytics', requireAuth, async (req, res) => {
+    try {
+      const projectId = parseInt(req.params.projectId);
+      
+      // Verify project exists and user has access
+      const project = await storage.getProject(projectId);
+      if (!project) {
+        return res.status(404).json({ message: 'Project not found' });
+      }
+      
+      // Only clients and admins can view analytics
+      if (req.user.role !== 'client' && req.user.role !== 'admin') {
+        return res.status(403).json({ message: 'Access denied' });
+      }
+      
+      // Get match analytics
+      const analytics = await storage.getCreatorProjectMatchAnalytics(projectId);
+      
+      res.json({
+        analytics,
+        projectId,
+        timestamp: new Date().toISOString()
+      });
+      
+    } catch (error) {
+      console.error('Error getting creator match analytics:', error);
+      res.status(500).json({ 
+        message: 'Failed to get match analytics',
+        error: error instanceof Error ? error.message : 'Unknown error'
       });
     }
   });
