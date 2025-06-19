@@ -30,15 +30,15 @@ export default function AboutPage() {
                   </p>
                   
                   <p className="text-lg leading-relaxed">
-                    Or because we've spent decades collaborating with visionary filmmakers like David Fincher, James L. Brooks, and Cameron Crowe—or master cinematographers like Darius Khondji, Janusz Kamiński, Phedon Papamichael, Sven Nykvist, Ed Lachman, Tak Fujimoto, Ueli Steiger, Amir Mokri, and Haskell Wexler. We've learned from the best and delivered at the highest levels.
+                    Or because we've spent decades collaborating with visionary directors like David Fincher, James L. Brooks, and Cameron Crowe—legendary cinematographers like Darius Khondji, Janusz Kamiński, Phedon Papamichael, Sven Nykvist, Ed Lachman, Tak Fujimoto, Ueli Steiger, Amir Mokri, and Haskell Wexler—master photographers like Annie Leibovitz, Gregory Crewdson, and David LaChapelle—and award-winning editors like Walter Murch, Thelma Schoonmaker, and Angus Wall. We've learned from the best and delivered at the highest levels.
                   </p>
                   
                   <p className="text-lg leading-relaxed">
-                    It's not just because we've founded and led ad agencies and production companies, or pioneered social-first, multi-discipline studios that embrace global talent. Or because we've scaled companies into international networks—launching offices in São Paulo, Moscow, Prague, Stockholm, Shanghai, Tokyo, Paris, Berlin, London, and Los Angeles—serving clients across entertainment, advertising, music, and the arts.
+                    It's not just because we've founded and led ad agencies and production companies, or pioneered social-first, multi-discipline studios that embrace global talent—from directors and photographers to editors and digital creators. Or because we've scaled companies into international networks—launching offices in São Paulo, Moscow, Prague, Stockholm, Shanghai, Tokyo, Paris, Berlin, London, and Los Angeles—serving clients across entertainment, advertising, music, and the arts.
                   </p>
                   
                   <p className="text-lg leading-relaxed">
-                    Or even because we've launched platforms to develop young directors, working alongside storytellers like Wim Wenders, Colin Firth, Paul Schrader, and Bill Pullman. We've produced and sold feature films that premiered at Sundance and Tribeca. And with every technological shift, we've stayed ahead of the curve.
+                    Or even because we've launched platforms to develop emerging directors, photographers, and creators, working alongside storytellers like Wim Wenders, Colin Firth, Paul Schrader, and Bill Pullman. We've produced and sold feature films that premiered at Sundance and Tribeca. And with every technological shift—from film to digital, from broadcast to social—we've stayed ahead of the curve.
                   </p>
                   
                   <p className="text-lg leading-relaxed font-medium">
@@ -46,7 +46,7 @@ export default function AboutPage() {
                   </p>
                   
                   <p className="text-lg leading-relaxed">
-                    At Distinkt.co, we bring this belief—and a deep well of experience—into the AI era. We're not tech bros hopped up on hype. We're seasoned producers connecting exceptional Creative Partners with brands that believe in bold, honest storytelling. Our platform makes it easier to find the right creative match—so you can spend less time searching, and more time telling stories that matter.
+                    At Distinkt.co, we bring this belief—and a deep well of experience—into the AI era. We're not tech bros hopped up on hype. We're seasoned producers connecting exceptional Creative Partners—directors, photographers, editors, and creators—with brands that believe in bold, honest storytelling. Our platform makes it easier to find the right creative match—so you can spend less time searching, and more time telling stories that matter.
                   </p>
                 </div>
               </div>
