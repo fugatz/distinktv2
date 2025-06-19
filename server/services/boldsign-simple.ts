@@ -39,6 +39,7 @@ interface SendForSignRequest {
 
 interface DocumentResponse {
   documentId: string;
+  embeddedSigningUrl?: string;
   signers: Array<{
     signerId: string;
     signerEmail: string;
@@ -262,64 +263,41 @@ class BoldsignService {
     try {
       logger.info('Creating creator agreement document', { email: creatorData.email });
 
-      // Use template-based creation with the provided creator template ID
+      // Use BoldSign SDK for template-based creation
       if (TEMPLATE_IDS.CREATOR) {
-        const requestBody = {
-          templateId: TEMPLATE_IDS.CREATOR,
-          title: `Creator Agency Agreement - ${creatorData.name}`,
-          message: 'Please review and sign the creator agency agreement to complete your registration.',
-          roles: [{
-            roleIndex: 1,
-            signerName: creatorData.name,
-            signerEmail: creatorData.email,
-            signerOrder: 1,
-            formFields: [{
-              id: 'creator_name',
-              value: creatorData.name
-            }, {
-              id: 'creator_email', 
-              value: creatorData.email
-            }, {
-              id: 'social_handles',
-              value: creatorData.socialHandles
-            }, {
-              id: 'date',
-              value: new Date().toLocaleDateString()
-            }]
-          }],
-          enableSigningOrder: false,
-          hideDocumentId: false
-        };
-
-        const response = await fetch(`${this.config.baseUrl}/v1/template/send`, {
-          method: 'POST',
-          headers: {
-            'X-API-KEY': this.config.apiKey,
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify(requestBody)
-        });
-
-        if (!response.ok) {
-          const errorText = await response.text();
-          logger.error('Failed to create creator agreement from template', { 
-            status: response.status, 
-            error: errorText 
-          });
-          throw new Error(`Failed to create creator agreement: ${response.status} ${response.statusText} - ${errorText}`);
-        }
-
-        const result = await response.json();
-        logger.info('Creator agreement created from template successfully', { documentId: result.documentId });
-
-        // Get embedded signing URL
-        const embeddedUrl = await this.getEmbeddedSigningUrl(result.documentId, creatorData.email);
+        logger.info('Using BoldSign SDK for creator agreement', { templateId: TEMPLATE_IDS.CREATOR });
         
-        return {
-          documentId: result.documentId,
-          embeddedSigningUrl: embeddedUrl,
-          signers: result.signers || []
-        };
+        try {
+          // Create document from template using SDK
+          const templateRequest = {
+            templateId: TEMPLATE_IDS.CREATOR,
+            title: `Creator Agency Agreement - ${creatorData.name}`,
+            message: 'Please review and sign the creator agency agreement to complete your registration.',
+            roles: [{
+              roleIndex: 1,
+              signerName: creatorData.name,
+              signerEmail: creatorData.email,
+              signerOrder: 1
+            }],
+            enableSigningOrder: false
+          };
+
+          // Use DocumentApi to send template
+          const result = await this.documentApi.sendUsingTemplate(templateRequest);
+          logger.info('Creator agreement created from template successfully', { documentId: result.documentId });
+
+          // Get embedded signing link using DocumentApi
+          const embeddedSignLink = await this.documentApi.getEmbeddedSignLink(result.documentId, creatorData.email);
+          
+          return {
+            documentId: result.documentId,
+            embeddedSigningUrl: embeddedSignLink,
+            signers: result.signers || []
+          };
+        } catch (sdkError) {
+          logger.error('BoldSign SDK error:', sdkError);
+          throw new Error(`Failed to create creator agreement via SDK: ${sdkError.message}`);
+        }
       }
 
       // Fallback to HTML creation if template not available
