@@ -369,6 +369,7 @@ export default function UserManagement() {
           (activeTab === "directors" && user.role === "director") ||
           (activeTab === "photographers" && user.role === "photographer") ||
           (activeTab === "editors" && user.role === "editor") ||
+          (activeTab === "creators" && user.role === "creator") ||
           (activeTab === "clients" && user.role === "client") ||
           (activeTab === "admins" && user.role === "admin") ||
           (activeTab === "archived" && user.status === "inactive");
@@ -383,13 +384,14 @@ export default function UserManagement() {
 
   // Get user counts for tabs
   const getUserCounts = () => {
-    if (!users) return { all: 0, directors: 0, photographers: 0, editors: 0, clients: 0, admins: 0, archived: 0 };
+    if (!users) return { all: 0, directors: 0, photographers: 0, editors: 0, creators: 0, clients: 0, admins: 0, archived: 0 };
     
     return {
       all: users.length,
       directors: users.filter((u: User) => u.role === "director").length,
       photographers: users.filter((u: User) => u.role === "photographer").length,
       editors: users.filter((u: User) => u.role === "editor").length,
+      creators: users.filter((u: User) => u.role === "creator").length,
       clients: users.filter((u: User) => u.role === "client").length,
       admins: users.filter((u: User) => u.role === "admin").length,
       archived: users.filter((u: User) => u.status === "inactive").length,
@@ -454,6 +456,10 @@ export default function UserManagement() {
             <TabsTrigger value="editors">
               Editors
               <Badge variant="outline" className="ml-2">{userCounts.editors}</Badge>
+            </TabsTrigger>
+            <TabsTrigger value="creators">
+              Creators
+              <Badge variant="outline" className="ml-2">{userCounts.creators}</Badge>
             </TabsTrigger>
             <TabsTrigger value="clients">
               Clients
@@ -748,6 +754,98 @@ export default function UserManagement() {
                             )}
                           </>
                         )}
+                        
+                        {user.role === "creator" && (
+                          <>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => {
+                                // Fetch creator profile
+                                const fetchCreatorProfile = async () => {
+                                  try {
+                                    const response = await fetch(`/api/users/${user.id}/creator-profile`);
+                                    if (!response.ok) throw new Error("Failed to fetch profile");
+                                    
+                                    const profile = await response.json();
+                                    setSelectedDirectorId(profile.id);
+                                    setSelectedDirectorName(user.name);
+                                    setCurrentPhotoUrl(profile.photoUrl);
+                                    setIsPhotoDialogOpen(true);
+                                  } catch (error) {
+                                    toast({
+                                      title: "Error",
+                                      description: "Could not load creator profile",
+                                      variant: "destructive",
+                                    });
+                                  }
+                                };
+                                fetchCreatorProfile();
+                              }}
+                            >
+                              <Image className="h-4 w-4" />
+                              <span className="sr-only">Update Photo</span>
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => {
+                                // Fetch creator profile for tag management
+                                const fetchCreatorProfile = async () => {
+                                  try {
+                                    const response = await fetch(`/api/users/${user.id}/creator-profile`);
+                                    if (!response.ok) throw new Error("Failed to fetch profile");
+                                    
+                                    const profile = await response.json();
+                                    setSelectedDirectorId(profile.id);
+                                    setSelectedDirectorName(user.name);
+                                    
+                                    // Show the tag management section
+                                    setShowTagManagement(true);
+                                  } catch (error) {
+                                    toast({
+                                      title: "Error",
+                                      description: "Could not load creator profile for tag management",
+                                      variant: "destructive",
+                                    });
+                                  }
+                                };
+                                fetchCreatorProfile();
+                              }}
+                            >
+                              <TagIcon className="h-4 w-4" />
+                              <span className="sr-only">Manage Tags</span>
+                            </Button>
+                            
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => {
+                                // Navigate to creator dashboard with admin preview
+                                window.location.href = `/creator-dashboard?admin_preview=true&user_id=${user.id}`;
+                              }}
+                            >
+                              <Eye className="h-4 w-4" />
+                              <span className="sr-only">Preview Profile</span>
+                            </Button>
+                            
+                            {getUserSpotifyStatus(user.id) && (
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => {
+                                  // Navigate to music analysis page with pre-selected creator
+                                  window.location.href = `/admin/music-analysis?selectedUserId=${user.id}`;
+                                }}
+                                title={`View Music Analysis for ${user.name}`}
+                              >
+                                <Music className="h-4 w-4 text-green-600" />
+                                <span className="sr-only">Music Analysis for {user.name}</span>
+                              </Button>
+                            )}
+                          </>
+                        )}
+                        
                         {user.status === "inactive" ? (
                           <Button
                             variant="ghost"
