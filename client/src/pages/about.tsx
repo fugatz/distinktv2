@@ -26,7 +26,7 @@ export default function AboutPage() {
                   </p>
                   
                   <p className="text-lg leading-relaxed">
-                    It shouldn't be because we've won Cannes Lions, Clios, D&ADs, while producing award-winning campaigns for brands like Adidas, Nike, Apple, BMW, Amazon, Coca-Cola, Warner Bros., Halo 5, Microsoft, Honda, AB InBev, and Chase.
+                    It shouldn't be because we've won Cannes Lions, Clios, D&ADs, while producing award-winning campaigns for brands like Adidas, Nike, Apple, BMW, Amazon, Coca-Cola, Warner Bros., Halo 5, Microsoft, Honda, AB InBev, and Chase—or created groundbreaking branded entertainment for Mountain Dew and Regal Cinemas.
                   </p>
                   
                   <p className="text-lg leading-relaxed">
