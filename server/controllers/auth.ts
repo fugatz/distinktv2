@@ -400,6 +400,46 @@ export async function requireAdmin(req: Request, res: Response, next: NextFuncti
   }
 }
 
+// Creator registration handler
+export async function registerCreator(req: Request, res: Response) {
+  try {
+    const { name, email, password } = req.body;
+    
+    if (!name || !email || !password) {
+      return res.status(400).json({ message: "Name, email, and password are required" });
+    }
+    
+    // Check if user already exists
+    const existingUser = await storage.getUserByEmail(email);
+    if (existingUser) {
+      return res.status(400).json({ message: "User already exists with this email" });
+    }
+    
+    // Create user with creator role
+    const userData = {
+      name,
+      email,
+      password,
+      role: "creator" as UserRole,
+      verified: false,
+      status: "active" as const
+    };
+    
+    const user = await storage.createUser(userData);
+    
+    res.status(200).json({
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      role: user.role
+    });
+    
+  } catch (error) {
+    console.error("Creator registration error:", error);
+    return res.status(500).json({ message: "Failed to register creator", error: error instanceof Error ? error.message : String(error) });
+  }
+}
+
 // Get all users (limited data for UI purposes)
 export async function getUsers(req: Request, res: Response) {
   try {

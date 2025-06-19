@@ -68,6 +68,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Register unified auth routes - enabled for login functionality
   registerUnifiedAuthRoutes(app);
   
+  // Creator registration endpoint
+  app.post("/api/auth/register-creator", authController.registerCreator);
+  
   // Password reset routes (public endpoints)
   app.post("/api/auth/forgot-password", async (req, res) => {
     try {
