@@ -108,7 +108,7 @@ export default function RoleSelection() {
     <div className="min-h-screen bg-gradient-to-br from-sage-50 via-white to-teal-50 flex items-center justify-center p-4 pt-[8px] pb-[8px]">
       <div className="w-full max-w-4xl">
         {/* Header */}
-        <div className="text-center mb-8">
+        <div className="text-center mt-[10px] mb-[10px]">
           <Link href="/auth" className="inline-flex items-center text-sm text-muted-foreground hover:text-foreground mb-4">
             <ArrowLeft className="mr-2 h-4 w-4" />
             Back to sign in
