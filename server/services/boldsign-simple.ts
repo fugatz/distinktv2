@@ -10,7 +10,7 @@ const BOLDSIGN_BASE_URL = 'https://api.boldsign.com';
 const TEMPLATE_IDS = {
   CLIENT: process.env.BOLDSIGN_CLIENT_TEMPLATE_ID || '9aecd49e-d9f3-40dd-bd5f-542396f62d0d',
   DIRECTOR: process.env.BOLDSIGN_TALENT_TEMPLATE_ID || 'f7755aff-c142-48df-b639-52fa01d5670d',
-  CREATOR: process.env.BOLDSIGN_CREATOR_TEMPLATE_ID || '' // Will be set after template creation
+  CREATOR: process.env.BOLDSIGN_CREATOR_TEMPLATE_ID || 'd7e53a2e-659c-416b-80e9-ef6c7d7e97e3'
 };
 
 interface BoldsignConfig {
@@ -262,7 +262,67 @@ class BoldsignService {
     try {
       logger.info('Creating creator agreement document', { email: creatorData.email });
 
-      // Always use HTML document creation for creator agreements
+      // Use template-based creation with the provided creator template ID
+      if (TEMPLATE_IDS.CREATOR) {
+        const requestBody = {
+          templateId: TEMPLATE_IDS.CREATOR,
+          title: `Creator Agency Agreement - ${creatorData.name}`,
+          message: 'Please review and sign the creator agency agreement to complete your registration.',
+          roles: [{
+            roleIndex: 1,
+            signerName: creatorData.name,
+            signerEmail: creatorData.email,
+            signerOrder: 1,
+            formFields: [{
+              id: 'creator_name',
+              value: creatorData.name
+            }, {
+              id: 'creator_email', 
+              value: creatorData.email
+            }, {
+              id: 'social_handles',
+              value: creatorData.socialHandles
+            }, {
+              id: 'date',
+              value: new Date().toLocaleDateString()
+            }]
+          }],
+          enableSigningOrder: false,
+          hideDocumentId: false
+        };
+
+        const response = await fetch(`${this.config.baseUrl}/v1/template/send`, {
+          method: 'POST',
+          headers: {
+            'X-API-KEY': this.config.apiKey,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(requestBody)
+        });
+
+        if (!response.ok) {
+          const errorText = await response.text();
+          logger.error('Failed to create creator agreement from template', { 
+            status: response.status, 
+            error: errorText 
+          });
+          throw new Error(`Failed to create creator agreement: ${response.status} ${response.statusText} - ${errorText}`);
+        }
+
+        const result = await response.json();
+        logger.info('Creator agreement created from template successfully', { documentId: result.documentId });
+
+        // Get embedded signing URL
+        const embeddedUrl = await this.getEmbeddedSigningUrl(result.documentId, creatorData.email);
+        
+        return {
+          documentId: result.documentId,
+          embeddedSigningUrl: embeddedUrl,
+          signers: result.signers || []
+        };
+      }
+
+      // Fallback to HTML creation if template not available
       return await this.createCreatorAgreementFromHTML(creatorData);
 
       const requestBody = {
