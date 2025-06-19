@@ -149,6 +149,54 @@ export const AppHeader: React.FC = () => {
                       Messages
                     </div>
                   </Link>
+                </>
+              )}
+              
+              {/* Photographer Navigation */}
+              {user.role === 'photographer' && (
+                <>
+                  <Link href="/photographer/dashboard">
+                    <div className="text-sm font-medium transition-colors hover:text-[#FFA500] cursor-pointer">
+                      Dashboard
+                    </div>
+                  </Link>
+                  <Link href="/messages">
+                    <div className="text-sm font-medium transition-colors hover:text-[#FFA500] cursor-pointer">
+                      Messages
+                    </div>
+                  </Link>
+                </>
+              )}
+              
+              {/* Editor Navigation */}
+              {user.role === 'editor' && (
+                <>
+                  <Link href="/editor/dashboard">
+                    <div className="text-sm font-medium transition-colors hover:text-[#FFA500] cursor-pointer">
+                      Dashboard
+                    </div>
+                  </Link>
+                  <Link href="/messages">
+                    <div className="text-sm font-medium transition-colors hover:text-[#FFA500] cursor-pointer">
+                      Messages
+                    </div>
+                  </Link>
+                </>
+              )}
+              
+              {/* Creator Navigation */}
+              {user.role === 'creator' && (
+                <>
+                  <Link href="/creator/dashboard">
+                    <div className="text-sm font-medium transition-colors hover:text-[#FFA500] cursor-pointer">
+                      Dashboard
+                    </div>
+                  </Link>
+                  <Link href="/messages">
+                    <div className="text-sm font-medium transition-colors hover:text-[#FFA500] cursor-pointer">
+                      Messages
+                    </div>
+                  </Link>
                   <MyProfileLink userId={user.id} />
                 </>
               )}

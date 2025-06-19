@@ -10,6 +10,9 @@ interface ProtectedRouteProps {
   component: () => React.JSX.Element;
   adminOnly?: boolean;
   directorOnly?: boolean;
+  photographerOnly?: boolean;
+  editorOnly?: boolean;
+  creatorOnly?: boolean;
   requiresClientProfile?: boolean;
 }
 
@@ -18,6 +21,9 @@ export function ProtectedRoute({
   component: Component,
   adminOnly = false,
   directorOnly = false,
+  photographerOnly = false,
+  editorOnly = false,
+  creatorOnly = false,
   requiresClientProfile = false,
 }: ProtectedRouteProps) {
   const { user, isLoading } = useAuth();
@@ -111,6 +117,51 @@ export function ProtectedRoute({
   
   // If director-only route and user is not a director, redirect to dashboard
   if (directorOnly && user.role !== "director") {
+    return (
+      <Route path={path}>
+        {() => (
+          <div className="flex flex-col items-center justify-center min-h-screen">
+            <h1 className="text-2xl font-bold mb-4">Access Denied</h1>
+            <p className="mb-6">You do not have permission to access this page.</p>
+            <Redirect to={ROUTES.HOME} />
+          </div>
+        )}
+      </Route>
+    );
+  }
+
+  // If photographer-only route and user is not a photographer, redirect to dashboard
+  if (photographerOnly && user.role !== "photographer") {
+    return (
+      <Route path={path}>
+        {() => (
+          <div className="flex flex-col items-center justify-center min-h-screen">
+            <h1 className="text-2xl font-bold mb-4">Access Denied</h1>
+            <p className="mb-6">You do not have permission to access this page.</p>
+            <Redirect to={ROUTES.HOME} />
+          </div>
+        )}
+      </Route>
+    );
+  }
+
+  // If editor-only route and user is not an editor, redirect to dashboard
+  if (editorOnly && user.role !== "editor") {
+    return (
+      <Route path={path}>
+        {() => (
+          <div className="flex flex-col items-center justify-center min-h-screen">
+            <h1 className="text-2xl font-bold mb-4">Access Denied</h1>
+            <p className="mb-6">You do not have permission to access this page.</p>
+            <Redirect to={ROUTES.HOME} />
+          </div>
+        )}
+      </Route>
+    );
+  }
+
+  // If creator-only route and user is not a creator, redirect to dashboard
+  if (creatorOnly && user.role !== "creator") {
     return (
       <Route path={path}>
         {() => (
