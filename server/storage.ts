@@ -448,6 +448,41 @@ export interface IStorage {
   createCreatorProjectMatch(match: InsertCreatorProjectMatch): Promise<CreatorProjectMatch>;
   updateCreatorProjectMatch(id: number, match: Partial<CreatorProjectMatch>): Promise<CreatorProjectMatch>;
   getCreatorProjectMatch(creatorId: number, projectId: number): Promise<CreatorProjectMatch | undefined>;
+
+  // Section 8: Analytics Integration methods
+  // Package Analytics
+  createPackageAnalytics(analytics: InsertPackageAnalytics): Promise<PackageAnalytics>;
+  getPackageAnalytics(packageId: number): Promise<PackageAnalytics[]>;
+  getCreatorPackageAnalytics(creatorId: number): Promise<PackageAnalytics[]>;
+  updatePackageAnalytics(id: number, data: Partial<PackageAnalytics>): Promise<PackageAnalytics>;
+  getPackageAnalyticsByPeriod(packageId: number, periodType: string, startDate: Date, endDate: Date): Promise<PackageAnalytics[]>;
+  
+  // Creator Revenue Analytics
+  createCreatorRevenueAnalytics(analytics: InsertCreatorRevenueAnalytics): Promise<CreatorRevenueAnalytics>;
+  getCreatorRevenueAnalytics(creatorId: number): Promise<CreatorRevenueAnalytics[]>;
+  getCreatorRevenueByPeriod(creatorId: number, periodType: string, startDate: Date, endDate: Date): Promise<CreatorRevenueAnalytics[]>;
+  updateCreatorRevenueAnalytics(id: number, data: Partial<CreatorRevenueAnalytics>): Promise<CreatorRevenueAnalytics>;
+  getCreatorRevenueSummary(creatorId: number): Promise<any>;
+  
+  // Creator Performance Benchmarks
+  createCreatorPerformanceBenchmark(benchmark: InsertCreatorPerformanceBenchmarks): Promise<CreatorPerformanceBenchmarks>;
+  getCreatorPerformanceBenchmarks(creatorId: number): Promise<CreatorPerformanceBenchmarks[]>;
+  getCreatorBenchmarksByCategory(creatorId: number, category: string): Promise<CreatorPerformanceBenchmarks[]>;
+  updateCreatorPerformanceBenchmark(id: number, data: Partial<CreatorPerformanceBenchmarks>): Promise<CreatorPerformanceBenchmarks>;
+  getCreatorBenchmarkComparison(creatorId: number): Promise<any>;
+  
+  // Analytics Dashboard Widgets
+  createAnalyticsDashboardWidget(widget: InsertAnalyticsDashboardWidgets): Promise<AnalyticsDashboardWidgets>;
+  getCreatorDashboardWidgets(creatorId: number): Promise<AnalyticsDashboardWidgets[]>;
+  updateDashboardWidget(id: number, data: Partial<AnalyticsDashboardWidgets>): Promise<AnalyticsDashboardWidgets>;
+  deleteDashboardWidget(id: number): Promise<void>;
+  reorderDashboardWidgets(creatorId: number, widgetPositions: Array<{id: number, position: number}>): Promise<void>;
+  
+  // Analytics aggregation methods
+  getCreatorAnalyticsSummary(creatorId: number): Promise<any>;
+  getCreatorPerformanceTrends(creatorId: number, timeframe: string): Promise<any>;
+  getCreatorCompetitiveAnalysis(creatorId: number): Promise<any>;
+  generateCreatorInsights(creatorId: number): Promise<any>;
 }
 
 // Additional interfaces for complex types
@@ -4626,6 +4661,566 @@ export class DBStorage implements IStorage {
     } catch (error) {
       console.error('Error getting creator project match:', error);
       return undefined;
+    }
+  }
+
+  // Section 8: Analytics Integration - Package Analytics Methods
+  async createPackageAnalytics(analytics: InsertPackageAnalytics): Promise<PackageAnalytics> {
+    try {
+      const [created] = await db.insert(packageAnalytics)
+        .values(analytics)
+        .returning();
+      return created;
+    } catch (error) {
+      console.error('Error creating package analytics:', error);
+      throw error;
+    }
+  }
+
+  async getPackageAnalytics(packageId: number): Promise<PackageAnalytics[]> {
+    try {
+      return await db.select()
+        .from(packageAnalytics)
+        .where(eq(packageAnalytics.packageId, packageId))
+        .orderBy(desc(packageAnalytics.recordDate));
+    } catch (error) {
+      console.error('Error getting package analytics:', error);
+      return [];
+    }
+  }
+
+  async getCreatorPackageAnalytics(creatorId: number): Promise<PackageAnalytics[]> {
+    try {
+      return await db.select()
+        .from(packageAnalytics)
+        .where(eq(packageAnalytics.creatorId, creatorId))
+        .orderBy(desc(packageAnalytics.recordDate));
+    } catch (error) {
+      console.error('Error getting creator package analytics:', error);
+      return [];
+    }
+  }
+
+  async updatePackageAnalytics(id: number, data: Partial<PackageAnalytics>): Promise<PackageAnalytics> {
+    try {
+      const [updated] = await db.update(packageAnalytics)
+        .set({ ...data, updatedAt: new Date() })
+        .where(eq(packageAnalytics.id, id))
+        .returning();
+      return updated;
+    } catch (error) {
+      console.error('Error updating package analytics:', error);
+      throw error;
+    }
+  }
+
+  async getPackageAnalyticsByPeriod(packageId: number, periodType: string, startDate: Date, endDate: Date): Promise<PackageAnalytics[]> {
+    try {
+      return await db.select()
+        .from(packageAnalytics)
+        .where(and(
+          eq(packageAnalytics.packageId, packageId),
+          eq(packageAnalytics.periodType, periodType as any),
+          gte(packageAnalytics.recordDate, startDate),
+          lte(packageAnalytics.recordDate, endDate)
+        ))
+        .orderBy(desc(packageAnalytics.recordDate));
+    } catch (error) {
+      console.error('Error getting package analytics by period:', error);
+      return [];
+    }
+  }
+
+  // Creator Revenue Analytics Methods
+  async createCreatorRevenueAnalytics(analytics: InsertCreatorRevenueAnalytics): Promise<CreatorRevenueAnalytics> {
+    try {
+      const [created] = await db.insert(creatorRevenueAnalytics)
+        .values(analytics)
+        .returning();
+      return created;
+    } catch (error) {
+      console.error('Error creating creator revenue analytics:', error);
+      throw error;
+    }
+  }
+
+  async getCreatorRevenueAnalytics(creatorId: number): Promise<CreatorRevenueAnalytics[]> {
+    try {
+      return await db.select()
+        .from(creatorRevenueAnalytics)
+        .where(eq(creatorRevenueAnalytics.creatorId, creatorId))
+        .orderBy(desc(creatorRevenueAnalytics.recordDate));
+    } catch (error) {
+      console.error('Error getting creator revenue analytics:', error);
+      return [];
+    }
+  }
+
+  async getCreatorRevenueByPeriod(creatorId: number, periodType: string, startDate: Date, endDate: Date): Promise<CreatorRevenueAnalytics[]> {
+    try {
+      return await db.select()
+        .from(creatorRevenueAnalytics)
+        .where(and(
+          eq(creatorRevenueAnalytics.creatorId, creatorId),
+          eq(creatorRevenueAnalytics.periodType, periodType as any),
+          gte(creatorRevenueAnalytics.recordDate, startDate),
+          lte(creatorRevenueAnalytics.recordDate, endDate)
+        ))
+        .orderBy(desc(creatorRevenueAnalytics.recordDate));
+    } catch (error) {
+      console.error('Error getting creator revenue by period:', error);
+      return [];
+    }
+  }
+
+  async updateCreatorRevenueAnalytics(id: number, data: Partial<CreatorRevenueAnalytics>): Promise<CreatorRevenueAnalytics> {
+    try {
+      const [updated] = await db.update(creatorRevenueAnalytics)
+        .set({ ...data, updatedAt: new Date() })
+        .where(eq(creatorRevenueAnalytics.id, id))
+        .returning();
+      return updated;
+    } catch (error) {
+      console.error('Error updating creator revenue analytics:', error);
+      throw error;
+    }
+  }
+
+  async getCreatorRevenueSummary(creatorId: number): Promise<any> {
+    try {
+      const revenueData = await db.select()
+        .from(creatorRevenueAnalytics)
+        .where(eq(creatorRevenueAnalytics.creatorId, creatorId))
+        .orderBy(desc(creatorRevenueAnalytics.recordDate))
+        .limit(12);
+
+      if (revenueData.length === 0) {
+        return {
+          totalRevenue: 0,
+          monthlyGrowth: 0,
+          averageMonthlyRevenue: 0,
+          topRevenueSource: null,
+          trends: []
+        };
+      }
+
+      const latest = revenueData[0];
+      const totalRevenue = latest.totalRevenue || 0;
+      const monthlyGrowth = latest.revenueGrowthRate ? parseFloat(latest.revenueGrowthRate) : 0;
+      const averageMonthlyRevenue = Math.round(
+        revenueData.reduce((sum, record) => sum + (record.totalRevenue || 0), 0) / revenueData.length
+      );
+
+      return {
+        totalRevenue,
+        monthlyGrowth,
+        averageMonthlyRevenue,
+        topRevenueSource: 'packages',
+        trends: revenueData.slice(0, 6).map(record => ({
+          date: record.recordDate,
+          revenue: record.totalRevenue,
+          growth: record.revenueGrowthRate
+        }))
+      };
+    } catch (error) {
+      console.error('Error getting creator revenue summary:', error);
+      return {
+        totalRevenue: 0,
+        monthlyGrowth: 0,
+        averageMonthlyRevenue: 0,
+        topRevenueSource: null,
+        trends: []
+      };
+    }
+  }
+
+  // Creator Performance Benchmarks Methods
+  async createCreatorPerformanceBenchmark(benchmark: InsertCreatorPerformanceBenchmarks): Promise<CreatorPerformanceBenchmarks> {
+    try {
+      const [created] = await db.insert(creatorPerformanceBenchmarks)
+        .values(benchmark)
+        .returning();
+      return created;
+    } catch (error) {
+      console.error('Error creating creator performance benchmark:', error);
+      throw error;
+    }
+  }
+
+  async getCreatorPerformanceBenchmarks(creatorId: number): Promise<CreatorPerformanceBenchmarks[]> {
+    try {
+      return await db.select()
+        .from(creatorPerformanceBenchmarks)
+        .where(eq(creatorPerformanceBenchmarks.creatorId, creatorId))
+        .orderBy(desc(creatorPerformanceBenchmarks.recordDate));
+    } catch (error) {
+      console.error('Error getting creator performance benchmarks:', error);
+      return [];
+    }
+  }
+
+  async getCreatorBenchmarksByCategory(creatorId: number, category: string): Promise<CreatorPerformanceBenchmarks[]> {
+    try {
+      return await db.select()
+        .from(creatorPerformanceBenchmarks)
+        .where(and(
+          eq(creatorPerformanceBenchmarks.creatorId, creatorId),
+          eq(creatorPerformanceBenchmarks.category, category as any)
+        ))
+        .orderBy(desc(creatorPerformanceBenchmarks.recordDate));
+    } catch (error) {
+      console.error('Error getting creator benchmarks by category:', error);
+      return [];
+    }
+  }
+
+  async updateCreatorPerformanceBenchmark(id: number, data: Partial<CreatorPerformanceBenchmarks>): Promise<CreatorPerformanceBenchmarks> {
+    try {
+      const [updated] = await db.update(creatorPerformanceBenchmarks)
+        .set({ ...data, updatedAt: new Date() })
+        .where(eq(creatorPerformanceBenchmarks.id, id))
+        .returning();
+      return updated;
+    } catch (error) {
+      console.error('Error updating creator performance benchmark:', error);
+      throw error;
+    }
+  }
+
+  async getCreatorBenchmarkComparison(creatorId: number): Promise<any> {
+    try {
+      const benchmarks = await db.select()
+        .from(creatorPerformanceBenchmarks)
+        .where(eq(creatorPerformanceBenchmarks.creatorId, creatorId))
+        .orderBy(desc(creatorPerformanceBenchmarks.recordDate));
+
+      if (benchmarks.length === 0) {
+        return {
+          overallPercentile: 50,
+          categoryBreakdown: {},
+          strengths: [],
+          improvements: []
+        };
+      }
+
+      const categoryBreakdown = benchmarks.reduce((acc, benchmark) => {
+        acc[benchmark.category] = {
+          percentile: benchmark.percentileRank || 50,
+          trend: benchmark.trendDirection || 'stable',
+          value: parseFloat(benchmark.creatorValue) || 0,
+          industryAverage: parseFloat(benchmark.industryAverage || '0') || 0
+        };
+        return acc;
+      }, {} as Record<string, any>);
+
+      const overallPercentile = Math.round(
+        benchmarks.reduce((sum, b) => sum + (b.percentileRank || 50), 0) / benchmarks.length
+      );
+
+      return {
+        overallPercentile,
+        categoryBreakdown,
+        strengths: benchmarks.filter(b => (b.percentileRank || 0) > 75).map(b => b.category),
+        improvements: benchmarks.filter(b => (b.percentileRank || 0) < 50).map(b => b.category)
+      };
+    } catch (error) {
+      console.error('Error getting creator benchmark comparison:', error);
+      return {
+        overallPercentile: 50,
+        categoryBreakdown: {},
+        strengths: [],
+        improvements: []
+      };
+    }
+  }
+
+  // Analytics Dashboard Widgets Methods
+  async createAnalyticsDashboardWidget(widget: InsertAnalyticsDashboardWidgets): Promise<AnalyticsDashboardWidgets> {
+    try {
+      const [created] = await db.insert(analyticsDashboardWidgets)
+        .values(widget)
+        .returning();
+      return created;
+    } catch (error) {
+      console.error('Error creating analytics dashboard widget:', error);
+      throw error;
+    }
+  }
+
+  async getCreatorDashboardWidgets(creatorId: number): Promise<AnalyticsDashboardWidgets[]> {
+    try {
+      return await db.select()
+        .from(analyticsDashboardWidgets)
+        .where(and(
+          eq(analyticsDashboardWidgets.creatorId, creatorId),
+          eq(analyticsDashboardWidgets.isVisible, true)
+        ))
+        .orderBy(asc(analyticsDashboardWidgets.position));
+    } catch (error) {
+      console.error('Error getting creator dashboard widgets:', error);
+      return [];
+    }
+  }
+
+  async updateDashboardWidget(id: number, data: Partial<AnalyticsDashboardWidgets>): Promise<AnalyticsDashboardWidgets> {
+    try {
+      const [updated] = await db.update(analyticsDashboardWidgets)
+        .set({ ...data, updatedAt: new Date() })
+        .where(eq(analyticsDashboardWidgets.id, id))
+        .returning();
+      return updated;
+    } catch (error) {
+      console.error('Error updating dashboard widget:', error);
+      throw error;
+    }
+  }
+
+  async deleteDashboardWidget(id: number): Promise<void> {
+    try {
+      await db.delete(analyticsDashboardWidgets)
+        .where(eq(analyticsDashboardWidgets.id, id));
+    } catch (error) {
+      console.error('Error deleting dashboard widget:', error);
+      throw error;
+    }
+  }
+
+  async reorderDashboardWidgets(creatorId: number, widgetPositions: Array<{id: number, position: number}>): Promise<void> {
+    try {
+      for (const widget of widgetPositions) {
+        await db.update(analyticsDashboardWidgets)
+          .set({ position: widget.position, updatedAt: new Date() })
+          .where(and(
+            eq(analyticsDashboardWidgets.id, widget.id),
+            eq(analyticsDashboardWidgets.creatorId, creatorId)
+          ));
+      }
+    } catch (error) {
+      console.error('Error reordering dashboard widgets:', error);
+      throw error;
+    }
+  }
+
+  // Analytics Aggregation Methods
+  async getCreatorAnalyticsSummary(creatorId: number): Promise<any> {
+    try {
+      const [revenueData, packageData, benchmarkData] = await Promise.all([
+        this.getCreatorRevenueSummary(creatorId),
+        this.getCreatorPackageAnalytics(creatorId),
+        this.getCreatorPerformanceBenchmarks(creatorId)
+      ]);
+
+      const packagePerformance = packageData.slice(0, 5).map(pkg => ({
+        packageId: pkg.packageId,
+        conversionRate: parseFloat(pkg.conversionRate || '0'),
+        revenue: pkg.totalRevenue || 0,
+        bookings: pkg.bookingCount || 0
+      }));
+
+      const overallBenchmark = benchmarkData.length > 0 
+        ? Math.round(benchmarkData.reduce((sum, b) => sum + (b.percentileRank || 50), 0) / benchmarkData.length)
+        : 50;
+
+      return {
+        revenue: revenueData,
+        packagePerformance,
+        overallBenchmark,
+        totalPackages: packageData.length,
+        activeWidgets: await this.getCreatorDashboardWidgets(creatorId)
+      };
+    } catch (error) {
+      console.error('Error getting creator analytics summary:', error);
+      return {
+        revenue: { totalRevenue: 0, monthlyGrowth: 0, averageMonthlyRevenue: 0 },
+        packagePerformance: [],
+        overallBenchmark: 50,
+        totalPackages: 0,
+        activeWidgets: []
+      };
+    }
+  }
+
+  async getCreatorPerformanceTrends(creatorId: number, timeframe: string): Promise<any> {
+    try {
+      const endDate = new Date();
+      const startDate = new Date();
+      
+      switch (timeframe) {
+        case '7d':
+          startDate.setDate(endDate.getDate() - 7);
+          break;
+        case '30d':
+          startDate.setDate(endDate.getDate() - 30);
+          break;
+        case '90d':
+          startDate.setDate(endDate.getDate() - 90);
+          break;
+        case '1y':
+          startDate.setFullYear(endDate.getFullYear() - 1);
+          break;
+        default:
+          startDate.setDate(endDate.getDate() - 30);
+      }
+
+      const [revenueData, packageData] = await Promise.all([
+        this.getCreatorRevenueByPeriod(creatorId, 'weekly', startDate, endDate),
+        this.getCreatorPackageAnalytics(creatorId)
+      ]);
+
+      return {
+        revenue: revenueData.map(r => ({
+          date: r.recordDate,
+          total: r.totalRevenue,
+          growth: parseFloat(r.revenueGrowthRate || '0')
+        })),
+        packages: packageData.filter(p => p.recordDate >= startDate).map(p => ({
+          date: p.recordDate,
+          conversions: p.conversionRate,
+          bookings: p.bookingCount
+        })),
+        timeframe
+      };
+    } catch (error) {
+      console.error('Error getting creator performance trends:', error);
+      return {
+        revenue: [],
+        packages: [],
+        timeframe
+      };
+    }
+  }
+
+  async getCreatorCompetitiveAnalysis(creatorId: number): Promise<any> {
+    try {
+      const benchmarks = await this.getCreatorPerformanceBenchmarks(creatorId);
+      
+      if (benchmarks.length === 0) {
+        return {
+          position: 'middle',
+          percentile: 50,
+          competitiveAdvantages: [],
+          areasForImprovement: [],
+          marketInsights: []
+        };
+      }
+
+      const overallPercentile = Math.round(
+        benchmarks.reduce((sum, b) => sum + (b.percentileRank || 50), 0) / benchmarks.length
+      );
+
+      let position = 'middle';
+      if (overallPercentile >= 80) position = 'top';
+      else if (overallPercentile >= 60) position = 'above_average';
+      else if (overallPercentile <= 20) position = 'bottom';
+      else if (overallPercentile <= 40) position = 'below_average';
+
+      const competitiveAdvantages = benchmarks
+        .filter(b => (b.percentileRank || 0) >= 75)
+        .map(b => ({
+          category: b.category,
+          percentile: b.percentileRank,
+          strength: b.metric
+        }));
+
+      const areasForImprovement = benchmarks
+        .filter(b => (b.percentileRank || 0) < 50)
+        .map(b => ({
+          category: b.category,
+          percentile: b.percentileRank,
+          recommendations: b.improvementRecommendations || []
+        }));
+
+      return {
+        position,
+        percentile: overallPercentile,
+        competitiveAdvantages,
+        areasForImprovement,
+        marketInsights: [
+          `You're performing in the ${overallPercentile}th percentile overall`,
+          competitiveAdvantages.length > 0 ? `Strong performance in ${competitiveAdvantages[0].category}` : 'Focus on building competitive advantages',
+          areasForImprovement.length > 0 ? `Opportunity to improve ${areasForImprovement[0].category}` : 'Maintain current performance levels'
+        ]
+      };
+    } catch (error) {
+      console.error('Error getting creator competitive analysis:', error);
+      return {
+        position: 'middle',
+        percentile: 50,
+        competitiveAdvantages: [],
+        areasForImprovement: [],
+        marketInsights: []
+      };
+    }
+  }
+
+  async generateCreatorInsights(creatorId: number): Promise<any> {
+    try {
+      const [summary, trends, competitive] = await Promise.all([
+        this.getCreatorAnalyticsSummary(creatorId),
+        this.getCreatorPerformanceTrends(creatorId, '30d'),
+        this.getCreatorCompetitiveAnalysis(creatorId)
+      ]);
+
+      const insights = [];
+
+      if (summary.revenue.monthlyGrowth > 10) {
+        insights.push({
+          type: 'positive',
+          category: 'revenue',
+          message: `Revenue growth of ${summary.revenue.monthlyGrowth}% is excellent!`,
+          action: 'Consider expanding successful packages'
+        });
+      } else if (summary.revenue.monthlyGrowth < -5) {
+        insights.push({
+          type: 'warning',
+          category: 'revenue',
+          message: `Revenue declined by ${Math.abs(summary.revenue.monthlyGrowth)}%`,
+          action: 'Review package pricing and market positioning'
+        });
+      }
+
+      const topPackage = summary.packagePerformance[0];
+      if (topPackage && topPackage.conversionRate > 15) {
+        insights.push({
+          type: 'positive',
+          category: 'packages',
+          message: `Package conversion rate of ${topPackage.conversionRate}% is above average`,
+          action: 'Create similar packages to replicate success'
+        });
+      }
+
+      if (competitive.percentile >= 75) {
+        insights.push({
+          type: 'positive',
+          category: 'performance',
+          message: `You're in the top ${100 - competitive.percentile}% of creators`,
+          action: 'Maintain current strategies and consider premium pricing'
+        });
+      } else if (competitive.percentile < 40) {
+        insights.push({
+          type: 'warning',
+          category: 'performance',
+          message: 'Performance below market average',
+          action: 'Focus on improving key metrics and package quality'
+        });
+      }
+
+      return {
+        insights,
+        summary,
+        trends,
+        competitive,
+        generatedAt: new Date()
+      };
+    } catch (error) {
+      console.error('Error generating creator insights:', error);
+      return {
+        insights: [],
+        summary: {},
+        trends: {},
+        competitive: {},
+        generatedAt: new Date()
+      };
     }
   }
 }

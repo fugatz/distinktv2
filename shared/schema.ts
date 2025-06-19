@@ -1116,6 +1116,300 @@ export const insertCreatorProjectMatchSchema = createInsertSchema(creatorProject
 export type InsertCreatorProjectMatch = z.infer<typeof insertCreatorProjectMatchSchema>;
 export type CreatorProjectMatch = typeof creatorProjectMatches.$inferSelect;
 
+// Section 8: Analytics Integration - Package Performance Analytics
+export const packageAnalytics = pgTable("package_analytics", {
+  id: serial("id").primaryKey(),
+  packageId: integer("package_id").notNull().references(() => creatorContentPackages.id, { onDelete: "cascade" }),
+  creatorId: integer("creator_id").notNull().references(() => creatorProfiles.id, { onDelete: "cascade" }),
+  
+  // Time period tracking
+  recordDate: timestamp("record_date").notNull(),
+  periodType: text("period_type").$type<"daily" | "weekly" | "monthly" | "quarterly">().notNull(),
+  
+  // Performance metrics
+  viewCount: integer("view_count").default(0),
+  inquiryCount: integer("inquiry_count").default(0),
+  proposalRequests: integer("proposal_requests").default(0),
+  bookingCount: integer("booking_count").default(0),
+  conversionRate: numeric("conversion_rate", { precision: 5, scale: 2 }).default("0"),
+  
+  // Revenue tracking
+  totalRevenue: integer("total_revenue").default(0), // In cents
+  averageBookingValue: integer("average_booking_value").default(0), // In cents
+  revenueGrowth: numeric("revenue_growth", { precision: 5, scale: 2 }).default("0"),
+  
+  // Engagement analytics
+  clickThroughRate: numeric("click_through_rate", { precision: 5, scale: 2 }).default("0"),
+  timeSpentViewing: integer("time_spent_viewing").default(0), // In seconds
+  returnVisitorRate: numeric("return_visitor_rate", { precision: 5, scale: 2 }).default("0"),
+  
+  // Competition analysis
+  marketPosition: integer("market_position"), // Ranking among similar packages
+  priceCompetitiveness: numeric("price_competitiveness", { precision: 5, scale: 2 }),
+  
+  // Client feedback aggregation
+  averageRating: numeric("average_rating", { precision: 3, scale: 2 }).default("0"),
+  reviewCount: integer("review_count").default(0),
+  clientSatisfactionScore: numeric("client_satisfaction_score", { precision: 5, scale: 2 }),
+  
+  // Performance optimization insights
+  optimizationSuggestions: jsonb("optimization_suggestions").$type<Array<{
+    type: "pricing" | "content" | "delivery" | "marketing",
+    suggestion: string,
+    impact: "high" | "medium" | "low",
+    effort: "high" | "medium" | "low"
+  }>>().default([]),
+  
+  // Metadata
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, (table) => [
+  index("idx_package_analytics_date").on(table.packageId, table.recordDate),
+  index("idx_package_analytics_performance").on(table.packageId, table.conversionRate),
+  index("idx_creator_package_analytics").on(table.creatorId, table.recordDate),
+]);
+
+// Creator Revenue Analytics
+export const creatorRevenueAnalytics = pgTable("creator_revenue_analytics", {
+  id: serial("id").primaryKey(),
+  creatorId: integer("creator_id").notNull().references(() => creatorProfiles.id, { onDelete: "cascade" }),
+  
+  // Time period
+  recordDate: timestamp("record_date").notNull(),
+  periodType: text("period_type").$type<"daily" | "weekly" | "monthly" | "quarterly" | "yearly">().notNull(),
+  
+  // Revenue breakdown
+  totalRevenue: integer("total_revenue").default(0), // In cents
+  packageRevenue: integer("package_revenue").default(0), // From packages
+  customProjectRevenue: integer("custom_project_revenue").default(0), // From custom projects
+  tipRevenue: integer("tip_revenue").default(0), // From tips/bonuses
+  
+  // Revenue by platform
+  revenueByPlatform: jsonb("revenue_by_platform").$type<Record<string, number>>().default({}),
+  
+  // Revenue by package type
+  revenueByPackageType: jsonb("revenue_by_package_type").$type<Record<string, number>>().default({}),
+  
+  // Client analysis
+  newClients: integer("new_clients").default(0),
+  returningClients: integer("returning_clients").default(0),
+  clientRetentionRate: numeric("client_retention_rate", { precision: 5, scale: 2 }).default("0"),
+  averageClientValue: integer("average_client_value").default(0), // In cents
+  
+  // Growth metrics
+  revenueGrowthRate: numeric("revenue_growth_rate", { precision: 5, scale: 2 }).default("0"),
+  projectedRevenue: integer("projected_revenue").default(0), // In cents
+  goalProgress: numeric("goal_progress", { precision: 5, scale: 2 }).default("0"),
+  
+  // Seasonal insights
+  seasonalTrends: jsonb("seasonal_trends").$type<Array<{
+    month: number,
+    averageRevenue: number,
+    trend: "up" | "down" | "stable"
+  }>>().default([]),
+  
+  // Expense tracking
+  platformFees: integer("platform_fees").default(0), // In cents
+  marketingSpend: integer("marketing_spend").default(0), // In cents
+  netRevenue: integer("net_revenue").default(0), // In cents
+  profitMargin: numeric("profit_margin", { precision: 5, scale: 2 }).default("0"),
+  
+  // Metadata
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, (table) => [
+  index("idx_creator_revenue_date").on(table.creatorId, table.recordDate),
+  index("idx_revenue_growth").on(table.creatorId, table.revenueGrowthRate),
+]);
+
+// Creator Performance Benchmarks
+export const creatorPerformanceBenchmarks = pgTable("creator_performance_benchmarks", {
+  id: serial("id").primaryKey(),
+  creatorId: integer("creator_id").notNull().references(() => creatorProfiles.id, { onDelete: "cascade" }),
+  
+  // Benchmark categories
+  category: text("category").$type<"engagement" | "revenue" | "client_satisfaction" | "growth" | "efficiency">().notNull(),
+  metric: text("metric").notNull(), // Specific metric being benchmarked
+  
+  // Benchmark data
+  creatorValue: numeric("creator_value", { precision: 10, scale: 2 }).notNull(),
+  industryAverage: numeric("industry_average", { precision: 10, scale: 2 }),
+  percentileRank: integer("percentile_rank"), // 1-100
+  
+  // Comparison groups
+  comparedToPeers: jsonb("compared_to_peers").$type<{
+    similarFollowerCount: { average: number, percentile: number },
+    sameNiche: { average: number, percentile: number },
+    sameExperience: { average: number, percentile: number }
+  }>(),
+  
+  // Trend analysis
+  trendDirection: text("trend_direction").$type<"improving" | "declining" | "stable">(),
+  changeFromLastPeriod: numeric("change_from_last_period", { precision: 5, scale: 2 }),
+  
+  // Goal tracking
+  personalGoal: numeric("personal_goal", { precision: 10, scale: 2 }),
+  goalProgress: numeric("goal_progress", { precision: 5, scale: 2 }).default("0"),
+  daysToGoal: integer("days_to_goal"),
+  
+  // Recommendations
+  improvementRecommendations: jsonb("improvement_recommendations").$type<Array<{
+    area: string,
+    action: string,
+    expectedImpact: string,
+    timeframe: string
+  }>>().default([]),
+  
+  // Time tracking
+  recordDate: timestamp("record_date").notNull(),
+  validUntil: timestamp("valid_until"),
+  
+  // Metadata
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, (table) => [
+  index("idx_creator_benchmarks").on(table.creatorId, table.category),
+  index("idx_benchmark_performance").on(table.creatorId, table.percentileRank),
+]);
+
+// Analytics Dashboard Widgets
+export const analyticsDashboardWidgets = pgTable("analytics_dashboard_widgets", {
+  id: serial("id").primaryKey(),
+  creatorId: integer("creator_id").notNull().references(() => creatorProfiles.id, { onDelete: "cascade" }),
+  
+  // Widget configuration
+  widgetType: text("widget_type").$type<"revenue_chart" | "package_performance" | "engagement_metrics" | "client_analytics" | "growth_trends" | "benchmarks" | "goals" | "calendar">().notNull(),
+  widgetTitle: text("widget_title").notNull(),
+  
+  // Layout and positioning
+  position: integer("position").notNull(),
+  size: text("size").$type<"small" | "medium" | "large" | "full">().default("medium"),
+  isVisible: boolean("is_visible").default(true),
+  
+  // Widget-specific configuration
+  widgetConfig: jsonb("widget_config").$type<{
+    timeRange?: string,
+    metrics?: string[],
+    filters?: Record<string, any>,
+    chartType?: string,
+    groupBy?: string,
+    showComparison?: boolean
+  }>().default({}),
+  
+  // Data refresh settings
+  refreshInterval: integer("refresh_interval").default(3600), // In seconds
+  lastRefreshed: timestamp("last_refreshed"),
+  autoRefresh: boolean("auto_refresh").default(true),
+  
+  // Custom styling
+  customStyling: jsonb("custom_styling").$type<{
+    backgroundColor?: string,
+    textColor?: string,
+    borderColor?: string,
+    chartColors?: string[]
+  }>(),
+  
+  // Metadata
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, (table) => [
+  index("idx_creator_dashboard_widgets").on(table.creatorId, table.position),
+  index("idx_visible_widgets").on(table.creatorId, table.isVisible),
+]);
+
+// Insert schemas
+export const insertPackageAnalyticsSchema = createInsertSchema(packageAnalytics).pick({
+  packageId: true,
+  creatorId: true,
+  recordDate: true,
+  periodType: true,
+  viewCount: true,
+  inquiryCount: true,
+  proposalRequests: true,
+  bookingCount: true,
+  conversionRate: true,
+  totalRevenue: true,
+  averageBookingValue: true,
+  revenueGrowth: true,
+  clickThroughRate: true,
+  timeSpentViewing: true,
+  returnVisitorRate: true,
+  marketPosition: true,
+  priceCompetitiveness: true,
+  averageRating: true,
+  reviewCount: true,
+  clientSatisfactionScore: true,
+  optimizationSuggestions: true,
+});
+
+export const insertCreatorRevenueAnalyticsSchema = createInsertSchema(creatorRevenueAnalytics).pick({
+  creatorId: true,
+  recordDate: true,
+  periodType: true,
+  totalRevenue: true,
+  packageRevenue: true,
+  customProjectRevenue: true,
+  tipRevenue: true,
+  revenueByPlatform: true,
+  revenueByPackageType: true,
+  newClients: true,
+  returningClients: true,
+  clientRetentionRate: true,
+  averageClientValue: true,
+  revenueGrowthRate: true,
+  projectedRevenue: true,
+  goalProgress: true,
+  seasonalTrends: true,
+  platformFees: true,
+  marketingSpend: true,
+  netRevenue: true,
+  profitMargin: true,
+});
+
+export const insertCreatorPerformanceBenchmarksSchema = createInsertSchema(creatorPerformanceBenchmarks).pick({
+  creatorId: true,
+  category: true,
+  metric: true,
+  creatorValue: true,
+  industryAverage: true,
+  percentileRank: true,
+  comparedToPeers: true,
+  trendDirection: true,
+  changeFromLastPeriod: true,
+  personalGoal: true,
+  goalProgress: true,
+  daysToGoal: true,
+  improvementRecommendations: true,
+  recordDate: true,
+  validUntil: true,
+});
+
+export const insertAnalyticsDashboardWidgetsSchema = createInsertSchema(analyticsDashboardWidgets).pick({
+  creatorId: true,
+  widgetType: true,
+  widgetTitle: true,
+  position: true,
+  size: true,
+  isVisible: true,
+  widgetConfig: true,
+  refreshInterval: true,
+  autoRefresh: true,
+  customStyling: true,
+});
+
+// Type exports
+export type InsertPackageAnalytics = z.infer<typeof insertPackageAnalyticsSchema>;
+export type PackageAnalytics = typeof packageAnalytics.$inferSelect;
+
+export type InsertCreatorRevenueAnalytics = z.infer<typeof insertCreatorRevenueAnalyticsSchema>;
+export type CreatorRevenueAnalytics = typeof creatorRevenueAnalytics.$inferSelect;
+
+export type InsertCreatorPerformanceBenchmarks = z.infer<typeof insertCreatorPerformanceBenchmarksSchema>;
+export type CreatorPerformanceBenchmarks = typeof creatorPerformanceBenchmarks.$inferSelect;
+
+export type InsertAnalyticsDashboardWidgets = z.infer<typeof insertAnalyticsDashboardWidgetsSchema>;
+export type AnalyticsDashboardWidgets = typeof analyticsDashboardWidgets.$inferSelect;
+
 // Company table
 export const companies = pgTable("companies", {
   id: serial("id").primaryKey(),
