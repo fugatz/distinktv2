@@ -25,6 +25,7 @@ import RoleSelection from "@/pages/auth/role-selection";
 import ClientRegistration from "@/pages/auth/register-client";
 import { CreatorDashboard } from "@/pages/creator/Dashboard";
 import { CreatorPortfolio } from "@/pages/creator/Portfolio";
+import { CreatorPackages } from "@/pages/creator/Packages";
 import { CreatorOnboarding } from "@/components/creator/CreatorOnboarding";
 import CreatorDiscovery from "@/pages/projects/CreatorDiscovery";
 import ClientDashboard from "@/pages/client/dashboard";
@@ -292,6 +293,7 @@ function Router() {
       {/* Creator Routes - protected and creator only */}
       <ProtectedRoute path="/creator/dashboard" component={() => <CreatorDashboard />} creatorOnly={true} />
       <ProtectedRoute path="/creator/portfolio" component={() => <CreatorPortfolio />} creatorOnly={true} />
+      <ProtectedRoute path="/creator/packages" component={() => <CreatorPackages />} creatorOnly={true} />
       <ProtectedRoute path="/creator" component={() => <CreatorDashboard />} creatorOnly={true} />
       <ProtectedRoute path="/creator/onboarding" component={() => <CreatorOnboarding onComplete={() => window.location.href = '/creator/dashboard'} />} creatorOnly={true} />
       

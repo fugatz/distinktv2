@@ -20,7 +20,8 @@ import {
   CheckCircle,
   Clock,
   AlertCircle,
-  BarChart3
+  BarChart3,
+  Settings
 } from 'lucide-react';
 import { apiRequest } from '@/lib/queryClient';
 import { formatNumber, formatPrice, formatDate } from '@/lib/utils';
