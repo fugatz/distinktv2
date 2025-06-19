@@ -3546,7 +3546,7 @@ export class DBStorage implements IStorage {
           experienceLevel: creatorProfiles.experienceLevel,
           creatorType: creatorProfiles.creatorType,
           primaryPlatform: creatorProfiles.primaryPlatform,
-          niche: creatorProfiles.niche,
+          niche: creatorProfiles.contentNiche,
           audienceSize: creatorProfiles.audienceSize,
           engagementRate: creatorProfiles.engagementRate,
           brandCollaborations: creatorProfiles.brandCollaborations,

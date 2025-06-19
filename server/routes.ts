@@ -2225,8 +2225,18 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       const userId = req.user.id;
       const profileData = { ...req.body, userId };
       
-      const profile = await storage.createCreatorProfile(profileData);
-      res.status(201).json(profile);
+      // Check if profile already exists
+      const existingProfile = await storage.getCreatorProfile(userId);
+      
+      if (existingProfile) {
+        // Update existing profile instead of creating new one
+        const updatedProfile = await storage.updateCreatorProfile(userId, profileData);
+        res.status(200).json(updatedProfile);
+      } else {
+        // Create new profile
+        const profile = await storage.createCreatorProfile(profileData);
+        res.status(201).json(profile);
+      }
     } catch (error) {
       console.error('Error creating creator profile:', error);
       res.status(500).json({ error: 'Internal server error' });
