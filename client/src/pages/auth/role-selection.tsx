@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { ArrowLeft, Camera, Film, Edit3, CheckCircle, ChevronRight, Building2 } from "lucide-react";
+import { ArrowLeft, Camera, Film, Edit3, CheckCircle, ChevronRight, Building2, Sparkles } from "lucide-react";
 import { Link } from "wouter";
 import { cn } from "@/lib/utils";
 
@@ -59,6 +59,19 @@ const talentRoles = [
       "Display your editing reel"
     ],
     route: "/register/editor"
+  },
+  {
+    id: "creator",
+    title: "Creator",
+    description: "Create engaging social media content and build online communities",
+    icon: Sparkles,
+    features: [
+      "Showcase your content portfolio",
+      "Connect with brands and agencies",
+      "Access sponsored content opportunities",
+      "Build your creative audience"
+    ],
+    route: "/register/creator"
   }
 ];
 

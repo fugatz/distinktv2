@@ -21,6 +21,7 @@ import Register from "@/pages/auth/register";
 import DirectorRegistration from "@/pages/auth/register-director";
 import PhotographerRegistration from "@/pages/auth/register-photographer";
 import EditorRegistration from "@/pages/auth/register-editor";
+import CreatorRegistration from "@/pages/auth/register-creator";
 import RoleSelection from "@/pages/auth/role-selection";
 import ClientRegistration from "@/pages/auth/register-client";
 import { CreatorDashboard } from "@/pages/creator/Dashboard";

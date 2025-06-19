@@ -9,6 +9,7 @@ export const ROUTES = {
   REGISTER_DIRECTOR: '/register/director',
   REGISTER_PHOTOGRAPHER: '/register/photographer',
   REGISTER_EDITOR: '/register/editor',
+  REGISTER_CREATOR: '/register/creator',
   REGISTER_CLIENT: '/register/client',
   DASHBOARD: '/dashboard',
   DIRECTOR_DASHBOARD: '/director-dashboard',
