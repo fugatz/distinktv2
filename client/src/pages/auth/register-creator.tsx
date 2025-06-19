@@ -10,6 +10,7 @@ import { ArrowLeft, Loader2, Sparkles, Instagram, Youtube, CheckCircle } from "l
 import { Link } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
+import CreatorAgreementSigning from "@/components/CreatorAgreementSigning";
 
 const PLATFORMS = [
   { value: "instagram", label: "Instagram", icon: Instagram },
@@ -39,6 +40,8 @@ export default function RegisterCreator() {
   const [, navigate] = useLocation();
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
+  const [showAgreement, setShowAgreement] = useState(false);
+  const [creatorData, setCreatorData] = useState<{name: string; email: string; socialHandles: string} | null>(null);
   const [formData, setFormData] = useState({
     // Personal Info
     firstName: "",
@@ -58,7 +61,8 @@ export default function RegisterCreator() {
     followersCount: "",
     averageViews: "",
     collaborationRate: "",
-    availableForWork: true
+    availableForWork: true,
+    socialHandles: ""
   });
 
   const handleInputChange = (field: string, value: string | boolean | string[]) => {
@@ -144,13 +148,14 @@ export default function RegisterCreator() {
           throw new Error("Failed to create creator profile");
         }
 
-        toast({
-          title: "Registration Successful!",
-          description: "Welcome to Distinkt! Your creator profile has been created.",
+        // Prepare for agreement signing
+        setCreatorData({
+          name: `${formData.firstName} ${formData.lastName}`,
+          email: formData.email,
+          socialHandles: `@${formData.displayName || formData.firstName}`
         });
-
-        // Redirect to creator dashboard or onboarding
-        navigate("/creator/dashboard");
+        
+        setShowAgreement(true);
       }
     } catch (error: any) {
       console.error("Registration error:", error);

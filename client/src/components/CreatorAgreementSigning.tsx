@@ -27,20 +27,25 @@ export function CreatorAgreementSigning({ creatorData, onComplete, onCancel }: C
     setError(null);
 
     try {
-      const response = await apiRequest('/api/boldsign/creator-agreement', {
+      const response = await fetch('/api/boldsign/creator-agreement', {
         method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
         body: JSON.stringify({
           name: creatorData.name,
           email: creatorData.email,
           socialHandles: creatorData.socialHandles
         })
       });
+      
+      const result = await response.json();
 
-      if (response.success) {
-        setEmbeddedUrl(response.embeddedSigningUrl);
-        setDocumentId(response.documentId);
+      if (result.success) {
+        setEmbeddedUrl(result.embeddedSigningUrl);
+        setDocumentId(result.documentId);
       } else {
-        setError(response.message || 'Failed to create agreement');
+        setError(result.message || 'Failed to create agreement');
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to create agreement');
