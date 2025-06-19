@@ -404,6 +404,7 @@ export interface IStorage {
   // Creator Profile methods
   getCreatorProfile(userId: number): Promise<CreatorProfile | undefined>;
   getCreatorProfileById(id: number): Promise<CreatorProfile | undefined>;
+  getCreatorProfileByUserId(userId: number): Promise<CreatorProfile | undefined>;
   createCreatorProfile(profile: InsertCreatorProfile): Promise<CreatorProfile>;
   updateCreatorProfile(id: number, profile: Partial<CreatorProfile>): Promise<CreatorProfile>;
   getAllCreatorProfiles(filters?: { 
@@ -4277,6 +4278,18 @@ export class DBStorage implements IStorage {
       return profile;
     } catch (error) {
       console.error('Error getting creator profile:', error);
+      return undefined;
+    }
+  }
+
+  async getCreatorProfileByUserId(userId: number): Promise<CreatorProfile | undefined> {
+    try {
+      const [profile] = await db.select()
+        .from(creatorProfiles)
+        .where(eq(creatorProfiles.userId, userId));
+      return profile;
+    } catch (error) {
+      console.error('Error getting creator profile by user ID:', error);
       return undefined;
     }
   }

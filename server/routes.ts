@@ -948,6 +948,24 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
   app.post("/api/directors/:id/portfolio", authController.requireAuth, directorsController.addPortfolioItem);
   app.delete("/api/directors/:id/portfolio/:itemId", authController.requireAuth, directorsController.removePortfolioItem);
   app.get("/api/users/:userId/director-profile", authController.requireAuth, authController.requireAdmin, directorsController.getDirectorProfileByUserId);
+  
+  // Get creator profile by user ID (for admin management)
+  app.get("/api/users/:userId/creator-profile", authController.requireAuth, authController.requireAdmin, async (req, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      const profile = await storage.getCreatorProfileByUserId(userId);
+      
+      if (!profile) {
+        return res.status(404).json({ message: 'Creator profile not found' });
+      }
+      
+      res.json(profile);
+    } catch (error) {
+      console.error('Error fetching creator profile:', error);
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+  
   // Director agreement routes
   app.patch("/api/directors/:id/accept-agreement", authController.requireAuth, directorsController.acceptDirectorAgreement);
   app.get("/api/directors/:id/agreement-status", authController.requireAuth, directorsController.getDirectorAgreementStatus);
