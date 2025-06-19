@@ -2571,6 +2571,13 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
         return res.status(400).json({ message: 'Project brief not ready for matching' });
       }
       
+      // Validate project status for matching
+      if (!['draft', 'pending_review', 'matching'].includes(projectBrief.status)) {
+        // Auto-update to matching status if eligible
+        await storage.updateProject(projectId, { status: 'matching' });
+        projectBrief.status = 'matching';
+      }
+      
       // Get eligible creators
       const creatorProfiles = await storage.getCreatorsForMatching(projectBrief);
       

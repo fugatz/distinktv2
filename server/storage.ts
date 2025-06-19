@@ -3501,7 +3501,20 @@ export class DBStorage implements IStorage {
   async getProjectForCreatorMatching(projectId: number): Promise<any> {
     try {
       const [project] = await db
-        .select()
+        .select({
+          id: projects.id,
+          title: projects.title,
+          description: projects.description,
+          budget: projects.budget,
+          budgetType: projects.budgetType,
+          timeline: projects.timeline,
+          targetAudience: projects.targetAudience,
+          brandTone: projects.brandTone,
+          deliverables: projects.deliverables,
+          platforms: projects.platforms,
+          contentTypes: projects.contentTypes,
+          status: projects.status
+        })
         .from(projects)
         .where(eq(projects.id, projectId));
 
@@ -3517,20 +3530,14 @@ export class DBStorage implements IStorage {
         })
         .from(projectTags)
         .innerJoin(tags, eq(tags.id, projectTags.tagId))
-        .where(eq(projectTags.projectId, projectId));
+        .where(eq(projectTags.projectId, projectId))
+        .catch(() => []);
 
       return {
-        id: project.id,
-        title: project.title,
-        description: project.description,
-        budget: project.budget,
-        budgetType: project.budgetType,
-        timeline: project.timeline,
-        targetAudience: project.targetAudience,
-        brandTone: project.brandTone,
-        deliverables: project.deliverables || [],
-        platforms: project.platforms || [],
-        contentTypes: project.contentTypes || [],
+        ...project,
+        deliverables: Array.isArray(project.deliverables) ? project.deliverables : [],
+        platforms: Array.isArray(project.platforms) ? project.platforms : [],
+        contentTypes: Array.isArray(project.contentTypes) ? project.contentTypes : [],
         tags: projectTagResults
       };
     } catch (error) {
@@ -3578,15 +3585,15 @@ export class DBStorage implements IStorage {
             socialAccounts: socialAccounts.map(account => ({
               platform: account.platform,
               username: account.username,
-              followerCount: account.followerCount,
-              verified: account.verified
+              followerCount: account.followerCount || 0,
+              verified: account.isVerified || false
             })),
             packages: packages.map(pkg => ({
-              name: pkg.name,
+              name: pkg.packageName,
               type: pkg.packageType,
               description: pkg.description,
-              price: pkg.price,
-              deliverables: pkg.deliverables
+              price: pkg.basePrice || 0,
+              deliverables: Array.isArray(pkg.deliverables) ? pkg.deliverables : []
             })),
             portfolioItems: portfolioItems.map(item => ({
               title: item.title,
