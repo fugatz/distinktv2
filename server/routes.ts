@@ -3169,5 +3169,137 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
     }
   });
 
+  // Admin Creators Management API endpoints
+  app.get('/api/admin/creators/search', authController.requireAuth, authController.requireAdmin, async (req, res) => {
+    try {
+      const {
+        search = '',
+        platform = 'all',
+        experienceLevel = 'all',
+        niche = 'all',
+        available = 'all',
+        page = 1,
+        limit = 12
+      } = req.query;
+
+      const filters: any = {};
+      
+      if (platform !== 'all') filters.primaryPlatform = platform;
+      if (experienceLevel !== 'all') filters.experienceLevel = experienceLevel;
+      if (available !== 'all') filters.availableForWork = available === 'true';
+      if (niche !== 'all') filters.contentNiche = [niche as string];
+
+      const creators = await storage.getAllCreatorProfiles(filters);
+      
+      // Apply search filter if provided
+      let filteredCreators = creators;
+      if (search) {
+        const searchTerm = (search as string).toLowerCase();
+        filteredCreators = creators.filter(creator => 
+          creator.displayName?.toLowerCase().includes(searchTerm) ||
+          creator.bio?.toLowerCase().includes(searchTerm) ||
+          creator.location?.toLowerCase().includes(searchTerm)
+        );
+      }
+
+      // Apply pagination
+      const pageNum = parseInt(page as string);
+      const limitNum = parseInt(limit as string);
+      const offset = (pageNum - 1) * limitNum;
+      const paginatedCreators = filteredCreators.slice(offset, offset + limitNum);
+
+      // Enrich creators with user data
+      const enrichedCreators = await Promise.all(
+        paginatedCreators.map(async (creator) => {
+          const user = await storage.getUserById(creator.userId);
+          return {
+            ...creator,
+            userName: user?.name || 'Unknown',
+            userEmail: user?.email || 'Unknown'
+          };
+        })
+      );
+
+      res.json({
+        creators: enrichedCreators,
+        total: filteredCreators.length,
+        page: pageNum,
+        limit: limitNum,
+        pages: Math.ceil(filteredCreators.length / limitNum)
+      });
+    } catch (error) {
+      console.error('Error fetching creators for admin:', error);
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.get('/api/admin/creators/stats', authController.requireAuth, authController.requireAdmin, async (req, res) => {
+    try {
+      const creators = await storage.getAllCreatorProfiles();
+      
+      const stats = {
+        totalCreators: creators.length,
+        availableCreators: creators.filter(c => c.availableForWork).length,
+        experienceLevels: creators.reduce((acc: Record<string, number>, creator) => {
+          const level = creator.experienceLevel || 'unknown';
+          acc[level] = (acc[level] || 0) + 1;
+          return acc;
+        }, {}),
+        topPlatforms: Object.entries(
+          creators.reduce((acc: Record<string, number>, creator) => {
+            const platform = creator.primaryPlatform || 'unknown';
+            acc[platform] = (acc[platform] || 0) + 1;
+            return acc;
+          }, {})
+        ).map(([platform, count]) => ({ platform, count }))
+          .sort((a, b) => b.count - a.count)
+          .slice(0, 5),
+        topNiches: Object.entries(
+          creators.reduce((acc: Record<string, number>, creator) => {
+            if (creator.contentNiche && Array.isArray(creator.contentNiche)) {
+              creator.contentNiche.forEach(niche => {
+                acc[niche] = (acc[niche] || 0) + 1;
+              });
+            }
+            return acc;
+          }, {})
+        ).map(([niche, count]) => ({ niche, count }))
+          .sort((a, b) => b.count - a.count)
+          .slice(0, 5),
+        recentSignups: creators.filter(creator => {
+          const createdAt = new Date(creator.createdAt);
+          const thirtyDaysAgo = new Date();
+          thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+          return createdAt > thirtyDaysAgo;
+        }).length
+      };
+
+      res.json(stats);
+    } catch (error) {
+      console.error('Error fetching creator statistics:', error);
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.delete('/api/admin/creators/:id', authController.requireAuth, authController.requireAdmin, async (req, res) => {
+    try {
+      const creatorId = parseInt(req.params.id);
+      
+      // Get creator profile to find user ID
+      const creator = await storage.getCreatorProfileById(creatorId);
+      if (!creator) {
+        return res.status(404).json({ message: 'Creator not found' });
+      }
+
+      // Delete creator profile and related data
+      await storage.deleteCreatorProfile(creatorId);
+      
+      res.json({ message: 'Creator deleted successfully' });
+    } catch (error) {
+      console.error('Error deleting creator:', error);
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
   return httpServer;
 }

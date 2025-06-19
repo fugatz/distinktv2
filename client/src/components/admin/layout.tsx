@@ -91,6 +91,11 @@ export default function AdminLayout({ children, title }: AdminLayoutProps) {
               icon: <Users className="h-5 w-5" />,
             },
             {
+              title: "Creators",
+              href: "/admin/creators",
+              icon: <Users className="h-5 w-5" />,
+            },
+            {
               title: "Photographers",
               href: "/admin/photographers",
               icon: <Users className="h-5 w-5" />,
