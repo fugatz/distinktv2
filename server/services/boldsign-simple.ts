@@ -6,6 +6,13 @@ import { DocumentApi } from 'boldsign';
 // Simple Boldsign service using direct HTTP requests with correct authentication
 const BOLDSIGN_BASE_URL = 'https://api.boldsign.com/v1';
 
+// Template IDs for different agreement types
+const TEMPLATE_IDS = {
+  CLIENT: process.env.BOLDSIGN_CLIENT_TEMPLATE_ID || '9aecd49e-d9f3-40dd-bd5f-542396f62d0d',
+  DIRECTOR: process.env.BOLDSIGN_TALENT_TEMPLATE_ID || 'f7755aff-c142-48df-b639-52fa01d5670d',
+  CREATOR: process.env.BOLDSIGN_CREATOR_TEMPLATE_ID || '' // Will be set after template creation
+};
+
 interface BoldsignConfig {
   apiKey: string;
   baseUrl: string;
@@ -157,10 +164,12 @@ class BoldsignService {
       const requestBody = {
         documentId,
         signerEmail,
-        redirectUrl: redirectUrl || 'https://distinkt.co/agreements/complete'
+        redirectUrl: redirectUrl || 'https://distinkt.co/agreements/complete',
+        signLinkValidTill: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(), // 24 hours
+        locale: 'EN'
       };
 
-      const response = await fetch(`${this.config.baseUrl}/v1/document/getEmbeddedSignLink`, {
+      const response = await fetch(`${this.config.baseUrl}/document/getEmbeddedSignLink`, {
         method: 'POST',
         headers: {
           'X-API-KEY': this.config.apiKey,
@@ -242,6 +251,138 @@ class BoldsignService {
     } catch (error) {
       logger.error('Boldsign connection test failed:', error);
       return false;
+    }
+  }
+
+  async createCreatorAgreement(creatorData: {
+    name: string;
+    email: string;
+    socialHandles: string;
+  }): Promise<DocumentResponse> {
+    try {
+      logger.info('Creating creator agreement document', { email: creatorData.email });
+
+      if (!TEMPLATE_IDS.CREATOR) {
+        // Create document without template using HTML content
+        return await this.createCreatorAgreementFromHTML(creatorData);
+      }
+
+      const requestBody = {
+        templateId: TEMPLATE_IDS.CREATOR,
+        title: `Creator Agency Agreement - ${creatorData.name}`,
+        message: 'Please review and sign the creator agency agreement to complete your registration.',
+        roles: [{
+          roleIndex: 1,
+          signerName: creatorData.name,
+          signerEmail: creatorData.email,
+          formFields: [{
+            id: 'creator_name',
+            value: creatorData.name
+          }, {
+            id: 'creator_email', 
+            value: creatorData.email
+          }, {
+            id: 'social_handles',
+            value: creatorData.socialHandles
+          }, {
+            id: 'agreement_date',
+            value: new Date().toLocaleDateString()
+          }]
+        }],
+        enableSigningOrder: false,
+        hideDocumentId: false,
+        redirectUrl: 'https://distinkt.co/creator/dashboard?agreement=completed'
+      };
+
+      const response = await fetch(`${this.config.baseUrl}/template/createDocument`, {
+        method: 'POST',
+        headers: {
+          'X-API-KEY': this.config.apiKey,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(requestBody)
+      });
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        logger.error('Failed to create creator agreement document', { 
+          status: response.status, 
+          error: errorText 
+        });
+        throw new Error(`Failed to create creator agreement: ${response.status} ${response.statusText} - ${errorText}`);
+      }
+
+      const result = await response.json();
+      logger.info('Creator agreement document created successfully', { documentId: result.documentId });
+      
+      return result;
+    } catch (error) {
+      logger.error('Error creating creator agreement document:', error);
+      throw error;
+    }
+  }
+
+  private async createCreatorAgreementFromHTML(creatorData: {
+    name: string;
+    email: string;
+    socialHandles: string;
+  }): Promise<DocumentResponse> {
+    try {
+      // Read the creator agreement HTML template
+      const templatePath = path.join(process.cwd(), 'public', 'agreements', 'creator-agreement.html');
+      let htmlContent = fs.readFileSync(templatePath, 'utf8');
+      
+      // Replace placeholders with actual data
+      htmlContent = htmlContent
+        .replace(/{{CREATOR_NAME}}/g, creatorData.name)
+        .replace(/{{CREATOR_EMAIL}}/g, creatorData.email)
+        .replace(/{{SOCIAL_HANDLES}}/g, creatorData.socialHandles)
+        .replace(/{{DATE}}/g, new Date().toLocaleDateString());
+
+      // Convert HTML to base64
+      const htmlBuffer = Buffer.from(htmlContent, 'utf8');
+
+      const requestBody = {
+        documentName: `Creator Agency Agreement - ${creatorData.name}`,
+        message: 'Please review and sign the creator agency agreement to complete your registration.',
+        recipients: [{
+          recipientName: creatorData.name,
+          recipientEmail: creatorData.email,
+          role: 'Signer',
+          enableEmbeddedSigning: true
+        }],
+        files: [{
+          fileName: 'creator-agreement.html',
+          fileData: htmlBuffer
+        }],
+        redirectUrl: 'https://distinkt.co/creator/dashboard?agreement=completed'
+      };
+
+      const response = await fetch(`${this.config.baseUrl}/document/send`, {
+        method: 'POST',
+        headers: {
+          'X-API-KEY': this.config.apiKey,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(requestBody)
+      });
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        logger.error('Failed to create creator agreement document from HTML', { 
+          status: response.status, 
+          error: errorText 
+        });
+        throw new Error(`Failed to create creator agreement: ${response.status} ${response.statusText} - ${errorText}`);
+      }
+
+      const result = await response.json();
+      logger.info('Creator agreement document created from HTML successfully', { documentId: result.documentId });
+      
+      return result;
+    } catch (error) {
+      logger.error('Error creating creator agreement document from HTML:', error);
+      throw error;
     }
   }
 
