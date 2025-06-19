@@ -262,10 +262,8 @@ class BoldsignService {
     try {
       logger.info('Creating creator agreement document', { email: creatorData.email });
 
-      if (!TEMPLATE_IDS.CREATOR) {
-        // Create document without template using HTML content
-        return await this.createCreatorAgreementFromHTML(creatorData);
-      }
+      // Always use HTML document creation for creator agreements
+      return await this.createCreatorAgreementFromHTML(creatorData);
 
       const requestBody = {
         templateId: TEMPLATE_IDS.CREATOR,
@@ -328,41 +326,76 @@ class BoldsignService {
     socialHandles: string;
   }): Promise<DocumentResponse> {
     try {
-      // Read the creator agreement HTML template
-      const templatePath = path.join(process.cwd(), 'public', 'agreements', 'creator-agreement.html');
-      let htmlContent = fs.readFileSync(templatePath, 'utf8');
-      
-      // Replace placeholders with actual data
-      htmlContent = htmlContent
-        .replace(/{{CREATOR_NAME}}/g, creatorData.name)
-        .replace(/{{CREATOR_EMAIL}}/g, creatorData.email)
-        .replace(/{{SOCIAL_HANDLES}}/g, creatorData.socialHandles)
-        .replace(/{{DATE}}/g, new Date().toLocaleDateString());
+      // Create HTML agreement content directly
+      const htmlContent = `
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Creator Agency Agreement</title>
+    <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; margin: 40px; }
+        .header { text-align: center; margin-bottom: 30px; }
+        .signature-block { margin-top: 50px; border: 1px solid #ccc; padding: 20px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>CREATOR AGENCY AGREEMENT</h1>
+        <p>Between Distinkt.co and ${creatorData.name}</p>
+    </div>
+    
+    <h2>1. ENGAGEMENT</h2>
+    <p>This agreement establishes the terms under which ${creatorData.name} ("Creator") will provide creative services through the Distinkt.co platform.</p>
+    
+    <h2>2. SERVICES</h2>
+    <p>Creator agrees to provide creative content services including but not limited to social media content, photography, videography, and brand collaborations as requested through the platform.</p>
+    
+    <h2>3. COMPENSATION</h2>
+    <p>Payment terms will be established on a per-project basis as agreed between Creator and clients through the Distinkt.co platform.</p>
+    
+    <h2>4. INTELLECTUAL PROPERTY</h2>
+    <p>Creator retains ownership of their creative work, with usage rights granted to clients as specified in individual project agreements.</p>
+    
+    <div class="signature-block">
+        <p><strong>Creator Information:</strong></p>
+        <p>Name: ${creatorData.name}</p>
+        <p>Email: ${creatorData.email}</p>
+        <p>Social Handles: ${creatorData.socialHandles}</p>
+        <p>Date: ${new Date().toLocaleDateString()}</p>
+        <br>
+        <p>By signing below, Creator agrees to the terms of this agreement:</p>
+        <p>Signature: _________________________</p>
+    </div>
+</body>
+</html>`;
 
-      // Convert HTML to base64
-      const htmlBase64 = Buffer.from(htmlContent, 'utf8').toString('base64');
+      // Use JSON format for BoldSign API
+      const request = {
+        title: `Creator Agency Agreement - ${creatorData.name}`,
+        message: `Dear ${creatorData.name}, please review and sign this creator agency agreement to complete your registration.`,
+        signers: [{
+          name: creatorData.name,
+          emailAddress: creatorData.email,
+          signerType: 'Signer',
+          signerOrder: 1
+        }],
+        files: [{
+          fileName: 'creator-agreement.html',
+          fileData: Buffer.from(htmlContent, 'utf8').toString('base64')
+        }],
+        enableSigningOrder: false,
+        enableEmbeddedSigning: true
+      };
 
-      // Use multipart/form-data format for BoldSign API
-      const formData = new FormData();
-      formData.append('Title', `Creator Agency Agreement - ${creatorData.name}`);
-      formData.append('Message', 'Please review and sign the creator agency agreement to complete your registration.');
-      formData.append('Signers[0].Name', creatorData.name);
-      formData.append('Signers[0].EmailAddress', creatorData.email);
-      formData.append('Signers[0].SignerType', 'Signer');
-      formData.append('Signers[0].SignerOrder', '1');
-      formData.append('EnableSigningOrder', 'false');
-      
-      // Add file as blob
-      const htmlBlob = new Blob([htmlContent], { type: 'text/html' });
-      formData.append('Files', htmlBlob, 'creator-agreement.html');
+      logger.info('Creating creator document from HTML', { name: creatorData.name, email: creatorData.email });
 
       const response = await fetch(`${this.config.baseUrl}/v1/document/send`, {
         method: 'POST',
         headers: {
-          'X-API-KEY': this.config.apiKey
-          // Don't set Content-Type for FormData - let browser set it with boundary
+          'X-API-KEY': this.config.apiKey,
+          'Content-Type': 'application/json'
         },
-        body: formData
+        body: JSON.stringify(request)
       });
 
       if (!response.ok) {
@@ -579,30 +612,76 @@ export async function createCreatorAgreementSignature(
   }
 
   try {
-    // Use the director template ID for creators (we can create a separate template later)
-    const templateId = process.env.BOLDSIGN_DIRECTOR_TEMPLATE_ID || 'f7755aff-c142-48df-b639-52fa01d5670d';
+    // Create agreement document using the document/send endpoint with embedded signing
+    const agreementHtml = `
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Creator Agency Agreement</title>
+    <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; margin: 40px; }
+        .header { text-align: center; margin-bottom: 30px; }
+        .signature-block { margin-top: 50px; border: 1px solid #ccc; padding: 20px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>CREATOR AGENCY AGREEMENT</h1>
+        <p>Between Distinkt.co and ${name}</p>
+    </div>
+    
+    <h2>1. ENGAGEMENT</h2>
+    <p>This agreement establishes the terms under which ${name} ("Creator") will provide creative services through the Distinkt.co platform.</p>
+    
+    <h2>2. SERVICES</h2>
+    <p>Creator agrees to provide creative content services including but not limited to social media content, photography, videography, and brand collaborations as requested through the platform.</p>
+    
+    <h2>3. COMPENSATION</h2>
+    <p>Payment terms will be established on a per-project basis as agreed between Creator and clients through the Distinkt.co platform.</p>
+    
+    <h2>4. INTELLECTUAL PROPERTY</h2>
+    <p>Creator retains ownership of their creative work, with usage rights granted to clients as specified in individual project agreements.</p>
+    
+    <div class="signature-block">
+        <p><strong>Creator Information:</strong></p>
+        <p>Name: ${name}</p>
+        <p>Email: ${email}</p>
+        <p>Social Handles: ${socialHandles}</p>
+        <p>Date: ${new Date().toLocaleDateString()}</p>
+        <br>
+        <p>By signing below, Creator agrees to the terms of this agreement:</p>
+        <p>Signature: _________________________</p>
+    </div>
+</body>
+</html>`;
+
+    // Convert HTML to base64
+    const htmlBase64 = Buffer.from(agreementHtml, 'utf8').toString('base64');
     
     const request = {
-      templateId: templateId,
       title: `Creator Agency Agreement - ${name}`,
       message: `Dear ${name}, please review and sign this creator agency agreement to complete your registration.`,
-      roles: [{
-        roleIndex: 1,
-        signerName: name,
-        signerEmail: email,
+      signers: [{
+        name: name,
+        emailAddress: email,
+        signerType: 'Signer',
         signerOrder: 1
       }],
+      files: [{
+        fileName: 'creator-agreement.html',
+        fileData: htmlBase64
+      }],
       enableSigningOrder: false,
-      hideDocumentId: true
+      enableEmbeddedSigning: true
     };
-    
+
     if (redirectUrl) {
       (request as any)['redirectUrl'] = redirectUrl;
     }
     
-    logger.info('Creating creator document from template', { templateId, name, email });
+    logger.info('Creating creator document from HTML', { name, email });
     
-    const response = await fetch(`${boldsignService['config'].baseUrl}/template/send`, {
+    const response = await fetch(`${boldsignService['config'].baseUrl}/v1/document/send`, {
       method: 'POST',
       headers: {
         'X-API-KEY': boldsignService['config'].apiKey,
@@ -613,7 +692,7 @@ export async function createCreatorAgreementSignature(
     
     if (response.ok) {
       const result = await response.json();
-      logger.info('Creator document created from template', { documentId: result.documentId });
+      logger.info('Creator document created successfully', { documentId: result.documentId });
       
       // Get embedded signing URL
       const embeddedUrl = await boldsignService.getEmbeddedSigningUrl(
@@ -628,7 +707,7 @@ export async function createCreatorAgreementSignature(
       };
     } else {
       const errorText = await response.text();
-      logger.error('Failed to create creator document from template', { 
+      logger.error('Failed to create creator document from HTML', { 
         status: response.status, 
         error: errorText 
       });

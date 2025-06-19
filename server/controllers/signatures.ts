@@ -248,17 +248,25 @@ export async function createCreatorSignatureForRegistration(req: Request, res: R
         message: 'BoldSign service not configured'
       });
     }
-
-    // Use existing working template-based approach
-    const { createCreatorAgreementSignature } = await import('../services/boldsign-simple');
     
-    // Create creator agreement using template (similar to client/director agreements)
-    const signature = await createCreatorAgreementSignature(
+    // Create creator agreement document
+    const agreementResult = await boldsignService.createCreatorAgreement({
       name,
       email,
-      socialHandles || '',
+      socialHandles: socialHandles || ''
+    });
+
+    // Get embedded signing URL
+    const embeddedUrl = await boldsignService.getEmbeddedSigningUrl(
+      agreementResult.documentId,
+      email,
       'https://distinkt.co/auth/register-creator?step=profile'
     );
+
+    const signature = {
+      documentId: agreementResult.documentId,
+      embeddedSigningUrl: embeddedUrl
+    };
 
     return res.json({
       success: true,
