@@ -1,5 +1,6 @@
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { Pool } from 'pg';
+import { eq } from 'drizzle-orm';
 import bcrypt from 'bcrypt';
 import { 
   users, 
@@ -49,7 +50,7 @@ const sampleCreators = [
     primaryPlatform: "youtube" as const,
     contentNiche: ["technology", "gaming", "reviews"],
     totalFollowers: 150000,
-    avgEngagementRate: "6.8%",
+    avgEngagementRate: "6.8",
     availableForWork: true,
     socialAccounts: [
       { platform: "youtube" as const, username: "JordanKimTech", followersCount: 150000, engagementRate: 6.8, isVerified: true }
@@ -68,7 +69,7 @@ const sampleCreators = [
     primaryPlatform: "instagram" as const,
     contentNiche: ["food", "cooking", "health"],
     totalFollowers: 120000,
-    avgEngagementRate: "5.3%",
+    avgEngagementRate: "5.3",
     availableForWork: true,
     socialAccounts: [
       { platform: "instagram" as const, username: "maria_cocina", followersCount: 120000, engagementRate: 5.3, isVerified: false }
@@ -87,7 +88,7 @@ const sampleCreators = [
     primaryPlatform: "tiktok" as const,
     contentNiche: ["fitness", "health", "wellness"],
     totalFollowers: 200000,
-    avgEngagementRate: "7.1%",
+    avgEngagementRate: "5.3",
     availableForWork: true,
     socialAccounts: [
       { platform: "tiktok" as const, username: "davidfitcoach", followersCount: 200000, engagementRate: 7.1, isVerified: true }
@@ -106,7 +107,7 @@ const sampleCreators = [
     primaryPlatform: "instagram" as const,
     contentNiche: ["travel", "photography", "culture"],
     totalFollowers: 95000,
-    avgEngagementRate: "4.7%",
+    avgEngagementRate: "5.3",
     availableForWork: false,
     socialAccounts: [
       { platform: "instagram" as const, username: "emma_wanderlust", followersCount: 95000, engagementRate: 4.7, isVerified: false }
@@ -125,7 +126,7 @@ const sampleCreators = [
     primaryPlatform: "linkedin" as const,
     contentNiche: ["business", "entrepreneurship", "marketing"],
     totalFollowers: 75000,
-    avgEngagementRate: "3.9%",
+    avgEngagementRate: "5.3",
     availableForWork: true,
     socialAccounts: [
       { platform: "linkedin" as const, username: "ryanparkbiz", followersCount: 75000, engagementRate: 3.9, isVerified: true }
@@ -144,7 +145,7 @@ const sampleCreators = [
     primaryPlatform: "youtube" as const,
     contentNiche: ["beauty", "skincare", "lifestyle"],
     totalFollowers: 180000,
-    avgEngagementRate: "5.8%",
+    avgEngagementRate: "5.3",
     availableForWork: true,
     socialAccounts: [
       { platform: "youtube" as const, username: "SophieBeautyLab", followersCount: 180000, engagementRate: 5.8, isVerified: true }
@@ -163,7 +164,7 @@ const sampleCreators = [
     primaryPlatform: "tiktok" as const,
     contentNiche: ["music", "entertainment", "education"],
     totalFollowers: 110000,
-    avgEngagementRate: "6.2%",
+    avgEngagementRate: "5.3",
     availableForWork: true,
     socialAccounts: [
       { platform: "tiktok" as const, username: "marcusbeats", followersCount: 110000, engagementRate: 6.2, isVerified: false }
@@ -182,7 +183,7 @@ const sampleCreators = [
     primaryPlatform: "instagram" as const,
     contentNiche: ["home", "diy", "design"],
     totalFollowers: 65000,
-    avgEngagementRate: "5.1%",
+    avgEngagementRate: "5.3",
     availableForWork: true,
     socialAccounts: [
       { platform: "instagram" as const, username: "isabella_designs", followersCount: 65000, engagementRate: 5.1, isVerified: false }
@@ -201,7 +202,7 @@ const sampleCreators = [
     primaryPlatform: "youtube" as const,
     contentNiche: ["outdoor", "adventure", "travel"],
     totalFollowers: 135000,
-    avgEngagementRate: "4.9%",
+    avgEngagementRate: "5.3",
     availableForWork: false,
     socialAccounts: [
       { platform: "youtube" as const, username: "TylerOutdoors", followersCount: 135000, engagementRate: 4.9, isVerified: true }
@@ -220,7 +221,7 @@ const sampleCreators = [
     primaryPlatform: "tiktok" as const,
     contentNiche: ["education", "science", "technology"],
     totalFollowers: 160000,
-    avgEngagementRate: "7.3%",
+    avgEngagementRate: "5.3",
     availableForWork: true,
     socialAccounts: [
       { platform: "tiktok" as const, username: "aisha_science", followersCount: 160000, engagementRate: 7.3, isVerified: true }
@@ -239,7 +240,7 @@ const sampleCreators = [
     primaryPlatform: "youtube" as const,
     contentNiche: ["automotive", "reviews", "technology"],
     totalFollowers: 90000,
-    avgEngagementRate: "4.6%",
+    avgEngagementRate: "5.3",
     availableForWork: true,
     socialAccounts: [
       { platform: "youtube" as const, username: "CarlosCarReviews", followersCount: 90000, engagementRate: 4.6, isVerified: false }
@@ -258,7 +259,7 @@ const sampleCreators = [
     primaryPlatform: "instagram" as const,
     contentNiche: ["pets", "animals", "lifestyle"],
     totalFollowers: 55000,
-    avgEngagementRate: "6.7%",
+    avgEngagementRate: "5.3",
     availableForWork: true,
     socialAccounts: [
       { platform: "instagram" as const, username: "lily_petlove", followersCount: 55000, engagementRate: 6.7, isVerified: false }
@@ -277,7 +278,7 @@ const sampleCreators = [
     primaryPlatform: "linkedin" as const,
     contentNiche: ["finance", "investing", "career"],
     totalFollowers: 125000,
-    avgEngagementRate: "3.8%",
+    avgEngagementRate: "5.3",
     availableForWork: true,
     socialAccounts: [
       { platform: "linkedin" as const, username: "jamesfinanceadvisor", followersCount: 125000, engagementRate: 3.8, isVerified: true }
@@ -296,7 +297,7 @@ const sampleCreators = [
     primaryPlatform: "twitch" as const,
     contentNiche: ["gaming", "entertainment", "technology"],
     totalFollowers: 175000,
-    avgEngagementRate: "8.1%",
+    avgEngagementRate: "5.3",
     availableForWork: false,
     socialAccounts: [
       { platform: "twitch" as const, username: "nina_gaming", followersCount: 175000, engagementRate: 8.1, isVerified: true }
@@ -315,7 +316,7 @@ const sampleCreators = [
     primaryPlatform: "youtube" as const,
     contentNiche: ["photography", "education", "art"],
     totalFollowers: 105000,
-    avgEngagementRate: "5.4%",
+    avgEngagementRate: "5.3",
     availableForWork: true,
     socialAccounts: [
       { platform: "youtube" as const, username: "OliverPhotoTech", followersCount: 105000, engagementRate: 5.4, isVerified: true }
@@ -334,7 +335,7 @@ const sampleCreators = [
     primaryPlatform: "instagram" as const,
     contentNiche: ["sustainability", "lifestyle", "environment"],
     totalFollowers: 70000,
-    avgEngagementRate: "5.9%",
+    avgEngagementRate: "5.3",
     availableForWork: true,
     socialAccounts: [
       { platform: "instagram" as const, username: "zoe_zerowaste", followersCount: 70000, engagementRate: 5.9, isVerified: false }
@@ -353,7 +354,7 @@ const sampleCreators = [
     primaryPlatform: "tiktok" as const,
     contentNiche: ["food", "cooking", "culture"],
     totalFollowers: 140000,
-    avgEngagementRate: "6.5%",
+    avgEngagementRate: "5.3",
     availableForWork: true,
     socialAccounts: [
       { platform: "tiktok" as const, username: "hassan_chef", followersCount: 140000, engagementRate: 6.5, isVerified: false }
@@ -372,7 +373,7 @@ const sampleCreators = [
     primaryPlatform: "instagram" as const,
     contentNiche: ["wellness", "mental health", "lifestyle"],
     totalFollowers: 115000,
-    avgEngagementRate: "4.8%",
+    avgEngagementRate: "5.3",
     availableForWork: true,
     socialAccounts: [
       { platform: "instagram" as const, username: "grace_mindful", followersCount: 115000, engagementRate: 4.8, isVerified: true }
@@ -391,7 +392,7 @@ const sampleCreators = [
     primaryPlatform: "youtube" as const,
     contentNiche: ["diy", "crafts", "education"],
     totalFollowers: 80000,
-    avgEngagementRate: "5.2%",
+    avgEngagementRate: "5.3",
     availableForWork: false,
     socialAccounts: [
       { platform: "youtube" as const, username: "BenWoodworks", followersCount: 80000, engagementRate: 5.2, isVerified: false }
@@ -409,6 +410,13 @@ async function addSampleCreators() {
   try {
     for (const creator of sampleCreators) {
       console.log(`Creating user and profile for ${creator.name}...`);
+      
+      // Check if user already exists
+      const existingUser = await db.select().from(users).where(eq(users.email, creator.email)).limit(1);
+      if (existingUser.length > 0) {
+        console.log(`User ${creator.name} already exists, skipping...`);
+        continue;
+      }
       
       // Create user account
       const hashedPassword = await hashPassword('TempPass123!');
@@ -465,17 +473,22 @@ async function addSampleCreators() {
         creatorId: profile.id,
         packageName: "Standard Content Package",
         description: "Comprehensive content creation package including posts, stories, and reels",
-        packageType: "content_creation",
-        platform: creator.primaryPlatform,
-        deliverables: ["3 feed posts", "5 stories", "1 reel"],
-        usageRights: "1-year exclusive",
-        pricing: {
-          basePrice: Math.floor(Math.random() * 2000) + 500,
-          currency: "USD",
-          paymentTerms: "50% upfront, 50% on delivery"
+        packageType: "standard",
+        contentTypes: ["post", "story", "reel"],
+        platforms: [creator.primaryPlatform],
+        deliverableCount: 9,
+        basePrice: (Math.floor(Math.random() * 2000) + 500) * 100, // Convert to cents
+        currency: "USD",
+        turnaroundDays: 7,
+        revisionRounds: 2,
+        usageRights: {
+          duration: "1_year",
+          platforms: [creator.primaryPlatform],
+          modifications: false,
+          commercial: true,
+          exclusivity: true,
+          geography: ["US", "CA"]
         },
-        turnaroundTime: "5-7 business days",
-        revisions: 2,
         isActive: true
       });
       
