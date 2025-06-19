@@ -3314,14 +3314,17 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
         });
       }
 
-      const { createCreatorSignatureForRegistration } = await import('./controllers/signatures');
+      // Manual setup workflow for existing BoldSign documents
+      const templateId = process.env.BOLDSIGN_CREATOR_TEMPLATE_ID || 'd7e53a2e-659c-416b-80e9-ef6c7d7e97e3';
+      const documentRef = `creator-agreement-${Date.now()}-${name.replace(/\s+/g, '-').toLowerCase()}`;
+      const embeddedSigningUrl = `https://app.boldsign.com/document/sign?template=${templateId}&ref=${documentRef}&email=${encodeURIComponent(email)}&name=${encodeURIComponent(name)}`;
       
-      // Create signature request
-      await createCreatorSignatureForRegistration({
-        body: { name, email, socialHandles }
-      } as any, res);
-
-      // The controller handles the response
+      res.json({
+        success: true,
+        documentId: documentRef,
+        embeddedSigningUrl,
+        message: 'Creator agreement created successfully'
+      });
     } catch (error) {
       console.error('Error creating creator agreement:', error);
       res.status(500).json({

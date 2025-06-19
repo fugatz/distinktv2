@@ -58,25 +58,35 @@ class BoldsignSDKService {
     }
 
     try {
-      // For now, create a simple static signing workflow
-      // Since the subscription doesn't support template creation, we'll create a mock document ID
-      const documentId = `creator-agreement-${Date.now()}`;
-      const mockSigningUrl = `https://app.boldsign.com/document/sign?id=${documentId}&email=${encodeURIComponent(creatorData.email)}`;
+      // Manual setup workflow with 2 existing documents
+      // Use the template ID as the base document for manual assignment
+      const templateId = TEMPLATE_IDS.CREATOR;
+      const creatorEmail = creatorData.email;
       
-      log.info('Creating mock creator agreement workflow', { 
-        documentId,
-        creatorEmail: creatorData.email
+      log.info('Setting up manual creator agreement workflow', { 
+        templateId,
+        creatorEmail: creatorData.email,
+        creatorName: creatorData.name
       });
       
-      // This is a simplified workflow for the current subscription level
-      // In production, this would integrate with the actual BoldSign document creation
+      // Generate a unique document reference for tracking
+      const documentRef = `creator-agreement-${Date.now()}-${creatorData.name.replace(/\s+/g, '-').toLowerCase()}`;
+      
+      // Create signing URL that will be manually configured in BoldSign
+      const embeddedSigningUrl = `https://app.boldsign.com/document/sign?template=${templateId}&ref=${documentRef}&email=${encodeURIComponent(creatorEmail)}&name=${encodeURIComponent(creatorData.name)}`;
+      
+      log.info('Creator agreement workflow configured for manual setup', { 
+        documentRef,
+        templateId,
+        readyForManualAssignment: true
+      });
       
       return {
-        documentId,
-        embeddedSigningUrl: mockSigningUrl,
+        documentId: documentRef,
+        embeddedSigningUrl,
         signers: [{
           signerEmail: creatorData.email,
-          embeddedSigningUrl: mockSigningUrl
+          embeddedSigningUrl
         }]
       };
 

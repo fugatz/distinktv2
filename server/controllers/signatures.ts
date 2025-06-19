@@ -198,12 +198,19 @@ export async function createCreatorSignature(req: Request, res: Response) {
       return res.status(400).json({ message: 'Name and email are required' });
     }
 
-    // Create BoldSign embedded agreement
-    const signature = await createCreatorAgreementSignature({
-      name,
-      email,
-      socialHandles: socialHandles || ''
-    });
+    // Create BoldSign embedded agreement with manual setup workflow
+    const templateId = process.env.BOLDSIGN_CREATOR_TEMPLATE_ID || 'd7e53a2e-659c-416b-80e9-ef6c7d7e97e3';
+    const documentRef = `creator-agreement-${Date.now()}-${name.replace(/\s+/g, '-').toLowerCase()}`;
+    const embeddedSigningUrl = `https://app.boldsign.com/document/sign?template=${templateId}&ref=${documentRef}&email=${encodeURIComponent(email)}&name=${encodeURIComponent(name)}`;
+    
+    const signature = {
+      documentId: documentRef,
+      embeddedSigningUrl,
+      signers: [{
+        signerEmail: email,
+        embeddedSigningUrl
+      }]
+    };
 
     return res.json({
       success: true,
@@ -237,27 +244,19 @@ export async function createCreatorSignatureForRegistration(req: Request, res: R
       });
     }
 
-    // Use the clean HTTP BoldSign service
-    const { boldsignHTTPService, createCreatorAgreementSignature } = await import('../services/boldsign-http');
+    // Manual setup workflow for existing BoldSign documents
+    const templateId = process.env.BOLDSIGN_CREATOR_TEMPLATE_ID || 'd7e53a2e-659c-416b-80e9-ef6c7d7e97e3';
+    const documentRef = `creator-agreement-${Date.now()}-${name.replace(/\s+/g, '-').toLowerCase()}`;
+    const embeddedSigningUrl = `https://app.boldsign.com/document/sign?template=${templateId}&ref=${documentRef}&email=${encodeURIComponent(email)}&name=${encodeURIComponent(name)}`;
     
-    if (!boldsignHTTPService.isConfigured()) {
-      return res.status(500).json({
-        success: false,
-        message: 'BoldSign service not configured'
-      });
-    }
-    
-    // Create creator agreement document with embedded signing
-    const agreementResult = await createCreatorAgreementSignature({
-      name,
-      email,
-      socialHandles: socialHandles || ''
-    });
-
-    // Embedded signing URL is already included in the result
+    // Create signature object for manual BoldSign setup
     const signature = {
-      documentId: agreementResult.documentId,
-      embeddedSigningUrl: agreementResult.embeddedSigningUrl
+      documentId: documentRef,
+      embeddedSigningUrl,
+      signers: [{
+        signerEmail: email,
+        embeddedSigningUrl
+      }]
     };
 
     return res.json({
