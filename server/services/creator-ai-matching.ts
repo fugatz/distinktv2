@@ -215,12 +215,22 @@ Your task is to analyze project briefs and creator profiles to identify optimal 
 
 **EVALUATION CRITERIA:**
 
-1. **Audience Alignment (25%)**: How well does the creator's audience match the project's target demographic?
-2. **Content Style (20%)**: Does the creator's content style align with the brand's tone and aesthetic?
-3. **Platform Expertise (20%)**: Creator's effectiveness on the required social platforms
+1. **Audience Alignment (20%)**: How well does the creator's audience match the project's target demographic?
+2. **Content Style (18%)**: Does the creator's content style align with the brand's tone and aesthetic?
+3. **Platform Expertise (15%)**: Creator's effectiveness on the required social platforms
 4. **Brand Fit (15%)**: Overall compatibility between creator's personal brand and project brand
-5. **Budget Alignment (10%)**: Creator's typical rates vs project budget
-6. **Experience Level (10%)**: Appropriate experience level for project complexity
+5. **Portfolio Quality (12%)**: Quality and consistency of creator's recent work based on portfolio items
+6. **Performance Metrics (10%)**: Engagement rates, views, and performance analytics from portfolio
+7. **Budget Alignment (5%)**: Creator's typical rates vs project budget
+8. **Experience Level (5%)**: Appropriate experience level for project complexity
+
+**PORTFOLIO ANALYSIS REQUIREMENTS:**
+- Analyze portfolio items for content quality, engagement performance, and brand alignment
+- Review views, likes, comments, shares, and engagement rates across portfolio pieces
+- Evaluate content formats, platforms, and creative categories
+- Assess brand collaboration history and partnership success from portfolio examples
+- Consider content consistency, visual quality, and creative innovation
+- Factor in recent performance trends and audience response patterns
 
 **SCORING GUIDELINES:**
 - 90-100: Perfect match, ideal collaboration
@@ -243,6 +253,8 @@ Return a JSON object with this structure:
         "contentStyle": number (0-100),
         "platformExpertise": number (0-100),
         "brandFit": number (0-100),
+        "portfolioQuality": number (0-100),
+        "performanceMetrics": number (0-100),
         "budgetAlignment": number (0-100),
         "experienceLevel": number (0-100)
       },
