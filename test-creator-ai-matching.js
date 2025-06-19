@@ -5,12 +5,12 @@
 
 import fetch from 'node-fetch';
 
-const API_BASE = 'http://localhost:5173/api';
+const API_BASE = 'http://localhost:5000/api';
 
 // Test credentials for admin access
 const TEST_ADMIN = {
   email: 'admin@distinkt.co',
-  password: 'admin123'
+  password: 'Admin1234!'
 };
 
 // Mock project data for creator matching
