@@ -2345,7 +2345,11 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
         return res.status(404).json({ message: 'Creator profile not found' });
       }
       
-      const packageData = { ...req.body, creatorId: profile.id };
+      const packageData = { 
+        ...req.body, 
+        creatorId: profile.id,
+        packageType: req.body.packageType || 'custom'
+      };
       const createdPackage = await storage.createCreatorContentPackage(packageData);
       res.status(201).json(createdPackage);
     } catch (error) {
