@@ -2199,5 +2199,349 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
     }
   });
 
+  // Creator Profile API Routes
+  app.get('/api/creators/profile', authController.requireAuth, async (req, res) => {
+    try {
+      const userId = req.user.id;
+      const profile = await storage.getCreatorProfile(userId);
+      
+      if (!profile) {
+        return res.status(404).json({ message: 'Creator profile not found' });
+      }
+      
+      res.json(profile);
+    } catch (error) {
+      console.error('Error fetching creator profile:', error);
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.post('/api/creators/profile', authController.requireAuth, async (req, res) => {
+    try {
+      const userId = req.user.id;
+      const profileData = { ...req.body, userId };
+      
+      const profile = await storage.createCreatorProfile(profileData);
+      res.status(201).json(profile);
+    } catch (error) {
+      console.error('Error creating creator profile:', error);
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.put('/api/creators/profile', authController.requireAuth, async (req, res) => {
+    try {
+      const userId = req.user.id;
+      const profile = await storage.getCreatorProfile(userId);
+      
+      if (!profile) {
+        return res.status(404).json({ message: 'Creator profile not found' });
+      }
+      
+      const updatedProfile = await storage.updateCreatorProfile(profile.id, req.body);
+      res.json(updatedProfile);
+    } catch (error) {
+      console.error('Error updating creator profile:', error);
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  // Creator Social Accounts API Routes
+  app.get('/api/creators/social-accounts', authController.requireAuth, async (req, res) => {
+    try {
+      const userId = req.user.id;
+      const profile = await storage.getCreatorProfile(userId);
+      
+      if (!profile) {
+        return res.status(404).json({ message: 'Creator profile not found' });
+      }
+      
+      const accounts = await storage.getCreatorSocialAccounts(profile.id);
+      res.json(accounts);
+    } catch (error) {
+      console.error('Error fetching creator social accounts:', error);
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.post('/api/creators/social-accounts', authController.requireAuth, async (req, res) => {
+    try {
+      const userId = req.user.id;
+      const profile = await storage.getCreatorProfile(userId);
+      
+      if (!profile) {
+        return res.status(404).json({ message: 'Creator profile not found' });
+      }
+      
+      const accountData = { ...req.body, creatorId: profile.id };
+      const account = await storage.createCreatorSocialAccount(accountData);
+      res.status(201).json(account);
+    } catch (error) {
+      console.error('Error creating creator social account:', error);
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.put('/api/creators/social-accounts/:id', authController.requireAuth, async (req, res) => {
+    try {
+      const accountId = parseInt(req.params.id);
+      const updatedAccount = await storage.updateCreatorSocialAccount(accountId, req.body);
+      res.json(updatedAccount);
+    } catch (error) {
+      console.error('Error updating creator social account:', error);
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.delete('/api/creators/social-accounts/:id', authController.requireAuth, async (req, res) => {
+    try {
+      const accountId = parseInt(req.params.id);
+      await storage.deleteCreatorSocialAccount(accountId);
+      res.status(204).send();
+    } catch (error) {
+      console.error('Error deleting creator social account:', error);
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  // Creator Content Packages API Routes
+  app.get('/api/creators/packages', authController.requireAuth, async (req, res) => {
+    try {
+      const userId = req.user.id;
+      const profile = await storage.getCreatorProfile(userId);
+      
+      if (!profile) {
+        return res.status(404).json({ message: 'Creator profile not found' });
+      }
+      
+      const packages = await storage.getCreatorContentPackages(profile.id);
+      res.json(packages);
+    } catch (error) {
+      console.error('Error fetching creator packages:', error);
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.post('/api/creators/packages', authController.requireAuth, async (req, res) => {
+    try {
+      const userId = req.user.id;
+      const profile = await storage.getCreatorProfile(userId);
+      
+      if (!profile) {
+        return res.status(404).json({ message: 'Creator profile not found' });
+      }
+      
+      const packageData = { ...req.body, creatorId: profile.id };
+      const createdPackage = await storage.createCreatorContentPackage(packageData);
+      res.status(201).json(createdPackage);
+    } catch (error) {
+      console.error('Error creating creator package:', error);
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.put('/api/creators/packages/:id', authController.requireAuth, async (req, res) => {
+    try {
+      const packageId = parseInt(req.params.id);
+      const updatedPackage = await storage.updateCreatorContentPackage(packageId, req.body);
+      res.json(updatedPackage);
+    } catch (error) {
+      console.error('Error updating creator package:', error);
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.delete('/api/creators/packages/:id', authController.requireAuth, async (req, res) => {
+    try {
+      const packageId = parseInt(req.params.id);
+      await storage.deleteCreatorContentPackage(packageId);
+      res.status(204).send();
+    } catch (error) {
+      console.error('Error deleting creator package:', error);
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  // Creator Portfolio API Routes
+  app.get('/api/creators/portfolio', authController.requireAuth, async (req, res) => {
+    try {
+      const userId = req.user.id;
+      const profile = await storage.getCreatorProfile(userId);
+      
+      if (!profile) {
+        return res.status(404).json({ message: 'Creator profile not found' });
+      }
+      
+      const portfolioItems = await storage.getCreatorPortfolioItems(profile.id);
+      res.json(portfolioItems);
+    } catch (error) {
+      console.error('Error fetching creator portfolio:', error);
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.post('/api/creators/portfolio', authController.requireAuth, async (req, res) => {
+    try {
+      const userId = req.user.id;
+      const profile = await storage.getCreatorProfile(userId);
+      
+      if (!profile) {
+        return res.status(404).json({ message: 'Creator profile not found' });
+      }
+      
+      const itemData = { ...req.body, creatorId: profile.id };
+      const portfolioItem = await storage.createCreatorPortfolioItem(itemData);
+      res.status(201).json(portfolioItem);
+    } catch (error) {
+      console.error('Error creating creator portfolio item:', error);
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.put('/api/creators/portfolio/:id', authController.requireAuth, async (req, res) => {
+    try {
+      const itemId = parseInt(req.params.id);
+      const updatedItem = await storage.updateCreatorPortfolioItem(itemId, req.body);
+      res.json(updatedItem);
+    } catch (error) {
+      console.error('Error updating creator portfolio item:', error);
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.delete('/api/creators/portfolio/:id', authController.requireAuth, async (req, res) => {
+    try {
+      const itemId = parseInt(req.params.id);
+      await storage.deleteCreatorPortfolioItem(itemId);
+      res.status(204).send();
+    } catch (error) {
+      console.error('Error deleting creator portfolio item:', error);
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  // Creator Analytics API Routes
+  app.get('/api/creators/analytics', authController.requireAuth, async (req, res) => {
+    try {
+      const userId = req.user.id;
+      const profile = await storage.getCreatorProfile(userId);
+      
+      if (!profile) {
+        return res.status(404).json({ message: 'Creator profile not found' });
+      }
+      
+      const periodType = req.query.period as string;
+      const analytics = await storage.getCreatorAnalyticsHistory(profile.id, periodType);
+      res.json(analytics);
+    } catch (error) {
+      console.error('Error fetching creator analytics:', error);
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.get('/api/creators/analytics/latest', authController.requireAuth, async (req, res) => {
+    try {
+      const userId = req.user.id;
+      const profile = await storage.getCreatorProfile(userId);
+      
+      if (!profile) {
+        return res.status(404).json({ message: 'Creator profile not found' });
+      }
+      
+      const latestAnalytics = await storage.getLatestCreatorAnalytics(profile.id);
+      res.json(latestAnalytics);
+    } catch (error) {
+      console.error('Error fetching latest creator analytics:', error);
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  // Creator Project Matches API Routes
+  app.get('/api/creators/matches', authController.requireAuth, async (req, res) => {
+    try {
+      const userId = req.user.id;
+      const profile = await storage.getCreatorProfile(userId);
+      
+      if (!profile) {
+        return res.status(404).json({ message: 'Creator profile not found' });
+      }
+      
+      const matches = await storage.getCreatorProjectMatches(profile.id);
+      res.json(matches);
+    } catch (error) {
+      console.error('Error fetching creator project matches:', error);
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.put('/api/creators/matches/:id', authController.requireAuth, async (req, res) => {
+    try {
+      const matchId = parseInt(req.params.id);
+      const updatedMatch = await storage.updateCreatorProjectMatch(matchId, req.body);
+      res.json(updatedMatch);
+    } catch (error) {
+      console.error('Error updating creator project match:', error);
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  // Public Creator Discovery API Routes
+  app.get('/api/public/creators', async (req, res) => {
+    try {
+      const filters = {
+        experienceLevel: req.query.experienceLevel as string,
+        primaryPlatform: req.query.primaryPlatform as string,
+        contentNiche: req.query.contentNiche ? (req.query.contentNiche as string).split(',') : undefined,
+        minFollowers: req.query.minFollowers ? parseInt(req.query.minFollowers as string) : undefined,
+        availableForWork: req.query.availableForWork === 'true'
+      };
+      
+      const creators = await storage.getAllCreatorProfiles(filters);
+      res.json(creators);
+    } catch (error) {
+      console.error('Error fetching public creators:', error);
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.get('/api/public/creators/:id', async (req, res) => {
+    try {
+      const creatorId = parseInt(req.params.id);
+      const profile = await storage.getCreatorProfileById(creatorId);
+      
+      if (!profile) {
+        return res.status(404).json({ message: 'Creator not found' });
+      }
+      
+      // Get featured portfolio items
+      const featuredPortfolio = await storage.getFeaturedCreatorPortfolio(creatorId);
+      
+      res.json({
+        ...profile,
+        featuredPortfolio
+      });
+    } catch (error) {
+      console.error('Error fetching public creator profile:', error);
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.get('/api/public/creators/packages', async (req, res) => {
+    try {
+      const filters = {
+        packageType: req.query.packageType as string,
+        platforms: req.query.platforms ? (req.query.platforms as string).split(',') : undefined,
+        minPrice: req.query.minPrice ? parseInt(req.query.minPrice as string) : undefined,
+        maxPrice: req.query.maxPrice ? parseInt(req.query.maxPrice as string) : undefined
+      };
+      
+      const packages = await storage.getPublicCreatorPackages(filters);
+      res.json(packages);
+    } catch (error) {
+      console.error('Error fetching public creator packages:', error);
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
   return httpServer;
 }

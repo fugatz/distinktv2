@@ -395,6 +395,59 @@ export interface IStorage {
     signatureUrl?: string;
   }): Promise<DirectorProfile>;
   setSystemSetting(key: string, value: any): Promise<void>;
+
+  // Creator Profile methods
+  getCreatorProfile(userId: number): Promise<CreatorProfile | undefined>;
+  getCreatorProfileById(id: number): Promise<CreatorProfile | undefined>;
+  createCreatorProfile(profile: InsertCreatorProfile): Promise<CreatorProfile>;
+  updateCreatorProfile(id: number, profile: Partial<CreatorProfile>): Promise<CreatorProfile>;
+  getAllCreatorProfiles(filters?: { 
+    experienceLevel?: string, 
+    primaryPlatform?: string, 
+    contentNiche?: string[],
+    minFollowers?: number,
+    availableForWork?: boolean 
+  }): Promise<CreatorProfile[]>;
+
+  // Creator Social Accounts methods
+  getCreatorSocialAccounts(creatorId: number): Promise<CreatorSocialAccount[]>;
+  getCreatorSocialAccount(creatorId: number, platform: string): Promise<CreatorSocialAccount | undefined>;
+  createCreatorSocialAccount(account: InsertCreatorSocialAccount): Promise<CreatorSocialAccount>;
+  updateCreatorSocialAccount(id: number, account: Partial<CreatorSocialAccount>): Promise<CreatorSocialAccount>;
+  deleteCreatorSocialAccount(id: number): Promise<void>;
+
+  // Creator Content Packages methods
+  getCreatorContentPackages(creatorId: number): Promise<CreatorContentPackage[]>;
+  getCreatorContentPackage(id: number): Promise<CreatorContentPackage | undefined>;
+  createCreatorContentPackage(packageData: InsertCreatorContentPackage): Promise<CreatorContentPackage>;
+  updateCreatorContentPackage(id: number, packageData: Partial<CreatorContentPackage>): Promise<CreatorContentPackage>;
+  deleteCreatorContentPackage(id: number): Promise<void>;
+  getPublicCreatorPackages(filters?: { 
+    packageType?: string,
+    platforms?: string[],
+    minPrice?: number,
+    maxPrice?: number 
+  }): Promise<CreatorContentPackage[]>;
+
+  // Creator Portfolio methods
+  getCreatorPortfolioItems(creatorId: number): Promise<CreatorPortfolioItem[]>;
+  getCreatorPortfolioItem(id: number): Promise<CreatorPortfolioItem | undefined>;
+  createCreatorPortfolioItem(item: InsertCreatorPortfolioItem): Promise<CreatorPortfolioItem>;
+  updateCreatorPortfolioItem(id: number, item: Partial<CreatorPortfolioItem>): Promise<CreatorPortfolioItem>;
+  deleteCreatorPortfolioItem(id: number): Promise<void>;
+  getFeaturedCreatorPortfolio(creatorId: number): Promise<CreatorPortfolioItem[]>;
+
+  // Creator Analytics methods
+  getCreatorAnalyticsHistory(creatorId: number, periodType?: string): Promise<CreatorAnalyticsHistory[]>;
+  createCreatorAnalyticsRecord(analytics: InsertCreatorAnalyticsHistory): Promise<CreatorAnalyticsHistory>;
+  getLatestCreatorAnalytics(creatorId: number): Promise<CreatorAnalyticsHistory | undefined>;
+
+  // Creator Project Matching methods
+  getCreatorProjectMatches(creatorId: number): Promise<CreatorProjectMatch[]>;
+  getProjectCreatorMatches(projectId: number): Promise<CreatorProjectMatch[]>;
+  createCreatorProjectMatch(match: InsertCreatorProjectMatch): Promise<CreatorProjectMatch>;
+  updateCreatorProjectMatch(id: number, match: Partial<CreatorProjectMatch>): Promise<CreatorProjectMatch>;
+  getCreatorProjectMatch(creatorId: number, projectId: number): Promise<CreatorProjectMatch | undefined>;
 }
 
 // Additional interfaces for complex types
@@ -3986,6 +4039,407 @@ export class DBStorage implements IStorage {
     } catch (error) {
       console.error('Error updating director agreement:', error);
       throw error;
+    }
+  }
+
+  // Creator Profile methods
+  async getCreatorProfile(userId: number): Promise<CreatorProfile | undefined> {
+    try {
+      const [profile] = await db.select()
+        .from(creatorProfiles)
+        .where(eq(creatorProfiles.userId, userId));
+      return profile;
+    } catch (error) {
+      console.error('Error getting creator profile:', error);
+      return undefined;
+    }
+  }
+
+  async getCreatorProfileById(id: number): Promise<CreatorProfile | undefined> {
+    try {
+      const [profile] = await db.select()
+        .from(creatorProfiles)
+        .where(eq(creatorProfiles.id, id));
+      return profile;
+    } catch (error) {
+      console.error('Error getting creator profile by ID:', error);
+      return undefined;
+    }
+  }
+
+  async createCreatorProfile(profile: InsertCreatorProfile): Promise<CreatorProfile> {
+    try {
+      const [created] = await db.insert(creatorProfiles)
+        .values(profile)
+        .returning();
+      return created;
+    } catch (error) {
+      console.error('Error creating creator profile:', error);
+      throw error;
+    }
+  }
+
+  async updateCreatorProfile(id: number, profile: Partial<CreatorProfile>): Promise<CreatorProfile> {
+    try {
+      const [updated] = await db.update(creatorProfiles)
+        .set({ ...profile, updatedAt: new Date() })
+        .where(eq(creatorProfiles.id, id))
+        .returning();
+      return updated;
+    } catch (error) {
+      console.error('Error updating creator profile:', error);
+      throw error;
+    }
+  }
+
+  async getAllCreatorProfiles(filters?: { 
+    experienceLevel?: string, 
+    primaryPlatform?: string, 
+    contentNiche?: string[],
+    minFollowers?: number,
+    availableForWork?: boolean 
+  }): Promise<CreatorProfile[]> {
+    try {
+      let query = db.select().from(creatorProfiles);
+      
+      if (filters?.availableForWork !== undefined) {
+        query = query.where(eq(creatorProfiles.availableForWork, filters.availableForWork));
+      }
+      
+      return await query;
+    } catch (error) {
+      console.error('Error getting all creator profiles:', error);
+      return [];
+    }
+  }
+
+  // Creator Social Accounts methods
+  async getCreatorSocialAccounts(creatorId: number): Promise<CreatorSocialAccount[]> {
+    try {
+      return await db.select()
+        .from(creatorSocialAccounts)
+        .where(eq(creatorSocialAccounts.creatorId, creatorId));
+    } catch (error) {
+      console.error('Error getting creator social accounts:', error);
+      return [];
+    }
+  }
+
+  async getCreatorSocialAccount(creatorId: number, platform: string): Promise<CreatorSocialAccount | undefined> {
+    try {
+      const [account] = await db.select()
+        .from(creatorSocialAccounts)
+        .where(and(
+          eq(creatorSocialAccounts.creatorId, creatorId),
+          eq(creatorSocialAccounts.platform, platform)
+        ));
+      return account;
+    } catch (error) {
+      console.error('Error getting creator social account:', error);
+      return undefined;
+    }
+  }
+
+  async createCreatorSocialAccount(account: InsertCreatorSocialAccount): Promise<CreatorSocialAccount> {
+    try {
+      const [created] = await db.insert(creatorSocialAccounts)
+        .values(account)
+        .returning();
+      return created;
+    } catch (error) {
+      console.error('Error creating creator social account:', error);
+      throw error;
+    }
+  }
+
+  async updateCreatorSocialAccount(id: number, account: Partial<CreatorSocialAccount>): Promise<CreatorSocialAccount> {
+    try {
+      const [updated] = await db.update(creatorSocialAccounts)
+        .set({ ...account, updatedAt: new Date() })
+        .where(eq(creatorSocialAccounts.id, id))
+        .returning();
+      return updated;
+    } catch (error) {
+      console.error('Error updating creator social account:', error);
+      throw error;
+    }
+  }
+
+  async deleteCreatorSocialAccount(id: number): Promise<void> {
+    try {
+      await db.delete(creatorSocialAccounts)
+        .where(eq(creatorSocialAccounts.id, id));
+    } catch (error) {
+      console.error('Error deleting creator social account:', error);
+      throw error;
+    }
+  }
+
+  // Creator Content Packages methods
+  async getCreatorContentPackages(creatorId: number): Promise<CreatorContentPackage[]> {
+    try {
+      return await db.select()
+        .from(creatorContentPackages)
+        .where(eq(creatorContentPackages.creatorId, creatorId));
+    } catch (error) {
+      console.error('Error getting creator content packages:', error);
+      return [];
+    }
+  }
+
+  async getCreatorContentPackage(id: number): Promise<CreatorContentPackage | undefined> {
+    try {
+      const [packageData] = await db.select()
+        .from(creatorContentPackages)
+        .where(eq(creatorContentPackages.id, id));
+      return packageData;
+    } catch (error) {
+      console.error('Error getting creator content package:', error);
+      return undefined;
+    }
+  }
+
+  async createCreatorContentPackage(packageData: InsertCreatorContentPackage): Promise<CreatorContentPackage> {
+    try {
+      const [created] = await db.insert(creatorContentPackages)
+        .values(packageData)
+        .returning();
+      return created;
+    } catch (error) {
+      console.error('Error creating creator content package:', error);
+      throw error;
+    }
+  }
+
+  async updateCreatorContentPackage(id: number, packageData: Partial<CreatorContentPackage>): Promise<CreatorContentPackage> {
+    try {
+      const [updated] = await db.update(creatorContentPackages)
+        .set({ ...packageData, updatedAt: new Date() })
+        .where(eq(creatorContentPackages.id, id))
+        .returning();
+      return updated;
+    } catch (error) {
+      console.error('Error updating creator content package:', error);
+      throw error;
+    }
+  }
+
+  async deleteCreatorContentPackage(id: number): Promise<void> {
+    try {
+      await db.delete(creatorContentPackages)
+        .where(eq(creatorContentPackages.id, id));
+    } catch (error) {
+      console.error('Error deleting creator content package:', error);
+      throw error;
+    }
+  }
+
+  async getPublicCreatorPackages(filters?: { 
+    packageType?: string,
+    platforms?: string[],
+    minPrice?: number,
+    maxPrice?: number 
+  }): Promise<CreatorContentPackage[]> {
+    try {
+      let query = db.select()
+        .from(creatorContentPackages)
+        .where(and(
+          eq(creatorContentPackages.isActive, true),
+          eq(creatorContentPackages.isPublic, true)
+        ));
+      
+      return await query;
+    } catch (error) {
+      console.error('Error getting public creator packages:', error);
+      return [];
+    }
+  }
+
+  // Creator Portfolio methods
+  async getCreatorPortfolioItems(creatorId: number): Promise<CreatorPortfolioItem[]> {
+    try {
+      return await db.select()
+        .from(creatorPortfolioItems)
+        .where(eq(creatorPortfolioItems.creatorId, creatorId))
+        .orderBy(desc(creatorPortfolioItems.displayOrder));
+    } catch (error) {
+      console.error('Error getting creator portfolio items:', error);
+      return [];
+    }
+  }
+
+  async getCreatorPortfolioItem(id: number): Promise<CreatorPortfolioItem | undefined> {
+    try {
+      const [item] = await db.select()
+        .from(creatorPortfolioItems)
+        .where(eq(creatorPortfolioItems.id, id));
+      return item;
+    } catch (error) {
+      console.error('Error getting creator portfolio item:', error);
+      return undefined;
+    }
+  }
+
+  async createCreatorPortfolioItem(item: InsertCreatorPortfolioItem): Promise<CreatorPortfolioItem> {
+    try {
+      const [created] = await db.insert(creatorPortfolioItems)
+        .values(item)
+        .returning();
+      return created;
+    } catch (error) {
+      console.error('Error creating creator portfolio item:', error);
+      throw error;
+    }
+  }
+
+  async updateCreatorPortfolioItem(id: number, item: Partial<CreatorPortfolioItem>): Promise<CreatorPortfolioItem> {
+    try {
+      const [updated] = await db.update(creatorPortfolioItems)
+        .set({ ...item, updatedAt: new Date() })
+        .where(eq(creatorPortfolioItems.id, id))
+        .returning();
+      return updated;
+    } catch (error) {
+      console.error('Error updating creator portfolio item:', error);
+      throw error;
+    }
+  }
+
+  async deleteCreatorPortfolioItem(id: number): Promise<void> {
+    try {
+      await db.delete(creatorPortfolioItems)
+        .where(eq(creatorPortfolioItems.id, id));
+    } catch (error) {
+      console.error('Error deleting creator portfolio item:', error);
+      throw error;
+    }
+  }
+
+  async getFeaturedCreatorPortfolio(creatorId: number): Promise<CreatorPortfolioItem[]> {
+    try {
+      return await db.select()
+        .from(creatorPortfolioItems)
+        .where(and(
+          eq(creatorPortfolioItems.creatorId, creatorId),
+          eq(creatorPortfolioItems.isFeature, true),
+          eq(creatorPortfolioItems.isPublic, true)
+        ))
+        .orderBy(desc(creatorPortfolioItems.displayOrder));
+    } catch (error) {
+      console.error('Error getting featured creator portfolio:', error);
+      return [];
+    }
+  }
+
+  // Creator Analytics methods
+  async getCreatorAnalyticsHistory(creatorId: number, periodType?: string): Promise<CreatorAnalyticsHistory[]> {
+    try {
+      let query = db.select()
+        .from(creatorAnalyticsHistory)
+        .where(eq(creatorAnalyticsHistory.creatorId, creatorId));
+      
+      if (periodType) {
+        query = query.where(and(
+          eq(creatorAnalyticsHistory.creatorId, creatorId),
+          eq(creatorAnalyticsHistory.periodType, periodType)
+        ));
+      }
+      
+      return await query.orderBy(desc(creatorAnalyticsHistory.recordDate));
+    } catch (error) {
+      console.error('Error getting creator analytics history:', error);
+      return [];
+    }
+  }
+
+  async createCreatorAnalyticsRecord(analytics: InsertCreatorAnalyticsHistory): Promise<CreatorAnalyticsHistory> {
+    try {
+      const [created] = await db.insert(creatorAnalyticsHistory)
+        .values(analytics)
+        .returning();
+      return created;
+    } catch (error) {
+      console.error('Error creating creator analytics record:', error);
+      throw error;
+    }
+  }
+
+  async getLatestCreatorAnalytics(creatorId: number): Promise<CreatorAnalyticsHistory | undefined> {
+    try {
+      const [latest] = await db.select()
+        .from(creatorAnalyticsHistory)
+        .where(eq(creatorAnalyticsHistory.creatorId, creatorId))
+        .orderBy(desc(creatorAnalyticsHistory.recordDate))
+        .limit(1);
+      return latest;
+    } catch (error) {
+      console.error('Error getting latest creator analytics:', error);
+      return undefined;
+    }
+  }
+
+  // Creator Project Matching methods
+  async getCreatorProjectMatches(creatorId: number): Promise<CreatorProjectMatch[]> {
+    try {
+      return await db.select()
+        .from(creatorProjectMatches)
+        .where(eq(creatorProjectMatches.creatorId, creatorId))
+        .orderBy(desc(creatorProjectMatches.matchScore));
+    } catch (error) {
+      console.error('Error getting creator project matches:', error);
+      return [];
+    }
+  }
+
+  async getProjectCreatorMatches(projectId: number): Promise<CreatorProjectMatch[]> {
+    try {
+      return await db.select()
+        .from(creatorProjectMatches)
+        .where(eq(creatorProjectMatches.projectId, projectId))
+        .orderBy(desc(creatorProjectMatches.matchScore));
+    } catch (error) {
+      console.error('Error getting project creator matches:', error);
+      return [];
+    }
+  }
+
+  async createCreatorProjectMatch(match: InsertCreatorProjectMatch): Promise<CreatorProjectMatch> {
+    try {
+      const [created] = await db.insert(creatorProjectMatches)
+        .values(match)
+        .returning();
+      return created;
+    } catch (error) {
+      console.error('Error creating creator project match:', error);
+      throw error;
+    }
+  }
+
+  async updateCreatorProjectMatch(id: number, match: Partial<CreatorProjectMatch>): Promise<CreatorProjectMatch> {
+    try {
+      const [updated] = await db.update(creatorProjectMatches)
+        .set({ ...match, updatedAt: new Date() })
+        .where(eq(creatorProjectMatches.id, id))
+        .returning();
+      return updated;
+    } catch (error) {
+      console.error('Error updating creator project match:', error);
+      throw error;
+    }
+  }
+
+  async getCreatorProjectMatch(creatorId: number, projectId: number): Promise<CreatorProjectMatch | undefined> {
+    try {
+      const [match] = await db.select()
+        .from(creatorProjectMatches)
+        .where(and(
+          eq(creatorProjectMatches.creatorId, creatorId),
+          eq(creatorProjectMatches.projectId, projectId)
+        ));
+      return match;
+    } catch (error) {
+      console.error('Error getting creator project match:', error);
+      return undefined;
     }
   }
 }
