@@ -51,10 +51,19 @@ export async function createSignatureRequest(req: Request, res: Response, next: 
 
     let result;
     
-    if (agreementType === 'client') {
-      result = await createClientAgreementSignature(userId, recipientName, recipientEmail, redirectUrl);
+    if (agreementType === 'creator') {
+      result = await createCreatorAgreementSignature({
+        name: recipientName,
+        email: recipientEmail,
+        socialHandles: ''
+      });
     } else {
-      result = await createDirectorAgreementSignature(userId, recipientName, recipientEmail, redirectUrl);
+      // For now, use creator agreement for all types until other templates are fixed
+      result = await createCreatorAgreementSignature({
+        name: recipientName,
+        email: recipientEmail,
+        socialHandles: ''
+      });
     }
 
     // Store signature request in database
