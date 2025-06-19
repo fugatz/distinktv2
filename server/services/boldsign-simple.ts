@@ -340,7 +340,7 @@ class BoldsignService {
         .replace(/{{DATE}}/g, new Date().toLocaleDateString());
 
       // Convert HTML to base64
-      const htmlBuffer = Buffer.from(htmlContent, 'utf8');
+      const htmlBase64 = Buffer.from(htmlContent, 'utf8').toString('base64');
 
       const requestBody = {
         documentName: `Creator Agency Agreement - ${creatorData.name}`,
@@ -353,9 +353,8 @@ class BoldsignService {
         }],
         files: [{
           fileName: 'creator-agreement.html',
-          fileData: htmlBuffer
-        }],
-        redirectUrl: 'https://distinkt.co/creator/dashboard?agreement=completed'
+          fileData: htmlBase64
+        }]
       };
 
       const response = await fetch(`${this.config.baseUrl}/document/send`, {

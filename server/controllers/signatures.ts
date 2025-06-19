@@ -253,21 +253,20 @@ export async function createCreatorSignatureForRegistration(req: Request, res: R
     const agreementResult = await boldsignService.createCreatorAgreement({
       name,
       email,
-      socialHandles: socialHandles || '',
-      redirectUrl: 'https://distinkt.co/auth/register-creator?step=profile'
+      socialHandles: socialHandles || ''
     });
 
-    if (!agreementResult.success) {
-      return res.status(500).json({
-        success: false,
-        message: agreementResult.message || 'Failed to create creator agreement'
-      });
-    }
+    // Get embedded signing URL
+    const embeddedUrl = await boldsignService.getEmbeddedSigningUrl(
+      agreementResult.documentId,
+      email,
+      'https://distinkt.co/auth/register-creator?step=profile'
+    );
 
     return res.json({
       success: true,
       documentId: agreementResult.documentId,
-      embeddedSigningUrl: agreementResult.embeddedSigningUrl,
+      embeddedSigningUrl: embeddedUrl,
       message: 'Creator agreement created successfully'
     });
 
