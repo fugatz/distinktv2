@@ -105,20 +105,20 @@ export default function RoleSelection() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-sage-50 via-white to-teal-50 flex items-center justify-center p-4 pt-[8px] pb-[8px]">
+    <div className="min-h-screen bg-gradient-to-br from-sage-50 via-white to-teal-50 flex items-start justify-center p-4 pt-4">
       <div className="w-full max-w-4xl">
         {/* Header */}
-        <div className="text-center mt-[10px] mb-[10px]">
-          <Link href="/auth" className="inline-flex items-center text-sm text-muted-foreground hover:text-foreground mb-4">
+        <div className="text-center mb-4">
+          <Link href="/auth" className="inline-flex items-center text-sm text-muted-foreground hover:text-foreground mb-2">
             <ArrowLeft className="mr-2 h-4 w-4" />
             Back to sign in
           </Link>
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">Join Distinkt</h1>
-          <p className="text-lg text-gray-600">Choose your role to get started</p>
+          <h1 className="text-2xl font-bold text-gray-900 mb-1">Join Distinkt</h1>
+          <p className="text-base text-gray-600">Choose your role to get started</p>
         </div>
 
         {/* Filter Buttons */}
-        <div className="flex justify-center mb-6">
+        <div className="flex justify-center mb-4">
           <div className="inline-flex bg-gray-100 rounded-lg p-1">
             <button
               onClick={() => {
@@ -153,7 +153,7 @@ export default function RoleSelection() {
 
         {/* Role Selection Grid */}
         <div className={cn(
-          "grid gap-6 mb-8",
+          "grid gap-3 mb-4",
           viewMode === 'client' ? "grid-cols-1 max-w-md mx-auto" : "md:grid-cols-2 lg:grid-cols-3"
         )}>
           {currentRoles.map((role) => {
@@ -170,27 +170,27 @@ export default function RoleSelection() {
                 }`}
                 onClick={() => handleRoleSelect(role.id)}
               >
-                <CardHeader className="text-center pb-4">
+                <CardHeader className="text-center pb-2">
                   <div className="relative">
-                    <div className={`mx-auto w-16 h-16 rounded-full flex items-center justify-center mb-4 ${
+                    <div className={`mx-auto w-12 h-12 rounded-full flex items-center justify-center mb-3 ${
                       isSelected ? 'bg-sage-500 text-white' : 'bg-gray-100 text-gray-600'
                     }`}>
-                      <IconComponent className="w-8 h-8" />
+                      <IconComponent className="w-6 h-6" />
                     </div>
                     {isSelected && (
-                      <div className="absolute -top-2 -right-2">
-                        <CheckCircle className="w-6 h-6 text-sage-500 bg-white rounded-full" />
+                      <div className="absolute -top-1 -right-1">
+                        <CheckCircle className="w-5 h-5 text-sage-500 bg-white rounded-full" />
                       </div>
                     )}
                   </div>
-                  <CardTitle className="text-xl mb-2">{role.title}</CardTitle>
-                  <CardDescription className="text-sm">{role.description}</CardDescription>
+                  <CardTitle className="text-lg mb-1">{role.title}</CardTitle>
+                  <CardDescription className="text-xs">{role.description}</CardDescription>
                 </CardHeader>
-                <CardContent>
-                  <ul className="space-y-2">
+                <CardContent className="pt-0">
+                  <ul className="space-y-1">
                     {role.features.map((feature, index) => (
-                      <li key={index} className="flex items-start text-sm text-gray-600">
-                        <CheckCircle className="w-4 h-4 text-sage-500 mr-2 mt-0.5 flex-shrink-0" />
+                      <li key={index} className="flex items-start text-xs text-gray-600">
+                        <CheckCircle className="w-3 h-3 text-sage-500 mr-1.5 mt-0.5 flex-shrink-0" />
                         {feature}
                       </li>
                     ))}
@@ -202,14 +202,14 @@ export default function RoleSelection() {
         </div>
 
         {/* Continue Button */}
-        <div className="text-center mb-8">
+        <div className="text-center mb-2">
           <div className={`transition-all duration-300 ${selectedRole ? 'scale-100 opacity-100' : 'scale-95 opacity-75'}`}>
             <Button 
               onClick={handleContinue}
               disabled={!selectedRole}
               size="lg"
               className={`
-                relative px-12 py-4 text-lg font-semibold rounded-xl
+                relative px-8 py-3 text-base font-semibold rounded-xl
                 transition-all duration-200 transform
                 ${selectedRole 
                   ? 'bg-[#6a8d8d] hover:bg-[#FFA500] shadow-lg hover:shadow-xl hover:scale-105 ring-2 ring-[#6a8d8d]/30 ring-opacity-50' 
