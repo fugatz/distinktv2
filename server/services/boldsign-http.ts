@@ -62,13 +62,14 @@ class BoldsignHTTPService {
         templateId: TEMPLATE_IDS.CREATOR,
         title: `Creator Agency Agreement - ${creatorData.name}`,
         message: 'Please review and sign the creator agency agreement to complete your registration.',
-        roles: [{
-          roleIndex: 1,
-          signerName: creatorData.name,
-          signerEmail: creatorData.email,
-          signerOrder: 1
+        signers: [{
+          name: creatorData.name,
+          emailAddress: creatorData.email,
+          signerType: 'Signer',
+          signerRole: 'Signer',
+          deliveryMode: 'Email'
         }],
-        enableSigningOrder: false,
+        enableEmbeddedSigning: true,
         hideDocumentId: false,
         redirectUrl: 'https://distinkt.co/creator/onboarding'
       };
