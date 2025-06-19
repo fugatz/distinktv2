@@ -86,7 +86,7 @@ class BoldsignService {
   }
 
   private async makeRequest(endpoint: string, options: RequestInit = {}): Promise<Response> {
-    const url = `${this.config.baseUrl}${endpoint}`;
+    const url = `${this.config.baseUrl}/v1${endpoint}`;
     
     const response = await fetch(url, {
       ...options,
@@ -169,7 +169,7 @@ class BoldsignService {
         locale: 'EN'
       };
 
-      const response = await fetch(`${this.config.baseUrl}/document/getEmbeddedSignLink`, {
+      const response = await fetch(`${this.config.baseUrl}/v1/document/getEmbeddedSignLink`, {
         method: 'POST',
         headers: {
           'X-API-KEY': this.config.apiKey,
@@ -369,7 +369,7 @@ class BoldsignService {
 </body>
 </html>`;
 
-      // Use JSON format for BoldSign API
+      // Use correct BoldSign API format with minimal required fields
       const request = {
         title: `Creator Agency Agreement - ${creatorData.name}`,
         message: `Dear ${creatorData.name}, please review and sign this creator agency agreement to complete your registration.`,
@@ -380,11 +380,10 @@ class BoldsignService {
           signerOrder: 1
         }],
         files: [{
-          fileName: 'creator-agreement.html',
+          fileName: 'creator-agreement.pdf',
           fileData: Buffer.from(htmlContent, 'utf8').toString('base64')
         }],
-        enableSigningOrder: false,
-        enableEmbeddedSigning: true
+        enableSigningOrder: false
       };
 
       logger.info('Creating creator document from HTML', { name: creatorData.name, email: creatorData.email });
