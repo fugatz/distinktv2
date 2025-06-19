@@ -4,7 +4,7 @@ import { logger } from '../utils/logger';
 import { DocumentApi } from 'boldsign';
 
 // Simple Boldsign service using direct HTTP requests with correct authentication
-const BOLDSIGN_BASE_URL = 'https://api.boldsign.com/v1';
+const BOLDSIGN_BASE_URL = 'https://api.boldsign.com';
 
 // Template IDs for different agreement types
 const TEMPLATE_IDS = {
@@ -136,7 +136,7 @@ class BoldsignService {
         formData.append(`Files[${index}]`, blob, file.fileName);
       });
 
-      const response = await fetch(`${this.config.baseUrl}/document/send`, {
+      const response = await fetch(`${this.config.baseUrl}/v1/document/send`, {
         method: 'POST',
         headers: this.getMultipartHeaders(),
         body: formData
