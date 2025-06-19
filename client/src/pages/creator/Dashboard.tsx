@@ -122,8 +122,14 @@ export function CreatorDashboard() {
         <div className="flex items-center space-x-3">
           <Button variant="outline" asChild>
             <Link href="/creator/analytics">
-              <BarChart3 className="h-4 w-4 mr-2" />
-              View Analytics
+              <PieChart className="h-4 w-4 mr-2" />
+              Analytics
+            </Link>
+          </Button>
+          <Button variant="outline" asChild>
+            <Link href="/creator/packages">
+              <Package className="h-4 w-4 mr-2" />
+              Packages
             </Link>
           </Button>
           <Button asChild>
