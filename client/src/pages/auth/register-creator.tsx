@@ -10,7 +10,7 @@ import { ArrowLeft, Loader2, Sparkles, Instagram, Youtube, CheckCircle } from "l
 import { Link } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-import CreatorAgreementSigning from "@/components/CreatorAgreementSigning";
+import CreatorAgreementFlow from "@/components/CreatorAgreementFlow";
 
 const PLATFORMS = [
   { value: "instagram", label: "Instagram", icon: Instagram },
