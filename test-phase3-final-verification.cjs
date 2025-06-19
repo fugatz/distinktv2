@@ -2,6 +2,9 @@ const axios = require('axios');
 
 const API_BASE = 'http://localhost:5000/api';
 
+// Cookie storage for session management
+let cookieJar = '';
+
 // Create axios instance with cookie jar for session persistence
 const axiosInstance = axios.create({
   baseURL: API_BASE,
@@ -9,6 +12,25 @@ const axiosInstance = axios.create({
   headers: {
     'Content-Type': 'application/json'
   }
+});
+
+// Add request interceptor to include cookies
+axiosInstance.interceptors.request.use((config) => {
+  if (cookieJar) {
+    config.headers['Cookie'] = cookieJar;
+  }
+  return config;
+});
+
+// Add response interceptor to capture and store cookies
+axiosInstance.interceptors.response.use((response) => {
+  const setCookieHeader = response.headers['set-cookie'];
+  if (setCookieHeader && setCookieHeader.length > 0) {
+    cookieJar = setCookieHeader.map(cookie => cookie.split(';')[0]).join('; ');
+  }
+  return response;
+}, (error) => {
+  return Promise.reject(error);
 });
 
 async function authenticateAdmin() {
@@ -293,7 +315,7 @@ async function runPhase3FinalVerification() {
 
     // Step 10: Execute AI-Powered Matching
     console.log('\n🤖 Executing AI-powered creator matching...');
-    const matchingResponse = await axios.post(`${API_BASE}/projects/${project.id}/creator-matches`, {
+    const matchingResponse = await axiosInstance.post(`/projects/${project.id}/creator-matches`, {
       topN: 5
     });
 
@@ -318,7 +340,7 @@ async function runPhase3FinalVerification() {
 
     // Step 11: Analytics & Reporting
     console.log('\n📈 Generating match analytics...');
-    const analyticsResponse = await axios.get(`${API_BASE}/projects/${project.id}/creator-match-analytics`);
+    const analyticsResponse = await axiosInstance.get(`/projects/${project.id}/creator-match-analytics`);
     const analytics = analyticsResponse.data.analytics;
     console.log(`✅ Analytics generated successfully`);
     console.log(`📊 Total Matches: ${analytics.totalMatches}`);
@@ -328,7 +350,7 @@ async function runPhase3FinalVerification() {
 
     // Step 12: Detailed Match Retrieval
     console.log('\n🔍 Retrieving detailed match information...');
-    const detailedResponse = await axios.get(`${API_BASE}/projects/${project.id}/creator-matches`);
+    const detailedResponse = await axiosInstance.get(`/projects/${project.id}/creator-matches`);
     const detailedMatches = detailedResponse.data.matches;
     console.log(`✅ Retrieved ${detailedMatches.length} detailed match records`);
 
