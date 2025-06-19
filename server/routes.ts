@@ -6,6 +6,7 @@ import { randomBytes } from "crypto";
 import { storage } from "./storage";
 import { openai } from "./utils/openaiClient";
 import * as authController from "./controllers/auth";
+import { requireAuth } from "./controllers/auth";
 import * as directorsController from "./controllers/directors";
 import * as projectsController from "./controllers/projects";
 import * as aiMatchingController from "./controllers/ai-matching";
@@ -2540,6 +2541,216 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
     } catch (error) {
       console.error('Error fetching public creator packages:', error);
       res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  // ============================================
+  // CREATOR-PROJECT AI MATCHING ENDPOINTS
+  // ============================================
+
+  // Generate AI matches for creators on a project
+  app.post('/api/projects/:projectId/creator-matches', requireAuth, async (req, res) => {
+    try {
+      const projectId = parseInt(req.params.projectId);
+      const { topN = 10 } = req.body;
+      
+      // Verify project exists and user has access
+      const project = await storage.getProject(projectId);
+      if (!project) {
+        return res.status(404).json({ message: 'Project not found' });
+      }
+      
+      // Only clients and admins can request creator matches
+      if (req.user.role !== 'client' && req.user.role !== 'admin') {
+        return res.status(403).json({ message: 'Access denied' });
+      }
+      
+      // Get project data for matching
+      const projectBrief = await storage.getProjectForCreatorMatching(projectId);
+      if (!projectBrief) {
+        return res.status(400).json({ message: 'Project brief not ready for matching' });
+      }
+      
+      // Get eligible creators
+      const creatorProfiles = await storage.getCreatorsForMatching(projectBrief);
+      
+      if (creatorProfiles.length === 0) {
+        return res.json({ matches: [], message: 'No eligible creators found' });
+      }
+      
+      // Import creator matching service
+      const { generateCreatorMatches, storeCreatorMatchResults } = await import('./services/creator-ai-matching');
+      
+      // Generate AI matches
+      const matches = await generateCreatorMatches(projectBrief, creatorProfiles, topN);
+      
+      // Store results in database
+      await storeCreatorMatchResults(projectId, matches);
+      
+      res.json({ 
+        matches,
+        projectId,
+        totalCreatorsAnalyzed: creatorProfiles.length,
+        matchingTimestamp: new Date().toISOString()
+      });
+      
+    } catch (error) {
+      console.error('Error generating creator matches:', error);
+      res.status(500).json({ 
+        error: 'Failed to generate creator matches',
+        details: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
+  // Get stored creator matches for a project
+  app.get('/api/projects/:projectId/creator-matches', requireAuth, async (req, res) => {
+    try {
+      const projectId = parseInt(req.params.projectId);
+      
+      // Verify project access
+      const project = await storage.getProject(projectId);
+      if (!project) {
+        return res.status(404).json({ message: 'Project not found' });
+      }
+      
+      const matches = await storage.getCreatorProjectMatches(projectId);
+      
+      res.json({
+        matches,
+        projectId,
+        totalMatches: matches.length
+      });
+      
+    } catch (error) {
+      console.error('Error fetching creator matches:', error);
+      res.status(500).json({ error: 'Failed to fetch creator matches' });
+    }
+  });
+
+  // Get creator match analytics for a project
+  app.get('/api/projects/:projectId/creator-match-analytics', requireAuth, async (req, res) => {
+    try {
+      const projectId = parseInt(req.params.projectId);
+      
+      // Verify project access
+      const project = await storage.getProject(projectId);
+      if (!project) {
+        return res.status(404).json({ message: 'Project not found' });
+      }
+      
+      const { getCreatorMatchAnalytics } = await import('./services/creator-ai-matching');
+      const analytics = await getCreatorMatchAnalytics(projectId);
+      
+      res.json({
+        projectId,
+        analytics,
+        generatedAt: new Date().toISOString()
+      });
+      
+    } catch (error) {
+      console.error('Error fetching creator match analytics:', error);
+      res.status(500).json({ error: 'Failed to fetch creator match analytics' });
+    }
+  });
+
+  // Update creator match status (interested, declined, etc.)
+  app.patch('/api/creator-matches/:matchId/status', requireAuth, async (req, res) => {
+    try {
+      const matchId = parseInt(req.params.matchId);
+      const { status, notes } = req.body;
+      
+      const validStatuses = ['pending', 'interested', 'declined', 'selected', 'completed'];
+      if (!validStatuses.includes(status)) {
+        return res.status(400).json({ message: 'Invalid status' });
+      }
+      
+      const updatedMatch = await storage.updateCreatorProjectMatchStatus(matchId, status, notes);
+      
+      if (!updatedMatch) {
+        return res.status(404).json({ message: 'Match not found' });
+      }
+      
+      res.json(updatedMatch);
+      
+    } catch (error) {
+      console.error('Error updating creator match status:', error);
+      res.status(500).json({ error: 'Failed to update match status' });
+    }
+  });
+
+  // Get creator's project matches (for creator dashboard)
+  app.get('/api/creators/my-matches', requireAuth, async (req, res) => {
+    try {
+      if (req.user.role !== 'creator') {
+        return res.status(403).json({ message: 'Access denied - creator role required' });
+      }
+      
+      const creatorProfile = await storage.getCreatorProfileByUserId(req.user.id);
+      if (!creatorProfile) {
+        return res.status(404).json({ message: 'Creator profile not found' });
+      }
+      
+      const matches = await storage.getCreatorMatches(creatorProfile.id);
+      
+      res.json({
+        matches,
+        creatorId: creatorProfile.id,
+        totalMatches: matches.length
+      });
+      
+    } catch (error) {
+      console.error('Error fetching creator matches:', error);
+      res.status(500).json({ error: 'Failed to fetch creator matches' });
+    }
+  });
+
+  // Get detailed match analysis for a specific creator-project pair
+  app.get('/api/creator-matches/:matchId/detailed-analysis', requireAuth, async (req, res) => {
+    try {
+      const matchId = parseInt(req.params.matchId);
+      
+      const match = await storage.getCreatorProjectMatchById(matchId);
+      if (!match) {
+        return res.status(404).json({ message: 'Match not found' });
+      }
+      
+      // Get additional context for detailed analysis
+      const project = await storage.getProject(match.projectId);
+      const creator = await storage.getCreatorProfileById(match.creatorId);
+      
+      if (!project || !creator) {
+        return res.status(404).json({ message: 'Project or creator not found' });
+      }
+      
+      res.json({
+        match,
+        project: {
+          id: project.id,
+          title: project.title,
+          description: project.description,
+          budget: project.budget,
+          timeline: project.timeline
+        },
+        creator: {
+          id: creator.id,
+          displayName: creator.displayName,
+          bio: creator.bio,
+          experienceLevel: creator.experienceLevel,
+          primaryPlatform: creator.primaryPlatform,
+          audienceSize: creator.audienceSize
+        },
+        detailedAnalysis: {
+          strengthsAndWeaknesses: match.matchReasons,
+          riskFactors: match.potentialConcerns,
+          recommendedApproach: match.recommendedCollaborationType,
+          expectedOutcomes: match.estimatedEngagement
+        }
+      });
+      
+    } catch (error) {
+      console.error('Error fetching detailed match analysis:', error);
+      res.status(500).json({ error: 'Failed to fetch detailed analysis' });
     }
   });
 
