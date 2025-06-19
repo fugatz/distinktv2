@@ -318,11 +318,11 @@ export interface IStorage {
   }[]>;
 
   // Tiered AI Matching methods
-  createAiMatchingConfiguration(config: InsertAiMatchingConfiguration): Promise<AiMatchingConfiguration>;
-  getAiMatchingConfiguration(id: number): Promise<AiMatchingConfiguration | undefined>;
-  updateAiMatchingConfiguration(id: number, updates: Partial<AiMatchingConfiguration>): Promise<AiMatchingConfiguration>;
-  getAiMatchingResults(configurationId: number): Promise<AiMatchingResult[]>;
-  saveAiMatchingResults(results: InsertAiMatchingResult[]): Promise<void>;
+  createAiMatchingConfiguration(config: any): Promise<any>;
+  getAiMatchingConfiguration(id: number): Promise<any>;
+  updateAiMatchingConfiguration(id: number, updates: any): Promise<any>;
+  getAiMatchingResults(configurationId: number): Promise<any[]>;
+  saveAiMatchingResults(results: any[]): Promise<void>;
   getEvaluatedDirectorIds(configurationId: number): Promise<number[]>;
 
   // Project Documents methods
@@ -3412,6 +3412,200 @@ export class DBStorage implements IStorage {
       return await query.limit(20);
     } catch (error) {
       console.error("Error getting editors for matching:", error);
+      return [];
+    }
+  }
+
+  // Creator-Project Matching methods (Phase 3)
+  async createCreatorProjectMatch(match: InsertCreatorProjectMatch): Promise<CreatorProjectMatch> {
+    try {
+      const [createdMatch] = await db
+        .insert(creatorProjectMatches)
+        .values(match)
+        .returning();
+      return createdMatch;
+    } catch (error) {
+      console.error("Error creating creator project match:", error);
+      throw error;
+    }
+  }
+
+  async getCreatorProjectMatches(projectId: number): Promise<CreatorProjectMatch[]> {
+    try {
+      return await db
+        .select()
+        .from(creatorProjectMatches)
+        .where(eq(creatorProjectMatches.projectId, projectId))
+        .orderBy(desc(creatorProjectMatches.matchScore));
+    } catch (error) {
+      console.error("Error getting creator project matches:", error);
+      return [];
+    }
+  }
+
+  async getCreatorProjectMatchById(matchId: number): Promise<CreatorProjectMatch | undefined> {
+    try {
+      const [match] = await db
+        .select()
+        .from(creatorProjectMatches)
+        .where(eq(creatorProjectMatches.id, matchId));
+      return match;
+    } catch (error) {
+      console.error("Error getting creator project match by ID:", error);
+      return undefined;
+    }
+  }
+
+  async updateCreatorProjectMatchStatus(matchId: number, status: string, notes?: string): Promise<CreatorProjectMatch | undefined> {
+    try {
+      const [updatedMatch] = await db
+        .update(creatorProjectMatches)
+        .set({ 
+          status,
+          notes,
+          updatedAt: new Date()
+        })
+        .where(eq(creatorProjectMatches.id, matchId))
+        .returning();
+      return updatedMatch;
+    } catch (error) {
+      console.error("Error updating creator project match status:", error);
+      return undefined;
+    }
+  }
+
+  async getCreatorMatches(creatorId: number): Promise<CreatorProjectMatch[]> {
+    try {
+      return await db
+        .select({
+          ...creatorProjectMatches,
+          project: {
+            id: projects.id,
+            title: projects.title,
+            description: projects.description,
+            budget: projects.budget,
+            timeline: projects.timeline,
+            status: projects.status
+          }
+        })
+        .from(creatorProjectMatches)
+        .innerJoin(projects, eq(projects.id, creatorProjectMatches.projectId))
+        .where(eq(creatorProjectMatches.creatorId, creatorId))
+        .orderBy(desc(creatorProjectMatches.createdAt));
+    } catch (error) {
+      console.error("Error getting creator matches:", error);
+      return [];
+    }
+  }
+
+  async getProjectForCreatorMatching(projectId: number): Promise<any> {
+    try {
+      const [project] = await db
+        .select({
+          id: projects.id,
+          title: projects.title,
+          description: projects.description,
+          budget: projects.budget,
+          budgetType: projects.budgetType,
+          timeline: projects.timeline,
+          targetAudience: projects.targetAudience,
+          brandTone: projects.brandTone,
+          deliverables: projects.deliverables,
+          platforms: projects.platforms,
+          contentTypes: projects.contentTypes
+        })
+        .from(projects)
+        .where(eq(projects.id, projectId));
+
+      if (!project) {
+        return null;
+      }
+
+      // Get project tags
+      const projectTagResults = await db
+        .select({
+          name: tags.name,
+          category: tags.category
+        })
+        .from(projectTags)
+        .innerJoin(tags, eq(tags.id, projectTags.tagId))
+        .where(eq(projectTags.projectId, projectId));
+
+      return {
+        ...project,
+        tags: projectTagResults
+      };
+    } catch (error) {
+      console.error("Error getting project for creator matching:", error);
+      return null;
+    }
+  }
+
+  async getCreatorsForMatching(projectBrief: any): Promise<any[]> {
+    try {
+      const creators = await db
+        .select({
+          creatorId: creatorProfiles.id,
+          userId: creatorProfiles.userId,
+          displayName: creatorProfiles.displayName,
+          bio: creatorProfiles.bio,
+          shortBio: creatorProfiles.shortBio,
+          location: creatorProfiles.location,
+          experienceLevel: creatorProfiles.experienceLevel,
+          creatorType: creatorProfiles.creatorType,
+          primaryPlatform: creatorProfiles.primaryPlatform,
+          niche: creatorProfiles.niche,
+          audienceSize: creatorProfiles.audienceSize,
+          engagementRate: creatorProfiles.engagementRate,
+          brandCollaborations: creatorProfiles.brandCollaborations,
+          contentStyles: creatorProfiles.contentStyles,
+          specializations: creatorProfiles.specializations,
+          languages: creatorProfiles.languages
+        })
+        .from(creatorProfiles)
+        .where(eq(creatorProfiles.availableForWork, true))
+        .limit(50);
+
+      // Enrich with social accounts, packages, and portfolio
+      const enrichedCreators = await Promise.all(
+        creators.map(async (creator) => {
+          const [socialAccounts, packages, portfolioItems] = await Promise.all([
+            this.getCreatorSocialAccounts(creator.creatorId),
+            this.getCreatorContentPackages(creator.creatorId),
+            this.getCreatorPortfolioItems(creator.creatorId)
+          ]);
+
+          return {
+            ...creator,
+            socialAccounts: socialAccounts.map(account => ({
+              platform: account.platform,
+              username: account.username,
+              followerCount: account.followerCount,
+              verified: account.verified
+            })),
+            packages: packages.map(pkg => ({
+              name: pkg.name,
+              type: pkg.packageType,
+              description: pkg.description,
+              price: pkg.price,
+              deliverables: pkg.deliverables
+            })),
+            portfolioItems: portfolioItems.map(item => ({
+              title: item.title,
+              description: item.description,
+              platform: item.platform,
+              contentType: item.contentType,
+              views: item.views,
+              engagement: item.engagement
+            })),
+            tags: [] // Would need to implement creator tags if needed
+          };
+        })
+      );
+
+      return enrichedCreators;
+    } catch (error) {
+      console.error("Error getting creators for matching:", error);
       return [];
     }
   }
