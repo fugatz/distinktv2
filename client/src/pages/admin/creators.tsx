@@ -55,6 +55,27 @@ export default function AdminCreatorsPage() {
   const [availabilityFilter, setAvailabilityFilter] = useState<string>("all");
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 12;
+  
+  // Modal states
+  const [viewModalOpen, setViewModalOpen] = useState(false);
+  const [editModalOpen, setEditModalOpen] = useState(false);
+  const [selectedCreator, setSelectedCreator] = useState<CreatorProfile | null>(null);
+  
+  // Edit form state
+  const [editForm, setEditForm] = useState({
+    displayName: "",
+    bio: "",
+    shortBio: "",
+    location: "",
+    website: "",
+    availableForWork: true,
+    experienceLevel: "",
+    creatorType: "",
+    primaryPlatform: "",
+    contentNiche: [] as string[],
+    totalFollowers: 0,
+    avgEngagementRate: ""
+  });
 
   // Fetch creators with filters
   const { data: creatorsData, isLoading: creatorsLoading } = useQuery<{

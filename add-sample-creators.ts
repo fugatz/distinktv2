@@ -497,24 +497,20 @@ async function addSampleCreators() {
         {
           title: `${creator.contentNiche[0]} Campaign`,
           description: `Successful campaign showcasing ${creator.contentNiche[0]} content`,
-          mediaType: "image" as const,
+          contentType: "post" as const,
           mediaUrls: [`https://example.com/portfolio/${profile.id}/1.jpg`],
-          metrics: {
-            views: Math.floor(Math.random() * 100000) + 10000,
-            engagement: Math.floor(Math.random() * 10000) + 1000,
-            shares: Math.floor(Math.random() * 1000) + 100
-          }
+          views: Math.floor(Math.random() * 100000) + 10000,
+          likes: Math.floor(Math.random() * 10000) + 1000,
+          shares: Math.floor(Math.random() * 1000) + 100
         },
         {
           title: `Brand Collaboration`,
           description: `Partnership with leading brand in ${creator.contentNiche[1] || creator.contentNiche[0]} space`,
-          mediaType: "video" as const,
+          contentType: "video" as const,
           mediaUrls: [`https://example.com/portfolio/${profile.id}/2.mp4`],
-          metrics: {
-            views: Math.floor(Math.random() * 150000) + 20000,
-            engagement: Math.floor(Math.random() * 15000) + 2000,
-            shares: Math.floor(Math.random() * 2000) + 200
-          }
+          views: Math.floor(Math.random() * 150000) + 20000,
+          likes: Math.floor(Math.random() * 15000) + 2000,
+          shares: Math.floor(Math.random() * 2000) + 200
         }
       ];
       
@@ -523,10 +519,12 @@ async function addSampleCreators() {
           creatorId: profile.id,
           title: item.title,
           description: item.description,
-          mediaType: item.mediaType,
-          mediaUrls: item.mediaUrls,
+          contentType: item.contentType,
           platform: creator.primaryPlatform,
-          metrics: item.metrics,
+          mediaUrls: item.mediaUrls,
+          views: item.views,
+          likes: item.likes,
+          shares: item.shares,
           isPublic: true
         });
       }
