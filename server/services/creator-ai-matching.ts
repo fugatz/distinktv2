@@ -317,12 +317,17 @@ export async function storeCreatorMatchResults(
       const matchData: InsertCreatorProjectMatch = {
         projectId,
         creatorId: match.creatorId,
-        matchScore: match.matchScore,
-        confidenceScore: match.confidenceScore,
-        categoryScores: match.categoryScores,
-        matchReasons: match.matchReasons,
-        potentialConcerns: match.potentialConcerns,
-        recommendedCollaborationType: match.recommendedCollaborationType,
+        matchScore: String(match.matchScore),
+        aiAnalysis: {
+          audienceAlignment: match.categoryScores?.audienceAlignment || 0,
+          contentStyleMatch: match.categoryScores?.contentStyle || 0,
+          platformExpertise: match.categoryScores?.platformExpertise || 0,
+          brandFit: match.categoryScores?.brandFit || 0,
+          budgetAlignment: match.categoryScores?.budgetAlignment || 0,
+          experienceLevel: match.categoryScores?.experienceLevel || 0,
+          overallCompatibility: match.matchScore || 0,
+          recommendations: match.matchReasons || []
+        },
         estimatedEngagement: match.estimatedEngagement,
         status: 'pending',
         createdAt: new Date()
@@ -357,15 +362,16 @@ export async function getCreatorMatchAnalytics(projectId: number) {
     }
     
     const totalMatches = matches.length;
-    const averageMatchScore = matches.reduce((sum, match) => sum + match.matchScore, 0) / totalMatches;
-    const topMatchScore = Math.max(...matches.map(match => match.matchScore));
+    const numericScores = matches.map(match => parseFloat(match.matchScore) || 0);
+    const averageMatchScore = numericScores.reduce((sum, score) => sum + score, 0) / totalMatches;
+    const topMatchScore = Math.max(...numericScores);
     
     // Match score distribution
     const matchDistribution = {
-      excellent: matches.filter(m => m.matchScore >= 80).length,
-      good: matches.filter(m => m.matchScore >= 60 && m.matchScore < 80).length,
-      moderate: matches.filter(m => m.matchScore >= 40 && m.matchScore < 60).length,
-      poor: matches.filter(m => m.matchScore < 40).length
+      excellent: numericScores.filter(score => score >= 80).length,
+      good: numericScores.filter(score => score >= 60 && score < 80).length,
+      moderate: numericScores.filter(score => score >= 40 && score < 60).length,
+      poor: numericScores.filter(score => score < 40).length
     };
     
     return {
@@ -374,7 +380,8 @@ export async function getCreatorMatchAnalytics(projectId: number) {
       topMatchScore,
       matchDistribution,
       collaborationTypeDistribution: matches.reduce((acc, match) => {
-        acc[match.recommendedCollaborationType] = (acc[match.recommendedCollaborationType] || 0) + 1;
+        const colabType = match.aiAnalysis?.recommendations?.[0] || 'standard';
+        acc[colabType] = (acc[colabType] || 0) + 1;
         return acc;
       }, {} as Record<string, number>)
     };

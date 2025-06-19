@@ -3600,8 +3600,8 @@ export class DBStorage implements IStorage {
               description: item.description,
               platform: item.platform,
               contentType: item.contentType,
-              views: item.views,
-              engagement: item.engagement
+              views: item.viewCount || 0,
+              engagement: item.viewCount || 0
             })),
             tags: [] // Would need to implement creator tags if needed
           };
