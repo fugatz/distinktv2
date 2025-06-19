@@ -25,6 +25,7 @@ import RoleSelection from "@/pages/auth/role-selection";
 import ClientRegistration from "@/pages/auth/register-client";
 import { CreatorDashboard } from "@/components/creator/CreatorDashboard";
 import { CreatorOnboarding } from "@/components/creator/CreatorOnboarding";
+import { CreatorDiscovery } from "@/pages/projects/CreatorDiscovery";
 import ClientDashboard from "@/pages/client/dashboard";
 import ClientProfile from "@/pages/client/profile";
 import DirectorDiscovery from "@/pages/director/discovery";
@@ -348,6 +349,7 @@ function Router() {
       
       {/* Projects management */}
       <ProtectedRoute path="/projects" component={ProjectsPage} requiresClientProfile={true} />
+      <ProtectedRoute path="/projects/creator-discovery" component={CreatorDiscovery} />
       <ProtectedRoute path="/projects/new" component={CreateProjectPage} requiresClientProfile={true} />
       <ProtectedRoute path="/create-project" component={CreateProjectPage} requiresClientProfile={true} />
       <ProtectedRoute path="/projects/:id/edit" component={CreateProjectPage} requiresClientProfile={true} />

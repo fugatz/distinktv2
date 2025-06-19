@@ -2725,6 +2725,184 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
     }
   });
 
+  // Creator dashboard endpoint
+  app.get('/api/creators/dashboard', requireAuth, async (req, res) => {
+    try {
+      const userId = req.session.userId;
+      if (!userId) {
+        return res.status(401).json({ message: 'Authentication required' });
+      }
+
+      // Get creator profile
+      const profile = await storage.getCreatorProfile(userId);
+      if (!profile) {
+        return res.status(404).json({ message: 'Creator profile not found' });
+      }
+
+      // Get social accounts
+      const socialAccounts = await storage.getCreatorSocialAccounts(profile.id);
+      
+      // Get content packages
+      const contentPackages = await storage.getCreatorContentPackages(profile.id);
+      
+      // Get portfolio items
+      const portfolioItems = await storage.getCreatorPortfolioItems(profile.id);
+
+      // Calculate metrics
+      const totalFollowers = socialAccounts.reduce((sum, account) => 
+        sum + (account.followersCount || 0), 0);
+      
+      const avgEngagementRate = socialAccounts.length > 0 
+        ? socialAccounts.reduce((sum, account) => 
+            sum + (account.engagementRate || 0), 0) / socialAccounts.length
+        : 0;
+
+      // Calculate profile completeness
+      let completeness = 0;
+      const checks = [
+        profile.displayName && profile.bio, // Basic info
+        socialAccounts.length > 0, // Social accounts
+        portfolioItems.length > 0, // Portfolio
+        contentPackages.length > 0, // Packages
+        profile.location && profile.website, // Extended info
+      ];
+      completeness = (checks.filter(Boolean).length / checks.length) * 100;
+
+      const dashboardData = {
+        profile: {
+          ...profile,
+          profileCompleteness: Math.round(completeness),
+          hasBasicInfo: !!(profile.displayName && profile.bio),
+          hasSocialAccounts: socialAccounts.length > 0,
+          hasPortfolio: portfolioItems.length > 0,
+          hasPackages: contentPackages.length > 0,
+        },
+        metrics: {
+          totalFollowers,
+          avgEngagementRate: avgEngagementRate.toFixed(1),
+          completedDeals: 0, // Would come from projects
+          totalEarnings: 0, // Would come from completed projects
+          activeProjects: 0, // Would come from active projects
+          pendingInvites: 0, // Would come from project invitations
+        },
+        recentActivity: [], // Would come from activity log
+        upcomingDeadlines: [], // Would come from active projects
+        topContent: portfolioItems.slice(0, 3), // Top performing portfolio items
+        notifications: [], // Would come from notification system
+      };
+
+      res.json(dashboardData);
+    } catch (error) {
+      console.error('Creator dashboard error:', error);
+      res.status(500).json({ message: 'Failed to load dashboard' });
+    }
+  });
+
+  // Creator discovery search endpoint
+  app.post('/api/creators/discovery/search', requireAuth, async (req, res) => {
+    try {
+      const filters = req.body;
+      
+      // Get all creator profiles with related data
+      const allCreators = await storage.getAllCreatorProfiles();
+      
+      // Filter creators based on search criteria
+      let filteredCreators = allCreators;
+
+      // Apply search query filter
+      if (filters.query) {
+        const query = filters.query.toLowerCase();
+        filteredCreators = filteredCreators.filter(creator => 
+          creator.displayName?.toLowerCase().includes(query) ||
+          creator.bio?.toLowerCase().includes(query) ||
+          creator.contentNiche?.some((niche: string) => niche.toLowerCase().includes(query))
+        );
+      }
+
+      // Apply platform filter
+      if (filters.platforms?.length > 0) {
+        filteredCreators = filteredCreators.filter(creator => {
+          const creatorPlatforms = creator.socialAccounts?.map((acc: any) => acc.platform) || [];
+          return filters.platforms.some((platform: string) => creatorPlatforms.includes(platform));
+        });
+      }
+
+      // Apply content niche filter
+      if (filters.contentNiches?.length > 0) {
+        filteredCreators = filteredCreators.filter(creator =>
+          creator.contentNiche?.some((niche: string) => filters.contentNiches.includes(niche))
+        );
+      }
+
+      // Apply experience level filter
+      if (filters.experienceLevels?.length > 0) {
+        filteredCreators = filteredCreators.filter(creator =>
+          filters.experienceLevels.includes(creator.experienceLevel)
+        );
+      }
+
+      // Apply follower range filter
+      if (filters.minFollowers || filters.maxFollowers) {
+        filteredCreators = filteredCreators.filter(creator => {
+          const totalFollowers = creator.socialAccounts?.reduce((sum: number, acc: any) => 
+            sum + (acc.followersCount || 0), 0) || 0;
+          
+          if (filters.minFollowers && totalFollowers < filters.minFollowers) return false;
+          if (filters.maxFollowers && totalFollowers > filters.maxFollowers) return false;
+          return true;
+        });
+      }
+
+      // Apply engagement rate filter
+      if (filters.minEngagementRate) {
+        filteredCreators = filteredCreators.filter(creator => {
+          const avgEngagement = creator.socialAccounts?.length > 0 
+            ? creator.socialAccounts.reduce((sum: number, acc: any) => 
+                sum + (acc.engagementRate || 0), 0) / creator.socialAccounts.length
+            : 0;
+          return avgEngagement >= filters.minEngagementRate;
+        });
+      }
+
+      // Apply availability filter
+      if (filters.remoteCapable) {
+        filteredCreators = filteredCreators.filter(creator => creator.remoteContentCapable);
+      }
+
+      // Sort results
+      if (filters.sortBy === 'followers') {
+        filteredCreators.sort((a, b) => {
+          const aFollowers = a.socialAccounts?.reduce((sum: number, acc: any) => sum + (acc.followersCount || 0), 0) || 0;
+          const bFollowers = b.socialAccounts?.reduce((sum: number, acc: any) => sum + (acc.followersCount || 0), 0) || 0;
+          return filters.sortOrder === 'desc' ? bFollowers - aFollowers : aFollowers - bFollowers;
+        });
+      } else if (filters.sortBy === 'engagement') {
+        filteredCreators.sort((a, b) => {
+          const aEngagement = a.socialAccounts?.length > 0 
+            ? a.socialAccounts.reduce((sum: number, acc: any) => sum + (acc.engagementRate || 0), 0) / a.socialAccounts.length : 0;
+          const bEngagement = b.socialAccounts?.length > 0 
+            ? b.socialAccounts.reduce((sum: number, acc: any) => sum + (acc.engagementRate || 0), 0) / b.socialAccounts.length : 0;
+          return filters.sortOrder === 'desc' ? bEngagement - aEngagement : aEngagement - bEngagement;
+        });
+      }
+
+      // Apply pagination
+      const limit = filters.limit || 20;
+      const offset = filters.offset || 0;
+      const paginatedCreators = filteredCreators.slice(offset, offset + limit);
+
+      res.json({
+        creators: paginatedCreators,
+        total: filteredCreators.length,
+        limit,
+        offset
+      });
+    } catch (error) {
+      console.error('Creator discovery search error:', error);
+      res.status(500).json({ message: 'Failed to search creators' });
+    }
+  });
+
   // Get detailed match analysis for a specific creator-project pair
   app.get('/api/creator-matches/:matchId/detailed-analysis', requireAuth, async (req, res) => {
     try {
