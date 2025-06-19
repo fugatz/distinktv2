@@ -943,6 +943,179 @@ export const insertCreatorPortfolioItemSchema = createInsertSchema(creatorPortfo
 export type InsertCreatorPortfolioItem = z.infer<typeof insertCreatorPortfolioItemSchema>;
 export type CreatorPortfolioItem = typeof creatorPortfolioItems.$inferSelect;
 
+// Creator analytics history
+export const creatorAnalyticsHistory = pgTable("creator_analytics_history", {
+  id: serial("id").primaryKey(),
+  creatorId: integer("creator_id").notNull().references(() => creatorProfiles.id, { onDelete: "cascade" }),
+  
+  // Time period
+  recordDate: timestamp("record_date").notNull(),
+  periodType: text("period_type").$type<"daily" | "weekly" | "monthly">().notNull(),
+  
+  // Aggregated metrics across all platforms
+  totalFollowers: integer("total_followers").default(0),
+  followerGrowth: integer("follower_growth").default(0),
+  totalViews: integer("total_views").default(0),
+  totalEngagements: integer("total_engagements").default(0),
+  avgEngagementRate: numeric("avg_engagement_rate", { precision: 5, scale: 2 }).default("0"),
+  
+  // Platform-specific breakdowns
+  platformMetrics: jsonb("platform_metrics").$type<Record<string, {
+    followers: number,
+    followerGrowth: number,
+    views: number,
+    engagements: number,
+    engagementRate: number,
+    posts: number
+  }>>().default({}),
+  
+  // Content performance
+  postsPublished: integer("posts_published").default(0),
+  topPerformingPost: jsonb("top_performing_post").$type<{
+    id: number,
+    platform: string,
+    views: number,
+    engagements: number,
+    url?: string
+  }>(),
+  
+  // Audience insights snapshot
+  audienceSnapshot: jsonb("audience_snapshot").$type<{
+    demographics: {
+      ageRanges: Record<string, number>,
+      genderSplit: Record<string, number>,
+      topCountries: string[],
+      topCities: string[]
+    },
+    interests: string[],
+    activeHours: number[]
+  }>(),
+  
+  // Business metrics
+  campaignsActive: integer("campaigns_active").default(0),
+  revenueGenerated: integer("revenue_generated").default(0), // In cents
+  avgCPM: numeric("avg_cpm", { precision: 8, scale: 2 }),
+  avgCPC: numeric("avg_cpc", { precision: 8, scale: 2 }),
+  
+  // Growth metrics
+  growthMetrics: jsonb("growth_metrics").$type<{
+    followerGrowthRate: number,
+    engagementGrowthRate: number,
+    viewGrowthRate: number,
+    reachGrowthRate: number
+  }>(),
+  
+  // Metadata
+  dataSource: text("data_source").default("platform_api"), // How data was collected
+  dataQuality: text("data_quality").$type<"high" | "medium" | "low">().default("high"),
+  processingNotes: text("processing_notes"),
+  
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+}, (table) => [
+  index("idx_creator_analytics_date").on(table.creatorId, table.recordDate),
+  index("idx_analytics_period").on(table.periodType, table.recordDate),
+]);
+
+export const insertCreatorAnalyticsHistorySchema = createInsertSchema(creatorAnalyticsHistory).pick({
+  creatorId: true,
+  recordDate: true,
+  periodType: true,
+  totalFollowers: true,
+  followerGrowth: true,
+  totalViews: true,
+  totalEngagements: true,
+  avgEngagementRate: true,
+  platformMetrics: true,
+  postsPublished: true,
+  topPerformingPost: true,
+  audienceSnapshot: true,
+  campaignsActive: true,
+  revenueGenerated: true,
+  avgCPM: true,
+  avgCPC: true,
+  growthMetrics: true,
+  dataSource: true,
+  dataQuality: true,
+  processingNotes: true,
+});
+
+export type InsertCreatorAnalyticsHistory = z.infer<typeof insertCreatorAnalyticsHistorySchema>;
+export type CreatorAnalyticsHistory = typeof creatorAnalyticsHistory.$inferSelect;
+
+// Creator project matches - junction table for AI matching
+export const creatorProjectMatches = pgTable("creator_project_matches", {
+  id: serial("id").primaryKey(),
+  creatorId: integer("creator_id").notNull().references(() => creatorProfiles.id, { onDelete: "cascade" }),
+  projectId: integer("project_id").notNull().references(() => projects.id, { onDelete: "cascade" }),
+  
+  // Matching metadata
+  matchScore: numeric("match_score", { precision: 5, scale: 2 }).notNull(), // 0.00 to 100.00
+  matchReason: text("match_reason"),
+  aiAnalysis: jsonb("ai_analysis").$type<{
+    audienceAlignment: number,
+    contentStyleMatch: number,
+    brandSafety: number,
+    performancePrediction: number,
+    budgetCompatibility: number,
+    availabilityMatch: number,
+    strengths: string[],
+    concerns: string[],
+    recommendations: string[]
+  }>(),
+  
+  // Match status and progression
+  matchStatus: text("match_status").$type<"pending" | "presented" | "interested" | "declined" | "shortlisted" | "selected" | "contracted">().default("pending"),
+  creatorResponse: text("creator_response").$type<"interested" | "not_interested" | "need_more_info">(),
+  clientResponse: text("client_response").$type<"interested" | "not_interested" | "shortlisted" | "selected">(),
+  
+  // Communication tracking
+  initialContactSent: boolean("initial_contact_sent").default(false),
+  creatorViewed: boolean("creator_viewed").default(false),
+  creatorResponseDate: timestamp("creator_response_date"),
+  clientViewedCreator: boolean("client_viewed_creator").default(false),
+  
+  // Proposal and negotiation
+  proposalSent: boolean("proposal_sent").default(false),
+  proposalAccepted: boolean("proposal_accepted").default(false),
+  negotiationNotes: text("negotiation_notes"),
+  agreedRate: integer("agreed_rate"), // In cents if selected
+  
+  // Performance prediction
+  predictedEngagement: numeric("predicted_engagement", { precision: 5, scale: 2 }),
+  predictedReach: integer("predicted_reach"),
+  riskFactors: text("risk_factors").array().default([]),
+  
+  // Metadata
+  matchedAt: timestamp("matched_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, (table) => [
+  // Ensure unique creator-project pairs
+  index("idx_creator_project_unique").on(table.creatorId, table.projectId),
+  index("idx_project_matches_score").on(table.projectId, table.matchScore),
+  index("idx_creator_matches_status").on(table.creatorId, table.matchStatus),
+]);
+
+export const insertCreatorProjectMatchSchema = createInsertSchema(creatorProjectMatches).pick({
+  creatorId: true,
+  projectId: true,
+  matchScore: true,
+  matchReason: true,
+  aiAnalysis: true,
+  matchStatus: true,
+  creatorResponse: true,
+  clientResponse: true,
+  proposalSent: true,
+  proposalAccepted: true,
+  negotiationNotes: true,
+  agreedRate: true,
+  predictedEngagement: true,
+  predictedReach: true,
+  riskFactors: true,
+});
+
+export type InsertCreatorProjectMatch = z.infer<typeof insertCreatorProjectMatchSchema>;
+export type CreatorProjectMatch = typeof creatorProjectMatches.$inferSelect;
+
 // Company table
 export const companies = pgTable("companies", {
   id: serial("id").primaryKey(),
