@@ -8,7 +8,7 @@ function createLogger(name: string) {
   };
 }
 
-// Pure HTTP API implementation for BoldSign without Node.js SDK
+// Legacy HTTP implementation - deprecated in favor of boldsign-sdk.ts
 const BOLDSIGN_BASE_URL = process.env.BOLDSIGN_API_URL || 'https://api.boldsign.com';
 
 const TEMPLATE_IDS = {
