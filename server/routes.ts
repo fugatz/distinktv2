@@ -2350,13 +2350,6 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       const contentTypes = [...new Set(deliverables.map(d => d.contentType).filter(Boolean))];
       const platforms = [...new Set(deliverables.map(d => d.platform).filter(Boolean))];
       
-      console.log('Debug package creation:', {
-        deliverables,
-        contentTypes,
-        platforms,
-        body: req.body
-      });
-      
       const packageData = { 
         ...req.body, 
         creatorId: profile.id,
@@ -2368,8 +2361,6 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
         basePrice: req.body.basePrice || 25000,
         turnaroundDays: req.body.turnaroundDays || 5
       };
-      
-      console.log('Final package data:', packageData);
       const createdPackage = await storage.createCreatorContentPackage(packageData);
       res.status(201).json(createdPackage);
     } catch (error) {
