@@ -9,6 +9,17 @@ import {
   testBoldsignConnection
 } from '../services/boldsign-http';
 
+// Legacy function placeholders for compatibility
+const createClientAgreementSignature = async (userId: number, name: string, email: string, redirectUrl?: string) => {
+  return createCreatorAgreementSignature({ name, email, socialHandles: '' });
+};
+
+const createDirectorAgreementSignature = async (userId: number, name: string, email: string, redirectUrl?: string) => {
+  return createCreatorAgreementSignature({ name, email, socialHandles: '' });
+};
+
+const boldsignService = boldsignHTTPService;
+
 export interface CreateSignatureRequest {
   userId: number;
   agreementType: 'client' | 'director';

@@ -96,17 +96,56 @@ class BoldsignHTTPService {
       const result = await response.json();
       log.info('Creator agreement created successfully', { documentId: result.documentId });
 
-      // Create embedded signing URL
-      const embeddedUrl = `https://app.boldsign.com/document/sign/?documentId=${result.documentId}`;
-      
-      return {
-        documentId: result.documentId,
-        embeddedSigningUrl: embeddedUrl,
-        signers: [{
-          signerEmail: creatorData.email,
-          embeddedSigningUrl: embeddedUrl
-        }]
-      };
+      // Get embedded signing link using the proper API endpoint
+      try {
+        const embeddedResponse = await fetch(`${this.baseUrl}/v1/document/getEmbeddedSignLink?documentId=${result.documentId}&signerEmail=${encodeURIComponent(creatorData.email)}`, {
+          method: 'GET',
+          headers: {
+            'X-API-KEY': this.apiKey,
+            'Accept': 'application/json'
+          }
+        });
+
+        if (embeddedResponse.ok) {
+          const embeddedResult = await embeddedResponse.json();
+          log.info('Embedded signing link generated successfully', { documentId: result.documentId });
+          
+          return {
+            documentId: result.documentId,
+            embeddedSigningUrl: embeddedResult.signLink,
+            signers: [{
+              signerEmail: creatorData.email,
+              embeddedSigningUrl: embeddedResult.signLink
+            }]
+          };
+        } else {
+          const errorText = await embeddedResponse.text();
+          log.warn('Failed to get embedded signing link, using fallback URL', { error: errorText });
+          
+          // Fallback to basic signing URL if embedded link fails
+          const fallbackUrl = `https://app.boldsign.com/document/sign/?documentId=${result.documentId}`;
+          return {
+            documentId: result.documentId,
+            embeddedSigningUrl: fallbackUrl,
+            signers: [{
+              signerEmail: creatorData.email,
+              embeddedSigningUrl: fallbackUrl
+            }]
+          };
+        }
+      } catch (embeddedError: any) {
+        log.error('Error generating embedded signing link', embeddedError);
+        // Fallback to basic signing URL
+        const fallbackUrl = `https://app.boldsign.com/document/sign/?documentId=${result.documentId}`;
+        return {
+          documentId: result.documentId,
+          embeddedSigningUrl: fallbackUrl,
+          signers: [{
+            signerEmail: creatorData.email,
+            embeddedSigningUrl: fallbackUrl
+          }]
+        };
+      }
     } catch (error: any) {
       log.error('Creator agreement creation failed', error);
       throw new Error(`Failed to create creator agreement: ${error?.message || 'Unknown error'}`);
