@@ -9,8 +9,11 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
-import { Search, Filter, Users, Calendar, Star, MapPin, Briefcase, Eye, Edit, Trash2, Plus, Music, Globe, Instagram, Youtube, Video } from "lucide-react";
+import { Search, Filter, Users, Calendar, Star, MapPin, Briefcase, Eye, Edit, Trash2, Plus, Music, Globe, Instagram, Youtube, Video, ExternalLink } from "lucide-react";
 import { queryClient } from "@/lib/queryClient";
 
 interface CreatorProfile {
@@ -130,6 +133,70 @@ export default function AdminCreatorsPage() {
       });
     },
   });
+
+  // Handler functions
+  const handleViewCreator = (creator: CreatorProfile) => {
+    setSelectedCreator(creator);
+    setViewModalOpen(true);
+  };
+
+  const handleEditCreator = (creator: CreatorProfile) => {
+    setSelectedCreator(creator);
+    setEditForm({
+      displayName: creator.displayName || "",
+      bio: creator.bio || "",
+      shortBio: creator.shortBio || "",
+      location: creator.location || "",
+      website: creator.website || "",
+      availableForWork: creator.availableForWork || true,
+      experienceLevel: creator.experienceLevel || "",
+      creatorType: creator.creatorType || "",
+      primaryPlatform: creator.primaryPlatform || "",
+      contentNiche: creator.contentNiche || [],
+      totalFollowers: creator.totalFollowers || 0,
+      avgEngagementRate: creator.avgEngagementRate || ""
+    });
+    setEditModalOpen(true);
+  };
+
+  // Update creator mutation
+  const updateCreatorMutation = useMutation({
+    mutationFn: async (data: { id: number; updates: any }) => {
+      const response = await fetch(`/api/admin/creators/${data.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data.updates),
+      });
+      if (!response.ok) {
+        throw new Error('Failed to update creator');
+      }
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/creators/search"] });
+      setEditModalOpen(false);
+      toast({
+        title: "Success",
+        description: "Creator updated successfully",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to update creator",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleSaveEdit = () => {
+    if (selectedCreator) {
+      updateCreatorMutation.mutate({
+        id: selectedCreator.id,
+        updates: editForm
+      });
+    }
+  };
 
   const creators = creatorsData?.creators || [];
   const totalPages = Math.ceil((creatorsData?.total || 0) / itemsPerPage);
@@ -424,11 +491,19 @@ export default function AdminCreatorsPage() {
                         </div>
                         
                         <div className="flex items-center gap-2">
-                          <Button variant="outline" size="sm">
+                          <Button 
+                            variant="outline" 
+                            size="sm"
+                            onClick={() => handleViewCreator(creator)}
+                          >
                             <Eye className="w-4 h-4 mr-1" />
                             View
                           </Button>
-                          <Button variant="outline" size="sm">
+                          <Button 
+                            variant="outline" 
+                            size="sm"
+                            onClick={() => handleEditCreator(creator)}
+                          >
                             <Edit className="w-4 h-4 mr-1" />
                             Edit
                           </Button>
@@ -492,6 +567,260 @@ export default function AdminCreatorsPage() {
           </TabsContent>
         </Tabs>
       </div>
+
+      {/* View Creator Modal */}
+      <Dialog open={viewModalOpen} onOpenChange={setViewModalOpen}>
+        <DialogContent className="max-w-4xl">
+          <DialogHeader>
+            <DialogTitle>Creator Profile Details</DialogTitle>
+          </DialogHeader>
+          {selectedCreator && (
+            <div className="space-y-6">
+              <div className="flex items-start gap-6">
+                <Avatar className="h-20 w-20">
+                  <AvatarImage src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${selectedCreator.displayName}`} />
+                  <AvatarFallback>
+                    {selectedCreator.displayName.split(' ').map(n => n[0]).join('').toUpperCase()}
+                  </AvatarFallback>
+                </Avatar>
+                <div className="flex-1">
+                  <div className="flex items-center gap-3 mb-2">
+                    <h3 className="text-2xl font-bold">{selectedCreator.displayName}</h3>
+                    {selectedCreator.availableForWork ? (
+                      <Badge className="bg-green-100 text-green-800">Available</Badge>
+                    ) : (
+                      <Badge variant="secondary">Busy</Badge>
+                    )}
+                  </div>
+                  <p className="text-gray-600 mb-2">{selectedCreator.userEmail}</p>
+                  <div className="flex items-center gap-4 text-sm text-gray-500">
+                    {selectedCreator.location && (
+                      <span className="flex items-center gap-1">
+                        <MapPin className="w-4 h-4" />
+                        {selectedCreator.location}
+                      </span>
+                    )}
+                    <Badge className={getExperienceBadgeColor(selectedCreator.experienceLevel)}>
+                      {selectedCreator.experienceLevel?.replace('_', ' ') || 'N/A'}
+                    </Badge>
+                    <span className="flex items-center gap-1">
+                      <Users className="w-4 h-4" />
+                      {formatFollowers(selectedCreator.totalFollowers)} followers
+                    </span>
+                    {selectedCreator.website && (
+                      <a 
+                        href={selectedCreator.website} 
+                        target="_blank" 
+                        rel="noopener noreferrer"
+                        className="flex items-center gap-1 text-blue-600 hover:text-blue-800"
+                      >
+                        <ExternalLink className="w-4 h-4" />
+                        Website
+                      </a>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="text-lg">Profile Information</CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div>
+                      <Label className="text-sm font-medium text-gray-700">Bio</Label>
+                      <p className="text-sm text-gray-600 mt-1">{selectedCreator.bio || 'No bio provided'}</p>
+                    </div>
+                    <div>
+                      <Label className="text-sm font-medium text-gray-700">Short Bio</Label>
+                      <p className="text-sm text-gray-600 mt-1">{selectedCreator.shortBio || 'No short bio provided'}</p>
+                    </div>
+                    <div>
+                      <Label className="text-sm font-medium text-gray-700">Creator Type</Label>
+                      <p className="text-sm text-gray-600 mt-1">{selectedCreator.creatorType || 'Not specified'}</p>
+                    </div>
+                    <div>
+                      <Label className="text-sm font-medium text-gray-700">Primary Platform</Label>
+                      <p className="text-sm text-gray-600 mt-1">{selectedCreator.primaryPlatform || 'Not specified'}</p>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="text-lg">Content & Performance</CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div>
+                      <Label className="text-sm font-medium text-gray-700">Content Niches</Label>
+                      <div className="flex flex-wrap gap-1 mt-1">
+                        {selectedCreator.contentNiche && selectedCreator.contentNiche.length > 0 ? (
+                          selectedCreator.contentNiche.map((niche, index) => (
+                            <Badge key={index} variant="outline" className="text-xs">
+                              {niche}
+                            </Badge>
+                          ))
+                        ) : (
+                          <span className="text-sm text-gray-500">No niches specified</span>
+                        )}
+                      </div>
+                    </div>
+                    <div>
+                      <Label className="text-sm font-medium text-gray-700">Total Followers</Label>
+                      <p className="text-sm text-gray-600 mt-1">{formatFollowers(selectedCreator.totalFollowers)}</p>
+                    </div>
+                    <div>
+                      <Label className="text-sm font-medium text-gray-700">Average Engagement Rate</Label>
+                      <p className="text-sm text-gray-600 mt-1">{selectedCreator.avgEngagementRate || 'Not available'}</p>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Edit Creator Modal */}
+      <Dialog open={editModalOpen} onOpenChange={setEditModalOpen}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Edit Creator Profile</DialogTitle>
+          </DialogHeader>
+          {selectedCreator && (
+            <div className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="displayName">Display Name</Label>
+                  <Input
+                    id="displayName"
+                    value={editForm.displayName}
+                    onChange={(e) => setEditForm({ ...editForm, displayName: e.target.value })}
+                    placeholder="Creator display name"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="location">Location</Label>
+                  <Input
+                    id="location"
+                    value={editForm.location}
+                    onChange={(e) => setEditForm({ ...editForm, location: e.target.value })}
+                    placeholder="Creator location"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="bio">Bio</Label>
+                <Textarea
+                  id="bio"
+                  value={editForm.bio}
+                  onChange={(e) => setEditForm({ ...editForm, bio: e.target.value })}
+                  placeholder="Creator bio"
+                  rows={3}
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="shortBio">Short Bio</Label>
+                <Textarea
+                  id="shortBio"
+                  value={editForm.shortBio}
+                  onChange={(e) => setEditForm({ ...editForm, shortBio: e.target.value })}
+                  placeholder="Short bio"
+                  rows={2}
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="website">Website</Label>
+                  <Input
+                    id="website"
+                    value={editForm.website}
+                    onChange={(e) => setEditForm({ ...editForm, website: e.target.value })}
+                    placeholder="Website URL"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="primaryPlatform">Primary Platform</Label>
+                  <Select 
+                    value={editForm.primaryPlatform} 
+                    onValueChange={(value) => setEditForm({ ...editForm, primaryPlatform: value })}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select platform" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="instagram">Instagram</SelectItem>
+                      <SelectItem value="youtube">YouTube</SelectItem>
+                      <SelectItem value="tiktok">TikTok</SelectItem>
+                      <SelectItem value="twitter">Twitter</SelectItem>
+                      <SelectItem value="linkedin">LinkedIn</SelectItem>
+                      <SelectItem value="facebook">Facebook</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="experienceLevel">Experience Level</Label>
+                  <Select 
+                    value={editForm.experienceLevel} 
+                    onValueChange={(value) => setEditForm({ ...editForm, experienceLevel: value })}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select experience" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="micro">Micro</SelectItem>
+                      <SelectItem value="emerging">Emerging</SelectItem>
+                      <SelectItem value="established">Established</SelectItem>
+                      <SelectItem value="premium">Premium</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="totalFollowers">Total Followers</Label>
+                  <Input
+                    id="totalFollowers"
+                    type="number"
+                    value={editForm.totalFollowers}
+                    onChange={(e) => setEditForm({ ...editForm, totalFollowers: parseInt(e.target.value) || 0 })}
+                    placeholder="Total followers"
+                  />
+                </div>
+              </div>
+
+              <div className="flex items-center space-x-2">
+                <Switch
+                  id="availableForWork"
+                  checked={editForm.availableForWork}
+                  onCheckedChange={(checked) => setEditForm({ ...editForm, availableForWork: checked })}
+                />
+                <Label htmlFor="availableForWork">Available for work</Label>
+              </div>
+
+              <div className="flex justify-end space-x-2 pt-4">
+                <Button 
+                  variant="outline" 
+                  onClick={() => setEditModalOpen(false)}
+                >
+                  Cancel
+                </Button>
+                <Button 
+                  onClick={handleSaveEdit}
+                  disabled={updateCreatorMutation.isPending}
+                >
+                  {updateCreatorMutation.isPending ? 'Saving...' : 'Save Changes'}
+                </Button>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </AdminLayout>
   );
 }
