@@ -107,18 +107,16 @@ export default function RoleSelection() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-sage-50 via-white to-teal-50 flex items-start justify-center p-4 pt-4">
       <div className="w-full max-w-4xl">
-        {/* Header */}
-        <div className="text-center mb-4">
-          <Link href="/auth" className="inline-flex items-center text-sm text-muted-foreground hover:text-foreground mb-2">
+        {/* Back Link */}
+        <div className="mb-2">
+          <Link href="/auth" className="inline-flex items-center text-sm text-muted-foreground hover:text-foreground">
             <ArrowLeft className="mr-2 h-4 w-4" />
             Back to sign in
           </Link>
-          <h1 className="text-2xl font-bold text-gray-900 mb-1">Join Distinkt</h1>
-          <p className="text-base text-gray-600">Choose your role to get started</p>
         </div>
 
         {/* Filter Buttons */}
-        <div className="flex justify-center mb-4">
+        <div className="flex justify-center mb-2">
           <div className="inline-flex bg-gray-100 rounded-lg p-1">
             <button
               onClick={() => {
