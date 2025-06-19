@@ -23,6 +23,8 @@ import PhotographerRegistration from "@/pages/auth/register-photographer";
 import EditorRegistration from "@/pages/auth/register-editor";
 import RoleSelection from "@/pages/auth/role-selection";
 import ClientRegistration from "@/pages/auth/register-client";
+import { CreatorDashboard } from "@/components/creator/CreatorDashboard";
+import { CreatorOnboarding } from "@/components/creator/CreatorOnboarding";
 import ClientDashboard from "@/pages/client/dashboard";
 import ClientProfile from "@/pages/client/profile";
 import DirectorDiscovery from "@/pages/director/discovery";
@@ -284,6 +286,11 @@ function Router() {
       {/* Editor Routes - protected and editor only */}
       <ProtectedRoute path="/editor/dashboard" component={EditorDashboard} editorOnly={true} />
       <ProtectedRoute path="/editor" component={EditorDashboard} editorOnly={true} />
+      
+      {/* Creator Routes - protected and creator only */}
+      <ProtectedRoute path="/creator/dashboard" component={() => <CreatorDashboard />} creatorOnly={true} />
+      <ProtectedRoute path="/creator" component={() => <CreatorDashboard />} creatorOnly={true} />
+      <ProtectedRoute path="/creator/onboarding" component={() => <CreatorOnboarding onComplete={() => window.location.href = '/creator/dashboard'} />} creatorOnly={true} />
       
       {/* Admin Routes - protected and admin only */}
       <ProtectedRoute path={ROUTES.ADMIN} component={AdminDashboardPage} adminOnly={true} />
