@@ -290,6 +290,7 @@ function Router() {
       
       {/* Creator Routes - protected and creator only */}
       <ProtectedRoute path="/creator/dashboard" component={() => <CreatorDashboard />} creatorOnly={true} />
+      <ProtectedRoute path="/creator/portfolio" component={() => <CreatorPortfolio />} creatorOnly={true} />
       <ProtectedRoute path="/creator" component={() => <CreatorDashboard />} creatorOnly={true} />
       <ProtectedRoute path="/creator/onboarding" component={() => <CreatorOnboarding onComplete={() => window.location.href = '/creator/dashboard'} />} creatorOnly={true} />
       
