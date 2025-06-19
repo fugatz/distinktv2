@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import { storage } from '../storage';
 import { SystemSettingsData } from '@shared/schema';
 import { DirectorProfile } from '@shared/schema';
+import { createCreatorAgreementSignature } from '../services/boldsign-simple';
 
 /**
  * Create a signature request for a director agreement
@@ -176,6 +177,48 @@ export async function resetDirectorSignature(req: Request, res: Response) {
     return res.status(500).json({ 
       success: false,
       message: 'An error occurred while resetting the signature',
+      error: error instanceof Error ? error.message : 'Unknown error' 
+    });
+  }
+}
+
+/**
+ * Create a signature request for a creator agreement using BoldSign
+ */
+export async function createCreatorSignature(req: Request, res: Response) {
+  try {
+    if (!req.user) {
+      return res.status(401).json({ message: 'You must be logged in to perform this action' });
+    }
+
+    // Get creator profile from request body or user
+    const { name, email, socialHandles } = req.body;
+    
+    if (!name || !email) {
+      return res.status(400).json({ message: 'Name and email are required' });
+    }
+
+    // Create BoldSign embedded agreement
+    const signature = await createCreatorAgreementSignature(
+      req.user.id,
+      name,
+      email,
+      socialHandles || '',
+      'https://distinkt.co/creator/dashboard?agreement=completed'
+    );
+
+    return res.json({
+      success: true,
+      documentId: signature.documentId,
+      embeddedSigningUrl: signature.embeddedSigningUrl,
+      message: 'Creator agreement created successfully'
+    });
+
+  } catch (error) {
+    console.error("Error creating creator signature:", error);
+    return res.status(500).json({ 
+      success: false,
+      message: 'An error occurred while creating the signature',
       error: error instanceof Error ? error.message : 'Unknown error' 
     });
   }

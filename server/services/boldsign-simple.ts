@@ -744,6 +744,44 @@ JVBERi0xLjQKMSAwIG9iago8PAovVHlwZSAvQ2F0YWxvZwovUGFnZXMgMiAwIFIKPj4KZW5kb2JqCjIg
 }
 
 // Export helper functions for testing API connectivity
+export async function createCreatorAgreementSignature(
+  creatorId: number,
+  name: string, 
+  email: string,
+  socialHandles: string,
+  redirectUrl?: string
+): Promise<{ documentId: string; embeddedSigningUrl: string }> {
+  try {
+    // Create creator agreement document
+    const document = await boldsignService.createCreatorAgreement({
+      name,
+      email,
+      socialHandles
+    });
+
+    // Get embedded signing URL
+    const embeddedSigningUrl = await boldsignService.getEmbeddedSigningUrl(
+      document.documentId, 
+      email, 
+      redirectUrl || 'https://distinkt.co/creator/dashboard?agreement=completed'
+    );
+
+    logger.info('Creator agreement signature created', { 
+      creatorId, 
+      documentId: document.documentId,
+      email 
+    });
+
+    return {
+      documentId: document.documentId,
+      embeddedSigningUrl
+    };
+  } catch (error) {
+    logger.error('Error creating creator agreement signature:', error);
+    throw error;
+  }
+}
+
 export function isBoldsignConfigured(): boolean {
   return boldsignService.isConfigured();
 }

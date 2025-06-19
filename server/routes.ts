@@ -1007,6 +1007,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
   app.post("/api/boldsign/refresh/:documentId", authController.requireAuth, boldsignController.refreshSigningUrl);
   app.get("/api/boldsign/download/:documentId", authController.requireAuth, boldsignController.downloadDocument);
   app.delete("/api/boldsign/cancel/:documentId", authController.requireAuth, boldsignController.cancelSignatureRequest);
+  app.post("/api/boldsign/creator-agreement", authController.requireAuth, signaturesController.createCreatorSignature);
   app.post("/api/boldsign/webhook", boldsignController.handleWebhook); // No auth for webhooks
   app.get("/api/boldsign/health", boldsignController.checkServiceHealth);
 
