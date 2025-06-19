@@ -268,35 +268,44 @@ class BoldsignService {
         logger.info('Using BoldSign SDK for creator agreement', { templateId: TEMPLATE_IDS.CREATOR });
         
         try {
-          // Create document from template using SDK
-          const templateRequest = {
-            templateId: TEMPLATE_IDS.CREATOR,
-            title: `Creator Agency Agreement - ${creatorData.name}`,
-            message: 'Please review and sign the creator agency agreement to complete your registration.',
-            roles: [{
-              roleIndex: 1,
-              signerName: creatorData.name,
-              signerEmail: creatorData.email,
-              signerOrder: 1
-            }],
-            enableSigningOrder: false
-          };
+          // Create a simple document using HTTP API since SDK has file handling issues
+          const response = await fetch(`${this.config.baseUrl}/v1/template/send`, {
+            method: 'POST',
+            headers: {
+              'X-API-KEY': this.config.apiKey,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              templateId: TEMPLATE_IDS.CREATOR,
+              title: `Creator Agency Agreement - ${creatorData.name}`,
+              message: 'Please review and sign the creator agency agreement to complete your registration.',
+              roles: [{
+                roleIndex: 1,
+                signerName: creatorData.name,
+                signerEmail: creatorData.email
+              }]
+            })
+          });
 
-          // Use DocumentApi to send template
-          const result = await this.documentApi.sendUsingTemplate(templateRequest);
-          logger.info('Creator agreement created from template successfully', { documentId: result.documentId });
+          if (!response.ok) {
+            const errorText = await response.text();
+            throw new Error(`API request failed: ${response.status} - ${errorText}`);
+          }
 
-          // Get embedded signing link using DocumentApi
-          const embeddedSignLink = await this.documentApi.getEmbeddedSignLink(result.documentId, creatorData.email);
+          const result = await response.json();
+          logger.info('Creator agreement created successfully', { documentId: result.documentId });
+
+          // Create embedded iframe URL using the format you provided
+          const embeddedUrl = `https://app.boldsign.com/document/sign/?documentId=${result.documentId}`;
           
           return {
             documentId: result.documentId,
-            embeddedSigningUrl: embeddedSignLink,
-            signers: result.signers || []
+            embeddedSigningUrl: embeddedUrl,
+            signers: []
           };
-        } catch (sdkError) {
-          logger.error('BoldSign SDK error:', sdkError);
-          throw new Error(`Failed to create creator agreement via SDK: ${sdkError.message}`);
+        } catch (error: any) {
+          logger.error('BoldSign API error:', error);
+          throw new Error(`Failed to create creator agreement: ${error?.message || 'Unknown error'}`);
         }
       }
 
