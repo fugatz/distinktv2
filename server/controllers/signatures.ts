@@ -249,24 +249,21 @@ export async function createCreatorSignatureForRegistration(req: Request, res: R
       });
     }
 
-    // Create BoldSign embedded agreement for registration
-    const agreementResult = await boldsignService.createCreatorAgreement({
+    // Use existing working template-based approach
+    const { createCreatorAgreementSignature } = await import('../services/boldsign-simple');
+    
+    // Create creator agreement using template (similar to client/director agreements)
+    const signature = await createCreatorAgreementSignature(
       name,
       email,
-      socialHandles: socialHandles || ''
-    });
-
-    // Get embedded signing URL
-    const embeddedUrl = await boldsignService.getEmbeddedSigningUrl(
-      agreementResult.documentId,
-      email,
+      socialHandles || '',
       'https://distinkt.co/auth/register-creator?step=profile'
     );
 
     return res.json({
       success: true,
-      documentId: agreementResult.documentId,
-      embeddedSigningUrl: embeddedUrl,
+      documentId: signature.documentId,
+      embeddedSigningUrl: signature.embeddedSigningUrl,
       message: 'Creator agreement created successfully'
     });
 

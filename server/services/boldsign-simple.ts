@@ -342,28 +342,27 @@ class BoldsignService {
       // Convert HTML to base64
       const htmlBase64 = Buffer.from(htmlContent, 'utf8').toString('base64');
 
-      const requestBody = {
-        documentName: `Creator Agency Agreement - ${creatorData.name}`,
-        message: 'Please review and sign the creator agency agreement to complete your registration.',
-        recipients: [{
-          recipientName: creatorData.name,
-          recipientEmail: creatorData.email,
-          role: 'Signer',
-          enableEmbeddedSigning: true
-        }],
-        files: [{
-          fileName: 'creator-agreement.html',
-          fileData: htmlBase64
-        }]
-      };
+      // Use multipart/form-data format for BoldSign API
+      const formData = new FormData();
+      formData.append('Title', `Creator Agency Agreement - ${creatorData.name}`);
+      formData.append('Message', 'Please review and sign the creator agency agreement to complete your registration.');
+      formData.append('Signers[0].Name', creatorData.name);
+      formData.append('Signers[0].EmailAddress', creatorData.email);
+      formData.append('Signers[0].SignerType', 'Signer');
+      formData.append('Signers[0].SignerOrder', '1');
+      formData.append('EnableSigningOrder', 'false');
+      
+      // Add file as blob
+      const htmlBlob = new Blob([htmlContent], { type: 'text/html' });
+      formData.append('Files', htmlBlob, 'creator-agreement.html');
 
-      const response = await fetch(`${this.config.baseUrl}/document/send`, {
+      const response = await fetch(`${this.config.baseUrl}/v1/document/send`, {
         method: 'POST',
         headers: {
-          'X-API-KEY': this.config.apiKey,
-          'Content-Type': 'application/json'
+          'X-API-KEY': this.config.apiKey
+          // Don't set Content-Type for FormData - let browser set it with boundary
         },
-        body: JSON.stringify(requestBody)
+        body: formData
       });
 
       if (!response.ok) {
