@@ -2,7 +2,7 @@ import { Request, Response } from 'express';
 import { storage } from '../storage';
 import { SystemSettingsData } from '@shared/schema';
 import { DirectorProfile } from '@shared/schema';
-import { createCreatorAgreementSignature } from '../services/boldsign-simple';
+import { createCreatorAgreementSignature } from '../services/boldsign-http';
 
 /**
  * Create a signature request for a director agreement

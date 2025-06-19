@@ -1,0 +1,147 @@
+import { logger } from '../utils/logger';
+
+function createLogger(name: string) {
+  return {
+    info: (msg: string, data?: any) => logger.info(`[${name}] ${msg}`, data),
+    error: (msg: string, data?: any) => logger.error(`[${name}] ${msg}`, data),
+    warn: (msg: string, data?: any) => logger.warn(`[${name}] ${msg}`, data)
+  };
+}
+
+// Pure HTTP API implementation for BoldSign without Node.js SDK
+const BOLDSIGN_BASE_URL = 'https://api.boldsign.com';
+
+const TEMPLATE_IDS = {
+  CLIENT: process.env.BOLDSIGN_CLIENT_TEMPLATE_ID || '9aecd49e-d9f3-40dd-bd5f-542396f62d0d',
+  DIRECTOR: process.env.BOLDSIGN_TALENT_TEMPLATE_ID || 'f7755aff-c142-48df-b639-52fa01d5670d',
+  CREATOR: process.env.BOLDSIGN_CREATOR_TEMPLATE_ID || 'd7e53a2e-659c-416b-80e9-ef6c7d7e97e3'
+};
+
+interface DocumentResponse {
+  documentId: string;
+  embeddedSigningUrl: string;
+  signers: Array<{
+    signerId?: string;
+    signerEmail: string;
+    embeddedSigningUrl?: string;
+  }>;
+}
+
+class BoldsignHTTPService {
+  private apiKey: string;
+  private baseUrl: string;
+
+  constructor() {
+    this.apiKey = process.env.BOLDSIGN_API_KEY || '';
+    this.baseUrl = BOLDSIGN_BASE_URL;
+  }
+
+  isConfigured(): boolean {
+    return !!this.apiKey;
+  }
+
+  async createCreatorAgreement(creatorData: {
+    name: string;
+    email: string;
+    socialHandles?: string;
+  }): Promise<DocumentResponse> {
+    const log = createLogger('BoldsignHTTPService.createCreatorAgreement');
+    log.info('Creating creator agreement document', { email: creatorData.email });
+
+    if (!this.isConfigured()) {
+      log.warn('BoldSign not configured, returning mock response');
+      return {
+        documentId: `mock-creator-${Date.now()}`,
+        embeddedSigningUrl: `https://mock-signing-url.com/creator/${Date.now()}`,
+        signers: []
+      };
+    }
+
+    try {
+      const requestBody = {
+        templateId: TEMPLATE_IDS.CREATOR,
+        title: `Creator Agency Agreement - ${creatorData.name}`,
+        message: 'Please review and sign the creator agency agreement to complete your registration.',
+        roles: [{
+          roleIndex: 1,
+          signerName: creatorData.name,
+          signerEmail: creatorData.email,
+          signerOrder: 1
+        }],
+        enableSigningOrder: false,
+        hideDocumentId: false,
+        redirectUrl: 'https://distinkt.co/creator/onboarding'
+      };
+
+      log.info('Sending template request to BoldSign', { templateId: TEMPLATE_IDS.CREATOR });
+
+      const response = await fetch(`${this.baseUrl}/v1/template/send`, {
+        method: 'POST',
+        headers: {
+          'X-API-KEY': this.apiKey,
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify(requestBody)
+      });
+
+      log.info('BoldSign API response received', { status: response.status });
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        log.error('BoldSign API error', { status: response.status, error: errorText });
+        throw new Error(`BoldSign API failed: ${response.status} - ${errorText}`);
+      }
+
+      const result = await response.json();
+      log.info('Creator agreement created successfully', { documentId: result.documentId });
+
+      // Create embedded signing URL
+      const embeddedUrl = `https://app.boldsign.com/document/sign/?documentId=${result.documentId}`;
+      
+      return {
+        documentId: result.documentId,
+        embeddedSigningUrl: embeddedUrl,
+        signers: [{
+          signerEmail: creatorData.email,
+          embeddedSigningUrl: embeddedUrl
+        }]
+      };
+    } catch (error: any) {
+      log.error('Creator agreement creation failed', error);
+      throw new Error(`Failed to create creator agreement: ${error?.message || 'Unknown error'}`);
+    }
+  }
+
+  async testConnection(): Promise<boolean> {
+    try {
+      const response = await fetch(`${this.baseUrl}/v1/document/list?Page=1&PageSize=1`, {
+        method: 'GET',
+        headers: {
+          'X-API-KEY': this.apiKey,
+          'Accept': 'application/json'
+        }
+      });
+      return response.ok;
+    } catch (error) {
+      logger.error('BoldSign connection test failed:', error);
+      return false;
+    }
+  }
+}
+
+export const boldsignHTTPService = new BoldsignHTTPService();
+
+export async function createCreatorAgreementSignature(
+  creatorData: { name: string; email: string; socialHandles?: string }
+): Promise<DocumentResponse> {
+  return boldsignHTTPService.createCreatorAgreement(creatorData);
+}
+
+export function isBoldsignConfigured(): boolean {
+  return boldsignHTTPService.isConfigured();
+}
+
+export async function testBoldsignConnection(): Promise<boolean> {
+  return boldsignHTTPService.testConnection();
+}

@@ -3,12 +3,11 @@ import { storage } from '../storage';
 import { logger } from '../utils/logger';
 import { EmailService } from '../services/email';
 import {
-  boldsignService,
-  createClientAgreementSignature,
-  createDirectorAgreementSignature,
+  boldsignHTTPService,
+  createCreatorAgreementSignature,
   isBoldsignConfigured,
   testBoldsignConnection
-} from '../services/boldsign-simple';
+} from '../services/boldsign-http';
 
 export interface CreateSignatureRequest {
   userId: number;
