@@ -225,6 +225,63 @@ export async function createCreatorSignature(req: Request, res: Response) {
 }
 
 /**
+ * Create a signature request for a creator agreement during registration (no auth required)
+ */
+export async function createCreatorSignatureForRegistration(req: Request, res: Response) {
+  try {
+    // Get creator profile from request body
+    const { name, email, socialHandles } = req.body;
+    
+    if (!name || !email) {
+      return res.status(400).json({ 
+        success: false,
+        message: 'Name and email are required' 
+      });
+    }
+
+    // Import BoldSign service
+    const { boldsignService } = await import('../services/boldsign-simple');
+    
+    if (!boldsignService.isConfigured()) {
+      return res.status(500).json({
+        success: false,
+        message: 'BoldSign service not configured'
+      });
+    }
+
+    // Create BoldSign embedded agreement for registration
+    const agreementResult = await boldsignService.createCreatorAgreement({
+      name,
+      email,
+      socialHandles: socialHandles || '',
+      redirectUrl: 'https://distinkt.co/auth/register-creator?step=profile'
+    });
+
+    if (!agreementResult.success) {
+      return res.status(500).json({
+        success: false,
+        message: agreementResult.message || 'Failed to create creator agreement'
+      });
+    }
+
+    return res.json({
+      success: true,
+      documentId: agreementResult.documentId,
+      embeddedSigningUrl: agreementResult.embeddedSigningUrl,
+      message: 'Creator agreement created successfully'
+    });
+
+  } catch (error) {
+    console.error("Error creating creator signature for registration:", error);
+    return res.status(500).json({ 
+      success: false,
+      message: 'Failed to create creator agreement signature',
+      error: error instanceof Error ? error.message : 'Unknown error'
+    });
+  }
+}
+
+/**
  * Create a signature request for a client agreement
  */
 export async function createClientAgreementSignature(req: Request, res: Response) {
