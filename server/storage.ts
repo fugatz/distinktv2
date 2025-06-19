@@ -26,7 +26,7 @@ import {
   teamMembers, type TeamMember, type InsertTeamMember,
   reelFeedback, type ReelFeedback, type InsertReelFeedback,
   treatmentFeedback, type TreatmentFeedback, type InsertTreatmentFeedback,
-  portfolioItems, type PortfolioItem, type InsertPortfolioItem,
+  portfolioItems, type InsertPortfolioItem,
   projectDocuments, type ProjectDocument, type InsertProjectDocument,
   availabilityChecks, type AvailabilityCheck, type InsertAvailabilityCheck,
   directorAvailability, type DirectorAvailability, type InsertDirectorAvailability,
@@ -46,7 +46,12 @@ import {
   creatorContentPackages, type CreatorContentPackage, type InsertCreatorContentPackage,
   creatorPortfolioItems, type CreatorPortfolioItem, type InsertCreatorPortfolioItem,
   creatorAnalyticsHistory, type CreatorAnalyticsHistory, type InsertCreatorAnalyticsHistory,
-  creatorProjectMatches, type CreatorProjectMatch, type InsertCreatorProjectMatch
+  creatorProjectMatches, type CreatorProjectMatch, type InsertCreatorProjectMatch,
+  // Section 8: Analytics Integration types
+  packageAnalytics, type PackageAnalytics, type InsertPackageAnalytics,
+  creatorRevenueAnalytics, type CreatorRevenueAnalytics, type InsertCreatorRevenueAnalytics,
+  creatorPerformanceBenchmarks, type CreatorPerformanceBenchmarks, type InsertCreatorPerformanceBenchmarks,
+  analyticsDashboardWidgets, type AnalyticsDashboardWidgets, type InsertAnalyticsDashboardWidgets
 } from "@shared/schema";
 
 // Extend this interface as needed
