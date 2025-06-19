@@ -169,6 +169,34 @@ export default function RegisterCreator() {
     }
   };
 
+  const handleAgreementComplete = () => {
+    toast({
+      title: "Welcome to Distinkt!",
+      description: "Your creator profile has been created and agreement signed successfully.",
+    });
+    navigate("/creator/dashboard");
+  };
+
+  const handleAgreementCancel = () => {
+    setShowAgreement(false);
+    setCreatorData(null);
+    // Could implement cleanup logic here if needed
+  };
+
+  if (showAgreement && creatorData) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-sage-50 via-white to-teal-50 py-12 px-4">
+        <div className="max-w-4xl mx-auto">
+          <CreatorAgreementSigning
+            creatorData={creatorData}
+            onComplete={handleAgreementComplete}
+            onCancel={handleAgreementCancel}
+          />
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-sage-50 via-white to-teal-50 py-12 px-4">
       <div className="max-w-2xl mx-auto">

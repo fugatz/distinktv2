@@ -3302,5 +3302,35 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
     }
   });
 
+  // BoldSign Creator Agreement Endpoint (no auth required for registration flow)
+  app.post('/api/boldsign/creator-agreement', async (req, res) => {
+    try {
+      const { name, email, socialHandles } = req.body;
+
+      if (!name || !email) {
+        return res.status(400).json({
+          success: false,
+          message: 'Name and email are required'
+        });
+      }
+
+      const { createCreatorSignature } = await import('./controllers/signatures');
+      
+      // Create signature request
+      await createCreatorSignature({
+        body: { name, email, socialHandles }
+      } as any, res);
+
+      // The controller handles the response
+    } catch (error) {
+      console.error('Error creating creator agreement:', error);
+      res.status(500).json({
+        success: false,
+        message: 'Failed to create creator agreement',
+        error: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
   return httpServer;
 }
