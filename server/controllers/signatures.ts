@@ -199,13 +199,11 @@ export async function createCreatorSignature(req: Request, res: Response) {
     }
 
     // Create BoldSign embedded agreement
-    const signature = await createCreatorAgreementSignature(
-      req.user.id,
+    const signature = await createCreatorAgreementSignature({
       name,
       email,
-      socialHandles || '',
-      'https://distinkt.co/creator/dashboard?agreement=completed'
-    );
+      socialHandles: socialHandles || ''
+    });
 
     return res.json({
       success: true,

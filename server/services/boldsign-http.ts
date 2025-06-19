@@ -9,7 +9,7 @@ function createLogger(name: string) {
 }
 
 // Pure HTTP API implementation for BoldSign without Node.js SDK
-const BOLDSIGN_BASE_URL = 'https://api.boldsign.com';
+const BOLDSIGN_BASE_URL = process.env.BOLDSIGN_API_URL || 'https://api.boldsign.com';
 
 const TEMPLATE_IDS = {
   CLIENT: process.env.BOLDSIGN_CLIENT_TEMPLATE_ID || '9aecd49e-d9f3-40dd-bd5f-542396f62d0d',
