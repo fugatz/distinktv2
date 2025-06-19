@@ -3501,20 +3501,7 @@ export class DBStorage implements IStorage {
   async getProjectForCreatorMatching(projectId: number): Promise<any> {
     try {
       const [project] = await db
-        .select({
-          id: projects.id,
-          title: projects.title,
-          description: projects.description,
-          budget: projects.budget,
-          budgetType: projects.budgetType,
-          timeline: projects.timeline,
-          targetAudience: projects.targetAudience,
-          brandTone: projects.brandTone,
-          deliverables: projects.deliverables,
-          platforms: projects.platforms,
-          contentTypes: projects.contentTypes,
-          status: projects.status
-        })
+        .select()
         .from(projects)
         .where(eq(projects.id, projectId));
 

@@ -328,9 +328,8 @@ export async function storeCreatorMatchResults(
           overallCompatibility: match.matchScore || 0,
           recommendations: match.matchReasons || []
         },
-        estimatedEngagement: match.estimatedEngagement,
-        status: 'pending',
-        createdAt: new Date()
+        matchReason: match.matchReasons?.join('; ') || null,
+        matchStatus: 'pending'
       };
       
       await storage.createCreatorProjectMatch(matchData);
