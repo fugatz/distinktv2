@@ -117,8 +117,12 @@ export function CreatorDiscovery() {
   const searchCreators = async () => {
     setIsLoading(true);
     try {
-      const response = await apiRequest('/api/creators/discovery/search', {
+      const response = await fetch('/api/creators/discovery/search', {
         method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        credentials: 'include',
         body: JSON.stringify({
           ...filters,
           limit: 20,
@@ -126,8 +130,13 @@ export function CreatorDiscovery() {
         }),
       });
       
-      setCreators(response.creators || []);
-      setTotalResults(response.total || 0);
+      if (!response.ok) {
+        throw new Error('Failed to fetch creators');
+      }
+      
+      const data = await response.json();
+      setCreators(data.creators || []);
+      setTotalResults(data.total || 0);
     } catch (error) {
       console.error('Failed to search creators:', error);
       setCreators([]);
