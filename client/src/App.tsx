@@ -24,6 +24,7 @@ import EditorRegistration from "@/pages/auth/register-editor";
 import RoleSelection from "@/pages/auth/role-selection";
 import ClientRegistration from "@/pages/auth/register-client";
 import { CreatorDashboard } from "@/pages/creator/Dashboard";
+import { CreatorPortfolio } from "@/pages/creator/Portfolio";
 import { CreatorOnboarding } from "@/components/creator/CreatorOnboarding";
 import CreatorDiscovery from "@/pages/projects/CreatorDiscovery";
 import ClientDashboard from "@/pages/client/dashboard";
