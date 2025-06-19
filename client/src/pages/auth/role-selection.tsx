@@ -105,7 +105,7 @@ export default function RoleSelection() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-sage-50 via-white to-teal-50 flex items-center justify-center p-4 pt-[13px] pb-[13px]">
+    <div className="min-h-screen bg-gradient-to-br from-sage-50 via-white to-teal-50 flex items-center justify-center p-4 pt-[8px] pb-[8px]">
       <div className="w-full max-w-4xl">
         {/* Header */}
         <div className="text-center mb-8">
