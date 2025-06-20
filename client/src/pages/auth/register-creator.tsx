@@ -106,147 +106,97 @@ export default function RegisterCreator() {
     setIsLoading(true);
 
     try {
-      // Register user account
-      console.log("Sending registration request...");
-      const response = await fetch("/api/auth/register", {
+      // Create complete creator registration in one atomic operation
+      console.log("Creating complete creator registration...");
+      const registrationResponse = await fetch("/api/creators/register", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
+          // User account data
           email: formData.email,
           password: formData.password,
           name: `${formData.firstName} ${formData.lastName}`,
-          role: "creator"
+          role: "creator",
+          // Creator profile data
+          displayName: formData.displayName,
+          bio: formData.bio,
+          location: formData.location,
+          website: formData.website,
+          primaryPlatform: formData.primaryPlatform,
+          experienceLevel: formData.experienceLevel,
+          contentNiches: formData.contentNiches,
+          followersCount: parseInt(formData.followersCount) || 0,
+          averageViews: parseInt(formData.averageViews) || 0,
+          collaborationRate: parseFloat(formData.collaborationRate) || 0,
+          availableForWork: formData.availableForWork
         })
       });
 
-      console.log("Registration response status:", response.status);
+      console.log("Complete registration response status:", registrationResponse.status);
 
-      let userData;
-      if (response.status === 400) {
-        // Check if it's a "user already exists" error
-        const errorData = await response.json();
-        console.log("Registration error:", errorData);
-        
-        if (errorData.message && errorData.message.includes("already exists")) {
-          console.log("User exists, attempting to continue with profile creation...");
-          // Try to login to get the existing user data
-          const loginResponse = await fetch("/api/auth/login", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-              email: formData.email,
-              password: formData.password
-            })
-          });
-          
-          if (loginResponse.ok) {
-            userData = await loginResponse.json();
-            console.log("Logged in existing user:", userData);
-          } else {
-            throw new Error("User exists but login failed. Please try logging in instead.");
-          }
-        } else {
-          throw new Error(errorData.message || "Failed to create user account");
-        }
-      } else if (!response.ok) {
-        const errorData = await response.json();
-        console.log("Registration error:", errorData);
-        throw new Error(errorData.message || "Failed to create user account");
-      } else {
-        userData = await response.json();
-        console.log("Registration successful:", userData);
+      if (!registrationResponse.ok) {
+        const errorData = await registrationResponse.json();
+        console.log("Complete registration error:", errorData);
+        throw new Error(errorData.message || "Failed to create creator account");
       }
 
-      if (userData.user) {
-        // Create creator profile
-        console.log("Creating creator profile...");
-        const profileResponse = await fetch("/api/creators", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            displayName: formData.displayName,
-            bio: formData.bio,
-            location: formData.location,
-            website: formData.website,
-            primaryPlatform: formData.primaryPlatform,
-            experienceLevel: formData.experienceLevel,
-            contentNiches: formData.contentNiches,
-            followersCount: parseInt(formData.followersCount) || 0,
-            averageViews: parseInt(formData.averageViews) || 0,
-            collaborationRate: parseFloat(formData.collaborationRate) || 0,
-            availableForWork: formData.availableForWork
-          })
-        });
+      const registrationData = await registrationResponse.json();
+      console.log("Complete registration successful:", registrationData);
 
-        console.log("Profile creation response status:", profileResponse.status);
+      // Show success feedback
+      toast({
+        title: "Creator Account Created!",
+        description: "Creating your agreement document...",
+      });
 
-        if (!profileResponse.ok) {
-          const profileError = await profileResponse.json();
-          console.log("Profile creation error:", profileError);
-          throw new Error("Failed to create creator profile");
-        }
+      // Automatically create the BoldSign agreement
+      console.log("Creating BoldSign agreement...");
+      const agreementResponse = await fetch('/api/boldsign/creator-agreement', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          name: `${formData.firstName} ${formData.lastName}`,
+          email: formData.email,
+          socialHandles: `@${formData.displayName || formData.firstName}`
+        }),
+      });
 
-        console.log("Creator profile created successfully");
+      console.log("Agreement response status:", agreementResponse.status);
 
-        // Show success feedback and immediately create agreement
+      if (agreementResponse.ok) {
+        const agreementData = await agreementResponse.json();
+        console.log("Agreement created successfully:", agreementData);
+        
         toast({
-          title: userData.user ? "Account Ready!" : "Account Created Successfully!",
-          description: "Creating your creator profile and agreement...",
+          title: "Agreement Ready!",
+          description: "Opening signing interface...",
         });
 
-        // Automatically create the BoldSign agreement
-        console.log("Creating BoldSign agreement...");
-        const agreementResponse = await fetch('/api/boldsign/creator-agreement', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            name: `${formData.firstName} ${formData.lastName}`,
-            email: formData.email,
-            socialHandles: `@${formData.displayName || formData.firstName}`
-          }),
-        });
-
-        console.log("Agreement response status:", agreementResponse.status);
-
-        if (agreementResponse.ok) {
-          const agreementData = await agreementResponse.json();
-          console.log("Agreement created successfully:", agreementData);
-          
+        // Open the signing interface directly
+        window.open(agreementData.embeddedSigningUrl, '_blank');
+        
+        // Navigate to dashboard after a short delay
+        setTimeout(() => {
           toast({
-            title: "Agreement Ready!",
-            description: "Opening signing interface...",
+            title: "Welcome to Distinkt!",
+            description: "Please complete signing in the new window, then return here.",
           });
-
-          // Open the signing interface directly
-          window.open(agreementData.embeddedSigningUrl, '_blank');
-          
-          // Navigate to dashboard after a short delay
-          setTimeout(() => {
-            toast({
-              title: "Welcome to Distinkt!",
-              description: "Please complete signing in the new window, then return here.",
-            });
-            navigate("/creator/dashboard");
-          }, 2000);
-        } else {
-          const agreementError = await agreementResponse.json();
-          console.log("Agreement creation failed:", agreementError);
-          // Fallback to manual agreement flow
-          setCreatorData({
-            name: `${formData.firstName} ${formData.lastName}`,
-            email: formData.email,
-            socialHandles: `@${formData.displayName || formData.firstName}`
-          });
-          setShowAgreement(true);
-        }
+          navigate("/creator/dashboard");
+        }, 2000);
+      } else {
+        const agreementError = await agreementResponse.json();
+        console.log("Agreement creation failed:", agreementError);
+        // Fallback to manual agreement flow
+        setCreatorData({
+          name: `${formData.firstName} ${formData.lastName}`,
+          email: formData.email,
+          socialHandles: `@${formData.displayName || formData.firstName}`
+        });
+        setShowAgreement(true);
       }
     } catch (error: any) {
       console.error("Registration error:", error);

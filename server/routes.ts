@@ -3,6 +3,7 @@ import { createServer, type Server } from "http";
 import path from "path";
 import express from "express";
 import { randomBytes } from "crypto";
+import bcrypt from "bcrypt";
 import { storage } from "./storage";
 import { openai } from "./utils/openaiClient";
 import * as authController from "./controllers/auth";
@@ -2219,6 +2220,102 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
     } catch (error) {
       console.error('Error updating editor:', error);
       res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  // Atomic creator registration (user + profile in one transaction)
+  app.post('/api/creators/register', async (req, res) => {
+    try {
+      const {
+        // User account data
+        email,
+        password,
+        name,
+        role = 'creator',
+        // Creator profile data
+        displayName,
+        bio,
+        location,
+        website,
+        primaryPlatform,
+        experienceLevel,
+        contentNiches,
+        followersCount,
+        averageViews,
+        collaborationRate,
+        availableForWork
+      } = req.body;
+
+      // Validate required fields
+      if (!email || !password || !name || !displayName) {
+        return res.status(400).json({ 
+          message: 'Missing required fields: email, password, name, and displayName are required' 
+        });
+      }
+
+      // Check if user already exists
+      const existingUser = await storage.getUserByEmail(email);
+      if (existingUser) {
+        return res.status(400).json({ 
+          message: 'User with this email already exists' 
+        });
+      }
+
+      // Hash password
+      const hashedPassword = await bcrypt.hash(password, 10);
+
+      // Create user account
+      const newUser = await storage.createUser({
+        email,
+        password: hashedPassword,
+        name,
+        role: role as 'creator'
+      });
+
+      console.log('Created user:', newUser.id);
+
+      // Create creator profile immediately
+      const creatorProfile = await storage.createCreatorProfile({
+        userId: newUser.id,
+        displayName,
+        bio: bio || null,
+        location: location || null,
+        website: website || null,
+        primaryPlatform: primaryPlatform as 'instagram' | 'youtube' | 'tiktok' | 'multi_platform',
+        experienceLevel: experienceLevel as 'micro' | 'macro' | 'mega' | 'celebrity',
+        contentNiche: contentNiches || [],
+        followersCount: followersCount || 0,
+        averageViews: averageViews || 0,
+        collaborationRate: collaborationRate || 0,
+        availableForWork: availableForWork !== false
+      });
+
+      console.log('Created creator profile:', creatorProfile.id);
+
+      // Set up session
+      req.session.userId = newUser.id;
+      req.session.save();
+
+      res.status(201).json({
+        user: {
+          id: newUser.id,
+          email: newUser.email,
+          name: newUser.name,
+          role: newUser.role
+        },
+        creatorProfile: {
+          id: creatorProfile.id,
+          displayName: creatorProfile.displayName,
+          bio: creatorProfile.bio,
+          location: creatorProfile.location
+        }
+      });
+
+    } catch (error) {
+      console.error('Atomic creator registration error:', error);
+      res.status(500).json({ 
+        message: error instanceof Error ? error.message : 'Failed to create creator account' 
+      });
     }
   });
 
