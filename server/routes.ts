@@ -1253,7 +1253,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
     
     // Count complexity factors
     const deliverableCount = Array.isArray(deliverables) ? deliverables.length : 0;
-    const locationCount = locations.split(',').filter(l => l.trim()).length;
+    const locationCount = locations.split(',').filter((l: any) => l.trim()).length;
     const isMultiLocation = locationCount > 1;
     
     // Scope analysis rules
@@ -1295,8 +1295,8 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
 
       // Calculate budget benchmarks
       const budgets = validProjects.map((p: any) => p.budget).filter((b: any) => b > 0);
-      const avgBudget = budgets.reduce((a, b) => a + b, 0) / budgets.length;
-      const sortedBudgets = budgets.sort((a, b) => a - b);
+      const avgBudget = budgets.reduce((a: any, b: any) => a + b, 0) / budgets.length;
+      const sortedBudgets = budgets.sort((a: any, b: any) => a - b);
       const medianBudget = sortedBudgets[Math.floor(sortedBudgets.length / 2)];
 
       // Industry-specific analysis
@@ -1759,8 +1759,8 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       // Get director profiles and their music preferences
       const directorsWithProfiles = await Promise.all(
         users
-          .filter(user => user.role === 'director')
-          .map(async (user) => {
+          .filter((user: any) => user.role === 'director')
+          .map(async (user: any) => {
             // Find director profile
             const directorProfile = await db
               .select()
