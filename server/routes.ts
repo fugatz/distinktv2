@@ -1938,7 +1938,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
         return res.status(404).json({ error: 'Photographer profile not found' });
       }
       
-      const portfolioItem = await multiRoleService.addPhotographerPortfolioItem(profile.id, req.body);
+      const portfolioItem = await multiRoleService.addPhotographerPortfolioItem(Number(profile.id), req.body);
       res.status(201).json(portfolioItem);
     } catch (error) {
       console.error('Error adding photographer portfolio item:', error);
@@ -2021,7 +2021,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
         return res.status(404).json({ error: 'Editor profile not found' });
       }
       
-      const portfolioItem = await multiRoleService.addEditorPortfolioItem(profile.id, req.body);
+      const portfolioItem = await multiRoleService.addEditorPortfolioItem(Number(profile.id), req.body);
       res.status(201).json(portfolioItem);
     } catch (error) {
       console.error('Error adding editor portfolio item:', error);
