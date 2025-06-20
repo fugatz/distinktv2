@@ -11,13 +11,13 @@ if (!process.env.DATABASE_URL) {
 // Use node-postgres for better compatibility with robust error handling
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
-  ssl: process.env.NODE_ENV === 'production' ? { rejectUnauthorized: false } : false,
-  // Connection pool settings to prevent crashes
-  max: 20,                         // Maximum number of connections in the pool
-  idleTimeoutMillis: 30000,        // Close idle clients after 30 seconds
-  connectionTimeoutMillis: 5000,   // Error if no connection in 5 seconds
+  ssl: false, // Disable SSL for Replit database
+  // Optimized connection pool settings for Replit
+  max: 10,                         // Lower connection count for Replit
+  idleTimeoutMillis: 60000,        // Keep connections longer
+  connectionTimeoutMillis: 10000,  // Longer timeout
   keepAlive: true,                 // Keep connections alive
-  keepAliveInitialDelayMillis: 0,  // Immediately send keep-alive packets
+  keepAliveInitialDelayMillis: 1000,  // Delay keep-alive packets
 });
 
 // Add error listener to prevent uncaught exceptions from crashing the process

@@ -181,24 +181,32 @@ export function setupAuth(app: Express) {
     }
   });
 
-  // Ensure admin user exists for development
+  // Ensure admin user exists for development (with error handling)
   app.use(async (req, res, next) => {
     try {
-      // Check if admin user exists
-      const admin = await storage.getUserByEmail("admin@distinkt.co");
+      // Skip admin setup in case of database errors to allow server startup
+      let admin;
+      try {
+        admin = await storage.getUserByEmail("admin@distinkt.co");
+      } catch (err) {
+        console.log("Database not ready for admin setup, skipping:", err.message);
+        admin = null;
+      }
       
-      // If admin doesn't exist or has unhashed password, create/update with secure password
-      if (!admin || !admin.password.includes(".")) {
-        const securePassword = "AdminSecure123!"; // Known password for easier access
-        const hashedPassword = await hashPassword(securePassword);
-        
-        if (admin) {
-          // Update existing admin with properly hashed password
-          await storage.updateUserPassword(admin.id, hashedPassword);
-          console.log("Updated admin user with secure password: AdminSecure123!");
-        } else {
-          // Create new admin user
-          await storage.createUser({
+      // Only proceed if database is accessible
+      if (admin !== null) {
+        // If admin doesn't exist or has unhashed password, create/update with secure password
+        if (!admin || !admin.password.includes(".")) {
+          const securePassword = "AdminSecure123!"; // Known password for easier access
+          const hashedPassword = await hashPassword(securePassword);
+          
+          if (admin) {
+            // Update existing admin with properly hashed password
+            await storage.updateUserPassword(admin.id, hashedPassword);
+            console.log("Updated admin user with secure password: AdminSecure123!");
+          } else {
+            // Create new admin user
+            await storage.createUser({
             email: "admin@distinkt.co",
             password: hashedPassword,
             name: "Admin User",
