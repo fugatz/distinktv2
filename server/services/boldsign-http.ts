@@ -12,9 +12,9 @@ function createLogger(name: string) {
 const BOLDSIGN_BASE_URL = process.env.BOLDSIGN_API_URL || 'https://api.boldsign.com';
 
 const TEMPLATE_IDS = {
-  CLIENT: process.env.BOLDSIGN_CLIENT_TEMPLATE_ID || '9aecd49e-d9f3-40dd-bd5f-542396f62d0d',
-  DIRECTOR: process.env.BOLDSIGN_TALENT_TEMPLATE_ID || 'f7755aff-c142-48df-b639-52fa01d5670d',
-  CREATOR: process.env.BOLDSIGN_CREATOR_TEMPLATE_ID || 'd7e53a2e-659c-416b-80e9-ef6c7d7e97e3'
+  CLIENT: process.env.BOLDSIGN_CLIENT_TEMPLATE_ID,
+  DIRECTOR: process.env.BOLDSIGN_TALENT_TEMPLATE_ID,
+  CREATOR: process.env.BOLDSIGN_CREATOR_TEMPLATE_ID
 };
 
 interface DocumentResponse {

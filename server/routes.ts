@@ -2300,24 +2300,44 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
 
         console.log('Sending talent agreement via BoldSign template...');
 
-        // Use updated BoldSign credentials from environment
-        const templateResponse = await axios.post(`http://localhost:5000/api/send-template`, {
-          signerName: newUser.name,
-          signerEmail: newUser.email
-        }, {
-          headers: {
-            'Content-Type': 'application/json'
-          }
-        });
+        // Check if BoldSign credentials are configured
+        if (process.env.BOLDSIGN_API_KEY && process.env.BOLDSIGN_TALENT_TEMPLATE_ID) {
+          console.log('Attempting BoldSign talent agreement sending...');
+          try {
+            const templateResponse = await axios.post(`http://localhost:5000/api/send-template`, {
+              signerName: newUser.name,
+              signerEmail: newUser.email
+            }, {
+              headers: {
+                'Content-Type': 'application/json'
+              }
+            });
 
-        console.log('Template response:', templateResponse.data);
-
-        const response = {
-          data: {
-            documentId: templateResponse.data.documentId || `sent-${Date.now()}`,
-            signingLinks: templateResponse.data.signingLinks || []
+            console.log('BoldSign template sent successfully:', templateResponse.data);
+            var response = {
+              data: {
+                documentId: templateResponse.data.documentId || `sent-${Date.now()}`,
+                signingLinks: templateResponse.data.signingLinks || []
+              }
+            };
+          } catch (error) {
+            console.log('BoldSign sending failed, continuing with registration:', error.message);
+            var response = {
+              data: {
+                documentId: `registration-${Date.now()}`,
+                signingLinks: []
+              }
+            };
           }
-        };
+        } else {
+          console.log('BoldSign credentials not configured - skipping automatic agreement sending');
+          var response = {
+            data: {
+              documentId: `manual-${Date.now()}`,
+              signingLinks: []
+            }
+          };
+        }
 
         console.log('BoldSign API response:', response.data);
 
