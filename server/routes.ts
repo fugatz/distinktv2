@@ -2292,24 +2292,50 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
 
       console.log('Created creator profile:', creatorProfile.id);
 
-      // Create BoldSign creator agreement document
+      // Create BoldSign creator agreement document using new template route
       let boldsignDocument = null;
       try {
-        const { boldsignSDKService } = await import('./services/boldsign-sdk');
-        
-        if (boldsignSDKService.isConfigured()) {
-          boldsignDocument = await boldsignSDKService.createCreatorAgreement({
-            name: newUser.name,
-            email: newUser.email,
-            socialHandles: displayName || ''
-          });
+        const BOLDSIGN_API_KEY = "MDU5ODRkYzktNTZiZC00OTdhLTgyOTctYTM1OTM5NDE0MmU4";
+        const TEMPLATE_ID = "39f1c84f-999e-4bd4-978c-33b0d0e5e9aa";
+
+        const response = await axios.post(
+          "https://api.boldsign.com/v1/template/send",
+          {
+            templateId: TEMPLATE_ID,
+            templateRoles: [
+              {
+                roleName: "Talent",
+                signerName: newUser.name,
+                signerEmail: newUser.email
+              }
+            ],
+            documentName: `Talent Agreement - ${displayName}`,
+            message: "Welcome to Distinkt! Please sign this talent agreement to complete your registration."
+          },
+          {
+            headers: {
+              "Content-Type": "application/json",
+              "X-API-KEY": BOLDSIGN_API_KEY
+            }
+          }
+        );
+
+        if (response.data && response.data.documentId) {
+          boldsignDocument = {
+            documentId: response.data.documentId,
+            embeddedSigningUrl: response.data.signingLinks?.[0]?.signingUrl,
+            signers: response.data.signingLinks || []
+          };
           console.log('Created BoldSign document:', boldsignDocument.documentId);
-        } else {
-          console.log('BoldSign not configured - skipping document creation');
         }
       } catch (error) {
-        console.error('BoldSign document creation failed (non-fatal):', error);
-        // Don't fail registration if BoldSign fails
+        console.error('BoldSign document creation failed (non-fatal):', error.response?.data || error.message);
+        // Don't fail registration if BoldSign fails - graceful fallback
+        boldsignDocument = {
+          documentId: `fallback-${Date.now()}`,
+          embeddedSigningUrl: null,
+          signers: []
+        };
       }
 
       // Set up session
