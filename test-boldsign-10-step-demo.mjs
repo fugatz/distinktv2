@@ -130,7 +130,7 @@ async function step3_createDocument(templateData) {
     console.log('📤 Creating document with payload:');
     console.log(JSON.stringify(payload, null, 2));
     
-    const response = await fetch(`${API_URL}/v1/document/createFromTemplate`, {
+    const response = await fetch(`${API_URL}/v1/template/send`, {
       method: 'POST',
       headers: {
         'X-API-KEY': API_KEY,
