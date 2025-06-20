@@ -749,8 +749,8 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
         'storytelling': ['storytelling', 'narrative', 'story', 'tale']
       };
       
-      const mappedTags = [];
-      const rawTagInsights = [];
+      const mappedTags: any[] = [];
+      const rawTagInsights: any[] = [];
       
       // Find canonical tags
       Object.entries(canonicalPatterns).forEach(([tag, patterns]) => {
