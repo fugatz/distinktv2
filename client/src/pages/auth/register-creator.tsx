@@ -134,6 +134,7 @@ export default function RegisterCreator() {
 
       if (userData.user) {
         // Create creator profile
+        console.log("Creating creator profile...");
         const profileResponse = await fetch("/api/creators", {
           method: "POST",
           headers: {
@@ -154,9 +155,15 @@ export default function RegisterCreator() {
           })
         });
 
+        console.log("Profile creation response status:", profileResponse.status);
+
         if (!profileResponse.ok) {
+          const profileError = await profileResponse.json();
+          console.log("Profile creation error:", profileError);
           throw new Error("Failed to create creator profile");
         }
+
+        console.log("Creator profile created successfully");
 
         // Show success feedback and immediately create agreement
         toast({
@@ -165,6 +172,7 @@ export default function RegisterCreator() {
         });
 
         // Automatically create the BoldSign agreement
+        console.log("Creating BoldSign agreement...");
         const agreementResponse = await fetch('/api/boldsign/creator-agreement', {
           method: 'POST',
           headers: {
@@ -177,8 +185,11 @@ export default function RegisterCreator() {
           }),
         });
 
+        console.log("Agreement response status:", agreementResponse.status);
+
         if (agreementResponse.ok) {
           const agreementData = await agreementResponse.json();
+          console.log("Agreement created successfully:", agreementData);
           
           toast({
             title: "Agreement Ready!",
@@ -197,6 +208,8 @@ export default function RegisterCreator() {
             navigate("/creator/dashboard");
           }, 2000);
         } else {
+          const agreementError = await agreementResponse.json();
+          console.log("Agreement creation failed:", agreementError);
           // Fallback to manual agreement flow
           setCreatorData({
             name: `${formData.firstName} ${formData.lastName}`,
