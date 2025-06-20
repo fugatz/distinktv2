@@ -101,7 +101,7 @@ class BoldsignSDKService {
         expiryDays: 30
       };
 
-      // Call BoldSign API directly
+      // Call BoldSign API directly using correct endpoint
       const response = await fetch(`${this.baseUrl}/v1/template/send`, {
         method: 'POST',
         headers: {
