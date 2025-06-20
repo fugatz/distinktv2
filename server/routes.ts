@@ -775,7 +775,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       insightPatterns.forEach(pattern => {
         const matches = contentToProcess.match(pattern);
         if (matches) {
-          matches.forEach(match => {
+          matches.forEach((match: string) => {
             const insight = match.trim();
             if (insight.length > 3 && !rawTagInsights.includes(insight)) {
               rawTagInsights.push(insight);
@@ -1107,7 +1107,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       
       // Get client names for projects
       const projectsWithClientNames = await Promise.all(
-        projects.map(async (project) => {
+        projects.map(async (project: any) => {
           const clientProfile = await storage.getClientProfile(project.clientId);
           return {
             ...project,
