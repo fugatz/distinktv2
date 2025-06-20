@@ -58,76 +58,60 @@ class BoldsignSDKService {
     try {
       const templateId = TEMPLATE_IDS.CREATOR;
       
-      log.info('Creating document from template via Enterprise API', { 
+      log.info('Step 1: Creating document from template', { 
         templateId,
         creatorEmail: creatorData.email,
         creatorName: creatorData.name
       });
 
-      // Create document from template using direct API call
-      const createRequest = {
+      // Step 1: Create document from template using correct BoldSign endpoint
+      const createDocumentPayload = {
         templateId: templateId,
-        title: `Creator Agreement - ${creatorData.name}`,
-        message: 'Please review and sign your creator agreement to join the Distinkt platform.',
+        title: "Creator Agreement",
         roles: [
           {
             roleIndex: 1,
             signerName: creatorData.name,
             signerEmail: creatorData.email,
-            locale: 'en-US',
-            deliveryMode: 'Email'
+            locale: "EN"
           },
           {
-            roleIndex: 2, 
-            signerName: 'Distinkt Administrator',
-            signerEmail: 'admin@distinkt.co',
-            locale: 'en-US',
-            deliveryMode: 'Email'
+            roleIndex: 2,
+            signerName: "Distinkt Admin", 
+            signerEmail: "admin@distinkt.co",
+            locale: "EN"
           }
         ],
-        brandId: '',
-        labels: ['creator-agreement'],
-        disableEmails: false,
-        disableSMS: true,
-        hideDocumentId: false,
-        enablePrintAndSign: false,
-        enableReassign: false,
-        enableSigningOrder: false,
-        useTextTags: false,
-        reminderSettings: {
-          reminderDays: 3,
-          reminderCount: 3
-        },
-        expiryDays: 30
+        sendViewOption: "PreparePage"
       };
 
-      // Call BoldSign API directly using correct endpoint
-      const response = await fetch(`${this.baseUrl}/v1/template/send`, {
+      const createResponse = await fetch(`${this.baseUrl}/v1/template/send`, {
         method: 'POST',
         headers: {
           'X-API-KEY': this.apiKey,
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify(createRequest)
+        body: JSON.stringify(createDocumentPayload)
       });
 
-      if (!response.ok) {
-        const errorText = await response.text();
-        log.error('BoldSign API error', { status: response.status, error: errorText });
-        throw new Error(`BoldSign API error: ${response.status} - ${errorText}`);
+      if (!createResponse.ok) {
+        const errorText = await createResponse.text();
+        log.error('BoldSign create document error', { status: createResponse.status, error: errorText });
+        throw new Error(`BoldSign create document error: ${createResponse.status} - ${errorText}`);
       }
 
-      const documentResponse: any = await response.json();
+      const createResult: any = await createResponse.json();
       
-      if (!documentResponse || !documentResponse.documentId) {
+      if (!createResult || !createResult.documentId) {
         throw new Error('Failed to create document from template - no document ID returned');
       }
 
-      log.info('Document created successfully', { 
-        documentId: documentResponse.documentId
-      });
+      const documentId = createResult.documentId;
+      log.info('Step 1 complete: Document created', { documentId });
 
-      // Get embedded signing URL for the creator
+      // Step 2: Get embedded signing URL for creator
+      log.info('Step 2: Getting embedded signing URL', { documentId });
+
       const embeddedResponse = await fetch(`${this.baseUrl}/v1/document/getEmbeddedSignLink`, {
         method: 'POST',
         headers: {
@@ -135,7 +119,7 @@ class BoldsignSDKService {
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({
-          documentId: documentResponse.documentId,
+          documentId: documentId,
           signerEmail: creatorData.email,
           redirectUrl: `${process.env.BASE_URL || 'https://distinkt.co'}/creator/agreement/complete`
         })
@@ -153,13 +137,13 @@ class BoldsignSDKService {
         throw new Error('Failed to generate embedded signing URL - no sign link returned');
       }
 
-      log.info('Creator agreement created successfully', { 
-        documentId: documentResponse.documentId,
+      log.info('Creator agreement flow complete', { 
+        documentId,
         embeddedUrl: embeddedData.signLink
       });
 
       return {
-        documentId: documentResponse.documentId,
+        documentId: documentId,
         embeddedSigningUrl: embeddedData.signLink,
         signers: [{
           signerEmail: creatorData.email,

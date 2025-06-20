@@ -239,20 +239,14 @@ export async function createCreatorSignatureForRegistration(req: Request, res: R
       });
     }
 
-    // Manual setup workflow for existing BoldSign documents
-    const templateId = process.env.BOLDSIGN_CREATOR_TEMPLATE_ID || 'd7e53a2e-659c-416b-80e9-ef6c7d7e97e3';
-    const documentRef = `creator-agreement-${Date.now()}-${name.replace(/\s+/g, '-').toLowerCase()}`;
-    const embeddedSigningUrl = `https://app.boldsign.com/document/sign?template=${templateId}&ref=${documentRef}&email=${encodeURIComponent(email)}&name=${encodeURIComponent(name)}`;
+    // Use the correct BoldSign two-step API flow
+    const { boldsignSDKService } = await import('../services/boldsign-sdk');
     
-    // Create signature object for manual BoldSign setup
-    const signature = {
-      documentId: documentRef,
-      embeddedSigningUrl,
-      signers: [{
-        signerEmail: email,
-        embeddedSigningUrl
-      }]
-    };
+    const signature = await boldsignSDKService.createCreatorAgreement({
+      name,
+      email,
+      socialHandles: socialHandles || ''
+    });
 
     return res.json({
       success: true,
