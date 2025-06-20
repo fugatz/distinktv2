@@ -196,7 +196,7 @@ export function setupAuth(app: Express) {
       // Only proceed if database is accessible
       if (admin !== null) {
         // If admin doesn't exist or has unhashed password, create/update with secure password
-        if (!admin || !admin.password.includes(".")) {
+        if (!admin || (admin.password && !admin.password.includes("$"))) {
           const securePassword = "AdminSecure123!"; // Known password for easier access
           const hashedPassword = await hashPassword(securePassword);
           
