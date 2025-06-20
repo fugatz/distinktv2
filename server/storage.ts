@@ -111,13 +111,7 @@ export interface IStorage {
   getShortlistsByProject(projectId: number): Promise<Shortlist[]>;
   getShortlistsByDirector(directorId: number): Promise<Shortlist[]>;
 
-  // Availability requests
-  createAvailabilityRequest(request: Omit<AvailabilityRequest, 'id' | 'createdAt'>): Promise<AvailabilityRequest>;
-  getAvailabilityRequest(id: number): Promise<AvailabilityRequest | undefined>;
-  updateAvailabilityRequest(id: number, request: Partial<AvailabilityRequest>): Promise<AvailabilityRequest | undefined>;
-  deleteAvailabilityRequest(id: number): Promise<boolean>;
-  getAvailabilityRequestsByProject(projectId: number): Promise<AvailabilityRequest[]>;
-  getAvailabilityRequestsByDirector(directorId: number): Promise<AvailabilityRequest[]>;
+  // Availability requests - removed due to missing schema
 
   // Messages
   createMessage(message: Omit<Message, 'id' | 'createdAt'>): Promise<Message>;
@@ -162,42 +156,7 @@ export interface IStorage {
   updateDirectorQuestionnaire(id: number, questionnaire: Partial<DirectorQuestionnaire>): Promise<DirectorQuestionnaire | undefined>;
   deleteDirectorQuestionnaire(id: number): Promise<boolean>;
 
-  // Creative style questionnaires
-  createCreativeStyleQuestionnaire(questionnaire: Omit<CreativeStyleQuestionnaire, 'id'>): Promise<CreativeStyleQuestionnaire>;
-  getCreativeStyleQuestionnaire(id: number): Promise<CreativeStyleQuestionnaire | undefined>;
-  updateCreativeStyleQuestionnaire(id: number, questionnaire: Partial<CreativeStyleQuestionnaire>): Promise<CreativeStyleQuestionnaire | undefined>;
-  deleteCreativeStyleQuestionnaire(id: number): Promise<boolean>;
-
-  // Project preference questionnaires
-  createProjectPreferenceQuestionnaire(questionnaire: Omit<ProjectPreferenceQuestionnaire, 'id'>): Promise<ProjectPreferenceQuestionnaire>;
-  getProjectPreferenceQuestionnaire(id: number): Promise<ProjectPreferenceQuestionnaire | undefined>;
-  updateProjectPreferenceQuestionnaire(id: number, questionnaire: Partial<ProjectPreferenceQuestionnaire>): Promise<ProjectPreferenceQuestionnaire | undefined>;
-  deleteProjectPreferenceQuestionnaire(id: number): Promise<boolean>;
-
-  // Working style questionnaires
-  createWorkingStyleQuestionnaire(questionnaire: Omit<WorkingStyleQuestionnaire, 'id'>): Promise<WorkingStyleQuestionnaire>;
-  getWorkingStyleQuestionnaire(id: number): Promise<WorkingStyleQuestionnaire | undefined>;
-  updateWorkingStyleQuestionnaire(id: number, questionnaire: Partial<WorkingStyleQuestionnaire>): Promise<WorkingStyleQuestionnaire | undefined>;
-  deleteWorkingStyleQuestionnaire(id: number): Promise<boolean>;
-
-  // Career focus questionnaires
-  createCareerFocusQuestionnaire(questionnaire: Omit<CareerFocusQuestionnaire, 'id'>): Promise<CareerFocusQuestionnaire>;
-  getCareerFocusQuestionnaire(id: number): Promise<CareerFocusQuestionnaire | undefined>;
-  updateCareerFocusQuestionnaire(id: number, questionnaire: Partial<CareerFocusQuestionnaire>): Promise<CareerFocusQuestionnaire | undefined>;
-  deleteCareerFocusQuestionnaire(id: number): Promise<boolean>;
-
-  // Open-ended responses
-  createOpenEndedResponse(response: Omit<OpenEndedResponse, 'id'>): Promise<OpenEndedResponse>;
-  getOpenEndedResponse(id: number): Promise<OpenEndedResponse | undefined>;
-  updateOpenEndedResponse(id: number, response: Partial<OpenEndedResponse>): Promise<OpenEndedResponse | undefined>;
-  deleteOpenEndedResponse(id: number): Promise<boolean>;
-
-  // Production docs  
-  createProductionDoc(doc: Omit<ProductionDoc, 'id' | 'createdAt'>): Promise<ProductionDoc>;
-  getProductionDoc(id: number): Promise<ProductionDoc | undefined>;
-  updateProductionDoc(id: number, doc: Partial<ProductionDoc>): Promise<ProductionDoc | undefined>;
-  deleteProductionDoc(id: number): Promise<boolean>;
-  getProductionDocsByProject(projectId: number): Promise<ProductionDoc[]>;
+  // Questionnaires and docs - removed due to missing schema definitions
 
   // System settings
   getSystemSetting(key: string): Promise<SystemSettings | undefined>;
@@ -742,75 +701,7 @@ export class DBStorage implements IStorage {
     }
   }
 
-  // Availability requests
-  async createAvailabilityRequest(request: Omit<AvailabilityRequest, 'id' | 'createdAt'>): Promise<AvailabilityRequest> {
-    try {
-      const [newRequest] = await db.insert(availabilityRequests)
-        .values({
-          ...request,
-          createdAt: new Date()
-        })
-        .returning();
-      return newRequest;
-    } catch (error) {
-      console.error('Error creating availability request:', error);
-      throw error;
-    }
-  }
-
-  async getAvailabilityRequest(id: number): Promise<AvailabilityRequest | undefined> {
-    try {
-      const [request] = await db.select().from(availabilityRequests)
-        .where(eq(availabilityRequests.id, id));
-      return request;
-    } catch (error) {
-      console.error('Error getting availability request:', error);
-      return undefined;
-    }
-  }
-
-  async updateAvailabilityRequest(id: number, request: Partial<AvailabilityRequest>): Promise<AvailabilityRequest | undefined> {
-    try {
-      const [updatedRequest] = await db.update(availabilityRequests)
-        .set(request)
-        .where(eq(availabilityRequests.id, id))
-        .returning();
-      return updatedRequest;
-    } catch (error) {
-      console.error('Error updating availability request:', error);
-      return undefined;
-    }
-  }
-
-  async deleteAvailabilityRequest(id: number): Promise<boolean> {
-    try {
-      await db.delete(availabilityRequests).where(eq(availabilityRequests.id, id));
-      return true;
-    } catch (error) {
-      console.error('Error deleting availability request:', error);
-      return false;
-    }
-  }
-
-  async getAvailabilityRequestsByProject(projectId: number): Promise<AvailabilityRequest[]> {
-    try {
-      return await db.select().from(availabilityRequests)
-        .where(eq(availabilityRequests.projectId, projectId));
-    } catch (error) {
-      console.error('Error getting availability requests by project:', error);
-      return [];
-    }
-  }
-
-  async getAvailabilityRequestsByDirector(directorId: number): Promise<AvailabilityRequest[]> {
-    try {
-      return await db.select().from(availabilityRequests)
-        .where(eq(availabilityRequests.directorId, directorId));
-    } catch (error) {
-      console.error('Error getting availability requests by director:', error);
-      return [];
-    }
-  }
+  // Availability requests removed - schema not available
 
   // Messages
   async createMessage(message: Omit<Message, 'id' | 'createdAt'>): Promise<Message> {
