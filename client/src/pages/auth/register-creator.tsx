@@ -80,8 +80,10 @@ export default function RegisterCreator() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    console.log("Form submitted!", formData);
     
     if (formData.password !== formData.confirmPassword) {
+      console.log("Password mismatch error");
       toast({
         title: "Password Mismatch",
         description: "Passwords do not match. Please check and try again.",
@@ -91,6 +93,7 @@ export default function RegisterCreator() {
     }
 
     if (formData.contentNiches.length === 0) {
+      console.log("Content niches required error");
       toast({
         title: "Content Niches Required",
         description: "Please select at least one content niche.",
@@ -99,10 +102,12 @@ export default function RegisterCreator() {
       return;
     }
 
+    console.log("Starting registration process...");
     setIsLoading(true);
 
     try {
       // Register user account
+      console.log("Sending registration request...");
       const response = await fetch("/api/auth/register", {
         method: "POST",
         headers: {
@@ -116,11 +121,16 @@ export default function RegisterCreator() {
         })
       });
 
+      console.log("Registration response status:", response.status);
+
       if (!response.ok) {
-        throw new Error("Failed to create user account");
+        const errorData = await response.json();
+        console.log("Registration error:", errorData);
+        throw new Error(errorData.message || "Failed to create user account");
       }
 
       const userData = await response.json();
+      console.log("Registration successful:", userData);
 
       if (userData.user) {
         // Create creator profile
