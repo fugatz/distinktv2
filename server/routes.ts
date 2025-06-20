@@ -151,7 +151,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       await storage.updateUserPassword(resetToken.userId, hashedPassword);
       
       // Mark the token as used
-      await storage.markPasswordResetTokenAsUsed(resetToken.id);
+      await storage.markPasswordResetTokenAsUsed(token);
       
       console.log(`Password reset successful for user ID: ${resetToken.userId}`);
       
@@ -1372,28 +1372,24 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
           }, {});
 
           // Skip analytics creation for now - implement when analytics schema is ready
-        // await storage.createAiExtractionAnalytics({
-            projectId: parseInt(req.body.projectId),
-            extractionTimeMs: Date.now() - Date.now(), // Would be calculated properly
-            fieldsExtracted,
-            confidenceScores,
-            userModifications: []
-          });
-        } catch (error) {
-          console.warn('Failed to store extraction analytics:', error);
-        }
+          // await storage.createAiExtractionAnalytics({
+          //   projectId: parseInt(req.body.projectId),
+          //   extractionTimeMs: Date.now() - Date.now(),
+          //   fieldsExtracted,
+          //   confidenceScores,
+          //   userModifications: []
+          // });
+
+        // Clean up uploaded file
+        const fs = await import('fs');
+        fs.unlinkSync(req.file.path);
+
+        res.json({ extractedData });
+      } catch (error) {
+        console.error('Document processing error:', error);
+        res.status(500).json({ error: 'Failed to process document' });
       }
-
-      // Clean up uploaded file
-      const fs = await import('fs');
-      fs.unlinkSync(req.file.path);
-
-      res.json(extractedData);
-    } catch (error) {
-      console.error('Document processing error:', error);
-      res.status(500).json({ error: 'Failed to process document' });
-    }
-  });
+    });
 
   // Client projects endpoint
   app.get("/api/client/projects", authController.requireAuth, async (req, res) => {
@@ -2286,7 +2282,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
         location: location || null,
         website: website || null,
         primaryPlatform: primaryPlatform as 'instagram' | 'youtube' | 'tiktok' | 'multi_platform',
-        influencerTier: (experienceLevel === 'macro' ? 'emerging' : experienceLevel === 'mega' ? 'established' : experienceLevel === 'celebrity' ? 'top_tier' : 'micro') as 'micro' | 'emerging' | 'established' | 'top_tier',
+        experienceLevel: (experienceLevel === 'macro' ? 'emerging' : experienceLevel === 'mega' ? 'established' : experienceLevel === 'celebrity' ? 'top_tier' : 'micro') as 'micro' | 'emerging' | 'established' | 'top_tier',
         contentNiche: contentNiches || [],
         followersCount: followersCount || 0,
         averageViews: averageViews || 0,

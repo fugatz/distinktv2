@@ -82,6 +82,16 @@ export class DBStorage {
     return true;
   }
 
+  async markPasswordResetTokenAsUsed(id: number): Promise<boolean> {
+    await db.update(passwordResetTokens).set({ used: true }).where(eq(passwordResetTokens.id, id));
+    return true;
+  }
+
+  async markPasswordResetTokenAsUsed(token: string): Promise<boolean> {
+    await db.update(passwordResetTokens).set({ used: true }).where(eq(passwordResetTokens.token, token));
+    return true;
+  }
+
   // Password reset tokens
   async createPasswordResetToken(token: Omit<PasswordResetToken, 'id' | 'createdAt'>): Promise<PasswordResetToken> {
     const [newToken] = await db.insert(passwordResetTokens).values(token).returning();
@@ -94,10 +104,7 @@ export class DBStorage {
     return resetToken;
   }
 
-  async markPasswordResetTokenAsUsed(tokenId: number): Promise<boolean> {
-    await db.update(passwordResetTokens).set({ used: true }).where(eq(passwordResetTokens.id, tokenId));
-    return true;
-  }
+
 
   // Director profiles
   async createDirectorProfile(profile: Omit<DirectorProfile, 'id' | 'createdAt' | 'updatedAt'>): Promise<DirectorProfile> {
