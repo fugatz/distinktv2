@@ -1,5 +1,5 @@
 // BoldSign SDK implementation for creator agreements
-import { DocumentApi } from 'boldsign';
+import fetch from 'node-fetch';
 
 function createLogger(name: string) {
   const logger = console;
@@ -27,18 +27,16 @@ interface DocumentResponse {
 }
 
 class BoldsignSDKService {
-  private documentApi: DocumentApi;
   private apiKey: string;
+  private baseUrl: string;
 
   constructor() {
     this.apiKey = process.env.BOLDSIGN_API_KEY || '';
+    this.baseUrl = process.env.BOLDSIGN_API_URL || 'https://api.boldsign.com';
     
     if (!this.apiKey) {
       throw new Error('BoldSign API key not configured');
     }
-    
-    this.documentApi = new DocumentApi();
-    this.documentApi.setApiKey(this.apiKey);
   }
 
   isConfigured(): boolean {
@@ -58,7 +56,6 @@ class BoldsignSDKService {
     }
 
     try {
-      // Use actual BoldSign Enterprise API to create document from template
       const templateId = TEMPLATE_IDS.CREATOR;
       
       log.info('Creating document from template via Enterprise API', { 
@@ -67,7 +64,7 @@ class BoldsignSDKService {
         creatorName: creatorData.name
       });
 
-      // Create document from template using BoldSign SDK
+      // Create document from template using direct API call
       const createRequest = {
         templateId: templateId,
         title: `Creator Agreement - ${creatorData.name}`,
@@ -104,41 +101,69 @@ class BoldsignSDKService {
         expiryDays: 30
       };
 
-      // Call BoldSign API to create document
-      const documentResponse = await this.documentApi.createDocumentFromTemplate(createRequest);
+      // Call BoldSign API directly
+      const response = await fetch(`${this.baseUrl}/v1/template/send`, {
+        method: 'POST',
+        headers: {
+          'X-API-KEY': this.apiKey,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(createRequest)
+      });
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        log.error('BoldSign API error', { status: response.status, error: errorText });
+        throw new Error(`BoldSign API error: ${response.status} - ${errorText}`);
+      }
+
+      const documentResponse: any = await response.json();
       
       if (!documentResponse || !documentResponse.documentId) {
-        throw new Error('Failed to create document from template');
+        throw new Error('Failed to create document from template - no document ID returned');
       }
 
       log.info('Document created successfully', { 
         documentId: documentResponse.documentId
       });
 
-      // Get embedded signing URL for the creator (role index 1)
-      const embeddedSignRequest = {
-        documentId: documentResponse.documentId,
-        signerEmail: creatorData.email,
-        redirectUrl: `${process.env.BASE_URL || 'https://distinkt.co'}/creator/agreement/complete`
-      };
+      // Get embedded signing URL for the creator
+      const embeddedResponse = await fetch(`${this.baseUrl}/v1/document/getEmbeddedSignLink`, {
+        method: 'POST',
+        headers: {
+          'X-API-KEY': this.apiKey,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          documentId: documentResponse.documentId,
+          signerEmail: creatorData.email,
+          redirectUrl: `${process.env.BASE_URL || 'https://distinkt.co'}/creator/agreement/complete`
+        })
+      });
 
-      const embeddedUrlResponse = await this.documentApi.getEmbeddedSignLink(embeddedSignRequest);
+      if (!embeddedResponse.ok) {
+        const errorText = await embeddedResponse.text();
+        log.error('BoldSign embedded URL error', { status: embeddedResponse.status, error: errorText });
+        throw new Error(`Failed to get embedded signing URL: ${embeddedResponse.status} - ${errorText}`);
+      }
+
+      const embeddedData: any = await embeddedResponse.json();
       
-      if (!embeddedUrlResponse || !embeddedUrlResponse.signLink) {
-        throw new Error('Failed to generate embedded signing URL');
+      if (!embeddedData || !embeddedData.signLink) {
+        throw new Error('Failed to generate embedded signing URL - no sign link returned');
       }
 
       log.info('Creator agreement created successfully', { 
         documentId: documentResponse.documentId,
-        embeddedUrl: embeddedUrlResponse.signLink
+        embeddedUrl: embeddedData.signLink
       });
 
       return {
         documentId: documentResponse.documentId,
-        embeddedSigningUrl: embeddedUrlResponse.signLink,
+        embeddedSigningUrl: embeddedData.signLink,
         signers: [{
           signerEmail: creatorData.email,
-          embeddedSigningUrl: embeddedUrlResponse.signLink
+          embeddedSigningUrl: embeddedData.signLink
         }]
       };
 
@@ -157,10 +182,24 @@ class BoldsignSDKService {
         return false;
       }
       
-      log.info('Testing BoldSign SDK connection');
-      // Test by trying to get a template info (this will validate API key)
-      // Note: This is a simple connection test
-      return true;
+      log.info('Testing BoldSign API connection');
+      
+      // Test connection by making a simple API call
+      const response = await fetch(`${this.baseUrl}/v1/template/list?PageSize=1`, {
+        method: 'GET',
+        headers: {
+          'X-API-KEY': this.apiKey,
+          'Content-Type': 'application/json'
+        }
+      });
+      
+      if (response.ok) {
+        log.info('BoldSign connection test successful');
+        return true;
+      } else {
+        log.error('BoldSign connection test failed', { status: response.status });
+        return false;
+      }
       
     } catch (error: any) {
       log.error('BoldSign connection test failed', error);
