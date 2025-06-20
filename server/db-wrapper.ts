@@ -1,131 +1,67 @@
-import { db } from './db';
+import { drizzle } from 'drizzle-orm/node-postgres';
+import { Pool } from 'pg';
+import * as schema from "@shared/schema";
 
-/**
- * Database wrapper with retry logic and error handling
- * Prevents crashes from database connection issues
- */
 export class DatabaseWrapper {
-  private static maxRetries = 3;
-  private static retryDelay = 1000; // 1 second
+  private pool: Pool;
+  private _db: ReturnType<typeof drizzle> | null = null;
+  private isConnected = false;
 
-  /**
-   * Execute a database operation with retry logic
-   */
-  static async executeWithRetry<T>(
-    operation: () => Promise<T>,
-    operationName: string = 'database operation'
-  ): Promise<T> {
-    let lastError: Error | undefined;
-
-    for (let attempt = 1; attempt <= this.maxRetries; attempt++) {
-      try {
-        return await operation();
-      } catch (error) {
-        lastError = error as Error;
-        
-        console.warn(`⚠️ ${operationName} failed (attempt ${attempt}/${this.maxRetries}):`, error);
-
-        // Don't retry on certain types of errors
-        if (this.isNonRetryableError(error)) {
-          console.error(`❌ Non-retryable error for ${operationName}:`, error);
-          throw error;
-        }
-
-        // Wait before retrying (exponential backoff)
-        if (attempt < this.maxRetries) {
-          const delay = this.retryDelay * Math.pow(2, attempt - 1);
-          console.log(`⏳ Retrying ${operationName} in ${delay}ms...`);
-          await this.sleep(delay);
-        }
-      }
+  constructor() {
+    if (!process.env.DATABASE_URL) {
+      throw new Error("DATABASE_URL must be set. Did you forget to provision a database?");
     }
 
-    console.error(`🔥 ${operationName} failed after ${this.maxRetries} attempts:`, lastError);
-    throw lastError;
+    this.pool = new Pool({
+      connectionString: process.env.DATABASE_URL,
+      ssl: false,
+      max: 5,                         // Reduced for stability
+      idleTimeoutMillis: 30000,       // Shorter timeout
+      connectionTimeoutMillis: 5000,  // Faster fail
+      keepAlive: false,               // Disable keep-alive
+    });
+
+    this.pool.on('error', (err) => {
+      console.error('PostgreSQL pool error:', err.message);
+      this.isConnected = false;
+    });
+
+    this.pool.on('connect', () => {
+      this.isConnected = true;
+    });
   }
 
-  /**
-   * Check if an error should not be retried
-   */
-  private static isNonRetryableError(error: any): boolean {
-    const errorMessage = error.message?.toLowerCase() || '';
-    
-    // Don't retry on:
-    // - Authentication errors
-    // - Syntax errors
-    // - Constraint violations
-    // - Permission errors
-    return (
-      errorMessage.includes('authentication') ||
-      errorMessage.includes('syntax error') ||
-      errorMessage.includes('constraint') ||
-      errorMessage.includes('permission denied') ||
-      errorMessage.includes('duplicate key') ||
-      errorMessage.includes('violates') ||
-      error.code === '23505' || // Unique violation
-      error.code === '23503' || // Foreign key violation
-      error.code === '42601' || // Syntax error
-      error.code === '42501'    // Insufficient privilege
-    );
+  get db() {
+    if (!this._db) {
+      this._db = drizzle(this.pool, { schema });
+    }
+    return this._db;
   }
 
-  /**
-   * Sleep utility for delays
-   */
-  private static sleep(ms: number): Promise<void> {
-    return new Promise(resolve => setTimeout(resolve, ms));
+  async testConnection(): Promise<boolean> {
+    try {
+      const client = await this.pool.connect();
+      await client.query('SELECT 1');
+      client.release();
+      this.isConnected = true;
+      return true;
+    } catch (error) {
+      console.error('Database connection test failed:', error);
+      this.isConnected = false;
+      return false;
+    }
   }
 
-  /**
-   * Wrapper for SELECT operations
-   */
-  static async select<T>(
-    operation: () => Promise<T>,
-    operationName: string = 'SELECT query'
-  ): Promise<T> {
-    return this.executeWithRetry(operation, operationName);
+  async close() {
+    await this.pool.end();
+    this.isConnected = false;
   }
 
-  /**
-   * Wrapper for INSERT operations
-   */
-  static async insert<T>(
-    operation: () => Promise<T>,
-    operationName: string = 'INSERT query'
-  ): Promise<T> {
-    return this.executeWithRetry(operation, operationName);
-  }
-
-  /**
-   * Wrapper for UPDATE operations
-   */
-  static async update<T>(
-    operation: () => Promise<T>,
-    operationName: string = 'UPDATE query'
-  ): Promise<T> {
-    return this.executeWithRetry(operation, operationName);
-  }
-
-  /**
-   * Wrapper for DELETE operations
-   */
-  static async delete<T>(
-    operation: () => Promise<T>,
-    operationName: string = 'DELETE query'
-  ): Promise<T> {
-    return this.executeWithRetry(operation, operationName);
-  }
-
-  /**
-   * Wrapper for transaction operations
-   */
-  static async transaction<T>(
-    operation: () => Promise<T>,
-    operationName: string = 'TRANSACTION'
-  ): Promise<T> {
-    return this.executeWithRetry(operation, operationName);
+  getConnectionStatus() {
+    return this.isConnected;
   }
 }
 
-// Export the database instance for direct use when needed
-export { db };
+const dbWrapper = new DatabaseWrapper();
+export const db = dbWrapper.db;
+export { dbWrapper };

@@ -207,14 +207,15 @@ export function setupAuth(app: Express) {
           } else {
             // Create new admin user
             await storage.createUser({
-            email: "admin@distinkt.co",
-            password: hashedPassword,
-            name: "Admin User",
-            role: "admin", 
-            profileImageUrl: null,
-            verified: true
-          });
-          console.log("Created admin user - Email: admin@distinkt.co, Password: AdminSecure123!");
+              email: "admin@distinkt.co",
+              password: hashedPassword,
+              name: "Admin User",
+              role: "admin", 
+              profileImageUrl: null,
+              verified: true
+            });
+            console.log("Created admin user - Email: admin@distinkt.co, Password: AdminSecure123!");
+          }
         }
       }
       next();
@@ -222,7 +223,7 @@ export function setupAuth(app: Express) {
       console.error("Error setting up admin user:", error);
       next();
     }
-  });
+    });
 
   app.post("/api/register", async (req, res, next) => {
     try {

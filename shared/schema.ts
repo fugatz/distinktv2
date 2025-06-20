@@ -305,7 +305,7 @@ export const photographerProfiles = pgTable("photographer_profiles", {
   photoUrl: text("photo_url"),
   
   // Photographer-specific fields
-  specialty: text("specialty").array(), // ['fashion', 'commercial', 'portrait', 'product', 'editorial']
+  specialty: text("specialty").array().default([]), // ['fashion', 'commercial', 'portrait', 'product', 'editorial']
   equipmentList: jsonb("equipment_list").$type<{[key: string]: any}>().default({}),
   studioAccess: boolean("studio_access").default(false),
   studioLocation: text("studio_location"),
