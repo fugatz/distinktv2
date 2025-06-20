@@ -130,7 +130,7 @@ export default function Home() {
         </div>
       </div>
       {/* CTA Section */}
-      <div className="py-24 bg-black pt-[58px] pb-[58px]">
+      <div className="py-24 bg-black pt-[50px] pb-[50px]">
         <div className="mx-auto max-w-7xl px-6 lg:px-8">
           <div className="mx-auto max-w-4xl text-center">
             <h2 className="text-5xl font-bold text-[#6a8d8d] mb-8">
