@@ -1389,7 +1389,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
         console.error('Document processing error:', error);
         res.status(500).json({ error: 'Failed to process document' });
       }
-    });
+  });
 
   // Client projects endpoint
   app.get("/api/client/projects", authController.requireAuth, async (req, res) => {
@@ -2282,11 +2282,8 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
         location: location || null,
         website: website || null,
         primaryPlatform: primaryPlatform as 'instagram' | 'youtube' | 'tiktok' | 'multi_platform',
-        experienceLevel: (experienceLevel === 'macro' ? 'emerging' : experienceLevel === 'mega' ? 'established' : experienceLevel === 'celebrity' ? 'top_tier' : 'micro') as 'micro' | 'emerging' | 'established' | 'top_tier',
+        influencerTier: (experienceLevel === 'macro' ? 'emerging' : experienceLevel === 'mega' ? 'established' : experienceLevel === 'celebrity' ? 'top_tier' : 'micro') as 'micro' | 'emerging' | 'established' | 'top_tier',
         contentNiche: contentNiches || [],
-        // followersCount: followersCount || 0,
-        averageViews: averageViews || 0,
-        collaborationRate: collaborationRate || 0,
         availableForWork: availableForWork !== false
       });
 

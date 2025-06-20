@@ -87,6 +87,25 @@ export class DBStorage {
     return true;
   }
 
+  // Missing storage methods for routes.ts compatibility
+  async getCreatorProfileByUserId(userId: number): Promise<CreatorProfile | undefined> {
+    const [profile] = await db.select().from(creatorProfiles)
+      .where(eq(creatorProfiles.userId, userId));
+    return profile;
+  }
+
+  async getClientProfileByUserId(userId: number): Promise<ClientProfile | undefined> {
+    const [profile] = await db.select().from(clientProfiles)
+      .where(eq(clientProfiles.userId, userId));
+    return profile;
+  }
+
+  async getClientProjects(clientId: number): Promise<Project[]> {
+    return await db.select().from(projects)
+      .where(eq(projects.clientId, clientId))
+      .orderBy(desc(projects.createdAt));
+  }
+
   async markPasswordResetTokenAsUsed(token: string): Promise<boolean> {
     await db.update(passwordResetTokens).set({ used: true }).where(eq(passwordResetTokens.token, token));
     return true;
