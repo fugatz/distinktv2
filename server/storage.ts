@@ -5313,4 +5313,5 @@ class SimplifiedStorage implements Partial<IStorage> {
   async updateReplitUserRole(userId: string, role: string): Promise<any> { return { id: userId, role }; }
 }
 
-export const storage: any = new SimplifiedStorage();
+// Use SimplifiedStorage as the main storage implementation
+export const storage = new SimplifiedStorage();
