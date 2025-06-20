@@ -1377,8 +1377,10 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
           //   extractionTimeMs: Date.now() - Date.now(),
           //   fieldsExtracted,
           //   confidenceScores,
-          //   userModifications: []
-          // });
+          } catch (error) {
+            console.warn('Failed to store extraction analytics:', error);
+          }
+        }
 
         // Clean up uploaded file
         const fs = await import('fs');
@@ -3488,11 +3490,6 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
     } catch (error) {
       console.error('Error deleting user:', error);
       res.status(500).json({ error: 'Internal server error' });
-    }
-  });
-
-  return httpServer;
-}
     }
   });
 
