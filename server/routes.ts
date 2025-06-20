@@ -97,6 +97,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         userId: user.id,
         token: resetToken,
         expiresAt,
+        used: false
       });
       
       // Send password reset email
@@ -137,7 +138,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       // Get the user associated with the token
-      const user = await storage.getUser(resetToken.userId);
+      const user = await storage.getUserById(resetToken.userId);
       
       if (!user) {
         return res.status(400).json({ message: "User not found" });
@@ -150,7 +151,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       await storage.updateUserPassword(resetToken.userId, hashedPassword);
       
       // Mark the token as used
-      await storage.markPasswordResetTokenUsed(token);
+      await storage.markPasswordResetTokenAsUsed(resetToken.id);
       
       console.log(`Password reset successful for user ID: ${resetToken.userId}`);
       
@@ -2269,7 +2270,10 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
         email,
         password: hashedPassword,
         name,
-        role: role as 'creator'
+        role: role as 'creator',
+        profileImageUrl: '',
+        verified: false,
+        status: 'active'
       });
 
       console.log('Created user:', newUser.id);
@@ -2282,7 +2286,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
         location: location || null,
         website: website || null,
         primaryPlatform: primaryPlatform as 'instagram' | 'youtube' | 'tiktok' | 'multi_platform',
-        experienceLevel: experienceLevel as 'micro' | 'macro' | 'mega' | 'celebrity',
+        influencerTier: (experienceLevel === 'macro' ? 'emerging' : experienceLevel === 'mega' ? 'established' : experienceLevel === 'celebrity' ? 'top_tier' : 'micro') as 'micro' | 'emerging' | 'established' | 'top_tier',
         contentNiche: contentNiches || [],
         followersCount: followersCount || 0,
         averageViews: averageViews || 0,

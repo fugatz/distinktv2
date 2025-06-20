@@ -1,0 +1,302 @@
+import { eq, desc } from 'drizzle-orm';
+import { db } from './db';
+import {
+  users,
+  passwordResetTokens,
+  directorProfiles,
+  clientProfiles,
+  projects,
+  shortlists,
+  messages,
+  tags,
+  directorTags,
+  projectMetrics,
+  treatments,
+  directorQuestionnaires,
+  systemSettings,
+  photographerProfiles,
+  editorProfiles,
+  projectRoleRequirements,
+  creatorProfiles,
+  creatorSocialAccounts,
+  creatorContentPackages,
+  creatorPortfolioItems,
+  creatorAnalyticsHistory,
+  creatorProjectMatches
+} from '../shared/schema';
+
+import type {
+  User,
+  PasswordResetToken,
+  DirectorProfile,
+  ClientProfile,
+  Project,
+  Message,
+  Tag,
+  DirectorTag,
+  ProjectMetrics,
+  Treatment,
+  DirectorQuestionnaire,
+  PhotographerProfile,
+  EditorProfile,
+  ProjectRoleRequirement,
+  CreatorProfile,
+  CreatorSocialAccount,
+  CreatorContentPackage,
+  CreatorPortfolioItem,
+  CreatorAnalyticsHistory,
+  CreatorProjectMatch
+} from '../shared/schema';
+
+export type Shortlist = typeof shortlists.$inferSelect;
+export type SystemSettings = typeof systemSettings.$inferSelect;
+
+export class DBStorage {
+  // Users - Core methods needed by routes
+  async createUser(user: Omit<User, 'id' | 'createdAt'>): Promise<User> {
+    const [newUser] = await db.insert(users).values(user).returning();
+    return newUser;
+  }
+
+  async getUserById(id: number): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user;
+  }
+
+  async getUserByEmail(email: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.email, email));
+    return user;
+  }
+
+  async updateUser(id: number, user: Partial<User>): Promise<User | undefined> {
+    const [updatedUser] = await db.update(users).set(user).where(eq(users.id, id)).returning();
+    return updatedUser;
+  }
+
+  async getUsers(): Promise<User[]> {
+    return await db.select().from(users);
+  }
+
+  async updateUserPassword(id: number, password: string): Promise<boolean> {
+    await db.update(users).set({ password }).where(eq(users.id, id));
+    return true;
+  }
+
+  // Password reset tokens
+  async createPasswordResetToken(token: Omit<PasswordResetToken, 'id' | 'createdAt'>): Promise<PasswordResetToken> {
+    const [newToken] = await db.insert(passwordResetTokens).values(token).returning();
+    return newToken;
+  }
+
+  async getPasswordResetToken(token: string): Promise<PasswordResetToken | undefined> {
+    const [resetToken] = await db.select().from(passwordResetTokens)
+      .where(eq(passwordResetTokens.token, token));
+    return resetToken;
+  }
+
+  async markPasswordResetTokenAsUsed(tokenId: number): Promise<boolean> {
+    await db.update(passwordResetTokens).set({ used: true }).where(eq(passwordResetTokens.id, tokenId));
+    return true;
+  }
+
+  // Director profiles
+  async createDirectorProfile(profile: Omit<DirectorProfile, 'id' | 'createdAt' | 'updatedAt'>): Promise<DirectorProfile> {
+    const [newProfile] = await db.insert(directorProfiles).values(profile).returning();
+    return newProfile;
+  }
+
+  async getDirectorProfileByUserId(userId: number): Promise<DirectorProfile | undefined> {
+    const [profile] = await db.select().from(directorProfiles)
+      .where(eq(directorProfiles.userId, userId));
+    return profile;
+  }
+
+  async getDirectorProfiles(): Promise<DirectorProfile[]> {
+    return await db.select().from(directorProfiles);
+  }
+
+  async getDirectorStats(): Promise<any> {
+    return { totalDirectors: 0, averageExperience: 0 };
+  }
+
+  // Client profiles
+  async createClientProfile(profile: Omit<ClientProfile, 'id' | 'createdAt' | 'updatedAt'>): Promise<ClientProfile> {
+    const [newProfile] = await db.insert(clientProfiles).values(profile).returning();
+    return newProfile;
+  }
+
+  async getClientProfileByUserId(userId: number): Promise<ClientProfile | undefined> {
+    const [profile] = await db.select().from(clientProfiles)
+      .where(eq(clientProfiles.userId, userId));
+    return profile;
+  }
+
+  async getClientProfiles(): Promise<ClientProfile[]> {
+    return await db.select().from(clientProfiles);
+  }
+
+  async getClientProjects(clientId: number): Promise<Project[]> {
+    return await db.select().from(projects)
+      .where(eq(projects.clientId, clientId))
+      .orderBy(desc(projects.createdAt));
+  }
+
+  // Projects
+  async createProject(project: Omit<Project, 'id' | 'createdAt' | 'updatedAt'>): Promise<Project> {
+    const [newProject] = await db.insert(projects).values(project).returning();
+    return newProject;
+  }
+
+  async getProject(id: number): Promise<Project | undefined> {
+    const [project] = await db.select().from(projects).where(eq(projects.id, id));
+    return project;
+  }
+
+  async updateProject(id: number, project: Partial<Project>): Promise<Project | undefined> {
+    const [updatedProject] = await db.update(projects).set(project).where(eq(projects.id, id)).returning();
+    return updatedProject;
+  }
+
+  async getProjects(): Promise<Project[]> {
+    return await db.select().from(projects).orderBy(desc(projects.createdAt));
+  }
+
+  async getProjectsByClient(clientId: number): Promise<Project[]> {
+    return await db.select().from(projects)
+      .where(eq(projects.clientId, clientId))
+      .orderBy(desc(projects.createdAt));
+  }
+
+  // Shortlists
+  async createShortlistItem(item: Omit<Shortlist, 'id' | 'createdAt'>): Promise<Shortlist> {
+    const [newItem] = await db.insert(shortlists).values(item).returning();
+    return newItem;
+  }
+
+  async getShortlistsByProject(projectId: number): Promise<Shortlist[]> {
+    return await db.select().from(shortlists)
+      .where(eq(shortlists.projectId, projectId));
+  }
+
+  async getShortlistsByDirector(directorId: number): Promise<Shortlist[]> {
+    return await db.select().from(shortlists)
+      .where(eq(shortlists.directorId, directorId));
+  }
+
+  // System settings
+  async getAllSystemSettings(): Promise<SystemSettings[]> {
+    return await db.select().from(systemSettings);
+  }
+
+  // Photographer profiles
+  async getPhotographerProfile(id: number): Promise<PhotographerProfile | undefined> {
+    const [profile] = await db.select().from(photographerProfiles)
+      .where(eq(photographerProfiles.id, id));
+    return profile;
+  }
+
+  async updatePhotographerProfile(id: number, profile: Partial<PhotographerProfile>): Promise<PhotographerProfile | undefined> {
+    const [updatedProfile] = await db.update(photographerProfiles)
+      .set(profile)
+      .where(eq(photographerProfiles.id, id))
+      .returning();
+    return updatedProfile;
+  }
+
+  // Editor profiles
+  async getEditorProfile(id: number): Promise<EditorProfile | undefined> {
+    const [profile] = await db.select().from(editorProfiles)
+      .where(eq(editorProfiles.id, id));
+    return profile;
+  }
+
+  async updateEditorProfile(id: number, profile: Partial<EditorProfile>): Promise<EditorProfile | undefined> {
+    const [updatedProfile] = await db.update(editorProfiles)
+      .set(profile)
+      .where(eq(editorProfiles.id, id))
+      .returning();
+    return updatedProfile;
+  }
+
+  // Creator profiles
+  async createCreatorProfile(profile: Omit<CreatorProfile, 'id' | 'createdAt' | 'updatedAt'>): Promise<CreatorProfile> {
+    const [newProfile] = await db.insert(creatorProfiles).values(profile).returning();
+    return newProfile;
+  }
+
+  async getCreatorProfile(id: number): Promise<CreatorProfile | undefined> {
+    const [profile] = await db.select().from(creatorProfiles)
+      .where(eq(creatorProfiles.id, id));
+    return profile;
+  }
+
+  async getCreatorProfileByUserId(userId: number): Promise<CreatorProfile | undefined> {
+    const [profile] = await db.select().from(creatorProfiles)
+      .where(eq(creatorProfiles.userId, userId));
+    return profile;
+  }
+
+  async getCreatorProfiles(): Promise<CreatorProfile[]> {
+    return await db.select().from(creatorProfiles);
+  }
+
+  // Creator content packages
+  async getCreatorContentPackages(creatorId: number): Promise<CreatorContentPackage[]> {
+    return await db.select().from(creatorContentPackages)
+      .where(eq(creatorContentPackages.creatorId, creatorId));
+  }
+
+  // Creator portfolio items
+  async getCreatorPortfolioItems(creatorId: number): Promise<CreatorPortfolioItem[]> {
+    return await db.select().from(creatorPortfolioItems)
+      .where(eq(creatorPortfolioItems.creatorId, creatorId))
+      .orderBy(desc(creatorPortfolioItems.createdAt));
+  }
+
+  // Creator analytics history
+  async getCreatorAnalyticsHistoryByCreator(creatorId: number): Promise<CreatorAnalyticsHistory[]> {
+    return await db.select().from(creatorAnalyticsHistory)
+      .where(eq(creatorAnalyticsHistory.creatorId, creatorId))
+      .orderBy(desc(creatorAnalyticsHistory.recordDate));
+  }
+
+  // Creator project matches
+  async createCreatorProjectMatch(match: Omit<CreatorProjectMatch, 'id' | 'createdAt' | 'updatedAt'>): Promise<CreatorProjectMatch> {
+    const [newMatch] = await db.insert(creatorProjectMatches).values(match).returning();
+    return newMatch;
+  }
+
+  async getCreatorProjectMatch(id: number): Promise<CreatorProjectMatch | undefined> {
+    const [match] = await db.select().from(creatorProjectMatches)
+      .where(eq(creatorProjectMatches.id, id));
+    return match;
+  }
+
+  async updateCreatorProjectMatch(id: number, match: Partial<CreatorProjectMatch>): Promise<CreatorProjectMatch | undefined> {
+    const [updatedMatch] = await db.update(creatorProjectMatches)
+      .set(match)
+      .where(eq(creatorProjectMatches.id, id))
+      .returning();
+    return updatedMatch;
+  }
+
+  async getCreatorProjectMatches(creatorId: number): Promise<CreatorProjectMatch[]> {
+    return await db.select().from(creatorProjectMatches)
+      .where(eq(creatorProjectMatches.creatorId, creatorId))
+      .orderBy(desc(creatorProjectMatches.createdAt));
+  }
+
+  async getProjectCreatorMatches(projectId: number): Promise<CreatorProjectMatch[]> {
+    return await db.select().from(creatorProjectMatches)
+      .where(eq(creatorProjectMatches.projectId, projectId))
+      .orderBy(desc(creatorProjectMatches.matchScore));
+  }
+
+  // Creator social accounts  
+  async getCreatorSocialAccounts(creatorId: number): Promise<CreatorSocialAccount[]> {
+    return await db.select().from(creatorSocialAccounts)
+      .where(eq(creatorSocialAccounts.creatorId, creatorId));
+  }
+}
+
+export const storage = new DBStorage();
