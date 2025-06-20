@@ -64,7 +64,7 @@ class BoldsignSDKService {
         creatorName: creatorData.name
       });
 
-      // Create document from template using direct API call
+      // Create document from template using minimal required fields
       const createRequest = {
         templateId: templateId,
         title: `Creator Agreement - ${creatorData.name}`,
@@ -74,34 +74,18 @@ class BoldsignSDKService {
             roleIndex: 1,
             signerName: creatorData.name,
             signerEmail: creatorData.email,
-            locale: 'en-US',
             deliveryMode: 'Email'
           },
           {
-            roleIndex: 2, 
+            roleIndex: 2,
             signerName: 'Distinkt Administrator',
             signerEmail: 'admin@distinkt.co',
-            locale: 'en-US',
             deliveryMode: 'Email'
           }
-        ],
-        brandId: '',
-        labels: ['creator-agreement'],
-        disableEmails: false,
-        disableSMS: true,
-        hideDocumentId: false,
-        enablePrintAndSign: false,
-        enableReassign: false,
-        enableSigningOrder: false,
-        useTextTags: false,
-        reminderSettings: {
-          reminderDays: 3,
-          reminderCount: 3
-        },
-        expiryDays: 30
+        ]
       };
 
-      // Call BoldSign API directly
+      // Call BoldSign template send API
       const response = await fetch(`${this.baseUrl}/v1/template/send`, {
         method: 'POST',
         headers: {
