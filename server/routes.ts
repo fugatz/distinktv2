@@ -2295,8 +2295,8 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       // Create BoldSign talent agreement document using authenticated template
       let boldsignDocument = null;
       try {
-        const BOLDSIGN_API_KEY = "MDU5ODRkYzktNTZiZC00OTdhLTgyOTctYTM1OTM5NDE0MmU4";
-        const TEMPLATE_ID = "39f1c84f-999e-4bd4-978c-33b0d0e5e9aa";
+        const BOLDSIGN_API_KEY = process.env.BOLDSIGN_API_KEY;
+        const TEMPLATE_ID = process.env.BOLDSIGN_TALENT_TEMPLATE_ID;
 
         console.log('Sending talent agreement via BoldSign template...');
 
@@ -3466,8 +3466,8 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       }
 
       // Use BoldSign template API for document creation
-      const BOLDSIGN_API_KEY = "MDU5ODRkYzktNTZiZC00OTdhLTgyOTctYTM1OTM5NDE0MmU4";
-      const TEMPLATE_ID = "39f1c84f-999e-4bd4-978c-33b0d0e5e9aa";
+      const BOLDSIGN_API_KEY = process.env.BOLDSIGN_API_KEY;
+      const TEMPLATE_ID = process.env.BOLDSIGN_TALENT_TEMPLATE_ID;
 
       const response = await axios.post(
         "https://api.boldsign.com/v1/template/send",
