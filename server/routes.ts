@@ -2292,11 +2292,13 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
 
       console.log('Created creator profile:', creatorProfile.id);
 
-      // Create BoldSign creator agreement document using new template route
+      // Create BoldSign talent agreement document using authenticated template
       let boldsignDocument = null;
       try {
         const BOLDSIGN_API_KEY = "MDU5ODRkYzktNTZiZC00OTdhLTgyOTctYTM1OTM5NDE0MmU4";
         const TEMPLATE_ID = "39f1c84f-999e-4bd4-978c-33b0d0e5e9aa";
+
+        console.log('Sending talent agreement via BoldSign template...');
 
         const response = await axios.post(
           "https://api.boldsign.com/v1/template/send",
@@ -2320,16 +2322,18 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
           }
         );
 
+        console.log('BoldSign API response:', response.data);
+
         if (response.data && response.data.documentId) {
           boldsignDocument = {
             documentId: response.data.documentId,
             embeddedSigningUrl: response.data.signingLinks?.[0]?.signingUrl,
             signers: response.data.signingLinks || []
           };
-          console.log('Created BoldSign document:', boldsignDocument.documentId);
+          console.log('Successfully created BoldSign talent agreement:', boldsignDocument.documentId);
         }
       } catch (error) {
-        console.error('BoldSign document creation failed (non-fatal):', error.response?.data || error.message);
+        console.error('BoldSign talent agreement creation failed (non-fatal):', error.response?.data || error.message);
         // Don't fail registration if BoldSign fails - graceful fallback
         boldsignDocument = {
           documentId: `fallback-${Date.now()}`,
@@ -2355,9 +2359,10 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
           bio: creatorProfile.bio,
           location: creatorProfile.location
         },
-        boldsignDocument: boldsignDocument ? {
+        talentAgreement: boldsignDocument ? {
           documentId: boldsignDocument.documentId,
-          embeddedSigningUrl: boldsignDocument.embeddedSigningUrl
+          embeddedSigningUrl: boldsignDocument.embeddedSigningUrl,
+          status: boldsignDocument.documentId.startsWith('fallback-') ? 'fallback' : 'sent'
         } : null
       });
 
@@ -3460,14 +3465,36 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
         });
       }
 
-      // Use BoldSign Enterprise API for document creation
-      const { boldsignSDKService } = await import('./services/boldsign-sdk');
-      
-      const result = await boldsignSDKService.createCreatorAgreement({
-        name,
-        email,
-        socialHandles: socialHandles || ''
-      });
+      // Use BoldSign template API for document creation
+      const BOLDSIGN_API_KEY = "MDU5ODRkYzktNTZiZC00OTdhLTgyOTctYTM1OTM5NDE0MmU4";
+      const TEMPLATE_ID = "39f1c84f-999e-4bd4-978c-33b0d0e5e9aa";
+
+      const response = await axios.post(
+        "https://api.boldsign.com/v1/template/send",
+        {
+          templateId: TEMPLATE_ID,
+          templateRoles: [
+            {
+              roleName: "Talent",
+              signerName: name,
+              signerEmail: email
+            }
+          ],
+          documentName: `Talent Agreement - ${name}`,
+          message: "Please sign this talent agreement."
+        },
+        {
+          headers: {
+            "Content-Type": "application/json",
+            "X-API-KEY": BOLDSIGN_API_KEY
+          }
+        }
+      );
+
+      const result = {
+        documentId: response.data.documentId,
+        embeddedSigningUrl: response.data.signingLinks?.[0]?.signingUrl
+      };
       
       res.json({
         success: true,
