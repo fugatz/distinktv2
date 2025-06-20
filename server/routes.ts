@@ -4,6 +4,7 @@ import path from "path";
 import express from "express";
 import { randomBytes } from "crypto";
 import bcrypt from "bcrypt";
+import axios from "axios";
 import { storage } from "./storage";
 import { openai } from "./utils/openaiClient";
 import * as authController from "./controllers/auth";
@@ -3490,6 +3491,47 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
     } catch (error) {
       console.error('Error deleting user:', error);
       res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  // BoldSign Template Sending Route
+  const BOLDSIGN_API_KEY = "MDU5ODRkYzktNTZiZC00OTdhLTgyOTctYTM1OTM5NDE0MmU4";
+  const TEMPLATE_ID = "39f1c84f-999e-4bd4-978c-33b0d0e5e9aa";
+
+  app.post("/api/send-template", async (req, res) => {
+    const { signerName, signerEmail } = req.body;
+
+    if (!signerName || !signerEmail) {
+      return res.status(400).json({ error: "Missing signerName or signerEmail" });
+    }
+
+    try {
+      const response = await axios.post(
+        "https://api.boldsign.com/v1/template/send",
+        {
+          templateId: TEMPLATE_ID,
+          templateRoles: [
+            {
+              roleName: "Talent",
+              signerName,
+              signerEmail
+            }
+          ],
+          documentName: "Talent Agreement - Auto",
+          message: "Please sign this agreement."
+        },
+        {
+          headers: {
+            "Content-Type": "application/json",
+            "X-API-KEY": BOLDSIGN_API_KEY
+          }
+        }
+      );
+
+      res.json({ success: true, documentId: response.data.documentId });
+    } catch (error) {
+      console.error("BoldSign API error:", error.response?.data || error.message);
+      res.status(500).json({ error: "Failed to send document", details: error.response?.data });
     }
   });
 
