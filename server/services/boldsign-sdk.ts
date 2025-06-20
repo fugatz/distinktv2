@@ -68,21 +68,22 @@ class BoldsignSDKService {
       const createDocumentPayload = {
         templateId: templateId,
         title: "Creator Agreement",
-        roles: [
+        signers: [
           {
-            roleIndex: 1,
-            signerName: creatorData.name,
-            signerEmail: creatorData.email,
-            locale: "EN"
+            role: "Creator",
+            name: creatorData.name,
+            emailAddress: creatorData.email,
+            signerType: "Signer",
+            redirectUrl: `${process.env.BASE_URL || 'https://distinkt.co'}/creator/agreement/complete`
           },
           {
-            roleIndex: 2,
-            signerName: "Distinkt Admin", 
-            signerEmail: "admin@distinkt.co",
-            locale: "EN"
+            role: "Admin", 
+            name: "Distinkt Admin",
+            emailAddress: "admin@distinkt.co",
+            signerType: "Signer",
+            redirectUrl: `${process.env.BASE_URL || 'https://distinkt.co'}/admin/agreements`
           }
-        ],
-        sendViewOption: "PreparePage"
+        ]
       };
 
       const createResponse = await fetch(`${this.baseUrl}/v1/template/send`, {
