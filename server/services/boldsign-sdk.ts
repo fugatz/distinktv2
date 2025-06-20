@@ -16,14 +16,17 @@ const TEMPLATE_IDS = {
   CREATOR: process.env.BOLDSIGN_CREATOR_TEMPLATE_ID || 'd7e53a2e-659c-416b-80e9-ef6c7d7e97e3'
 };
 
+interface SigningLink {
+  signerEmail: string;
+  signerName: string;
+  signerRole: string;
+  signingUrl: string;
+}
+
 interface DocumentResponse {
   documentId: string;
-  embeddedSigningUrl: string;
-  signers: Array<{
-    signerId?: string;
-    signerEmail: string;
-    embeddedSigningUrl?: string;
-  }>;
+  signingLinks: SigningLink[];
+  embeddedSigningUrl?: string;
 }
 
 class BoldsignSDKService {
@@ -48,7 +51,71 @@ class BoldsignSDKService {
     email: string;
     socialHandles?: string;
   }): Promise<DocumentResponse> {
-    const log = createLogger('BoldsignSDKService.createCreatorAgreement');
+    const templateId = TEMPLATE_IDS.CREATOR;
+
+    const payload = {
+      templateId,
+      title: 'Creator Agreement',
+      message: 'Please review and sign this agreement.',
+      signers: [
+        {
+          role: 'Creator',
+          name: creatorData.name,
+          emailAddress: creatorData.email,
+          signerType: 'Embedded',
+          redirectUrl: 'https://example.com/thank-you'
+        },
+        {
+          role: 'Agency',
+          name: 'Distinkt Admin',
+          emailAddress: 'admin@distinkt.co',
+          signerType: 'Remote'
+        }
+      ],
+      isEmbeddedSigning: true,
+      displayOrder: true,
+      isOrderSigner: true,
+      sendViewOption: 'Send'
+    };
+
+    const response = await fetch(`${this.baseUrl}/v1/template/send`, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${this.apiKey}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(payload)
+    });
+
+    if (!response.ok) {
+      const errorBody = await response.text();
+      console.error('BoldSign error:', errorBody);
+      throw new Error(`BoldSign API error: ${response.statusText}`);
+    }
+
+    const data = await response.json() as any;
+    
+    // Extract signing links from response
+    const signingLinks: SigningLink[] = [];
+    if (data.signingLinks && Array.isArray(data.signingLinks)) {
+      data.signingLinks.forEach((link: any) => {
+        signingLinks.push({
+          signerEmail: link.signerEmail,
+          signerName: link.signerName || creatorData.name,
+          signerRole: link.signerRole || 'Creator',
+          signingUrl: link.signingUrl
+        });
+      });
+    }
+
+    // Find the Creator's signing URL for embedded signing
+    const creatorSigningLink = signingLinks.find(link => link.signerRole === 'Creator');
+    
+    return {
+      documentId: data.documentId,
+      signingLinks,
+      embeddedSigningUrl: creatorSigningLink?.signingUrl
+    };
     log.info('Creating creator agreement document', { email: creatorData.email });
 
     if (!this.isConfigured()) {
