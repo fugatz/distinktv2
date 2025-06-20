@@ -1389,7 +1389,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
         console.error('Document processing error:', error);
         res.status(500).json({ error: 'Failed to process document' });
       }
-  });
+    });
 
   // Client projects endpoint
   app.get("/api/client/projects", authController.requireAuth, async (req, res) => {

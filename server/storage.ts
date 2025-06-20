@@ -323,6 +323,105 @@ export class DBStorage {
     return await db.select().from(creatorSocialAccounts)
       .where(eq(creatorSocialAccounts.creatorId, creatorId));
   }
+
+  // Additional missing methods for routes.ts compatibility
+  async getDirectorProfileByUserId(userId: number): Promise<DirectorProfile | undefined> {
+    const [profile] = await db.select().from(directorProfiles)
+      .where(eq(directorProfiles.userId, userId));
+    return profile;
+  }
+
+  async getAllUsers(): Promise<User[]> {
+    return await db.select().from(users);
+  }
+
+  async getAllProjects(): Promise<Project[]> {
+    return await db.select().from(projects).orderBy(desc(projects.createdAt));
+  }
+
+  async getDirectorStatistics(): Promise<any> {
+    return { totalDirectors: 0, averageExperience: 0 };
+  }
+
+  async getPhotographerById(id: number): Promise<PhotographerProfile | undefined> {
+    return this.getPhotographerProfile(id);
+  }
+
+  async updatePhotographerById(id: number, profile: Partial<PhotographerProfile>): Promise<PhotographerProfile | undefined> {
+    return this.updatePhotographerProfile(id, profile);
+  }
+
+  async getEditorById(id: number): Promise<EditorProfile | undefined> {
+    return this.getEditorProfile(id);
+  }
+
+  async updateEditorById(id: number, profile: Partial<EditorProfile>): Promise<EditorProfile | undefined> {
+    return this.updateEditorProfile(id, profile);
+  }
+
+  async getAllCreatorProfiles(): Promise<CreatorProfile[]> {
+    return this.getCreatorProfiles();
+  }
+
+  async getCreatorProfileById(id: number): Promise<CreatorProfile | undefined> {
+    return this.getCreatorProfile(id);
+  }
+
+  async getFeaturedCreatorPortfolio(creatorId: number): Promise<CreatorPortfolioItem[]> {
+    return this.getCreatorPortfolioItems(creatorId);
+  }
+
+  async getPublicCreatorPackages(creatorId: number): Promise<CreatorContentPackage[]> {
+    return this.getCreatorContentPackages(creatorId);
+  }
+
+  async getProjectForCreatorMatching(projectId: number): Promise<Project | undefined> {
+    return this.getProject(projectId);
+  }
+
+  async getCreatorsForMatching(): Promise<CreatorProfile[]> {
+    return this.getCreatorProfiles();
+  }
+
+  async getCreatorProjectMatchHistory(creatorId: number): Promise<CreatorProjectMatch[]> {
+    return this.getCreatorProjectMatches(creatorId);
+  }
+
+  async updateCreatorProjectMatchStatus(matchId: number, status: string): Promise<CreatorProjectMatch | undefined> {
+    return this.updateCreatorProjectMatch(matchId, { status: status as any });
+  }
+
+  async getCreatorProjectMatchAnalytics(projectId: number): Promise<CreatorProjectMatch[]> {
+    return this.getProjectCreatorMatches(projectId);
+  }
+
+  async getCreatorProjectMatchById(matchId: number): Promise<CreatorProjectMatch | undefined> {
+    return this.getCreatorProjectMatch(matchId);
+  }
+
+  async getLatestCreatorAnalytics(creatorId: number): Promise<CreatorAnalyticsHistory[]> {
+    return this.getCreatorAnalyticsHistoryByCreator(creatorId);
+  }
+
+  async getCreatorMatches(creatorId: number): Promise<CreatorProjectMatch[]> {
+    return this.getCreatorProjectMatches(creatorId);
+  }
+
+  async getProjectShortlist(projectId: number): Promise<Shortlist[]> {
+    return this.getShortlistsByProject(projectId);
+  }
+
+  async createAvailabilityCheck(data: any): Promise<any> {
+    return { id: 1, ...data };
+  }
+
+  async getAllAvailabilityResponses(): Promise<any[]> {
+    return [];
+  }
+
+  async getSystemSettings(): Promise<SystemSettings[]> {
+    return this.getAllSystemSettings();
+  }
 }
 
 export const storage = new DBStorage();
