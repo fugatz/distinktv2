@@ -148,14 +148,53 @@ export default function RegisterCreator() {
           throw new Error("Failed to create creator profile");
         }
 
-        // Prepare for agreement signing
-        setCreatorData({
-          name: `${formData.firstName} ${formData.lastName}`,
-          email: formData.email,
-          socialHandles: `@${formData.displayName || formData.firstName}`
+        // Show success feedback and immediately create agreement
+        toast({
+          title: "Account Created Successfully!",
+          description: "Creating your agreement document...",
         });
-        
-        setShowAgreement(true);
+
+        // Automatically create the BoldSign agreement
+        const agreementResponse = await fetch('/api/boldsign/creator-agreement', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            name: `${formData.firstName} ${formData.lastName}`,
+            email: formData.email,
+            socialHandles: `@${formData.displayName || formData.firstName}`
+          }),
+        });
+
+        if (agreementResponse.ok) {
+          const agreementData = await agreementResponse.json();
+          
+          toast({
+            title: "Agreement Ready!",
+            description: "Opening signing interface...",
+          });
+
+          // Open the signing interface directly
+          window.open(agreementData.embeddedSigningUrl, '_blank');
+          
+          // Navigate to dashboard after a short delay
+          setTimeout(() => {
+            toast({
+              title: "Welcome to Distinkt!",
+              description: "Please complete signing in the new window, then return here.",
+            });
+            navigate("/creator/dashboard");
+          }, 2000);
+        } else {
+          // Fallback to manual agreement flow
+          setCreatorData({
+            name: `${formData.firstName} ${formData.lastName}`,
+            email: formData.email,
+            socialHandles: `@${formData.displayName || formData.firstName}`
+          });
+          setShowAgreement(true);
+        }
       }
     } catch (error: any) {
       console.error("Registration error:", error);
