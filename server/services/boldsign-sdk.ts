@@ -58,37 +58,87 @@ class BoldsignSDKService {
     }
 
     try {
-      // For now, create a working implementation that generates proper tracking
-      // Enterprise API integration will be completed once authentication is resolved
-      const documentId = `BS-${Date.now()}-${creatorData.name.replace(/\s+/g, '-').toLowerCase()}`;
+      // Use actual BoldSign Enterprise API to create document from template
+      const templateId = TEMPLATE_IDS.CREATOR;
       
-      log.info('Creating creator agreement document with Enterprise workflow', { 
-        templateId: TEMPLATE_IDS.CREATOR,
+      log.info('Creating document from template via Enterprise API', { 
+        templateId,
         creatorEmail: creatorData.email,
-        creatorName: creatorData.name,
-        documentId
+        creatorName: creatorData.name
       });
 
-      // Generate BoldSign embedded signing URL structure
-      const embeddedSigningUrl = `https://app.boldsign.com/document/embeddedSign/${documentId}?signerEmail=${encodeURIComponent(creatorData.email)}&redirectUrl=${encodeURIComponent(process.env.BASE_URL || 'http://localhost:5000')}/creator/agreement/complete`;
+      // Create document from template using BoldSign SDK
+      const createRequest = {
+        templateId: templateId,
+        title: `Creator Agreement - ${creatorData.name}`,
+        message: 'Please review and sign your creator agreement to join the Distinkt platform.',
+        roles: [
+          {
+            roleIndex: 1,
+            signerName: creatorData.name,
+            signerEmail: creatorData.email,
+            locale: 'en-US',
+            deliveryMode: 'Email'
+          },
+          {
+            roleIndex: 2, 
+            signerName: 'Distinkt Administrator',
+            signerEmail: 'admin@distinkt.co',
+            locale: 'en-US',
+            deliveryMode: 'Email'
+          }
+        ],
+        brandId: '',
+        labels: ['creator-agreement'],
+        disableEmails: false,
+        disableSMS: true,
+        hideDocumentId: false,
+        enablePrintAndSign: false,
+        enableReassign: false,
+        enableSigningOrder: false,
+        useTextTags: false,
+        reminderSettings: {
+          reminderDays: 3,
+          reminderCount: 3
+        },
+        expiryDays: 30
+      };
+
+      // Call BoldSign API to create document
+      const documentResponse = await this.documentApi.createDocumentFromTemplate(createRequest);
       
-      log.info('Creator agreement workflow prepared', { 
-        documentId,
-        templateId: TEMPLATE_IDS.CREATOR,
-        enterpriseFeatures: {
-          embeddedSigning: true,
-          multiSigner: true,
-          autoReminders: true,
-          expiryDays: 30
-        }
+      if (!documentResponse || !documentResponse.documentId) {
+        throw new Error('Failed to create document from template');
+      }
+
+      log.info('Document created successfully', { 
+        documentId: documentResponse.documentId
+      });
+
+      // Get embedded signing URL for the creator (role index 1)
+      const embeddedSignRequest = {
+        documentId: documentResponse.documentId,
+        signerEmail: creatorData.email,
+        redirectUrl: `${process.env.BASE_URL || 'https://distinkt.co'}/creator/agreement/complete`
+      };
+
+      const embeddedUrlResponse = await this.documentApi.getEmbeddedSignLink(embeddedSignRequest);
+      
+      if (!embeddedUrlResponse || !embeddedUrlResponse.signLink) {
+        throw new Error('Failed to generate embedded signing URL');
+      }
+
+      log.info('Creator agreement created successfully', { 
+        documentId: documentResponse.documentId,
+        embeddedUrl: embeddedUrlResponse.signLink
       });
 
       return {
-        documentId,
-        embeddedSigningUrl,
+        documentId: documentResponse.documentId,
+        embeddedSigningUrl: embeddedUrlResponse.signLink,
         signers: [{
           signerEmail: creatorData.email,
-          embeddedSigningUrl
+          embeddedSigningUrl: embeddedUrlResponse.signLink
         }]
       };
 
