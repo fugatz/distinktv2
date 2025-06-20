@@ -1686,6 +1686,7 @@ class MemStorage implements IStorage {
 
 // Database Storage implementation using our Postgres database
 
+// Clean DBStorage implementation 
 export class DBStorage implements IStorage {
   // User methods
   async getUser(id: number): Promise<User | undefined> {
@@ -1694,19 +1695,15 @@ export class DBStorage implements IStorage {
   }
 
   async getUserById(id: number, includeArchived?: boolean): Promise<User | undefined> {
-    let query = db.select().from(users).where(eq(users.id, id));
-    if (!includeArchived) {
-      query = query.where(eq(users.status, 'active'));
-    }
+    const baseQuery = db.select().from(users).where(eq(users.id, id));
+    const query = includeArchived ? baseQuery : baseQuery.where(eq(users.status, 'active'));
     const result = await query.limit(1);
     return result[0];
   }
 
   async getUserByEmail(email: string, includeArchived?: boolean): Promise<User | undefined> {
-    let query = db.select().from(users).where(eq(users.email, email));
-    if (!includeArchived) {
-      query = query.where(eq(users.status, 'active'));
-    }
+    const baseQuery = db.select().from(users).where(eq(users.email, email));
+    const query = includeArchived ? baseQuery : baseQuery.where(eq(users.status, 'active'));
     const result = await query.limit(1);
     return result[0];
   }
