@@ -29,11 +29,18 @@ The template ID should be in one of these formats:
 - Format B: `template_12345` (prefixed format)
 - Format C: `12345` (numeric format)
 
-### Step 3: Update Environment Variable
-Once you have the correct template ID, update:
+### Step 3: Update Environment Variables
+You now need TWO template IDs - one for creators and one for talent:
+
 ```
-BOLDSIGN_CREATOR_TEMPLATE_ID=your_actual_template_id
+# For creator agreements (influencers, content creators)
+BOLDSIGN_CREATOR_TEMPLATE_ID=your_creator_template_id
+
+# For talent agreements (directors, photographers, editors)
+BOLDSIGN_TALENT_TEMPLATE_ID=your_talent_template_id
 ```
+
+Both templates should be created in your BoldSign dashboard with the appropriate terms for each user type.
 
 ## Current Registration Flow
 
