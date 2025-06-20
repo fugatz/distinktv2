@@ -1,0 +1,140 @@
+{
+    "pageDetails": {
+        "pageSize": 10,
+        "page": 1,
+        "totalRecordsCount": 2,
+        "totalPages": 1,
+        "sortedColumn": "activityDate",
+        "sortDirection": "DESC"
+    },
+    "result": [
+        {
+            "documentId": "d7e53a2e-659c-416b-80e9-ef6c7d7e97e3",
+            "senderDetail": {
+                "name": "Chris Gibbin",
+                "emailAddress": "gibbin@somethingmassive.com",
+                "userId": "5cea35d4-b626-4126-8838-657e4c81fe3f"
+            },
+            "ccDetails": [],
+            "createdDate": 1750371512,
+            "activityDate": 1750371696,
+            "activityBy": "gibbin@somethingmassive.com",
+            "messageTitle": "Distinkt Creator Agreement",
+            "status": "Completed",
+            "signerDetails": [
+                {
+                    "signerName": "",
+                    "signerRole": "Creator",
+                    "signerEmail": "",
+                    "phoneNumber": null,
+                    "status": "NotCompleted",
+                    "enableAccessCode": false,
+                    "enableEmailOTP": false,
+                    "imposeAuthentication": "None",
+                    "deliveryMode": "Email",
+                    "allowFieldConfiguration": false,
+                    "userId": null,
+                    "order": 1,
+                    "signerType": "Signer",
+                    "hostEmail": null,
+                    "hostName": null,
+                    "hostUserId": null,
+                    "signType": "Single"
+                },
+                {
+                    "signerName": "",
+                    "signerRole": "Agency",
+                    "signerEmail": "",
+                    "phoneNumber": null,
+                    "status": "NotCompleted",
+                    "enableAccessCode": false,
+                    "enableEmailOTP": false,
+                    "imposeAuthentication": "None",
+                    "deliveryMode": "Email",
+                    "allowFieldConfiguration": false,
+                    "userId": null,
+                    "order": 2,
+                    "signerType": "Signer",
+                    "hostEmail": null,
+                    "hostName": null,
+                    "hostUserId": null,
+                    "signType": "Single"
+                }
+            ],
+            "enableSigningOrder": false,
+            "templateName": "Creator Agreement",
+            "templateDescription": "Creator agreement 6_19_25",
+            "accessType": "Edit",
+            "accessTid": "",
+            "isTemplate": false,
+            "behalfOf": null,
+            "templateLabels": [],
+            "labels": [],
+            "brandId": "f902b4e2-4454-4e5f-9959-887d465d36df"
+        },
+        {
+            "documentId": "f7755aff-c142-48df-b639-52fa01d5670d",
+            "senderDetail": {
+                "name": "Chris Gibbin",
+                "emailAddress": "gibbin@somethingmassive.com",
+                "userId": "5cea35d4-b626-4126-8838-657e4c81fe3f"
+            },
+            "ccDetails": [],
+            "createdDate": 1749656098,
+            "activityDate": 1749656437,
+            "activityBy": "gibbin@somethingmassive.com",
+            "messageTitle": "TALENT AGREEMENT_6_11_25",
+            "status": "Completed",
+            "signerDetails": [
+                {
+                    "signerName": "",
+                    "signerRole": "TALENT",
+                    "signerEmail": "",
+                    "phoneNumber": null,
+                    "status": "NotCompleted",
+                    "enableAccessCode": false,
+                    "enableEmailOTP": false,
+                    "imposeAuthentication": "None",
+                    "deliveryMode": "Email",
+                    "allowFieldConfiguration": false,
+                    "userId": null,
+                    "order": 1,
+                    "signerType": "Signer",
+                    "hostEmail": null,
+                    "hostName": null,
+                    "hostUserId": null,
+                    "signType": "Single"
+                },
+                {
+                    "signerName": "",
+                    "signerRole": "AGENCY",
+                    "signerEmail": "",
+                    "phoneNumber": null,
+                    "status": "NotCompleted",
+                    "enableAccessCode": false,
+                    "enableEmailOTP": false,
+                    "imposeAuthentication": "None",
+                    "deliveryMode": "Email",
+                    "allowFieldConfiguration": false,
+                    "userId": null,
+                    "order": 2,
+                    "signerType": "Signer",
+                    "hostEmail": null,
+                    "hostName": null,
+                    "hostUserId": null,
+                    "signType": "Single"
+                }
+            ],
+            "enableSigningOrder": false,
+            "templateName": "Talent Agreement",
+            "templateDescription": "6_11_25 agreement",
+            "accessType": "Edit",
+            "accessTid": "",
+            "isTemplate": false,
+            "behalfOf": null,
+            "templateLabels": [],
+            "labels": [],
+            "brandId": "f902b4e2-4454-4e5f-9959-887d465d36df"
+        }
+    ]
+}
