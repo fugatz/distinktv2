@@ -25,7 +25,6 @@ interface SigningLink {
 
 interface DocumentResponse {
   documentId: string;
-  signingLinks: SigningLink[];
   embeddedSigningUrl?: string;
 }
 
@@ -113,75 +112,8 @@ class BoldsignSDKService {
     
     return {
       documentId: data.documentId,
-      signingLinks,
       embeddedSigningUrl: creatorSigningLink?.signingUrl
     };
-    log.info('Creating creator agreement document', { email: creatorData.email });
-
-    if (!this.isConfigured()) {
-      throw new Error('BoldSign service not configured');
-    }
-
-    try {
-      const templateId = TEMPLATE_IDS.CREATOR;
-      
-      log.info('Step 1: Creating document from template', { 
-        templateId,
-        creatorEmail: creatorData.email,
-        creatorName: creatorData.name
-      });
-
-      // Step 1: Create document from template using correct BoldSign endpoint
-      const createDocumentPayload = {
-        templateId: templateId,
-        title: "Creator Agreement",
-        signers: [
-          {
-            role: "Creator",
-            name: creatorData.name,
-            emailAddress: creatorData.email,
-            signerType: "Signer",
-            redirectUrl: `${process.env.BASE_URL || 'https://distinkt.co'}/creator/agreement/complete`
-          },
-          {
-            role: "Admin", 
-            name: "Distinkt Admin",
-            emailAddress: "admin@distinkt.co",
-            signerType: "Signer",
-            redirectUrl: `${process.env.BASE_URL || 'https://distinkt.co'}/admin/agreements`
-          }
-        ]
-      };
-
-      const createResponse = await fetch(`${this.baseUrl}/v1/template/send`, {
-        method: 'POST',
-        headers: {
-          'X-API-KEY': this.apiKey,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(createDocumentPayload)
-      });
-
-      if (!createResponse.ok) {
-        const errorText = await createResponse.text();
-        log.error('BoldSign create document error', { status: createResponse.status, error: errorText });
-        throw new Error(`BoldSign create document error: ${createResponse.status} - ${errorText}`);
-      }
-
-      const createResult: any = await createResponse.json();
-      
-      if (!createResult || !createResult.documentId) {
-        throw new Error('Failed to create document from template - no document ID returned');
-      }
-
-      const documentId = createResult.documentId;
-      log.info('Step 1 complete: Document created', { documentId });
-
-      // Step 2: Get embedded signing URL for creator
-      log.info('Step 2: Getting embedded signing URL', { documentId });
-
-      const embeddedResponse = await fetch(`${this.baseUrl}/v1/document/getEmbeddedSignLink`, {
-        method: 'POST',
         headers: {
           'X-API-KEY': this.apiKey,
           'Content-Type': 'application/json'
