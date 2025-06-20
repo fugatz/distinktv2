@@ -3460,42 +3460,6 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
     }
   });
 
-  // Create talent agreement document using BoldSign
-  app.post('/api/boldsign/talent-agreement', async (req, res) => {
-    try {
-      const { name, email } = req.body;
-
-      if (!name || !email) {
-        return res.status(400).json({
-          success: false,
-          message: 'Name and email are required'
-        });
-      }
-
-      // Use BoldSign Enterprise API for talent document creation
-      const { boldsignSDKService } = await import('./services/boldsign-sdk');
-      
-      const result = await boldsignSDKService.createTalentAgreement({
-        name,
-        email
-      });
-      
-      res.json({
-        success: true,
-        documentId: result.documentId,
-        embeddedSigningUrl: result.embeddedSigningUrl,
-        message: 'Talent agreement created successfully'
-      });
-    } catch (error) {
-      console.error('Error creating talent agreement:', error);
-      res.status(500).json({
-        success: false,
-        message: 'Failed to create talent agreement',
-        error: error instanceof Error ? error.message : 'Unknown error'
-      });
-    }
-  });
-
   // Admin endpoint to delete user by email (for testing)
   app.post('/api/admin/delete-user-by-email', async (req, res) => {
     try {

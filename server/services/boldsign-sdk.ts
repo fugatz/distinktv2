@@ -12,7 +12,7 @@ function createLogger(name: string) {
 
 const TEMPLATE_IDS = {
   CLIENT: process.env.BOLDSIGN_CLIENT_TEMPLATE_ID || '9aecd49e-d9f3-40dd-bd5f-542396f62d0d',
-  TALENT: process.env.BOLDSIGN_TALENT_TEMPLATE_ID || 'f7755aff-c142-48df-b639-52fa01d5670d',
+  DIRECTOR: process.env.BOLDSIGN_TALENT_TEMPLATE_ID || 'f7755aff-c142-48df-b639-52fa01d5670d',
   CREATOR: process.env.BOLDSIGN_CREATOR_TEMPLATE_ID || 'd7e53a2e-659c-416b-80e9-ef6c7d7e97e3'
 };
 
@@ -64,7 +64,7 @@ class BoldsignSDKService {
         creatorName: creatorData.name
       });
 
-      // Create document from template using BoldSign-compliant format
+      // Create document from template using direct API call
       const createRequest = {
         templateId: templateId,
         title: `Creator Agreement - ${creatorData.name}`,
@@ -74,29 +74,34 @@ class BoldsignSDKService {
             roleIndex: 1,
             signerName: creatorData.name,
             signerEmail: creatorData.email,
-            deliveryMode: 'Email',
-            locale: 'EN'
+            locale: 'en-US',
+            deliveryMode: 'Email'
           },
           {
-            roleIndex: 2,
+            roleIndex: 2, 
             signerName: 'Distinkt Administrator',
             signerEmail: 'admin@distinkt.co',
-            deliveryMode: 'Email',
-            locale: 'EN'
+            locale: 'en-US',
+            deliveryMode: 'Email'
           }
         ],
-        enableSigningOrder: false,
+        brandId: '',
+        labels: ['creator-agreement'],
+        disableEmails: false,
+        disableSMS: true,
         hideDocumentId: false,
         enablePrintAndSign: false,
         enableReassign: false,
+        enableSigningOrder: false,
+        useTextTags: false,
         reminderSettings: {
           reminderDays: 3,
-          reminderCount: 2
+          reminderCount: 3
         },
         expiryDays: 30
       };
 
-      // Call BoldSign template send API
+      // Call BoldSign API directly
       const response = await fetch(`${this.baseUrl}/v1/template/send`, {
         method: 'POST',
         headers: {
@@ -165,111 +170,6 @@ class BoldsignSDKService {
     } catch (error: any) {
       log.error('Creator agreement creation failed', error);
       throw new Error(`Failed to create creator agreement: ${error.message}`);
-    }
-  }
-
-  /**
-   * Create a talent agreement document from template
-   */
-  async createTalentAgreement(talentData: {
-    email: string;
-    name: string;
-  }): Promise<DocumentResponse> {
-    const log = createLogger('BoldsignSDKService.createTalentAgreement');
-    log.info('Creating talent agreement document', { email: talentData.email });
-
-    if (!this.isConfigured()) {
-      throw new Error('BoldSign service not configured');
-    }
-
-    try {
-      const templateId = TEMPLATE_IDS.TALENT;
-      
-      log.info('Creating document from template via Enterprise API', { 
-        templateId,
-        talentEmail: talentData.email,
-        talentName: talentData.name
-      });
-
-      // Create document from template using BoldSign-compliant format
-      const createRequest = {
-        templateId: templateId,
-        title: `Talent Agreement - ${talentData.name}`,
-        message: 'Please review and sign your talent agreement to join the Distinkt platform.',
-        roles: [
-          {
-            roleIndex: 1,
-            signerName: talentData.name,
-            signerEmail: talentData.email,
-            deliveryMode: 'Email',
-            locale: 'EN'
-          },
-          {
-            roleIndex: 2,
-            signerName: 'Distinkt Administrator',
-            signerEmail: 'admin@distinkt.co',
-            deliveryMode: 'Email',
-            locale: 'EN'
-          }
-        ],
-        enableSigningOrder: false,
-        hideDocumentId: false,
-        enablePrintAndSign: false,
-        enableReassign: false,
-        reminderSettings: {
-          reminderDays: 3,
-          reminderCount: 2
-        },
-        expiryDays: 30
-      };
-
-      // Call BoldSign template send API
-      const response = await fetch(`${this.baseUrl}/v1/template/send`, {
-        method: 'POST',
-        headers: {
-          'X-API-KEY': this.apiKey,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(createRequest)
-      });
-
-      if (!response.ok) {
-        const errorText = await response.text();
-        log.error('BoldSign API error', { status: response.status, error: errorText });
-        throw new Error(`BoldSign API error: ${response.status} - ${errorText}`);
-      }
-
-      const result = await response.json() as any;
-      log.info('Talent agreement created successfully', { documentId: result.documentId });
-
-      // Get embedded signing URL for the talent
-      const embeddedResponse = await fetch(`${this.baseUrl}/v1/document/getEmbeddedSignLink`, {
-        method: 'POST',
-        headers: {
-          'X-API-KEY': this.apiKey,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          documentId: result.documentId,
-          signerEmail: talentData.email,
-          signLinkValidTill: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString() // 30 days
-        })
-      });
-
-      const embeddedData = await embeddedResponse.json() as any;
-      
-      return {
-        documentId: result.documentId,
-        embeddedSigningUrl: embeddedData.signLink,
-        signers: [{
-          signerEmail: talentData.email,
-          embeddedSigningUrl: embeddedData.signLink
-        }]
-      };
-
-    } catch (error: any) {
-      log.error('Talent agreement creation failed', error);
-      throw new Error(`Failed to create talent agreement: ${error.message}`);
     }
   }
 
