@@ -123,14 +123,43 @@ export default function RegisterCreator() {
 
       console.log("Registration response status:", response.status);
 
-      if (!response.ok) {
+      let userData;
+      if (response.status === 400) {
+        // Check if it's a "user already exists" error
+        const errorData = await response.json();
+        console.log("Registration error:", errorData);
+        
+        if (errorData.message && errorData.message.includes("already exists")) {
+          console.log("User exists, attempting to continue with profile creation...");
+          // Try to login to get the existing user data
+          const loginResponse = await fetch("/api/auth/login", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              email: formData.email,
+              password: formData.password
+            })
+          });
+          
+          if (loginResponse.ok) {
+            userData = await loginResponse.json();
+            console.log("Logged in existing user:", userData);
+          } else {
+            throw new Error("User exists but login failed. Please try logging in instead.");
+          }
+        } else {
+          throw new Error(errorData.message || "Failed to create user account");
+        }
+      } else if (!response.ok) {
         const errorData = await response.json();
         console.log("Registration error:", errorData);
         throw new Error(errorData.message || "Failed to create user account");
+      } else {
+        userData = await response.json();
+        console.log("Registration successful:", userData);
       }
-
-      const userData = await response.json();
-      console.log("Registration successful:", userData);
 
       if (userData.user) {
         // Create creator profile
@@ -167,8 +196,8 @@ export default function RegisterCreator() {
 
         // Show success feedback and immediately create agreement
         toast({
-          title: "Account Created Successfully!",
-          description: "Creating your agreement document...",
+          title: userData.user ? "Account Ready!" : "Account Created Successfully!",
+          description: "Creating your creator profile and agreement...",
         });
 
         // Automatically create the BoldSign agreement
