@@ -3436,5 +3436,40 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
     }
   });
 
+  // Admin endpoint to delete user by email (for testing)
+  app.post('/api/admin/delete-user-by-email', async (req, res) => {
+    try {
+      const { email } = req.body;
+      
+      if (!email) {
+        return res.status(400).json({ message: 'Email is required' });
+      }
+
+      // Find user by email
+      const user = await storage.getUserByEmail(email);
+      if (!user) {
+        return res.json({ message: 'User not found' });
+      }
+
+      // Delete creator profile if exists
+      try {
+        const creatorProfile = await storage.getCreatorProfileByUserId(user.id);
+        if (creatorProfile) {
+          await storage.deleteCreatorProfile(creatorProfile.id);
+        }
+      } catch (error) {
+        console.log('No creator profile found or already deleted');
+      }
+
+      // Delete user account
+      await storage.deleteUser(user.id);
+      
+      res.json({ message: 'User and associated data deleted successfully' });
+    } catch (error) {
+      console.error('Error deleting user:', error);
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
   return httpServer;
 }

@@ -407,6 +407,7 @@ export interface IStorage {
   getCreatorProfileByUserId(userId: number): Promise<CreatorProfile | undefined>;
   createCreatorProfile(profile: InsertCreatorProfile): Promise<CreatorProfile>;
   updateCreatorProfile(id: number, profile: Partial<CreatorProfile>): Promise<CreatorProfile>;
+  deleteCreatorProfile(id: number): Promise<void>;
   getAllCreatorProfiles(filters?: { 
     experienceLevel?: string, 
     primaryPlatform?: string, 
@@ -4349,6 +4350,15 @@ export class DBStorage implements IStorage {
     } catch (error) {
       console.error('Error getting all creator profiles:', error);
       return [];
+    }
+  }
+
+  async deleteCreatorProfile(id: number): Promise<void> {
+    try {
+      await db.delete(creatorProfiles).where(eq(creatorProfiles.id, id));
+    } catch (error) {
+      console.error('Error deleting creator profile:', error);
+      throw error;
     }
   }
 
