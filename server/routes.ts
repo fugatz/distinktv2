@@ -1370,7 +1370,8 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
             return acc;
           }, {});
 
-          await storage.createAiExtractionAnalytics({
+          // Skip analytics creation for now - implement when analytics schema is ready
+        // await storage.createAiExtractionAnalytics({
             projectId: parseInt(req.body.projectId),
             extractionTimeMs: Date.now() - Date.now(), // Would be calculated properly
             fieldsExtracted,
@@ -3018,7 +3019,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
         return res.status(404).json({ message: 'Creator profile not found' });
       }
       
-      const matches = await storage.getCreatorMatches(creatorProfile.id);
+      const matches = await storage.getCreatorProjectMatches(creatorProfile.id);
       
       res.json({
         matches,
@@ -3111,7 +3112,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       const filters = req.body;
       
       // Get all creator profiles with related data
-      const allCreators = await storage.getAllCreatorProfiles();
+      const allCreators = await storage.getCreatorProfiles();
       
       // Enhance creators with portfolio, social accounts, and content packages
       const enhancedCreators = await Promise.all(
@@ -3252,7 +3253,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       
       // Get additional context for detailed analysis
       const project = await storage.getProject(match.projectId);
-      const creator = await storage.getCreatorProfileById(match.creatorId);
+      const creator = await storage.getCreatorProfile(match.creatorId);
       
       if (!project || !creator) {
         return res.status(404).json({ message: 'Project or creator not found' });
