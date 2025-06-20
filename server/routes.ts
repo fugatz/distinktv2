@@ -2871,8 +2871,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       }
       
       // Update match status
-      const updatedMatch = await storage.updateCreatorProjectMatchStatus(matchId, {
-        matchStatus: status,
+      const updatedMatch = await storage.updateCreatorProjectMatchStatus(matchId, status, {
         statusNotes: notes,
         statusUpdatedAt: new Date(),
         statusUpdatedBy: req.user.id
