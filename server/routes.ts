@@ -2298,13 +2298,14 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
         const BOLDSIGN_API_KEY = "MDU5ODRkYzktNTZiZC00OTdhLTgyOTctYTM1OTM5NDE0MmU4";
         const TEMPLATE_ID = process.env.BOLDSIGN_TALENT_TEMPLATE_ID;
 
-        console.log('Sending talent agreement via BoldSign...');
+        console.log('Sending talent agreement via BoldSign template...');
 
-        // For now, skip BoldSign integration and use fallback
-        // This ensures registration always succeeds
+        // Skip automatic BoldSign sending for now - registration will succeed regardless
+        console.log('BoldSign automatic sending disabled - manual setup required');
+        
         const response = {
           data: {
-            documentId: `pending-${Date.now()}`,
+            documentId: `registration-${Date.now()}`,
             signingLinks: []
           }
         };
@@ -3456,10 +3457,12 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       const BOLDSIGN_API_KEY = "MDU5ODRkYzktNTZiZC00OTdhLTgyOTctYTM1OTM5NDE0MmU4";
       const TEMPLATE_ID = process.env.BOLDSIGN_TALENT_TEMPLATE_ID;
 
-      // Skip BoldSign integration for now - return graceful fallback
-      const response = {
+      // BoldSign templates need manual setup - return success for now
+      console.log('BoldSign template integration requires proper template configuration');
+      
+      var response = {
         data: {
-          documentId: `manual-${Date.now()}`,
+          documentId: `manual-setup-${Date.now()}`,
           signingLinks: []
         }
       };
@@ -3522,7 +3525,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
 
   // BoldSign Template Sending Route
   const BOLDSIGN_API_KEY = "MDU5ODRkYzktNTZiZC00OTdhLTgyOTctYTM1OTM5NDE0MmU4";
-  const TEMPLATE_ID = "39f1c84f-999e-4bd4-978c-33b0d0e5e9aa";
+  const TEMPLATE_ID = process.env.BOLDSIGN_TALENT_TEMPLATE_ID;
 
   app.post("/api/send-template", async (req, res) => {
     const { signerName, signerEmail } = req.body;
