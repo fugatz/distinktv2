@@ -320,8 +320,7 @@ export async function createClientAgreementSignature(req: Request, res: Response
       await storage.updateClientProfile(clientProfile.id, {
         signatureRequestId: mockSignatureRequestId,
         signatureUrl: mockSigningUrl,
-        signatureStatus: 'pending_new_solution',
-        agreementVersion: latestClientAgreementVersion
+        signatureStatus: 'pending_new_solution'
       });
       
       return res.json({
@@ -329,8 +328,7 @@ export async function createClientAgreementSignature(req: Request, res: Response
         message: 'E-signature system is being updated. A new solution will be implemented soon.',
         signingUrl: mockSigningUrl,
         requestId: mockSignatureRequestId,
-        signatureStatus: 'pending_new_solution',
-        agreementVersion: latestClientAgreementVersion
+        signatureStatus: 'pending_new_solution'
       });
     } catch (updateError) {
       return res.status(500).json({ 
@@ -376,7 +374,6 @@ export async function getClientSignatureStatus(req: Request, res: Response) {
       signatureRequestId: clientProfile.signatureRequestId,
       signingUrl: clientProfile.signatureUrl,
       agreementAccepted: clientProfile.agreementAccepted,
-      agreementVersion: clientProfile.agreementVersion,
       agreementAcceptedDate: clientProfile.agreementAcceptedDate,
       message: 'E-signature system is being updated. A new solution will be implemented soon.'
     });
