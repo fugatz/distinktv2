@@ -422,6 +422,11 @@ export class DBStorage {
   async getSystemSettings(): Promise<SystemSettings[]> {
     return this.getAllSystemSettings();
   }
+
+  async updateUserPassword(id: number, password: string): Promise<boolean> {
+    await db.update(users).set({ password }).where(eq(users.id, id));
+    return true;
+  }
 }
 
 export const storage = new DBStorage();
