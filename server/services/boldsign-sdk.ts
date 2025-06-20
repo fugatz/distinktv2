@@ -58,35 +58,95 @@ class BoldsignSDKService {
     }
 
     try {
-      // Manual setup workflow with 2 existing documents
-      // Use the template ID as the base document for manual assignment
-      const templateId = TEMPLATE_IDS.CREATOR;
-      const creatorEmail = creatorData.email;
-      
-      log.info('Setting up manual creator agreement workflow', { 
-        templateId,
-        creatorEmail: creatorData.email,
-        creatorName: creatorData.name
+      // Create document from template using BoldSign Enterprise API
+      const templateSendRequest = {
+        templateId: TEMPLATE_IDS.CREATOR,
+        title: `Creator Agreement - ${creatorData.name}`,
+        message: `Please review and sign the Creator Agreement for Distinkt.co`,
+        signers: [
+          {
+            name: creatorData.name,
+            emailAddress: creatorData.email,
+            signerType: 'Signer',
+            signerRole: 'Creator',
+            deliveryMode: 'Email'
+          },
+          {
+            name: 'Distinkt.co Admin',
+            emailAddress: 'admin@distinkt.co',
+            signerType: 'Signer',
+            signerRole: 'Admin',
+            deliveryMode: 'Email'
+          }
+        ],
+        enableEmbeddedSigning: true,
+        enablePrintAndSign: false,
+        enableReassign: false,
+        enableSigningOrder: true,
+        expiryDays: 30,
+        reminderSettings: {
+          reminderDays: 7,
+          reminderCount: 3
+        }
+      };
+
+      log.info('Sending template request to BoldSign API', { 
+        templateId: TEMPLATE_IDS.CREATOR,
+        signersCount: templateSendRequest.signers.length
       });
-      
-      // Generate a unique document reference for tracking
-      const documentRef = `creator-agreement-${Date.now()}-${creatorData.name.replace(/\s+/g, '-').toLowerCase()}`;
-      
-      // Create signing URL that will be manually configured in BoldSign
-      const embeddedSigningUrl = `https://app.boldsign.com/document/sign?template=${templateId}&ref=${documentRef}&email=${encodeURIComponent(creatorEmail)}&name=${encodeURIComponent(creatorData.name)}`;
-      
-      log.info('Creator agreement workflow configured for manual setup', { 
-        documentRef,
-        templateId,
-        readyForManualAssignment: true
+
+      // Make HTTP request to BoldSign API for template sending
+      const templateResponse = await fetch(`${this.apiKey.includes('localhost') ? 'https://api.boldsign.com' : process.env.BOLDSIGN_API_URL}/v1/template/send`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${this.apiKey}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(templateSendRequest)
       });
-      
+
+      if (!templateResponse.ok) {
+        const error = await templateResponse.text();
+        throw new Error(`BoldSign API failed: ${templateResponse.status} - ${error}`);
+      }
+
+      const documentData = await templateResponse.json();
+      log.info('Document created successfully', { 
+        documentId: documentData.documentId 
+      });
+
+      // Generate embedded signing link
+      const embeddedLinkResponse = await fetch(`${this.apiKey.includes('localhost') ? 'https://api.boldsign.com' : process.env.BOLDSIGN_API_URL}/v1/document/getEmbeddedSignLink`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${this.apiKey}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          documentId: documentData.documentId,
+          signerEmail: creatorData.email,
+          signLinkValidTill: Math.floor((Date.now() + 30 * 24 * 60 * 60 * 1000) / 1000), // Unix timestamp
+          redirectUrl: `${process.env.BASE_URL || 'http://localhost:5000'}/creator/agreement/complete`
+        })
+      });
+
+      if (!embeddedLinkResponse.ok) {
+        const error = await embeddedLinkResponse.text();
+        throw new Error(`BoldSign embedded link failed: ${embeddedLinkResponse.status} - ${error}`);
+      }
+
+      const linkData = await embeddedLinkResponse.json();
+      log.info('Embedded signing link generated', { 
+        documentId: documentData.documentId,
+        hasSigningUrl: !!linkData.signLink
+      });
+
       return {
-        documentId: documentRef,
-        embeddedSigningUrl,
+        documentId: documentData.documentId,
+        embeddedSigningUrl: linkData.signLink,
         signers: [{
           signerEmail: creatorData.email,
-          embeddedSigningUrl
+          embeddedSigningUrl: linkData.signLink
         }]
       };
 

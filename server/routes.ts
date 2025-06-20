@@ -3314,15 +3314,19 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
         });
       }
 
-      // Manual setup workflow for existing BoldSign documents
-      const templateId = process.env.BOLDSIGN_CREATOR_TEMPLATE_ID || 'd7e53a2e-659c-416b-80e9-ef6c7d7e97e3';
-      const documentRef = `creator-agreement-${Date.now()}-${name.replace(/\s+/g, '-').toLowerCase()}`;
-      const embeddedSigningUrl = `https://app.boldsign.com/document/sign?template=${templateId}&ref=${documentRef}&email=${encodeURIComponent(email)}&name=${encodeURIComponent(name)}`;
+      // Use BoldSign Enterprise API for document creation
+      const { boldsignSDKService } = await import('./services/boldsign-sdk');
+      
+      const result = await boldsignSDKService.createCreatorAgreement({
+        name,
+        email,
+        socialHandles: socialHandles || ''
+      });
       
       res.json({
         success: true,
-        documentId: documentRef,
-        embeddedSigningUrl,
+        documentId: result.documentId,
+        embeddedSigningUrl: result.embeddedSigningUrl,
         message: 'Creator agreement created successfully'
       });
     } catch (error) {
