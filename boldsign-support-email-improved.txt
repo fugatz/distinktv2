@@ -1,0 +1,35 @@
+Hi Prudence,
+
+Thanks for your follow up. I'm looking to implement an embedded document signing workflow using BoldSign's API for my creative talent platform (Distinkt.co).
+
+**Current Setup:**
+- Account with 2 document limit
+- Creator Agreement template uploaded (Template ID: d7e53a2e-659c-416b-80e9-ef6c7d7e97e3)
+- API credentials configured and tested
+
+**Desired Workflow:**
+1. Generate signing documents from template via API call
+2. Embed document in iframe for user review and signing
+3. Trigger notification to admin (admin@distinkt.co) for counter-signature
+4. Send executed document to both parties
+
+**Technical Issues Encountered:**
+- API calls to document creation endpoints return 403 "Your subscription does not provide access to this endpoint"
+- Tested multiple endpoints: /v1/document/send, /v1/document/createEmbeddedRequestUrl
+- Currently implementing manual workaround using direct signing URLs
+
+**Specific Questions:**
+1. Does my current subscription level support programmatic document creation from templates?
+2. Which API endpoints are available with my plan for embedded signing workflows?
+3. Is there a specific subscription tier required for automated template-based document generation?
+
+**Current Implementation:**
+I'm generating manual signing URLs like:
+https://app.boldsign.com/document/sign?template={templateId}&ref={documentRef}&email={email}&name={name}
+
+However, I need API-driven document creation for production use. Could you clarify what subscription features are needed to enable this workflow?
+
+Any guidance on the correct API approach or subscription requirements would be greatly appreciated.
+
+Best regards,
+[Your name]
