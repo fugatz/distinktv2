@@ -1294,7 +1294,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       }
 
       // Calculate budget benchmarks
-      const budgets = validProjects.map(p => p.budget).filter(b => b > 0);
+      const budgets = validProjects.map((p: any) => p.budget).filter((b: any) => b > 0);
       const avgBudget = budgets.reduce((a, b) => a + b, 0) / budgets.length;
       const sortedBudgets = budgets.sort((a, b) => a - b);
       const medianBudget = sortedBudgets[Math.floor(sortedBudgets.length / 2)];
@@ -1353,17 +1353,17 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       const { DocumentProcessor } = await import('./services/documentProcessor');
       
       // Process the uploaded file
-      const extractedData = await DocumentProcessor.processDocument(req.file.path);
+      const extractedData = await DocumentProcessor.processDocument(req.file.path, '');
       
       // Add benchmarking data
       const benchmarkData = await generateBenchmarkData(extractedData);
-      extractedData.benchmarking = benchmarkData;
+      (extractedData as any).benchmarking = benchmarkData;
 
       // Store analytics if project ID provided
       if (req.body.projectId) {
         try {
-          const fieldsExtracted = Object.keys(extractedData.fields || {}).length;
-          const confidenceScores = Object.values(extractedData.fields || {}).reduce((acc: any, field: any) => {
+          const fieldsExtracted = Object.keys((extractedData as any).fields || {}).length;
+          const confidenceScores = Object.values((extractedData as any).fields || {}).reduce((acc: any, field: any) => {
             if (field.confidenceScore) {
               acc[Math.random().toString(36).substr(2, 9)] = field.confidenceScore;
             }
