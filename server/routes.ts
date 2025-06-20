@@ -2292,6 +2292,26 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
 
       console.log('Created creator profile:', creatorProfile.id);
 
+      // Create BoldSign creator agreement document
+      let boldsignDocument = null;
+      try {
+        const { boldsignSDKService } = await import('./services/boldsign-sdk');
+        
+        if (boldsignSDKService.isConfigured()) {
+          boldsignDocument = await boldsignSDKService.createCreatorAgreement({
+            name: newUser.name,
+            email: newUser.email,
+            socialHandles: displayName || ''
+          });
+          console.log('Created BoldSign document:', boldsignDocument.documentId);
+        } else {
+          console.log('BoldSign not configured - skipping document creation');
+        }
+      } catch (error) {
+        console.error('BoldSign document creation failed (non-fatal):', error);
+        // Don't fail registration if BoldSign fails
+      }
+
       // Set up session
       req.session.userId = newUser.id;
       req.session.save();
@@ -2308,7 +2328,11 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
           displayName: creatorProfile.displayName,
           bio: creatorProfile.bio,
           location: creatorProfile.location
-        }
+        },
+        boldsignDocument: boldsignDocument ? {
+          documentId: boldsignDocument.documentId,
+          embeddedSigningUrl: boldsignDocument.embeddedSigningUrl
+        } : null
       });
 
     } catch (error) {

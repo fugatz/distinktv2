@@ -8,18 +8,23 @@ const BASE_URL = 'http://localhost:5000';
 // Test data
 const testEmail = `test-creator-${Date.now()}@somethingmassive.com`;
 const testData = {
-  name: 'Test Creator',
+  // User account data
   email: testEmail,
   password: 'TestPassword123!',
+  name: 'Test Creator',
+  role: 'creator',
+  // Creator profile data
   displayName: 'Test Creator',
-  primaryPlatform: 'instagram',
-  experienceLevel: 'emerging',
   bio: 'Test creator for atomic registration',
   location: 'Los Angeles, CA',
-  socialHandles: {
-    instagram: '@testcreator',
-    tiktok: '@testcreator'
-  }
+  website: 'https://testcreator.com',
+  primaryPlatform: 'instagram',
+  experienceLevel: 'emerging',
+  contentNiches: ['lifestyle', 'travel'],
+  followersCount: 10000,
+  averageViews: 5000,
+  collaborationRate: 500,
+  availableForWork: true
 };
 
 console.log('🧪 Testing Atomic Creator Registration with BoldSign Integration');
@@ -30,7 +35,7 @@ async function testAtomicCreatorRegistration() {
     console.log('📝 Testing atomic creator registration...');
     console.log(`Email: ${testEmail}`);
     
-    const response = await fetch(`${BASE_URL}/api/auth/register-creator`, {
+    const response = await fetch(`${BASE_URL}/api/creators/register`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

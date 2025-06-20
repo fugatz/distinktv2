@@ -1,0 +1,15 @@
+{
+    "id": "0f08aa50-e663-48d8-8086-8ca585059e5e",
+    "requestMethod": "POST",
+    "responseStatusCode": 400,
+    "requestBody": "{\n  \"templateId\": \"d7e53a2e-659c-416b-80e9-ef6c7d7e97e3\",\n  \"title\": \"Creator Agreement - Test Creator\",\n  \"message\": \"Please review and sign your creator agreement to join the Distinkt platform.\",\n  \"roles\": [\n    {\n      \"roleIndex\": 1,\n      \"signerName\": \"Test Creator\",\n      \"signerEmail\": \"test@example.com\",\n      \"locale\": \"en-US\",\n      \"deliveryMode\": \"Email\"\n    },\n    {\n      \"roleIndex\": 2,\n      \"signerName\": \"Distinkt Administrator\",\n      \"signerEmail\": \"admin@distinkt.co\",\n      \"locale\": \"en-US\",\n      \"deliveryMode\": \"Email\"\n    }\n  ],\n  \"brandId\": \"\",\n  \"labels\": [\n    \"creator-agreement\"\n  ],\n  \"disableEmails\": false,\n  \"disableSMS\": true,\n  \"hideDocumentId\": false,\n  \"enablePrintAndSign\": false,\n  \"enableReassign\": false,\n  \"enableSigningOrder\": false,\n  \"useTextTags\": false,\n  \"reminderSettings\": {\n    \"reminderDays\": 3,\n    \"reminderCount\": 3\n  },\n  \"expiryDays\": 30\n}",
+    "requestPath": "/v1/template/send",
+    "requestDateTime": "2025-06-20T16:41:32.2047658Z",
+    "responseBody": "{\"errors\":{\"templateId\":[\"The templateId field is required.\",\"Provide valid document id.\"],\"roles[0].locale\":[\"Error converting value \\\"en-US\\\" to type 'BoldSign.ApiManagement.ViewModel.Locales'. Path 'roles[0].locale', line 1, position 286.\"],\"roles[1].locale\":[\"Error converting value \\\"en-US\\\" to type 'BoldSign.ApiManagement.ViewModel.Locales'. Path 'roles[1].locale', line 1, position 414.\"]},\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.1\",\"title\":\"One or more validation errors occurred.\",\"status\":400,\"traceId\":\"00-74854a6a14c96bb248589c19fe75249d-a918d52aced99c5d-00\"}",
+    "requestParams": [],
+    "environment": "LIVE",
+    "files": [],
+    "requestContentType": "application/json",
+    "responseContentType": "application/json",
+    "blobLocation": null
+}
