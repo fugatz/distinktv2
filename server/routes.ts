@@ -2295,18 +2295,27 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       // Create BoldSign talent agreement document using authenticated template
       let boldsignDocument = null;
       try {
-        const BOLDSIGN_API_KEY = "MDU5ODRkYzktNTZiZC00OTdhLTgyOTctYTM1OTM5NDE0MmU4";
+        const BOLDSIGN_API_KEY = process.env.BOLDSIGN_API_KEY;
         const TEMPLATE_ID = process.env.BOLDSIGN_TALENT_TEMPLATE_ID;
 
         console.log('Sending talent agreement via BoldSign template...');
 
-        // Skip automatic BoldSign sending for now - registration will succeed regardless
-        console.log('BoldSign automatic sending disabled - manual setup required');
-        
+        // Use updated BoldSign credentials from environment
+        const templateResponse = await axios.post(`http://localhost:5000/api/send-template`, {
+          signerName: newUser.name,
+          signerEmail: newUser.email
+        }, {
+          headers: {
+            'Content-Type': 'application/json'
+          }
+        });
+
+        console.log('Template response:', templateResponse.data);
+
         const response = {
           data: {
-            documentId: `registration-${Date.now()}`,
-            signingLinks: []
+            documentId: templateResponse.data.documentId || `sent-${Date.now()}`,
+            signingLinks: templateResponse.data.signingLinks || []
           }
         };
 
@@ -3454,18 +3463,37 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       }
 
       // Use BoldSign template API for document creation
-      const BOLDSIGN_API_KEY = "MDU5ODRkYzktNTZiZC00OTdhLTgyOTctYTM1OTM5NDE0MmU4";
+      const BOLDSIGN_API_KEY = process.env.BOLDSIGN_API_KEY;
       const TEMPLATE_ID = process.env.BOLDSIGN_TALENT_TEMPLATE_ID;
 
-      // BoldSign templates need manual setup - return success for now
-      console.log('BoldSign template integration requires proper template configuration');
-      
-      var response = {
-        data: {
-          documentId: `manual-setup-${Date.now()}`,
-          signingLinks: []
-        }
-      };
+      // Use updated BoldSign template integration
+      try {
+        const templateResponse = await axios.post(`http://localhost:5000/api/send-template`, {
+          signerName: name,
+          signerEmail: email
+        }, {
+          headers: {
+            'Content-Type': 'application/json'
+          }
+        });
+        
+        console.log('Template response for standalone agreement:', templateResponse.data);
+        
+        var response = {
+          data: {
+            documentId: templateResponse.data.documentId || `sent-${Date.now()}`,
+            signingLinks: templateResponse.data.signingLinks || []
+          }
+        };
+      } catch (error) {
+        console.error('Template sending failed:', error.message);
+        var response = {
+          data: {
+            documentId: `fallback-${Date.now()}`,
+            signingLinks: []
+          }
+        };
+      }
 
       const result = {
         documentId: response.data.documentId,
@@ -3523,8 +3551,8 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
     }
   });
 
-  // BoldSign Template Sending Route
-  const BOLDSIGN_API_KEY = "MDU5ODRkYzktNTZiZC00OTdhLTgyOTctYTM1OTM5NDE0MmU4";
+  // BoldSign Template Sending Route  
+  const BOLDSIGN_API_KEY = process.env.BOLDSIGN_API_KEY;
   const TEMPLATE_ID = process.env.BOLDSIGN_TALENT_TEMPLATE_ID;
 
   app.post("/api/send-template", async (req, res) => {
