@@ -23,7 +23,7 @@ console.log('🔥 Testing BoldSign with simple curl approach...\n');
 async function getTemplateDetails() {
   console.log('📋 Test 1: Getting template details...');
   
-  const curlCommand = `curl -X GET "${BOLDSIGN_API_URL}/templates/${CREATOR_TEMPLATE_ID}" \
+  const curlCommand = `curl -X GET "${BOLDSIGN_API_URL}/template/${CREATOR_TEMPLATE_ID}" \
     -H "accept: application/json" \
     -H "X-API-KEY: ${BOLDSIGN_API_KEY}"`;
   
