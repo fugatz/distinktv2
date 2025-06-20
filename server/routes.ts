@@ -1384,7 +1384,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
         const fs = await import('fs');
         fs.unlinkSync(req.file.path);
 
-        res.json({ extractedData });
+        res.json(extractedData);
       } catch (error) {
         console.error('Document processing error:', error);
         res.status(500).json({ error: 'Failed to process document' });
@@ -2284,7 +2284,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
         primaryPlatform: primaryPlatform as 'instagram' | 'youtube' | 'tiktok' | 'multi_platform',
         experienceLevel: (experienceLevel === 'macro' ? 'emerging' : experienceLevel === 'mega' ? 'established' : experienceLevel === 'celebrity' ? 'top_tier' : 'micro') as 'micro' | 'emerging' | 'established' | 'top_tier',
         contentNiche: contentNiches || [],
-        followersCount: followersCount || 0,
+        // followersCount: followersCount || 0,
         averageViews: averageViews || 0,
         collaborationRate: collaborationRate || 0,
         availableForWork: availableForWork !== false
