@@ -85,7 +85,7 @@ class BoldsignSDKService {
     const response = await fetch(`${this.baseUrl}/v1/template/send`, {
       method: "POST",
       headers: {
-        Authorization: `Bearer ${this.apiKey}`,
+        "X-API-KEY": this.apiKey,
         "Content-Type": "application/json",
       },
       body: JSON.stringify(payload),
