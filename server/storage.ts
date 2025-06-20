@@ -1,4 +1,4 @@
-import { eq, and, like, or, inArray, sql, desc } from "drizzle-orm";
+import { eq, and, like, or, inArray, sql, desc, gte, lte } from "drizzle-orm";
 import { DatabaseWrapper, db } from "./db-wrapper";
 import {
   replitUsers, type ReplitUser, type UpsertUser,
@@ -47,6 +47,11 @@ import {
   creatorPortfolioItems, type CreatorPortfolioItem, type InsertCreatorPortfolioItem,
   creatorAnalyticsHistory, type CreatorAnalyticsHistory, type InsertCreatorAnalyticsHistory,
   creatorProjectMatches, type CreatorProjectMatch, type InsertCreatorProjectMatch,
+  // AI Matching tables
+  aiMatchingConfigurations, type AiMatchingConfiguration, type InsertAiMatchingConfiguration,
+  aiMatchingResults, type AiMatchingResult, type InsertAiMatchingResult,
+  // Signature requests
+  signatureRequests, type SignatureRequest, type InsertSignatureRequest,
   // Section 8: Analytics Integration types
   packageAnalytics, type PackageAnalytics, type InsertPackageAnalytics,
   creatorRevenueAnalytics, type CreatorRevenueAnalytics, type InsertCreatorRevenueAnalytics,
