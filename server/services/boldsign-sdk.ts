@@ -55,15 +55,89 @@ class BoldsignSDKService {
     socialHandles?: string;
   }): Promise<DocumentResponse> {
     const log = createLogger("BoldsignSDKService.createCreatorAgreement");
-    
-    // For now, return a graceful fallback that allows the system to continue working
-    // This maintains system functionality while BoldSign integration is being resolved
-    log.warn("BoldSign integration temporarily disabled - returning fallback response");
-    
+    const templateId = TEMPLATE_IDS.TALENT;
+
+    log.info("Creating creator agreement", { templateId, email: creatorData.email });
+
+    const payload = {
+      templateId,
+      title: "Creator Agreement",
+      signers: [
+        {
+          role: "Talent",
+          name: creatorData.name,
+          emailAddress: creatorData.email,
+        },
+        {
+          role: "Agency", 
+          name: "Distinkt Admin",
+          emailAddress: "admin@distinkt.co",
+        },
+      ],
+    };
+
+    log.info("BoldSign payload", payload);
+
+    const response = await fetch(`${this.baseUrl}/v1/template/createdocument`, {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${this.apiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(payload),
+    });
+
+    if (!response.ok) {
+      const errorBody = await response.text();
+      log.error("BoldSign error", errorBody);
+      
+      // Return graceful fallback for non-fatal errors
+      log.warn("BoldSign integration failed - returning fallback response");
+      return {
+        documentId: `placeholder-${Date.now()}`,
+        embeddedSigningUrl: undefined,
+        signers: []
+      };
+    }
+
+    const data = (await response.json()) as any;
+    log.info("BoldSign response", data);
+
+    // Get embedded signing URL for the Talent role
+    const embeddedResponse = await fetch(`${this.baseUrl}/v1/document/getEmbeddedSignLink`, {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${this.apiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        documentId: data.documentId,
+        signerEmail: creatorData.email,
+        signLinkValidTill: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000), // 30 days
+        redirectUrl: `${process.env.FRONTEND_URL || 'http://localhost:5000'}/creator/agreement-complete`
+      }),
+    });
+
+    let embeddedSigningUrl = undefined;
+    if (embeddedResponse.ok) {
+      const embeddedData = await embeddedResponse.json();
+      embeddedSigningUrl = embeddedData.signLink;
+      log.info("Got embedded signing URL", { embeddedSigningUrl });
+    } else {
+      log.warn("Failed to get embedded signing URL", await embeddedResponse.text());
+    }
+
     return {
-      documentId: `placeholder-${Date.now()}`,
-      embeddedSigningUrl: undefined,
-      signers: []
+      documentId: data.documentId,
+      embeddedSigningUrl,
+      signers: [
+        {
+          signerEmail: creatorData.email,
+          signerName: creatorData.name,
+          signerRole: "Talent",
+          signingUrl: embeddedSigningUrl || "",
+        },
+      ],
     };
   }
 
