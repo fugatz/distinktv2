@@ -154,7 +154,7 @@ export default function AdminDashboard() {
     if (!dashboardData) return [];
     
     return [
-      { name: "Directors", value: dashboardData.directorCount, icon: <Film className="h-5 w-5" /> },
+      { name: "All Talent", value: dashboardData.allTalentCount || (Number(dashboardData.directorCount) + Number(dashboardData.photographerCount || 0) + Number(dashboardData.editorCount || 0) + Number(dashboardData.creatorCount || 0)), icon: <Film className="h-5 w-5" /> },
       { name: "Clients", value: dashboardData.clientCount, icon: <Briefcase className="h-5 w-5" /> },
       { name: "Total Users", value: dashboardData.userCount, icon: <Users className="h-5 w-5" /> },
       { name: "Active Projects", value: dashboardData.activeProjectCount, icon: <Tag className="h-5 w-5" /> },
@@ -359,12 +359,12 @@ export default function AdminDashboard() {
                     <CardHeader>
                       <CardTitle className="flex items-center">
                         <Film className="mr-2 h-5 w-5 text-blue-500" />
-                        New Directors
+                        New Talent
                         {unverifiedData?.directors?.length > 0 && (
                           <Badge variant="secondary" className="ml-2">{unverifiedData.directors.length}</Badge>
                         )}
                       </CardTitle>
-                      <CardDescription>Directors pending verification</CardDescription>
+                      <CardDescription>Talent pending verification</CardDescription>
                     </CardHeader>
                     <CardContent>
                       {unverifiedData?.directors?.length > 0 ? (
