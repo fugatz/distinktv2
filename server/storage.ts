@@ -368,6 +368,20 @@ export class DBStorage {
     return tag;
   }
 
+  async getDirectorTags(directorId: number): Promise<any[]> {
+    const directorTagsList = await db
+      .select({
+        tagId: directorTags.tagId,
+        tagName: tags.name,
+        tagCategory: tags.category
+      })
+      .from(directorTags)
+      .leftJoin(tags, eq(directorTags.tagId, tags.id))
+      .where(eq(directorTags.directorId, directorId));
+    
+    return directorTagsList;
+  }
+
   async getAllUsers(): Promise<User[]> {
     return await db.select().from(users);
   }
