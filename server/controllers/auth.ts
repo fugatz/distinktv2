@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from "express";
 import { storage } from "../storage";
 import { compareSync, hashSync } from "bcrypt";
+import bcrypt from "bcrypt";
 import { scrypt, timingSafeEqual } from "crypto";
 import { promisify } from "util";
 import { insertUserSchema, UserRole } from "@shared/schema";
@@ -238,7 +239,6 @@ export async function login(req: Request, res: Response) {
       // Check if password is bcrypt format (starts with $2b$)
       if (user.password.startsWith('$2b$')) {
         console.log("Using bcrypt verification");
-        const bcrypt = require('bcrypt');
         passwordMatch = await bcrypt.compare(password, user.password);
       } else if (user.password.includes('.')) {
         console.log("Using scrypt verification");

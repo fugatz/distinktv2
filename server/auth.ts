@@ -112,7 +112,6 @@ export function setupAuth(app: Express) {
         // Check if password is bcrypt format (starts with $2b$)
         if (user.password && user.password.startsWith('$2b$')) {
           // Use bcrypt for bcrypt hashes
-          const bcrypt = require('bcrypt');
           if (await bcrypt.compare(password, user.password)) {
             return done(null, user);
           }
