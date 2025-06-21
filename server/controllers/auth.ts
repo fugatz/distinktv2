@@ -233,7 +233,21 @@ export async function login(req: Request, res: Response) {
     console.log("Testing password:", password);
     
     try {
-      const passwordMatch = await comparePasswords(password, user.password);
+      let passwordMatch = false;
+      
+      // Check if password is bcrypt format (starts with $2b$)
+      if (user.password.startsWith('$2b$')) {
+        console.log("Using bcrypt verification");
+        const bcrypt = require('bcrypt');
+        passwordMatch = await bcrypt.compare(password, user.password);
+      } else if (user.password.includes('.')) {
+        console.log("Using scrypt verification");
+        passwordMatch = await comparePasswords(password, user.password);
+      } else {
+        console.log("Invalid password format");
+        return res.status(401).json({ message: "Invalid email or password" });
+      }
+      
       console.log("Password verification completed, result:", passwordMatch);
       if (!passwordMatch) {
         console.log("Password verification failed");
