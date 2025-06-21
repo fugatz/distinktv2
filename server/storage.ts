@@ -623,6 +623,56 @@ export class DBStorage {
     return updatedUser;
   }
 
+  // AI Matching Configuration Methods
+  async getAiMatchingConfigurations(projectId: number): Promise<any[]> {
+    // Return empty array for now - configurations would be stored in a separate table
+    return [];
+  }
+
+  async getAiMatchingResults(configId: number): Promise<any[]> {
+    // Return empty array for now - results would be stored in a separate table
+    return [];
+  }
+
+  // Project Metrics Methods
+  async getProjectMetrics(projectId: number): Promise<any> {
+    // Return basic metrics structure
+    return {
+      totalDirectorsMatched: 0,
+      aiMatchingDate: null,
+      shortlistCount: 0
+    };
+  }
+
+  async getProjectShortlist(projectId: number): Promise<any[]> {
+    // Return empty shortlist for now
+    return [];
+  }
+
+  async getProjectTags(projectId: number): Promise<any[]> {
+    // Return empty tags array for now
+    return [];
+  }
+
+  async getShortlistItem(projectId: number, directorId: number): Promise<any> {
+    const [item] = await db.select().from(shortlists)
+      .where(and(eq(shortlists.projectId, projectId), eq(shortlists.directorId, directorId)));
+    return item;
+  }
+
+  async addToShortlist(data: any): Promise<any> {
+    const [newItem] = await db.insert(shortlists).values(data).returning();
+    return newItem;
+  }
+
+  async updateShortlistSelection(projectId: number, directorId: number, updates: any): Promise<any> {
+    const [updated] = await db.update(shortlists)
+      .set(updates)
+      .where(and(eq(shortlists.projectId, projectId), eq(shortlists.directorId, directorId)))
+      .returning();
+    return updated;
+  }
+
   async searchDirectors(searchTerm: string = ""): Promise<any[]> {
     if (!searchTerm || typeof searchTerm !== 'string') {
       return this.getDirectorProfiles();
