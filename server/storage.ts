@@ -599,6 +599,33 @@ export class DBStorage {
     return Number(result[0]?.count || 0);
   }
 
+  async countPhotographers(): Promise<number> {
+    const result = await db.select({ count: sql<number>`count(*)` }).from(users).where(eq(users.role, 'photographer'));
+    return Number(result[0]?.count || 0);
+  }
+
+  async countEditors(): Promise<number> {
+    const result = await db.select({ count: sql<number>`count(*)` }).from(users).where(eq(users.role, 'editor'));
+    return Number(result[0]?.count || 0);
+  }
+
+  async countCreators(): Promise<number> {
+    const result = await db.select({ count: sql<number>`count(*)` }).from(users).where(eq(users.role, 'creator'));
+    return Number(result[0]?.count || 0);
+  }
+
+  async countAllTalent(): Promise<number> {
+    const result = await db.select({ count: sql<number>`count(*)` }).from(users).where(
+      or(
+        eq(users.role, 'director'),
+        eq(users.role, 'photographer'),
+        eq(users.role, 'editor'),
+        eq(users.role, 'creator')
+      )
+    );
+    return Number(result[0]?.count || 0);
+  }
+
   async countClients(): Promise<number> {
     const result = await db.select().from(clientProfiles);
     return result.length;
