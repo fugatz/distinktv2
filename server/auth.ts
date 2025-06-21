@@ -109,15 +109,19 @@ export function setupAuth(app: Express) {
           return done(null, false);
         }
         
-        // Use secure password comparison for all accounts
-        
-        // Try the secure comparison if salt is present
-        if (user.password && user.password.includes(".")) {
+        // Check if password is bcrypt format (starts with $2b$)
+        if (user.password && user.password.startsWith('$2b$')) {
+          // Use bcrypt for bcrypt hashes
+          const bcrypt = require('bcrypt');
+          if (await bcrypt.compare(password, user.password)) {
+            return done(null, user);
+          }
+        } else if (user.password && user.password.includes(".")) {
+          // Use secure comparison for scrypt hashes
           if (await comparePasswords(password, user.password)) {
             return done(null, user);
           }
         } else {
-          // No legacy password support - all passwords must be properly hashed
           console.log("Password format invalid - requires secure hash");
           return done(null, false);
         }

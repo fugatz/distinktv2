@@ -451,8 +451,8 @@ export class DBStorage {
 
   // Admin dashboard methods
   async getProjectsByStatus(status: string): Promise<any[]> {
-    const projects = await db.select().from(projects).where(eq(projects.status, status));
-    return projects;
+    const allProjects = await db.select().from(projects).where(eq(projects.status, status));
+    return allProjects;
   }
 
   async countUsers(): Promise<number> {
@@ -467,6 +467,21 @@ export class DBStorage {
 
   async countActiveProjects(): Promise<number> {
     const result = await db.select().from(projects).where(eq(projects.status, 'active'));
+    return result.length;
+  }
+
+  async countDirectors(): Promise<number> {
+    const result = await db.select().from(directorProfiles);
+    return result.length;
+  }
+
+  async countClients(): Promise<number> {
+    const result = await db.select().from(clientProfiles);
+    return result.length;
+  }
+
+  async countCreators(): Promise<number> {
+    const result = await db.select().from(creatorProfiles);
     return result.length;
   }
 }
