@@ -2082,23 +2082,50 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
         experienceLevel,
         available,
         page = '1',
-        limit = '20'
+        limit = '12'
       } = req.query;
 
       const pageNum = parseInt(page as string) || 1;
-      const limitNum = parseInt(limit as string) || 20;
+      const limitNum = parseInt(limit as string) || 12;
+      const searchTerm = typeof search === 'string' ? search : '';
 
-      // Use storage layer for search
-      const results = await storage.searchDirectors({
-        search: search as string,
-        location: location as string,
-        experienceLevel: experienceLevel as string,
-        available: available as string,
+      // Get all directors from storage
+      const allDirectors = await storage.searchDirectors(searchTerm);
+      
+      // Apply additional filters
+      let filteredDirectors = allDirectors;
+      
+      if (location && location !== 'all') {
+        filteredDirectors = filteredDirectors.filter(d => 
+          d.location?.toLowerCase().includes((location as string).toLowerCase())
+        );
+      }
+      
+      if (experienceLevel && experienceLevel !== 'all') {
+        filteredDirectors = filteredDirectors.filter(d => 
+          d.experienceLevel?.toLowerCase() === (experienceLevel as string).toLowerCase()
+        );
+      }
+      
+      if (available && available !== 'all') {
+        const isAvailable = available === 'available';
+        filteredDirectors = filteredDirectors.filter(d => d.availableForWork === isAvailable);
+      }
+
+      // Pagination
+      const total = filteredDirectors.length;
+      const totalPages = Math.ceil(total / limitNum);
+      const startIndex = (pageNum - 1) * limitNum;
+      const endIndex = startIndex + limitNum;
+      const paginatedDirectors = filteredDirectors.slice(startIndex, endIndex);
+
+      res.json({
+        directors: paginatedDirectors,
+        total,
         page: pageNum,
-        limit: limitNum
+        limit: limitNum,
+        pages: totalPages
       });
-
-      res.json(results);
     } catch (error) {
       console.error('Error searching directors:', error);
       res.status(500).json({ error: 'Internal server error' });
