@@ -1,6 +1,5 @@
 import { Request, Response, NextFunction } from "express";
 import { storage } from "../storage";
-import { compareSync, hashSync } from "bcrypt";
 import bcrypt from "bcrypt";
 import { scrypt, timingSafeEqual } from "crypto";
 import { promisify } from "util";
