@@ -377,7 +377,7 @@ export default function AdminDirectorsPage() {
                         <Button 
                           variant="outline" 
                           size="sm"
-                          onClick={() => setLocation(`/admin/directors/${director.id}/view`)}
+                          onClick={() => setLocation(`/admin/directors/${director.userId}/view`)}
                         >
                           <Eye className="h-4 w-4 mr-2" />
                           View
@@ -385,7 +385,7 @@ export default function AdminDirectorsPage() {
                         <Button 
                           variant="outline" 
                           size="sm"
-                          onClick={() => setLocation(`/admin/directors/${director.id}/edit`)}
+                          onClick={() => setLocation(`/admin/directors/${director.userId}/edit`)}
                         >
                           <Edit className="h-4 w-4 mr-2" />
                           Edit
