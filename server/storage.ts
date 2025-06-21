@@ -1,4 +1,4 @@
-import { eq, desc } from 'drizzle-orm';
+import { eq, desc, or, like } from 'drizzle-orm';
 import { db } from './db';
 import {
   users,
@@ -483,6 +483,36 @@ export class DBStorage {
   async countCreators(): Promise<number> {
     const result = await db.select().from(creatorProfiles);
     return result.length;
+  }
+
+  async searchDirectors(searchTerm: string = ""): Promise<any[]> {
+    if (!searchTerm) {
+      return this.getDirectorProfiles();
+    }
+    
+    // Search in director profiles and join with users for name search
+    const results = await db
+      .select({
+        id: directorProfiles.id,
+        userId: directorProfiles.userId,
+        email: users.email,
+        name: users.name,
+        location: directorProfiles.location,
+        experience: directorProfiles.experience,
+        rate: directorProfiles.rate,
+        createdAt: directorProfiles.createdAt
+      })
+      .from(directorProfiles)
+      .leftJoin(users, eq(directorProfiles.userId, users.id))
+      .where(
+        or(
+          like(users.name, `%${searchTerm}%`),
+          like(users.email, `%${searchTerm}%`),
+          like(directorProfiles.location, `%${searchTerm}%`)
+        )
+      );
+    
+    return results;
   }
 }
 

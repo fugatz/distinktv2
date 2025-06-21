@@ -183,10 +183,10 @@ export default function AdminDirectorsPage() {
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">
-                {stats.topLocations[0]?.location || 'N/A'}
+                {stats.topLocations && stats.topLocations.length > 0 ? stats.topLocations[0].location : 'N/A'}
               </div>
               <p className="text-xs text-muted-foreground">
-                {stats.topLocations[0]?.count || 0} directors
+                {stats.topLocations && stats.topLocations.length > 0 ? stats.topLocations[0].count : 0} directors
               </p>
             </CardContent>
           </Card>
