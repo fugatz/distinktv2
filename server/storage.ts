@@ -137,8 +137,31 @@ export class DBStorage {
     return profile;
   }
 
-  async getDirectorProfiles(): Promise<DirectorProfile[]> {
-    return await db.select().from(directorProfiles);
+  async getDirectorProfiles(): Promise<any[]> {
+    const profiles = await db
+      .select({
+        id: directorProfiles.id,
+        userId: directorProfiles.userId,
+        bio: directorProfiles.bio,
+        location: directorProfiles.location,
+        website: directorProfiles.website,
+        availableForWork: directorProfiles.availableForWork,
+        experienceLevel: directorProfiles.experienceLevel,
+        portfolioUrls: directorProfiles.portfolioUrls,
+        photoUrl: users.profileImageUrl,
+        userName: users.name,
+        userEmail: users.email,
+        createdAt: directorProfiles.createdAt,
+        updatedAt: directorProfiles.updatedAt,
+        portfolioCount: sql<number>`0`.as('portfolioCount'),
+        tags: sql<string[]>`ARRAY[]::text[]`.as('tags'),
+        spotifyConnected: sql<boolean>`false`.as('spotifyConnected')
+      })
+      .from(directorProfiles)
+      .leftJoin(users, eq(directorProfiles.userId, users.id))
+      .orderBy(desc(directorProfiles.createdAt));
+    
+    return profiles;
   }
 
   async getDirectorStats(): Promise<any> {
@@ -340,7 +363,60 @@ export class DBStorage {
   }
 
   async getDirectorStatistics(): Promise<any> {
-    return { totalDirectors: 0, averageExperience: 0 };
+    const totalDirectors = await this.countDirectors();
+    
+    // Get available directors count
+    const availableDirectors = await db.select({ count: sql<number>`count(*)` })
+      .from(directorProfiles)
+      .where(eq(directorProfiles.availableForWork, true));
+    
+    // Get experience level distribution
+    const experienceLevels = await db
+      .select({
+        experienceLevel: directorProfiles.experienceLevel,
+        count: sql<number>`count(*)`
+      })
+      .from(directorProfiles)
+      .groupBy(directorProfiles.experienceLevel);
+    
+    // Get top locations
+    const topLocations = await db
+      .select({
+        location: directorProfiles.location,
+        count: sql<number>`count(*)`
+      })
+      .from(directorProfiles)
+      .where(sql`${directorProfiles.location} IS NOT NULL AND ${directorProfiles.location} != ''`)
+      .groupBy(directorProfiles.location)
+      .orderBy(sql`count(*) DESC`)
+      .limit(5);
+    
+    // Get recent signups (last 30 days)
+    const thirtyDaysAgo = new Date();
+    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+    
+    const recentSignups = await db.select({ count: sql<number>`count(*)` })
+      .from(directorProfiles)
+      .where(sql`${directorProfiles.createdAt} >= ${thirtyDaysAgo}`);
+    
+    // Format experience levels as object
+    const experienceLevelsObj: Record<string, number> = {};
+    experienceLevels.forEach(exp => {
+      if (exp.experienceLevel) {
+        experienceLevelsObj[exp.experienceLevel] = Number(exp.count);
+      }
+    });
+    
+    return {
+      totalDirectors,
+      availableDirectors: availableDirectors[0]?.count || 0,
+      experienceLevels: experienceLevelsObj,
+      topLocations: topLocations.map(loc => ({
+        location: loc.location,
+        count: Number(loc.count)
+      })),
+      recentSignups: recentSignups[0]?.count || 0
+    };
   }
 
   async getPhotographerById(id: number): Promise<PhotographerProfile | undefined> {
