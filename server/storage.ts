@@ -605,6 +605,24 @@ export class DBStorage {
     return result.length;
   }
 
+  async archiveCreatorProfile(creatorId: number): Promise<any> {
+    // Archive the creator by updating the associated user's status to "archived"
+    // First get the creator profile to find the userId
+    const [creatorProfile] = await db.select().from(creatorProfiles).where(eq(creatorProfiles.id, creatorId));
+    if (!creatorProfile) {
+      throw new Error('Creator profile not found');
+    }
+
+    // Update the user status to archived instead of deleting
+    const [updatedUser] = await db
+      .update(users)
+      .set({ status: 'archived' })
+      .where(eq(users.id, creatorProfile.userId))
+      .returning();
+
+    return updatedUser;
+  }
+
   async searchDirectors(searchTerm: string = ""): Promise<any[]> {
     if (!searchTerm || typeof searchTerm !== 'string') {
       return this.getDirectorProfiles();

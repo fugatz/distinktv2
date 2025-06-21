@@ -106,14 +106,14 @@ export default function AdminCreatorsPage() {
     enabled: true,
   });
 
-  // Delete creator mutation
-  const deleteCreatorMutation = useMutation({
+  // Archive creator mutation
+  const archiveCreatorMutation = useMutation({
     mutationFn: async (creatorId: number) => {
-      const response = await fetch(`/api/admin/creators/${creatorId}`, {
-        method: 'DELETE',
+      const response = await fetch(`/api/admin/creators/${creatorId}/archive`, {
+        method: 'POST',
       });
       if (!response.ok) {
-        throw new Error('Failed to delete creator');
+        throw new Error('Failed to archive creator');
       }
       return response.json();
     },
@@ -122,7 +122,7 @@ export default function AdminCreatorsPage() {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/creators/stats"] });
       toast({
         title: "Success",
-        description: "Creator profile deleted successfully",
+        description: "Creator profile archived successfully",
       });
     },
     onError: (error: Error) => {
@@ -510,11 +510,12 @@ export default function AdminCreatorsPage() {
                           <Button 
                             variant="outline" 
                             size="sm" 
-                            className="text-red-600 hover:text-red-700"
-                            onClick={() => deleteCreatorMutation.mutate(creator.id)}
-                            disabled={deleteCreatorMutation.isPending}
+                            className="text-orange-600 hover:text-orange-700"
+                            onClick={() => archiveCreatorMutation.mutate(creator.id)}
+                            disabled={archiveCreatorMutation.isPending}
+                            title="Archive creator profile (preserves data for AI training)"
                           >
-                            <Trash2 className="w-4 h-4" />
+                            <Archive className="w-4 h-4" />
                           </Button>
                         </div>
                       </div>
