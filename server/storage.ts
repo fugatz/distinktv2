@@ -383,28 +383,33 @@ export class DBStorage {
   async getDirectorStatistics(): Promise<any> {
     const totalDirectors = await this.countDirectors();
     
-    // Get available directors count
-    const availableDirectors = await db.select({ count: sql<number>`count(*)` })
-      .from(directorProfiles)
-      .where(eq(directorProfiles.availableForWork, true));
+    // Get available directors from users with director role and profile
+    const availableDirectorsResult = await db
+      .select({ count: sql<number>`count(*)` })
+      .from(users)
+      .leftJoin(directorProfiles, eq(users.id, directorProfiles.userId))
+      .where(sql`${users.role} = 'director' AND ${directorProfiles.availableForWork} = true`);
     
     // Get experience level distribution
-    const experienceLevels = await db
+    const experienceLevelsResult = await db
       .select({
         experienceLevel: directorProfiles.experienceLevel,
         count: sql<number>`count(*)`
       })
-      .from(directorProfiles)
+      .from(users)
+      .leftJoin(directorProfiles, eq(users.id, directorProfiles.userId))
+      .where(eq(users.role, 'director'))
       .groupBy(directorProfiles.experienceLevel);
     
     // Get top locations
-    const topLocations = await db
+    const topLocationsResult = await db
       .select({
         location: directorProfiles.location,
         count: sql<number>`count(*)`
       })
-      .from(directorProfiles)
-      .where(sql`${directorProfiles.location} IS NOT NULL AND ${directorProfiles.location} != ''`)
+      .from(users)
+      .leftJoin(directorProfiles, eq(users.id, directorProfiles.userId))
+      .where(sql`${users.role} = 'director' AND ${directorProfiles.location} IS NOT NULL AND ${directorProfiles.location} != ''`)
       .groupBy(directorProfiles.location)
       .orderBy(sql`count(*) DESC`)
       .limit(5);
@@ -413,13 +418,14 @@ export class DBStorage {
     const thirtyDaysAgo = new Date();
     thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
     
-    const recentSignups = await db.select({ count: sql<number>`count(*)` })
-      .from(directorProfiles)
-      .where(sql`${directorProfiles.createdAt} >= ${thirtyDaysAgo}`);
+    const recentSignupsResult = await db
+      .select({ count: sql<number>`count(*)` })
+      .from(users)
+      .where(sql`${users.role} = 'director' AND ${users.createdAt} >= ${thirtyDaysAgo}`);
     
     // Format experience levels as object
     const experienceLevelsObj: Record<string, number> = {};
-    experienceLevels.forEach(exp => {
+    experienceLevelsResult.forEach(exp => {
       if (exp.experienceLevel) {
         experienceLevelsObj[exp.experienceLevel] = Number(exp.count);
       }
@@ -427,13 +433,13 @@ export class DBStorage {
     
     return {
       totalDirectors,
-      availableDirectors: availableDirectors[0]?.count || 0,
+      availableDirectors: Number(availableDirectorsResult[0]?.count || 0),
       experienceLevels: experienceLevelsObj,
-      topLocations: topLocations.map(loc => ({
+      topLocations: topLocationsResult.map(loc => ({
         location: loc.location,
         count: Number(loc.count)
       })),
-      recentSignups: recentSignups[0]?.count || 0
+      recentSignups: Number(recentSignupsResult[0]?.count || 0)
     };
   }
 
