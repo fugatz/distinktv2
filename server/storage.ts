@@ -138,44 +138,29 @@ export class DBStorage {
   }
 
   async getDirectorProfiles(): Promise<any[]> {
-    // First get all users with director role
+    // Get all users with director role and their profile data
     const directorsWithUsers = await db
-      .select({
-        directorId: directorProfiles.id,
-        userId: users.id,
-        userName: users.name,
-        userEmail: users.email,
-        photoUrl: users.profileImageUrl,
-        userRole: users.role,
-        bio: directorProfiles.bio,
-        location: directorProfiles.location,
-        website: directorProfiles.website,
-        availableForWork: directorProfiles.availableForWork,
-        experienceLevel: directorProfiles.experienceLevel,
-        portfolioUrls: directorProfiles.portfolioUrls,
-        createdAt: directorProfiles.createdAt,
-        updatedAt: directorProfiles.updatedAt
-      })
+      .select()
       .from(users)
       .leftJoin(directorProfiles, eq(users.id, directorProfiles.userId))
       .where(eq(users.role, 'director'))
       .orderBy(desc(users.createdAt));
     
     // Transform to expected format
-    return directorsWithUsers.map(director => ({
-      id: director.directorId,
-      userId: director.userId,
-      userName: director.userName,
-      userEmail: director.userEmail,
-      photoUrl: director.photoUrl,
-      bio: director.bio || '',
-      location: director.location || '',
-      website: director.website || '',
-      availableForWork: director.availableForWork || false,
-      experienceLevel: director.experienceLevel || '',
-      portfolioUrls: director.portfolioUrls || [],
-      createdAt: director.createdAt,
-      updatedAt: director.updatedAt,
+    return directorsWithUsers.map(row => ({
+      id: row.director_profiles?.id || null,
+      userId: row.users.id,
+      userName: row.users.name,
+      userEmail: row.users.email,
+      photoUrl: row.users.profileImageUrl,
+      bio: row.director_profiles?.bio || '',
+      location: row.director_profiles?.location || '',
+      website: row.director_profiles?.website || '',
+      availableForWork: row.director_profiles?.availableForWork || false,
+      experienceLevel: row.director_profiles?.experienceLevel || '',
+      portfolioUrls: row.director_profiles?.portfolioUrls || [],
+      createdAt: row.director_profiles?.createdAt || row.users.createdAt,
+      updatedAt: row.director_profiles?.updatedAt || row.users.createdAt,
       portfolioCount: 0,
       tags: [],
       spotifyConnected: false
