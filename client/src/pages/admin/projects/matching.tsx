@@ -110,10 +110,15 @@ export default function MatchingProjectsPage() {
     onSuccess: (data, variables) => {
       const algorithmName = variables.algorithm === "tags" ? "Tag-based" : "AI";
       toast({
-        title: `${algorithmName} Matching Started`,
-        description: `The ${algorithmName.toLowerCase()} matching process has been initiated for this project.`,
+        title: `${algorithmName} Matching Complete`,
+        description: `${data.matches?.length || 0} matches found. Navigating to review page.`,
       });
       queryClient.invalidateQueries({ queryKey: ["/api/admin/projects/matching"] });
+      
+      // Navigate to the project-specific matching page to review results
+      setTimeout(() => {
+        navigate(`/admin/projects/${variables.projectId}/matching`);
+      }, 1000);
     },
     onError: (error: Error, variables) => {
       const algorithmName = variables.algorithm === "tags" ? "Tag-based" : "AI";
