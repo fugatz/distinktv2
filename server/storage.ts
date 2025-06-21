@@ -448,6 +448,27 @@ export class DBStorage {
   async getAllTags(): Promise<any[]> {
     return this.getTags();
   }
+
+  // Admin dashboard methods
+  async getProjectsByStatus(status: string): Promise<any[]> {
+    const projects = await db.select().from(projects).where(eq(projects.status, status));
+    return projects;
+  }
+
+  async countUsers(): Promise<number> {
+    const result = await db.select().from(users);
+    return result.length;
+  }
+
+  async countProjects(): Promise<number> {
+    const result = await db.select().from(projects);
+    return result.length;
+  }
+
+  async countActiveProjects(): Promise<number> {
+    const result = await db.select().from(projects).where(eq(projects.status, 'active'));
+    return result.length;
+  }
 }
 
 export const storage = new DBStorage();
