@@ -1,4 +1,4 @@
-import { eq, desc, or, like } from 'drizzle-orm';
+import { eq, desc, or, like, sql } from 'drizzle-orm';
 import { db } from './db';
 import {
   users,
@@ -138,30 +138,48 @@ export class DBStorage {
   }
 
   async getDirectorProfiles(): Promise<any[]> {
-    const profiles = await db
+    // First get all users with director role
+    const directorsWithUsers = await db
       .select({
-        id: directorProfiles.id,
-        userId: directorProfiles.userId,
+        directorId: directorProfiles.id,
+        userId: users.id,
+        userName: users.name,
+        userEmail: users.email,
+        photoUrl: users.profileImageUrl,
+        userRole: users.role,
         bio: directorProfiles.bio,
         location: directorProfiles.location,
         website: directorProfiles.website,
         availableForWork: directorProfiles.availableForWork,
         experienceLevel: directorProfiles.experienceLevel,
         portfolioUrls: directorProfiles.portfolioUrls,
-        photoUrl: users.profileImageUrl,
-        userName: users.name,
-        userEmail: users.email,
         createdAt: directorProfiles.createdAt,
-        updatedAt: directorProfiles.updatedAt,
-        portfolioCount: sql<number>`0`,
-        tags: sql<string[]>`ARRAY[]::text[]`,
-        spotifyConnected: sql<boolean>`false`
+        updatedAt: directorProfiles.updatedAt
       })
-      .from(directorProfiles)
-      .leftJoin(users, eq(directorProfiles.userId, users.id))
-      .orderBy(desc(directorProfiles.createdAt));
+      .from(users)
+      .leftJoin(directorProfiles, eq(users.id, directorProfiles.userId))
+      .where(eq(users.role, 'director'))
+      .orderBy(desc(users.createdAt));
     
-    return profiles;
+    // Transform to expected format
+    return directorsWithUsers.map(director => ({
+      id: director.directorId,
+      userId: director.userId,
+      userName: director.userName,
+      userEmail: director.userEmail,
+      photoUrl: director.photoUrl,
+      bio: director.bio || '',
+      location: director.location || '',
+      website: director.website || '',
+      availableForWork: director.availableForWork || false,
+      experienceLevel: director.experienceLevel || '',
+      portfolioUrls: director.portfolioUrls || [],
+      createdAt: director.createdAt,
+      updatedAt: director.updatedAt,
+      portfolioCount: 0,
+      tags: [],
+      spotifyConnected: false
+    }));
   }
 
   async getDirectorStats(): Promise<any> {
@@ -547,8 +565,8 @@ export class DBStorage {
   }
 
   async countDirectors(): Promise<number> {
-    const result = await db.select().from(directorProfiles);
-    return result.length;
+    const result = await db.select({ count: sql<number>`count(*)` }).from(users).where(eq(users.role, 'director'));
+    return Number(result[0]?.count || 0);
   }
 
   async countClients(): Promise<number> {
