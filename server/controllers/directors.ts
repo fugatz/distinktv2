@@ -360,13 +360,31 @@ export async function getDirectorProfileByUserId(req: Request, res: Response) {
       return res.status(400).json({ message: 'Invalid user ID' });
     }
     
+    // Get user data first to verify they exist
+    const user = await storage.getUser(userId);
+    if (!user) {
+      return res.status(404).json({ message: 'User not found' });
+    }
+
+    // Check if user is actually a director
+    if (user.role !== 'director') {
+      return res.status(400).json({ message: 'User is not a director' });
+    }
+
     const directorProfile = await storage.getDirectorProfileByUserId(userId);
-    
     if (!directorProfile) {
       return res.status(404).json({ message: 'Director profile not found' });
     }
+
+    // Combine director profile with user data
+    const completeProfile = {
+      ...directorProfile,
+      userName: user.name,
+      userEmail: user.email,
+      photoUrl: directorProfile.photoUrl || user.profileImageUrl
+    };
     
-    return res.json(directorProfile);
+    return res.json(completeProfile);
   } catch (error) {
     console.error('Error fetching director profile by user ID:', error);
     return res.status(500).json({ message: 'An error occurred while fetching director profile' });
