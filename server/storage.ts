@@ -438,6 +438,16 @@ export class DBStorage {
     // Return empty array for now - project tags can be implemented later
     return [];
   }
+
+  // Tags management methods
+  async getTags(): Promise<any[]> {
+    const allTags = await db.select().from(tags);
+    return allTags;
+  }
+
+  async getAllTags(): Promise<any[]> {
+    return this.getTags();
+  }
 }
 
 export const storage = new DBStorage();

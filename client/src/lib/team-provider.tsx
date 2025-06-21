@@ -1,6 +1,6 @@
 import React, { ReactNode } from 'react';
 import { TeamProvider as TeamContextProvider } from '@/hooks/use-team';
-import { useAuth } from '@/components/auth-provider';
+import { useAuth } from '@/lib/auth';
 
 interface TeamProviderProps {
   children: ReactNode;
