@@ -470,7 +470,7 @@ export default function AdminDirectorsPage() {
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-4">
-                    {stats.topLocations.slice(0, 5).map((location, index) => (
+                    {stats.topLocations && stats.topLocations.slice(0, 5).map((location, index) => (
                       <div key={index} className="flex items-center justify-between">
                         <span>{location.location}</span>
                         <div className="flex items-center space-x-2">

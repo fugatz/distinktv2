@@ -486,7 +486,7 @@ export class DBStorage {
   }
 
   async searchDirectors(searchTerm: string = ""): Promise<any[]> {
-    if (!searchTerm) {
+    if (!searchTerm || typeof searchTerm !== 'string') {
       return this.getDirectorProfiles();
     }
     
