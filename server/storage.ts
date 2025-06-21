@@ -153,9 +153,9 @@ export class DBStorage {
         userEmail: users.email,
         createdAt: directorProfiles.createdAt,
         updatedAt: directorProfiles.updatedAt,
-        portfolioCount: sql<number>`0`.as('portfolioCount'),
-        tags: sql<string[]>`ARRAY[]::text[]`.as('tags'),
-        spotifyConnected: sql<boolean>`false`.as('spotifyConnected')
+        portfolioCount: sql<number>`0`,
+        tags: sql<string[]>`ARRAY[]::text[]`,
+        spotifyConnected: sql<boolean>`false`
       })
       .from(directorProfiles)
       .leftJoin(users, eq(directorProfiles.userId, users.id))
