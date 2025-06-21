@@ -490,29 +490,18 @@ export class DBStorage {
       return this.getDirectorProfiles();
     }
     
-    // Search in director profiles and join with users for name search
-    const results = await db
-      .select({
-        id: directorProfiles.id,
-        userId: directorProfiles.userId,
-        email: users.email,
-        name: users.name,
-        location: directorProfiles.location,
-        experience: directorProfiles.experience,
-        rate: directorProfiles.rate,
-        createdAt: directorProfiles.createdAt
-      })
-      .from(directorProfiles)
-      .leftJoin(users, eq(directorProfiles.userId, users.id))
-      .where(
-        or(
-          like(users.name, `%${searchTerm}%`),
-          like(users.email, `%${searchTerm}%`),
-          like(directorProfiles.location, `%${searchTerm}%`)
-        )
+    // Simple search in director profiles for now
+    const allProfiles = await this.getDirectorProfiles();
+    const filtered = allProfiles.filter(profile => {
+      const searchLower = searchTerm.toLowerCase();
+      return (
+        profile.location?.toLowerCase().includes(searchLower) ||
+        profile.experience?.toLowerCase().includes(searchLower) ||
+        profile.rate?.toString().includes(searchLower)
       );
+    });
     
-    return results;
+    return filtered;
   }
 }
 

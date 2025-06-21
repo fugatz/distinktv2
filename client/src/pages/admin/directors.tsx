@@ -446,7 +446,7 @@ export default function AdminDirectorsPage() {
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-4">
-                    {Object.entries(stats.experienceLevels).map(([level, count]) => (
+                    {stats.experienceLevels && Object.entries(stats.experienceLevels).map(([level, count]) => (
                       <div key={level} className="flex items-center justify-between">
                         <span className="capitalize">{level}</span>
                         <div className="flex items-center space-x-2">
