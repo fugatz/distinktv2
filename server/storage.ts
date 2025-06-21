@@ -371,15 +371,25 @@ export class DBStorage {
   async getDirectorTags(directorId: number): Promise<any[]> {
     const directorTagsList = await db
       .select({
-        tagId: directorTags.tagId,
-        tagName: tags.name,
-        tagCategory: tags.category
+        id: tags.id,
+        name: tags.name,
+        category: tags.category,
+        tagId: tags.id
       })
-      .from(directorTags)
-      .leftJoin(tags, eq(directorTags.tagId, tags.id))
+      .from(tags)
+      .innerJoin(directorTags, eq(tags.id, directorTags.tagId))
       .where(eq(directorTags.directorId, directorId));
     
     return directorTagsList;
+  }
+
+  async addDirectorTag(directorId: number, tagId: number): Promise<any> {
+    const result = await db.insert(directorTags).values({ directorId, tagId }).returning();
+    return result[0];
+  }
+
+  async removeDirectorTag(directorId: number, tagId: number): Promise<void> {
+    await db.delete(directorTags).where(sql`${directorTags.directorId} = ${directorId} AND ${directorTags.tagId} = ${tagId}`);
   }
 
   async getAllUsers(): Promise<User[]> {
