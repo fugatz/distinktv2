@@ -357,6 +357,17 @@ export class DBStorage {
     return profile;
   }
 
+  async getDirectorProfile(directorId: number): Promise<DirectorProfile | undefined> {
+    const [profile] = await db.select().from(directorProfiles)
+      .where(eq(directorProfiles.id, directorId));
+    return profile;
+  }
+
+  async getTag(tagId: number): Promise<any> {
+    const [tag] = await db.select().from(tags).where(eq(tags.id, tagId));
+    return tag;
+  }
+
   async getAllUsers(): Promise<User[]> {
     return await db.select().from(users);
   }
