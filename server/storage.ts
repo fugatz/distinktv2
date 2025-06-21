@@ -427,6 +427,17 @@ export class DBStorage {
     await db.update(users).set({ password }).where(eq(users.id, id));
     return true;
   }
+
+  // Project-related methods needed by controllers
+  async getProjectDocuments(projectId: number): Promise<any[]> {
+    // Return empty array for now - documents functionality can be implemented later
+    return [];
+  }
+
+  async getProjectTags(projectId: number): Promise<any[]> {
+    // Return empty array for now - project tags can be implemented later
+    return [];
+  }
 }
 
 export const storage = new DBStorage();
