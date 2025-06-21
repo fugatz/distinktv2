@@ -167,6 +167,10 @@ export class DBStorage {
     }));
   }
 
+  async getAllDirectorProfiles(): Promise<any[]> {
+    return this.getDirectorProfiles();
+  }
+
   async getDirectorStats(): Promise<any> {
     return { totalDirectors: 0, averageExperience: 0 };
   }
