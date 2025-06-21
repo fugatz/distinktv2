@@ -63,6 +63,11 @@ export class DBStorage {
     return user;
   }
 
+  // Alias for auth compatibility
+  async getUser(id: number): Promise<User | undefined> {
+    return this.getUserById(id);
+  }
+
   async getUserByEmail(email: string): Promise<User | undefined> {
     const [user] = await db.select().from(users).where(eq(users.email, email));
     return user;
@@ -79,11 +84,6 @@ export class DBStorage {
 
   async updateUserPassword(id: number, password: string): Promise<boolean> {
     await db.update(users).set({ password }).where(eq(users.id, id));
-    return true;
-  }
-
-  async markPasswordResetTokenAsUsed(id: number): Promise<boolean> {
-    await db.update(passwordResetTokens).set({ used: true }).where(eq(passwordResetTokens.id, id));
     return true;
   }
 
