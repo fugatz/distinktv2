@@ -600,30 +600,50 @@ export class DBStorage {
   }
 
   async countPhotographers(): Promise<number> {
-    const result = await db.select({ count: sql<number>`count(*)` }).from(users).where(eq(users.role, 'photographer'));
-    return Number(result[0]?.count || 0);
+    try {
+      const result = await db.select({ count: sql<number>`count(*)` }).from(users).where(eq(users.role, 'photographer'));
+      return Number(result[0]?.count || 0);
+    } catch (error) {
+      console.error('Error counting photographers:', error);
+      return 0;
+    }
   }
 
   async countEditors(): Promise<number> {
-    const result = await db.select({ count: sql<number>`count(*)` }).from(users).where(eq(users.role, 'editor'));
-    return Number(result[0]?.count || 0);
+    try {
+      const result = await db.select({ count: sql<number>`count(*)` }).from(users).where(eq(users.role, 'editor'));
+      return Number(result[0]?.count || 0);
+    } catch (error) {
+      console.error('Error counting editors:', error);
+      return 0;
+    }
   }
 
   async countCreators(): Promise<number> {
-    const result = await db.select({ count: sql<number>`count(*)` }).from(users).where(eq(users.role, 'creator'));
-    return Number(result[0]?.count || 0);
+    try {
+      const result = await db.select({ count: sql<number>`count(*)` }).from(users).where(eq(users.role, 'creator'));
+      return Number(result[0]?.count || 0);
+    } catch (error) {
+      console.error('Error counting creators:', error);
+      return 0;
+    }
   }
 
   async countAllTalent(): Promise<number> {
-    const result = await db.select({ count: sql<number>`count(*)` }).from(users).where(
-      or(
-        eq(users.role, 'director'),
-        eq(users.role, 'photographer'),
-        eq(users.role, 'editor'),
-        eq(users.role, 'creator')
-      )
-    );
-    return Number(result[0]?.count || 0);
+    try {
+      const result = await db.select({ count: sql<number>`count(*)` }).from(users).where(
+        or(
+          eq(users.role, 'director'),
+          eq(users.role, 'photographer'),
+          eq(users.role, 'editor'),
+          eq(users.role, 'creator')
+        )
+      );
+      return Number(result[0]?.count || 0);
+    } catch (error) {
+      console.error('Error counting all talent:', error);
+      return 0;
+    }
   }
 
   async countClients(): Promise<number> {

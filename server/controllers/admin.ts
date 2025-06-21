@@ -647,9 +647,13 @@ export async function getAllTags(req: Request, res: Response) {
 export async function getDashboardStats(req: Request, res: Response) {
   try {
     // Gather various stats for the admin dashboard
-    const [userCount, directorCount, clientCount, projectCount, activeProjectCount] = await Promise.all([
+    const [userCount, directorCount, photographerCount, editorCount, creatorCount, allTalentCount, clientCount, projectCount, activeProjectCount] = await Promise.all([
       storage.countUsers(),
       storage.countDirectors(),
+      storage.countPhotographers(),
+      storage.countEditors(),
+      storage.countCreators(),
+      storage.countAllTalent(),
       storage.countClients(),
       storage.countProjects(),
       storage.countActiveProjects(),
@@ -658,6 +662,10 @@ export async function getDashboardStats(req: Request, res: Response) {
     res.json({
       userCount,
       directorCount,
+      photographerCount,
+      editorCount,
+      creatorCount,
+      allTalentCount,
       clientCount,
       projectCount,
       activeProjectCount,
