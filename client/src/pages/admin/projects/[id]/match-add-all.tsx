@@ -27,8 +27,15 @@ import { useToast } from "@/hooks/use-toast";
 // Types
 type DirectorMatch = {
   id: number;
-  name: string;
-  score: number;
+  directorId: number;
+  matchScore: number;
+  director: {
+    id: number;
+    name: string;
+    photoUrl?: string;
+    location?: string;
+    experienceLevel?: string;
+  };
   alreadyInShortlist?: boolean;
 };
 
@@ -219,12 +226,12 @@ export default function ProjectMatchAddAllPage() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {matchingDirectors.map((director) => (
-                      <TableRow key={director.id}>
-                        <TableCell className="font-medium">{director.name}</TableCell>
-                        <TableCell>{director.score}%</TableCell>
+                    {matchingDirectors.map((match) => (
+                      <TableRow key={match.id}>
+                        <TableCell className="font-medium">{match.director?.name || 'Unknown Director'}</TableCell>
+                        <TableCell>{match.matchScore}%</TableCell>
                         <TableCell>
-                          {director.alreadyInShortlist ? 
+                          {match.alreadyInShortlist ? 
                             <span className="text-green-600 font-medium flex items-center">
                               <CheckCircle className="h-4 w-4 mr-1" />
                               In Shortlist
