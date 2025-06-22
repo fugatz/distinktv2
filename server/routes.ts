@@ -1915,8 +1915,19 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
 
       const updateData = req.body;
       
-      // Update photographer profile
-      const updatedProfile = await storage.updatePhotographerProfile(userId, updateData);
+      // Get photographer profile ID first
+      const photographerProfile = await db
+        .select({ id: photographerProfiles.id })
+        .from(photographerProfiles)
+        .where(eq(photographerProfiles.userId, userId))
+        .limit(1);
+
+      if (!photographerProfile[0]) {
+        return res.status(404).json({ error: 'Photographer profile not found' });
+      }
+
+      // Update photographer profile using profile ID, not user ID
+      const updatedProfile = await storage.updatePhotographerProfile(photographerProfile[0].id, updateData);
       
       res.json(updatedProfile);
     } catch (error) {

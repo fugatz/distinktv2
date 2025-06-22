@@ -260,8 +260,38 @@ export class DBStorage {
   }
 
   async updatePhotographerProfile(id: number, profile: Partial<PhotographerProfile>): Promise<PhotographerProfile | undefined> {
+    // Clean the profile data to handle array fields properly
+    const cleanProfile: any = {};
+    
+    // Handle each field explicitly to avoid array conversion issues
+    Object.keys(profile).forEach(key => {
+      const value = profile[key as keyof PhotographerProfile];
+      
+      if (key === 'specialty') {
+        // Convert specialty to array if it's a string, or keep as array
+        if (typeof value === 'string') {
+          cleanProfile[key] = [value];
+        } else if (Array.isArray(value)) {
+          cleanProfile[key] = value;
+        } else {
+          cleanProfile[key] = [];
+        }
+      } else if (key === 'portfolioUrls' || key === 'publicationCredits') {
+        // Ensure array fields are arrays
+        cleanProfile[key] = Array.isArray(value) ? value : [];
+      } else if (key === 'equipmentList') {
+        // Ensure JSON fields are objects
+        cleanProfile[key] = typeof value === 'object' ? value : {};
+      } else {
+        // For all other fields, use as-is
+        cleanProfile[key] = value;
+      }
+    });
+
+    console.log('Updating photographer profile with cleaned data:', cleanProfile);
+
     const [updatedProfile] = await db.update(photographerProfiles)
-      .set(profile)
+      .set(cleanProfile)
       .where(eq(photographerProfiles.id, id))
       .returning();
     return updatedProfile;
