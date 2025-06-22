@@ -119,6 +119,7 @@ export default function PhotographerRegistration() {
       agreeToTerms: false,
     },
     shouldUnregister: false,
+    shouldFocusError: false,
   });
 
   const onSubmit = async (values: PhotographerRegisterFormValues) => {
@@ -282,6 +283,9 @@ export default function PhotographerRegistration() {
                       value={field.value || ""} 
                       onChange={field.onChange}
                       onBlur={field.onBlur}
+                      autoComplete="address-level2"
+                      name="location"
+                      type="text"
                     />
                   </FormControl>
                   <FormMessage />

@@ -125,6 +125,8 @@ export default function DirectorRegistration() {
       agreeToTerms: false,
       // Agreement is now handled through e-signature
     },
+    shouldUnregister: false,
+    shouldFocusError: false,
   });
 
   // Calculate profile completion percentage based on field completion
@@ -378,7 +380,9 @@ export default function DirectorRegistration() {
                             <Input 
                               placeholder="name@example.com" 
                               type="email" 
-                              {...field} 
+                              {...field}
+                              autoComplete="email"
+                              name="email"
                               className="bg-white border-gray-300 text-gray-900 placeholder:text-gray-500"
                             />
                           </FormControl>
@@ -468,7 +472,12 @@ export default function DirectorRegistration() {
                           <FormControl>
                             <Input 
                               placeholder="New York, USA" 
-                              {...field} 
+                              value={field.value || ""} 
+                              onChange={field.onChange}
+                              onBlur={field.onBlur}
+                              autoComplete="address-level2"
+                              name="location"
+                              type="text"
                               className="bg-white border-gray-300 text-gray-900 placeholder:text-gray-500"
                             />
                           </FormControl>

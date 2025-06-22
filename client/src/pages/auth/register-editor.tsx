@@ -119,6 +119,8 @@ export default function EditorRegistration() {
       availableForWork: true,
       agreeToTerms: false,
     },
+    shouldUnregister: false,
+    shouldFocusError: false,
   });
 
   const onSubmit = async (values: EditorRegisterFormValues) => {
@@ -282,6 +284,9 @@ export default function EditorRegistration() {
                       value={field.value || ""} 
                       onChange={field.onChange}
                       onBlur={field.onBlur}
+                      autoComplete="address-level2"
+                      name="location"
+                      type="text"
                     />
                   </FormControl>
                   <FormMessage />
