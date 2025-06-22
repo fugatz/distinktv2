@@ -118,6 +118,7 @@ export default function PhotographerRegistration() {
       availableForWork: true,
       agreeToTerms: false,
     },
+    shouldUnregister: false,
   });
 
   const onSubmit = async (values: PhotographerRegisterFormValues) => {
