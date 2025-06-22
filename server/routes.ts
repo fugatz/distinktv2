@@ -1931,7 +1931,16 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       const profileData: any = {};
       if (updateData.bio !== undefined) profileData.bio = updateData.bio || null;
       if (updateData.location !== undefined) profileData.location = updateData.location || null;
-      if (updateData.specialty !== undefined) profileData.specialty = updateData.specialty ? [updateData.specialty] : [];
+      if (updateData.specialty !== undefined) {
+        // Handle both string and array formats
+        if (Array.isArray(updateData.specialty)) {
+          profileData.specialty = updateData.specialty;
+        } else if (typeof updateData.specialty === 'string' && updateData.specialty.trim()) {
+          profileData.specialty = [updateData.specialty.trim()];
+        } else {
+          profileData.specialty = [];
+        }
+      }
       if (updateData.experienceLevel !== undefined) profileData.experienceLevel = updateData.experienceLevel || null;
       if (updateData.website !== undefined) profileData.website = updateData.website || null;
       if (updateData.portfolioWebsite !== undefined) profileData.portfolioWebsite = updateData.portfolioWebsite || null;
