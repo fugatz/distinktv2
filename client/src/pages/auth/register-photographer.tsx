@@ -19,6 +19,7 @@ import { ArrowLeft, Camera, CheckCircle, Circle, ChevronRight, InfoIcon } from "
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { AuthProviderButtons } from "@/components/auth-provider-buttons";
 import { Separator } from "@/components/ui/separator";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 
 // Define the form schema for photographers
 const photographerRegisterSchema = z.object({
@@ -377,13 +378,37 @@ export default function PhotographerRegistration() {
                   <div className="space-y-1 leading-none">
                     <FormLabel className="text-sm">
                       I agree to the{" "}
-                      <Link href="/terms" className="text-sage-600 hover:underline">
-                        Terms of Service
-                      </Link>{" "}
+                      <Dialog>
+                        <DialogTrigger asChild>
+                          <button type="button" className="text-sage-600 hover:underline cursor-pointer">
+                            Terms of Service
+                          </button>
+                        </DialogTrigger>
+                        <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
+                          <DialogHeader>
+                            <DialogTitle>Terms of Service</DialogTitle>
+                          </DialogHeader>
+                          <div className="prose prose-sm max-w-none">
+                            <TermsOfServiceContent />
+                          </div>
+                        </DialogContent>
+                      </Dialog>{" "}
                       and{" "}
-                      <Link href="/privacy" className="text-sage-600 hover:underline">
-                        Privacy Policy
-                      </Link>
+                      <Dialog>
+                        <DialogTrigger asChild>
+                          <button type="button" className="text-sage-600 hover:underline cursor-pointer">
+                            Privacy Policy
+                          </button>
+                        </DialogTrigger>
+                        <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
+                          <DialogHeader>
+                            <DialogTitle>Privacy Policy</DialogTitle>
+                          </DialogHeader>
+                          <div className="prose prose-sm max-w-none">
+                            <PrivacyPolicyContent />
+                          </div>
+                        </DialogContent>
+                      </Dialog>
                     </FormLabel>
                   </div>
                   <FormMessage />

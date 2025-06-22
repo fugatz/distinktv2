@@ -22,6 +22,7 @@ import { PrivacyPolicyDialog } from "@/components/legal/privacy-policy-dialog";
 import { PlatformTermsDialog } from "@/components/legal/platform-terms-dialog";
 import { AuthProviderButtons } from "@/components/auth-provider-buttons";
 import { Separator } from "@/components/ui/separator";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 
 // Define company size options
 const COMPANY_SIZE_OPTIONS = [

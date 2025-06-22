@@ -22,6 +22,7 @@ import { PrivacyPolicyDialog } from "@/components/legal/privacy-policy-dialog";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { AuthProviderButtons } from "@/components/auth-provider-buttons";
 import { Separator } from "@/components/ui/separator";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 
 // Define the form schema
 const directorRegisterSchema = z.object({
