@@ -115,7 +115,7 @@ export default function PhotographerProfileEdit() {
         ...data,
         dayRate: data.dayRate ? parseFloat(data.dayRate) : null,
       });
-      return response.json();
+      return response; // apiRequest now returns parsed JSON directly
     },
     onSuccess: () => {
       toast({

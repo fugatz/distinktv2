@@ -42,12 +42,12 @@ export async function apiRequest<T = any>(
     try {
       const res = await fetch(url, options);
     
-    // Check if response is OK
-    if (!res.ok) {
-      const contentType = res.headers.get('content-type');
-      let errorMessage = res.statusText;
-      
-      // Parse error message based on content type
+      // Check if response is OK
+      if (!res.ok) {
+        const contentType = res.headers.get('content-type');
+        let errorMessage = res.statusText;
+        
+        // Parse error message based on content type
       try {
         if (contentType && contentType.includes('application/json')) {
           const errorData = await res.json();
