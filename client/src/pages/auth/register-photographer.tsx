@@ -277,7 +277,12 @@ export default function PhotographerRegistration() {
                 <FormItem>
                   <FormLabel>Location</FormLabel>
                   <FormControl>
-                    <Input placeholder="New York, USA" {...field} />
+                    <Input 
+                      placeholder="New York, USA" 
+                      value={field.value || ""} 
+                      onChange={field.onChange}
+                      onBlur={field.onBlur}
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

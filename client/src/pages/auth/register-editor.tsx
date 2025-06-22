@@ -277,7 +277,12 @@ export default function EditorRegistration() {
                 <FormItem>
                   <FormLabel>Location</FormLabel>
                   <FormControl>
-                    <Input placeholder="Los Angeles, USA" {...field} />
+                    <Input 
+                      placeholder="Los Angeles, USA" 
+                      value={field.value || ""} 
+                      onChange={field.onChange}
+                      onBlur={field.onBlur}
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
