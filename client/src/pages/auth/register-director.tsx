@@ -45,6 +45,57 @@ const directorRegisterSchema = z.object({
 
 type DirectorRegisterFormValues = z.infer<typeof directorRegisterSchema>;
 
+// Terms and Privacy Policy Content Components
+const TermsOfServiceContent = () => (
+  <div className="space-y-4">
+    <h3 className="text-lg font-semibold">1. Acceptance of Terms</h3>
+    <p>By accessing and using Distinkt.co, you accept and agree to be bound by the terms and provision of this agreement.</p>
+    
+    <h3 className="text-lg font-semibold">2. Use License</h3>
+    <p>Permission is granted to temporarily download one copy of the materials on Distinkt.co for personal, non-commercial transitory viewing only.</p>
+    
+    <h3 className="text-lg font-semibold">3. User Accounts</h3>
+    <p>You are responsible for safeguarding the password and for maintaining the confidentiality of your account.</p>
+    
+    <h3 className="text-lg font-semibold">4. Prohibited Uses</h3>
+    <p>You may not use our service for any illegal or unauthorized purpose or engage in, encourage, or promote any illegal activity.</p>
+    
+    <h3 className="text-lg font-semibold">5. Content</h3>
+    <p>Our service allows you to post, link, store, share and otherwise make available certain information, text, graphics, videos, or other material.</p>
+    
+    <h3 className="text-lg font-semibold">6. Privacy Policy</h3>
+    <p>Your privacy is important to us. Please review our Privacy Policy, which also governs your use of our service.</p>
+    
+    <h3 className="text-lg font-semibold">7. Termination</h3>
+    <p>We may terminate or suspend your account and bar access to our service immediately, without prior notice or liability.</p>
+    
+    <h3 className="text-lg font-semibold">8. Changes to Terms</h3>
+    <p>We reserve the right to modify these terms at any time. We will always post the most current version on our site.</p>
+  </div>
+);
+
+const PrivacyPolicyContent = () => (
+  <div className="space-y-4">
+    <h3 className="text-lg font-semibold">Information We Collect</h3>
+    <p>We collect information you provide directly to us, such as when you create an account, update your profile, or contact us.</p>
+    
+    <h3 className="text-lg font-semibold">How We Use Your Information</h3>
+    <p>We use the information we collect to provide, maintain, and improve our services, process transactions, and communicate with you.</p>
+    
+    <h3 className="text-lg font-semibold">Information Sharing</h3>
+    <p>We do not share, sell, rent, or trade your personal information with third parties for their commercial purposes.</p>
+    
+    <h3 className="text-lg font-semibold">Data Security</h3>
+    <p>We implement appropriate technical and organizational measures to protect your personal information against unauthorized access.</p>
+    
+    <h3 className="text-lg font-semibold">Your Rights</h3>
+    <p>You have the right to access, update, or delete your personal information. You may also opt out of certain communications.</p>
+    
+    <h3 className="text-lg font-semibold">Contact Us</h3>
+    <p>If you have any questions about this Privacy Policy, please contact us at privacy@distinkt.co.</p>
+  </div>
+);
+
 export default function DirectorRegistration() {
   const { toast } = useToast();
   const { register } = useAuth();
