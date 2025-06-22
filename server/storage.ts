@@ -52,6 +52,14 @@ export type Shortlist = typeof shortlists.$inferSelect;
 export type SystemSettings = typeof systemSettings.$inferSelect;
 
 export class DBStorage {
+  // Expose db and tables for complex queries in routes
+  db = db;
+  users = users;
+  photographerProfiles = photographerProfiles;
+  editorProfiles = editorProfiles;
+  directorProfiles = directorProfiles;
+  clientProfiles = clientProfiles;
+
   // Users - Core methods needed by routes
   async createUser(user: Omit<User, 'id' | 'createdAt'>): Promise<User> {
     const [newUser] = await db.insert(users).values(user).returning();
