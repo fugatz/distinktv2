@@ -1914,22 +1914,60 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       }
 
       const updateData = req.body;
+      console.log('Received update data:', updateData);
       
-      // Get photographer profile ID first
-      const photographerProfile = await db
-        .select({ id: photographerProfiles.id })
-        .from(photographerProfiles)
-        .where(eq(photographerProfiles.userId, userId))
-        .limit(1);
-
-      if (!photographerProfile[0]) {
-        return res.status(404).json({ error: 'Photographer profile not found' });
+      // Update user table first if needed
+      if (updateData.name || updateData.email) {
+        await db
+          .update(users)
+          .set({
+            ...(updateData.name && { name: updateData.name }),
+            ...(updateData.email && { email: updateData.email }),
+          })
+          .where(eq(users.id, userId));
       }
 
-      // Update photographer profile using profile ID, not user ID
-      const updatedProfile = await storage.updatePhotographerProfile(photographerProfile[0].id, updateData);
+      // Prepare clean profile data
+      const profileData: any = {};
+      if (updateData.bio !== undefined) profileData.bio = updateData.bio || null;
+      if (updateData.location !== undefined) profileData.location = updateData.location || null;
+      if (updateData.specialty !== undefined) profileData.specialty = updateData.specialty ? [updateData.specialty] : [];
+      if (updateData.experienceLevel !== undefined) profileData.experienceLevel = updateData.experienceLevel || null;
+      if (updateData.website !== undefined) profileData.website = updateData.website || null;
+      if (updateData.portfolioWebsite !== undefined) profileData.portfolioWebsite = updateData.portfolioWebsite || null;
+      if (updateData.dayRate !== undefined) profileData.dayRate = updateData.dayRate ? parseInt(updateData.dayRate) : null;
+      if (updateData.availableForWork !== undefined) profileData.availableForWork = Boolean(updateData.availableForWork);
+
+      console.log('Clean profile data:', profileData);
+
+      // Update photographer profile using userId
+      await db
+        .update(photographerProfiles)
+        .set(profileData)
+        .where(eq(photographerProfiles.userId, userId));
+
+      // Return updated profile with user data
+      const updatedProfile = await db
+        .select({
+          id: users.id,
+          name: users.name,
+          email: users.email,
+          role: users.role,
+          bio: photographerProfiles.bio,
+          location: photographerProfiles.location,
+          specialty: photographerProfiles.specialty,
+          experienceLevel: photographerProfiles.experienceLevel,
+          website: photographerProfiles.website,
+          portfolioWebsite: photographerProfiles.portfolioWebsite,
+          dayRate: photographerProfiles.dayRate,
+          availableForWork: photographerProfiles.availableForWork,
+        })
+        .from(users)
+        .leftJoin(photographerProfiles, eq(users.id, photographerProfiles.userId))
+        .where(eq(users.id, userId))
+        .limit(1);
       
-      res.json(updatedProfile);
+      res.json(updatedProfile[0]);
     } catch (error) {
       console.error('Error updating photographer profile:', error);
       res.status(500).json({ error: 'Failed to update photographer profile' });
