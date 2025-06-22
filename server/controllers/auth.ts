@@ -1,6 +1,6 @@
 import { Request, Response, NextFunction } from "express";
 import { storage } from "../storage";
-import bcrypt from "bcrypt";
+import bcrypt, { hashSync } from "bcrypt";
 import { scrypt, timingSafeEqual } from "crypto";
 import { promisify } from "util";
 import { insertUserSchema, UserRole } from "@shared/schema";
