@@ -38,6 +38,7 @@ import DirectorAvailability from "@/pages/director/availability";
 import ProfileWizardPage from "@/pages/director/profile-wizard";
 import DirectorSettings from "@/pages/director/settings";
 import PhotographerDashboard from "@/pages/photographer/dashboard";
+import PhotographerProfileEdit from "@/pages/photographer/profile-edit";
 import EditorDashboard from "@/pages/editor/dashboard";
 import DirectorShowcase from "@/pages/director-showcase";
 import DirectorDashboardMain from "@/pages/director-dashboard";
