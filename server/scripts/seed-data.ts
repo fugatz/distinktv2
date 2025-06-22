@@ -1,5 +1,5 @@
 import { storage } from "../storage";
-import { hashSync } from "bcrypt";
+import bcrypt from "bcrypt";
 
 /**
  * Seed script to populate the database with initial data
@@ -15,7 +15,7 @@ async function seedData() {
     await storage.createUser({
       name: "Admin User",
       email: "admin@distinkt.co",
-      password: hashSync("admin123", 10),
+      password: bcrypt.hashSync("admin123", 10),
       role: "admin",
       profileImageUrl: null,
     });
@@ -26,21 +26,21 @@ async function seedData() {
     {
       name: "Sofia Garcia",
       email: "sofia@example.com",
-      password: hashSync("password123", 10),
+      password: bcrypt.hashSync("password123", 10),
       role: "director",
       profileImageUrl: "https://randomuser.me/api/portraits/women/12.jpg",
     },
     {
       name: "David Kim",
       email: "david@example.com",
-      password: hashSync("password123", 10),
+      password: bcrypt.hashSync("password123", 10),
       role: "director",
       profileImageUrl: "https://randomuser.me/api/portraits/men/32.jpg",
     },
     {
       name: "Aisha Johnson",
       email: "aisha@example.com",
-      password: hashSync("password123", 10),
+      password: bcrypt.hashSync("password123", 10),
       role: "director",
       profileImageUrl: "https://randomuser.me/api/portraits/women/45.jpg",
     },
@@ -71,21 +71,21 @@ async function seedData() {
     {
       name: "Global Brand Co",
       email: "contact@globalbrand.com",
-      password: hashSync("password123", 10),
+      password: bcrypt.hashSync("password123", 10),
       role: "client",
       profileImageUrl: null,
     },
     {
       name: "Tech Innovate Inc",
       email: "projects@techinnovate.com",
-      password: hashSync("password123", 10),
+      password: bcrypt.hashSync("password123", 10),
       role: "client",
       profileImageUrl: null,
     },
     {
       name: "Fashion Forward",
       email: "creative@fashionforward.com",
-      password: hashSync("password123", 10),
+      password: bcrypt.hashSync("password123", 10),
       role: "client",
       profileImageUrl: null,
     },

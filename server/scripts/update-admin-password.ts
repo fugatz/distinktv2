@@ -1,4 +1,4 @@
-import { hashSync } from "bcrypt";
+import bcrypt from "bcrypt";
 import { db } from "../db";
 import { users } from "@shared/schema";
 import { eq } from "drizzle-orm";
@@ -21,7 +21,7 @@ async function updateAdminPassword() {
     console.log("Found admin user with ID:", adminUser.id);
     
     // Generate a bcrypt hash for 'admin123'
-    const bcryptHash = hashSync("admin123", 10);
+    const bcryptHash = bcrypt.hashSync("admin123", 10);
     console.log("Generated bcrypt hash:", bcryptHash);
     
     // Update the admin user with the new password

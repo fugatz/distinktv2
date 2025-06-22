@@ -86,7 +86,7 @@ export async function changePassword(req: Request, res: Response) {
     }
     
     // Hash new password and update
-    const hashedPassword = hashSync(newPassword, 10);
+    const hashedPassword = bcrypt.hashSync(newPassword, 10);
     await storage.updateUser(userId, { password: hashedPassword });
     
     return res.status(200).json({ message: "Password updated successfully" });
@@ -114,7 +114,7 @@ export async function register(req: Request, res: Response) {
         // Reactivate the account by updating the status to active
         const updatedUser = await storage.updateUser(existingUser.id, {
           status: "active",
-          password: hashSync(userData.password, 10), // Update password
+          password: bcrypt.hashSync(userData.password, 10), // Update password
           name: userData.name, // Update name if it changed
           role: userData.role as UserRole, // Update role if it changed
         });
@@ -157,7 +157,7 @@ export async function register(req: Request, res: Response) {
     }
     
     // Hash password for new user
-    const hashedPassword = hashSync(userData.password, 10);
+    const hashedPassword = bcrypt.hashSync(userData.password, 10);
     
     // Create user with hashed password
     const user = await storage.createUser({

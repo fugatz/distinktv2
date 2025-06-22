@@ -146,8 +146,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       // Hash the new password and update the user
-      const { hashSync } = await import("bcrypt");
-      const hashedPassword = hashSync(password, 10);
+      const bcrypt = await import("bcrypt");
+      const hashedPassword = bcrypt.hashSync(password, 10);
       
       await storage.updateUserPassword(resetToken.userId, hashedPassword);
       
