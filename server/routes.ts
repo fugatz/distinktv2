@@ -1940,11 +1940,32 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
 
       console.log('Clean profile data:', profileData);
 
-      // Update photographer profile using userId
-      await db
-        .update(photographerProfiles)
-        .set(profileData)
-        .where(eq(photographerProfiles.userId, userId));
+      // Check if photographer profile exists
+      const existingProfile = await db.select()
+        .from(photographerProfiles)
+        .where(eq(photographerProfiles.userId, userId))
+        .limit(1);
+
+      console.log('Existing profile check:', { found: existingProfile.length > 0, userId });
+
+      if (existingProfile.length === 0) {
+        // Create new profile
+        console.log('Creating new photographer profile for userId:', userId);
+        await db.insert(photographerProfiles)
+          .values({
+            userId,
+            ...profileData
+          });
+        console.log('New profile created successfully');
+      } else {
+        // Update existing profile
+        console.log('Updating existing photographer profile for userId:', userId);
+        await db
+          .update(photographerProfiles)
+          .set(profileData)
+          .where(eq(photographerProfiles.userId, userId));
+        console.log('Profile updated successfully');
+      }
 
       // Return updated profile with user data
       const updatedProfile = await db
