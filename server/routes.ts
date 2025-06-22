@@ -42,7 +42,7 @@ import spotifyRoutes from "./routes/spotify-routes";
 import * as musicPersonalityController from "./controllers/music-personality-controller";
 import * as sitemapController from "./controllers/sitemap";
 import { db } from "./db";
-import { directorProfiles, directorMusicPreferences } from "@shared/schema";
+import { directorProfiles, directorMusicPreferences, users, photographerProfiles } from "@shared/schema";
 import { eq, sql } from "drizzle-orm";
 
 import { setupAuth } from "./replitAuth";
@@ -1863,6 +1863,67 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
   const httpServer = createServer(app);
 
   // Multi-role API endpoints for photographers and editors
+  
+  // Get photographer by ID (for profile editing)
+  app.get('/api/photographers/:id', requireAuth, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const userId = parseInt(id);
+      
+      // Get photographer profile with user data
+      const photographer = await db
+        .select({
+          id: users.id,
+          name: users.name,
+          email: users.email,
+          role: users.role,
+          bio: photographerProfiles.bio,
+          location: photographerProfiles.location,
+          specialty: photographerProfiles.specialty,
+          experienceLevel: photographerProfiles.experienceLevel,
+          website: photographerProfiles.website,
+          portfolioWebsite: photographerProfiles.portfolioWebsite,
+          dayRate: photographerProfiles.dayRate,
+          availableForWork: photographerProfiles.availableForWork,
+        })
+        .from(users)
+        .leftJoin(photographerProfiles, eq(users.id, photographerProfiles.userId))
+        .where(eq(users.id, userId))
+        .limit(1);
+
+      if (!photographer[0]) {
+        return res.status(404).json({ error: 'Photographer not found' });
+      }
+
+      res.json(photographer[0]);
+    } catch (error) {
+      console.error('Error fetching photographer:', error);
+      res.status(500).json({ error: 'Failed to fetch photographer' });
+    }
+  });
+
+  // Update photographer profile
+  app.patch('/api/photographers/:id', requireAuth, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const userId = parseInt(id);
+      
+      // Check if user is updating their own profile or is admin
+      if (req.user.id !== userId && req.user.role !== 'admin') {
+        return res.status(403).json({ error: 'Unauthorized to update this profile' });
+      }
+
+      const updateData = req.body;
+      
+      // Update photographer profile
+      const updatedProfile = await storage.updatePhotographerProfile(userId, updateData);
+      
+      res.json(updatedProfile);
+    } catch (error) {
+      console.error('Error updating photographer profile:', error);
+      res.status(500).json({ error: 'Failed to update photographer profile' });
+    }
+  });
   
   // Photographer profile endpoints
   app.get("/api/photographers/profile/:userId", async (req, res) => {

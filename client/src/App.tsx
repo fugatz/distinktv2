@@ -294,6 +294,7 @@ function Router() {
       <ProtectedRoute path="/director/settings" component={DirectorSettings} directorOnly={true} />
       
       {/* Photographer Routes - protected and photographer only */}
+      <ProtectedRoute path="/photographer/profile/:id/edit" component={PhotographerProfileEdit} photographerOnly={true} />
       <ProtectedRoute path="/photographer/dashboard" component={PhotographerDashboard} photographerOnly={true} />
       <ProtectedRoute path="/photographer" component={PhotographerDashboard} photographerOnly={true} />
       
