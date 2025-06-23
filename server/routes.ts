@@ -8,7 +8,7 @@ import axios from "axios";
 import { storage } from "./storage";
 import { openai } from "./utils/openaiClient";
 import * as authController from "./controllers/auth";
-import { requireAuth } from "./controllers/auth";
+// Removed direct requireAuth import - using authController.requireAuth for consistency
 import * as directorsController from "./controllers/directors";
 import * as projectsController from "./controllers/projects";
 import * as aiMatchingController from "./controllers/ai-matching";
@@ -1865,7 +1865,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
   // Multi-role API endpoints for photographers and editors
   
   // Get photographer by ID (for profile editing)
-  app.get('/api/photographers/:id', requireAuth, async (req, res) => {
+  app.get('/api/photographers/:id', authController.requireAuth, async (req, res) => {
     try {
       const { id } = req.params;
       const userId = parseInt(id);
@@ -1903,7 +1903,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
   });
 
   // Update photographer profile
-  app.patch('/api/photographers/:id', requireAuth, async (req, res) => {
+  app.patch('/api/photographers/:id', authController.requireAuth, async (req, res) => {
     try {
       const { id } = req.params;
       const userId = parseInt(id);
@@ -2903,7 +2903,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
   // ============================================
 
   // Generate AI matches for creators on a project
-  app.post('/api/projects/:projectId/creator-matches', requireAuth, async (req, res) => {
+  app.post('/api/projects/:projectId/creator-matches', authController.requireAuth, async (req, res) => {
     try {
       const projectId = parseInt(req.params.projectId);
       const { topN = 10 } = req.body;
@@ -2963,7 +2963,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
   });
 
   // Get detailed analysis for a specific creator-project match
-  app.get('/api/projects/:projectId/creator-matches/:creatorId', requireAuth, async (req, res) => {
+  app.get('/api/projects/:projectId/creator-matches/:creatorId', authController.requireAuth, async (req, res) => {
     try {
       const projectId = parseInt(req.params.projectId);
       const creatorId = parseInt(req.params.creatorId);
@@ -3006,7 +3006,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
   });
 
   // Get creator match history for a project
-  app.get('/api/projects/:projectId/creator-match-history', requireAuth, async (req, res) => {
+  app.get('/api/projects/:projectId/creator-match-history', authController.requireAuth, async (req, res) => {
     try {
       const projectId = parseInt(req.params.projectId);
       
@@ -3118,7 +3118,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
   });
 
   // Get stored creator matches for a project
-  app.get('/api/projects/:projectId/creator-matches', requireAuth, async (req, res) => {
+  app.get('/api/projects/:projectId/creator-matches', authController.requireAuth, async (req, res) => {
     try {
       const projectId = parseInt(req.params.projectId);
       
@@ -3194,7 +3194,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
   });
 
   // Get creator's project matches (for creator dashboard)
-  app.get('/api/creators/my-matches', requireAuth, async (req, res) => {
+  app.get('/api/creators/my-matches', authController.requireAuth, async (req, res) => {
     try {
       if (req.user.role !== 'creator') {
         return res.status(403).json({ message: 'Access denied - creator role required' });
@@ -3220,7 +3220,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
   });
 
   // Creator dashboard endpoint
-  app.get('/api/creators/dashboard', requireAuth, async (req, res) => {
+  app.get('/api/creators/dashboard', authController.requireAuth, async (req, res) => {
     try {
       const userId = req.session.userId;
       if (!userId) {
@@ -3293,7 +3293,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
   });
 
   // Creator discovery search endpoint
-  app.post('/api/creators/discovery/search', requireAuth, async (req, res) => {
+  app.post('/api/creators/discovery/search', authController.requireAuth, async (req, res) => {
     try {
       const filters = req.body;
       
@@ -3428,7 +3428,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
   });
 
   // Get detailed match analysis for a specific creator-project pair
-  app.get('/api/creator-matches/:matchId/detailed-analysis', requireAuth, async (req, res) => {
+  app.get('/api/creator-matches/:matchId/detailed-analysis', authController.requireAuth, async (req, res) => {
     try {
       const matchId = parseInt(req.params.matchId);
       
