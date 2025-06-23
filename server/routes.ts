@@ -1634,39 +1634,6 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
   app.get("/api/public/feature-flags", featureFlagsController.getAllFeatureFlags);
   app.get("/api/public/feature-flags/:flag", featureFlagsController.getFeatureFlag);
   
-  // Test routes for Spotify integration (not auth protected for testing)
-  app.get("/api/test/spotify", async (req, res) => {
-    try {
-      const { spotifyService } = await import('./services/spotify-service');
-      // Try to get the official Spotify user profile to test credentials
-      const profile = await spotifyService.getSpotifyProfile('spotify');
-      
-      if (profile) {
-        res.status(200).json({
-          success: true,
-          message: 'Successfully connected to Spotify API',
-          profile: {
-            id: profile.id,
-            displayName: profile.display_name,
-            followers: profile.followers?.total,
-            images: profile.images
-          }
-        });
-      } else {
-        res.status(400).json({
-          success: false,
-          message: 'Failed to get Spotify profile'
-        });
-      }
-    } catch (error) {
-      console.error('Spotify test connection error:', error);
-      res.status(500).json({
-        success: false,
-        message: error instanceof Error ? error.message : 'Unknown error'
-      });
-    }
-  });
-  
   // Test endpoint for getting a specific director's recent songs (not auth protected for testing)
   app.get("/api/test/directors/:directorId/spotify/recent-songs", async (req, res) => {
     try {
