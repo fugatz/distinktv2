@@ -1,4 +1,4 @@
-import { eq, desc, or, like, sql, and } from 'drizzle-orm';
+import { eq, desc, or, like, sql, and, isNotNull, ne, gte, inArray } from 'drizzle-orm';
 import { db } from './db';
 import {
   users,
@@ -625,8 +625,8 @@ export class DBStorage {
       .leftJoin(directorProfiles, eq(users.id, directorProfiles.userId))
       .where(and(
         eq(users.role, 'director'),
-        sql`${directorProfiles.location} IS NOT NULL`,
-        sql`${directorProfiles.location} != ''`
+        isNotNull(directorProfiles.location),
+        ne(directorProfiles.location, '')
       ))
       .groupBy(directorProfiles.location)
       .orderBy(sql`count(*) DESC`)
@@ -641,7 +641,7 @@ export class DBStorage {
       .from(users)
       .where(and(
         eq(users.role, 'director'),
-        sql`${users.createdAt} >= ${thirtyDaysAgo}`
+        gte(users.createdAt, thirtyDaysAgo)
       ));
     
     // Format experience levels as object
@@ -779,8 +779,19 @@ export class DBStorage {
 
   // Admin dashboard methods
   async getProjectsByStatus(status: string): Promise<Project[]> {
-    const allProjects = await db.select().from(projects).where(sql`${projects.status} = ${status}`);
-    return allProjects;
+    try {
+      // Validate status against allowed enum values
+      const allowedStatuses = ['draft', 'pending_review', 'matching', 'availability_check', 'shortlisting', 'selection', 'completed', 'cancelled'];
+      if (!allowedStatuses.includes(status)) {
+        console.warn('Invalid project status requested:', status);
+        return [];
+      }
+      const allProjects = await db.select().from(projects).where(eq(projects.status, status as any));
+      return allProjects;
+    } catch (error) {
+      console.error('Error getting projects by status:', error);
+      return [];
+    }
   }
 
   async countUsers(): Promise<number> {
@@ -805,10 +816,11 @@ export class DBStorage {
 
   async countActiveProjects(): Promise<number> {
     try {
+      const activeStatuses = ['matching', 'availability_check', 'shortlisting', 'selection'] as const;
       const result = await db
         .select({ count: sql<number>`count(*)` })
         .from(projects)
-        .where(sql`${projects.status} IN ('matching', 'availability_check', 'shortlisting', 'selection')`);
+        .where(inArray(projects.status, activeStatuses));
       return Number(result[0]?.count || 0);
     } catch (error) {
       console.error('Error counting active projects:', error);
