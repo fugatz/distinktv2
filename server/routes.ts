@@ -3041,7 +3041,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
   });
 
   // Update creator match status (approve, reject, shortlist)
-  app.patch('/api/creator-matches/:matchId/status', requireAuth, async (req, res) => {
+  app.patch('/api/creator-matches/:matchId/status', authController.requireAuth, async (req, res) => {
     try {
       const matchId = parseInt(req.params.matchId);
       const { status, notes } = req.body;
@@ -3084,7 +3084,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
   });
 
   // Get creator match analytics for a project
-  app.get('/api/projects/:projectId/creator-match-analytics', requireAuth, async (req, res) => {
+  app.get('/api/projects/:projectId/creator-match-analytics', authController.requireAuth, async (req, res) => {
     try {
       const projectId = parseInt(req.params.projectId);
       
@@ -3142,8 +3142,8 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
     }
   });
 
-  // Get creator match analytics for a project
-  app.get('/api/projects/:projectId/creator-match-analytics', requireAuth, async (req, res) => {
+  // Get creator match analytics for a project (duplicate route - should be removed)
+  app.get('/api/projects/:projectId/creator-match-analytics', authController.requireAuth, async (req, res) => {
     try {
       const projectId = parseInt(req.params.projectId);
       
@@ -3169,7 +3169,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
   });
 
   // Update creator match status (interested, declined, etc.)
-  app.patch('/api/creator-matches/:matchId/status', requireAuth, async (req, res) => {
+  app.patch('/api/creator-matches/:matchId/status', authController.requireAuth, async (req, res) => {
     try {
       const matchId = parseInt(req.params.matchId);
       const { status, notes } = req.body;
