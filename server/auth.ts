@@ -308,9 +308,27 @@ export function setupAuth(app: Express) {
   });
 
   app.post("/api/logout", (req, res, next) => {
+    console.log('🔓 Logout request received');
     req.logout((err) => {
-      if (err) return next(err);
-      res.sendStatus(200);
+      if (err) {
+        console.error('🔓 Logout error:', err);
+        return next(err);
+      }
+      
+      // Destroy session
+      req.session.destroy((destroyErr) => {
+        if (destroyErr) {
+          console.error('🔓 Session destroy error:', destroyErr);
+        }
+        
+        // Clear Safari session store
+        if (req.sessionID && global.safariSessionStore) {
+          delete global.safariSessionStore[req.sessionID];
+        }
+        
+        console.log('🔓 Logout successful');
+        res.sendStatus(200);
+      });
     });
   });
 

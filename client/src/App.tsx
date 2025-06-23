@@ -410,8 +410,8 @@ function Router() {
         </div>
       )} />
       
-      {/* Not Found Page */}
-      <Route>
+      {/* Not Found Page - catch all route */}
+      <Route path="/:rest*">
         <PublicLayout>
           <NotFound />
         </PublicLayout>
