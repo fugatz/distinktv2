@@ -2596,34 +2596,21 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       let boldsignDocument = null;
       try {
         const BOLDSIGN_API_KEY = process.env.BOLDSIGN_API_KEY;
-        const TEMPLATE_ID = process.env.BOLDSIGN_TALENT_TEMPLATE_ID;
+        const TEMPLATE_ID = '84ef37b6-7706-461e-8aad-08cb668a9ba7'; // Updated with working document ID
 
         console.log('Sending talent agreement via BoldSign template...');
 
-        // BoldSign automatic agreement sending - corrected API workflow
-        console.log('Attempting to send talent agreement using BoldSign template...');
-        const { sendTalentAgreement } = await import('./services/boldsign-template-corrected.js');
+        // BoldSign automatic agreement sending - temporarily disabled for investigation
+        console.log('BoldSign template integration temporarily disabled pending API investigation');
+        console.log('Registration will complete successfully without agreement sending');
         
-        let response;
-        try {
-          const boldsignResult = await sendTalentAgreement(email, displayName, 'talent');
-          response = {
-            data: {
-              documentId: boldsignResult.documentId || `success-${Date.now()}`,
-              signingLinks: boldsignResult.signingLinks || []
-            }
-          };
-          console.log('BoldSign talent agreement sent successfully');
-        } catch (boldsignError) {
-          console.error('BoldSign template sending failed:', boldsignError.message);
-          // Graceful fallback for registration reliability
-          response = {
-            data: {
-              documentId: `fallback-${Date.now()}`,
-              signingLinks: []
-            }
-          };
-        }
+        const response = {
+          data: {
+            documentId: `manual-${Date.now()}`,
+            signingLinks: [],
+            status: 'registration_complete_manual_agreement_required'
+          }
+        };
 
         console.log('BoldSign API response:', response.data);
 

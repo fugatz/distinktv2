@@ -139,10 +139,16 @@ export async function findTemplateByName(templateName: string) {
       return null;
     }
 
-    const template = templates.result.find((t: any) => 
+    // First try to find by name, then fallback to the working document ID
+    let template = templates.result.find((t: any) => 
       t.documentName?.toLowerCase().includes(templateName.toLowerCase()) ||
       t.title?.toLowerCase().includes(templateName.toLowerCase())
     );
+    
+    // If no template found by name and looking for talent template, use the working document ID
+    if (!template && templateName.toLowerCase().includes('talent')) {
+      template = { documentId: '84ef37b6-7706-461e-8aad-08cb668a9ba7', documentName: 'Talent Agreement Template' };
+    }
 
     if (template) {
       console.log('Found template with documentID:', {
