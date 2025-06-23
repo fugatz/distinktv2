@@ -268,11 +268,7 @@ export class DBStorage {
     return await db.select().from(clientProfiles);
   }
 
-  async getClientProjects(clientId: number): Promise<Project[]> {
-    return await db.select().from(projects)
-      .where(eq(projects.clientId, clientId))
-      .orderBy(desc(projects.createdAt));
-  }
+  // Duplicate method removed - getClientProjects already defined above
 
   // Projects
   async createProject(project: Omit<Project, 'id' | 'createdAt' | 'updatedAt'>): Promise<Project> {
@@ -716,10 +712,7 @@ export class DBStorage {
     return this.getAllSystemSettings();
   }
 
-  async updateUserPassword(id: number, password: string): Promise<boolean> {
-    await db.update(users).set({ password }).where(eq(users.id, id));
-    return true;
-  }
+  // Duplicate method removed - updateUserPassword already defined above
 
   // Project-related methods needed by controllers
   async getProjectDocuments(projectId: number): Promise<Record<string, any>[]> {
