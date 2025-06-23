@@ -1,0 +1,946 @@
+import OpenAI from "openai";
+
+// Configuration constants
+const AI_CONFIG = {
+  DEFAULT_MODEL: process.env.OPENAI_MODEL || "gpt-4o-mini",
+  FALLBACK_MODEL: "gpt-3.5-turbo",
+  MAX_RETRIES: 3,
+  BASE_DELAY: 1000,
+  MAX_PROFILES_PER_REQUEST: 15,
+  DEFAULT_TEMPERATURE: 0.5,
+  TIMEOUT_MS: 30000,
+  TOKEN_LIMITS: {
+    "gpt-4o-mini": 128000,
+    "gpt-3.5-turbo": 16384,
+    "gpt-4": 8192
+  },
+  ESTIMATED_TOKENS_PER_PROFILE: 300,
+  ESTIMATED_TOKENS_PER_BRIEF: 500
+} as const;
+
+// Custom error types for better error handling
+export class OpenAIError extends Error {
+  constructor(message: string, public code?: string, public status?: number) {
+    super(message);
+    this.name = 'OpenAIError';
+  }
+}
+
+export class AuthenticationError extends OpenAIError {
+  constructor(message: string) {
+    super(message, 'AUTHENTICATION_ERROR', 401);
+  }
+}
+
+export class RateLimitError extends OpenAIError {
+  constructor(message: string) {
+    super(message, 'RATE_LIMIT_ERROR', 429);
+  }
+}
+
+export class ValidationError extends OpenAIError {
+  constructor(message: string) {
+    super(message, 'VALIDATION_ERROR', 400);
+  }
+}
+
+// Initialize OpenAI client with proper fallback
+const openai = process.env.OPENAI_API_KEY
+  ? new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
+  : null;
+
+// Enhanced retry utility with specific error handling
+async function retryWithBackoff<T>(
+  fn: () => Promise<T>,
+  maxRetries: number = AI_CONFIG.MAX_RETRIES,
+  baseDelay: number = AI_CONFIG.BASE_DELAY
+): Promise<T> {
+  let lastError: Error | null = null;
+  
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    try {
+      // Add timeout to prevent hanging requests
+      const timeoutPromise = new Promise<never>((_, reject) => {
+        setTimeout(() => reject(new Error('Request timeout')), AI_CONFIG.TIMEOUT_MS);
+      });
+      
+      return await Promise.race([fn(), timeoutPromise]);
+    } catch (error) {
+      lastError = error as Error;
+      
+      // Handle specific error types
+      if (error instanceof Error) {
+        if (error.message.includes('401') || error.message.includes('invalid_api_key')) {
+          throw new AuthenticationError(error.message);
+        } else if (error.message.includes('429')) {
+          throw new RateLimitError(error.message);
+        } else if (error.message.includes('400')) {
+          throw new ValidationError(error.message);
+        }
+      }
+      
+      // Don't retry on certain errors
+      if (error instanceof AuthenticationError || error instanceof ValidationError) {
+        throw error;
+      }
+      
+      if (attempt === maxRetries) {
+        throw lastError;
+      }
+      
+      // Exponential backoff with jitter
+      const delay = baseDelay * Math.pow(2, attempt) + Math.random() * 1000;
+      console.log(`Retrying after ${Math.round(delay)}ms (attempt ${attempt + 1}/${maxRetries})`);
+      await new Promise(resolve => setTimeout(resolve, delay));
+    }
+  }
+  
+  throw lastError || new Error("Max retries exceeded");
+}
+
+// Type definitions remain the same but add the missing DirectorMatchResult
+export type DirectorMatchResult = CreativeMatchResult;
+
+// Define role-specific data structures (keeping existing interfaces)
+export interface DirectorProfileMatchingData {
+  id: number;
+  name: string;
+  bio?: string;
+  location?: string;
+  experienceLevel?: string;
+  creativeStyle?: {
+    visualStyles: string[];
+    influencingDirectors: string[];
+    influenceAspects: string[];
+    storytellingApproach: string;
+    visualInfluences: string;
+  };
+  projectPreferences?: {
+    projectTypeRankings: Record<string, number>;
+    projectTypesAvoid: string[];
+    budgetRangeMin: number;
+    budgetRangeMax: number;
+    preferredIndustries: string[];
+    internationalPreference: string;
+  };
+  workingStyle?: {
+    directingStyle: string;
+    talentApproach: string;
+    clientCollaboration: string;
+  };
+  careerFocus?: {
+    developmentAreas: string[];
+    projectScalePreference: string;
+    careerGoals: string;
+  };
+  geographicProfile?: {
+    baseLocation: string;
+    territories: string[];
+    availableRegions: string[];
+    travelWillingness: string;
+    remoteCapable: boolean;
+    travelDayRateMultiplier: number;
+    passports: string[];
+    workRestrictions: string;
+  };
+  portfolioProjects?: {
+    title: string;
+    description: string;
+    url: string;
+    tags: string[];
+  }[];
+  openEndedResponses?: {
+    uniqueApproach: string;
+    proudestWork: string;
+    challengingProject: string;
+    dreamProject: string;
+  };
+}
+
+export interface PhotographerProfileMatchingData {
+  id: number;
+  name: string;
+  bio?: string;
+  location?: string;
+  experienceLevel?: string;
+  specialty?: string[];
+  shootingStyle?: string;
+  equipmentList?: Record<string, any>;
+  studioAccess?: boolean;
+  studioLocation?: string;
+  publicationCredits?: string[];
+  postProductionCapable?: boolean;
+  territories?: string[];
+  dayRate?: number;
+  passports?: string[];
+  workRestrictions?: string;
+  portfolioUrls?: string[];
+  geographicProfile?: {
+    baseLocation: string;
+    territories: string[];
+    travelWillingness: string;
+    remoteCapable: boolean;
+    passports: string[];
+    workRestrictions: string;
+  };
+}
+
+export interface EditorProfileMatchingData {
+  id: number;
+  name: string;
+  bio?: string;
+  location?: string;
+  experienceLevel?: string;
+  softwareProficiency?: Record<string, string>;
+  editingStyle?: string;
+  specialties?: string[];
+  colorGradingCapable?: boolean;
+  motionGraphicsCapable?: boolean;
+  soundDesignCapable?: boolean;
+  hardwareSetup?: string;
+  remoteCapable?: boolean;
+  territories?: string[];
+  dayRate?: number;
+  passports?: string[];
+  workRestrictions?: string;
+  portfolioUrls?: string[];
+  geographicProfile?: {
+    baseLocation: string;
+    territories: string[];
+    travelWillingness: string;
+    remoteCapable: boolean;
+    passports: string[];
+    workRestrictions: string;
+  };
+}
+
+export interface ProjectBriefMatchingData {
+  id: number;
+  title: string;
+  description: string;
+  budget: {
+    min: number;
+    max: number;
+  };
+  timeline: {
+    start: string;
+    end: string;
+  };
+  location: string;
+  industry: string;
+  requiredExperience: string;
+  visualStyle: string[];
+  requiredSkills: string[];
+  preferredApproach: string;
+  clientPreferences: string;
+  additionalDetails: string;
+  roleRequirements?: {
+    directors?: {
+      count: number;
+      priority: 'primary' | 'secondary';
+      specificRequirements?: string;
+    };
+    photographers?: {
+      count: number;
+      priority: 'primary' | 'secondary';
+      specificRequirements?: string;
+    };
+    editors?: {
+      count: number;
+      priority: 'primary' | 'secondary';
+      specificRequirements?: string;
+    };
+  };
+}
+
+export interface CreativeMatchResult {
+  creativeId: number;
+  role: 'director' | 'photographer' | 'editor';
+  matchScore: number; // 0-100
+  matchReasons: string[];
+  matchAreas: {
+    creative: number; // 0-100
+    technical: number; // 0-100
+    practical: number; // 0-100
+    personal: number; // 0-100
+  };
+  matchStrengths: string[];
+  matchWeaknesses: string[];
+  recommendationNotes?: string;
+  creativeProfile?: {
+    identity: string;
+    creativeStyle: string;
+    workingApproach: string;
+    psychologicalTraits: string;
+    marketPositioning: string;
+    projectFitSpecifics: string;
+    potentialChallenges: string;
+  };
+}
+
+// Validation function for match results
+function validateMatchResult(result: any): result is CreativeMatchResult {
+  if (!result || typeof result !== 'object') return false;
+  
+  const hasRequiredFields = 
+    typeof result.matchScore === 'number' &&
+    Array.isArray(result.matchReasons) &&
+    result.matchAreas &&
+    typeof result.matchAreas.creative === 'number' &&
+    typeof result.matchAreas.technical === 'number' &&
+    typeof result.matchAreas.practical === 'number' &&
+    typeof result.matchAreas.personal === 'number' &&
+    Array.isArray(result.matchStrengths) &&
+    Array.isArray(result.matchWeaknesses);
+  
+  if (!hasRequiredFields) return false;
+  
+  // Validate score ranges
+  const scores = [
+    result.matchScore,
+    result.matchAreas.creative,
+    result.matchAreas.technical,
+    result.matchAreas.practical,
+    result.matchAreas.personal
+  ];
+  
+  return scores.every(score => score >= 0 && score <= 100);
+}
+
+// Token estimation utility
+function estimateTokenCount(
+  projectBrief: ProjectBriefMatchingData,
+  profileCount: number
+): number {
+  const briefTokens = AI_CONFIG.ESTIMATED_TOKENS_PER_BRIEF;
+  const profileTokens = AI_CONFIG.ESTIMATED_TOKENS_PER_PROFILE * profileCount;
+  const systemPromptTokens = 1000; // Rough estimate
+  const responseTokens = 500 * Math.min(profileCount, 10); // Response tokens
+  
+  return briefTokens + profileTokens + systemPromptTokens + responseTokens;
+}
+
+// Calculate optimal profile count based on token limits
+function calculateOptimalProfileCount(
+  projectBrief: ProjectBriefMatchingData,
+  totalProfiles: number,
+  topN: number,
+  model: string = AI_CONFIG.DEFAULT_MODEL
+): number {
+  const tokenLimit = AI_CONFIG.TOKEN_LIMITS[model as keyof typeof AI_CONFIG.TOKEN_LIMITS] || 8192;
+  const safetyMargin = 0.8; // Use only 80% of token limit for safety
+  const availableTokens = tokenLimit * safetyMargin;
+  
+  // Start with the requested amount or available profiles
+  let profileCount = Math.min(totalProfiles, AI_CONFIG.MAX_PROFILES_PER_REQUEST);
+  
+  // Reduce profile count if it exceeds token limits
+  while (profileCount > topN) {
+    const estimatedTokens = estimateTokenCount(projectBrief, profileCount);
+    if (estimatedTokens <= availableTokens) break;
+    profileCount--;
+  }
+  
+  return Math.max(profileCount, topN); // Always include at least topN profiles
+}
+
+// Generic matching function to reduce code duplication
+async function generateCreativeMatches<T extends { id: number; name: string }>(
+  role: 'director' | 'photographer' | 'editor',
+  projectBrief: ProjectBriefMatchingData,
+  profiles: T[],
+  topN: number = 5,
+  promptCreator: (topN: number) => string
+): Promise<CreativeMatchResult[]> {
+  const startTime = Date.now();
+  
+  try {
+    if (!openai) {
+      throw new AuthenticationError("OpenAI API key not configured. Please set OPENAI_API_KEY environment variable.");
+    }
+
+    console.log(`Starting ${role} AI matching for project "${projectBrief.title}" with ${profiles.length} ${role}s (requesting top ${topN})`);
+
+    const model = AI_CONFIG.DEFAULT_MODEL;
+    const optimalProfileCount = calculateOptimalProfileCount(projectBrief, profiles.length, topN, model);
+    const limitedProfiles = profiles.slice(0, optimalProfileCount);
+    
+    console.log(`Using ${limitedProfiles.length} ${role} profiles (optimal for token limit)`);
+
+    const systemPrompt = promptCreator(topN);
+    const briefDescription = createProjectBriefDescription(projectBrief);
+    
+    const userMessage = `
+      ${briefDescription}
+      
+      ${role.toUpperCase()} PROFILES:
+      ${JSON.stringify(limitedProfiles, null, 2)}
+      
+      Please analyze each ${role} and return a JSON object with a "matches" array containing the top ${topN} matches with their match scores and details.
+    `;
+
+    let response;
+    try {
+      response = await retryWithBackoff(() => 
+        openai!.chat.completions.create({
+          model,
+          messages: [
+            { role: "system", content: systemPrompt },
+            { role: "user", content: userMessage }
+          ],
+          response_format: { type: "json_object" },
+          temperature: AI_CONFIG.DEFAULT_TEMPERATURE,
+        })
+      );
+    } catch (error) {
+      // Try fallback model if main model fails
+      if (error instanceof RateLimitError && model !== AI_CONFIG.FALLBACK_MODEL) {
+        console.log(`Falling back to ${AI_CONFIG.FALLBACK_MODEL} due to rate limit`);
+        response = await openai!.chat.completions.create({
+          model: AI_CONFIG.FALLBACK_MODEL,
+          messages: [
+            { role: "system", content: systemPrompt },
+            { role: "user", content: userMessage }
+          ],
+          response_format: { type: "json_object" },
+          temperature: AI_CONFIG.DEFAULT_TEMPERATURE,
+        });
+      } else {
+        throw error;
+      }
+    }
+
+    const content = response.choices[0].message.content;
+    if (!content) {
+      throw new ValidationError("No content returned from OpenAI");
+    }
+
+    try {
+      const result = JSON.parse(content);
+      const matches = result.matches || [];
+      
+      if (!Array.isArray(matches)) {
+        console.warn(`No valid ${role} matches found in AI response`);
+        return [];
+      }
+      
+      // Validate and transform matches
+      const validatedMatches = matches
+        .map(match => ({
+          ...match,
+          creativeId: match[`${role}Id`] || match.creativeId || match.directorId || match.id,
+          role: role as const
+        }))
+        .filter(match => {
+          if (!validateMatchResult(match)) {
+            console.warn(`Invalid match result for ${role} ${match.creativeId}:`, match);
+            return false;
+          }
+          return true;
+        })
+        .slice(0, topN);
+      
+      console.log(`Found ${validatedMatches.length} valid ${role} matches`);
+      return validatedMatches;
+      
+    } catch (parseError) {
+      console.error(`Error parsing ${role} OpenAI response:`, parseError);
+      console.error('Raw response:', content?.substring(0, 500));
+      throw new ValidationError(`Failed to parse ${role} matching results`);
+    }
+    
+  } catch (error) {
+    const duration = Date.now() - startTime;
+    console.error(`${role} AI Matching failed after ${duration}ms:`, error);
+    
+    if (error instanceof OpenAIError) {
+      throw error;
+    } else if (error instanceof Error) {
+      throw new OpenAIError(`AI matching failed: ${error.message}`);
+    } else {
+      throw new OpenAIError('Unknown error during AI matching');
+    }
+  } finally {
+    const duration = Date.now() - startTime;
+    console.log(`${role} AI matching completed in ${duration}ms`);
+  }
+}
+
+/**
+ * Generate match scores for directors based on a project brief
+ */
+export async function generateDirectorMatches(
+  projectBrief: ProjectBriefMatchingData,
+  directorProfiles: DirectorProfileMatchingData[],
+  topN: number = 5
+): Promise<DirectorMatchResult[]> {
+  return generateCreativeMatches(
+    'director',
+    projectBrief,
+    directorProfiles,
+    topN,
+    createDirectorMatchingPrompt
+  );
+}
+
+/**
+ * Generate match scores for photographers based on a project brief
+ */
+export async function generatePhotographerMatches(
+  projectBrief: ProjectBriefMatchingData,
+  photographerProfiles: PhotographerProfileMatchingData[],
+  topN: number = 5
+): Promise<CreativeMatchResult[]> {
+  return generateCreativeMatches(
+    'photographer',
+    projectBrief,
+    photographerProfiles,
+    topN,
+    createPhotographerMatchingPrompt
+  );
+}
+
+/**
+ * Generate match scores for editors based on a project brief
+ */
+export async function generateEditorMatches(
+  projectBrief: ProjectBriefMatchingData,
+  editorProfiles: EditorProfileMatchingData[],
+  topN: number = 5
+): Promise<CreativeMatchResult[]> {
+  return generateCreativeMatches(
+    'editor',
+    projectBrief,
+    editorProfiles,
+    topN,
+    createEditorMatchingPrompt
+  );
+}
+
+/**
+ * Generate a detailed explanation for why a creative matches a project
+ * This was referenced in the matching file but missing from the original
+ */
+export async function generateMatchExplanation(
+  projectBrief: ProjectBriefMatchingData,
+  creativeProfile: DirectorProfileMatchingData | PhotographerProfileMatchingData | EditorProfileMatchingData,
+  matchResult: CreativeMatchResult
+): Promise<string> {
+  if (!openai) {
+    throw new AuthenticationError("OpenAI API key not configured");
+  }
+
+  const role = matchResult.role || 'creative professional';
+  const prompt = `
+    You are an expert creative matchmaker. Explain why this ${role} is a ${matchResult.matchScore >= 80 ? 'excellent' : matchResult.matchScore >= 60 ? 'good' : 'potential'} match for this project.
+
+    Project: ${projectBrief.title}
+    ${role}: ${creativeProfile.name}
+    Match Score: ${matchResult.matchScore}%
+
+    Creative Alignment: ${matchResult.matchAreas.creative}%
+    Technical Fit: ${matchResult.matchAreas.technical}%
+    Practical Considerations: ${matchResult.matchAreas.practical}%
+    Working Style Compatibility: ${matchResult.matchAreas.personal}%
+
+    Key Strengths:
+    ${matchResult.matchStrengths.map(s => `- ${s}`).join('\n')}
+
+    Areas for Consideration:
+    ${matchResult.matchWeaknesses.map(w => `- ${w}`).join('\n')}
+
+    Please provide a detailed, nuanced explanation of this match in 2-3 paragraphs. Focus on:
+    1. Why their creative vision aligns with the project needs
+    2. How their experience and skills match the requirements
+    3. Any practical considerations or potential challenges
+    
+    Write in a professional but conversational tone, as if advising a client.
+  `;
+
+  try {
+    const response = await retryWithBackoff(() =>
+      openai!.chat.completions.create({
+        model: AI_CONFIG.DEFAULT_MODEL,
+        messages: [
+          { role: "system", content: "You are an expert creative talent advisor providing match explanations." },
+          { role: "user", content: prompt }
+        ],
+        temperature: 0.7,
+        max_tokens: 500
+      })
+    );
+
+    return response.choices[0].message.content || "Unable to generate explanation.";
+  } catch (error) {
+    console.error("Error generating match explanation:", error);
+    throw new OpenAIError("Failed to generate match explanation");
+  }
+}
+
+// Helper functions for creating prompts (keeping existing implementations)
+function createDirectorMatchingPrompt(topN: number): string {
+  return `
+You are an AI matching assistant for the commercial director platform Distinkt.co.
+
+Your task is to evaluate a project brief and a list of director profiles, and return the top-matching directors based on alignment across creative, technical, practical, and personal dimensions.
+
+---
+
+**Instructions:**
+
+You must return a JSON object with a "matches" array containing exactly the data structure shown below for each director.
+
+For each director in the matches array, include:
+
+1. **directorId**: The ID of the director (number)
+2. **matchScore**: A number from 0–100 indicating overall alignment with the project.
+3. **matchReasons**: A list of specific reasons this director is a good fit (string array).
+4. **matchAreas**: A breakdown of alignment scores (all numbers 0-100):
+   - creative: visual style, storytelling approach
+   - technical: skill level, experience, required capabilities
+   - practical: location, availability, budget compatibility
+   - personal: working style compatibility with client preferences
+5. **matchStrengths**: Key strengths of this director for this specific project (string array).
+6. **matchWeaknesses**: Potential shortcomings or less ideal areas (string array).
+7. **creativeProfile**: An object containing:
+   - identity: their unique background or point of view (string)
+   - creativeStyle: tone, style, storytelling preferences (string)
+   - workingApproach: how they direct and collaborate (string)
+   - psychologicalTraits: personality traits relevant to creative work (string)
+   - marketPositioning: what makes them stand out in the industry (string)
+   - projectFitSpecifics: why this director is a strong fit for this particular job (string)
+   - potentialChallenges: any realistic concerns or limitations (string)
+
+---
+
+**Consider the following factors in your analysis:**
+
+- Visual style compatibility with the project brief
+- Budget fit and expected production scale
+- Experience level and relevant portfolio examples
+- Travel willingness, location, regions served, and passport/visa considerations
+- Remote work capability (pre/post)
+- Personality fit and collaboration style
+- Industry knowledge or cultural perspective alignment
+- Past project themes or creative tendencies
+
+---
+
+**Handling Missing Data:**
+
+If a director profile lacks information, treat it as neutral—not negative. Make reasonable inferences based on available data.
+
+---
+
+**IMPORTANT:** Return ONLY a JSON object with this exact structure:
+{
+  "matches": [
+    {
+      "directorId": 123,
+      "matchScore": 92,
+      "matchReasons": ["Strong alignment with visual style", "Extensive automotive experience"],
+      "matchAreas": {
+        "creative": 95,
+        "technical": 90,
+        "practical": 85,
+        "personal": 88
+      },
+      "matchStrengths": ["Experienced in fast-paced productions", "Strong visual aesthetic"],
+      "matchWeaknesses": ["Limited experience with overseas clients"],
+      "creativeProfile": {
+        "identity": "...",
+        "creativeStyle": "...",
+        "workingApproach": "...",
+        "psychologicalTraits": "...",
+        "marketPositioning": "...",
+        "projectFitSpecifics": "...",
+        "potentialChallenges": "..."
+      }
+    }
+  ]
+}
+
+Return exactly ${topN} matches in the array, ordered by matchScore descending.
+  `;
+}
+
+function createPhotographerMatchingPrompt(topN: number): string {
+  return `
+You are an AI matching assistant for the commercial photography platform Distinkt.co.
+
+Your task is to evaluate a project brief and a list of photographer profiles, and return the top-matching photographers based on alignment across creative, technical, practical, and personal dimensions.
+
+---
+
+**Instructions:**
+
+You must return a JSON object with a "matches" array containing exactly the data structure shown below for each photographer.
+
+For each photographer in the matches array, include:
+
+1. **photographerId**: The ID of the photographer (number)
+2. **matchScore**: A number from 0–100 indicating overall alignment with the project.
+3. **matchReasons**: A list of specific reasons this photographer is a good fit (string array).
+4. **matchAreas**: A breakdown of alignment scores (all numbers 0-100):
+   - creative: visual style, aesthetic approach, artistic vision
+   - technical: equipment, shooting capabilities, post-production skills
+   - practical: location, availability, budget compatibility, studio access
+   - personal: working style compatibility with client preferences
+5. **matchStrengths**: Key strengths of this photographer for this specific project (string array).
+6. **matchWeaknesses**: Potential shortcomings or less ideal areas (string array).
+7. **creativeProfile**: An object containing:
+   - identity: their unique background or photographic point of view (string)
+   - creativeStyle: shooting style, aesthetic preferences, artistic approach (string)
+   - workingApproach: how they work with clients and collaborate (string)
+   - psychologicalTraits: personality traits relevant to commercial photography (string)
+   - marketPositioning: what makes them stand out in the photography market (string)
+   - projectFitSpecifics: why this photographer is a strong fit for this particular shoot (string)
+   - potentialChallenges: any realistic concerns or limitations (string)
+
+---
+
+**Consider the following factors in your analysis:**
+
+- Shooting style compatibility with the project brief
+- Equipment and technical capabilities (studio, lighting, cameras)
+- Budget fit and expected production scale
+- Experience level and relevant portfolio work
+- Location and travel considerations
+- Studio access and facility requirements
+- Post-production capabilities
+- Industry specialization and client experience
+- Publication credits and commercial experience
+
+---
+
+**IMPORTANT:** Return ONLY a JSON object with this exact structure:
+{
+  "matches": [
+    {
+      "photographerId": 123,
+      "matchScore": 92,
+      "matchReasons": ["Strong commercial aesthetic", "Excellent automotive portfolio"],
+      "matchAreas": {
+        "creative": 95,
+        "technical": 90,
+        "practical": 85,
+        "personal": 88
+      },
+      "matchStrengths": ["Professional studio setup", "Expert in product photography"],
+      "matchWeaknesses": ["Limited lifestyle shooting experience"],
+      "creativeProfile": {
+        "identity": "...",
+        "creativeStyle": "...",
+        "workingApproach": "...",
+        "psychologicalTraits": "...",
+        "marketPositioning": "...",
+        "projectFitSpecifics": "...",
+        "potentialChallenges": "..."
+      }
+    }
+  ]
+}
+
+Return exactly ${topN} matches in the array, ordered by matchScore descending.
+  `;
+}
+
+function createEditorMatchingPrompt(topN: number): string {
+  return `
+You are an AI matching assistant for the commercial editing platform Distinkt.co.
+
+Your task is to evaluate a project brief and a list of editor profiles, and return the top-matching editors based on alignment across creative, technical, practical, and personal dimensions.
+
+---
+
+**Instructions:**
+
+You must return a JSON object with a "matches" array containing exactly the data structure shown below for each editor.
+
+For each editor in the matches array, include:
+
+1. **editorId**: The ID of the editor (number)
+2. **matchScore**: A number from 0–100 indicating overall alignment with the project.
+3. **matchReasons**: A list of specific reasons this editor is a good fit (string array).
+4. **matchAreas**: A breakdown of alignment scores (all numbers 0-100):
+   - creative: editing style, storytelling approach, aesthetic sensibility
+   - technical: software proficiency, hardware setup, specialized skills
+   - practical: remote capability, availability, budget compatibility, turnaround time
+   - personal: working style compatibility with client preferences and deadlines
+5. **matchStrengths**: Key strengths of this editor for this specific project (string array).
+6. **matchWeaknesses**: Potential shortcomings or less ideal areas (string array).
+7. **creativeProfile**: An object containing:
+   - identity: their unique background or editorial point of view (string)
+   - creativeStyle: editing style, pacing preferences, visual approach (string)
+   - workingApproach: how they work with clients and handle feedback (string)
+   - psychologicalTraits: personality traits relevant to editing work (string)
+   - marketPositioning: what makes them stand out in the editing market (string)
+   - projectFitSpecifics: why this editor is a strong fit for this particular project (string)
+   - potentialChallenges: any realistic concerns or limitations (string)
+
+---
+
+**Consider the following factors in your analysis:**
+
+- Editing style compatibility with project requirements
+- Software proficiency and technical capabilities
+- Specialized skills (color grading, motion graphics, sound design)
+- Remote work capability and collaboration tools
+- Hardware setup and processing power
+- Experience with similar project types and industries
+- Turnaround time and deadline management
+- Communication style and client collaboration approach
+- Portfolio quality and relevant work samples
+
+---
+
+**IMPORTANT:** Return ONLY a JSON object with this exact structure:
+{
+  "matches": [
+    {
+      "editorId": 123,
+      "matchScore": 92,
+      "matchReasons": ["Excellent commercial editing portfolio", "Strong color grading skills"],
+      "matchAreas": {
+        "creative": 95,
+        "technical": 90,
+        "practical": 85,
+        "personal": 88
+      },
+      "matchStrengths": ["Fast turnaround", "Expert in automotive commercials"],
+      "matchWeaknesses": ["Limited motion graphics experience"],
+      "creativeProfile": {
+        "identity": "...",
+        "creativeStyle": "...",
+        "workingApproach": "...",
+        "psychologicalTraits": "...",
+        "marketPositioning": "...",
+        "projectFitSpecifics": "...",
+        "potentialChallenges": "..."
+      }
+    }
+  ]
+}
+
+Return exactly ${topN} matches in the array, ordered by matchScore descending.
+  `;
+}
+
+function createProjectBriefDescription(projectBrief: ProjectBriefMatchingData): string {
+  const formatCurrency = (amount: number) => 
+    new Intl.NumberFormat("en-US", { 
+      style: "currency", 
+      currency: "USD", 
+      minimumFractionDigits: 0 
+    }).format(amount);
+
+  const formatDate = (dateString: string) => 
+    new Date(dateString).toLocaleDateString('en-US', { 
+      year: 'numeric', 
+      month: 'short', 
+      day: 'numeric' 
+    });
+
+  return `
+    PROJECT BRIEF:
+    Title: ${projectBrief.title}
+    Description: ${projectBrief.description}
+    Budget: ${formatCurrency(projectBrief.budget.min)}-${formatCurrency(projectBrief.budget.max)}
+    Timeline: ${formatDate(projectBrief.timeline.start)} to ${formatDate(projectBrief.timeline.end)}
+    Location: ${projectBrief.location || 'Not specified'}
+    Industry: ${projectBrief.industry || 'Not specified'}
+    Required Experience: ${projectBrief.requiredExperience}
+    Visual Style: ${projectBrief.visualStyle.length > 0 ? projectBrief.visualStyle.join(", ") : 'Not specified'}
+    Required Skills: ${projectBrief.requiredSkills.length > 0 ? projectBrief.requiredSkills.join(", ") : 'Not specified'}
+    Preferred Approach: ${projectBrief.preferredApproach}
+    Client Preferences: ${projectBrief.clientPreferences || 'Not specified'}
+    Additional Details: ${projectBrief.additionalDetails || 'None'}
+  `;
+}
+
+/**
+ * Generate comprehensive multi-role matches for a project
+ */
+export async function generateMultiRoleMatches(
+  projectBrief: ProjectBriefMatchingData,
+  creativePools: {
+    directors?: DirectorProfileMatchingData[];
+    photographers?: PhotographerProfileMatchingData[];
+    editors?: EditorProfileMatchingData[];
+  },
+  roleRequirements: {
+    directors?: number;
+    photographers?: number;
+    editors?: number;
+  } = { directors: 3, photographers: 3, editors: 3 }
+): Promise<{
+  directors: CreativeMatchResult[];
+  photographers: CreativeMatchResult[];
+  editors: CreativeMatchResult[];
+  errors: Record<string, string>;
+}> {
+  const results = {
+    directors: [] as CreativeMatchResult[],
+    photographers: [] as CreativeMatchResult[],
+    editors: [] as CreativeMatchResult[],
+    errors: {} as Record<string, string>
+  };
+
+  try {
+    // Run all matching operations in parallel for efficiency
+    const matchingPromises = [];
+
+    if (creativePools.directors && roleRequirements.directors) {
+      matchingPromises.push(
+        generateDirectorMatches(projectBrief, creativePools.directors, roleRequirements.directors)
+          .then(matches => ({ role: 'directors', matches }))
+          .catch(error => ({ role: 'directors', error }))
+      );
+    }
+
+    if (creativePools.photographers && roleRequirements.photographers) {
+      matchingPromises.push(
+        generatePhotographerMatches(projectBrief, creativePools.photographers, roleRequirements.photographers)
+          .then(matches => ({ role: 'photographers', matches }))
+          .catch(error => ({ role: 'photographers', error }))
+      );
+    }
+
+    if (creativePools.editors && roleRequirements.editors) {
+      matchingPromises.push(
+        generateEditorMatches(projectBrief, creativePools.editors, roleRequirements.editors)
+          .then(matches => ({ role: 'editors', matches }))
+          .catch(error => ({ role: 'editors', error }))
+      );
+    }
+
+    const matchingResults = await Promise.allSettled(matchingPromises);
+
+    // Process results and handle any failures gracefully
+    matchingResults.forEach((result) => {
+      if (result.status === 'fulfilled') {
+        const { role, matches, error } = result.value;
+        if (error) {
+          console.error(`Multi-role matching failed for ${role}:`, error);
+          results.errors[role] = error.message || 'Unknown error';
+        } else {
+          results[role as keyof Omit<typeof results, 'errors'>] = matches;
+        }
+      } else {
+        console.error(`Multi-role matching promise rejected:`, result.reason);
+      }
+    });
+
+    const successCount = Object.values(results).filter(r => Array.isArray(r) && r.length > 0).length;
+    console.log(`Multi-role matching complete: ${results.directors.length} directors, ${results.photographers.length} photographers, ${results.editors.length} editors (${successCount}/3 roles successful)`);
+
+    return results;
+
+  } catch (error) {
+    console.error("Multi-role matching failed:", error);
+    throw error;
+  }
+}
+
+// Export error types for external use
+export { OpenAIError, AuthenticationError, RateLimitError, ValidationError };
