@@ -783,29 +783,44 @@ export async function getSemanticTagMatches(req: Request, res: Response) {
 
     try {
       // Calculate semantic tag matches
-      // Use the new AI matching service instead of deprecated function
+      // Use the new AI matching service
       const matches = await generateAIMatches(parseInt(projectId), {
-        parseInt(projectId),
-        parseInt(directorId)
-      );
-
-      // Return the enhanced semantic matching results
-      return res.status(200).json({
-        matchScore: semanticMatches.score,
-        semanticMatches: semanticMatches.matches
+        useAI: true,
+        limit: 20
       });
+
+      // Find the specific director match
+      const directorMatch = matches.find(m => m.directorId === parseInt(directorId));
+      
+      if (directorMatch) {
+        return res.status(200).json({
+          matchScore: directorMatch.matchScore,
+          matchDetails: {
+            areas: directorMatch.matchAreas,
+            reasons: directorMatch.matchReasons,
+            strengths: directorMatch.matchStrengths,
+            weaknesses: directorMatch.matchWeaknesses
+          }
+        });
+      } else {
+        return res.status(200).json({
+          matchScore: 0,
+          matchDetails: null,
+          message: "Director not found in matching results"
+        });
+      }
     } catch (innerError) {
-      console.error("Error in semantic tag matching, using fallback:", innerError);
-      // Get basic tag match score as fallback
-      const fallbackScore = await calculateTagMatchScore(
+      console.error("Error in AI matching, using fallback:", innerError);
+      // Generate fallback explanation
+      const explanation = await generateDirectorMatchExplanation(
         parseInt(projectId),
         parseInt(directorId)
       );
       return res.status(200).json({
-        matchScore: fallbackScore,
-        semanticMatches: [],
+        matchScore: 50,
+        explanation,
         fallback: true,
-        message: "Using fallback matching due to error in semantic matching"
+        message: "Using fallback matching due to error in AI matching"
       });
     }
   } catch (error) {
