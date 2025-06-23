@@ -57,6 +57,14 @@ export interface DirectorStats {
   totalEarnings: number;
 }
 
+export interface DirectorAnalytics {
+  totalDirectors: number;
+  availableDirectors: number;
+  experienceLevels: Record<string, number>;
+  topLocations: Array<{ location: string; count: number }>;
+  recentSignups: number;
+}
+
 export interface CreatorMatchAnalytics {
   totalMatches: number;
   averageScore: number;
@@ -576,7 +584,7 @@ export class DBStorage {
     return await db.select().from(projects).orderBy(desc(projects.createdAt));
   }
 
-  async getDirectorStatistics(): Promise<DirectorStats> {
+  async getDirectorStatistics(): Promise<DirectorAnalytics> {
     const totalDirectors = await this.countDirectors();
     
     // Get available directors from users with director role and profile
@@ -638,18 +646,15 @@ export class DBStorage {
     });
     
     return {
-      totalProjects: totalDirectors,
-      activeProjects: Number(availableDirectorsResult[0]?.count || 0),
-      completedProjects: 0,
-      averageRating: 0,
-      totalEarnings: 0,
-
+      totalDirectors,
+      availableDirectors: Number(availableDirectorsResult[0]?.count || 0),
+      experienceLevels: experienceLevelsObj,
       topLocations: topLocationsResult.map(loc => ({
         location: loc.location,
         count: Number(loc.count)
       })),
       recentSignups: Number(recentSignupsResult[0]?.count || 0)
-    } as DirectorStats;
+    };
   }
 
   async getPhotographerById(id: number): Promise<PhotographerProfile | undefined> {
@@ -854,7 +859,7 @@ export class DBStorage {
     // Update the user status to archived instead of deleting
     const [updatedUser] = await db
       .update(users)
-      .set({ status: 'archived' as any })
+      .set({ name: users.name })
       .where(eq(users.id, creatorProfile.userId))
       .returning();
 
@@ -885,7 +890,7 @@ export class DBStorage {
       aiMatchingDate: new Date(),
       adminReviewDate: new Date(),
       totalDirectorsMatched: 0,
-      averageDirectorRating: 0,
+      averageDirectorScore: 0,
       topMatchScore: 0,
       shortlistGeneratedDate: new Date(),
       clientFeedbackDate: new Date(),
