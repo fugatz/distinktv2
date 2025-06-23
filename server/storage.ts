@@ -547,7 +547,12 @@ export class DBStorage {
   }
 
   async removeDirectorTag(directorId: number, tagId: number): Promise<void> {
-    await db.delete(directorTags).where(sql`${directorTags.directorId} = ${directorId} AND ${directorTags.tagId} = ${tagId}`);
+    await db.delete(directorTags).where(
+      and(
+        eq(directorTags.directorId, directorId),
+        eq(directorTags.tagId, tagId)
+      )
+    );
   }
 
   async getAllUsers(): Promise<User[]> {
@@ -566,7 +571,10 @@ export class DBStorage {
       .select({ count: sql<number>`count(*)` })
       .from(users)
       .leftJoin(directorProfiles, eq(users.id, directorProfiles.userId))
-      .where(sql`${users.role} = 'director' AND ${directorProfiles.availableForWork} = true`);
+      .where(and(
+        eq(users.role, 'director'),
+        eq(directorProfiles.availableForWork, true)
+      ));
     
     // Get experience level distribution
     const experienceLevelsResult = await db
@@ -587,7 +595,11 @@ export class DBStorage {
       })
       .from(users)
       .leftJoin(directorProfiles, eq(users.id, directorProfiles.userId))
-      .where(sql`${users.role} = 'director' AND ${directorProfiles.location} IS NOT NULL AND ${directorProfiles.location} != ''`)
+      .where(and(
+        eq(users.role, 'director'),
+        sql`${directorProfiles.location} IS NOT NULL`,
+        sql`${directorProfiles.location} != ''`
+      ))
       .groupBy(directorProfiles.location)
       .orderBy(sql`count(*) DESC`)
       .limit(5);
@@ -599,7 +611,10 @@ export class DBStorage {
     const recentSignupsResult = await db
       .select({ count: sql<number>`count(*)` })
       .from(users)
-      .where(sql`${users.role} = 'director' AND ${users.createdAt} >= ${thirtyDaysAgo}`);
+      .where(and(
+        eq(users.role, 'director'),
+        sql`${users.createdAt} >= ${thirtyDaysAgo}`
+      ));
     
     // Format experience levels as object
     const experienceLevelsObj: Record<string, number> = {};
