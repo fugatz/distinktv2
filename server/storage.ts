@@ -552,8 +552,8 @@ export class DBStorage {
       .select({
         id: tags.id,
         name: tags.name,
-        category: tags.category,
-        tagId: tags.id
+        type: tags.category,
+        category: tags.category
       })
       .from(tags)
       .innerJoin(directorTags, eq(tags.id, directorTags.tagId))
@@ -890,14 +890,14 @@ export class DBStorage {
       aiMatchingDate: new Date(),
       adminReviewDate: new Date(),
       totalDirectorsMatched: 0,
-      averageDirectorScore: 0,
-      topMatchScore: 0,
-      shortlistGeneratedDate: new Date(),
-      clientFeedbackDate: new Date(),
-      projectCompletionDate: new Date(),
-      timeToMatch: 0,
-      clientEngagementLevel: 0,
-      projectSuccessScore: 0,
+      totalDirectorsInterested: 0,
+      totalDirectorsShortlisted: 0,
+      clientShortlistDate: new Date(),
+      treatmentsReceivedDate: new Date(),
+      winnerSelectedDate: new Date(),
+      projectCompletedDate: new Date(),
+      totalTreatmentsSubmitted: 0,
+      directorSatisfactionScore: 0,
       projectSuccessNotes: ''
     };
   }
