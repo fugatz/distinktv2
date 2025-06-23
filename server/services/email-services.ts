@@ -390,6 +390,47 @@ export class EmailService {
         <p>Best regards,<br>The Distinkt.co Team</p>
       `)
     });
+
+    this.registerTemplate('contact-form', {
+      name: 'contact-form',
+      subject: 'Contact Form Submission: {{inquiryType}} - {{subject}}',
+      html: baseTemplate(`
+        <h2>New Contact Form Submission</h2>
+        
+        <div class="info">
+          <h3>Contact Details</h3>
+          <p><strong>Name:</strong> {{name}}</p>
+          <p><strong>Email:</strong> {{email}}</p>
+          <p><strong>Company:</strong> {{company}}</p>
+          <p><strong>Phone:</strong> {{phoneNumber}}</p>
+          <p><strong>Inquiry Type:</strong> {{inquiryType}}</p>
+          <p><strong>Preferred Contact:</strong> {{preferredContactMethod}}</p>
+        </div>
+        
+        {{#if projectDetails}}
+        <div class="info">
+          <h3>Project Information</h3>
+          <p><strong>Project Type:</strong> {{projectType}}</p>
+          <p><strong>Budget:</strong> {{budget}}</p>
+          <p><strong>Timeline:</strong> {{timeline}}</p>
+        </div>
+        {{/if}}
+        
+        <div class="success">
+          <h3>Message</h3>
+          <p style="white-space: pre-line; background: #f8f9fa; padding: 16px; border-radius: 6px; border-left: 4px solid #000;">{{message}}</p>
+        </div>
+        
+        <div class="divider"></div>
+        
+        <p class="text-muted text-center">
+          <small>Submitted via Distinkt.co contact form at {{submissionTime}}</small>
+        </p>
+      `, `
+        <p>&copy; ${new Date().getFullYear()} Distinkt.co. All rights reserved.</p>
+        <p class="text-muted">This message was sent to: enquiries@distinkt.co</p>
+      `)
+    });
   }
 
   // Template management
@@ -660,6 +701,37 @@ export class EmailService {
     return this.sendTemplateEmail('password-reset', email, {
       resetUrl,
       expiryTime: '1 hour'
+    });
+  }
+
+  async sendContactFormEmail(formData: {
+    name: string;
+    email: string;
+    inquiryType: string;
+    subject?: string;
+    message: string;
+    company?: string;
+    phoneNumber?: string;
+    preferredContactMethod?: string;
+    projectType?: string;
+    budget?: string;
+    timeline?: string;
+  }): Promise<boolean> {
+    const contactEmail = process.env.CONTACT_EMAIL || 'enquiries@distinkt.co';
+    
+    return this.sendTemplateEmail('contact-form', contactEmail, {
+      ...formData,
+      subject: formData.subject || formData.inquiryType,
+      projectDetails: formData.projectType || formData.budget || formData.timeline,
+      submissionTime: new Date().toLocaleString('en-US', {
+        weekday: 'long',
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        timeZoneName: 'short'
+      })
     });
   }
 

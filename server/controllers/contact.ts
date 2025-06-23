@@ -37,15 +37,8 @@ async function verifyRecaptcha(token: string): Promise<boolean> {
 }
 
 // Create transporter for email sending
-const createTransporter = () => {
-  return nodemailer.createTransport({
-    service: 'gmail',
-    auth: {
-      user: process.env.GOOGLE_EMAIL_ADDRESS,
-      pass: process.env.GOOGLE_APP_PASSWORD
-    }
-  });
-};
+// Enhanced email service configuration
+const CONTACT_EMAIL = process.env.CONTACT_EMAIL || "enquiries@distinkt.co";
 
 export async function handleContactForm(req: Request, res: Response) {
   try {
@@ -71,50 +64,47 @@ export async function handleContactForm(req: Request, res: Response) {
       console.log("Using development bypass for reCAPTCHA verification");
     }
     
-    // Check if email credentials are available
-    if (!process.env.GOOGLE_EMAIL_ADDRESS || !process.env.GOOGLE_APP_PASSWORD) {
-      // Log the message if no email credentials are available
-      console.log("Contact form submission received:");
-      console.log(`From: ${validatedData.name} (${validatedData.email})`);
-      console.log(`Subject: ${validatedData.subject}`);
-      console.log(`Message: ${validatedData.message}`);
-      
-      return res.status(200).json({ 
-        message: "Message received successfully",
-        note: "Email will be sent when configured"
-      });
-    }
-
-    // Send email using nodemailer
+    // Send email using enhanced email service
     try {
-      const transporter = createTransporter();
-      
-      const mailOptions = {
-        from: `"Distinkt.co Contact" <${process.env.GOOGLE_EMAIL_ADDRESS}>`,
-        to: CONTACT_EMAIL,
-        subject: `Contact Form: ${validatedData.subject}`,
-        text: `
-Name: ${validatedData.name}
-Email: ${validatedData.email}
+      console.log("Sending contact form email via enhanced service:", {
+        name: validatedData.name,
+        email: validatedData.email,
+        inquiryType: validatedData.inquiryType,
+        subject: validatedData.subject
+      });
 
-Message:
-${validatedData.message}
-        `,
-        html: `
-          <strong>New contact form submission from Distinkt.co</strong>
-          <p><strong>Name:</strong> ${validatedData.name}</p>
-          <p><strong>Email:</strong> ${validatedData.email}</p>
-          <p><strong>Subject:</strong> ${validatedData.subject}</p>
-          <p><strong>Message:</strong><br>${validatedData.message.replace(/\n/g, '<br>')}</p>
-        `,
-      };
+      const emailSent = await emailService.sendContactFormEmail({
+        name: validatedData.name,
+        email: validatedData.email,
+        inquiryType: validatedData.inquiryType,
+        subject: validatedData.subject,
+        message: validatedData.message,
+        company: validatedData.company,
+        phoneNumber: validatedData.phoneNumber,
+        preferredContactMethod: validatedData.preferredContactMethod,
+        projectType: validatedData.projectType,
+        budget: validatedData.budget,
+        timeline: validatedData.timeline
+      });
 
-      await transporter.sendMail(mailOptions);
-      return res.status(200).json({ message: "Message sent successfully" });
+      if (emailSent) {
+        const contactEmail = process.env.CONTACT_EMAIL || "enquiries@distinkt.co";
+        console.log("✅ Contact form email sent successfully to:", contactEmail);
+        return res.status(200).json({ 
+          message: "Message sent successfully",
+          recipient: contactEmail
+        });
+      } else {
+        console.error("❌ Enhanced email service failed to send contact form");
+        return res.status(500).json({ 
+          message: "Failed to send message - email service error"
+        });
+      }
     } catch (emailError) {
-      console.error("Error sending contact email:", emailError);
+      console.error("❌ Error sending contact email via enhanced service:", emailError);
       return res.status(500).json({ 
-        message: "Failed to send message" 
+        message: "Failed to send message",
+        error: emailError instanceof Error ? emailError.message : 'Unknown error'
       });
     }
   } catch (error) {

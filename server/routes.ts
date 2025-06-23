@@ -1877,6 +1877,42 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
     }
   });
 
+  // Enhanced email service preview endpoint
+  app.get('/api/email/preview/:templateName', async (req, res) => {
+    try {
+      const { emailService } = await import('./services/email-services.js');
+      const { templateName } = req.params;
+      const variables = req.query;
+
+      // Convert query parameters to variables object
+      const templateVariables: Record<string, any> = {};
+      Object.entries(variables).forEach(([key, value]) => {
+        templateVariables[key] = value;
+      });
+
+      const preview = emailService.previewTemplate(templateName, templateVariables);
+
+      if (!preview) {
+        return res.status(404).json({
+          success: false,
+          message: `Template "${templateName}" not found`
+        });
+      }
+
+      res.json({
+        success: true,
+        preview
+      });
+    } catch (error) {
+      console.error('Template preview error:', error);
+      res.status(500).json({
+        success: false,
+        message: 'Failed to preview template',
+        error: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
   const httpServer = createServer(app);
 
   // Multi-role API endpoints for photographers and editors
