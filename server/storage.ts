@@ -392,12 +392,7 @@ export class DBStorage {
       .where(eq(creatorSocialAccounts.creatorId, creatorId));
   }
 
-  // Additional missing methods for routes.ts compatibility
-  async getDirectorProfileByUserId(userId: number): Promise<DirectorProfile | undefined> {
-    const [profile] = await db.select().from(directorProfiles)
-      .where(eq(directorProfiles.userId, userId));
-    return profile;
-  }
+  // Duplicate method removed - getDirectorProfileByUserId already defined above
 
   async getDirectorProfile(directorId: number): Promise<DirectorProfile | undefined> {
     const [profile] = await db.select().from(directorProfiles)
@@ -689,10 +684,7 @@ export class DBStorage {
     return result.length;
   }
 
-  async countCreators(): Promise<number> {
-    const result = await db.select().from(creatorProfiles);
-    return result.length;
-  }
+  // Duplicate method removed - countCreators already defined above
 
   async archiveCreatorProfile(creatorId: number): Promise<any> {
     // Archive the creator by updating the associated user's status to "archived"
@@ -733,15 +725,9 @@ export class DBStorage {
     };
   }
 
-  async getProjectShortlist(projectId: number): Promise<any[]> {
-    // Return empty shortlist for now
-    return [];
-  }
+  // Duplicate method removed - getProjectShortlist already defined above
 
-  async getProjectTags(projectId: number): Promise<any[]> {
-    // Return empty tags array for now
-    return [];
-  }
+  // Duplicate method removed - getProjectTags already defined above
 
   async getShortlistItem(projectId: number, directorId: number): Promise<any> {
     const [item] = await db.select().from(shortlists)
