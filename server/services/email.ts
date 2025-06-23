@@ -1,14 +1,8 @@
-import nodemailer from 'nodemailer';
-import { formatDate } from '../utils/date';
+// Legacy email service - retained for backward compatibility
+// New enhanced email service available at: ./email-services.ts
 
-// Email configuration using Google Workspace
-const transporter = nodemailer.createTransport({
-  service: 'gmail',
-  auth: {
-    user: process.env.GOOGLE_EMAIL_ADDRESS,
-    pass: process.env.GOOGLE_APP_PASSWORD,
-  },
-});
+import { emailService } from './email-services';
+import { EmailOptions } from './email-services';
 
 interface EmailParams {
   to: string;
@@ -121,36 +115,20 @@ const getEmailTemplate = (content: string, title: string) => `
 `;
 
 export class EmailService {
+  // Updated to use enhanced email service
   static async sendEmail(params: EmailParams): Promise<boolean> {
-    try {
-      if (!process.env.GOOGLE_EMAIL_ADDRESS || !process.env.GOOGLE_APP_PASSWORD) {
-        console.error('Google email credentials not configured');
-        return false;
-      }
-
-      const mailOptions = {
-        from: `"Distinkt.co" <${process.env.GOOGLE_EMAIL_ADDRESS}>`,
-        to: params.to,
-        cc: params.cc,
-        subject: params.subject,
-        html: params.html,
-        attachments: params.attachments,
-      };
-
-      const result = await transporter.sendMail(mailOptions);
-      console.log('📧 Email sent successfully:', {
-        to: params.to,
-        subject: params.subject,
-        messageId: result.messageId
-      });
-      return true;
-    } catch (error) {
-      console.error('📧 Email sending failed:', error);
-      return false;
-    }
+    const emailOptions: EmailOptions = {
+      to: params.to,
+      subject: params.subject,
+      html: params.html,
+      cc: params.cc,
+      attachments: params.attachments
+    };
+    
+    return await emailService.sendEmail(emailOptions);
   }
 
-  // Director notification for new project match
+  // Director notification for new project match - using enhanced service
   static async notifyDirectorOfMatch(
     directorEmail: string,
     directorName: string,
@@ -159,34 +137,20 @@ export class EmailService {
     matchScore: number,
     projectUrl: string
   ): Promise<boolean> {
-    const content = `
-      <h2>New Project Match Available!</h2>
-      <p>Hi ${directorName},</p>
-      <p>Great news! You've been matched with a new project that aligns perfectly with your creative style and expertise.</p>
-      
-      <div class="info">
-        <h3>Project Details:</h3>
-        <p><strong>Project:</strong> ${projectTitle}</p>
-        <p><strong>Client:</strong> ${clientName}</p>
-        <p><strong>Match Score:</strong> ${matchScore}% compatibility</p>
-      </div>
-      
-      <p>This project has been selected for you based on your portfolio, experience, and creative preferences. Review the full brief and submit your interest if you'd like to be considered.</p>
-      
-      <a href="${projectUrl}" class="btn">View Project Details</a>
-      
-      <p>Don't miss this opportunity to work on an exciting new project!</p>
-      <p>Best regards,<br>The Distinkt.co Team</p>
-    `;
-
-    return await this.sendEmail({
-      to: directorEmail,
-      subject: `New Project Match: ${projectTitle} (${matchScore}% Match)`,
-      html: getEmailTemplate(content, 'New Project Match'),
-    });
+    return await emailService.sendProjectInvitation(
+      { email: directorEmail, name: directorName },
+      {
+        id: Date.now(), // temporary ID for legacy compatibility
+        title: projectTitle,
+        description: `You've been matched with this project with ${matchScore}% compatibility based on your creative style and expertise.`,
+        budget: 'Contact client for details',
+        timeline: 'Review project brief for timeline',
+        clientName: clientName
+      }
+    );
   }
 
-  // Client notification for shortlist updates
+  // Client notification for shortlist updates - using enhanced service
   static async notifyClientOfShortlist(
     clientEmail: string,
     clientName: string,
@@ -194,29 +158,16 @@ export class EmailService {
     directorsCount: number,
     shortlistUrl: string
   ): Promise<boolean> {
-    const content = `
-      <h2>Your Project Shortlist is Ready!</h2>
-      <p>Hi ${clientName},</p>
-      <p>Excellent news! We've curated a shortlist of ${directorsCount} talented directors for your project.</p>
-      
-      <div class="success">
-        <h3>Project: ${projectTitle}</h3>
-        <p><strong>${directorsCount} directors</strong> have been carefully selected based on their creative style, experience, and compatibility with your project requirements.</p>
-      </div>
-      
-      <p>Each director has been matched using our AI-powered system that analyzes creative style, technical expertise, and project fit. You can now review their portfolios and select your preferred candidates.</p>
-      
-      <a href="${shortlistUrl}" class="btn">Review Shortlist</a>
-      
-      <p>Take your time to review each director's work and select the ones you'd like to invite for treatments.</p>
-      <p>Best regards,<br>The Distinkt.co Team</p>
-    `;
-
-    return await this.sendEmail({
-      to: clientEmail,
-      subject: `Shortlist Ready: ${directorsCount} Directors Selected for ${projectTitle}`,
-      html: getEmailTemplate(content, 'Shortlist Ready'),
-    });
+    return await emailService.sendTemplateEmail(
+      'project-update',
+      clientEmail,
+      {
+        name: clientName,
+        projectTitle: projectTitle,
+        updateContent: `Excellent news! We've curated a shortlist of <strong>${directorsCount} talented directors</strong> for your project. Each director has been matched using our AI-powered system that analyzes creative style, technical expertise, and project fit.`,
+        projectUrl: shortlistUrl
+      }
+    );
   }
 
   // Director availability check
