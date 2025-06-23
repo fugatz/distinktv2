@@ -778,8 +778,8 @@ export class DBStorage {
 
   async countUsers(): Promise<number> {
     try {
-      const result = await db.select().from(users);
-      return result.length;
+      const result = await db.select({ count: sql<number>`count(*)` }).from(users);
+      return Number(result[0]?.count || 0);
     } catch (error) {
       console.error('Error counting users:', error);
       return 0;
@@ -788,8 +788,8 @@ export class DBStorage {
 
   async countProjects(): Promise<number> {
     try {
-      const result = await db.select().from(projects);
-      return result.length;
+      const result = await db.select({ count: sql<number>`count(*)` }).from(projects);
+      return Number(result[0]?.count || 0);
     } catch (error) {
       console.error('Error counting projects:', error);
       return 0;
@@ -798,8 +798,11 @@ export class DBStorage {
 
   async countActiveProjects(): Promise<number> {
     try {
-      const result = await db.select().from(projects);
-      return result.length;
+      const result = await db
+        .select({ count: sql<number>`count(*)` })
+        .from(projects)
+        .where(sql`${projects.status} IN ('matching', 'availability_check', 'shortlisting', 'selection')`);
+      return Number(result[0]?.count || 0);
     } catch (error) {
       console.error('Error counting active projects:', error);
       return 0;
@@ -865,8 +868,8 @@ export class DBStorage {
 
   async countClients(): Promise<number> {
     try {
-      const result = await db.select().from(clientProfiles);
-      return result.length;
+      const result = await db.select({ count: sql<number>`count(*)` }).from(clientProfiles);
+      return Number(result[0]?.count || 0);
     } catch (error) {
       console.error('Error counting clients:', error);
       return 0;
