@@ -559,7 +559,7 @@ export class DBStorage {
       .select({
         id: tags.id,
         name: tags.name,
-        type: tags.category,
+        type: tags.type,
         category: tags.category
       })
       .from(tags)
