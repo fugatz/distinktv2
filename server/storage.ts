@@ -702,9 +702,20 @@ export class DBStorage {
   }
 
   async updateCreatorProjectMatchStatus(matchId: number, status: string): Promise<CreatorProjectMatch | undefined> {
-    // Note: status field may not exist in current CreatorProjectMatch schema
-    console.log('Updating creator project match status:', matchId, status);
-    return this.getCreatorProjectMatchById(matchId);
+    // Update match status using available fields - for now, log the status change
+    console.log('Creator project match status update requested:', matchId, status);
+    
+    // Update using the existing matchStatus field from schema
+    const [updatedMatch] = await db
+      .update(creatorProjectMatches)
+      .set({ 
+        matchStatus: status as "pending" | "presented" | "interested" | "declined" | "shortlisted" | "selected" | "contracted",
+        updatedAt: new Date()
+      })
+      .where(eq(creatorProjectMatches.id, matchId))
+      .returning();
+    
+    return updatedMatch;
   }
 
   async getCreatorProjectMatchAnalytics(projectId: number): Promise<CreatorProjectMatch[]> {
@@ -856,14 +867,15 @@ export class DBStorage {
       throw new Error('Creator profile not found');
     }
 
-    // Update the user status to archived instead of deleting
-    const [updatedUser] = await db
-      .update(users)
-      .set({ name: users.name })
-      .where(eq(users.id, creatorProfile.userId))
+    // Mark creator profile as archived by updating displayName
+    const [updatedProfile] = await db
+      .update(creatorProfiles)
+      .set({ displayName: creatorProfile.displayName + ' [ARCHIVED]' })
+      .where(eq(creatorProfiles.id, creatorId))
       .returning();
 
-    return updatedUser;
+    // Return the associated user
+    return await this.getUserById(creatorProfile.userId);
   }
 
   // AI Matching Configuration Methods
