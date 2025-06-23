@@ -816,11 +816,15 @@ export class DBStorage {
 
   async countActiveProjects(): Promise<number> {
     try {
-      const activeStatuses = ['matching', 'availability_check', 'shortlisting', 'selection'] as const;
       const result = await db
         .select({ count: sql<number>`count(*)` })
         .from(projects)
-        .where(inArray(projects.status, activeStatuses));
+        .where(or(
+          eq(projects.status, 'matching'),
+          eq(projects.status, 'availability_check'),
+          eq(projects.status, 'shortlisting'),
+          eq(projects.status, 'selection')
+        ));
       return Number(result[0]?.count || 0);
     } catch (error) {
       console.error('Error counting active projects:', error);
