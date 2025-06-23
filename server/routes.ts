@@ -3625,6 +3625,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       const TEMPLATE_ID = process.env.BOLDSIGN_TALENT_TEMPLATE_ID;
 
       // Use updated BoldSign template integration
+      let response;
       try {
         const templateResponse = await axios.post(`http://localhost:5000/api/send-template`, {
           signerName: name,
@@ -3637,7 +3638,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
         
         console.log('Template response for standalone agreement:', templateResponse.data);
         
-        const response = {
+        response = {
           data: {
             documentId: templateResponse.data.documentId || `sent-${Date.now()}`,
             signingLinks: templateResponse.data.signingLinks || []
@@ -3645,7 +3646,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
         };
       } catch (error) {
         console.error('Template sending failed:', error.message);
-        const response = {
+        response = {
           data: {
             documentId: `fallback-${Date.now()}`,
             signingLinks: []
