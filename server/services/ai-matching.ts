@@ -15,7 +15,7 @@ import {
   projects,
   projectTags,
   users
-} from "@shared/schema";
+} from "../../shared/schema";
 
 /**
  * Director Questionnaire data structure matching the JSON format
@@ -140,22 +140,22 @@ export async function getDirectorMusicPersonalityData(directorId: number): Promi
           // Create a mock request object for the analysis
           const mockReq = {
             params: { userId: directorProfile.userId.toString() }
-          } as any;
+          } as { params: { userId: string } };
 
           const mockRes = {
-            status: () => ({ json: (data: any) => data }),
-            json: (data: any) => data
-          } as any;
+            status: () => ({ json: (data: unknown) => data }),
+            json: (data: unknown) => data
+          } as Response;
 
           try {
             const analysisResult = await generateMusicPersonalityAnalysis(mockReq, mockRes);
-            if (analysisResult && typeof analysisResult === 'object') {
+            if (analysisResult && typeof analysisResult === 'object' && 'creativity' in analysisResult) {
               personalityAnalysis = {
-                creativity: analysisResult.creativity,
-                energy: analysisResult.energy,
-                mood: analysisResult.mood,
-                workingStyle: analysisResult.workingStyle,
-                summary: analysisResult.summary
+                creativity: (analysisResult as any).creativity,
+                energy: (analysisResult as any).energy,
+                mood: (analysisResult as any).mood,
+                workingStyle: (analysisResult as any).workingStyle,
+                summary: (analysisResult as any).summary
               };
 
               // Store the generated analysis for future use

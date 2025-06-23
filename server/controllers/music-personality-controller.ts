@@ -1,6 +1,6 @@
 import { Request, Response } from 'express';
 import { db } from '../db';
-import { directorProfiles, directorMusicPreferences, users } from '@shared/schema';
+import { directorProfiles, directorMusicPreferences, users } from '../../shared/schema';
 import { eq } from 'drizzle-orm';
 import OpenAI from 'openai';
 
