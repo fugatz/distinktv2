@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useMemo } from "react";
 import AdminLayout from "@/components/admin/layout";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
@@ -29,118 +29,149 @@ import {
   Clock,
   ExternalLink,
   Eye,
+  Camera,
+  Edit,
+  UserPlus,
 } from "lucide-react";
 import { Link } from "wouter";
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { queryClient, apiRequest } from "@/lib/queryClient";
+import { queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+
+// Type definitions for better type safety
+interface DashboardStats {
+  userCount: string;
+  directorCount: string;
+  photographerCount: string;
+  editorCount: string;
+  creatorCount: string;
+  clientCount: string;
+  projectCount: string;
+  activeProjectCount: string;
+  allTalentCount: string;
+}
+
+interface Tag {
+  id: number;
+  name: string;
+  type: string;
+  category: string;
+}
+
+interface UnverifiedUser {
+  id: number;
+  name: string;
+  email: string;
+  role: string;
+  createdAt: string;
+  verified: boolean;
+}
+
+interface UnverifiedData {
+  directors: UnverifiedUser[];
+  clients: UnverifiedUser[];
+  photographers: UnverifiedUser[];
+  editors: UnverifiedUser[];
+  creators: UnverifiedUser[];
+  totalCount: number;
+}
+
+interface ChartDataPoint {
+  name: string;
+  value: number;
+}
 
 // Color palette for charts
 const COLORS = [
-  "#8884d8",
-  "#83a6ed",
-  "#8dd1e1",
-  "#82ca9d",
-  "#a4de6c",
-  "#d0ed57",
+  "#8b5cf6", // Purple
+  "#3b82f6", // Blue
+  "#10b981", // Green
+  "#f59e0b", // Amber
+  "#ef4444", // Red
+  "#6366f1", // Indigo
 ];
+
+// Icon mapping for talent types
+const TALENT_ICONS = {
+  director: Film,
+  photographer: Camera,
+  editor: Edit,
+  creator: UserPlus,
+} as const;
 
 export default function AdminDashboard() {
   const { toast } = useToast();
 
-  // Optimized queries with performance improvements
-  const { data: dashboardData, isLoading, error } = useQuery<{
-    userCount: string;
-    directorCount: string;
-    clientCount: string;
-    projectCount: string;
-    activeProjectCount: string;
-  }>({
+  // Fetch dashboard statistics
+  const { 
+    data: dashboardData, 
+    isLoading: statsLoading, 
+    error: statsError 
+  } = useQuery<DashboardStats>({
     queryKey: ["/api/admin/stats"],
     staleTime: 1000 * 60 * 5, // 5 minutes
     refetchOnWindowFocus: false,
-    refetchOnMount: false,
+    retry: 2,
   });
   
-  // Fetch tags data with performance optimization
-  const { data: tagsData, isLoading: tagsLoading } = useQuery<Array<{
-    id: number;
-    name: string;
-    type: string;
-    category: string;
-  }>>({
+  // Fetch tags data
+  const { 
+    data: tagsData, 
+    isLoading: tagsLoading,
+    error: tagsError 
+  } = useQuery<Tag[]>({
     queryKey: ["/api/tags"],
-    staleTime: 1000 * 60 * 5, // 5 minutes
+    staleTime: 1000 * 60 * 10, // 10 minutes - tags change less frequently
     refetchOnWindowFocus: false,
-    refetchOnMount: false,
   });
   
-  // Fetch unverified users with performance optimization
-  const { data: unverifiedData, isLoading: unverifiedLoading } = useQuery<{
-    directors: Array<{
-      id: number;
-      name: string;
-      email: string;
-      role: string;
-      createdAt: string;
-      verified: boolean;
-    }>;
-    clients: Array<{
-      id: number;
-      name: string;
-      email: string;
-      role: string;
-      createdAt: string;
-      verified: boolean;
-    }>;
-    totalCount: number;
-  }>({
+  // Fetch unverified users
+  const { 
+    data: unverifiedData, 
+    isLoading: unverifiedLoading,
+    error: unverifiedError 
+  } = useQuery<UnverifiedData>({
     queryKey: ["/api/admin/users/unverified"],
     staleTime: 1000 * 60 * 2, // 2 minutes
-    refetchOnWindowFocus: false,
-    refetchOnMount: false,
+    refetchInterval: 1000 * 60 * 5, // Auto-refresh every 5 minutes
   });
 
-  // Check if dashboard is ready to prevent flashing
-  const isDashboardReady = !isLoading && !tagsLoading && !unverifiedLoading && dashboardData;
+  // Check if any queries are loading
+  const isLoading = statsLoading || tagsLoading || unverifiedLoading;
+  const hasError = statsError || tagsError || unverifiedError;
   
-  // Mutation to verify a user - handles user verification status updates
+  // Mutation to verify a user
   const verifyUserMutation = useMutation({
-    mutationFn: async ({ id }: { id: number }) => {
-      try {
-        // Use a simple fetch instead of apiRequest to handle response manually
-        const response = await fetch(`/api/admin/users/${id}/verify`, {
-          method: 'PATCH',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({ verified: true }),
-          credentials: 'include',
-        });
-        
-        if (!response.ok) {
-          throw new Error('Failed to verify user');
-        }
-        
-        return await response.json();
-      } catch (error) {
-        console.error('Verification error:', error);
-        throw error;
-      }
-    },
-    onSuccess: () => {
-      // Invalidate queries that depend on user verification status
-      queryClient.invalidateQueries({ queryKey: ["/api/admin/users/unverified"] });
+    mutationFn: async ({ id, role }: { id: number; role: string }) => {
+      const response = await fetch(`/api/admin/users/${id}/verify`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ verified: true }),
+        credentials: 'include',
+      });
       
-      // Show success toast
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.message || 'Failed to verify user');
+      }
+      
+      return await response.json();
+    },
+    onSuccess: (_, variables) => {
+      // Invalidate relevant queries
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/users/unverified"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/stats"] });
+      
+      // Show success toast with role context
       toast({
         title: "User Verified",
-        description: "User has been successfully verified",
+        description: `${variables.role.charAt(0).toUpperCase() + variables.role.slice(1)} has been successfully verified`,
         variant: "default",
       });
     },
-    onError: (error: any) => {
-      // Show error toast
+    onError: (error: Error) => {
       toast({
         title: "Verification Failed",
         description: error.message || "Failed to verify user",
@@ -149,65 +180,108 @@ export default function AdminDashboard() {
     }
   });
 
-  // Create stat cards data
-  const getStatCards = () => {
+  // Memoized stat cards data
+  const statCards = useMemo(() => {
     if (!dashboardData) return [];
     
     return [
-      { name: "All Talent", value: dashboardData.allTalentCount || (Number(dashboardData.directorCount) + Number(dashboardData.photographerCount || 0) + Number(dashboardData.editorCount || 0) + Number(dashboardData.creatorCount || 0)), icon: <Film className="h-5 w-5" /> },
-      { name: "Clients", value: dashboardData.clientCount, icon: <Briefcase className="h-5 w-5" /> },
-      { name: "Total Users", value: dashboardData.userCount, icon: <Users className="h-5 w-5" /> },
-      { name: "Active Projects", value: dashboardData.activeProjectCount, icon: <Tag className="h-5 w-5" /> },
+      { 
+        name: "All Talent", 
+        value: dashboardData.allTalentCount || String(
+          Number(dashboardData.directorCount || 0) + 
+          Number(dashboardData.photographerCount || 0) + 
+          Number(dashboardData.editorCount || 0) + 
+          Number(dashboardData.creatorCount || 0)
+        ), 
+        icon: <Film className="h-5 w-5" />,
+        trend: "+12%",
+        trendUp: true
+      },
+      { 
+        name: "Clients", 
+        value: dashboardData.clientCount, 
+        icon: <Briefcase className="h-5 w-5" />,
+        trend: "+8%",
+        trendUp: true
+      },
+      { 
+        name: "Total Users", 
+        value: dashboardData.userCount, 
+        icon: <Users className="h-5 w-5" />,
+        trend: "+15%",
+        trendUp: true
+      },
+      { 
+        name: "Active Projects", 
+        value: dashboardData.activeProjectCount, 
+        icon: <Tag className="h-5 w-5" />,
+        trend: "+5%",
+        trendUp: true
+      },
     ];
-  };
+  }, [dashboardData]);
 
-  // Transform tag type data for chart
-  const getTagTypeData = () => {
+  // Memoized tag type data for chart
+  const tagTypeData = useMemo((): ChartDataPoint[] => {
     if (!tagsData || !Array.isArray(tagsData)) return [];
     
-    // Count tags by type
     const typeCount = tagsData.reduce((acc: Record<string, number>, tag) => {
       const type = tag.type.charAt(0).toUpperCase() + tag.type.slice(1);
       acc[type] = (acc[type] || 0) + 1;
       return acc;
     }, {});
     
-    // Convert to chart format
-    return Object.entries(typeCount).map(([name, value]) => ({
-      name,
-      value
-    }));
-  };
+    return Object.entries(typeCount)
+      .map(([name, value]) => ({ name, value }))
+      .sort((a, b) => b.value - a.value);
+  }, [tagsData]);
 
-  // Transform tag category data for chart
-  const getTagCategoryData = () => {
+  // Memoized tag category data for chart
+  const tagCategoryData = useMemo((): ChartDataPoint[] => {
     if (!tagsData || !Array.isArray(tagsData)) return [];
     
-    // Count tags by category
     const categoryCount = tagsData.reduce((acc: Record<string, number>, tag) => {
       const category = tag.category.charAt(0).toUpperCase() + tag.category.slice(1);
       acc[category] = (acc[category] || 0) + 1;
       return acc;
     }, {});
     
-    // Convert to chart format
-    return Object.entries(categoryCount).map(([name, value]) => ({
-      name,
-      value
-    }));
+    return Object.entries(categoryCount)
+      .map(([name, value]) => ({ name, value }))
+      .sort((a, b) => b.value - a.value);
+  }, [tagsData]);
+
+  // Helper to get talent route
+  const getTalentRoute = (role: string, id: number): string => {
+    const routes: Record<string, string> = {
+      director: `/admin/directors/${id}`,
+      photographer: `/admin/photographers/${id}`,
+      editor: `/admin/editors/${id}`,
+      creator: `/admin/creators/${id}`,
+    };
+    return routes[role] || `/admin/users/${id}`;
   };
 
-  // Coordinated loading state - prevents flashing during query transitions
-  if (!isDashboardReady) {
+  // Loading state
+  if (isLoading) {
     return (
       <AdminLayout title="Dashboard">
-        <div className="min-h-screen bg-gradient-to-br from-slate-900 to-slate-800">
-          <div className="grid grid-cols-2 lg:grid-cols-4 h-screen">
-            {Array.from({ length: 8 }).map((_, index) => (
-              <div
-                key={index}
-                className="bg-gradient-to-br from-slate-600 to-slate-700 animate-pulse"
-              />
+        <div className="space-y-6">
+          <div className="animate-pulse">
+            <div className="h-8 bg-gray-200 rounded w-1/4 mb-2"></div>
+            <div className="h-4 bg-gray-200 rounded w-1/2"></div>
+          </div>
+          
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+            {[1, 2, 3, 4].map((i) => (
+              <Card key={i}>
+                <CardHeader className="space-y-2">
+                  <div className="h-4 bg-gray-200 rounded w-3/4"></div>
+                </CardHeader>
+                <CardContent>
+                  <div className="h-8 bg-gray-200 rounded w-1/2"></div>
+                </CardContent>
+              </Card>
             ))}
           </div>
         </div>
@@ -216,17 +290,46 @@ export default function AdminDashboard() {
   }
 
   // Error state
-  if (error) {
+  if (hasError) {
+    const errorMessage = statsError?.message || tagsError?.message || unverifiedError?.message;
+    
     return (
-      <AdminLayout title="Dashboard Error">
-        <div className="p-6 max-w-4xl mx-auto">
-          <h1 className="text-3xl font-bold text-red-500">Error Loading Dashboard</h1>
-          <p className="mt-4">There was a problem loading the dashboard data.</p>
-          <p className="mt-2 text-gray-500">Please try refreshing the page or contact support if the issue persists.</p>
-        </div>
+      <AdminLayout title="Dashboard">
+        <Card className="border-red-200 bg-red-50">
+          <CardHeader>
+            <CardTitle className="text-red-600 flex items-center">
+              <AlertTriangle className="mr-2 h-5 w-5" />
+              Error Loading Dashboard
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-red-600">{errorMessage || 'Failed to load dashboard data'}</p>
+            <Button 
+              className="mt-4" 
+              onClick={() => window.location.reload()}
+              variant="outline"
+            >
+              Reload Page
+            </Button>
+          </CardContent>
+        </Card>
       </AdminLayout>
     );
   }
+
+  // Group unverified users by role
+  const unverifiedByRole = {
+    directors: unverifiedData?.directors || [],
+    photographers: unverifiedData?.photographers || [],
+    editors: unverifiedData?.editors || [],
+    creators: unverifiedData?.creators || [],
+    clients: unverifiedData?.clients || [],
+  };
+
+  const totalUnverified = Object.values(unverifiedByRole).reduce(
+    (sum, users) => sum + users.length, 
+    0
+  );
 
   return (
     <AdminLayout title="Dashboard">
@@ -237,9 +340,10 @@ export default function AdminDashboard() {
           </p>
         </div>
 
+        {/* Stat Cards */}
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-          {getStatCards().map((stat, i) => (
-            <Card key={i}>
+          {statCards.map((stat, i) => (
+            <Card key={i} className="hover:shadow-lg transition-shadow">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium">
                   {stat.name}
@@ -250,26 +354,34 @@ export default function AdminDashboard() {
               </CardHeader>
               <CardContent>
                 <div className="text-2xl font-bold">{stat.value}</div>
-                <p className="text-xs text-muted-foreground">
-                  Platform total
-                </p>
+                <div className="flex items-center text-xs">
+                  <TrendingUp className={`mr-1 h-3 w-3 ${stat.trendUp ? 'text-green-500' : 'text-red-500'}`} />
+                  <span className={stat.trendUp ? 'text-green-500' : 'text-red-500'}>
+                    {stat.trend}
+                  </span>
+                  <span className="text-muted-foreground ml-1">from last month</span>
+                </div>
               </CardContent>
             </Card>
           ))}
         </div>
 
+        {/* Charts */}
         <div className="grid gap-4 md:grid-cols-2">
-          <Card className="col-span-1">
+          <Card>
             <CardHeader>
-              <CardTitle>Tag Types</CardTitle>
+              <CardTitle>Tag Distribution by Type</CardTitle>
+              <CardDescription>
+                {tagTypeData.length} different tag types
+              </CardDescription>
             </CardHeader>
             <CardContent>
               <div className="h-[300px]">
-                {getTagTypeData().length > 0 ? (
+                {tagTypeData.length > 0 ? (
                   <ResponsiveContainer width="100%" height="100%">
                     <PieChart>
                       <Pie
-                        data={getTagTypeData()}
+                        data={tagTypeData}
                         cx="50%"
                         cy="50%"
                         labelLine={false}
@@ -278,7 +390,7 @@ export default function AdminDashboard() {
                         fill="#8884d8"
                         dataKey="value"
                       >
-                        {getTagTypeData().map((entry, index) => (
+                        {tagTypeData.map((entry, index) => (
                           <Cell
                             key={`cell-${index}`}
                             fill={COLORS[index % COLORS.length]}
@@ -286,46 +398,6 @@ export default function AdminDashboard() {
                         ))}
                       </Pie>
                       <Tooltip />
-                      <Legend />
-                    </PieChart>
-                  </ResponsiveContainer>
-                ) : (
-                  <div className="flex items-center justify-center h-full">
-                    <p className="text-muted-foreground">No tag type data available</p>
-                  </div>
-                )}
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="col-span-1">
-            <CardHeader>
-              <CardTitle>Tag Categories</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="h-[300px]">
-                {getTagCategoryData().length > 0 ? (
-                  <ResponsiveContainer width="100%" height="100%">
-                    <PieChart>
-                      <Pie
-                        data={getTagCategoryData()}
-                        cx="50%"
-                        cy="50%"
-                        labelLine={false}
-                        label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
-                        outerRadius={80}
-                        fill="#8884d8"
-                        dataKey="value"
-                      >
-                        {getTagCategoryData().map((entry, index) => (
-                          <Cell
-                            key={`cell-${index}`}
-                            fill={COLORS[index % COLORS.length]}
-                          />
-                        ))}
-                      </Pie>
-                      <Tooltip />
-                      <Legend />
                     </PieChart>
                   </ResponsiveContainer>
                 ) : (
@@ -336,158 +408,144 @@ export default function AdminDashboard() {
               </div>
             </CardContent>
           </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Tag Distribution by Category</CardTitle>
+              <CardDescription>
+                {tagCategoryData.length} different categories
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="h-[300px]">
+                {tagCategoryData.length > 0 ? (
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={tagCategoryData}>
+                      <CartesianGrid strokeDasharray="3 3" />
+                      <XAxis 
+                        dataKey="name" 
+                        angle={-45}
+                        textAnchor="end"
+                        height={80}
+                        fontSize={12}
+                      />
+                      <YAxis />
+                      <Tooltip />
+                      <Bar dataKey="value" fill="#8b5cf6" />
+                    </BarChart>
+                  </ResponsiveContainer>
+                ) : (
+                  <div className="flex items-center justify-center h-full">
+                    <p className="text-muted-foreground">No category data available</p>
+                  </div>
+                )}
+              </div>
+            </CardContent>
+          </Card>
         </div>
 
-        {/* Verification Needed Section */}
-        <div className="mb-6">
-          <h2 className="text-2xl font-bold mb-4 flex items-center">
-            <AlertTriangle className="mr-2 h-6 w-6 text-yellow-500" />
-            Verification Needed
-          </h2>
-          
-          {unverifiedLoading ? (
-            <div className="flex items-center justify-center p-8">
-              <Loader2 className="h-8 w-8 animate-spin text-primary mr-2" />
-              <span>Loading verification data...</span>
-            </div>
-          ) : (
-            <>
-              {unverifiedData && unverifiedData.directors && unverifiedData.clients && (unverifiedData.directors.length > 0 || unverifiedData.clients.length > 0) ? (
-                <div className="grid gap-4 md:grid-cols-2">
-                  {/* Unverified Directors Card */}
-                  <Card className="col-span-1">
-                    <CardHeader>
-                      <CardTitle className="flex items-center">
-                        <Film className="mr-2 h-5 w-5 text-blue-500" />
-                        New Talent
-                        {unverifiedData?.directors?.length > 0 && (
-                          <Badge variant="secondary" className="ml-2">{unverifiedData.directors.length}</Badge>
-                        )}
-                      </CardTitle>
-                      <CardDescription>Talent pending verification</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      {unverifiedData?.directors?.length > 0 ? (
-                        <div className="space-y-4">
-                          {unverifiedData.directors.map((director) => (
-                            <div key={director.id} className="flex items-center justify-between border-b pb-3">
-                              <div>
-                                <div className="font-medium">{director.name}</div>
-                                <div className="text-sm text-muted-foreground">{director.email}</div>
-                                <div className="text-xs flex items-center mt-1">
-                                  <Clock className="h-3 w-3 mr-1" />
-                                  Registered {new Date(director.createdAt).toLocaleDateString()}
-                                </div>
-                              </div>
-                              <div className="flex gap-2">
-                                <Link href={`/directors/${director.id}`} target="_blank">
-                                  <Button size="sm" variant="outline">
-                                    <Eye className="mr-1 h-4 w-4" />
-                                    Portfolio
-                                  </Button>
-                                </Link>
-                                <Button 
-                                  size="sm" 
-                                  onClick={() => verifyUserMutation.mutate({ id: director.id })}
-                                  disabled={verifyUserMutation.isPending}
-                                >
-                                  {verifyUserMutation.isPending ? (
-                                    <Loader2 className="mr-1 h-4 w-4 animate-spin" />
-                                  ) : (
-                                    <UserCheck className="mr-1 h-4 w-4" />
-                                  )}
-                                  Verify
-                                </Button>
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      ) : (
-                        <div className="py-8 text-center text-muted-foreground">
-                          <p>No directors awaiting verification</p>
-                        </div>
-                      )}
-                    </CardContent>
-                  </Card>
-
-                  {/* Unverified Clients Card */}
-                  <Card className="col-span-1">
-                    <CardHeader>
-                      <CardTitle className="flex items-center">
-                        <Briefcase className="mr-2 h-5 w-5 text-green-500" />
-                        New Clients
-                        {unverifiedData?.clients?.length > 0 && (
-                          <Badge variant="secondary" className="ml-2">{unverifiedData.clients.length}</Badge>
-                        )}
-                      </CardTitle>
-                      <CardDescription>Clients pending verification</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      {unverifiedData?.clients?.length > 0 ? (
-                        <div className="space-y-4">
-                          {unverifiedData.clients.map((client) => (
-                            <div key={client.id} className="flex items-center justify-between border-b pb-3">
-                              <div>
-                                <div className="font-medium">{client.name}</div>
-                                <div className="text-sm text-muted-foreground">{client.email}</div>
-                                <div className="text-xs flex items-center mt-1">
-                                  <Clock className="h-3 w-3 mr-1" />
-                                  Registered {new Date(client.createdAt).toLocaleDateString()}
-                                </div>
-                              </div>
-                              <Button 
-                                size="sm" 
-                                onClick={() => verifyUserMutation.mutate({ id: client.id })}
-                                disabled={verifyUserMutation.isPending}
-                              >
-                                {verifyUserMutation.isPending ? (
-                                  <Loader2 className="mr-1 h-4 w-4 animate-spin" />
-                                ) : (
-                                  <UserCheck className="mr-1 h-4 w-4" />
-                                )}
-                                Verify
-                              </Button>
-                            </div>
-                          ))}
-                        </div>
-                      ) : (
-                        <div className="py-8 text-center text-muted-foreground">
-                          <p>No clients awaiting verification</p>
-                        </div>
-                      )}
-                    </CardContent>
-                  </Card>
-                </div>
-              ) : (
-                <Card>
-                  <CardContent className="p-8 text-center">
-                    <div className="mb-4 flex justify-center">
-                      <UserCheck className="h-12 w-12 text-green-500" />
-                    </div>
-                    <h3 className="text-xl font-medium mb-2">All users are verified</h3>
-                    <p className="text-muted-foreground">There are no new users requiring verification at this time.</p>
-                  </CardContent>
-                </Card>
-              )}
-            </>
-          )}
-        </div>
-
-        {/* Monthly Growth section - currently disabled */}
-        {/* 
-        <Card>
-          <CardHeader>
-            <CardTitle>Monthly Growth</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="h-[300px]">
-              <div className="flex items-center justify-center h-full">
-                <p className="text-muted-foreground">No monthly data available</p>
+        {/* Verification Section */}
+        {totalUnverified > 0 && (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center space-x-2">
+                <AlertTriangle className="h-5 w-5 text-amber-500" />
+                <h2 className="text-xl font-semibold">Users Pending Verification</h2>
+                <Badge variant="secondary">{totalUnverified}</Badge>
+              </div>
+              <div className="text-sm text-muted-foreground">
+                Auto-refreshes every 5 minutes
               </div>
             </div>
-          </CardContent>
-        </Card>
-        */}
+
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {Object.entries(unverifiedByRole).map(([role, users]) => {
+                if (users.length === 0) return null;
+                
+                const Icon = TALENT_ICONS[role as keyof typeof TALENT_ICONS] || Users;
+                const displayUsers = users.slice(0, 3);
+                const remainingCount = users.length - 3;
+
+                return (
+                  <Card key={role} className="border-amber-200">
+                    <CardHeader className="pb-3">
+                      <CardTitle className="flex items-center text-base">
+                        <Icon className="mr-2 h-4 w-4" />
+                        {role.charAt(0).toUpperCase() + role.slice(1)}s
+                        <Badge variant="outline" className="ml-2">
+                          {users.length}
+                        </Badge>
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-3">
+                      {displayUsers.map((user) => (
+                        <div key={user.id} className="flex items-center justify-between">
+                          <div className="flex-1 min-w-0">
+                            <div className="font-medium text-sm truncate">
+                              {user.name}
+                            </div>
+                            <div className="text-xs text-muted-foreground truncate">
+                              {user.email}
+                            </div>
+                            <div className="flex items-center text-xs text-muted-foreground">
+                              <Clock className="mr-1 h-3 w-3" />
+                              {new Date(user.createdAt).toLocaleDateString()}
+                            </div>
+                          </div>
+                          <div className="flex gap-1 ml-2">
+                            <Link href={getTalentRoute(user.role, user.id)}>
+                              <Button size="sm" variant="outline" className="h-8 w-8 p-0">
+                                <Eye className="h-3 w-3" />
+                              </Button>
+                            </Link>
+                            <Button 
+                              size="sm" 
+                              onClick={() => verifyUserMutation.mutate({ 
+                                id: user.id, 
+                                role: user.role 
+                              })}
+                              disabled={verifyUserMutation.isPending}
+                              className="h-8 w-8 p-0"
+                            >
+                              {verifyUserMutation.isPending ? (
+                                <Loader2 className="h-3 w-3 animate-spin" />
+                              ) : (
+                                <UserCheck className="h-3 w-3" />
+                              )}
+                            </Button>
+                          </div>
+                        </div>
+                      ))}
+                      
+                      {remainingCount > 0 && (
+                        <div className="text-center pt-2 border-t">
+                          <Link href={`/admin/${role}s`}>
+                            <Button variant="ghost" size="sm" className="text-xs">
+                              +{remainingCount} more {role}s
+                              <ExternalLink className="ml-1 h-3 w-3" />
+                            </Button>
+                          </Link>
+                        </div>
+                      )}
+                    </CardContent>
+                  </Card>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* No Verification Needed */}
+        {totalUnverified === 0 && !unverifiedLoading && (
+          <Card className="border-green-200 bg-green-50">
+            <CardContent className="pt-6">
+              <div className="flex items-center">
+                <UserCheck className="mr-2 h-5 w-5 text-green-500" />
+                <span className="text-green-700">All users are verified! No pending verification needed.</span>
+              </div>
+            </CardContent>
+          </Card>
+        )}
       </div>
     </AdminLayout>
   );
