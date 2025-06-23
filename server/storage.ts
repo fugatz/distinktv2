@@ -212,6 +212,46 @@ export class DBStorage {
     };
   }
 
+  async updateDirectorProfile(id: number, profile: Partial<DirectorProfile>): Promise<DirectorProfile | undefined> {
+    // Clean the profile data to handle array and JSON fields properly with validation
+    const cleanProfile: Partial<DirectorProfile> = {};
+    
+    // Handle each field explicitly to avoid type conversion issues and prevent data loss
+    Object.keys(profile).forEach(key => {
+      const value = profile[key as keyof DirectorProfile];
+      
+      if (key === 'portfolioUrls' || key === 'territories' || key === 'availableRegions' || key === 'passports') {
+        // Handle array fields with proper validation
+        if (Array.isArray(value)) {
+          cleanProfile[key] = value.filter(item => typeof item === 'string');
+        } else if (typeof value === 'string') {
+          cleanProfile[key] = [value];
+        } else if (value !== undefined && value !== null) {
+          console.warn(`Unexpected array field data type for director ${id} field ${key}:`, typeof value, value);
+        }
+      } else if (key === 'visaDetails') {
+        // Handle complex JSON array fields with validation
+        if (Array.isArray(value)) {
+          cleanProfile[key] = value.filter(item => 
+            typeof item === 'object' && item !== null && 
+            'country' in item && 'type' in item && 'expiration' in item
+          );
+        } else if (value !== undefined && value !== null) {
+          console.warn(`Unexpected visaDetails data type for director ${id}:`, typeof value, value);
+        }
+      } else {
+        // For all other fields, use as-is (no data loss)
+        cleanProfile[key] = value;
+      }
+    });
+
+    const [updatedProfile] = await db.update(directorProfiles)
+      .set(cleanProfile)
+      .where(eq(directorProfiles.id, id))
+      .returning();
+    return updatedProfile;
+  }
+
   // Client profiles
   async createClientProfile(profile: Omit<ClientProfile, 'id' | 'createdAt' | 'updatedAt'>): Promise<ClientProfile> {
     const [newProfile] = await db.insert(clientProfiles).values(profile).returning();
@@ -289,30 +329,43 @@ export class DBStorage {
   }
 
   async updatePhotographerProfile(id: number, profile: Partial<PhotographerProfile>): Promise<PhotographerProfile | undefined> {
-    // Clean the profile data to handle array fields properly
-    const cleanProfile: any = {};
+    // Clean the profile data to handle array fields properly with safer type handling
+    const cleanProfile: Partial<PhotographerProfile> = {};
     
-    // Handle each field explicitly to avoid array conversion issues
+    // Handle each field explicitly to avoid array conversion issues and prevent data loss
     Object.keys(profile).forEach(key => {
       const value = profile[key as keyof PhotographerProfile];
       
       if (key === 'specialty') {
-        // Convert specialty to array if it's a string, or keep as array
+        // Handle specialty array field with validation
         if (typeof value === 'string') {
           cleanProfile[key] = [value];
         } else if (Array.isArray(value)) {
-          cleanProfile[key] = value;
-        } else {
-          cleanProfile[key] = [];
+          // Validate array contains only strings
+          cleanProfile[key] = value.filter(item => typeof item === 'string');
+        } else if (value !== undefined && value !== null) {
+          // Log warning for unexpected data type but preserve original if possible
+          console.warn(`Unexpected specialty data type for photographer ${id}:`, typeof value, value);
+          cleanProfile[key] = Array.isArray(value) ? value : [];
         }
       } else if (key === 'portfolioUrls' || key === 'publicationCredits') {
-        // Ensure array fields are arrays
-        cleanProfile[key] = Array.isArray(value) ? value : [];
+        // Ensure array fields are arrays with proper validation
+        if (Array.isArray(value)) {
+          cleanProfile[key] = value.filter(item => typeof item === 'string');
+        } else if (typeof value === 'string') {
+          cleanProfile[key] = [value];
+        } else if (value !== undefined && value !== null) {
+          console.warn(`Unexpected array field data type for photographer ${id} field ${key}:`, typeof value, value);
+        }
       } else if (key === 'equipmentList') {
-        // Ensure JSON fields are objects
-        cleanProfile[key] = typeof value === 'object' ? value : {};
+        // Ensure JSON fields are objects with validation
+        if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
+          cleanProfile[key] = value;
+        } else if (value !== undefined && value !== null) {
+          console.warn(`Unexpected equipmentList data type for photographer ${id}:`, typeof value, value);
+        }
       } else {
-        // For all other fields, use as-is
+        // For all other fields, use as-is (no data loss)
         cleanProfile[key] = value;
       }
     });
@@ -334,8 +387,47 @@ export class DBStorage {
   }
 
   async updateEditorProfile(id: number, profile: Partial<EditorProfile>): Promise<EditorProfile | undefined> {
+    // Clean the profile data to handle array and JSON fields properly with validation
+    const cleanProfile: Partial<EditorProfile> = {};
+    
+    // Handle each field explicitly to avoid type conversion issues and prevent data loss
+    Object.keys(profile).forEach(key => {
+      const value = profile[key as keyof EditorProfile];
+      
+      if (key === 'specialties') {
+        // Handle specialties array field with validation
+        if (typeof value === 'string') {
+          cleanProfile[key] = [value];
+        } else if (Array.isArray(value)) {
+          cleanProfile[key] = value.filter(item => typeof item === 'string');
+        } else if (value !== undefined && value !== null) {
+          console.warn(`Unexpected specialties data type for editor ${id}:`, typeof value, value);
+          cleanProfile[key] = Array.isArray(value) ? value : [];
+        }
+      } else if (key === 'portfolioUrls' || key === 'passports') {
+        // Handle array fields with proper validation
+        if (Array.isArray(value)) {
+          cleanProfile[key] = value.filter(item => typeof item === 'string');
+        } else if (typeof value === 'string') {
+          cleanProfile[key] = [value];
+        } else if (value !== undefined && value !== null) {
+          console.warn(`Unexpected array field data type for editor ${id} field ${key}:`, typeof value, value);
+        }
+      } else if (key === 'softwareProficiency') {
+        // Handle JSON object fields with validation
+        if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
+          cleanProfile[key] = value;
+        } else if (value !== undefined && value !== null) {
+          console.warn(`Unexpected softwareProficiency data type for editor ${id}:`, typeof value, value);
+        }
+      } else {
+        // For all other fields, use as-is (no data loss)
+        cleanProfile[key] = value;
+      }
+    });
+
     const [updatedProfile] = await db.update(editorProfiles)
-      .set(profile)
+      .set(cleanProfile)
       .where(eq(editorProfiles.id, id))
       .returning();
     return updatedProfile;
