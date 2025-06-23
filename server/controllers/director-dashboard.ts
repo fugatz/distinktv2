@@ -1,6 +1,6 @@
 import { Request, Response } from "express";
 import { storage } from "../storage";
-import { insertTreatmentSchema, shortlists } from "@shared/schema";
+import { insertTreatmentSchema, shortlists } from "../../shared/schema";
 import { db } from "../db";
 import { eq } from "drizzle-orm";
 

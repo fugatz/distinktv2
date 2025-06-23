@@ -145,10 +145,10 @@ export async function getDirectorMusicPersonalityData(directorId: number): Promi
           const mockRes = {
             status: () => ({ json: (data: unknown) => data }),
             json: (data: unknown) => data
-          } as Response;
+          } as unknown as Response;
 
           try {
-            const analysisResult = await generateMusicPersonalityAnalysis(mockReq, mockRes);
+            const analysisResult = await generateMusicPersonalityAnalysis(mockReq as any, mockRes);
             if (analysisResult && typeof analysisResult === 'object' && 'creativity' in analysisResult) {
               personalityAnalysis = {
                 creativity: (analysisResult as any).creativity,
@@ -162,7 +162,6 @@ export async function getDirectorMusicPersonalityData(directorId: number): Promi
               await db
                 .update(directorMusicPreferences)
                 .set({
-                  personalityAnalysis,
                   personalityAnalysisGeneratedAt: new Date(),
                 })
                 .where(eq(directorMusicPreferences.directorId, directorId));
@@ -308,7 +307,7 @@ export async function getProjectData(projectId: number): Promise<ProjectData | n
     creativeLinks: project.creativeLinks,
     budgetMin: project.budgetMin,
     budgetMax: project.budgetMax,
-    projectType: project.projectType,
+    projectType: Array.isArray(project.projectType) ? project.projectType.join(', ') : project.projectType,
     location: project.location,
     buildRequired: project.buildRequired,
     tags: projectTagsData.map(tag => tag.tagName),

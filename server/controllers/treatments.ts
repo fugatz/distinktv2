@@ -1,7 +1,7 @@
 import { Request, Response } from "express";
 import { storage } from "../storage";
 import { z } from "zod";
-import { insertTreatmentSchema } from "@shared/schema";
+import { insertTreatmentSchema } from "../../shared/schema";
 
 // Schema for treatment creation
 const createTreatmentSchema = insertTreatmentSchema.extend({

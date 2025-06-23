@@ -8,7 +8,7 @@ import { scrypt, randomBytes, timingSafeEqual } from "crypto";
 import { promisify } from "util";
 import bcrypt from "bcrypt";
 import { storage } from "./storage";
-import { User } from "@shared/schema";
+import { User } from "../shared/schema";
 import MemoryStore from "memorystore";
 import { comparePasswords } from "./controllers/auth.js";
 
