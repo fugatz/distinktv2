@@ -3448,66 +3448,6 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       console.error('Creator dashboard error:', error);
       res.status(500).json({ error: 'Internal server error' });
     }
-  });.json({ message: 'Creator profile not found' });
-      }
-
-      // Get social accounts
-      const socialAccounts = await storage.getCreatorSocialAccounts(profile.id);
-      
-      // Get content packages
-      const contentPackages = await storage.getCreatorContentPackages(profile.id);
-      
-      // Get portfolio items
-      const portfolioItems = await storage.getCreatorPortfolioItems(profile.id);
-
-      // Calculate metrics
-      const totalFollowers = socialAccounts.reduce((sum, account) => 
-        sum + (account.followersCount || 0), 0);
-      
-      const avgEngagementRate = socialAccounts.length > 0 
-        ? socialAccounts.reduce((sum, account) => 
-            sum + (account.engagementRate || 0), 0) / socialAccounts.length
-        : 0;
-
-      // Calculate profile completeness
-      let completeness = 0;
-      const checks = [
-        profile.displayName && profile.bio, // Basic info
-        socialAccounts.length > 0, // Social accounts
-        portfolioItems.length > 0, // Portfolio
-        contentPackages.length > 0, // Packages
-        profile.location && profile.website, // Extended info
-      ];
-      completeness = (checks.filter(Boolean).length / checks.length) * 100;
-
-      const dashboardData = {
-        profile: {
-          ...profile,
-          profileCompleteness: Math.round(completeness),
-          hasBasicInfo: !!(profile.displayName && profile.bio),
-          hasSocialAccounts: socialAccounts.length > 0,
-          hasPortfolio: portfolioItems.length > 0,
-          hasPackages: contentPackages.length > 0,
-        },
-        metrics: {
-          totalFollowers,
-          avgEngagementRate: avgEngagementRate.toFixed(1),
-          completedDeals: 0, // Would come from projects
-          totalEarnings: 0, // Would come from completed projects
-          activeProjects: 0, // Would come from active projects
-          pendingInvites: 0, // Would come from project invitations
-        },
-        recentActivity: [], // Would come from activity log
-        upcomingDeadlines: [], // Would come from active projects
-        topContent: portfolioItems.slice(0, 3), // Top performing portfolio items
-        notifications: [], // Would come from notification system
-      };
-
-      res.json(dashboardData);
-    } catch (error) {
-      console.error('Creator dashboard error:', error);
-      res.status(500).json({ message: 'Failed to load dashboard' });
-    }
   });
 
   // Creator discovery search endpoint
