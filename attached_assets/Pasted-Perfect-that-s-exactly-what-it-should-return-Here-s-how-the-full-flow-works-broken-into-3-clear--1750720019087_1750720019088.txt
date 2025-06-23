@@ -1,0 +1,83 @@
+Perfect — that’s exactly what it should return. Here’s how the full flow works, broken into 3 clear steps with Replit context:
+
+⸻
+
+✅ Goal Recap
+
+You want to:
+	•	Use a saved Template (with a role like "Talent"),
+	•	Generate a signing link via POST /v1/template/createEmbeddedRequestUrl,
+	•	And load the resulting sendUrl into an <iframe> on your site or app.
+
+⸻
+
+✅ Step-by-Step Flow (BoldSign Template → Embedded Signing)
+
+1. Prepare Your Template in BoldSign
+	•	Use the dashboard to create a Template with:
+	•	A role named exactly "Talent" (or whatever you plan to send).
+	•	All fields configured.
+
+2. Generate the Embedded Signing URL (Replit, Node.js)
+
+Code:
+
+import { TemplateApi, EmbeddedSendTemplateFormRequest, Role } from "boldsign";
+
+const templateApi = new TemplateApi();
+templateApi.setApiKey("YOUR_API_KEY");
+
+const role = new Role();
+role.roleIndex = 1;
+role.signerName = "Chris Talent";
+role.signerEmail = "chris@example.com";
+role.signerRole = "Talent"; // Must match the template
+
+const embeddedRequest = new EmbeddedSendTemplateFormRequest();
+embeddedRequest.roles = [role];
+embeddedRequest.redirectUrl = "https://yourdomain.com/after-signing";
+embeddedRequest.showToolbar = true;
+embeddedRequest.sendViewOption = EmbeddedSendTemplateFormRequest.SendViewOptionEnum.FillingPage;
+
+(async () => {
+  try {
+    const result = await templateApi.createEmbeddedRequestUrlTemplate("6225f0b2-01c8-45a0-9721-4165cc700011", embeddedRequest);
+    console.log("✅ Load this in iframe:", result.sendUrl);
+  } catch (err) {
+    console.error("❌ Error:", err.response?.body || err);
+  }
+})();
+
+
+⸻
+
+3. Load the Signing Page in Your App via <iframe>
+
+Once you get the sendUrl (e.g., https://app.boldsign.com/document/embed/?documentId=625cff3d...), embed it in your frontend like so:
+
+<iframe
+  src="https://app.boldsign.com/document/embed/?documentId=625cff3d..."
+  width="100%"
+  height="800px"
+  style="border: none;"
+  allow="camera; microphone"
+></iframe>
+
+Or if you’re using a dynamic frontend (e.g., React, Vue), inject the URL returned from your server’s response into the src of the iframe.
+
+⸻
+
+🧪 Test It
+	•	Open your Replit app.
+	•	Hit the API (or run the Node script).
+	•	Copy sendUrl and paste it into your frontend iframe.
+	•	It should load the signing experience with all roles and fields pre-loaded.
+
+⸻
+
+✅ Done! You now have:
+	•	Template-managed fields
+	•	Synchronous embedded signing
+	•	Live document routing inside your app
+
+Want help setting up the redirect page after signing or tracking completion via webhook?

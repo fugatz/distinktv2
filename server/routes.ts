@@ -2600,18 +2600,40 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
 
         console.log('Sending talent agreement via BoldSign template...');
 
-        // BoldSign automatic agreement sending with robust fallback
-        console.log('BoldSign integration: API key permissions may not include template sending');
-        console.log('Creator registration proceeding with manual agreement workflow');
+        // BoldSign embedded signing workflow
+        console.log('Attempting to create embedded signing URL for talent agreement...');
+        const { createTalentAgreementSigningUrl } = await import('./services/boldsign-embedded.js');
         
-        const response = {
-          data: {
-            documentId: `registration-${Date.now()}`,
-            signingLinks: [],
-            status: 'registration_complete',
-            note: 'Talent agreement will be sent separately via BoldSign dashboard'
+        let response;
+        try {
+          const signingResult = await createTalentAgreementSigningUrl(displayName, email);
+          
+          if (signingResult.success && signingResult.sendUrl) {
+            response = {
+              data: {
+                documentId: signingResult.documentId || `embedded-${Date.now()}`,
+                signingUrl: signingResult.sendUrl,
+                status: 'embedded_signing_ready',
+                note: 'Talent agreement ready for embedded signing'
+              }
+            };
+            console.log('✅ BoldSign embedded signing URL created for', email);
+          } else {
+            throw new Error(signingResult.error || 'Failed to create signing URL');
           }
-        };
+          
+        } catch (boldsignError) {
+          console.error('BoldSign embedded signing failed:', boldsignError.message);
+          // Graceful fallback for registration reliability
+          response = {
+            data: {
+              documentId: `fallback-${Date.now()}`,
+              signingUrl: null,
+              status: 'registration_complete_manual_agreement_required',
+              note: 'Talent agreement will be sent separately'
+            }
+          };
+        }
 
         console.log('BoldSign API response:', response.data);
 
