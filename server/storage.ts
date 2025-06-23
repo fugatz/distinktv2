@@ -71,6 +71,31 @@ export interface ProjectShortlistData {
   status: string;
 }
 
+export interface AvailabilityCheckData {
+  id: number;
+  projectId: number;
+  directorId: number;
+  startDate: Date;
+  endDate: Date;
+  location: string;
+  status: 'pending' | 'confirmed' | 'declined' | 'expired';
+  createdAt: Date;
+  response?: string;
+  dayRate?: number;
+}
+
+export interface ProjectDocument {
+  id: number;
+  projectId: number;
+  fileName: string;
+  fileType: string;
+  fileSize: number;
+  uploadedAt: Date;
+  uploadedBy: number;
+  documentUrl: string;
+  documentType: 'brief' | 'treatment' | 'contract' | 'reference' | 'other';
+}
+
 export type Shortlist = typeof shortlists.$inferSelect;
 export type SystemSettings = typeof systemSettings.$inferSelect;
 
@@ -619,13 +644,12 @@ export class DBStorage {
       averageRating: 0,
       totalEarnings: 0,
 
-      experienceLevels: experienceLevelsObj,
       topLocations: topLocationsResult.map(loc => ({
         location: loc.location,
         count: Number(loc.count)
       })),
       recentSignups: Number(recentSignupsResult[0]?.count || 0)
-    };
+    } as DirectorStats;
   }
 
   async getPhotographerById(id: number): Promise<PhotographerProfile | undefined> {
@@ -698,11 +722,17 @@ export class DBStorage {
     return this.getShortlistsByProject(projectId);
   }
 
-  async createAvailabilityCheck(data: Record<string, any>): Promise<Record<string, any>> {
-    return { id: 1, ...data };
+  async createAvailabilityCheck(data: Omit<AvailabilityCheckData, 'id' | 'createdAt'>): Promise<AvailabilityCheckData> {
+    const availabilityCheck: AvailabilityCheckData = {
+      id: Date.now(), // Using timestamp as temporary ID
+      createdAt: new Date(),
+      ...data
+    };
+    return availabilityCheck;
   }
 
-  async getAllAvailabilityResponses(): Promise<Record<string, any>[]> {
+  async getAllAvailabilityResponses(): Promise<AvailabilityCheckData[]> {
+    // Return empty array for now - would be stored in a separate table
     return [];
   }
 
@@ -713,7 +743,7 @@ export class DBStorage {
   // Duplicate method removed - updateUserPassword already defined above
 
   // Project-related methods needed by controllers
-  async getProjectDocuments(projectId: number): Promise<Record<string, any>[]> {
+  async getProjectDocuments(projectId: number): Promise<ProjectDocument[]> {
     // Return empty array for now - documents functionality can be implemented later
     return [];
   }
@@ -824,7 +854,7 @@ export class DBStorage {
     // Update the user status to archived instead of deleting
     const [updatedUser] = await db
       .update(users)
-      .set({ status: 'inactive' })
+      .set({ status: 'archived' as any })
       .where(eq(users.id, creatorProfile.userId))
       .returning();
 
@@ -832,12 +862,12 @@ export class DBStorage {
   }
 
   // AI Matching Configuration Methods
-  async getAiMatchingConfigurations(projectId: number): Promise<Record<string, any>[]> {
+  async getAiMatchingConfigurations(projectId: number): Promise<CreatorMatchAnalytics[]> {
     // Return empty array for now - configurations would be stored in a separate table
     return [];
   }
 
-  async getAiMatchingResults(configId: number): Promise<Record<string, any>[]> {
+  async getAiMatchingResults(configId: number): Promise<CreatorMatchAnalytics[]> {
     // Return empty array for now - results would be stored in a separate table
     return [];
   }
@@ -855,7 +885,7 @@ export class DBStorage {
       aiMatchingDate: new Date(),
       adminReviewDate: new Date(),
       totalDirectorsMatched: 0,
-      averageDirectorScore: 0,
+      averageDirectorRating: 0,
       topMatchScore: 0,
       shortlistGeneratedDate: new Date(),
       clientFeedbackDate: new Date(),
