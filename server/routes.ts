@@ -1927,6 +1927,58 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
     }
   });
 
+  // BoldSign talent agreement test with your email
+  app.post('/api/boldsign/test-talent-agreement', async (req, res) => {
+    try {
+      const { sendTalentAgreement } = await import('./services/boldsign-template-corrected.js');
+      
+      // Use your email for testing
+      const testEmail = req.body.email || 'gibbin@somethingmassive.com';
+      const testName = req.body.name || 'Chris Gibbin';
+      
+      console.log(`Testing talent agreement send to ${testName} (${testEmail})`);
+      
+      const result = await sendTalentAgreement(testEmail, testName, 'talent');
+      
+      res.json({
+        success: true,
+        message: 'Talent agreement sent successfully',
+        result: result
+      });
+    } catch (error) {
+      console.error('Talent agreement test failed:', error);
+      res.status(500).json({
+        success: false,
+        error: error instanceof Error ? error.message : 'Unknown error',
+        details: error.response?.data
+      });
+    }
+  });
+
+  // Direct API testing endpoint
+  app.post('/api/boldsign/test-direct/:documentId', async (req, res) => {
+    try {
+      const { testDirectAPICall } = await import('./services/boldsign-template-corrected.js');
+      const { documentId } = req.params;
+      const { email = 'gibbin@somethingmassive.com', name = 'Chris Gibbin' } = req.body;
+      
+      console.log(`Testing direct API calls with documentId: ${documentId}`);
+      
+      const results = await testDirectAPICall(documentId, email, name);
+      
+      res.json({
+        success: true,
+        documentId,
+        testResults: results
+      });
+    } catch (error) {
+      res.status(500).json({
+        success: false,
+        error: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
   // BoldSign template list endpoint
   app.get('/api/boldsign/templates', async (req, res) => {
     try {

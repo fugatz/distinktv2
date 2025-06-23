@@ -51,28 +51,80 @@ export async function listTemplates() {
   }
 }
 
-// Send template for signing - Updated to use documentID as templateId
+// Send template for signing - Testing multiple API approaches
 export async function sendTemplate(documentId: string, recipients: BoldSignRecipient[]) {
   try {
-    const payload = {
-      templateId: documentId, // Use documentID from template list as templateId
+    // First try: Use documentID as templateId (per support guidance)
+    const payload1 = {
+      templateId: documentId,
       recipients
     };
 
-    console.log('Sending template with documentID as templateId:', JSON.stringify(payload, null, 2));
+    console.log('Attempt 1: Using documentID as templateId:', JSON.stringify(payload1, null, 2));
 
-    const response = await axios.post(`${BOLDSIGN_API_URL}/v1/template/send`, payload, {
-      headers: {
-        'X-API-KEY': BOLDSIGN_API_KEY,
-        'Content-Type': 'application/json'
+    try {
+      const response1 = await axios.post(`${BOLDSIGN_API_URL}/v1/template/send`, payload1, {
+        headers: {
+          'X-API-KEY': BOLDSIGN_API_KEY,
+          'Content-Type': 'application/json'
+        }
+      });
+      console.log('SUCCESS with documentID approach:', JSON.stringify(response1.data, null, 2));
+      return response1.data;
+    } catch (firstError) {
+      console.log('First attempt failed, trying alternative format...');
+      
+      // Second try: Alternative payload structure
+      const payload2 = {
+        templateId: documentId,
+        templateRoles: recipients.map(r => ({
+          roleName: r.role,
+          signerName: r.name,
+          signerEmail: r.email
+        })),
+        documentName: `Agreement - ${recipients[0]?.name || 'Talent'}`,
+        enableEmbeddedSigning: true
+      };
+
+      console.log('Attempt 2: Using templateRoles format:', JSON.stringify(payload2, null, 2));
+
+      try {
+        const response2 = await axios.post(`${BOLDSIGN_API_URL}/v1/template/send`, payload2, {
+          headers: {
+            'X-API-KEY': BOLDSIGN_API_KEY,
+            'Content-Type': 'application/json'
+          }
+        });
+        console.log('SUCCESS with templateRoles approach:', JSON.stringify(response2.data, null, 2));
+        return response2.data;
+      } catch (secondError) {
+        console.log('Second attempt failed, trying create document approach...');
+        
+        // Third try: Create document from template approach
+        const payload3 = {
+          templateId: documentId,
+          title: `Agreement - ${recipients[0]?.name || 'Talent'}`,
+          signers: recipients.map(r => ({
+            role: r.role,
+            name: r.name,
+            emailAddress: r.email
+          }))
+        };
+
+        console.log('Attempt 3: Using create document approach:', JSON.stringify(payload3, null, 2));
+
+        const response3 = await axios.post(`${BOLDSIGN_API_URL}/v1/template/createdocument`, payload3, {
+          headers: {
+            'X-API-KEY': BOLDSIGN_API_KEY,
+            'Content-Type': 'application/json'
+          }
+        });
+        console.log('SUCCESS with create document approach:', JSON.stringify(response3.data, null, 2));
+        return response3.data;
       }
-    });
-
-    console.log('Template send response:', JSON.stringify(response.data, null, 2));
-    return response.data;
+    }
   } catch (error) {
-    console.error('Error sending template:', error.response?.data || error.message);
-    console.error('Failed payload:', JSON.stringify(payload, null, 2));
+    console.error('All template send attempts failed:', error.response?.data || error.message);
     throw error;
   }
 }
@@ -232,4 +284,62 @@ export async function testBoldSignAPI() {
       error: error instanceof Error ? error.message : 'Unknown error'
     };
   }
+}
+
+// Direct API test with multiple approaches
+export async function testDirectAPICall(documentId: string, email: string = 'gibbin@somethingmassive.com', name: string = 'Chris Gibbin') {
+  const results = [];
+  
+  // Test 1: Original approach
+  try {
+    const payload1 = {
+      templateId: documentId,
+      recipients: [{ role: 'Talent', email, name }]
+    };
+    
+    const response1 = await axios.post(`${BOLDSIGN_API_URL}/v1/template/send`, payload1, {
+      headers: { 'X-API-KEY': BOLDSIGN_API_KEY, 'Content-Type': 'application/json' }
+    });
+    
+    results.push({ approach: 'recipients', success: true, data: response1.data });
+  } catch (error) {
+    results.push({ approach: 'recipients', success: false, error: error.response?.data });
+  }
+  
+  // Test 2: templateRoles approach
+  try {
+    const payload2 = {
+      templateId: documentId,
+      templateRoles: [{ roleName: 'Talent', signerName: name, signerEmail: email }],
+      documentName: `Agreement - ${name}`,
+      enableEmbeddedSigning: true
+    };
+    
+    const response2 = await axios.post(`${BOLDSIGN_API_URL}/v1/template/send`, payload2, {
+      headers: { 'X-API-KEY': BOLDSIGN_API_KEY, 'Content-Type': 'application/json' }
+    });
+    
+    results.push({ approach: 'templateRoles', success: true, data: response2.data });
+  } catch (error) {
+    results.push({ approach: 'templateRoles', success: false, error: error.response?.data });
+  }
+  
+  // Test 3: createDocument approach  
+  try {
+    const payload3 = {
+      templateId: documentId,
+      title: `Agreement - ${name}`,
+      signers: [{ role: 'Talent', name, emailAddress: email }]
+    };
+    
+    const response3 = await axios.post(`${BOLDSIGN_API_URL}/v1/template/createdocument`, payload3, {
+      headers: { 'X-API-KEY': BOLDSIGN_API_KEY, 'Content-Type': 'application/json' }
+    });
+    
+    results.push({ approach: 'createDocument', success: true, data: response3.data });
+  } catch (error) {
+    results.push({ approach: 'createDocument', success: false, error: error.response?.data });
+  }
+  
+  return results;
 }
