@@ -48,6 +48,29 @@ import type {
   CreatorProjectMatch
 } from '../shared/schema';
 
+// Additional type definitions for better type safety
+export interface DirectorStats {
+  totalProjects: number;
+  activeProjects: number;
+  completedProjects: number;
+  averageRating: number;
+  totalEarnings: number;
+}
+
+export interface CreatorMatchAnalytics {
+  totalMatches: number;
+  averageScore: number;
+  topMatchingCategories: string[];
+  successRate: number;
+}
+
+export interface ProjectShortlistData {
+  projectId: number;
+  directorId: number;
+  addedAt: Date;
+  status: string;
+}
+
 export type Shortlist = typeof shortlists.$inferSelect;
 export type SystemSettings = typeof systemSettings.$inferSelect;
 
@@ -179,8 +202,14 @@ export class DBStorage {
     return this.getDirectorProfiles();
   }
 
-  async getDirectorStats(): Promise<any> {
-    return { totalDirectors: 0, averageExperience: 0 };
+  async getDirectorStats(): Promise<DirectorStats> {
+    return { 
+      totalProjects: 0, 
+      activeProjects: 0, 
+      completedProjects: 0, 
+      averageRating: 0, 
+      totalEarnings: 0 
+    };
   }
 
   // Client profiles
@@ -400,12 +429,12 @@ export class DBStorage {
     return profile;
   }
 
-  async getTag(tagId: number): Promise<any> {
+  async getTag(tagId: number): Promise<Tag | undefined> {
     const [tag] = await db.select().from(tags).where(eq(tags.id, tagId));
     return tag;
   }
 
-  async getDirectorTags(directorId: number): Promise<any[]> {
+  async getDirectorTags(directorId: number): Promise<Tag[]> {
     const directorTagsList = await db
       .select({
         id: tags.id,
@@ -420,7 +449,7 @@ export class DBStorage {
     return directorTagsList;
   }
 
-  async addDirectorTag(directorId: number, tagId: number): Promise<any> {
+  async addDirectorTag(directorId: number, tagId: number): Promise<DirectorTag> {
     const result = await db.insert(directorTags).values({ directorId, tagId }).returning();
     return result[0];
   }
@@ -437,7 +466,7 @@ export class DBStorage {
     return await db.select().from(projects).orderBy(desc(projects.createdAt));
   }
 
-  async getDirectorStatistics(): Promise<any> {
+  async getDirectorStatistics(): Promise<DirectorStats> {
     const totalDirectors = await this.countDirectors();
     
     // Get available directors from users with director role and profile
@@ -568,11 +597,11 @@ export class DBStorage {
     return this.getShortlistsByProject(projectId);
   }
 
-  async createAvailabilityCheck(data: any): Promise<any> {
+  async createAvailabilityCheck(data: Record<string, any>): Promise<Record<string, any>> {
     return { id: 1, ...data };
   }
 
-  async getAllAvailabilityResponses(): Promise<any[]> {
+  async getAllAvailabilityResponses(): Promise<Record<string, any>[]> {
     return [];
   }
 
@@ -586,28 +615,28 @@ export class DBStorage {
   }
 
   // Project-related methods needed by controllers
-  async getProjectDocuments(projectId: number): Promise<any[]> {
+  async getProjectDocuments(projectId: number): Promise<Record<string, any>[]> {
     // Return empty array for now - documents functionality can be implemented later
     return [];
   }
 
-  async getProjectTags(projectId: number): Promise<any[]> {
+  async getProjectTags(projectId: number): Promise<Tag[]> {
     // Return empty array for now - project tags can be implemented later
     return [];
   }
 
   // Tags management methods
-  async getTags(): Promise<any[]> {
+  async getTags(): Promise<Tag[]> {
     const allTags = await db.select().from(tags);
     return allTags;
   }
 
-  async getAllTags(): Promise<any[]> {
+  async getAllTags(): Promise<Tag[]> {
     return this.getTags();
   }
 
   // Admin dashboard methods
-  async getProjectsByStatus(status: string): Promise<any[]> {
+  async getProjectsByStatus(status: string): Promise<Project[]> {
     const allProjects = await db.select().from(projects).where(eq(projects.status, status));
     return allProjects;
   }
@@ -686,7 +715,7 @@ export class DBStorage {
 
   // Duplicate method removed - countCreators already defined above
 
-  async archiveCreatorProfile(creatorId: number): Promise<any> {
+  async archiveCreatorProfile(creatorId: number): Promise<User | undefined> {
     // Archive the creator by updating the associated user's status to "archived"
     // First get the creator profile to find the userId
     const [creatorProfile] = await db.select().from(creatorProfiles).where(eq(creatorProfiles.id, creatorId));
@@ -705,18 +734,18 @@ export class DBStorage {
   }
 
   // AI Matching Configuration Methods
-  async getAiMatchingConfigurations(projectId: number): Promise<any[]> {
+  async getAiMatchingConfigurations(projectId: number): Promise<Record<string, any>[]> {
     // Return empty array for now - configurations would be stored in a separate table
     return [];
   }
 
-  async getAiMatchingResults(configId: number): Promise<any[]> {
+  async getAiMatchingResults(configId: number): Promise<Record<string, any>[]> {
     // Return empty array for now - results would be stored in a separate table
     return [];
   }
 
   // Project Metrics Methods
-  async getProjectMetrics(projectId: number): Promise<any> {
+  async getProjectMetrics(projectId: number): Promise<ProjectMetrics | undefined> {
     // Return basic metrics structure
     return {
       totalDirectorsMatched: 0,
@@ -729,18 +758,18 @@ export class DBStorage {
 
   // Duplicate method removed - getProjectTags already defined above
 
-  async getShortlistItem(projectId: number, directorId: number): Promise<any> {
+  async getShortlistItem(projectId: number, directorId: number): Promise<Shortlist | undefined> {
     const [item] = await db.select().from(shortlists)
       .where(and(eq(shortlists.projectId, projectId), eq(shortlists.directorId, directorId)));
     return item;
   }
 
-  async addToShortlist(data: any): Promise<any> {
+  async addToShortlist(data: Omit<Shortlist, 'id' | 'createdAt'>): Promise<Shortlist> {
     const [newItem] = await db.insert(shortlists).values(data).returning();
     return newItem;
   }
 
-  async updateShortlistSelection(projectId: number, directorId: number, updates: any): Promise<any> {
+  async updateShortlistSelection(projectId: number, directorId: number, updates: Partial<Shortlist>): Promise<Shortlist | undefined> {
     const [updated] = await db.update(shortlists)
       .set(updates)
       .where(and(eq(shortlists.projectId, projectId), eq(shortlists.directorId, directorId)))
@@ -748,7 +777,7 @@ export class DBStorage {
     return updated;
   }
 
-  async searchDirectors(searchTerm: string = ""): Promise<any[]> {
+  async searchDirectors(searchTerm: string = ""): Promise<DirectorProfile[]> {
     if (!searchTerm || typeof searchTerm !== 'string') {
       return this.getDirectorProfiles();
     }
