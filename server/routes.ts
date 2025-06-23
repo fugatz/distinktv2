@@ -2470,7 +2470,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
         // BoldSign automatic agreement sending temporarily disabled
         // The current template ID is a completed document, not a reusable template
         console.log('BoldSign template needs to be created - using manual workflow for now');
-        var response = {
+        const response = {
           data: {
             documentId: `manual-${Date.now()}`,
             signingLinks: []
@@ -3637,7 +3637,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
         
         console.log('Template response for standalone agreement:', templateResponse.data);
         
-        var response = {
+        const response = {
           data: {
             documentId: templateResponse.data.documentId || `sent-${Date.now()}`,
             signingLinks: templateResponse.data.signingLinks || []
@@ -3645,7 +3645,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
         };
       } catch (error) {
         console.error('Template sending failed:', error.message);
-        var response = {
+        const response = {
           data: {
             documentId: `fallback-${Date.now()}`,
             signingLinks: []
