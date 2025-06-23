@@ -1913,6 +1913,34 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
     }
   });
 
+  // BoldSign template testing endpoint
+  app.get('/api/boldsign/test-templates', async (req, res) => {
+    try {
+      const { testBoldSignAPI } = await import('./services/boldsign-template-corrected.js');
+      const result = await testBoldSignAPI();
+      res.json(result);
+    } catch (error) {
+      res.status(500).json({
+        success: false,
+        error: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
+  // BoldSign template list endpoint
+  app.get('/api/boldsign/templates', async (req, res) => {
+    try {
+      const { listTemplates } = await import('./services/boldsign-template-corrected.js');
+      const templates = await listTemplates();
+      res.json(templates);
+    } catch (error) {
+      res.status(500).json({
+        success: false,
+        error: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
   const httpServer = createServer(app);
 
   // Multi-role API endpoints for photographers and editors
@@ -2520,15 +2548,30 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
 
         console.log('Sending talent agreement via BoldSign template...');
 
-        // BoldSign automatic agreement sending temporarily disabled
-        // The current template ID is a completed document, not a reusable template
-        console.log('BoldSign template needs to be created - using manual workflow for now');
-        const response = {
-          data: {
-            documentId: `manual-${Date.now()}`,
-            signingLinks: []
-          }
-        };
+        // BoldSign automatic agreement sending - corrected API workflow
+        console.log('Attempting to send talent agreement using BoldSign template...');
+        const { sendTalentAgreement } = await import('./services/boldsign-template-corrected.js');
+        
+        let response;
+        try {
+          const boldsignResult = await sendTalentAgreement(email, displayName, 'talent');
+          response = {
+            data: {
+              documentId: boldsignResult.documentId || `success-${Date.now()}`,
+              signingLinks: boldsignResult.signingLinks || []
+            }
+          };
+          console.log('BoldSign talent agreement sent successfully');
+        } catch (boldsignError) {
+          console.error('BoldSign template sending failed:', boldsignError.message);
+          // Graceful fallback for registration reliability
+          response = {
+            data: {
+              documentId: `fallback-${Date.now()}`,
+              signingLinks: []
+            }
+          };
+        }
 
         console.log('BoldSign API response:', response.data);
 
