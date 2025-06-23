@@ -1,9 +1,6 @@
 import { Request, Response } from "express";
 import { contactFormSchema } from "@shared/schema";
-import nodemailer from "nodemailer";
-import fetch from "node-fetch";
-
-const CONTACT_EMAIL = process.env.CONTACT_EMAIL || "enquiries@distinkt.co";
+import { emailService } from "../services/email-services";
 
 // Verify reCAPTCHA token with Google
 async function verifyRecaptcha(token: string): Promise<boolean> {
@@ -35,10 +32,6 @@ async function verifyRecaptcha(token: string): Promise<boolean> {
     return false;
   }
 }
-
-// Create transporter for email sending
-// Enhanced email service configuration
-const CONTACT_EMAIL = process.env.CONTACT_EMAIL || "enquiries@distinkt.co";
 
 export async function handleContactForm(req: Request, res: Response) {
   try {
@@ -89,19 +82,19 @@ export async function handleContactForm(req: Request, res: Response) {
 
       if (emailSent) {
         const contactEmail = process.env.CONTACT_EMAIL || "enquiries@distinkt.co";
-        console.log("✅ Contact form email sent successfully to:", contactEmail);
+        console.log("Contact form email sent successfully to:", contactEmail);
         return res.status(200).json({ 
           message: "Message sent successfully",
           recipient: contactEmail
         });
       } else {
-        console.error("❌ Enhanced email service failed to send contact form");
+        console.error("Enhanced email service failed to send contact form");
         return res.status(500).json({ 
           message: "Failed to send message - email service error"
         });
       }
     } catch (emailError) {
-      console.error("❌ Error sending contact email via enhanced service:", emailError);
+      console.error("Error sending contact email via enhanced service:", emailError);
       return res.status(500).json({ 
         message: "Failed to send message",
         error: emailError instanceof Error ? emailError.message : 'Unknown error'
@@ -114,3 +107,4 @@ export async function handleContactForm(req: Request, res: Response) {
     });
   }
 }
+
