@@ -6,13 +6,9 @@ import {
   generateAIMatches,
   generateDirectorMatchExplanation,
   getAllAvailableDirectors,
-  getProjectMatchingData
-} from "../services/ai-matching-service";
-// Import all required functions from the AI matching service
-import { 
-  calculateEnhancedTagMatchScore,
-  calculateTagMatchScore,
-  getDetailedAIMatchAnalysis
+  getProjectMatchingData,
+  getDirectorMatchingData,
+  getMultipleDirectorMatchingData
 } from "../services/ai-matching";
 import { DirectorMatchResult } from "../services/openai";
 import { directorProfiles, shortlists, projects, projectMetrics, clientProfiles, users } from "@shared/schema";
@@ -787,7 +783,8 @@ export async function getSemanticTagMatches(req: Request, res: Response) {
 
     try {
       // Calculate semantic tag matches
-      const semanticMatches = await calculateEnhancedTagMatchScore(
+      // Use the new AI matching service instead of deprecated function
+      const matches = await generateAIMatches(parseInt(projectId), {
         parseInt(projectId),
         parseInt(directorId)
       );
