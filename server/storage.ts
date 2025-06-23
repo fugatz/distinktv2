@@ -435,9 +435,16 @@ export class DBStorage {
           console.warn(`Unexpected array field data type for editor ${id} field ${key}:`, typeof value, value);
         }
       } else if (key === 'softwareProficiency') {
-        // Handle JSON object fields with validation
+        // Handle JSON object fields with validation - schema expects {[key: string]: string}
         if (typeof value === 'object' && value !== null && !Array.isArray(value) && !(value instanceof Date)) {
-          cleanProfile[key] = value as {[key: string]: string};
+          // Validate that all values are strings
+          const isValidSoftwareProficiency = Object.values(value).every(v => typeof v === 'string');
+          if (isValidSoftwareProficiency) {
+            cleanProfile[key] = value as {[key: string]: string};
+          } else {
+            console.warn(`Invalid softwareProficiency format for editor ${id}:`, value);
+            console.warn('Expected format: {[software: string]: proficiency_level: string}');
+          }
         } else if (value !== undefined && value !== null) {
           console.warn(`Unexpected softwareProficiency data type for editor ${id}:`, typeof value, value);
         }
