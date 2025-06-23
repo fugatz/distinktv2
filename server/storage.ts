@@ -777,23 +777,43 @@ export class DBStorage {
   }
 
   async countUsers(): Promise<number> {
-    const result = await db.select().from(users);
-    return result.length;
+    try {
+      const result = await db.select().from(users);
+      return result.length;
+    } catch (error) {
+      console.error('Error counting users:', error);
+      return 0;
+    }
   }
 
   async countProjects(): Promise<number> {
-    const result = await db.select().from(projects);
-    return result.length;
+    try {
+      const result = await db.select().from(projects);
+      return result.length;
+    } catch (error) {
+      console.error('Error counting projects:', error);
+      return 0;
+    }
   }
 
   async countActiveProjects(): Promise<number> {
-    const result = await db.select().from(projects);
-    return result.length;
+    try {
+      const result = await db.select().from(projects);
+      return result.length;
+    } catch (error) {
+      console.error('Error counting active projects:', error);
+      return 0;
+    }
   }
 
   async countDirectors(): Promise<number> {
-    const result = await db.select({ count: sql<number>`count(*)` }).from(users).where(eq(users.role, 'director'));
-    return Number(result[0]?.count || 0);
+    try {
+      const result = await db.select({ count: sql<number>`count(*)` }).from(users).where(eq(users.role, 'director'));
+      return Number(result[0]?.count || 0);
+    } catch (error) {
+      console.error('Error counting directors:', error);
+      return 0;
+    }
   }
 
   async countPhotographers(): Promise<number> {
@@ -844,8 +864,13 @@ export class DBStorage {
   }
 
   async countClients(): Promise<number> {
-    const result = await db.select().from(clientProfiles);
-    return result.length;
+    try {
+      const result = await db.select().from(clientProfiles);
+      return result.length;
+    } catch (error) {
+      console.error('Error counting clients:', error);
+      return 0;
+    }
   }
 
   // Duplicate method removed - countCreators already defined above
