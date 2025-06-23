@@ -74,17 +74,41 @@ export async function sendTemplate(documentId: string, recipients: BoldSignRecip
     } catch (firstError) {
       console.log('First attempt failed, trying alternative format...');
       
-      // Second try: Alternative payload structure
-      const payload2 = {
-        templateId: documentId,
-        templateRoles: recipients.map(r => ({
-          roleName: r.role,
-          signerName: r.name,
-          signerEmail: r.email
-        })),
-        documentName: `Agreement - ${recipients[0]?.name || 'Talent'}`,
-        enableEmbeddedSigning: true
-      };
+      // Second try: Alternative payload structure with different role names
+      const roleNames = ['Signer 1', 'Talent', 'Creator', 'Signer', 'Recipient'];
+      
+      for (const roleName of roleNames) {
+        try {
+          const payload2 = {
+            templateId: documentId,
+            templateRoles: recipients.map((r, index) => ({
+              roleName: roleName,
+              signerName: r.name,
+              signerEmail: r.email
+            })),
+            documentName: `Agreement - ${recipients[0]?.name || 'Talent'}`
+          };
+
+          console.log(`Attempt 2.${roleNames.indexOf(roleName) + 1}: Using role "${roleName}":`, JSON.stringify(payload2, null, 2));
+
+          const response2 = await axios.post(`${BOLDSIGN_API_URL}/v1/template/send`, payload2, {
+            headers: {
+              'X-API-KEY': BOLDSIGN_API_KEY,
+              'Content-Type': 'application/json'
+            }
+          });
+          
+          console.log(`SUCCESS with role "${roleName}":`, JSON.stringify(response2.data, null, 2));
+          return response2.data;
+          
+        } catch (roleError) {
+          console.log(`Role "${roleName}" failed:`, roleError.response?.data?.title || roleError.message);
+          if (roleName === roleNames[roleNames.length - 1]) {
+            // If this was the last role name, throw the error to continue to next attempt
+            throw roleError;
+          }
+        }
+      }
 
       console.log('Attempt 2: Using templateRoles format:', JSON.stringify(payload2, null, 2));
 
@@ -105,21 +129,51 @@ export async function sendTemplate(documentId: string, recipients: BoldSignRecip
           templateId: documentId,
           title: `Agreement - ${recipients[0]?.name || 'Talent'}`,
           signers: recipients.map(r => ({
-            role: r.role,
             name: r.name,
-            emailAddress: r.email
-          }))
+            emailAddress: r.email,
+            signerType: 'Signer',
+            locale: 'en-US'
+          })),
+          enableSigningOrder: false,
+          enableReassign: false
         };
 
-        console.log('Attempt 3: Using create document approach:', JSON.stringify(payload3, null, 2));
+        console.log('Attempt 3: Using createFromTemplate approach:', JSON.stringify(payload3, null, 2));
 
-        const response3 = await axios.post(`${BOLDSIGN_API_URL}/v1/template/createdocument`, payload3, {
+        const response3 = await axios.post(`${BOLDSIGN_API_URL}/v1/document/createFromTemplate`, payload3, {
           headers: {
             'X-API-KEY': BOLDSIGN_API_KEY,
             'Content-Type': 'application/json'
           }
         });
-        console.log('SUCCESS with create document approach:', JSON.stringify(response3.data, null, 2));
+        
+        console.log('Document created from template:', JSON.stringify(response3.data, null, 2));
+        
+        // If document created successfully, send it
+        if (response3.data.documentId) {
+          const sendPayload = {
+            documentId: response3.data.documentId,
+            message: 'Please sign this talent agreement.',
+            signers: recipients.map(r => ({
+              emailAddress: r.email,
+              signerType: 'Remote'
+            }))
+          };
+          
+          const sendResponse = await axios.post(`${BOLDSIGN_API_URL}/v1/document/send`, sendPayload, {
+            headers: {
+              'X-API-KEY': BOLDSIGN_API_KEY,
+              'Content-Type': 'application/json'
+            }
+          });
+          
+          console.log('SUCCESS with createFromTemplate + send approach:', JSON.stringify(sendResponse.data, null, 2));
+          return {
+            documentId: response3.data.documentId,
+            signingLinks: sendResponse.data.signingLinks || []
+          };
+        }
+        
         return response3.data;
       }
     }

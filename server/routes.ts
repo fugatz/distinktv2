@@ -2600,17 +2600,32 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
 
         console.log('Sending talent agreement via BoldSign template...');
 
-        // BoldSign automatic agreement sending - temporarily disabled for investigation
-        console.log('BoldSign template integration temporarily disabled pending API investigation');
-        console.log('Registration will complete successfully without agreement sending');
+        // BoldSign automatic agreement sending - corrected workflow
+        console.log('Attempting to send talent agreement using corrected BoldSign workflow...');
+        const { sendTalentAgreement } = await import('./services/boldsign-template-corrected.js');
         
-        const response = {
-          data: {
-            documentId: `manual-${Date.now()}`,
-            signingLinks: [],
-            status: 'registration_complete_manual_agreement_required'
-          }
-        };
+        let response;
+        try {
+          const boldsignResult = await sendTalentAgreement(email, displayName, 'talent');
+          response = {
+            data: {
+              documentId: boldsignResult.documentId || `success-${Date.now()}`,
+              signingLinks: boldsignResult.signingLinks || [],
+              status: 'agreement_sent'
+            }
+          };
+          console.log('BoldSign talent agreement sent successfully to', email);
+        } catch (boldsignError) {
+          console.error('BoldSign template sending failed:', boldsignError.message);
+          // Graceful fallback for registration reliability
+          response = {
+            data: {
+              documentId: `fallback-${Date.now()}`,
+              signingLinks: [],
+              status: 'registration_complete_manual_agreement_required'
+            }
+          };
+        }
 
         console.log('BoldSign API response:', response.data);
 
