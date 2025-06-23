@@ -199,9 +199,9 @@ export async function findTemplateByName(templateName: string) {
       t.title?.toLowerCase().includes(templateName.toLowerCase())
     );
     
-    // If no template found by name and looking for talent template, use the working document ID
+    // If no template found by name and looking for talent template, use the accessible document ID
     if (!template && templateName.toLowerCase().includes('talent')) {
-      template = { documentId: '84ef37b6-7706-461e-8aad-08cb668a9ba7', documentName: 'Talent Agreement Template' };
+      template = { documentId: '39f1c84f-999e-4bd4-978c-33b0d0e5e9aa', documentName: 'Talent Agreement Template' };
     }
 
     if (template) {
