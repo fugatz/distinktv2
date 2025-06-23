@@ -175,7 +175,7 @@ export class EmailService {
       throw new Error('Gmail credentials not configured');
     }
 
-    return nodemailer.createTransporter({
+    return nodemailer.createTransport({
       service: 'gmail',
       auth: { user, pass },
       secure: true,
@@ -192,7 +192,7 @@ export class EmailService {
       throw new Error('SendGrid API key not configured');
     }
 
-    return nodemailer.createTransporter({
+    return nodemailer.createTransport({
       host: 'smtp.sendgrid.net',
       port: 587,
       auth: {
@@ -204,7 +204,7 @@ export class EmailService {
 
   private async createSESTransporter() {
     // AWS SES configuration
-    return nodemailer.createTransporter({
+    return nodemailer.createTransport({
       host: process.env.AWS_SES_ENDPOINT || 'email-smtp.us-east-1.amazonaws.com',
       port: 465,
       secure: true,
@@ -216,7 +216,7 @@ export class EmailService {
   }
 
   private async createSMTPTransporter() {
-    return nodemailer.createTransporter({
+    return nodemailer.createTransport({
       host: process.env.SMTP_HOST,
       port: parseInt(process.env.SMTP_PORT || '587'),
       secure: process.env.SMTP_SECURE === 'true',

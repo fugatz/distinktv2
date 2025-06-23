@@ -1827,6 +1827,56 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
   // Register public routes
   app.use("/api/public", publicRoutes);
 
+  // Enhanced Email Service Routes - integrated inline for compatibility
+  app.post('/api/email/test', async (req, res) => {
+    try {
+      const { emailService } = await import('./services/email-services.js');
+      const testEmail = process.env.GOOGLE_EMAIL_ADDRESS || 'test@distinkt.co';
+      
+      const success = await emailService.sendTemplateEmail(
+        'welcome',
+        testEmail,
+        {
+          name: 'Test User',
+          dashboardUrl: `${req.protocol}://${req.get('host')}/dashboard`
+        }
+      );
+
+      if (success) {
+        res.json({
+          success: true,
+          message: 'Test email sent successfully',
+          recipient: testEmail
+        });
+      } else {
+        res.status(500).json({
+          success: false,
+          message: 'Failed to send test email'
+        });
+      }
+    } catch (error) {
+      console.error('Email test error:', error);
+      res.status(500).json({
+        success: false,
+        message: 'Email system error',
+        error: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
+  app.get('/api/email/health', async (req, res) => {
+    try {
+      const { emailService } = await import('./services/email-services.js');
+      const health = await emailService.checkHealth();
+      res.json(health);
+    } catch (error) {
+      res.status(500).json({
+        status: 'error',
+        message: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
   const httpServer = createServer(app);
 
   // Multi-role API endpoints for photographers and editors
