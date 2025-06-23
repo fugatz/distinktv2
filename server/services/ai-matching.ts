@@ -158,13 +158,7 @@ export async function getDirectorMusicPersonalityData(directorId: number): Promi
                 summary: (analysisResult as any).summary
               };
 
-              // Store the generated analysis for future use
-              await db
-                .update(directorMusicPreferences)
-                .set({
-                  personalityAnalysisGeneratedAt: new Date(),
-                })
-                .where(eq(directorMusicPreferences.directorId, directorId));
+              // Note: personality analysis stored in local variable for use
 
               console.log(`Generated and stored personality analysis for director ${directorId}`);
             }

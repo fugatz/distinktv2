@@ -3,7 +3,7 @@ import { musicMatchingService } from "../services/music-matching-service";
 import { 
   insertDirectorMusicPreferenceSchema,
   insertProjectMusicReferenceSchema
-} from "@shared/schema";
+} from "../../shared/schema";
 import { ZodError } from "zod";
 import { fromZodError } from "zod-validation-error";
 

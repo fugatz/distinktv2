@@ -1,6 +1,6 @@
 import { Request, Response } from "express";
 import { storage } from "../storage";
-import { insertTeamMemberSchema, insertReelFeedbackSchema, insertTreatmentFeedbackSchema } from "@shared/schema";
+import { insertTeamMemberSchema, insertReelFeedbackSchema, insertTreatmentFeedbackSchema } from "../../shared/schema";
 import { z } from "zod";
 
 // Team Member Management

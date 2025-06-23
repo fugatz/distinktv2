@@ -10,11 +10,16 @@ import bcrypt from "bcrypt";
 import { storage } from "./storage";
 import { User } from "../shared/schema";
 import MemoryStore from "memorystore";
-import { comparePasswords } from "./controllers/auth.js";
+// Remove duplicate import - using local comparePasswords function
 
 declare global {
   namespace Express {
-    interface User extends User {}
+    interface User {
+      id: number;
+      email: string;
+      name: string;
+      role: string;
+    }
   }
 }
 

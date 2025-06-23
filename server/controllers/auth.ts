@@ -1,9 +1,9 @@
 import { Request, Response, NextFunction } from "express";
 import { storage } from "../storage";
-import bcrypt, { hashSync } from "bcrypt";
+import * as bcrypt from "bcrypt";
 import { scrypt, timingSafeEqual } from "crypto";
 import { promisify } from "util";
-import { insertUserSchema, UserRole } from "@shared/schema";
+import { insertUserSchema, UserRole } from "../../shared/schema";
 import { z, ZodError } from "zod";
 import { fromZodError } from "zod-validation-error";
 import { initDirectorProfile } from "./questionnaire";
@@ -23,7 +23,7 @@ async function comparePasswords(supplied: string, stored: string): Promise<boole
       return result;
     } else {
       // Fall back to bcrypt for other hashes
-      const result = compareSync(supplied, stored);
+      const result = bcrypt.compareSync(supplied, stored);
       console.log(`Bcrypt password verification result: ${result}`);
       return result;
     }
