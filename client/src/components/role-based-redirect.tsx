@@ -1,9 +1,17 @@
 import { useAuth } from "@/lib/auth";
 import { Loader2 } from "lucide-react";
-import { Redirect } from "wouter";
+import { Redirect, useLocation } from "wouter";
+import { useEffect, useState } from "react";
 
 export function RoleBasedRedirect() {
   const { user, isLoading } = useAuth();
+  const [location] = useLocation();
+  const [hasRedirected, setHasRedirected] = useState(false);
+
+  // Reset redirect flag when user changes
+  useEffect(() => {
+    setHasRedirected(false);
+  }, [user?.id]);
 
   // Show loading state while authentication is being resolved
   if (isLoading) {
@@ -22,19 +30,34 @@ export function RoleBasedRedirect() {
     return <Redirect to="/login" />;
   }
 
-  // Redirect based on user role
-  switch (user.role) {
+  // Get target path based on role
+  const targetPath = getRoleDashboardPath(user.role);
+  
+  // Prevent infinite loops by checking current location and redirect state
+  if (location === targetPath || hasRedirected) {
+    return null;
+  }
+
+  // Set redirect flag and redirect
+  setHasRedirected(true);
+  return <Redirect to={targetPath} />;
+}
+
+function getRoleDashboardPath(role: string): string {
+  switch (role) {
     case "admin":
-      return <Redirect to="/admin" />;
+      return "/admin";
     case "director":
-      return <Redirect to="/director-dashboard" />;
+      return "/director-dashboard";
     case "photographer":
-      return <Redirect to="/photographer/dashboard" />;
+      return "/photographer/dashboard";
     case "editor":
-      return <Redirect to="/editor/dashboard" />;
+      return "/editor/dashboard";
+    case "creator":
+      return "/creator/dashboard";
     case "client":
-      return <Redirect to="/client" />;
+      return "/client";
     default:
-      return <Redirect to="/login" />;
+      return "/login";
   }
 }
