@@ -1,0 +1,528 @@
+import OpenAI from "openai";
+
+// Configuration
+const AI_CONFIG = {
+  DEFAULT_MODEL: process.env.OPENAI_MODEL || "gpt-4o-mini", // Valid model name
+  FALLBACK_MODEL: "gpt-3.5-turbo",
+  MAX_RETRIES: 3,
+  BASE_DELAY: 1000,
+  TIMEOUT_MS: 30000,
+  MAX_DIRECTORS_PER_REQUEST: 15,
+  TEMPERATURE: 0.5
+} as const;
+
+// Custom error types
+export class OpenAIError extends Error {
+  constructor(message: string, public code?: string) {
+    super(message);
+    this.name = 'OpenAIError';
+  }
+}
+
+// Retry utility function with exponential backoff and timeout
+async function retryWithBackoff<T>(
+  fn: () => Promise<T>,
+  maxRetries: number = AI_CONFIG.MAX_RETRIES,
+  baseDelay: number = AI_CONFIG.BASE_DELAY
+): Promise<T> {
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    try {
+      // Add timeout protection
+      const timeoutPromise = new Promise<never>((_, reject) => {
+        setTimeout(() => reject(new Error('Request timeout')), AI_CONFIG.TIMEOUT_MS);
+      });
+      
+      return await Promise.race([fn(), timeoutPromise]);
+    } catch (error) {
+      const lastError = error as Error;
+      
+      // Don't retry on authentication errors or invalid requests
+      if (error instanceof Error && (
+        error.message.includes('401') || 
+        error.message.includes('invalid_api_key') ||
+        error.message.includes('400')
+      )) {
+        throw error;
+      }
+      
+      if (attempt === maxRetries) {
+        throw lastError;
+      }
+      
+      // Exponential backoff with jitter
+      const delay = baseDelay * Math.pow(2, attempt) + Math.random() * 1000;
+      console.log(`Retrying OpenAI request (attempt ${attempt + 1}/${maxRetries}) after ${Math.round(delay)}ms`);
+      await new Promise(resolve => setTimeout(resolve, delay));
+    }
+  }
+  
+  throw new Error("Max retries exceeded");
+}
+
+// Initialize OpenAI client with proper fallback
+const openai = process.env.OPENAI_API_KEY
+  ? new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
+  : null;
+
+if (!openai) {
+  console.warn("⚠️  OPENAI_API_KEY is not set, AI-powered features will not work");
+}
+
+// Define types for matching data
+export interface DirectorProfileMatchingData {
+  id: number;
+  name: string;
+  bio?: string;
+  location?: string;
+  experienceLevel?: string;
+  creativeStyle?: {
+    visualStyles: string[];
+    influencingDirectors: string[];
+    influenceAspects: string[];
+    storytellingApproach: string;
+    visualInfluences: string;
+  };
+  projectPreferences?: {
+    projectTypeRankings: Record<string, number>;
+    projectTypesAvoid: string[];
+    budgetRangeMin: number;
+    budgetRangeMax: number;
+    preferredIndustries: string[];
+    internationalPreference: string;
+  };
+  workingStyle?: {
+    directingStyle: string;
+    talentApproach: string;
+    clientCollaboration: string;
+  };
+  careerFocus?: {
+    developmentAreas: string[];
+    projectScalePreference: string;
+    careerGoals: string;
+  };
+  openEndedResponses?: {
+    uniqueApproach: string;
+    proudestWork: string;
+    challengingProject: string;
+    dreamProject: string;
+  };
+  geographicProfile?: {
+    baseLocation: string;
+    territories: string[];
+    availableRegions: string[];
+    travelWillingness: string;
+    remoteCapable: boolean;
+    travelDayRateMultiplier: number;
+    passports: string[];
+    workRestrictions: string;
+  };
+  portfolioProjects?: {
+    title: string;
+    description: string;
+    url: string;
+    tags: string[];
+  }[];
+}
+
+export interface ProjectBriefMatchingData {
+  id: number;
+  title: string;
+  description: string;
+  budget: {
+    min: number;
+    max: number;
+  };
+  timeline: {
+    start: string;
+    end: string;
+  };
+  location: string;
+  industry: string;
+  requiredExperience: string;
+  visualStyle: string[];
+  requiredSkills: string[];
+  preferredApproach: string;
+  clientPreferences: string;
+  additionalDetails: string;
+}
+
+export interface DirectorMatchResult {
+  directorId: number;
+  matchScore: number; // 0-100
+  matchReasons: string[];
+  matchAreas: {
+    creative: number; // 0-100
+    technical: number; // 0-100
+    practical: number; // 0-100
+    personal: number; // 0-100
+  };
+  matchStrengths: string[];
+  matchWeaknesses: string[];
+  recommendationNotes?: string;
+  creativeProfile?: {
+    identity: string;
+    creativeStyle: string;
+    workingApproach: string;
+    psychologicalTraits: string;
+    marketPositioning: string;
+    projectFitSpecifics: string;
+    potentialChallenges: string;
+  };
+}
+
+// Validation helper
+function validateMatchResult(match: any): match is DirectorMatchResult {
+  return (
+    match &&
+    typeof match.directorId === 'number' &&
+    typeof match.matchScore === 'number' &&
+    match.matchScore >= 0 &&
+    match.matchScore <= 100 &&
+    Array.isArray(match.matchReasons) &&
+    match.matchAreas &&
+    typeof match.matchAreas.creative === 'number' &&
+    typeof match.matchAreas.technical === 'number' &&
+    typeof match.matchAreas.practical === 'number' &&
+    typeof match.matchAreas.personal === 'number'
+  );
+}
+
+// Format helpers
+function formatCurrency(amount: number): string {
+  return new Intl.NumberFormat("en-US", { 
+    style: "currency", 
+    currency: "USD", 
+    minimumFractionDigits: 0 
+  }).format(amount);
+}
+
+function formatDate(dateString: string): string {
+  return new Date(dateString).toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric'
+  });
+}
+
+/**
+ * Generate match scores for directors based on a project brief
+ */
+export async function generateDirectorMatches(
+  projectBrief: ProjectBriefMatchingData,
+  directorProfiles: DirectorProfileMatchingData[],
+  topN: number = 5
+): Promise<DirectorMatchResult[]> {
+  const startTime = Date.now();
+  
+  try {
+    // Check if OpenAI client is available
+    if (!openai) {
+      throw new OpenAIError("OpenAI API key not configured. Please set OPENAI_API_KEY environment variable.", "NO_API_KEY");
+    }
+
+    console.log(`🚀 Starting AI matching for project "${projectBrief.title}" with ${directorProfiles.length} directors (requesting top ${topN})`);
+
+    // Limit directors to prevent token overflow
+    const maxDirectors = Math.min(
+      Math.max(topN, AI_CONFIG.MAX_DIRECTORS_PER_REQUEST),
+      directorProfiles.length
+    );
+    const limitedDirectors = directorProfiles.slice(0, maxDirectors);
+    
+    if (limitedDirectors.length < directorProfiles.length) {
+      console.log(`⚡ Limited to ${limitedDirectors.length} directors for optimal performance`);
+    }
+
+    // Create system prompt with clearer instructions
+    const systemPrompt = createMatchingSystemPrompt(topN);
+
+    // Create user message with formatted project brief
+    const userMessage = createUserMessage(projectBrief, limitedDirectors, topN);
+
+    // Call OpenAI API with retry logic
+    let response;
+    try {
+      response = await retryWithBackoff(() => 
+        openai!.chat.completions.create({
+          model: AI_CONFIG.DEFAULT_MODEL,
+          messages: [
+            { role: "system", content: systemPrompt },
+            { role: "user", content: userMessage }
+          ],
+          response_format: { type: "json_object" },
+          temperature: AI_CONFIG.TEMPERATURE,
+        })
+      );
+    } catch (error) {
+      // Try fallback model if main model fails
+      if (error instanceof Error && error.message.includes('429')) {
+        console.log(`⚠️  Rate limited, trying fallback model: ${AI_CONFIG.FALLBACK_MODEL}`);
+        response = await openai!.chat.completions.create({
+          model: AI_CONFIG.FALLBACK_MODEL,
+          messages: [
+            { role: "system", content: systemPrompt },
+            { role: "user", content: userMessage }
+          ],
+          response_format: { type: "json_object" },
+          temperature: AI_CONFIG.TEMPERATURE,
+        });
+      } else {
+        throw error;
+      }
+    }
+
+    // Parse and validate response
+    const content = response.choices[0].message.content;
+    if (!content) {
+      throw new OpenAIError("No content returned from OpenAI", "EMPTY_RESPONSE");
+    }
+
+    try {
+      const result = JSON.parse(content);
+      
+      // Extract matches array from response
+      let matches: any[] = [];
+      if (result.matches && Array.isArray(result.matches)) {
+        matches = result.matches;
+      } else if (Array.isArray(result)) {
+        matches = result;
+      } else {
+        console.warn("⚠️  Unexpected response format from OpenAI");
+        return [];
+      }
+
+      // Validate and filter matches
+      const validMatches = matches
+        .filter(match => {
+          if (!validateMatchResult(match)) {
+            console.warn(`⚠️  Invalid match data for director ${match.directorId || 'unknown'}`);
+            return false;
+          }
+          return true;
+        })
+        .slice(0, topN);
+
+      console.log(`✅ Found ${validMatches.length} valid matches`);
+      return validMatches;
+      
+    } catch (parseError) {
+      console.error("❌ Error parsing OpenAI response:", parseError);
+      throw new OpenAIError("Failed to parse matching results", "PARSE_ERROR");
+    }
+  } catch (error) {
+    const duration = Date.now() - startTime;
+    console.error(`❌ AI Matching failed after ${duration}ms:`, error);
+    
+    // Enhance error messages
+    if (error instanceof Error) {
+      if (error.message.includes('401') || error.message.includes('invalid_api_key')) {
+        throw new OpenAIError("OpenAI API authentication failed. Please check your API key.", "AUTH_ERROR");
+      } else if (error.message.includes('429')) {
+        throw new OpenAIError("OpenAI API rate limit exceeded. Please try again later.", "RATE_LIMIT");
+      } else if (error.message.includes('timeout')) {
+        throw new OpenAIError("AI matching request timed out. Please try again.", "TIMEOUT");
+      }
+    }
+    
+    throw error;
+  } finally {
+    const duration = Date.now() - startTime;
+    console.log(`⏱️  AI matching completed in ${duration}ms`);
+  }
+}
+
+/**
+ * Generate an explanation of why a specific director matches a project
+ */
+export async function generateMatchExplanation(
+  projectBrief: ProjectBriefMatchingData,
+  directorProfile: DirectorProfileMatchingData,
+  matchResult: DirectorMatchResult
+): Promise<string> {
+  try {
+    if (!openai) {
+      throw new OpenAIError("OpenAI API key not configured", "NO_API_KEY");
+    }
+
+    const prompt = createExplanationPrompt(projectBrief, directorProfile, matchResult);
+
+    const response = await retryWithBackoff(() =>
+      openai!.chat.completions.create({
+        model: AI_CONFIG.DEFAULT_MODEL,
+        messages: [
+          { 
+            role: "system", 
+            content: "You are an expert creative matchmaker providing detailed explanations for director-project matches."
+          },
+          { role: "user", content: prompt }
+        ],
+        temperature: 0.7,
+        max_tokens: 800
+      })
+    );
+
+    const content = response.choices[0].message.content;
+    if (!content) {
+      return "Unable to generate match explanation.";
+    }
+
+    // Try to parse as JSON for structured response
+    try {
+      const parsed = JSON.parse(content);
+      if (parsed.explanation) {
+        return parsed.explanation;
+      }
+    } catch {
+      // If not JSON, return as plain text
+      return content;
+    }
+
+    return content;
+  } catch (error) {
+    console.error("Error generating match explanation:", error);
+    
+    // Return a fallback explanation
+    return generateFallbackExplanation(projectBrief, directorProfile, matchResult);
+  }
+}
+
+// Helper function to create system prompt
+function createMatchingSystemPrompt(topN: number): string {
+  return `You are an AI matching assistant for Distinkt.co, a commercial director platform.
+
+Your task is to evaluate directors against a project brief and return the best matches.
+
+CRITICAL INSTRUCTIONS:
+1. You MUST return a JSON object with a "matches" array
+2. The "matches" array must contain exactly ${topN} director matches
+3. Each match must have ALL required fields with proper data types
+4. Sort matches by matchScore in descending order
+
+Required structure for EACH match:
+{
+  "directorId": number (the director's ID),
+  "matchScore": number (0-100),
+  "matchReasons": string[] (2-4 specific reasons),
+  "matchAreas": {
+    "creative": number (0-100),
+    "technical": number (0-100),
+    "practical": number (0-100),
+    "personal": number (0-100)
+  },
+  "matchStrengths": string[] (2-3 key strengths),
+  "matchWeaknesses": string[] (1-2 potential concerns),
+  "creativeProfile": {
+    "identity": string,
+    "creativeStyle": string,
+    "workingApproach": string,
+    "psychologicalTraits": string,
+    "marketPositioning": string,
+    "projectFitSpecifics": string,
+    "potentialChallenges": string
+  }
+}
+
+Evaluation criteria:
+- Creative: Visual style alignment, storytelling approach, artistic vision
+- Technical: Experience level, portfolio relevance, skill requirements
+- Practical: Location, budget fit, availability, logistics
+- Personal: Working style, collaboration approach, client preferences
+
+Return ONLY the JSON object with NO additional text.`;
+}
+
+// Helper function to create user message
+function createUserMessage(
+  projectBrief: ProjectBriefMatchingData,
+  directors: DirectorProfileMatchingData[],
+  topN: number
+): string {
+  return `PROJECT BRIEF:
+Title: ${projectBrief.title}
+Description: ${projectBrief.description}
+Budget: ${formatCurrency(projectBrief.budget.min)} - ${formatCurrency(projectBrief.budget.max)}
+Timeline: ${formatDate(projectBrief.timeline.start)} to ${formatDate(projectBrief.timeline.end)}
+Location: ${projectBrief.location || 'Flexible'}
+Industry: ${projectBrief.industry || 'Not specified'}
+Required Experience: ${projectBrief.requiredExperience}
+Visual Style: ${projectBrief.visualStyle.join(", ") || 'Open to suggestions'}
+Required Skills: ${projectBrief.requiredSkills.join(", ") || 'Standard commercial production'}
+Client Preferences: ${projectBrief.clientPreferences || 'No specific preferences'}
+
+DIRECTORS TO EVALUATE:
+${JSON.stringify(directors.map(d => ({
+  id: d.id,
+  name: d.name,
+  location: d.location,
+  experienceLevel: d.experienceLevel,
+  bio: d.bio?.substring(0, 200) + '...',
+  creativeStyle: d.creativeStyle,
+  projectPreferences: d.projectPreferences,
+  workingStyle: d.workingStyle,
+  geographicProfile: d.geographicProfile
+})), null, 2)}
+
+Analyze these ${directors.length} directors and return the top ${topN} matches as a JSON object.`;
+}
+
+// Helper function to create explanation prompt
+function createExplanationPrompt(
+  projectBrief: ProjectBriefMatchingData,
+  directorProfile: DirectorProfileMatchingData,
+  matchResult: DirectorMatchResult
+): string {
+  return `Explain why ${directorProfile.name} (${matchResult.matchScore}% match) is suitable for "${projectBrief.title}".
+
+Match breakdown:
+- Creative alignment: ${matchResult.matchAreas.creative}%
+- Technical fit: ${matchResult.matchAreas.technical}%
+- Practical considerations: ${matchResult.matchAreas.practical}%
+- Working style: ${matchResult.matchAreas.personal}%
+
+Strengths: ${matchResult.matchStrengths.join(', ')}
+Considerations: ${matchResult.matchWeaknesses.join(', ')}
+
+Provide a 2-3 paragraph explanation focusing on:
+1. Why their creative vision aligns with project needs
+2. How their experience matches requirements
+3. Any practical considerations or synergies
+
+Write in a professional but conversational tone.`;
+}
+
+// Fallback explanation when AI fails
+function generateFallbackExplanation(
+  projectBrief: ProjectBriefMatchingData,
+  directorProfile: DirectorProfileMatchingData,
+  matchResult: DirectorMatchResult
+): string {
+  const matchLevel = matchResult.matchScore >= 80 ? 'excellent' : 
+                    matchResult.matchScore >= 60 ? 'strong' : 'potential';
+  
+  return `${directorProfile.name} presents a ${matchLevel} match for "${projectBrief.title}" with an overall score of ${matchResult.matchScore}%.
+
+Their creative alignment scores ${matchResult.matchAreas.creative}%, indicating ${
+    matchResult.matchAreas.creative >= 70 ? 'strong compatibility' : 'moderate alignment'
+  } with the project's visual requirements. From a technical perspective (${matchResult.matchAreas.technical}%), they bring ${
+    directorProfile.experienceLevel || 'relevant'
+  } experience that ${
+    matchResult.matchAreas.technical >= 70 ? 'closely matches' : 'could support'
+  } the project needs.
+
+Practical considerations score ${matchResult.matchAreas.practical}%, ${
+    matchResult.matchAreas.practical >= 70 
+      ? 'with excellent logistical compatibility' 
+      : 'though some coordination may be needed'
+  }. ${matchResult.matchStrengths.length > 0 
+    ? `Key strengths include: ${matchResult.matchStrengths.join(', ')}.` 
+    : ''
+  } ${matchResult.matchWeaknesses.length > 0 
+    ? `Areas to consider: ${matchResult.matchWeaknesses.join(', ')}.` 
+    : ''
+  }`;
+}
+
+export default {
+  generateDirectorMatches,
+  generateMatchExplanation
+};
