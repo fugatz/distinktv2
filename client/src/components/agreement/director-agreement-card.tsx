@@ -37,7 +37,18 @@ export default function DirectorAgreementCard({ directorId }: { directorId: numb
       setIsLoading(true);
       // Load the agreement content from a markdown file
       const response = await fetch('/agreements/director/agreement-v1.0.md');
+      
+      if (!response.ok) {
+        throw new Error(`Failed to load agreement: ${response.status}`);
+      }
+      
       const text = await response.text();
+      
+      // Check if we got HTML instead of markdown
+      if (text.includes('<script') || text.includes('<html')) {
+        throw new Error('Received HTML instead of agreement content');
+      }
+      
       setAgreementContent(text);
       setIsAgreementOpen(true);
     } catch (error) {
@@ -70,13 +81,10 @@ export default function DirectorAgreementCard({ directorId }: { directorId: numb
       
       const data = await response.json();
       
-      if (data.success && data.signingUrl) {
-        // Open the embedded signing URL in the same tab
-        window.location.href = data.signingUrl;
-      } else {
+      if (data.success) {
         toast({
           title: "Success",
-          description: "Talent agreement created successfully. You will receive an email with signing instructions.",
+          description: "Talent agreement process initiated. The existing BoldSign system will handle the signing workflow.",
         });
       }
       

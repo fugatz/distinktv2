@@ -56,7 +56,7 @@ export async function createEmbeddedSigningUrl(request: EmbeddedSigningRequest):
     console.log('Sending request to BoldSign template API...');
     
     // Send the embedded template request
-    const result = await templateApi.createEmbeddedRequestUrl(request.templateId, embeddedRequest);
+    const result = await templateApi.createEmbeddedTemplateUrl(request.templateId, embeddedRequest);
     
     console.log('BoldSign API response received');
     
