@@ -125,9 +125,9 @@ export default function DirectorPortfolio() {
   }
 
   // Debug logging
-  console.log('Director Profile:', directorProfile);
-  console.log('Portfolio Items:', portfolioItems);
-  console.log('Portfolio Error:', portfolioError);
+  if (portfolioError) {
+    console.log('Portfolio Error:', portfolioError);
+  }
 
   // Group portfolio items by category
   const portfolioByCategory = portfolioItems.reduce((acc, item) => {
