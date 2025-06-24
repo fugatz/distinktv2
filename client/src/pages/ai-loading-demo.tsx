@@ -126,14 +126,16 @@ export default function AILoadingDemo() {
           </div>
 
           {/* Preview */}
-          <div className="flex justify-center">
+          {/* Preview */}
+          <div className="flex justify-center p-8 bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800 rounded-lg border">
             {useWebGL ? (
               <AILoadingOrbWebGL 
                 size={size}
                 hue={hue}
-                hoverIntensity={intensity === 'low' ? 0.1 : intensity === 'high' ? 0.4 : 0.2}
+                hoverIntensity={intensity === 'low' ? 0.05 : intensity === 'high' ? 0.18 : 0.11}
                 message="AI is processing your request..."
                 forceHoverState={true}
+                rotateOnHover={true}
               />
             ) : (
               <AILoadingOrb 

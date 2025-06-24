@@ -22,7 +22,7 @@ const sizeMap = {
 export default function AILoadingOrbWebGL({
   size = 'lg',
   hue = 0,
-  hoverIntensity = 0.2,
+  hoverIntensity = 0.11,
   rotateOnHover = true,
   forceHoverState = false,
   message = 'AI is processing...',
@@ -122,8 +122,8 @@ export default function AILoadingOrbWebGL({
     const vec3 baseColor1 = vec3(0.611765, 0.262745, 0.996078);
     const vec3 baseColor2 = vec3(0.298039, 0.760784, 0.913725);
     const vec3 baseColor3 = vec3(0.062745, 0.078431, 0.600000);
-    const float innerRadius = 0.6;
-    const float noiseScale = 0.65;
+    const float innerRadius = 0.7;
+    const float noiseScale = 0.5;
 
     float light1(float intensity, float attenuation, float dist) {
       return intensity / (1.0 + dist * attenuation);
@@ -142,11 +142,11 @@ export default function AILoadingOrbWebGL({
       float invLen = len > 0.0 ? 1.0 / len : 0.0;
       
       float n0 = snoise3(vec3(uv * noiseScale, iTime * 0.5)) * 0.5 + 0.5;
-      float r0 = mix(mix(innerRadius, 1.0, 0.4), mix(innerRadius, 1.0, 0.6), n0);
+      float r0 = mix(mix(innerRadius, 1.0, 0.2), mix(innerRadius, 1.0, 0.3), n0);
       float d0 = distance(uv, (r0 * invLen) * uv);
-      float v0 = light1(1.0, 10.0, d0);
-      v0 *= smoothstep(r0 * 1.05, r0, len);
-      float cl = cos(ang + iTime * 2.0) * 0.5 + 0.5;
+      float v0 = light1(1.0, 8.0, d0);
+      v0 *= smoothstep(r0 * 1.02, r0, len);
+      float cl = cos(ang + iTime * 1.5) * 0.5 + 0.5;
       
       float a = iTime * -1.0;
       vec2 pos = vec2(cos(a), sin(a)) * r0;
@@ -175,8 +175,8 @@ export default function AILoadingOrbWebGL({
       float c = cos(angle);
       uv = vec2(c * uv.x - s * uv.y, s * uv.x + c * uv.y);
       
-      uv.x += hover * hoverIntensity * 0.1 * sin(uv.y * 10.0 + iTime);
-      uv.y += hover * hoverIntensity * 0.1 * sin(uv.x * 10.0 + iTime);
+      uv.x += hover * hoverIntensity * 0.11 * sin(uv.y * 8.0 + iTime * 1.2);
+      uv.y += hover * hoverIntensity * 0.11 * sin(uv.x * 8.0 + iTime * 1.3);
       
       return draw(uv);
     }
