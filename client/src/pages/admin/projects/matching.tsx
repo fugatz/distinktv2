@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
-import { useQuery, useMutation } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocation, Link } from "wouter";
 import { ArrowUpDown, Search, RefreshCw, Brain, Clock, ThumbsUp, Zap, Eye, Tags } from "lucide-react";
 
@@ -80,6 +80,7 @@ export default function MatchingProjectsPage() {
   const [, navigate] = useLocation();
   const [searchTerm, setSearchTerm] = useState("");
   const { toast } = useToast();
+  const queryClient = useQueryClient();
   const [selectedProject, setSelectedProject] = useState<number | null>(null);
   const [isMatchesDialogOpen, setIsMatchesDialogOpen] = useState(false);
   
@@ -113,22 +114,30 @@ export default function MatchingProjectsPage() {
     throwOnError: false,
   });
   
-  // Fetch matched directors for the selected project
   // State for selecting matching algorithm
   const [matchingAlgorithm, setMatchingAlgorithm] = useState<"ai" | "tags">("ai");
   
+  // Query for matched directors when dialog is open
   const {
     data: matchedDirectors = [],
-    isLoading: isLoadingMatches,
+    isLoading: matchedDirectorsLoading,
   } = useQuery<DirectorMatchDetails[]>({
     queryKey: [`/api/projects/${selectedProject}/top-matches`, matchingAlgorithm],
     queryFn: async () => {
-      // Use apiRequest which already handles parsing JSON responses
       return await apiRequest("GET", `/api/projects/${selectedProject}/top-matches?algorithm=${matchingAlgorithm}`);
     },
     enabled: !!selectedProject && isMatchesDialogOpen,
     throwOnError: false,
   });
+
+  // Refetch matches when algorithm changes
+  useEffect(() => {
+    if (selectedProject && isMatchesDialogOpen) {
+      queryClient.invalidateQueries({
+        queryKey: [`/api/projects/${selectedProject}/top-matches`, matchingAlgorithm]
+      });
+    }
+  }, [matchingAlgorithm, selectedProject, isMatchesDialogOpen, queryClient]);
 
   // Handle AI matching with WebGL loading animation
   const handleGenerateMatches = (projectId: number, algorithm: "ai" | "tags" = "ai") => {
@@ -379,9 +388,10 @@ export default function MatchingProjectsPage() {
             <Button
               variant="outline"
               onClick={() => {
-                setTimeout(() => {
+                const navTimeout = setTimeout(() => {
                   navigate('/admin/projects/review');
                 }, 200);
+                timeoutRefs.current.push(navTimeout);
               }}
             >
               Go to Project Reviews
@@ -426,7 +436,7 @@ export default function MatchingProjectsPage() {
             </div>
           </div>
 
-          {isLoadingMatches ? (
+          {matchedDirectorsLoading ? (
             <div className="space-y-4 py-4">
               {Array.from({ length: 3 }).map((_, i) => (
                 <Skeleton key={i} className="h-32 w-full" />
@@ -487,18 +497,16 @@ export default function MatchingProjectsPage() {
                           <Separator />
                           <div>
                             <h4 className="text-sm font-medium mb-1">Matching Tags:</h4>
-                        <div className="flex flex-wrap gap-1">
-                          {director.tags && director.tags.length > 0 && 
-                            director.tags.map((tag) => (
-                              <Badge key={tag.id} variant="outline" className="text-xs">
-                                {tag.name}
-                              </Badge>
-                            ))
-                          }
+                            <div className="flex flex-wrap gap-1">
+                              {director.tags.map((tag) => (
+                                <Badge key={tag.id} variant="outline" className="text-xs">
+                                  {tag.name}
+                                </Badge>
+                              ))}
+                            </div>
                           </div>
-                        </div>
-                      </>
-                    )}
+                        </>
+                      )}
                       
                       <Button 
                         size="sm" 
