@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useLocation, Link } from "wouter";
 import { ArrowUpDown, Search, RefreshCw, Brain, Clock, ThumbsUp, Zap, Eye, Tags, X } from "lucide-react";
@@ -62,11 +62,18 @@ type Project = {
 // Additional type for director match details
 type DirectorMatchDetails = {
   id: number;
-  name: string;
-  profileImageUrl: string | null;
+  directorId: number;
   matchScore: number;
-  matchReasons: string[];
-  tags: Tag[];
+  createdAt: string;
+  director: {
+    id: number;
+    name: string;
+    photoUrl: string | null;
+    location: string;
+    experienceLevel: string;
+  };
+  matchReasons?: string[];
+  tags?: Tag[];
 };
 
 export default function MatchingProjectsPage() {
@@ -85,6 +92,17 @@ export default function MatchingProjectsPage() {
     updateProgress: updateAIProgress, 
     stopLoading: stopAILoading 
   } = useAILoading();
+
+  // Memory leak prevention: track timeouts
+  const timeoutRefs = useRef<NodeJS.Timeout[]>([]);
+
+  // Clean up timeouts on unmount
+  useEffect(() => {
+    return () => {
+      timeoutRefs.current.forEach(timeout => clearTimeout(timeout));
+      timeoutRefs.current = [];
+    };
+  }, []);
   
   const {
     data: projects = [],
@@ -114,16 +132,25 @@ export default function MatchingProjectsPage() {
 
   // Handle AI matching with WebGL loading animation
   const handleGenerateMatches = (projectId: number, algorithm: "ai" | "tags" = "ai") => {
+    // Clear any existing timeouts
+    timeoutRefs.current.forEach(timeout => clearTimeout(timeout));
+    timeoutRefs.current = [];
+
     // Start WebGL AI loading animation
     startAILoading('Initializing AI matching system...');
     
-    // Simulate AI matching progress stages
-    setTimeout(() => updateAIProgress(15, 'Analyzing project requirements...'), 500);
-    setTimeout(() => updateAIProgress(30, 'Scanning director database...'), 1500);
-    setTimeout(() => updateAIProgress(50, 'Running compatibility algorithms...'), 3000);
-    setTimeout(() => updateAIProgress(70, 'Calculating match scores...'), 4500);
-    setTimeout(() => updateAIProgress(85, 'Ranking candidates...'), 6000);
-    setTimeout(() => updateAIProgress(95, 'Finalizing matches...'), 7000);
+    // Simulate AI matching progress stages with cleanup tracking
+    const progressTimeouts = [
+      setTimeout(() => updateAIProgress(15, 'Analyzing project requirements...'), 500),
+      setTimeout(() => updateAIProgress(30, 'Scanning director database...'), 1500),
+      setTimeout(() => updateAIProgress(50, 'Running compatibility algorithms...'), 3000),
+      setTimeout(() => updateAIProgress(70, 'Calculating match scores...'), 4500),
+      setTimeout(() => updateAIProgress(85, 'Ranking candidates...'), 6000),
+      setTimeout(() => updateAIProgress(95, 'Finalizing matches...'), 7000),
+    ];
+    
+    // Store timeouts for cleanup
+    timeoutRefs.current = progressTimeouts;
     
     generateMatchesMutation.mutate({ projectId, algorithm });
   };
@@ -140,6 +167,10 @@ export default function MatchingProjectsPage() {
       return result;
     },
     onSuccess: (data, variables) => {
+      // Clear progress timeouts on success
+      timeoutRefs.current.forEach(timeout => clearTimeout(timeout));
+      timeoutRefs.current = [];
+
       const algorithmName = variables.algorithm === "tags" ? "Tag-based" : "AI";
       toast({
         title: `${algorithmName} Matching Complete`,
@@ -148,11 +179,18 @@ export default function MatchingProjectsPage() {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/projects/matching"] });
       
       // Navigate to the project-specific matching page to review results
-      setTimeout(() => {
+      const navTimeout = setTimeout(() => {
         navigate(`/admin/projects/${variables.projectId}/matching`);
       }, 1000);
+      
+      // Track this timeout too
+      timeoutRefs.current.push(navTimeout);
     },
     onError: (error: Error, variables) => {
+      // Clear progress timeouts on error
+      timeoutRefs.current.forEach(timeout => clearTimeout(timeout));
+      timeoutRefs.current = [];
+      
       stopAILoading(); // Stop loading on error
       const algorithmName = variables.algorithm === "tags" ? "Tag-based" : "AI";
       toast({
@@ -400,19 +438,19 @@ export default function MatchingProjectsPage() {
                   <CardHeader className="pb-2">
                     <CardTitle className="text-lg flex items-center">
                       <div className="h-8 w-8 rounded-full bg-gray-200 flex items-center justify-center overflow-hidden mr-2">
-                        {director.profileImageUrl ? (
+                        {director.director.photoUrl ? (
                           <img
-                            src={director.profileImageUrl}
-                            alt={director.name}
+                            src={director.director.photoUrl}
+                            alt={director.director.name}
                             className="h-full w-full object-cover"
                           />
                         ) : (
                           <span className="text-sm font-medium">
-                            {director.name ? director.name.charAt(0) : "?"}
+                            {director.director.name.charAt(0)}
                           </span>
                         )}
                       </div>
-                      {director.director?.name || director.name || "Unknown Director"}
+                      {director.director.name}
                       <Badge className="ml-auto" variant={director.matchScore >= 75 ? "default" : "outline"}>
                         {director.matchScore}% Match
                       </Badge>
@@ -436,7 +474,18 @@ export default function MatchingProjectsPage() {
                       <Separator />
                       
                       <div>
-                        <h4 className="text-sm font-medium mb-1">Matching Tags:</h4>
+                        <h4 className="text-sm font-medium mb-1">Director Profile:</h4>
+                        <div className="text-sm text-gray-600 space-y-1">
+                          <p><span className="font-medium">Location:</span> {director.director.location}</p>
+                          <p><span className="font-medium">Experience:</span> {director.director.experienceLevel}</p>
+                        </div>
+                      </div>
+                      
+                      {director.tags && director.tags.length > 0 && (
+                        <>
+                          <Separator />
+                          <div>
+                            <h4 className="text-sm font-medium mb-1">Matching Tags:</h4>
                         <div className="flex flex-wrap gap-1">
                           {director.tags && director.tags.length > 0 ? (
                             director.tags.map((tag) => (
@@ -444,11 +493,11 @@ export default function MatchingProjectsPage() {
                                 {tag.name}
                               </Badge>
                             ))
-                          ) : (
-                            <span className="text-sm text-gray-500">No matching tags available</span>
-                          )}
+                            )}
+                          </div>
                         </div>
-                      </div>
+                      </>
+                    )}
                       
                       <Button 
                         size="sm" 
