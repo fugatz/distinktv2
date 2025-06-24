@@ -145,10 +145,10 @@ export default function DirectorDashboard() {
   };
   
   const getShortlistById = (shortlistId: number): Project | null => {
-    if (!projects) return null;
+    if (!projects || !shortlistId) return null;
     
     for (const project of projects) {
-      if (project.shortlist.id === shortlistId) {
+      if (project?.shortlist?.id === shortlistId) {
         return project;
       }
     }
@@ -316,8 +316,8 @@ export default function DirectorDashboard() {
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {projects.map((project) => (
-                  <Card key={project.shortlist.id} className="overflow-hidden transition-all hover:shadow-md">
+                {projects?.filter(project => project && project.shortlist && project.project).map((project) => (
+                  <Card key={project?.shortlist?.id || Math.random()} className="overflow-hidden transition-all hover:shadow-md">
                     <CardHeader className="pb-2">
                       <div className="flex justify-between items-start mb-1">
                         <Badge className={statusColors[project?.project?.status || 'draft']}>
@@ -429,7 +429,7 @@ export default function DirectorDashboard() {
               </Button>
             </div>
             <div className="p-6">
-              {getShortlistById(selectedProject) && (
+              {selectedProject && getShortlistById(selectedProject) && (
                 <TreatmentSubmissionForm
                   shortlistId={selectedProject}
                   project={getShortlistById(selectedProject)!.project as any}
