@@ -56,10 +56,8 @@ export default function DirectorAgreementCard({ directorId }: { directorId: numb
     try {
       setIsLoading(true);
       
-      const forceNew = true;
-      const forceVersionUpdate = agreementStatus?.needsToAcceptNewVersion;
-      
-      const response = await fetch(`/api/directors/${directorId}/signature-request?forceNew=${forceNew}&forVersionUpdate=${forceVersionUpdate}`, {
+      // Create BoldSign talent agreement using the template
+      const response = await fetch(`/api/directors/${directorId}/create-talent-agreement`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -67,25 +65,30 @@ export default function DirectorAgreementCard({ directorId }: { directorId: numb
       });
       
       if (!response.ok) {
-        throw new Error('Failed to create signature request');
+        throw new Error('Failed to create talent agreement');
       }
       
       const data = await response.json();
       
-      toast({
-        title: "Success",
-        description: "Our e-signature system is currently being updated. Once completed, you'll be able to sign the agreement.",
-      });
+      if (data.success && data.signingUrl) {
+        // Open the embedded signing URL in the same tab
+        window.location.href = data.signingUrl;
+      } else {
+        toast({
+          title: "Success",
+          description: "Talent agreement created successfully. You will receive an email with signing instructions.",
+        });
+      }
       
       // Refresh the data
       refetchSignature();
       refetchStatus();
       
     } catch (error) {
-      console.error("Signature request error:", error);
+      console.error("Talent agreement error:", error);
       toast({
         title: "Error",
-        description: "Failed to create a signature request. Please try again later.",
+        description: "Failed to create talent agreement. Please try again later.",
         variant: "destructive",
       });
     } finally {
@@ -160,7 +163,7 @@ export default function DirectorAgreementCard({ directorId }: { directorId: numb
           </Button>
           <Button onClick={handleRequestSignature} disabled={isLoading}>
             {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-            Accept New Version
+            Sign New Version
           </Button>
         </CardFooter>
       </Card>
@@ -188,7 +191,7 @@ export default function DirectorAgreementCard({ directorId }: { directorId: numb
         </Button>
         <Button onClick={handleRequestSignature} disabled={isLoading}>
           {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-          Accept Agreement
+          Sign Agreement
         </Button>
       </CardFooter>
       
@@ -212,7 +215,7 @@ export default function DirectorAgreementCard({ directorId }: { directorId: numb
             </Button>
             <Button onClick={handleRequestSignature} disabled={isLoading}>
               {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-              Accept Agreement
+              Sign Agreement
             </Button>
           </div>
         </DialogContent>

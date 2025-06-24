@@ -979,6 +979,73 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
   app.post("/api/directors/:id/signature", authController.requireAuth, signaturesController.createDirectorAgreementSignature);
   app.get("/api/directors/:id/signature-status", authController.requireAuth, signaturesController.getDirectorSignatureStatus);
   app.post("/api/directors/:id/reset-signature", authController.requireAuth, signaturesController.resetDirectorSignature);
+  
+  // Director talent agreement creation endpoint
+  app.post('/api/directors/:id/create-talent-agreement', authController.requireAuth, async (req, res) => {
+    try {
+      const directorId = parseInt(req.params.id);
+      
+      // Get director profile
+      const directorProfile = await storage.getDirectorProfile(directorId);
+      if (!directorProfile) {
+        return res.status(404).json({
+          success: false,
+          message: 'Director profile not found'
+        });
+      }
+
+      // Get user data
+      const user = await storage.getUser(directorProfile.userId);
+      if (!user) {
+        return res.status(404).json({
+          success: false,
+          message: 'User not found'
+        });
+      }
+
+      console.log(`Creating talent agreement for director ${user.name} (${user.email})`);
+      
+      // Create BoldSign talent agreement using embedded signing
+      const { createTalentAgreementSigningUrl } = await import('./services/boldsign-embedded.js');
+      
+      try {
+        const signingResult = await createTalentAgreementSigningUrl(user.name, user.email);
+        
+        if (signingResult.success && signingResult.sendUrl) {
+          // Update director profile with signing URL
+          await storage.updateDirectorProfile(directorId, {
+            signatureUrl: signingResult.sendUrl,
+            signatureRequestId: signingResult.documentId
+          });
+          
+          res.json({
+            success: true,
+            message: 'Talent agreement created successfully',
+            documentId: signingResult.documentId,
+            signingUrl: signingResult.sendUrl
+          });
+        } else {
+          throw new Error(signingResult.error || 'Failed to create signing URL');
+        }
+        
+      } catch (boldsignError) {
+        console.error('BoldSign talent agreement failed:', boldsignError.message);
+        res.status(500).json({
+          success: false,
+          message: 'Failed to create talent agreement',
+          error: boldsignError.message
+        });
+      }
+      
+    } catch (error) {
+      console.error('Director talent agreement error:', error);
+      res.status(500).json({
+        success: false,
+        message: 'Failed to create talent agreement',
+        error: error.message
+      });
+    }
+  });
   app.post("/api/clients/:id/signature-request", authController.requireAuth, signaturesController.createClientAgreementSignature);
   app.get("/api/clients/:id/signature-status", authController.requireAuth, signaturesController.getClientSignatureStatus);
 
