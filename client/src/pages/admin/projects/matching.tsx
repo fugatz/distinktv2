@@ -31,6 +31,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
+import AILoadingModal, { useAILoading } from "@/components/ui/ai-loading-modal";
 
 type Tag = {
   id: number;
@@ -75,6 +76,16 @@ export default function MatchingProjectsPage() {
   const [selectedProject, setSelectedProject] = useState<number | null>(null);
   const [isMatchesDialogOpen, setIsMatchesDialogOpen] = useState(false);
   
+  // AI Loading state management
+  const { 
+    isLoading: aiLoading, 
+    progress: aiProgress, 
+    message: aiMessage, 
+    startLoading: startAILoading, 
+    updateProgress: updateAIProgress, 
+    stopLoading: stopAILoading 
+  } = useAILoading();
+  
   const {
     data: projects = [],
     isLoading,
@@ -101,11 +112,32 @@ export default function MatchingProjectsPage() {
     throwOnError: false,
   });
 
+  // Handle AI matching with WebGL loading animation
+  const handleGenerateMatches = (projectId: number, algorithm: "ai" | "tags" = "ai") => {
+    // Start WebGL AI loading animation
+    startAILoading('Initializing AI matching system...');
+    
+    // Simulate AI matching progress stages
+    setTimeout(() => updateAIProgress(15, 'Analyzing project requirements...'), 500);
+    setTimeout(() => updateAIProgress(30, 'Scanning director database...'), 1500);
+    setTimeout(() => updateAIProgress(50, 'Running compatibility algorithms...'), 3000);
+    setTimeout(() => updateAIProgress(70, 'Calculating match scores...'), 4500);
+    setTimeout(() => updateAIProgress(85, 'Ranking candidates...'), 6000);
+    setTimeout(() => updateAIProgress(95, 'Finalizing matches...'), 7000);
+    
+    generateMatchesMutation.mutate({ projectId, algorithm });
+  };
+
   // Mutation for generating matches
   const generateMatchesMutation = useMutation({
     mutationFn: async ({ projectId, algorithm = "ai" }: { projectId: number, algorithm?: "ai" | "tags" }) => {
-      // apiRequest already returns the parsed JSON response, so we don't need to call .json() again
-      return await apiRequest("POST", `/api/projects/${projectId}/generate-matches`, { algorithm });
+      const result = await apiRequest("POST", `/api/projects/${projectId}/generate-matches`, { algorithm });
+      
+      // Complete the loading animation
+      updateAIProgress(100, 'Matches generated successfully!');
+      setTimeout(stopAILoading, 1000);
+      
+      return result;
     },
     onSuccess: (data, variables) => {
       const algorithmName = variables.algorithm === "tags" ? "Tag-based" : "AI";
@@ -121,6 +153,7 @@ export default function MatchingProjectsPage() {
       }, 1000);
     },
     onError: (error: Error, variables) => {
+      stopAILoading(); // Stop loading on error
       const algorithmName = variables.algorithm === "tags" ? "Tag-based" : "AI";
       toast({
         title: `${algorithmName} Matching Failed`,
@@ -274,7 +307,7 @@ export default function MatchingProjectsPage() {
                               size="sm"
                               className="rounded-r-none"
                               onClick={() => handleGenerateMatches(project.id)}
-                              disabled={generateMatchesMutation.isPending}
+                              disabled={generateMatchesMutation.isPending || aiLoading}
                             >
                               <Zap className="h-4 w-4 mr-2" />
                               {generateMatchesMutation.isPending || aiLoading ? "Processing..." : "Run AI Match"}
@@ -457,6 +490,18 @@ export default function MatchingProjectsPage() {
           )}
         </DialogContent>
       </Dialog>
+
+      {/* AI Loading Modal with WebGL Orb */}
+      <AILoadingModal
+        isOpen={aiLoading}
+        title="AI Matching in Progress"
+        message={aiMessage}
+        progress={aiProgress}
+        hue={280}
+        size="xl"
+        useWebGL={true}
+        allowClose={false}
+      />
     </AdminLayout>
   );
 }

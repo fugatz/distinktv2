@@ -903,10 +903,10 @@ export default function ProjectMatchingPage() {
                 </p>
                 <Button 
                   onClick={() => generateMatchesMutation.mutate()}
-                  disabled={generateMatchesMutation.isPending}
+                  disabled={generateMatchesMutation.isPending || aiLoading}
                 >
                   <Brain className="mr-2 h-4 w-4" />
-                  {generateMatchesMutation.isPending ? "Processing..." : "Generate AI Matches"}
+                  {generateMatchesMutation.isPending || aiLoading ? "Processing..." : "Generate AI Matches"}
                 </Button>
               </div>
             )}
