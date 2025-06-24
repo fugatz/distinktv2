@@ -80,6 +80,7 @@ function AnimatedTabItem({
       ref={ref}
       style={{
         width: width,
+        minWidth: baseItemSize,
       }}
       onHoverStart={() => isHovered.set(1)}
       onHoverEnd={() => isHovered.set(0)}
@@ -91,6 +92,7 @@ function AnimatedTabItem({
         "hover:bg-accent hover:text-accent-foreground",
         isActive && "bg-background text-foreground shadow-sm border",
         !isActive && "text-muted-foreground",
+        "overflow-hidden",
         className
       )}
       tabIndex={0}
@@ -156,9 +158,9 @@ function AnimatedTabContent({
   icon?: React.ReactNode;
 }) {
   return (
-    <div className={cn("flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium whitespace-nowrap", className)}>
+    <div className={cn("flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-medium whitespace-nowrap w-full h-full", className)}>
       {icon && <span className="w-4 h-4 flex-shrink-0">{icon}</span>}
-      <span className="hidden sm:inline tracking-wide">{children}</span>
+      <span className="hidden sm:inline tracking-wide flex-grow text-center">{children}</span>
       {icon && <span className="sm:hidden w-4 h-4 flex-shrink-0">{icon}</span>}
     </div>
   );
