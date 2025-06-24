@@ -4,6 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Slider } from '@/components/ui/slider';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import AILoadingOrb, { AILoadingInline } from '@/components/ui/ai-loading-orb';
+import AILoadingOrbWebGL from '@/components/ui/ai-loading-orb-webgl';
 import AILoadingModal, { useAILoading } from '@/components/ui/ai-loading-modal';
 import { Brain, Wand2, Sparkles, Zap } from 'lucide-react';
 
@@ -11,6 +12,7 @@ export default function AILoadingDemo() {
   const [hue, setHue] = useState(280);
   const [size, setSize] = useState<'sm' | 'md' | 'lg' | 'xl'>('lg');
   const [intensity, setIntensity] = useState<'low' | 'medium' | 'high'>('medium');
+  const [useWebGL, setUseWebGL] = useState(true);
   
   const { 
     isLoading, 
@@ -68,7 +70,7 @@ export default function AILoadingDemo() {
         </CardHeader>
         <CardContent className="space-y-6">
           {/* Controls */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             <div className="space-y-2">
               <label className="text-sm font-medium">Hue ({hue}°)</label>
               <Slider
@@ -108,16 +110,39 @@ export default function AILoadingDemo() {
                 </SelectContent>
               </Select>
             </div>
+            
+            <div className="space-y-2">
+              <label className="text-sm font-medium">Version</label>
+              <Select value={useWebGL ? "webgl" : "css"} onValueChange={(value) => setUseWebGL(value === "webgl")}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="webgl">WebGL Shader</SelectItem>
+                  <SelectItem value="css">CSS Animation</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
           </div>
 
           {/* Preview */}
           <div className="flex justify-center">
-            <AILoadingOrb 
-              size={size}
-              hue={hue}
-              intensity={intensity}
-              message="AI is processing your request..."
-            />
+            {useWebGL ? (
+              <AILoadingOrbWebGL 
+                size={size}
+                hue={hue}
+                hoverIntensity={intensity === 'low' ? 0.1 : intensity === 'high' ? 0.4 : 0.2}
+                message="AI is processing your request..."
+                forceHoverState={true}
+              />
+            ) : (
+              <AILoadingOrb 
+                size={size}
+                hue={hue}
+                intensity={intensity}
+                message="AI is processing your request..."
+              />
+            )}
           </div>
         </CardContent>
       </Card>
