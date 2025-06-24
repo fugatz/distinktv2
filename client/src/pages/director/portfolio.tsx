@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -66,6 +67,7 @@ const formatCategoryName = (category: string) => {
 export default function DirectorPortfolio() {
   const { user } = useAuth();
   const [, navigate] = useLocation();
+  const [selectedCategory, setSelectedCategory] = useState<string>('all');
 
   // Get current user's director profile
   const { data: directorProfile, isLoading: profileLoading } = useQuery<DirectorProfile>({
@@ -144,6 +146,14 @@ export default function DirectorPortfolio() {
     category => portfolioByCategory[category].length > 0
   );
 
+  // Add 'all' as first option if there are multiple categories
+  const allCategories = categoriesWithItems.length > 1 ? ['all', ...categoriesWithItems] : categoriesWithItems;
+
+  // Filter portfolio items based on selected category
+  const filteredPortfolioItems = selectedCategory === 'all' 
+    ? portfolioItems 
+    : portfolioItems.filter(item => item.category === selectedCategory);
+
   return (
     <DirectorLayout>
       <div className="space-y-6">
@@ -156,7 +166,7 @@ export default function DirectorPortfolio() {
           </div>
           <div className="flex items-center gap-4">
             <Badge variant="outline" className="text-sm">
-              {portfolioItems.length} Project{portfolioItems.length !== 1 ? 's' : ''}
+              {selectedCategory === 'all' ? portfolioItems.length : filteredPortfolioItems.length} Project{(selectedCategory === 'all' ? portfolioItems.length : filteredPortfolioItems.length) !== 1 ? 's' : ''}
             </Badge>
             <Button>
               Add New Project
@@ -184,24 +194,36 @@ export default function DirectorPortfolio() {
         ) : (
           <div className="space-y-8">
             {/* Category tabs */}
-            {categoriesWithItems.length > 1 && (
+            {allCategories.length > 1 && (
               <div className="border-b">
                 <nav className="flex space-x-8">
-                  {categoriesWithItems.map((category) => (
-                    <button
-                      key={category}
-                      className="py-2 px-1 text-sm font-medium text-muted-foreground hover:text-foreground border-b-2 border-transparent hover:border-gray-300"
-                    >
-                      {formatCategoryName(category)} ({portfolioByCategory[category].length})
-                    </button>
-                  ))}
+                  {allCategories.map((category) => {
+                    const itemCount = category === 'all' 
+                      ? portfolioItems.length 
+                      : portfolioByCategory[category]?.length || 0;
+                    const isActive = selectedCategory === category;
+                    
+                    return (
+                      <button
+                        key={category}
+                        onClick={() => setSelectedCategory(category)}
+                        className={`py-2 px-1 text-sm font-medium border-b-2 transition-colors ${
+                          isActive
+                            ? 'text-foreground border-primary'
+                            : 'text-muted-foreground border-transparent hover:text-foreground hover:border-gray-300'
+                        }`}
+                      >
+                        {category === 'all' ? 'All' : formatCategoryName(category)} ({itemCount})
+                      </button>
+                    );
+                  })}
                 </nav>
               </div>
             )}
 
             {/* Portfolio grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {portfolioItems
+              {filteredPortfolioItems
                 .sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0) || a.sortOrder - b.sortOrder)
                 .map((item) => (
                   <Dialog key={item.id}>
