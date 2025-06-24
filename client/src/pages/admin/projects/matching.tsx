@@ -162,7 +162,8 @@ export default function MatchingProjectsPage() {
       
       // Complete the loading animation
       updateAIProgress(100, 'Matches generated successfully!');
-      setTimeout(stopAILoading, 1000);
+      const finishTimeout = setTimeout(stopAILoading, 500);
+      timeoutRefs.current.push(finishTimeout);
       
       return result;
     },
@@ -181,7 +182,7 @@ export default function MatchingProjectsPage() {
       // Navigate to the project-specific matching page to review results
       const navTimeout = setTimeout(() => {
         navigate(`/admin/projects/${variables.projectId}/matching`);
-      }, 1000);
+      }, 500);
       
       // Track this timeout too
       timeoutRefs.current.push(navTimeout);
@@ -446,7 +447,7 @@ export default function MatchingProjectsPage() {
                           />
                         ) : (
                           <span className="text-sm font-medium">
-                            {director.director.name.charAt(0)}
+                            {director.director.name?.charAt(0) || "?"}
                           </span>
                         )}
                       </div>

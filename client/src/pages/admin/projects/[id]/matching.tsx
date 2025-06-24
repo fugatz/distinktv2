@@ -163,7 +163,7 @@ export default function ProjectMatchingPage() {
       
       // Complete the loading animation
       updateAIProgress(100, 'Matches generated successfully!');
-      const finishTimeout = setTimeout(stopAILoading, 1000);
+      const finishTimeout = setTimeout(stopAILoading, 500);
       timeoutRefs.current.push(finishTimeout);
       
       return result;
@@ -183,7 +183,7 @@ export default function ProjectMatchingPage() {
       // Navigate to the matches view after successful generation
       const navTimeout = setTimeout(() => {
         navigate(`/admin/projects/${projectId}/match-add-all`);
-      }, 1000);
+      }, 500);
       timeoutRefs.current.push(navTimeout);
     },
     onError: (error: Error) => {
@@ -360,7 +360,7 @@ export default function ProjectMatchingPage() {
       );
       
       updateAIProgress(100, 'Multi-role matching complete!');
-      const finishTimeout = setTimeout(stopAILoading, 1000);
+      const finishTimeout = setTimeout(stopAILoading, 500);
       timeoutRefs.current.push(finishTimeout);
       
       return response;
