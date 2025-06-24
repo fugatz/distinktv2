@@ -156,19 +156,26 @@ export default function DirectorDashboard() {
     return null;
   };
   
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    return date.toLocaleDateString("en-US", {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-    });
+  const formatDate = (dateString?: string | null) => {
+    if (!dateString) return "TBD";
+    try {
+      const date = new Date(dateString);
+      return date.toLocaleDateString("en-US", {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+      });
+    } catch (error) {
+      return "TBD";
+    }
   };
   
-  const formatBudgetRange = (min: number, max: number | null) => {
-    return max 
-      ? `$${min.toLocaleString()} - $${max.toLocaleString()}`
-      : `$${min.toLocaleString()}+`;
+  const formatBudgetRange = (min?: number | null, max?: number | null) => {
+    if (!min && !max) return "Budget TBD";
+    if (min && max) return `$${min.toLocaleString()} - $${max.toLocaleString()}`;
+    if (min) return `From $${min.toLocaleString()}`;
+    if (max) return `Up to $${max.toLocaleString()}`;
+    return "Budget TBD";
   };
   
   if (authLoading || !user) {
