@@ -24,7 +24,8 @@ import {
   creatorAnalyticsHistory,
   creatorProjectMatches,
   companies,
-  companyMembers
+  companyMembers,
+  teamMembers
 } from '../shared/schema';
 
 import type {
@@ -51,7 +52,9 @@ import type {
   Company,
   CompanyMember,
   InsertCompany,
-  InsertCompanyMember
+  InsertCompanyMember,
+  TeamMember,
+  InsertTeamMember
 } from '../shared/schema';
 
 // Additional type definitions for better type safety
@@ -1138,6 +1141,85 @@ export class DBStorage {
     } catch (error) {
       console.error("Error updating company member role:", error);
       return undefined;
+    }
+  }
+
+  // Team Members methods
+  async getTeamMembers(clientProfileId: number): Promise<TeamMember[]> {
+    try {
+      return db.select().from(teamMembers).where(eq(teamMembers.clientProfileId, clientProfileId));
+    } catch (error) {
+      console.error("Error getting team members:", error);
+      return [];
+    }
+  }
+
+  async getTeamMember(teamMemberId: number): Promise<TeamMember | undefined> {
+    try {
+      const [teamMember] = await db.select().from(teamMembers).where(eq(teamMembers.id, teamMemberId));
+      return teamMember;
+    } catch (error) {
+      console.error("Error getting team member:", error);
+      return undefined;
+    }
+  }
+
+  async createTeamMember(data: InsertTeamMember): Promise<TeamMember> {
+    try {
+      const [createdTeamMember] = await db.insert(teamMembers)
+        .values(data)
+        .returning();
+      
+      return createdTeamMember;
+    } catch (error) {
+      console.error("Error creating team member:", error);
+      throw error;
+    }
+  }
+
+  async updateTeamMember(teamMemberId: number, updates: Partial<InsertTeamMember>): Promise<TeamMember | undefined> {
+    try {
+      const [updatedTeamMember] = await db.update(teamMembers)
+        .set(updates)
+        .where(eq(teamMembers.id, teamMemberId))
+        .returning();
+      return updatedTeamMember;
+    } catch (error) {
+      console.error("Error updating team member:", error);
+      return undefined;
+    }
+  }
+
+  async removeTeamMember(teamMemberId: number): Promise<boolean> {
+    try {
+      const result = await db.delete(teamMembers).where(eq(teamMembers.id, teamMemberId));
+      return result.rowCount ? result.rowCount > 0 : false;
+    } catch (error) {
+      console.error("Error removing team member:", error);
+      return false;
+    }
+  }
+
+  async getTeamMemberProjectsData(teamMemberId: number): Promise<any> {
+    try {
+      // Get team member details
+      const teamMember = await this.getTeamMember(teamMemberId);
+      if (!teamMember) {
+        return null;
+      }
+
+      // Get projects associated with the client profile
+      const projects = await db.select().from(projects).where(eq(projects.clientId, teamMember.clientProfileId));
+      
+      return {
+        teamMember,
+        projects,
+        projectCount: projects.length,
+        permissions: teamMember.permissions
+      };
+    } catch (error) {
+      console.error("Error getting team member projects data:", error);
+      return null;
     }
   }
 }
