@@ -178,21 +178,6 @@ export default function MatchingProjectsPage() {
     // Then sort by newest first
     return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
   });
-  
-  const handleGenerateMatches = (projectId: number, algorithm: "ai" | "tags" = "ai") => {
-    // Start WebGL AI loading animation
-    startAILoading('Initializing AI matching system...');
-    
-    // Simulate AI matching progress stages
-    setTimeout(() => updateAIProgress(15, 'Analyzing project requirements...'), 500);
-    setTimeout(() => updateAIProgress(30, 'Scanning director database...'), 1500);
-    setTimeout(() => updateAIProgress(50, 'Running compatibility algorithms...'), 3000);
-    setTimeout(() => updateAIProgress(70, 'Calculating match scores...'), 4500);
-    setTimeout(() => updateAIProgress(85, 'Ranking candidates...'), 6000);
-    setTimeout(() => updateAIProgress(95, 'Finalizing matches...'), 7000);
-    
-    generateMatchesMutation.mutate({ projectId, algorithm });
-  };
 
   return (
     <AdminLayout>
