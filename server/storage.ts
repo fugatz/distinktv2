@@ -4,6 +4,7 @@ import {
   users,
   passwordResetTokens,
   directorProfiles,
+  portfolioItems,
   clientProfiles,
   projects,
   shortlists,
@@ -32,6 +33,8 @@ import type {
   User,
   PasswordResetToken,
   DirectorProfile,
+  PortfolioItem,
+  InsertPortfolioItem,
   ClientProfile,
   Project,
   Message,
@@ -248,6 +251,40 @@ export class DBStorage {
       averageRating: 0, 
       totalEarnings: 0 
     };
+  }
+
+  // Director Portfolio methods
+  async getDirectorPortfolio(directorId: number): Promise<PortfolioItem[]> {
+    return await db.select()
+      .from(portfolioItems)
+      .where(eq(portfolioItems.directorId, directorId))
+      .orderBy(portfolioItems.sortOrder);
+  }
+
+  async addDirectorPortfolioItem(directorId: number, item: InsertPortfolioItem): Promise<PortfolioItem> {
+    try {
+      // Make sure we don't try to manually set timestamps, let the database handle that
+      const { createdAt, updatedAt, ...cleanedItem } = (item as any);
+
+      const [newItem] = await db.insert(portfolioItems)
+        .values({
+          ...cleanedItem,
+          directorId,
+          // Category is required, set a default if not provided
+          category: cleanedItem.category || 'commercials'
+        })
+        .returning();
+
+      return newItem;
+    } catch (error) {
+      console.error("Error adding portfolio item:", error);
+      throw error;
+    }
+  }
+
+  async removeDirectorPortfolioItem(itemId: number): Promise<void> {
+    await db.delete(portfolioItems)
+      .where(eq(portfolioItems.id, itemId));
   }
 
   async updateDirectorProfile(id: number, profile: Partial<DirectorProfile>): Promise<DirectorProfile | undefined> {

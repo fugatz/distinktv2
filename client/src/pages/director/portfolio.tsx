@@ -74,8 +74,8 @@ export default function DirectorPortfolio() {
   });
 
   // Get portfolio items for current director
-  const { data: portfolioItems = [], isLoading: portfolioLoading } = useQuery<PortfolioItem[]>({
-    queryKey: ["/api/directors", directorProfile?.id, "portfolio"],
+  const { data: portfolioItems = [], isLoading: portfolioLoading, error: portfolioError } = useQuery<PortfolioItem[]>({
+    queryKey: [`/api/directors/${directorProfile?.id}/portfolio`],
     enabled: !!directorProfile?.id,
   });
 
@@ -123,6 +123,11 @@ export default function DirectorPortfolio() {
       </DirectorLayout>
     );
   }
+
+  // Debug logging
+  console.log('Director Profile:', directorProfile);
+  console.log('Portfolio Items:', portfolioItems);
+  console.log('Portfolio Error:', portfolioError);
 
   // Group portfolio items by category
   const portfolioByCategory = portfolioItems.reduce((acc, item) => {
