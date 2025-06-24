@@ -487,13 +487,13 @@ export default function MatchingProjectsPage() {
                           <div>
                             <h4 className="text-sm font-medium mb-1">Matching Tags:</h4>
                         <div className="flex flex-wrap gap-1">
-                          {director.tags && director.tags.length > 0 ? (
+                          {director.tags && director.tags.length > 0 && 
                             director.tags.map((tag) => (
                               <Badge key={tag.id} variant="outline" className="text-xs">
                                 {tag.name}
                               </Badge>
                             ))
-                            )}
+                          }
                           </div>
                         </div>
                       </>

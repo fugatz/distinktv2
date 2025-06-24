@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useParams, useLocation } from "wouter";
 import { ArrowLeft, RefreshCw, Zap, UserCheck, Users, Brain, ListFilter, ClipboardEdit, Clock, Loader2 } from "lucide-react";
@@ -134,16 +134,25 @@ export default function ProjectMatchingPage() {
   // Generate AI matches mutation with WebGL loading
   const generateMatchesMutation = useMutation({
     mutationFn: async () => {
+      // Clear any existing timeouts
+      timeoutRefs.current.forEach(timeout => clearTimeout(timeout));
+      timeoutRefs.current = [];
+
       // Start the WebGL AI loading animation
       startAILoading('Initializing AI matching system...');
       
-      // Simulate AI matching progress stages
-      setTimeout(() => updateAIProgress(15, 'Analyzing project requirements...'), 500);
-      setTimeout(() => updateAIProgress(30, 'Scanning director database...'), 1500);
-      setTimeout(() => updateAIProgress(50, 'Running compatibility algorithms...'), 3000);
-      setTimeout(() => updateAIProgress(70, 'Calculating match scores...'), 4500);
-      setTimeout(() => updateAIProgress(85, 'Ranking candidates...'), 6000);
-      setTimeout(() => updateAIProgress(95, 'Finalizing matches...'), 7000);
+      // Simulate AI matching progress stages with cleanup tracking
+      const progressTimeouts = [
+        setTimeout(() => updateAIProgress(15, 'Analyzing project requirements...'), 500),
+        setTimeout(() => updateAIProgress(30, 'Scanning director database...'), 1500),
+        setTimeout(() => updateAIProgress(50, 'Running compatibility algorithms...'), 3000),
+        setTimeout(() => updateAIProgress(70, 'Calculating match scores...'), 4500),
+        setTimeout(() => updateAIProgress(85, 'Ranking candidates...'), 6000),
+        setTimeout(() => updateAIProgress(95, 'Finalizing matches...'), 7000),
+      ];
+      
+      // Store timeouts for cleanup
+      timeoutRefs.current = progressTimeouts;
       
       // Use apiRequest which already handles response parsing properly
       const result = await apiRequest(
@@ -154,11 +163,16 @@ export default function ProjectMatchingPage() {
       
       // Complete the loading animation
       updateAIProgress(100, 'Matches generated successfully!');
-      setTimeout(stopAILoading, 1000);
+      const finishTimeout = setTimeout(stopAILoading, 1000);
+      timeoutRefs.current.push(finishTimeout);
       
       return result;
     },
     onSuccess: () => {
+      // Clear progress timeouts on success
+      timeoutRefs.current.forEach(timeout => clearTimeout(timeout));
+      timeoutRefs.current = [];
+
       toast({
         title: "Matches generated",
         description: "Successfully generated new matches for this project",
@@ -167,11 +181,16 @@ export default function ProjectMatchingPage() {
       queryClient.invalidateQueries({ queryKey: [`/api/admin/projects/${projectId}`] });
       
       // Navigate to the matches view after successful generation
-      setTimeout(() => {
+      const navTimeout = setTimeout(() => {
         navigate(`/admin/projects/${projectId}/match-add-all`);
       }, 1000);
+      timeoutRefs.current.push(navTimeout);
     },
     onError: (error: Error) => {
+      // Clear progress timeouts on error
+      timeoutRefs.current.forEach(timeout => clearTimeout(timeout));
+      timeoutRefs.current = [];
+      
       stopAILoading(); // Stop loading on error
       toast({
         title: "Error generating matches",
@@ -302,17 +321,37 @@ export default function ProjectMatchingPage() {
     stopLoading: stopAILoading 
   } = useAILoading();
 
+  // Memory leak prevention: track timeouts
+  const timeoutRefs = useRef<NodeJS.Timeout[]>([]);
+
+  // Clean up timeouts on unmount
+  useEffect(() => {
+    return () => {
+      timeoutRefs.current.forEach(timeout => clearTimeout(timeout));
+      timeoutRefs.current = [];
+    };
+  }, []);
+
   const generateMultiRoleMatchesMutation = useMutation({
     mutationFn: async (roleRequirements: any) => {
       setMultiRoleLoading(true);
       
+      // Clear any existing timeouts
+      timeoutRefs.current.forEach(timeout => clearTimeout(timeout));
+      timeoutRefs.current = [];
+      
       // Start WebGL loading for multi-role matching
       startAILoading('Initializing multi-role AI matching...');
-      setTimeout(() => updateAIProgress(20, 'Analyzing role requirements...'), 500);
-      setTimeout(() => updateAIProgress(40, 'Matching directors, photographers, and editors...'), 1500);
-      setTimeout(() => updateAIProgress(60, 'Calculating team compatibility...'), 3000);
-      setTimeout(() => updateAIProgress(80, 'Optimizing creative combinations...'), 4500);
-      setTimeout(() => updateAIProgress(95, 'Finalizing team recommendations...'), 6000);
+      
+      const progressTimeouts = [
+        setTimeout(() => updateAIProgress(20, 'Analyzing role requirements...'), 500),
+        setTimeout(() => updateAIProgress(40, 'Matching directors, photographers, and editors...'), 1500),
+        setTimeout(() => updateAIProgress(60, 'Calculating team compatibility...'), 3000),
+        setTimeout(() => updateAIProgress(80, 'Optimizing creative combinations...'), 4500),
+        setTimeout(() => updateAIProgress(95, 'Finalizing team recommendations...'), 6000),
+      ];
+      
+      timeoutRefs.current = progressTimeouts;
       
       const response = await apiRequest(
         "POST",
@@ -321,11 +360,16 @@ export default function ProjectMatchingPage() {
       );
       
       updateAIProgress(100, 'Multi-role matching complete!');
-      setTimeout(stopAILoading, 1000);
+      const finishTimeout = setTimeout(stopAILoading, 1000);
+      timeoutRefs.current.push(finishTimeout);
       
       return response;
     },
     onSuccess: (data) => {
+      // Clear progress timeouts on success
+      timeoutRefs.current.forEach(timeout => clearTimeout(timeout));
+      timeoutRefs.current = [];
+      
       setMultiRoleMatches(data);
       setMultiRoleLoading(false);
       toast({
@@ -334,7 +378,12 @@ export default function ProjectMatchingPage() {
       });
     },
     onError: (error: Error) => {
+      // Clear progress timeouts on error
+      timeoutRefs.current.forEach(timeout => clearTimeout(timeout));
+      timeoutRefs.current = [];
+      
       setMultiRoleLoading(false);
+      stopAILoading();
       toast({
         title: "Multi-role matching failed",
         description: error.message,
