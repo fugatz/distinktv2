@@ -280,6 +280,22 @@ export async function updateReelThumbnail(req: Request, res: Response) {
   }
 }
 
+export async function getPortfolioItems(req: Request, res: Response) {
+  try {
+    const directorId = parseInt(req.params.id);
+    
+    if (isNaN(directorId)) {
+      return res.status(400).json({ message: 'Invalid director ID' });
+    }
+
+    const portfolioItems = await storage.getDirectorPortfolio(directorId);
+    return res.status(200).json(portfolioItems);
+  } catch (error) {
+    console.error('Error fetching portfolio items:', error);
+    return res.status(500).json({ message: 'An error occurred while fetching portfolio items' });
+  }
+}
+
 export async function addPortfolioItem(req: Request, res: Response) {
   try {
     const directorId = parseInt(req.params.id);

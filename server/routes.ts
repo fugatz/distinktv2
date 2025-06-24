@@ -947,6 +947,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
   app.post("/api/directors/:id/portfolio/image/upload", authController.requireAuth, portfolioImageUpload.single('image'), uploadsController.uploadPortfolioImage);
   // Reel thumbnail endpoint
   app.patch("/api/directors/:id/reel-thumbnail", authController.requireAuth, directorsController.updateReelThumbnail);
+  app.get("/api/directors/:id/portfolio", directorsController.getPortfolioItems);
   app.post("/api/directors/:id/portfolio", authController.requireAuth, directorsController.addPortfolioItem);
   app.delete("/api/directors/:id/portfolio/:itemId", authController.requireAuth, directorsController.removePortfolioItem);
   app.get("/api/users/:userId/director-profile", authController.requireAuth, authController.requireAdmin, directorsController.getDirectorProfileByUserId);

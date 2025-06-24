@@ -1,15 +1,28 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useLocation } from "wouter";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Loader2, Music, Brain, User, Palette, Heart, Zap } from "lucide-react";
 import { SiSpotify } from "react-icons/si";
 import AdminLayout from "@/components/admin/layout";
 import { queryClient } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 
 interface SpotifyUser {
   userId: number;
@@ -49,52 +62,79 @@ interface PersonalityAnalysis {
 
 export default function AdminMusicPersonality() {
   const [selectedUserId, setSelectedUserId] = useState<string>("");
-  const [analysisResults, setAnalysisResults] = useState<PersonalityAnalysis | null>(null);
+  const [analysisResults, setAnalysisResults] =
+    useState<PersonalityAnalysis | null>(null);
+  const [checkingExisting, setCheckingExisting] = useState(false);
+  const [analyzedUserIds, setAnalyzedUserIds] = useState<Set<string>>(
+    new Set(),
+  );
   const [location] = useLocation();
+  const { toast } = useToast();
 
   // Check for URL parameter and auto-select user
   useEffect(() => {
     const urlParams = new URLSearchParams(window.location.search);
-    const preSelectedUserId = urlParams.get('selectedUserId');
-    if (preSelectedUserId) {
+    const preSelectedUserId = urlParams.get("selectedUserId");
+    // Validate that it's a numeric ID
+    if (preSelectedUserId && /^\d+$/.test(preSelectedUserId)) {
       setSelectedUserId(preSelectedUserId);
     }
   }, [location]);
 
+  // Function to check for existing database analysis
+  const checkExistingAnalysis = useCallback(
+    async (userId: string, signal?: AbortSignal) => {
+      setCheckingExisting(true);
+      try {
+        const response = await fetch(
+          `/api/admin/music-personality/existing/${userId}`,
+          {
+            credentials: "include",
+            signal,
+          },
+        );
+        if (response.ok) {
+          const existingData = await response.json();
+          if (existingData) {
+            setAnalysisResults(existingData);
+          }
+        }
+      } catch (error: any) {
+        // Don't log abort errors
+        if (error.name !== "AbortError") {
+          console.error("Error checking existing analysis:", error);
+        }
+      } finally {
+        setCheckingExisting(false);
+      }
+    },
+    [],
+  );
+
   // Auto-fetch existing analysis when user is selected
   useEffect(() => {
-    if (selectedUserId) {
-      checkExistingAnalysis(selectedUserId);
-    }
-  }, [selectedUserId]);
+    const controller = new AbortController();
 
-  // Function to check for existing database analysis
-  const checkExistingAnalysis = async (userId: string) => {
-    try {
-      const response = await fetch(`/api/admin/music-personality/existing/${userId}`, {
-        credentials: 'include',
-      });
-      if (response.ok) {
-        const existingData = await response.json();
-        if (existingData) {
-          setAnalysisResults(existingData);
-        }
-      }
-    } catch (error) {
-      console.error('Error checking existing analysis:', error);
-      // Don't show error to user, just continue normally
+    // Only check if we haven't already checked this user
+    if (selectedUserId && !analyzedUserIds.has(selectedUserId)) {
+      checkExistingAnalysis(selectedUserId, controller.signal);
+      setAnalyzedUserIds((prev) => new Set(prev).add(selectedUserId));
     }
-  };
+
+    return () => controller.abort();
+  }, [selectedUserId, checkExistingAnalysis, analyzedUserIds]);
 
   // Get all users with Spotify connections
-  const { data: spotifyUsers, isLoading: usersLoading } = useQuery<SpotifyUser[]>({
-    queryKey: ['/api/admin/music-analysis/users'],
+  const { data: spotifyUsers, isLoading: usersLoading } = useQuery<
+    SpotifyUser[]
+  >({
+    queryKey: ["/api/admin/music-analysis/users"],
     queryFn: async () => {
-      const response = await fetch('/api/admin/music-analysis/users', {
-        credentials: 'include',
+      const response = await fetch("/api/admin/music-analysis/users", {
+        credentials: "include",
       });
       if (!response.ok) {
-        throw new Error('Failed to fetch users');
+        throw new Error("Failed to fetch users");
       }
       return response.json();
     },
@@ -103,20 +143,36 @@ export default function AdminMusicPersonality() {
   // Generate personality analysis mutation
   const generateAnalysisMutation = useMutation({
     mutationFn: async (userId: string) => {
-      const response = await fetch(`/api/admin/music-personality/analyze/${userId}`, {
-        method: 'POST',
-        credentials: 'include',
-        headers: {
-          'Content-Type': 'application/json',
+      const response = await fetch(
+        `/api/admin/music-personality/analyze/${userId}`,
+        {
+          method: "POST",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+          },
         },
-      });
+      );
       if (!response.ok) {
-        throw new Error('Failed to generate analysis');
+        const errorData = await response.json().catch(() => null);
+        throw new Error(errorData?.message || "Failed to generate analysis");
       }
       return response.json();
     },
     onSuccess: (data) => {
       setAnalysisResults(data);
+      toast({
+        title: "Analysis Complete",
+        description:
+          "Music personality analysis has been generated successfully.",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Analysis Failed",
+        description: error.message || "Failed to generate personality analysis",
+        variant: "destructive",
+      });
     },
   });
 
@@ -126,8 +182,15 @@ export default function AdminMusicPersonality() {
     }
   };
 
-  const selectedUser = spotifyUsers?.find(user => user.userId.toString() === selectedUserId);
+  // Memoize selected user calculation
+  const selectedUser = useMemo(
+    () =>
+      spotifyUsers?.find((user) => user.userId.toString() === selectedUserId),
+    [spotifyUsers, selectedUserId],
+  );
+
   const isConnected = selectedUser?.spotifyConnected;
+  const isLoading = generateAnalysisMutation.isPending || checkingExisting;
 
   return (
     <AdminLayout>
@@ -135,7 +198,8 @@ export default function AdminMusicPersonality() {
         <div>
           <h1 className="text-3xl font-bold">Music Personality Analysis</h1>
           <p className="text-muted-foreground">
-            Generate AI-powered personality insights from directors' Spotify music preferences
+            Generate AI-powered personality insights from directors' Spotify
+            music preferences
           </p>
         </div>
 
@@ -147,22 +211,32 @@ export default function AdminMusicPersonality() {
               Select Director for Analysis
             </CardTitle>
             <CardDescription>
-              Choose a director with a connected Spotify account to analyze their music personality
+              Choose a director with a connected Spotify account to analyze
+              their music personality
             </CardDescription>
           </CardHeader>
           <CardContent>
             <div className="flex gap-4 items-end">
               <div className="flex-1">
                 <Label htmlFor="userSelect">Select Director</Label>
-                <Select value={selectedUserId} onValueChange={setSelectedUserId}>
+                <Select
+                  value={selectedUserId}
+                  onValueChange={setSelectedUserId}
+                  disabled={usersLoading}
+                >
                   <SelectTrigger>
                     <SelectValue placeholder="Choose a director to analyze" />
                   </SelectTrigger>
                   <SelectContent>
                     {spotifyUsers?.map((user) => (
-                      <SelectItem key={user.userId} value={user.userId.toString()}>
+                      <SelectItem
+                        key={user.userId}
+                        value={user.userId.toString()}
+                      >
                         <div className="flex items-center gap-2">
-                          {user.spotifyConnected && <SiSpotify className="h-4 w-4 text-green-500" />}
+                          {user.spotifyConnected && (
+                            <SiSpotify className="h-4 w-4 text-green-500" />
+                          )}
                           {user.userName}
                           {!user.spotifyConnected && " (Not Connected)"}
                         </div>
@@ -171,12 +245,17 @@ export default function AdminMusicPersonality() {
                   </SelectContent>
                 </Select>
               </div>
-              <Button 
-                onClick={handleGenerateAnalysis} 
-                disabled={!selectedUserId || !isConnected || generateAnalysisMutation.isPending}
+              <Button
+                onClick={handleGenerateAnalysis}
+                disabled={!selectedUserId || !isConnected || isLoading}
                 className="min-w-[200px]"
               >
-                {generateAnalysisMutation.isPending ? (
+                {checkingExisting ? (
+                  <>
+                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                    Checking...
+                  </>
+                ) : generateAnalysisMutation.isPending ? (
                   <>
                     <Loader2 className="h-4 w-4 mr-2 animate-spin" />
                     Analyzing...
@@ -184,17 +263,20 @@ export default function AdminMusicPersonality() {
                 ) : (
                   <>
                     <Brain className="h-4 w-4 mr-2" />
-                    Generate Analysis
+                    {analysisResults
+                      ? "Regenerate Analysis"
+                      : "Generate Analysis"}
                   </>
                 )}
               </Button>
             </div>
-            
+
             {selectedUser && !isConnected && (
               <div className="mt-4 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
                 <p className="text-yellow-800">
-                  <strong>{selectedUser.userName}</strong> hasn't connected their Spotify account yet. 
-                  They need to complete the Spotify connection to enable music personality analysis.
+                  <strong>{selectedUser.userName}</strong> hasn't connected
+                  their Spotify account yet. They need to complete the Spotify
+                  connection to enable music personality analysis.
                 </p>
               </div>
             )}
@@ -212,11 +294,14 @@ export default function AdminMusicPersonality() {
                   Music Personality Analysis: {analysisResults.userName}
                 </CardTitle>
                 <CardDescription>
-                  AI-generated insights based on Spotify listening patterns and preferences
+                  AI-generated insights based on Spotify listening patterns and
+                  preferences
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <p className="text-lg leading-relaxed">{analysisResults.summary}</p>
+                <p className="text-lg leading-relaxed">
+                  {analysisResults.summary}
+                </p>
               </CardContent>
             </Card>
 
@@ -234,19 +319,27 @@ export default function AdminMusicPersonality() {
                     <div>
                       <div className="flex items-center justify-between mb-2">
                         <span className="font-medium">Creativity Score</span>
-                        <Badge variant="secondary">{analysisResults.creativity.score}/10</Badge>
+                        <Badge variant="secondary">
+                          {analysisResults.creativity.score}/10
+                        </Badge>
                       </div>
                       <div className="w-full bg-gray-200 rounded-full h-3">
-                        <div 
-                          className="bg-purple-500 h-3 rounded-full transition-all duration-500" 
-                          style={{ width: `${analysisResults.creativity.score * 10}%` }}
+                        <div
+                          className="bg-purple-500 h-3 rounded-full transition-all duration-500"
+                          style={{
+                            width: `${analysisResults.creativity.score * 10}%`,
+                          }}
                         />
                       </div>
                     </div>
-                    <p className="text-sm text-muted-foreground">{analysisResults.creativity.description}</p>
+                    <p className="text-sm text-muted-foreground">
+                      {analysisResults.creativity.description}
+                    </p>
                     <div className="flex flex-wrap gap-2">
                       {analysisResults.creativity.traits.map((trait, index) => (
-                        <Badge key={index} variant="outline">{trait}</Badge>
+                        <Badge key={index} variant="outline">
+                          {trait}
+                        </Badge>
                       ))}
                     </div>
                   </div>
@@ -266,16 +359,22 @@ export default function AdminMusicPersonality() {
                     <div>
                       <div className="flex items-center justify-between mb-2">
                         <span className="font-medium">Energy Level</span>
-                        <Badge variant="secondary">{analysisResults.energy.score}/10</Badge>
+                        <Badge variant="secondary">
+                          {analysisResults.energy.score}/10
+                        </Badge>
                       </div>
                       <div className="w-full bg-gray-200 rounded-full h-3">
-                        <div 
-                          className="bg-yellow-500 h-3 rounded-full transition-all duration-500" 
-                          style={{ width: `${analysisResults.energy.score * 10}%` }}
+                        <div
+                          className="bg-yellow-500 h-3 rounded-full transition-all duration-500"
+                          style={{
+                            width: `${analysisResults.energy.score * 10}%`,
+                          }}
                         />
                       </div>
                     </div>
-                    <p className="text-sm text-muted-foreground">{analysisResults.energy.description}</p>
+                    <p className="text-sm text-muted-foreground">
+                      {analysisResults.energy.description}
+                    </p>
                     <div className="space-y-2">
                       <div className="flex items-center gap-2">
                         <Heart className="h-4 w-4 text-red-500" />
@@ -285,7 +384,9 @@ export default function AdminMusicPersonality() {
                       <div className="flex items-center gap-2">
                         <Heart className="h-4 w-4 text-pink-400" />
                         <span className="font-medium">Secondary Mood:</span>
-                        <Badge variant="outline">{analysisResults.mood.secondary}</Badge>
+                        <Badge variant="outline">
+                          {analysisResults.mood.secondary}
+                        </Badge>
                       </div>
                     </div>
                   </div>
@@ -304,13 +405,18 @@ export default function AdminMusicPersonality() {
                     <h4 className="font-medium mb-2">Top Genres</h4>
                     <div className="flex flex-wrap gap-2">
                       {analysisResults.genres.top.map((genre, index) => (
-                        <Badge key={index} variant={index < 3 ? "default" : "secondary"}>
+                        <Badge
+                          key={index}
+                          variant={index < 3 ? "default" : "secondary"}
+                        >
                           {genre}
                         </Badge>
                       ))}
                     </div>
                   </div>
-                  <p className="text-sm text-muted-foreground">{analysisResults.genres.analysis}</p>
+                  <p className="text-sm text-muted-foreground">
+                    {analysisResults.genres.analysis}
+                  </p>
                 </div>
               </CardContent>
             </Card>
@@ -323,19 +429,30 @@ export default function AdminMusicPersonality() {
               <CardContent>
                 <div className="space-y-4">
                   <div>
-                    <Badge variant="default" className="mb-2">{analysisResults.workingStyle.type}</Badge>
-                    <p className="text-sm text-muted-foreground">{analysisResults.workingStyle.description}</p>
+                    <Badge variant="default" className="mb-2">
+                      {analysisResults.workingStyle.type}
+                    </Badge>
+                    <p className="text-sm text-muted-foreground">
+                      {analysisResults.workingStyle.description}
+                    </p>
                   </div>
-                  
+
                   <div>
-                    <h4 className="font-medium mb-2">Project Recommendations</h4>
+                    <h4 className="font-medium mb-2">
+                      Project Recommendations
+                    </h4>
                     <ul className="space-y-1">
-                      {analysisResults.workingStyle.recommendations.map((rec, index) => (
-                        <li key={index} className="text-sm text-muted-foreground flex items-start gap-2">
-                          <span className="text-green-500 mt-1">•</span>
-                          {rec}
-                        </li>
-                      ))}
+                      {analysisResults.workingStyle.recommendations.map(
+                        (rec, index) => (
+                          <li
+                            key={index}
+                            className="text-sm text-muted-foreground flex items-start gap-2"
+                          >
+                            <span className="text-green-500 mt-1">•</span>
+                            {rec}
+                          </li>
+                        ),
+                      )}
                     </ul>
                   </div>
                 </div>
@@ -361,15 +478,24 @@ export default function AdminMusicPersonality() {
             ) : spotifyUsers && spotifyUsers.length > 0 ? (
               <div className="grid gap-2">
                 {spotifyUsers.map((user) => (
-                  <div key={user.userId} className="flex items-center justify-between p-3 border rounded-lg">
+                  <div
+                    key={user.userId}
+                    className="flex items-center justify-between p-3 border rounded-lg"
+                  >
                     <div className="flex items-center gap-3">
-                      {user.spotifyConnected && <SiSpotify className="h-4 w-4 text-green-500" />}
+                      {user.spotifyConnected && (
+                        <SiSpotify className="h-4 w-4 text-green-500" />
+                      )}
                       <div>
                         <span className="font-medium">{user.userName}</span>
-                        <span className="text-muted-foreground ml-2">ID: {user.userId}</span>
+                        <span className="text-muted-foreground ml-2">
+                          ID: {user.userId}
+                        </span>
                       </div>
                     </div>
-                    <Badge variant={user.spotifyConnected ? "default" : "secondary"}>
+                    <Badge
+                      variant={user.spotifyConnected ? "default" : "secondary"}
+                    >
                       {user.spotifyConnected ? "Connected" : "Not Connected"}
                     </Badge>
                   </div>
