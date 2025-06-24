@@ -22,7 +22,9 @@ import {
   creatorContentPackages,
   creatorPortfolioItems,
   creatorAnalyticsHistory,
-  creatorProjectMatches
+  creatorProjectMatches,
+  companies,
+  companyMembers
 } from '../shared/schema';
 
 import type {
@@ -45,7 +47,11 @@ import type {
   CreatorContentPackage,
   CreatorPortfolioItem,
   CreatorAnalyticsHistory,
-  CreatorProjectMatch
+  CreatorProjectMatch,
+  Company,
+  CompanyMember,
+  InsertCompany,
+  InsertCompanyMember
 } from '../shared/schema';
 
 // Additional type definitions for better type safety
@@ -999,6 +1005,140 @@ export class DBStorage {
     });
     
     return filtered;
+  }
+
+  // Company methods
+  async getAllCompanies(): Promise<Company[]> {
+    try {
+      return db.select().from(companies);
+    } catch (error) {
+      console.error("Error getting all companies:", error);
+      return [];
+    }
+  }
+
+  async getCompany(id: number): Promise<Company | undefined> {
+    try {
+      const [company] = await db.select().from(companies).where(eq(companies.id, id));
+      return company;
+    } catch (error) {
+      console.error("Error getting company:", error);
+      return undefined;
+    }
+  }
+
+  async getCompanyByName(name: string): Promise<Company | undefined> {
+    try {
+      const [company] = await db.select().from(companies).where(eq(companies.name, name));
+      return company;
+    } catch (error) {
+      console.error("Error getting company by name:", error);
+      return undefined;
+    }
+  }
+
+  async getUserCompanies(userId: number): Promise<Company[]> {
+    try {
+      const memberRecords = await db.select({
+        companyId: companyMembers.companyId
+      })
+      .from(companyMembers)
+      .where(eq(companyMembers.userId, userId));
+
+      if (memberRecords.length === 0) {
+        return [];
+      }
+
+      const companyIds = memberRecords.map(record => record.companyId);
+
+      let companyData;
+      if (companyIds.length === 1) {
+        companyData = await db.select()
+          .from(companies)
+          .where(eq(companies.id, companyIds[0]));
+      } else {
+        companyData = await db.select()
+          .from(companies)
+          .where(inArray(companies.id, companyIds));
+      }
+
+      return companyData;
+    } catch (error) {
+      console.error("Error getting user companies:", error);
+      return [];
+    }
+  }
+
+  async createCompany(company: InsertCompany): Promise<Company> {
+    try {
+      const [createdCompany] = await db.insert(companies)
+        .values(company)
+        .returning();
+      
+      return createdCompany;
+    } catch (error) {
+      console.error("Error creating company:", error);
+      throw error;
+    }
+  }
+
+  async updateCompany(id: number, updates: Partial<InsertCompany>): Promise<Company | undefined> {
+    try {
+      const [updatedCompany] = await db.update(companies)
+        .set(updates)
+        .where(eq(companies.id, id))
+        .returning();
+      return updatedCompany;
+    } catch (error) {
+      console.error("Error updating company:", error);
+      return undefined;
+    }
+  }
+
+  async getCompanyMembers(companyId: number): Promise<CompanyMember[]> {
+    try {
+      return db.select().from(companyMembers).where(eq(companyMembers.companyId, companyId));
+    } catch (error) {
+      console.error("Error getting company members:", error);
+      return [];
+    }
+  }
+
+  async addCompanyMember(member: InsertCompanyMember): Promise<CompanyMember> {
+    try {
+      const [createdMember] = await db.insert(companyMembers)
+        .values(member)
+        .returning();
+      
+      return createdMember;
+    } catch (error) {
+      console.error("Error adding company member:", error);
+      throw error;
+    }
+  }
+
+  async removeCompanyMember(userId: number, companyId: number): Promise<boolean> {
+    try {
+      const result = await db.delete(companyMembers)
+        .where(and(eq(companyMembers.userId, userId), eq(companyMembers.companyId, companyId)));
+      return result.rowCount ? result.rowCount > 0 : false;
+    } catch (error) {
+      console.error("Error removing company member:", error);
+      return false;
+    }
+  }
+
+  async updateCompanyMemberRole(userId: number, companyId: number, role: string): Promise<CompanyMember | undefined> {
+    try {
+      const [updatedMember] = await db.update(companyMembers)
+        .set({ role })
+        .where(and(eq(companyMembers.userId, userId), eq(companyMembers.companyId, companyId)))
+        .returning();
+      return updatedMember;
+    } catch (error) {
+      console.error("Error updating company member role:", error);
+      return undefined;
+    }
   }
 }
 
