@@ -156,10 +156,10 @@ function AnimatedTabContent({
   icon?: React.ReactNode;
 }) {
   return (
-    <div className={cn("flex items-center justify-center gap-2 px-3 py-2 text-sm font-medium", className)}>
-      {icon && <span className="w-4 h-4">{icon}</span>}
-      <span className="hidden sm:inline">{children}</span>
-      {icon && <span className="sm:hidden w-4 h-4">{icon}</span>}
+    <div className={cn("flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium whitespace-nowrap", className)}>
+      {icon && <span className="w-4 h-4 flex-shrink-0">{icon}</span>}
+      <span className="hidden sm:inline tracking-wide">{children}</span>
+      {icon && <span className="sm:hidden w-4 h-4 flex-shrink-0">{icon}</span>}
     </div>
   );
 }
@@ -170,10 +170,10 @@ export default function AnimatedTabs({
   onValueChange,
   className = "",
   spring = { mass: 0.1, stiffness: 150, damping: 12 },
-  magnification = 120,
-  distance = 100,
-  panelHeight = 44,
-  baseItemSize = 80,
+  magnification = 140,
+  distance = 120,
+  panelHeight = 48,
+  baseItemSize = 100,
 }: AnimatedTabsProps) {
   const mouseX = useMotionValue(Infinity);
   const isHovered = useMotionValue(0);
@@ -192,10 +192,10 @@ export default function AnimatedTabs({
           mouseX.set(Infinity);
         }}
         className={cn(
-          "inline-flex items-center justify-center rounded-lg bg-muted p-1",
-          "h-10 text-muted-foreground"
+          "inline-flex items-center justify-center rounded-lg bg-muted p-1.5 gap-1",
+          "h-12 text-muted-foreground"
         )}
-        style={{ height: panelHeight }}
+        style={{ height: panelHeight, minHeight: 48 }}
         role="tablist"
         aria-label="Project filters"
       >
