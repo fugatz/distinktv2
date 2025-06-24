@@ -313,10 +313,10 @@ export default function DirectorDashboard() {
                   <Card key={project.shortlist.id} className="overflow-hidden transition-all hover:shadow-md">
                     <CardHeader className="pb-2">
                       <div className="flex justify-between items-start mb-1">
-                        <Badge className={statusColors[project.project.status]}>
-                          {project.project.status.charAt(0).toUpperCase() + project.project.status.slice(1)}
+                        <Badge className={statusColors[project?.project?.status || 'draft']}>
+                          {project?.project?.status ? project.project.status.charAt(0).toUpperCase() + project.project.status.slice(1) : 'Draft'}
                         </Badge>
-                        {project.treatments && project.treatments.length > 0 ? (
+                        {project?.treatments && project.treatments.length > 0 ? (
                           <Badge variant="outline" className="bg-green-50 border-green-200 text-green-700">
                             <CheckCircle className="h-3 w-3 mr-1" />
                             Treatment Submitted
@@ -328,11 +328,11 @@ export default function DirectorDashboard() {
                           </Badge>
                         )}
                       </div>
-                      <CardTitle className="text-lg">{project.project.title}</CardTitle>
+                      <CardTitle className="text-lg">{project?.project?.title || 'Untitled Project'}</CardTitle>
                       <CardDescription>
                         <span className="flex items-center gap-1">
                           <Building className="h-3 w-3" /> 
-                          {project.client.companyName}
+                          {project?.client?.companyName || 'Unknown Client'}
                         </span>
                       </CardDescription>
                     </CardHeader>
@@ -342,21 +342,21 @@ export default function DirectorDashboard() {
                           <span className="flex items-center gap-1 text-muted-foreground">
                             <Calendar className="h-4 w-4" /> Deadline
                           </span>
-                          <span className="font-medium">{formatDate(project.project.deadline)}</span>
+                          <span className="font-medium">{formatDate(project?.project?.deadline)}</span>
                         </div>
                         <div className="flex justify-between">
                           <span className="flex items-center gap-1 text-muted-foreground">
                             <DollarSign className="h-4 w-4" /> Budget
                           </span>
                           <span className="font-medium">
-                            {formatBudgetRange(project.project.budgetMin, project.project.budgetMax)}
+                            {formatBudgetRange(project?.project?.budgetMin, project?.project?.budgetMax)}
                           </span>
                         </div>
                         <div className="flex justify-between">
                           <span className="flex items-center gap-1 text-muted-foreground">
                             <FileText className="h-4 w-4" /> Type
                           </span>
-                          <span className="font-medium">{project.project.projectType}</span>
+                          <span className="font-medium">{project?.project?.projectType || 'TBD'}</span>
                         </div>
                       </div>
                     </CardContent>
@@ -366,7 +366,7 @@ export default function DirectorDashboard() {
                           variant="outline" 
                           className="text-sm"
                           onClick={() => {
-                            setSelectedProject(project.shortlist.id);
+                            setSelectedProject(project?.shortlist?.id);
                             setIsSubmittingTreatment(true);
                           }}
                         >
