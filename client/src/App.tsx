@@ -110,6 +110,7 @@ import TeamDashboard from "@/pages/team-dashboard";
 import SettingsPage from "@/pages/settings";
 import EmailTest from "@/pages/email-test";
 import { ProtectedRoute } from "./lib/protected-route";
+import { CreatorAgreementComplete } from "./pages/creator/agreement-complete";
 
 function Router() {
   useEffect(() => {
@@ -308,6 +309,7 @@ function Router() {
       <ProtectedRoute path="/creator/portfolio" component={() => <CreatorPortfolio />} creatorOnly={true} />
       <ProtectedRoute path="/creator/packages" component={() => <CreatorPackages />} creatorOnly={true} />
       <ProtectedRoute path="/creator/analytics" component={() => <CreatorAnalytics />} creatorOnly={true} />
+      <Route path="/creator/agreement-complete" component={CreatorAgreementComplete} />
       <ProtectedRoute path="/creator" component={() => <CreatorDashboard />} creatorOnly={true} />
       <ProtectedRoute path="/creator/onboarding" component={() => <CreatorOnboarding onComplete={() => window.location.href = '/creator/dashboard'} />} creatorOnly={true} />
       
