@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import AnimatedTabs from '@/components/ui/animated-tabs';
 import { Badge } from '@/components/ui/badge';
 import { 
   FilePlus, 
@@ -22,7 +23,12 @@ import {
   MapPin, 
   DollarSign, 
   Film,
-  Loader2
+  Loader2,
+  FolderOpen,
+  Edit3,
+  Search,
+  CheckCircle,
+  Target
 } from 'lucide-react';
 import { API_ROUTES, PROJECT_STATUS_LABELS, PROJECT_STATUS_COLORS } from '@/lib/constants';
 import { Project } from '@shared/schema';
@@ -129,22 +135,30 @@ const ProjectsPage: React.FC = () => {
         </Button>
       </div>
 
+      <div className="mb-8">
+        <AnimatedTabs
+          value={activeTab}
+          onValueChange={setActiveTab}
+          items={[
+            { value: "all", label: "All Projects", icon: <FolderOpen className="w-4 h-4" /> },
+            { value: "draft", label: "Drafts", icon: <Edit3 className="w-4 h-4" /> },
+            { value: "matching", label: "Matching", icon: <Search className="w-4 h-4" /> },
+            { value: "shortlisting", label: "Shortlisting", icon: <Users className="w-4 h-4" /> },
+            { value: "selection", label: "Selection", icon: <Target className="w-4 h-4" /> },
+            { value: "completed", label: "Completed", icon: <CheckCircle className="w-4 h-4" /> }
+          ]}
+          className="mb-6"
+        />
+      </div>
+
       <Tabs 
         defaultValue="all" 
-        className="w-full mb-8"
+        className="w-full"
         value={activeTab}
         onValueChange={setActiveTab}
       >
-        <TabsList className="mb-6">
-          <TabsTrigger value="all">All Projects</TabsTrigger>
-          <TabsTrigger value="draft">Drafts</TabsTrigger>
-          <TabsTrigger value="matching">Matching</TabsTrigger>
-          <TabsTrigger value="shortlisting">Shortlisting</TabsTrigger>
-          <TabsTrigger value="selection">Selection</TabsTrigger>
-          <TabsTrigger value="completed">Completed</TabsTrigger>
-        </TabsList>
 
-        <TabsContent value={activeTab} className="space-y-4">
+        <div className="space-y-4">
           {filteredProjects && filteredProjects.length > 0 ? (
             filteredProjects.map((project) => (
               <ProjectCard key={project.id} project={project} />
@@ -168,7 +182,7 @@ const ProjectsPage: React.FC = () => {
               </Button>
             </div>
           )}
-        </TabsContent>
+        </div>
       </Tabs>
     </>
   );
