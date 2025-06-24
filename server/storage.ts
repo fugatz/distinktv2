@@ -287,6 +287,114 @@ export class DBStorage {
       .where(eq(portfolioItems.id, itemId));
   }
 
+  // Director Questionnaire methods
+  async getCompleteQuestionnaireData(userId: number): Promise<any> {
+    try {
+      const questionnaire = await db.select()
+        .from(directorQuestionnaires)
+        .where(eq(directorQuestionnaires.userId, userId))
+        .limit(1);
+      
+      return questionnaire[0] || null;
+    } catch (error) {
+      console.error("Error getting questionnaire data:", error);
+      return null;
+    }
+  }
+
+  async getDirectorCreativeStyle(userId: number): Promise<any> {
+    try {
+      const questionnaire = await this.getCompleteQuestionnaireData(userId);
+      return questionnaire?.creativeStyle || null;
+    } catch (error) {
+      console.error("Error getting director creative style:", error);
+      return null;
+    }
+  }
+
+  async getDirectorProjectPreference(userId: number): Promise<any> {
+    try {
+      const questionnaire = await this.getCompleteQuestionnaireData(userId);
+      return questionnaire?.projectPreferences || null;
+    } catch (error) {
+      console.error("Error getting director project preferences:", error);
+      return null;
+    }
+  }
+
+  async getDirectorOpenEndedResponses(userId: number): Promise<any> {
+    try {
+      const questionnaire = await this.getCompleteQuestionnaireData(userId);
+      return questionnaire?.openEndedResponses || null;
+    } catch (error) {
+      console.error("Error getting director open-ended responses:", error);
+      return null;
+    }
+  }
+
+  async getDirectorShortlistProjects(userId: number): Promise<any[]> {
+    try {
+      // Get director profile first
+      const directorProfile = await this.getDirectorProfileByUserId(userId);
+      if (!directorProfile) {
+        return [];
+      }
+
+      // Get projects where this director is in shortlist
+      const shortlistProjects = await db.select({
+        project: projects,
+        shortlist: shortlists
+      })
+        .from(shortlists)
+        .innerJoin(projects, eq(shortlists.projectId, projects.id))
+        .where(eq(shortlists.directorId, directorProfile.id));
+
+      return shortlistProjects.map(item => ({
+        ...item.project,
+        shortlistStatus: item.shortlist.status,
+        shortlistCreatedAt: item.shortlist.createdAt
+      }));
+    } catch (error) {
+      console.error("Error getting director shortlist projects:", error);
+      return [];
+    }
+  }
+
+  async updateDirectorQuestionnaire(userId: number, data: any): Promise<any> {
+    try {
+      const existing = await db.select()
+        .from(directorQuestionnaires)
+        .where(eq(directorQuestionnaires.userId, userId))
+        .limit(1);
+
+      if (existing.length > 0) {
+        // Update existing questionnaire
+        const [updated] = await db.update(directorQuestionnaires)
+          .set({
+            ...data,
+            updatedAt: new Date()
+          })
+          .where(eq(directorQuestionnaires.userId, userId))
+          .returning();
+        return updated;
+      } else {
+        // Create new questionnaire
+        const [created] = await db.insert(directorQuestionnaires)
+          .values({
+            userId,
+            ...data,
+            createdAt: new Date(),
+            updatedAt: new Date()
+          })
+          .returning();
+        return created;
+      }
+    } catch (error) {
+      console.error("Error updating director questionnaire:", error);
+      throw error;
+    }
+  }
+
   async updateDirectorProfile(id: number, profile: Partial<DirectorProfile>): Promise<DirectorProfile | undefined> {
     // Clean the profile data to handle array and JSON fields properly with validation
     const cleanProfile: Partial<DirectorProfile> = {};
