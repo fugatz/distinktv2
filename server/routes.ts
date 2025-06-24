@@ -2601,12 +2601,12 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
         console.log('Sending talent agreement via BoldSign template...');
 
         // BoldSign embedded signing workflow
-        console.log('Attempting to create embedded signing URL for talent agreement...');
-        const { createTalentAgreementSigningUrl } = await import('./services/boldsign-embedded.js');
+        console.log('Attempting to create embedded signing URL for creator agreement...');
+        const { createCreatorAgreementSigningUrl } = await import('./services/boldsign-embedded.js');
         
         let response;
         try {
-          const signingResult = await createTalentAgreementSigningUrl(displayName, email);
+          const signingResult = await createCreatorAgreementSigningUrl(displayName, email);
           
           if (signingResult.success && signingResult.sendUrl) {
             response = {
@@ -2630,7 +2630,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
               documentId: `fallback-${Date.now()}`,
               signingUrl: null,
               status: 'registration_complete_manual_agreement_required',
-              note: 'Talent agreement will be sent separately'
+              note: 'Creator agreement will be sent separately'
             }
           };
         }
@@ -2643,10 +2643,10 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
             embeddedSigningUrl: response.data.signingLinks?.[0]?.signingUrl,
             signers: response.data.signingLinks || []
           };
-          console.log('Successfully created BoldSign talent agreement:', boldsignDocument.documentId);
+          console.log('Successfully created BoldSign creator agreement:', boldsignDocument.documentId);
         }
       } catch (error) {
-        console.error('BoldSign talent agreement creation failed (non-fatal):', error.response?.data || error.message);
+        console.error('BoldSign creator agreement creation failed (non-fatal):', error.response?.data || error.message);
         // Don't fail registration if BoldSign fails - graceful fallback
         boldsignDocument = {
           documentId: `fallback-${Date.now()}`,
@@ -2672,7 +2672,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
           bio: creatorProfile.bio,
           location: creatorProfile.location
         },
-        talentAgreement: boldsignDocument ? {
+        creatorAgreement: boldsignDocument ? {
           documentId: boldsignDocument.documentId,
           embeddedSigningUrl: boldsignDocument.embeddedSigningUrl,
           status: boldsignDocument.documentId.startsWith('fallback-') ? 'fallback' : 'sent'
