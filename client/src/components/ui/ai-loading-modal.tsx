@@ -1,6 +1,7 @@
 import React from 'react';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import AILoadingOrb from './ai-loading-orb';
+import AILoadingOrbWebGL from './ai-loading-orb-webgl';
 import { cn } from '@/lib/utils';
 
 interface AILoadingModalProps {
@@ -12,6 +13,7 @@ interface AILoadingModalProps {
   allowClose?: boolean;
   size?: 'sm' | 'md' | 'lg' | 'xl';
   hue?: number;
+  useWebGL?: boolean;
 }
 
 export default function AILoadingModal({
@@ -22,7 +24,8 @@ export default function AILoadingModal({
   progress,
   allowClose = false,
   size = 'lg',
-  hue = 280
+  hue = 280,
+  useWebGL = true
 }: AILoadingModalProps) {
   return (
     <Dialog open={isOpen} onOpenChange={allowClose ? onOpenChange : undefined}>
@@ -45,12 +48,22 @@ export default function AILoadingModal({
           </div>
 
           {/* Loading Orb */}
-          <AILoadingOrb 
-            size={size} 
-            hue={hue}
-            intensity="medium"
-            message=""
-          />
+          {useWebGL ? (
+            <AILoadingOrbWebGL 
+              size={size} 
+              hue={hue}
+              hoverIntensity={0.11}
+              forceHoverState={true}
+              message=""
+            />
+          ) : (
+            <AILoadingOrb 
+              size={size} 
+              hue={hue}
+              intensity="medium"
+              message=""
+            />
+          )}
 
           {/* Progress Bar (if provided) */}
           {typeof progress === 'number' && (
