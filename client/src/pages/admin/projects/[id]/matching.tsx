@@ -31,6 +31,7 @@ import { formatDate, formatDateTime } from "@/lib/date-utils";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { GeographicMatchDisplay, MatchScoreBreakdown } from "@/components/admin/geographic-match-display";
+import AILoadingModal, { useAILoading } from "@/components/ui/ai-loading-modal";
 
 // Types
 type Project = {
@@ -130,15 +131,32 @@ export default function ProjectMatchingPage() {
     };
   }
 
-  // Generate AI matches mutation
+  // Generate AI matches mutation with WebGL loading
   const generateMatchesMutation = useMutation({
     mutationFn: async () => {
+      // Start the WebGL AI loading animation
+      startAILoading('Initializing AI matching system...');
+      
+      // Simulate AI matching progress stages
+      setTimeout(() => updateAIProgress(15, 'Analyzing project requirements...'), 500);
+      setTimeout(() => updateAIProgress(30, 'Scanning director database...'), 1500);
+      setTimeout(() => updateAIProgress(50, 'Running compatibility algorithms...'), 3000);
+      setTimeout(() => updateAIProgress(70, 'Calculating match scores...'), 4500);
+      setTimeout(() => updateAIProgress(85, 'Ranking candidates...'), 6000);
+      setTimeout(() => updateAIProgress(95, 'Finalizing matches...'), 7000);
+      
       // Use apiRequest which already handles response parsing properly
-      return await apiRequest(
+      const result = await apiRequest(
         "POST",
         `/api/projects/${projectId}/generate-matches`,
         {}
       );
+      
+      // Complete the loading animation
+      updateAIProgress(100, 'Matches generated successfully!');
+      setTimeout(stopAILoading, 1000);
+      
+      return result;
     },
     onSuccess: () => {
       toast({
@@ -154,6 +172,7 @@ export default function ProjectMatchingPage() {
       }, 1000);
     },
     onError: (error: Error) => {
+      stopAILoading(); // Stop loading on error
       toast({
         title: "Error generating matches",
         description: error.message,
@@ -273,14 +292,37 @@ export default function ProjectMatchingPage() {
   const [multiRoleMatches, setMultiRoleMatches] = useState<any>(null);
   const [multiRoleLoading, setMultiRoleLoading] = useState(false);
 
+  // AI Loading state management
+  const { 
+    isLoading: aiLoading, 
+    progress: aiProgress, 
+    message: aiMessage, 
+    startLoading: startAILoading, 
+    updateProgress: updateAIProgress, 
+    stopLoading: stopAILoading 
+  } = useAILoading();
+
   const generateMultiRoleMatchesMutation = useMutation({
     mutationFn: async (roleRequirements: any) => {
       setMultiRoleLoading(true);
+      
+      // Start WebGL loading for multi-role matching
+      startAILoading('Initializing multi-role AI matching...');
+      setTimeout(() => updateAIProgress(20, 'Analyzing role requirements...'), 500);
+      setTimeout(() => updateAIProgress(40, 'Matching directors, photographers, and editors...'), 1500);
+      setTimeout(() => updateAIProgress(60, 'Calculating team compatibility...'), 3000);
+      setTimeout(() => updateAIProgress(80, 'Optimizing creative combinations...'), 4500);
+      setTimeout(() => updateAIProgress(95, 'Finalizing team recommendations...'), 6000);
+      
       const response = await apiRequest(
         "POST",
         `/api/projects/${projectId}/ai-match/multi-role`,
         { roleRequirements }
       );
+      
+      updateAIProgress(100, 'Multi-role matching complete!');
+      setTimeout(stopAILoading, 1000);
+      
       return response;
     },
     onSuccess: (data) => {
@@ -1000,6 +1042,18 @@ export default function ProjectMatchingPage() {
         </Tabs>
         </div>
       </div>
+
+      {/* AI Loading Modal with WebGL Orb */}
+      <AILoadingModal
+        isOpen={aiLoading}
+        title="AI Matching in Progress"
+        message={aiMessage}
+        progress={aiProgress}
+        hue={280}
+        size="xl"
+        useWebGL={true}
+        allowClose={false}
+      />
     </AdminLayout>
   );
 }
