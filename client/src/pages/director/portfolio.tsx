@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { ArrowLeft, Play, ExternalLink, Calendar, User, Building, Camera, Film } from "lucide-react";
 import DirectorLayout from "@/components/director/layout";
-import { useAuth } from "@/hooks/use-auth";
+import { useAuth } from "@/lib/auth";
 
 interface PortfolioItem {
   id: number;
