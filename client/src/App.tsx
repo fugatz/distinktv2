@@ -387,6 +387,11 @@ function Router() {
       <ProtectedRoute path="/admin/email-test" component={EmailTest} adminOnly={true} />
       
       {/* Demo Pages */}
+      <Route path="/demo/ai-loading">
+        <PublicLayout>
+          <AILoadingDemo />
+        </PublicLayout>
+      </Route>
       <Route path="/demo/agreement">
         <PublicLayout>
           <React.Suspense fallback={<div>Loading...</div>}>
