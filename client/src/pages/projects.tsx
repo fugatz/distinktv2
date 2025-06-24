@@ -117,8 +117,7 @@ const ProjectsPage: React.FC = () => {
     <>
       <div className="flex flex-col md:flex-row items-start md:items-center justify-between mb-8">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Projects</h1>
-          <p className="text-muted-foreground mt-1">
+          <p className="text-muted-foreground">
             Manage your projects and connect with directors
           </p>
         </div>
