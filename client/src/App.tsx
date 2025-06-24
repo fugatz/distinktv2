@@ -111,6 +111,7 @@ import SettingsPage from "@/pages/settings";
 import EmailTest from "@/pages/email-test";
 import { ProtectedRoute } from "./lib/protected-route";
 import { CreatorAgreementComplete } from "./pages/creator/agreement-complete";
+import AILoadingDemo from "./pages/ai-loading-demo";
 
 function Router() {
   useEffect(() => {
