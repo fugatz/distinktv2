@@ -18,8 +18,6 @@ interface ClientProfile {
   companyName: string;
   industry: string;
   website: string;
-  bio: string;
-  location: string;
   companySize: string;
   cellPhone: string;
   businessPhone: string;
@@ -46,8 +44,6 @@ export default function AdminClientEdit() {
   const [companyName, setCompanyName] = useState("");
   const [industry, setIndustry] = useState("");
   const [website, setWebsite] = useState("");
-  const [bio, setBio] = useState("");
-  const [locationField, setLocationField] = useState("");
   const [companySize, setCompanySize] = useState("");
   const [cellPhone, setCellPhone] = useState("");
   const [businessPhone, setBusinessPhone] = useState("");
@@ -68,8 +64,6 @@ export default function AdminClientEdit() {
         setCompanyName(userData.clientProfile.companyName || "");
         setIndustry(userData.clientProfile.industry || "");
         setWebsite(userData.clientProfile.website || "");
-        setBio(userData.clientProfile.bio || "");
-        setLocationField(userData.clientProfile.location || "");
         setCompanySize(userData.clientProfile.companySize || "");
         setCellPhone(userData.clientProfile.cellPhone || "");
         setBusinessPhone(userData.clientProfile.businessPhone || "");
@@ -92,8 +86,6 @@ export default function AdminClientEdit() {
           companyName,
           industry,
           website,
-          bio,
-          location: locationField,
           companySize,
           cellPhone,
           businessPhone
@@ -291,18 +283,9 @@ export default function AdminClientEdit() {
           <Card>
             <CardHeader>
               <CardTitle>Contact Information</CardTitle>
-              <CardDescription>Phone and location details</CardDescription>
+              <CardDescription>Phone details</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div>
-                <Label htmlFor="location">Location</Label>
-                <Input
-                  id="location"
-                  value={locationField}
-                  onChange={(e) => setLocationField(e.target.value)}
-                  placeholder="City, Country"
-                />
-              </div>
               <div>
                 <Label htmlFor="cellPhone">Cell Phone</Label>
                 <Input
@@ -319,26 +302,6 @@ export default function AdminClientEdit() {
                   value={businessPhone}
                   onChange={(e) => setBusinessPhone(e.target.value)}
                   placeholder="Business phone number"
-                />
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Bio */}
-          <Card>
-            <CardHeader>
-              <CardTitle>About</CardTitle>
-              <CardDescription>Company description and background</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div>
-                <Label htmlFor="bio">Company Bio</Label>
-                <Textarea
-                  id="bio"
-                  value={bio}
-                  onChange={(e) => setBio(e.target.value)}
-                  placeholder="Describe the company and its business..."
-                  rows={6}
                 />
               </div>
             </CardContent>
