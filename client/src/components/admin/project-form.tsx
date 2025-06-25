@@ -845,7 +845,6 @@ export default function ProjectForm({ initialData, onSuccess, onCancel }: Projec
               onTagsChange={setProjectTags}
               canAddCuratorTags={true}
               allowCustomTags={true}
-              categories={["style", "industry", "expertise", "location", "format", "audience", "budget", "timeline"]}
             />
           </CardContent>
         </Card>
