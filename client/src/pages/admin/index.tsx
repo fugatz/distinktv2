@@ -32,6 +32,8 @@ import {
   Camera,
   Edit,
   UserPlus,
+  Building,
+  BarChart3,
 } from "lucide-react";
 import { Link } from "wouter";
 import { useQuery, useMutation } from "@tanstack/react-query";
@@ -386,85 +388,7 @@ export default function AdminDashboard() {
           ))}
         </div>
 
-        {/* Charts */}
-        <div className="grid gap-4 md:grid-cols-2">
-          <Card>
-            <CardHeader>
-              <CardTitle>Tag Distribution by Type</CardTitle>
-              <CardDescription>
-                {tagTypeData.length} different tag types
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="h-[300px]">
-                {tagTypeData.length > 0 ? (
-                  <ResponsiveContainer width="100%" height="100%">
-                    <PieChart>
-                      <Pie
-                        data={tagTypeData}
-                        cx="50%"
-                        cy="50%"
-                        labelLine={false}
-                        label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
-                        outerRadius={80}
-                        fill="#8884d8"
-                        dataKey="value"
-                      >
-                        {tagTypeData.map((entry, index) => (
-                          <Cell
-                            key={`cell-${index}`}
-                            fill={COLORS[index % COLORS.length]}
-                          />
-                        ))}
-                      </Pie>
-                      <Tooltip />
-                    </PieChart>
-                  </ResponsiveContainer>
-                ) : (
-                  <div className="flex items-center justify-center h-full">
-                    <p className="text-muted-foreground">No tag data available</p>
-                  </div>
-                )}
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Tag Distribution by Category</CardTitle>
-              <CardDescription>
-                {tagCategoryData.length} different categories
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="h-[300px]">
-                {tagCategoryData.length > 0 ? (
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={tagCategoryData}>
-                      <CartesianGrid strokeDasharray="3 3" />
-                      <XAxis 
-                        dataKey="name" 
-                        angle={-45}
-                        textAnchor="end"
-                        height={80}
-                        fontSize={12}
-                      />
-                      <YAxis />
-                      <Tooltip />
-                      <Bar dataKey="value" fill="#8b5cf6" />
-                    </BarChart>
-                  </ResponsiveContainer>
-                ) : (
-                  <div className="flex items-center justify-center h-full">
-                    <p className="text-muted-foreground">No category data available</p>
-                  </div>
-                )}
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Verification Section */}
+        {/* Pending Verification Section */}
         {totalUnverified > 0 && (
           <div className="space-y-4">
             <div className="flex items-center justify-between">
@@ -566,6 +490,256 @@ export default function AdminDashboard() {
             </CardContent>
           </Card>
         )}
+
+        {/* Recent Clients Section */}
+        <div className="space-y-4">
+          <div className="flex items-center space-x-2">
+            <Building className="h-5 w-5 text-blue-500" />
+            <h2 className="text-xl font-semibold">New Clients</h2>
+          </div>
+          
+          {recentClientsLoading ? (
+            <Card>
+              <CardContent className="pt-6">
+                <div className="space-y-3">
+                  {[...Array(3)].map((_, i) => (
+                    <div key={i} className="flex items-center space-x-3">
+                      <div className="h-10 w-10 bg-gray-200 rounded-full"></div>
+                      <div className="flex-1 space-y-2">
+                        <div className="h-4 bg-gray-200 rounded w-3/4"></div>
+                        <div className="h-3 bg-gray-200 rounded w-1/2"></div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          ) : recentClientsData && recentClientsData.length > 0 ? (
+            <Card>
+              <CardContent className="pt-6">
+                <div className="space-y-4">
+                  {recentClientsData.slice(0, 5).map((client) => (
+                    <div key={client.id} className="flex items-center justify-between">
+                      <div className="flex items-center space-x-3">
+                        <div className="h-10 w-10 bg-gradient-to-br from-blue-100 to-blue-200 rounded-full flex items-center justify-center">
+                          <span className="text-blue-600 font-semibold text-sm">
+                            {client.name?.charAt(0) || "?"}
+                          </span>
+                        </div>
+                        <div>
+                          <p className="font-medium">{client.name}</p>
+                          <p className="text-sm text-muted-foreground">
+                            {client.companyName || client.email}
+                          </p>
+                          <p className="text-xs text-muted-foreground">
+                            {new Date(client.createdAt).toLocaleDateString()}
+                          </p>
+                        </div>
+                      </div>
+                      <Link href={`/admin/users/${client.userId}`}>
+                        <Button variant="outline" size="sm">
+                          <Eye className="h-4 w-4 mr-1" />
+                          View
+                        </Button>
+                      </Link>
+                    </div>
+                  ))}
+                  
+                  {recentClientsData.length > 5 && (
+                    <div className="text-center pt-2 border-t">
+                      <Link href="/admin/clients">
+                        <Button variant="ghost" size="sm">
+                          +{recentClientsData.length - 5} more clients
+                          <ExternalLink className="ml-1 h-3 w-3" />
+                        </Button>
+                      </Link>
+                    </div>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          ) : (
+            <Card>
+              <CardContent className="pt-6">
+                <div className="text-center text-muted-foreground">
+                  <Building className="h-8 w-8 mx-auto mb-2 opacity-50" />
+                  <p>No new clients yet</p>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+        </div>
+
+        {/* Recent Projects Section */}
+        <div className="space-y-4">
+          <div className="flex items-center space-x-2">
+            <Briefcase className="h-5 w-5 text-green-500" />
+            <h2 className="text-xl font-semibold">New Projects</h2>
+          </div>
+          
+          {recentProjectsLoading ? (
+            <Card>
+              <CardContent className="pt-6">
+                <div className="space-y-3">
+                  {[...Array(3)].map((_, i) => (
+                    <div key={i} className="space-y-2">
+                      <div className="h-4 bg-gray-200 rounded w-3/4"></div>
+                      <div className="h-3 bg-gray-200 rounded w-1/2"></div>
+                      <div className="h-3 bg-gray-200 rounded w-1/3"></div>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          ) : recentProjectsData && recentProjectsData.length > 0 ? (
+            <Card>
+              <CardContent className="pt-6">
+                <div className="space-y-4">
+                  {recentProjectsData.slice(0, 5).map((project) => (
+                    <div key={project.id} className="flex items-center justify-between">
+                      <div className="flex-1">
+                        <div className="flex items-center space-x-2">
+                          <h3 className="font-medium">{project.title}</h3>
+                          <Badge variant={
+                            project.status === 'pending_review' ? 'destructive' :
+                            project.status === 'matching' ? 'default' :
+                            project.status === 'draft' ? 'secondary' : 'outline'
+                          }>
+                            {project.status.replace('_', ' ')}
+                          </Badge>
+                        </div>
+                        <p className="text-sm text-muted-foreground">
+                          {project.clientName} • {project.companyName}
+                        </p>
+                        <div className="flex items-center space-x-4 mt-1">
+                          <p className="text-xs text-muted-foreground">
+                            {new Date(project.createdAt).toLocaleDateString()}
+                          </p>
+                          {project.budgetMin && project.budgetMax && (
+                            <p className="text-xs text-muted-foreground">
+                              ${project.budgetMin.toLocaleString()} - ${project.budgetMax.toLocaleString()}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                      <Link href={`/admin/projects/${project.id}`}>
+                        <Button variant="outline" size="sm">
+                          <Eye className="h-4 w-4 mr-1" />
+                          View
+                        </Button>
+                      </Link>
+                    </div>
+                  ))}
+                  
+                  {recentProjectsData.length > 5 && (
+                    <div className="text-center pt-2 border-t">
+                      <Link href="/admin/projects">
+                        <Button variant="ghost" size="sm">
+                          +{recentProjectsData.length - 5} more projects
+                          <ExternalLink className="ml-1 h-3 w-3" />
+                        </Button>
+                      </Link>
+                    </div>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          ) : (
+            <Card>
+              <CardContent className="pt-6">
+                <div className="text-center text-muted-foreground">
+                  <Briefcase className="h-8 w-8 mx-auto mb-2 opacity-50" />
+                  <p>No new projects yet</p>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+        </div>
+
+        {/* Charts Section - Moved to Bottom */}
+        <div className="space-y-4">
+          <div className="flex items-center space-x-2">
+            <BarChart3 className="h-5 w-5 text-purple-500" />
+            <h2 className="text-xl font-semibold">Platform Analytics</h2>
+          </div>
+          
+          <div className="grid gap-4 md:grid-cols-2">
+            <Card>
+              <CardHeader>
+                <CardTitle>Tag Distribution by Type</CardTitle>
+                <CardDescription>
+                  {tagTypeData.length} different tag types
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="h-[300px]">
+                  {tagTypeData.length > 0 ? (
+                    <ResponsiveContainer width="100%" height="100%">
+                      <PieChart>
+                        <Pie
+                          data={tagTypeData}
+                          cx="50%"
+                          cy="50%"
+                          labelLine={false}
+                          label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
+                          outerRadius={80}
+                          fill="#8884d8"
+                          dataKey="value"
+                        >
+                          {tagTypeData.map((entry, index) => (
+                            <Cell
+                              key={`cell-${index}`}
+                              fill={COLORS[index % COLORS.length]}
+                            />
+                          ))}
+                        </Pie>
+                        <Tooltip />
+                      </PieChart>
+                    </ResponsiveContainer>
+                  ) : (
+                    <div className="flex items-center justify-center h-full">
+                      <p className="text-muted-foreground">No tag data available</p>
+                    </div>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle>Tag Distribution by Category</CardTitle>
+                <CardDescription>
+                  {tagCategoryData.length} different categories
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="h-[300px]">
+                  {tagCategoryData.length > 0 ? (
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart data={tagCategoryData}>
+                        <CartesianGrid strokeDasharray="3 3" />
+                        <XAxis 
+                          dataKey="name" 
+                          angle={-45}
+                          textAnchor="end"
+                          height={80}
+                          fontSize={12}
+                        />
+                        <YAxis />
+                        <Tooltip />
+                        <Bar dataKey="value" fill="#8b5cf6" />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  ) : (
+                    <div className="flex items-center justify-center h-full">
+                      <p className="text-muted-foreground">No category data available</p>
+                    </div>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
       </div>
     </AdminLayout>
   );
