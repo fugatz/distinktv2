@@ -909,8 +909,53 @@ export class DBStorage {
     return this.getCreatorProjectMatches(creatorId);
   }
 
-  async getProjectShortlist(projectId: number): Promise<Shortlist[]> {
-    return this.getShortlistsByProject(projectId);
+  async getProjectShortlist(projectId: number): Promise<any[]> {
+    try {
+      const result = await db
+        .select()
+        .from(shortlists)
+        .where(eq(shortlists.projectId, projectId));
+
+      // Get director details separately to avoid complex joins
+      const shortlistWithDirectors = await Promise.all(
+        result.map(async (shortlistItem) => {
+          try {
+            const director = await this.getDirectorProfile(shortlistItem.directorId);
+            const user = director ? await this.getUser(director.userId) : null;
+            
+            return {
+              ...shortlistItem,
+              director: {
+                id: shortlistItem.directorId,
+                name: user?.name || `Director ${shortlistItem.directorId}`,
+                profileImageUrl: user?.profileImageUrl || null,
+                photoUrl: user?.profileImageUrl || null,
+                location: director?.location || 'Not specified',
+                experienceLevel: director?.experienceLevel || 'Not specified'
+              }
+            };
+          } catch (error) {
+            console.error(`Error getting director ${shortlistItem.directorId} details:`, error);
+            return {
+              ...shortlistItem,
+              director: {
+                id: shortlistItem.directorId,
+                name: `Director ${shortlistItem.directorId}`,
+                profileImageUrl: null,
+                photoUrl: null,
+                location: 'Not specified',
+                experienceLevel: 'Not specified'
+              }
+            };
+          }
+        })
+      );
+
+      return shortlistWithDirectors;
+    } catch (error) {
+      console.error("Error getting project shortlist:", error);
+      return [];
+    }
   }
 
   async createAvailabilityCheck(data: Omit<AvailabilityCheckData, 'id' | 'createdAt'>): Promise<AvailabilityCheckData> {
