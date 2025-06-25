@@ -96,6 +96,7 @@ import AdminDirectorsPage from "@/pages/admin/directors";
 import AdminDirectorView from "@/pages/admin/directors/[id]/view";
 import AdminDirectorEdit from "@/pages/admin/directors/[id]/edit";
 import AdminCreatorsPage from "@/pages/admin/creators";
+import AdminUserDetail from "@/pages/admin/users/user-detail";
 import DirectorQuestionnaireAdminPage from "@/pages/admin/director-questionnaire-admin";
 import ProjectCurationPage from "@/pages/admin/projects/[id]/curation";
 import ProjectMatchAddAllPage from "@/pages/admin/projects/[id]/match-add-all";
