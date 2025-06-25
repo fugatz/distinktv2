@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { useQuery, useMutation } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
-import { apiRequest, queryClient } from "@/lib/queryClient";
+import { apiRequest } from "@/lib/queryClient";
 import { API_ROUTES, API_BASE_URL, ADMIN_API_ROUTES } from "@/lib/constants";
 import { useLocation } from "wouter";
 import { Loader2, Check, X, ArrowRight, Calendar, DollarSign, MapPin, Tag } from "lucide-react";
@@ -63,7 +63,10 @@ export function ProjectReviewCard({ project, onRefresh }: ProjectReviewCardProps
         description: "The project has been returned to the client for revisions.",
       });
       setRejectDialogOpen(false);
+      setRejectionReason("");
+      // Invalidate both the pending projects list and the count query
       onRefresh();
+      queryClient.invalidateQueries({ queryKey: [ADMIN_API_ROUTES.PENDING_PROJECTS_COUNT] });
     },
     onError: (error) => {
       toast({

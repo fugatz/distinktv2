@@ -679,7 +679,7 @@ export async function getDashboardStats(req: Request, res: Response) {
 
 export async function getClientProfiles(req: Request, res: Response) {
   try {
-    const clientProfiles = await storage.getAllClientProfiles();
+    const clientProfiles = await storage.getClientProfiles();
     res.json(clientProfiles);
   } catch (error) {
     console.error("Error getting client profiles:", error);
