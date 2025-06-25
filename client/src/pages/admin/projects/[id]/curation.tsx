@@ -113,8 +113,8 @@ export default function ProjectCurationPage() {
   const [activeTab, setActiveTab] = useState("overview");
   const [curationNote, setCurationNote] = useState("");
   const [editingNoteId, setEditingNoteId] = useState<number | null>(null);
-  const [isAddingDirector, setIsAddingDirector] = useState(false);
-  const [selectedDirector, setSelectedDirector] = useState<Director | null>(null);
+  const [isAddingTalent, setIsAddingTalent] = useState(false);
+  const [selectedTalent, setSelectedTalent] = useState<Director | null>(null);
   const [curationReason, setCurationReason] = useState("");
   const [sendingAvailabilityCheck, setSendingAvailabilityCheck] = useState(false);
 
@@ -128,9 +128,9 @@ export default function ProjectCurationPage() {
     throwOnError: false,
   });
 
-  // Fetch AI matched directors 
+  // Fetch AI matched talent 
   const {
-    data: aiMatchedDirectors = [],
+    data: aiMatchedTalent = [],
     isLoading: isLoadingAIMatches,
     refetch: refetchAIMatches,
   } = useQuery<Director[]>({
@@ -141,7 +141,7 @@ export default function ProjectCurationPage() {
   
   // Fetch current shortlist
   const {
-    data: shortlistedDirectors = [],
+    data: shortlistedTalent = [],
     isLoading: isLoadingShortlist,
     refetch: refetchShortlist,
   } = useQuery<Director[]>({
@@ -182,14 +182,14 @@ export default function ProjectCurationPage() {
     enabled: !!projectId && activeTab === "notes",
   });
 
-  // Fetch searchable directors
+  // Fetch searchable talent
   const {
-    data: allDirectors = [],
-    isLoading: isLoadingAllDirectors,
+    data: allTalent = [],
+    isLoading: isLoadingAllTalent,
   } = useQuery<Director[]>({
     queryKey: ['/api/director-search'],
     throwOnError: false,
-    enabled: isAddingDirector,
+    enabled: isAddingTalent,
   });
 
   // Add curation note mutation
@@ -258,7 +258,7 @@ export default function ProjectCurationPage() {
     onSuccess: () => {
       toast({
         title: "Availability checks sent",
-        description: "Availability requests have been sent to all shortlisted directors",
+        description: "Availability requests have been sent to all shortlisted talent",
       });
       // Refetch relevant data
       queryClient.invalidateQueries({
@@ -276,10 +276,10 @@ export default function ProjectCurationPage() {
 
   // Handle send availability check
   const handleSendAvailabilityCheck = async () => {
-    if (!shortlistedDirectors?.length) {
+    if (!shortlistedTalent?.length) {
       toast({
-        title: "No directors to check",
-        description: "There are no shortlisted directors to send availability checks to",
+        title: "No talent to check",
+        description: "There are no shortlisted talent to send availability checks to",
         variant: "destructive",
       });
       return;
@@ -319,8 +319,8 @@ export default function ProjectCurationPage() {
     },
   });
 
-  // Add director to curation mutation
-  const addDirectorToCurationMutation = useMutation({
+  // Add talent to curation mutation
+  const addTalentToCurationMutation = useMutation({
     mutationFn: async ({ directorId, reason }: { directorId: number, reason: string }) => {
       // Use apiRequest which already handles response parsing properly
       return await apiRequest(
@@ -331,11 +331,11 @@ export default function ProjectCurationPage() {
     },
     onSuccess: () => {
       toast({
-        title: "Director added",
-        description: "Director added to curation successfully",
+        title: "Talent added",
+        description: "Talent added to curation successfully",
       });
-      setIsAddingDirector(false);
-      setSelectedDirector(null);
+      setIsAddingTalent(false);
+      setSelectedTalent(null);
       setCurationReason("");
       refetchCurationStatus();
       refetchShortlist();
@@ -350,15 +350,15 @@ export default function ProjectCurationPage() {
     },
     onError: (error: Error) => {
       toast({
-        title: "Error adding director",
+        title: "Error adding talent",
         description: error.message,
         variant: "destructive",
       });
     },
   });
 
-  // Remove director from curation mutation
-  const removeDirectorFromCurationMutation = useMutation({
+  // Remove talent from curation mutation
+  const removeTalentFromCurationMutation = useMutation({
     mutationFn: async ({ directorId, reason }: { directorId: number, reason: string }) => {
       // Use apiRequest which already handles response parsing properly
       return await apiRequest(
@@ -369,8 +369,8 @@ export default function ProjectCurationPage() {
     },
     onSuccess: () => {
       toast({
-        title: "Director removed",
-        description: "Director removed from curation successfully",
+        title: "Talent removed",
+        description: "Talent removed from curation successfully",
       });
       setCurationReason("");
       refetchCurationStatus();
@@ -386,7 +386,7 @@ export default function ProjectCurationPage() {
     },
     onError: (error: Error) => {
       toast({
-        title: "Error removing director",
+        title: "Error removing talent",
         description: error.message,
         variant: "destructive",
       });
@@ -406,7 +406,7 @@ export default function ProjectCurationPage() {
     onSuccess: () => {
       toast({
         title: "Status reset",
-        description: "Director curation status reset successfully",
+        description: "Talent curation status reset successfully",
       });
       refetchCurationStatus();
       refetchShortlist();
@@ -450,11 +450,11 @@ export default function ProjectCurationPage() {
     setEditingNoteId(null);
   };
 
-  const handleAddDirector = () => {
-    if (!selectedDirector) {
+  const handleAddTalent = () => {
+    if (!selectedTalent) {
       toast({
-        title: "No director selected",
-        description: "Please select a director to add",
+        title: "No talent selected",
+        description: "Please select talent to add",
         variant: "destructive",
       });
       return;
@@ -469,13 +469,13 @@ export default function ProjectCurationPage() {
       return;
     }
 
-    addDirectorToCurationMutation.mutate({
-      directorId: selectedDirector.id,
+    addTalentToCurationMutation.mutate({
+      directorId: selectedTalent.id,
       reason: curationReason
     });
   };
 
-  const handleRemoveDirector = (directorId: number) => {
+  const handleRemoveTalent = (directorId: number) => {
     if (!curationReason.trim()) {
       toast({
         title: "No reason provided",
@@ -485,7 +485,7 @@ export default function ProjectCurationPage() {
       return;
     }
 
-    removeDirectorFromCurationMutation.mutate({
+    removeTalentFromCurationMutation.mutate({
       directorId,
       reason: curationReason
     });
@@ -543,7 +543,7 @@ export default function ProjectCurationPage() {
         
         <PageHeader
           heading={`Expert Curation: ${project.title}`}
-          description="Manually curate the algorithmically matched directors for this project"
+          description="Manually curate the algorithmically matched talent for this project"
         />
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
