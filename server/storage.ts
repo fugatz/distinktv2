@@ -63,6 +63,7 @@ import type {
   InsertCompanyMember,
   TeamMember,
   InsertTeamMember,
+  ProjectDocument,
   InsertProjectDocument,
   workflowPhases,
   processNotifications,
@@ -1080,7 +1081,7 @@ export class DBStorage {
   // Duplicate method removed - updateUserPassword already defined above
 
   // Project-related methods needed by controllers
-  async getProjectDocuments(projectId: number): Promise<ProjectDocument[]> {
+  async getProjectDocuments(projectId: number): Promise<any[]> {
     try {
       const documents = await db
         .select()
@@ -1093,7 +1094,7 @@ export class DBStorage {
     }
   }
 
-  async createProjectDocument(document: InsertProjectDocument): Promise<ProjectDocument> {
+  async createProjectDocument(document: any): Promise<any> {
     try {
       const [createdDocument] = await db
         .insert(projectDocuments)
