@@ -34,7 +34,9 @@ import {
 } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { TagSelector } from "@/components/tags/tag-selector";
+import { useTags, type Tag } from "@/hooks/use-tags";
 
 // Extend the insertProjectSchema with validation rules
 const projectFormSchema = z.object({
@@ -74,6 +76,7 @@ interface ProjectFormProps {
 export default function ProjectForm({ initialData, onSuccess, onCancel }: ProjectFormProps) {
   const { toast } = useToast();
   const [newLink, setNewLink] = useState("");
+  const [projectTags, setProjectTags] = useState<Tag[]>([]);
   
   // Fetch all users (for client selection)
   const { data: users } = useQuery({
@@ -119,6 +122,28 @@ export default function ProjectForm({ initialData, onSuccess, onCancel }: Projec
     defaultValues,
   });
   
+  // Fetch project tags when editing an existing project
+  React.useEffect(() => {
+    const fetchProjectTags = async () => {
+      if (initialData) {
+        const project = Array.isArray(initialData) ? initialData[0] : initialData;
+        if (project?.id) {
+          try {
+            const response = await fetch(`/api/projects/${project.id}/tags`);
+            if (response.ok) {
+              const tags = await response.json();
+              setProjectTags(tags || []);
+            }
+          } catch (error) {
+            console.log('Could not fetch project tags:', error);
+          }
+        }
+      }
+    };
+    
+    fetchProjectTags();
+  }, [initialData]);
+
   // Update form when initialData changes
   React.useEffect(() => {
     if (initialData) {
@@ -802,6 +827,28 @@ export default function ProjectForm({ initialData, onSuccess, onCancel }: Projec
             </FormItem>
           )}
         />
+
+        {/* Project Tags Section */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Project Tags</CardTitle>
+            <p className="text-sm text-muted-foreground">
+              Add tags to help categorize this project for better AI matching and organization.
+              Tags help the system understand the project's style, industry, creative requirements, and other characteristics.
+            </p>
+          </CardHeader>
+          <CardContent>
+            <TagSelector
+              entityId={Array.isArray(initialData) ? initialData[0]?.id || 0 : initialData?.id || 0}
+              entityType="project"
+              selectedTags={projectTags}
+              onTagsChange={setProjectTags}
+              canAddCuratorTags={true}
+              allowCustomTags={true}
+              categories={["style", "industry", "expertise", "location", "format", "audience", "budget", "timeline"]}
+            />
+          </CardContent>
+        </Card>
         
         {/* Increased top margin and made the button area sticky to bottom with a background */}
         <div className="flex justify-end gap-4 mt-12 sticky bottom-0 pt-6 pb-6 bg-white dark:bg-gray-950 border-t">
