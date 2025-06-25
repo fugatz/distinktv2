@@ -164,7 +164,16 @@ export const uploadProjectDocument = async (req: Request, res: Response) => {
 
     const { projectId, documentType, description } = req.body;
     
+    console.log('📋 Upload request body:', {
+      projectId,
+      documentType,
+      description,
+      allBodyKeys: Object.keys(req.body),
+      bodyValues: req.body
+    });
+    
     if (!projectId || !documentType) {
+      console.error('Missing required fields:', { projectId, documentType });
       return res.status(400).json({ error: 'Missing required fields' });
     }
 
