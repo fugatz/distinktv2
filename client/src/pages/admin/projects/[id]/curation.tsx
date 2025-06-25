@@ -279,7 +279,7 @@ export default function ProjectCurationPage() {
     if (!shortlistedTalent?.length) {
       toast({
         title: "No talent to check",
-        description: "There are no shortlisted talent to send availability checks to",
+        description: "There are no talent in availability check to send requests to",
         variant: "destructive",
       });
       return;
@@ -332,7 +332,7 @@ export default function ProjectCurationPage() {
     onSuccess: () => {
       toast({
         title: "Talent added",
-        description: "Talent added to curation successfully",
+        description: "Talent added to availability check successfully",
       });
       setIsAddingTalent(false);
       setSelectedTalent(null);
@@ -370,7 +370,7 @@ export default function ProjectCurationPage() {
     onSuccess: () => {
       toast({
         title: "Talent removed",
-        description: "Talent removed from curation successfully",
+        description: "Talent removed from availability check successfully",
       });
       setCurationReason("");
       refetchCurationStatus();
@@ -629,7 +629,7 @@ export default function ProjectCurationPage() {
                 </DialogTrigger>
                 <DialogContent className="sm:max-w-md">
                   <DialogHeader>
-                    <DialogTitle>Add Talent to Shortlist</DialogTitle>
+                    <DialogTitle>Add Talent to Availability Check</DialogTitle>
                     <DialogDescription>
                       Add talent that may not have been automatically matched
                     </DialogDescription>
@@ -663,7 +663,7 @@ export default function ProjectCurationPage() {
                     <div className="space-y-2">
                       <label className="text-sm font-medium">Curation Reason</label>
                       <Textarea
-                        placeholder="Why are you adding this talent to the shortlist?"
+                        placeholder="Why are you adding this talent to the availability check?"
                         value={curationReason}
                         onChange={(e) => setCurationReason(e.target.value)}
                         rows={3}
@@ -689,7 +689,7 @@ export default function ProjectCurationPage() {
                       {addTalentToCurationMutation.isPending ? (
                         "Adding..."
                       ) : (
-                        "Add to Shortlist"
+                        "Add to Availability Check"
                       )}
                     </Button>
                   </DialogFooter>
@@ -1036,10 +1036,10 @@ export default function ProjectCurationPage() {
                 ) : (
                   <div className="border rounded-md p-6 text-center">
                     <h3 className="text-lg font-medium text-gray-900 mb-1">
-                      No talent shortlisted
+                      No talent in availability check
                     </h3>
                     <p className="text-gray-500 mb-4">
-                      No talent have been shortlisted for this project yet.
+                      No talent have been added to availability check for this project yet.
                     </p>
                   </div>
                 )}
