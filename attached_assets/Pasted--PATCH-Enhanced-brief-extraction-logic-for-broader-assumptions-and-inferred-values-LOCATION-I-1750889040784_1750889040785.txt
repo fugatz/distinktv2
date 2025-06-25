@@ -1,0 +1,95 @@
+// PATCH: Enhanced brief extraction logic for broader assumptions and inferred values
+// LOCATION: Inside /api/ai/extract-brief route
+
+// Before returning extractedData, apply generic inference rules
+
+// --- BEGIN PATCHED INFERENCE LOGIC ---
+
+// 1. Infer date ranges from phrases like "last two weeks of August"
+try {
+  const shootDateMatch = contentToProcess.match(/last\s+two\s+weeks\s+of\s+(\w+)/i);
+  if (shootDateMatch) {
+    const month = shootDateMatch[1];
+    const parsedDate = new Date(`${month} 1, ${new Date().getFullYear()}`);
+    if (!isNaN(parsedDate)) {
+      const monthIndex = parsedDate.getMonth();
+      const year = parsedDate.getFullYear();
+      const startDate = new Date(year, monthIndex, 15);
+      const endDate = new Date(year, monthIndex + 1, 0); // end of month
+
+      extractedData.fields.timeline = {
+        value: {
+          shootWindow: `${startDate.toDateString()} – ${endDate.toDateString()}`
+        },
+        confidence: "medium",
+        confidenceScore: 0.6
+      };
+    }
+  }
+} catch (err) {
+  console.warn("Failed to infer shoot dates:", err);
+}
+
+// 2. Infer budget from descriptive terms
+try {
+  const budgetText = contentToProcess.toLowerCase();
+  if (budgetText.includes("healthy budget")) {
+    extractedData.fields.budget = {
+      min: 100000,
+      max: 250000,
+      confirmed: false,
+      confidence: "medium",
+      confidenceScore: 0.6,
+      notes: "'Healthy budget' implies mid-6 figure range. Estimated range: $100K–$250K"
+    };
+  }
+} catch (err) {
+  console.warn("Budget inference error:", err);
+}
+
+// 3. Append to notes field for important but non-schema content
+try {
+  const twoDirectorMatch = contentToProcess.match(/two directors[^\\.\\n]+/i);
+  if (twoDirectorMatch) {
+    if (!extractedData.fields.notes) {
+      extractedData.fields.notes = {
+        value: "",
+        confidence: "low",
+        confidenceScore: 0.4
+      };
+    }
+    extractedData.fields.notes.value += `\nLogistical Requirement: ${twoDirectorMatch[0]}`;
+  }
+} catch (err) {
+  console.warn("Notes field patching error:", err);
+}
+
+// 4. Attempt basic tone inference
+try {
+  const toneHints = ["stylish", "elegant", "moody", "playful", "dramatic", "cinematic"];
+  const foundTone = toneHints.find(tone => contentToProcess.toLowerCase().includes(tone));
+  if (foundTone && !extractedData.fields.toneAndManner) {
+    extractedData.fields.toneAndManner = {
+      value: foundTone,
+      confidence: "medium",
+      confidenceScore: 0.6
+    };
+  }
+} catch (err) {
+  console.warn("Tone inference error:", err);
+}
+
+// 5. Add fallback project type if visually-driven
+try {
+  if (!extractedData.fields.projectType && /visual|design|storytelling/.test(contentToProcess.toLowerCase())) {
+    extractedData.fields.projectType = {
+      value: "Branded visual content",
+      confidence: "medium",
+      confidenceScore: 0.6
+    };
+  }
+} catch (err) {
+  console.warn("Project type fallback error:", err);
+}
+
+// --- END PATCHED INFERENCE LOGIC ---
