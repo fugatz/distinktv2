@@ -859,15 +859,15 @@ export default function ProjectCurationPage() {
                                   </DialogTrigger>
                                   <DialogContent className="sm:max-w-md">
                                     <DialogHeader>
-                                      <DialogTitle>Remove Director</DialogTitle>
+                                      <DialogTitle>Remove Talent</DialogTitle>
                                       <DialogDescription>
-                                        Explain why this director isn't suitable for this project
+                                        Explain why this talent isn't suitable for this project
                                       </DialogDescription>
                                     </DialogHeader>
                                     
                                     <div className="py-4">
                                       <Textarea
-                                        placeholder="Reason for removing this director..."
+                                        placeholder="Reason for removing this talent..."
                                         value={curationReason}
                                         onChange={(e) => setCurationReason(e.target.value)}
                                         rows={4}
@@ -880,10 +880,10 @@ export default function ProjectCurationPage() {
                                       </Button>
                                       <Button 
                                         variant="destructive"
-                                        onClick={() => handleRemoveDirector(director.id)}
-                                        disabled={!curationReason.trim() || removeDirectorFromCurationMutation.isPending}
+                                        onClick={() => handleRemoveTalent(director.id)}
+                                        disabled={!curationReason.trim() || removeTalentFromCurationMutation.isPending}
                                       >
-                                        {removeDirectorFromCurationMutation.isPending ? "Removing..." : "Remove Director"}
+                                        {removeTalentFromCurationMutation.isPending ? "Removing..." : "Remove Talent"}
                                       </Button>
                                     </DialogFooter>
                                   </DialogContent>
@@ -898,10 +898,10 @@ export default function ProjectCurationPage() {
                 ) : (
                   <div className="border rounded-md p-6 text-center">
                     <h3 className="text-lg font-medium text-gray-900 mb-1">
-                      No directors matched
+                      No talent matched
                     </h3>
                     <p className="text-gray-500 mb-4">
-                      No directors have been matched to this project yet.
+                      No talent have been matched to this project yet.
                     </p>
                   </div>
                 )}
@@ -1013,7 +1013,7 @@ export default function ProjectCurationPage() {
                         <div>
                           <h4 className="font-medium">Ready for Availability Check?</h4>
                           <p className="text-sm text-muted-foreground">
-                            Send availability requests to {shortlistedDirectors.length} directors
+                            Send availability requests to {shortlistedTalent.length} talent
                           </p>
                         </div>
                         <Button 
@@ -1036,10 +1036,10 @@ export default function ProjectCurationPage() {
                 ) : (
                   <div className="border rounded-md p-6 text-center">
                     <h3 className="text-lg font-medium text-gray-900 mb-1">
-                      No directors shortlisted
+                      No talent shortlisted
                     </h3>
                     <p className="text-gray-500 mb-4">
-                      No directors have been shortlisted for this project yet.
+                      No talent have been shortlisted for this project yet.
                     </p>
                   </div>
                 )}
@@ -1051,9 +1051,9 @@ export default function ProjectCurationPage() {
           <TabsContent value="curation-status" className="space-y-6">
             <Card>
               <CardHeader>
-                <CardTitle>Director Curation Status</CardTitle>
+                <CardTitle>Talent Curation Status</CardTitle>
                 <CardDescription>
-                  Track changes made by curators to the matched directors
+                  Track changes made by curators to the matched talent
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -1068,7 +1068,7 @@ export default function ProjectCurationPage() {
                     <Table>
                       <TableHeader>
                         <TableRow>
-                          <TableHead>Director</TableHead>
+                          <TableHead>Talent</TableHead>
                           <TableHead>Status</TableHead>
                           <TableHead>Reason</TableHead>
                           <TableHead>Date</TableHead>
