@@ -341,7 +341,8 @@ function Router() {
       <ProtectedRoute path="/admin/projects/:id/final-selection" component={AdminFinalSelectionPage} adminOnly={true} />
       <ProtectedRoute path="/admin/projects/:id/shortlist" component={AdminProjectShortlistPage} adminOnly={true} />
       <ProtectedRoute path="/admin/projects/:id/view" component={ProjectViewPage} adminOnly={true} />
-      <ProtectedRoute path="/admin/projects/:id" component={ProjectEditPage} adminOnly={true} />
+      <ProtectedRoute path="/admin/projects/:id/edit" component={ProjectEditPage} adminOnly={true} />
+      <ProtectedRoute path="/admin/projects/:id" component={ProjectViewPage} adminOnly={true} />
       <ProtectedRoute path={ROUTES.ADMIN_PROJECTS} component={AdminProjectsPage} adminOnly={true} />
       <ProtectedRoute path={ROUTES.ADMIN_MESSAGES} component={AdminMessagesPage} adminOnly={true} />
       <ProtectedRoute path="/admin/directors/:id/edit" component={AdminDirectorEdit} adminOnly={true} />

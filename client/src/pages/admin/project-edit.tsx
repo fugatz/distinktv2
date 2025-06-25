@@ -16,27 +16,23 @@ export default function ProjectEditPage() {
   // Extract project ID from URL if editing
   useEffect(() => {
     const pathParts = window.location.pathname.split('/');
-    const lastPart = pathParts[pathParts.length - 1];
     
-    if (lastPart === 'new') {
+    if (pathParts.includes('new')) {
       setIsCreating(true);
-    } else if (!isNaN(parseInt(lastPart))) {
-      setProjectId(parseInt(lastPart));
+    } else if (pathParts.includes('edit')) {
+      // For /admin/projects/:id/edit, the ID is at index -2
+      const idIndex = pathParts.indexOf('edit') - 1;
+      const idPart = pathParts[idIndex];
+      if (idPart && !isNaN(parseInt(idPart))) {
+        setProjectId(parseInt(idPart));
+      }
     }
   }, []);
 
   // Fetch project data if editing existing project
   const { data: project, isLoading, error } = useQuery({
-    queryKey: ["/api/admin/projects/detail", projectId],
-    queryFn: async () => {
-      if (!projectId) return null;
-      const response = await fetch(`/api/admin/projects/${projectId}`);
-      if (!response.ok) {
-        throw new Error('Failed to fetch project');
-      }
-      return response.json();
-    },
-    enabled: projectId !== null,
+    queryKey: [`/api/admin/projects/${projectId}`],
+    enabled: projectId !== null && !isCreating,
     refetchOnMount: true,
   });
 
