@@ -31,7 +31,7 @@ export default function AILoadingModal({
     <Dialog open={isOpen} onOpenChange={allowClose ? onOpenChange : undefined}>
       <DialogContent 
         className={cn(
-          "max-w-md border-none bg-background/95 backdrop-blur-md shadow-2xl",
+          "max-w-md border-none bg-[#6a8d8d] backdrop-blur-md shadow-2xl",
           !allowClose && "pointer-events-none"
         )}
         hideCloseButton={!allowClose}
@@ -39,10 +39,10 @@ export default function AILoadingModal({
         <div className="flex flex-col items-center justify-center p-6 space-y-6">
           {/* Title */}
           <div className="text-center space-y-2">
-            <h2 className="text-2xl font-semibold text-foreground">
+            <h2 className="text-2xl font-semibold text-white">
               {title}
             </h2>
-            <p className="text-muted-foreground max-w-sm">
+            <p className="text-gray-200 max-w-sm">
               {message}
             </p>
           </div>
@@ -68,11 +68,11 @@ export default function AILoadingModal({
           {/* Progress Bar (if provided) */}
           {typeof progress === 'number' && (
             <div className="w-full space-y-2">
-              <div className="flex justify-between text-sm text-muted-foreground">
+              <div className="flex justify-between text-sm text-gray-200">
                 <span>Progress</span>
-                <span>{Math.round(progress)}%</span>
+                <span className="text-white font-medium">{Math.round(progress)}%</span>
               </div>
-              <div className="w-full bg-muted rounded-full h-2 overflow-hidden">
+              <div className="w-full bg-black/20 rounded-full h-2 overflow-hidden">
                 <div 
                   className="h-full bg-gradient-to-r from-purple-500 to-cyan-500 transition-all duration-500 ease-out"
                   style={{ 
@@ -85,7 +85,7 @@ export default function AILoadingModal({
           )}
 
           {/* Additional info */}
-          <p className="text-xs text-muted-foreground text-center max-w-xs">
+          <p className="text-xs text-gray-300 text-center max-w-xs">
             This may take a few moments depending on the complexity of your request.
           </p>
         </div>
