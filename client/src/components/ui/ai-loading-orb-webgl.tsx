@@ -314,7 +314,7 @@ export default function AILoadingOrbWebGL({
       }
       program.uniforms.rot.value = currentRot;
 
-      renderer.render({ scene: mesh });
+      mesh.draw();
     };
     rafId = requestAnimationFrame(update);
 
