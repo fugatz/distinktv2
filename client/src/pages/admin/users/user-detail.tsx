@@ -110,7 +110,7 @@ export default function AdminUserDetail() {
       case 'editor':
         return `/admin/editors/${userId}/edit`;
       case 'client':
-        return null; // No admin client edit page exists yet
+        return `/admin/clients/${userId}/edit`;
       case 'creator':
         return `/admin/creators`;
       default:
@@ -119,7 +119,7 @@ export default function AdminUserDetail() {
   };
 
   const canEditProfile = (role: string) => {
-    return ['director', 'photographer', 'editor'].includes(role);
+    return ['director', 'photographer', 'editor', 'client'].includes(role);
   };
 
   const getRoleSpecificProfile = (user: UserDetail) => {

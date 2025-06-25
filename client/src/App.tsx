@@ -97,6 +97,7 @@ import AdminDirectorView from "@/pages/admin/directors/[id]/view";
 import AdminDirectorEdit from "@/pages/admin/directors/[id]/edit";
 import AdminCreatorsPage from "@/pages/admin/creators";
 import AdminUserDetail from "@/pages/admin/users/user-detail";
+import AdminClientEdit from "@/pages/admin/clients/[id]/edit";
 import DirectorQuestionnaireAdminPage from "@/pages/admin/director-questionnaire-admin";
 import ProjectCurationPage from "@/pages/admin/projects/[id]/curation";
 import ProjectMatchAddAllPage from "@/pages/admin/projects/[id]/match-add-all";
@@ -357,6 +358,7 @@ function Router() {
       <ProtectedRoute path="/admin/editors/:id/edit" component={AdminEditorEdit} adminOnly={true} />
       <ProtectedRoute path="/admin/editors/:id" component={AdminEditorDetail} adminOnly={true} />
       <ProtectedRoute path="/admin/editors" component={AdminEditorsPage} adminOnly={true} />
+      <ProtectedRoute path="/admin/clients/:id/edit" component={AdminClientEdit} adminOnly={true} />
       <ProtectedRoute path="/admin/director-questionnaire/:id?" component={DirectorQuestionnaireAdminPage} adminOnly={true} />
       
       {/* Director Routes - protected and director only */}
