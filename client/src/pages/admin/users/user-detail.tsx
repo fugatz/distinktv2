@@ -110,12 +110,16 @@ export default function AdminUserDetail() {
       case 'editor':
         return `/admin/editors/${userId}/edit`;
       case 'client':
-        return `/admin/users`;
+        return null; // No admin client edit page exists yet
       case 'creator':
         return `/admin/creators`;
       default:
-        return `/admin/users`;
+        return null;
     }
+  };
+
+  const canEditProfile = (role: string) => {
+    return ['director', 'photographer', 'editor'].includes(role);
   };
 
   const getRoleSpecificProfile = (user: UserDetail) => {
@@ -161,12 +165,20 @@ export default function AdminUserDetail() {
             <Badge variant={user.verified ? 'default' : 'destructive'}>
               {user.verified ? 'Verified' : 'Unverified'}
             </Badge>
-            <Link href={getRoleSpecificEditPath(user.role, user.id)}>
-              <Button>
+            {canEditProfile(user.role) && (
+              <Link href={getRoleSpecificEditPath(user.role, user.id)!}>
+                <Button>
+                  <Edit className="w-4 h-4 mr-2" />
+                  Edit Profile
+                </Button>
+              </Link>
+            )}
+            {!canEditProfile(user.role) && (
+              <Button disabled variant="outline">
                 <Edit className="w-4 h-4 mr-2" />
-                Edit Profile
+                View Only
               </Button>
-            </Link>
+            )}
           </div>
         </div>
 
