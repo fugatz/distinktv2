@@ -81,6 +81,9 @@ export const ReferenceDocumentUploader: React.FC<ReferenceDocumentUploaderProps>
             measurementCriteria: '',
             additionalConsiderations: '',
             notes: '',
+            tags: [],
+            creativeLinks: [],
+            deliverables: [],
           }),
         });
         
