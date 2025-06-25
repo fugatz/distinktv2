@@ -25,6 +25,8 @@ interface ReferenceDocumentUploaderProps {
   documents: ReferenceDocument[];
   projectId: number;
   documentType: 'creative_deck' | 'schedule';
+  allowTempUpload?: boolean;
+  onProjectCreated?: (project: any) => void;
 }
 
 export const ReferenceDocumentUploader: React.FC<ReferenceDocumentUploaderProps> = ({
@@ -36,19 +38,72 @@ export const ReferenceDocumentUploader: React.FC<ReferenceDocumentUploaderProps>
   documents,
   projectId,
   documentType,
+  allowTempUpload = false,
+  onProjectCreated,
 }) => {
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
   const uploadMutation = useMutation({
     mutationFn: async (file: File) => {
+      let currentProjectId = projectId;
+      
+      // If no projectId and allowTempUpload is true, create a temporary draft project first
+      if ((!currentProjectId || currentProjectId === 0) && allowTempUpload) {
+        const tempProjectResponse = await fetch('/api/projects', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          credentials: 'include',
+          body: JSON.stringify({
+            title: 'Draft Project',
+            description: 'Temporary project for document uploads',
+            status: 'draft',
+            brief: '',
+            background: '',
+            businessChallenge: '',
+            campaignObjectives: '',
+            targetAudience: '',
+            keyInsights: '',
+            campaignProposition: '',
+            toneAndManner: '',
+            creativeDirection: '',
+            creativeLinksString: '',
+            deliverablesString: '',
+            budgetMin: 0,
+            budgetMax: 0,
+            buildRequired: false,
+            prelightDays: 0,
+            fullProductionBid: false,
+            projectType: 'commercial',
+            industry: 'other',
+            measurementCriteria: '',
+            additionalConsiderations: '',
+            notes: '',
+          }),
+        });
+        
+        if (!tempProjectResponse.ok) {
+          throw new Error('Failed to create temporary project');
+        }
+        
+        const tempProject = await tempProjectResponse.json();
+        currentProjectId = tempProject.id;
+        
+        // Notify parent component about the created project
+        if (onProjectCreated) {
+          onProjectCreated(tempProject);
+        }
+      }
+
       const formData = new FormData();
       formData.append('document', file);
-      formData.append('projectId', projectId.toString());
+      formData.append('projectId', currentProjectId.toString());
       formData.append('documentType', documentType);
       formData.append('description', '');
 
-      const response = await fetch(`/api/projects/${projectId}/documents`, {
+      const response = await fetch(`/api/projects/${currentProjectId}/documents`, {
         method: 'POST',
         body: formData,
         credentials: 'include',
@@ -254,7 +309,9 @@ export const CreativeDecksUploader: React.FC<{
   onDocumentsChange: (documents: ReferenceDocument[]) => void;
   documents: ReferenceDocument[];
   projectId: number;
-}> = ({ onDocumentsChange, documents, projectId }) => (
+  allowTempUpload?: boolean;
+  onProjectCreated?: (project: any) => void;
+}> = ({ onDocumentsChange, documents, projectId, allowTempUpload, onProjectCreated }) => (
   <ReferenceDocumentUploader
     title="Creative Reference"
     description="Upload creative decks, mood boards, or visual references"
@@ -264,6 +321,8 @@ export const CreativeDecksUploader: React.FC<{
     documents={documents}
     projectId={projectId}
     documentType="creative_deck"
+    allowTempUpload={allowTempUpload}
+    onProjectCreated={onProjectCreated}
   />
 );
 
@@ -271,7 +330,9 @@ export const ProductionRequirementsUploader: React.FC<{
   onDocumentsChange: (documents: ReferenceDocument[]) => void;
   documents: ReferenceDocument[];
   projectId: number;
-}> = ({ onDocumentsChange, documents, projectId }) => (
+  allowTempUpload?: boolean;
+  onProjectCreated?: (project: any) => void;
+}> = ({ onDocumentsChange, documents, projectId, allowTempUpload, onProjectCreated }) => (
   <ReferenceDocumentUploader
     title="Production Requirements"
     description="Upload schedules, budgets, technical specs, or production calendars"
@@ -281,5 +342,7 @@ export const ProductionRequirementsUploader: React.FC<{
     documents={documents}
     projectId={projectId}
     documentType="schedule"
+    allowTempUpload={allowTempUpload}
+    onProjectCreated={onProjectCreated}
   />
 );
