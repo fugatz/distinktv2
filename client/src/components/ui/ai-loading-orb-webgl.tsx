@@ -221,6 +221,9 @@ export default function AILoadingOrbWebGL({
     let program: any = null;
     let mesh: any = null;
     let rafId: number | null = null;
+    let resizeHandler: (() => void) | null = null;
+    let mouseHandler: ((e: MouseEvent) => void) | null = null;
+    let leaveHandler: (() => void) | null = null;
 
     try {
       renderer = new Renderer({ 
@@ -263,7 +266,7 @@ export default function AILoadingOrbWebGL({
 
       mesh = new Mesh(gl, { geometry, program });
 
-      const resize = () => {
+      resizeHandler = () => {
         if (!container || !renderer || !program) return;
         
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -281,15 +284,15 @@ export default function AILoadingOrbWebGL({
         );
       };
       
-      window.addEventListener("resize", resize);
-      resize();
+      window.addEventListener("resize", resizeHandler);
+      resizeHandler();
 
       let targetHover = 0;
       let lastTime = 0;
       let currentRot = 0;
       const rotationSpeed = 0.4;
 
-      const handleMouseMove = (e: MouseEvent) => {
+      mouseHandler = (e: MouseEvent) => {
         if (!container) return;
         
         const rect = container.getBoundingClientRect();
@@ -310,12 +313,12 @@ export default function AILoadingOrbWebGL({
         }
       };
 
-      const handleMouseLeave = () => {
+      leaveHandler = () => {
         targetHover = 0;
       };
 
-      container.addEventListener("mousemove", handleMouseMove);
-      container.addEventListener("mouseleave", handleMouseLeave);
+      container.addEventListener("mousemove", mouseHandler);
+      container.addEventListener("mouseleave", leaveHandler);
 
       const update = (t: number) => {
         if (!program || !renderer || !mesh) return;
@@ -361,13 +364,13 @@ export default function AILoadingOrbWebGL({
         cancelAnimationFrame(rafId);
       }
       
-      if (resize) {
-        window.removeEventListener("resize", resize);
+      if (resizeHandler) {
+        window.removeEventListener("resize", resizeHandler);
       }
       
-      if (container && handleMouseMove && handleMouseLeave) {
-        container.removeEventListener("mousemove", handleMouseMove);
-        container.removeEventListener("mouseleave", handleMouseLeave);
+      if (container && mouseHandler && leaveHandler) {
+        container.removeEventListener("mousemove", mouseHandler);
+        container.removeEventListener("mouseleave", leaveHandler);
         
         if (gl && gl.canvas && container.contains(gl.canvas)) {
           container.removeChild(gl.canvas);
