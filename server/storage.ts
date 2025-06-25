@@ -226,6 +226,25 @@ export class DBStorage {
     return profile;
   }
 
+  async getClientProfile(id: number): Promise<ClientProfile | undefined> {
+    const [profile] = await db.select().from(clientProfiles)
+      .where(eq(clientProfiles.id, id));
+    return profile;
+  }
+
+  async updateClientProfile(id: number, profile: Partial<ClientProfile>): Promise<ClientProfile | undefined> {
+    try {
+      const [updatedProfile] = await db.update(clientProfiles)
+        .set(profile)
+        .where(eq(clientProfiles.id, id))
+        .returning();
+      return updatedProfile;
+    } catch (error) {
+      console.error('Error updating client profile:', error);
+      return undefined;
+    }
+  }
+
   async getClientProjects(clientId: number): Promise<Project[]> {
     return await db.select().from(projects)
       .where(eq(projects.clientId, clientId))
