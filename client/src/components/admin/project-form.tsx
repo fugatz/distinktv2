@@ -186,7 +186,7 @@ export default function ProjectForm({ initialData, onSuccess, onCancel }: Projec
       const method = projectId ? "PATCH" : "POST";
       
       const response = await apiRequest(method, url, values);
-      return response.json();
+      return response;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/projects"] });
