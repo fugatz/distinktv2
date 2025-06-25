@@ -1744,6 +1744,41 @@ const CreateProjectPage: React.FC = () => {
                 </CardContent>
               </Card>
 
+              {/* Additional Materials Upload Section */}
+              <Card>
+                <CardHeader>
+                  <CardTitle>Additional Materials</CardTitle>
+                  <CardDescription>
+                    Upload supporting documents like storyboards, sample scripts, schedules, and calendars
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  {/* Only show upload components if we have a saved project with ID */}
+                  {(savedProject?.id || (isEditMode && projectId)) ? (
+                    <>
+                      <CreativeDecksUploader 
+                        onDocumentsChange={setCreativeDecks}
+                        documents={creativeDecks}
+                        projectId={savedProject?.id || projectId || 0}
+                      />
+                      <ProductionRequirementsUploader 
+                        onDocumentsChange={setProductionDocs}
+                        documents={productionDocs}
+                        projectId={savedProject?.id || projectId || 0}
+                      />
+                    </>
+                  ) : (
+                    <div className="text-center p-8 border-2 border-dashed border-gray-300 rounded-lg">
+                      <Upload className="h-12 w-12 mx-auto mb-4 text-gray-400" />
+                      <p className="text-gray-600 mb-2">Save your project first to upload additional materials</p>
+                      <p className="text-sm text-gray-500">
+                        Use "Save as Draft" to enable document uploads for storyboards, schedules, and other materials
+                      </p>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+
               <Card>
                 <CardHeader>
                   <CardTitle>Budget & Requirements</CardTitle>
