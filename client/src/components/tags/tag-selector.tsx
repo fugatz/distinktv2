@@ -38,11 +38,11 @@ export function TagSelector({
   onTagsChange,
   canAddCuratorTags = false,
   allowCustomTags = true,
-  categories = ["style", "industry", "expertise", "location"]
+  categories = []
 }: TagSelectorProps) {
   const { toast } = useToast();
   const [newTagName, setNewTagName] = useState("");
-  const [newTagCategory, setNewTagCategory] = useState(categories[0]);
+  const [newTagCategory, setNewTagCategory] = useState("");
   const [newTagType, setNewTagType] = useState("self");
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   
@@ -58,10 +58,13 @@ export function TagSelector({
     removeProjectTags
   } = useTags();
   
-  // Add debugging to see what's coming from the tags hook
-  console.log('Tags from hook:', tags);
-  console.log('Type of tags:', typeof tags);
-  console.log('Is array?', Array.isArray(tags));
+  // Get unique categories from all tags
+  const allCategories = Array.isArray(tags) 
+    ? [...new Set(tags.map((tag: Tag) => tag.category))]
+    : [];
+  
+  // Use provided categories or fallback to categories found in tags
+  const displayCategories = categories.length > 0 ? categories : allCategories;
   
   // Filter available tags to show only those not already selected
   const availableTags = Array.isArray(tags) 
@@ -69,7 +72,7 @@ export function TagSelector({
     : [];
   
   // Group tags by category for display
-  const selectedTagsByCategory = categories.map(category => ({
+  const selectedTagsByCategory = displayCategories.map(category => ({
     category,
     tags: selectedTags.filter(tag => tag.category === category)
   }));
@@ -141,19 +144,9 @@ export function TagSelector({
     try {
       createTag(newTagData);
       
-      // For demo only: simulate successful tag creation with a temporary tag
-      const tempTag: Tag = {
-        id: Date.now(), // Temporary ID
-        ...newTagData
-      };
-      
-      // Update local state if callback provided
-      if (onTagsChange) {
-        onTagsChange([...selectedTags, tempTag]);
-      }
-      
       // Reset form
       setNewTagName("");
+      setNewTagCategory(displayCategories[0] || "");
       setIsDialogOpen(false);
       
       toast({
@@ -312,9 +305,9 @@ export function TagSelector({
                         <SelectValue placeholder="Select category" />
                       </SelectTrigger>
                       <SelectContent>
-                        {categories.map((category) => (
+                        {displayCategories.map((category) => (
                           <SelectItem key={category} value={category}>
-                            {category.charAt(0).toUpperCase() + category.slice(1)}
+                            {category}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -360,49 +353,42 @@ export function TagSelector({
         
         {/* Available tags organized by category */}
         <div className="grid gap-6">
-          {categories.map((category) => {
+          {displayCategories.map((category) => {
             const tagsInCategory = availableTags.filter(
               (tag: Tag) => tag.category === category
             );
             
-            if (tagsInCategory.length === 0) {
-              return (
-                <div key={category} className="space-y-3">
-                  <div className="flex items-center gap-2">
-                    <h4 className="text-sm font-medium text-gray-700 capitalize">{category}</h4>
-                    <span className="text-xs text-gray-500">({tagsInCategory.length} available)</span>
-                  </div>
-                  <p className="text-sm text-gray-400 italic">No {category} tags available</p>
-                </div>
-              );
-            }
-            
             return (
               <div key={category} className="space-y-3">
                 <div className="flex items-center gap-2">
-                  <h4 className="text-sm font-medium text-gray-700 capitalize">{category}</h4>
+                  <h4 className="text-sm font-medium text-gray-700">{category}</h4>
                   <span className="text-xs text-gray-500">({tagsInCategory.length} available)</span>
                 </div>
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
-                  {tagsInCategory.map((tag: Tag) => (
-                    <button
-                      key={tag.id}
-                      onClick={() => handleAddExistingTag(tag.id)}
-                      className={`p-2 text-sm text-left rounded-lg border transition-all hover:shadow-sm
-                        ${tag.type === 'curator' 
-                          ? 'border-blue-200 bg-blue-50 text-blue-800 hover:bg-blue-100 hover:border-blue-300'
-                          : 'border-gray-200 bg-white text-gray-800 hover:bg-gray-50 hover:border-gray-300'
-                        }`}
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="truncate">{tag.name}</span>
-                        {tag.type === 'curator' && (
-                          <span className="text-blue-600 text-xs ml-1">✓</span>
-                        )}
-                      </div>
-                    </button>
-                  ))}
-                </div>
+                
+                {tagsInCategory.length === 0 ? (
+                  <p className="text-sm text-gray-400 italic">No {category} tags available</p>
+                ) : (
+                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+                    {tagsInCategory.map((tag: Tag) => (
+                      <button
+                        key={tag.id}
+                        onClick={() => handleAddExistingTag(tag.id)}
+                        className={`p-2 text-sm text-left rounded-lg border transition-all hover:shadow-sm
+                          ${tag.type === 'curator' 
+                            ? 'border-blue-200 bg-blue-50 text-blue-800 hover:bg-blue-100 hover:border-blue-300'
+                            : 'border-gray-200 bg-white text-gray-800 hover:bg-gray-50 hover:border-gray-300'
+                          }`}
+                      >
+                        <div className="flex items-center justify-between">
+                          <span className="truncate">{tag.name}</span>
+                          {tag.type === 'curator' && (
+                            <span className="text-blue-600 text-xs ml-1">✓</span>
+                          )}
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
             );
           })}
