@@ -484,8 +484,57 @@ export class DBStorage {
   }
 
   async updateProject(id: number, project: Partial<Project>): Promise<Project | undefined> {
-    const [updatedProject] = await db.update(projects).set(project).where(eq(projects.id, id)).returning();
-    return updatedProject;
+    try {
+      // Clean the project data - remove fields that shouldn't be updated directly
+      const cleanProject: any = { ...project };
+      
+      // Remove auto-generated fields
+      delete cleanProject.id;
+      delete cleanProject.createdAt;
+      delete cleanProject.updatedAt;
+      
+      // Handle array fields specifically for PostgreSQL
+      if ('projectType' in cleanProject && cleanProject.projectType !== undefined) {
+        if (cleanProject.projectType === null) {
+          cleanProject.projectType = null;
+        } else if (Array.isArray(cleanProject.projectType)) {
+          // Already an array, keep as is
+        } else if (typeof cleanProject.projectType === 'string') {
+          cleanProject.projectType = [cleanProject.projectType];
+        } else {
+          delete cleanProject.projectType; // Remove invalid data
+        }
+      }
+      
+      // Handle JSONB array fields (creativeLinks, deliverables)
+      ['creativeLinks', 'deliverables'].forEach(field => {
+        if (field in cleanProject && cleanProject[field] !== undefined) {
+          if (cleanProject[field] === null) {
+            cleanProject[field] = null;
+          } else if (Array.isArray(cleanProject[field])) {
+            // Already an array, keep as is
+          } else if (typeof cleanProject[field] === 'string') {
+            try {
+              const parsed = JSON.parse(cleanProject[field]);
+              cleanProject[field] = Array.isArray(parsed) ? parsed : [cleanProject[field]];
+            } catch {
+              cleanProject[field] = [cleanProject[field]];
+            }
+          } else {
+            delete cleanProject[field]; // Remove invalid data
+          }
+        }
+      });
+
+      const [updatedProject] = await db.update(projects)
+        .set(cleanProject)
+        .where(eq(projects.id, id))
+        .returning();
+      return updatedProject;
+    } catch (error) {
+      console.error('Error updating project:', error);
+      throw error;
+    }
   }
 
   async getProjects(): Promise<Project[]> {
