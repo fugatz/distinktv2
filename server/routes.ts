@@ -1452,6 +1452,8 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
   app.get("/api/admin/tags", authController.requireAuth, authController.requireAdmin, adminController.getAllTags);
   app.get("/api/admin/stats", authController.requireAuth, authController.requireAdmin, adminController.getDashboardStats);
   app.get("/api/admin/client-profiles", authController.requireAuth, authController.requireAdmin, adminController.getClientProfiles);
+  app.get("/api/admin/clients/recent", authController.requireAuth, authController.requireAdmin, adminController.getRecentClients);
+  app.get("/api/admin/projects/recent", authController.requireAuth, authController.requireAdmin, adminController.getRecentProjects);
   
   // Director agreement admin routes
   app.get("/api/admin/directors/agreement-status", authController.requireAuth, authController.requireAdmin, adminController.getDirectorAgreementStatuses);

@@ -1599,6 +1599,56 @@ export class DBStorage {
     }
   }
 
+  async getRecentClients(limit: number = 10): Promise<any[]> {
+    try {
+      const result = await db
+        .select({
+          id: clientProfiles.id,
+          userId: users.id,
+          name: users.name,
+          email: users.email,
+          companyName: clientProfiles.companyName,
+          industry: clientProfiles.industry,
+          createdAt: users.createdAt,
+          profileImageUrl: users.profileImageUrl,
+        })
+        .from(clientProfiles)
+        .innerJoin(users, eq(clientProfiles.userId, users.id))
+        .where(eq(users.status, 'active'))
+        .orderBy(desc(users.createdAt))
+        .limit(limit);
+      return result;
+    } catch (error) {
+      console.error("Error getting recent clients:", error);
+      return [];
+    }
+  }
+
+  async getRecentProjects(limit: number = 10): Promise<any[]> {
+    try {
+      const result = await db
+        .select({
+          id: projects.id,
+          title: projects.title,
+          status: projects.status,
+          budgetMin: projects.budgetMin,
+          budgetMax: projects.budgetMax,
+          createdAt: projects.createdAt,
+          clientName: users.name,
+          companyName: clientProfiles.companyName,
+        })
+        .from(projects)
+        .innerJoin(clientProfiles, eq(projects.clientId, clientProfiles.id))
+        .innerJoin(users, eq(clientProfiles.userId, users.id))
+        .orderBy(desc(projects.createdAt))
+        .limit(limit);
+      return result;
+    } catch (error) {
+      console.error("Error getting recent projects:", error);
+      return [];
+    }
+  }
+
   async removeAllProjectTags(projectId: number): Promise<boolean> {
     try {
       const result = await db

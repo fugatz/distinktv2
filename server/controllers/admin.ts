@@ -707,3 +707,23 @@ export async function getUnverifiedUsers(req: Request, res: Response) {
     res.status(500).json({ message: "Failed to get unverified users" });
   }
 }
+
+export async function getRecentClients(req: Request, res: Response) {
+  try {
+    const recentClients = await storage.getRecentClients(10);
+    res.json(recentClients);
+  } catch (error) {
+    console.error("Error getting recent clients:", error);
+    res.status(500).json({ message: "Failed to get recent clients" });
+  }
+}
+
+export async function getRecentProjects(req: Request, res: Response) {
+  try {
+    const recentProjects = await storage.getRecentProjects(10);
+    res.json(recentProjects);
+  } catch (error) {
+    console.error("Error getting recent projects:", error);
+    res.status(500).json({ message: "Failed to get recent projects" });
+  }
+}

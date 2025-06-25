@@ -136,6 +136,26 @@ export default function AdminDashboard() {
     refetchInterval: 1000 * 60 * 5, // Auto-refresh every 5 minutes
   });
 
+  // Fetch recent clients
+  const { 
+    data: recentClientsData, 
+    isLoading: recentClientsLoading,
+    error: recentClientsError 
+  } = useQuery<any[]>({
+    queryKey: ["/api/admin/clients/recent"],
+    staleTime: 1000 * 60 * 5, // 5 minutes
+  });
+
+  // Fetch recent projects
+  const { 
+    data: recentProjectsData, 
+    isLoading: recentProjectsLoading,
+    error: recentProjectsError 
+  } = useQuery<any[]>({
+    queryKey: ["/api/admin/projects/recent"],
+    staleTime: 1000 * 60 * 5, // 5 minutes
+  });
+
   // Check if any queries are loading
   const isLoading = statsLoading || tagsLoading || unverifiedLoading;
   const hasError = statsError || tagsError || unverifiedError;
