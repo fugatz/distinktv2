@@ -22,6 +22,7 @@ interface ProjectReviewCardProps {
 export function ProjectReviewCard({ project, onRefresh }: ProjectReviewCardProps) {
   const [, navigate] = useLocation();
   const { toast } = useToast();
+  const queryClient = useQueryClient();
   const [rejectDialogOpen, setRejectDialogOpen] = useState(false);
   const [rejectionReason, setRejectionReason] = useState("");
 
@@ -35,7 +36,9 @@ export function ProjectReviewCard({ project, onRefresh }: ProjectReviewCardProps
         title: "Project Approved",
         description: "The project has been approved and moved to the matching stage.",
       });
+      // Invalidate both the pending projects list and the count query
       onRefresh();
+      queryClient.invalidateQueries({ queryKey: [ADMIN_API_ROUTES.PENDING_PROJECTS_COUNT] });
     },
     onError: (error) => {
       toast({
