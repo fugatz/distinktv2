@@ -7,6 +7,7 @@ import {
   portfolioItems,
   clientProfiles,
   projects,
+  projectDocuments,
   shortlists,
   messages,
   tags,
@@ -62,6 +63,7 @@ import type {
   InsertCompanyMember,
   TeamMember,
   InsertTeamMember,
+  InsertProjectDocument,
   workflowPhases,
   processNotifications,
   talentInterests,
@@ -118,17 +120,7 @@ export interface AvailabilityCheckData {
   dayRate?: number;
 }
 
-export interface ProjectDocument {
-  id: number;
-  projectId: number;
-  fileName: string;
-  fileType: string;
-  fileSize: number;
-  uploadedAt: Date;
-  uploadedBy: number;
-  documentUrl: string;
-  documentType: 'brief' | 'treatment' | 'contract' | 'reference' | 'other';
-}
+// ProjectDocument interface is now imported from schema.ts
 
 export type Shortlist = typeof shortlists.$inferSelect;
 export type SystemSettings = typeof systemSettings.$inferSelect;
@@ -1089,8 +1081,40 @@ export class DBStorage {
 
   // Project-related methods needed by controllers
   async getProjectDocuments(projectId: number): Promise<ProjectDocument[]> {
-    // Return empty array for now - documents functionality can be implemented later
-    return [];
+    try {
+      const documents = await db
+        .select()
+        .from(projectDocuments)
+        .where(eq(projectDocuments.projectId, projectId));
+      return documents;
+    } catch (error) {
+      console.error('Error fetching project documents:', error);
+      return [];
+    }
+  }
+
+  async createProjectDocument(document: InsertProjectDocument): Promise<ProjectDocument> {
+    try {
+      const [createdDocument] = await db
+        .insert(projectDocuments)
+        .values(document)
+        .returning();
+      return createdDocument;
+    } catch (error) {
+      console.error('Error creating project document:', error);
+      throw error;
+    }
+  }
+
+  async removeProjectTags(projectId: number): Promise<void> {
+    try {
+      await db
+        .delete(projectTags)
+        .where(eq(projectTags.projectId, projectId));
+    } catch (error) {
+      console.error('Error removing project tags:', error);
+      throw error;
+    }
   }
 
   async getProjectTags(projectId: number): Promise<Tag[]> {
