@@ -11,6 +11,7 @@ import {
   messages,
   tags,
   directorTags,
+  projectTags,
   projectMetrics,
   treatments,
   directorQuestionnaires,
@@ -40,6 +41,8 @@ import type {
   Message,
   Tag,
   DirectorTag,
+  ProjectTag,
+  InsertProjectTag,
   ProjectMetrics,
   InsertProjectMetrics,
   Treatment,
@@ -1451,6 +1454,66 @@ export class DBStorage {
     } catch (error) {
       console.error("Error getting team member projects data:", error);
       return null;
+    }
+  }
+
+  // Project Tag Operations
+  async addProjectTag(projectId: number, tagId: number): Promise<ProjectTag> {
+    try {
+      const [result] = await db
+        .insert(projectTags)
+        .values({
+          projectId,
+          tagId,
+        })
+        .returning();
+      return result;
+    } catch (error) {
+      console.error("Error adding project tag:", error);
+      throw error;
+    }
+  }
+
+  async removeProjectTag(projectId: number, tagId: number): Promise<boolean> {
+    try {
+      const result = await db
+        .delete(projectTags)
+        .where(and(eq(projectTags.projectId, projectId), eq(projectTags.tagId, tagId)));
+      return result.rowCount ? result.rowCount > 0 : false;
+    } catch (error) {
+      console.error("Error removing project tag:", error);
+      return false;
+    }
+  }
+
+  async getProjectTags(projectId: number): Promise<Tag[]> {
+    try {
+      const result = await db
+        .select({
+          id: tags.id,
+          name: tags.name,
+          category: tags.category,
+          type: tags.type,
+        })
+        .from(projectTags)
+        .innerJoin(tags, eq(projectTags.tagId, tags.id))
+        .where(eq(projectTags.projectId, projectId));
+      return result;
+    } catch (error) {
+      console.error("Error getting project tags:", error);
+      return [];
+    }
+  }
+
+  async removeAllProjectTags(projectId: number): Promise<boolean> {
+    try {
+      const result = await db
+        .delete(projectTags)
+        .where(eq(projectTags.projectId, projectId));
+      return true;
+    } catch (error) {
+      console.error("Error removing all project tags:", error);
+      return false;
     }
   }
 }
