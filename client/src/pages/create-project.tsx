@@ -1753,29 +1753,21 @@ const CreateProjectPage: React.FC = () => {
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-6">
-                  {/* Only show upload components if we have a saved project with ID */}
-                  {(savedProject?.id || (isEditMode && projectId)) ? (
-                    <>
-                      <CreativeDecksUploader 
-                        onDocumentsChange={setCreativeDecks}
-                        documents={creativeDecks}
-                        projectId={savedProject?.id || projectId || 0}
-                      />
-                      <ProductionRequirementsUploader 
-                        onDocumentsChange={setProductionDocs}
-                        documents={productionDocs}
-                        projectId={savedProject?.id || projectId || 0}
-                      />
-                    </>
-                  ) : (
-                    <div className="text-center p-8 border-2 border-dashed border-gray-300 rounded-lg">
-                      <Upload className="h-12 w-12 mx-auto mb-4 text-gray-400" />
-                      <p className="text-gray-600 mb-2">Save your project first to upload additional materials</p>
-                      <p className="text-sm text-gray-500">
-                        Use "Save as Draft" to enable document uploads for storyboards, schedules, and other materials
-                      </p>
-                    </div>
-                  )}
+                  {/* Show upload components immediately - they'll handle the project creation automatically */}
+                  <CreativeDecksUploader 
+                    onDocumentsChange={setCreativeDecks}
+                    documents={creativeDecks}
+                    projectId={savedProject?.id || projectId || 0}
+                    allowTempUpload={true}
+                    onProjectCreated={(project) => setSavedProject(project)}
+                  />
+                  <ProductionRequirementsUploader 
+                    onDocumentsChange={setProductionDocs}
+                    documents={productionDocs}
+                    projectId={savedProject?.id || projectId || 0}
+                    allowTempUpload={true}
+                    onProjectCreated={(project) => setSavedProject(project)}
+                  />
                 </CardContent>
               </Card>
 
