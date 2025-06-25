@@ -221,6 +221,9 @@ export default function AILoadingOrbWebGL({
     let program: any = null;
     let mesh: any = null;
     let rafId: number | null = null;
+    let resize: (() => void) | null = null;
+    let handleMouseMove: ((e: MouseEvent) => void) | null = null;
+    let handleMouseLeave: (() => void) | null = null;
 
     try {
       renderer = new Renderer({ 
@@ -265,7 +268,7 @@ export default function AILoadingOrbWebGL({
 
       mesh = new Mesh(gl, { geometry, program });
 
-      function resize() {
+      resize = function() {
         if (!container || !renderer || !program) return;
         
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -281,7 +284,7 @@ export default function AILoadingOrbWebGL({
           gl.canvas.height,
           gl.canvas.width / gl.canvas.height
         );
-      }
+      };
       
       window.addEventListener("resize", resize);
       resize();
@@ -291,7 +294,7 @@ export default function AILoadingOrbWebGL({
       let currentRot = 0;
       const rotationSpeed = 0.4;
 
-      const handleMouseMove = (e: MouseEvent) => {
+      handleMouseMove = (e: MouseEvent) => {
         if (!container) return;
         
         const rect = container.getBoundingClientRect();
@@ -312,7 +315,7 @@ export default function AILoadingOrbWebGL({
         }
       };
 
-      const handleMouseLeave = () => {
+      handleMouseLeave = () => {
         targetHover = 0;
       };
 
@@ -359,26 +362,19 @@ export default function AILoadingOrbWebGL({
       }
     }
 
-    // Store cleanup function references
-    const cleanup = {
-      resize,
-      handleMouseMove, 
-      handleMouseLeave
-    };
-
     // Cleanup function
     return () => {
       if (rafId) {
         cancelAnimationFrame(rafId);
       }
       
-      if (cleanup.resize) {
-        window.removeEventListener("resize", cleanup.resize);
+      if (resize) {
+        window.removeEventListener("resize", resize);
       }
       
-      if (container && cleanup.handleMouseMove && cleanup.handleMouseLeave) {
-        container.removeEventListener("mousemove", cleanup.handleMouseMove);
-        container.removeEventListener("mouseleave", cleanup.handleMouseLeave);
+      if (container && handleMouseMove && handleMouseLeave) {
+        container.removeEventListener("mousemove", handleMouseMove);
+        container.removeEventListener("mouseleave", handleMouseLeave);
         
         if (gl && gl.canvas && container.contains(gl.canvas)) {
           container.removeChild(gl.canvas);
