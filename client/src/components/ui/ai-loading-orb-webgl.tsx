@@ -263,7 +263,7 @@ export default function AILoadingOrbWebGL({
 
       mesh = new Mesh(gl, { geometry, program });
 
-      function resize() {
+      const resize = () => {
         if (!container || !renderer || !program) return;
         
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -279,7 +279,7 @@ export default function AILoadingOrbWebGL({
           gl.canvas.height,
           gl.canvas.width / gl.canvas.height
         );
-      }
+      };
       
       window.addEventListener("resize", resize);
       resize();
@@ -361,9 +361,11 @@ export default function AILoadingOrbWebGL({
         cancelAnimationFrame(rafId);
       }
       
-      window.removeEventListener("resize", resize);
+      if (resize) {
+        window.removeEventListener("resize", resize);
+      }
       
-      if (container) {
+      if (container && handleMouseMove && handleMouseLeave) {
         container.removeEventListener("mousemove", handleMouseMove);
         container.removeEventListener("mouseleave", handleMouseLeave);
         
