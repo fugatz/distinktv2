@@ -224,53 +224,59 @@ export function TagSelector({
   }
   
   return (
-    <div className="w-full space-y-4">
-      {/* Existing Selected Tags Display */}
-      <div className="space-y-2">
-        <h3 className="text-lg font-medium">Current Tags</h3>
+    <div className="w-full space-y-6">
+      {/* Selected Tags Display */}
+      <div className="space-y-4">
+        <h3 className="text-lg font-semibold">Selected Tags</h3>
         
         {selectedTagsByCategory.map(({ category, tags }) => (
-          <div key={category} className="space-y-2">
-            <h4 className="text-sm font-medium capitalize">{category}</h4>
-            <div className="flex flex-wrap gap-2">
-              {tags.length > 0 ? (
-                tags.map((tag) => (
+          tags.length > 0 && (
+            <div key={category} className="space-y-2">
+              <h4 className="text-sm font-medium text-gray-700 capitalize">{category}</h4>
+              <div className="flex flex-wrap gap-2">
+                {tags.map((tag) => (
                   <div 
                     key={tag.id} 
-                    className={`flex items-center gap-1 rounded-full px-3 py-1 text-sm 
+                    className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-sm font-medium
                       ${tag.type === 'curator' 
-                        ? 'bg-blue-100 text-blue-800 border border-blue-300'
-                        : 'bg-gray-100 text-gray-800 border border-gray-300'
+                        ? 'bg-blue-100 text-blue-800 border border-blue-200'
+                        : 'bg-gray-100 text-gray-800 border border-gray-200'
                       }`}
                   >
                     <span>{tag.name}</span>
+                    {tag.type === 'curator' && <span className="text-blue-600">✓</span>}
                     <button
                       onClick={() => handleRemoveTag(tag.id)}
-                      className="text-gray-500 hover:text-gray-800 ml-1"
+                      className="ml-1 text-gray-500 hover:text-red-600 transition-colors"
+                      aria-label="Remove tag"
                     >
                       ×
                     </button>
                   </div>
-                ))
-              ) : (
-                <p className="text-sm text-gray-500">No {category} tags added</p>
-              )}
+                ))}
+              </div>
             </div>
-            <Separator className="my-2" />
-          </div>
+          )
         ))}
+        
+        {selectedTags.length === 0 && (
+          <p className="text-sm text-gray-500 py-4 border border-dashed border-gray-300 rounded-lg text-center">
+            No tags selected. Choose from the categories below to add tags.
+          </p>
+        )}
       </div>
+
+      <Separator />
       
-      {/* Available Tags & Add Tag Options */}
-      <div className="space-y-2">
+      {/* Browse and Add Tags Section */}
+      <div className="space-y-4">
         <div className="flex items-center justify-between">
-          <h3 className="text-lg font-medium">Add Tags</h3>
-          
+          <h3 className="text-lg font-semibold">Browse Tags</h3>
           {allowCustomTags && (
             <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
               <DialogTrigger asChild>
                 <Button variant="outline" size="sm">
-                  Create New Tag
+                  + Create New Tag
                 </Button>
               </DialogTrigger>
               <DialogContent>
@@ -352,43 +358,67 @@ export function TagSelector({
           )}
         </div>
         
-        {/* Available tags by category */}
-        {categories.map((category) => {
-          const tagsInCategory = availableTags.filter(
-            (tag: Tag) => tag.category === category
-          );
-          
-          if (tagsInCategory.length === 0) {
-            return null;
-          }
-          
-          return (
-            <div key={category} className="space-y-2">
-              <h4 className="text-sm font-medium capitalize">{category}</h4>
-              <div className="flex flex-wrap gap-2">
-                {tagsInCategory.map((tag: Tag) => (
-                  <button
-                    key={tag.id}
-                    onClick={() => handleAddExistingTag(tag.id)}
-                    className={`rounded-full px-3 py-1 text-sm border 
-                      ${tag.type === 'curator' 
-                        ? 'border-blue-300 text-blue-800 bg-white hover:bg-blue-50'
-                        : 'border-gray-300 text-gray-800 bg-white hover:bg-gray-50'
-                      }`}
-                  >
-                    {tag.name} {tag.type === 'curator' && '✓'}
-                  </button>
-                ))}
+        {/* Available tags organized by category */}
+        <div className="grid gap-6">
+          {categories.map((category) => {
+            const tagsInCategory = availableTags.filter(
+              (tag: Tag) => tag.category === category
+            );
+            
+            if (tagsInCategory.length === 0) {
+              return (
+                <div key={category} className="space-y-3">
+                  <div className="flex items-center gap-2">
+                    <h4 className="text-sm font-medium text-gray-700 capitalize">{category}</h4>
+                    <span className="text-xs text-gray-500">({tagsInCategory.length} available)</span>
+                  </div>
+                  <p className="text-sm text-gray-400 italic">No {category} tags available</p>
+                </div>
+              );
+            }
+            
+            return (
+              <div key={category} className="space-y-3">
+                <div className="flex items-center gap-2">
+                  <h4 className="text-sm font-medium text-gray-700 capitalize">{category}</h4>
+                  <span className="text-xs text-gray-500">({tagsInCategory.length} available)</span>
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+                  {tagsInCategory.map((tag: Tag) => (
+                    <button
+                      key={tag.id}
+                      onClick={() => handleAddExistingTag(tag.id)}
+                      className={`p-2 text-sm text-left rounded-lg border transition-all hover:shadow-sm
+                        ${tag.type === 'curator' 
+                          ? 'border-blue-200 bg-blue-50 text-blue-800 hover:bg-blue-100 hover:border-blue-300'
+                          : 'border-gray-200 bg-white text-gray-800 hover:bg-gray-50 hover:border-gray-300'
+                        }`}
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="truncate">{tag.name}</span>
+                        {tag.type === 'curator' && (
+                          <span className="text-blue-600 text-xs ml-1">✓</span>
+                        )}
+                      </div>
+                    </button>
+                  ))}
+                </div>
               </div>
-              <Separator className="my-2" />
-            </div>
-          );
-        })}
+            );
+          })}
+        </div>
         
         {availableTags.length === 0 && (
-          <p className="text-sm text-gray-500">
-            No more tags available. {allowCustomTags && "Create a new tag to add more."}
-          </p>
+          <div className="text-center py-8 border border-dashed border-gray-300 rounded-lg">
+            <p className="text-sm text-gray-500">
+              All available tags have been selected.
+            </p>
+            {allowCustomTags && (
+              <p className="text-sm text-gray-400 mt-1">
+                Create a new tag above to add more options.
+              </p>
+            )}
+          </div>
         )}
       </div>
     </div>
