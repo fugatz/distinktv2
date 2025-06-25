@@ -58,7 +58,17 @@ import type {
   InsertCompany,
   InsertCompanyMember,
   TeamMember,
-  InsertTeamMember
+  InsertTeamMember,
+  workflowPhases,
+  processNotifications,
+  talentInterests,
+  clientSelections,
+  processMetrics,
+  WorkflowPhase,
+  ProcessNotification,
+  TalentInterest,
+  ClientSelection,
+  ProcessMetric
 } from '../shared/schema';
 
 // Additional type definitions for better type safety
@@ -1127,6 +1137,62 @@ export class DBStorage {
     } catch (error) {
       console.error('Error updating project metrics:', error);
       return undefined;
+    }
+  }
+
+  // Enhanced Workflow Storage Methods
+  async getWorkflowPhases(projectId: number): Promise<WorkflowPhase[]> {
+    try {
+      return await db.select().from(workflowPhases).where(eq(workflowPhases.projectId, projectId));
+    } catch (error) {
+      console.error('Error getting workflow phases:', error);
+      return [];
+    }
+  }
+
+  async updateWorkflowPhase(id: number, updates: Partial<WorkflowPhase>): Promise<WorkflowPhase | undefined> {
+    try {
+      const [result] = await db.update(workflowPhases).set(updates).where(eq(workflowPhases.id, id)).returning();
+      return result;
+    } catch (error) {
+      console.error('Error updating workflow phase:', error);
+      return undefined;
+    }
+  }
+
+  async getProcessNotifications(projectId: number): Promise<ProcessNotification[]> {
+    try {
+      return await db.select().from(processNotifications).where(eq(processNotifications.projectId, projectId));
+    } catch (error) {
+      console.error('Error getting process notifications:', error);
+      return [];
+    }
+  }
+
+  async getTalentInterests(projectId: number): Promise<TalentInterest[]> {
+    try {
+      return await db.select().from(talentInterests).where(eq(talentInterests.projectId, projectId));
+    } catch (error) {
+      console.error('Error getting talent interests:', error);
+      return [];
+    }
+  }
+
+  async getClientSelections(projectId: number): Promise<ClientSelection[]> {
+    try {
+      return await db.select().from(clientSelections).where(eq(clientSelections.projectId, projectId));
+    } catch (error) {
+      console.error('Error getting client selections:', error);
+      return [];
+    }
+  }
+
+  async getProcessMetrics(projectId: number): Promise<ProcessMetric[]> {
+    try {
+      return await db.select().from(processMetrics).where(eq(processMetrics.projectId, projectId));
+    } catch (error) {
+      console.error('Error getting process metrics:', error);
+      return [];
     }
   }
 
