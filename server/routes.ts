@@ -3370,57 +3370,6 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
     }
   });
 
-  // Get creator match analytics for a project (duplicate route - should be removed)
-  app.get('/api/projects/:projectId/creator-match-analytics', authController.requireAuth, async (req, res) => {
-    try {
-      const projectId = parseInt(req.params.projectId);
-      
-      // Verify project access
-      const project = await storage.getProject(projectId);
-      if (!project) {
-        return res.status(404).json({ message: 'Project not found' });
-      }
-      
-      const { getCreatorMatchAnalytics } = await import('./services/creator-ai-matching');
-      const analytics = await getCreatorMatchAnalytics(projectId);
-      
-      res.json({
-        projectId,
-        analytics,
-        generatedAt: new Date().toISOString()
-      });
-      
-    } catch (error) {
-      console.error('Error fetching creator match analytics:', error);
-      res.status(500).json({ error: 'Failed to fetch creator match analytics' });
-    }
-  });
-
-  // Update creator match status (interested, declined, etc.)
-  app.patch('/api/creator-matches/:matchId/status', authController.requireAuth, async (req, res) => {
-    try {
-      const matchId = parseInt(req.params.matchId);
-      const { status, notes } = req.body;
-      
-      const validStatuses = ['pending', 'interested', 'declined', 'selected', 'completed'];
-      if (!validStatuses.includes(status)) {
-        return res.status(400).json({ message: 'Invalid status' });
-      }
-      
-      const updatedMatch = await storage.updateCreatorProjectMatchStatus(matchId, status, notes);
-      
-      if (!updatedMatch) {
-        return res.status(404).json({ message: 'Match not found' });
-      }
-      
-      res.json(updatedMatch);
-      
-    } catch (error) {
-      console.error('Error updating creator match status:', error);
-      res.status(500).json({ error: 'Failed to update match status' });
-    }
-  });
-
   // Get creator's project matches (for creator dashboard)
   app.get('/api/creators/my-matches', authController.requireAuth, async (req, res) => {
     try {
