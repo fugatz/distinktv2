@@ -251,77 +251,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
-  // Unprotected test routes for API verification
-  
-  // Test for Dropbox Sign API connection (public/unprotected for easier testing)
-  app.get("/api/public/test-dropbox-sign", async (req, res) => {
-    try {
-      // Direct test of the Dropbox Sign API
-      const { SignatureRequestApi } = await import('@dropbox/sign');
-      
-      console.log("Testing Dropbox Sign API connection directly...");
-      const apiKey = process.env.DROPBOX_SIGN_API_KEY || '';
-      console.log("API Key (masked):", apiKey.substring(0, 4) + "..." + apiKey.substring(apiKey.length - 4));
-      
-      // Initialize the client
-      const signatureClient = new SignatureRequestApi();
-      signatureClient.username = apiKey;
-      
-      // Try a simple API call to verify connectivity
-      const result = await signatureClient.signatureRequestList();
-      
-      console.log("API Connection successful!");
-      console.log(`Dropbox Sign connection verified`);
-      
-      // Return success response
-      res.json({
-        success: true,
-        message: "Dropbox Sign API connection successful",
-        apiKeyStatus: apiKey ? 'valid' : 'missing'
-      });
-    } catch (error) {
-      console.error("Failed to test Dropbox Sign API:", error);
-      res.status(500).json({ 
-        success: false, 
-        message: "Failed to test Dropbox Sign API", 
-        error: error instanceof Error ? error.message : String(error),
-        stack: error instanceof Error ? error.stack : undefined,
-        apiKeyStatus: process.env.DROPBOX_SIGN_API_KEY ? 'exists' : 'missing'
-      });
-    }
-  });
-  
-  app.get("/api/test/spotify", async (req, res) => {
-    try {
-      const { spotifyService } = await import('./services/spotify-service');
-      // Try to get the official Spotify user profile to test credentials
-      const profile = await spotifyService.getSpotifyProfile('spotify');
-      
-      if (profile) {
-        res.status(200).json({
-          success: true,
-          message: 'Successfully connected to Spotify API',
-          profile: {
-            id: profile.id,
-            displayName: profile.display_name,
-            followers: profile.followers?.total,
-            images: profile.images
-          }
-        });
-      } else {
-        res.status(400).json({
-          success: false,
-          message: 'Failed to get Spotify profile'
-        });
-      }
-    } catch (error) {
-      console.error('Spotify test connection error:', error);
-      res.status(500).json({
-        success: false,
-        message: error instanceof Error ? error.message : 'Unknown error'
-      });
-    }
-  });
+
 
   // SEO routes - Must be before auth middleware to be publicly accessible
   app.get("/sitemap.xml", sitemapController.generateSitemap);
