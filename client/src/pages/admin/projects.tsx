@@ -169,19 +169,15 @@ export default function AdminProjects() {
   // Delete project
   const deleteProject = async () => {
     try {
-      const response = await apiRequest("DELETE", `/api/admin/projects/${selectedProject}`);
+      await apiRequest("DELETE", `/api/admin/projects/${selectedProject}`);
       
-      if (response.ok) {
-        toast({
-          title: "Project deleted",
-          description: "The project has been deleted successfully.",
-        });
-        
-        queryClient.invalidateQueries({ queryKey: ["/api/admin/projects"] });
-        queryClient.invalidateQueries({ queryKey: ["/api/admin/stats"] });
-      } else {
-        throw new Error("Failed to delete project");
-      }
+      toast({
+        title: "Project deleted",
+        description: "The project has been deleted successfully.",
+      });
+      
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/projects"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/stats"] });
       
       closeDeleteDialog();
     } catch (error: any) {
