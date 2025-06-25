@@ -535,9 +535,9 @@ export default function ProjectMatchingPage() {
             <CardContent className="space-y-4">
               <div className="space-y-2">
                 <div className="flex justify-between">
-                  <span className="text-sm font-medium">Directors Matched:</span>
+                  <span className="text-sm font-medium">Talent Matched:</span>
                   <span className="font-semibold">
-                    {project.matchingStatus?.totalDirectorsMatched || 0}
+                    {matchingDirectors?.length || 0}
                   </span>
                 </div>
                 <div className="flex justify-between">
@@ -569,7 +569,7 @@ export default function ProjectMatchingPage() {
                 variant="outline" 
                 className="w-full"
                 onClick={() => generateShortlistMutation.mutate()}
-                disabled={generateShortlistMutation.isPending || (project.matchingStatus?.totalDirectorsMatched || 0) === 0}
+                disabled={generateShortlistMutation.isPending || (matchingDirectors?.length || 0) === 0}
               >
                 <UserCheck className="mr-2 h-4 w-4" />
                 {generateShortlistMutation.isPending ? "Processing..." : "Auto-Generate Shortlist"}
@@ -580,7 +580,7 @@ export default function ProjectMatchingPage() {
 
         <div className="flex flex-col space-y-4">
           <div className="flex justify-between items-center">
-            <h2 className="text-xl font-bold">Director Matching</h2>
+            <h2 className="text-xl font-bold">Talent Matching</h2>
             {matchingDirectors?.length > 0 && (
               <div className="flex space-x-2">
                 <Button 
@@ -721,7 +721,7 @@ export default function ProjectMatchingPage() {
                     Expert Curation
                   </Button>
                   
-                  {project.status === "matching" && project.matchingStatus?.totalDirectorsMatched > 0 && (
+                  {project.status === "matching" && matchingDirectors?.length > 0 && (
                     <Button
                       variant="default"
                       className="flex-1 bg-purple-600 hover:bg-purple-700"
@@ -948,7 +948,7 @@ export default function ProjectMatchingPage() {
                   No matches found
                 </h3>
                 <p className="text-gray-500 mb-4">
-                  There are no director matches for this project yet.
+                  There are no talent matches for this project yet.
                 </p>
                 <Button 
                   onClick={() => generateMatchesMutation.mutate()}
@@ -964,7 +964,7 @@ export default function ProjectMatchingPage() {
           <TabsContent value="shortlist" className="space-y-4 mt-4">
             <div className="flex justify-between">
               <h3 className="text-lg font-semibold">
-                Shortlisted Directors
+                Shortlisted Talent
               </h3>
               <Button variant="outline" size="sm" onClick={() => refetchShortlist()}>
                 <RefreshCw className="h-4 w-4 mr-2" />

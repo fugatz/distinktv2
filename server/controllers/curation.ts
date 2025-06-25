@@ -101,7 +101,15 @@ export async function getCurationMetrics(req: Request, res: Response) {
       .where(eq(curationMetrics.projectId, projectId));
       
     if (!existingMetrics) {
-      // Count directors by status
+      // Count actual matched directors from shortlist table instead of curation status
+      const shortlist = await storage.getProjectShortlist(projectId);
+      const talentMatchedCount = shortlist ? shortlist.length : 0;
+      
+      // Get last AI matching date from project metrics
+      const projectMetrics = await storage.getProjectMetrics(projectId);
+      const lastAIMatchDate = projectMetrics?.aiMatchingDate || null;
+      
+      // Count directors by status for curation data
       const addedDirectors = await db
         .select()
         .from(directorCurationStatus)
@@ -135,6 +143,8 @@ export async function getCurationMetrics(req: Request, res: Response) {
         total: addedDirectors.length + removedDirectors.length,
         addedCount: addedDirectors.length,
         removedCount: removedDirectors.length,
+        talentMatched: talentMatchedCount, // Add actual talent matched count
+        lastAIMatch: lastAIMatchDate, // Add last AI match date
         lastCuratedAt: latestCuration?.curatedAt || null,
         curatorName: null,
       };
