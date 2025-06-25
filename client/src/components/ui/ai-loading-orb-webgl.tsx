@@ -141,25 +141,37 @@ export default function AILoadingOrbWebGL({
       float len = length(uv);
       float invLen = len > 0.0 ? 1.0 / len : 0.0;
       
-      float n0 = snoise3(vec3(uv * noiseScale, iTime * 0.5)) * 0.5 + 0.5;
-      float r0 = mix(mix(innerRadius, 1.0, 0.2), mix(innerRadius, 1.0, 0.3), n0);
+      float n0 = snoise3(vec3(uv * noiseScale, iTime * 0.6)) * 0.5 + 0.5;
+      float n1 = snoise3(vec3(uv * noiseScale * 2.0, iTime * 0.3)) * 0.3 + 0.7;
+      float r0 = mix(mix(innerRadius, 1.0, 0.15), mix(innerRadius, 1.0, 0.35), n0);
       float d0 = distance(uv, (r0 * invLen) * uv);
-      float v0 = light1(1.0, 8.0, d0);
-      v0 *= smoothstep(r0 * 1.02, r0, len);
-      float cl = cos(ang + iTime * 1.5) * 0.5 + 0.5;
+      float v0 = light1(1.2, 12.0, d0);
+      v0 *= smoothstep(r0 * 1.03, r0 * 0.98, len);
+      float cl = cos(ang + iTime * 1.8) * 0.5 + 0.5;
       
-      float a = iTime * -1.0;
-      vec2 pos = vec2(cos(a), sin(a)) * r0;
+      float a = iTime * -1.2;
+      vec2 pos = vec2(cos(a), sin(a)) * r0 * 0.8;
       float d = distance(uv, pos);
-      float v1 = light2(1.5, 5.0, d);
-      v1 *= light1(1.0, 50.0, d0);
+      float v1 = light2(2.0, 8.0, d);
+      v1 *= light1(1.2, 60.0, d0);
+      
+      // Add secondary moving light
+      float a2 = iTime * 0.8;
+      vec2 pos2 = vec2(cos(a2 + 3.14159), sin(a2 + 3.14159)) * r0 * 0.6;
+      float d2 = distance(uv, pos2);
+      float v1b = light2(1.0, 12.0, d2);
+      v1 += v1b * 0.5;
       
       float v2 = smoothstep(1.0, mix(innerRadius, 1.0, n0 * 0.5), len);
       float v3 = smoothstep(innerRadius, mix(innerRadius, 1.0, 0.5), len);
       
-      vec3 col = mix(color1, color2, cl);
-      col = mix(color3, col, v0);
-      col = (col + v1) * v2 * v3;
+      vec3 col = mix(color1, color2, cl * n1);
+      col = mix(color3, col, v0 * 1.1);
+      col = (col + v1 * 0.8) * v2 * v3;
+      
+      // Enhanced glow and saturation
+      col *= 1.2;
+      col = pow(col, vec3(0.9));
       col = clamp(col, 0.0, 1.0);
       
       return extractAlpha(col);
@@ -192,9 +204,16 @@ export default function AILoadingOrbWebGL({
     const container = ctnDom.current;
     if (!container) return;
 
-    const renderer = new Renderer({ alpha: true, premultipliedAlpha: false });
+    const renderer = new Renderer({ 
+      alpha: true, 
+      premultipliedAlpha: false, 
+      antialias: true,
+      powerPreference: "high-performance"
+    });
     const gl = renderer.gl;
     gl.clearColor(0, 0, 0, 0);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     container.appendChild(gl.canvas);
 
     const geometry = new Triangle(gl);
@@ -221,7 +240,7 @@ export default function AILoadingOrbWebGL({
 
     function resize() {
       if (!container) return;
-      const dpr = window.devicePixelRatio || 1;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2); // Cap at 2x for performance
       const width = container.clientWidth;
       const height = container.clientHeight;
       renderer.setSize(width * dpr, height * dpr);
@@ -239,7 +258,7 @@ export default function AILoadingOrbWebGL({
     let targetHover = 0;
     let lastTime = 0;
     let currentRot = 0;
-    const rotationSpeed = 0.3;
+    const rotationSpeed = 0.4;
 
     const handleMouseMove = (e: MouseEvent) => {
       const rect = container.getBoundingClientRect();
