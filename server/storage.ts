@@ -41,6 +41,7 @@ import type {
   Tag,
   DirectorTag,
   ProjectMetrics,
+  InsertProjectMetrics,
   Treatment,
   DirectorQuestionnaire,
   PhotographerProfile,
@@ -441,7 +442,16 @@ export class DBStorage {
     return newProfile;
   }
 
-  // Duplicate method removed - getClientProfileByUserId already defined above
+  // Get client profile by profile ID (different from getUserId)
+  async getClientProfile(id: number): Promise<ClientProfile | undefined> {
+    try {
+      const result = await db.select().from(clientProfiles).where(eq(clientProfiles.id, id)).limit(1);
+      return result[0];
+    } catch (error) {
+      console.error('Error getting client profile by ID:', error);
+      return undefined;
+    }
+  }
 
   async getClientProfiles(): Promise<ClientProfile[]> {
     return await db.select().from(clientProfiles);
@@ -1087,27 +1097,37 @@ export class DBStorage {
 
   // Project Metrics Methods
   async getProjectMetrics(projectId: number): Promise<ProjectMetrics | undefined> {
-    // Return placeholder metrics matching ProjectMetrics schema
-    return {
-      id: projectId,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-      projectId: projectId,
-      clientSatisfactionScore: 0,
-      briefSubmissionDate: new Date(),
-      aiMatchingDate: new Date(),
-      adminReviewDate: new Date(),
-      totalDirectorsMatched: 0,
-      totalDirectorsInterested: 0,
-      totalDirectorsShortlisted: 0,
-      clientShortlistDate: new Date(),
-      treatmentsReceivedDate: new Date(),
-      winnerSelectedDate: new Date(),
-      projectCompletedDate: new Date(),
-      totalTreatmentsSubmitted: 0,
-      directorSatisfactionScore: 0,
-      projectSuccessNotes: ''
-    };
+    try {
+      const result = await db.select().from(projectMetrics).where(eq(projectMetrics.projectId, projectId)).limit(1);
+      return result[0];
+    } catch (error) {
+      console.error('Error getting project metrics:', error);
+      return undefined;
+    }
+  }
+
+  async getProjectMetricsByProjectId(projectId: number): Promise<ProjectMetrics | undefined> {
+    return this.getProjectMetrics(projectId);
+  }
+
+  async createProjectMetrics(metrics: Omit<ProjectMetrics, 'id' | 'createdAt' | 'updatedAt'>): Promise<ProjectMetrics> {
+    try {
+      const result = await db.insert(projectMetrics).values(metrics).returning();
+      return result[0];
+    } catch (error) {
+      console.error('Error creating project metrics:', error);
+      throw error;
+    }
+  }
+
+  async updateProjectMetrics(id: number, updates: Partial<ProjectMetrics>): Promise<ProjectMetrics | undefined> {
+    try {
+      const result = await db.update(projectMetrics).set(updates).where(eq(projectMetrics.id, id)).returning();
+      return result[0];
+    } catch (error) {
+      console.error('Error updating project metrics:', error);
+      return undefined;
+    }
   }
 
   // Duplicate method removed - getProjectShortlist already defined above
