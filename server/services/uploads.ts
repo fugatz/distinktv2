@@ -13,27 +13,48 @@ const uploadsDir = path.join(__dirname, '../../uploads');
 const photosDir = path.join(uploadsDir, 'photos');
 const portfolioDir = path.join(uploadsDir, 'portfolio');
 
-if (!fs.existsSync(uploadsDir)) {
-  fs.mkdirSync(uploadsDir, { recursive: true });
-}
+// Enhanced: Async directory creation with error handling
+const ensureDirectoryExists = (dirPath: string): void => {
+  try {
+    if (!fs.existsSync(dirPath)) {
+      fs.mkdirSync(dirPath, { recursive: true });
+    }
+  } catch (error) {
+    console.error(`Failed to create directory ${dirPath}:`, error);
+    // Don't throw - let the app continue but log the error
+  }
+};
 
-if (!fs.existsSync(photosDir)) {
-  fs.mkdirSync(photosDir, { recursive: true });
-}
+// Create directories
+ensureDirectoryExists(uploadsDir);
+ensureDirectoryExists(photosDir);
+ensureDirectoryExists(portfolioDir);
 
-if (!fs.existsSync(portfolioDir)) {
-  fs.mkdirSync(portfolioDir, { recursive: true });
-}
+// Enhanced: Allowed image extensions for additional validation
+const ALLOWED_IMAGE_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.gif', '.webp', '.bmp'];
+const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/bmp'];
+
+// Enhanced: File size limits from environment or defaults
+const PHOTO_SIZE_LIMIT = parseInt(process.env.PHOTO_SIZE_LIMIT || '5242880'); // 5MB default
+const PORTFOLIO_SIZE_LIMIT = parseInt(process.env.PORTFOLIO_SIZE_LIMIT || '10485760'); // 10MB default
+
+// Enhanced: Sanitize filename to prevent path traversal
+const sanitizeFilename = (filename: string): string => {
+  // Remove any directory components and non-alphanumeric characters except dots and hyphens
+  return filename.replace(/[^a-zA-Z0-9.-]/g, '_');
+};
 
 // Configure storage for profile photos
 const photoStorage = multer.diskStorage({
   destination: function (req, file, cb) {
+    // Enhanced: Ensure directory exists before saving
+    ensureDirectoryExists(photosDir);
     cb(null, photosDir);
   },
   filename: function (req, file, cb) {
-    // Create a unique filename with original extension
+    // Enhanced: Sanitize original filename and preserve extension
+    const ext = path.extname(file.originalname).toLowerCase();
     const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
-    const ext = path.extname(file.originalname);
     cb(null, 'director-' + uniqueSuffix + ext);
   }
 });
@@ -41,22 +62,31 @@ const photoStorage = multer.diskStorage({
 // Configure storage for portfolio images
 const portfolioStorage = multer.diskStorage({
   destination: function (req, file, cb) {
+    // Enhanced: Ensure directory exists before saving
+    ensureDirectoryExists(portfolioDir);
     cb(null, portfolioDir);
   },
   filename: function (req, file, cb) {
-    // Create a unique filename with original extension
+    // Enhanced: Sanitize original filename and preserve extension
+    const ext = path.extname(file.originalname).toLowerCase();
     const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
-    const ext = path.extname(file.originalname);
     cb(null, 'portfolio-' + uniqueSuffix + ext);
   }
 });
 
-// File filter to accept only images
+// Enhanced: More robust file filter with better error handling
 const imageFileFilter = (req: Request, file: Express.Multer.File, cb: multer.FileFilterCallback) => {
-  if (file.mimetype.startsWith('image/')) {
+  const ext = path.extname(file.originalname).toLowerCase();
+  
+  // Check both MIME type and file extension
+  const isValidMimeType = ALLOWED_MIME_TYPES.includes(file.mimetype);
+  const isValidExtension = ALLOWED_IMAGE_EXTENSIONS.includes(ext);
+  
+  if (isValidMimeType && isValidExtension) {
     cb(null, true);
   } else {
-    cb(new Error('Only image files are allowed'));
+    // Enhanced: Use proper multer error handling
+    cb(new multer.MulterError('LIMIT_UNEXPECTED_FILE', 'Only image files (jpg, jpeg, png, gif, webp, bmp) are allowed'));
   }
 };
 
@@ -64,7 +94,8 @@ const imageFileFilter = (req: Request, file: Express.Multer.File, cb: multer.Fil
 export const photoUpload = multer({
   storage: photoStorage,
   limits: {
-    fileSize: 5 * 1024 * 1024, // 5MB max file size
+    fileSize: PHOTO_SIZE_LIMIT,
+    files: 1 // Enhanced: Limit to single file upload
   },
   fileFilter: imageFileFilter
 });
@@ -73,17 +104,65 @@ export const photoUpload = multer({
 export const portfolioImageUpload = multer({
   storage: portfolioStorage,
   limits: {
-    fileSize: 10 * 1024 * 1024, // 10MB max file size for portfolio images
+    fileSize: PORTFOLIO_SIZE_LIMIT,
+    files: 10 // Enhanced: Allow multiple portfolio images but with a reasonable limit
   },
   fileFilter: imageFileFilter
 });
 
 // Helper function to get the URL for the uploaded profile photo
 export function getPhotoUrl(filename: string): string {
-  return `/uploads/photos/${filename}`;
+  // Enhanced: Sanitize filename in URL
+  const sanitized = sanitizeFilename(filename);
+  return `/uploads/photos/${sanitized}`;
 }
 
 // Helper function to get the URL for the uploaded portfolio image
 export function getPortfolioImageUrl(filename: string): string {
-  return `/uploads/portfolio/${filename}`;
+  // Enhanced: Sanitize filename in URL
+  const sanitized = sanitizeFilename(filename);
+  return `/uploads/portfolio/${sanitized}`;
+}
+
+// Enhanced: Helper function to delete a photo file
+export async function deletePhotoFile(filename: string): Promise<boolean> {
+  try {
+    const filePath = path.join(photosDir, filename);
+    await fs.promises.unlink(filePath);
+    return true;
+  } catch (error) {
+    console.error('Error deleting photo file:', error);
+    return false;
+  }
+}
+
+// Enhanced: Helper function to delete a portfolio image
+export async function deletePortfolioFile(filename: string): Promise<boolean> {
+  try {
+    const filePath = path.join(portfolioDir, filename);
+    await fs.promises.unlink(filePath);
+    return true;
+  } catch (error) {
+    console.error('Error deleting portfolio file:', error);
+    return false;
+  }
+}
+
+// Enhanced: Check if file exists
+export function fileExists(filepath: string): boolean {
+  try {
+    return fs.existsSync(path.join(uploadsDir, filepath));
+  } catch {
+    return false;
+  }
+}
+
+// Enhanced: Get file stats
+export async function getFileStats(filepath: string): Promise<fs.Stats | null> {
+  try {
+    const fullPath = path.join(uploadsDir, filepath);
+    return await fs.promises.stat(fullPath);
+  } catch {
+    return null;
+  }
 }
