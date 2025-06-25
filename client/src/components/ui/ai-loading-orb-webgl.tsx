@@ -52,6 +52,17 @@ export default function AILoadingOrbWebGL({
     uniform float hoverIntensity;
     varying vec2 vUv;
 
+    const vec3 baseColor1 = vec3(0.611765, 0.262745, 0.996078);
+    const vec3 baseColor2 = vec3(0.298039, 0.760784, 0.913725);
+    const vec3 baseColor3 = vec3(0.062745, 0.078431, 0.600000);
+    const float innerRadius = 0.65;
+    const float noiseScale = 0.8;
+
+    vec4 extractAlpha(vec3 color) {
+      float alpha = (color.r + color.g + color.b) / 3.0;
+      return vec4(color, alpha);
+    }
+
     vec3 rgb2yiq(vec3 c) {
       float y = dot(c, vec3(0.299, 0.587, 0.114));
       float i = dot(c, vec3(0.596, -0.274, -0.322));
