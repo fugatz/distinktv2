@@ -213,7 +213,7 @@ export default function ProjectMatchingPage() {
     onSuccess: () => {
       toast({
         title: "Added to shortlist",
-        description: "Director added to project shortlist",
+        description: "Talent added to project shortlist",
       });
       refetchShortlist();
       refetchMatches();
@@ -240,7 +240,7 @@ export default function ProjectMatchingPage() {
     onSuccess: () => {
       toast({
         title: "Removed from shortlist",
-        description: "Director removed from project shortlist",
+        description: "Talent removed from project shortlist",
       });
       refetchShortlist();
       refetchMatches();
@@ -395,14 +395,14 @@ export default function ProjectMatchingPage() {
   // Add all current matches to shortlist mutation
   const addAllMatchesToShortlistMutation = useMutation({
     mutationFn: async () => {
-      // Filter out directors that are already in the shortlist
+      // Filter out talent that are already in the shortlist
       const directorsToAdd = matchingDirectors.filter(director => !director.alreadyInShortlist);
       
       if (directorsToAdd.length === 0) {
-        throw new Error("All directors are already in the shortlist");
+        throw new Error("All talent are already in the shortlist");
       }
       
-      // Add all directors to shortlist sequentially
+      // Add all talent to shortlist sequentially
       const results = [];
       for (const director of directorsToAdd) {
         const result = await apiRequest(
@@ -417,7 +417,7 @@ export default function ProjectMatchingPage() {
     onSuccess: () => {
       toast({
         title: "All matches added to shortlist",
-        description: "Successfully added all matching directors to the shortlist",
+        description: "Successfully added all matching talent to the shortlist",
       });
       refetchShortlist();
       refetchMatches();
@@ -612,7 +612,7 @@ export default function ProjectMatchingPage() {
             <TabsList className="grid w-full grid-cols-3">
               <TabsTrigger value="overview">Overview</TabsTrigger>
               <TabsTrigger value="matches">
-                Director Matches
+                Talent Matches
                 {matchingDirectors?.length > 0 && (
                   <Badge variant="secondary" className="ml-2">
                     {matchingDirectors.length}
@@ -641,8 +641,8 @@ export default function ProjectMatchingPage() {
                 <div className="space-y-2">
                   <h3 className="font-medium">Matching Status</h3>
                   <p className="text-sm text-gray-600">
-                    {project.matchingStatus?.totalDirectorsMatched ? (
-                      `This project has been matched with ${project.matchingStatus.totalDirectorsMatched} potential directors.`
+                    {matchingDirectors?.length ? (
+                      `This project has been matched with ${matchingDirectors.length} potential talent.`
                     ) : (
                       "This project hasn't been processed by the AI matching algorithm yet."
                     )}
@@ -855,7 +855,7 @@ export default function ProjectMatchingPage() {
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Director</TableHead>
+                      <TableHead>Talent</TableHead>
                       <TableHead>Match Score</TableHead>
                       <TableHead>Matching Tags</TableHead>
                       <TableHead className="text-right">Actions</TableHead>
@@ -983,7 +983,7 @@ export default function ProjectMatchingPage() {
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Director</TableHead>
+                      <TableHead>Talent</TableHead>
                       <TableHead>Match Score</TableHead>
                       <TableHead>Matching Tags</TableHead>
                       <TableHead className="text-right">Actions</TableHead>
