@@ -168,6 +168,47 @@ export class DBStorage {
     return updatedUser;
   }
 
+  async getUserWithProfile(id: number): Promise<any | undefined> {
+    try {
+      const [user] = await db.select().from(users).where(eq(users.id, id));
+      if (!user) return undefined;
+
+      let profile = null;
+
+      // Get role-specific profile based on user role
+      switch (user.role) {
+        case 'client':
+          const [clientProfile] = await db.select().from(clientProfiles).where(eq(clientProfiles.userId, id));
+          profile = { clientProfile };
+          break;
+        case 'director':
+          const [directorProfile] = await db.select().from(directorProfiles).where(eq(directorProfiles.userId, id));
+          profile = { directorProfile };
+          break;
+        case 'photographer':
+          const [photographerProfile] = await db.select().from(photographerProfiles).where(eq(photographerProfiles.userId, id));
+          profile = { photographerProfile };
+          break;
+        case 'editor':
+          const [editorProfile] = await db.select().from(editorProfiles).where(eq(editorProfiles.userId, id));
+          profile = { editorProfile };
+          break;
+        case 'creator':
+          const [creatorProfile] = await db.select().from(creatorProfiles).where(eq(creatorProfiles.userId, id));
+          profile = { creatorProfile };
+          break;
+      }
+
+      return {
+        ...user,
+        ...profile
+      };
+    } catch (error) {
+      console.error('Error getting user with profile:', error);
+      return undefined;
+    }
+  }
+
   async getUsers(): Promise<User[]> {
     return await db.select().from(users);
   }

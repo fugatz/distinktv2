@@ -320,6 +320,7 @@ function Router() {
       
       {/* Admin Routes - protected and admin only */}
       <ProtectedRoute path={ROUTES.ADMIN} component={AdminDashboardPage} adminOnly={true} />
+      <ProtectedRoute path="/admin/users/:id" component={AdminUserDetail} adminOnly={true} />
       <ProtectedRoute path={ROUTES.ADMIN_USERS} component={AdminUsersPage} adminOnly={true} />
       <ProtectedRoute path={ROUTES.ADMIN_TAGS} component={AdminTagsPage} adminOnly={true} />
       <ProtectedRoute path={ROUTES.ADMIN_SETTINGS} component={AdminSettingsPage} adminOnly={true} />
