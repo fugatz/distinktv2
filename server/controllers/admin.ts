@@ -687,6 +687,28 @@ export async function getClientProfiles(req: Request, res: Response) {
   }
 }
 
+export async function updateClientProfile(req: Request, res: Response) {
+  try {
+    const id = parseInt(req.params.id);
+    if (isNaN(id)) {
+      return res.status(400).json({ message: "Invalid client profile ID" });
+    }
+    
+    // Get the client profile to ensure it exists
+    const clientProfile = await storage.getClientProfile(id);
+    if (!clientProfile) {
+      return res.status(404).json({ message: "Client profile not found" });
+    }
+    
+    // Update the client profile
+    const updatedProfile = await storage.updateClientProfile(id, req.body);
+    res.json(updatedProfile);
+  } catch (error) {
+    console.error("Error updating client profile:", error);
+    res.status(500).json({ message: "Server error" });
+  }
+}
+
 export async function getUnverifiedUsers(req: Request, res: Response) {
   try {
     // Get all users and filter by verification status
