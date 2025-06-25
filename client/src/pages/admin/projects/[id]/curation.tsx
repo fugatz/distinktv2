@@ -589,13 +589,13 @@ export default function ProjectCurationPage() {
               ) : (
                 <div className="space-y-2">
                   <div className="flex justify-between">
-                    <span className="text-sm font-medium">Directors Added:</span>
+                    <span className="text-sm font-medium">Talent Added:</span>
                     <span className="font-semibold">
                       {curationMetrics?.addedCount || 0}
                     </span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-sm font-medium">Directors Removed:</span>
+                    <span className="text-sm font-medium">Talent Removed:</span>
                     <span className="font-semibold">
                       {curationMetrics?.removedCount || 0}
                     </span>
@@ -620,38 +620,38 @@ export default function ProjectCurationPage() {
               )}
             </CardContent>
             <CardFooter>
-              <Dialog open={isAddingDirector} onOpenChange={setIsAddingDirector}>
+              <Dialog open={isAddingTalent} onOpenChange={setIsAddingTalent}>
                 <DialogTrigger asChild>
                   <Button className="w-full">
                     <UserPlus className="mr-2 h-4 w-4" />
-                    Add Director Manually
+                    Add Talent Manually
                   </Button>
                 </DialogTrigger>
                 <DialogContent className="sm:max-w-md">
                   <DialogHeader>
-                    <DialogTitle>Add Director to Shortlist</DialogTitle>
+                    <DialogTitle>Add Talent to Shortlist</DialogTitle>
                     <DialogDescription>
-                      Add a director that may not have been automatically matched
+                      Add talent that may not have been automatically matched
                     </DialogDescription>
                   </DialogHeader>
                   
                   <div className="py-4 space-y-4">
                     <div className="space-y-2">
-                      <label className="text-sm font-medium">Select Director</label>
-                      {isLoadingAllDirectors ? (
+                      <label className="text-sm font-medium">Select Talent</label>
+                      {isLoadingAllTalent ? (
                         <Skeleton className="h-10 w-full" />
                       ) : (
                         <select 
                           className="w-full p-2 border rounded-md"
                           onChange={(e) => {
                             const dirId = parseInt(e.target.value);
-                            const dir = allDirectors.find(d => d.id === dirId);
-                            setSelectedDirector(dir || null);
+                            const dir = allTalent.find(d => d.id === dirId);
+                            setSelectedTalent(dir || null);
                           }}
-                          value={selectedDirector?.id || ""}
+                          value={selectedTalent?.id || ""}
                         >
-                          <option value="">Select a director</option>
-                          {allDirectors.map(director => (
+                          <option value="">Select talent</option>
+                          {allTalent.map(director => (
                             <option key={director.id} value={director.id}>
                               {director.name}
                             </option>
@@ -663,7 +663,7 @@ export default function ProjectCurationPage() {
                     <div className="space-y-2">
                       <label className="text-sm font-medium">Curation Reason</label>
                       <Textarea
-                        placeholder="Why are you adding this director to the shortlist?"
+                        placeholder="Why are you adding this talent to the shortlist?"
                         value={curationReason}
                         onChange={(e) => setCurationReason(e.target.value)}
                         rows={3}
@@ -675,18 +675,18 @@ export default function ProjectCurationPage() {
                     <Button
                       variant="outline"
                       onClick={() => {
-                        setIsAddingDirector(false);
-                        setSelectedDirector(null);
+                        setIsAddingTalent(false);
+                        setSelectedTalent(null);
                         setCurationReason("");
                       }}
                     >
                       Cancel
                     </Button>
                     <Button 
-                      onClick={handleAddDirector}
-                      disabled={!selectedDirector || !curationReason.trim() || addDirectorToCurationMutation.isPending}
+                      onClick={handleAddTalent}
+                      disabled={!selectedTalent || !curationReason.trim() || addTalentToCurationMutation.isPending}
                     >
-                      {addDirectorToCurationMutation.isPending ? (
+                      {addTalentToCurationMutation.isPending ? (
                         "Adding..."
                       ) : (
                         "Add to Shortlist"
@@ -726,7 +726,7 @@ export default function ProjectCurationPage() {
               <CardHeader>
                 <CardTitle>Curation Overview</CardTitle>
                 <CardDescription>
-                  Expert curation allows you to manually refine AI-matched directors
+                  Expert curation allows you to manually refine AI-matched talent
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -739,13 +739,13 @@ export default function ProjectCurationPage() {
                     <li className="flex items-start gap-2">
                       <UserPlus className="h-5 w-5 text-green-500 shrink-0 mt-0.5" />
                       <span>
-                        <strong>Adding directors</strong> who may be a good fit but weren't matched by the algorithm
+                        <strong>Adding talent</strong> who may be a good fit but weren't matched by the algorithm
                       </span>
                     </li>
                     <li className="flex items-start gap-2">
                       <UserMinus className="h-5 w-5 text-red-500 shrink-0 mt-0.5" />
                       <span>
-                        <strong>Removing directors</strong> who were matched but may not be suitable for this project
+                        <strong>Removing talent</strong> who were matched but may not be suitable for this project
                       </span>
                     </li>
                     <li className="flex items-start gap-2">
@@ -766,7 +766,7 @@ export default function ProjectCurationPage() {
                         <div className="mt-2 text-sm text-amber-700">
                           <p>
                             All curation decisions should be documented with detailed reasoning.
-                            These notes help maintain transparency in the director selection process.
+                            These notes help maintain transparency in the talent selection process.
                           </p>
                         </div>
                       </div>
@@ -776,12 +776,12 @@ export default function ProjectCurationPage() {
               </CardContent>
             </Card>
 
-            {/* AI Matched Directors Card */}
+            {/* AI Matched Talent Card */}
             <Card>
               <CardHeader>
-                <CardTitle>AI Matched Directors</CardTitle>
+                <CardTitle>AI Matched Talent</CardTitle>
                 <CardDescription>
-                  Top directors matched by our AI algorithm
+                  Top talent matched by our AI algorithm
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -791,18 +791,18 @@ export default function ProjectCurationPage() {
                       <Skeleton key={i} className="h-16 w-full" />
                     ))}
                   </div>
-                ) : aiMatchedDirectors.length > 0 ? (
+                ) : aiMatchedTalent.length > 0 ? (
                   <div className="border rounded-md">
                     <Table>
                       <TableHeader>
                         <TableRow>
-                          <TableHead>Director</TableHead>
+                          <TableHead>Talent</TableHead>
                           <TableHead>Match Score</TableHead>
                           <TableHead>Actions</TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody>
-                        {aiMatchedDirectors.slice(0, 5).map((director) => (
+                        {aiMatchedTalent.slice(0, 5).map((director) => (
                           <TableRow key={director.id}>
                             <TableCell>
                               <div className="flex items-center gap-3">
@@ -913,7 +913,7 @@ export default function ProjectCurationPage() {
               <CardHeader>
                 <CardTitle>Availability Check</CardTitle>
                 <CardDescription>
-                  Directors pending availability confirmation for this project
+                  Talent pending availability confirmation for this project
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -923,18 +923,18 @@ export default function ProjectCurationPage() {
                       <Skeleton key={i} className="h-16 w-full" />
                     ))}
                   </div>
-                ) : shortlistedDirectors.length > 0 ? (
+                ) : shortlistedTalent.length > 0 ? (
                   <div className="border rounded-md">
                     <Table>
                       <TableHeader>
                         <TableRow>
-                          <TableHead>Director</TableHead>
+                          <TableHead>Talent</TableHead>
                           <TableHead>Match Score</TableHead>
                           <TableHead>Status</TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody>
-                        {shortlistedDirectors.map((director) => {
+                        {shortlistedTalent.map((director) => {
                           const curatedStatus = curationStatus?.find(
                             (status) => status.directorId === director.id
                           );
