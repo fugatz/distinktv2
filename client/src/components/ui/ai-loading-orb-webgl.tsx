@@ -52,16 +52,12 @@ export default function AILoadingOrbWebGL({
     uniform float hoverIntensity;
     varying vec2 vUv;
 
+    // Color constants
     const vec3 baseColor1 = vec3(0.611765, 0.262745, 0.996078);
     const vec3 baseColor2 = vec3(0.298039, 0.760784, 0.913725);
     const vec3 baseColor3 = vec3(0.062745, 0.078431, 0.600000);
-    const float innerRadius = 0.65;
-    const float noiseScale = 0.8;
-
-    vec4 extractAlpha(vec3 color) {
-      float alpha = (color.r + color.g + color.b) / 3.0;
-      return vec4(color, alpha);
-    }
+    const float innerRadius = 0.7;
+    const float noiseScale = 0.5;
 
     vec3 rgb2yiq(vec3 c) {
       float y = dot(c, vec3(0.299, 0.587, 0.114));
@@ -130,15 +126,10 @@ export default function AILoadingOrbWebGL({
       return vec4(colorIn.rgb / (a + 1e-5), a);
     }
 
-    const vec3 baseColor1 = vec3(0.611765, 0.262745, 0.996078);
-    const vec3 baseColor2 = vec3(0.298039, 0.760784, 0.913725);
-    const vec3 baseColor3 = vec3(0.062745, 0.078431, 0.600000);
-    const float innerRadius = 0.7;
-    const float noiseScale = 0.5;
-
     float light1(float intensity, float attenuation, float dist) {
       return intensity / (1.0 + dist * attenuation);
     }
+    
     float light2(float intensity, float attenuation, float dist) {
       return intensity / (1.0 + dist * dist * attenuation);
     }
@@ -160,13 +151,14 @@ export default function AILoadingOrbWebGL({
       v0 *= smoothstep(r0 * 1.03, r0 * 0.98, len);
       float cl = cos(ang + iTime * 1.8) * 0.5 + 0.5;
       
+      // Primary moving light
       float a = iTime * -1.2;
       vec2 pos = vec2(cos(a), sin(a)) * r0 * 0.8;
       float d = distance(uv, pos);
       float v1 = light2(2.0, 8.0, d);
       v1 *= light1(1.2, 60.0, d0);
       
-      // Add secondary moving light
+      // Secondary moving light
       float a2 = iTime * 0.8;
       vec2 pos2 = vec2(cos(a2 + 3.14159), sin(a2 + 3.14159)) * r0 * 0.6;
       float d2 = distance(uv, pos2);
@@ -215,12 +207,20 @@ export default function AILoadingOrbWebGL({
     const container = ctnDom.current;
     if (!container) return;
 
-    let renderer: any;
-    let gl: any;
-    let animationId: number;
-    let geometry: any;
-    let program: any;
-    let mesh: any;
+    // Check for WebGL support
+    const canvas = document.createElement('canvas');
+    const testContext = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+    if (!testContext) {
+      console.warn('WebGL not supported, falling back to CSS animation');
+      return;
+    }
+
+    let renderer: any = null;
+    let gl: any = null;
+    let geometry: any = null;
+    let program: any = null;
+    let mesh: any = null;
+    let rafId: number | null = null;
 
     try {
       renderer = new Renderer({ 
@@ -229,11 +229,11 @@ export default function AILoadingOrbWebGL({
         antialias: true,
         powerPreference: "high-performance"
       });
+      
       gl = renderer.gl;
       
       if (!gl) {
-        console.error('WebGL context not available');
-        return;
+        throw new Error('Failed to get WebGL context');
       }
 
       gl.clearColor(0, 0, 0, 0);
@@ -264,13 +264,16 @@ export default function AILoadingOrbWebGL({
       mesh = new Mesh(gl, { geometry, program });
 
       function resize() {
-        if (!container) return;
+        if (!container || !renderer || !program) return;
+        
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         const width = container.clientWidth;
         const height = container.clientHeight;
+        
         renderer.setSize(width * dpr, height * dpr);
         gl.canvas.style.width = width + "px";
         gl.canvas.style.height = height + "px";
+        
         program.uniforms.iResolution.value.set(
           gl.canvas.width,
           gl.canvas.height,
@@ -287,6 +290,8 @@ export default function AILoadingOrbWebGL({
       const rotationSpeed = 0.4;
 
       const handleMouseMove = (e: MouseEvent) => {
+        if (!container) return;
+        
         const rect = container.getBoundingClientRect();
         const x = e.clientX - rect.left;
         const y = e.clientY - rect.top;
@@ -313,9 +318,12 @@ export default function AILoadingOrbWebGL({
       container.addEventListener("mouseleave", handleMouseLeave);
 
       const update = (t: number) => {
-        animationId = requestAnimationFrame(update);
+        if (!program || !renderer || !mesh) return;
+        
+        rafId = requestAnimationFrame(update);
         const dt = (t - lastTime) * 0.001;
         lastTime = t;
+        
         program.uniforms.iTime.value = t * 0.001;
         program.uniforms.hue.value = hue;
         program.uniforms.hoverIntensity.value = hoverIntensity;
@@ -328,33 +336,53 @@ export default function AILoadingOrbWebGL({
         }
         program.uniforms.rot.value = currentRot;
 
-        mesh.draw();
+        // Correct render call
+        renderer.render({ scene: mesh });
       };
-      animationId = requestAnimationFrame(update);
+      
+      rafId = requestAnimationFrame(update);
 
     } catch (error) {
-      console.error('WebGL setup failed:', error);
-      return;
+      console.error('WebGL initialization failed:', error);
+      
+      // Cleanup on error
+      if (gl && container && gl.canvas) {
+        try {
+          container.removeChild(gl.canvas);
+        } catch (e) {
+          // Canvas might not be attached yet
+        }
+      }
     }
 
+    // Cleanup function
     return () => {
-      if (animationId) {
-        cancelAnimationFrame(animationId);
+      if (rafId) {
+        cancelAnimationFrame(rafId);
       }
-      if (resize) {
-        window.removeEventListener("resize", resize);
-      }
-      if (container && handleMouseMove && handleMouseLeave) {
+      
+      window.removeEventListener("resize", resize);
+      
+      if (container) {
         container.removeEventListener("mousemove", handleMouseMove);
         container.removeEventListener("mouseleave", handleMouseLeave);
+        
         if (gl && gl.canvas && container.contains(gl.canvas)) {
           container.removeChild(gl.canvas);
         }
       }
+      
       if (gl) {
         const ext = gl.getExtension("WEBGL_lose_context");
         if (ext) ext.loseContext();
       }
+      
+      // Clear references
+      renderer = null;
+      gl = null;
+      geometry = null;
+      program = null;
+      mesh = null;
     };
   }, [hue, hoverIntensity, rotateOnHover, forceHoverState]);
 
