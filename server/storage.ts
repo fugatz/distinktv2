@@ -1516,6 +1516,22 @@ export class DBStorage {
       return false;
     }
   }
+
+  async deleteProject(projectId: number): Promise<boolean> {
+    try {
+      // First delete all related project tags
+      await this.removeAllProjectTags(projectId);
+      
+      // Then delete the project
+      const result = await db
+        .delete(projects)
+        .where(eq(projects.id, projectId));
+      return result.rowCount ? result.rowCount > 0 : false;
+    } catch (error) {
+      console.error("Error deleting project:", error);
+      return false;
+    }
+  }
 }
 
 export const storage = new DBStorage();

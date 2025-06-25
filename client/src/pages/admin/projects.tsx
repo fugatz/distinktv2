@@ -153,7 +153,7 @@ export default function AdminProjects() {
 
   // Navigate to edit project page - using wouter for smoother transitions
   const navigateToEdit = (project: any) => {
-    navigate(`/admin/projects/${project.id}`);
+    navigate(`/admin/projects/${project.id}/edit`);
   };
 
   // Navigate to view project page - using wouter for smoother transitions
