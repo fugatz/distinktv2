@@ -1,4 +1,4 @@
-import { TemplateApi, DocumentApi, EmbeddedSendTemplateFormRequest, Role } from 'boldsign';
+import { TemplateApi, DocumentApi, EmbeddedSendTemplateFormRequest, Role, SendForSignFromTemplateForm } from 'boldsign';
 
 const BOLDSIGN_API_KEY = process.env.BOLDSIGN_API_KEY;
 
@@ -96,7 +96,7 @@ export async function createMultiRoleEmbeddedSigningUrl(request: MultiRoleEmbedd
   }
 }
 
-// Main function using the correct two-step process for embedded signing
+// Main function using the original embedded request method with correct view option
 export async function createAndGetEmbeddedSignLink({
   templateId,
   signerName,
@@ -109,42 +109,34 @@ export async function createAndGetEmbeddedSignLink({
     console.log('Template ID:', templateId);
     console.log('Signer:', signerName, signerEmail);
 
-    // Step 1: Create the document from the template
+    // Create the role for the signer
     const role = new Role();
     role.roleIndex = 1;
     role.signerName = signerName;
     role.signerEmail = signerEmail;
     role.signerRole = signerRole;
 
+    // Create the embedded request with PreviewAndSend view option for signing
     const embeddedRequest = new EmbeddedSendTemplateFormRequest();
     embeddedRequest.roles = [role];
     embeddedRequest.redirectUrl = redirectUrl;
     embeddedRequest.showToolbar = true;
-    embeddedRequest.sendViewOption = EmbeddedSendTemplateFormRequest.SendViewOptionEnum.FillingPage;
+    embeddedRequest.sendViewOption = EmbeddedSendTemplateFormRequest.SendViewOptionEnum.PreviewAndSend;
 
-    console.log('Step 1: Creating document from template...');
-    const createResult = await templateApi.createEmbeddedRequestUrlTemplate(templateId, embeddedRequest);
-
-    if (!createResult.documentId) {
-      throw new Error('No documentId returned from BoldSign template creation');
+    console.log('Creating embedded signing URL...');
+    const result = await templateApi.createEmbeddedRequestUrlTemplate(templateId, embeddedRequest);
+    
+    console.log('BoldSign API response received');
+    
+    if (result && result.sendUrl) {
+      return {
+        success: true,
+        sendUrl: result.sendUrl, // This should be iframe-ready for signing
+        documentId: result.documentId || `embedded-${Date.now()}`
+      };
+    } else {
+      throw new Error('Invalid response from BoldSign API - missing sendUrl');
     }
-
-    console.log('Step 2: Getting embedded sign link for document:', createResult.documentId);
-    
-    // Step 2: Get embedded sign link for the created document
-    const signResult = await documentApi.getEmbeddedSignLink(createResult.documentId, signerEmail);
-    
-    if (!signResult.signLink) {
-      throw new Error('No signLink returned from BoldSign');
-    }
-
-    console.log('✅ Embedded sign link created successfully');
-    
-    return {
-      success: true,
-      sendUrl: signResult.signLink, // This is the iframe-ready URL
-      documentId: createResult.documentId
-    };
     
   } catch (error) {
     console.error('BoldSign embedded signing error:', error);
