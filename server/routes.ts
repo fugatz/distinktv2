@@ -3841,6 +3841,38 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
     }
   });
 
+  // Public Portfolio API Endpoints (no authentication required)
+  app.get("/api/public/directors/:id/portfolio", async (req, res) => {
+    try {
+      const directorId = parseInt(req.params.id);
+      
+      // Get director profile and user data
+      const director = await storage.getDirectorProfile(directorId);
+      if (!director) {
+        return res.status(404).json({ error: 'Director not found' });
+      }
+      
+      const user = await storage.getUser(director.userId);
+      const portfolioItems = await storage.getDirectorPortfolioItems(directorId);
+      
+      res.json({
+        id: director.id,
+        name: user?.name || 'Unknown Director',
+        talentType: 'director',
+        bio: director.bio,
+        extendedBio: director.extendedBio,
+        pressContent: director.pressContent,
+        contactInfo: director.contactInfo,
+        website: director.website,
+        photoUrl: director.photoUrl,
+        portfolioItems: portfolioItems || []
+      });
+    } catch (error) {
+      console.error('Error fetching director portfolio:', error);
+      res.status(500).json({ error: 'Failed to fetch director portfolio' });
+    }
+  });
+
   app.get("/api/creators/:id/portfolio", authController.requireAuth, async (req, res) => {
     try {
       const creatorId = parseInt(req.params.id);
