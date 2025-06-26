@@ -1031,7 +1031,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
         const { createAndGetEmbeddedSignLink } = await import('./services/boldsign-embedded');
         
         const signingResult = await createAndGetEmbeddedSignLink({
-          templateId: process.env.BOLDSIGN_TALENT_TEMPLATE_ID!,
+          templateId: process.env.BOLDSIGN_PHOTOGRAPHER_TEMPLATE_ID || process.env.BOLDSIGN_TALENT_TEMPLATE_ID!,
           signerName: user.name,
           signerEmail: user.email,
           signerRole: 'Photographer'
@@ -1082,86 +1082,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
     }
   });
 
-  // Editor talent agreement creation endpoint
-  app.post('/api/editors/:id/create-talent-agreement', authController.requireAuth, async (req, res) => {
-    try {
-      const editorId = parseInt(req.params.id);
-      
-      // Get editor profile
-      const editorProfile = await storage.getEditorProfile(editorId);
-      if (!editorProfile) {
-        return res.status(404).json({
-          success: false,
-          message: 'Editor profile not found'
-        });
-      }
-
-      // Get user data
-      const user = await storage.getUser(editorProfile.userId);
-      if (!user) {
-        return res.status(404).json({
-          success: false,
-          message: 'User not found'
-        });
-      }
-
-      console.log(`Creating talent agreement for editor ${user.name} (${user.email})`);
-      
-      // Use BoldSign embedded signing
-      try {
-        const { createAndGetEmbeddedSignLink } = await import('./services/boldsign-embedded');
-        
-        const signingResult = await createAndGetEmbeddedSignLink({
-          templateId: process.env.BOLDSIGN_TALENT_TEMPLATE_ID!,
-          signerName: user.name,
-          signerEmail: user.email,
-          signerRole: 'Editor'
-        });
-        
-        if (signingResult.success && signingResult.sendUrl) {
-          // Update editor profile with signing info
-          await storage.updateEditorProfile(editorId, {
-            signatureRequestId: signingResult.documentId || `talent-${Date.now()}`,
-            signatureStatus: 'pending'
-          });
-          
-          res.json({
-            success: true,
-            message: 'Talent agreement signing URL created',
-            documentId: signingResult.documentId,
-            signingUrl: signingResult.sendUrl
-          });
-        } else {
-          throw new Error(signingResult.error || 'Failed to create signing URL');
-        }
-        
-      } catch (boldsignError) {
-        console.error('Editor talent agreement error:', boldsignError.message);
-        
-        // Graceful fallback
-        await storage.updateEditorProfile(editorId, {
-          signatureRequestId: `fallback-${Date.now()}`,
-          signatureStatus: 'pending'
-        });
-        
-        res.json({
-          success: true,
-          message: 'Talent agreement initiated. Please contact support for signing assistance.',
-          documentId: `fallback-${Date.now()}`,
-          signingUrl: null,
-          fallback: true
-        });
-      }
-      
-    } catch (error) {
-      console.error('Editor talent agreement error:', error);
-      res.status(500).json({
-        success: false,
-        message: 'Failed to create talent agreement',
-        error: error.message
-      });
-    }
-  });
+  // Editors use the same talent agreement as directors - no separate endpoint needed
 
   // Creator agreement creation endpoint
   app.post('/api/creators/:id/create-creator-agreement', authController.requireAuth, async (req, res) => {
