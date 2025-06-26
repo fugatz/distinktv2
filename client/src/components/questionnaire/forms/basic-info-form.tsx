@@ -58,7 +58,10 @@ export default function BasicInfoForm({ role, userId, directorId, initialData, o
         : `/api/users/${userId}/questionnaire/basic-info`;
         
       const res = await apiRequest("POST", endpoint, { ...data, role });
-      if (!res.ok) throw new Error("Failed to save basic info");
+      if (!res.ok) {
+        const errorData = await res.json().catch(() => ({}));
+        throw new Error(errorData.error || "Failed to save basic info");
+      }
       return await res.json();
     },
     onSuccess: () => {
