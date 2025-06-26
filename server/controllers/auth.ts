@@ -287,13 +287,46 @@ export async function login(req: Request, res: Response) {
 
 // Logout handler
 export async function logout(req: Request, res: Response) {
-  req.session.destroy((err) => {
-    if (err) {
-      return res.status(500).json({ message: "Failed to logout" });
+  try {
+    console.log('🔓 Logout request received for user:', req.session.userId);
+    
+    // Set a timeout to prevent hanging
+    const timeoutId = setTimeout(() => {
+      console.log('🔓 Logout timeout - forcing completion');
+      if (!res.headersSent) {
+        res.clearCookie("connect.sid");
+        res.status(200).json({ message: "Logged out successfully" });
+      }
+    }, 5000); // 5 second timeout
+    
+    req.session.destroy((err) => {
+      clearTimeout(timeoutId);
+      
+      if (err) {
+        console.error('🔓 Session destroy error:', err);
+        if (!res.headersSent) {
+          return res.status(500).json({ message: "Failed to logout" });
+        }
+        return;
+      }
+      
+      console.log('🔓 Session destroyed successfully');
+      
+      if (!res.headersSent) {
+        res.clearCookie("connect.sid");
+        res.clearCookie("connect.sid", { path: "/" });
+        res.clearCookie("connect.sid", { domain: req.hostname });
+        return res.status(200).json({ message: "Logged out successfully" });
+      }
+    });
+    
+  } catch (error) {
+    console.error('🔓 Logout error:', error);
+    if (!res.headersSent) {
+      res.clearCookie("connect.sid");
+      return res.status(200).json({ message: "Logged out successfully" });
     }
-    res.clearCookie("connect.sid");
-    return res.status(200).json({ message: "Logged out successfully" });
-  });
+  }
 }
 
 // Get current user handler
