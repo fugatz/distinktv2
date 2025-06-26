@@ -1,4 +1,4 @@
-import { TemplateApi, EmbeddedCreateTemplateRequest, Role, EmbeddedTemplateCreated } from 'boldsign';
+import { TemplateApi, EmbeddedSendTemplateFormRequest, Role } from 'boldsign';
 
 const BOLDSIGN_API_KEY = process.env.BOLDSIGN_API_KEY;
 
@@ -34,83 +34,45 @@ interface EmbeddedSigningResponse {
 
 export async function createEmbeddedSigningUrl(request: EmbeddedSigningRequest): Promise<EmbeddedSigningResponse> {
   try {
-    console.log('🔍 DEBUG: Creating embedded signing URL with BoldSign SDK...');
-    console.log('🔍 DEBUG: Template ID:', request.templateId);
-    console.log('🔍 DEBUG: Signer Name:', request.signerName);
-    console.log('🔍 DEBUG: Signer Email:', request.signerEmail);
-    console.log('🔍 DEBUG: Signer Role:', request.signerRole);
-    console.log('🔍 DEBUG: Redirect URL:', request.redirectUrl);
+    console.log('Creating embedded signing URL with BoldSign SDK...');
+    console.log('Template ID:', request.templateId);
+    console.log('Signer Name:', request.signerName);
+    console.log('Signer Email:', request.signerEmail);
+    console.log('Signer Role:', request.signerRole);
 
-    // Create the role for the signer with proper structure
-    const role = {
-      index: 1,
-      signerName: request.signerName,
-      signerEmail: request.signerEmail,
-      signerRole: request.signerRole // Must match the template role exactly
-    };
+    // Create the role for the signer
+    const role = new Role();
+    role.roleIndex = 1;
+    role.signerName = request.signerName;
+    role.signerEmail = request.signerEmail;
+    role.signerRole = request.signerRole; // Must match the template role exactly
 
-    console.log('🔍 DEBUG: Created role object:', {
-      index: role.index,
-      signerName: role.signerName,
-      signerEmail: role.signerEmail,
-      signerRole: role.signerRole
-    });
+    // Create the embedded request
+    const embeddedRequest = new EmbeddedSendTemplateFormRequest();
+    embeddedRequest.roles = [role];
+    embeddedRequest.redirectUrl = request.redirectUrl || 'https://distinkt.co/agreement-complete';
+    embeddedRequest.showToolbar = true;
+    embeddedRequest.sendViewOption = EmbeddedSendTemplateFormRequest.SendViewOptionEnum.FillingPage;
 
-    // Create the proper embedded template request using the correct SDK structure
-    const embeddedTemplateRequest: EmbeddedCreateTemplateRequest = {
-      title: `${request.signerRole} Agreement - ${request.signerName}`,
-      roles: [role],
-      redirectUrl: request.redirectUrl || 'https://distinkt.co/agreement-complete',
-      enableSigningOrder: false
-    };
-
-    console.log('🔍 DEBUG: Full embedded request object:', JSON.stringify(embeddedTemplateRequest, null, 2));
-
-    console.log('🔍 DEBUG: Sending request to BoldSign template API...');
-    console.log('🔍 DEBUG: Template ID being used:', request.templateId);
+    console.log('Sending request to BoldSign template API...');
     
-    // Send the embedded template request with template ID as first parameter
-    const result = await templateApi.createEmbeddedTemplateUrl(request.templateId, embeddedTemplateRequest);
+    // Send the embedded template request
+    const result = await templateApi.createEmbeddedTemplateUrl(request.templateId, embeddedRequest);
     
-    console.log('🔍 DEBUG: BoldSign API response received:', JSON.stringify(result, null, 2));
+    console.log('BoldSign API response received');
     
-    // Handle the response - check for various possible URL field names
-    const resultObj = result as any;
-    const possibleUrlFields = ['sendUrl', 'signUrl', 'signingUrl', 'embeddedUrl', 'url'];
-    let signingUrl = null;
-    
-    for (const field of possibleUrlFields) {
-      if (resultObj && resultObj[field]) {
-        signingUrl = resultObj[field];
-        console.log(`🔍 DEBUG: Found signing URL in field '${field}':`, signingUrl);
-        break;
-      }
-    }
-    
-    if (signingUrl) {
+    if (result && result.sendUrl) {
       return {
         success: true,
-        sendUrl: signingUrl,
-        documentId: resultObj.documentId || resultObj.id || `embedded-${Date.now()}`
+        sendUrl: result.sendUrl,
+        documentId: result.documentId || `embedded-${Date.now()}`
       };
     } else {
-      console.log('🔍 DEBUG: Available result properties:', Object.keys(result || {}));
-      console.log('🔍 DEBUG: Full result object:', JSON.stringify(result, null, 2));
-      throw new Error('Invalid response from BoldSign API - missing signing URL');
+      throw new Error('Invalid response from BoldSign API - missing sendUrl');
     }
     
-  } catch (error: any) {
-    console.error('🔍 DEBUG: BoldSign embedded signing error:', {
-      message: error.message,
-      response: error.response?.data,
-      status: error.response?.status,
-      config: error.config
-    });
-    
-    if (error.response?.data?.errors) {
-      console.error('🔍 DEBUG: Validation errors:', JSON.stringify(error.response.data.errors, null, 2));
-    }
-    
+  } catch (error) {
+    console.error('BoldSign embedded signing error:', error);
     return {
       success: false,
       error: error.message || 'Failed to create embedded signing URL'
@@ -125,7 +87,7 @@ export async function createTalentAgreementSigningUrl(name: string, email: strin
     signerName: name,
     signerEmail: email,
     signerRole: 'Talent',
-    redirectUrl: 'https://distinkt.co/talent/agreement-complete'
+    redirectUrl: 'https://distinkt.co/agreement-complete'
   });
 }
 
@@ -135,7 +97,7 @@ export async function createCreatorAgreementSigningUrl(name: string, email: stri
     signerName: name,
     signerEmail: email,
     signerRole: 'Creator',
-    redirectUrl: 'https://distinkt.co/creator/agreement-complete'
+    redirectUrl: 'https://distinkt.co/agreement-complete'
   });
 }
 
@@ -145,6 +107,8 @@ export async function createClientAgreementSigningUrl(name: string, email: strin
     signerName: name,
     signerEmail: email,
     signerRole: 'Client',
-    redirectUrl: 'https://distinkt.co/client/agreement-complete'
+    redirectUrl: 'https://distinkt.co/agreement-complete'
   });
 }
+
+export { TEMPLATE_IDS };
