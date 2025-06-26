@@ -8,6 +8,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { ArrowLeft, Play, ExternalLink, Calendar, User, Building, Camera, Film } from "lucide-react";
 import DirectorLayout from "@/components/director/layout";
 import { useAuth } from "@/lib/auth";
+import { AddPortfolioItemModal } from "@/components/director/AddPortfolioItemModal";
 
 interface PortfolioItem {
   id: number;
@@ -68,6 +69,7 @@ export default function DirectorPortfolio() {
   const { user } = useAuth();
   const [, navigate] = useLocation();
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
 
   // Get current user's director profile
   const { data: directorProfile, isLoading: profileLoading } = useQuery<DirectorProfile>({
@@ -168,7 +170,7 @@ export default function DirectorPortfolio() {
             <Badge variant="outline" className="text-sm">
               {selectedCategory === 'all' ? portfolioItems.length : filteredPortfolioItems.length} Project{(selectedCategory === 'all' ? portfolioItems.length : filteredPortfolioItems.length) !== 1 ? 's' : ''}
             </Badge>
-            <Button>
+            <Button onClick={() => setIsAddModalOpen(true)}>
               Add New Project
             </Button>
           </div>
