@@ -21,6 +21,8 @@ export default function DirectorAgreementCard({ directorId }: { directorId: numb
   const [isAgreementOpen, setIsAgreementOpen] = useState(false);
   const [agreementContent, setAgreementContent] = useState<string>("");
   const [isLoading, setIsLoading] = useState(false);
+  const [isSigningOpen, setIsSigningOpen] = useState(false);
+  const [signingUrl, setSigningUrl] = useState<string>("");
 
   // Fetch agreement status
   const { data: agreementStatus, isLoading: isStatusLoading, refetch: refetchStatus } = useQuery<DirectorAgreementStatus>({
@@ -82,35 +84,17 @@ export default function DirectorAgreementCard({ directorId }: { directorId: numb
       const data = await response.json();
       
       if (data.success) {
-        // If we got a signing URL, open it in a popup
+        // If we got a signing URL, open it in an embedded iframe
         if (data.signingUrl) {
-          console.log("Opening BoldSign signing interface:", data.signingUrl);
+          console.log("Opening BoldSign embedded signing interface:", data.signingUrl);
           
-          // Open signing URL in a popup window
-          const popupWidth = 1000;
-          const popupHeight = 800;
-          const left = (window.screen.width - popupWidth) / 2;
-          const top = (window.screen.height - popupHeight) / 2;
+          setSigningUrl(data.signingUrl);
+          setIsSigningOpen(true);
           
-          const popup = window.open(
-            data.signingUrl,
-            "DirectorAgreementSigning",
-            `width=${popupWidth},height=${popupHeight},left=${left},top=${top},resizable=yes,scrollbars=yes,status=yes`
-          );
-          
-          if (popup) {
-            popup.focus();
-            toast({
-              title: "Signing Interface Opened",
-              description: "Please complete the agreement signing in the popup window.",
-            });
-          } else {
-            toast({
-              title: "Popup Blocked",
-              description: "Please enable popups and try again to complete the signing process.",
-              variant: "destructive",
-            });
-          }
+          toast({
+            title: "Signing Interface Ready",
+            description: "Please complete the agreement signing below.",
+          });
         } else if (data.fallback) {
           toast({
             title: "Agreement Initiated",
@@ -260,6 +244,39 @@ export default function DirectorAgreementCard({ directorId }: { directorId: numb
             <Button onClick={handleRequestSignature} disabled={isLoading}>
               {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
               Sign Agreement
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* BoldSign embedded signing dialog */}
+      <Dialog open={isSigningOpen} onOpenChange={setIsSigningOpen}>
+        <DialogContent className="max-w-6xl max-h-[90vh] p-0">
+          <DialogHeader className="p-6 pb-0">
+            <DialogTitle>Complete Agreement Signing</DialogTitle>
+          </DialogHeader>
+          
+          <div className="flex-1 min-h-[600px] p-6 pt-0">
+            {signingUrl && (
+              <iframe
+                src={signingUrl}
+                className="w-full h-[600px] border rounded-md"
+                title="BoldSign Agreement Signing"
+                allow="camera; microphone; geolocation"
+                sandbox="allow-same-origin allow-scripts allow-popups allow-forms"
+              />
+            )}
+          </div>
+          
+          <div className="flex justify-end space-x-2 p-6 pt-0">
+            <Button variant="outline" onClick={() => {
+              setIsSigningOpen(false);
+              setSigningUrl("");
+              // Refresh status after closing
+              refetchSignature();
+              refetchStatus();
+            }}>
+              Close
             </Button>
           </div>
         </DialogContent>
