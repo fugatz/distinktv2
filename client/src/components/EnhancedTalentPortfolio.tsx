@@ -106,6 +106,8 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
   const [selectedVideo, setSelectedVideo] = useState<any>(null);
   const [selectedImageIndex, setSelectedImageIndex] = useState<number | null>(null);
   const [imageGallery, setImageGallery] = useState<any[]>([]);
+  const [activeSection, setActiveSection] = useState('portfolio');
+  const [selectedCategory, setSelectedCategory] = useState('All');
 
   // Query for talent data
   const { data: talentData, isLoading, error } = useQuery<TalentData>({
@@ -152,88 +154,187 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
     );
   }
 
+  // Get unique categories from portfolio items
+  const categories = ['All', ...new Set(talentData.portfolioItems?.map((item: any) => item.category || 'Uncategorized') || [])];
+  
+  // Filter portfolio items based on selected category
+  const filteredItems = talentData.portfolioItems?.filter((item: any) => 
+    selectedCategory === 'All' || item.category === selectedCategory || (!item.category && selectedCategory === 'Uncategorized')
+  ) || [];
+
+  const navigationSections = ['Portfolio', 'Bio', 'Contact'];
+  
   return (
-    <div className={`min-h-screen bg-gray-100 ${className}`}>
+    <div className={`min-h-screen bg-gray-50 ${className}`}>
       {/* Header */}
-      <div className="bg-white py-10 text-center border-b border-gray-200">
-        <h1 className="text-4xl font-light tracking-widest text-gray-600 uppercase">
+      <div className="bg-white py-16 text-center border-b border-gray-100">
+        <h1 className="text-5xl font-extralight tracking-[0.2em] text-gray-800 uppercase mb-2">
           {talentData.name}
         </h1>
-        <p className="text-sm tracking-wider text-gray-500 mt-2 uppercase">
+        <p className="text-sm tracking-[0.15em] text-gray-500 uppercase font-medium">
           {talentType}
         </p>
       </div>
 
-      {/* Main Content */}
-      <div className="max-w-7xl mx-auto px-4 py-8">
-        {/* Bio Section */}
-        {talentData.bio && (
-          <div className="text-center max-w-3xl mx-auto mb-12">
-            <p className="text-lg text-gray-700 leading-relaxed">
-              {talentData.bio}
-            </p>
+      {/* Navigation */}
+      <div className="bg-white border-b border-gray-100 sticky top-0 z-40">
+        <div className="max-w-6xl mx-auto px-6">
+          <nav className="flex justify-center py-6">
+            <ul className="flex gap-12">
+              {navigationSections.map((section) => (
+                <li key={section}>
+                  <button
+                    onClick={() => setActiveSection(section.toLowerCase())}
+                    className={`text-sm tracking-[0.1em] uppercase font-medium transition-all duration-300 pb-1 border-b-2 ${
+                      activeSection === section.toLowerCase()
+                        ? 'text-black border-black'
+                        : 'text-gray-600 border-transparent hover:text-gray-900'
+                    }`}
+                  >
+                    {section}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </div>
+      </div>
+
+      {/* Content */}
+      <div className="max-w-6xl mx-auto px-6 py-12">
+        {activeSection === 'portfolio' && (
+          <>
+            {/* Category Filter */}
+            {categories.length > 1 && (
+              <div className="flex justify-center mb-12">
+                <div className="flex gap-8 flex-wrap">
+                  {categories.map((category) => (
+                    <button
+                      key={category}
+                      onClick={() => setSelectedCategory(category)}
+                      className={`text-sm tracking-[0.05em] uppercase transition-all duration-300 pb-1 border-b ${
+                        selectedCategory === category
+                          ? 'text-black border-black font-medium'
+                          : 'text-gray-500 border-transparent hover:text-gray-700'
+                      }`}
+                    >
+                      {category}
+                      {filteredItems.length > 0 && selectedCategory === category && (
+                        <span className="ml-2 text-xs text-gray-400">
+                          ({category === 'All' ? talentData.portfolioItems?.length || 0 : filteredItems.length})
+                        </span>
+                      )}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Portfolio Grid */}
+            {filteredItems.length > 0 ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                {filteredItems.map((item: any, index: number) => (
+                  <div
+                    key={item.id || index}
+                    className="group cursor-pointer"
+                    onClick={() => {
+                      if (item.videoUrl) {
+                        setSelectedVideo(item);
+                      } else if (item.imageUrl) {
+                        setImageGallery(filteredItems.filter((p: any) => p.imageUrl));
+                        setSelectedImageIndex(filteredItems.filter((p: any) => p.imageUrl).findIndex((p: any) => p.id === item.id));
+                      }
+                    }}
+                  >
+                    <div className="aspect-[16/9] bg-gray-100 mb-4 overflow-hidden relative">
+                      {item.imageUrl ? (
+                        <img
+                          src={item.imageUrl}
+                          alt={item.title}
+                          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center">
+                          <div className="text-gray-400 text-sm">No Image</div>
+                        </div>
+                      )}
+                      {item.videoUrl && (
+                        <div className="absolute inset-0 flex items-center justify-center">
+                          <div className="bg-black bg-opacity-60 rounded-full p-4 transition-all duration-300 group-hover:bg-opacity-80">
+                            <svg className="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 20 20">
+                              <path d="M8 5v10l8-5-8-5z"/>
+                            </svg>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                    <div className="text-center">
+                      <h3 className="text-lg font-light text-gray-900 mb-1">{item.title}</h3>
+                      {item.description && (
+                        <p className="text-sm text-gray-600">{item.description}</p>
+                      )}
+                      {(item.client || item.year) && (
+                        <p className="text-xs text-gray-500 mt-1">
+                          {item.client && item.year ? `${item.client} • ${item.year}` : item.client || item.year}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="text-center py-16">
+                <p className="text-gray-500">No portfolio items available</p>
+              </div>
+            )}
+          </>
+        )}
+
+        {activeSection === 'bio' && (
+          <div className="max-w-4xl mx-auto">
+            <div className="text-center mb-12">
+              <h2 className="text-3xl font-light text-gray-900 mb-8">About</h2>
+              {talentData.bio && (
+                <p className="text-lg text-gray-700 leading-relaxed mb-8">
+                  {talentData.bio}
+                </p>
+              )}
+              {talentData.extendedBio && (
+                <div className="prose prose-lg mx-auto text-gray-600">
+                  <p>{talentData.extendedBio}</p>
+                </div>
+              )}
+              {talentData.website && (
+                <div className="mt-8">
+                  <a 
+                    href={talentData.website} 
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                    className="text-black hover:text-gray-700 transition-colors border-b border-black hover:border-gray-700"
+                  >
+                    Visit Website
+                  </a>
+                </div>
+              )}
+            </div>
           </div>
         )}
 
-        {/* Contact Form */}
-        <div className="text-center mb-12">
-          <TalentContactForm
-            talentId={talentId}
-            talentName={talentData.name}
-            talentType={talentType}
-          >
-            <button className="bg-black text-white px-8 py-3 text-sm tracking-wider uppercase hover:bg-gray-800 transition-colors">
-              Get in Touch
-            </button>
-          </TalentContactForm>
-        </div>
-
-        {/* Portfolio Grid */}
-        {talentData.portfolioItems && talentData.portfolioItems.length > 0 && (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {talentData.portfolioItems.map((item: any, index: number) => (
-              <div
-                key={item.id || index}
-                className="bg-white rounded-lg overflow-hidden shadow-sm hover:shadow-md transition-shadow cursor-pointer"
-                onClick={() => {
-                  if (item.videoUrl) {
-                    setSelectedVideo(item);
-                  } else if (item.imageUrl) {
-                    setImageGallery(talentData.portfolioItems.filter((p: any) => p.imageUrl));
-                    setSelectedImageIndex(talentData.portfolioItems.filter((p: any) => p.imageUrl).findIndex((p: any) => p.id === item.id));
-                  }
-                }}
-              >
-                <div className="aspect-video bg-gray-100 relative">
-                  {item.imageUrl ? (
-                    <img
-                      src={item.imageUrl}
-                      alt={item.title}
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center">
-                      <div className="text-gray-400">No Image</div>
-                    </div>
-                  )}
-                  {item.videoUrl && (
-                    <div className="absolute inset-0 flex items-center justify-center">
-                      <div className="bg-black bg-opacity-50 rounded-full p-3">
-                        <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
-                          <path d="M8 5v10l8-5-8-5z"/>
-                        </svg>
-                      </div>
-                    </div>
-                  )}
-                </div>
-                <div className="p-4">
-                  <h3 className="font-medium text-gray-900 mb-1">{item.title}</h3>
-                  {item.description && (
-                    <p className="text-sm text-gray-600">{item.description}</p>
-                  )}
-                </div>
-              </div>
-            ))}
+        {activeSection === 'contact' && (
+          <div className="max-w-2xl mx-auto text-center">
+            <h2 className="text-3xl font-light text-gray-900 mb-8">Get in Touch</h2>
+            <p className="text-lg text-gray-600 mb-12">
+              Interested in working with {talentData.name}? Send them a message about your project.
+            </p>
+            <TalentContactForm
+              talentId={talentId}
+              talentName={talentData.name}
+              talentType={talentType}
+            >
+              <button className="bg-black text-white px-12 py-4 text-sm tracking-[0.1em] uppercase hover:bg-gray-800 transition-colors">
+                Send Message
+              </button>
+            </TalentContactForm>
           </div>
         )}
       </div>
