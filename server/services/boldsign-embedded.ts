@@ -25,11 +25,72 @@ interface EmbeddedSigningRequest {
   redirectUrl?: string;
 }
 
+interface MultiRoleEmbeddedSigningRequest {
+  templateId: string;
+  roles: {
+    signerName: string;
+    signerEmail: string;
+    signerRole: string;
+    roleIndex: number;
+  }[];
+  redirectUrl?: string;
+}
+
 interface EmbeddedSigningResponse {
   success: boolean;
   sendUrl?: string;
   documentId?: string;
   error?: string;
+}
+
+// Multi-role signing function for future Agency/Manager roles
+export async function createMultiRoleEmbeddedSigningUrl(request: MultiRoleEmbeddedSigningRequest): Promise<EmbeddedSigningResponse> {
+  try {
+    console.log('Creating multi-role embedded signing URL with BoldSign SDK...');
+    console.log('Template ID:', request.templateId);
+    console.log('Number of roles:', request.roles.length);
+
+    // Create roles for all signers
+    const roles = request.roles.map(roleData => {
+      const role = new Role();
+      role.roleIndex = roleData.roleIndex;
+      role.signerName = roleData.signerName;
+      role.signerEmail = roleData.signerEmail;
+      role.signerRole = roleData.signerRole;
+      return role;
+    });
+
+    // Create the embedded request
+    const embeddedRequest = new EmbeddedSendTemplateFormRequest();
+    embeddedRequest.roles = roles;
+    embeddedRequest.redirectUrl = request.redirectUrl || 'https://distinkt.co/agreement-complete';
+    embeddedRequest.showToolbar = true;
+    embeddedRequest.sendViewOption = EmbeddedSendTemplateFormRequest.SendViewOptionEnum.FillingPage;
+
+    console.log('Sending multi-role request to BoldSign template API...');
+    
+    // Send the embedded template request
+    const result = await templateApi.createEmbeddedRequestUrlTemplate(request.templateId, embeddedRequest);
+    
+    console.log('BoldSign API response received');
+    
+    if (result && result.sendUrl) {
+      return {
+        success: true,
+        sendUrl: result.sendUrl,
+        documentId: result.documentId || `embedded-${Date.now()}`
+      };
+    } else {
+      throw new Error('Invalid response from BoldSign API - missing sendUrl');
+    }
+    
+  } catch (error) {
+    console.error('BoldSign multi-role embedded signing error:', error);
+    return {
+      success: false,
+      error: error.message || 'Failed to create multi-role embedded signing URL'
+    };
+  }
 }
 
 export async function createEmbeddedSigningUrl(request: EmbeddedSigningRequest): Promise<EmbeddedSigningResponse> {
@@ -57,7 +118,7 @@ export async function createEmbeddedSigningUrl(request: EmbeddedSigningRequest):
     console.log('Sending request to BoldSign template API...');
     
     // Send the embedded template request
-    const result = await templateApi.createEmbeddedTemplateUrl(request.templateId, embeddedRequest);
+    const result = await templateApi.createEmbeddedRequestUrlTemplate(request.templateId, embeddedRequest);
     
     console.log('BoldSign API response received');
     
