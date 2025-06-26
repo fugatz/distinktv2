@@ -781,22 +781,38 @@ export async function saveBasicInfo(req: Request, res: Response) {
     if (user.role === "director") {
       const directorProfile = await storage.getDirectorProfileByUserId(parseInt(userId));
       if (directorProfile) {
-        // Prepare update data with only defined values
+        // Prepare update data with only defined values and correct field mapping
         const updateData: any = {};
         
         console.log("Raw form data received:", JSON.stringify(data, null, 2));
         
+        // Map form fields to database fields correctly
         if (data.bio !== undefined && data.bio !== null) updateData.bio = data.bio;
         if (data.location !== undefined && data.location !== null) updateData.location = data.location;
         if (data.experienceLevel !== undefined && data.experienceLevel !== null) updateData.experienceLevel = data.experienceLevel;
+        if (data.yearsExperience !== undefined && data.yearsExperience !== null) updateData.experienceLevel = data.yearsExperience; // Map yearsExperience to experienceLevel
         if (data.availableForWork !== undefined && data.availableForWork !== null) updateData.availableForWork = data.availableForWork;
         if (data.phoneNumber !== undefined && data.phoneNumber !== null) updateData.phoneNumber = data.phoneNumber;
-        if (data.city !== undefined && data.city !== null) updateData.city = data.city;
-        if (data.country !== undefined && data.country !== null) updateData.country = data.country;
-        if (data.yearsExperience !== undefined && data.yearsExperience !== null) updateData.yearsExperience = data.yearsExperience;
-        if (data.eligibleToWorkInUS !== undefined && data.eligibleToWorkInUS !== null) updateData.eligibleToWorkInUS = data.eligibleToWorkInUS;
-        if (data.currentlyRepresented !== undefined && data.currentlyRepresented !== null) updateData.currentlyRepresented = data.currentlyRepresented;
-        if (data.unionAffiliations !== undefined && data.unionAffiliations !== null) updateData.unionAffiliations = data.unionAffiliations;
+        if (data.phone !== undefined && data.phone !== null) updateData.phoneNumber = data.phone; // Map phone to phoneNumber
+        
+        // Handle city/country by combining into location field if needed
+        if (data.city || data.country) {
+          const locationParts = [];
+          if (data.city) locationParts.push(data.city);
+          if (data.country) locationParts.push(data.country);
+          if (locationParts.length > 0) {
+            updateData.location = locationParts.join(', ');
+          }
+        }
+        
+        // Handle work authorization fields - these don't exist in director schema, so we'll skip them for now
+        // if (data.eligibleToWorkInUS !== undefined && data.eligibleToWorkInUS !== null) updateData.eligibleToWorkInUS = data.eligibleToWorkInUS;
+        // if (data.currentlyRepresented !== undefined && data.currentlyRepresented !== null) updateData.currentlyRepresented = data.currentlyRepresented;
+        
+        // Handle unionAffiliations - this field doesn't exist in director schema, but we can use workRestrictions
+        if (data.unionAffiliations !== undefined && data.unionAffiliations !== null && data.unionAffiliations !== '') {
+          updateData.workRestrictions = `Union affiliations: ${data.unionAffiliations}`;
+        }
 
         console.log("Prepared update data:", JSON.stringify(updateData, null, 2));
         console.log("Director profile ID:", directorProfile.id);
