@@ -1,4 +1,4 @@
-import { TemplateApi, EmbeddedSendTemplateFormRequest, Role } from 'boldsign';
+import { TemplateApi, EmbeddedCreateTemplateRequest, Role, EmbeddedTemplateCreated } from 'boldsign';
 
 const BOLDSIGN_API_KEY = process.env.BOLDSIGN_API_KEY;
 
@@ -34,40 +34,71 @@ interface EmbeddedSigningResponse {
 
 export async function createEmbeddedSigningUrl(request: EmbeddedSigningRequest): Promise<EmbeddedSigningResponse> {
   try {
-    console.log('Creating embedded signing URL with BoldSign SDK...');
-    console.log('Template ID:', request.templateId);
-    console.log('Signer:', request.signerName, request.signerEmail);
-    console.log('Role:', request.signerRole);
+    console.log('🔍 DEBUG: Creating embedded signing URL with BoldSign SDK...');
+    console.log('🔍 DEBUG: Template ID:', request.templateId);
+    console.log('🔍 DEBUG: Signer Name:', request.signerName);
+    console.log('🔍 DEBUG: Signer Email:', request.signerEmail);
+    console.log('🔍 DEBUG: Signer Role:', request.signerRole);
+    console.log('🔍 DEBUG: Redirect URL:', request.redirectUrl);
 
-    // Create the role for the signer
+    // Create the role for the signer with proper structure
     const role = new Role();
-    role.roleIndex = 1;
+    role.index = 1;
     role.signerName = request.signerName;
     role.signerEmail = request.signerEmail;
     role.signerRole = request.signerRole; // Must match the template role exactly
 
-    // Create the embedded request
-    const embeddedRequest = new EmbeddedSendTemplateFormRequest();
-    embeddedRequest.roles = [role];
-    embeddedRequest.redirectUrl = request.redirectUrl || 'https://distinkt.co/agreement-complete';
-    embeddedRequest.showToolbar = true;
-    embeddedRequest.sendViewOption = EmbeddedSendTemplateFormRequest.SendViewOptionEnum.FillingPage;
+    console.log('🔍 DEBUG: Created role object:', {
+      index: role.index,
+      signerName: role.signerName,
+      signerEmail: role.signerEmail,
+      signerRole: role.signerRole
+    });
 
-    console.log('Sending request to BoldSign template API...');
+    // Create the proper embedded template request using the correct SDK structure
+    const embeddedTemplateRequest: EmbeddedCreateTemplateRequest = {
+      templateId: request.templateId,
+      title: `${request.signerRole} Agreement - ${request.signerName}`,
+      message: `Please review and sign this ${request.signerRole.toLowerCase()} agreement to proceed.`,
+      roles: [role],
+      redirectUrl: request.redirectUrl || 'https://distinkt.co/agreement-complete',
+      enableSigningOrder: false,
+      hideDocumentId: false
+    };
+
+    console.log('🔍 DEBUG: Full embedded request object:', JSON.stringify(embeddedTemplateRequest, null, 2));
+
+    console.log('🔍 DEBUG: Sending request to BoldSign template API...');
+    console.log('🔍 DEBUG: Template ID being used:', request.templateId);
     
     // Send the embedded template request
-    const result = await templateApi.createEmbeddedTemplateUrl(request.templateId, embeddedRequest);
+    const result = await templateApi.createEmbeddedTemplateUrl(embeddedTemplateRequest);
     
-    console.log('BoldSign API response received');
+    console.log('🔍 DEBUG: BoldSign API response received:', JSON.stringify(result, null, 2));
     
-    if (result && result.sendUrl) {
+    // Handle the response - check for various possible URL field names
+    const resultObj = result as any;
+    const possibleUrlFields = ['sendUrl', 'signUrl', 'signingUrl', 'embeddedUrl', 'url'];
+    let signingUrl = null;
+    
+    for (const field of possibleUrlFields) {
+      if (resultObj && resultObj[field]) {
+        signingUrl = resultObj[field];
+        console.log(`🔍 DEBUG: Found signing URL in field '${field}':`, signingUrl);
+        break;
+      }
+    }
+    
+    if (signingUrl) {
       return {
         success: true,
-        sendUrl: result.sendUrl,
-        documentId: result.documentId || `embedded-${Date.now()}`
+        sendUrl: signingUrl,
+        documentId: resultObj.documentId || resultObj.id || `embedded-${Date.now()}`
       };
     } else {
-      throw new Error('Invalid response from BoldSign API - missing sendUrl');
+      console.log('🔍 DEBUG: Available result properties:', Object.keys(result || {}));
+      console.log('🔍 DEBUG: Full result object:', JSON.stringify(result, null, 2));
+      throw new Error('Invalid response from BoldSign API - missing signing URL');
     }
     
   } catch (error) {
