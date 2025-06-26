@@ -116,6 +116,10 @@ import { ProtectedRoute } from "./lib/protected-route";
 import { CreatorAgreementComplete } from "./pages/creator/agreement-complete";
 import AILoadingDemo from "./pages/ai-loading-demo";
 import PortfolioDemo from "./pages/PortfolioDemo";
+import PublicDirectorPortfolio from "./pages/PublicDirectorPortfolio";
+import PublicCreatorPortfolio from "./pages/PublicCreatorPortfolio";
+import PublicEditorPortfolio from "./pages/PublicEditorPortfolio";
+import PublicPhotographerPortfolio from "./pages/PublicPhotographerPortfolio";
 
 function Router() {
   useEffect(() => {
@@ -412,6 +416,28 @@ function Router() {
         <ProtectedRoute>
           <PortfolioDemo />
         </ProtectedRoute>
+      </Route>
+      
+      {/* Public Portfolio Showcase Routes */}
+      <Route path="/portfolio/director/:id">
+        <PublicLayout>
+          <PublicDirectorPortfolio />
+        </PublicLayout>
+      </Route>
+      <Route path="/portfolio/creator/:id">
+        <PublicLayout>
+          <PublicCreatorPortfolio />
+        </PublicLayout>
+      </Route>
+      <Route path="/portfolio/editor/:id">
+        <PublicLayout>
+          <PublicEditorPortfolio />
+        </PublicLayout>
+      </Route>
+      <Route path="/portfolio/photographer/:id">
+        <PublicLayout>
+          <PublicPhotographerPortfolio />
+        </PublicLayout>
       </Route>
       
       {/* Replit Auth Routes */}
