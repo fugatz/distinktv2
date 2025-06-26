@@ -1026,9 +1026,9 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
 
       console.log(`Creating talent agreement for director ${user.name} (${user.email})`);
       
-      // Use BoldSign embedded signing
+      // Use BoldSign embedded signing (correct TypeScript service)
       try {
-        const { createTalentAgreementSigningUrl } = await import('./services/boldsign-embedded.js');
+        const { createTalentAgreementSigningUrl } = await import('./services/boldsign-embedded');
         
         const signingResult = await createTalentAgreementSigningUrl(user.name, user.email);
         
