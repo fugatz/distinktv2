@@ -45,7 +45,7 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
   
   // Define sections based on role
   const getSectionsForRole = (role: QuestionnaireUserRole) => {
-    const commonSections = [
+    const baseSections = [
       { id: 'basic-info', label: 'Basic Info', required: true },
       { id: 'professional-links', label: 'Portfolio', required: true },
       { id: 'creative-style', label: 'Creative Style', required: true },
@@ -53,21 +53,15 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
       { id: 'working-style', label: 'Working Style', required: true },
       { id: 'availability', label: 'Availability', required: true },
       { id: 'career-development', label: 'Career', required: false },
-      { id: 'open-ended', label: 'About You', required: true },
-      { id: 'integrations', label: 'Integrations', required: false }
+      { id: 'open-ended', label: 'About You', required: true }
     ];
 
-    // Customize sections based on role
+    // Only add integrations section for creators
     if (role === QuestionnaireUserRole.CREATOR) {
-      return commonSections.map(section => {
-        if (section.id === 'integrations') {
-          return { ...section, required: true };
-        }
-        return section;
-      });
+      baseSections.push({ id: 'integrations', label: 'Integrations', required: true });
     }
     
-    return commonSections;
+    return baseSections;
   };
 
   const sections = getSectionsForRole(role);
@@ -118,9 +112,41 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
     if (questionnaireData) {
       const completed = [];
       
+      // Check each section for completion based on actual data structure
       sections.forEach(section => {
-        const sectionKey = section.id.replace('-', '');
-        if (questionnaireData[sectionKey] || questionnaireData[section.id]) {
+        let isCompleted = false;
+        
+        switch (section.id) {
+          case 'basic-info':
+            isCompleted = !!(questionnaireData.basicInfo || questionnaireData.bio);
+            break;
+          case 'professional-links':
+            isCompleted = !!(questionnaireData.professionalLinks || questionnaireData.website);
+            break;
+          case 'creative-style':
+            isCompleted = !!(questionnaireData.creativeStyle || questionnaireData.creativestyle);
+            break;
+          case 'project-preferences':
+            isCompleted = !!(questionnaireData.projectPreferences || questionnaireData.projectpreferences);
+            break;
+          case 'working-style':
+            isCompleted = !!(questionnaireData.workingStyle || questionnaireData.workingstyle);
+            break;
+          case 'availability':
+            isCompleted = !!(questionnaireData.availability);
+            break;
+          case 'career-development':
+            isCompleted = !!(questionnaireData.careerDevelopment || questionnaireData.careerdevelopment);
+            break;
+          case 'open-ended':
+            isCompleted = !!(questionnaireData.openEnded || questionnaireData.openended);
+            break;
+          case 'integrations':
+            isCompleted = !!(questionnaireData.integrations && role === QuestionnaireUserRole.CREATOR);
+            break;
+        }
+        
+        if (isCompleted) {
           completed.push(section.id);
         }
       });
@@ -128,9 +154,12 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
       setCompletedSections(completed);
       
       const requiredCompleted = completed.filter(id => requiredSections.includes(id));
-      setProgress(Math.round((requiredCompleted.length / requiredSections.length) * 100));
+      const progressValue = requiredSections.length > 0 
+        ? Math.round((requiredCompleted.length / requiredSections.length) * 100)
+        : 0;
+      setProgress(progressValue);
     }
-  }, [questionnaireData, sections, requiredSections]);
+  }, [questionnaireData, sections, requiredSections, role]);
 
   // Section completion handler
   const handleSectionComplete = async (sectionId: string) => {
@@ -364,14 +393,16 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
           />
         </TabsContent>
 
-        <TabsContent value="integrations">
-          <IntegrationsForm
-            role={role}
-            userId={userId}
-            initialData={questionnaireData?.integrations}
-            onComplete={() => handleSectionComplete('integrations')}
-          />
-        </TabsContent>
+        {role === QuestionnaireUserRole.CREATOR && (
+          <TabsContent value="integrations">
+            <IntegrationsForm
+              role={role}
+              userId={userId}
+              initialData={questionnaireData?.integrations}
+              onComplete={() => handleSectionComplete('integrations')}
+            />
+          </TabsContent>
+        )}
       </Tabs>
 
       {/* Navigation */}
