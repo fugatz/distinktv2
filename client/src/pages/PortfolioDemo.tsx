@@ -55,7 +55,7 @@ const PortfolioDemo = () => {
           </button>
         </div>
         <EnhancedTalentPortfolio
-          talentId={selectedTalent.profileId}
+          talentId={selectedTalent.id}
           talentType={selectedTalent.type as any}
         />
       </div>

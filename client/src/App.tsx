@@ -115,6 +115,7 @@ import EmailTest from "@/pages/email-test";
 import { ProtectedRoute } from "./lib/protected-route";
 import { CreatorAgreementComplete } from "./pages/creator/agreement-complete";
 import AILoadingDemo from "./pages/ai-loading-demo";
+import PortfolioDemo from "./pages/PortfolioDemo";
 
 function Router() {
   useEffect(() => {
@@ -406,6 +407,11 @@ function Router() {
             {React.createElement(React.lazy(() => import('./pages/demo/agreement-demo')))}
           </React.Suspense>
         </PublicLayout>
+      </Route>
+      <Route path="/demo/portfolio">
+        <ProtectedRoute>
+          <PortfolioDemo />
+        </ProtectedRoute>
       </Route>
       
       {/* Replit Auth Routes */}
