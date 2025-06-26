@@ -57,6 +57,14 @@ export default function BasicInfoForm({ role, userId, directorId, initialData, o
     },
   });
 
+  // Watch form values and update context state in real-time
+  useEffect(() => {
+    const subscription = form.watch((value) => {
+      updateFormData('basicInfo', value);
+    });
+    return () => subscription.unsubscribe();
+  }, [form, updateFormData]);
+
   const saveMutation = useMutation({
     mutationFn: async (data: BasicInfoFormData) => {
       const endpoint = role === QuestionnaireUserRole.DIRECTOR && directorId
