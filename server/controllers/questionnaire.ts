@@ -781,12 +781,25 @@ export async function saveBasicInfo(req: Request, res: Response) {
     if (user.role === "director") {
       const directorProfile = await storage.getDirectorProfileByUserId(parseInt(userId));
       if (directorProfile) {
-        await storage.updateDirectorProfile(directorProfile.id, {
-          bio: data.bio,
-          location: data.location,
-          experienceLevel: data.experienceLevel,
-          availableForWork: data.availableForWork
-        });
+        // Prepare update data with only defined values
+        const updateData: any = {};
+        
+        if (data.bio !== undefined && data.bio !== null) updateData.bio = data.bio;
+        if (data.location !== undefined && data.location !== null) updateData.location = data.location;
+        if (data.experienceLevel !== undefined && data.experienceLevel !== null) updateData.experienceLevel = data.experienceLevel;
+        if (data.availableForWork !== undefined && data.availableForWork !== null) updateData.availableForWork = data.availableForWork;
+        if (data.phoneNumber !== undefined && data.phoneNumber !== null) updateData.phoneNumber = data.phoneNumber;
+        if (data.city !== undefined && data.city !== null) updateData.city = data.city;
+        if (data.country !== undefined && data.country !== null) updateData.country = data.country;
+        if (data.yearsExperience !== undefined && data.yearsExperience !== null) updateData.yearsExperience = data.yearsExperience;
+        if (data.eligibleToWorkInUS !== undefined && data.eligibleToWorkInUS !== null) updateData.eligibleToWorkInUS = data.eligibleToWorkInUS;
+        if (data.currentlyRepresented !== undefined && data.currentlyRepresented !== null) updateData.currentlyRepresented = data.currentlyRepresented;
+        if (data.unionAffiliations !== undefined && data.unionAffiliations !== null) updateData.unionAffiliations = data.unionAffiliations;
+
+        // Only update if we have data to update
+        if (Object.keys(updateData).length > 0) {
+          await storage.updateDirectorProfile(directorProfile.id, updateData);
+        }
       }
     }
 
@@ -812,12 +825,18 @@ export async function saveProfessionalLinks(req: Request, res: Response) {
     if (user.role === "director") {
       const directorProfile = await storage.getDirectorProfileByUserId(parseInt(userId));
       if (directorProfile) {
-        await storage.updateDirectorProfile(directorProfile.id, {
-          website: data.website,
-          portfolioUrl: data.portfolioUrl,
-          linkedinUrl: data.linkedinUrl,
-          instagramUrl: data.instagramUrl
-        });
+        // Prepare update data with only defined values
+        const updateData: any = {};
+        
+        if (data.website !== undefined && data.website !== null) updateData.website = data.website;
+        if (data.portfolioUrl !== undefined && data.portfolioUrl !== null) updateData.portfolioUrl = data.portfolioUrl;
+        if (data.linkedinUrl !== undefined && data.linkedinUrl !== null) updateData.linkedinUrl = data.linkedinUrl;
+        if (data.instagramUrl !== undefined && data.instagramUrl !== null) updateData.instagramUrl = data.instagramUrl;
+
+        // Only update if we have data to update
+        if (Object.keys(updateData).length > 0) {
+          await storage.updateDirectorProfile(directorProfile.id, updateData);
+        }
       }
     }
 
@@ -843,11 +862,17 @@ export async function saveAvailability(req: Request, res: Response) {
     if (user.role === "director") {
       const directorProfile = await storage.getDirectorProfileByUserId(parseInt(userId));
       if (directorProfile) {
-        await storage.updateDirectorProfile(directorProfile.id, {
-          availableForWork: data.availableForWork,
-          dayRate: data.dayRate,
-          travelWillingness: data.travelWillingness
-        });
+        // Prepare update data with only defined values
+        const updateData: any = {};
+        
+        if (data.availableForWork !== undefined && data.availableForWork !== null) updateData.availableForWork = data.availableForWork;
+        if (data.dayRate !== undefined && data.dayRate !== null) updateData.dayRate = data.dayRate;
+        if (data.travelWillingness !== undefined && data.travelWillingness !== null) updateData.travelWillingness = data.travelWillingness;
+
+        // Only update if we have data to update
+        if (Object.keys(updateData).length > 0) {
+          await storage.updateDirectorProfile(directorProfile.id, updateData);
+        }
       }
     }
 
