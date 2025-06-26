@@ -162,7 +162,13 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
     selectedCategory === 'All' || item.category === selectedCategory || (!item.category && selectedCategory === 'Uncategorized')
   ) || [];
 
-  const navigationSections = ['Portfolio', 'Bio', 'Contact'];
+  // Build navigation items dynamically
+  const navigationItems = [
+    { type: 'section', label: 'Bio', key: 'bio' },
+    { type: 'section', label: 'Contact', key: 'contact' },
+    { type: 'divider' },
+    ...categories.map(category => ({ type: 'category', label: category, key: category }))
+  ];
   
   return (
     <div className={`min-h-screen bg-gray-50 ${className}`}>
@@ -176,25 +182,61 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
         </p>
       </div>
 
-      {/* Navigation */}
+      {/* Single Navigation */}
       <div className="bg-white border-b border-gray-100 sticky top-0 z-40">
         <div className="max-w-6xl mx-auto px-6">
           <nav className="flex justify-center py-6">
-            <ul className="flex gap-12">
-              {navigationSections.map((section) => (
-                <li key={section}>
-                  <button
-                    onClick={() => setActiveSection(section.toLowerCase())}
-                    className={`text-sm tracking-[0.1em] uppercase font-medium transition-all duration-300 pb-1 border-b-2 ${
-                      activeSection === section.toLowerCase()
-                        ? 'text-black border-black'
-                        : 'text-gray-600 border-transparent hover:text-gray-900'
-                    }`}
-                  >
-                    {section}
-                  </button>
-                </li>
-              ))}
+            <ul className="flex gap-8 flex-wrap items-center">
+              {navigationItems.map((item, index) => {
+                if (item.type === 'divider') {
+                  return (
+                    <li key={`divider-${index}`} className="text-gray-300 select-none">
+                      |
+                    </li>
+                  );
+                }
+                
+                if (item.type === 'section') {
+                  return (
+                    <li key={item.key}>
+                      <button
+                        onClick={() => setActiveSection(item.key)}
+                        className={`text-sm tracking-[0.1em] uppercase font-medium transition-all duration-300 pb-1 border-b-2 ${
+                          activeSection === item.key
+                            ? 'text-black border-black'
+                            : 'text-gray-600 border-transparent hover:text-gray-900'
+                        }`}
+                      >
+                        {item.label}
+                      </button>
+                    </li>
+                  );
+                }
+                
+                // Portfolio category
+                return (
+                  <li key={item.key}>
+                    <button
+                      onClick={() => {
+                        setActiveSection('portfolio');
+                        setSelectedCategory(item.key);
+                      }}
+                      className={`text-sm tracking-[0.05em] uppercase transition-all duration-300 pb-1 border-b ${
+                        activeSection === 'portfolio' && selectedCategory === item.key
+                          ? 'text-black border-black font-medium'
+                          : 'text-gray-500 border-transparent hover:text-gray-700'
+                      }`}
+                    >
+                      {item.label}
+                      {activeSection === 'portfolio' && selectedCategory === item.key && (
+                        <span className="ml-2 text-xs text-gray-400">
+                          ({item.key === 'All' ? talentData.portfolioItems?.length || 0 : filteredItems.length})
+                        </span>
+                      )}
+                    </button>
+                  </li>
+                );
+              })}
             </ul>
           </nav>
         </div>
@@ -204,32 +246,6 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
       <div className="max-w-6xl mx-auto px-6 py-12">
         {activeSection === 'portfolio' && (
           <>
-            {/* Category Filter */}
-            {categories.length > 1 && (
-              <div className="flex justify-center mb-12">
-                <div className="flex gap-8 flex-wrap">
-                  {categories.map((category) => (
-                    <button
-                      key={category}
-                      onClick={() => setSelectedCategory(category)}
-                      className={`text-sm tracking-[0.05em] uppercase transition-all duration-300 pb-1 border-b ${
-                        selectedCategory === category
-                          ? 'text-black border-black font-medium'
-                          : 'text-gray-500 border-transparent hover:text-gray-700'
-                      }`}
-                    >
-                      {category}
-                      {filteredItems.length > 0 && selectedCategory === category && (
-                        <span className="ml-2 text-xs text-gray-400">
-                          ({category === 'All' ? talentData.portfolioItems?.length || 0 : filteredItems.length})
-                        </span>
-                      )}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-
             {/* Portfolio Grid */}
             {filteredItems.length > 0 ? (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
