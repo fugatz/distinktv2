@@ -1,14 +1,8 @@
-import { useRoute } from 'wouter';
-import { useQuery } from '@tanstack/react-query';
-import EnhancedTalentPortfolio from '../components/EnhancedTalentPortfolio';
-// Simple loading component since LoadingSpinner doesn't exist
-const LoadingSpinner = ({ size = "md" }: { size?: string }) => (
-  <div className="flex justify-center items-center">
-    <div className={`animate-spin rounded-full border-2 border-gray-300 border-t-primary ${size === 'lg' ? 'h-12 w-12' : 'h-8 w-8'}`}></div>
-  </div>
-);
+import { useParams } from "wouter";
+import { useQuery } from "@tanstack/react-query";
+import EnhancedTalentPortfolio from "../components/EnhancedTalentPortfolio";
 
-// Utility function to generate slug from name
+// Generate slug from name for friendly URLs
 export function generateSlug(name: string): string {
   return name
     .toLowerCase()
@@ -18,7 +12,7 @@ export function generateSlug(name: string): string {
     .trim();
 }
 
-// Utility function to parse slug back to search term
+// Parse slug back to search name
 function parseSlugToName(slug: string): string {
   return slug
     .replace(/-/g, ' ')
@@ -28,55 +22,68 @@ function parseSlugToName(slug: string): string {
 }
 
 export default function PublicTalentPortfolio() {
-  const [, params] = useRoute('/portfolio/:slug');
-  const slug = params?.slug;
+  const { slug } = useParams<{ slug: string }>();
 
-  // Query to find talent by slug/name
-  const { data: talentData, isLoading, error } = useQuery({
-    queryKey: [`/api/public/talent/by-slug/${slug}`],
+  // First, resolve the slug to get talent information
+  const { data: talentInfo, isLoading: isLoadingTalent, error: talentError } = useQuery({
+    queryKey: ['/api/public/talent/by-slug', slug],
     queryFn: async () => {
       const response = await fetch(`/api/public/talent/by-slug/${slug}`);
       if (!response.ok) {
-        throw new Error(`Failed to fetch talent portfolio`);
+        throw new Error('Talent not found');
       }
       return response.json();
     },
     enabled: !!slug
   });
 
-  if (isLoading) {
+  // Then fetch the portfolio data based on talent type and ID
+  const { data: portfolioData, isLoading: isLoadingPortfolio, error: portfolioError } = useQuery({
+    queryKey: [`/api/public/${talentInfo?.talentType}s`, talentInfo?.id, 'portfolio'],
+    queryFn: async () => {
+      const response = await fetch(`/api/public/${talentInfo.talentType}s/${talentInfo.id}/portfolio`);
+      if (!response.ok) {
+        throw new Error('Portfolio not found');
+      }
+      return response.json();
+    },
+    enabled: !!talentInfo?.id && !!talentInfo?.talentType
+  });
+
+  if (isLoadingTalent || isLoadingPortfolio) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <LoadingSpinner size="lg" />
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600 mx-auto mb-4"></div>
+          <p className="text-slate-600">Loading portfolio...</p>
+        </div>
       </div>
     );
   }
 
-  if (error || !talentData) {
+  if (talentError || portfolioError || !portfolioData) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 flex items-center justify-center">
         <div className="text-center">
-          <h1 className="text-2xl font-bold text-gray-900 mb-4">Portfolio Not Found</h1>
-          <p className="text-gray-600 mb-6">
-            We couldn't find a portfolio with the name "{parseSlugToName(slug || '')}"
+          <h1 className="text-2xl font-bold text-slate-800 mb-4">Portfolio Not Found</h1>
+          <p className="text-slate-600 mb-6">
+            The portfolio you're looking for doesn't exist or has been moved.
           </p>
           <a 
             href="/" 
-            className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-primary hover:bg-primary/90"
+            className="inline-flex items-center px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors"
           >
-            Back to Home
+            Return Home
           </a>
         </div>
       </div>
     );
   }
 
-  // Pass the data to the EnhancedTalentPortfolio component
   return (
-    <EnhancedTalentPortfolio
-      talentType={talentData.talentType}
-      talentId={talentData.id}
-      isPublic={true}
+    <EnhancedTalentPortfolio 
+      portfolioData={portfolioData}
+      isPublicView={true}
     />
   );
 }

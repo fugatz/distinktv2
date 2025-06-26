@@ -3873,6 +3873,64 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
     }
   });
 
+  // Slug-based talent lookup for friendly URLs
+  app.get("/api/public/talent/by-slug/:slug", async (req, res) => {
+    try {
+      const slug = req.params.slug;
+      
+      // Convert slug back to name pattern for search
+      const searchName = slug
+        .replace(/-/g, ' ')
+        .split(' ')
+        .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+        .join(' ');
+      
+      // Search directors first (most common case)
+      const directors = await storage.getAllDirectors();
+      const matchingDirector = directors.find(d => 
+        d.name && (
+          d.name.toLowerCase().replace(/\s+/g, '-') === slug.toLowerCase() ||
+          d.name.toLowerCase().includes(searchName.toLowerCase())
+        )
+      );
+      
+      if (matchingDirector) {
+        return res.json({
+          id: matchingDirector.id,
+          name: matchingDirector.name,
+          talentType: 'director'
+        });
+      }
+      
+      // If no director found, search other talent types
+      try {
+        const creators = await storage.getAllCreators?.() || [];
+        const matchingCreator = creators.find(c => 
+          c.name && (
+            c.name.toLowerCase().replace(/\s+/g, '-') === slug.toLowerCase() ||
+            c.name.toLowerCase().includes(searchName.toLowerCase())
+          )
+        );
+        
+        if (matchingCreator) {
+          return res.json({
+            id: matchingCreator.id,
+            name: matchingCreator.name,
+            talentType: 'creator'
+          });
+        }
+      } catch (error) {
+        // Creator methods may not exist, continue
+      }
+      
+      return res.status(404).json({ error: 'Talent not found' });
+      
+    } catch (error) {
+      console.error('Error fetching talent by slug:', error);
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
   app.get("/api/creators/:id/portfolio", authController.requireAuth, async (req, res) => {
     try {
       const creatorId = parseInt(req.params.id);

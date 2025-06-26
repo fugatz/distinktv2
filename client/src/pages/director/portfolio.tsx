@@ -170,7 +170,16 @@ export default function DirectorPortfolio() {
             </Badge>
             <Button 
               variant="outline" 
-              onClick={() => navigate(`/portfolio/director/${directorProfile.id}`)}
+              onClick={() => {
+                // Generate friendly URL slug from director name
+                const slug = directorProfile.user.name
+                  .toLowerCase()
+                  .replace(/[^a-z0-9\s-]/g, '')
+                  .replace(/\s+/g, '-')
+                  .replace(/-+/g, '-')
+                  .trim();
+                navigate(`/portfolio/${slug}`);
+              }}
               className="flex items-center gap-2"
             >
               <ExternalLink className="w-4 h-4" />
