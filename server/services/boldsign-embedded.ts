@@ -42,11 +42,12 @@ export async function createEmbeddedSigningUrl(request: EmbeddedSigningRequest):
     console.log('🔍 DEBUG: Redirect URL:', request.redirectUrl);
 
     // Create the role for the signer with proper structure
-    const role = new Role();
-    role.index = 1;
-    role.signerName = request.signerName;
-    role.signerEmail = request.signerEmail;
-    role.signerRole = request.signerRole; // Must match the template role exactly
+    const role = {
+      index: 1,
+      signerName: request.signerName,
+      signerEmail: request.signerEmail,
+      signerRole: request.signerRole // Must match the template role exactly
+    };
 
     console.log('🔍 DEBUG: Created role object:', {
       index: role.index,
