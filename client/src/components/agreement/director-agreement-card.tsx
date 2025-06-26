@@ -263,7 +263,7 @@ export default function DirectorAgreementCard({ directorId }: { directorId: numb
                 className="w-full h-[600px] border rounded-md"
                 title="BoldSign Agreement Signing"
                 allow="camera; microphone; geolocation"
-                sandbox="allow-same-origin allow-scripts allow-popups allow-forms"
+                sandbox="allow-same-origin allow-scripts allow-popups allow-forms allow-popups-to-escape-sandbox allow-top-navigation"
               />
             )}
           </div>

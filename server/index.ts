@@ -21,19 +21,20 @@ setupAuth(app);
 
 // Add comprehensive security headers for enhanced protection
 app.use((req, res, next) => {
-  // Comprehensive Content Security Policy
+  // Comprehensive Content Security Policy with BoldSign iframe support
   const cspDirectives = [
     "default-src 'self'",
-    "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://replit.com https://api.replit.com",
-    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://replit.com https://api.replit.com https://app.boldsign.com https://api.boldsign.com",
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://app.boldsign.com",
     "img-src 'self' data: https: blob:",
-    "font-src 'self' https://fonts.gstatic.com",
+    "font-src 'self' https://fonts.gstatic.com https://app.boldsign.com",
     "connect-src 'self' https: wss: ws:",
     "media-src 'self' https:",
     "object-src 'none'",
     "base-uri 'self'",
-    "form-action 'self'",
-    "frame-ancestors 'none'",
+    "form-action 'self' https://app.boldsign.com",
+    "frame-src 'self' https://app.boldsign.com https://api.boldsign.com",
+    "frame-ancestors 'self'",
     "upgrade-insecure-requests"
   ].join('; ');
 
