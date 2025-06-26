@@ -168,6 +168,14 @@ export default function DirectorPortfolio() {
             <Badge variant="outline" className="text-sm">
               {selectedCategory === 'all' ? portfolioItems.length : filteredPortfolioItems.length} Project{(selectedCategory === 'all' ? portfolioItems.length : filteredPortfolioItems.length) !== 1 ? 's' : ''}
             </Badge>
+            <Button 
+              variant="outline" 
+              onClick={() => navigate(`/portfolio/director/${directorProfile.id}`)}
+              className="flex items-center gap-2"
+            >
+              <ExternalLink className="w-4 h-4" />
+              View Public Portfolio
+            </Button>
             <Button>
               Add New Project
             </Button>
