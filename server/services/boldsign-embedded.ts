@@ -66,14 +66,11 @@ export async function createMultiRoleEmbeddedSigningUrl(
       createRole(r.roleIndex, r.signerName, r.signerEmail, r.signerRole),
     );
 
-    // Create the form object for BoldSign with proper property assignments
+    // Create the form object for BoldSign with only valid SDK properties
     const form = new SendForSignFromTemplateForm();
     form.roles = roles;
     form.title = "Please Sign Your Agreement";
     form.message = "Please review and sign this agreement.";
-    form.disableSMS = false;
-    form.expiryValue = 60;
-    form.allowScheduledSend = false;
 
     // Initialize TemplateApi for sending using template
     const sendTemplateApi = new TemplateApi();
@@ -124,18 +121,17 @@ export async function createAndGetEmbeddedSignLink({
 }: EmbeddedSigningRequest): Promise<EmbeddedSigningResponse> {
   try {
     console.log("Creating single-signer embedded signing URL...");
+    // Create the form object for BoldSign with only valid SDK properties
     const form = new SendForSignFromTemplateForm();
-    form.templateId = templateId;
     form.roles = [createRole(1, signerName, signerEmail, signerRole)];
-    form.redirectUrl = redirectUrl;
-    form.messageTitle = "Sign your agreement";
-    form.messageBody = `Hi ${signerName}, please review and sign this agreement.`;
+    form.title = "Sign your agreement";
+    form.message = `Hi ${signerName}, please review and sign this agreement.`;
 
     // Initialize TemplateApi for sending using template
     const sendTemplateApi = new TemplateApi();
     sendTemplateApi.setApiKey(BOLDSIGN_API_KEY);
     
-    const result = await sendTemplateApi.sendUsingTemplate(form);
+    const result = await sendTemplateApi.sendUsingTemplate(templateId, form);
 
     if (!result.documentId) {
       throw new Error("No documentId returned from BoldSign");
