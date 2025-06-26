@@ -130,7 +130,7 @@ export async function getDirectorQuestionnaire(req: Request, res: Response) {
     }
 
     console.log(`Found director profile ID ${directorProfile.id} for user ID ${directorUserId}`);
-    const questionnaire = await storage.getCompleteQuestionnaireData(directorProfile.id);
+    const questionnaire = await storage.getCompleteQuestionnaireData(directorUserId);
     return res.status(200).json(questionnaire);
   } catch (error) {
     console.error("Error fetching director questionnaire:", error);
