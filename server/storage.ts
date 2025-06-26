@@ -357,9 +357,20 @@ export class DBStorage {
   // Director Questionnaire methods
   async getCompleteQuestionnaireData(userId: number): Promise<any> {
     try {
+      // First get the director profile ID for this user
+      const directorProfile = await db.select()
+        .from(directorProfiles)
+        .where(eq(directorProfiles.userId, userId))
+        .limit(1);
+      
+      if (!directorProfile[0]) {
+        return null; // No director profile found
+      }
+      
+      // Now get questionnaire data by director profile ID
       const questionnaire = await db.select()
         .from(directorQuestionnaires)
-        .where(eq(directorQuestionnaires.userId, userId))
+        .where(eq(directorQuestionnaires.directorId, directorProfile[0].id))
         .limit(1);
       
       return questionnaire[0] || null;

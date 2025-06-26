@@ -1,4 +1,4 @@
-import { DocumentApi, SendForSignFromTemplateForm, Role } from "boldsign";
+import { DocumentApi, TemplateApi, SendForSignFromTemplateForm, Role } from "boldsign";
 
 const BOLDSIGN_API_KEY = process.env.BOLDSIGN_API_KEY;
 
