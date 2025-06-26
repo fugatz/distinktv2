@@ -1,0 +1,717 @@
+import React, { useState, useMemo } from 'react';
+import { useQuery } from '@tanstack/react-query';
+
+// Import existing types from our schema
+import type { 
+  PortfolioItem, 
+  CreatorPortfolioItem, 
+  EditorPortfolioItem,
+  PhotographerPortfolioItem,
+  DirectorProfile,
+  CreatorProfile,
+  EditorProfile,
+  PhotographerProfile
+} from '@shared/schema';
+
+// Enhanced interfaces that match your design
+interface EnhancedDirectorPortfolioItem extends PortfolioItem {
+  // Additional computed fields for display
+  hasVideo?: boolean;
+  engagementMetrics?: {
+    views?: number;
+    likes?: number;
+    shares?: number;
+  };
+}
+
+interface EnhancedCreatorPortfolioItem extends CreatorPortfolioItem {
+  // Additional computed fields
+  formattedEngagementRate?: string;
+  platformIcon?: string;
+}
+
+// Base talent data structure
+interface BaseTalentData {
+  id: number;
+  name: string;
+  talentType: 'director' | 'creator' | 'editor' | 'photographer';
+  bio?: string;
+  extendedBio?: string;
+  pressContent?: string;
+  contactInfo?: string;
+  website?: string;
+  photoUrl?: string;
+}
+
+// Talent-specific data types
+interface DirectorData extends BaseTalentData {
+  talentType: 'director';
+  profile: DirectorProfile;
+  portfolioItems: EnhancedDirectorPortfolioItem[];
+}
+
+interface CreatorData extends BaseTalentData {
+  talentType: 'creator';
+  profile: CreatorProfile;
+  portfolioItems: EnhancedCreatorPortfolioItem[];
+  analytics?: {
+    totalViews: number;
+    totalEngagement: number;
+    avgEngagementRate: number;
+  };
+}
+
+interface EditorData extends BaseTalentData {
+  talentType: 'editor';
+  profile: EditorProfile;
+  portfolioItems: EditorPortfolioItem[];
+}
+
+interface PhotographerData extends BaseTalentData {
+  talentType: 'photographer';
+  profile: PhotographerProfile;
+  portfolioItems: PhotographerPortfolioItem[];
+}
+
+type TalentData = DirectorData | CreatorData | EditorData | PhotographerData;
+
+interface EnhancedTalentPortfolioProps {
+  talentId: number;
+  talentType: 'director' | 'creator' | 'editor' | 'photographer';
+  className?: string;
+}
+
+const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({ 
+  talentId, 
+  talentType, 
+  className = '' 
+}) => {
+  const [activeSection, setActiveSection] = useState<string>('all');
+
+  // Fetch talent data based on type
+  const { data: talentData, isLoading, error } = useQuery({
+    queryKey: [`/api/${talentType}s/${talentId}/portfolio`],
+    queryFn: async () => {
+      const response = await fetch(`/api/${talentType}s/${talentId}/portfolio`, {
+        credentials: 'include'
+      });
+      if (!response.ok) {
+        throw new Error(`Failed to fetch ${talentType} portfolio`);
+      }
+      return response.json();
+    },
+    enabled: !!talentId
+  });
+
+  // Generate navigation items based on talent type and available content
+  const navItems = useMemo(() => {
+    if (!talentData) return [];
+    
+    const items = [];
+    
+    if (talentType === 'director') {
+      const categories = [...new Set(talentData.portfolioItems?.map((item: any) => item.category) || [])];
+      
+      items.push({ id: 'all', label: 'ALL WORK' });
+      categories.forEach(cat => {
+        if (cat) {
+          const label = cat.replace(/_/g, ' ').toUpperCase();
+          items.push({ id: cat, label });
+        }
+      });
+    } else if (talentType === 'creator') {
+      const platforms = [...new Set(talentData.portfolioItems?.map((item: any) => item.platform) || [])];
+      
+      items.push({ id: 'all', label: 'ALL CONTENT' });
+      platforms.forEach(platform => {
+        if (platform) {
+          items.push({ id: platform, label: platform.toUpperCase() });
+        }
+      });
+      if (talentData.analytics) {
+        items.push({ id: 'analytics', label: 'ANALYTICS' });
+      }
+    } else {
+      items.push({ id: 'all', label: 'PORTFOLIO' });
+    }
+    
+    if (talentData.bio || talentData.extendedBio) items.push({ id: 'bio', label: 'BIO' });
+    if (talentData.pressContent) items.push({ id: 'press', label: 'PRESS' });
+    if (talentData.contactInfo || talentData.website) items.push({ id: 'contact', label: 'CONTACT' });
+    
+    return items;
+  }, [talentData, talentType]);
+
+  // Filter portfolio items based on active section
+  const filteredItems = useMemo(() => {
+    if (!talentData || ['bio', 'press', 'contact', 'analytics'].includes(activeSection)) {
+      return [];
+    }
+    
+    let items = talentData.portfolioItems || [];
+    
+    if (activeSection !== 'all') {
+      if (talentType === 'director') {
+        items = items.filter((item: any) => item.category === activeSection);
+      } else if (talentType === 'creator') {
+        items = items.filter((item: any) => item.platform === activeSection);
+      }
+    }
+    
+    // Sort by displayOrder/sortOrder if available, then featured
+    return items.sort((a: any, b: any) => {
+      const orderA = a.sortOrder || a.displayOrder || 999;
+      const orderB = b.sortOrder || b.displayOrder || 999;
+      if (a.featured && !b.featured) return -1;
+      if (!a.featured && b.featured) return 1;
+      return orderA - orderB;
+    });
+  }, [talentData, activeSection, talentType]);
+
+  const formatNumber = (num?: number) => {
+    if (!num) return '0';
+    if (num >= 1000000) return `${(num / 1000000).toFixed(1)}M`;
+    if (num >= 1000) return `${(num / 1000).toFixed(1)}K`;
+    return num.toString();
+  };
+
+  const renderPortfolioCard = (item: any) => {
+    const hasVideo = item.videoUrl || item.vimeoId || item.youtubeId;
+    const thumbnailUrl = item.thumbnailUrl || item.imageUrl;
+    
+    return (
+      <div key={item.id} className={`portfolio-card ${item.featured ? 'featured' : ''}`}>
+        <div 
+          className="media-container"
+          style={{ 
+            backgroundImage: thumbnailUrl ? `url(${thumbnailUrl})` : 'none',
+            backgroundColor: !thumbnailUrl ? '#f0f0f0' : 'transparent'
+          }}
+        >
+          {hasVideo && <div className="video-indicator"></div>}
+          {!thumbnailUrl && (
+            <div className="placeholder-content">
+              <span>No Image</span>
+            </div>
+          )}
+        </div>
+        <div className="portfolio-info">
+          <div className="portfolio-title">{item.title}</div>
+          <div className="portfolio-meta">
+            {item.clientName && <div className="meta-item">Client: {item.clientName}</div>}
+            {item.year && <div className="meta-item">{item.year}</div>}
+            {item.directorRole && <div className="meta-item">{item.directorRole}</div>}
+            {item.platform && <div className="meta-item">{item.platform}</div>}
+            {item.budgetTier && <div className="meta-item">{item.budgetTier}</div>}
+            {item.agencyName && <div className="meta-item">Agency: {item.agencyName}</div>}
+            {item.directorName && <div className="meta-item">Dir: {item.directorName}</div>}
+            {item.softwareUsed && item.softwareUsed.length > 0 && (
+              <div className="meta-item">Software: {item.softwareUsed.join(', ')}</div>
+            )}
+          </div>
+          {talentType === 'creator' && (item.views || item.likes) && (
+            <div className="engagement-stats">
+              {item.views && (
+                <div className="stat">
+                  <span className="stat-value">{formatNumber(item.views)}</span>views
+                </div>
+              )}
+              {item.likes && (
+                <div className="stat">
+                  <span className="stat-value">{formatNumber(item.likes)}</span>likes
+                </div>
+              )}
+              {item.comments && (
+                <div className="stat">
+                  <span className="stat-value">{formatNumber(item.comments)}</span>comments
+                </div>
+              )}
+              {item.engagementRate && (
+                <div className="stat">
+                  <span className="stat-value">{(item.engagementRate * 100).toFixed(1)}%</span>engagement
+                </div>
+              )}
+              {item.isSponsored && (
+                <div className="stat sponsored">
+                  <span className="stat-value">💼</span>Sponsored
+                </div>
+              )}
+            </div>
+          )}
+          {item.styleTags && item.styleTags.length > 0 && (
+            <div className="style-tags">
+              {item.styleTags.slice(0, 3).map((tag: string, index: number) => (
+                <span key={index} className="style-tag">{tag}</span>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  };
+
+  if (isLoading) {
+    return (
+      <div className={`talent-portfolio loading ${className}`}>
+        <div className="loading-content">
+          <div className="loading-spinner"></div>
+          <div>Loading portfolio...</div>
+        </div>
+      </div>
+    );
+  }
+
+  if (error || !talentData) {
+    return (
+      <div className={`talent-portfolio error ${className}`}>
+        <div className="error-content">
+          <div>Failed to load portfolio</div>
+          <button onClick={() => window.location.reload()}>Retry</button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className={`talent-portfolio ${className}`}>
+      <style jsx>{`
+        .talent-portfolio {
+          min-height: 100vh;
+          background-color: #f5f5f5;
+          font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        .header {
+          background-color: white;
+          padding: 40px 0;
+          text-align: center;
+          border-bottom: 1px solid #e0e0e0;
+        }
+
+        .talent-name {
+          font-size: 48px;
+          font-weight: 300;
+          letter-spacing: 8px;
+          color: #999;
+          margin: 0;
+          text-transform: uppercase;
+        }
+
+        .talent-type {
+          font-size: 14px;
+          letter-spacing: 2px;
+          color: #666;
+          margin-top: 10px;
+        }
+
+        .navigation {
+          background-color: white;
+          padding: 20px 0;
+          text-align: center;
+          position: sticky;
+          top: 0;
+          z-index: 100;
+          box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .nav-list {
+          list-style: none;
+          padding: 0;
+          margin: 0;
+          display: flex;
+          justify-content: center;
+          gap: 60px;
+          flex-wrap: wrap;
+        }
+
+        .nav-item {
+          cursor: pointer;
+          font-size: 14px;
+          letter-spacing: 2px;
+          color: #666;
+          transition: color 0.3s ease;
+          font-weight: 500;
+          padding-bottom: 5px;
+          border-bottom: 2px solid transparent;
+        }
+
+        .nav-item:hover {
+          color: #333;
+        }
+
+        .nav-item.active {
+          color: #000;
+          border-bottom-color: #000;
+        }
+
+        .content {
+          max-width: 1400px;
+          margin: 0 auto;
+          padding: 60px 20px;
+        }
+
+        .portfolio-grid {
+          display: grid;
+          grid-template-columns: repeat(2, 1fr);
+          gap: 40px;
+          margin-top: 40px;
+        }
+
+        .portfolio-card {
+          cursor: pointer;
+          transition: transform 0.3s ease;
+          background: white;
+          overflow: hidden;
+          box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+          border-radius: 8px;
+        }
+
+        .portfolio-card:hover {
+          transform: translateY(-5px);
+          box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+        }
+
+        .portfolio-card.featured {
+          border: 3px solid #000;
+        }
+
+        .media-container {
+          width: 100%;
+          height: 0;
+          padding-bottom: 56.25%; /* 16:9 aspect ratio */
+          background-size: cover;
+          background-position: center;
+          background-color: #f0f0f0;
+          position: relative;
+          overflow: hidden;
+        }
+
+        .placeholder-content {
+          position: absolute;
+          top: 50%;
+          left: 50%;
+          transform: translate(-50%, -50%);
+          color: #999;
+          font-size: 14px;
+        }
+
+        .video-indicator {
+          position: absolute;
+          top: 50%;
+          left: 50%;
+          transform: translate(-50%, -50%);
+          width: 60px;
+          height: 60px;
+          background: rgba(0,0,0,0.7);
+          border-radius: 50%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          z-index: 2;
+        }
+
+        .video-indicator::after {
+          content: '▶';
+          color: white;
+          font-size: 24px;
+          margin-left: 4px;
+        }
+
+        .portfolio-info {
+          padding: 20px;
+        }
+
+        .portfolio-title {
+          font-size: 16px;
+          letter-spacing: 1px;
+          color: #333;
+          font-weight: 500;
+          text-transform: uppercase;
+          margin-bottom: 8px;
+          line-height: 1.3;
+        }
+
+        .portfolio-meta {
+          font-size: 14px;
+          color: #666;
+          display: flex;
+          gap: 15px;
+          flex-wrap: wrap;
+          margin-bottom: 10px;
+        }
+
+        .meta-item {
+          display: flex;
+          align-items: center;
+          gap: 5px;
+        }
+
+        .engagement-stats {
+          display: flex;
+          gap: 20px;
+          margin-top: 10px;
+          padding-top: 10px;
+          border-top: 1px solid #eee;
+          flex-wrap: wrap;
+        }
+
+        .stat {
+          font-size: 13px;
+          color: #666;
+        }
+
+        .stat.sponsored {
+          color: #f39c12;
+          font-weight: 600;
+        }
+
+        .stat-value {
+          font-weight: 600;
+          color: #333;
+          margin-right: 4px;
+        }
+
+        .style-tags {
+          display: flex;
+          gap: 8px;
+          margin-top: 10px;
+          flex-wrap: wrap;
+        }
+
+        .style-tag {
+          background: #f0f0f0;
+          padding: 4px 8px;
+          border-radius: 12px;
+          font-size: 12px;
+          color: #666;
+        }
+
+        .bio-section, .press-section, .contact-section {
+          max-width: 800px;
+          margin: 0 auto;
+          line-height: 1.8;
+          color: #333;
+          font-size: 16px;
+        }
+
+        .press-section {
+          white-space: pre-line;
+        }
+
+        .contact-section {
+          text-align: center;
+        }
+
+        .contact-item {
+          margin: 20px 0;
+          font-size: 16px;
+          color: #333;
+        }
+
+        .contact-label {
+          font-weight: 600;
+          margin-right: 10px;
+        }
+
+        .analytics-section {
+          max-width: 1000px;
+          margin: 0 auto;
+          text-align: center;
+        }
+
+        .analytics-grid {
+          display: grid;
+          grid-template-columns: repeat(3, 1fr);
+          gap: 40px;
+          margin-top: 40px;
+        }
+
+        .analytics-card {
+          background: white;
+          padding: 30px;
+          border-radius: 8px;
+          box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .analytics-value {
+          font-size: 36px;
+          font-weight: 700;
+          color: #333;
+          margin-bottom: 10px;
+        }
+
+        .analytics-label {
+          font-size: 14px;
+          color: #666;
+          text-transform: uppercase;
+          letter-spacing: 1px;
+        }
+
+        .loading, .error {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          min-height: 400px;
+          background: white;
+          border-radius: 8px;
+          margin: 20px;
+        }
+
+        .loading-content, .error-content {
+          text-align: center;
+          color: #666;
+        }
+
+        .loading-spinner {
+          width: 40px;
+          height: 40px;
+          border: 3px solid #f3f3f3;
+          border-top: 3px solid #333;
+          border-radius: 50%;
+          animation: spin 1s linear infinite;
+          margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+          0% { transform: rotate(0deg); }
+          100% { transform: rotate(360deg); }
+        }
+
+        .error-content button {
+          background: #333;
+          color: white;
+          border: none;
+          padding: 10px 20px;
+          border-radius: 4px;
+          margin-top: 10px;
+          cursor: pointer;
+        }
+
+        @media (max-width: 768px) {
+          .nav-list {
+            gap: 20px;
+          }
+
+          .portfolio-grid {
+            grid-template-columns: 1fr;
+            gap: 20px;
+          }
+
+          .talent-name {
+            font-size: 32px;
+            letter-spacing: 4px;
+          }
+
+          .analytics-grid {
+            grid-template-columns: 1fr;
+            gap: 20px;
+          }
+
+          .engagement-stats {
+            gap: 15px;
+          }
+
+          .portfolio-meta {
+            gap: 10px;
+          }
+        }
+      `}</style>
+
+      <header className="header">
+        <h1 className="talent-name">{talentData.name}</h1>
+        <div className="talent-type">{talentType.toUpperCase()}</div>
+      </header>
+
+      <nav className="navigation">
+        <ul className="nav-list">
+          {navItems.map(item => (
+            <li
+              key={item.id}
+              className={`nav-item ${activeSection === item.id ? 'active' : ''}`}
+              onClick={() => setActiveSection(item.id)}
+            >
+              {item.label}
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <div className="content">
+        {/* Portfolio Grid */}
+        {filteredItems.length > 0 && (
+          <div className="portfolio-grid">
+            {filteredItems.map(renderPortfolioCard)}
+          </div>
+        )}
+
+        {/* Bio Section */}
+        {activeSection === 'bio' && (talentData.bio || talentData.extendedBio) && (
+          <div className="bio-section">
+            <p>{talentData.extendedBio || talentData.bio}</p>
+          </div>
+        )}
+
+        {/* Press Section */}
+        {activeSection === 'press' && talentData.pressContent && (
+          <div className="press-section">
+            {talentData.pressContent}
+          </div>
+        )}
+
+        {/* Contact Section */}
+        {activeSection === 'contact' && (talentData.contactInfo || talentData.website) && (
+          <div className="contact-section">
+            {talentData.website && (
+              <div className="contact-item">
+                <span className="contact-label">Website:</span> 
+                <a href={talentData.website} target="_blank" rel="noopener noreferrer">
+                  {talentData.website}
+                </a>
+              </div>
+            )}
+            {talentData.contactInfo && (
+              <div className="contact-item">
+                <div>{talentData.contactInfo}</div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Analytics Section (Creator only) */}
+        {activeSection === 'analytics' && talentType === 'creator' && talentData.analytics && (
+          <div className="analytics-section">
+            <div className="analytics-grid">
+              <div className="analytics-card">
+                <div className="analytics-value">
+                  {formatNumber(talentData.analytics.totalViews)}
+                </div>
+                <div className="analytics-label">Total Views</div>
+              </div>
+              <div className="analytics-card">
+                <div className="analytics-value">
+                  {formatNumber(talentData.analytics.totalEngagement)}
+                </div>
+                <div className="analytics-label">Total Engagement</div>
+              </div>
+              <div className="analytics-card">
+                <div className="analytics-value">
+                  {(talentData.analytics.avgEngagementRate * 100).toFixed(1)}%
+                </div>
+                <div className="analytics-label">Avg Engagement Rate</div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Empty State */}
+        {filteredItems.length === 0 && !['bio', 'press', 'contact', 'analytics'].includes(activeSection) && (
+          <div className="empty-state">
+            <p>No portfolio items available for this section.</p>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default EnhancedTalentPortfolio;

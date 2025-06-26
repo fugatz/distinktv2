@@ -1636,6 +1636,40 @@ export class DBStorage {
     }
   }
 
+  // Portfolio Items Operations
+  async getDirectorPortfolioItems(directorId: number): Promise<PortfolioItem[]> {
+    try {
+      return await db.select().from(portfolioItems)
+        .where(eq(portfolioItems.directorId, directorId))
+        .orderBy(desc(portfolioItems.sortOrder), desc(portfolioItems.featured));
+    } catch (error) {
+      console.error('Error getting director portfolio items:', error);
+      return [];
+    }
+  }
+
+  async getEditorPortfolioItems(editorId: number): Promise<EditorPortfolioItem[]> {
+    try {
+      return await db.select().from(editorPortfolioItems)
+        .where(eq(editorPortfolioItems.editorId, editorId))
+        .orderBy(desc(editorPortfolioItems.displayOrder), desc(editorPortfolioItems.featured));
+    } catch (error) {
+      console.error('Error getting editor portfolio items:', error);
+      return [];
+    }
+  }
+
+  async getPhotographerPortfolioItems(photographerId: number): Promise<PhotographerPortfolioItem[]> {
+    try {
+      return await db.select().from(photographerPortfolioItems)
+        .where(eq(photographerPortfolioItems.photographerId, photographerId))
+        .orderBy(desc(photographerPortfolioItems.displayOrder), desc(photographerPortfolioItems.featured));
+    } catch (error) {
+      console.error('Error getting photographer portfolio items:', error);
+      return [];
+    }
+  }
+
   // Project Tag Operations
   async addProjectTag(projectId: number, tagId: number): Promise<ProjectTag> {
     try {

@@ -3809,6 +3809,151 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
     }
   });
 
+  // Enhanced Portfolio API Endpoints
+  app.get("/api/directors/:id/portfolio", authController.requireAuth, async (req, res) => {
+    try {
+      const directorId = parseInt(req.params.id);
+      
+      // Get director profile and user data
+      const director = await storage.getDirectorProfile(directorId);
+      if (!director) {
+        return res.status(404).json({ error: 'Director not found' });
+      }
+      
+      const user = await storage.getUser(director.userId);
+      const portfolioItems = await storage.getDirectorPortfolioItems(directorId);
+      
+      res.json({
+        id: director.id,
+        name: user?.name || 'Unknown Director',
+        talentType: 'director',
+        bio: director.bio,
+        extendedBio: director.extendedBio,
+        pressContent: director.pressContent,
+        contactInfo: director.contactInfo,
+        website: director.website,
+        photoUrl: director.photoUrl,
+        portfolioItems: portfolioItems || []
+      });
+    } catch (error) {
+      console.error('Error fetching director portfolio:', error);
+      res.status(500).json({ error: 'Failed to fetch director portfolio' });
+    }
+  });
+
+  app.get("/api/creators/:id/portfolio", authController.requireAuth, async (req, res) => {
+    try {
+      const creatorId = parseInt(req.params.id);
+      
+      // Get creator profile and user data
+      const creator = await storage.getCreatorProfile(creatorId);
+      if (!creator) {
+        return res.status(404).json({ error: 'Creator not found' });
+      }
+      
+      const user = await storage.getUser(creator.userId);
+      const portfolioItems = await storage.getCreatorPortfolioItems(creatorId);
+      
+      // Calculate analytics if portfolio items exist
+      let analytics = null;
+      if (portfolioItems && portfolioItems.length > 0) {
+        const totalViews = portfolioItems.reduce((sum, item) => sum + (item.views || 0), 0);
+        const totalLikes = portfolioItems.reduce((sum, item) => sum + (item.likes || 0), 0);
+        const totalComments = portfolioItems.reduce((sum, item) => sum + (item.comments || 0), 0);
+        const totalShares = portfolioItems.reduce((sum, item) => sum + (item.shares || 0), 0);
+        const totalEngagement = totalLikes + totalComments + totalShares;
+        const avgEngagementRate = portfolioItems.length > 0 
+          ? portfolioItems.reduce((sum, item) => sum + (item.engagementRate || 0), 0) / portfolioItems.length
+          : 0;
+        
+        analytics = {
+          totalViews,
+          totalEngagement,
+          avgEngagementRate
+        };
+      }
+      
+      res.json({
+        id: creator.id,
+        name: user?.name || 'Unknown Creator',
+        talentType: 'creator',
+        bio: creator.bio,
+        extendedBio: creator.extendedBio,
+        pressContent: creator.pressContent,
+        contactInfo: creator.contactInfo,
+        website: creator.website,
+        photoUrl: creator.photoUrl,
+        portfolioItems: portfolioItems || [],
+        analytics
+      });
+    } catch (error) {
+      console.error('Error fetching creator portfolio:', error);
+      res.status(500).json({ error: 'Failed to fetch creator portfolio' });
+    }
+  });
+
+  app.get("/api/editors/:id/portfolio", authController.requireAuth, async (req, res) => {
+    try {
+      const editorId = parseInt(req.params.id);
+      
+      // Get editor profile and user data
+      const editor = await storage.getEditorProfile(editorId);
+      if (!editor) {
+        return res.status(404).json({ error: 'Editor not found' });
+      }
+      
+      const user = await storage.getUser(editor.userId);
+      const portfolioItems = await storage.getEditorPortfolioItems(editorId);
+      
+      res.json({
+        id: editor.id,
+        name: user?.name || 'Unknown Editor',
+        talentType: 'editor',
+        bio: editor.bio,
+        extendedBio: editor.extendedBio,
+        pressContent: editor.pressContent,
+        contactInfo: editor.contactInfo,
+        website: editor.website,
+        photoUrl: editor.photoUrl,
+        portfolioItems: portfolioItems || []
+      });
+    } catch (error) {
+      console.error('Error fetching editor portfolio:', error);
+      res.status(500).json({ error: 'Failed to fetch editor portfolio' });
+    }
+  });
+
+  app.get("/api/photographers/:id/portfolio", authController.requireAuth, async (req, res) => {
+    try {
+      const photographerId = parseInt(req.params.id);
+      
+      // Get photographer profile and user data
+      const photographer = await storage.getPhotographerProfile(photographerId);
+      if (!photographer) {
+        return res.status(404).json({ error: 'Photographer not found' });
+      }
+      
+      const user = await storage.getUser(photographer.userId);
+      const portfolioItems = await storage.getPhotographerPortfolioItems(photographerId);
+      
+      res.json({
+        id: photographer.id,
+        name: user?.name || 'Unknown Photographer',
+        talentType: 'photographer',
+        bio: photographer.bio,
+        extendedBio: photographer.extendedBio,
+        pressContent: photographer.pressContent,
+        contactInfo: photographer.contactInfo,
+        website: photographer.website,
+        photoUrl: photographer.photoUrl,
+        portfolioItems: portfolioItems || []
+      });
+    } catch (error) {
+      console.error('Error fetching photographer portfolio:', error);
+      res.status(500).json({ error: 'Failed to fetch photographer portfolio' });
+    }
+  });
+
   // BoldSign Creator Agreement Endpoint (no auth required for registration flow)
   app.post('/api/boldsign/creator-agreement', async (req, res) => {
     try {
