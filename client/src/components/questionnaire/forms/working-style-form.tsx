@@ -9,18 +9,30 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Textarea } from "@/components/ui/textarea";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Checkbox } from "@/components/ui/checkbox";
 import { QuestionnaireUserRole, FormSectionProps } from "@/types/questionnaire";
 import { useToast } from "@/hooks/use-toast";
 
 const workingStyleSchema = z.object({
-  communicationStyle: z.enum(["frequent", "moderate", "minimal"]),
-  feedbackPreference: z.enum(["detailed", "high-level", "minimal"]),
-  workingHours: z.enum(["standard", "flexible", "evenings", "weekends"]),
-  collaborationStyle: z.string().min(10, "Please describe your collaboration style"),
-  workEnvironment: z.string().optional(),
+  communicationStyle: z.enum(["frequent-updates", "milestone-check-ins", "minimal-contact", "flexible"]),
+  feedbackPreference: z.enum(["immediate", "consolidated", "scheduled", "as-needed"]),
+  teamCollaboration: z.array(z.string()).optional(),
+  workingHours: z.string().optional(),
+  timeZone: z.string().optional(),
+  remoteWork: z.boolean().optional(),
+  creativeFreedom: z.enum(["high-autonomy", "collaborative", "directed", "varies-by-project"]).optional(),
+  additionalNotes: z.string().optional(),
 });
 
 type WorkingStyleFormData = z.infer<typeof workingStyleSchema>;
+
+const COLLABORATION_STYLES = [
+  { id: "solo-focused", label: "I prefer working independently", description: "I do my best work when given space and autonomy" },
+  { id: "small-teams", label: "Small collaborative teams", description: "I thrive in intimate, focused team environments" },
+  { id: "large-teams", label: "Large production teams", description: "I'm comfortable working with many stakeholders" },
+  { id: "client-direct", label: "Direct client collaboration", description: "I enjoy working closely with clients throughout the process" },
+  { id: "producer-mediated", label: "Producer-mediated workflows", description: "I prefer having a producer manage client relationships" },
+];
 
 export default function WorkingStyleForm({ role, userId, directorId, initialData, onComplete }: FormSectionProps) {
   const { toast } = useToast();
@@ -31,9 +43,12 @@ export default function WorkingStyleForm({ role, userId, directorId, initialData
     defaultValues: {
       communicationStyle: initialData?.communicationStyle || undefined,
       feedbackPreference: initialData?.feedbackPreference || undefined,
-      workingHours: initialData?.workingHours || undefined,
-      collaborationStyle: initialData?.collaborationStyle || "",
-      workEnvironment: initialData?.workEnvironment || "",
+      teamCollaboration: initialData?.teamCollaboration || [],
+      workingHours: initialData?.workingHours || "",
+      timeZone: initialData?.timeZone || "",
+      remoteWork: initialData?.remoteWork || false,
+      creativeFreedom: initialData?.creativeFreedom || undefined,
+      additionalNotes: initialData?.additionalNotes || "",
     },
   });
 
@@ -50,7 +65,7 @@ export default function WorkingStyleForm({ role, userId, directorId, initialData
     onSuccess: () => {
       toast({
         title: "Working style saved",
-        description: "Your working preferences have been updated",
+        description: "Your collaboration preferences have been updated",
       });
       onComplete();
     },
@@ -72,12 +87,22 @@ export default function WorkingStyleForm({ role, userId, directorId, initialData
     }
   };
 
+  const watchedCollaboration = form.watch("teamCollaboration") || [];
+
+  const toggleCollaborationStyle = (styleId: string) => {
+    const currentStyles = form.getValues("teamCollaboration") || [];
+    const newStyles = currentStyles.includes(styleId)
+      ? currentStyles.filter(s => s !== styleId)
+      : [...currentStyles, styleId];
+    form.setValue("teamCollaboration", newStyles);
+  };
+
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Working Style & Preferences</CardTitle>
+        <CardTitle>Working Style & Collaboration</CardTitle>
         <CardDescription>
-          Help us understand how you like to work and collaborate
+          Help us understand how you prefer to work and collaborate with teams
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -88,9 +113,9 @@ export default function WorkingStyleForm({ role, userId, directorId, initialData
               name="communicationStyle"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Communication Style *</FormLabel>
+                  <FormLabel>Communication Preference *</FormLabel>
                   <FormDescription>
-                    How often do you prefer to communicate during projects?
+                    How do you prefer to communicate during projects?
                   </FormDescription>
                   <FormControl>
                     <RadioGroup
@@ -99,22 +124,20 @@ export default function WorkingStyleForm({ role, userId, directorId, initialData
                       className="grid grid-cols-1 gap-3"
                     >
                       <div className="flex items-center space-x-2">
-                        <RadioGroupItem value="frequent" id="comm-frequent" />
-                        <label htmlFor="comm-frequent" className="flex-1">
-                          <strong>Frequent</strong> - Regular check-ins and updates throughout the project
-                        </label>
+                        <RadioGroupItem value="frequent-updates" id="comm-frequent" />
+                        <label htmlFor="comm-frequent">Frequent updates and check-ins</label>
                       </div>
                       <div className="flex items-center space-x-2">
-                        <RadioGroupItem value="moderate" id="comm-moderate" />
-                        <label htmlFor="comm-moderate" className="flex-1">
-                          <strong>Moderate</strong> - Key milestone updates and when needed
-                        </label>
+                        <RadioGroupItem value="milestone-check-ins" id="comm-milestone" />
+                        <label htmlFor="comm-milestone">Milestone-based check-ins</label>
                       </div>
                       <div className="flex items-center space-x-2">
-                        <RadioGroupItem value="minimal" id="comm-minimal" />
-                        <label htmlFor="comm-minimal" className="flex-1">
-                          <strong>Minimal</strong> - Prefer to work independently with periodic updates
-                        </label>
+                        <RadioGroupItem value="minimal-contact" id="comm-minimal" />
+                        <label htmlFor="comm-minimal">Minimal contact, final review</label>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="flexible" id="comm-flexible" />
+                        <label htmlFor="comm-flexible">Flexible based on project needs</label>
                       </div>
                     </RadioGroup>
                   </FormControl>
@@ -130,7 +153,7 @@ export default function WorkingStyleForm({ role, userId, directorId, initialData
                 <FormItem>
                   <FormLabel>Feedback Preference *</FormLabel>
                   <FormDescription>
-                    What type of feedback helps you work most effectively?
+                    How do you prefer to receive feedback and notes?
                   </FormDescription>
                   <FormControl>
                     <RadioGroup
@@ -139,22 +162,20 @@ export default function WorkingStyleForm({ role, userId, directorId, initialData
                       className="grid grid-cols-1 gap-3"
                     >
                       <div className="flex items-center space-x-2">
-                        <RadioGroupItem value="detailed" id="feedback-detailed" />
-                        <label htmlFor="feedback-detailed" className="flex-1">
-                          <strong>Detailed</strong> - Specific, actionable feedback with examples
-                        </label>
+                        <RadioGroupItem value="immediate" id="feedback-immediate" />
+                        <label htmlFor="feedback-immediate">Immediate feedback as issues arise</label>
                       </div>
                       <div className="flex items-center space-x-2">
-                        <RadioGroupItem value="high-level" id="feedback-high-level" />
-                        <label htmlFor="feedback-high-level" className="flex-1">
-                          <strong>High-level</strong> - General direction and key points
-                        </label>
+                        <RadioGroupItem value="consolidated" id="feedback-consolidated" />
+                        <label htmlFor="feedback-consolidated">Consolidated feedback sessions</label>
                       </div>
                       <div className="flex items-center space-x-2">
-                        <RadioGroupItem value="minimal" id="feedback-minimal" />
-                        <label htmlFor="feedback-minimal" className="flex-1">
-                          <strong>Minimal</strong> - Brief notes and essential changes only
-                        </label>
+                        <RadioGroupItem value="scheduled" id="feedback-scheduled" />
+                        <label htmlFor="feedback-scheduled">Scheduled review meetings</label>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="as-needed" id="feedback-as-needed" />
+                        <label htmlFor="feedback-as-needed">As needed basis</label>
                       </div>
                     </RadioGroup>
                   </FormControl>
@@ -165,12 +186,109 @@ export default function WorkingStyleForm({ role, userId, directorId, initialData
 
             <FormField
               control={form.control}
-              name="workingHours"
+              name="teamCollaboration"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Working Hours Preference *</FormLabel>
+                  <FormLabel>Team Collaboration Preferences</FormLabel>
                   <FormDescription>
-                    When do you typically prefer to work on projects?
+                    Select the collaboration styles that work best for you
+                  </FormDescription>
+                  <FormControl>
+                    <div className="space-y-3">
+                      {COLLABORATION_STYLES.map((style) => (
+                        <div key={style.id} className="flex items-start space-x-3">
+                          <Checkbox
+                            checked={watchedCollaboration.includes(style.id)}
+                            onCheckedChange={() => toggleCollaborationStyle(style.id)}
+                          />
+                          <div className="grid gap-1.5 leading-none">
+                            <label className="font-medium cursor-pointer">
+                              {style.label}
+                            </label>
+                            <p className="text-sm text-muted-foreground">
+                              {style.description}
+                            </p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <FormField
+                control={form.control}
+                name="workingHours"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Preferred Working Hours</FormLabel>
+                    <FormControl>
+                      <Textarea
+                        placeholder="e.g., 9 AM - 6 PM EST, flexible evenings, weekend availability..."
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormDescription>
+                      Your typical working hours and availability
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="timeZone"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Primary Time Zone</FormLabel>
+                    <FormControl>
+                      <Textarea
+                        placeholder="e.g., Eastern Standard Time (EST), Pacific Time (PST)..."
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormDescription>
+                      Your primary time zone for scheduling
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+
+            <FormField
+              control={form.control}
+              name="remoteWork"
+              render={({ field }) => (
+                <FormItem className="flex flex-row items-start space-x-3 space-y-0">
+                  <FormControl>
+                    <Checkbox
+                      checked={field.value}
+                      onCheckedChange={field.onChange}
+                    />
+                  </FormControl>
+                  <div className="space-y-1 leading-none">
+                    <FormLabel>Comfortable with remote work</FormLabel>
+                    <FormDescription>
+                      Check if you're comfortable collaborating remotely
+                    </FormDescription>
+                  </div>
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="creativeFreedom"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Creative Freedom Preference</FormLabel>
+                  <FormDescription>
+                    How do you prefer to approach creative direction?
                   </FormDescription>
                   <FormControl>
                     <RadioGroup
@@ -179,28 +297,20 @@ export default function WorkingStyleForm({ role, userId, directorId, initialData
                       className="grid grid-cols-1 gap-3"
                     >
                       <div className="flex items-center space-x-2">
-                        <RadioGroupItem value="standard" id="hours-standard" />
-                        <label htmlFor="hours-standard" className="flex-1">
-                          <strong>Standard business hours</strong> (9 AM - 6 PM)
-                        </label>
+                        <RadioGroupItem value="high-autonomy" id="freedom-high" />
+                        <label htmlFor="freedom-high">High creative autonomy</label>
                       </div>
                       <div className="flex items-center space-x-2">
-                        <RadioGroupItem value="flexible" id="hours-flexible" />
-                        <label htmlFor="hours-flexible" className="flex-1">
-                          <strong>Flexible</strong> - Available various times throughout the day
-                        </label>
+                        <RadioGroupItem value="collaborative" id="freedom-collaborative" />
+                        <label htmlFor="freedom-collaborative">Collaborative creative development</label>
                       </div>
                       <div className="flex items-center space-x-2">
-                        <RadioGroupItem value="evenings" id="hours-evenings" />
-                        <label htmlFor="hours-evenings" className="flex-1">
-                          <strong>Evenings/nights</strong> - Prefer working after traditional hours
-                        </label>
+                        <RadioGroupItem value="directed" id="freedom-directed" />
+                        <label htmlFor="freedom-directed">Prefer clear creative direction</label>
                       </div>
                       <div className="flex items-center space-x-2">
-                        <RadioGroupItem value="weekends" id="hours-weekends" />
-                        <label htmlFor="hours-weekends" className="flex-1">
-                          <strong>Weekends</strong> - Available for weekend work when needed
-                        </label>
+                        <RadioGroupItem value="varies-by-project" id="freedom-varies" />
+                        <label htmlFor="freedom-varies">Varies by project type</label>
                       </div>
                     </RadioGroup>
                   </FormControl>
@@ -211,39 +321,18 @@ export default function WorkingStyleForm({ role, userId, directorId, initialData
 
             <FormField
               control={form.control}
-              name="collaborationStyle"
+              name="additionalNotes"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Collaboration Style *</FormLabel>
+                  <FormLabel>Additional Working Style Notes</FormLabel>
                   <FormControl>
                     <Textarea
-                      placeholder="Describe how you like to work with clients, teams, and other creatives..."
-                      className="min-h-[100px]"
+                      placeholder="Any other preferences about how you like to work, collaborate, or manage projects..."
                       {...field}
                     />
                   </FormControl>
                   <FormDescription>
-                    Tell us about your approach to teamwork and collaboration
-                  </FormDescription>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              control={form.control}
-              name="workEnvironment"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Ideal Work Environment</FormLabel>
-                  <FormControl>
-                    <Textarea
-                      placeholder="Describe your ideal working conditions, tools, or environment..."
-                      {...field}
-                    />
-                  </FormControl>
-                  <FormDescription>
-                    Share what helps you do your best work
+                    Share any other important details about your working style
                   </FormDescription>
                   <FormMessage />
                 </FormItem>
