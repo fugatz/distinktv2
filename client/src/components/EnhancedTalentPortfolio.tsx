@@ -1,9 +1,9 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '@/lib/auth';
 import { useLocation } from 'wouter';
 import { Button } from '@/components/ui/button';
-import { Edit3, ExternalLink } from 'lucide-react';
+import { Edit3, ExternalLink, ChevronLeft, ChevronRight, X } from 'lucide-react';
 
 // Import existing types from our schema
 import type { 
@@ -92,6 +92,8 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
 }) => {
   const [activeSection, setActiveSection] = useState<string>('all');
   const [selectedVideo, setSelectedVideo] = useState<any>(null);
+  const [selectedImageIndex, setSelectedImageIndex] = useState<number | null>(null);
+  const [imageGallery, setImageGallery] = useState<any[]>([]);
   const { user } = useAuth();
   const [, navigate] = useLocation();
 
@@ -175,6 +177,63 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
     });
   }, [talentData, activeSection, talentType]);
 
+  // Create image gallery from filtered items
+  useEffect(() => {
+    const images = filteredItems.filter((item: any) => 
+      (item.thumbnailUrl || item.imageUrl) && !item.videoUrl
+    );
+    setImageGallery(images);
+  }, [filteredItems]);
+
+  // Keyboard navigation for image gallery
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (selectedImageIndex === null) return;
+      
+      switch (e.key) {
+        case 'Escape':
+          setSelectedImageIndex(null);
+          break;
+        case 'ArrowLeft':
+          e.preventDefault();
+          setSelectedImageIndex(prev => 
+            prev === null ? null : prev === 0 ? imageGallery.length - 1 : prev - 1
+          );
+          break;
+        case 'ArrowRight':
+          e.preventDefault();
+          setSelectedImageIndex(prev => 
+            prev === null ? null : prev === imageGallery.length - 1 ? 0 : prev + 1
+          );
+          break;
+      }
+    };
+
+    if (selectedImageIndex !== null) {
+      document.addEventListener('keydown', handleKeyDown);
+      return () => document.removeEventListener('keydown', handleKeyDown);
+    }
+  }, [selectedImageIndex, imageGallery.length]);
+
+  // Navigation functions
+  const navigateImage = (direction: 'prev' | 'next') => {
+    if (selectedImageIndex === null) return;
+    
+    if (direction === 'prev') {
+      setSelectedImageIndex(selectedImageIndex === 0 ? imageGallery.length - 1 : selectedImageIndex - 1);
+    } else {
+      setSelectedImageIndex(selectedImageIndex === imageGallery.length - 1 ? 0 : selectedImageIndex + 1);
+    }
+  };
+
+  // Open image in gallery
+  const openImageGallery = (item: any) => {
+    const imageIndex = imageGallery.findIndex(img => img.id === item.id);
+    if (imageIndex !== -1) {
+      setSelectedImageIndex(imageIndex);
+    }
+  };
+
   const formatNumber = (num?: number) => {
     if (!num) return '0';
     if (num >= 1000000) return `${(num / 1000000).toFixed(1)}M`;
@@ -213,6 +272,7 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
 
   const renderPortfolioCard = (item: any) => {
     const hasVideo = item.videoUrl || item.vimeoId || item.youtubeId;
+    const hasImage = item.thumbnailUrl || item.imageUrl;
     const thumbnailUrl = item.thumbnailUrl || item.imageUrl;
     
     return (
@@ -222,9 +282,15 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
           style={{ 
             backgroundImage: thumbnailUrl ? `url(${thumbnailUrl})` : 'none',
             backgroundColor: !thumbnailUrl ? '#f0f0f0' : 'transparent',
-            cursor: hasVideo ? 'pointer' : 'default'
+            cursor: (hasVideo || hasImage) ? 'pointer' : 'default'
           }}
-          onClick={hasVideo ? () => setSelectedVideo(item) : undefined}
+          onClick={() => {
+            if (hasVideo) {
+              setSelectedVideo(item);
+            } else if (hasImage) {
+              openImageGallery(item);
+            }
+          }}
         >
           {hasVideo && <div className="video-indicator"></div>}
           {!thumbnailUrl && (
@@ -791,6 +857,69 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
         </div>
       )}
 
+      {/* Image Gallery Modal */}
+      {selectedImageIndex !== null && imageGallery[selectedImageIndex] && (
+        <div 
+          className="image-gallery-overlay"
+          onClick={() => setSelectedImageIndex(null)}
+        >
+          <div 
+            className="image-gallery-content"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button 
+              className="image-gallery-close"
+              onClick={() => setSelectedImageIndex(null)}
+            >
+              <X size={24} />
+            </button>
+            
+            {/* Navigation Arrows */}
+            {imageGallery.length > 1 && (
+              <>
+                <button 
+                  className="image-gallery-nav image-gallery-prev"
+                  onClick={() => navigateImage('prev')}
+                >
+                  <ChevronLeft size={32} />
+                </button>
+                <button 
+                  className="image-gallery-nav image-gallery-next"
+                  onClick={() => navigateImage('next')}
+                >
+                  <ChevronRight size={32} />
+                </button>
+              </>
+            )}
+
+            {/* Image Display */}
+            <div className="image-gallery-image-container">
+              <img
+                src={imageGallery[selectedImageIndex].thumbnailUrl || imageGallery[selectedImageIndex].imageUrl}
+                alt={imageGallery[selectedImageIndex].title}
+                className="image-gallery-image"
+              />
+            </div>
+
+            {/* Image Info */}
+            <div className="image-gallery-info">
+              <h3>{imageGallery[selectedImageIndex].title}</h3>
+              {imageGallery[selectedImageIndex].clientName && (
+                <p>Client: {imageGallery[selectedImageIndex].clientName}</p>
+              )}
+              {imageGallery[selectedImageIndex].year && (
+                <p>{imageGallery[selectedImageIndex].year}</p>
+              )}
+              {imageGallery.length > 1 && (
+                <p className="image-counter">
+                  {selectedImageIndex + 1} of {imageGallery.length}
+                </p>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
       <style jsx>{`
         .video-modal-overlay {
           position: fixed;
@@ -882,6 +1011,176 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
 
         .video-error p {
           margin: 5px 0;
+        }
+
+        /* Image Gallery Styles */
+        .image-gallery-overlay {
+          position: fixed;
+          top: 0;
+          left: 0;
+          right: 0;
+          bottom: 0;
+          background: rgba(0, 0, 0, 0.95);
+          z-index: 1000;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          padding: 20px;
+        }
+
+        .image-gallery-content {
+          position: relative;
+          max-width: 95vw;
+          max-height: 95vh;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+        }
+
+        .image-gallery-close {
+          position: absolute;
+          top: -50px;
+          right: 0;
+          background: rgba(255, 255, 255, 0.1);
+          color: white;
+          border: none;
+          width: 40px;
+          height: 40px;
+          border-radius: 50%;
+          cursor: pointer;
+          z-index: 1001;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          transition: background 0.2s ease;
+        }
+
+        .image-gallery-close:hover {
+          background: rgba(255, 255, 255, 0.2);
+        }
+
+        .image-gallery-nav {
+          position: absolute;
+          top: 50%;
+          transform: translateY(-50%);
+          background: rgba(255, 255, 255, 0.1);
+          color: white;
+          border: none;
+          width: 50px;
+          height: 50px;
+          border-radius: 50%;
+          cursor: pointer;
+          z-index: 1001;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          transition: background 0.2s ease;
+        }
+
+        .image-gallery-nav:hover {
+          background: rgba(255, 255, 255, 0.2);
+        }
+
+        .image-gallery-prev {
+          left: -70px;
+        }
+
+        .image-gallery-next {
+          right: -70px;
+        }
+
+        .image-gallery-image-container {
+          max-width: 90vw;
+          max-height: 80vh;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+
+        .image-gallery-image {
+          max-width: 100%;
+          max-height: 100%;
+          object-fit: contain;
+          border-radius: 8px;
+          box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .image-gallery-info {
+          background: rgba(0, 0, 0, 0.7);
+          color: white;
+          padding: 20px;
+          border-radius: 8px;
+          margin-top: 20px;
+          text-align: center;
+          min-width: 300px;
+        }
+
+        .image-gallery-info h3 {
+          margin: 0 0 10px 0;
+          font-size: 18px;
+          font-weight: 600;
+        }
+
+        .image-gallery-info p {
+          margin: 5px 0;
+          font-size: 14px;
+          opacity: 0.8;
+        }
+
+        .image-counter {
+          margin-top: 10px;
+          font-size: 12px;
+          opacity: 0.6;
+          font-weight: 500;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+          .image-gallery-nav {
+            width: 40px;
+            height: 40px;
+          }
+
+          .image-gallery-prev {
+            left: -50px;
+          }
+
+          .image-gallery-next {
+            right: -50px;
+          }
+
+          .image-gallery-close {
+            top: -40px;
+            width: 35px;
+            height: 35px;
+          }
+
+          .image-gallery-info {
+            min-width: 250px;
+            padding: 15px;
+          }
+        }
+
+        @media (max-width: 480px) {
+          .image-gallery-nav {
+            position: fixed;
+            top: auto;
+            bottom: 100px;
+            transform: none;
+          }
+
+          .image-gallery-prev {
+            left: 20px;
+          }
+
+          .image-gallery-next {
+            right: 20px;
+          }
+
+          .image-gallery-close {
+            top: 20px;
+            right: 20px;
+          }
         }
       `}</style>
     </div>
