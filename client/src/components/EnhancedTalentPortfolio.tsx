@@ -289,22 +289,9 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
 
         .header {
           background-color: white;
-          padding: 40px 20px;
-          border-bottom: 1px solid #e0e0e0;
-        }
-
-        .header-content {
-          max-width: 1200px;
-          margin: 0 auto;
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          gap: 20px;
-        }
-
-        .header-text {
+          padding: 40px 0;
           text-align: center;
-          flex: 1;
+          border-bottom: 1px solid #e0e0e0;
         }
 
         .talent-name {
@@ -321,22 +308,6 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
           letter-spacing: 2px;
           color: #666;
           margin-top: 10px;
-        }
-
-        .edit-portfolio-btn {
-          flex-shrink: 0;
-          background: white;
-          border: 1px solid #e0e0e0;
-          color: #333;
-          font-size: 14px;
-          padding: 12px 24px;
-          letter-spacing: 1px;
-          transition: all 0.3s ease;
-        }
-
-        .edit-portfolio-btn:hover {
-          background: #f5f5f5;
-          border-color: #333;
         }
 
         .navigation {
@@ -653,22 +624,8 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
       `}</style>
 
       <header className="header">
-        <div className="header-content">
-          <div className="header-text">
-            <h1 className="talent-name">{talentData.name}</h1>
-            <div className="talent-type">{talentType.toUpperCase()}</div>
-          </div>
-          {user && user.role === talentType && (
-            <Button
-              variant="outline"
-              onClick={() => navigate(`/${talentType}/portfolio`)}
-              className="edit-portfolio-btn"
-            >
-              <Edit3 className="w-4 h-4 mr-2" />
-              Edit Portfolio
-            </Button>
-          )}
-        </div>
+        <h1 className="talent-name">{talentData.name}</h1>
+        <div className="talent-type">{talentType.toUpperCase()}</div>
       </header>
 
       <nav className="navigation">
