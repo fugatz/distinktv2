@@ -1,4 +1,4 @@
-import DirectorQuestionnaire from "@/components/questionnaire/director-questionnaire";
+import DirectorQuestionnaireEnhanced from "@/components/questionnaire/director-questionnaire-enhanced";
 import { useAuth } from "@/lib/auth";
 import { Redirect } from "wouter";
 import DirectorLayout from "@/components/director/layout";
@@ -18,7 +18,7 @@ export default function DirectorQuestionnairePage() {
 
   return (
     <DirectorLayout>
-      <DirectorQuestionnaire />
+      <DirectorQuestionnaireEnhanced />
     </DirectorLayout>
   );
 }

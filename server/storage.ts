@@ -1869,6 +1869,224 @@ export class DBStorage {
       throw error;
     }
   }
+
+  // Enhanced questionnaire database methods
+  async getDirectorQuestionnaire(directorId: number): Promise<any> {
+    try {
+      const result = await db
+        .select()
+        .from(directorQuestionnaires)
+        .where(eq(directorQuestionnaires.directorId, directorId))
+        .limit(1);
+      return result[0] || null;
+    } catch (error) {
+      console.error("Error getting director questionnaire:", error);
+      throw error;
+    }
+  }
+
+  async createDirectorQuestionnaire(data: any): Promise<any> {
+    try {
+      const result = await db.insert(directorQuestionnaires).values(data).returning();
+      return result[0];
+    } catch (error) {
+      console.error("Error creating director questionnaire:", error);
+      throw error;
+    }
+  }
+
+  async updateDirectorCreativeStyle(directorId: number, data: any): Promise<boolean> {
+    try {
+      const existing = await db
+        .select()
+        .from(directorCreativeStyles)
+        .where(eq(directorCreativeStyles.directorId, directorId))
+        .limit(1);
+      
+      if (existing.length > 0) {
+        await db
+          .update(directorCreativeStyles)
+          .set({ ...data, updatedAt: new Date() })
+          .where(eq(directorCreativeStyles.directorId, directorId));
+      } else {
+        await db.insert(directorCreativeStyles).values({ ...data, directorId });
+      }
+      return true;
+    } catch (error) {
+      console.error("Error updating director creative style:", error);
+      throw error;
+    }
+  }
+
+  async createDirectorCreativeStyle(data: any): Promise<any> {
+    try {
+      const result = await db.insert(directorCreativeStyles).values(data).returning();
+      return result[0];
+    } catch (error) {
+      console.error("Error creating director creative style:", error);
+      throw error;
+    }
+  }
+
+  async updateDirectorProjectPreference(directorId: number, data: any): Promise<boolean> {
+    try {
+      const existing = await db
+        .select()
+        .from(directorProjectPreferences)
+        .where(eq(directorProjectPreferences.directorId, directorId))
+        .limit(1);
+      
+      if (existing.length > 0) {
+        await db
+          .update(directorProjectPreferences)
+          .set({ ...data, updatedAt: new Date() })
+          .where(eq(directorProjectPreferences.directorId, directorId));
+      } else {
+        await db.insert(directorProjectPreferences).values({ ...data, directorId });
+      }
+      return true;
+    } catch (error) {
+      console.error("Error updating director project preference:", error);
+      throw error;
+    }
+  }
+
+  async createDirectorProjectPreference(data: any): Promise<any> {
+    try {
+      const result = await db.insert(directorProjectPreferences).values(data).returning();
+      return result[0];
+    } catch (error) {
+      console.error("Error creating director project preference:", error);
+      throw error;
+    }
+  }
+
+  async getDirectorWorkingStyle(directorId: number): Promise<any> {
+    try {
+      const result = await db
+        .select()
+        .from(directorWorkingStyles)
+        .where(eq(directorWorkingStyles.directorId, directorId))
+        .limit(1);
+      return result[0] || null;
+    } catch (error) {
+      console.error("Error getting director working style:", error);
+      throw error;
+    }
+  }
+
+  async updateDirectorWorkingStyle(directorId: number, data: any): Promise<boolean> {
+    try {
+      const existing = await db
+        .select()
+        .from(directorWorkingStyles)
+        .where(eq(directorWorkingStyles.directorId, directorId))
+        .limit(1);
+      
+      if (existing.length > 0) {
+        await db
+          .update(directorWorkingStyles)
+          .set({ ...data, updatedAt: new Date() })
+          .where(eq(directorWorkingStyles.directorId, directorId));
+      } else {
+        await db.insert(directorWorkingStyles).values({ ...data, directorId });
+      }
+      return true;
+    } catch (error) {
+      console.error("Error updating director working style:", error);
+      throw error;
+    }
+  }
+
+  async createDirectorWorkingStyle(data: any): Promise<any> {
+    try {
+      const result = await db.insert(directorWorkingStyles).values(data).returning();
+      return result[0];
+    } catch (error) {
+      console.error("Error creating director working style:", error);
+      throw error;
+    }
+  }
+
+  async getDirectorCareerFocus(directorId: number): Promise<any> {
+    try {
+      const result = await db
+        .select()
+        .from(directorCareerFocus)
+        .where(eq(directorCareerFocus.directorId, directorId))
+        .limit(1);
+      return result[0] || null;
+    } catch (error) {
+      console.error("Error getting director career focus:", error);
+      throw error;
+    }
+  }
+
+  async updateDirectorCareerFocus(directorId: number, data: any): Promise<boolean> {
+    try {
+      const existing = await db
+        .select()
+        .from(directorCareerFocus)
+        .where(eq(directorCareerFocus.directorId, directorId))
+        .limit(1);
+      
+      if (existing.length > 0) {
+        await db
+          .update(directorCareerFocus)
+          .set({ ...data, updatedAt: new Date() })
+          .where(eq(directorCareerFocus.directorId, directorId));
+      } else {
+        await db.insert(directorCareerFocus).values({ ...data, directorId });
+      }
+      return true;
+    } catch (error) {
+      console.error("Error updating director career focus:", error);
+      throw error;
+    }
+  }
+
+  async createDirectorCareerFocus(data: any): Promise<any> {
+    try {
+      const result = await db.insert(directorCareerFocus).values(data).returning();
+      return result[0];
+    } catch (error) {
+      console.error("Error creating director career focus:", error);
+      throw error;
+    }
+  }
+
+  async updateDirectorOpenEndedResponses(directorId: number, data: any): Promise<boolean> {
+    try {
+      const existing = await db
+        .select()
+        .from(directorOpenEndedResponses)
+        .where(eq(directorOpenEndedResponses.directorId, directorId))
+        .limit(1);
+      
+      if (existing.length > 0) {
+        await db
+          .update(directorOpenEndedResponses)
+          .set({ ...data, updatedAt: new Date() })
+          .where(eq(directorOpenEndedResponses.directorId, directorId));
+      } else {
+        await db.insert(directorOpenEndedResponses).values({ ...data, directorId });
+      }
+      return true;
+    } catch (error) {
+      console.error("Error updating director open ended responses:", error);
+      throw error;
+    }
+  }
+
+  async createDirectorOpenEndedResponses(data: any): Promise<any> {
+    try {
+      const result = await db.insert(directorOpenEndedResponses).values(data).returning();
+      return result[0];
+    } catch (error) {
+      console.error("Error creating director open ended responses:", error);
+      throw error;
+    }
+  }
 }
 
 export const storage = new DBStorage();
