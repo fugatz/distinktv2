@@ -168,23 +168,6 @@ export default function DirectorPortfolio() {
             <Badge variant="outline" className="text-sm">
               {selectedCategory === 'all' ? portfolioItems.length : filteredPortfolioItems.length} Project{(selectedCategory === 'all' ? portfolioItems.length : filteredPortfolioItems.length) !== 1 ? 's' : ''}
             </Badge>
-            <Button 
-              variant="outline" 
-              onClick={() => {
-                // Generate friendly URL slug from director name
-                const slug = directorProfile.user.name
-                  .toLowerCase()
-                  .replace(/[^a-z0-9\s-]/g, '')
-                  .replace(/\s+/g, '-')
-                  .replace(/-+/g, '-')
-                  .trim();
-                navigate(`/portfolio/${slug}`);
-              }}
-              className="flex items-center gap-2"
-            >
-              <ExternalLink className="w-4 h-4" />
-              View Public Portfolio
-            </Button>
             <Button>
               Add New Project
             </Button>
