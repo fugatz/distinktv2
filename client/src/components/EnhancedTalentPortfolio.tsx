@@ -91,6 +91,7 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
   className = '' 
 }) => {
   const [activeSection, setActiveSection] = useState<string>('all');
+  const [selectedVideo, setSelectedVideo] = useState<any>(null);
   const { user } = useAuth();
   const [, navigate] = useLocation();
 
@@ -181,6 +182,35 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
     return num.toString();
   };
 
+  // Helper function to extract video ID from URL
+  const getVideoEmbedUrl = (item: any) => {
+    const videoUrl = item.videoUrl;
+    if (!videoUrl) return null;
+
+    // Vimeo URL patterns
+    if (videoUrl.includes('vimeo.com')) {
+      const vimeoMatch = videoUrl.match(/vimeo\.com\/(\d+)/);
+      if (vimeoMatch) {
+        return `https://player.vimeo.com/video/${vimeoMatch[1]}?autoplay=1`;
+      }
+    }
+
+    // YouTube URL patterns
+    if (videoUrl.includes('youtube.com') || videoUrl.includes('youtu.be')) {
+      let videoId = '';
+      if (videoUrl.includes('youtu.be/')) {
+        videoId = videoUrl.split('youtu.be/')[1].split('?')[0];
+      } else if (videoUrl.includes('youtube.com/watch?v=')) {
+        videoId = videoUrl.split('v=')[1].split('&')[0];
+      }
+      if (videoId) {
+        return `https://www.youtube.com/embed/${videoId}?autoplay=1`;
+      }
+    }
+
+    return null;
+  };
+
   const renderPortfolioCard = (item: any) => {
     const hasVideo = item.videoUrl || item.vimeoId || item.youtubeId;
     const thumbnailUrl = item.thumbnailUrl || item.imageUrl;
@@ -191,8 +221,10 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
           className="media-container"
           style={{ 
             backgroundImage: thumbnailUrl ? `url(${thumbnailUrl})` : 'none',
-            backgroundColor: !thumbnailUrl ? '#f0f0f0' : 'transparent'
+            backgroundColor: !thumbnailUrl ? '#f0f0f0' : 'transparent',
+            cursor: hasVideo ? 'pointer' : 'default'
           }}
+          onClick={hasVideo ? () => setSelectedVideo(item) : undefined}
         >
           {hasVideo && <div className="video-indicator"></div>}
           {!thumbnailUrl && (
@@ -716,6 +748,142 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
           </div>
         )}
       </div>
+
+      {/* Video Modal */}
+      {selectedVideo && (
+        <div 
+          className="video-modal-overlay"
+          onClick={() => setSelectedVideo(null)}
+        >
+          <div 
+            className="video-modal-content"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button 
+              className="video-modal-close"
+              onClick={() => setSelectedVideo(null)}
+            >
+              ×
+            </button>
+            <div className="video-modal-header">
+              <h3>{selectedVideo.title}</h3>
+              {selectedVideo.clientName && (
+                <p>Client: {selectedVideo.clientName}</p>
+              )}
+            </div>
+            <div className="video-container">
+              {getVideoEmbedUrl(selectedVideo) ? (
+                <iframe
+                  src={getVideoEmbedUrl(selectedVideo)}
+                  frameBorder="0"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                  title={selectedVideo.title}
+                />
+              ) : (
+                <div className="video-error">
+                  <p>Unable to load video. Please check the video URL.</p>
+                  <p>URL: {selectedVideo.videoUrl}</p>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      <style jsx>{`
+        .video-modal-overlay {
+          position: fixed;
+          top: 0;
+          left: 0;
+          right: 0;
+          bottom: 0;
+          background: rgba(0, 0, 0, 0.9);
+          z-index: 1000;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          padding: 20px;
+        }
+
+        .video-modal-content {
+          background: white;
+          border-radius: 8px;
+          max-width: 90vw;
+          max-height: 90vh;
+          overflow: hidden;
+          position: relative;
+        }
+
+        .video-modal-close {
+          position: absolute;
+          top: 15px;
+          right: 20px;
+          background: rgba(0, 0, 0, 0.7);
+          color: white;
+          border: none;
+          width: 30px;
+          height: 30px;
+          border-radius: 50%;
+          font-size: 20px;
+          cursor: pointer;
+          z-index: 1001;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+
+        .video-modal-close:hover {
+          background: rgba(0, 0, 0, 0.9);
+        }
+
+        .video-modal-header {
+          padding: 20px;
+          border-bottom: 1px solid #eee;
+        }
+
+        .video-modal-header h3 {
+          margin: 0 0 5px 0;
+          font-size: 18px;
+          font-weight: 600;
+        }
+
+        .video-modal-header p {
+          margin: 0;
+          color: #666;
+          font-size: 14px;
+        }
+
+        .video-container {
+          position: relative;
+          width: 80vw;
+          max-width: 1200px;
+          height: 0;
+          padding-bottom: 56.25%; /* 16:9 aspect ratio */
+        }
+
+        .video-container iframe {
+          position: absolute;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 100%;
+        }
+
+        .video-error {
+          position: absolute;
+          top: 50%;
+          left: 50%;
+          transform: translate(-50%, -50%);
+          text-align: center;
+          color: #666;
+          padding: 20px;
+        }
+
+        .video-error p {
+          margin: 5px 0;
+        }
+      `}</style>
     </div>
   );
 };
