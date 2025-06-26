@@ -1,0 +1,421 @@
+import { useState, useEffect } from "react";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { useParams, useLocation, useRoute } from "wouter";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Progress } from "@/components/ui/progress";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { AlertCircle, CheckCircle2, ArrowRight, User } from "lucide-react";
+import { useAuth } from "@/lib/auth";
+import { useToast } from "@/hooks/use-toast";
+import { QuestionnaireUserRole, ROLE_DISPLAY_NAMES } from "@/types/questionnaire";
+
+// Import form sections
+import BasicInfoForm from "./forms/basic-info-form";
+import ProfessionalLinksForm from "./forms/professional-links-form";
+import CreativeStyleForm from "./forms/creative-style-form";
+import ProjectPreferencesForm from "./forms/project-preferences-form";
+import WorkingStyleForm from "./forms/working-style-form";
+import AvailabilityForm from "./forms/availability-form";
+import CareerDevelopmentForm from "./forms/career-development-form";
+import OpenEndedForm from "./forms/open-ended-form";
+import IntegrationsForm from "./forms/integrations-form";
+
+interface EnhancedQuestionnaireProps {
+  initialRole?: QuestionnaireUserRole;
+}
+
+export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionnaireProps) {
+  const { user } = useAuth();
+  const { toast } = useToast();
+  const [, setLocation] = useLocation();
+  const [, params] = useRoute("/questionnaire/:role?");
+  
+  // Get role from URL params or props
+  const role = (params?.role as QuestionnaireUserRole) || initialRole || QuestionnaireUserRole.DIRECTOR;
+  const userId = user?.id;
+  
+  // State management
+  const [activeTab, setActiveTab] = useState("basic-info");
+  const [completedSections, setCompletedSections] = useState<string[]>([]);
+  const [progress, setProgress] = useState(0);
+  const [directorId, setDirectorId] = useState<number | null>(null);
+  
+  // Define sections based on role
+  const getSectionsForRole = (role: QuestionnaireUserRole) => {
+    const commonSections = [
+      { id: 'basic-info', label: 'Basic Info', required: true },
+      { id: 'professional-links', label: 'Portfolio', required: true },
+      { id: 'creative-style', label: 'Creative Style', required: true },
+      { id: 'project-preferences', label: 'Projects', required: true },
+      { id: 'working-style', label: 'Working Style', required: true },
+      { id: 'availability', label: 'Availability', required: true },
+      { id: 'career-development', label: 'Career', required: false },
+      { id: 'open-ended', label: 'About You', required: true },
+      { id: 'integrations', label: 'Integrations', required: false }
+    ];
+
+    // Customize sections based on role
+    if (role === QuestionnaireUserRole.CREATOR) {
+      return commonSections.map(section => {
+        if (section.id === 'integrations') {
+          return { ...section, required: true };
+        }
+        return section;
+      });
+    }
+    
+    return commonSections;
+  };
+
+  const sections = getSectionsForRole(role);
+  const requiredSections = sections.filter(s => s.required).map(s => s.id);
+  
+  // Initialize profile mutation
+  const { mutateAsync: initProfile, isPending: isInitializing } = useMutation({
+    mutationFn: async () => {
+      const res = await apiRequest("POST", `/api/users/${userId}/profile/init`, { role });
+      if (!res.ok) {
+        const data = await res.json();
+        throw new Error(data.message || "Failed to initialize profile");
+      }
+      return await res.json();
+    },
+  });
+
+  // Get questionnaire data
+  const { data: questionnaireData, isLoading, error } = useQuery({
+    queryKey: [`/api/users/${userId}/questionnaire`, role],
+    queryFn: async () => {
+      // Initialize profile first
+      try {
+        const profileData = await initProfile();
+        if (role === QuestionnaireUserRole.DIRECTOR && profileData.directorProfile) {
+          setDirectorId(profileData.directorProfile.id);
+        }
+      } catch (error) {
+        console.error("Profile init error:", error);
+      }
+      
+      const res = await apiRequest("GET", `/api/users/${userId}/questionnaire?role=${role}`);
+      if (!res.ok) throw new Error("Failed to load questionnaire");
+      const data = await res.json();
+      
+      // Set directorId if present
+      if (role === QuestionnaireUserRole.DIRECTOR && data.directorId) {
+        setDirectorId(data.directorId);
+      }
+      
+      return data;
+    },
+    enabled: !!userId,
+  });
+
+  // Calculate progress
+  useEffect(() => {
+    if (questionnaireData) {
+      const completed = [];
+      
+      sections.forEach(section => {
+        const sectionKey = section.id.replace('-', '');
+        if (questionnaireData[sectionKey] || questionnaireData[section.id]) {
+          completed.push(section.id);
+        }
+      });
+      
+      setCompletedSections(completed);
+      
+      const requiredCompleted = completed.filter(id => requiredSections.includes(id));
+      setProgress(Math.round((requiredCompleted.length / requiredSections.length) * 100));
+    }
+  }, [questionnaireData, sections, requiredSections]);
+
+  // Section completion handler
+  const handleSectionComplete = async (sectionId: string) => {
+    if (!completedSections.includes(sectionId)) {
+      const newCompleted = [...completedSections, sectionId];
+      setCompletedSections(newCompleted);
+      
+      // Auto-advance to next section
+      const currentIndex = sections.findIndex(s => s.id === sectionId);
+      if (currentIndex < sections.length - 1) {
+        setActiveTab(sections[currentIndex + 1].id);
+      }
+      
+      // Refresh questionnaire data
+      await queryClient.invalidateQueries({
+        queryKey: [`/api/users/${userId}/questionnaire`, role],
+      });
+      
+      toast({
+        title: "Section completed",
+        description: "Your responses have been saved",
+      });
+    }
+  };
+
+  // Complete questionnaire mutation
+  const completeMutation = useMutation({
+    mutationFn: async () => {
+      const endpoint = role === QuestionnaireUserRole.DIRECTOR && directorId
+        ? `/api/directors/${directorId}/questionnaire/complete`
+        : `/api/users/${userId}/questionnaire/complete`;
+        
+      const res = await apiRequest("POST", endpoint, { role });
+      if (!res.ok) throw new Error("Failed to complete questionnaire");
+      return await res.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Questionnaire Complete!",
+        description: `Your ${ROLE_DISPLAY_NAMES[role]} profile is now complete.`,
+      });
+      setLocation(`/${role}-dashboard`);
+    },
+  });
+
+  // Skip questionnaire mutation
+  const skipMutation = useMutation({
+    mutationFn: async () => {
+      const endpoint = role === QuestionnaireUserRole.DIRECTOR && directorId
+        ? `/api/directors/${directorId}/questionnaire/skip`
+        : `/api/users/${userId}/questionnaire/skip`;
+        
+      const res = await apiRequest("POST", endpoint, { role });
+      if (!res.ok) throw new Error("Failed to skip");
+      return await res.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Questionnaire skipped",
+        description: "You can complete it later from your dashboard",
+      });
+      setLocation(`/${role}-dashboard`);
+    },
+  });
+
+  if (isLoading || isInitializing) {
+    return (
+      <div className="flex flex-col justify-center items-center min-h-[400px] gap-4">
+        <div className="animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full" />
+        <p className="text-muted-foreground">Loading questionnaire...</p>
+      </div>
+    );
+  }
+
+  if (!userId) {
+    return (
+      <Alert variant="destructive">
+        <AlertCircle className="h-4 w-4" />
+        <AlertTitle>Error</AlertTitle>
+        <AlertDescription>Please log in to continue.</AlertDescription>
+      </Alert>
+    );
+  }
+
+  return (
+    <div className="max-w-6xl mx-auto space-y-6">
+      {/* Header */}
+      <div className="flex justify-between items-center">
+        <div>
+          <div className="flex items-center gap-2 mb-2">
+            <div className="p-2 bg-primary/10 rounded-lg">
+              <User className="h-5 w-5 text-primary" />
+            </div>
+            <span className="text-sm font-medium text-muted-foreground">
+              {ROLE_DISPLAY_NAMES[role]} Profile
+            </span>
+          </div>
+          <h1 className="text-3xl font-bold">
+            {questionnaireData?.completedAt ? 'Update Your Profile' : 'Complete Your Profile'}
+          </h1>
+          <p className="text-muted-foreground mt-1">
+            Help us understand your skills and preferences to match you with the right opportunities
+          </p>
+        </div>
+        
+        {progress < 100 && !questionnaireData?.completedAt && (
+          <Button 
+            variant="outline" 
+            onClick={() => skipMutation.mutate()}
+            disabled={skipMutation.isPending}
+          >
+            Skip for now
+          </Button>
+        )}
+      </div>
+
+      {/* Progress bar */}
+      <div className="space-y-2">
+        <div className="flex justify-between items-center">
+          <span className="text-sm">Profile completion</span>
+          <span className="text-sm font-medium">{progress}%</span>
+        </div>
+        <Progress value={progress} className="h-2" />
+      </div>
+
+      {/* Completion alert */}
+      {progress === 100 && (
+        <Alert className="bg-green-50 border-green-200">
+          <CheckCircle2 className="h-4 w-4 text-green-600" />
+          <AlertTitle>Ready to Submit!</AlertTitle>
+          <AlertDescription>
+            All required sections are complete. Review your answers and submit when ready.
+          </AlertDescription>
+        </Alert>
+      )}
+
+      {/* Tabs */}
+      <Tabs value={activeTab} onValueChange={setActiveTab}>
+        <TabsList className="grid grid-cols-3 lg:grid-cols-5 gap-2 h-auto p-1">
+          {sections.map((section) => (
+            <TabsTrigger 
+              key={section.id} 
+              value={section.id}
+              className="relative data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
+            >
+              {section.label}
+              {completedSections.includes(section.id) && (
+                <CheckCircle2 className="h-3 w-3 text-green-600 absolute -top-1 -right-1" />
+              )}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+
+        {/* Tab Contents */}
+        <TabsContent value="basic-info">
+          <BasicInfoForm
+            role={role}
+            userId={userId}
+            directorId={directorId}
+            initialData={questionnaireData?.basicInfo}
+            onComplete={() => handleSectionComplete('basic-info')}
+          />
+        </TabsContent>
+
+        <TabsContent value="professional-links">
+          <ProfessionalLinksForm
+            role={role}
+            userId={userId}
+            directorId={directorId}
+            initialData={questionnaireData?.professionalLinks}
+            onComplete={() => handleSectionComplete('professional-links')}
+          />
+        </TabsContent>
+
+        <TabsContent value="creative-style">
+          <CreativeStyleForm
+            role={role}
+            userId={userId}
+            directorId={directorId}
+            initialData={questionnaireData?.creativeStyle}
+            onComplete={() => handleSectionComplete('creative-style')}
+          />
+        </TabsContent>
+
+        <TabsContent value="project-preferences">
+          <ProjectPreferencesForm
+            role={role}
+            userId={userId}
+            directorId={directorId}
+            initialData={questionnaireData?.projectPreferences || questionnaireData?.projectPreference}
+            onComplete={() => handleSectionComplete('project-preferences')}
+          />
+        </TabsContent>
+
+        <TabsContent value="working-style">
+          <WorkingStyleForm
+            role={role}
+            userId={userId}
+            directorId={directorId}
+            initialData={questionnaireData?.workingStyle}
+            onComplete={() => handleSectionComplete('working-style')}
+          />
+        </TabsContent>
+
+        <TabsContent value="availability">
+          <AvailabilityForm
+            role={role}
+            userId={userId}
+            initialData={questionnaireData?.availability}
+            onComplete={() => handleSectionComplete('availability')}
+          />
+        </TabsContent>
+
+        <TabsContent value="career-development">
+          <CareerDevelopmentForm
+            role={role}
+            userId={userId}
+            directorId={directorId}
+            initialData={questionnaireData?.careerDevelopment || questionnaireData?.careerFocus}
+            onComplete={() => handleSectionComplete('career-development')}
+          />
+        </TabsContent>
+
+        <TabsContent value="open-ended">
+          <OpenEndedForm
+            role={role}
+            userId={userId}
+            directorId={directorId}
+            initialData={questionnaireData?.openEnded || questionnaireData?.openEndedResponse}
+            onComplete={() => handleSectionComplete('open-ended')}
+          />
+        </TabsContent>
+
+        <TabsContent value="integrations">
+          <IntegrationsForm
+            role={role}
+            userId={userId}
+            initialData={questionnaireData?.integrations}
+            onComplete={() => handleSectionComplete('integrations')}
+          />
+        </TabsContent>
+      </Tabs>
+
+      {/* Navigation */}
+      <div className="flex justify-between items-center pt-4">
+        <Button
+          variant="outline"
+          onClick={() => {
+            const currentIndex = sections.findIndex(s => s.id === activeTab);
+            if (currentIndex > 0) {
+              setActiveTab(sections[currentIndex - 1].id);
+            }
+          }}
+          disabled={activeTab === sections[0].id}
+        >
+          Previous
+        </Button>
+
+        <div className="flex gap-2">
+          {activeTab === sections[sections.length - 1].id && progress === 100 && (
+            <Button
+              onClick={() => completeMutation.mutate()}
+              disabled={completeMutation.isPending}
+            >
+              {completeMutation.isPending ? (
+                <>Submitting...</>
+              ) : (
+                <>Complete Profile <CheckCircle2 className="ml-2 h-4 w-4" /></>
+              )}
+            </Button>
+          )}
+          
+          <Button
+            onClick={() => {
+              const currentIndex = sections.findIndex(s => s.id === activeTab);
+              if (currentIndex < sections.length - 1) {
+                setActiveTab(sections[currentIndex + 1].id);
+              }
+            }}
+            disabled={activeTab === sections[sections.length - 1].id}
+          >
+            Next <ArrowRight className="ml-2 h-4 w-4" />
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}
