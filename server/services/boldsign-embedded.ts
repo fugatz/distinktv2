@@ -1,4 +1,4 @@
-import { TemplateApi, EmbeddedSendTemplateFormRequest, Role } from 'boldsign';
+import { TemplateApi, DocumentApi, EmbeddedSendTemplateFormRequest, Role } from 'boldsign';
 
 const BOLDSIGN_API_KEY = process.env.BOLDSIGN_API_KEY;
 
@@ -6,9 +6,12 @@ if (!BOLDSIGN_API_KEY) {
   throw new Error('BOLDSIGN_API_KEY environment variable is required');
 }
 
-// Initialize the BoldSign Template API
+// Initialize the BoldSign APIs
 const templateApi = new TemplateApi();
 templateApi.setApiKey(BOLDSIGN_API_KEY);
+
+const documentApi = new DocumentApi();
+documentApi.setApiKey(BOLDSIGN_API_KEY);
 
 // Template IDs for different agreement types
 const TEMPLATE_IDS = {
@@ -93,52 +96,68 @@ export async function createMultiRoleEmbeddedSigningUrl(request: MultiRoleEmbedd
   }
 }
 
-export async function createEmbeddedSigningUrl(request: EmbeddedSigningRequest): Promise<EmbeddedSigningResponse> {
+// Main function using the correct two-step process for embedded signing
+export async function createAndGetEmbeddedSignLink({
+  templateId,
+  signerName,
+  signerEmail,
+  signerRole,
+  redirectUrl = 'https://distinkt.co/agreement-complete'
+}: EmbeddedSigningRequest): Promise<EmbeddedSigningResponse> {
   try {
-    console.log('Creating embedded signing URL with BoldSign SDK...');
-    console.log('Template ID:', request.templateId);
-    console.log('Signer Name:', request.signerName);
-    console.log('Signer Email:', request.signerEmail);
-    console.log('Signer Role:', request.signerRole);
+    console.log('Creating embedded sign link with BoldSign SDK...');
+    console.log('Template ID:', templateId);
+    console.log('Signer:', signerName, signerEmail);
 
-    // Create the role for the signer
+    // Step 1: Create the document from the template
     const role = new Role();
     role.roleIndex = 1;
-    role.signerName = request.signerName;
-    role.signerEmail = request.signerEmail;
-    role.signerRole = request.signerRole; // Must match the template role exactly
+    role.signerName = signerName;
+    role.signerEmail = signerEmail;
+    role.signerRole = signerRole;
 
-    // Create the embedded request
     const embeddedRequest = new EmbeddedSendTemplateFormRequest();
     embeddedRequest.roles = [role];
-    embeddedRequest.redirectUrl = request.redirectUrl || 'https://distinkt.co/agreement-complete';
+    embeddedRequest.redirectUrl = redirectUrl;
     embeddedRequest.showToolbar = true;
     embeddedRequest.sendViewOption = EmbeddedSendTemplateFormRequest.SendViewOptionEnum.FillingPage;
 
-    console.log('Sending request to BoldSign template API...');
-    
-    // Send the embedded template request
-    const result = await templateApi.createEmbeddedRequestUrlTemplate(request.templateId, embeddedRequest);
-    
-    console.log('BoldSign API response received');
-    
-    if (result && result.sendUrl) {
-      return {
-        success: true,
-        sendUrl: result.sendUrl,
-        documentId: result.documentId || `embedded-${Date.now()}`
-      };
-    } else {
-      throw new Error('Invalid response from BoldSign API - missing sendUrl');
+    console.log('Step 1: Creating document from template...');
+    const createResult = await templateApi.createEmbeddedRequestUrlTemplate(templateId, embeddedRequest);
+
+    if (!createResult.documentId) {
+      throw new Error('No documentId returned from BoldSign template creation');
     }
+
+    console.log('Step 2: Getting embedded sign link for document:', createResult.documentId);
+    
+    // Step 2: Get embedded sign link for the created document
+    const signResult = await documentApi.getEmbeddedSignLink(createResult.documentId, signerEmail);
+    
+    if (!signResult.signLink) {
+      throw new Error('No signLink returned from BoldSign');
+    }
+
+    console.log('✅ Embedded sign link created successfully');
+    
+    return {
+      success: true,
+      sendUrl: signResult.signLink, // This is the iframe-ready URL
+      documentId: createResult.documentId
+    };
     
   } catch (error) {
     console.error('BoldSign embedded signing error:', error);
     return {
       success: false,
-      error: error.message || 'Failed to create embedded signing URL'
+      error: error.message || 'Failed to create embedded sign link'
     };
   }
+}
+
+// Legacy function for backward compatibility - now calls the new implementation
+export async function createEmbeddedSigningUrl(request: EmbeddedSigningRequest): Promise<EmbeddedSigningResponse> {
+  return createAndGetEmbeddedSignLink(request);
 }
 
 // Convenience functions for different agreement types

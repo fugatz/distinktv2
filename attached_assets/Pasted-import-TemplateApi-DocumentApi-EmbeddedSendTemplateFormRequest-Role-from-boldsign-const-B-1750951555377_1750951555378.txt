@@ -1,0 +1,69 @@
+import { TemplateApi, DocumentApi, EmbeddedSendTemplateFormRequest, Role } from 'boldsign';
+
+const BOLDSIGN_API_KEY = process.env.BOLDSIGN_API_KEY;
+const CREATOR_TEMPLATE_ID = process.env.BOLDSIGN_CREATOR_TEMPLATE_ID;
+const TALENT_TEMPLATE_ID = process.env.BOLDSIGN_TALENT_TEMPLATE_ID;
+
+if (!BOLDSIGN_API_KEY) throw new Error('Missing BOLDSIGN_API_KEY');
+
+// Initialize APIs
+const templateApi = new TemplateApi();
+templateApi.setApiKey(BOLDSIGN_API_KEY);
+
+const documentApi = new DocumentApi();
+documentApi.setApiKey(BOLDSIGN_API_KEY);
+
+interface EmbeddedSignRequest {
+  templateId: string;
+  signerName: string;
+  signerEmail: string;
+  signerRole: string;
+  redirectUrl?: string;
+}
+
+export async function createAndGetEmbeddedSignLink({
+  templateId,
+  signerName,
+  signerEmail,
+  signerRole,
+  redirectUrl = 'https://distinkt.co/agreement-complete'
+}: EmbeddedSignRequest): Promise<{ success: boolean; signUrl?: string; documentId?: string; error?: string }> {
+  try {
+    // Step 1: Create the document from the template
+    const role = new Role();
+    role.roleIndex = 1;
+    role.signerName = signerName;
+    role.signerEmail = signerEmail;
+    role.signerRole = signerRole;
+
+    const embeddedRequest = new EmbeddedSendTemplateFormRequest();
+    embeddedRequest.roles = [role];
+    embeddedRequest.redirectUrl = redirectUrl;
+    embeddedRequest.showToolbar = true;
+    embeddedRequest.sendViewOption = EmbeddedSendTemplateFormRequest.SendViewOptionEnum.FillingPage;
+
+    const { documentId } = await templateApi.createEmbeddedRequestUrlTemplate(templateId, embeddedRequest);
+
+    if (!documentId) {
+      throw new Error('No documentId returned from BoldSign');
+    }
+
+    // Step 2: Get embedded sign link
+    const result = await documentApi.getEmbeddedSignLink(documentId, signerEmail);
+    if (!result.signLink) {
+      throw new Error('No signLink returned from BoldSign');
+    }
+
+    return {
+      success: true,
+      signUrl: result.signLink,
+      documentId
+    };
+  } catch (error) {
+    console.error('BoldSign error:', error);
+    return {
+      success: false,
+      error: error.message || 'Failed to create embedded sign link'
+    };
+  }
+}
