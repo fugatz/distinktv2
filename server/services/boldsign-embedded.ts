@@ -109,22 +109,21 @@ export async function createAndGetEmbeddedSignLink({
     console.log('Template ID:', templateId);
     console.log('Signer:', signerName, signerEmail);
 
-    // Step 1: Send the document using sendForSignFromTemplate
+    // Step 1: Send the document using documentApi.sendForSignFromTemplate
     const role = new Role();
     role.roleIndex = 1;
     role.signerName = signerName;
     role.signerEmail = signerEmail;
     role.signerRole = signerRole;
 
-    const sendRequest = new SendForSignFromTemplateRequest();
-    sendRequest.templateId = templateId;
-    sendRequest.roles = [role];
-    sendRequest.redirectUrl = redirectUrl;
-    sendRequest.title = `Agreement for ${signerName}`;
-    sendRequest.message = 'Please review and sign this agreement.';
-
     console.log('Step 1: Sending document from template...');
-    const sendResult = await templateApi.sendForSignFromTemplate(sendRequest);
+    const sendRequest = new SendForSignFromTemplateForm();
+    sendRequest.roles = [role];
+    sendRequest.title = 'Please Sign Your Agreement';
+    sendRequest.message = `Hi ${signerName}, please review and sign this agreement.`;
+    sendRequest.redirectUrl = redirectUrl;
+    
+    const sendResult = await templateApi.sendUsingTemplate(templateId, sendRequest);
 
     if (!sendResult.documentId) {
       throw new Error('No documentId returned from BoldSign after sending document');
