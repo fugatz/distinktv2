@@ -1028,9 +1028,14 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       
       // Use BoldSign embedded signing (correct TypeScript service)
       try {
-        const { createTalentAgreementSigningUrl } = await import('./services/boldsign-embedded');
+        const { createAndGetEmbeddedSignLink } = await import('./services/boldsign-embedded');
         
-        const signingResult = await createTalentAgreementSigningUrl(user.name, user.email);
+        const signingResult = await createAndGetEmbeddedSignLink({
+          templateId: process.env.BOLDSIGN_TALENT_TEMPLATE_ID!,
+          signerName: user.name,
+          signerEmail: user.email,
+          signerRole: 'Director'
+        });
         
         if (signingResult.success && signingResult.sendUrl) {
           // Update director profile with signing info

@@ -96,7 +96,7 @@ export async function createMultiRoleEmbeddedSigningUrl(request: MultiRoleEmbedd
   }
 }
 
-// Main function using the original embedded request method with correct view option
+// Main function implementing the correct two-step process for iframe signing
 export async function createAndGetEmbeddedSignLink({
   templateId,
   signerName,
@@ -105,45 +105,54 @@ export async function createAndGetEmbeddedSignLink({
   redirectUrl = 'https://distinkt.co/agreement-complete'
 }: EmbeddedSigningRequest): Promise<EmbeddedSigningResponse> {
   try {
-    console.log('Creating embedded sign link with BoldSign SDK...');
+    console.log('Creating embedded iframe signing URL with BoldSign SDK...');
     console.log('Template ID:', templateId);
     console.log('Signer:', signerName, signerEmail);
 
-    // Create the role for the signer
+    // Step 1: Send the document using sendForSignFromTemplate
     const role = new Role();
     role.roleIndex = 1;
     role.signerName = signerName;
     role.signerEmail = signerEmail;
     role.signerRole = signerRole;
 
-    // Create the embedded request with PreviewAndSend view option for signing
-    const embeddedRequest = new EmbeddedSendTemplateFormRequest();
-    embeddedRequest.roles = [role];
-    embeddedRequest.redirectUrl = redirectUrl;
-    embeddedRequest.showToolbar = true;
-    embeddedRequest.sendViewOption = EmbeddedSendTemplateFormRequest.SendViewOptionEnum.FillingPage;
+    const sendRequest = new SendForSignFromTemplateRequest();
+    sendRequest.templateId = templateId;
+    sendRequest.roles = [role];
+    sendRequest.redirectUrl = redirectUrl;
+    sendRequest.title = `Agreement for ${signerName}`;
+    sendRequest.message = 'Please review and sign this agreement.';
 
-    console.log('Creating embedded signing URL with PreviewAndSend...');
-    const result = await templateApi.createEmbeddedRequestUrlTemplate(templateId, embeddedRequest);
-    
-    console.log('BoldSign API response received:', result);
-    
-    if (result && result.sendUrl) {
-      console.log('✅ Embedded signing URL created successfully');
-      return {
-        success: true,
-        sendUrl: result.sendUrl, // This is the iframe-ready URL for signing
-        documentId: result.documentId || `embedded-${Date.now()}`
-      };
-    } else {
-      throw new Error('Invalid response from BoldSign API - missing sendUrl');
+    console.log('Step 1: Sending document from template...');
+    const sendResult = await templateApi.sendForSignFromTemplate(sendRequest);
+
+    if (!sendResult.documentId) {
+      throw new Error('No documentId returned from BoldSign after sending document');
     }
+
+    console.log('Document sent successfully, ID:', sendResult.documentId);
+
+    // Step 2: Get the embedded signing link for the iframe
+    console.log('Step 2: Getting embedded signing link...');
+    const signResult = await documentApi.getEmbeddedSignLink(sendResult.documentId, signerEmail);
+    
+    if (!signResult.signLink) {
+      throw new Error('No signLink returned from BoldSign getEmbeddedSignLink');
+    }
+
+    console.log('✅ Embedded iframe signing URL created successfully');
+    
+    return {
+      success: true,
+      sendUrl: signResult.signLink, // This is the iframe-ready signing URL
+      documentId: sendResult.documentId
+    };
     
   } catch (error) {
-    console.error('BoldSign embedded signing error:', error);
+    console.error('BoldSign embedded iframe signing error:', error);
     return {
       success: false,
-      error: error.message || 'Failed to create embedded sign link'
+      error: error.message || 'Failed to create embedded iframe signing link'
     };
   }
 }
