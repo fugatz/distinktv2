@@ -108,6 +108,7 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
   const [imageGallery, setImageGallery] = useState<any[]>([]);
   const [activeSection, setActiveSection] = useState('portfolio');
   const [selectedCategory, setSelectedCategory] = useState('All');
+  const [isContactModalOpen, setIsContactModalOpen] = useState(false);
 
   // Query for talent data
   const { data: talentData, isLoading, error } = useQuery<TalentData>({
@@ -200,7 +201,13 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
                   return (
                     <li key={item.key}>
                       <button
-                        onClick={() => setActiveSection(item.key)}
+                        onClick={() => {
+                          if (item.key === 'contact') {
+                            setIsContactModalOpen(true);
+                          } else {
+                            setActiveSection(item.key);
+                          }
+                        }}
                         className={`text-sm tracking-[0.1em] uppercase font-medium transition-all duration-300 pb-1 border-b-2 ${
                           activeSection === item.key
                             ? 'text-black border-black'
@@ -336,23 +343,7 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
           </div>
         )}
 
-        {activeSection === 'contact' && (
-          <div className="max-w-2xl mx-auto text-center">
-            <h2 className="text-3xl font-light text-gray-900 mb-8">Get in Touch</h2>
-            <p className="text-lg text-gray-600 mb-12">
-              Interested in working with {talentData.name}? Send them a message about your project.
-            </p>
-            <TalentContactForm
-              talentId={talentId}
-              talentName={talentData.name}
-              talentType={talentType}
-            >
-              <button className="bg-black text-white px-12 py-4 text-sm tracking-[0.1em] uppercase hover:bg-gray-800 transition-colors">
-                Send Message
-              </button>
-            </TalentContactForm>
-          </div>
-        )}
+
       </div>
 
       {/* Video Modal */}
@@ -437,6 +428,33 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
               <p className="text-sm opacity-80">
                 {selectedImageIndex + 1} of {imageGallery.length}
               </p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Contact Modal */}
+      {isContactModalOpen && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-lg max-w-md w-full max-h-[90vh] overflow-y-auto">
+            <div className="p-6">
+              <div className="flex justify-between items-center mb-6">
+                <h2 className="text-xl font-semibold">Contact {talentData.name}</h2>
+                <button
+                  onClick={() => setIsContactModalOpen(false)}
+                  className="text-gray-400 hover:text-gray-600"
+                >
+                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+              <TalentContactForm
+                talentId={talentId}
+                talentName={talentData.name}
+                talentType={talentType}
+                onClose={() => setIsContactModalOpen(false)}
+              />
             </div>
           </div>
         </div>
