@@ -82,10 +82,46 @@ export default function DirectorAgreementCard({ directorId }: { directorId: numb
       const data = await response.json();
       
       if (data.success) {
-        toast({
-          title: "Success",
-          description: "Talent agreement process initiated. The existing BoldSign system will handle the signing workflow.",
-        });
+        // If we got a signing URL, open it in a popup
+        if (data.signingUrl) {
+          console.log("Opening BoldSign signing interface:", data.signingUrl);
+          
+          // Open signing URL in a popup window
+          const popupWidth = 1000;
+          const popupHeight = 800;
+          const left = (window.screen.width - popupWidth) / 2;
+          const top = (window.screen.height - popupHeight) / 2;
+          
+          const popup = window.open(
+            data.signingUrl,
+            "DirectorAgreementSigning",
+            `width=${popupWidth},height=${popupHeight},left=${left},top=${top},resizable=yes,scrollbars=yes,status=yes`
+          );
+          
+          if (popup) {
+            popup.focus();
+            toast({
+              title: "Signing Interface Opened",
+              description: "Please complete the agreement signing in the popup window.",
+            });
+          } else {
+            toast({
+              title: "Popup Blocked",
+              description: "Please enable popups and try again to complete the signing process.",
+              variant: "destructive",
+            });
+          }
+        } else if (data.fallback) {
+          toast({
+            title: "Agreement Initiated",
+            description: data.message || "Please contact support for signing assistance.",
+          });
+        } else {
+          toast({
+            title: "Success", 
+            description: data.message || "Agreement process initiated successfully.",
+          });
+        }
       }
       
       // Refresh the data
