@@ -118,6 +118,7 @@ import AILoadingDemo from "./pages/ai-loading-demo";
 import PortfolioDemo from "./pages/PortfolioDemo";
 import PublicDirectorPortfolio from "./pages/PublicDirectorPortfolio";
 import PublicCreatorPortfolio from "./pages/PublicCreatorPortfolio";
+import PublicTalentPortfolio from "./pages/PublicTalentPortfolio";
 import PublicEditorPortfolio from "./pages/PublicEditorPortfolio";
 import PublicPhotographerPortfolio from "./pages/PublicPhotographerPortfolio";
 
@@ -418,7 +419,14 @@ function Router() {
         </ProtectedRoute>
       </Route>
       
-      {/* Public Portfolio Showcase Routes */}
+      {/* Public Portfolio Showcase Routes - Friendly URLs */}
+      <Route path="/portfolio/:slug">
+        <PublicLayout>
+          <PublicTalentPortfolio />
+        </PublicLayout>
+      </Route>
+      
+      {/* Legacy Portfolio Routes (for backward compatibility) */}
       <Route path="/portfolio/director/:id">
         <PublicLayout>
           <PublicDirectorPortfolio />
