@@ -11,6 +11,7 @@ import { AlertCircle, CheckCircle2, ArrowRight, User } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useToast } from "@/hooks/use-toast";
 import { QuestionnaireUserRole, ROLE_DISPLAY_NAMES } from "@/types/questionnaire";
+import { FormStateProvider } from "./form-state-context";
 
 // Import form sections
 import BasicInfoForm from "./forms/basic-info-form";
@@ -245,7 +246,8 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
   }
 
   return (
-    <div className="max-w-6xl mx-auto space-y-6">
+    <FormStateProvider role={role} initialData={questionnaireData}>
+      <div className="max-w-6xl mx-auto space-y-6">
       {/* Header */}
       <div className="flex justify-between items-center">
         <div>
@@ -447,6 +449,7 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
           </Button>
         </div>
       </div>
-    </div>
+      </div>
+    </FormStateProvider>
   );
 }

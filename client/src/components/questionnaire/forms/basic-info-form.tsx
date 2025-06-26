@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -13,6 +13,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { QuestionnaireUserRole, EXPERIENCE_LEVELS, FormSectionProps } from "@/types/questionnaire";
 import { useToast } from "@/hooks/use-toast";
+import { useFormState } from "../form-state-context";
 
 const basicInfoSchema = z.object({
   fullName: z.string().min(1, "Full name is required"),
@@ -33,21 +34,26 @@ type BasicInfoFormData = z.infer<typeof basicInfoSchema>;
 export default function BasicInfoForm({ role, userId, directorId, initialData, onComplete }: FormSectionProps) {
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const { getFormData, updateFormData } = useFormState();
+
+  // Get current form state, prioritizing context data over initial data
+  const contextData = getFormData('basicInfo');
+  const mergedData = { ...initialData, ...contextData };
 
   const form = useForm<BasicInfoFormData>({
     resolver: zodResolver(basicInfoSchema),
     defaultValues: {
-      fullName: initialData?.fullName || "",
-      email: initialData?.email || "",
-      phone: initialData?.phone || "",
-      city: initialData?.city || "",
-      country: initialData?.country || "",
-      yearsExperience: initialData?.yearsExperience || "",
-      eligibleUS: initialData?.eligibleUS || undefined,
-      eligibilityDetails: initialData?.eligibilityDetails || "",
-      currentlyRepresented: initialData?.currentlyRepresented || undefined,
-      representationDetails: initialData?.representationDetails || "",
-      unionAffiliations: initialData?.unionAffiliations || "",
+      fullName: mergedData?.fullName || "",
+      email: mergedData?.email || "",
+      phone: mergedData?.phone || "",
+      city: mergedData?.city || "",
+      country: mergedData?.country || "",
+      yearsExperience: mergedData?.yearsExperience || "",
+      eligibleUS: mergedData?.eligibleUS || undefined,
+      eligibilityDetails: mergedData?.eligibilityDetails || "",
+      currentlyRepresented: mergedData?.currentlyRepresented || undefined,
+      representationDetails: mergedData?.representationDetails || "",
+      unionAffiliations: mergedData?.unionAffiliations || "",
     },
   });
 
