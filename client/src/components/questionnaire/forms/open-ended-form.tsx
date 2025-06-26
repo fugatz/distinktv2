@@ -40,9 +40,9 @@ export default function OpenEndedForm({ role, userId, directorId, initialData, o
         ? `/api/directors/${directorId}/questionnaire/open-ended`
         : `/api/users/${userId}/questionnaire/open-ended`;
         
-      const res = await apiRequest("POST", endpoint, { ...data, role });
-      if (!res.ok) throw new Error("Failed to save responses");
-      return await res.json();
+      // apiRequest already handles the response parsing and error throwing
+      const result = await apiRequest("POST", endpoint, { ...data, role });
+      return result;
     },
     onSuccess: () => {
       toast({
