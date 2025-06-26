@@ -510,6 +510,16 @@ export class DBStorage {
       }
     });
 
+    // Only update if we have data to update
+    if (Object.keys(cleanProfile).length === 0) {
+      // Return the existing profile if no updates needed
+      const [existingProfile] = await db.select()
+        .from(directorProfiles)
+        .where(eq(directorProfiles.id, id))
+        .limit(1);
+      return existingProfile;
+    }
+
     const [updatedProfile] = await db.update(directorProfiles)
       .set(cleanProfile)
       .where(eq(directorProfiles.id, id))
