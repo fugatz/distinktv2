@@ -66,19 +66,19 @@ export async function createMultiRoleEmbeddedSigningUrl(
       createRole(r.roleIndex, r.signerName, r.signerEmail, r.signerRole),
     );
 
+    // Create the form object for BoldSign
     const form = new SendForSignFromTemplateForm();
-    form.templateId = request.templateId;
     form.roles = roles;
-    form.messageTitle = "Please Sign Your Agreement";
-    form.messageBody = "Please review and sign this agreement.";
-    form.redirectUrl =
-      request.redirectUrl || "https://distinkt.co/agreement-complete";
+    form.title = "Please Sign Your Agreement";
+    form.message = "Please review and sign this agreement.";
+    form.redirectUrl = request.redirectUrl || "https://distinkt.co/agreement-complete";
 
     // Initialize TemplateApi for sending using template
     const sendTemplateApi = new TemplateApi();
     sendTemplateApi.setApiKey(BOLDSIGN_API_KEY);
     
-    const result = await sendTemplateApi.sendUsingTemplate(form);
+    // Use the correct method signature: templateId, form object
+    const result = await sendTemplateApi.sendUsingTemplate(request.templateId, form);
 
     if (!result.documentId) {
       throw new Error("No documentId returned from BoldSign");
