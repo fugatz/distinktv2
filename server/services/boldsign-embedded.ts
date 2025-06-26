@@ -1,4 +1,8 @@
-import { TemplateApi, DocumentApi, EmbeddedSendTemplateFormRequest, Role, SendForSignFromTemplateForm } from 'boldsign';
+import {
+  DocumentApi,
+  SendForSignFromTemplateForm,
+  Role,
+} from 'boldsign';
 
 const BOLDSIGN_API_KEY = process.env.BOLDSIGN_API_KEY;
 
@@ -6,10 +10,7 @@ if (!BOLDSIGN_API_KEY) {
   throw new Error('BOLDSIGN_API_KEY environment variable is required');
 }
 
-// Initialize the BoldSign APIs
-const templateApi = new TemplateApi();
-templateApi.setApiKey(BOLDSIGN_API_KEY);
-
+// Initialize the BoldSign DocumentApi
 const documentApi = new DocumentApi();
 documentApi.setApiKey(BOLDSIGN_API_KEY);
 
@@ -109,33 +110,38 @@ export async function createAndGetEmbeddedSignLink({
     console.log('Template ID:', templateId);
     console.log('Signer:', signerName, signerEmail);
 
-    // Step 1: Send the document using documentApi.sendForSignFromTemplate
+    // Step 1: Create and send document from template using correct SDK approach
+    console.log('Step 1: Creating document from template...');
+    
+    const form = new SendForSignFromTemplateForm();
+    form.templateId = templateId;
+    
     const role = new Role();
     role.roleIndex = 1;
     role.signerName = signerName;
     role.signerEmail = signerEmail;
     role.signerRole = signerRole;
-
-    console.log('Step 1: Sending document from template...');
-    const sendRequest = new SendForSignFromTemplateForm();
-    sendRequest.roles = [role];
-    sendRequest.title = 'Please Sign Your Agreement';
-    sendRequest.message = `Hi ${signerName}, please review and sign this agreement.`;
-    sendRequest.redirectUrl = redirectUrl;
     
-    const sendResult = await templateApi.sendUsingTemplate(templateId, sendRequest);
+    form.roles = [role];
+    form.redirectUrl = redirectUrl;
+    form.messageTitle = 'Sign your agreement';
+    form.messageBody = `Hi ${signerName}, please review and sign this agreement.`;
+    
+    const result = await documentApi.sendUsingTemplate(form);
+    console.log('✅ Step 1 complete - Document created:', result);
 
-    if (!sendResult.documentId) {
-      throw new Error('No documentId returned from BoldSign after sending document');
+    if (!result.documentId) {
+      throw new Error('No documentId returned from BoldSign after creating document');
     }
 
-    console.log('Document sent successfully, ID:', sendResult.documentId);
+    console.log('Document created successfully, ID:', result.documentId);
 
     // Step 2: Get the embedded signing link for the iframe
     console.log('Step 2: Getting embedded signing link...');
-    const signResult = await documentApi.getEmbeddedSignLink(sendResult.documentId, signerEmail);
+    const linkResult = await documentApi.getEmbeddedSignLink(result.documentId, signerEmail);
+    console.log('✅ Step 2 complete - Embedded link retrieved:', linkResult);
     
-    if (!signResult.signLink) {
+    if (!linkResult.signLink) {
       throw new Error('No signLink returned from BoldSign getEmbeddedSignLink');
     }
 
@@ -143,8 +149,8 @@ export async function createAndGetEmbeddedSignLink({
     
     return {
       success: true,
-      sendUrl: signResult.signLink, // This is the iframe-ready signing URL
-      documentId: sendResult.documentId
+      sendUrl: linkResult.signLink, // This is the iframe-ready signing URL
+      documentId: result.documentId
     };
     
   } catch (error) {
