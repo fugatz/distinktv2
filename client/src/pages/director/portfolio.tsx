@@ -420,6 +420,15 @@ export default function DirectorPortfolio() {
           </div>
         )}
       </div>
+
+      {/* Add Portfolio Item Modal */}
+      {directorProfile && (
+        <AddPortfolioItemModal
+          isOpen={isAddModalOpen}
+          onClose={() => setIsAddModalOpen(false)}
+          directorId={directorProfile.id}
+        />
+      )}
     </DirectorLayout>
   );
 }
