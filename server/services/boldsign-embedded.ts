@@ -74,7 +74,11 @@ export async function createMultiRoleEmbeddedSigningUrl(
     form.redirectUrl =
       request.redirectUrl || "https://distinkt.co/agreement-complete";
 
-    const result = await documentApi.sendUsingTemplate(form);
+    // Initialize TemplateApi for sending using template
+    const sendTemplateApi = new TemplateApi();
+    sendTemplateApi.setApiKey(BOLDSIGN_API_KEY);
+    
+    const result = await sendTemplateApi.sendUsingTemplate(form);
 
     if (!result.documentId) {
       throw new Error("No documentId returned from BoldSign");
@@ -125,7 +129,11 @@ export async function createAndGetEmbeddedSignLink({
     form.messageTitle = "Sign your agreement";
     form.messageBody = `Hi ${signerName}, please review and sign this agreement.`;
 
-    const result = await documentApi.sendUsingTemplate(form);
+    // Initialize TemplateApi for sending using template
+    const sendTemplateApi = new TemplateApi();
+    sendTemplateApi.setApiKey(BOLDSIGN_API_KEY);
+    
+    const result = await sendTemplateApi.sendUsingTemplate(form);
 
     if (!result.documentId) {
       throw new Error("No documentId returned from BoldSign");
