@@ -6,8 +6,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Play, ExternalLink, ArrowLeft, Calendar, Building2, User } from "lucide-react";
+import { Play, ExternalLink, ArrowLeft, Calendar, Building2, User, Mail } from "lucide-react";
 import { useLocation } from "wouter";
+import { TalentContactForm } from "@/components/TalentContactForm";
 
 interface DirectorProfile {
   id: number;
@@ -162,6 +163,20 @@ export default function DirectorsPortfolio() {
                         {director.bio}
                       </p>
                     )}
+                    
+                    {/* Contact Button */}
+                    <div className="mt-4">
+                      <TalentContactForm
+                        talentId={director.id}
+                        talentName={director.name}
+                        talentType="director"
+                      >
+                        <Button className="w-full" variant="outline">
+                          <Mail className="h-4 w-4 mr-2" />
+                          Contact {director.name}
+                        </Button>
+                      </TalentContactForm>
+                    </div>
                   </div>
                 </CardContent>
               </Card>
