@@ -66,12 +66,14 @@ export async function createMultiRoleEmbeddedSigningUrl(
       createRole(r.roleIndex, r.signerName, r.signerEmail, r.signerRole),
     );
 
-    // Create the form object for BoldSign
+    // Create the form object for BoldSign with proper property assignments
     const form = new SendForSignFromTemplateForm();
     form.roles = roles;
     form.title = "Please Sign Your Agreement";
     form.message = "Please review and sign this agreement.";
-    form.redirectUrl = request.redirectUrl || "https://distinkt.co/agreement-complete";
+    form.disableSMS = false;
+    form.expiryValue = 60;
+    form.allowScheduledSend = false;
 
     // Initialize TemplateApi for sending using template
     const sendTemplateApi = new TemplateApi();
