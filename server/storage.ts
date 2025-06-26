@@ -510,8 +510,13 @@ export class DBStorage {
       }
     });
 
+    console.log("Clean profile object:", JSON.stringify(cleanProfile, null, 2));
+    console.log("Clean profile keys:", Object.keys(cleanProfile));
+    console.log("Clean profile length:", Object.keys(cleanProfile).length);
+
     // Only update if we have data to update
     if (Object.keys(cleanProfile).length === 0) {
+      console.log("No data to update, returning existing profile");
       // Return the existing profile if no updates needed
       const [existingProfile] = await db.select()
         .from(directorProfiles)
@@ -519,6 +524,9 @@ export class DBStorage {
         .limit(1);
       return existingProfile;
     }
+
+    console.log("Attempting database update with cleanProfile:", cleanProfile);
+    console.log("Director ID:", id);
 
     const [updatedProfile] = await db.update(directorProfiles)
       .set(cleanProfile)

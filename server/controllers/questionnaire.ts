@@ -784,6 +784,8 @@ export async function saveBasicInfo(req: Request, res: Response) {
         // Prepare update data with only defined values
         const updateData: any = {};
         
+        console.log("Raw form data received:", JSON.stringify(data, null, 2));
+        
         if (data.bio !== undefined && data.bio !== null) updateData.bio = data.bio;
         if (data.location !== undefined && data.location !== null) updateData.location = data.location;
         if (data.experienceLevel !== undefined && data.experienceLevel !== null) updateData.experienceLevel = data.experienceLevel;
@@ -795,6 +797,9 @@ export async function saveBasicInfo(req: Request, res: Response) {
         if (data.eligibleToWorkInUS !== undefined && data.eligibleToWorkInUS !== null) updateData.eligibleToWorkInUS = data.eligibleToWorkInUS;
         if (data.currentlyRepresented !== undefined && data.currentlyRepresented !== null) updateData.currentlyRepresented = data.currentlyRepresented;
         if (data.unionAffiliations !== undefined && data.unionAffiliations !== null) updateData.unionAffiliations = data.unionAffiliations;
+
+        console.log("Prepared update data:", JSON.stringify(updateData, null, 2));
+        console.log("Director profile ID:", directorProfile.id);
 
         // Only update if we have data to update
         if (Object.keys(updateData).length > 0) {
