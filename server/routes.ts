@@ -4380,5 +4380,72 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
     }
   });
 
+  // Talent Contact Form Endpoint
+  app.post('/api/talent-contact', async (req, res) => {
+    try {
+      const contactData = req.body;
+      
+      // Validate required fields
+      if (!contactData.talentId || !contactData.name || !contactData.email || !contactData.inquiryType || !contactData.message) {
+        return res.status(400).json({ error: 'Missing required fields' });
+      }
+
+      // Create the contact inquiry in the database
+      const inquiry = await storage.createTalentContactInquiry({
+        talentId: contactData.talentId,
+        talentName: contactData.talentName,
+        talentType: contactData.talentType,
+        name: contactData.name,
+        email: contactData.email,
+        company: contactData.company || null,
+        phone: contactData.phone || null,
+        inquiryType: contactData.inquiryType,
+        message: contactData.message,
+        sourceUrl: contactData.sourceUrl || null
+      });
+
+      // Send notification email to talent (using existing email service)
+      try {
+        const emailSubject = `New Contact Inquiry from ${contactData.name}`;
+        const emailBody = `
+New contact inquiry for ${contactData.talentName}:
+
+From: ${contactData.name} (${contactData.email})
+${contactData.company ? `Company: ${contactData.company}` : ''}
+${contactData.phone ? `Phone: ${contactData.phone}` : ''}
+
+Type of Work: ${contactData.inquiryType.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase())}
+
+Message:
+${contactData.message}
+
+Source: ${contactData.sourceUrl || 'Direct contact'}
+
+---
+This inquiry has been logged in the system with ID: ${inquiry.id}
+        `;
+
+        // For now, we'll log the email content since we need to implement talent email routing
+        console.log('Contact form notification:', {
+          to: `${contactData.talentName} (talent contact needed)`,
+          subject: emailSubject,
+          body: emailBody
+        });
+      } catch (emailError) {
+        console.error('Failed to send notification email:', emailError);
+        // Continue without failing the contact submission
+      }
+
+      res.json({ 
+        success: true, 
+        message: 'Contact inquiry submitted successfully',
+        inquiryId: inquiry.id 
+      });
+    } catch (error) {
+      console.error('Error processing talent contact form:', error);
+      res.status(500).json({ error: 'Failed to submit contact inquiry' });
+    }
+  });
+
   return httpServer;
 }

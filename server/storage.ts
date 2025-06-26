@@ -74,7 +74,11 @@ import type {
   ProcessNotification,
   TalentInterest,
   ClientSelection,
-  ProcessMetric
+  ProcessMetric,
+  talentContactInquiries,
+  insertTalentContactInquirySchema,
+  TalentContactInquiry,
+  InsertTalentContactInquiry
 } from '../shared/schema';
 
 // Additional type definitions for better type safety
@@ -1804,6 +1808,65 @@ export class DBStorage {
     } catch (error) {
       console.error("Error deleting project:", error);
       return false;
+    }
+  }
+
+  // Talent Contact Inquiries
+  async createTalentContactInquiry(inquiry: InsertTalentContactInquiry): Promise<TalentContactInquiry> {
+    try {
+      const [newInquiry] = await db
+        .insert(talentContactInquiries)
+        .values(inquiry)
+        .returning();
+      return newInquiry;
+    } catch (error) {
+      console.error("Error creating talent contact inquiry:", error);
+      throw error;
+    }
+  }
+
+  async getTalentContactInquiries(talentId?: number, talentType?: string): Promise<TalentContactInquiry[]> {
+    try {
+      let query = db.select().from(talentContactInquiries);
+      
+      if (talentId) {
+        query = query.where(eq(talentContactInquiries.talentId, talentId));
+      }
+      
+      if (talentType) {
+        query = query.where(eq(talentContactInquiries.talentType, talentType));
+      }
+      
+      return await query.orderBy(desc(talentContactInquiries.createdAt));
+    } catch (error) {
+      console.error("Error getting talent contact inquiries:", error);
+      throw error;
+    }
+  }
+
+  async getTalentContactInquiryById(id: number): Promise<TalentContactInquiry | undefined> {
+    try {
+      const [inquiry] = await db
+        .select()
+        .from(talentContactInquiries)
+        .where(eq(talentContactInquiries.id, id));
+      return inquiry;
+    } catch (error) {
+      console.error("Error getting talent contact inquiry by ID:", error);
+      throw error;
+    }
+  }
+
+  async updateTalentContactInquiryStatus(id: number, status: "new" | "contacted" | "in_discussion" | "closed"): Promise<boolean> {
+    try {
+      const result = await db
+        .update(talentContactInquiries)
+        .set({ status, updatedAt: new Date() })
+        .where(eq(talentContactInquiries.id, id));
+      return result.rowCount ? result.rowCount > 0 : false;
+    } catch (error) {
+      console.error("Error updating talent contact inquiry status:", error);
+      throw error;
     }
   }
 }

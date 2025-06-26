@@ -1984,7 +1984,46 @@ export const insertEditorPortfolioItemSchema = createInsertSchema(editorPortfoli
 export type InsertEditorPortfolioItem = z.infer<typeof insertEditorPortfolioItemSchema>;
 export type EditorPortfolioItem = typeof editorPortfolioItems.$inferSelect;
 
+// Talent Contact Inquiries
+export const talentContactInquiries = pgTable("talent_contact_inquiries", {
+  id: serial("id").primaryKey(),
+  talentId: integer("talent_id").notNull(),
+  talentName: text("talent_name").notNull(),
+  talentType: text("talent_type").$type<"director" | "photographer" | "editor" | "creator">().notNull(),
+  
+  // Contact Information
+  name: text("name").notNull(),
+  email: text("email").notNull(),
+  company: text("company"),
+  phone: text("phone"),
+  
+  // Inquiry Details
+  inquiryType: text("inquiry_type").$type<"collaboration" | "booking" | "general_inquiry" | "commercial_project" | "event_coverage" | "other">().notNull(),
+  message: text("message").notNull(),
+  
+  // Tracking
+  sourceUrl: text("source_url"),
+  status: text("status").$type<"new" | "contacted" | "in_discussion" | "closed">().default("new"),
+  
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
 
+export const insertTalentContactInquirySchema = createInsertSchema(talentContactInquiries).pick({
+  talentId: true,
+  talentName: true,
+  talentType: true,
+  name: true,
+  email: true,
+  company: true,
+  phone: true,
+  inquiryType: true,
+  message: true,
+  sourceUrl: true,
+});
+
+export type InsertTalentContactInquiry = z.infer<typeof insertTalentContactInquirySchema>;
+export type TalentContactInquiry = typeof talentContactInquiries.$inferSelect;
 
 // Project status enum
 export const projectStatuses = [
