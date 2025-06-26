@@ -33,7 +33,7 @@ app.use((req, res, next) => {
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self' https://app.boldsign.com",
-    "frame-src 'self' https://app.boldsign.com https://api.boldsign.com",
+    "frame-src 'self' https://app.boldsign.com https://api.boldsign.com https://player.vimeo.com https://www.youtube.com https://youtube.com",
     "frame-ancestors 'self'",
     "upgrade-insecure-requests"
   ].join('; ');
