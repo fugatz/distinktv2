@@ -1,4 +1,5 @@
 import {
+  TemplateApi,
   DocumentApi,
   SendForSignFromTemplateForm,
   Role,
@@ -10,7 +11,10 @@ if (!BOLDSIGN_API_KEY) {
   throw new Error('BOLDSIGN_API_KEY environment variable is required');
 }
 
-// Initialize the BoldSign DocumentApi
+// Initialize the BoldSign APIs
+const templateApi = new TemplateApi();
+templateApi.setApiKey(BOLDSIGN_API_KEY);
+
 const documentApi = new DocumentApi();
 documentApi.setApiKey(BOLDSIGN_API_KEY);
 
@@ -64,17 +68,18 @@ export async function createMultiRoleEmbeddedSigningUrl(request: MultiRoleEmbedd
       return role;
     });
 
-    // Create the embedded request
-    const embeddedRequest = new EmbeddedSendTemplateFormRequest();
-    embeddedRequest.roles = roles;
-    embeddedRequest.redirectUrl = request.redirectUrl || 'https://distinkt.co/agreement-complete';
-    embeddedRequest.showToolbar = true;
-    embeddedRequest.sendViewOption = EmbeddedSendTemplateFormRequest.SendViewOptionEnum.FillingPage;
+    // Create the form using the correct SDK approach
+    const form = new SendForSignFromTemplateForm();
+    form.templateId = request.templateId;
+    form.roles = roles;
+    form.messageTitle = 'Please Sign Your Agreement';
+    form.messageBody = 'Please review and sign this agreement.';
+    form.redirectUrl = request.redirectUrl || 'https://distinkt.co/agreement-complete';
 
-    console.log('Sending multi-role request to BoldSign template API...');
+    console.log('Sending multi-role request to BoldSign document API...');
     
-    // Send the embedded template request
-    const result = await templateApi.createEmbeddedRequestUrlTemplate(request.templateId, embeddedRequest);
+    // Send using template API
+    const result = await templateApi.sendUsingTemplate(form);
     
     console.log('BoldSign API response received');
     
@@ -127,7 +132,7 @@ export async function createAndGetEmbeddedSignLink({
     form.messageTitle = 'Sign your agreement';
     form.messageBody = `Hi ${signerName}, please review and sign this agreement.`;
     
-    const result = await documentApi.sendUsingTemplate(form);
+    const result = await templateApi.sendUsingTemplate(form);
     console.log('✅ Step 1 complete - Document created:', result);
 
     if (!result.documentId) {
