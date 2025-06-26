@@ -253,3 +253,5 @@ export const TalentContactForm: React.FC<TalentContactFormProps> = ({
     </Dialog>
   );
 };
+
+export default TalentContactForm;
