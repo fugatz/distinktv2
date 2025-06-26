@@ -270,7 +270,36 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
                     }}
                   >
                     <div className="aspect-[16/9] bg-gray-100 mb-4 overflow-hidden relative">
-                      {item.imageUrl ? (
+                      {item.videoUrl ? (
+                        <>
+                          {/* Video Thumbnail */}
+                          {item.imageUrl ? (
+                            <img
+                              src={item.imageUrl}
+                              alt={item.title}
+                              className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                            />
+                          ) : (
+                            <div className="w-full h-full bg-gradient-to-br from-gray-800 to-gray-900 flex items-center justify-center">
+                              <div className="text-white text-lg font-light">Video</div>
+                            </div>
+                          )}
+                          {/* Play Button Overlay */}
+                          <div className="absolute inset-0 flex items-center justify-center">
+                            <div className="bg-black bg-opacity-60 rounded-full p-4 transition-all duration-300 group-hover:bg-opacity-80 group-hover:scale-110">
+                              <svg className="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M8 5v10l8-5-8-5z"/>
+                              </svg>
+                            </div>
+                          </div>
+                          {/* Video Badge */}
+                          <div className="absolute top-2 right-2">
+                            <div className="bg-black bg-opacity-75 text-white text-xs px-2 py-1 rounded">
+                              VIDEO
+                            </div>
+                          </div>
+                        </>
+                      ) : item.imageUrl ? (
                         <img
                           src={item.imageUrl}
                           alt={item.title}
@@ -279,15 +308,6 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
                       ) : (
                         <div className="w-full h-full flex items-center justify-center">
                           <div className="text-gray-400 text-sm">No Image</div>
-                        </div>
-                      )}
-                      {item.videoUrl && (
-                        <div className="absolute inset-0 flex items-center justify-center">
-                          <div className="bg-black bg-opacity-60 rounded-full p-4 transition-all duration-300 group-hover:bg-opacity-80">
-                            <svg className="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 20 20">
-                              <path d="M8 5v10l8-5-8-5z"/>
-                            </svg>
-                          </div>
                         </div>
                       )}
                     </div>
