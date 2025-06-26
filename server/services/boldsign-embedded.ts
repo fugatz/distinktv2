@@ -121,17 +121,18 @@ export async function createAndGetEmbeddedSignLink({
     embeddedRequest.roles = [role];
     embeddedRequest.redirectUrl = redirectUrl;
     embeddedRequest.showToolbar = true;
-    embeddedRequest.sendViewOption = EmbeddedSendTemplateFormRequest.SendViewOptionEnum.PreviewAndSend;
+    embeddedRequest.sendViewOption = EmbeddedSendTemplateFormRequest.SendViewOptionEnum.FillingPage;
 
-    console.log('Creating embedded signing URL...');
+    console.log('Creating embedded signing URL with PreviewAndSend...');
     const result = await templateApi.createEmbeddedRequestUrlTemplate(templateId, embeddedRequest);
     
-    console.log('BoldSign API response received');
+    console.log('BoldSign API response received:', result);
     
     if (result && result.sendUrl) {
+      console.log('✅ Embedded signing URL created successfully');
       return {
         success: true,
-        sendUrl: result.sendUrl, // This should be iframe-ready for signing
+        sendUrl: result.sendUrl, // This is the iframe-ready URL for signing
         documentId: result.documentId || `embedded-${Date.now()}`
       };
     } else {
