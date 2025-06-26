@@ -1,0 +1,239 @@
+DISTINKT.CO - DIRECTOR QUESTIONNAIRE
+Complete List of Questions and Multiple Choice Options
+
+================================================================================
+SECTION 1: CREATIVE STYLE
+================================================================================
+
+1. VISUAL STYLES
+Question: "Select the visual styles that best represent your work (select all that apply)."
+Multiple Choice Options:
+- Cinematic
+- Authentic/Documentary
+- Stylized
+- Minimalist
+- Abstract/Experimental
+- Comedy/Humorous
+- Narrative-driven
+- Technical/VFX-heavy
+- Fashion/Beauty
+- Performance-focused
+
+2. VISUAL INFLUENCES
+Question: "What sources influence your visual direction? (select all that apply)"
+Multiple Choice Options:
+- Classic Cinema
+- Contemporary Art
+- Photography
+- Fashion
+- Architecture
+- Animation
+- Documentary
+- Music Videos
+- Social Media
+- Gaming/VR
+- Nature/Urban Environments
+
+3. NARRATIVE APPROACHES
+Question: "How do you approach storytelling in your work? (select all that apply)"
+Multiple Choice Options:
+- Character-driven
+- Emotional/Evocative
+- Conceptual
+- Product-focused
+- Dialogue-heavy
+- Visual storytelling (minimal dialogue)
+- Non-linear
+- Surreal/Abstract
+- Performance-centered
+- Testimonial/Interview-based
+
+4. COLOR PALETTE PREFERENCES
+Question: "What color approaches do you prefer in your work? (select all that apply)"
+Multiple Choice Options:
+- Bold/Vibrant
+- Muted/Desaturated
+- High contrast
+- Monochromatic
+- Warm tones
+- Cool tones
+- Nostalgic/Vintage
+- Natural/Organic
+- Neon/Futuristic
+- Black & White
+
+5. REFERENCE LINKS
+Question: "Share links to external influences or mood boards (optional). Separate multiple links with commas."
+Input Type: Text area (free text)
+
+6. INFLUENCING DIRECTORS
+Question: "List directors whose work has influenced your style. Separate names with commas."
+Input Type: Text area (free text)
+Example: "Stanley Kubrick, Wes Anderson, Spike Jonze"
+
+7. INFLUENCE ASPECTS
+Question: "Which aspects of other directors' work has most influenced you? (select all that apply)"
+Multiple Choice Options:
+- Visual composition
+- Storytelling approach
+- Working with actors
+- Editing style
+- Use of music/sound
+- Production design
+- Technical innovation
+- Conceptual thinking
+
+================================================================================
+SECTION 2: PROJECT PREFERENCES
+================================================================================
+
+8. PROJECT TYPE RANKINGS
+Question: "Rank these project types by your preference (drag to reorder)."
+Multiple Choice Options (ranked 1-10):
+- Brand Films
+- TV Commercials
+- Social Media Content
+- Music Videos
+- Short Films/Narratives
+- Documentary
+- Fashion Films
+- Product Demonstrations
+- Event Coverage
+- Corporate/Internal Communications
+
+9. PROJECT TYPES TO AVOID
+Question: "Which types of projects would you prefer to avoid? (select all that apply)"
+Multiple Choice Options:
+- Political Campaigns
+- Controversial Products
+- Alcohol/Tobacco
+- Gambling
+- Pharmaceuticals
+- Low-Budget Quick Turnarounds
+- Testimonial-Only Content
+- Fast Food
+- Non-Creative Briefs
+- Product-Only Focus (No Narrative)
+
+10. PRODUCTION SCENARIOS
+Question: "Which production scenarios do you feel most comfortable with? (select all that apply)"
+Multiple Choice Options:
+- Studio-Controlled Environments
+- Location Shooting
+- Working with Non-Professional Talent
+- Celebrity/Professional Talent Direction
+- Lifestyle/Documentary Approach
+- Technical/VFX Heavy
+- Small Crew/Nimble Production
+- Large-Scale Productions
+- Mixed Media (Animation/Live Action)
+- Remote/Virtual Production
+
+================================================================================
+SECTION 3: WORKING STYLE
+================================================================================
+
+11. DIRECTING STYLE
+Question: "Which of these best describes your typical approach to directing?"
+Input Type: Single choice (radio buttons)
+Multiple Choice Options:
+- Highly planned and storyboarded
+- Flexible and adaptive on set
+- Performance-focused with actor collaboration
+- Technical perfectionist
+- Documentary/responsive approach
+- Conceptual with extensive pre-visualization
+- Collaborative with creative team input
+
+12. TALENT APPROACH
+Question: "How do you typically approach working with non-professional talent?"
+Input Type: Single choice (radio buttons)
+Multiple Choice Options:
+- Detailed direction with specific guidance
+- Creating an environment for authentic moments
+- Collaborative improvisation
+- Technical direction with precise positioning
+- Psychological approach to elicit genuine emotion
+- Minimal intervention/documentary style
+
+13. CLIENT COLLABORATION
+Question: "How do you prefer to collaborate with clients?"
+Input Type: Single choice (radio buttons)
+Multiple Choice Options:
+- Highly collaborative throughout the process
+- Strong vision with well-defined concepts
+- Open to client input during pre-production only
+- Focused on realizing agency/client creative
+- Educational approach with creative guidance
+- Flexible with on-set adjustments and client feedback
+
+================================================================================
+SECTION 4: CAREER FOCUS
+================================================================================
+
+14. DEVELOPMENT GOALS
+Question: "Which areas are you currently focusing on developing in your career? (select all that apply)"
+Multiple Choice Options:
+- Moving to higher-budget productions
+- Building a signature visual style
+- Expanding into new commercial categories
+- Developing long-form/narrative work
+- Focusing on specific industry sectors
+- Building international client base
+- Developing technical skills
+- Increasing creative awards recognition
+- Moving from commercial to film/TV
+- Broadening network with agencies/clients
+
+15. PROJECT SCALE PREFERENCE
+Question: "What scale of projects are you most interested in working on?"
+Input Type: Single choice (radio buttons)
+Multiple Choice Options:
+- Small, nimble productions with creative freedom
+- Mid-range productions with reasonable resources
+- High-end productions with substantial budgets
+- Mix of project scales for variety
+- Focused on concept quality regardless of budget
+
+================================================================================
+SECTION 5: OPEN-ENDED RESPONSES
+================================================================================
+
+16. PERSONAL CREATIVE PROCESS
+Question: "Tell us about your personal creative process. How do you approach developing concepts for commercial work?"
+Input Type: Text area (free text)
+
+17. UNIQUE STRENGTHS
+Question: "What do you consider to be your unique strengths as a director?"
+Input Type: Text area (free text)
+
+18. IDEAL PROJECT DESCRIPTION
+Question: "Describe your ideal project. What would be the perfect brief for you?"
+Input Type: Text area (free text)
+
+19. CREATIVE CHALLENGES
+Question: "What creative challenges are you most excited to tackle in your upcoming work?"
+Input Type: Text area (free text)
+
+20. ADDITIONAL INFORMATION
+Question: "Is there anything else you'd like us to know about your work or creative approach?"
+Input Type: Text area (free text)
+
+================================================================================
+QUESTIONNAIRE STRUCTURE NOTES:
+================================================================================
+
+- Total Questions: 20 (15 multiple choice, 5 open-ended)
+- Sections: 5 main sections covering different aspects of director profile
+- Multiple Choice Types:
+  * Checkboxes (select all that apply): 9 questions
+  * Radio buttons (single choice): 3 questions  
+  * Drag-and-drop ranking: 1 question
+  * Text areas (open-ended): 7 questions
+- Validation: Most multiple choice sections require at least 1 selection
+- Form Structure: Progressive disclosure with section-by-section completion
+- Data Storage: Responses stored across multiple database tables for normalized structure
+
+================================================================================
+END OF QUESTIONNAIRE
+================================================================================
