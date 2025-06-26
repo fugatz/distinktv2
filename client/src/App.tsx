@@ -114,6 +114,7 @@ import SettingsPage from "@/pages/settings";
 import EmailTest from "@/pages/email-test";
 import { ProtectedRoute } from "./lib/protected-route";
 import { CreatorAgreementComplete } from "./pages/creator/agreement-complete";
+import AgreementComplete from "./pages/agreement-complete";
 import AILoadingDemo from "./pages/ai-loading-demo";
 import PortfolioDemo from "./pages/PortfolioDemo";
 import PublicDirectorPortfolio from "./pages/PublicDirectorPortfolio";
@@ -322,6 +323,7 @@ function Router() {
       <ProtectedRoute path="/creator/packages" component={() => <CreatorPackages />} creatorOnly={true} />
       <ProtectedRoute path="/creator/analytics" component={() => <CreatorAnalytics />} creatorOnly={true} />
       <Route path="/creator/agreement-complete" component={CreatorAgreementComplete} />
+      <Route path="/agreement-complete" component={AgreementComplete} />
       <ProtectedRoute path="/creator" component={() => <CreatorDashboard />} creatorOnly={true} />
       <ProtectedRoute path="/creator/onboarding" component={() => <CreatorOnboarding onComplete={() => window.location.href = '/creator/dashboard'} />} creatorOnly={true} />
       
