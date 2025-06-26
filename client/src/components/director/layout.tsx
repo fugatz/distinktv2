@@ -63,10 +63,10 @@ export default function DirectorLayout({ children, title }: DirectorLayoutProps)
           icon: <BarChart3 className="h-5 w-5" />,
         },
         {
-          title: "My Profile",
-          href: directorId ? `/directors/${directorId}/edit` : '/director/profile',
+          title: "My Portfolio",
+          href: '/director/portfolio',
           icon: <Pencil className="h-5 w-5" />,
-          description: "Edit my personal and professional information"
+          description: "Edit my portfolio and professional information"
         },
       ]
     },
@@ -75,7 +75,7 @@ export default function DirectorLayout({ children, title }: DirectorLayoutProps)
       items: [
         {
           title: "Public Portfolio",
-          href: directorId ? `/directors/${directorId}` : '/director/portfolio',
+          href: directorId ? `/portfolio/director/${directorId}` : '/portfolio/director/17',
           icon: <VideoIcon className="h-5 w-5" />,
           description: "View my public-facing portfolio as others see it"
         },
