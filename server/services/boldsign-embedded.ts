@@ -58,13 +58,10 @@ export async function createEmbeddedSigningUrl(request: EmbeddedSigningRequest):
 
     // Create the proper embedded template request using the correct SDK structure
     const embeddedTemplateRequest: EmbeddedCreateTemplateRequest = {
-      templateId: request.templateId,
       title: `${request.signerRole} Agreement - ${request.signerName}`,
-      message: `Please review and sign this ${request.signerRole.toLowerCase()} agreement to proceed.`,
       roles: [role],
       redirectUrl: request.redirectUrl || 'https://distinkt.co/agreement-complete',
-      enableSigningOrder: false,
-      hideDocumentId: false
+      enableSigningOrder: false
     };
 
     console.log('🔍 DEBUG: Full embedded request object:', JSON.stringify(embeddedTemplateRequest, null, 2));
@@ -72,8 +69,8 @@ export async function createEmbeddedSigningUrl(request: EmbeddedSigningRequest):
     console.log('🔍 DEBUG: Sending request to BoldSign template API...');
     console.log('🔍 DEBUG: Template ID being used:', request.templateId);
     
-    // Send the embedded template request
-    const result = await templateApi.createEmbeddedTemplateUrl(embeddedTemplateRequest);
+    // Send the embedded template request with template ID as first parameter
+    const result = await templateApi.createEmbeddedTemplateUrl(request.templateId, embeddedTemplateRequest);
     
     console.log('🔍 DEBUG: BoldSign API response received:', JSON.stringify(result, null, 2));
     
@@ -102,8 +99,18 @@ export async function createEmbeddedSigningUrl(request: EmbeddedSigningRequest):
       throw new Error('Invalid response from BoldSign API - missing signing URL');
     }
     
-  } catch (error) {
-    console.error('BoldSign embedded signing error:', error);
+  } catch (error: any) {
+    console.error('🔍 DEBUG: BoldSign embedded signing error:', {
+      message: error.message,
+      response: error.response?.data,
+      status: error.response?.status,
+      config: error.config
+    });
+    
+    if (error.response?.data?.errors) {
+      console.error('🔍 DEBUG: Validation errors:', JSON.stringify(error.response.data.errors, null, 2));
+    }
+    
     return {
       success: false,
       error: error.message || 'Failed to create embedded signing URL'
