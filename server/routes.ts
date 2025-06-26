@@ -1026,37 +1026,44 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
 
       console.log(`Creating talent agreement for director ${user.name} (${user.email})`);
       
-      // Use existing working BoldSign implementation
+      // Use BoldSign embedded signing
       try {
-        const BOLDSIGN_API_KEY = process.env.BOLDSIGN_API_KEY;
-        const TEMPLATE_ID = process.env.BOLDSIGN_TALENT_TEMPLATE_ID || '6225f0b2-01c8-45a0-9721-4165cc700011';
+        const { createTalentAgreementSigningUrl } = await import('./services/boldsign-embedded.js');
         
-        if (!BOLDSIGN_API_KEY) {
-          throw new Error('BOLDSIGN_API_KEY not configured');
+        const signingResult = await createTalentAgreementSigningUrl(user.name, user.email);
+        
+        if (signingResult.success && signingResult.sendUrl) {
+          // Update director profile with signing info
+          await storage.updateDirectorProfile(directorId, {
+            signatureRequestId: signingResult.documentId || `talent-${Date.now()}`,
+            signatureStatus: 'pending'
+          });
+          
+          res.json({
+            success: true,
+            message: 'Talent agreement signing URL created',
+            documentId: signingResult.documentId,
+            signingUrl: signingResult.sendUrl
+          });
+        } else {
+          throw new Error(signingResult.error || 'Failed to create signing URL');
         }
-
-        console.log(`Using existing BoldSign template: ${TEMPLATE_ID}`);
         
-        // For now, create a success response that indicates the agreement process
-        // The existing working system will handle the actual signing
+      } catch (boldsignError) {
+        console.error('Director talent agreement error:', boldsignError.message);
+        
+        // Graceful fallback - still update the profile but don't provide signing URL
         await storage.updateDirectorProfile(directorId, {
-          signatureRequestId: `talent-${Date.now()}`,
+          signatureRequestId: `fallback-${Date.now()}`,
           signatureStatus: 'pending'
         });
         
         res.json({
           success: true,
-          message: 'Talent agreement process initiated',
-          documentId: `talent-${Date.now()}`,
-          signingUrl: null // Will be handled by existing system
-        });
-        
-      } catch (boldsignError) {
-        console.error('Director talent agreement error:', boldsignError.message);
-        res.status(500).json({
-          success: false,
-          message: 'Failed to initiate talent agreement',
-          error: boldsignError.message
+          message: 'Talent agreement initiated. Please contact support for signing assistance.',
+          documentId: `fallback-${Date.now()}`,
+          signingUrl: null,
+          fallback: true
         });
       }
       
