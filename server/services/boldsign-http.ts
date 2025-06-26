@@ -1,4 +1,5 @@
 import { logger } from '../utils/logger';
+import { getTemplateDocumentId } from './boldsign-template-discovery';
 
 function createLogger(name: string) {
   return {
@@ -11,11 +12,31 @@ function createLogger(name: string) {
 // Legacy HTTP implementation - deprecated in favor of boldsign-sdk.ts
 const BOLDSIGN_BASE_URL = process.env.BOLDSIGN_API_URL || 'https://api.boldsign.com';
 
-const TEMPLATE_IDS = {
-  CLIENT: process.env.BOLDSIGN_CLIENT_TEMPLATE_ID,
-  DIRECTOR: process.env.BOLDSIGN_TALENT_TEMPLATE_ID,
-  CREATOR: process.env.BOLDSIGN_CREATOR_TEMPLATE_ID
-};
+// Dynamic template ID resolution using documentId (per BoldSign support guidance)
+async function getTemplateId(templateType: 'client' | 'director' | 'talent' | 'creator'): Promise<string> {
+  const documentId = await getTemplateDocumentId(templateType);
+  
+  if (!documentId) {
+    // Fallback to environment variables for backward compatibility
+    const fallbackIds = {
+      CLIENT: process.env.BOLDSIGN_CLIENT_TEMPLATE_ID,
+      DIRECTOR: process.env.BOLDSIGN_TALENT_TEMPLATE_ID,
+      TALENT: process.env.BOLDSIGN_TALENT_TEMPLATE_ID,
+      CREATOR: process.env.BOLDSIGN_CREATOR_TEMPLATE_ID
+    };
+    
+    const fallbackId = fallbackIds[templateType.toUpperCase() as keyof typeof fallbackIds];
+    
+    if (fallbackId) {
+      logger.warn(`Using fallback template ID for ${templateType}`, { fallbackId });
+      return fallbackId;
+    }
+    
+    throw new Error(`No template documentId found for type: ${templateType}`);
+  }
+  
+  return documentId;
+}
 
 interface DocumentResponse {
   documentId: string;
@@ -58,8 +79,11 @@ class BoldsignHTTPService {
     }
 
     try {
+      // Get correct templateId using documentId (per BoldSign support guidance)
+      const templateId = await getTemplateId('creator');
+      
       const requestBody = {
-        templateId: TEMPLATE_IDS.CREATOR,
+        templateId,
         title: `Creator Agency Agreement - ${creatorData.name}`,
         message: 'Please review and sign the creator agency agreement to complete your registration.',
         signers: [{

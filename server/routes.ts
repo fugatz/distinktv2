@@ -4158,6 +4158,23 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
     }
   });
 
+  // Test BoldSign template discovery
+  app.get('/api/boldsign/templates', async (req, res) => {
+    try {
+      const { testTemplateDiscovery } = await import('./services/boldsign-template-discovery');
+      const result = await testTemplateDiscovery();
+      
+      res.json(result);
+    } catch (error) {
+      logger.error('Template discovery test failed', { error: error.message });
+      res.status(500).json({
+        success: false,
+        templates: {},
+        error: error.message
+      });
+    }
+  });
+
   // BoldSign Template Sending Route  
   const BOLDSIGN_API_KEY = process.env.BOLDSIGN_API_KEY;
   const TEMPLATE_ID = process.env.BOLDSIGN_TALENT_TEMPLATE_ID;
