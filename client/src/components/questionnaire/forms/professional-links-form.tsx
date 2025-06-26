@@ -47,9 +47,9 @@ export default function ProfessionalLinksForm({ role, userId, directorId, initia
         ? `/api/directors/${directorId}/questionnaire/professional-links`
         : `/api/users/${userId}/questionnaire/professional-links`;
         
-      const res = await apiRequest("POST", endpoint, { ...data, role });
-      if (!res.ok) throw new Error("Failed to save professional links");
-      return await res.json();
+      // apiRequest already handles the response parsing and error throwing
+      const result = await apiRequest("POST", endpoint, { ...data, role });
+      return result;
     },
     onSuccess: () => {
       toast({

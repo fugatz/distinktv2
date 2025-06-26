@@ -43,9 +43,9 @@ export default function CreativeStyleForm({ role, userId, directorId, initialDat
         ? `/api/directors/${directorId}/questionnaire/creative-style`
         : `/api/users/${userId}/questionnaire/creative-style`;
         
-      const res = await apiRequest("POST", endpoint, { ...data, role });
-      if (!res.ok) throw new Error("Failed to save creative style");
-      return await res.json();
+      // apiRequest already handles the response parsing and error throwing
+      const result = await apiRequest("POST", endpoint, { ...data, role });
+      return result;
     },
     onSuccess: () => {
       toast({

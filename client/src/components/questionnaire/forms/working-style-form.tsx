@@ -58,9 +58,9 @@ export default function WorkingStyleForm({ role, userId, directorId, initialData
         ? `/api/directors/${directorId}/questionnaire/working-style`
         : `/api/users/${userId}/questionnaire/working-style`;
         
-      const res = await apiRequest("POST", endpoint, { ...data, role });
-      if (!res.ok) throw new Error("Failed to save working style");
-      return await res.json();
+      // apiRequest already handles the response parsing and error throwing
+      const result = await apiRequest("POST", endpoint, { ...data, role });
+      return result;
     },
     onSuccess: () => {
       toast({

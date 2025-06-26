@@ -45,9 +45,9 @@ export default function ProjectPreferencesForm({ role, userId, directorId, initi
         ? `/api/directors/${directorId}/questionnaire/project-preferences`
         : `/api/users/${userId}/questionnaire/project-preferences`;
         
-      const res = await apiRequest("POST", endpoint, { ...data, role });
-      if (!res.ok) throw new Error("Failed to save project preferences");
-      return await res.json();
+      // apiRequest already handles the response parsing and error throwing
+      const result = await apiRequest("POST", endpoint, { ...data, role });
+      return result;
     },
     onSuccess: () => {
       toast({

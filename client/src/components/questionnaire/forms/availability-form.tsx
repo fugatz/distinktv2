@@ -44,9 +44,9 @@ export default function AvailabilityForm({ role, userId, initialData, onComplete
   const saveMutation = useMutation({
     mutationFn: async (data: AvailabilityFormData) => {
       const endpoint = `/api/users/${userId}/questionnaire/availability`;
-      const res = await apiRequest("POST", endpoint, { ...data, role });
-      if (!res.ok) throw new Error("Failed to save availability");
-      return await res.json();
+      // apiRequest already handles the response parsing and error throwing
+      const result = await apiRequest("POST", endpoint, { ...data, role });
+      return result;
     },
     onSuccess: () => {
       toast({

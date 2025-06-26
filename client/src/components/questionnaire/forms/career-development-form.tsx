@@ -43,9 +43,9 @@ export default function CareerDevelopmentForm({ role, userId, directorId, initia
         ? `/api/directors/${directorId}/questionnaire/career-development`
         : `/api/users/${userId}/questionnaire/career-development`;
         
-      const res = await apiRequest("POST", endpoint, { ...data, role });
-      if (!res.ok) throw new Error("Failed to save career development");
-      return await res.json();
+      // apiRequest already handles the response parsing and error throwing
+      const result = await apiRequest("POST", endpoint, { ...data, role });
+      return result;
     },
     onSuccess: () => {
       toast({
