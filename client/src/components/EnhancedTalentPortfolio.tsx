@@ -96,9 +96,9 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
 
   // Fetch talent data based on type
   const { data: talentData, isLoading, error } = useQuery({
-    queryKey: [`/api/${talentType}s/${talentId}/portfolio`],
+    queryKey: [`/api/public/${talentType}s/${talentId}/portfolio`],
     queryFn: async () => {
-      const response = await fetch(`/api/${talentType}s/${talentId}/portfolio`, {
+      const response = await fetch(`/api/public/${talentType}s/${talentId}/portfolio`, {
         credentials: 'include'
       });
       if (!response.ok) {
