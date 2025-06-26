@@ -161,6 +161,21 @@ export type ContactFormData = z.infer<typeof contactFormSchema>;
 export const userRoles = ["director", "photographer", "editor", "creator", "client", "admin", "team_member"] as const;
 export type UserRole = typeof userRoles[number];
 
+// Enhanced questionnaire types
+export enum QuestionnaireUserRole {
+  CREATOR = 'creator',
+  DIRECTOR = 'director', 
+  EDITOR = 'editor',
+  PHOTOGRAPHER = 'photographer'
+}
+
+export const ROLE_DISPLAY_NAMES = {
+  [QuestionnaireUserRole.CREATOR]: 'Content Creator',
+  [QuestionnaireUserRole.DIRECTOR]: 'Director',
+  [QuestionnaireUserRole.EDITOR]: 'Editor',
+  [QuestionnaireUserRole.PHOTOGRAPHER]: 'Photographer'
+};
+
 // User status types
 export const userStatuses = ["active", "inactive", "suspended", "archived"] as const;
 export type UserStatus = typeof userStatuses[number];
@@ -2904,6 +2919,374 @@ export const insertDirectorOpenEndedResponseSchema = createInsertSchema(director
 
 export type InsertDirectorOpenEndedResponse = z.infer<typeof insertDirectorOpenEndedResponseSchema>;
 export type DirectorOpenEndedResponse = typeof directorOpenEndedResponses.$inferSelect;
+
+// Enhanced Visual Style Options for Multi-Role System
+export const VISUAL_STYLES = {
+  common: [
+    "Cinematic",
+    "Authentic/Documentary", 
+    "Stylized",
+    "Minimalist",
+    "Abstract/Experimental",
+    "Comedy/Humorous",
+    "Narrative-driven",
+    "Technical/VFX-heavy",
+    "Fashion/Beauty",
+    "Performance-focused"
+  ],
+  creator: [
+    "Lifestyle",
+    "User-Generated Style",
+    "Educational/How-to",
+    "Vlog/Personal"
+  ],
+  photographer: [
+    "Editorial",
+    "Commercial",
+    "Portrait", 
+    "Product"
+  ],
+  editor: [
+    "Fast-paced/Dynamic",
+    "Smooth/Seamless",
+    "Rhythmic/Musical",
+    "Montage"
+  ],
+  director: []
+} as const;
+
+// Content niches for creators
+export const CONTENT_NICHES = [
+  "Fashion & Style",
+  "Beauty & Makeup",
+  "Fitness & Wellness",
+  "Food & Cooking",
+  "Travel & Adventure",
+  "Tech & Gaming",
+  "Comedy & Entertainment",
+  "Education & How-to",
+  "Lifestyle & Vlog",
+  "Business & Entrepreneurship"
+] as const;
+
+// Software proficiency for editors
+export const EDITING_SOFTWARE = [
+  "Adobe Premiere Pro",
+  "Final Cut Pro",
+  "DaVinci Resolve",
+  "Avid Media Composer",
+  "After Effects",
+  "Cinema 4D"
+] as const;
+
+// Photography specialties
+export const PHOTOGRAPHY_SPECIALTIES = [
+  "Fashion",
+  "Beauty",
+  "Product",
+  "Lifestyle",
+  "Food & Beverage",
+  "Automotive",
+  "Architecture",
+  "Portrait",
+  "Event"
+] as const;
+
+// User profiles table to track questionnaire roles
+export const userProfiles = pgTable("user_profiles", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().unique().references(() => users.id),
+  role: text("role").$type<QuestionnaireUserRole>().notNull(),
+  completionStatus: integer("completion_status").default(0),
+  isActive: boolean("is_active").default(false),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export type UserProfile = typeof userProfiles.$inferSelect;
+export type InsertUserProfile = typeof userProfiles.$inferInsert;
+
+// Common availability table for all roles
+export const userAvailability = pgTable("user_availability", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id),
+  role: text("role").$type<QuestionnaireUserRole>().notNull(),
+  regionalExpertise: text("regional_expertise"),
+  marketsExperience: text("markets_experience"),
+  territoriesUnavailable: text("territories_unavailable"),
+  travelAvailability: boolean("travel_availability").default(true),
+  typicalDayRate: text("typical_day_rate"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, (table) => [
+  index("idx_user_availability_unique").on(table.userId, table.role),
+]);
+
+export type UserAvailability = typeof userAvailability.$inferSelect;
+export type InsertUserAvailability = typeof userAvailability.$inferInsert;
+
+// Common integrations table for all roles
+export const userIntegrations = pgTable("user_integrations", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id),
+  role: text("role").$type<QuestionnaireUserRole>().notNull(),
+  spotifyConnected: boolean("spotify_connected").default(false),
+  spotifyData: jsonb("spotify_data"),
+  instagramConnected: boolean("instagram_connected").default(false),
+  instagramData: jsonb("instagram_data"),
+  tiktokConnected: boolean("tiktok_connected").default(false),
+  tiktokData: jsonb("tiktok_data"),
+  youtubeConnected: boolean("youtube_connected").default(false),
+  youtubeData: jsonb("youtube_data"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, (table) => [
+  index("idx_user_integrations_unique").on(table.userId, table.role),
+]);
+
+export type UserIntegrations = typeof userIntegrations.$inferSelect;
+export type InsertUserIntegrations = typeof userIntegrations.$inferInsert;
+
+// CREATOR TABLES
+export const creatorQuestionnaires = pgTable("creator_questionnaires", {
+  id: serial("id").primaryKey(),
+  creatorId: integer("creator_id").notNull().references(() => creatorProfiles.id),
+  basicInfoId: integer("basic_info_id"),
+  professionalLinksId: integer("professional_links_id"),
+  creativeStyleId: integer("creative_style_id"),
+  projectPreferenceId: integer("project_preference_id"),
+  workingStyleId: integer("working_style_id"),
+  availabilityId: integer("availability_id"),
+  careerFocusId: integer("career_focus_id"),
+  openEndedResponseId: integer("open_ended_response_id"),
+  integrationsId: integer("integrations_id"),
+  completedAt: timestamp("completed_at"),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  completionPercentage: integer("completion_percentage").default(0),
+  embeddings: jsonb("embeddings"),
+});
+
+export type CreatorQuestionnaire = typeof creatorQuestionnaires.$inferSelect;
+export type InsertCreatorQuestionnaire = typeof creatorQuestionnaires.$inferInsert;
+
+export const creatorBasicInfo = pgTable("creator_basic_info", {
+  id: serial("id").primaryKey(),
+  creatorId: integer("creator_id").notNull().references(() => creatorProfiles.id),
+  fullName: text("full_name"),
+  email: text("email"),
+  phone: text("phone"),
+  city: text("city"),
+  country: text("country"),
+  profilePhoto: text("profile_photo"),
+  eligibleUS: text("eligible_us"),
+  eligibilityDetails: text("eligibility_details"),
+  yearsExperience: text("years_experience"),
+  currentlyRepresented: text("currently_represented"),
+  representationDetails: text("representation_details"),
+  unionAffiliations: text("union_affiliations"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export type CreatorBasicInfo = typeof creatorBasicInfo.$inferSelect;
+export type InsertCreatorBasicInfo = typeof creatorBasicInfo.$inferInsert;
+
+export const creatorProfessionalLinks = pgTable("creator_professional_links", {
+  id: serial("id").primaryKey(),
+  creatorId: integer("creator_id").notNull().references(() => creatorProfiles.id),
+  website: text("website"),
+  instagram: text("instagram"),
+  tiktok: text("tiktok"),
+  youtube: text("youtube"),
+  linkedin: text("linkedin"),
+  otherLinks: jsonb("other_links"),
+  notableBrands: text("notable_brands"),
+  awardsRecognition: text("awards_recognition"),
+  followerMetrics: jsonb("follower_metrics"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export type CreatorProfessionalLinks = typeof creatorProfessionalLinks.$inferSelect;
+export type InsertCreatorProfessionalLinks = typeof creatorProfessionalLinks.$inferInsert;
+
+export const creatorCreativeStyles = pgTable("creator_creative_styles", {
+  id: serial("id").primaryKey(),
+  creatorId: integer("creator_id").notNull().references(() => creatorProfiles.id),
+  visualStyles: jsonb("visual_styles").$type<string[]>().default([]),
+  contentNiches: jsonb("content_niches").$type<string[]>().default([]),
+  contentFormats: jsonb("content_formats").$type<string[]>().default([]),
+  colorPalettes: jsonb("color_palettes").$type<string[]>().default([]),
+  visualInfluences: jsonb("visual_influences").$type<string[]>().default([]),
+  influencingCreators: jsonb("influencing_creators").$type<string[]>().default([]),
+  referenceLinks: text("reference_links"),
+  styleDescription: text("style_description"),
+  audienceDemographics: text("audience_demographics"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export type CreatorCreativeStyle = typeof creatorCreativeStyles.$inferSelect;
+export type InsertCreatorCreativeStyle = typeof creatorCreativeStyles.$inferInsert;
+
+export const creatorProjectPreferences = pgTable("creator_project_preferences", {
+  id: serial("id").primaryKey(),
+  creatorId: integer("creator_id").notNull().references(() => creatorProfiles.id),
+  projectTypeRankings: jsonb("project_type_rankings"),
+  brandCollaborationPreferences: jsonb("brand_collaboration_preferences").$type<string[]>().default([]),
+  projectTypesAvoid: jsonb("project_types_avoid").$type<string[]>().default([]),
+  projectScalePreference: text("project_scale_preference"),
+  contentExclusivity: text("content_exclusivity"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export type CreatorProjectPreference = typeof creatorProjectPreferences.$inferSelect;
+export type InsertCreatorProjectPreference = typeof creatorProjectPreferences.$inferInsert;
+
+export const creatorWorkingStyles = pgTable("creator_working_styles", {
+  id: serial("id").primaryKey(),
+  creatorId: integer("creator_id").notNull().references(() => creatorProfiles.id),
+  contentPlanningStyle: text("content_planning_style"),
+  brandGuidelinesApproach: text("brand_guidelines_approach"),
+  clientCollaboration: text("client_collaboration"),
+  revisionApproach: text("revision_approach"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export type CreatorWorkingStyle = typeof creatorWorkingStyles.$inferSelect;
+export type InsertCreatorWorkingStyle = typeof creatorWorkingStyles.$inferInsert;
+
+export const creatorCareerFocus = pgTable("creator_career_focus", {
+  id: serial("id").primaryKey(),
+  creatorId: integer("creator_id").notNull().references(() => creatorProfiles.id),
+  developmentAreas: jsonb("development_areas").$type<string[]>().default([]),
+  growthStrategy: text("growth_strategy"),
+  monetizationGoals: text("monetization_goals"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export type CreatorCareerFocus = typeof creatorCareerFocus.$inferSelect;
+export type InsertCreatorCareerFocus = typeof creatorCareerFocus.$inferInsert;
+
+export const creatorOpenEndedResponses = pgTable("creator_open_ended_responses", {
+  id: serial("id").primaryKey(),
+  creatorId: integer("creator_id").notNull().references(() => creatorProfiles.id),
+  personalCreativeProcess: text("personal_creative_process"),
+  uniqueStrengths: text("unique_strengths"),
+  idealProjectDescription: text("ideal_project_description"),
+  creativeChallenges: text("creative_challenges"),
+  additionalInformation: text("additional_information"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export type CreatorOpenEndedResponse = typeof creatorOpenEndedResponses.$inferSelect;
+export type InsertCreatorOpenEndedResponse = typeof creatorOpenEndedResponses.$inferInsert;
+
+// EDITOR TABLES
+export const editorQuestionnaires = pgTable("editor_questionnaires", {
+  id: serial("id").primaryKey(),
+  editorId: integer("editor_id").notNull().references(() => editorProfiles.id),
+  basicInfoId: integer("basic_info_id"),
+  professionalLinksId: integer("professional_links_id"),
+  creativeStyleId: integer("creative_style_id"),
+  projectPreferenceId: integer("project_preference_id"),
+  workingStyleId: integer("working_style_id"),
+  availabilityId: integer("availability_id"),
+  careerFocusId: integer("career_focus_id"),
+  openEndedResponseId: integer("open_ended_response_id"),
+  completedAt: timestamp("completed_at"),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  completionPercentage: integer("completion_percentage").default(0),
+  embeddings: jsonb("embeddings"),
+});
+
+export type EditorQuestionnaire = typeof editorQuestionnaires.$inferSelect;
+export type InsertEditorQuestionnaire = typeof editorQuestionnaires.$inferInsert;
+
+export const editorBasicInfo = pgTable("editor_basic_info", {
+  id: serial("id").primaryKey(),
+  editorId: integer("editor_id").notNull().references(() => editorProfiles.id),
+  fullName: text("full_name"),
+  email: text("email"),
+  phone: text("phone"),
+  city: text("city"),
+  country: text("country"),
+  profilePhoto: text("profile_photo"),
+  eligibleUS: text("eligible_us"),
+  eligibilityDetails: text("eligibility_details"),
+  yearsExperience: text("years_experience"),
+  currentlyRepresented: text("currently_represented"),
+  representationDetails: text("representation_details"),
+  unionAffiliations: text("union_affiliations"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export type EditorBasicInfo = typeof editorBasicInfo.$inferSelect;
+export type InsertEditorBasicInfo = typeof editorBasicInfo.$inferInsert;
+
+export const editorCreativeStyles = pgTable("editor_creative_styles", {
+  id: serial("id").primaryKey(),
+  editorId: integer("editor_id").notNull().references(() => editorProfiles.id),
+  visualStyles: jsonb("visual_styles").$type<string[]>().default([]),
+  editingSpecialties: jsonb("editing_specialties").$type<string[]>().default([]),
+  softwareProficiency: jsonb("software_proficiency").$type<string[]>().default([]),
+  editingPace: jsonb("editing_pace").$type<string[]>().default([]),
+  colorPalettes: jsonb("color_palettes").$type<string[]>().default([]),
+  visualInfluences: jsonb("visual_influences").$type<string[]>().default([]),
+  influencingEditors: jsonb("influencing_editors").$type<string[]>().default([]),
+  referenceLinks: text("reference_links"),
+  styleDescription: text("style_description"),
+  turnaroundSpeed: text("turnaround_speed"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export type EditorCreativeStyle = typeof editorCreativeStyles.$inferSelect;
+export type InsertEditorCreativeStyle = typeof editorCreativeStyles.$inferInsert;
+
+// PHOTOGRAPHER TABLES
+export const photographerQuestionnaires = pgTable("photographer_questionnaires", {
+  id: serial("id").primaryKey(),
+  photographerId: integer("photographer_id").notNull().references(() => photographerProfiles.id),
+  basicInfoId: integer("basic_info_id"),
+  professionalLinksId: integer("professional_links_id"),
+  creativeStyleId: integer("creative_style_id"),
+  projectPreferenceId: integer("project_preference_id"),
+  workingStyleId: integer("working_style_id"),
+  availabilityId: integer("availability_id"),
+  careerFocusId: integer("career_focus_id"),
+  openEndedResponseId: integer("open_ended_response_id"),
+  completedAt: timestamp("completed_at"),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  completionPercentage: integer("completion_percentage").default(0),
+  embeddings: jsonb("embeddings"),
+});
+
+export type PhotographerQuestionnaire = typeof photographerQuestionnaires.$inferSelect;
+export type InsertPhotographerQuestionnaire = typeof photographerQuestionnaires.$inferInsert;
+
+export const photographerCreativeStyles = pgTable("photographer_creative_styles", {
+  id: serial("id").primaryKey(),
+  photographerId: integer("photographer_id").notNull().references(() => photographerProfiles.id),
+  visualStyles: jsonb("visual_styles").$type<string[]>().default([]),
+  photographySpecialties: jsonb("photography_specialties").$type<string[]>().default([]),
+  technicalSkills: jsonb("technical_skills").$type<string[]>().default([]),
+  colorPalettes: jsonb("color_palettes").$type<string[]>().default([]),
+  visualInfluences: jsonb("visual_influences").$type<string[]>().default([]),
+  influencingPhotographers: jsonb("influencing_photographers").$type<string[]>().default([]),
+  referenceLinks: text("reference_links"),
+  styleDescription: text("style_description"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export type PhotographerCreativeStyle = typeof photographerCreativeStyles.$inferSelect;
+export type InsertPhotographerCreativeStyle = typeof photographerCreativeStyles.$inferInsert;
 
 // Main questionnaire table linking all responses
 export const directorQuestionnaires = pgTable("director_questionnaires", {
