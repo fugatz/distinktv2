@@ -122,6 +122,14 @@ export interface DirectorProfileMatchingData {
     url: string;
     tags: string[];
   }[];
+
+  // 🧠 Enriched metadata fields
+  personalityTraits?: string[];               // e.g., ['Openness', 'Agreeableness']
+  creativeArchetype?: string;                // e.g., 'The Visionary', 'The Empath'
+  collaborationNotes?: string;               // Derived from open-ended or structured fields
+  preferredFeedbackStyle?: string;           // e.g., 'Immediate', 'Scheduled'
+  preferredCommunicationCadence?: string;    // e.g., 'Daily check-ins', 'As needed'
+  dreamClientDescriptors?: string[];         // e.g., ['bold', 'emotion-driven', 'tech-forward']
 }
 
 export interface ProjectBriefMatchingData {
