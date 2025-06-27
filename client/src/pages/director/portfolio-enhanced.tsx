@@ -105,21 +105,12 @@ function SortablePortfolioItem({
 
           {/* Video Preview */}
           <div className="relative w-48 h-27 bg-black flex-shrink-0">
-            {item.videoUrl && (
-              <VideoPlayer
-                url={item.videoUrl}
-                className="w-full h-full"
-                muted
-                controls={false}
-              />
-            )}
-            {item.imageUrl && !item.videoUrl && (
-              <img 
-                src={item.imageUrl} 
-                alt={item.title} 
-                className="w-full h-full object-cover" 
-              />
-            )}
+            <VideoPlayer
+              url={item.videoUrl || ''}
+              className="w-full h-full"
+              muted
+              controls={false}
+            />
             {item.featured && (
               <div className="absolute top-2 left-2 bg-yellow-500 text-white text-xs px-2 py-1 rounded">
                 Featured
@@ -202,17 +193,18 @@ export function EnhancedDirectorPortfolio() {
     })
   );
 
-  React.useEffect(() => {
-    fetchPortfolioItems();
-  }, []);
-
+  // Fetch portfolio items
   const fetchPortfolioItems = async () => {
     try {
-      const response = await fetch('/api/directors/portfolio');
-      if (!response.ok) throw new Error('Failed to fetch portfolio items');
-      const data = await response.json();
-      setPortfolioItems(data.items || []);
+      const response = await fetch('/api/directors/portfolio', {
+        credentials: 'include'
+      });
+      if (response.ok) {
+        const data = await response.json();
+        setPortfolioItems(data.portfolioItems || []);
+      }
     } catch (error) {
+      console.error('Error fetching portfolio items:', error);
       toast({
         title: "Error",
         description: "Failed to load portfolio items",
@@ -223,34 +215,42 @@ export function EnhancedDirectorPortfolio() {
     }
   };
 
+  React.useEffect(() => {
+    fetchPortfolioItems();
+  }, []);
+
   const handleDragEnd = async (event: any) => {
     const { active, over } = event;
 
     if (active.id !== over.id) {
-      const oldIndex = portfolioItems.findIndex((item) => item.id === active.id);
-      const newIndex = portfolioItems.findIndex((item) => item.id === over.id);
-
+      const oldIndex = portfolioItems.findIndex(item => item.id === active.id);
+      const newIndex = portfolioItems.findIndex(item => item.id === over.id);
+      
       const newItems = arrayMove(portfolioItems, oldIndex, newIndex);
       setPortfolioItems(newItems);
 
-      // Update order in backend
+      // Update sort order on server
       try {
         await fetch('/api/directors/portfolio/reorder', {
-          method: 'POST',
+          method: 'PATCH',
           headers: {
             'Content-Type': 'application/json',
           },
+          credentials: 'include',
           body: JSON.stringify({
-            items: newItems.map((item, index) => ({
-              id: item.id,
-              displayOrder: index
-            }))
-          })
+            itemIds: newItems.map(item => item.id)
+          }),
+        });
+        
+        toast({
+          title: "Success",
+          description: "Portfolio order updated",
         });
       } catch (error) {
+        console.error('Error updating order:', error);
         toast({
           title: "Error",
-          description: "Failed to update order",
+          description: "Failed to update portfolio order",
           variant: "destructive",
         });
         // Revert on error
@@ -259,21 +259,59 @@ export function EnhancedDirectorPortfolio() {
     }
   };
 
+  const handleDelete = async (id: number) => {
+    if (!confirm('Are you sure you want to delete this portfolio item?')) {
+      return;
+    }
+
+    try {
+      const response = await fetch(`/api/directors/portfolio/${id}`, {
+        method: 'DELETE',
+        credentials: 'include'
+      });
+
+      if (response.ok) {
+        setPortfolioItems(items => items.filter(item => item.id !== id));
+        toast({
+          title: "Success",
+          description: "Portfolio item deleted",
+        });
+      } else {
+        throw new Error('Failed to delete');
+      }
+    } catch (error) {
+      console.error('Error deleting portfolio item:', error);
+      toast({
+        title: "Error",
+        description: "Failed to delete portfolio item",
+        variant: "destructive",
+      });
+    }
+  };
+
   const handleToggleVisibility = async (id: number) => {
     try {
-      await fetch(`/api/directors/portfolio/${id}/visibility`, {
+      const response = await fetch(`/api/directors/portfolio/${id}/visibility`, {
         method: 'PATCH',
+        credentials: 'include'
       });
-      setPortfolioItems(items =>
-        items.map(item =>
-          item.id === id ? { ...item, isPublic: !item.isPublic } : item
-        )
-      );
-      toast({
-        title: "Success",
-        description: "Visibility updated",
-      });
+
+      if (response.ok) {
+        const updatedItem = await response.json();
+        setPortfolioItems(items => 
+          items.map(item => 
+            item.id === id ? { ...item, isPublic: updatedItem.isPublic } : item
+          )
+        );
+        toast({
+          title: "Success",
+          description: `Portfolio item is now ${updatedItem.isPublic ? 'public' : 'private'}`,
+        });
+      } else {
+        throw new Error('Failed to toggle visibility');
+      }
     } catch (error) {
+      console.error('Error toggling visibility:', error);
       toast({
         title: "Error",
         description: "Failed to update visibility",
@@ -284,19 +322,27 @@ export function EnhancedDirectorPortfolio() {
 
   const handleToggleFeatured = async (id: number) => {
     try {
-      await fetch(`/api/directors/portfolio/${id}/featured`, {
+      const response = await fetch(`/api/directors/portfolio/${id}/featured`, {
         method: 'PATCH',
+        credentials: 'include'
       });
-      setPortfolioItems(items =>
-        items.map(item =>
-          item.id === id ? { ...item, featured: !item.featured } : item
-        )
-      );
-      toast({
-        title: "Success",
-        description: "Featured status updated",
-      });
+
+      if (response.ok) {
+        const updatedItem = await response.json();
+        setPortfolioItems(items => 
+          items.map(item => 
+            item.id === id ? { ...item, featured: updatedItem.featured } : item
+          )
+        );
+        toast({
+          title: "Success",
+          description: `Portfolio item ${updatedItem.featured ? 'marked as featured' : 'removed from featured'}`,
+        });
+      } else {
+        throw new Error('Failed to toggle featured status');
+      }
     } catch (error) {
+      console.error('Error toggling featured status:', error);
       toast({
         title: "Error",
         description: "Failed to update featured status",
@@ -305,105 +351,86 @@ export function EnhancedDirectorPortfolio() {
     }
   };
 
-  const handleDelete = async (id: number) => {
-    if (!confirm('Are you sure you want to delete this portfolio item?')) return;
-
-    try {
-      await fetch(`/api/directors/portfolio/${id}`, {
-        method: 'DELETE',
-      });
-      setPortfolioItems(items => items.filter(item => item.id !== id));
-      toast({
-        title: "Success",
-        description: "Portfolio item deleted",
-      });
-    } catch (error) {
-      toast({
-        title: "Error",
-        description: "Failed to delete item",
-        variant: "destructive",
-      });
-    }
+  const handleItemAdded = (newItem: any) => {
+    setPortfolioItems(items => [...items, newItem]);
+    setIsAddModalOpen(false);
+    toast({
+      title: "Success",
+      description: "Portfolio item added successfully",
+    });
   };
+
+  const handleItemUpdated = (updatedItem: any) => {
+    setPortfolioItems(items => 
+      items.map(item => 
+        item.id === updatedItem.id ? updatedItem : item
+      )
+    );
+    setEditingItem(null);
+    toast({
+      title: "Success",
+      description: "Portfolio item updated successfully",
+    });
+  };
+
+  if (isLoading) {
+    return (
+      <DirectorLayout>
+        <div className="container mx-auto px-4 py-8">
+          <div className="flex items-center justify-center min-h-64">
+            <div className="text-center">
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900 mx-auto"></div>
+              <p className="mt-2 text-gray-600">Loading portfolio...</p>
+            </div>
+          </div>
+        </div>
+      </DirectorLayout>
+    );
+  }
 
   return (
     <DirectorLayout>
-      <div className="container mx-auto p-6">
-        {/* Header */}
+      <div className="container mx-auto px-4 py-8">
         <div className="flex items-center justify-between mb-8">
           <div>
             <h1 className="text-3xl font-bold">My Portfolio</h1>
             <p className="text-gray-600 mt-2">
-              Manage your portfolio content and control what appears on your public profile
+              Manage your portfolio items with drag-and-drop reordering
             </p>
           </div>
-          <Button onClick={() => setIsAddModalOpen(true)}>
+          <Button
+            onClick={() => setIsAddModalOpen(true)}
+            className="bg-blue-600 hover:bg-blue-700"
+          >
             <Plus className="h-4 w-4 mr-2" />
-            Add New Item
+            Add Portfolio Item
           </Button>
         </div>
 
-        {/* Stats */}
-        <div className="grid grid-cols-4 gap-4 mb-8">
-          <Card>
-            <CardContent className="p-4">
-              <div className="text-2xl font-bold">{portfolioItems.length}</div>
-              <div className="text-sm text-gray-600">Total Items</div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="p-4">
-              <div className="text-2xl font-bold">
-                {portfolioItems.filter(item => item.isPublic).length}
-              </div>
-              <div className="text-sm text-gray-600">Public</div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="p-4">
-              <div className="text-2xl font-bold">
-                {portfolioItems.filter(item => item.featured).length}
-              </div>
-              <div className="text-sm text-gray-600">Featured</div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="p-4">
-              <Button variant="outline" size="sm" className="w-full">
-                <Settings className="h-4 w-4 mr-2" />
-                Settings
-              </Button>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Portfolio Items */}
-        {isLoading ? (
-          <div className="text-center py-12">Loading...</div>
-        ) : portfolioItems.length === 0 ? (
-          <Card>
-            <CardContent className="text-center py-12">
-              <Upload className="h-12 w-12 mx-auto text-gray-400 mb-4" />
-              <h3 className="text-lg font-semibold mb-2">No portfolio items yet</h3>
-              <p className="text-gray-600 mb-4">
-                Start building your portfolio by adding your best work
-              </p>
-              <Button onClick={() => setIsAddModalOpen(true)}>
-                <Plus className="h-4 w-4 mr-2" />
-                Add Your First Item
-              </Button>
-            </CardContent>
-          </Card>
+        {portfolioItems.length === 0 ? (
+          <div className="text-center py-12">
+            <Upload className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+            <h3 className="text-xl font-semibold text-gray-900 mb-2">
+              No portfolio items yet
+            </h3>
+            <p className="text-gray-600 mb-6">
+              Start building your portfolio by adding your first item
+            </p>
+            <Button
+              onClick={() => setIsAddModalOpen(true)}
+              className="bg-blue-600 hover:bg-blue-700"
+            >
+              <Plus className="h-4 w-4 mr-2" />
+              Add Your First Item
+            </Button>
+          </div>
         ) : (
           <DndContext
             sensors={sensors}
             collisionDetection={closestCenter}
             onDragEnd={handleDragEnd}
           >
-            <SortableContext
-              items={portfolioItems.map(item => item.id)}
-              strategy={verticalListSortingStrategy}
-            >
+            <SortableContext items={portfolioItems.map(item => item.id)} strategy={verticalListSortingStrategy}>
               <div className="space-y-4">
                 {portfolioItems.map((item) => (
                   <SortablePortfolioItem
@@ -424,21 +451,15 @@ export function EnhancedDirectorPortfolio() {
         <AddPortfolioItemModal
           isOpen={isAddModalOpen}
           onClose={() => setIsAddModalOpen(false)}
-          onSuccess={() => {
-            fetchPortfolioItems();
-            setIsAddModalOpen(false);
-          }}
+          onItemAdded={handleItemAdded}
         />
 
         {editingItem && (
           <EditPortfolioItemModal
-            item={editingItem}
-            isOpen={!!editingItem}
+            isOpen={true}
             onClose={() => setEditingItem(null)}
-            onSuccess={() => {
-              fetchPortfolioItems();
-              setEditingItem(null);
-            }}
+            item={editingItem}
+            onItemUpdated={handleItemUpdated}
           />
         )}
       </div>
