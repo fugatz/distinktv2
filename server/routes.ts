@@ -983,24 +983,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
   // Reel thumbnail endpoint
   app.patch("/api/directors/:id/reel-thumbnail", authController.requireAuth, directorsController.updateReelThumbnail);
   
-  // Enhanced Director Portfolio Routes (MOVED HERE TO AVOID ROUTE CONFLICTS)
-  app.get('/api/directors/portfolio', async (req, res) => {
-    try {
-      console.log('🎯 Enhanced Portfolio - Session:', req.session);
-      console.log('🎯 Enhanced Portfolio - User from session:', req.session?.userId);
-      
-      // For testing: use director 17's existing content 
-      const testDirectorId = 17;
-      const items = await storage.getDirectorPortfolioItems(testDirectorId);
-      console.log('🎯 Enhanced Portfolio - Portfolio items found:', items?.length || 0);
-      
-      // Return data in the format expected by enhanced component
-      res.json({ items });
-    } catch (error) {
-      console.error('🎯 Enhanced Portfolio - Error fetching portfolio:', error);
-      sendError(res, 500, "Failed to fetch portfolio items");
-    }
-  });
+
 
   app.get("/api/directors/:id/portfolio", directorsController.getPortfolioItems);
   app.post("/api/directors/:id/portfolio", authController.requireAuth, directorsController.addPortfolioItem);
