@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useParams, useLocation } from "wouter";
-import { ArrowLeft, RefreshCw, Edit, Plus, Trash2, XCircle, Save, UserPlus, UserCheck, UserMinus, Loader2 } from "lucide-react";
+import { ArrowLeft, RefreshCw, Edit, Plus, Trash2, XCircle, Save, UserPlus, UserCheck, UserMinus, Loader2, Eye, TrendingUp, Star } from "lucide-react";
 
 import AdminLayout from "@/components/admin/layout";
 import { WorkflowNavigation } from "@/components/admin/workflow-navigation";
@@ -117,6 +117,8 @@ export default function ProjectCurationPage() {
   const [selectedTalent, setSelectedTalent] = useState<Director | null>(null);
   const [curationReason, setCurationReason] = useState("");
   const [sendingAvailabilityCheck, setSendingAvailabilityCheck] = useState(false);
+  const [selectedDirectorForAnalysis, setSelectedDirectorForAnalysis] = useState<Director | null>(null);
+  const [showMatchAnalysis, setShowMatchAnalysis] = useState(false);
 
   // Fetch project details
   const {
@@ -847,6 +849,18 @@ export default function ProjectCurationPage() {
                             </TableCell>
                             <TableCell>
                               <div className="flex items-center gap-2">
+                                <Dialog>
+                                  <DialogTrigger asChild>
+                                    <Button
+                                      variant="ghost"
+                                      size="sm"
+                                      onClick={() => setSelectedDirectorForAnalysis(director)}
+                                    >
+                                      <Eye className="mr-2 h-4 w-4" />
+                                      View Analysis
+                                    </Button>
+                                  </DialogTrigger>
+                                </Dialog>
                                 <Dialog>
                                   <DialogTrigger asChild>
                                     <Button
