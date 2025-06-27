@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { Camera, Film, Play, Building, Calendar, X } from 'lucide-react';
+import DirectorLayout from '@/components/director/layout';
 
 // Transform video URLs for embedding
 function transformVideoUrl(url: string): string {
@@ -85,8 +86,8 @@ export default function DirectorPortfolioFixed() {
     : portfolioItems.filter(item => item.category === selectedCategory);
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="max-w-7xl mx-auto px-4 py-8">
+    <DirectorLayout>
+      <div className="space-y-8">
         {/* Header */}
         <div className="flex items-center justify-between mb-8">
           <div>
@@ -276,6 +277,6 @@ export default function DirectorPortfolioFixed() {
           </DialogContent>
         </Dialog>
       )}
-    </div>
+    </DirectorLayout>
   );
 }
