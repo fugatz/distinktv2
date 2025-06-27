@@ -29,7 +29,20 @@ interface MatchingOptions {
   considerAvailability?: boolean;
 }
 
-function extractDirectorMeta(openEndedResponses: any) {
+interface DirectorMeta {
+  storytellingApproach: string;
+  visualInfluences: string;
+  careerGoals: string;
+  challengeProfile: string;
+  personalityTraits: string[];
+  creativeArchetype: string;
+  collaborationNotes: string;
+  preferredFeedbackStyle: string;
+  preferredCommunicationCadence: string;
+  dreamClientDescriptors: string[];
+}
+
+export function extractDirectorMeta(openEndedResponses: any): DirectorMeta {
   // Basic meta extraction
   const basic = {
     storytellingApproach: openEndedResponses?.directorMotivation || "",
