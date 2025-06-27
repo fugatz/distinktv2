@@ -4999,6 +4999,35 @@ This inquiry has been logged in the system with ID: ${inquiry.id}
     }
   });
 
+  // Reorder portfolio items
+  app.post('/api/directors/portfolio/reorder', authController.requireAuth, async (req, res) => {
+    try {
+      const { items } = req.body;
+      const userId = req.user!.id;
+      const directorProfile = await storage.getDirectorProfileByUserId(userId);
+      
+      if (!directorProfile) {
+        return res.status(404).json({ error: 'Director profile not found' });
+      }
+
+      if (!Array.isArray(items)) {
+        return res.status(400).json({ error: 'Items must be an array' });
+      }
+
+      // Update display order for each item
+      for (const item of items) {
+        await storage.updateDirectorPortfolioItem(item.id, { 
+          displayOrder: item.displayOrder 
+        });
+      }
+
+      res.json({ success: true });
+    } catch (error) {
+      console.error('Error reordering items:', error);
+      res.status(500).json({ error: 'Failed to reorder items' });
+    }
+  });
+
   app.patch('/api/directors/portfolio/:id/visibility', authController.requireAuth, async (req, res) => {
     try {
       const directorProfile = await storage.getDirectorProfileByUserId(req.user.id);
