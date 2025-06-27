@@ -248,16 +248,16 @@ export async function generateDirectorMatches(
       `🚀 Starting AI matching for project "${projectBrief.title}" with ${directorProfiles.length} directors (requesting top ${topN})`,
     );
 
-    // Limit directors to prevent token overflow
-    const maxDirectors = Math.min(
-      Math.max(topN, AI_CONFIG.MAX_DIRECTORS_PER_REQUEST),
-      directorProfiles.length,
-    );
+    // More aggressive limiting to prevent timeouts
+    const maxDirectors = Math.min(5, directorProfiles.length); // Reduce from 15 to 5
     const limitedDirectors = directorProfiles.slice(0, maxDirectors);
+
+    console.log(`🎛️  AI_CONFIG limits: MAX_DIRECTORS=${AI_CONFIG.MAX_DIRECTORS_PER_REQUEST}, TIMEOUT=${AI_CONFIG.TIMEOUT_MS}ms`);
+    console.log(`📊 Actual directors being sent: ${limitedDirectors.length} (original: ${directorProfiles.length})`);
 
     if (limitedDirectors.length < directorProfiles.length) {
       console.log(
-        `⚡ Limited to ${limitedDirectors.length} directors for optimal performance`,
+        `⚡ Limited to ${limitedDirectors.length} directors for optimal performance (reduced from ${directorProfiles.length})`,
       );
     }
 
@@ -267,8 +267,17 @@ export async function generateDirectorMatches(
     // Create user message with formatted project brief
     const userMessage = createUserMessage(projectBrief, limitedDirectors, topN);
 
+    // Add diagnostic logging for payload size analysis
+    console.log("📦 Prompt token size estimate:", JSON.stringify(userMessage).length);
+    console.log("👥 Director count:", limitedDirectors.length);
+    console.log("📊 Average director profile size:", limitedDirectors.length > 0 ? Math.round(JSON.stringify(limitedDirectors).length / limitedDirectors.length) : 0);
+    console.log("🎯 Total payload size estimate:", JSON.stringify({ system: systemPrompt, user: userMessage }).length);
+
     // Call OpenAI API with retry logic
     let response;
+    const apiCallStart = Date.now();
+    console.log(`🚀 Starting OpenAI API call at ${new Date().toISOString()}`);
+    
     try {
       response = await retryWithBackoff(() =>
         openai!.chat.completions.create({
@@ -281,6 +290,13 @@ export async function generateDirectorMatches(
           temperature: AI_CONFIG.TEMPERATURE,
         }),
       );
+      
+      const apiCallDuration = Date.now() - apiCallStart;
+      console.log(`✅ OpenAI API call completed in ${apiCallDuration}ms`);
+      
+      if (apiCallDuration > 10000) { // More than 10 seconds
+        console.warn(`⚠️  Slow API response: ${apiCallDuration}ms (expected < 10s)`);
+      }
     } catch (error) {
       // Try fallback model if main model fails
       if (error instanceof Error && error.message.includes("429")) {
