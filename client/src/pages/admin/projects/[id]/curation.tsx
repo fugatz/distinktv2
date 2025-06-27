@@ -194,6 +194,30 @@ export default function ProjectCurationPage() {
     enabled: isAddingTalent,
   });
 
+  // Fetch match analysis for selected director
+  const {
+    data: matchAnalysis,
+    isLoading: isLoadingMatchAnalysis,
+  } = useQuery<{
+    explanation: string;
+    score: number;
+    areas: { creative: number; technical: number; practical: number; personal: number };
+    strengths: string[];
+    weaknesses: string[];
+    reasons: string[];
+    director: {
+      id: number;
+      name: string;
+      photoUrl: string | null;
+      location: string;
+      experienceLevel: string;
+    };
+  }>({
+    queryKey: [`/api/projects/${projectId}/directors/${selectedDirectorForAnalysis?.directorId || selectedDirectorForAnalysis?.id}/analysis`],
+    throwOnError: false,
+    enabled: !!projectId && !!selectedDirectorForAnalysis && showMatchAnalysis,
+  });
+
   // Add curation note mutation
   const addCurationNoteMutation = useMutation({
     mutationFn: async (note: string) => {
@@ -849,18 +873,17 @@ export default function ProjectCurationPage() {
                             </TableCell>
                             <TableCell>
                               <div className="flex items-center gap-2">
-                                <Dialog>
-                                  <DialogTrigger asChild>
-                                    <Button
-                                      variant="ghost"
-                                      size="sm"
-                                      onClick={() => setSelectedDirectorForAnalysis(director)}
-                                    >
-                                      <Eye className="mr-2 h-4 w-4" />
-                                      View Analysis
-                                    </Button>
-                                  </DialogTrigger>
-                                </Dialog>
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={() => {
+                                    setSelectedDirectorForAnalysis(director);
+                                    setShowMatchAnalysis(true);
+                                  }}
+                                >
+                                  <Eye className="mr-2 h-4 w-4" />
+                                  View Analysis
+                                </Button>
                                 <Dialog>
                                   <DialogTrigger asChild>
                                     <Button
@@ -1250,6 +1273,141 @@ export default function ProjectCurationPage() {
           </TabsContent>
         </Tabs>
       </div>
+
+      {/* Match Analysis Dialog */}
+      <Dialog open={showMatchAnalysis} onOpenChange={setShowMatchAnalysis}>
+        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <TrendingUp className="h-5 w-5" />
+              Match Analysis: {selectedDirectorForAnalysis?.director?.name || selectedDirectorForAnalysis?.name}
+            </DialogTitle>
+            <DialogDescription>
+              Detailed AI analysis of why this talent matches your project
+            </DialogDescription>
+          </DialogHeader>
+
+          {isLoadingMatchAnalysis ? (
+            <div className="py-8 flex items-center justify-center">
+              <Loader2 className="h-8 w-8 animate-spin" />
+              <span className="ml-2">Analyzing match...</span>
+            </div>
+          ) : matchAnalysis ? (
+            <div className="space-y-6">
+              {/* Overall Score */}
+              <div className="bg-gray-50 p-4 rounded-lg">
+                <div className="flex items-center justify-between mb-2">
+                  <h3 className="font-semibold">Overall Match Score</h3>
+                  <div className="flex items-center gap-2">
+                    <div className="w-16 h-2 bg-gray-200 rounded-full overflow-hidden">
+                      <div 
+                        className={`h-full rounded-full ${
+                          matchAnalysis.score > 80 ? "bg-green-500" : 
+                          matchAnalysis.score > 60 ? "bg-amber-500" : "bg-gray-400"
+                        }`}
+                        style={{ width: `${matchAnalysis.score}%` }}
+                      />
+                    </div>
+                    <span className="font-bold text-lg">{Math.round(matchAnalysis.score)}%</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Category Breakdown */}
+              <div>
+                <h3 className="font-semibold mb-3">Match Breakdown</h3>
+                <div className="grid grid-cols-2 gap-4">
+                  {Object.entries(matchAnalysis.areas).map(([category, score]) => (
+                    <div key={category} className="flex items-center justify-between p-3 bg-gray-50 rounded">
+                      <span className="capitalize font-medium">{category}</span>
+                      <div className="flex items-center gap-2">
+                        <div className="w-12 h-2 bg-gray-200 rounded-full overflow-hidden">
+                          <div 
+                            className={`h-full rounded-full ${
+                              score > 80 ? "bg-green-500" : 
+                              score > 60 ? "bg-amber-500" : "bg-gray-400"
+                            }`}
+                            style={{ width: `${score}%` }}
+                          />
+                        </div>
+                        <span className="text-sm font-medium">{Math.round(score)}%</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Strengths */}
+              {matchAnalysis.strengths && matchAnalysis.strengths.length > 0 && (
+                <div>
+                  <h3 className="font-semibold mb-3 flex items-center gap-2">
+                    <Star className="h-4 w-4 text-green-500" />
+                    Key Strengths
+                  </h3>
+                  <ul className="space-y-2">
+                    {matchAnalysis.strengths.map((strength, index) => (
+                      <li key={index} className="flex items-start gap-2">
+                        <div className="w-2 h-2 bg-green-500 rounded-full mt-2 flex-shrink-0" />
+                        <span className="text-sm">{strength}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {/* Considerations */}
+              {matchAnalysis.weaknesses && matchAnalysis.weaknesses.length > 0 && (
+                <div>
+                  <h3 className="font-semibold mb-3 flex items-center gap-2">
+                    <AlertCircle className="h-4 w-4 text-amber-500" />
+                    Considerations
+                  </h3>
+                  <ul className="space-y-2">
+                    {matchAnalysis.weaknesses.map((weakness, index) => (
+                      <li key={index} className="flex items-start gap-2">
+                        <div className="w-2 h-2 bg-amber-500 rounded-full mt-2 flex-shrink-0" />
+                        <span className="text-sm">{weakness}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {/* AI Explanation */}
+              {matchAnalysis.explanation && (
+                <div>
+                  <h3 className="font-semibold mb-3">AI Analysis</h3>
+                  <div className="bg-blue-50 p-4 rounded-lg">
+                    <p className="text-sm leading-relaxed">{matchAnalysis.explanation}</p>
+                  </div>
+                </div>
+              )}
+
+              {/* Match Reasons */}
+              {matchAnalysis.reasons && matchAnalysis.reasons.length > 0 && (
+                <div>
+                  <h3 className="font-semibold mb-3">Match Reasons</h3>
+                  <ul className="space-y-1">
+                    {matchAnalysis.reasons.map((reason, index) => (
+                      <li key={index} className="text-sm text-gray-600">• {reason}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="py-8 text-center">
+              <p className="text-gray-500">No match analysis available for this talent.</p>
+            </div>
+          )}
+
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShowMatchAnalysis(false)}>
+              Close
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </AdminLayout>
   );
 }
