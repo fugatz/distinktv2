@@ -23,7 +23,7 @@ interface DirectorLayoutProps {
   title?: string;
 }
 
-function DirectorLayout({ children, title }: DirectorLayoutProps) {
+export default function DirectorLayout({ children, title }: DirectorLayoutProps) {
   const { user } = useAuth();
   
   // Fetch the director profile ID using the questionnaire endpoint
