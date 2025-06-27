@@ -1,321 +1,221 @@
-import { useState } from "react";
-import { useMutation } from "@tanstack/react-query";
-import { useToast } from "@/hooks/use-toast";
-import { queryClient, apiRequest } from "@/lib/queryClient";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
-import { Switch } from "@/components/ui/switch";
-import { Loader2 } from "lucide-react";
+import React from 'react';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Switch } from '@/components/ui/switch';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { useToast } from '@/hooks/use-toast';
+import { VideoPlayer } from '@/components/portfolio/VideoPlayer';
 
-interface PortfolioItem {
-  id?: number;
-  title: string;
-  description?: string;
-  category: string;
-  imageUrl?: string;
-  videoUrl?: string;
-  thumbnailUrl?: string;
-  clientName?: string;
-  year?: number;
-  featured?: boolean;
-  creativeIntent?: string;
-  technicalApproach?: string;
-  clientContext?: string;
-  directorRole?: string;
-  budgetTier?: string;
-  productionChallenges?: string;
-}
+const portfolioItemSchema = z.object({
+  title: z.string().min(1, 'Title is required').max(100),
+  description: z.string().max(500).optional(),
+  videoUrl: z.string().url('Please enter a valid video URL'),
+  thumbnailUrl: z.string().url().optional().or(z.literal('')),
+  category: z.string().min(1, 'Category is required'),
+  isPublic: z.boolean(),
+  featured: z.boolean(),
+});
+
+type PortfolioItemFormData = z.infer<typeof portfolioItemSchema>;
 
 interface AddPortfolioItemModalProps {
   isOpen: boolean;
   onClose: () => void;
-  directorId: number;
-  editingItem?: PortfolioItem | null;
+  onSuccess: () => void;
 }
 
-export function AddPortfolioItemModal({ 
-  isOpen, 
-  onClose, 
-  directorId, 
-  editingItem 
+export function AddPortfolioItemModal({
+  isOpen,
+  onClose,
+  onSuccess,
 }: AddPortfolioItemModalProps) {
   const { toast } = useToast();
-  const [formData, setFormData] = useState<PortfolioItem>(() => ({
-    title: editingItem?.title || "",
-    description: editingItem?.description || "",
-    category: editingItem?.category || "commercials",
-    imageUrl: editingItem?.imageUrl || "",
-    videoUrl: editingItem?.videoUrl || "",
-    thumbnailUrl: editingItem?.thumbnailUrl || "",
-    clientName: editingItem?.clientName || "",
-    year: editingItem?.year || new Date().getFullYear(),
-    featured: editingItem?.featured || false,
-    creativeIntent: editingItem?.creativeIntent || "",
-    technicalApproach: editingItem?.technicalApproach || "",
-    clientContext: editingItem?.clientContext || "",
-    directorRole: editingItem?.directorRole || "",
-    budgetTier: editingItem?.budgetTier || "",
-    productionChallenges: editingItem?.productionChallenges || "",
-  }));
+  const [isLoading, setIsLoading] = React.useState(false);
+  const [videoPreview, setVideoPreview] = React.useState('');
 
-  const addPortfolioItemMutation = useMutation({
-    mutationFn: async (data: PortfolioItem) => {
-      if (editingItem?.id) {
-        // Update existing item
-        const response = await fetch(`/api/directors/${directorId}/portfolio/${editingItem.id}`, {
-          method: "PUT",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(data),
-        });
-        if (!response.ok) {
-          throw new Error("Failed to update portfolio item");
-        }
-        return response.json();
-      } else {
-        // Create new item
-        const response = await fetch(`/api/directors/${directorId}/portfolio`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(data),
-        });
-        if (!response.ok) {
-          throw new Error("Failed to create portfolio item");
-        }
-        return response.json();
-      }
-    },
-    onSuccess: () => {
-      toast({
-        title: editingItem?.id ? "Portfolio item updated" : "Portfolio item added",
-        description: editingItem?.id 
-          ? "Your portfolio item has been updated successfully." 
-          : "Your new portfolio item has been added successfully.",
-      });
-      queryClient.invalidateQueries({ queryKey: [`/api/directors/${directorId}/portfolio`] });
-      onClose();
-    },
-    onError: (error: any) => {
-      toast({
-        title: "Error",
-        description: error.message || "Failed to save portfolio item. Please try again.",
-        variant: "destructive",
-      });
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+    setValue,
+    watch,
+    reset,
+  } = useForm<PortfolioItemFormData>({
+    resolver: zodResolver(portfolioItemSchema),
+    defaultValues: {
+      isPublic: true,
+      featured: false,
+      category: 'commercial',
     },
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    
-    if (!formData.title.trim()) {
+  const videoUrl = watch('videoUrl');
+
+  React.useEffect(() => {
+    if (videoUrl && (videoUrl.includes('vimeo.com') || videoUrl.includes('youtube.com'))) {
+      setVideoPreview(videoUrl);
+    }
+  }, [videoUrl]);
+
+  const onSubmit = async (data: PortfolioItemFormData) => {
+    setIsLoading(true);
+    try {
+      const response = await fetch('/api/directors/portfolio', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(data),
+      });
+
+      if (!response.ok) throw new Error('Failed to add portfolio item');
+
       toast({
-        title: "Validation Error",
-        description: "Title is required.",
+        title: "Success",
+        description: "Portfolio item added successfully",
+      });
+      reset();
+      onSuccess();
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to add portfolio item",
         variant: "destructive",
       });
-      return;
+    } finally {
+      setIsLoading(false);
     }
-
-    addPortfolioItemMutation.mutate(formData);
-  };
-
-  const updateField = (field: keyof PortfolioItem, value: any) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
   };
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[600px] max-h-[80vh] overflow-y-auto">
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>
-            {editingItem?.id ? "Edit Portfolio Item" : "Add Portfolio Item"}
-          </DialogTitle>
+          <DialogTitle>Add Portfolio Item</DialogTitle>
           <DialogDescription>
-            {editingItem?.id
-              ? "Update the details of your existing portfolio item" 
-              : "Add a new video, image, or work sample to your portfolio"}
+            Add a new video to your portfolio
           </DialogDescription>
         </DialogHeader>
-        
-        <form onSubmit={handleSubmit} className="space-y-6">
-          <div className="grid gap-4">
-            {/* Title - Required */}
-            <div className="grid gap-2">
-              <label htmlFor="title" className="text-sm font-medium">
-                Title <span className="text-red-500">*</span>
-              </label>
-              <Input 
-                id="title"
-                placeholder="e.g. Apple iPhone 15 Commercial"
-                value={formData.title}
-                onChange={(e) => updateField('title', e.target.value)}
-                required
-              />
-            </div>
 
-            {/* Category */}
-            <div className="grid gap-2">
-              <label className="text-sm font-medium">Category</label>
-              <Select value={formData.category} onValueChange={(value) => updateField('category', value)}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Select a category" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="commercials">Commercials</SelectItem>
-                  <SelectItem value="features">Features</SelectItem>
-                  <SelectItem value="music_videos">Music Videos</SelectItem>
-                  <SelectItem value="short_films">Short Films</SelectItem>
-                  <SelectItem value="documentaries">Documentaries</SelectItem>
-                  <SelectItem value="social">Social Content</SelectItem>
-                  <SelectItem value="stills">Stills</SelectItem>
-                  <SelectItem value="press">Press</SelectItem>
-                  <SelectItem value="other">Other</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+          <div>
+            <Label htmlFor="title">Title *</Label>
+            <Input
+              id="title"
+              {...register('title')}
+              placeholder="Enter project title"
+            />
+            {errors.title && (
+              <p className="text-sm text-red-500 mt-1">{errors.title.message}</p>
+            )}
+          </div>
 
-            {/* Client Name and Year */}
-            <div className="grid grid-cols-2 gap-4">
-              <div className="grid gap-2">
-                <label htmlFor="clientName" className="text-sm font-medium">
-                  Client Name
-                </label>
-                <Input 
-                  id="clientName"
-                  placeholder="e.g. Apple"
-                  value={formData.clientName}
-                  onChange={(e) => updateField('clientName', e.target.value)}
-                />
-              </div>
-              <div className="grid gap-2">
-                <label htmlFor="year" className="text-sm font-medium">
-                  Year
-                </label>
-                <Input 
-                  id="year"
-                  type="number"
-                  placeholder="2024"
-                  value={formData.year}
-                  onChange={(e) => updateField('year', parseInt(e.target.value) || new Date().getFullYear())}
-                />
+          <div>
+            <Label htmlFor="videoUrl">Video URL *</Label>
+            <Input
+              id="videoUrl"
+              {...register('videoUrl')}
+              placeholder="https://vimeo.com/123456789 or https://youtube.com/watch?v=..."
+            />
+            {errors.videoUrl && (
+              <p className="text-sm text-red-500 mt-1">{errors.videoUrl.message}</p>
+            )}
+          </div>
+
+          {videoPreview && (
+            <div>
+              <Label>Preview</Label>
+              <div className="aspect-video bg-black rounded-lg overflow-hidden">
+                <VideoPlayer url={videoPreview} />
               </div>
             </div>
+          )}
 
-            {/* Media URLs */}
-            <div className="grid gap-2">
-              <label htmlFor="videoUrl" className="text-sm font-medium">
-                Video URL
-              </label>
-              <Input 
-                id="videoUrl"
-                placeholder="https://vimeo.com/123456789 or https://youtube.com/watch?v=..."
-                value={formData.videoUrl}
-                onChange={(e) => updateField('videoUrl', e.target.value)}
-              />
-            </div>
+          <div>
+            <Label htmlFor="description">Description</Label>
+            <Textarea
+              id="description"
+              {...register('description')}
+              placeholder="Brief description of the project"
+              rows={3}
+            />
+          </div>
 
-            <div className="grid gap-2">
-              <label htmlFor="thumbnailUrl" className="text-sm font-medium">
-                Thumbnail URL
-              </label>
-              <Input 
-                id="thumbnailUrl"
-                placeholder="https://example.com/thumbnail.jpg"
-                value={formData.thumbnailUrl}
-                onChange={(e) => updateField('thumbnailUrl', e.target.value)}
-              />
-            </div>
+          <div>
+            <Label htmlFor="category">Category *</Label>
+            <Select
+              onValueChange={(value) => setValue('category', value)}
+              defaultValue="commercial"
+            >
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="commercial">Commercial</SelectItem>
+                <SelectItem value="music-video">Music Video</SelectItem>
+                <SelectItem value="branded-content">Branded Content</SelectItem>
+                <SelectItem value="documentary">Documentary</SelectItem>
+                <SelectItem value="narrative">Narrative</SelectItem>
+                <SelectItem value="experimental">Experimental</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
 
-            <div className="grid gap-2">
-              <label htmlFor="imageUrl" className="text-sm font-medium">
-                Image URL
-              </label>
-              <Input 
-                id="imageUrl"
-                placeholder="https://example.com/image.jpg"
-                value={formData.imageUrl}
-                onChange={(e) => updateField('imageUrl', e.target.value)}
-              />
-            </div>
+          <div>
+            <Label htmlFor="thumbnailUrl">Custom Thumbnail URL (optional)</Label>
+            <Input
+              id="thumbnailUrl"
+              {...register('thumbnailUrl')}
+              placeholder="Leave empty to use video thumbnail"
+            />
+          </div>
 
-            {/* Description */}
-            <div className="grid gap-2">
-              <label htmlFor="description" className="text-sm font-medium">
-                Description
-              </label>
-              <Textarea 
-                id="description"
-                placeholder="Describe this project..."
-                value={formData.description}
-                onChange={(e) => updateField('description', e.target.value)}
-                rows={3}
-              />
-            </div>
-
-            {/* Director Role and Budget Tier */}
-            <div className="grid grid-cols-2 gap-4">
-              <div className="grid gap-2">
-                <label htmlFor="directorRole" className="text-sm font-medium">
-                  Director Role
-                </label>
-                <Input 
-                  id="directorRole"
-                  placeholder="e.g. Director, Co-Director"
-                  value={formData.directorRole}
-                  onChange={(e) => updateField('directorRole', e.target.value)}
-                />
-              </div>
-              <div className="grid gap-2">
-                <label className="text-sm font-medium">Budget Tier</label>
-                <Select value={formData.budgetTier} onValueChange={(value) => updateField('budgetTier', value)}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select budget tier" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="Low Budget">Low Budget</SelectItem>
-                    <SelectItem value="Mid-Range">Mid-Range</SelectItem>
-                    <SelectItem value="High-End">High-End</SelectItem>
-                    <SelectItem value="Premium">Premium</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-
-            {/* Featured Toggle */}
+          <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <div className="space-y-0.5">
-                <label className="text-sm font-medium">Featured Item</label>
-                <p className="text-xs text-muted-foreground">
-                  Featured items will be highlighted in your portfolio
-                </p>
-              </div>
+              <Label htmlFor="isPublic">Make Public</Label>
               <Switch
-                checked={formData.featured}
-                onCheckedChange={(checked) => updateField('featured', checked)}
+                id="isPublic"
+                checked={watch('isPublic')}
+                onCheckedChange={(checked) => setValue('isPublic', checked)}
+              />
+            </div>
+
+            <div className="flex items-center justify-between">
+              <Label htmlFor="featured">Mark as Featured</Label>
+              <Switch
+                id="featured"
+                checked={watch('featured')}
+                onCheckedChange={(checked) => setValue('featured', checked)}
               />
             </div>
           </div>
 
-          <DialogFooter>
+          <div className="flex justify-end gap-3">
             <Button type="button" variant="outline" onClick={onClose}>
               Cancel
             </Button>
-            <Button 
-              type="submit" 
-              disabled={addPortfolioItemMutation.isPending}
-            >
-              {addPortfolioItemMutation.isPending && (
-                <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-              )}
-              {editingItem?.id ? "Update" : "Add"} Portfolio Item
+            <Button type="submit" disabled={isLoading}>
+              {isLoading ? 'Adding...' : 'Add Item'}
             </Button>
-          </DialogFooter>
+          </div>
         </form>
       </DialogContent>
     </Dialog>

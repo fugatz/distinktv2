@@ -1,36 +1,50 @@
-import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { useLocation } from "wouter";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { ArrowLeft, Play, ExternalLink, Calendar, User, Building, Camera, Film } from "lucide-react";
+import React from 'react';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { 
+  Plus, 
+  Edit2, 
+  Trash2, 
+  Eye, 
+  EyeOff, 
+  GripVertical,
+  Settings,
+  Upload,
+  Star
+} from 'lucide-react';
+import { VideoPlayer } from '@/components/portfolio/VideoPlayer';
+import { useToast } from '@/hooks/use-toast';
+import { cn } from '@/lib/utils';
+import {
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+} from '@dnd-kit/core';
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  verticalListSortingStrategy,
+} from '@dnd-kit/sortable';
+import { useSortable } from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
+import { AddPortfolioItemModal } from '@/components/director/AddPortfolioItemModal';
+import { EditPortfolioItemModal } from '@/components/director/EditPortfolioItemModal';
 import DirectorLayout from "@/components/director/layout";
-import { useAuth } from "@/lib/auth";
-import { AddPortfolioItemModal } from "@/components/director/AddPortfolioItemModal";
 
 interface PortfolioItem {
   id: number;
-  directorId: number;
   title: string;
   description?: string;
-  category: string;
-  imageUrl?: string;
-  videoUrl?: string;
+  videoUrl: string;
   thumbnailUrl?: string;
-  clientName?: string;
-  year?: number;
-  sortOrder: number;
+  category: string;
+  displayOrder: number;
+  isPublic: boolean;
   featured: boolean;
-  creativeIntent?: string;
-  technicalApproach?: string;
-  clientContext?: string;
-  directorRole?: string;
-  budgetTier?: string;
-  productionChallenges?: string;
-  creativeCategories?: string[];
-  visualStyles?: string[];
 }
 
 interface DirectorProfile {
