@@ -8,14 +8,17 @@ const AI_CONFIG = {
   BASE_DELAY: 1000,
   TIMEOUT_MS: 30000,
   MAX_DIRECTORS_PER_REQUEST: 15,
-  TEMPERATURE: 0.5
+  TEMPERATURE: 0.5,
 } as const;
 
 // Custom error types
 export class OpenAIError extends Error {
-  constructor(message: string, public code?: string) {
+  constructor(
+    message: string,
+    public code?: string,
+  ) {
     super(message);
-    this.name = 'OpenAIError';
+    this.name = "OpenAIError";
   }
 }
 
@@ -23,39 +26,47 @@ export class OpenAIError extends Error {
 async function retryWithBackoff<T>(
   fn: () => Promise<T>,
   maxRetries: number = AI_CONFIG.MAX_RETRIES,
-  baseDelay: number = AI_CONFIG.BASE_DELAY
+  baseDelay: number = AI_CONFIG.BASE_DELAY,
 ): Promise<T> {
+  // Note: Loop runs from 0 to maxRetries (inclusive), so total attempts = maxRetries + 1
+  // This is intentional: 1 initial attempt + maxRetries retry attempts
   for (let attempt = 0; attempt <= maxRetries; attempt++) {
     try {
       // Add timeout protection
       const timeoutPromise = new Promise<never>((_, reject) => {
-        setTimeout(() => reject(new Error('Request timeout')), AI_CONFIG.TIMEOUT_MS);
+        setTimeout(
+          () => reject(new Error("Request timeout")),
+          AI_CONFIG.TIMEOUT_MS,
+        );
       });
-      
+
       return await Promise.race([fn(), timeoutPromise]);
     } catch (error) {
       const lastError = error as Error;
-      
+
       // Don't retry on authentication errors or invalid requests
-      if (error instanceof Error && (
-        error.message.includes('401') || 
-        error.message.includes('invalid_api_key') ||
-        error.message.includes('400')
-      )) {
+      if (
+        error instanceof Error &&
+        (error.message.includes("401") ||
+          error.message.includes("invalid_api_key") ||
+          error.message.includes("400"))
+      ) {
         throw error;
       }
-      
+
       if (attempt === maxRetries) {
         throw lastError;
       }
-      
+
       // Exponential backoff with jitter
       const delay = baseDelay * Math.pow(2, attempt) + Math.random() * 1000;
-      console.log(`Retrying OpenAI request (attempt ${attempt + 1}/${maxRetries}) after ${Math.round(delay)}ms`);
-      await new Promise(resolve => setTimeout(resolve, delay));
+      console.log(
+        `Retrying OpenAI request (attempt ${attempt + 1}/${maxRetries}) after ${Math.round(delay)}ms`,
+      );
+      await new Promise((resolve) => setTimeout(resolve, delay));
     }
   }
-  
+
   throw new Error("Max retries exceeded");
 }
 
@@ -65,7 +76,9 @@ const openai = process.env.OPENAI_API_KEY
   : null;
 
 if (!openai) {
-  console.warn("⚠️  OPENAI_API_KEY is not set, AI-powered features will not work");
+  console.warn(
+    "⚠️  OPENAI_API_KEY is not set, AI-powered features will not work",
+  );
 }
 
 // Define types for matching data
@@ -124,12 +137,12 @@ export interface DirectorProfileMatchingData {
   }[];
 
   // 🧠 Enriched metadata fields
-  personalityTraits?: string[];               // e.g., ['Openness', 'Agreeableness']
-  creativeArchetype?: string;                // e.g., 'The Visionary', 'The Empath'
-  collaborationNotes?: string;               // Derived from open-ended or structured fields
-  preferredFeedbackStyle?: string;           // e.g., 'Immediate', 'Scheduled'
-  preferredCommunicationCadence?: string;    // e.g., 'Daily check-ins', 'As needed'
-  dreamClientDescriptors?: string[];         // e.g., ['bold', 'emotion-driven', 'tech-forward']
+  personalityTraits?: string[]; // e.g., ['Openness', 'Agreeableness']
+  creativeArchetype?: string; // e.g., 'The Visionary', 'The Empath'
+  collaborationNotes?: string; // Derived from open-ended or structured fields
+  preferredFeedbackStyle?: string; // e.g., 'Immediate', 'Scheduled'
+  preferredCommunicationCadence?: string; // e.g., 'Daily check-ins', 'As needed'
+  dreamClientDescriptors?: string[]; // e.g., ['bold', 'emotion-driven', 'tech-forward']
 }
 
 export interface ProjectBriefMatchingData {
@@ -182,33 +195,33 @@ export interface DirectorMatchResult {
 function validateMatchResult(match: any): match is DirectorMatchResult {
   return (
     match &&
-    typeof match.directorId === 'number' &&
-    typeof match.matchScore === 'number' &&
+    typeof match.directorId === "number" &&
+    typeof match.matchScore === "number" &&
     match.matchScore >= 0 &&
     match.matchScore <= 100 &&
     Array.isArray(match.matchReasons) &&
     match.matchAreas &&
-    typeof match.matchAreas.creative === 'number' &&
-    typeof match.matchAreas.technical === 'number' &&
-    typeof match.matchAreas.practical === 'number' &&
-    typeof match.matchAreas.personal === 'number'
+    typeof match.matchAreas.creative === "number" &&
+    typeof match.matchAreas.technical === "number" &&
+    typeof match.matchAreas.practical === "number" &&
+    typeof match.matchAreas.personal === "number"
   );
 }
 
 // Format helpers
 function formatCurrency(amount: number): string {
-  return new Intl.NumberFormat("en-US", { 
-    style: "currency", 
-    currency: "USD", 
-    minimumFractionDigits: 0 
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    minimumFractionDigits: 0,
   }).format(amount);
 }
 
 function formatDate(dateString: string): string {
-  return new Date(dateString).toLocaleDateString('en-US', {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric'
+  return new Date(dateString).toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
   });
 }
 
@@ -218,27 +231,34 @@ function formatDate(dateString: string): string {
 export async function generateDirectorMatches(
   projectBrief: ProjectBriefMatchingData,
   directorProfiles: DirectorProfileMatchingData[],
-  topN: number = 5
+  topN: number = 5,
 ): Promise<DirectorMatchResult[]> {
   const startTime = Date.now();
-  
+
   try {
     // Check if OpenAI client is available
     if (!openai) {
-      throw new OpenAIError("OpenAI API key not configured. Please set OPENAI_API_KEY environment variable.", "NO_API_KEY");
+      throw new OpenAIError(
+        "OpenAI API key not configured. Please set OPENAI_API_KEY environment variable.",
+        "NO_API_KEY",
+      );
     }
 
-    console.log(`🚀 Starting AI matching for project "${projectBrief.title}" with ${directorProfiles.length} directors (requesting top ${topN})`);
+    console.log(
+      `🚀 Starting AI matching for project "${projectBrief.title}" with ${directorProfiles.length} directors (requesting top ${topN})`,
+    );
 
     // Limit directors to prevent token overflow
     const maxDirectors = Math.min(
       Math.max(topN, AI_CONFIG.MAX_DIRECTORS_PER_REQUEST),
-      directorProfiles.length
+      directorProfiles.length,
     );
     const limitedDirectors = directorProfiles.slice(0, maxDirectors);
-    
+
     if (limitedDirectors.length < directorProfiles.length) {
-      console.log(`⚡ Limited to ${limitedDirectors.length} directors for optimal performance`);
+      console.log(
+        `⚡ Limited to ${limitedDirectors.length} directors for optimal performance`,
+      );
     }
 
     // Create system prompt with clearer instructions
@@ -250,30 +270,41 @@ export async function generateDirectorMatches(
     // Call OpenAI API with retry logic
     let response;
     try {
-      response = await retryWithBackoff(() => 
+      response = await retryWithBackoff(() =>
         openai!.chat.completions.create({
           model: AI_CONFIG.DEFAULT_MODEL,
           messages: [
             { role: "system", content: systemPrompt },
-            { role: "user", content: userMessage }
+            { role: "user", content: userMessage },
           ],
           response_format: { type: "json_object" },
           temperature: AI_CONFIG.TEMPERATURE,
-        })
+        }),
       );
     } catch (error) {
       // Try fallback model if main model fails
-      if (error instanceof Error && error.message.includes('429')) {
-        console.log(`⚠️  Rate limited, trying fallback model: ${AI_CONFIG.FALLBACK_MODEL}`);
-        response = await openai!.chat.completions.create({
-          model: AI_CONFIG.FALLBACK_MODEL,
-          messages: [
-            { role: "system", content: systemPrompt },
-            { role: "user", content: userMessage }
-          ],
-          response_format: { type: "json_object" },
-          temperature: AI_CONFIG.TEMPERATURE,
-        });
+      if (error instanceof Error && error.message.includes("429")) {
+        console.log(
+          `⚠️  Rate limited, trying fallback model: ${AI_CONFIG.FALLBACK_MODEL}`,
+        );
+
+        try {
+          response = await openai!.chat.completions.create({
+            model: AI_CONFIG.FALLBACK_MODEL,
+            messages: [
+              { role: "system", content: systemPrompt },
+              { role: "user", content: userMessage },
+            ],
+            response_format: { type: "json_object" },
+            temperature: AI_CONFIG.TEMPERATURE,
+          });
+        } catch (fallbackError) {
+          console.error(`❌ Fallback model also failed:`, fallbackError);
+          throw new OpenAIError(
+            `Both primary and fallback models failed. Original: ${error.message}. Fallback: ${fallbackError instanceof Error ? fallbackError.message : "Unknown error"}`,
+            "FALLBACK_FAILED",
+          );
+        }
       } else {
         throw error;
       }
@@ -282,12 +313,15 @@ export async function generateDirectorMatches(
     // Parse and validate response
     const content = response.choices[0].message.content;
     if (!content) {
-      throw new OpenAIError("No content returned from OpenAI", "EMPTY_RESPONSE");
+      throw new OpenAIError(
+        "No content returned from OpenAI",
+        "EMPTY_RESPONSE",
+      );
     }
 
     try {
       const result = JSON.parse(content);
-      
+
       // Extract matches array from response
       let matches: any[] = [];
       if (result.matches && Array.isArray(result.matches)) {
@@ -301,9 +335,11 @@ export async function generateDirectorMatches(
 
       // Validate and filter matches
       const validMatches = matches
-        .filter(match => {
+        .filter((match) => {
           if (!validateMatchResult(match)) {
-            console.warn(`⚠️  Invalid match data for director ${match.directorId || 'unknown'}`);
+            console.warn(
+              `⚠️  Invalid match data for director ${match.directorId || "unknown"}`,
+            );
             return false;
           }
           return true;
@@ -312,7 +348,6 @@ export async function generateDirectorMatches(
 
       console.log(`✅ Found ${validMatches.length} valid matches`);
       return validMatches;
-      
     } catch (parseError) {
       console.error("❌ Error parsing OpenAI response:", parseError);
       throw new OpenAIError("Failed to parse matching results", "PARSE_ERROR");
@@ -320,18 +355,30 @@ export async function generateDirectorMatches(
   } catch (error) {
     const duration = Date.now() - startTime;
     console.error(`❌ AI Matching failed after ${duration}ms:`, error);
-    
+
     // Enhance error messages
     if (error instanceof Error) {
-      if (error.message.includes('401') || error.message.includes('invalid_api_key')) {
-        throw new OpenAIError("OpenAI API authentication failed. Please check your API key.", "AUTH_ERROR");
-      } else if (error.message.includes('429')) {
-        throw new OpenAIError("OpenAI API rate limit exceeded. Please try again later.", "RATE_LIMIT");
-      } else if (error.message.includes('timeout')) {
-        throw new OpenAIError("AI matching request timed out. Please try again.", "TIMEOUT");
+      if (
+        error.message.includes("401") ||
+        error.message.includes("invalid_api_key")
+      ) {
+        throw new OpenAIError(
+          "OpenAI API authentication failed. Please check your API key.",
+          "AUTH_ERROR",
+        );
+      } else if (error.message.includes("429")) {
+        throw new OpenAIError(
+          "OpenAI API rate limit exceeded. Please try again later.",
+          "RATE_LIMIT",
+        );
+      } else if (error.message.includes("timeout")) {
+        throw new OpenAIError(
+          "AI matching request timed out. Please try again.",
+          "TIMEOUT",
+        );
       }
     }
-    
+
     throw error;
   } finally {
     const duration = Date.now() - startTime;
@@ -345,28 +392,33 @@ export async function generateDirectorMatches(
 export async function generateMatchExplanation(
   projectBrief: ProjectBriefMatchingData,
   directorProfile: DirectorProfileMatchingData,
-  matchResult: DirectorMatchResult
+  matchResult: DirectorMatchResult,
 ): Promise<string> {
   try {
     if (!openai) {
       throw new OpenAIError("OpenAI API key not configured", "NO_API_KEY");
     }
 
-    const prompt = createExplanationPrompt(projectBrief, directorProfile, matchResult);
+    const prompt = createExplanationPrompt(
+      projectBrief,
+      directorProfile,
+      matchResult,
+    );
 
     const response = await retryWithBackoff(() =>
       openai!.chat.completions.create({
         model: AI_CONFIG.DEFAULT_MODEL,
         messages: [
-          { 
-            role: "system", 
-            content: "You are an expert creative matchmaker providing detailed explanations for director-project matches."
+          {
+            role: "system",
+            content:
+              "You are an expert creative matchmaker providing detailed explanations for director-project matches.",
           },
-          { role: "user", content: prompt }
+          { role: "user", content: prompt },
         ],
         temperature: 0.7,
-        max_tokens: 800
-      })
+        max_tokens: 800,
+      }),
     );
 
     const content = response.choices[0].message.content;
@@ -388,9 +440,13 @@ export async function generateMatchExplanation(
     return content;
   } catch (error) {
     console.error("Error generating match explanation:", error);
-    
+
     // Return a fallback explanation
-    return generateFallbackExplanation(projectBrief, directorProfile, matchResult);
+    return generateFallbackExplanation(
+      projectBrief,
+      directorProfile,
+      matchResult,
+    );
   }
 }
 
@@ -451,12 +507,12 @@ Return ONLY the JSON object with the matches array.`;
 function createUserMessage(
   projectBrief: ProjectBriefMatchingData,
   directors: DirectorProfileMatchingData[],
-  topN: number
+  topN: number,
 ): string {
   const formatBudget = (min: number, max: number) =>
     `${formatCurrency(min)} - ${formatCurrency(max)}`;
 
-  const formattedDirectors = directors.map(d => ({
+  const formattedDirectors = directors.map((d) => ({
     id: d.id,
     name: d.name,
     bio: d.bio,
@@ -473,7 +529,7 @@ function createUserMessage(
     collaborationNotes: d.collaborationNotes,
     preferredFeedbackStyle: d.preferredFeedbackStyle,
     preferredCommunicationCadence: d.preferredCommunicationCadence,
-    dreamClientDescriptors: d.dreamClientDescriptors
+    dreamClientDescriptors: d.dreamClientDescriptors,
   }));
 
   return `PROJECT BRIEF:
@@ -481,11 +537,11 @@ Title: ${projectBrief.title}
 Description: ${projectBrief.description}
 Budget: ${formatBudget(projectBrief.budget.min, projectBrief.budget.max)}
 Timeline: ${formatDate(projectBrief.timeline.start)} to ${formatDate(projectBrief.timeline.end)}
-Location: ${projectBrief.location || 'Not specified'}
-Industry: ${projectBrief.industry || 'Not specified'}
+Location: ${projectBrief.location || "Not specified"}
+Industry: ${projectBrief.industry || "Not specified"}
 Required Experience: ${projectBrief.requiredExperience}
-Visual Style: ${projectBrief.visualStyle.join(', ') || 'Not specified'}
-Required Skills: ${projectBrief.requiredSkills.join(', ') || 'Not specified'}
+Visual Style: ${projectBrief.visualStyle?.join(", ") || "Not specified"}
+Required Skills: ${projectBrief.requiredSkills?.join(", ") || "Not specified"}
 Preferred Approach: ${projectBrief.preferredApproach}
 Client Preferences: ${projectBrief.clientPreferences}
 Additional Details: ${projectBrief.additionalDetails}
@@ -500,9 +556,9 @@ Please evaluate these directors based on the full range of creative, technical, 
 function createExplanationPrompt(
   projectBrief: ProjectBriefMatchingData,
   directorProfile: DirectorProfileMatchingData,
-  matchResult: DirectorMatchResult
+  matchResult: DirectorMatchResult,
 ): string {
-  return `Please provide a detailed explanation of why ${directorProfile.name} is a ${matchResult.matchScore >= 80 ? 'excellent' : matchResult.matchScore >= 60 ? 'good' : 'potential'} match for this project.
+  return `Please provide a detailed explanation of why ${directorProfile.name} is a ${matchResult.matchScore >= 80 ? "excellent" : matchResult.matchScore >= 60 ? "good" : "potential"} match for this project.
 
 PROJECT: ${projectBrief.title}
 DIRECTOR: ${directorProfile.name}
@@ -515,10 +571,10 @@ BREAKDOWN:
 - Personal Compatibility: ${matchResult.matchAreas.personal}%
 
 KEY STRENGTHS:
-${matchResult.matchStrengths.map(s => `- ${s}`).join('\n')}
+${matchResult.matchStrengths.map((s) => `- ${s}`).join("\n")}
 
 CONSIDERATIONS:
-${matchResult.matchWeaknesses.map(w => `- ${w}`).join('\n')}
+${matchResult.matchWeaknesses.map((w) => `- ${w}`).join("\n")}
 
 Provide a 2-3 paragraph explanation focusing on:
 1. Creative vision alignment and why their style fits the project
@@ -532,20 +588,24 @@ Write in a professional but conversational tone, as if briefing a client.`;
 function generateFallbackExplanation(
   projectBrief: ProjectBriefMatchingData,
   directorProfile: DirectorProfileMatchingData,
-  matchResult: DirectorMatchResult
+  matchResult: DirectorMatchResult,
 ): string {
-  const scoreDescription = matchResult.matchScore >= 80 ? 'excellent' : 
-                          matchResult.matchScore >= 60 ? 'good' : 'potential';
+  const scoreDescription =
+    matchResult.matchScore >= 80
+      ? "excellent"
+      : matchResult.matchScore >= 60
+        ? "good"
+        : "potential";
 
   return `**${directorProfile.name} - ${scoreDescription.toUpperCase()} MATCH (${matchResult.matchScore}%)**
 
-**Creative Alignment (${matchResult.matchAreas.creative}%):** ${directorProfile.name} brings a unique creative perspective that ${matchResult.matchAreas.creative >= 70 ? 'strongly aligns' : matchResult.matchAreas.creative >= 50 ? 'generally aligns' : 'could complement'} with the project's visual style and storytelling requirements.
+**Creative Alignment (${matchResult.matchAreas.creative}%):** ${directorProfile.name} brings a unique creative perspective that ${matchResult.matchAreas.creative >= 70 ? "strongly aligns" : matchResult.matchAreas.creative >= 50 ? "generally aligns" : "could complement"} with the project's visual style and storytelling requirements.
 
-**Technical Capability (${matchResult.matchAreas.technical}%):** With their experience level and industry background, they ${matchResult.matchAreas.technical >= 70 ? 'exceed' : matchResult.matchAreas.technical >= 50 ? 'meet' : 'partially meet'} the technical requirements for this ${projectBrief.industry} project.
+**Technical Capability (${matchResult.matchAreas.technical}%):** With their experience level and industry background, they ${matchResult.matchAreas.technical >= 70 ? "exceed" : matchResult.matchAreas.technical >= 50 ? "meet" : "partially meet"} the technical requirements for this ${projectBrief.industry} project.
 
-**Key Strengths:** ${matchResult.matchStrengths.join(', ')}
+**Key Strengths:** ${matchResult.matchStrengths.join(", ")}
 
-**Considerations:** ${matchResult.matchWeaknesses.length > 0 ? matchResult.matchWeaknesses.join(', ') : 'No significant concerns identified'}
+**Considerations:** ${matchResult.matchWeaknesses.length > 0 ? matchResult.matchWeaknesses.join(", ") : "No significant concerns identified"}
 
-**Summary:** ${matchResult.matchReasons.join('. ')}`;
+**Summary:** ${matchResult.matchReasons.join(". ")}`;
 }

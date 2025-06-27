@@ -30,12 +30,135 @@ interface MatchingOptions {
 }
 
 function extractDirectorMeta(openEndedResponses: any) {
-  return {
+  // Basic meta extraction
+  const basic = {
     storytellingApproach: openEndedResponses?.directorMotivation || "",
     visualInfluences: openEndedResponses?.uniqueDirectorialQuality || "",
     careerGoals: openEndedResponses?.commercialSuccessDefinition || "",
     challengeProfile: openEndedResponses?.problemSolvingExample || "",
   };
+
+  // Enhanced personality and collaboration extraction
+  const enhanced = {
+    personalityTraits: derivePersonalityTraits(openEndedResponses),
+    creativeArchetype: deriveCreativeArchetype(openEndedResponses),
+    collaborationNotes: deriveCollaborationNotes(openEndedResponses),
+    preferredFeedbackStyle: deriveFeedbackStyle(openEndedResponses),
+    preferredCommunicationCadence: deriveCommunicationCadence(openEndedResponses),
+    dreamClientDescriptors: deriveDreamClientDescriptors(openEndedResponses),
+  };
+
+  return { ...basic, ...enhanced };
+}
+
+// Helper functions to derive personality insights from questionnaire responses
+function derivePersonalityTraits(responses: any): string[] {
+  const traits = [];
+  
+  if (responses?.directorMotivation?.toLowerCase().includes('innovat') || 
+      responses?.uniqueDirectorialQuality?.toLowerCase().includes('creativ')) {
+    traits.push('Openness');
+  }
+  
+  if (responses?.problemSolvingExample?.toLowerCase().includes('team') ||
+      responses?.commercialSuccessDefinition?.toLowerCase().includes('collaborat')) {
+    traits.push('Agreeableness');
+  }
+  
+  if (responses?.directorMotivation?.toLowerCase().includes('detail') ||
+      responses?.problemSolvingExample?.toLowerCase().includes('plan')) {
+    traits.push('Conscientiousness');
+  }
+  
+  return traits.length > 0 ? traits : ['Professional'];
+}
+
+function deriveCreativeArchetype(responses: any): string {
+  const motivation = responses?.directorMotivation?.toLowerCase() || '';
+  const quality = responses?.uniqueDirectorialQuality?.toLowerCase() || '';
+  
+  if (motivation.includes('vision') || quality.includes('vision')) {
+    return 'The Visionary';
+  }
+  if (motivation.includes('emot') || quality.includes('feel')) {
+    return 'The Empath';
+  }
+  if (motivation.includes('story') || quality.includes('narrat')) {
+    return 'The Storyteller';
+  }
+  if (motivation.includes('innovat') || quality.includes('experi')) {
+    return 'The Innovator';
+  }
+  
+  return 'The Professional';
+}
+
+function deriveCollaborationNotes(responses: any): string {
+  const problem = responses?.problemSolvingExample || '';
+  const success = responses?.commercialSuccessDefinition || '';
+  
+  if (problem.toLowerCase().includes('team')) {
+    return 'Strong team collaboration focus';
+  }
+  if (success.toLowerCase().includes('client')) {
+    return 'Client-centric approach';
+  }
+  if (problem.toLowerCase().includes('lead')) {
+    return 'Natural leadership qualities';
+  }
+  
+  return 'Collaborative professional';
+}
+
+function deriveFeedbackStyle(responses: any): string {
+  const problem = responses?.problemSolvingExample?.toLowerCase() || '';
+  
+  if (problem.includes('quick') || problem.includes('fast')) {
+    return 'Immediate';
+  }
+  if (problem.includes('meet') || problem.includes('discuss')) {
+    return 'Scheduled';
+  }
+  if (problem.includes('detail') || problem.includes('thorough')) {
+    return 'Comprehensive';
+  }
+  
+  return 'Collaborative';
+}
+
+function deriveCommunicationCadence(responses: any): string {
+  const motivation = responses?.directorMotivation?.toLowerCase() || '';
+  const problem = responses?.problemSolvingExample?.toLowerCase() || '';
+  
+  if (motivation.includes('regular') || problem.includes('daily')) {
+    return 'Daily check-ins';
+  }
+  if (motivation.includes('milestone') || problem.includes('weekly')) {
+    return 'Weekly updates';
+  }
+  
+  return 'As needed';
+}
+
+function deriveDreamClientDescriptors(responses: any): string[] {
+  const descriptors = [];
+  const motivation = responses?.directorMotivation?.toLowerCase() || '';
+  const success = responses?.commercialSuccessDefinition?.toLowerCase() || '';
+  
+  if (motivation.includes('bold') || success.includes('risk')) {
+    descriptors.push('bold');
+  }
+  if (motivation.includes('emot') || success.includes('feel')) {
+    descriptors.push('emotion-driven');
+  }
+  if (motivation.includes('tech') || success.includes('innovat')) {
+    descriptors.push('tech-forward');
+  }
+  if (motivation.includes('creativ') || success.includes('artis')) {
+    descriptors.push('creative-first');
+  }
+  
+  return descriptors.length > 0 ? descriptors : ['professional'];
 }
 
 export async function getProjectMatchingData(
@@ -217,6 +340,14 @@ export async function getDirectorMatchingData(
             dreamProject: meta.storytellingApproach,
           }
         : undefined,
+      
+      // Enhanced personality and collaboration fields
+      personalityTraits: meta.personalityTraits || [],
+      creativeArchetype: meta.creativeArchetype || "The Professional",
+      collaborationNotes: meta.collaborationNotes || "",
+      preferredFeedbackStyle: meta.preferredFeedbackStyle || "Collaborative",
+      preferredCommunicationCadence: meta.preferredCommunicationCadence || "As needed",
+      dreamClientDescriptors: meta.dreamClientDescriptors || [],
     };
   } catch (error) {
     console.error("Error fetching director matching data:", error);
