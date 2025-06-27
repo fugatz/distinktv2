@@ -1818,6 +1818,7 @@ export const portfolioItems = pgTable("portfolio_items", {
   year: integer("year"),
   sortOrder: integer("sort_order").default(0),
   featured: boolean("featured").default(false),
+  isPublic: boolean("is_public").default(true),
   
   // New metadata fields
   creativeIntent: text("creative_intent"), // Director's statement about vision/concept (150 chars max)

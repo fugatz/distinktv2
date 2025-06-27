@@ -45,6 +45,7 @@ interface PortfolioItem {
   category: string;
   sortOrder?: number | null;
   featured?: boolean | null;
+  isPublic?: boolean | null;
   clientName?: string | null;
   year?: number | null;
   creativeIntent?: string | null;
@@ -54,6 +55,7 @@ interface PortfolioItem {
   directorId: number;
   createdAt: Date;
   updatedAt: Date;
+  displayOrder?: number;
 }
 
 function SortablePortfolioItem({ 
@@ -103,12 +105,21 @@ function SortablePortfolioItem({
 
           {/* Video Preview */}
           <div className="relative w-48 h-27 bg-black flex-shrink-0">
-            <VideoPlayer
-              url={item.videoUrl}
-              className="w-full h-full"
-              muted
-              controls={false}
-            />
+            {item.videoUrl && (
+              <VideoPlayer
+                url={item.videoUrl}
+                className="w-full h-full"
+                muted
+                controls={false}
+              />
+            )}
+            {item.imageUrl && !item.videoUrl && (
+              <img 
+                src={item.imageUrl} 
+                alt={item.title} 
+                className="w-full h-full object-cover" 
+              />
+            )}
             {item.featured && (
               <div className="absolute top-2 left-2 bg-yellow-500 text-white text-xs px-2 py-1 rounded">
                 Featured
