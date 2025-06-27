@@ -4860,7 +4860,7 @@ This inquiry has been logged in the system with ID: ${inquiry.id}
   app.post("/api/users/:userId/questionnaire/career-development", authController.requireAuth, questionnaireController.saveCareerDevelopment);
   app.post("/api/users/:userId/questionnaire/integrations", authController.requireAuth, questionnaireController.saveIntegrations);
 
-  // Enhanced Director Portfolio Routes
+  // Enhanced Director Portfolio Routes (CURRENT IMPLEMENTATIONS)
   app.get('/api/directors/portfolio', authController.requireAuth, async (req, res) => {
     try {
       const directorProfile = await storage.getDirectorProfileByUserId(req.user.id);
@@ -4883,11 +4883,11 @@ This inquiry has been logged in the system with ID: ${inquiry.id}
         return res.status(404).json({ error: 'Director profile not found' });
       }
 
-      const { title, description, videoUrl, thumbnailUrl, imageUrl, category, featured, isPublic } = req.body;
+      const { title, description, videoUrl, thumbnailUrl, imageUrl, category, clientName, year, featured } = req.body;
 
-      // Get the highest sort order
+      // Get the highest display order
       const existingItems = await storage.getDirectorPortfolio(directorProfile.id);
-      const maxOrder = Math.max(...existingItems.map(item => item.sortOrder || 0), 0);
+      const maxOrder = Math.max(...existingItems.map(item => item.displayOrder || 0), 0);
 
       const item = await storage.addDirectorPortfolioItem(directorProfile.id, {
         title,
@@ -4896,9 +4896,10 @@ This inquiry has been logged in the system with ID: ${inquiry.id}
         thumbnailUrl,
         imageUrl,
         category,
+        clientName,
+        year: year ? parseInt(year) : null,
         featured: featured || false,
-        isPublic: isPublic !== false, // Default to true
-        sortOrder: maxOrder + 1,
+        displayOrder: maxOrder + 1,
       });
 
       res.status(201).json({ item });
@@ -4943,31 +4944,6 @@ This inquiry has been logged in the system with ID: ${inquiry.id}
     } catch (error) {
       console.error('Error deleting portfolio item:', error);
       res.status(500).json({ error: 'Failed to delete portfolio item' });
-    }
-  });
-
-  app.patch('/api/directors/portfolio/:id/reorder', authController.requireAuth, async (req, res) => {
-    try {
-      const directorProfile = await storage.getDirectorProfileByUserId(req.user.id);
-      if (!directorProfile) {
-        return res.status(404).json({ error: 'Director profile not found' });
-      }
-
-      const { id } = req.params;
-      const { newOrder } = req.body;
-
-      const item = await storage.updateDirectorPortfolioItem(parseInt(id), {
-        sortOrder: newOrder
-      });
-
-      if (!item) {
-        return res.status(404).json({ error: 'Portfolio item not found' });
-      }
-
-      res.json({ item });
-    } catch (error) {
-      console.error('Error reordering portfolio item:', error);
-      res.status(500).json({ error: 'Failed to reorder portfolio item' });
     }
   });
 
