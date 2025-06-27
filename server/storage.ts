@@ -353,6 +353,27 @@ export class DBStorage {
     }
   }
 
+  async updateDirectorPortfolioItem(itemId: number, updates: Partial<InsertPortfolioItem>): Promise<PortfolioItem> {
+    try {
+      // Remove timestamps from updates to let database handle them
+      const { createdAt, updatedAt, ...cleanedUpdates } = (updates as any);
+
+      const [updatedItem] = await db.update(portfolioItems)
+        .set(cleanedUpdates)
+        .where(eq(portfolioItems.id, itemId))
+        .returning();
+
+      if (!updatedItem) {
+        throw new Error(`Portfolio item with ID ${itemId} not found`);
+      }
+
+      return updatedItem;
+    } catch (error) {
+      console.error("Error updating portfolio item:", error);
+      throw error;
+    }
+  }
+
   async removeDirectorPortfolioItem(itemId: number): Promise<void> {
     await db.delete(portfolioItems)
       .where(eq(portfolioItems.id, itemId));

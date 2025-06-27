@@ -38,13 +38,22 @@ import DirectorLayout from "@/components/director/layout";
 interface PortfolioItem {
   id: number;
   title: string;
-  description?: string;
-  videoUrl: string;
-  thumbnailUrl?: string;
+  description?: string | null;
+  videoUrl?: string | null;
+  thumbnailUrl?: string | null;
+  imageUrl?: string | null;
   category: string;
-  displayOrder: number;
-  isPublic: boolean;
-  featured: boolean;
+  sortOrder?: number | null;
+  featured?: boolean | null;
+  clientName?: string | null;
+  year?: number | null;
+  creativeIntent?: string | null;
+  technicalApproach?: string | null;
+  creativeCategories?: string[] | null;
+  visualStyles?: string[] | null;
+  directorId: number;
+  createdAt: Date;
+  updatedAt: Date;
 }
 
 function SortablePortfolioItem({ 
