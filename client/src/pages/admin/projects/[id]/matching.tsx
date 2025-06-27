@@ -135,7 +135,7 @@ export default function ProjectMatchingPage() {
   const [isEnhancingMatches, setIsEnhancingMatches] = useState(false);
   const [matchType, setMatchType] = useState<"rule-based" | "ai-enhanced">("rule-based");
 
-  // Generate progressive AI matches (instant + background enhancement)
+  // Generate instant matches first, then trigger AI enhancement separately
   const generateMatchesMutation = useMutation({
     mutationFn: async () => {
       // Clear any existing timeouts
@@ -152,6 +152,48 @@ export default function ProjectMatchingPage() {
       // Refresh matches display with instant results
       queryClient.invalidateQueries({ queryKey: [`/api/projects/${projectId}/top-matches`] });
       
+      return instantResult;
+    },
+    onSuccess: () => {
+      // Clear progress timeouts on success
+      timeoutRefs.current.forEach(timeout => clearTimeout(timeout));
+      timeoutRefs.current = [];
+
+      toast({
+        title: "Instant matches generated",
+        description: "Rule-based matches ready. AI enhancement starting...",
+      });
+      refetchMatches();
+      queryClient.invalidateQueries({ queryKey: [`/api/admin/projects/${projectId}`] });
+      
+      // Automatically trigger AI enhancement after instant results
+      setTimeout(() => {
+        enhanceWithAIMutation.mutate();
+      }, 1000);
+      
+      // Navigate to the matches view after successful generation
+      const navTimeout = setTimeout(() => {
+        navigate(`/admin/projects/${projectId}/match-add-all`);
+      }, 500);
+      timeoutRefs.current.push(navTimeout);
+    },
+    onError: (error: Error) => {
+      // Clear progress timeouts on error
+      timeoutRefs.current.forEach(timeout => clearTimeout(timeout));
+      timeoutRefs.current = [];
+      
+      stopAILoading(); // Stop loading on error
+      toast({
+        title: "Error generating matches",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Separate AI enhancement mutation that runs in background
+  const enhanceWithAIMutation = useMutation({
+    mutationFn: async () => {
       // Step 2: Start AI enhancement in background
       setIsEnhancingMatches(true);
       startAILoading('Enhancing matches with AI analysis...');
@@ -185,27 +227,22 @@ export default function ProjectMatchingPage() {
       timeoutRefs.current = [];
 
       toast({
-        title: "Matches generated",
-        description: "Successfully generated new matches for this project",
+        title: "AI Enhancement Complete",
+        description: "Matches now include detailed AI analysis and reasoning",
       });
       refetchMatches();
       queryClient.invalidateQueries({ queryKey: [`/api/admin/projects/${projectId}`] });
-      
-      // Navigate to the matches view after successful generation
-      const navTimeout = setTimeout(() => {
-        navigate(`/admin/projects/${projectId}/match-add-all`);
-      }, 500);
-      timeoutRefs.current.push(navTimeout);
     },
     onError: (error: Error) => {
       // Clear progress timeouts on error
       timeoutRefs.current.forEach(timeout => clearTimeout(timeout));
       timeoutRefs.current = [];
       
-      stopAILoading(); // Stop loading on error
+      stopAILoading();
+      setIsEnhancingMatches(false);
       toast({
-        title: "Error generating matches",
-        description: error.message,
+        title: "AI Enhancement Failed",
+        description: "Rule-based matches are still available. " + error.message,
         variant: "destructive",
       });
     },
@@ -878,11 +915,22 @@ export default function ProjectMatchingPage() {
                     </p>
                   </div>
                 </div>
-                {isEnhancingMatches && (
+                {isEnhancingMatches ? (
                   <div className="flex items-center gap-2 text-sm text-blue-600">
                     <Loader2 className="h-4 w-4 animate-spin" />
                     AI enhancing...
                   </div>
+                ) : matchType === "rule-based" && matchingDirectors.length > 0 && (
+                  <Button 
+                    variant="outline" 
+                    size="sm"
+                    onClick={() => enhanceWithAIMutation.mutate()}
+                    disabled={enhanceWithAIMutation.isPending}
+                    className="text-xs"
+                  >
+                    <Brain className="h-3 w-3 mr-1" />
+                    Enhance with AI
+                  </Button>
                 )}
               </div>
             )}
