@@ -1,0 +1,203 @@
+I've reviewed the file and found several errors and issues that need to be fixed:
+
+## 1. **Import Error**
+```javascript
+import { useToast } from '@/hooks/use-toast';
+```
+Should be:
+```javascript
+import { useToast } from '@/components/ui/use-toast';
+```
+
+## 2. **Missing Component Definition**
+The `SortablePortfolioItem` is imported but not defined. Based on the original implementation, this component should be defined in the same file. You need to either:
+- Remove the import and define it in this file, OR
+- Create the separate component file
+
+Here's the missing component definition that should be added to this file:
+
+```javascript
+function SortablePortfolioItem({ 
+  item, 
+  onEdit, 
+  onDelete, 
+  onToggleVisibility,
+  onToggleFeatured 
+}: { 
+  item: PortfolioItem;
+  onEdit: (item: PortfolioItem) => void;
+  onDelete: (id: number) => void;
+  onToggleVisibility: (id: number) => void;
+  onToggleFeatured: (id: number) => void;
+}) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: item.id });
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.5 : 1,
+  };
+
+  return (
+    <Card
+      ref={setNodeRef}
+      style={style}
+      className="overflow-hidden"
+    >
+      <CardContent className="p-0">
+        <div className="flex">
+          <div
+            {...attributes}
+            {...listeners}
+            className="flex items-center justify-center w-12 bg-gray-50 cursor-move hover:bg-gray-100"
+          >
+            <GripVertical className="h-5 w-5 text-gray-400" />
+          </div>
+
+          <div className="relative w-48 h-27 bg-black flex-shrink-0">
+            <VideoPlayer
+              url={item.videoUrl || ''}
+              className="w-full h-full"
+              muted
+              controls={false}
+            />
+            {item.featured && (
+              <div className="absolute top-2 left-2 bg-yellow-500 text-white text-xs px-2 py-1 rounded">
+                Featured
+              </div>
+            )}
+          </div>
+
+          <div className="flex-1 p-4">
+            <div className="flex items-start justify-between">
+              <div>
+                <h3 className="font-semibold text-lg">{item.title}</h3>
+                <p className="text-sm text-gray-600 mt-1">{item.description}</p>
+                <div className="flex items-center gap-2 mt-2">
+                  <span className="text-xs bg-gray-100 px-2 py-1 rounded">
+                    {item.category}
+                  </span>
+                  <span className="text-xs text-gray-500">
+                    {item.isPublic ? 'Public' : 'Private'}
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => onToggleFeatured(item.id)}
+                  title={item.featured ? "Remove from featured" : "Mark as featured"}
+                >
+                  <Star className={cn("h-4 w-4", item.featured && "fill-yellow-500 text-yellow-500")} />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => onToggleVisibility(item.id)}
+                >
+                  {item.isPublic ? (
+                    <Eye className="h-4 w-4" />
+                  ) : (
+                    <EyeOff className="h-4 w-4" />
+                  )}
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => onEdit(item)}
+                >
+                  <Edit2 className="h-4 w-4" />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => onDelete(item.id)}
+                  className="text-red-600 hover:text-red-700"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+```
+
+## 3. **API Endpoint Method Error**
+The reorder endpoint uses the wrong HTTP method:
+```javascript
+await fetch('/api/directors/portfolio/reorder', {
+  method: 'PATCH', // Should be POST
+```
+Should be:
+```javascript
+await fetch('/api/directors/portfolio/reorder', {
+  method: 'POST',
+```
+
+## 4. **API Request Body Error**
+The reorder request sends the wrong data structure:
+```javascript
+body: JSON.stringify({
+  itemIds: newItems.map(item => item.id)
+}),
+```
+Should be:
+```javascript
+body: JSON.stringify({
+  items: newItems.map((item, index) => ({
+    id: item.id,
+    displayOrder: index
+  }))
+}),
+```
+
+## 5. **Type Interface Issues**
+The `PortfolioItem` interface has nullable fields that might cause issues. Consider using default values in the component:
+```javascript
+// When using these values, provide defaults:
+<VideoPlayer
+  url={item.videoUrl || ''}
+  // ... other props
+/>
+
+// For descriptions:
+<p className="text-sm text-gray-600 mt-1">{item.description || ''}</p>
+```
+
+## 6. **Missing api.js Import**
+The code uses `fetch` directly instead of the `api` utility. Either:
+- Import and use the api utility: `import { api } from '@/lib/api';`
+- Or ensure proper error handling with fetch
+
+## 7. **Potential Runtime Errors**
+Add null checks for optional fields:
+```javascript
+{item.featured && (
+  <div className="absolute top-2 left-2 bg-yellow-500 text-white text-xs px-2 py-1 rounded">
+    Featured
+  </div>
+)}
+```
+
+## Summary of Required Fixes:
+1. Fix the useToast import path
+2. Add the SortablePortfolioItem component definition or create it as a separate file
+3. Change reorder method from PATCH to POST
+4. Fix the reorder request body structure
+5. Add null checks/default values for nullable fields
+6. Consider using the api utility for consistency
+
+The component structure and logic are generally good, but these fixes are needed for it to work properly with the backend implementation we created earlier.
