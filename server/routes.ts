@@ -1548,7 +1548,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
     try {
       // Get historical project data for benchmarking  
       const projects = await storage.getAllProjects();
-      const validProjects = projects.filter(p => p.budget && p.status === 'completed');
+      const validProjects = projects.filter(p => p.budgetMin && p.budgetMax && p.status === 'completed');
       
       if (validProjects.length === 0) {
         return {
@@ -1562,8 +1562,8 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
         };
       }
 
-      // Calculate budget benchmarks
-      const budgets = validProjects.map((p: any) => p.budget).filter((b: any) => b > 0);
+      // Calculate budget benchmarks using average of min and max
+      const budgets = validProjects.map((p: any) => (p.budgetMin + p.budgetMax) / 2).filter((b: any) => b > 0);
       const avgBudget = budgets.reduce((a: any, b: any) => a + b, 0) / budgets.length;
       const sortedBudgets = budgets.sort((a: any, b: any) => a - b);
       const medianBudget = sortedBudgets[Math.floor(sortedBudgets.length / 2)];
@@ -3828,8 +3828,8 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
           id: project.id,
           title: project.title,
           description: project.description,
-          budget: project.budget,
-          timeline: project.timeline
+          budget: { min: project.budgetMin, max: project.budgetMax },
+          timeline: { start: project.createdAt, end: project.deadline }
         },
         creator: {
           id: creator.id,
@@ -3837,13 +3837,13 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
           bio: creator.bio,
           experienceLevel: creator.experienceLevel,
           primaryPlatform: creator.primaryPlatform,
-          audienceSize: creator.audienceSize
+          audienceSize: creator.socialAccounts?.[0]?.followersCount || 0
         },
         detailedAnalysis: {
-          strengthsAndWeaknesses: match.matchReasons,
-          riskFactors: match.potentialConcerns,
-          recommendedApproach: match.recommendedCollaborationType,
-          expectedOutcomes: match.estimatedEngagement
+          strengthsAndWeaknesses: match.matchReason,
+          riskFactors: match.aiAnalysis?.concerns || [],
+          recommendedApproach: match.aiAnalysis?.recommendations?.[0] || "Standard collaboration",
+          expectedOutcomes: "Performance score: " + (match.aiAnalysis?.performancePrediction || 0) + "%"
         }
       });
       
