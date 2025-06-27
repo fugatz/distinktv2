@@ -10,6 +10,41 @@ import DirectorLayout from "@/components/director/layout";
 import { useAuth } from "@/lib/auth";
 import { AddPortfolioItemModal } from "@/components/director/AddPortfolioItemModal";
 
+// Helper function to transform video URLs for embedding
+function transformVideoUrl(url: string): string {
+  if (!url) return '';
+  
+  // Handle Vimeo URLs
+  if (url.includes('vimeo.com')) {
+    // Extract video ID from various Vimeo URL formats
+    const vimeoMatch = url.match(/vimeo\.com\/(?:.*\/)?(\d+)/);
+    if (vimeoMatch) {
+      const videoId = vimeoMatch[1];
+      return `https://player.vimeo.com/video/${videoId}?autoplay=1&title=0&byline=0&portrait=0`;
+    }
+    // If already a player URL, just add autoplay
+    if (url.includes('player.vimeo.com')) {
+      return url.includes('?') ? `${url}&autoplay=1` : `${url}?autoplay=1`;
+    }
+  }
+  
+  // Handle YouTube URLs
+  if (url.includes('youtube.com') || url.includes('youtu.be')) {
+    let videoId = '';
+    if (url.includes('youtu.be/')) {
+      videoId = url.split('youtu.be/')[1].split('?')[0];
+    } else if (url.includes('youtube.com/watch?v=')) {
+      videoId = url.split('v=')[1].split('&')[0];
+    }
+    if (videoId) {
+      return `https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0`;
+    }
+  }
+  
+  // Return original URL if no transformation needed
+  return url;
+}
+
 interface PortfolioItem {
   id: number;
   directorId: number;
@@ -70,6 +105,7 @@ export default function DirectorPortfolio() {
   const [, navigate] = useLocation();
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [selectedVideo, setSelectedVideo] = useState<PortfolioItem | null>(null);
 
   // Get current user's director profile
   const { data: directorProfile, isLoading: profileLoading } = useQuery<DirectorProfile>({
@@ -228,36 +264,38 @@ export default function DirectorPortfolio() {
               {filteredPortfolioItems
                 .sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0) || a.sortOrder - b.sortOrder)
                 .map((item) => (
-                  <Dialog key={item.id}>
-                    <DialogTrigger asChild>
-                      <Card className="cursor-pointer hover:shadow-lg transition-shadow group">
-                        <div className="relative aspect-video bg-gray-100 overflow-hidden rounded-t-lg">
-                          {item.featured && (
-                            <Badge className="absolute top-2 left-2 z-10" variant="default">
-                              Featured
-                            </Badge>
-                          )}
-                          
-                          {item.thumbnailUrl || item.imageUrl ? (
-                            <img
-                              src={item.thumbnailUrl || item.imageUrl}
-                              alt={item.title}
-                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
-                            />
-                          ) : (
-                            <div className="w-full h-full flex items-center justify-center bg-gray-200 group-hover:bg-gray-300 transition-colors">
-                              <Film className="w-12 h-12 text-gray-400" />
-                            </div>
-                          )}
-                          
-                          {item.videoUrl && (
-                            <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-black/20">
-                              <div className="w-12 h-12 bg-white/90 rounded-full flex items-center justify-center">
-                                <Play className="w-6 h-6 text-gray-900 ml-1" />
-                              </div>
-                            </div>
-                          )}
+                  <Card 
+                    key={item.id} 
+                    className="cursor-pointer hover:shadow-lg transition-shadow group"
+                    onClick={() => item.videoUrl && setSelectedVideo(item)}
+                  >
+                    <div className="relative aspect-video bg-gray-100 overflow-hidden rounded-t-lg">
+                      {item.featured && (
+                        <Badge className="absolute top-2 left-2 z-10" variant="default">
+                          Featured
+                        </Badge>
+                      )}
+                      
+                      {item.thumbnailUrl || item.imageUrl ? (
+                        <img
+                          src={item.thumbnailUrl || item.imageUrl}
+                          alt={item.title}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center bg-gray-200 group-hover:bg-gray-300 transition-colors">
+                          <Film className="w-12 h-12 text-gray-400" />
                         </div>
+                      )}
+                      
+                      {item.videoUrl && (
+                        <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-black/20">
+                          <div className="w-12 h-12 bg-white/90 rounded-full flex items-center justify-center">
+                            <Play className="w-6 h-6 text-gray-900 ml-1" />
+                          </div>
+                        </div>
+                      )}
+                    </div>
                         
                         <CardContent className="p-4">
                           <div className="space-y-2">
@@ -288,12 +326,8 @@ export default function DirectorPortfolio() {
                               </Badge>
                             </div>
                           </div>
-                        </CardContent>
-                      </Card>
-                    </DialogTrigger>
-                    
-                    <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
-                      <DialogHeader>
+                    </CardContent>
+                  </Card>
                         <DialogTitle className="flex items-center justify-between">
                           <span>{item.title}</span>
                           {item.featured && (
