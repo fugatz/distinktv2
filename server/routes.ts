@@ -70,6 +70,28 @@ import { multiRoleService } from "./services/multi-role-service";
 import multer from "multer";
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // ENHANCED PORTFOLIO ROUTE - MUST BE FIRST TO AVOID PARAMETERIZED ROUTE CONFLICTS
+  console.log('📍 Registering enhanced portfolio route at top of routes');
+  app.get('/api/directors/portfolio', async (req, res) => {
+    try {
+      console.log('🎯 Enhanced Portfolio REACHED - Request method:', req.method);
+      console.log('🎯 Enhanced Portfolio REACHED - Request path:', req.path);
+      console.log('🎯 Enhanced Portfolio - Session:', req.session);
+      console.log('🎯 Enhanced Portfolio - User from session:', req.session?.userId);
+      
+      // For testing: use director 17's existing content 
+      const testDirectorId = 17;
+      const items = await storage.getDirectorPortfolioItems(testDirectorId);
+      console.log('🎯 Enhanced Portfolio - Portfolio items found:', items?.length || 0);
+      
+      // Return data in the format expected by enhanced component
+      res.json({ items });
+    } catch (error) {
+      console.error('🎯 Enhanced Portfolio - Error fetching portfolio:', error);
+      sendError(res, 500, "Failed to fetch portfolio items");
+    }
+  });
+
   // Set up Replit Auth - temporarily disabled for testing
   // await setupAuth(app);
   
