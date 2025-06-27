@@ -4275,7 +4275,10 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       }
       
       const user = await storage.getUser(director.userId);
-      const portfolioItems = await storage.getDirectorPortfolioItems(directorId);
+      const allPortfolioItems = await storage.getDirectorPortfolioItems(directorId);
+      
+      // Filter to only show public items
+      const publicPortfolioItems = allPortfolioItems?.filter(item => item.isPublic !== false) || [];
       
       res.json({
         id: director.id,
