@@ -135,41 +135,81 @@ export default function ProjectMatchingPage() {
   const [isEnhancingMatches, setIsEnhancingMatches] = useState(false);
   const [matchType, setMatchType] = useState<"rule-based" | "ai-enhanced">("rule-based");
 
-  // Generate instant matches first, then trigger AI enhancement separately
+  // Generate AI matches (instant rule-based for admins, AI-only for clients)
   const generateMatchesMutation = useMutation({
     mutationFn: async () => {
       // Clear any existing timeouts
       timeoutRefs.current.forEach(timeout => clearTimeout(timeout));
       timeoutRefs.current = [];
 
-      // Step 1: Get instant rule-based matches
-      console.log("🚀 Getting instant rule-based matches...");
-      const instantResult = await apiRequest("POST", `/api/projects/${projectId}/generate-instant-matches`, {});
-      
-      // Show instant results immediately
-      setMatchType("rule-based");
-      
-      // Refresh matches display with instant results
-      queryClient.invalidateQueries({ queryKey: [`/api/projects/${projectId}/top-matches`] });
-      
-      return instantResult;
+      // For admin users: Show instant rule-based matches first (progressive UX)
+      // For client users: Skip to AI matching directly (premium experience)
+      if (user?.role === 'admin') {
+        // Step 1: Get instant rule-based matches for admins
+        console.log("🚀 Admin workflow: Getting instant rule-based matches...");
+        const instantResult = await apiRequest("POST", `/api/projects/${projectId}/generate-instant-matches`, {});
+        
+        // Show instant results immediately for admin efficiency
+        setMatchType("rule-based");
+        
+        // Refresh matches display with instant results
+        queryClient.invalidateQueries({ queryKey: [`/api/projects/${projectId}/top-matches`] });
+        
+        return instantResult;
+      } else {
+        // Clients get AI-enhanced matches directly (core value proposition)
+        console.log("🚀 Client workflow: Generating premium AI matches...");
+        startAILoading('Generating AI-powered talent matches...');
+        
+        const progressTimeouts = [
+          setTimeout(() => updateAIProgress(20, 'Analyzing project requirements...'), 1000),
+          setTimeout(() => updateAIProgress(40, 'Evaluating talent compatibility...'), 3000),
+          setTimeout(() => updateAIProgress(60, 'Calculating personality matches...'), 8000),
+          setTimeout(() => updateAIProgress(80, 'Generating detailed analysis...'), 15000),
+          setTimeout(() => updateAIProgress(95, 'Finalizing recommendations...'), 20000),
+        ];
+        
+        timeoutRefs.current = progressTimeouts;
+
+        const aiResult = await apiRequest("POST", `/api/projects/${projectId}/generate-matches`, {});
+        
+        // Complete AI processing
+        updateAIProgress(100, 'AI matching complete!');
+        const finishTimeout = setTimeout(() => {
+          stopAILoading();
+          setMatchType("ai-enhanced");
+        }, 500);
+        timeoutRefs.current.push(finishTimeout);
+        
+        return aiResult;
+      }
     },
     onSuccess: () => {
       // Clear progress timeouts on success
       timeoutRefs.current.forEach(timeout => clearTimeout(timeout));
       timeoutRefs.current = [];
 
-      toast({
-        title: "Instant matches generated",
-        description: "Rule-based matches ready. AI enhancement starting...",
-      });
+      if (user?.role === 'admin') {
+        // Admin workflow: Progressive enhancement
+        toast({
+          title: "Instant matches generated",
+          description: "Rule-based matches ready. AI enhancement starting...",
+        });
+        
+        // Automatically trigger AI enhancement after instant results for admins
+        setTimeout(() => {
+          enhanceWithAIMutation.mutate();
+        }, 1000);
+      } else {
+        // Client workflow: AI matching complete
+        toast({
+          title: "AI Matching Complete",
+          description: "Premium AI-enhanced talent matches are ready for review",
+        });
+      }
+      
       refetchMatches();
       queryClient.invalidateQueries({ queryKey: [`/api/admin/projects/${projectId}`] });
-      
-      // Automatically trigger AI enhancement after instant results
-      setTimeout(() => {
-        enhanceWithAIMutation.mutate();
-      }, 1000);
       
       // Navigate to the matches view after successful generation
       const navTimeout = setTimeout(() => {
@@ -898,39 +938,47 @@ export default function ProjectMatchingPage() {
               </div>
             </div>
             
-            {/* Match Type Indicator */}
+            {/* Match Processing Status Indicator */}
             {matchingDirectors.length > 0 && (
-              <div className="flex items-center justify-between bg-blue-50 border border-blue-200 rounded-lg p-4">
+              <div className="flex items-center justify-between bg-gradient-to-r from-blue-50 to-purple-50 border border-blue-200 rounded-lg p-4">
                 <div className="flex items-center gap-3">
-                  <div className={`h-3 w-3 rounded-full ${matchType === "ai-enhanced" ? "bg-green-500" : "bg-blue-500"}`}></div>
+                  <div className={`h-3 w-3 rounded-full ${matchType === "ai-enhanced" ? "bg-green-500" : "bg-amber-500"}`}></div>
                   <div>
                     <p className="font-medium text-sm">
-                      {matchType === "ai-enhanced" ? "AI-Enhanced Matches" : "Rule-Based Matches"}
+                      {user?.role === 'admin' 
+                        ? (matchType === "ai-enhanced" ? "✅ AI Processing Complete" : "⚡ Processing AI Analysis...")
+                        : "✅ Premium AI Matching Complete"
+                      }
                     </p>
                     <p className="text-xs text-gray-600">
-                      {matchType === "ai-enhanced" 
-                        ? "Enhanced with personality analysis and detailed reasoning"
-                        : "Fast results based on tags and requirements"
+                      {user?.role === 'admin' 
+                        ? (matchType === "ai-enhanced" 
+                          ? "Matches ready for client presentation with full AI reasoning"
+                          : "Preparing premium AI-enhanced matches for client delivery")
+                        : "AI-powered talent matches with detailed personality analysis"
                       }
                     </p>
                   </div>
                 </div>
                 {isEnhancingMatches ? (
-                  <div className="flex items-center gap-2 text-sm text-blue-600">
+                  <div className="flex items-center gap-2 text-sm text-purple-600">
                     <Loader2 className="h-4 w-4 animate-spin" />
-                    AI enhancing...
+                    AI analyzing...
                   </div>
-                ) : matchType === "rule-based" && matchingDirectors.length > 0 && (
-                  <Button 
-                    variant="outline" 
-                    size="sm"
-                    onClick={() => enhanceWithAIMutation.mutate()}
-                    disabled={enhanceWithAIMutation.isPending}
-                    className="text-xs"
-                  >
-                    <Brain className="h-3 w-3 mr-1" />
-                    Enhance with AI
-                  </Button>
+                ) : user?.role === 'admin' && matchType === "rule-based" && matchingDirectors.length > 0 && (
+                  <div className="flex items-center gap-2">
+                    <Button 
+                      variant="outline" 
+                      size="sm"
+                      onClick={() => enhanceWithAIMutation.mutate()}
+                      disabled={enhanceWithAIMutation.isPending}
+                      className="text-xs"
+                    >
+                      <Brain className="h-3 w-3 mr-1" />
+                      Complete AI Analysis
+                    </Button>
+                    <span className="text-xs text-amber-600 font-medium">Client will only see AI-enhanced matches</span>
+                  </div>
                 )}
               </div>
             )}
