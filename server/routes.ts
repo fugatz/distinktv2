@@ -142,21 +142,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       if (password.length < 8) {
-        return res.status(400).json({ message: "Password must be at least 8 characters long" });
+        return sendError(res, 400, "Password must be at least 8 characters long");
       }
       
       // Validate the reset token
       const resetToken = await storage.getPasswordResetToken(token);
       
       if (!resetToken) {
-        return res.status(400).json({ message: "Invalid or expired reset token" });
+        return sendError(res, 400, "Invalid or expired reset token");
       }
       
       // Get the user associated with the token
       const user = await storage.getUserById(resetToken.userId);
       
       if (!user) {
-        return res.status(400).json({ message: "User not found" });
+        return sendError(res, 400, "User not found");
       }
       
       // Hash the new password and update the user
@@ -173,7 +173,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({ message: "Password reset successful. You can now log in with your new password." });
     } catch (error) {
       console.error("Reset password error:", error);
-      res.status(500).json({ message: "Failed to reset password" });
+      sendError(res, 500, "Failed to reset password");
     }
   });
   
@@ -408,7 +408,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
         } catch (fileError) {
           console.error('Error processing uploaded files:', fileError);
-          return res.status(400).json({ error: 'Failed to process uploaded files' });
+          return sendError(res, 400, "Failed to process uploaded files");
         }
       }
       
@@ -438,7 +438,7 @@ Provide confidence scores based on the limited text available from a presentatio
       
       if (!contentToProcess || !contentToProcess.trim()) {
         console.log('No content to process:', { contentToProcess });
-        return res.status(400).json({ error: 'Text content or URL is required' });
+        return sendError(res, 400, "Text content or URL is required");
       }
 
       const OpenAI = (await import('openai')).default;
@@ -953,7 +953,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
 
     } catch (error) {
       console.error('AI extraction error:', error);
-      res.status(500).json({ error: 'Failed to process brief with AI' });
+      sendError(res, 500, "Failed to process brief with AI");
     }
   });
 
@@ -994,13 +994,13 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       const profile = await storage.getCreatorProfileByUserId(userId);
       
       if (!profile) {
-        return res.status(404).json({ message: 'Creator profile not found' });
+        return sendError(res, 404, "Creator profile not found");
       }
       
       res.json(profile);
     } catch (error) {
       console.error('Error fetching creator profile:', error);
-      res.status(500).json({ error: 'Internal server error' });
+      sendError(res, 500, "Internal server error");
     }
   });
   
@@ -1023,19 +1023,13 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       // Get photographer profile
       const photographerProfile = await storage.getPhotographerProfile(photographerId);
       if (!photographerProfile) {
-        return res.status(404).json({
-          success: false,
-          message: 'Photographer profile not found'
-        });
+        return sendError(res, 404, "Photographer profile not found");
       }
 
       // Get user data
       const user = await storage.getUser(photographerProfile.userId);
       if (!user) {
-        return res.status(404).json({
-          success: false,
-          message: 'User not found'
-        });
+        return sendError(res, 404, "User not found");
       }
 
       console.log(`Creating talent agreement for photographer ${user.name} (${user.email})`);
@@ -1106,19 +1100,13 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       // Get creator profile
       const creatorProfile = await storage.getCreatorProfile(creatorId);
       if (!creatorProfile) {
-        return res.status(404).json({
-          success: false,
-          message: 'Creator profile not found'
-        });
+        return sendError(res, 404, "Creator profile not found");
       }
 
       // Get user data
       const user = await storage.getUser(creatorProfile.userId);
       if (!user) {
-        return res.status(404).json({
-          success: false,
-          message: 'User not found'
-        });
+        return sendError(res, 404, "User not found");
       }
 
       console.log(`Creating creator agreement for ${user.name} (${user.email})`);
@@ -1187,19 +1175,13 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       // Get director profile
       const directorProfile = await storage.getDirectorProfile(directorId);
       if (!directorProfile) {
-        return res.status(404).json({
-          success: false,
-          message: 'Director profile not found'
-        });
+        return sendError(res, 404, "Director profile not found");
       }
 
       // Get user data
       const user = await storage.getUser(directorProfile.userId);
       if (!user) {
-        return res.status(404).json({
-          success: false,
-          message: 'User not found'
-        });
+        return sendError(res, 404, "User not found");
       }
 
       console.log(`Creating talent agreement for director ${user.name} (${user.email})`);
@@ -1403,7 +1385,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       res.json(projectsWithClientNames);
     } catch (error) {
       console.error("Error fetching availability check projects:", error);
-      res.status(500).json({ error: "Failed to fetch projects" });
+      sendError(res, 500, "Failed to fetch projects");
     }
   });
 
@@ -1425,7 +1407,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
   app.get("/api/client/dashboard", authController.requireAuth, async (req, res) => {
     try {
       if (!req.user || req.user.role !== 'client') {
-        return res.status(403).json({ message: 'Access denied' });
+        return sendError(res, 403, "Access denied");
       }
 
       // Get client profile for this user
@@ -1467,7 +1449,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       });
     } catch (error) {
       console.error('Error fetching client dashboard data:', error);
-      res.status(500).json({ message: 'Internal server error' });
+      sendError(res, 500, "Internal server error");
     }
   });
 
@@ -1475,7 +1457,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
   app.get("/api/client/dashboard-stats", authController.requireAuth, async (req, res) => {
     try {
       if (!req.user || req.user.role !== 'client') {
-        return res.status(403).json({ message: 'Access denied' });
+        return sendError(res, 403, "Access denied");
       }
 
       // Get client profile for this user
@@ -1510,7 +1492,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       res.json(stats);
     } catch (error) {
       console.error('Error fetching client dashboard stats:', error);
-      res.status(500).json({ message: 'Internal server error' });
+      sendError(res, 500, "Internal server error");
     }
   });
 
@@ -1631,7 +1613,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
   app.post('/api/ai/process-document', authController.requireAuth, multer({ dest: 'uploads/' }).single('file'), async (req, res) => {
     try {
       if (!req.file) {
-        return res.status(400).json({ error: 'No file uploaded' });
+        return sendError(res, 400, "No file uploaded");
       }
 
       const { DocumentProcessor } = await import('./services/documentProcessor');
@@ -1672,7 +1654,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
         res.json(extractedData);
       } catch (error) {
         console.error('Document processing error:', error);
-        res.status(500).json({ error: 'Failed to process document' });
+        sendError(res, 500, "Failed to process document");
       }
     });
 
@@ -1680,13 +1662,13 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
   app.get("/api/client/projects", authController.requireAuth, async (req, res) => {
     try {
       if (!req.user || req.user.role !== 'client') {
-        return res.status(403).json({ message: 'Access denied' });
+        return sendError(res, 403, "Access denied");
       }
 
       // Get client profile for this user
       const clientProfile = await storage.getClientProfileByUserId(req.user.id);
       if (!clientProfile) {
-        return res.status(404).json({ message: 'Client profile not found' });
+        return sendError(res, 404, "Client profile not found");
       }
 
       // Get all projects for this client
@@ -1694,7 +1676,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       res.json(projects);
     } catch (error) {
       console.error('Error fetching client projects:', error);
-      res.status(500).json({ message: 'Internal server error' });
+      sendError(res, 500, "Internal server error");
     }
   });
   
@@ -1793,12 +1775,12 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       // Get director profile by user ID
       const directorProfile = await storage.getDirectorProfileByUserId(directorUserId);
       if (!directorProfile) {
-        return res.status(404).json({ message: "Director profile not found" });
+        return sendError(res, 404, "Director profile not found");
       }
       
       // Check authorization
       if (req.user!.id !== directorUserId) {
-        return res.status(403).json({ message: "Unauthorized" });
+        return sendError(res, 403, "Unauthorized");
       }
       
       // Update the director profile with Spotify info
@@ -1810,7 +1792,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       return res.json({ success: true, message: "Spotify preferences saved successfully" });
     } catch (error) {
       console.error("Error saving Spotify preferences:", error);
-      return res.status(500).json({ message: "Failed to save Spotify preferences" });
+      return sendError(res, 500, "Failed to save Spotify preferences");
     }
   });
 
@@ -1838,7 +1820,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       // Get shortlisted directors for the project
       const shortlistedDirectors = await storage.getProjectShortlist(projectId);
       if (!shortlistedDirectors || shortlistedDirectors.length === 0) {
-        return res.status(400).json({ message: "No directors shortlisted for this project" });
+        return sendError(res, 400, "No directors shortlisted for this project");
       }
 
       // Create availability checks for each shortlisted director
@@ -1863,7 +1845,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       });
     } catch (error) {
       console.error("Error sending availability checks:", error);
-      res.status(500).json({ message: "Failed to send availability checks" });
+      sendError(res, 500, "Failed to send availability checks");
     }
   });
   
@@ -1955,7 +1937,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
   app.get("/api/spotify/test-analysis", async (req, res) => {
     try {
       if (!req.isAuthenticated()) {
-        return res.status(401).json({ message: "Authentication required" });
+        return sendError(res, 401, "Authentication required");
       }
 
       console.log(`🎵 Testing AI analysis for user: ${req.user.id}`);
@@ -1998,11 +1980,11 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
     }
     
     if (!isAuthed) {
-      return res.status(401).json({ message: "Authentication required" });
+      return sendError(res, 401, "Authentication required");
     }
     
     if (!isAdmin) {
-      return res.status(403).json({ message: "Admin access required" });
+      return sendError(res, 403, "Admin access required");
     }
     try {
       console.log('🎵 Fetching music analysis users...');
@@ -2052,7 +2034,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       res.status(200).json(directorsWithProfiles);
     } catch (error) {
       console.error('❌ Error fetching music analysis users:', error);
-      res.status(500).json({ message: 'Failed to fetch users' });
+      sendError(res, 500, "Failed to fetch users");
     }
   });
 
@@ -2064,7 +2046,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
   app.get("/api/admin/music-analysis/user/:userId", async (req, res) => {
     try {
       if (!req.isAuthenticated() || req.user.role !== 'admin') {
-        return res.status(403).json({ message: "Admin access required" });
+        return sendError(res, 403, "Admin access required");
       }
 
       const userId = parseInt(req.params.userId);
@@ -2101,7 +2083,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       return res.status(200).json(sampleAnalysis);
     } catch (error) {
       console.error('Error fetching user music analysis:', error);
-      return res.status(500).json({ message: 'Failed to fetch analysis' });
+      return sendError(res, 500, "Failed to fetch analysis");
     }
   });
 
@@ -2134,10 +2116,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
           recipient: testEmail
         });
       } else {
-        res.status(500).json({
-          success: false,
-          message: 'Failed to send test email'
-        });
+        sendError(res, 500, "Failed to send test email");
       }
     } catch (error) {
       console.error('Email test error:', error);
@@ -2290,7 +2269,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       res.json(items);
     } catch (error) {
       console.error('Error fetching director portfolio:', error);
-      res.status(500).json({ error: 'Failed to fetch portfolio items' });
+      sendError(res, 500, "Failed to fetch portfolio items");
     }
   });
 
@@ -2326,13 +2305,13 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
         .limit(1);
 
       if (!photographer[0]) {
-        return res.status(404).json({ error: 'Photographer not found' });
+        return sendError(res, 404, "Photographer not found");
       }
 
       res.json(photographer[0]);
     } catch (error) {
       console.error('Error fetching photographer:', error);
-      res.status(500).json({ error: 'Failed to fetch photographer' });
+      sendError(res, 500, "Failed to fetch photographer");
     }
   });
 
@@ -2344,7 +2323,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       
       // Check if user is updating their own profile or is admin
       if (req.user.id !== userId && req.user.role !== 'admin') {
-        return res.status(403).json({ error: 'Unauthorized to update this profile' });
+        return sendError(res, 403, "Unauthorized to update this profile");
       }
 
       const updateData = req.body;
@@ -2434,7 +2413,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       res.json(updatedProfile[0]);
     } catch (error) {
       console.error('Error updating photographer profile:', error);
-      res.status(500).json({ error: 'Failed to update photographer profile' });
+      sendError(res, 500, "Failed to update photographer profile");
     }
   });
   
@@ -2443,18 +2422,18 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
     try {
       const userId = parseInt(req.params.userId);
       if (isNaN(userId)) {
-        return res.status(400).json({ error: 'Invalid user ID' });
+        return sendError(res, 400, "Invalid user ID");
       }
       
       const profile = await multiRoleService.getPhotographerProfile(userId);
       if (!profile) {
-        return res.status(404).json({ error: 'Photographer profile not found' });
+        return sendError(res, 404, "Photographer profile not found");
       }
       
       res.json(profile);
     } catch (error) {
       console.error('Error fetching photographer profile:', error);
-      res.status(500).json({ error: 'Internal server error' });
+      sendError(res, 500, "Internal server error");
     }
   });
 
@@ -2465,7 +2444,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       res.json(profile);
     } catch (error) {
       console.error('Error saving photographer profile:', error);
-      res.status(500).json({ error: 'Internal server error' });
+      sendError(res, 500, "Internal server error");
     }
   });
 
@@ -2485,7 +2464,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       res.json(results);
     } catch (error) {
       console.error('Error searching photographers:', error);
-      res.status(500).json({ error: 'Internal server error' });
+      sendError(res, 500, "Internal server error");
     }
   });
 
@@ -2493,14 +2472,14 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
     try {
       const photographerId = parseInt(req.params.photographerId);
       if (isNaN(photographerId)) {
-        return res.status(400).json({ error: 'Invalid photographer ID' });
+        return sendError(res, 400, "Invalid photographer ID");
       }
       
       const portfolio = await multiRoleService.getPhotographerPortfolio(photographerId);
       res.json(portfolio);
     } catch (error) {
       console.error('Error fetching photographer portfolio:', error);
-      res.status(500).json({ error: 'Internal server error' });
+      sendError(res, 500, "Internal server error");
     }
   });
 
@@ -2510,14 +2489,14 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       const profile = await multiRoleService.getPhotographerProfile(userId);
       
       if (!profile) {
-        return res.status(404).json({ error: 'Photographer profile not found' });
+        return sendError(res, 404, "Photographer profile not found");
       }
       
       const portfolioItem = await multiRoleService.addPhotographerPortfolioItem(Number(profile.id), req.body);
       res.status(201).json(portfolioItem);
     } catch (error) {
       console.error('Error adding photographer portfolio item:', error);
-      res.status(500).json({ error: 'Internal server error' });
+      sendError(res, 500, "Internal server error");
     }
   });
 
@@ -2526,18 +2505,18 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
     try {
       const userId = parseInt(req.params.userId);
       if (isNaN(userId)) {
-        return res.status(400).json({ error: 'Invalid user ID' });
+        return sendError(res, 400, "Invalid user ID");
       }
       
       const profile = await multiRoleService.getEditorProfile(userId);
       if (!profile) {
-        return res.status(404).json({ error: 'Editor profile not found' });
+        return sendError(res, 404, "Editor profile not found");
       }
       
       res.json(profile);
     } catch (error) {
       console.error('Error fetching editor profile:', error);
-      res.status(500).json({ error: 'Internal server error' });
+      sendError(res, 500, "Internal server error");
     }
   });
 
@@ -2548,7 +2527,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       res.json(profile);
     } catch (error) {
       console.error('Error saving editor profile:', error);
-      res.status(500).json({ error: 'Internal server error' });
+      sendError(res, 500, "Internal server error");
     }
   });
 
@@ -2568,7 +2547,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       res.json(results);
     } catch (error) {
       console.error('Error searching editors:', error);
-      res.status(500).json({ error: 'Internal server error' });
+      sendError(res, 500, "Internal server error");
     }
   });
 
@@ -2576,14 +2555,14 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
     try {
       const editorId = parseInt(req.params.editorId);
       if (isNaN(editorId)) {
-        return res.status(400).json({ error: 'Invalid editor ID' });
+        return sendError(res, 400, "Invalid editor ID");
       }
       
       const portfolio = await multiRoleService.getEditorPortfolio(editorId);
       res.json(portfolio);
     } catch (error) {
       console.error('Error fetching editor portfolio:', error);
-      res.status(500).json({ error: 'Internal server error' });
+      sendError(res, 500, "Internal server error");
     }
   });
 
@@ -2593,14 +2572,14 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       const profile = await multiRoleService.getEditorProfile(userId);
       
       if (!profile) {
-        return res.status(404).json({ error: 'Editor profile not found' });
+        return sendError(res, 404, "Editor profile not found");
       }
       
       const portfolioItem = await multiRoleService.addEditorPortfolioItem(Number(profile.id), req.body);
       res.status(201).json(portfolioItem);
     } catch (error) {
       console.error('Error adding editor portfolio item:', error);
-      res.status(500).json({ error: 'Internal server error' });
+      sendError(res, 500, "Internal server error");
     }
   });
 
@@ -2643,7 +2622,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       res.json(results);
     } catch (error) {
       console.error('Error searching creatives:', error);
-      res.status(500).json({ error: 'Internal server error' });
+      sendError(res, 500, "Internal server error");
     }
   });
 
@@ -2702,7 +2681,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       });
     } catch (error) {
       console.error('Error searching directors:', error);
-      res.status(500).json({ error: 'Internal server error' });
+      sendError(res, 500, "Internal server error");
     }
   });
 
@@ -2713,7 +2692,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       res.json(stats);
     } catch (error) {
       console.error('Error fetching director statistics:', error);
-      res.status(500).json({ error: 'Internal server error' });
+      sendError(res, 500, "Internal server error");
     }
   });
 
@@ -2723,7 +2702,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       const directorId = parseInt(req.params.id);
       
       if (!directorId) {
-        return res.status(400).json({ error: 'Invalid director ID' });
+        return sendError(res, 400, "Invalid director ID");
       }
 
       // Delete director profile and related data
@@ -2734,7 +2713,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       res.json({ success: true, message: 'Director profile deleted successfully' });
     } catch (error) {
       console.error('Error deleting director:', error);
-      res.status(500).json({ error: 'Internal server error' });
+      sendError(res, 500, "Internal server error");
     }
   });
 
@@ -2744,19 +2723,19 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       const photographerId = parseInt(req.params.id);
       
       if (!photographerId) {
-        return res.status(400).json({ error: 'Invalid photographer ID' });
+        return sendError(res, 400, "Invalid photographer ID");
       }
 
       const photographer = await storage.getPhotographerById(photographerId);
       
       if (!photographer) {
-        return res.status(404).json({ error: 'Photographer not found' });
+        return sendError(res, 404, "Photographer not found");
       }
 
       res.json(photographer);
     } catch (error) {
       console.error('Error fetching photographer:', error);
-      res.status(500).json({ error: 'Internal server error' });
+      sendError(res, 500, "Internal server error");
     }
   });
 
@@ -2765,19 +2744,19 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       const photographerId = parseInt(req.params.id);
       
       if (!photographerId) {
-        return res.status(400).json({ error: 'Invalid photographer ID' });
+        return sendError(res, 400, "Invalid photographer ID");
       }
 
       const updatedPhotographer = await storage.updatePhotographerById(photographerId, req.body);
       
       if (!updatedPhotographer) {
-        return res.status(404).json({ error: 'Photographer not found' });
+        return sendError(res, 404, "Photographer not found");
       }
 
       res.json(updatedPhotographer);
     } catch (error) {
       console.error('Error updating photographer:', error);
-      res.status(500).json({ error: 'Internal server error' });
+      sendError(res, 500, "Internal server error");
     }
   });
 
@@ -2787,19 +2766,19 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       const editorId = parseInt(req.params.id);
       
       if (!editorId) {
-        return res.status(400).json({ error: 'Invalid editor ID' });
+        return sendError(res, 400, "Invalid editor ID");
       }
 
       const editor = await storage.getEditorById(editorId);
       
       if (!editor) {
-        return res.status(404).json({ error: 'Editor not found' });
+        return sendError(res, 404, "Editor not found");
       }
 
       res.json(editor);
     } catch (error) {
       console.error('Error fetching editor:', error);
-      res.status(500).json({ error: 'Internal server error' });
+      sendError(res, 500, "Internal server error");
     }
   });
 
@@ -2808,19 +2787,19 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       const editorId = parseInt(req.params.id);
       
       if (!editorId) {
-        return res.status(400).json({ error: 'Invalid editor ID' });
+        return sendError(res, 400, "Invalid editor ID");
       }
 
       const updatedEditor = await storage.updateEditorById(editorId, req.body);
       
       if (!updatedEditor) {
-        return res.status(404).json({ error: 'Editor not found' });
+        return sendError(res, 404, "Editor not found");
       }
 
       res.json(updatedEditor);
     } catch (error) {
       console.error('Error updating editor:', error);
-      res.status(500).json({ error: 'Internal server error' });
+      sendError(res, 500, "Internal server error");
     }
   });
 
@@ -2849,17 +2828,13 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
 
       // Validate required fields
       if (!email || !password || !name || !displayName) {
-        return res.status(400).json({ 
-          message: 'Missing required fields: email, password, name, and displayName are required' 
-        });
+        return sendError(res, 400, "Missing required fields: email, password, name, and displayName are required");
       }
 
       // Check if user already exists
       const existingUser = await storage.getUserByEmail(email);
       if (existingUser) {
-        return res.status(400).json({ 
-          message: 'User with this email already exists' 
-        });
+        return sendError(res, 400, "User with this email already exists");
       }
 
       // Hash password
@@ -2995,13 +2970,13 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       const profile = await storage.getCreatorProfile(userId);
       
       if (!profile) {
-        return res.status(404).json({ message: 'Creator profile not found' });
+        return sendError(res, 404, "Creator profile not found");
       }
       
       res.json(profile);
     } catch (error) {
       console.error('Error fetching creator profile:', error);
-      res.status(500).json({ error: 'Internal server error' });
+      sendError(res, 500, "Internal server error");
     }
   });
 
@@ -3024,7 +2999,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       }
     } catch (error) {
       console.error('Error creating creator profile:', error);
-      res.status(500).json({ error: 'Internal server error' });
+      sendError(res, 500, "Internal server error");
     }
   });
 
@@ -3034,14 +3009,14 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       const profile = await storage.getCreatorProfile(userId);
       
       if (!profile) {
-        return res.status(404).json({ message: 'Creator profile not found' });
+        return sendError(res, 404, "Creator profile not found");
       }
       
       const updatedProfile = await storage.updateCreatorProfile(profile.id, req.body);
       res.json(updatedProfile);
     } catch (error) {
       console.error('Error updating creator profile:', error);
-      res.status(500).json({ error: 'Internal server error' });
+      sendError(res, 500, "Internal server error");
     }
   });
 
@@ -3052,14 +3027,14 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       const profile = await storage.getCreatorProfile(userId);
       
       if (!profile) {
-        return res.status(404).json({ message: 'Creator profile not found' });
+        return sendError(res, 404, "Creator profile not found");
       }
       
       const accounts = await storage.getCreatorSocialAccounts(profile.id);
       res.json(accounts);
     } catch (error) {
       console.error('Error fetching creator social accounts:', error);
-      res.status(500).json({ error: 'Internal server error' });
+      sendError(res, 500, "Internal server error");
     }
   });
 
@@ -3069,7 +3044,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       const profile = await storage.getCreatorProfile(userId);
       
       if (!profile) {
-        return res.status(404).json({ message: 'Creator profile not found' });
+        return sendError(res, 404, "Creator profile not found");
       }
       
       const accountData = { ...req.body, creatorId: profile.id };
@@ -3077,7 +3052,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       res.status(201).json(account);
     } catch (error) {
       console.error('Error creating creator social account:', error);
-      res.status(500).json({ error: 'Internal server error' });
+      sendError(res, 500, "Internal server error");
     }
   });
 
@@ -3088,7 +3063,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       res.json(updatedAccount);
     } catch (error) {
       console.error('Error updating creator social account:', error);
-      res.status(500).json({ error: 'Internal server error' });
+      sendError(res, 500, "Internal server error");
     }
   });
 
@@ -3099,7 +3074,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       res.status(204).send();
     } catch (error) {
       console.error('Error deleting creator social account:', error);
-      res.status(500).json({ error: 'Internal server error' });
+      sendError(res, 500, "Internal server error");
     }
   });
 
@@ -3110,14 +3085,14 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       const profile = await storage.getCreatorProfile(userId);
       
       if (!profile) {
-        return res.status(404).json({ message: 'Creator profile not found' });
+        return sendError(res, 404, "Creator profile not found");
       }
       
       const packages = await storage.getCreatorContentPackages(profile.id);
       res.json(packages);
     } catch (error) {
       console.error('Error fetching creator packages:', error);
-      res.status(500).json({ error: 'Internal server error' });
+      sendError(res, 500, "Internal server error");
     }
   });
 
@@ -3127,7 +3102,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       const profile = await storage.getCreatorProfile(userId);
       
       if (!profile) {
-        return res.status(404).json({ message: 'Creator profile not found' });
+        return sendError(res, 404, "Creator profile not found");
       }
       
       // Extract content types and platforms from deliverables
@@ -3150,7 +3125,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       res.status(201).json(createdPackage);
     } catch (error) {
       console.error('Error creating creator package:', error);
-      res.status(500).json({ error: 'Internal server error' });
+      sendError(res, 500, "Internal server error");
     }
   });
 
@@ -3161,7 +3136,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       res.json(updatedPackage);
     } catch (error) {
       console.error('Error updating creator package:', error);
-      res.status(500).json({ error: 'Internal server error' });
+      sendError(res, 500, "Internal server error");
     }
   });
 
@@ -3172,7 +3147,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       res.status(204).send();
     } catch (error) {
       console.error('Error deleting creator package:', error);
-      res.status(500).json({ error: 'Internal server error' });
+      sendError(res, 500, "Internal server error");
     }
   });
 
@@ -3183,14 +3158,14 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       const profile = await storage.getCreatorProfile(userId);
       
       if (!profile) {
-        return res.status(404).json({ message: 'Creator profile not found' });
+        return sendError(res, 404, "Creator profile not found");
       }
       
       const portfolioItems = await storage.getCreatorPortfolioItems(profile.id);
       res.json(portfolioItems);
     } catch (error) {
       console.error('Error fetching creator portfolio:', error);
-      res.status(500).json({ error: 'Internal server error' });
+      sendError(res, 500, "Internal server error");
     }
   });
 
@@ -3200,7 +3175,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       const profile = await storage.getCreatorProfile(userId);
       
       if (!profile) {
-        return res.status(404).json({ message: 'Creator profile not found' });
+        return sendError(res, 404, "Creator profile not found");
       }
       
       const itemData = { ...req.body, creatorId: profile.id };
@@ -3208,7 +3183,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       res.status(201).json(portfolioItem);
     } catch (error) {
       console.error('Error creating creator portfolio item:', error);
-      res.status(500).json({ error: 'Internal server error' });
+      sendError(res, 500, "Internal server error");
     }
   });
 
@@ -3219,7 +3194,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       res.json(updatedItem);
     } catch (error) {
       console.error('Error updating creator portfolio item:', error);
-      res.status(500).json({ error: 'Internal server error' });
+      sendError(res, 500, "Internal server error");
     }
   });
 
@@ -3230,7 +3205,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       res.status(204).send();
     } catch (error) {
       console.error('Error deleting creator portfolio item:', error);
-      res.status(500).json({ error: 'Internal server error' });
+      sendError(res, 500, "Internal server error");
     }
   });
 
@@ -3241,7 +3216,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       const profile = await storage.getCreatorProfile(userId);
       
       if (!profile) {
-        return res.status(404).json({ message: 'Creator profile not found' });
+        return sendError(res, 404, "Creator profile not found");
       }
       
       const periodType = req.query.period as string;
@@ -3249,7 +3224,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       res.json(analytics);
     } catch (error) {
       console.error('Error fetching creator analytics:', error);
-      res.status(500).json({ error: 'Internal server error' });
+      sendError(res, 500, "Internal server error");
     }
   });
 
@@ -3259,14 +3234,14 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       const profile = await storage.getCreatorProfile(userId);
       
       if (!profile) {
-        return res.status(404).json({ message: 'Creator profile not found' });
+        return sendError(res, 404, "Creator profile not found");
       }
       
       const latestAnalytics = await storage.getLatestCreatorAnalytics(profile.id);
       res.json(latestAnalytics);
     } catch (error) {
       console.error('Error fetching latest creator analytics:', error);
-      res.status(500).json({ error: 'Internal server error' });
+      sendError(res, 500, "Internal server error");
     }
   });
 
@@ -3277,14 +3252,14 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       const profile = await storage.getCreatorProfile(userId);
       
       if (!profile) {
-        return res.status(404).json({ message: 'Creator profile not found' });
+        return sendError(res, 404, "Creator profile not found");
       }
       
       const matches = await storage.getCreatorProjectMatches(profile.id);
       res.json(matches);
     } catch (error) {
       console.error('Error fetching creator project matches:', error);
-      res.status(500).json({ error: 'Internal server error' });
+      sendError(res, 500, "Internal server error");
     }
   });
 
@@ -3295,7 +3270,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       res.json(updatedMatch);
     } catch (error) {
       console.error('Error updating creator project match:', error);
-      res.status(500).json({ error: 'Internal server error' });
+      sendError(res, 500, "Internal server error");
     }
   });
 
@@ -3314,7 +3289,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       res.json(creators);
     } catch (error) {
       console.error('Error fetching public creators:', error);
-      res.status(500).json({ error: 'Internal server error' });
+      sendError(res, 500, "Internal server error");
     }
   });
 
@@ -3324,7 +3299,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       const profile = await storage.getCreatorProfileById(creatorId);
       
       if (!profile) {
-        return res.status(404).json({ message: 'Creator not found' });
+        return sendError(res, 404, "Creator not found");
       }
       
       // Get featured portfolio items
@@ -3336,7 +3311,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       });
     } catch (error) {
       console.error('Error fetching public creator profile:', error);
-      res.status(500).json({ error: 'Internal server error' });
+      sendError(res, 500, "Internal server error");
     }
   });
 
@@ -3353,7 +3328,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       res.json(packages);
     } catch (error) {
       console.error('Error fetching public creator packages:', error);
-      res.status(500).json({ error: 'Internal server error' });
+      sendError(res, 500, "Internal server error");
     }
   });
 
@@ -3370,18 +3345,18 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       // Verify project exists and user has access
       const project = await storage.getProject(projectId);
       if (!project) {
-        return res.status(404).json({ message: 'Project not found' });
+        return sendError(res, 404, "Project not found");
       }
       
       // Only clients and admins can request creator matches
       if (req.user.role !== 'client' && req.user.role !== 'admin') {
-        return res.status(403).json({ message: 'Access denied' });
+        return sendError(res, 403, "Access denied");
       }
       
       // Get project data for matching
       const projectBrief = await storage.getProjectForCreatorMatching(projectId);
       if (!projectBrief) {
-        return res.status(400).json({ message: 'Project brief not ready for matching' });
+        return sendError(res, 400, "Project brief not ready for matching");
       }
       
       // Validate project status for matching
@@ -3430,12 +3405,12 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       // Verify project exists and user has access
       const project = await storage.getProject(projectId);
       if (!project) {
-        return res.status(404).json({ message: 'Project not found' });
+        return sendError(res, 404, "Project not found");
       }
       
       // Only clients and admins can view detailed matches
       if (req.user.role !== 'client' && req.user.role !== 'admin') {
-        return res.status(403).json({ message: 'Access denied' });
+        return sendError(res, 403, "Access denied");
       }
       
       // Import Section 6 AI matching service
@@ -3445,7 +3420,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       const analysis = await section6GetDetailedAnalysis(projectId, creatorId);
       
       if (!analysis) {
-        return res.status(404).json({ message: 'Match analysis not found' });
+        return sendError(res, 404, "Match analysis not found");
       }
       
       res.json({
@@ -3472,12 +3447,12 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       // Verify project exists and user has access
       const project = await storage.getProject(projectId);
       if (!project) {
-        return res.status(404).json({ message: 'Project not found' });
+        return sendError(res, 404, "Project not found");
       }
       
       // Only clients and admins can view match history
       if (req.user.role !== 'client' && req.user.role !== 'admin') {
-        return res.status(403).json({ message: 'Access denied' });
+        return sendError(res, 403, "Access denied");
       }
       
       // Get match history from database
@@ -3508,12 +3483,12 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       // Validate status
       const validStatuses = ['pending', 'shortlisted', 'approved', 'rejected', 'contacted'];
       if (!validStatuses.includes(status)) {
-        return res.status(400).json({ message: 'Invalid status' });
+        return sendError(res, 400, "Invalid status");
       }
       
       // Only clients and admins can update match status
       if (req.user.role !== 'client' && req.user.role !== 'admin') {
-        return res.status(403).json({ message: 'Access denied' });
+        return sendError(res, 403, "Access denied");
       }
       
       // Update match status
@@ -3524,7 +3499,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       });
       
       if (!updatedMatch) {
-        return res.status(404).json({ message: 'Match not found' });
+        return sendError(res, 404, "Match not found");
       }
       
       res.json({
@@ -3550,12 +3525,12 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       // Verify project exists and user has access
       const project = await storage.getProject(projectId);
       if (!project) {
-        return res.status(404).json({ message: 'Project not found' });
+        return sendError(res, 404, "Project not found");
       }
       
       // Only clients and admins can view analytics
       if (req.user.role !== 'client' && req.user.role !== 'admin') {
-        return res.status(403).json({ message: 'Access denied' });
+        return sendError(res, 403, "Access denied");
       }
       
       // Get match analytics
@@ -3584,7 +3559,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       // Verify project access
       const project = await storage.getProject(projectId);
       if (!project) {
-        return res.status(404).json({ message: 'Project not found' });
+        return sendError(res, 404, "Project not found");
       }
       
       const matches = await storage.getCreatorProjectMatches(projectId);
@@ -3597,7 +3572,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       
     } catch (error) {
       console.error('Error fetching creator matches:', error);
-      res.status(500).json({ error: 'Failed to fetch creator matches' });
+      sendError(res, 500, "Failed to fetch creator matches");
     }
   });
 
@@ -3605,12 +3580,12 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
   app.get('/api/creators/my-matches', authController.requireAuth, async (req, res) => {
     try {
       if (req.user.role !== 'creator') {
-        return res.status(403).json({ message: 'Access denied - creator role required' });
+        return sendError(res, 403, "Access denied - creator role required");
       }
       
       const creatorProfile = await storage.getCreatorProfileByUserId(req.user.id);
       if (!creatorProfile) {
-        return res.status(404).json({ message: 'Creator profile not found' });
+        return sendError(res, 404, "Creator profile not found");
       }
       
       const matches = await storage.getCreatorProjectMatches(creatorProfile.id);
@@ -3623,7 +3598,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       
     } catch (error) {
       console.error('Error fetching creator matches:', error);
-      res.status(500).json({ error: 'Failed to fetch creator matches' });
+      sendError(res, 500, "Failed to fetch creator matches");
     }
   });
 
@@ -3632,13 +3607,13 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
     try {
       const userId = req.user.id;
       if (!userId) {
-        return res.status(401).json({ message: 'Authentication required' });
+        return sendError(res, 401, "Authentication required");
       }
 
       // Get creator profile by user ID
       const profile = await storage.getCreatorProfileByUserId(userId);
       if (!profile) {
-        return res.status(404).json({ message: 'Creator profile not found' });
+        return sendError(res, 404, "Creator profile not found");
       }
 
       // Get social accounts
@@ -3696,7 +3671,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       res.json(dashboardData);
     } catch (error) {
       console.error('Creator dashboard error:', error);
-      res.status(500).json({ error: 'Internal server error' });
+      sendError(res, 500, "Internal server error");
     }
   });
 
@@ -3831,7 +3806,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       });
     } catch (error) {
       console.error('Creator discovery search error:', error);
-      res.status(500).json({ message: 'Failed to search creators' });
+      sendError(res, 500, "Failed to search creators");
     }
   });
 
@@ -3842,7 +3817,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       
       const match = await storage.getCreatorProjectMatchById(matchId);
       if (!match) {
-        return res.status(404).json({ message: 'Match not found' });
+        return sendError(res, 404, "Match not found");
       }
       
       // Get additional context for detailed analysis
@@ -3850,7 +3825,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       const creator = await storage.getCreatorProfile(match.creatorId);
       
       if (!project || !creator) {
-        return res.status(404).json({ message: 'Project or creator not found' });
+        return sendError(res, 404, "Project or creator not found");
       }
       
       res.json({
@@ -3880,7 +3855,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       
     } catch (error) {
       console.error('Error fetching detailed match analysis:', error);
-      res.status(500).json({ error: 'Failed to fetch detailed analysis' });
+      sendError(res, 500, "Failed to fetch detailed analysis");
     }
   });
 
@@ -3944,7 +3919,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       });
     } catch (error) {
       console.error('Error fetching creators for admin:', error);
-      res.status(500).json({ error: 'Internal server error' });
+      sendError(res, 500, "Internal server error");
     }
   });
 
@@ -3992,7 +3967,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       res.json(stats);
     } catch (error) {
       console.error('Error fetching creator statistics:', error);
-      res.status(500).json({ error: 'Internal server error' });
+      sendError(res, 500, "Internal server error");
     }
   });
 
@@ -4003,7 +3978,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       // Get creator profile to find user ID
       const creator = await storage.getCreatorProfileById(creatorId);
       if (!creator) {
-        return res.status(404).json({ message: 'Creator not found' });
+        return sendError(res, 404, "Creator not found");
       }
 
       // Delete creator profile and related data
@@ -4012,7 +3987,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       res.json({ message: 'Creator deleted successfully' });
     } catch (error) {
       console.error('Error deleting creator:', error);
-      res.status(500).json({ error: 'Internal server error' });
+      sendError(res, 500, "Internal server error");
     }
   });
 
@@ -4022,12 +3997,12 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       // Get current user's director profile
       const userId = req.user?.id;
       if (!userId) {
-        return res.status(401).json({ error: 'User not authenticated' });
+        return sendError(res, 401, "User not authenticated");
       }
       
       const directorProfile = await storage.getDirectorProfileByUserId(userId);
       if (!directorProfile) {
-        return res.status(404).json({ error: 'Director profile not found' });
+        return sendError(res, 404, "Director profile not found");
       }
       
       const portfolioItems = await storage.getDirectorPortfolioItems(directorProfile.id);
@@ -4037,7 +4012,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       });
     } catch (error) {
       console.error('Error fetching director portfolio:', error);
-      res.status(500).json({ error: 'Failed to fetch director portfolio' });
+      sendError(res, 500, "Failed to fetch director portfolio");
     }
   });
 
@@ -4046,12 +4021,12 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
     try {
       const userId = req.user?.id;
       if (!userId) {
-        return res.status(401).json({ error: 'User not authenticated' });
+        return sendError(res, 401, "User not authenticated");
       }
       
       const directorProfile = await storage.getDirectorProfileByUserId(userId);
       if (!directorProfile) {
-        return res.status(404).json({ error: 'Director profile not found' });
+        return sendError(res, 404, "Director profile not found");
       }
 
       const { title, description, videoUrl, thumbnailUrl, category, isPublic, featured } = req.body;
@@ -4074,7 +4049,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       res.json(portfolioItem);
     } catch (error) {
       console.error('Error adding portfolio item:', error);
-      res.status(500).json({ error: 'Failed to add portfolio item' });
+      sendError(res, 500, "Failed to add portfolio item");
     }
   });
 
@@ -4085,12 +4060,12 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       const itemId = parseInt(req.params.itemId);
       
       if (!userId) {
-        return res.status(401).json({ error: 'User not authenticated' });
+        return sendError(res, 401, "User not authenticated");
       }
       
       const directorProfile = await storage.getDirectorProfileByUserId(userId);
       if (!directorProfile) {
-        return res.status(404).json({ error: 'Director profile not found' });
+        return sendError(res, 404, "Director profile not found");
       }
 
       const { title, description, videoUrl, thumbnailUrl, category, isPublic, featured } = req.body;
@@ -4100,7 +4075,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       const itemExists = existingItems.find(item => item.id === itemId);
       
       if (!itemExists) {
-        return res.status(404).json({ error: 'Portfolio item not found' });
+        return sendError(res, 404, "Portfolio item not found");
       }
       
       const updatedItem = await storage.updateDirectorPortfolioItem(itemId, {
@@ -4115,7 +4090,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       res.json(updatedItem);
     } catch (error) {
       console.error('Error updating portfolio item:', error);
-      res.status(500).json({ error: 'Failed to update portfolio item' });
+      sendError(res, 500, "Failed to update portfolio item");
     }
   });
 
@@ -4126,12 +4101,12 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       const itemId = parseInt(req.params.itemId);
       
       if (!userId) {
-        return res.status(401).json({ error: 'User not authenticated' });
+        return sendError(res, 401, "User not authenticated");
       }
       
       const directorProfile = await storage.getDirectorProfileByUserId(userId);
       if (!directorProfile) {
-        return res.status(404).json({ error: 'Director profile not found' });
+        return sendError(res, 404, "Director profile not found");
       }
 
       // Verify ownership of portfolio item
@@ -4139,7 +4114,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       const itemExists = existingItems.find(item => item.id === itemId);
       
       if (!itemExists) {
-        return res.status(404).json({ error: 'Portfolio item not found' });
+        return sendError(res, 404, "Portfolio item not found");
       }
       
       await storage.removeDirectorPortfolioItem(itemId);
@@ -4147,7 +4122,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       res.json({ message: 'Portfolio item deleted successfully' });
     } catch (error) {
       console.error('Error deleting portfolio item:', error);
-      res.status(500).json({ error: 'Failed to delete portfolio item' });
+      sendError(res, 500, "Failed to delete portfolio item");
     }
   });
 
@@ -4156,18 +4131,18 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
     try {
       const userId = req.user?.id;
       if (!userId) {
-        return res.status(401).json({ error: 'User not authenticated' });
+        return sendError(res, 401, "User not authenticated");
       }
       
       const directorProfile = await storage.getDirectorProfileByUserId(userId);
       if (!directorProfile) {
-        return res.status(404).json({ error: 'Director profile not found' });
+        return sendError(res, 404, "Director profile not found");
       }
 
       const { items } = req.body;
       
       if (!Array.isArray(items)) {
-        return res.status(400).json({ error: 'Items must be an array' });
+        return sendError(res, 400, "Items must be an array");
       }
       
       // Update sort order for each item
@@ -4180,7 +4155,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       res.json({ message: 'Portfolio order updated successfully' });
     } catch (error) {
       console.error('Error reordering portfolio items:', error);
-      res.status(500).json({ error: 'Failed to reorder portfolio items' });
+      sendError(res, 500, "Failed to reorder portfolio items");
     }
   });
 
@@ -4191,12 +4166,12 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       const itemId = parseInt(req.params.itemId);
       
       if (!userId) {
-        return res.status(401).json({ error: 'User not authenticated' });
+        return sendError(res, 401, "User not authenticated");
       }
       
       const directorProfile = await storage.getDirectorProfileByUserId(userId);
       if (!directorProfile) {
-        return res.status(404).json({ error: 'Director profile not found' });
+        return sendError(res, 404, "Director profile not found");
       }
 
       // Verify ownership of portfolio item
@@ -4204,7 +4179,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       const item = existingItems.find(item => item.id === itemId);
       
       if (!item) {
-        return res.status(404).json({ error: 'Portfolio item not found' });
+        return sendError(res, 404, "Portfolio item not found");
       }
       
       // Toggle the public visibility (assuming we add this field to schema)
@@ -4215,7 +4190,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       res.json({ message: 'Visibility updated successfully' });
     } catch (error) {
       console.error('Error updating visibility:', error);
-      res.status(500).json({ error: 'Failed to update visibility' });
+      sendError(res, 500, "Failed to update visibility");
     }
   });
 
@@ -4226,12 +4201,12 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       const itemId = parseInt(req.params.itemId);
       
       if (!userId) {
-        return res.status(401).json({ error: 'User not authenticated' });
+        return sendError(res, 401, "User not authenticated");
       }
       
       const directorProfile = await storage.getDirectorProfileByUserId(userId);
       if (!directorProfile) {
-        return res.status(404).json({ error: 'Director profile not found' });
+        return sendError(res, 404, "Director profile not found");
       }
 
       // Verify ownership of portfolio item
@@ -4239,7 +4214,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       const item = existingItems.find(item => item.id === itemId);
       
       if (!item) {
-        return res.status(404).json({ error: 'Portfolio item not found' });
+        return sendError(res, 404, "Portfolio item not found");
       }
       
       // Toggle the featured status
@@ -4250,7 +4225,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       res.json({ message: 'Featured status updated successfully' });
     } catch (error) {
       console.error('Error updating featured status:', error);
-      res.status(500).json({ error: 'Failed to update featured status' });
+      sendError(res, 500, "Failed to update featured status");
     }
   });
 
@@ -4262,7 +4237,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       // Get director profile and user data
       const director = await storage.getDirectorProfile(directorId);
       if (!director) {
-        return res.status(404).json({ error: 'Director not found' });
+        return sendError(res, 404, "Director not found");
       }
       
       const user = await storage.getUser(director.userId);
@@ -4282,7 +4257,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       });
     } catch (error) {
       console.error('Error fetching director portfolio:', error);
-      res.status(500).json({ error: 'Failed to fetch director portfolio' });
+      sendError(res, 500, "Failed to fetch director portfolio");
     }
   });
 
@@ -4294,7 +4269,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       // Get director profile and user data
       const director = await storage.getDirectorProfile(directorId);
       if (!director) {
-        return res.status(404).json({ error: 'Director not found' });
+        return sendError(res, 404, "Director not found");
       }
       
       const user = await storage.getUser(director.userId);
@@ -4314,7 +4289,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       });
     } catch (error) {
       console.error('Error fetching director portfolio:', error);
-      res.status(500).json({ error: 'Failed to fetch director portfolio' });
+      sendError(res, 500, "Failed to fetch director portfolio");
     }
   });
 
@@ -4368,11 +4343,11 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
         // Creator methods may not exist, continue
       }
       
-      return res.status(404).json({ error: 'Talent not found' });
+      return sendError(res, 404, "Talent not found");
       
     } catch (error) {
       console.error('Error fetching talent by slug:', error);
-      res.status(500).json({ error: 'Internal server error' });
+      sendError(res, 500, "Internal server error");
     }
   });
 
@@ -4383,7 +4358,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       // Get creator profile and user data
       const creator = await storage.getCreatorProfile(creatorId);
       if (!creator) {
-        return res.status(404).json({ error: 'Creator not found' });
+        return sendError(res, 404, "Creator not found");
       }
       
       const user = await storage.getUser(creator.userId);
@@ -4423,7 +4398,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       });
     } catch (error) {
       console.error('Error fetching creator portfolio:', error);
-      res.status(500).json({ error: 'Failed to fetch creator portfolio' });
+      sendError(res, 500, "Failed to fetch creator portfolio");
     }
   });
 
@@ -4434,7 +4409,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       // Get editor profile and user data
       const editor = await storage.getEditorProfile(editorId);
       if (!editor) {
-        return res.status(404).json({ error: 'Editor not found' });
+        return sendError(res, 404, "Editor not found");
       }
       
       const user = await storage.getUser(editor.userId);
@@ -4454,7 +4429,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       });
     } catch (error) {
       console.error('Error fetching editor portfolio:', error);
-      res.status(500).json({ error: 'Failed to fetch editor portfolio' });
+      sendError(res, 500, "Failed to fetch editor portfolio");
     }
   });
 
@@ -4465,7 +4440,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       // Get photographer profile and user data
       const photographer = await storage.getPhotographerProfile(photographerId);
       if (!photographer) {
-        return res.status(404).json({ error: 'Photographer not found' });
+        return sendError(res, 404, "Photographer not found");
       }
       
       const user = await storage.getUser(photographer.userId);
@@ -4485,7 +4460,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       });
     } catch (error) {
       console.error('Error fetching photographer portfolio:', error);
-      res.status(500).json({ error: 'Failed to fetch photographer portfolio' });
+      sendError(res, 500, "Failed to fetch photographer portfolio");
     }
   });
 
@@ -4495,10 +4470,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       const { name, email, socialHandles } = req.body;
 
       if (!name || !email) {
-        return res.status(400).json({
-          success: false,
-          message: 'Name and email are required'
-        });
+        return sendError(res, 400, "Name and email are required");
       }
 
       // Use BoldSign template API for document creation
@@ -4562,7 +4534,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       const { email } = req.body;
       
       if (!email) {
-        return res.status(400).json({ message: 'Email is required' });
+        return sendError(res, 400, "Email is required");
       }
 
       // Find user by email
@@ -4587,7 +4559,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       res.json({ message: 'User and associated data deleted successfully' });
     } catch (error) {
       console.error('Error deleting user:', error);
-      res.status(500).json({ error: 'Internal server error' });
+      sendError(res, 500, "Internal server error");
     }
   });
 
@@ -4616,7 +4588,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
     const { signerName, signerEmail } = req.body;
 
     if (!signerName || !signerEmail) {
-      return res.status(400).json({ error: "Missing signerName or signerEmail" });
+      return sendError(res, 400, "Missing signerName or signerEmail");
     }
 
     try {
@@ -4656,7 +4628,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       
       // Validate required fields
       if (!contactData.talentId || !contactData.name || !contactData.email || !contactData.inquiryType || !contactData.message) {
-        return res.status(400).json({ error: 'Missing required fields' });
+        return sendError(res, 400, "Missing required fields");
       }
 
       // Create the contact inquiry in the database
@@ -4712,7 +4684,7 @@ This inquiry has been logged in the system with ID: ${inquiry.id}
       });
     } catch (error) {
       console.error('Error processing talent contact form:', error);
-      res.status(500).json({ error: 'Failed to submit contact inquiry' });
+      sendError(res, 500, "Failed to submit contact inquiry");
     }
   });
 
@@ -4728,14 +4700,14 @@ This inquiry has been logged in the system with ID: ${inquiry.id}
     try {
       const directorProfile = await storage.getDirectorProfileByUserId(req.user.id);
       if (!directorProfile) {
-        return res.status(404).json({ error: 'Director profile not found' });
+        return sendError(res, 404, "Director profile not found");
       }
 
       const items = await storage.getDirectorPortfolio(directorProfile.id);
       res.json({ items });
     } catch (error) {
       console.error('Error fetching portfolio:', error);
-      res.status(500).json({ error: 'Failed to fetch portfolio items' });
+      sendError(res, 500, "Failed to fetch portfolio items");
     }
   });
 
@@ -4743,7 +4715,7 @@ This inquiry has been logged in the system with ID: ${inquiry.id}
     try {
       const directorProfile = await storage.getDirectorProfileByUserId(req.user.id);
       if (!directorProfile) {
-        return res.status(404).json({ error: 'Director profile not found' });
+        return sendError(res, 404, "Director profile not found");
       }
 
       const { title, description, videoUrl, thumbnailUrl, imageUrl, category, clientName, year, featured } = req.body;
@@ -4768,7 +4740,7 @@ This inquiry has been logged in the system with ID: ${inquiry.id}
       res.status(201).json({ item });
     } catch (error) {
       console.error('Error creating portfolio item:', error);
-      res.status(500).json({ error: 'Failed to create portfolio item' });
+      sendError(res, 500, "Failed to create portfolio item");
     }
   });
 
@@ -4776,7 +4748,7 @@ This inquiry has been logged in the system with ID: ${inquiry.id}
     try {
       const directorProfile = await storage.getDirectorProfileByUserId(req.user.id);
       if (!directorProfile) {
-        return res.status(404).json({ error: 'Director profile not found' });
+        return sendError(res, 404, "Director profile not found");
       }
 
       const { id } = req.params;
@@ -4784,13 +4756,13 @@ This inquiry has been logged in the system with ID: ${inquiry.id}
 
       const item = await storage.updateDirectorPortfolioItem(parseInt(id), updates);
       if (!item) {
-        return res.status(404).json({ error: 'Portfolio item not found' });
+        return sendError(res, 404, "Portfolio item not found");
       }
 
       res.json({ item });
     } catch (error) {
       console.error('Error updating portfolio item:', error);
-      res.status(500).json({ error: 'Failed to update portfolio item' });
+      sendError(res, 500, "Failed to update portfolio item");
     }
   });
 
@@ -4798,7 +4770,7 @@ This inquiry has been logged in the system with ID: ${inquiry.id}
     try {
       const directorProfile = await storage.getDirectorProfileByUserId(req.user.id);
       if (!directorProfile) {
-        return res.status(404).json({ error: 'Director profile not found' });
+        return sendError(res, 404, "Director profile not found");
       }
 
       const { id } = req.params;
@@ -4806,7 +4778,7 @@ This inquiry has been logged in the system with ID: ${inquiry.id}
       res.json({ success: true });
     } catch (error) {
       console.error('Error deleting portfolio item:', error);
-      res.status(500).json({ error: 'Failed to delete portfolio item' });
+      sendError(res, 500, "Failed to delete portfolio item");
     }
   });
 
@@ -4814,7 +4786,7 @@ This inquiry has been logged in the system with ID: ${inquiry.id}
     try {
       const directorProfile = await storage.getDirectorProfileByUserId(req.user.id);
       if (!directorProfile) {
-        return res.status(404).json({ error: 'Director profile not found' });
+        return sendError(res, 404, "Director profile not found");
       }
 
       const { id } = req.params;
@@ -4824,7 +4796,7 @@ This inquiry has been logged in the system with ID: ${inquiry.id}
       const currentItem = items.find(item => item.id === parseInt(id));
       
       if (!currentItem) {
-        return res.status(404).json({ error: 'Portfolio item not found' });
+        return sendError(res, 404, "Portfolio item not found");
       }
 
       const item = await storage.updateDirectorPortfolioItem(parseInt(id), {
@@ -4834,7 +4806,7 @@ This inquiry has been logged in the system with ID: ${inquiry.id}
       res.json({ item });
     } catch (error) {
       console.error('Error toggling featured status:', error);
-      res.status(500).json({ error: 'Failed to toggle featured status' });
+      sendError(res, 500, "Failed to toggle featured status");
     }
   });
 
@@ -4846,11 +4818,11 @@ This inquiry has been logged in the system with ID: ${inquiry.id}
       const directorProfile = await storage.getDirectorProfileByUserId(userId);
       
       if (!directorProfile) {
-        return res.status(404).json({ error: 'Director profile not found' });
+        return sendError(res, 404, "Director profile not found");
       }
 
       if (!Array.isArray(items)) {
-        return res.status(400).json({ error: 'Items must be an array' });
+        return sendError(res, 400, "Items must be an array");
       }
 
       // Update display order for each item
@@ -4863,7 +4835,7 @@ This inquiry has been logged in the system with ID: ${inquiry.id}
       res.json({ success: true });
     } catch (error) {
       console.error('Error reordering items:', error);
-      res.status(500).json({ error: 'Failed to reorder items' });
+      sendError(res, 500, "Failed to reorder items");
     }
   });
 
@@ -4871,7 +4843,7 @@ This inquiry has been logged in the system with ID: ${inquiry.id}
     try {
       const directorProfile = await storage.getDirectorProfileByUserId(req.user.id);
       if (!directorProfile) {
-        return res.status(404).json({ error: 'Director profile not found' });
+        return sendError(res, 404, "Director profile not found");
       }
 
       const { id } = req.params;
@@ -4881,7 +4853,7 @@ This inquiry has been logged in the system with ID: ${inquiry.id}
       const currentItem = items.find(item => item.id === parseInt(id));
       
       if (!currentItem) {
-        return res.status(404).json({ error: 'Portfolio item not found' });
+        return sendError(res, 404, "Portfolio item not found");
       }
 
       const item = await storage.updateDirectorPortfolioItem(parseInt(id), {
@@ -4891,7 +4863,7 @@ This inquiry has been logged in the system with ID: ${inquiry.id}
       res.json({ item });
     } catch (error) {
       console.error('Error toggling visibility:', error);
-      res.status(500).json({ error: 'Failed to toggle visibility' });
+      sendError(res, 500, "Failed to toggle visibility");
     }
   });
 
