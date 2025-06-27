@@ -453,8 +453,28 @@ function createUserMessage(
   directors: DirectorProfileMatchingData[],
   topN: number
 ): string {
-  const formatBudget = (min: number, max: number) => 
+  const formatBudget = (min: number, max: number) =>
     `${formatCurrency(min)} - ${formatCurrency(max)}`;
+
+  const formattedDirectors = directors.map(d => ({
+    id: d.id,
+    name: d.name,
+    bio: d.bio,
+    location: d.location,
+    experienceLevel: d.experienceLevel,
+    creativeStyle: d.creativeStyle,
+    projectPreferences: d.projectPreferences,
+    workingStyle: d.workingStyle,
+    careerFocus: d.careerFocus,
+    openEndedResponses: d.openEndedResponses,
+    geographicProfile: d.geographicProfile,
+    personalityTraits: d.personalityTraits,
+    creativeArchetype: d.creativeArchetype,
+    collaborationNotes: d.collaborationNotes,
+    preferredFeedbackStyle: d.preferredFeedbackStyle,
+    preferredCommunicationCadence: d.preferredCommunicationCadence,
+    dreamClientDescriptors: d.dreamClientDescriptors
+  }));
 
   return `PROJECT BRIEF:
 Title: ${projectBrief.title}
@@ -471,9 +491,9 @@ Client Preferences: ${projectBrief.clientPreferences}
 Additional Details: ${projectBrief.additionalDetails}
 
 DIRECTOR PROFILES:
-${JSON.stringify(directors, null, 2)}
+${JSON.stringify(formattedDirectors, null, 2)}
 
-Please analyze each director and return the top ${topN} matches based on compatibility with this project.`;
+Please evaluate these directors based on the full range of creative, technical, personal, and psychological fit — and return the top ${topN} matches for this project.`;
 }
 
 // Helper function to create explanation prompt
