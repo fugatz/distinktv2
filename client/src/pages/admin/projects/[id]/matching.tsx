@@ -131,42 +131,53 @@ export default function ProjectMatchingPage() {
     };
   }
 
-  // Generate AI matches mutation with WebGL loading
+  // State for progressive matching
+  const [isEnhancingMatches, setIsEnhancingMatches] = useState(false);
+  const [matchType, setMatchType] = useState<"rule-based" | "ai-enhanced">("rule-based");
+
+  // Generate progressive AI matches (instant + background enhancement)
   const generateMatchesMutation = useMutation({
     mutationFn: async () => {
       // Clear any existing timeouts
       timeoutRefs.current.forEach(timeout => clearTimeout(timeout));
       timeoutRefs.current = [];
 
-      // Start the WebGL AI loading animation
-      startAILoading('Initializing AI matching system...');
+      // Step 1: Get instant rule-based matches
+      console.log("🚀 Getting instant rule-based matches...");
+      const instantResult = await apiRequest("POST", `/api/projects/${projectId}/generate-instant-matches`, {});
       
-      // Simulate AI matching progress stages with cleanup tracking
+      // Show instant results immediately
+      setMatchType("rule-based");
+      
+      // Refresh matches display with instant results
+      queryClient.invalidateQueries({ queryKey: [`/api/projects/${projectId}/top-matches`] });
+      
+      // Step 2: Start AI enhancement in background
+      setIsEnhancingMatches(true);
+      startAILoading('Enhancing matches with AI analysis...');
+      
       const progressTimeouts = [
-        setTimeout(() => updateAIProgress(15, 'Analyzing project requirements...'), 500),
-        setTimeout(() => updateAIProgress(30, 'Scanning director database...'), 1500),
-        setTimeout(() => updateAIProgress(50, 'Running compatibility algorithms...'), 3000),
-        setTimeout(() => updateAIProgress(70, 'Calculating match scores...'), 4500),
-        setTimeout(() => updateAIProgress(85, 'Ranking candidates...'), 6000),
-        setTimeout(() => updateAIProgress(95, 'Finalizing matches...'), 7000),
+        setTimeout(() => updateAIProgress(20, 'Running AI compatibility analysis...'), 500),
+        setTimeout(() => updateAIProgress(50, 'Calculating personality traits...'), 2000),
+        setTimeout(() => updateAIProgress(75, 'Generating detailed explanations...'), 5000),
+        setTimeout(() => updateAIProgress(90, 'Finalizing AI enhancements...'), 10000),
       ];
       
-      // Store timeouts for cleanup
       timeoutRefs.current = progressTimeouts;
+
+      // Enhanced AI matching in background
+      const aiResult = await apiRequest("POST", `/api/projects/${projectId}/generate-matches`, {});
       
-      // Use apiRequest which already handles response parsing properly
-      const result = await apiRequest(
-        "POST",
-        `/api/projects/${projectId}/generate-matches`,
-        {}
-      );
-      
-      // Complete the loading animation
-      updateAIProgress(100, 'Matches generated successfully!');
-      const finishTimeout = setTimeout(stopAILoading, 500);
+      // Complete the enhancement
+      updateAIProgress(100, 'AI enhancement complete!');
+      const finishTimeout = setTimeout(() => {
+        stopAILoading();
+        setIsEnhancingMatches(false);
+        setMatchType("ai-enhanced");
+      }, 500);
       timeoutRefs.current.push(finishTimeout);
       
-      return result;
+      return aiResult;
     },
     onSuccess: () => {
       // Clear progress timeouts on success
@@ -618,6 +629,12 @@ export default function ProjectMatchingPage() {
                     {matchingDirectors.length}
                   </Badge>
                 )}
+                {isEnhancingMatches && (
+                  <Badge variant="outline" className="ml-2 text-xs">
+                    <Loader2 className="h-3 w-3 mr-1 animate-spin" />
+                    AI Enhancing
+                  </Badge>
+                )}
               </TabsTrigger>
               <TabsTrigger value="shortlist">
                 Shortlist
@@ -843,6 +860,32 @@ export default function ProjectMatchingPage() {
                 </Button>
               </div>
             </div>
+            
+            {/* Match Type Indicator */}
+            {matchingDirectors.length > 0 && (
+              <div className="flex items-center justify-between bg-blue-50 border border-blue-200 rounded-lg p-4">
+                <div className="flex items-center gap-3">
+                  <div className={`h-3 w-3 rounded-full ${matchType === "ai-enhanced" ? "bg-green-500" : "bg-blue-500"}`}></div>
+                  <div>
+                    <p className="font-medium text-sm">
+                      {matchType === "ai-enhanced" ? "AI-Enhanced Matches" : "Rule-Based Matches"}
+                    </p>
+                    <p className="text-xs text-gray-600">
+                      {matchType === "ai-enhanced" 
+                        ? "Enhanced with personality analysis and detailed reasoning"
+                        : "Fast results based on tags and requirements"
+                      }
+                    </p>
+                  </div>
+                </div>
+                {isEnhancingMatches && (
+                  <div className="flex items-center gap-2 text-sm text-blue-600">
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    AI enhancing...
+                  </div>
+                )}
+              </div>
+            )}
             
             {isLoadingMatches ? (
               <div className="space-y-2">
