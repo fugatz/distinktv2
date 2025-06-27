@@ -297,7 +297,7 @@ function Router() {
       <ProtectedRoute path={ROUTES.DIRECTOR_DASHBOARD} component={DirectorDashboardMain} />
       <ProtectedRoute path="/director/dashboard" component={DirectorDashboardMain} />
       <ProtectedRoute path="/director/projects" component={DirectorProjects} directorOnly={true} />
-      <ProtectedRoute path="/director/portfolio" component={DirectorPortfolio} directorOnly={true} />
+      <ProtectedRoute path="/director/portfolio" component={EnhancedDirectorPortfolio} directorOnly={true} />
       <ProtectedRoute path="/director/profile" component={DirectorProfile} directorOnly={true} />
       <ProtectedRoute path="/director/notifications" component={NotificationsPage} directorOnly={true} />
       <ProtectedRoute path="/director/wizard" component={ProfileWizardPage} directorOnly={true} />
