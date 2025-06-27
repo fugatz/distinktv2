@@ -193,7 +193,7 @@ export function EnhancedDirectorPortfolio() {
       });
       if (response.ok) {
         const data = await response.json();
-        setPortfolioItems(data.portfolioItems || []);
+        setPortfolioItems(data.items || []);
       }
     } catch (error) {
       console.error('Error fetching portfolio items:', error);
