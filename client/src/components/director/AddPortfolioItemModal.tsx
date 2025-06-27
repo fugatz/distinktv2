@@ -39,13 +39,13 @@ type PortfolioItemFormData = z.infer<typeof portfolioItemSchema>;
 interface AddPortfolioItemModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSuccess: () => void;
+  onItemAdded: (newItem: any) => void;
 }
 
 export function AddPortfolioItemModal({
   isOpen,
   onClose,
-  onSuccess,
+  onItemAdded,
 }: AddPortfolioItemModalProps) {
   const { toast } = useToast();
   const [isLoading, setIsLoading] = React.useState(false);
@@ -93,7 +93,7 @@ export function AddPortfolioItemModal({
         description: "Portfolio item added successfully",
       });
       reset();
-      onSuccess();
+      onItemAdded(data);
     } catch (error) {
       toast({
         title: "Error",
