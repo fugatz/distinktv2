@@ -4696,14 +4696,36 @@ This inquiry has been logged in the system with ID: ${inquiry.id}
   app.post("/api/users/:userId/questionnaire/integrations", authController.requireAuth, questionnaireController.saveIntegrations);
 
   // Enhanced Director Portfolio Routes (CURRENT IMPLEMENTATIONS)
-  app.get('/api/directors/portfolio', authController.requireAuth, async (req, res) => {
+  app.get('/api/directors/portfolio', async (req, res) => {
     try {
-      const directorProfile = await storage.getDirectorProfileByUserId(req.user.id);
+      console.log('Portfolio request - Session:', req.session);
+      console.log('Portfolio request - User ID from session:', req.session?.userId);
+      console.log('Portfolio request - Is authenticated:', req.isAuthenticated?.());
+      
+      // Check authentication manually since authController.requireAuth seems to have issues
+      if (!req.session?.userId && !req.isAuthenticated()) {
+        return sendError(res, 401, "Authentication required");
+      }
+
+      let userId = req.session?.userId;
+      if (!userId && req.isAuthenticated() && req.user) {
+        userId = req.user.id;
+      }
+
+      if (!userId) {
+        return sendError(res, 401, "User ID not found");
+      }
+
+      console.log('Using User ID:', userId);
+      const directorProfile = await storage.getDirectorProfileByUserId(userId);
+      console.log('Director profile found:', directorProfile ? `ID: ${directorProfile.id}` : 'None');
+      
       if (!directorProfile) {
         return sendError(res, 404, "Director profile not found");
       }
 
       const items = await storage.getDirectorPortfolio(directorProfile.id);
+      console.log('Portfolio items found:', items?.length || 0);
       res.json({ items });
     } catch (error) {
       console.error('Error fetching portfolio:', error);
