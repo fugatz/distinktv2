@@ -12,6 +12,41 @@ import { ROUTES, API_ROUTES } from "@/lib/constants";
 import { PortfolioCategory } from "@shared/schema";
 import { customUrlValidation } from "@/lib/validation-utils";
 
+// Helper function to transform video URLs for embedding
+function transformVideoUrl(url: string): string {
+  if (!url) return '';
+  
+  // Handle Vimeo URLs
+  if (url.includes('vimeo.com')) {
+    // Extract video ID from various Vimeo URL formats
+    const vimeoMatch = url.match(/vimeo\.com\/(?:.*\/)?(\d+)/);
+    if (vimeoMatch) {
+      const videoId = vimeoMatch[1];
+      return `https://player.vimeo.com/video/${videoId}?title=0&byline=0&portrait=0`;
+    }
+    // If already a player URL, just return as is
+    if (url.includes('player.vimeo.com')) {
+      return url;
+    }
+  }
+  
+  // Handle YouTube URLs
+  if (url.includes('youtube.com') || url.includes('youtu.be')) {
+    let videoId = '';
+    if (url.includes('youtu.be/')) {
+      videoId = url.split('youtu.be/')[1].split('?')[0];
+    } else if (url.includes('youtube.com/watch?v=')) {
+      videoId = url.split('v=')[1].split('&')[0];
+    }
+    if (videoId) {
+      return `https://www.youtube.com/embed/${videoId}?rel=0`;
+    }
+  }
+  
+  // Return original URL if no transformation needed
+  return url;
+}
+
 import DirectorLayout from "@/components/director/layout";
 import { SpotifyOAuthForm } from "@/components/questionnaire/spotify-oauth-form";
 import { Button } from "@/components/ui/button";
@@ -1444,10 +1479,11 @@ export default function DirectorProfileEdit() {
                       <h3 className="text-sm font-medium mb-2">Reel Preview</h3>
                       <div className="aspect-video bg-black rounded-md overflow-hidden">
                         <iframe 
-                          src={form.watch("reelUrl")?.replace("vimeo.com/", "player.vimeo.com/video/") || ""} 
-                          className="w-full h-full" 
-                          allow="autoplay; fullscreen" 
+                          src={transformVideoUrl(form.watch("reelUrl") || "")} 
+                          className="w-full h-full border-0" 
+                          allow="autoplay; fullscreen; picture-in-picture" 
                           allowFullScreen
+                          sandbox="allow-scripts allow-same-origin allow-popups"
                         ></iframe>
                       </div>
                     </div>
