@@ -1,38 +1,41 @@
-import { useState, useEffect } from 'react';
-import { useQuery } from '@tanstack/react-query';
-import { Card, CardContent } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Camera, Film, Play, Building, Calendar, ExternalLink, X } from 'lucide-react';
-import DirectorLayout from '@/components/director/layout';
-import { AddPortfolioItemModal } from '@/components/director/AddPortfolioItemModal';
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useLocation } from "wouter";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { ArrowLeft, Play, ExternalLink, Calendar, User, Building, Camera, Film } from "lucide-react";
+import DirectorLayout from "@/components/director/layout";
+import { useAuth } from "@/lib/auth";
+import { AddPortfolioItemModal } from "@/components/director/AddPortfolioItemModal";
 
+// Helper function to transform video URLs for embedding
 function transformVideoUrl(url: string): string {
   if (!url) return '';
   
-  // Vimeo URLs
+  // Handle Vimeo URLs
   if (url.includes('vimeo.com')) {
     // Extract video ID from various Vimeo URL formats
-    const vimeoRegex = /(?:vimeo\.com\/(?:.*\/)?(?:video\/)?|player\.vimeo\.com\/video\/)(\d+)/;
-    const match = url.match(vimeoRegex);
-    if (match) {
-      return `https://player.vimeo.com/video/${match[1]}?autoplay=1&title=0&byline=0&portrait=0`;
+    const vimeoMatch = url.match(/vimeo\.com\/(?:.*\/)?(\d+)/);
+    if (vimeoMatch) {
+      const videoId = vimeoMatch[1];
+      return `https://player.vimeo.com/video/${videoId}?autoplay=1&title=0&byline=0&portrait=0`;
+    }
+    // If already a player URL, just add autoplay
+    if (url.includes('player.vimeo.com')) {
+      return url.includes('?') ? `${url}&autoplay=1` : `${url}?autoplay=1`;
     }
   }
   
-  // YouTube URLs
+  // Handle YouTube URLs
   if (url.includes('youtube.com') || url.includes('youtu.be')) {
     let videoId = '';
-    
     if (url.includes('youtu.be/')) {
       videoId = url.split('youtu.be/')[1].split('?')[0];
-    } else if (url.includes('watch?v=')) {
-      videoId = url.split('watch?v=')[1].split('&')[0];
-    } else if (url.includes('embed/')) {
-      videoId = url.split('embed/')[1].split('?')[0];
+    } else if (url.includes('youtube.com/watch?v=')) {
+      videoId = url.split('v=')[1].split('&')[0];
     }
-    
     if (videoId) {
       return `https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0`;
     }
@@ -81,35 +84,108 @@ interface DirectorProfile {
   };
 }
 
+const categoryDisplayNames: Record<string, string> = {
+  features: "Features",
+  commercials: "Commercials", 
+  music_videos: "Music Videos",
+  short_films: "Short Films",
+  documentaries: "Documentaries",
+  social: "Social Content",
+  stills: "Stills",
+  press: "Press",
+  other: "Other"
+};
+
+const formatCategoryName = (category: string) => {
+  return categoryDisplayNames[category] || category.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase());
+};
+
 export default function DirectorPortfolio() {
+  const { user } = useAuth();
+  const [, navigate] = useLocation();
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [selectedVideo, setSelectedVideo] = useState<PortfolioItem | null>(null);
 
-  const { data: directorProfile } = useQuery<DirectorProfile>({
-    queryKey: ['/api/directors/profile']
+  // Get current user's director profile
+  const { data: directorProfile, isLoading: profileLoading } = useQuery<DirectorProfile>({
+    queryKey: ["/api/director/profile"],
+    enabled: !!user && user.role === 'director',
   });
 
-  const { data: portfolioItems = [] } = useQuery<PortfolioItem[]>({
-    queryKey: ['/api/directors/portfolio/items']
+  // Get portfolio items for current director
+  const { data: portfolioItems = [], isLoading: portfolioLoading, error: portfolioError } = useQuery<PortfolioItem[]>({
+    queryKey: [`/api/directors/${directorProfile?.id}/portfolio`],
+    enabled: !!directorProfile?.id,
   });
 
-  const formatCategoryName = (category: string) => {
-    return category.charAt(0).toUpperCase() + category.slice(1).replace(/([A-Z])/g, ' $1');
-  };
+  if (profileLoading || portfolioLoading) {
+    return (
+      <DirectorLayout>
+        <div className="space-y-6">
+          <div className="animate-pulse">
+            <div className="h-8 bg-gray-300 rounded w-1/3 mb-4"></div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {Array.from({ length: 6 }).map((_, i) => (
+                <div key={i} className="h-64 bg-gray-300 rounded"></div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </DirectorLayout>
+    );
+  }
+
+  if (!user || user.role !== 'director') {
+    return (
+      <DirectorLayout>
+        <div className="text-center py-16">
+          <h1 className="text-2xl font-bold text-gray-900 mb-4">Access Denied</h1>
+          <p className="text-gray-600 mb-6">You need to be logged in as a director to view this page.</p>
+          <Button onClick={() => navigate('/login')}>
+            Login
+          </Button>
+        </div>
+      </DirectorLayout>
+    );
+  }
+
+  if (!directorProfile) {
+    return (
+      <DirectorLayout>
+        <div className="text-center py-16">
+          <h1 className="text-2xl font-bold text-gray-900 mb-4">Profile Not Found</h1>
+          <p className="text-gray-600 mb-6">Please complete your director profile to view your portfolio.</p>
+          <Button onClick={() => navigate('/director/profile')}>
+            Complete Profile
+          </Button>
+        </div>
+      </DirectorLayout>
+    );
+  }
+
+  // Debug logging
+  if (portfolioError) {
+    console.log('Portfolio Error:', portfolioError);
+  }
 
   // Group portfolio items by category
   const portfolioByCategory = portfolioItems.reduce((acc, item) => {
-    if (!acc[item.category]) {
-      acc[item.category] = [];
+    const category = item.category || 'other';
+    if (!acc[category]) {
+      acc[category] = [];
     }
-    acc[item.category].push(item);
+    acc[category].push(item);
     return acc;
   }, {} as Record<string, PortfolioItem[]>);
 
   // Get all categories that have items
-  const availableCategories = Object.keys(portfolioByCategory);
-  const allCategories = availableCategories.length > 1 ? ['all', ...availableCategories] : availableCategories;
+  const categoriesWithItems = Object.keys(portfolioByCategory).filter(
+    category => portfolioByCategory[category].length > 0
+  );
+
+  // Add 'all' as first option if there are multiple categories
+  const allCategories = categoriesWithItems.length > 1 ? ['all', ...categoriesWithItems] : categoriesWithItems;
 
   // Filter portfolio items based on selected category
   const filteredPortfolioItems = selectedCategory === 'all' 
@@ -118,8 +194,7 @@ export default function DirectorPortfolio() {
 
   return (
     <DirectorLayout>
-      <div className="space-y-8">
-        {/* Header */}
+      <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-3xl font-bold">My Portfolio</h1>
@@ -148,7 +223,7 @@ export default function DirectorPortfolio() {
                 <p className="text-muted-foreground mb-4">
                   Start building your portfolio by adding your best creative work
                 </p>
-                <Button onClick={() => setIsAddModalOpen(true)}>
+                <Button>
                   Add Your First Project
                 </Button>
               </div>
@@ -215,105 +290,170 @@ export default function DirectorPortfolio() {
                       
                       {item.videoUrl && (
                         <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-black/20">
-                          <div className="w-12 h-12 bg-white/90 rounded-full flex items-center justify-center transform group-hover:scale-110 transition-transform">
+                          <div className="w-12 h-12 bg-white/90 rounded-full flex items-center justify-center">
                             <Play className="w-6 h-6 text-gray-900 ml-1" />
                           </div>
                         </div>
                       )}
-                      
-                      {item.videoUrl && (
-                        <Badge className="absolute bottom-2 right-2 bg-black/80 text-white text-xs">
-                          VIDEO
-                        </Badge>
-                      )}
                     </div>
                         
-                    <CardContent className="p-4">
-                      <div className="space-y-2">
-                        <h3 className="font-semibold line-clamp-1">{item.title}</h3>
-                        {item.description && (
-                          <p className="text-sm text-muted-foreground line-clamp-2">
-                            {item.description}
-                          </p>
-                        )}
-                        
-                        <div className="flex items-center justify-between text-xs text-muted-foreground">
-                          <div className="flex items-center gap-4">
-                            {item.clientName && (
-                              <div className="flex items-center gap-1">
-                                <Building className="w-3 h-3" />
-                                <span>{item.clientName}</span>
-                              </div>
+                        <CardContent className="p-4">
+                          <div className="space-y-2">
+                            <h3 className="font-semibold line-clamp-1">{item.title}</h3>
+                            {item.description && (
+                              <p className="text-sm text-muted-foreground line-clamp-2">
+                                {item.description}
+                              </p>
                             )}
-                            {item.year && (
-                              <div className="flex items-center gap-1">
-                                <Calendar className="w-3 h-3" />
-                                <span>{item.year}</span>
+                            
+                            <div className="flex items-center justify-between text-xs text-muted-foreground">
+                              <div className="flex items-center gap-4">
+                                {item.clientName && (
+                                  <div className="flex items-center gap-1">
+                                    <Building className="w-3 h-3" />
+                                    <span>{item.clientName}</span>
+                                  </div>
+                                )}
+                                {item.year && (
+                                  <div className="flex items-center gap-1">
+                                    <Calendar className="w-3 h-3" />
+                                    <span>{item.year}</span>
+                                  </div>
+                                )}
+                              </div>
+                              <Badge variant="outline" className="text-xs">
+                                {formatCategoryName(item.category)}
+                              </Badge>
+                            </div>
+                          </div>
+                    </CardContent>
+                  </Card>
+                        <DialogTitle className="flex items-center justify-between">
+                          <span>{item.title}</span>
+                          {item.featured && (
+                            <Badge variant="default">Featured</Badge>
+                          )}
+                        </DialogTitle>
+                      </DialogHeader>
+                      
+                      <div className="space-y-6">
+                        {/* Media */}
+                        {item.videoUrl ? (
+                          <div className="aspect-video bg-black rounded-lg overflow-hidden">
+                            <video
+                              src={item.videoUrl}
+                              controls
+                              className="w-full h-full"
+                              poster={item.thumbnailUrl}
+                            >
+                              Your browser does not support the video tag.
+                            </video>
+                          </div>
+                        ) : item.imageUrl ? (
+                          <div className="aspect-video bg-gray-100 rounded-lg overflow-hidden">
+                            <img
+                              src={item.imageUrl}
+                              alt={item.title}
+                              className="w-full h-full object-cover"
+                            />
+                          </div>
+                        ) : null}
+                        
+                        {/* Project details */}
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                          <div className="space-y-4">
+                            <div>
+                              <h4 className="font-semibold mb-2">Project Details</h4>
+                              <div className="space-y-2 text-sm">
+                                {item.clientName && (
+                                  <div className="flex items-center gap-2">
+                                    <Building className="w-4 h-4 text-muted-foreground" />
+                                    <span>Client: {item.clientName}</span>
+                                  </div>
+                                )}
+                                {item.year && (
+                                  <div className="flex items-center gap-2">
+                                    <Calendar className="w-4 h-4 text-muted-foreground" />
+                                    <span>Year: {item.year}</span>
+                                  </div>
+                                )}
+                                <div className="flex items-center gap-2">
+                                  <Film className="w-4 h-4 text-muted-foreground" />
+                                  <span>Category: {formatCategoryName(item.category)}</span>
+                                </div>
+                              </div>
+                            </div>
+                            
+                            {item.description && (
+                              <div>
+                                <h4 className="font-semibold mb-2">Description</h4>
+                                <p className="text-sm text-muted-foreground">{item.description}</p>
                               </div>
                             )}
                           </div>
-                          <Badge variant="outline" className="text-xs">
-                            {formatCategoryName(item.category)}
-                          </Badge>
+                          
+                          <div className="space-y-4">
+                            {item.creativeIntent && (
+                              <div>
+                                <h4 className="font-semibold mb-2">Creative Intent</h4>
+                                <p className="text-sm text-muted-foreground">{item.creativeIntent}</p>
+                              </div>
+                            )}
+                            
+                            {item.technicalApproach && (
+                              <div>
+                                <h4 className="font-semibold mb-2">Technical Approach</h4>
+                                <p className="text-sm text-muted-foreground">{item.technicalApproach}</p>
+                              </div>
+                            )}
+                            
+                            {(item.creativeCategories && item.creativeCategories.length > 0) && (
+                              <div>
+                                <h4 className="font-semibold mb-2">Creative Categories</h4>
+                                <div className="flex flex-wrap gap-1">
+                                  {item.creativeCategories.map((category, index) => (
+                                    <Badge key={index} variant="outline" className="text-xs">
+                                      {category}
+                                    </Badge>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
+                            
+                            {(item.visualStyles && item.visualStyles.length > 0) && (
+                              <div>
+                                <h4 className="font-semibold mb-2">Visual Styles</h4>
+                                <div className="flex flex-wrap gap-1">
+                                  {item.visualStyles.map((style, index) => (
+                                    <Badge key={index} variant="secondary" className="text-xs">
+                                      {style}
+                                    </Badge>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                        
+                        <div className="flex justify-end gap-2">
+                          <Button variant="outline" size="sm">
+                            Edit Project
+                          </Button>
+                          {item.videoUrl && (
+                            <Button size="sm">
+                              <ExternalLink className="w-4 h-4 mr-2" />
+                              Open Video
+                            </Button>
+                          )}
                         </div>
                       </div>
-                    </CardContent>
-                  </Card>
+                    </DialogContent>
+                  </Dialog>
                 ))}
             </div>
           </div>
         )}
       </div>
-
-      {/* Video Modal */}
-      {selectedVideo && (
-        <Dialog open={!!selectedVideo} onOpenChange={() => setSelectedVideo(null)}>
-          <DialogContent className="max-w-4xl max-h-[90vh] p-0">
-            <div className="relative">
-              <Button
-                variant="ghost"
-                size="icon"
-                className="absolute top-2 right-2 z-50 bg-black/50 hover:bg-black/70 text-white"
-                onClick={() => setSelectedVideo(null)}
-              >
-                <X className="h-4 w-4" />
-              </Button>
-              <div className="aspect-video bg-black">
-                <iframe
-                  src={transformVideoUrl(selectedVideo.videoUrl || '')}
-                  className="w-full h-full"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
-                  allowFullScreen
-                  sandbox="allow-scripts allow-same-origin allow-presentation allow-forms"
-                />
-              </div>
-              <div className="p-4 bg-white">
-                <div className="flex items-start justify-between">
-                  <div>
-                    <h3 className="text-lg font-semibold">{selectedVideo.title}</h3>
-                    <div className="flex items-center gap-4 text-sm text-muted-foreground mt-1">
-                      {selectedVideo.clientName && (
-                        <span>{selectedVideo.clientName}</span>
-                      )}
-                      {selectedVideo.year && (
-                        <span>{selectedVideo.year}</span>
-                      )}
-                    </div>
-                  </div>
-                  {selectedVideo.featured && (
-                    <Badge variant="default">Featured</Badge>
-                  )}
-                </div>
-                {selectedVideo.description && (
-                  <p className="text-sm text-muted-foreground mt-2">
-                    {selectedVideo.description}
-                  </p>
-                )}
-              </div>
-            </div>
-          </DialogContent>
-        </Dialog>
-      )}
 
       {/* Add Portfolio Item Modal */}
       {directorProfile && (

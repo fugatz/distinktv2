@@ -140,4 +140,3 @@ export default function DirectorLayout({ children, title }: DirectorLayoutProps)
     </SidebarLayout>
   );
 }
-

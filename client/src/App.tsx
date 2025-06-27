@@ -35,7 +35,7 @@ import ClientProfile from "@/pages/client/profile";
 import DirectorDiscovery from "@/pages/director/discovery";
 import DirectorProfile from "@/pages/director/profile";
 import DirectorAvailability from "@/pages/director/availability";
-import DirectorPortfolioFixed from "@/pages/director/portfolio-fixed";
+import DirectorPortfolio from "@/pages/director/portfolio";
 import DirectorsPortfolio from "@/pages/directors/portfolio";
 import ProfileWizardPage from "@/pages/director/profile-wizard";
 import DirectorSettings from "@/pages/director/settings";
@@ -297,7 +297,7 @@ function Router() {
       <ProtectedRoute path={ROUTES.DIRECTOR_DASHBOARD} component={DirectorDashboardMain} />
       <ProtectedRoute path="/director/dashboard" component={DirectorDashboardMain} />
       <ProtectedRoute path="/director/projects" component={DirectorProjects} directorOnly={true} />
-      <ProtectedRoute path="/director/portfolio" component={DirectorPortfolioFixed} directorOnly={true} />
+      <ProtectedRoute path="/director/portfolio" component={DirectorPortfolio} directorOnly={true} />
       <ProtectedRoute path="/director/profile" component={DirectorProfile} directorOnly={true} />
       <ProtectedRoute path="/director/notifications" component={NotificationsPage} directorOnly={true} />
       <ProtectedRoute path="/director/wizard" component={ProfileWizardPage} directorOnly={true} />
