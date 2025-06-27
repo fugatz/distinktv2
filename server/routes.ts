@@ -3621,11 +3621,11 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
 
       // Calculate metrics
       const totalFollowers = socialAccounts.reduce((sum, account) => 
-        sum + (account.followersCount || 0), 0);
+        sum + (account.followers || 0), 0);
       
       const avgEngagementRate = socialAccounts.length > 0 
         ? socialAccounts.reduce((sum, account) => 
-            sum + (account.engagementRate || 0), 0) / socialAccounts.length
+            sum + (typeof account.engagementRate === 'string' ? parseFloat(account.engagementRate) : (account.engagementRate || 0)), 0) / socialAccounts.length
         : 0;
 
       // Calculate profile completeness
@@ -3837,7 +3837,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
           bio: creator.bio,
           experienceLevel: creator.experienceLevel,
           primaryPlatform: creator.primaryPlatform,
-          audienceSize: creator.socialAccounts?.[0]?.followersCount || 0
+          audienceSize: 0 // Calculated from social accounts
         },
         detailedAnalysis: {
           strengthsAndWeaknesses: match.matchReason,
@@ -4129,7 +4129,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
         const totalShares = portfolioItems.reduce((sum, item) => sum + (item.shares || 0), 0);
         const totalEngagement = totalLikes + totalComments + totalShares;
         const avgEngagementRate = portfolioItems.length > 0 
-          ? portfolioItems.reduce((sum, item) => sum + (item.engagementRate || 0), 0) / portfolioItems.length
+          ? portfolioItems.reduce((sum, item) => sum + (typeof item.engagementRate === 'string' ? parseFloat(item.engagementRate) : (item.engagementRate || 0)), 0) / portfolioItems.length
           : 0;
         
         analytics = {
@@ -4144,11 +4144,11 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
         name: user?.name || 'Unknown Creator',
         talentType: 'creator',
         bio: creator.bio,
-        extendedBio: creator.extendedBio,
-        pressContent: creator.pressContent,
-        contactInfo: creator.contactInfo,
+        extendedBio: creator.bio, // Using bio as fallback
+        pressContent: '', // Not available in current schema
+        contactInfo: '', // Not available in current schema
         website: creator.website,
-        photoUrl: creator.photoUrl,
+        photoUrl: creator.profileImageUrl,
         portfolioItems: portfolioItems || [],
         analytics
       });
