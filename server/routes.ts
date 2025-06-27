@@ -4243,7 +4243,10 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       }
       
       const user = await storage.getUser(director.userId);
-      const portfolioItems = await storage.getDirectorPortfolioItems(directorId);
+      const allPortfolioItems = await storage.getDirectorPortfolioItems(directorId);
+      
+      // Filter to only show public items (for private authenticated endpoint, show all)
+      const portfolioItems = allPortfolioItems || [];
       
       res.json({
         id: director.id,
@@ -4255,7 +4258,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
         contactInfo: director.contactInfo,
         website: director.website,
         photoUrl: director.photoUrl,
-        portfolioItems: portfolioItems || []
+        portfolioItems: portfolioItems
       });
     } catch (error) {
       console.error('Error fetching director portfolio:', error);
@@ -4290,7 +4293,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
         contactInfo: director.contactInfo,
         website: director.website,
         photoUrl: director.photoUrl,
-        portfolioItems: portfolioItems || []
+        portfolioItems: publicPortfolioItems
       });
     } catch (error) {
       console.error('Error fetching director portfolio:', error);
