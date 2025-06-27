@@ -533,9 +533,39 @@ export async function generateShortlist(req: Request, res: Response) {
 }
 
 /**
- * Generate AI matches for a project
- * This is the core matching function used by the admin UI
+ * Generate instant rule-based matches (fast response)
  */
+export async function generateInstantMatches(req: Request, res: Response) {
+  try {
+    const projectId = parseInt(req.params.projectId);
+    if (isNaN(projectId)) {
+      return res.status(400).json({ message: "Invalid project ID" });
+    }
+
+    console.log(`🚀 Generating instant rule-based matches for project ${projectId}`);
+
+    const matches = await generateAIMatches(projectId, { 
+      limit: 10, 
+      useAI: false, // Rule-based only for instant response
+      considerAvailability: true 
+    });
+
+    res.json({ 
+      message: "Instant matches generated successfully", 
+      count: matches.length,
+      matches,
+      type: "rule-based",
+      processingTime: "instant"
+    });
+  } catch (error) {
+    console.error("Error generating instant matches:", error);
+    res.status(500).json({ 
+      message: "Error generating instant matches", 
+      error: error instanceof Error ? error.message : "Unknown error" 
+    });
+  }
+}
+
 export async function generateMatches(req: Request, res: Response) {
   try {
     const { projectId } = req.params;

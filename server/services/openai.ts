@@ -294,7 +294,9 @@ export async function generateDirectorMatches(
       const apiCallDuration = Date.now() - apiCallStart;
       console.log(`✅ OpenAI API call completed in ${apiCallDuration}ms`);
       
-      if (apiCallDuration > 10000) { // More than 10 seconds
+      if (apiCallDuration > 30000) { // More than 30 seconds
+        console.warn(`⚠️ OpenAI response exceeded 30s threshold: ${apiCallDuration}ms`);
+      } else if (apiCallDuration > 10000) { // More than 10 seconds
         console.warn(`⚠️  Slow API response: ${apiCallDuration}ms (expected < 10s)`);
       }
     } catch (error) {

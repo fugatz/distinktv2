@@ -1356,6 +1356,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
   app.post("/api/projects/:projectId/ai-match/photographers", generatePhotographerMatches);
   app.post("/api/projects/:projectId/ai-match/editors", generateEditorMatches);
   app.get("/api/projects/:projectId/directors/:directorId/semantic-matches", authController.requireAuth, aiMatchingController.getSemanticTagMatches);
+  app.post("/api/projects/:projectId/generate-instant-matches", authController.requireAuth, authController.requireAdmin, aiMatchingController.generateInstantMatches);
   app.post("/api/projects/:projectId/generate-matches", authController.requireAuth, authController.requireAdmin, aiMatchingController.generateMatches);
   app.post("/api/projects/:projectId/start-availability-check", authController.requireAuth, authController.requireAdmin, projectsController.startAvailabilityCheck);
   app.post("/api/projects/:projectId/generate-shortlist", authController.requireAuth, authController.requireAdmin, aiMatchingController.generateShortlist);
