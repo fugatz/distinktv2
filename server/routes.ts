@@ -8,6 +8,20 @@ import axios from "axios";
 import { storage } from "./storage";
 import { openai } from "./utils/openaiClient";
 import * as authController from "./controllers/auth";
+
+// Standardized error response utility
+const sendError = (res: any, statusCode: number, message: string, details?: any) => {
+  const errorResponse: any = { error: message };
+  if (details) errorResponse.details = details;
+  return res.status(statusCode).json(errorResponse);
+};
+
+const sendSuccess = (res: any, data?: any, message?: string) => {
+  const response: any = { success: true };
+  if (message) response.message = message;
+  if (data) response.data = data;
+  return res.json(response);
+};
 // Removed direct requireAuth import - using authController.requireAuth for consistency
 import * as directorsController from "./controllers/directors";
 import * as projectsController from "./controllers/projects";
@@ -78,7 +92,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { email } = req.body;
       
       if (!email) {
-        return res.status(400).json({ message: "Email is required" });
+        return sendError(res, 400, "Email is required");
       }
       
       // Find user by email
@@ -115,7 +129,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({ message: "If an account with that email exists, we've sent password reset instructions." });
     } catch (error) {
       console.error("Forgot password error:", error);
-      res.status(500).json({ message: "Failed to process password reset request" });
+      return sendError(res, 500, "Failed to process password reset request");
     }
   });
   
@@ -124,7 +138,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { token, password } = req.body;
       
       if (!token || !password) {
-        return res.status(400).json({ message: "Token and password are required" });
+        return sendError(res, 400, "Token and password are required");
       }
       
       if (password.length < 8) {
@@ -2280,158 +2294,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
     }
   });
 
-  // Create new portfolio item
-  app.post('/api/directors/portfolio', authController.requireAuth, async (req, res) => {
-    try {
-      const userId = req.user!.id;
-      const directorProfile = await storage.getDirectorProfileByUserId(userId);
-      
-      if (!directorProfile) {
-        return res.status(404).json({ error: 'Director profile not found' });
-      }
 
-      const portfolioData = {
-        ...req.body,
-        directorId: directorProfile.id,
-        displayOrder: req.body.displayOrder || 0
-      };
-
-      const item = await storage.createPortfolioItem(portfolioData);
-      res.status(201).json(item);
-    } catch (error) {
-      console.error('Error creating portfolio item:', error);
-      res.status(500).json({ error: 'Failed to create portfolio item' });
-    }
-  });
-
-  // Update portfolio item
-  app.put('/api/directors/portfolio/:id', authController.requireAuth, async (req, res) => {
-    try {
-      const itemId = parseInt(req.params.id);
-      const userId = req.user!.id;
-      const directorProfile = await storage.getDirectorProfileByUserId(userId);
-      
-      if (!directorProfile) {
-        return res.status(404).json({ error: 'Director profile not found' });
-      }
-
-      // Verify ownership
-      const existingItem = await storage.getPortfolioItem(itemId);
-      if (!existingItem || existingItem.directorId !== directorProfile.id) {
-        return res.status(404).json({ error: 'Portfolio item not found' });
-      }
-
-      const updatedItem = await storage.updatePortfolioItem(itemId, req.body);
-      res.json(updatedItem);
-    } catch (error) {
-      console.error('Error updating portfolio item:', error);
-      res.status(500).json({ error: 'Failed to update portfolio item' });
-    }
-  });
-
-  // Delete portfolio item
-  app.delete('/api/directors/portfolio/:id', authController.requireAuth, async (req, res) => {
-    try {
-      const itemId = parseInt(req.params.id);
-      const userId = req.user!.id;
-      const directorProfile = await storage.getDirectorProfileByUserId(userId);
-      
-      if (!directorProfile) {
-        return res.status(404).json({ error: 'Director profile not found' });
-      }
-
-      // Verify ownership
-      const existingItem = await storage.getPortfolioItem(itemId);
-      if (!existingItem || existingItem.directorId !== directorProfile.id) {
-        return res.status(404).json({ error: 'Portfolio item not found' });
-      }
-
-      await storage.deletePortfolioItem(itemId);
-      res.json({ message: 'Portfolio item deleted successfully' });
-    } catch (error) {
-      console.error('Error deleting portfolio item:', error);
-      res.status(500).json({ error: 'Failed to delete portfolio item' });
-    }
-  });
-
-  // Toggle portfolio item visibility
-  app.patch('/api/directors/portfolio/:id/visibility', authController.requireAuth, async (req, res) => {
-    try {
-      const itemId = parseInt(req.params.id);
-      const userId = req.user!.id;
-      const directorProfile = await storage.getDirectorProfileByUserId(userId);
-      
-      if (!directorProfile) {
-        return res.status(404).json({ error: 'Director profile not found' });
-      }
-
-      // Verify ownership
-      const existingItem = await storage.getPortfolioItem(itemId);
-      if (!existingItem || existingItem.directorId !== directorProfile.id) {
-        return res.status(404).json({ error: 'Portfolio item not found' });
-      }
-
-      const updatedItem = await storage.updatePortfolioItem(itemId, { 
-        isPublic: !existingItem.isPublic 
-      });
-      res.json(updatedItem);
-    } catch (error) {
-      console.error('Error toggling visibility:', error);
-      res.status(500).json({ error: 'Failed to toggle visibility' });
-    }
-  });
-
-  // Toggle portfolio item featured status
-  app.patch('/api/directors/portfolio/:id/featured', authController.requireAuth, async (req, res) => {
-    try {
-      const itemId = parseInt(req.params.id);
-      const userId = req.user!.id;
-      const directorProfile = await storage.getDirectorProfileByUserId(userId);
-      
-      if (!directorProfile) {
-        return res.status(404).json({ error: 'Director profile not found' });
-      }
-
-      // Verify ownership
-      const existingItem = await storage.getPortfolioItem(itemId);
-      if (!existingItem || existingItem.directorId !== directorProfile.id) {
-        return res.status(404).json({ error: 'Portfolio item not found' });
-      }
-
-      const updatedItem = await storage.updatePortfolioItem(itemId, { 
-        featured: !existingItem.featured 
-      });
-      res.json(updatedItem);
-    } catch (error) {
-      console.error('Error toggling featured status:', error);
-      res.status(500).json({ error: 'Failed to toggle featured status' });
-    }
-  });
-
-  // Reorder portfolio items
-  app.post('/api/directors/portfolio/reorder', authController.requireAuth, async (req, res) => {
-    try {
-      const { items } = req.body;
-      const userId = req.user!.id;
-      const directorProfile = await storage.getDirectorProfileByUserId(userId);
-      
-      if (!directorProfile) {
-        return res.status(404).json({ error: 'Director profile not found' });
-      }
-
-      // Update display order for each item
-      for (const item of items) {
-        await storage.updatePortfolioItem(item.id, { 
-          displayOrder: item.displayOrder 
-        });
-      }
-
-      res.json({ success: true });
-    } catch (error) {
-      console.error('Error reordering items:', error);
-      res.status(500).json({ error: 'Failed to reorder items' });
-    }
-  });
 
   // Multi-role API endpoints for photographers and editors
   
