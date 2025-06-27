@@ -33,7 +33,7 @@ app.use((req, res, next) => {
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self' https://app.boldsign.com",
-    "frame-src 'self' https://app.boldsign.com https://api.boldsign.com https://player.vimeo.com https://www.youtube.com https://youtube.com",
+    "frame-src 'self' https://app.boldsign.com https://api.boldsign.com https://player.vimeo.com https://www.youtube.com https://youtube.com https://www.youtube-nocookie.com",
     "frame-ancestors 'self'",
     "upgrade-insecure-requests"
   ].join('; ');
@@ -42,10 +42,10 @@ app.use((req, res, next) => {
   res.setHeader('Content-Security-Policy', cspDirectives);
   res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');
   res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.setHeader('X-Frame-Options', 'DENY');
+  // X-Frame-Options removed to allow video iframe embeds (CSP frame-src provides better control)
   res.setHeader('X-XSS-Protection', '1; mode=block');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
-  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), autoplay=*');
   
   next();
 });
