@@ -2,6 +2,7 @@ import express, { type Request, type Response, type NextFunction } from "express
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 import { setupAuth } from "./auth";
+import { securityHeaders } from "./middleware/security";
 import path from "path";
 import { fileURLToPath } from 'url';
 
@@ -19,38 +20,8 @@ app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 // Setup authentication - enabled for login functionality
 setupAuth(app);
 
-// Add comprehensive security headers for enhanced protection
-app.use((req, res, next) => {
-  // Enhanced CSP for comprehensive video support and portfolio editing
-  const cspDirectives = [
-    "default-src 'self'",
-    "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://replit.com https://api.replit.com https://app.boldsign.com https://api.boldsign.com https://player.vimeo.com https://www.youtube.com https://s.ytimg.com https://player.vimeo.com/api/player.js",
-    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://app.boldsign.com",
-    "img-src 'self' data: https: http: blob:",
-    "font-src 'self' https://fonts.gstatic.com https://app.boldsign.com",
-    "connect-src 'self' https://vimeo.com https://player.vimeo.com https://f.vimeocdn.com https://www.youtube.com https://s.ytimg.com https: wss: ws:",
-    "media-src 'self' https://player.vimeo.com https://www.youtube.com https: data: blob:",
-    "object-src 'none'",
-    "base-uri 'self'",
-    "form-action 'self' https://app.boldsign.com",
-    "frame-src 'self' https://app.boldsign.com https://api.boldsign.com https://player.vimeo.com https://www.youtube.com https://youtube.com https://www.youtube-nocookie.com https://vimeo.com",
-    "child-src 'self' https://player.vimeo.com https://www.youtube.com https://youtube.com https://www.youtube-nocookie.com",
-    "worker-src 'self' blob:",
-    "frame-ancestors 'self'",
-    "upgrade-insecure-requests"
-  ].join('; ');
-
-  // Set comprehensive security headers
-  res.setHeader('Content-Security-Policy', cspDirectives);
-  res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');
-  res.setHeader('X-Content-Type-Options', 'nosniff');
-  // X-Frame-Options removed to allow video iframe embeds (CSP frame-src provides better control)
-  res.setHeader('X-XSS-Protection', '1; mode=block');
-  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
-  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), autoplay=*, fullscreen=*, picture-in-picture=*');
-  
-  next();
-});
+// Apply security headers middleware (includes enhanced CSP for video support)
+app.use(securityHeaders);
 
 app.use((req, res, next) => {
   // Debug admin conversations access

@@ -1,6 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { 
   Plus, 
   Edit2, 
@@ -10,10 +12,19 @@ import {
   GripVertical,
   Settings,
   Upload,
-  Star
+  Star,
+  Camera,
+  Film,
+  Play,
+  Building,
+  Calendar,
+  ExternalLink
 } from 'lucide-react';
 import { VideoPlayer } from '@/components/portfolio/VideoPlayer';
 import { useToast } from '@/hooks/use-toast';
+import { useAuth } from '@/hooks/use-auth';
+import { useLocation } from 'wouter';
+import { useQuery } from '@tanstack/react-query';
 import { cn } from '@/lib/utils';
 import {
   DndContext,
