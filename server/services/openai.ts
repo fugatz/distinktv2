@@ -436,6 +436,12 @@ Evaluation criteria:
 - Practical considerations (20%): Budget fit, location/travel, timeline feasibility
 - Personal compatibility (10%): Working style, collaboration approach
 
+You should also take into account the following if available:
+- Personality traits (e.g., Openness, Conscientiousness)
+- Creative archetype (e.g., The Visionary, The Empath)
+- Preferred feedback and communication style
+- Dream project and client descriptors
+
 If a director profile lacks certain information, treat it as neutral (not negative) and make reasonable inferences based on available data.
 
 Return ONLY the JSON object with the matches array.`;
