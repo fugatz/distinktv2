@@ -34,7 +34,25 @@ import { CSS } from '@dnd-kit/utilities';
 import { AddPortfolioItemModal } from '@/components/director/AddPortfolioItemModal';
 import { EditPortfolioItemModal } from '@/components/director/EditPortfolioItemModal';
 import DirectorLayout from "@/components/director/layout";
-import type { PortfolioItem } from '@/shared/schema';
+// Using local PortfolioItem interface to match component needs
+interface PortfolioItem {
+  id: number;
+  title: string;
+  description?: string | null;
+  videoUrl: string;
+  thumbnailUrl?: string | null;
+  imageUrl?: string | null;
+  category: string;
+  sortOrder?: number | null;
+  displayOrder?: number | null;
+  featured?: boolean | null;
+  isPublic?: boolean | null;
+  clientName?: string | null;
+  year?: number | null;
+  directorId: number;
+  createdAt: Date;
+  updatedAt: Date;
+}
 
 function SortablePortfolioItem({ 
   item, 
@@ -436,7 +454,10 @@ export function EnhancedDirectorPortfolio() {
             isOpen={true}
             onClose={() => setEditingItem(null)}
             item={editingItem}
-            onItemUpdated={handleItemUpdated}
+            onSuccess={() => {
+              setEditingItem(null);
+              fetchPortfolioItems();
+            }}
           />
         )}
       </div>

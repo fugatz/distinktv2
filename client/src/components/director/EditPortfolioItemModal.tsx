@@ -39,13 +39,17 @@ type PortfolioItemFormData = z.infer<typeof portfolioItemSchema>;
 interface PortfolioItem {
   id: number;
   title: string;
-  description?: string;
+  description?: string | null;
   videoUrl: string;
-  thumbnailUrl?: string;
+  thumbnailUrl?: string | null;
   category: string;
-  displayOrder: number;
-  isPublic: boolean;
-  featured: boolean;
+  displayOrder?: number | null;
+  sortOrder?: number | null;
+  isPublic?: boolean | null;
+  featured?: boolean | null;
+  directorId: number;
+  createdAt: Date;
+  updatedAt: Date;
 }
 
 interface EditPortfolioItemModalProps {

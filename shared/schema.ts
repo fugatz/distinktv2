@@ -1812,11 +1812,12 @@ export const portfolioItems = pgTable("portfolio_items", {
   description: text("description"),
   category: text("category").$type<PortfolioCategory>().notNull(),
   imageUrl: text("image_url"),
-  videoUrl: text("video_url"),
+  videoUrl: text("video_url").notNull(),
   thumbnailUrl: text("thumbnail_url"),
   clientName: text("client_name"),
   year: integer("year"),
   sortOrder: integer("sort_order").default(0),
+  displayOrder: integer("display_order").default(0),
   featured: boolean("featured").default(false),
   isPublic: boolean("is_public").default(true),
   
