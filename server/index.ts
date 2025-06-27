@@ -21,19 +21,21 @@ setupAuth(app);
 
 // Add comprehensive security headers for enhanced protection
 app.use((req, res, next) => {
-  // Comprehensive Content Security Policy with BoldSign iframe support
+  // Comprehensive Content Security Policy with video player and modal support
   const cspDirectives = [
     "default-src 'self'",
-    "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://replit.com https://api.replit.com https://app.boldsign.com https://api.boldsign.com",
+    "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://replit.com https://api.replit.com https://app.boldsign.com https://api.boldsign.com https://player.vimeo.com https://www.youtube.com",
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://app.boldsign.com",
     "img-src 'self' data: https: blob:",
     "font-src 'self' https://fonts.gstatic.com https://app.boldsign.com",
     "connect-src 'self' https: wss: ws:",
-    "media-src 'self' https:",
+    "media-src 'self' https: data: blob:",
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self' https://app.boldsign.com",
-    "frame-src 'self' https://app.boldsign.com https://api.boldsign.com https://player.vimeo.com https://www.youtube.com https://youtube.com https://www.youtube-nocookie.com",
+    "frame-src 'self' https://app.boldsign.com https://api.boldsign.com https://player.vimeo.com https://www.youtube.com https://youtube.com https://www.youtube-nocookie.com https://vimeo.com",
+    "child-src 'self' https://player.vimeo.com https://www.youtube.com https://youtube.com",
+    "worker-src 'self' blob:",
     "frame-ancestors 'self'",
     "upgrade-insecure-requests"
   ].join('; ');
@@ -45,7 +47,7 @@ app.use((req, res, next) => {
   // X-Frame-Options removed to allow video iframe embeds (CSP frame-src provides better control)
   res.setHeader('X-XSS-Protection', '1; mode=block');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
-  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), autoplay=*');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), autoplay=*, fullscreen=*, picture-in-picture=*');
   
   next();
 });

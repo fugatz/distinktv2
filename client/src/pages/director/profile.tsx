@@ -18,6 +18,41 @@ import { User } from "@shared/schema";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { SpotifyPreview } from "@/components/music-matching/spotify-preview";
 
+// Helper function to transform video URLs for embedding
+function transformVideoUrl(url: string): string {
+  if (!url) return '';
+  
+  // Handle Vimeo URLs
+  if (url.includes('vimeo.com')) {
+    // Extract video ID from various Vimeo URL formats
+    const vimeoMatch = url.match(/vimeo\.com\/(?:.*\/)?(\d+)/);
+    if (vimeoMatch) {
+      const videoId = vimeoMatch[1];
+      return `https://player.vimeo.com/video/${videoId}?autoplay=1&title=0&byline=0&portrait=0`;
+    }
+    // If already a player URL, just add autoplay
+    if (url.includes('player.vimeo.com')) {
+      return url.includes('?') ? `${url}&autoplay=1` : `${url}?autoplay=1`;
+    }
+  }
+  
+  // Handle YouTube URLs
+  if (url.includes('youtube.com') || url.includes('youtu.be')) {
+    let videoId = '';
+    if (url.includes('youtu.be/')) {
+      videoId = url.split('youtu.be/')[1].split('?')[0];
+    } else if (url.includes('youtube.com/watch?v=')) {
+      videoId = url.split('v=')[1].split('&')[0];
+    }
+    if (videoId) {
+      return `https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0`;
+    }
+  }
+  
+  // Return original URL if no transformation needed
+  return url;
+}
+
 interface DirectorProfile {
   id: number;
   userId: number;
@@ -464,11 +499,12 @@ export default function DirectorProfile() {
         <DialogContent className="sm:max-w-[800px] p-0 overflow-hidden bg-black">
           <div className="aspect-video w-full">
             <iframe
-              src={`${currentVideo.replace('vimeo.com', 'player.vimeo.com/video')}?autoplay=1`}
+              src={transformVideoUrl(currentVideo)}
               allow="autoplay; fullscreen; picture-in-picture"
               allowFullScreen
-              className="w-full h-full"
+              className="w-full h-full border-0"
               title="Video"
+              sandbox="allow-scripts allow-same-origin allow-popups"
             ></iframe>
           </div>
         </DialogContent>
