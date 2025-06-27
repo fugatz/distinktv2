@@ -358,6 +358,11 @@ export class DBStorage {
       // Remove timestamps from updates to let database handle them
       const { createdAt, updatedAt, ...cleanedUpdates } = (updates as any);
 
+      // Check if there are valid updates to make
+      if (Object.keys(cleanedUpdates).length === 0) {
+        throw new Error("No values to set");
+      }
+
       const [updatedItem] = await db.update(portfolioItems)
         .set(cleanedUpdates)
         .where(eq(portfolioItems.id, itemId))

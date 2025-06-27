@@ -4184,9 +4184,9 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
         return sendError(res, 404, "Portfolio item not found");
       }
       
-      // Toggle the public visibility (assuming we add this field to schema)
+      // Toggle the public visibility
       const updatedItem = await storage.updateDirectorPortfolioItem(itemId, {
-        // Note: We'll need to add isPublic field to the schema
+        isPublic: !item.isPublic
       });
       
       res.json({ message: 'Visibility updated successfully' });

@@ -1852,7 +1852,9 @@ export const insertPortfolioItemSchema = createInsertSchema(portfolioItems).pick
   clientName: true,
   year: true,
   sortOrder: true,
+  displayOrder: true,
   featured: true,
+  isPublic: true,
   
   // New metadata fields
   creativeIntent: true,
