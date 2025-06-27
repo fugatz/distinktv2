@@ -3991,30 +3991,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
     }
   });
 
-  // Enhanced Portfolio API Endpoints for Management Interface
-  app.get("/api/directors/portfolio", authController.requireAuth, async (req, res) => {
-    try {
-      // Get current user's director profile
-      const userId = req.user?.id;
-      if (!userId) {
-        return sendError(res, 401, "User not authenticated");
-      }
-      
-      const directorProfile = await storage.getDirectorProfileByUserId(userId);
-      if (!directorProfile) {
-        return sendError(res, 404, "Director profile not found");
-      }
-      
-      const portfolioItems = await storage.getDirectorPortfolioItems(directorProfile.id);
-      
-      res.json({
-        items: portfolioItems || []
-      });
-    } catch (error) {
-      console.error('Error fetching director portfolio:', error);
-      sendError(res, 500, "Failed to fetch director portfolio");
-    }
-  });
+  // Enhanced Portfolio API Endpoints for Management Interface (DUPLICATE REMOVED)
 
   // Add portfolio item
   app.post("/api/directors/portfolio", authController.requireAuth, async (req, res) => {
@@ -4696,39 +4673,25 @@ This inquiry has been logged in the system with ID: ${inquiry.id}
   app.post("/api/users/:userId/questionnaire/integrations", authController.requireAuth, questionnaireController.saveIntegrations);
 
   // Enhanced Director Portfolio Routes (CURRENT IMPLEMENTATIONS)
-  app.get('/api/directors/portfolio', async (req, res) => {
+  app.get('/api/directors/portfolio', authController.requireAuth, async (req, res) => {
     try {
-      console.log('Portfolio request - Session:', req.session);
-      console.log('Portfolio request - User ID from session:', req.session?.userId);
-      console.log('Portfolio request - Is authenticated:', req.isAuthenticated?.());
+      console.log('🎯 Enhanced Portfolio - User ID:', req.user?.id);
+      console.log('🎯 Enhanced Portfolio - User:', req.user);
       
-      // Check authentication manually since authController.requireAuth seems to have issues
-      if (!req.session?.userId && !req.isAuthenticated()) {
-        return sendError(res, 401, "Authentication required");
-      }
-
-      let userId = req.session?.userId;
-      if (!userId && req.isAuthenticated() && req.user) {
-        userId = req.user.id;
-      }
-
-      if (!userId) {
-        return sendError(res, 401, "User ID not found");
-      }
-
-      console.log('Using User ID:', userId);
-      const directorProfile = await storage.getDirectorProfileByUserId(userId);
-      console.log('Director profile found:', directorProfile ? `ID: ${directorProfile.id}` : 'None');
+      const directorProfile = await storage.getDirectorProfileByUserId(req.user.id);
+      console.log('🎯 Enhanced Portfolio - Director profile found:', directorProfile ? `ID: ${directorProfile.id}` : 'None');
       
       if (!directorProfile) {
         return sendError(res, 404, "Director profile not found");
       }
 
       const items = await storage.getDirectorPortfolio(directorProfile.id);
-      console.log('Portfolio items found:', items?.length || 0);
+      console.log('🎯 Enhanced Portfolio - Portfolio items found:', items?.length || 0);
+      
+      // Use the data structure expected by the enhanced component
       res.json({ items });
     } catch (error) {
-      console.error('Error fetching portfolio:', error);
+      console.error('🎯 Enhanced Portfolio - Error fetching portfolio:', error);
       sendError(res, 500, "Failed to fetch portfolio items");
     }
   });
