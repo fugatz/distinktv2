@@ -4693,5 +4693,172 @@ This inquiry has been logged in the system with ID: ${inquiry.id}
   app.post("/api/users/:userId/questionnaire/career-development", authController.requireAuth, questionnaireController.saveCareerDevelopment);
   app.post("/api/users/:userId/questionnaire/integrations", authController.requireAuth, questionnaireController.saveIntegrations);
 
+  // Enhanced Director Portfolio Routes
+  app.get('/api/directors/portfolio', authController.requireAuth, async (req, res) => {
+    try {
+      const directorProfile = await storage.getDirectorProfileByUserId(req.user.id);
+      if (!directorProfile) {
+        return res.status(404).json({ error: 'Director profile not found' });
+      }
+
+      const items = await storage.getDirectorPortfolio(directorProfile.id);
+      res.json({ items });
+    } catch (error) {
+      console.error('Error fetching portfolio:', error);
+      res.status(500).json({ error: 'Failed to fetch portfolio items' });
+    }
+  });
+
+  app.post('/api/directors/portfolio', authController.requireAuth, async (req, res) => {
+    try {
+      const directorProfile = await storage.getDirectorProfileByUserId(req.user.id);
+      if (!directorProfile) {
+        return res.status(404).json({ error: 'Director profile not found' });
+      }
+
+      const { title, description, videoUrl, thumbnailUrl, imageUrl, category, featured, isPublic } = req.body;
+
+      // Get the highest sort order
+      const existingItems = await storage.getDirectorPortfolio(directorProfile.id);
+      const maxOrder = Math.max(...existingItems.map(item => item.sortOrder || 0), 0);
+
+      const item = await storage.addDirectorPortfolioItem(directorProfile.id, {
+        title,
+        description,
+        videoUrl,
+        thumbnailUrl,
+        imageUrl,
+        category,
+        featured: featured || false,
+        isPublic: isPublic !== false, // Default to true
+        sortOrder: maxOrder + 1,
+      });
+
+      res.status(201).json({ item });
+    } catch (error) {
+      console.error('Error creating portfolio item:', error);
+      res.status(500).json({ error: 'Failed to create portfolio item' });
+    }
+  });
+
+  app.put('/api/directors/portfolio/:id', authController.requireAuth, async (req, res) => {
+    try {
+      const directorProfile = await storage.getDirectorProfileByUserId(req.user.id);
+      if (!directorProfile) {
+        return res.status(404).json({ error: 'Director profile not found' });
+      }
+
+      const { id } = req.params;
+      const updates = req.body;
+
+      const item = await storage.updateDirectorPortfolioItem(parseInt(id), updates);
+      if (!item) {
+        return res.status(404).json({ error: 'Portfolio item not found' });
+      }
+
+      res.json({ item });
+    } catch (error) {
+      console.error('Error updating portfolio item:', error);
+      res.status(500).json({ error: 'Failed to update portfolio item' });
+    }
+  });
+
+  app.delete('/api/directors/portfolio/:id', authController.requireAuth, async (req, res) => {
+    try {
+      const directorProfile = await storage.getDirectorProfileByUserId(req.user.id);
+      if (!directorProfile) {
+        return res.status(404).json({ error: 'Director profile not found' });
+      }
+
+      const { id } = req.params;
+      await storage.removeDirectorPortfolioItem(parseInt(id));
+      res.json({ success: true });
+    } catch (error) {
+      console.error('Error deleting portfolio item:', error);
+      res.status(500).json({ error: 'Failed to delete portfolio item' });
+    }
+  });
+
+  app.patch('/api/directors/portfolio/:id/reorder', authController.requireAuth, async (req, res) => {
+    try {
+      const directorProfile = await storage.getDirectorProfileByUserId(req.user.id);
+      if (!directorProfile) {
+        return res.status(404).json({ error: 'Director profile not found' });
+      }
+
+      const { id } = req.params;
+      const { newOrder } = req.body;
+
+      const item = await storage.updateDirectorPortfolioItem(parseInt(id), {
+        sortOrder: newOrder
+      });
+
+      if (!item) {
+        return res.status(404).json({ error: 'Portfolio item not found' });
+      }
+
+      res.json({ item });
+    } catch (error) {
+      console.error('Error reordering portfolio item:', error);
+      res.status(500).json({ error: 'Failed to reorder portfolio item' });
+    }
+  });
+
+  app.patch('/api/directors/portfolio/:id/featured', authController.requireAuth, async (req, res) => {
+    try {
+      const directorProfile = await storage.getDirectorProfileByUserId(req.user.id);
+      if (!directorProfile) {
+        return res.status(404).json({ error: 'Director profile not found' });
+      }
+
+      const { id } = req.params;
+      
+      // Get current item to toggle featured status
+      const items = await storage.getDirectorPortfolio(directorProfile.id);
+      const currentItem = items.find(item => item.id === parseInt(id));
+      
+      if (!currentItem) {
+        return res.status(404).json({ error: 'Portfolio item not found' });
+      }
+
+      const item = await storage.updateDirectorPortfolioItem(parseInt(id), {
+        featured: !currentItem.featured
+      });
+
+      res.json({ item });
+    } catch (error) {
+      console.error('Error toggling featured status:', error);
+      res.status(500).json({ error: 'Failed to toggle featured status' });
+    }
+  });
+
+  app.patch('/api/directors/portfolio/:id/visibility', authController.requireAuth, async (req, res) => {
+    try {
+      const directorProfile = await storage.getDirectorProfileByUserId(req.user.id);
+      if (!directorProfile) {
+        return res.status(404).json({ error: 'Director profile not found' });
+      }
+
+      const { id } = req.params;
+      
+      // Get current item to toggle visibility
+      const items = await storage.getDirectorPortfolio(directorProfile.id);
+      const currentItem = items.find(item => item.id === parseInt(id));
+      
+      if (!currentItem) {
+        return res.status(404).json({ error: 'Portfolio item not found' });
+      }
+
+      const item = await storage.updateDirectorPortfolioItem(parseInt(id), {
+        isPublic: !currentItem.isPublic
+      });
+
+      res.json({ item });
+    } catch (error) {
+      console.error('Error toggling visibility:', error);
+      res.status(500).json({ error: 'Failed to toggle visibility' });
+    }
+  });
+
   return httpServer;
 }
