@@ -6,8 +6,8 @@ const AI_CONFIG = {
   FALLBACK_MODEL: "gpt-3.5-turbo",
   MAX_RETRIES: 3,
   BASE_DELAY: 1000,
-  TIMEOUT_MS: 30000,
-  MAX_DIRECTORS_PER_REQUEST: 15,
+  TIMEOUT_MS: 45000, // Increased from 30s to 45s based on real OpenAI response times
+  MAX_DIRECTORS_PER_REQUEST: 5, // Reduced from 15 to 5 for optimal performance
   TEMPERATURE: 0.5,
 } as const;
 
@@ -248,8 +248,8 @@ export async function generateDirectorMatches(
       `🚀 Starting AI matching for project "${projectBrief.title}" with ${directorProfiles.length} directors (requesting top ${topN})`,
     );
 
-    // More aggressive limiting to prevent timeouts
-    const maxDirectors = Math.min(5, directorProfiles.length); // Reduce from 15 to 5
+    // Use configuration-based limiting to prevent timeouts
+    const maxDirectors = Math.min(AI_CONFIG.MAX_DIRECTORS_PER_REQUEST, directorProfiles.length);
     const limitedDirectors = directorProfiles.slice(0, maxDirectors);
 
     console.log(`🎛️  AI_CONFIG limits: MAX_DIRECTORS=${AI_CONFIG.MAX_DIRECTORS_PER_REQUEST}, TIMEOUT=${AI_CONFIG.TIMEOUT_MS}ms`);
