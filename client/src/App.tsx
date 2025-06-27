@@ -35,7 +35,7 @@ import ClientProfile from "@/pages/client/profile";
 import DirectorDiscovery from "@/pages/director/discovery";
 import DirectorProfile from "@/pages/director/profile";
 import DirectorAvailability from "@/pages/director/availability";
-import DirectorPortfolio from "@/pages/director/portfolio";
+import DirectorPortfolio from "@/pages/director/portfolio-enhanced";
 import DirectorsPortfolio from "@/pages/directors/portfolio";
 import ProfileWizardPage from "@/pages/director/profile-wizard";
 import DirectorSettings from "@/pages/director/settings";

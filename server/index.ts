@@ -21,20 +21,20 @@ setupAuth(app);
 
 // Add comprehensive security headers for enhanced protection
 app.use((req, res, next) => {
-  // Comprehensive Content Security Policy with video player and modal support
+  // Enhanced CSP for comprehensive video support and portfolio editing
   const cspDirectives = [
     "default-src 'self'",
-    "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://replit.com https://api.replit.com https://app.boldsign.com https://api.boldsign.com https://player.vimeo.com https://www.youtube.com",
+    "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://replit.com https://api.replit.com https://app.boldsign.com https://api.boldsign.com https://player.vimeo.com https://www.youtube.com https://s.ytimg.com https://player.vimeo.com/api/player.js",
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://app.boldsign.com",
-    "img-src 'self' data: https: blob:",
+    "img-src 'self' data: https: http: blob:",
     "font-src 'self' https://fonts.gstatic.com https://app.boldsign.com",
-    "connect-src 'self' https: wss: ws:",
-    "media-src 'self' https: data: blob:",
+    "connect-src 'self' https://vimeo.com https://player.vimeo.com https://f.vimeocdn.com https://www.youtube.com https://s.ytimg.com https: wss: ws:",
+    "media-src 'self' https://player.vimeo.com https://www.youtube.com https: data: blob:",
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self' https://app.boldsign.com",
     "frame-src 'self' https://app.boldsign.com https://api.boldsign.com https://player.vimeo.com https://www.youtube.com https://youtube.com https://www.youtube-nocookie.com https://vimeo.com",
-    "child-src 'self' https://player.vimeo.com https://www.youtube.com https://youtube.com",
+    "child-src 'self' https://player.vimeo.com https://www.youtube.com https://youtube.com https://www.youtube-nocookie.com",
     "worker-src 'self' blob:",
     "frame-ancestors 'self'",
     "upgrade-insecure-requests"
