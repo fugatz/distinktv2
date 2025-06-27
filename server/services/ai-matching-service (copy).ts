@@ -244,10 +244,11 @@ export async function getDirectorMatchingData(directorId: number): Promise<Direc
  */
 export async function getAllAvailableDirectors(options: { onlyAvailable?: boolean } = {}): Promise<number[]> {
   try {
-    // Get all active directors
+    // Get all active directors with availability info
     const availableDirectors = await db
       .select({
-        id: directorProfiles.id
+        id: directorProfiles.id,
+        availableForWork: directorProfiles.availableForWork
       })
       .from(directorProfiles)
       .innerJoin(users, eq(directorProfiles.userId, users.id))
@@ -256,9 +257,7 @@ export async function getAllAvailableDirectors(options: { onlyAvailable?: boolea
     // If we need to filter by availability
     let filteredDirectors = availableDirectors;
     if (options.onlyAvailable) {
-      filteredDirectors = filteredDirectors.filter(
-        d => directorProfiles.availableForWork.valueOf() === true
-      );
+      filteredDirectors = availableDirectors.filter(d => d.availableForWork === true);
     }
 
     return filteredDirectors.map(r => r.id);
