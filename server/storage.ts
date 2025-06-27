@@ -1695,10 +1695,72 @@ export class DBStorage {
     try {
       return await db.select().from(portfolioItems)
         .where(eq(portfolioItems.directorId, directorId))
-        .orderBy(desc(portfolioItems.sortOrder), desc(portfolioItems.featured));
+        .orderBy(desc(portfolioItems.displayOrder), desc(portfolioItems.featured));
     } catch (error) {
       console.error('Error getting director portfolio items:', error);
       return [];
+    }
+  }
+
+  async createPortfolioItem(data: Omit<PortfolioItem, 'id' | 'createdAt' | 'updatedAt'>): Promise<PortfolioItem> {
+    try {
+      const [item] = await db
+        .insert(portfolioItems)
+        .values({
+          ...data,
+          createdAt: new Date(),
+          updatedAt: new Date()
+        })
+        .returning();
+      
+      return item;
+    } catch (error) {
+      console.error('Error creating portfolio item:', error);
+      throw error;
+    }
+  }
+
+  async getPortfolioItem(id: number): Promise<PortfolioItem | null> {
+    try {
+      const [item] = await db
+        .select()
+        .from(portfolioItems)
+        .where(eq(portfolioItems.id, id))
+        .limit(1);
+      
+      return item || null;
+    } catch (error) {
+      console.error('Error getting portfolio item:', error);
+      return null;
+    }
+  }
+
+  async updatePortfolioItem(id: number, data: Partial<PortfolioItem>): Promise<PortfolioItem> {
+    try {
+      const [item] = await db
+        .update(portfolioItems)
+        .set({
+          ...data,
+          updatedAt: new Date()
+        })
+        .where(eq(portfolioItems.id, id))
+        .returning();
+      
+      return item;
+    } catch (error) {
+      console.error('Error updating portfolio item:', error);
+      throw error;
+    }
+  }
+
+  async deletePortfolioItem(id: number): Promise<void> {
+    try {
+      await db
+        .delete(portfolioItems)
+        .where(eq(portfolioItems.id, id));
+    } catch (error) {
+      console.error('Error deleting portfolio item:', error);
+      throw error;
     }
   }
 
