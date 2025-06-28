@@ -111,7 +111,7 @@ import MessagesPage from "@/pages/messages";
 import NotificationsPage from "@/pages/notifications";
 import TeamDashboard from "@/pages/team-dashboard";
 import SettingsPage from "@/pages/settings";
-import EmailTest from "@/pages/email-test";
+// REMOVED: EmailTest moved to old-test-files
 import { ProtectedRoute } from "./lib/protected-route";
 import { CreatorAgreementComplete } from "./pages/creator/agreement-complete";
 import AgreementComplete from "./pages/agreement-complete";
@@ -400,7 +400,7 @@ function Router() {
       <ProtectedRoute path={ROUTES.COMPANIES} component={CompaniesPage} />
       
       {/* Email Test Page - Admin access */}
-      <ProtectedRoute path="/admin/email-test" component={EmailTest} adminOnly={true} />
+      {/* REMOVED: EmailTest route moved to old-test-files */}
       
       {/* Demo Pages */}
       <Route path="/demo/ai-loading">
