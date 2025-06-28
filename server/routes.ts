@@ -2286,17 +2286,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
 
   // Director Portfolio API Endpoints
   
-  // Get director portfolio items
-  app.get('/api/directors/:id/portfolio', authController.requireAuth, async (req, res) => {
-    try {
-      const directorId = parseInt(req.params.id);
-      const items = await storage.getDirectorPortfolioItems(directorId);
-      res.json(items);
-    } catch (error) {
-      console.error('Error fetching director portfolio:', error);
-      sendError(res, 500, "Failed to fetch portfolio items");
-    }
-  });
+  // REMOVED: Duplicate director portfolio route (keeping controller version)
 
 
 
@@ -4231,40 +4221,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
     }
   });
 
-  // Original Portfolio API Endpoints (for public viewing)
-  app.get("/api/directors/:id/portfolio", authController.requireAuth, async (req, res) => {
-    try {
-      const directorId = parseInt(req.params.id);
-      
-      // Get director profile and user data
-      const director = await storage.getDirectorProfile(directorId);
-      if (!director) {
-        return sendError(res, 404, "Director not found");
-      }
-      
-      const user = await storage.getUser(director.userId);
-      const allPortfolioItems = await storage.getDirectorPortfolioItems(directorId);
-      
-      // Filter to only show public items (for private authenticated endpoint, show all)
-      const portfolioItems = allPortfolioItems || [];
-      
-      res.json({
-        id: director.id,
-        name: user?.name || 'Unknown Director',
-        talentType: 'director',
-        bio: director.bio,
-        extendedBio: director.extendedBio,
-        pressContent: director.pressContent,
-        contactInfo: director.contactInfo,
-        website: director.website,
-        photoUrl: director.photoUrl,
-        portfolioItems: portfolioItems
-      });
-    } catch (error) {
-      console.error('Error fetching director portfolio:', error);
-      sendError(res, 500, "Failed to fetch director portfolio");
-    }
-  });
+  // REMOVED: Duplicate director portfolio route (keeping controller version)
 
   // Public Portfolio API Endpoints (no authentication required)
   app.get("/api/public/directors/:id/portfolio", async (req, res) => {
@@ -4799,34 +4756,7 @@ This inquiry has been logged in the system with ID: ${inquiry.id}
     }
   });
 
-  // Reorder portfolio items
-  app.post('/api/directors/portfolio/reorder', authController.requireAuth, async (req, res) => {
-    try {
-      const { items } = req.body;
-      const userId = req.user!.id;
-      const directorProfile = await storage.getDirectorProfileByUserId(userId);
-      
-      if (!directorProfile) {
-        return sendError(res, 404, "Director profile not found");
-      }
-
-      if (!Array.isArray(items)) {
-        return sendError(res, 400, "Items must be an array");
-      }
-
-      // Update display order for each item
-      for (const item of items) {
-        await storage.updateDirectorPortfolioItem(item.id, { 
-          displayOrder: item.displayOrder 
-        });
-      }
-
-      res.json({ success: true });
-    } catch (error) {
-      console.error('Error reordering items:', error);
-      sendError(res, 500, "Failed to reorder items");
-    }
-  });
+  // REMOVED: Duplicate portfolio reorder route (keeping first instance)
 
   app.patch('/api/directors/portfolio/:id/visibility', authController.requireAuth, async (req, res) => {
     try {
@@ -4983,58 +4913,7 @@ This inquiry has been logged in the system with ID: ${inquiry.id}
     }
   });
 
-  app.get('/api/users/:id/questionnaire', authController.requireAuth, async (req, res) => {
-    try {
-      const userId = parseInt(req.params.id);
-      
-      // Get user data
-      const user = await storage.getUserById(userId);
-      if (!user) {
-        return sendError(res, 404, "User not found");
-      }
-      
-      // Get questionnaire data based on user role
-      let questionnaireData = null;
-      let completionPercentage = 0;
-      
-      if (user.role === 'director') {
-        const directorProfile = await storage.getDirectorProfileByUserId(userId);
-        if (directorProfile) {
-          // Check if questionnaire is complete by looking at profile completion
-          const requiredFields = ['bio', 'location', 'experienceLevel'];
-          const completedFields = requiredFields.filter(field => directorProfile[field]);
-          completionPercentage = Math.round((completedFields.length / requiredFields.length) * 100);
-          
-          questionnaireData = {
-            basicInfo: {
-              bio: directorProfile.bio || '',
-              location: directorProfile.location || '',
-              experienceLevel: directorProfile.experienceLevel || ''
-            },
-            professionalLinks: {
-              website: directorProfile.website || '',
-              reelUrl: directorProfile.reelUrl || ''
-            },
-            availability: {
-              availableForWork: directorProfile.availableForWork || false,
-              dayRate: directorProfile.dayRate || null,
-              willingToTravel: directorProfile.willingToTravel || false
-            }
-          };
-        }
-      }
-      
-      res.json({
-        success: true,
-        data: questionnaireData,
-        completionPercentage,
-        isComplete: completionPercentage >= 100
-      });
-    } catch (error) {
-      console.error('Error fetching user questionnaire:', error);
-      sendError(res, 500, "Failed to fetch questionnaire");
-    }
-  });
+  // REMOVED: Duplicate user questionnaire route (second instance)
 
   // ROUTE CLEANUP: Removed duplicate user questionnaire endpoints
   // The existing director questionnaire system (/api/directors/:directorId/questionnaire/*)
