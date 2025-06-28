@@ -4696,12 +4696,7 @@ This inquiry has been logged in the system with ID: ${inquiry.id}
     }
   });
 
-  // Enhanced questionnaire API routes for multi-role support
-  app.post("/api/users/:userId/questionnaire/basic-info", authController.requireAuth, questionnaireController.saveBasicInfo);
-  app.post("/api/users/:userId/questionnaire/professional-links", authController.requireAuth, questionnaireController.saveProfessionalLinks);
-  app.post("/api/users/:userId/questionnaire/availability", authController.requireAuth, questionnaireController.saveAvailability);
-  app.post("/api/users/:userId/questionnaire/career-development", authController.requireAuth, questionnaireController.saveCareerDevelopment);
-  app.post("/api/users/:userId/questionnaire/integrations", authController.requireAuth, questionnaireController.saveIntegrations);
+  // Enhanced questionnaire API routes cleaned up - using unified multi-role endpoints below
 
   // Enhanced Director Portfolio Routes (DUPLICATE REMOVED - MOVED TO LINE 987)
 
