@@ -71,7 +71,11 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
   // Initialize profile mutation
   const { mutateAsync: initProfile, isPending: isInitializing } = useMutation({
     mutationFn: async () => {
-      const res = await apiRequest("POST", `/api/users/${userId}/profile/init`, { role });
+      const endpoint = role === QuestionnaireUserRole.DIRECTOR && directorId
+        ? `/api/directors/${directorId}/profile/init`
+        : `/api/users/${userId}/profile/init`;
+      
+      const res = await apiRequest("POST", endpoint, { role });
       if (!res.ok) {
         const data = await res.json();
         throw new Error(data.message || "Failed to initialize profile");
@@ -82,24 +86,32 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
 
   // Get questionnaire data
   const { data: questionnaireData, isLoading, error } = useQuery({
-    queryKey: [`/api/users/${userId}/questionnaire`, role],
+    queryKey: [`/api/questionnaire`, userId, role, directorId],
     queryFn: async () => {
-      // Initialize profile first
+      let currentDirectorId = directorId;
+      
+      // Initialize profile first and get directorId for directors
       try {
         const profileData = await initProfile();
         if (role === QuestionnaireUserRole.DIRECTOR && profileData.directorProfile) {
-          setDirectorId(profileData.directorProfile.id);
+          currentDirectorId = profileData.directorProfile.id;
+          setDirectorId(currentDirectorId);
         }
       } catch (error) {
         console.error("Profile init error:", error);
       }
       
-      const res = await apiRequest("GET", `/api/users/${userId}/questionnaire?role=${role}`);
+      // Use director-specific endpoint for directors, user endpoint for others
+      const endpoint = role === QuestionnaireUserRole.DIRECTOR && currentDirectorId
+        ? `/api/directors/${currentDirectorId}/questionnaire`
+        : `/api/users/${userId}/questionnaire?role=${role}`;
+      
+      const res = await apiRequest("GET", endpoint);
       if (!res.ok) throw new Error("Failed to load questionnaire");
       const data = await res.json();
       
-      // Set directorId if present
-      if (role === QuestionnaireUserRole.DIRECTOR && data.directorId) {
+      // Set directorId if present in data
+      if (role === QuestionnaireUserRole.DIRECTOR && data.directorId && !currentDirectorId) {
         setDirectorId(data.directorId);
       }
       
@@ -112,6 +124,13 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
   useEffect(() => {
     if (questionnaireData) {
       const completed = [];
+      
+      // If questionnaire is marked as completed, set progress to 100% immediately
+      if (questionnaireData.completedAt || questionnaireData.completionPercentage === 100) {
+        setCompletedSections(requiredSections);
+        setProgress(100);
+        return;
+      }
       
       // Check each section for completion based on actual data structure
       sections.forEach(section => {
@@ -423,7 +442,18 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
         </Button>
 
         <div className="flex gap-2">
-          {activeTab === sections[sections.length - 1].id && progress === 100 && (
+          {/* If questionnaire is already complete, show "Go to Dashboard" button */}
+          {(questionnaireData?.completedAt || progress === 100) && (
+            <Button
+              onClick={() => setLocation(`/${role}-dashboard`)}
+              className="bg-green-600 hover:bg-green-700"
+            >
+              Go to Dashboard <CheckCircle2 className="ml-2 h-4 w-4" />
+            </Button>
+          )}
+          
+          {/* If on last section and progress is 100% but not yet marked complete, show Complete button */}
+          {!questionnaireData?.completedAt && activeTab === sections[sections.length - 1].id && progress === 100 && (
             <Button
               onClick={() => completeMutation.mutate()}
               disabled={completeMutation.isPending}
@@ -436,17 +466,20 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
             </Button>
           )}
           
-          <Button
-            onClick={() => {
-              const currentIndex = sections.findIndex(s => s.id === activeTab);
-              if (currentIndex < sections.length - 1) {
-                setActiveTab(sections[currentIndex + 1].id);
-              }
-            }}
-            disabled={activeTab === sections[sections.length - 1].id}
-          >
-            Next <ArrowRight className="ml-2 h-4 w-4" />
-          </Button>
+          {/* Regular Next button for navigation */}
+          {!questionnaireData?.completedAt && progress < 100 && (
+            <Button
+              onClick={() => {
+                const currentIndex = sections.findIndex(s => s.id === activeTab);
+                if (currentIndex < sections.length - 1) {
+                  setActiveTab(sections[currentIndex + 1].id);
+                }
+              }}
+              disabled={activeTab === sections[sections.length - 1].id}
+            >
+              Next <ArrowRight className="ml-2 h-4 w-4" />
+            </Button>
+          )}
         </div>
       </div>
       </div>
