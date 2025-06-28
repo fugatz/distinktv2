@@ -5036,20 +5036,10 @@ This inquiry has been logged in the system with ID: ${inquiry.id}
     }
   });
 
-  // Enhanced questionnaire section endpoints
-  app.post('/api/users/:id/questionnaire/basic-info', authController.requireAuth, questionnaireController.saveBasicInfo);
-  app.post('/api/users/:id/questionnaire/professional-links', authController.requireAuth, questionnaireController.saveProfessionalLinks);
-  app.post('/api/users/:id/questionnaire/creative-style', authController.requireAuth, questionnaireController.saveCreativeStyle);
-  app.post('/api/users/:id/questionnaire/project-preferences', authController.requireAuth, questionnaireController.saveProjectPreferences);
-  app.post('/api/users/:id/questionnaire/working-style', authController.requireAuth, questionnaireController.saveWorkingStyle);
-  app.post('/api/users/:id/questionnaire/availability', authController.requireAuth, questionnaireController.saveAvailability);
-  app.post('/api/users/:id/questionnaire/career-development', authController.requireAuth, questionnaireController.saveCareerFocus);
-  app.post('/api/users/:id/questionnaire/open-ended', authController.requireAuth, questionnaireController.saveOpenEndedResponses);
-  app.post('/api/users/:id/questionnaire/integrations', authController.requireAuth, questionnaireController.saveIntegrations);
-  app.post('/api/users/:id/questionnaire/complete', authController.requireAuth, questionnaireController.completeQuestionnaire);
-  app.post('/api/users/:id/questionnaire/skip', authController.requireAuth, (req, res) => {
-    res.json({ success: true, message: "Questionnaire skipped" });
-  });
+  // ROUTE CLEANUP: Removed duplicate user questionnaire endpoints
+  // The existing director questionnaire system (/api/directors/:directorId/questionnaire/*)
+  // already handles questionnaires. Multi-role support should extend those controllers,
+  // not create duplicate route structures.
 
   return httpServer;
 }
