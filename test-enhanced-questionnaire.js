@@ -1,5 +1,5 @@
 // Test script for enhanced questionnaire system
-const { execSync } = require('child_process');
+import { execSync } from 'child_process';
 
 async function testEnhancedQuestionnaire() {
   console.log('🧪 Testing Enhanced Questionnaire System');
