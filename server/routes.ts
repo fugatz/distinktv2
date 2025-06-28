@@ -4151,40 +4151,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
     }
   });
 
-  // Toggle portfolio item visibility
-  app.patch("/api/directors/portfolio/:itemId/visibility", authController.requireAuth, async (req, res) => {
-    try {
-      const userId = req.user?.id;
-      const itemId = parseInt(req.params.itemId);
-      
-      if (!userId) {
-        return sendError(res, 401, "User not authenticated");
-      }
-      
-      const directorProfile = await storage.getDirectorProfileByUserId(userId);
-      if (!directorProfile) {
-        return sendError(res, 404, "Director profile not found");
-      }
-
-      // Verify ownership of portfolio item
-      const existingItems = await storage.getDirectorPortfolioItems(directorProfile.id);
-      const item = existingItems.find(item => item.id === itemId);
-      
-      if (!item) {
-        return sendError(res, 404, "Portfolio item not found");
-      }
-      
-      // Toggle the public visibility
-      const updatedItem = await storage.updateDirectorPortfolioItem(itemId, {
-        isPublic: !item.isPublic
-      });
-      
-      res.json({ message: 'Visibility updated successfully' });
-    } catch (error) {
-      console.error('Error updating visibility:', error);
-      sendError(res, 500, "Failed to update visibility");
-    }
-  });
+  // REMOVED: Duplicate visibility endpoint (keeping the one below with correct URL pattern)
 
   // Toggle portfolio item featured status
   app.patch("/api/directors/portfolio/:itemId/featured", authController.requireAuth, async (req, res) => {
@@ -4775,11 +4742,14 @@ This inquiry has been logged in the system with ID: ${inquiry.id}
         return sendError(res, 404, "Portfolio item not found");
       }
 
-      const item = await storage.updateDirectorPortfolioItem(parseInt(id), {
-        isPublic: !currentItem.isPublic
+      // Toggle visibility and get updated item
+      const newVisibility = !currentItem.isPublic;
+      await storage.updateDirectorPortfolioItem(parseInt(id), {
+        isPublic: newVisibility
       });
 
-      res.json({ item });
+      // Return the updated visibility state that frontend expects
+      res.json({ isPublic: newVisibility });
     } catch (error) {
       console.error('Error toggling visibility:', error);
       sendError(res, 500, "Failed to toggle visibility");
