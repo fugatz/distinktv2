@@ -32,10 +32,9 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
   const { user } = useAuth();
   const { toast } = useToast();
   const [, setLocation] = useLocation();
-  const [, params] = useRoute("/questionnaire/:role?");
   
-  // Get role from URL params or props
-  const role = (params?.role as QuestionnaireUserRole) || initialRole || QuestionnaireUserRole.DIRECTOR;
+  // Get role from props, defaulting to DIRECTOR
+  const role = initialRole || QuestionnaireUserRole.DIRECTOR;
   const userId = user?.id;
   
   // State management

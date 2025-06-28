@@ -4953,13 +4953,104 @@ This inquiry has been logged in the system with ID: ${inquiry.id}
     }
   });
 
+  // Enhanced questionnaire main endpoints that the frontend is calling
+  app.get('/api/users/:id/profile/init', authController.requireAuth, async (req, res) => {
+    try {
+      const userId = parseInt(req.params.id);
+      
+      // Get user data
+      const user = await storage.getUserById(userId);
+      if (!user) {
+        return sendError(res, 404, "User not found");
+      }
+      
+      // Get profile based on user role
+      let profile = null;
+      if (user.role === 'director') {
+        profile = await storage.getDirectorProfileByUserId(userId);
+      } else if (user.role === 'creator') {
+        profile = await storage.getCreatorProfileByUserId(userId);
+      } else if (user.role === 'photographer') {
+        profile = await storage.getPhotographerProfileByUserId(userId);
+      } else if (user.role === 'editor') {
+        profile = await storage.getEditorProfileByUserId(userId);
+      }
+      
+      res.json({
+        success: true,
+        user,
+        profile,
+        role: user.role
+      });
+    } catch (error) {
+      console.error('Error initializing user profile:', error);
+      sendError(res, 500, "Failed to initialize profile");
+    }
+  });
+
+  app.get('/api/users/:id/questionnaire', authController.requireAuth, async (req, res) => {
+    try {
+      const userId = parseInt(req.params.id);
+      
+      // Get user data
+      const user = await storage.getUserById(userId);
+      if (!user) {
+        return sendError(res, 404, "User not found");
+      }
+      
+      // Get questionnaire data based on user role
+      let questionnaireData = null;
+      let completionPercentage = 0;
+      
+      if (user.role === 'director') {
+        const directorProfile = await storage.getDirectorProfileByUserId(userId);
+        if (directorProfile) {
+          // Check if questionnaire is complete by looking at profile completion
+          const requiredFields = ['bio', 'location', 'experienceLevel'];
+          const completedFields = requiredFields.filter(field => directorProfile[field]);
+          completionPercentage = Math.round((completedFields.length / requiredFields.length) * 100);
+          
+          questionnaireData = {
+            basicInfo: {
+              bio: directorProfile.bio || '',
+              location: directorProfile.location || '',
+              experienceLevel: directorProfile.experienceLevel || ''
+            },
+            professionalLinks: {
+              website: directorProfile.website || '',
+              reelUrl: directorProfile.reelUrl || ''
+            },
+            availability: {
+              availableForWork: directorProfile.availableForWork || false,
+              dayRate: directorProfile.dayRate || null,
+              willingToTravel: directorProfile.willingToTravel || false
+            }
+          };
+        }
+      }
+      
+      res.json({
+        success: true,
+        data: questionnaireData,
+        completionPercentage,
+        isComplete: completionPercentage >= 100
+      });
+    } catch (error) {
+      console.error('Error fetching user questionnaire:', error);
+      sendError(res, 500, "Failed to fetch questionnaire");
+    }
+  });
+
   // Enhanced questionnaire section endpoints
+  app.post('/api/users/:id/questionnaire/basic-info', authController.requireAuth, questionnaireController.saveBasicInfo);
+  app.post('/api/users/:id/questionnaire/professional-links', authController.requireAuth, questionnaireController.saveProfessionalLinks);
   app.post('/api/users/:id/questionnaire/creative-style', authController.requireAuth, questionnaireController.saveCreativeStyle);
   app.post('/api/users/:id/questionnaire/project-preferences', authController.requireAuth, questionnaireController.saveProjectPreferences);
   app.post('/api/users/:id/questionnaire/working-style', authController.requireAuth, questionnaireController.saveWorkingStyle);
   app.post('/api/users/:id/questionnaire/availability', authController.requireAuth, questionnaireController.saveAvailability);
   app.post('/api/users/:id/questionnaire/career-development', authController.requireAuth, questionnaireController.saveCareerFocus);
   app.post('/api/users/:id/questionnaire/open-ended', authController.requireAuth, questionnaireController.saveOpenEndedResponses);
+  app.post('/api/users/:id/questionnaire/integrations', authController.requireAuth, questionnaireController.saveIntegrations);
   app.post('/api/users/:id/questionnaire/complete', authController.requireAuth, questionnaireController.completeQuestionnaire);
   app.post('/api/users/:id/questionnaire/skip', authController.requireAuth, (req, res) => {
     res.json({ success: true, message: "Questionnaire skipped" });
