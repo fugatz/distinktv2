@@ -99,7 +99,7 @@ export default function SidebarLayout({
       {/* Sidebar */}
       <div
         className={cn(
-          "fixed inset-y-0 left-0 z-40 w-64 transform bg-card p-4 shadow-lg transition-transform duration-200 ease-in-out overflow-y-auto",
+          "fixed inset-y-0 left-0 z-50 w-64 transform bg-white border-r border-gray-200 p-4 shadow-lg transition-transform duration-200 ease-in-out overflow-y-auto",
           sidebarOpen ? "translate-x-0" : "-translate-x-full",
           "md:translate-x-0"
         )}
