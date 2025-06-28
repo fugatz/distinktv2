@@ -4861,5 +4861,109 @@ This inquiry has been logged in the system with ID: ${inquiry.id}
     }
   });
 
+  // Enhanced questionnaire endpoints for multi-role support
+  app.post('/api/users/:id/profile/init', authController.requireAuth, async (req, res) => {
+    try {
+      const userId = parseInt(req.params.id);
+      const { role } = req.body;
+      
+      if (userId !== req.user.id) {
+        return sendError(res, 403, "Access denied");
+      }
+
+      // Route to appropriate initialization based on role
+      if (role === 'director') {
+        // Get or create director profile
+        let directorProfile = await storage.getDirectorProfileByUserId(userId);
+        
+        if (!directorProfile) {
+          // Create new director profile
+          directorProfile = await storage.createDirectorProfile({
+            userId,
+            bio: '',
+            location: '',
+            experienceLevel: 'mid',
+            specialties: [],
+            dayRate: null,
+            availability: 'available',
+            website: null,
+            instagram: null,
+            vimeo: null,
+            linkedin: null
+          });
+        }
+
+        res.json({ 
+          success: true, 
+          directorProfile,
+          message: "Director profile initialized" 
+        });
+      } else {
+        // For other roles, return success (extensible for future roles)
+        res.json({ 
+          success: true, 
+          message: `${role} profile initialized` 
+        });
+      }
+    } catch (error) {
+      console.error('Error initializing profile:', error);
+      sendError(res, 500, "Failed to initialize profile");
+    }
+  });
+
+  app.get('/api/users/:id/questionnaire', authController.requireAuth, async (req, res) => {
+    try {
+      const userId = parseInt(req.params.id);
+      const role = req.query.role as string;
+      
+      if (userId !== req.user.id) {
+        return sendError(res, 403, "Access denied");
+      }
+
+      // Route to appropriate questionnaire data based on role
+      if (role === 'director') {
+        const directorProfile = await storage.getDirectorProfileByUserId(userId);
+        if (!directorProfile) {
+          return res.json({
+            questionnaire: null,
+            creativeStyle: null,
+            projectPreference: null,
+            workingStyle: null,
+            careerFocus: null,
+            openEndedResponses: null
+          });
+        }
+
+        const questionnaireData = await storage.getCompleteQuestionnaireData(userId);
+        res.json({
+          ...questionnaireData,
+          directorId: directorProfile.id
+        });
+      } else {
+        // For other roles, return empty data (extensible for future roles)
+        res.json({
+          questionnaire: null,
+          completedAt: null,
+          completionPercentage: 0
+        });
+      }
+    } catch (error) {
+      console.error('Error fetching questionnaire:', error);
+      sendError(res, 500, "Failed to fetch questionnaire");
+    }
+  });
+
+  // Enhanced questionnaire section endpoints
+  app.post('/api/users/:id/questionnaire/creative-style', authController.requireAuth, questionnaireController.saveCreativeStyle);
+  app.post('/api/users/:id/questionnaire/project-preferences', authController.requireAuth, questionnaireController.saveProjectPreferences);
+  app.post('/api/users/:id/questionnaire/working-style', authController.requireAuth, questionnaireController.saveWorkingStyle);
+  app.post('/api/users/:id/questionnaire/availability', authController.requireAuth, questionnaireController.saveAvailability);
+  app.post('/api/users/:id/questionnaire/career-development', authController.requireAuth, questionnaireController.saveCareerFocus);
+  app.post('/api/users/:id/questionnaire/open-ended', authController.requireAuth, questionnaireController.saveOpenEndedResponses);
+  app.post('/api/users/:id/questionnaire/complete', authController.requireAuth, questionnaireController.completeQuestionnaire);
+  app.post('/api/users/:id/questionnaire/skip', authController.requireAuth, (req, res) => {
+    res.json({ success: true, message: "Questionnaire skipped" });
+  });
+
   return httpServer;
 }

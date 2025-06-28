@@ -886,12 +886,29 @@ export async function saveAvailability(req: Request, res: Response) {
         // Prepare update data with only defined values
         const updateData: any = {};
         
-        if (data.availableForWork !== undefined && data.availableForWork !== null) updateData.availableForWork = data.availableForWork;
-        if (data.dayRate !== undefined && data.dayRate !== null) updateData.dayRate = data.dayRate;
-        if (data.travelWillingness !== undefined && data.travelWillingness !== null) updateData.travelWillingness = data.travelWillingness;
+        // Handle availability status
+        if (data.availability && typeof data.availability === 'string') {
+          updateData.availability = data.availability;
+        }
+        
+        // Handle day rate
+        if (data.dayRate !== undefined && data.dayRate !== null && data.dayRate !== '') {
+          updateData.dayRate = data.dayRate;
+        }
+        
+        // Handle travel willingness
+        if (data.willingToTravel !== undefined && data.willingToTravel !== null) {
+          updateData.willingToTravel = data.willingToTravel;
+        }
+
+        console.log("Clean profile object:", JSON.stringify(updateData, null, 2));
+        console.log("Clean profile keys:", Object.keys(updateData));
+        console.log("Clean profile length:", Object.keys(updateData).length);
 
         // Only update if we have data to update
         if (Object.keys(updateData).length > 0) {
+          console.log("Attempting database update with cleanProfile:", updateData);
+          console.log("Director ID:", directorProfile.id);
           await storage.updateDirectorProfile(directorProfile.id, updateData);
         }
       }
@@ -922,6 +939,8 @@ export async function saveCareerDevelopment(req: Request, res: Response) {
     res.status(500).json({ error: "Failed to save career development" });
   }
 }
+
+
 
 export async function saveIntegrations(req: Request, res: Response) {
   try {
