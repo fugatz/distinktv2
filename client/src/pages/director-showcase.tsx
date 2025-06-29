@@ -519,39 +519,52 @@ const DirectorShowcase = () => {
           <div className="mb-8 border-t border-b py-4">
             <div className="flex justify-center overflow-x-auto hide-scrollbar">
               <nav className="flex flex-wrap justify-center gap-x-6 gap-y-2 md:gap-x-12">
-                {/* Portfolio category tabs first */}
+                {/* Render tabs in custom order: portfolio categories, then BIO/CONTACT after COMMERCIALS */}
                 {portfolioCategoryTabs.map((tab) => (
-                  <button
-                    key={tab.id}
-                    onClick={() => setActiveTab(tab.id)}
-                    className={cn(
-                      "uppercase tracking-wider text-sm font-medium py-1 border-b-2 border-transparent transition-colors whitespace-nowrap",
-                      activeTab === tab.id
-                        ? "border-black text-black"
-                        : "text-gray-500 hover:text-gray-900 hover:border-gray-300"
+                  <React.Fragment key={tab.id}>
+                    <button
+                      onClick={() => setActiveTab(tab.id)}
+                      className={cn(
+                        "uppercase tracking-wider text-sm font-medium py-1 border-b-2 border-transparent transition-colors whitespace-nowrap",
+                        activeTab === tab.id
+                          ? "border-black text-black"
+                          : "text-gray-500 hover:text-gray-900 hover:border-gray-300"
+                      )}
+                    >
+                      {tab.label}
+                    </button>
+                    
+                    {/* Insert BIO and CONTACT after COMMERCIALS */}
+                    {tab.id === TABS.COMMERCIALS && (
+                      <>
+                        <button
+                          onClick={() => setActiveTab(TABS.BIO)}
+                          className={cn(
+                            "uppercase tracking-wider text-sm font-medium py-1 border-b-2 border-transparent transition-colors whitespace-nowrap",
+                            activeTab === TABS.BIO
+                              ? "border-black text-black"
+                              : "text-gray-500 hover:text-gray-900 hover:border-gray-300"
+                          )}
+                        >
+                          BIO
+                        </button>
+                        <button
+                          onClick={() => setActiveTab(TABS.CONTACT)}
+                          className={cn(
+                            "uppercase tracking-wider text-sm font-medium py-1 border-b-2 border-transparent transition-colors whitespace-nowrap",
+                            activeTab === TABS.CONTACT
+                              ? "border-black text-black"
+                              : "text-gray-500 hover:text-gray-900 hover:border-gray-300"
+                          )}
+                        >
+                          CONTACT
+                        </button>
+                      </>
                     )}
-                  >
-                    {tab.label}
-                  </button>
+                  </React.Fragment>
                 ))}
                 
-                {/* Separator for non-portfolio tabs */}
-                {portfolioCategoryTabs.length > 0 && (
-                  <div className="hidden md:block w-px h-6 bg-gray-300 mx-2"></div>
-                )}
-                
-                {/* Info tabs (BIO, PRESS, CONTACT) */}
-                <button
-                  onClick={() => setActiveTab(TABS.BIO)}
-                  className={cn(
-                    "uppercase tracking-wider text-sm font-medium py-1 border-b-2 border-transparent transition-colors whitespace-nowrap",
-                    activeTab === TABS.BIO
-                      ? "border-black text-black"
-                      : "text-gray-500 hover:text-gray-900 hover:border-gray-300"
-                  )}
-                >
-                  BIO
-                </button>
+                {/* PRESS tab at the end */}
                 <button
                   onClick={() => setActiveTab(TABS.PRESS)}
                   className={cn(
@@ -562,17 +575,6 @@ const DirectorShowcase = () => {
                   )}
                 >
                   PRESS
-                </button>
-                <button
-                  onClick={() => setActiveTab(TABS.CONTACT)}
-                  className={cn(
-                    "uppercase tracking-wider text-sm font-medium py-1 border-b-2 border-transparent transition-colors whitespace-nowrap",
-                    activeTab === TABS.CONTACT
-                      ? "border-black text-black"
-                      : "text-gray-500 hover:text-gray-900 hover:border-gray-300"
-                  )}
-                >
-                  CONTACT
                 </button>
               </nav>
             </div>
