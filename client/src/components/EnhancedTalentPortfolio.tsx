@@ -204,7 +204,6 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
           {talentType}
         </p>
       </div>
-
       {/* Single Navigation */}
       <div className="bg-white border-b border-gray-100 sticky top-0 z-40">
         <div className="max-w-6xl mx-auto px-6">
@@ -230,11 +229,7 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
                             setActiveSection(item.key);
                           }
                         }}
-                        className={`text-sm tracking-[0.1em] uppercase font-medium transition-all duration-300 pb-1 border-b-2 ${
-                          activeSection === item.key
-                            ? 'text-black border-black'
-                            : 'text-gray-600 border-transparent hover:text-gray-900'
-                        }`}
+                        className="text-sm tracking-[0.1em] uppercase font-medium transition-all duration-300 pb-1 border-b-2 border-transparent hover:text-gray-900 text-[#374151]"
                       >
                         {item.label}
                       </button>
@@ -270,7 +265,6 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
           </nav>
         </div>
       </div>
-
       {/* Content */}
       <div className="max-w-6xl mx-auto px-6 py-12">
         {activeSection === 'portfolio' && (
@@ -387,7 +381,6 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
 
 
       </div>
-
       {/* Video Modal */}
       {selectedVideo && (
         <div className="fixed inset-0 bg-black bg-opacity-90 flex items-center justify-center z-50 p-4">
@@ -418,7 +411,6 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
           </div>
         </div>
       )}
-
       {/* Image Gallery Modal */}
       {selectedImageIndex !== null && imageGallery.length > 0 && (
         <div className="fixed inset-0 bg-black bg-opacity-90 flex items-center justify-center z-50">
@@ -474,7 +466,6 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
           </div>
         </div>
       )}
-
       {/* Contact Modal */}
       {isContactModalOpen && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
