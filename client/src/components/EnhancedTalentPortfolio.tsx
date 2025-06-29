@@ -163,13 +163,35 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
     selectedCategory === 'All' || item.category === selectedCategory || (!item.category && selectedCategory === 'Uncategorized')
   ) || [];
 
-  // Build navigation items dynamically
-  const navigationItems = [
-    { type: 'section', label: 'Bio', key: 'bio' },
-    { type: 'section', label: 'Contact', key: 'contact' },
-    { type: 'divider' },
-    ...categories.map(category => ({ type: 'category', label: category, key: category }))
-  ];
+  // Build navigation items dynamically - with BIO and CONTACT after COMMERCIALS
+  const portfolioCategories = categories.map(category => ({ type: 'category', label: category, key: category }));
+  
+  // Find the index of COMMERCIALS to insert BIO and CONTACT after it
+  const commercialsIndex = portfolioCategories.findIndex(item => item.key.toLowerCase() === 'commercials');
+  
+  const navigationItems = [];
+  
+  // Add portfolio categories up to and including COMMERCIALS
+  if (commercialsIndex >= 0) {
+    navigationItems.push(...portfolioCategories.slice(0, commercialsIndex + 1));
+    
+    // Add BIO and CONTACT after COMMERCIALS
+    navigationItems.push(
+      { type: 'section', label: 'Bio', key: 'bio' },
+      { type: 'section', label: 'Contact', key: 'contact' }
+    );
+    
+    // Add remaining portfolio categories
+    navigationItems.push(...portfolioCategories.slice(commercialsIndex + 1));
+  } else {
+    // Fallback: if COMMERCIALS not found, use original order
+    navigationItems.push(
+      ...portfolioCategories,
+      { type: 'divider' },
+      { type: 'section', label: 'Bio', key: 'bio' },
+      { type: 'section', label: 'Contact', key: 'contact' }
+    );
+  }
   
   return (
     <div className={`min-h-screen bg-gray-50 ${className}`}>
