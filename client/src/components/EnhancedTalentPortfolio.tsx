@@ -367,18 +367,7 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
                   <p>{talentData.extendedBio}</p>
                 </div>
               )}
-              {talentData.website && (
-                <div className="mt-8">
-                  <a 
-                    href={talentData.website} 
-                    target="_blank" 
-                    rel="noopener noreferrer"
-                    className="text-black hover:text-gray-700 transition-colors border-b border-black hover:border-gray-700"
-                  >
-                    Visit Website
-                  </a>
-                </div>
-              )}
+
             </div>
           </div>
         )}
