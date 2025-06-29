@@ -232,6 +232,7 @@ const PortfolioItem = ({ item, onClick }: { item: PortfolioItem, onClick?: () =>
 
 // Define tabs available in the director showcase
 const TABS = {
+  ALL: 'all',
   FEATURES: 'features',
   COMMERCIALS: 'commercials',
   MUSIC_VIDEOS: 'music_videos',
@@ -475,14 +476,19 @@ const DirectorShowcase = () => {
     }
   };
 
-  // For a sleeker design, we'll give tabs visible when they have content
+  // Helper functions for portfolio management
   const hasPortfolioItems = (category: string): boolean => {
     return (portfolioByCategory[category]?.length || 0) > 0;
   };
+
+  const getPortfolioItemsByCategory = (category: string) => {
+    return portfolioByCategory[category] || [];
+  };
   
   // List of tabs that should be shown
-  // First create portfolio category tabs
+  // First create portfolio category tabs (always include ALL if there are any portfolio items)
   const portfolioCategoryTabs: { id: TabType; label: string }[] = [
+    ...(director.portfolio.length > 0 ? [{ id: 'all' as TabType, label: 'ALL' }] : []),
     { id: TABS.FEATURES, label: 'FEATURES' },
     { id: TABS.COMMERCIALS, label: 'COMMERCIALS' },
     { id: TABS.MUSIC_VIDEOS, label: 'MUSIC VIDEOS' },
@@ -490,7 +496,7 @@ const DirectorShowcase = () => {
     { id: TABS.DOCUMENTARIES, label: 'DOCUMENTARIES' },
     { id: TABS.SOCIAL, label: 'SOCIAL' },
     { id: TABS.STILLS, label: 'STILLS' },
-  ].filter(tab => hasPortfolioItems(tab.id));
+  ].filter(tab => tab.id === 'all' || hasPortfolioItems(tab.id));
   
   // Then add the non-portfolio tabs that should always be visible
   const visibleTabs: { id: TabType; label: string }[] = [
@@ -512,8 +518,9 @@ const DirectorShowcase = () => {
           {/* Main Navigation */}
           <div className="mb-8 border-t border-b py-4">
             <div className="flex justify-center overflow-x-auto hide-scrollbar">
-              <nav className="flex space-x-8 md:space-x-12">
-                {visibleTabs.map((tab) => (
+              <nav className="flex flex-wrap justify-center gap-x-6 gap-y-2 md:gap-x-12">
+                {/* Portfolio category tabs first */}
+                {portfolioCategoryTabs.map((tab) => (
                   <button
                     key={tab.id}
                     onClick={() => setActiveTab(tab.id)}
@@ -527,6 +534,46 @@ const DirectorShowcase = () => {
                     {tab.label}
                   </button>
                 ))}
+                
+                {/* Separator for non-portfolio tabs */}
+                {portfolioCategoryTabs.length > 0 && (
+                  <div className="hidden md:block w-px h-6 bg-gray-300 mx-2"></div>
+                )}
+                
+                {/* Info tabs (BIO, PRESS, CONTACT) */}
+                <button
+                  onClick={() => setActiveTab(TABS.BIO)}
+                  className={cn(
+                    "uppercase tracking-wider text-sm font-medium py-1 border-b-2 border-transparent transition-colors whitespace-nowrap",
+                    activeTab === TABS.BIO
+                      ? "border-black text-black"
+                      : "text-gray-500 hover:text-gray-900 hover:border-gray-300"
+                  )}
+                >
+                  BIO
+                </button>
+                <button
+                  onClick={() => setActiveTab(TABS.PRESS)}
+                  className={cn(
+                    "uppercase tracking-wider text-sm font-medium py-1 border-b-2 border-transparent transition-colors whitespace-nowrap",
+                    activeTab === TABS.PRESS
+                      ? "border-black text-black"
+                      : "text-gray-500 hover:text-gray-900 hover:border-gray-300"
+                  )}
+                >
+                  PRESS
+                </button>
+                <button
+                  onClick={() => setActiveTab(TABS.CONTACT)}
+                  className={cn(
+                    "uppercase tracking-wider text-sm font-medium py-1 border-b-2 border-transparent transition-colors whitespace-nowrap",
+                    activeTab === TABS.CONTACT
+                      ? "border-black text-black"
+                      : "text-gray-500 hover:text-gray-900 hover:border-gray-300"
+                  )}
+                >
+                  CONTACT
+                </button>
               </nav>
             </div>
           </div>
