@@ -229,7 +229,11 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
                             setActiveSection(item.key);
                           }
                         }}
-                        className="text-sm tracking-[0.1em] uppercase font-medium transition-all duration-300 pb-1 border-b-2 border-transparent hover:text-gray-900 text-[#374151]"
+                        className={`text-sm tracking-[0.05em] uppercase transition-all duration-300 pb-1 border-b ${
+                          activeSection === item.key
+                            ? 'text-black border-black font-medium'
+                            : 'text-[#374151] border-transparent hover:text-gray-700'
+                        }`}
                       >
                         {item.label}
                       </button>
