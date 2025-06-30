@@ -39,6 +39,7 @@ import DirectorPortfolio from "@/pages/director/portfolio-enhanced";
 import DirectorsPortfolio from "@/pages/directors/portfolio";
 import ProfileWizardPage from "@/pages/director/profile-wizard";
 import DirectorSettings from "@/pages/director/settings";
+import DirectorTagsPage from "@/pages/director/tags";
 import PhotographerDashboard from "@/pages/photographer/dashboard";
 import PhotographerProfileEdit from "@/pages/photographer/profile-edit";
 import EditorDashboard from "@/pages/editor/dashboard";
@@ -373,6 +374,7 @@ function Router() {
       <ProtectedRoute path={ROUTES.DIRECTOR_QUESTIONNAIRE} component={DirectorQuestionnairePage} directorOnly={true} />
       <ProtectedRoute path={ROUTES.DIRECTOR_PROFILE_EDIT} component={DirectorProfileEdit} directorOnly={true} />
       <ProtectedRoute path="/directors/:id/edit" component={DirectorProfileEdit} directorOnly={true} />
+      <ProtectedRoute path="/director/tags" component={DirectorTagsPage} directorOnly={true} />
       
       {/* User messaging */}
       <ProtectedRoute path={ROUTES.MESSAGES} component={MessagesPage} />

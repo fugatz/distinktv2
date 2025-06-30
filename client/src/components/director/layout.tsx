@@ -16,6 +16,7 @@ import {
   Briefcase,
   Users,
   Pencil,
+  Tags,
 } from "lucide-react";
 
 interface DirectorLayoutProps {
@@ -78,6 +79,12 @@ export default function DirectorLayout({ children, title }: DirectorLayoutProps)
           href: directorId ? `/portfolio/director/${directorId}` : '/portfolio/director/17',
           icon: <VideoIcon className="h-5 w-5" />,
           description: "View my public-facing portfolio as others see it"
+        },
+        {
+          title: "Tags & Specialties",
+          href: "/director/tags",
+          icon: <Tags className="h-5 w-5" />,
+          description: "Manage your professional tags for AI matching"
         },
         {
           title: "Projects",
