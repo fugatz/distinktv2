@@ -60,6 +60,9 @@ export default function Login() {
     try {
       setIsLoading(true);
       // Process login
+      if (!data.email || !data.password) {
+        throw new Error("Email and password are required");
+      }
       await login({
         email: data.email,
         password: data.password
