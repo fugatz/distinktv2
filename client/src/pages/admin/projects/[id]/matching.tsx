@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useParams, useLocation } from "wouter";
+import { useAuth } from "@/lib/auth";
 import { ArrowLeft, RefreshCw, Zap, UserCheck, Users, Brain, ListFilter, ClipboardEdit, Clock, Loader2 } from "lucide-react";
 
 import AdminLayout from "@/components/admin/layout";
@@ -73,6 +74,7 @@ export default function ProjectMatchingPage() {
   const projectId = parseInt(id);
   const [, navigate] = useLocation();
   const { toast } = useToast();
+  const { user } = useAuth();
   const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState("overview");
 
