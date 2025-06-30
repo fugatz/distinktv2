@@ -50,7 +50,7 @@ export default function Login() {
       toast({
         title: "Account Already Exists",
         description: `You already have an account with ${email}. Please sign in with your password.`,
-        variant: "warning",
+        variant: "destructive",
         duration: 6000,
       });
     }
@@ -60,7 +60,10 @@ export default function Login() {
     try {
       setIsLoading(true);
       // Process login
-      await login(data);
+      await login({
+        email: data.email,
+        password: data.password
+      });
       
       // Check if we're now logged in
       const userResponse = await fetch('/api/user', { credentials: 'include' });
@@ -146,11 +149,12 @@ export default function Login() {
 
   // Show login form if not authenticated
   return (
-    <div className="flex items-center justify-center min-h-[calc(100vh-200px)] py-12 px-4 sm:px-6 lg:px-8 bg-[#6a8d8d]">
-      <Card className="w-full max-w-md bg-white border-0 shadow-xl">
+    <div className="min-h-screen flex items-center justify-center bg-[#6a8d8d] overflow-hidden">
+      <div className="w-full max-w-md p-6">
+        <Card className="w-full bg-white border-0 shadow-xl relative z-10">
         <CardHeader className="space-y-3">
           <div className="flex justify-center mb-2">
-            <DistinktWordmark width={180} height={45} />
+            <DistinktWordmark className="w-[180px] h-[45px]" />
           </div>
           <CardTitle className="text-2xl font-bold text-center text-black">Sign in to your account</CardTitle>
           <CardDescription className="text-center text-black/70">
@@ -227,7 +231,8 @@ export default function Login() {
             </Link>
           </div>
         </CardFooter>
-      </Card>
+        </Card>
+      </div>
     </div>
   );
 }
