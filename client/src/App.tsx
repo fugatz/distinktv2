@@ -379,6 +379,9 @@ function Router() {
       {/* User messaging */}
       <ProtectedRoute path={ROUTES.MESSAGES} component={MessagesPage} />
       
+      {/* User notifications */}
+      <ProtectedRoute path="/notifications" component={NotificationsPage} />
+      
       {/* User settings */}
       <ProtectedRoute path="/settings" component={SettingsPage} />
       
