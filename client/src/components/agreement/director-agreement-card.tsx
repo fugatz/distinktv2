@@ -28,7 +28,9 @@ export default function DirectorAgreementCard({ directorId }: { directorId: numb
   // Set up BoldSign PostMessage handler with redirect handling
   useBoldSignHandler({
     directorId,
+    userRole: 'director',
     enableRedirectHandling: true,
+    enableAutoRedirect: true,
     onSuccess: (data) => {
       console.log('BoldSign agreement signed successfully:', data);
       setIsSigningOpen(false);

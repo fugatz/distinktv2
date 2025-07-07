@@ -16,20 +16,24 @@ interface BoldSignHandlerOptions {
   onError?: (data: BoldSignPostMessageData) => void;
   onDeclined?: (data: BoldSignPostMessageData) => void;
   enableRedirectHandling?: boolean;
+  enableAutoRedirect?: boolean;
   directorId?: number;
+  userRole?: string;
 }
 
 export function useBoldSignHandler(options: BoldSignHandlerOptions = {}) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  const [location] = useLocation();
+  const [location, navigate] = useLocation();
   
   const {
     onSuccess,
     onError,
     onDeclined,
     enableRedirectHandling = true,
-    directorId
+    enableAutoRedirect = true,
+    directorId,
+    userRole = 'director'
   } = options;
 
   // Handle PostMessage events from BoldSign iframe
@@ -47,7 +51,7 @@ export function useBoldSignHandler(options: BoldSignHandlerOptions = {}) {
       case 'onDocumentSigned':
         toast({
           title: "✅ Agreement Signed Successfully!",
-          description: "Your agreement has been completed. All platform features are now available.",
+          description: "Your agreement has been completed. Redirecting to your dashboard...",
         });
         
         // Update signature status in database
@@ -58,6 +62,14 @@ export function useBoldSignHandler(options: BoldSignHandlerOptions = {}) {
         // Invalidate relevant queries to refresh data
         queryClient.invalidateQueries({ queryKey: ['signature-status'] });
         queryClient.invalidateQueries({ queryKey: ['agreement-status'] });
+        
+        // Auto-redirect to dashboard after successful signing
+        if (enableAutoRedirect) {
+          setTimeout(() => {
+            const dashboardPath = getDashboardPath(userRole);
+            navigate(dashboardPath);
+          }, 1500); // Short delay to allow user to see the success message
+        }
         
         onSuccess?.(data);
         break;
@@ -116,7 +128,7 @@ export function useBoldSignHandler(options: BoldSignHandlerOptions = {}) {
       default:
         console.log('Unknown BoldSign action:', data.action);
     }
-  }, [toast, queryClient, onSuccess, onError, onDeclined, directorId]);
+  }, [toast, queryClient, onSuccess, onError, onDeclined, directorId, navigate, enableAutoRedirect, userRole]);
 
   // Handle redirect URL parameters (backup mechanism)
   useEffect(() => {
@@ -184,6 +196,24 @@ export function useBoldSignHandler(options: BoldSignHandlerOptions = {}) {
     // Helper function to manually trigger status updates
     updateSignatureStatus: (id: number, status: string) => updateSignatureStatus(id, status)
   };
+}
+
+// Helper function to determine dashboard path based on user role
+function getDashboardPath(userRole: string): string {
+  switch (userRole) {
+    case 'director':
+      return '/director/dashboard';
+    case 'creator':
+      return '/creator/dashboard';
+    case 'editor':
+      return '/editor/dashboard';
+    case 'photographer':
+      return '/photographer/dashboard';
+    case 'client':
+      return '/client/dashboard';
+    default:
+      return '/director/dashboard';
+  }
 }
 
 // Helper function to update signature status in the database

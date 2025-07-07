@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { CheckCircle, AlertTriangle, FileText, ExternalLink } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useLocation } from "wouter";
+import { useBoldSignHandler } from "@/hooks/useBoldSignHandler";
 
 interface CreatorAgreementStatus {
   hasCurrentVersion: boolean;
@@ -24,6 +25,33 @@ export default function CreatorAgreementCard({ creatorId }: { creatorId: number 
   const [isLoading, setIsLoading] = useState(false);
   const [isSigningOpen, setIsSigningOpen] = useState(false);
   const [signingUrl, setSigningUrl] = useState<string>("");
+
+  // Set up BoldSign PostMessage handler with redirect handling
+  useBoldSignHandler({
+    directorId: creatorId, // Using directorId parameter for the creator ID
+    userRole: 'creator',
+    enableRedirectHandling: true,
+    enableAutoRedirect: true,
+    onSuccess: (data) => {
+      console.log('BoldSign agreement signed successfully:', data);
+      setIsSigningOpen(false);
+      setSigningUrl("");
+      // Refresh status queries
+      refetchSignature();
+      refetchStatus();
+    },
+    onError: (data) => {
+      console.error('BoldSign signing error:', data);
+    },
+    onDeclined: (data) => {
+      console.log('BoldSign agreement declined:', data);
+      setIsSigningOpen(false);
+      setSigningUrl("");
+      // Refresh status queries
+      refetchSignature();
+      refetchStatus();
+    }
+  });
 
   // Fetch agreement status
   const { data: agreementStatus, isLoading: isStatusLoading, refetch: refetchStatus } = useQuery<CreatorAgreementStatus>({
