@@ -1,4 +1,5 @@
 import { useAuth } from "@/hooks/useAuth";
+import { useBoldSignHandler } from "@/hooks/useBoldSignHandler";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -16,6 +17,11 @@ import { Link } from "wouter";
 
 export default function DirectorDashboard() {
   const { user } = useAuth();
+  
+  // Set up BoldSign redirect handling for director dashboard
+  useBoldSignHandler({
+    enableRedirectHandling: true
+  });
 
   return (
     <div className="min-h-screen bg-gray-50">

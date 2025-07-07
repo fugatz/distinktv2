@@ -117,7 +117,7 @@ export async function createAndGetEmbeddedSignLink({
   signerName,
   signerEmail,
   signerRole,
-  redirectUrl = "https://distinkt.co/agreement-complete",
+  redirectUrl = "https://distinkt.co/director/dashboard?agreement=completed",
 }: EmbeddedSigningRequest): Promise<EmbeddedSigningResponse> {
   try {
     console.log("Creating single-signer embedded signing URL...");
@@ -126,6 +126,9 @@ export async function createAndGetEmbeddedSignLink({
     form.roles = [createRole(1, signerName, signerEmail, signerRole)];
     form.title = "Sign your agreement";
     form.message = `Hi ${signerName}, please review and sign this agreement.`;
+    
+    // Add redirect URL to the form
+    form.redirectUrl = redirectUrl;
 
     // Initialize TemplateApi for sending using template
     const sendTemplateApi = new TemplateApi();
@@ -176,7 +179,7 @@ export async function createTalentAgreementSigningUrl(
     signerName: name,
     signerEmail: email,
     signerRole: "Talent",
-    redirectUrl: "https://distinkt.co/agreement-complete",
+    redirectUrl: "https://distinkt.co/director/dashboard?agreement=completed",
   });
 }
 
@@ -189,7 +192,7 @@ export async function createCreatorAgreementSigningUrl(
     signerName: name,
     signerEmail: email,
     signerRole: "Creator",
-    redirectUrl: "https://distinkt.co/agreement-complete",
+    redirectUrl: "https://distinkt.co/creator/dashboard?agreement=completed",
   });
 }
 
@@ -202,7 +205,7 @@ export async function createClientAgreementSigningUrl(
     signerName: name,
     signerEmail: email,
     signerRole: "Client",
-    redirectUrl: "https://distinkt.co/agreement-complete",
+    redirectUrl: "https://distinkt.co/client/dashboard?agreement=completed",
   });
 }
 

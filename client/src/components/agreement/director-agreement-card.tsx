@@ -3,6 +3,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { useQuery } from "@tanstack/react-query";
+import { useBoldSignHandler } from "@/hooks/useBoldSignHandler";
 import { Loader2, ExternalLink, CheckCircle, AlertTriangle } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -23,6 +24,31 @@ export default function DirectorAgreementCard({ directorId }: { directorId: numb
   const [isLoading, setIsLoading] = useState(false);
   const [isSigningOpen, setIsSigningOpen] = useState(false);
   const [signingUrl, setSigningUrl] = useState<string>("");
+
+  // Set up BoldSign PostMessage handler with redirect handling
+  useBoldSignHandler({
+    directorId,
+    enableRedirectHandling: true,
+    onSuccess: (data) => {
+      console.log('BoldSign agreement signed successfully:', data);
+      setIsSigningOpen(false);
+      setSigningUrl("");
+      // Refresh status queries
+      refetchSignature();
+      refetchStatus();
+    },
+    onError: (data) => {
+      console.error('BoldSign signing error:', data);
+    },
+    onDeclined: (data) => {
+      console.log('BoldSign agreement declined:', data);
+      setIsSigningOpen(false);
+      setSigningUrl("");
+      // Refresh status queries
+      refetchSignature();
+      refetchStatus();
+    }
+  });
 
   // Fetch agreement status
   const { data: agreementStatus, isLoading: isStatusLoading, refetch: refetchStatus } = useQuery<DirectorAgreementStatus>({
@@ -264,6 +290,9 @@ export default function DirectorAgreementCard({ directorId }: { directorId: numb
                 title="BoldSign Agreement Signing"
                 allow="camera; microphone; geolocation"
                 sandbox="allow-same-origin allow-scripts allow-popups allow-forms allow-popups-to-escape-sandbox allow-top-navigation"
+                onLoad={() => {
+                  console.log('BoldSign iframe loaded successfully');
+                }}
               />
             )}
           </div>

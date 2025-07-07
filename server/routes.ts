@@ -1038,6 +1038,38 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
   app.post("/api/directors/:id/signature-request", authController.requireAuth, signaturesController.createDirectorAgreementSignature);
   app.post("/api/directors/:id/signature", authController.requireAuth, signaturesController.createDirectorAgreementSignature);
   app.get("/api/directors/:id/signature-status", authController.requireAuth, signaturesController.getDirectorSignatureStatus);
+  
+  // Update director signature status (for BoldSign PostMessage handling)
+  app.patch('/api/directors/:id/signature-status', authController.requireAuth, async (req, res) => {
+    try {
+      const directorId = parseInt(req.params.id);
+      const { signatureStatus, completedAt } = req.body;
+      
+      if (!signatureStatus) {
+        return sendError(res, 400, "signatureStatus is required");
+      }
+      
+      const director = await storage.getDirectorProfile(directorId);
+      if (!director) {
+        return sendError(res, 404, "Director not found");
+      }
+
+      // Update the director profile with new signature status
+      await storage.updateDirectorProfile(directorId, {
+        signatureStatus,
+        ...(completedAt && { signatureCompletedAt: new Date(completedAt) })
+      });
+
+      res.json({
+        success: true,
+        message: 'Signature status updated successfully',
+        signatureStatus
+      });
+    } catch (error) {
+      console.error('Error updating director signature status:', error);
+      return sendError(res, 500, "Failed to update signature status");
+    }
+  });
   app.post("/api/directors/:id/reset-signature", authController.requireAuth, signaturesController.resetDirectorSignature);
   
   // Photographer talent agreement creation endpoint

@@ -1,0 +1,211 @@
+import { useEffect, useCallback } from 'react';
+import { useToast } from '@/hooks/use-toast';
+import { useQueryClient } from '@tanstack/react-query';
+import { useLocation } from 'wouter';
+
+interface BoldSignPostMessageData {
+  action: 'onDocumentSigned' | 'onDocumentSigningFailed' | 'onDocumentDeclined' | 'onDocumentDecliningFailed' | 'onDocumentReassigned' | 'onDocumentReassigningFailed';
+  documentId?: string;
+  signerEmail?: string;
+  status?: string;
+  message?: string;
+}
+
+interface BoldSignHandlerOptions {
+  onSuccess?: (data: BoldSignPostMessageData) => void;
+  onError?: (data: BoldSignPostMessageData) => void;
+  onDeclined?: (data: BoldSignPostMessageData) => void;
+  enableRedirectHandling?: boolean;
+  directorId?: number;
+}
+
+export function useBoldSignHandler(options: BoldSignHandlerOptions = {}) {
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const [location] = useLocation();
+  
+  const {
+    onSuccess,
+    onError,
+    onDeclined,
+    enableRedirectHandling = true,
+    directorId
+  } = options;
+
+  // Handle PostMessage events from BoldSign iframe
+  const handlePostMessage = useCallback((event: MessageEvent) => {
+    // Verify origin for security
+    if (event.origin !== "https://app.boldsign.com") {
+      return;
+    }
+
+    const data = event.data as BoldSignPostMessageData;
+    
+    console.log('BoldSign PostMessage received:', data);
+
+    switch (data.action) {
+      case 'onDocumentSigned':
+        toast({
+          title: "✅ Agreement Signed Successfully!",
+          description: "Your agreement has been completed. All platform features are now available.",
+        });
+        
+        // Update signature status in database
+        if (directorId) {
+          updateSignatureStatus(directorId, 'completed');
+        }
+        
+        // Invalidate relevant queries to refresh data
+        queryClient.invalidateQueries({ queryKey: ['signature-status'] });
+        queryClient.invalidateQueries({ queryKey: ['agreement-status'] });
+        
+        onSuccess?.(data);
+        break;
+        
+      case 'onDocumentSigningFailed':
+        toast({
+          title: "Signing Failed",
+          description: data.message || "There was an issue completing the signature. Please try again.",
+          variant: "destructive",
+        });
+        
+        onError?.(data);
+        break;
+        
+      case 'onDocumentDeclined':
+        toast({
+          title: "Agreement Declined",
+          description: "The agreement was declined. Please contact support if you need assistance.",
+          variant: "destructive",
+        });
+        
+        if (directorId) {
+          updateSignatureStatus(directorId, 'declined');
+        }
+        
+        onDeclined?.(data);
+        break;
+        
+      case 'onDocumentDecliningFailed':
+        toast({
+          title: "Decline Failed",
+          description: "There was an issue declining the agreement. Please try again.",
+          variant: "destructive",
+        });
+        
+        onError?.(data);
+        break;
+        
+      case 'onDocumentReassigned':
+        toast({
+          title: "Agreement Reassigned",
+          description: "The agreement has been reassigned successfully.",
+        });
+        break;
+        
+      case 'onDocumentReassigningFailed':
+        toast({
+          title: "Reassignment Failed", 
+          description: "There was an issue reassigning the agreement. Please try again.",
+          variant: "destructive",
+        });
+        
+        onError?.(data);
+        break;
+        
+      default:
+        console.log('Unknown BoldSign action:', data.action);
+    }
+  }, [toast, queryClient, onSuccess, onError, onDeclined, directorId]);
+
+  // Handle redirect URL parameters (backup mechanism)
+  useEffect(() => {
+    if (!enableRedirectHandling) return;
+    
+    const urlParams = new URLSearchParams(location.split('?')[1] || '');
+    const agreementParam = urlParams.get('agreement');
+    const documentId = urlParams.get('documentId');
+    const signerEmail = urlParams.get('signerEmail');
+    
+    if (agreementParam) {
+      // Clean up URL parameters
+      const cleanUrl = location.split('?')[0];
+      window.history.replaceState({}, document.title, cleanUrl);
+      
+      switch (agreementParam) {
+        case 'completed':
+          toast({
+            title: "✅ Agreement Completed!",
+            description: "Your agreement has been signed successfully via redirect.",
+          });
+          
+          if (directorId) {
+            updateSignatureStatus(directorId, 'completed');
+          }
+          
+          // Invalidate queries to refresh data
+          queryClient.invalidateQueries({ queryKey: ['signature-status'] });
+          queryClient.invalidateQueries({ queryKey: ['agreement-status'] });
+          break;
+          
+        case 'declined':
+          toast({
+            title: "Agreement Declined",
+            description: "The agreement was declined.",
+            variant: "destructive",
+          });
+          
+          if (directorId) {
+            updateSignatureStatus(directorId, 'declined');
+          }
+          break;
+          
+        case 'expired':
+          toast({
+            title: "Agreement Expired",
+            description: "The agreement link has expired. Please request a new one.",
+            variant: "destructive",
+          });
+          break;
+      }
+    }
+  }, [location, toast, queryClient, enableRedirectHandling, directorId]);
+
+  // Set up PostMessage event listener
+  useEffect(() => {
+    window.addEventListener('message', handlePostMessage);
+    
+    return () => {
+      window.removeEventListener('message', handlePostMessage);
+    };
+  }, [handlePostMessage]);
+
+  return {
+    // Helper function to manually trigger status updates
+    updateSignatureStatus: (id: number, status: string) => updateSignatureStatus(id, status)
+  };
+}
+
+// Helper function to update signature status in the database
+async function updateSignatureStatus(directorId: number, status: string) {
+  try {
+    const response = await fetch(`/api/directors/${directorId}/signature-status`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ 
+        signatureStatus: status,
+        completedAt: new Date().toISOString()
+      }),
+    });
+    
+    if (!response.ok) {
+      throw new Error('Failed to update signature status');
+    }
+    
+    console.log(`Signature status updated to: ${status}`);
+  } catch (error) {
+    console.error('Error updating signature status:', error);
+  }
+}
