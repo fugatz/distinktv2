@@ -34,7 +34,9 @@ import {
   companies,
   companyMembers,
   teamMembers,
-  talentContactInquiries
+  talentContactInquiries,
+  photographerPortfolioItems,
+  editorPortfolioItems
 } from '../shared/schema';
 
 import type {
