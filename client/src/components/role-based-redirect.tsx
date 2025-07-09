@@ -1,17 +1,30 @@
 import { useAuth } from "@/lib/auth";
 import { Loader2 } from "lucide-react";
-import { Redirect, useLocation } from "wouter";
+import { useLocation } from "wouter";
 import { useEffect, useState } from "react";
 
 export function RoleBasedRedirect() {
   const { user, isLoading } = useAuth();
-  const [location] = useLocation();
-  const [hasRedirected, setHasRedirected] = useState(false);
+  const [location, navigate] = useLocation();
+  const [hasChecked, setHasChecked] = useState(false);
 
-  // Reset redirect flag when user changes
   useEffect(() => {
-    setHasRedirected(false);
-  }, [user?.id]);
+    if (!isLoading && user && !hasChecked) {
+      const targetPath = getRoleDashboardPath(user.role);
+      
+      console.log('RoleBasedRedirect debug:', {
+        userRole: user.role,
+        currentLocation: location,
+        targetPath,
+        shouldRedirect: location !== targetPath
+      });
+      
+      if (location !== targetPath) {
+        navigate(targetPath);
+      }
+      setHasChecked(true);
+    }
+  }, [user, isLoading, location, navigate, hasChecked]);
 
   // Show loading state while authentication is being resolved
   if (isLoading) {
@@ -27,27 +40,12 @@ export function RoleBasedRedirect() {
 
   // If not logged in, redirect to login
   if (!user) {
-    return <Redirect to="/login" />;
-  }
-
-  // Get target path based on role
-  const targetPath = getRoleDashboardPath(user.role);
-  
-  console.log('RoleBasedRedirect debug:', {
-    userRole: user.role,
-    currentLocation: location,
-    targetPath,
-    hasRedirected
-  });
-  
-  // Prevent infinite loops by checking current location and redirect state
-  if (location === targetPath || hasRedirected) {
+    navigate("/login");
     return null;
   }
 
-  // Set redirect flag and redirect
-  setHasRedirected(true);
-  return <Redirect to={targetPath} />;
+  // Return null while navigating
+  return null;
 }
 
 function getRoleDashboardPath(role: string): string {
