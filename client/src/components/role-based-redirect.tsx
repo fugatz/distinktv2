@@ -33,6 +33,13 @@ export function RoleBasedRedirect() {
   // Get target path based on role
   const targetPath = getRoleDashboardPath(user.role);
   
+  console.log('RoleBasedRedirect debug:', {
+    userRole: user.role,
+    currentLocation: location,
+    targetPath,
+    hasRedirected
+  });
+  
   // Prevent infinite loops by checking current location and redirect state
   if (location === targetPath || hasRedirected) {
     return null;

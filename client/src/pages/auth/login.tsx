@@ -107,6 +107,15 @@ export default function Login() {
       } else if (userData.role === "director") {
         console.log("Redirecting to director dashboard");
         navigate('/director/dashboard');
+      } else if (userData.role === "photographer") {
+        console.log("Redirecting to photographer dashboard");
+        navigate('/photographer/dashboard');
+      } else if (userData.role === "editor") {
+        console.log("Redirecting to editor dashboard");
+        navigate('/editor/dashboard');
+      } else if (userData.role === "creator") {
+        console.log("Redirecting to creator dashboard");
+        navigate('/creator/dashboard');
       } else {
         // Fallback to login success page for unknown roles
         navigate('/login-success');
