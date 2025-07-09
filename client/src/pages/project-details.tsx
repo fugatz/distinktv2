@@ -157,8 +157,9 @@ const ProjectDetailsPage: React.FC = () => {
           </div>
           
           <div className="flex gap-2 mt-4 md:mt-0">
-            {/* Allow editing for draft projects, projects in matching stage, or when required materials are missing */}
+            {/* Allow editing for draft projects, projects pending review, projects in matching stage, or when required materials are missing */}
             {(project.status === 'draft' || 
+              project.status === 'pending_review' ||
               project.status === 'matching' || 
               (!project.creativeLinks || project.creativeLinks.length === 0) && 
               !documents.some((doc: any) => doc.documentType === 'creative_deck')) && (
