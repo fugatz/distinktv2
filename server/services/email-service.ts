@@ -17,11 +17,11 @@ export class EmailService {
   private async initializeTransporter() {
     try {
       // Check for required environment variables
-      const gmailUser = process.env.GMAIL_USER;
-      const gmailPassword = process.env.GMAIL_APP_PASSWORD;
+      const gmailUser = process.env.GMAIL_USER || process.env.CONTACT_EMAIL || "enquiries@distinkt.co";
+      const gmailPassword = process.env.GMAIL_APP_PASSWORD || process.env.GOOGLE_APP_PASSWORD;
 
       if (!gmailUser || !gmailPassword) {
-        console.error('Gmail credentials not configured. Please set GMAIL_USER and GMAIL_APP_PASSWORD environment variables.');
+        console.error('Gmail credentials not configured. Please set GMAIL_USER/CONTACT_EMAIL and GMAIL_APP_PASSWORD/GOOGLE_APP_PASSWORD environment variables.');
         return;
       }
 
@@ -53,7 +53,7 @@ export class EmailService {
 
     try {
       const mailOptions = {
-        from: `"Distinkt.co" <${process.env.GMAIL_USER}>`,
+        from: `"Distinkt.co" <${process.env.GMAIL_USER || process.env.CONTACT_EMAIL || "enquiries@distinkt.co"}>`,
         to: options.to,
         subject: options.subject,
         html: options.html,
