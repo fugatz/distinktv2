@@ -140,7 +140,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Send password reset email using enhanced email service
       const { emailService } = await import("./services/email-services");
       
-      const resetUrl = `${process.env.FRONTEND_URL || 'https://distinkt.co'}/reset-password?token=${resetToken}`;
+      // Use the request host for development environments
+      const host = req.get('host');
+      const protocol = req.get('x-forwarded-proto') || req.protocol;
+      const baseUrl = process.env.FRONTEND_URL || `${protocol}://${host}`;
+      const resetUrl = `${baseUrl}/reset-password?token=${resetToken}`;
       
       const emailSent = await emailService.sendEmail({
         to: email,
