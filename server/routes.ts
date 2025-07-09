@@ -3327,6 +3327,330 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
     }
   });
 
+  // Location API Routes
+  
+  // Get location preferences for any profile type
+  app.get('/api/profiles/:profileType/:userId/location-preferences', authController.requireAuth, async (req, res) => {
+    try {
+      const { profileType, userId } = req.params;
+      const id = parseInt(userId);
+      
+      if (isNaN(id) || req.user!.id !== id) {
+        return sendError(res, 403, "Unauthorized");
+      }
+
+      let profile: any;
+      switch (profileType) {
+        case 'director':
+          profile = await storage.getDirectorProfileByUserId(id);
+          break;
+        case 'photographer':
+          const photographer = await storage.getPhotographerById(id);
+          profile = photographer;
+          break;
+        case 'editor':
+          const editor = await storage.getEditorById(id);
+          profile = editor;
+          break;
+        case 'creator':
+          profile = await storage.getCreatorProfileByUserId(id);
+          break;
+        default:
+          return sendError(res, 400, "Invalid profile type");
+      }
+
+      if (!profile) {
+        return sendError(res, 404, "Profile not found");
+      }
+
+      // Extract location preferences
+      const locationPreferences = {
+        locationStrategy: profile.locationStrategy || 'anywhere',
+        preferredCountries: profile.preferredCountries || [],
+        excludedCountries: profile.excludedCountries || [],
+        homeBaseCity: profile.homeBaseCity,
+        homeBaseCountry: profile.homeBaseCountry,
+        homeLat: profile.homeLat,
+        homeLng: profile.homeLng,
+        maxTravelDistance: profile.maxTravelDistance,
+        remoteWorkAvailable: profile.remoteWorkAvailable || false,
+        locationNotes: profile.locationNotes
+      };
+
+      res.json(locationPreferences);
+    } catch (error) {
+      console.error('Error fetching location preferences:', error);
+      sendError(res, 500, "Internal server error");
+    }
+  });
+
+  // Update location preferences for any profile type
+  app.put('/api/profiles/:profileType/:userId/location-preferences', authController.requireAuth, async (req, res) => {
+    try {
+      const { profileType, userId } = req.params;
+      const id = parseInt(userId);
+      
+      if (isNaN(id) || req.user!.id !== id) {
+        return sendError(res, 403, "Unauthorized");
+      }
+
+      let profile: any;
+      let updateMethod: any;
+      
+      switch (profileType) {
+        case 'director':
+          profile = await storage.getDirectorProfileByUserId(id);
+          updateMethod = (profileId: number, data: any) => storage.updateDirectorProfile(profileId, data);
+          break;
+        case 'photographer':
+          profile = await storage.getPhotographerById(id);
+          updateMethod = (profileId: number, data: any) => storage.updatePhotographerProfile(profileId, data);
+          break;
+        case 'editor':
+          profile = await storage.getEditorById(id);
+          updateMethod = (profileId: number, data: any) => storage.updateEditorProfile(profileId, data);
+          break;
+        case 'creator':
+          profile = await storage.getCreatorProfileByUserId(id);
+          updateMethod = (profileId: number, data: any) => storage.updateCreatorProfile(profileId, data);
+          break;
+        default:
+          return sendError(res, 400, "Invalid profile type");
+      }
+
+      if (!profile) {
+        return sendError(res, 404, "Profile not found");
+      }
+
+      // Update only location-related fields
+      const locationData = {
+        locationStrategy: req.body.locationStrategy,
+        preferredCountries: req.body.preferredCountries,
+        excludedCountries: req.body.excludedCountries,
+        homeBaseCity: req.body.homeBaseCity,
+        homeBaseCountry: req.body.homeBaseCountry,
+        homeLat: req.body.homeLat,
+        homeLng: req.body.homeLng,
+        maxTravelDistance: req.body.maxTravelDistance,
+        remoteWorkAvailable: req.body.remoteWorkAvailable,
+        locationNotes: req.body.locationNotes
+      };
+
+      const updatedProfile = await updateMethod(profile.id, locationData);
+      res.json(updatedProfile);
+    } catch (error) {
+      console.error('Error updating location preferences:', error);
+      sendError(res, 500, "Internal server error");
+    }
+  });
+
+  // Get country list for map
+  app.get('/api/location/countries', async (_req, res) => {
+    try {
+      // Return static country list
+      const countries = [
+        { code: "US", name: "United States" },
+        { code: "GB", name: "United Kingdom" },
+        { code: "CA", name: "Canada" },
+        { code: "AU", name: "Australia" },
+        { code: "DE", name: "Germany" },
+        { code: "FR", name: "France" },
+        { code: "IT", name: "Italy" },
+        { code: "ES", name: "Spain" },
+        { code: "JP", name: "Japan" },
+        { code: "CN", name: "China" },
+        { code: "IN", name: "India" },
+        { code: "BR", name: "Brazil" },
+        { code: "MX", name: "Mexico" },
+        { code: "RU", name: "Russia" },
+        { code: "KR", name: "South Korea" },
+        { code: "ID", name: "Indonesia" },
+        { code: "TR", name: "Turkey" },
+        { code: "SA", name: "Saudi Arabia" },
+        { code: "AE", name: "United Arab Emirates" },
+        { code: "EG", name: "Egypt" },
+        { code: "ZA", name: "South Africa" },
+        { code: "SG", name: "Singapore" },
+        { code: "TH", name: "Thailand" },
+        { code: "MY", name: "Malaysia" },
+        { code: "PH", name: "Philippines" },
+        { code: "VN", name: "Vietnam" },
+        { code: "NL", name: "Netherlands" },
+        { code: "BE", name: "Belgium" },
+        { code: "CH", name: "Switzerland" },
+        { code: "SE", name: "Sweden" },
+        { code: "NO", name: "Norway" },
+        { code: "DK", name: "Denmark" },
+        { code: "FI", name: "Finland" },
+        { code: "PL", name: "Poland" },
+        { code: "CZ", name: "Czech Republic" },
+        { code: "AT", name: "Austria" },
+        { code: "GR", name: "Greece" },
+        { code: "PT", name: "Portugal" },
+        { code: "IE", name: "Ireland" },
+        { code: "NZ", name: "New Zealand" },
+        { code: "AR", name: "Argentina" },
+        { code: "CL", name: "Chile" },
+        { code: "CO", name: "Colombia" },
+        { code: "PE", name: "Peru" },
+        { code: "VE", name: "Venezuela" },
+        { code: "EC", name: "Ecuador" },
+        { code: "UY", name: "Uruguay" },
+        { code: "PY", name: "Paraguay" },
+        { code: "BO", name: "Bolivia" }
+      ];
+      
+      res.json(countries);
+    } catch (error) {
+      console.error('Error fetching countries:', error);
+      sendError(res, 500, "Internal server error");
+    }
+  });
+
+  // Geocode city to coordinates
+  app.post('/api/location/geocode', async (req, res) => {
+    try {
+      const { city } = req.body;
+      
+      if (!city) {
+        return sendError(res, 400, "City name is required");
+      }
+
+      // For server-side geocoding, we'll use a simple lookup table
+      // In production, this would use a proper geocoding service
+      const cityCoordinates: Record<string, { lat: number; lng: number }> = {
+        "new york": { lat: 40.7128, lng: -74.0060 },
+        "london": { lat: 51.5074, lng: -0.1278 },
+        "tokyo": { lat: 35.6762, lng: 139.6503 },
+        "paris": { lat: 48.8566, lng: 2.3522 },
+        "los angeles": { lat: 34.0522, lng: -118.2437 },
+        "shanghai": { lat: 31.2304, lng: 121.4737 },
+        "singapore": { lat: 1.3521, lng: 103.8198 },
+        "sydney": { lat: -33.8688, lng: 151.2093 },
+        "dubai": { lat: 25.2048, lng: 55.2708 },
+        "toronto": { lat: 43.6532, lng: -79.3832 },
+        "mumbai": { lat: 19.0760, lng: 72.8777 },
+        "berlin": { lat: 52.5200, lng: 13.4050 },
+        "moscow": { lat: 55.7558, lng: 37.6173 },
+        "sao paulo": { lat: -23.5505, lng: -46.6333 },
+        "mexico city": { lat: 19.4326, lng: -99.1332 }
+      };
+
+      const normalizedCity = city.toLowerCase().trim();
+      const coords = cityCoordinates[normalizedCity];
+      
+      if (coords) {
+        res.json({
+          lat: coords.lat,
+          lng: coords.lng,
+          displayName: city,
+          country: "Unknown" // Would be determined by geocoding service
+        });
+      } else {
+        sendError(res, 404, "City not found");
+      }
+    } catch (error) {
+      console.error('Error geocoding city:', error);
+      sendError(res, 500, "Internal server error");
+    }
+  });
+
+  // Check talent availability for a location
+  app.post('/api/location/check-availability', authController.requireAuth, async (req, res) => {
+    try {
+      const { talentType, talentId, projectCountry, projectLat, projectLng } = req.body;
+      
+      if (!talentType || !talentId || !projectCountry) {
+        return sendError(res, 400, "Missing required parameters");
+      }
+
+      let profile: any;
+      switch (talentType) {
+        case 'director':
+          profile = await storage.getDirectorProfile(talentId);
+          break;
+        case 'photographer':
+          profile = await storage.getPhotographerById(talentId);
+          break;
+        case 'editor':
+          profile = await storage.getEditorById(talentId);
+          break;
+        case 'creator':
+          profile = await storage.getCreatorProfile(talentId);
+          break;
+        default:
+          return sendError(res, 400, "Invalid talent type");
+      }
+
+      if (!profile) {
+        return sendError(res, 404, "Talent profile not found");
+      }
+
+      // Check availability based on location strategy
+      let available = false;
+      let reason = "";
+
+      switch (profile.locationStrategy) {
+        case 'anywhere':
+          available = true;
+          reason = "Available to work anywhere";
+          break;
+          
+        case 'inclusive':
+          available = (profile.preferredCountries || []).includes(projectCountry);
+          reason = available 
+            ? "Location is in preferred countries" 
+            : "Location is not in preferred countries";
+          break;
+          
+        case 'exclusive':
+          available = !(profile.excludedCountries || []).includes(projectCountry);
+          reason = available
+            ? "Location is not excluded"
+            : "Location is in excluded countries";
+          break;
+          
+        case 'home_base_only':
+          if (profile.homeLat && profile.homeLng && projectLat && projectLng && profile.maxTravelDistance) {
+            // Calculate distance (simplified)
+            const R = 6371; // Earth's radius in km
+            const dLat = (projectLat - profile.homeLat) * Math.PI / 180;
+            const dLng = (projectLng - profile.homeLng) * Math.PI / 180;
+            const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+                      Math.cos(profile.homeLat * Math.PI / 180) * Math.cos(projectLat * Math.PI / 180) *
+                      Math.sin(dLng/2) * Math.sin(dLng/2);
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+            const distance = R * c;
+            
+            available = distance <= profile.maxTravelDistance;
+            reason = available
+              ? `Within ${profile.maxTravelDistance}km travel distance`
+              : `Outside ${profile.maxTravelDistance}km travel distance`;
+          } else {
+            available = false;
+            reason = "Missing location data for distance calculation";
+          }
+          break;
+      }
+
+      // Check remote work option
+      if (!available && profile.remoteWorkAvailable && req.body.allowsRemote) {
+        available = true;
+        reason = "Available for remote work";
+      }
+
+      res.json({
+        available,
+        reason,
+        locationStrategy: profile.locationStrategy,
+        remoteWorkAvailable: profile.remoteWorkAvailable || false
+      });
+    } catch (error) {
+      console.error('Error checking availability:', error);
+      sendError(res, 500, "Internal server error");
+    }
+  });
+
   // Creator Content Packages API Routes
   app.get('/api/creators/packages', authController.requireAuth, async (req, res) => {
     try {

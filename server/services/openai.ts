@@ -129,6 +129,19 @@ export interface DirectorProfileMatchingData {
     passports: string[];
     workRestrictions: string;
   };
+  // New location preference fields
+  locationPreferences?: {
+    locationStrategy: "anywhere" | "inclusive" | "exclusive" | "home_base_only";
+    preferredCountries: string[];
+    excludedCountries: string[];
+    homeBaseCity: string;
+    homeBaseCountry: string;
+    homeLat?: number;
+    homeLng?: number;
+    maxTravelDistance?: number;
+    remoteWorkAvailable: boolean;
+    locationNotes?: string;
+  };
   portfolioProjects?: {
     title: string;
     description: string;
@@ -158,6 +171,13 @@ export interface ProjectBriefMatchingData {
     end: string;
   };
   location: string;
+  locationDetails?: {
+    country: string;
+    city?: string;
+    lat?: number;
+    lng?: number;
+    allowsRemote?: boolean;
+  };
   industry: string;
   requiredExperience: string;
   visualStyle: string[];
@@ -505,10 +525,18 @@ Required structure for EACH match:
 }
 
 Evaluation criteria:
-- Creative alignment (40%): Visual style, storytelling approach, aesthetic match
-- Technical capability (30%): Experience level, required skills, industry knowledge
-- Practical considerations (20%): Budget fit, location/travel, timeline feasibility
-- Personal compatibility (10%): Working style, collaboration approach
+- Creative alignment (35%): Visual style, storytelling approach, aesthetic match
+- Technical capability (25%): Experience level, required skills, industry knowledge
+- Location compatibility (20%): Availability to work in project location, travel willingness, remote work options
+- Practical considerations (15%): Budget fit, timeline feasibility
+- Personal compatibility (5%): Working style, collaboration approach
+
+Location compatibility assessment:
+- "anywhere" strategy: Can work anywhere (high compatibility)
+- "inclusive" strategy: Check if project location is in their preferred countries
+- "exclusive" strategy: Check if project location is NOT in their excluded countries
+- "home_base_only" strategy: Calculate distance from home base to project location
+- Consider remote work availability for remote-friendly projects
 
 You should also take into account the following if available:
 - Personality traits (e.g., Openness, Conscientiousness)
@@ -542,6 +570,7 @@ function createUserMessage(
     careerFocus: d.careerFocus,
     openEndedResponses: d.openEndedResponses,
     geographicProfile: d.geographicProfile,
+    locationPreferences: d.locationPreferences,
     personalityTraits: d.personalityTraits,
     creativeArchetype: d.creativeArchetype,
     collaborationNotes: d.collaborationNotes,
@@ -556,6 +585,10 @@ Description: ${projectBrief.description}
 Budget: ${formatBudget(projectBrief.budget.min, projectBrief.budget.max)}
 Timeline: ${formatDate(projectBrief.timeline.start)} to ${formatDate(projectBrief.timeline.end)}
 Location: ${projectBrief.location || "Not specified"}
+Location Details: ${projectBrief.locationDetails ? `
+  - Country: ${projectBrief.locationDetails.country}
+  - City: ${projectBrief.locationDetails.city || "Not specified"}
+  - Remote Work Allowed: ${projectBrief.locationDetails.allowsRemote ? "Yes" : "No"}` : "Not specified"}
 Industry: ${projectBrief.industry || "Not specified"}
 Required Experience: ${projectBrief.requiredExperience}
 Visual Style: ${projectBrief.visualStyle?.join(", ") || "Not specified"}

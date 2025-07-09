@@ -220,6 +220,26 @@ export async function getProjectMatchingData(
       ...(tagsByCategory["skill"] || []),
     ];
 
+    // Parse location details from the location string
+    const locationDetails = (() => {
+      const loc = project.location || "";
+      // Try to parse country and city from location string (e.g., "Los Angeles, USA" or "USA")
+      const parts = loc.split(',').map(s => s.trim()).filter(Boolean);
+      if (parts.length >= 2) {
+        return {
+          country: parts[parts.length - 1],
+          city: parts.slice(0, -1).join(', '),
+          allowsRemote: project.remoteWorkAllowed || false
+        };
+      } else if (parts.length === 1) {
+        return {
+          country: parts[0],
+          allowsRemote: project.remoteWorkAllowed || false
+        };
+      }
+      return undefined;
+    })();
+
     return {
       id: project.id,
       title: project.title,
@@ -235,6 +255,7 @@ export async function getProjectMatchingData(
           : new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
       },
       location: project.location || "",
+      locationDetails,
       industry: tagsByCategory["industry"]?.[0] || "",
       requiredExperience: "Any",
       visualStyle,
@@ -330,6 +351,18 @@ export async function getDirectorMatchingData(
         travelDayRateMultiplier: profile.travelDayRateMultiplier || 1.0,
         passports: profile.passports || [],
         workRestrictions: profile.workRestrictions || "",
+      },
+      locationPreferences: {
+        locationStrategy: profile.locationStrategy || "anywhere",
+        preferredCountries: profile.preferredCountries || [],
+        excludedCountries: profile.excludedCountries || [],
+        homeBaseCity: profile.homeBaseCity || profile.location || "",
+        homeBaseCountry: profile.homeBaseCountry || "",
+        homeLat: profile.homeLat,
+        homeLng: profile.homeLng,
+        maxTravelDistance: profile.maxTravelDistance,
+        remoteWorkAvailable: profile.remoteWorkAvailable || false,
+        locationNotes: profile.locationNotes
       },
       workingStyle: workingStyle
         ? {
