@@ -28,6 +28,7 @@ import { apiRequest } from '@/lib/queryClient';
 import { formatNumber, formatPrice, formatDate } from '@/lib/utils';
 import { useAuth } from '@/hooks/useAuth';
 import { useQuery } from '@tanstack/react-query';
+import CreatorLayout from '@/components/creator/layout';
 
 interface DashboardData {
   profile: any;
@@ -55,49 +56,53 @@ export function CreatorDashboard() {
 
   if (isLoading) {
     return (
-      <div className="max-w-7xl mx-auto p-6">
-        <div className="animate-pulse space-y-6">
-          <div className="h-8 bg-gray-200 rounded w-1/3"></div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            {[...Array(4)].map((_, i) => (
-              <div key={i} className="h-32 bg-gray-200 rounded"></div>
-            ))}
+      <CreatorLayout title="Dashboard">
+        <div className="max-w-7xl mx-auto p-6">
+          <div className="animate-pulse space-y-6">
+            <div className="h-8 bg-gray-200 rounded w-1/3"></div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+              {[...Array(4)].map((_, i) => (
+                <div key={i} className="h-32 bg-gray-200 rounded"></div>
+              ))}
+            </div>
           </div>
         </div>
-      </div>
+      </CreatorLayout>
     );
   }
 
   if (error || !data) {
     return (
-      <div className="max-w-7xl mx-auto p-6">
-        <Card>
-          <CardHeader>
-            <CardTitle>Welcome to Your Creator Dashboard</CardTitle>
-            <CardDescription>
-              Complete your profile setup to get started with brand collaborations
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              <Alert>
-                <AlertCircle className="h-4 w-4" />
-                <AlertDescription>
-                  Complete your creator profile to unlock dashboard features.
-                  <Link href="/creator/onboarding" className="font-medium underline ml-1">
-                    Start onboarding
+      <CreatorLayout title="Dashboard">
+        <div className="max-w-7xl mx-auto p-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>Welcome to Your Creator Dashboard</CardTitle>
+              <CardDescription>
+                Complete your profile setup to get started with brand collaborations
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                <Alert>
+                  <AlertCircle className="h-4 w-4" />
+                  <AlertDescription>
+                    Complete your creator profile to unlock dashboard features.
+                    <Link href="/creator/onboarding" className="font-medium underline ml-1">
+                      Start onboarding
+                    </Link>
+                  </AlertDescription>
+                </Alert>
+                <Button asChild>
+                  <Link href="/creator/onboarding">
+                    Complete Profile Setup
                   </Link>
-                </AlertDescription>
-              </Alert>
-              <Button asChild>
-                <Link href="/creator/onboarding">
-                  Complete Profile Setup
-                </Link>
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </CreatorLayout>
     );
   }
 
@@ -109,7 +114,8 @@ export function CreatorDashboard() {
   const noPortfolio = !profile?.hasPortfolio;
 
   return (
-    <div className="max-w-7xl mx-auto p-6 space-y-6">
+    <CreatorLayout title="Dashboard">
+      <div className="max-w-7xl mx-auto p-6 space-y-6">
       {/* Welcome Header */}
       <div className="flex items-center justify-between">
         <div>
@@ -360,6 +366,7 @@ export function CreatorDashboard() {
             </CardContent>
           </Card>
         </div>
+        </div>
 
         {/* Right Column - Quick Actions & Top Content */}
         <div className="space-y-6">
@@ -466,6 +473,6 @@ export function CreatorDashboard() {
           </Card>
         </div>
       </div>
-    </div>
+    </CreatorLayout>
   );
 }

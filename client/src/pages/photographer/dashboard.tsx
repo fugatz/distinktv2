@@ -20,6 +20,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
+import PhotographerLayout from '@/components/photographer/layout';
 
 const PhotographerDashboard: React.FC = () => {
   const { user } = useAuth();
@@ -68,7 +69,7 @@ const PhotographerDashboard: React.FC = () => {
   const safeProjects = Array.isArray(recentProjects) ? recentProjects : [];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#E8F4F8] to-[#D1E7DD]">
+    <PhotographerLayout title="Dashboard">
       <div className="container mx-auto px-4 py-8">
         {/* Header */}
         <motion.div
@@ -319,7 +320,7 @@ const PhotographerDashboard: React.FC = () => {
           </div>
         </div>
       </div>
-    </div>
+    </PhotographerLayout>
   );
 };
 

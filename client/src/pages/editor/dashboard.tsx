@@ -20,6 +20,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
+import EditorLayout from '@/components/editor/layout';
 
 const EditorDashboard: React.FC = () => {
   const { user } = useAuth();
@@ -60,7 +61,7 @@ const EditorDashboard: React.FC = () => {
     ) : 0;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#E8F4F8] to-[#D1E7DD]">
+    <EditorLayout title="Dashboard">
       <div className="container mx-auto px-4 py-8">
         {/* Header */}
         <motion.div
@@ -299,7 +300,7 @@ const EditorDashboard: React.FC = () => {
           </div>
         </div>
       </div>
-    </div>
+    </EditorLayout>
   );
 };
 
