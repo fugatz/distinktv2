@@ -152,16 +152,13 @@ export default function FaqPage() {
               </AccordionTrigger>
               <AccordionContent className="text-muted-foreground text-base">
                 <p className="mb-3">
-                  Distinkt.co charges a 10% commission on all Gross Compensation earned by talent through engagements facilitated by the platform.
+                  We typically charge a 10% commission on all Gross Compensation earned by Talent through engagements facilitated via our platform. This commission is deducted from the Talent's payment and is not added on top of the client's quoted cost.
                 </p>
                 <p className="mb-3">
-                  This commission is deducted from the talent's earnings, not added to the client's payment amount.
-                </p>
-                <p className="mb-3">
-                  Gross Compensation includes all forms of payment received by the talent—such as fees, royalties, residuals, bonuses, usage rights, and licensing fees.
+                  Gross Compensation includes all types of payment the Talent receives—such as fees, royalties, residuals, bonuses, usage rights, and licensing fees. It does not include verified, third-party expense reimbursements for actual out-of-pocket costs, provided appropriate documentation is submitted.
                 </p>
                 <p>
-                  It does not include verified, third-party expense reimbursements for actual out-of-pocket costs, provided that proper documentation is submitted.
+                  In certain categories (for example, photography or work involving re-licensing of materials), a higher commission may apply, and we may also participate in downstream licensing revenue. These terms will always be disclosed in advance and reflected in your quote.
                 </p>
               </AccordionContent>
             </AccordionItem>
