@@ -24,16 +24,19 @@ import { Separator } from '@/components/ui/separator';
 const PhotographerDashboard: React.FC = () => {
   const { user } = useAuth();
 
-  // Fetch photographer profile
-  const { data: photographerProfile, isLoading } = useQuery({
-    queryKey: [`/api/photographers/${user?.id}`],
+  // First, fetch photographer profile by user ID
+  const { data: photographerData, isLoading } = useQuery({
+    queryKey: [`/api/photographers/user/${user?.id}`],
     enabled: !!user?.id,
   });
 
-  // Fetch portfolio items
+  const photographerProfile = photographerData?.profile;
+  const photographerId = photographerData?.profile?.id;
+
+  // Fetch portfolio items using photographer profile ID
   const { data: portfolioItems } = useQuery({
-    queryKey: [`/api/photographers/${user?.id}/portfolio`],
-    enabled: !!user?.id,
+    queryKey: [`/api/photographers/${photographerId}/portfolio`],
+    enabled: !!photographerId,
   });
 
   // Fetch recent projects/opportunities

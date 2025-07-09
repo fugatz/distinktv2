@@ -760,6 +760,17 @@ export class DBStorage {
     return profile;
   }
 
+  async getPhotographerProfileByUserId(userId: number): Promise<PhotographerProfile | undefined> {
+    try {
+      const [profile] = await db.select().from(photographerProfiles)
+        .where(eq(photographerProfiles.userId, userId));
+      return profile;
+    } catch (error) {
+      console.error('Error getting photographer profile by user ID:', error);
+      return undefined;
+    }
+  }
+
   async updatePhotographerProfile(id: number, profile: Partial<PhotographerProfile>): Promise<PhotographerProfile | undefined> {
     // Clean the profile data to handle array fields properly with safer type handling
     const cleanProfile: Partial<PhotographerProfile> = {};

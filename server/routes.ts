@@ -2625,6 +2625,25 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
   });
   
   // Photographer profile endpoints
+  app.get("/api/photographers/user/:userId", authController.requireAuth, async (req, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      if (isNaN(userId)) {
+        return sendError(res, 400, "Invalid user ID");
+      }
+      
+      const profile = await storage.getPhotographerProfileByUserId(userId);
+      if (!profile) {
+        return sendError(res, 404, "Photographer profile not found");
+      }
+      
+      res.json({ profile });
+    } catch (error) {
+      console.error('Error fetching photographer profile by user ID:', error);
+      sendError(res, 500, "Failed to fetch photographer profile");
+    }
+  });
+
   app.get("/api/photographers/profile/:userId", async (req, res) => {
     try {
       const userId = parseInt(req.params.userId);
