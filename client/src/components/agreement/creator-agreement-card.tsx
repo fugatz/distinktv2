@@ -1,13 +1,13 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Badge } from "@/components/ui/badge";
-import { CheckCircle, AlertTriangle, FileText, ExternalLink } from "lucide-react";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { CheckCircle, AlertTriangle, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { useLocation } from "wouter";
 import { useBoldSignHandler } from "@/hooks/useBoldSignHandler";
+import { marked } from "marked";
 
 interface CreatorAgreementStatus {
   hasCurrentVersion: boolean;
@@ -19,7 +19,6 @@ interface CreatorAgreementStatus {
 
 export default function CreatorAgreementCard({ creatorId }: { creatorId: number }) {
   const { toast } = useToast();
-  const [, setLocation] = useLocation();
   const [isAgreementOpen, setIsAgreementOpen] = useState(false);
   const [agreementContent, setAgreementContent] = useState<string>("");
   const [isLoading, setIsLoading] = useState(false);
@@ -63,42 +62,30 @@ export default function CreatorAgreementCard({ creatorId }: { creatorId: number 
     queryKey: [`/api/creators/${creatorId}/signature-status`],
   });
 
-  const handleViewAgreement = async () => {
+  const loadAgreementContent = async () => {
     try {
       setIsLoading(true);
-      const response = await fetch(`/api/creator-agreement`);
+      // Load the agreement content from a markdown file
+      const response = await fetch('/agreements/creator/agreement-v1.0.md');
       
       if (!response.ok) {
-        throw new Error('Failed to fetch agreement');
+        throw new Error(`Failed to load agreement: ${response.status}`);
       }
       
-      const data = await response.json();
+      const text = await response.text();
       
-      if (data.content) {
-        // Check if content is HTML or markdown
-        if (data.content.includes('<html>') || data.content.includes('<!DOCTYPE')) {
-          toast({
-            title: "Invalid Content",
-            description: "Agreement content appears to be HTML. Please contact support.",
-            variant: "destructive",
-          });
-          return;
-        }
-        
-        setAgreementContent(data.content);
-        setIsAgreementOpen(true);
-      } else {
-        toast({
-          title: "No Agreement Available",
-          description: "The creator agreement is not yet available. Please contact support.",
-          variant: "destructive",
-        });
+      // Check if we got HTML instead of markdown
+      if (text.includes('<script') || text.includes('<html')) {
+        throw new Error('Received HTML instead of agreement content');
       }
+      
+      setAgreementContent(text);
+      setIsAgreementOpen(true);
     } catch (error) {
-      console.error("Error fetching agreement:", error);
+      console.error("Error loading agreement:", error);
       toast({
         title: "Error",
-        description: "Failed to load agreement. Please try again.",
+        description: "Failed to load the agreement content. Please try again later.",
         variant: "destructive",
       });
     } finally {
@@ -165,50 +152,46 @@ export default function CreatorAgreementCard({ creatorId }: { creatorId: number 
     }
   };
 
-  const handleSigningComplete = () => {
-    setIsSigningOpen(false);
-    setSigningUrl("");
-    
-    // Refresh data after signing
-    refetchSignature();
-    refetchStatus();
-    
-    toast({
-      title: "Agreement Signed",
-      description: "Your creator agreement has been successfully signed.",
-    });
-  };
 
-  // If agreement is accepted or signature is complete, show a success card
-  if (agreementStatus?.hasAcceptedAgreement || signatureStatus?.isComplete) {
+
+  // Loading state
+  if (isStatusLoading || isSignatureLoading) {
     return (
-      <Card className="bg-green-50 border-green-200">
-        <CardContent className="pt-6">
-          <div className="flex items-center gap-4">
-            <div className="bg-green-100 p-3 rounded-full">
-              <CheckCircle className="h-6 w-6 text-green-600" />
-            </div>
-            <div className="flex-1">
-              <h3 className="font-medium">Creator Agreement Accepted</h3>
-              <p className="text-sm text-muted-foreground">
-                {signatureStatus?.isComplete
-                  ? "You have electronically signed the Creator Agreement."
-                  : "You have accepted the Creator Agreement."
-                }
-                {agreementStatus?.currentVersion && 
-                  ` (Version ${agreementStatus.currentVersion})`}
-              </p>
-            </div>
-            <Button
-              variant="outline" 
-              size="sm"
-              onClick={handleViewAgreement}
-              disabled={isLoading}
-            >
-              View Agreement
-            </Button>
-          </div>
+      <Card>
+        <CardHeader>
+          <CardTitle>Creator Agreement</CardTitle>
+          <CardDescription>Loading agreement status...</CardDescription>
+        </CardHeader>
+        <CardContent className="flex justify-center py-6">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
         </CardContent>
+      </Card>
+    );
+  }
+
+  // Agreement is accepted and current
+  if (agreementStatus?.hasAcceptedAgreement && agreementStatus?.hasCurrentVersion) {
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <CheckCircle className="h-5 w-5 text-green-500" />
+            Creator Agreement
+          </CardTitle>
+          <CardDescription>
+            Your creator agreement (v{agreementStatus.currentVersion}) has been accepted.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <p className="text-sm text-muted-foreground">
+            You have accepted the most recent version of our creator agreement. Thank you!
+          </p>
+        </CardContent>
+        <CardFooter>
+          <Button variant="outline" onClick={loadAgreementContent}>
+            View Agreement
+          </Button>
+        </CardFooter>
       </Card>
     );
   }
@@ -216,37 +199,30 @@ export default function CreatorAgreementCard({ creatorId }: { creatorId: number 
   // If needs to accept new version
   if (agreementStatus?.needsToAcceptNewVersion) {
     return (
-      <Card className="bg-amber-50 border-amber-200">
+      <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <AlertTriangle className="h-5 w-5 text-amber-600" />
-            New Agreement Version Available
+            <AlertTriangle className="h-5 w-5 text-yellow-500" />
+            New Agreement Version
           </CardTitle>
           <CardDescription>
-            A new version of the creator agreement is available and requires your acceptance.
+            An updated creator agreement is available. Please review and sign the new version.
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="flex items-center justify-between">
-            <div className="space-y-1">
-              <p className="text-sm">
-                Current Version: <Badge variant="outline">{agreementStatus.currentVersion}</Badge>
-              </p>
-              <p className="text-sm">
-                Latest Version: <Badge variant="default">{agreementStatus.latestVersion}</Badge>
-              </p>
-            </div>
-            <div className="flex gap-2">
-              <Button variant="outline" onClick={handleViewAgreement} disabled={isLoading}>
-                <FileText className="h-4 w-4 mr-2" />
-                Review
-              </Button>
-              <Button onClick={handleRequestSignature} disabled={isLoading}>
-                Sign Agreement
-              </Button>
-            </div>
-          </div>
+          <p className="text-sm text-muted-foreground mb-4">
+            Current version: v{agreementStatus.currentVersion} → New version: v{agreementStatus.latestVersion}
+          </p>
         </CardContent>
+        <CardFooter className="flex gap-2">
+          <Button variant="outline" onClick={loadAgreementContent}>
+            Review Agreement
+          </Button>
+          <Button onClick={handleRequestSignature} disabled={isLoading}>
+            {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+            Sign Agreement
+          </Button>
+        </CardFooter>
       </Card>
     );
   }
@@ -258,50 +234,37 @@ export default function CreatorAgreementCard({ creatorId }: { creatorId: number 
         <CardHeader>
           <CardTitle>Creator Agreement</CardTitle>
           <CardDescription>
-            Please review and sign our creator agreement to activate your profile
+            Review and sign our creator agreement to start receiving brand collaboration opportunities
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="space-y-4">
-            <div className="p-4 border rounded-md bg-blue-50 text-blue-800">
-              <p>
-                Before you can receive brand collaboration opportunities, please review and sign our creator agreement. 
-                This document outlines the terms of our partnership, including rights, responsibilities, and collaboration terms.
-              </p>
-            </div>
-
-            <div className="flex gap-2">
-              <Button 
-                variant="outline" 
-                onClick={handleViewAgreement}
-                disabled={isLoading}
-              >
-                <FileText className="h-4 w-4 mr-2" />
-                {isLoading ? "Loading..." : "Review Agreement"}
-              </Button>
-              
-              <Button 
-                onClick={handleRequestSignature}
-                disabled={isLoading}
-              >
-                Sign Agreement
-              </Button>
-            </div>
-          </div>
+          <p className="text-sm text-muted-foreground mb-4">
+            This agreement outlines the terms of our partnership, including rights, responsibilities, and collaboration terms.
+          </p>
         </CardContent>
+        <CardFooter className="flex gap-2">
+          <Button variant="outline" onClick={loadAgreementContent}>
+            View Agreement
+          </Button>
+          <Button onClick={handleRequestSignature} disabled={isLoading}>
+            {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+            Sign Agreement
+          </Button>
+        </CardFooter>
       </Card>
 
       {/* Agreement Content Modal */}
       <Dialog open={isAgreementOpen} onOpenChange={setIsAgreementOpen}>
-        <DialogContent className="max-w-4xl max-h-[80vh] overflow-auto">
+        <DialogContent className="max-w-4xl max-h-[90vh]">
           <DialogHeader>
             <DialogTitle>Creator Agreement</DialogTitle>
           </DialogHeader>
-          <div className="mt-4">
-            <div className="prose prose-sm max-w-none whitespace-pre-wrap">
-              {agreementContent}
-            </div>
-          </div>
+          <ScrollArea className="max-h-[calc(90vh-120px)] mt-4">
+            <div 
+              className="prose prose-sm max-w-none px-6" 
+              dangerouslySetInnerHTML={{ __html: marked(agreementContent) }}
+            />
+          </ScrollArea>
         </DialogContent>
       </Dialog>
 
@@ -310,30 +273,18 @@ export default function CreatorAgreementCard({ creatorId }: { creatorId: number 
         <DialogContent className="max-w-6xl max-h-[90vh] p-0">
           <DialogHeader className="p-6 pb-0">
             <DialogTitle>Sign Creator Agreement</DialogTitle>
+            <p className="text-sm text-muted-foreground mt-2">
+              Please complete the electronic signature process below.
+            </p>
           </DialogHeader>
-          <div className="flex-1 p-6 pt-0">
+          <div className="flex-1 p-6 pt-4">
             {signingUrl && (
               <iframe
                 src={signingUrl}
                 className="w-full h-[70vh] border rounded-md"
                 title="BoldSign Document Signing"
-                onLoad={() => {
-                  // Listen for completion messages from BoldSign
-                  const handleMessage = (event: MessageEvent) => {
-                    if (event.data && event.data.type === 'BOLDSIGN_SIGNING_COMPLETE') {
-                      handleSigningComplete();
-                    }
-                  };
-                  window.addEventListener('message', handleMessage);
-                  return () => window.removeEventListener('message', handleMessage);
-                }}
               />
             )}
-            <div className="mt-4 flex justify-end">
-              <Button variant="outline" onClick={() => setIsSigningOpen(false)}>
-                Close
-              </Button>
-            </div>
           </div>
         </DialogContent>
       </Dialog>
