@@ -836,7 +836,7 @@ export class DBStorage {
           console.warn(`Unexpected specialties data type for editor ${id}:`, typeof value, value);
           cleanProfile[key] = Array.isArray(value) ? value : [];
         }
-      } else if (key === 'portfolioUrls' || key === 'passports') {
+      } else if (key === 'portfolioUrls' || key === 'passports' || key === 'preferredCountries' || key === 'excludedCountries') {
         // Handle array fields with proper validation
         if (Array.isArray(value)) {
           cleanProfile[key] = value.filter(item => typeof item === 'string');
@@ -858,6 +858,15 @@ export class DBStorage {
           }
         } else if (value !== undefined && value !== null) {
           console.warn(`Unexpected softwareProficiency data type for editor ${id}:`, typeof value, value);
+        }
+      } else if (key === 'visaDetails') {
+        // Handle JSON array fields with validation
+        if (Array.isArray(value)) {
+          cleanProfile[key] = value;
+        } else if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
+          cleanProfile[key] = [value];
+        } else if (value !== undefined && value !== null) {
+          console.warn(`Unexpected visaDetails data type for editor ${id}:`, typeof value, value);
         }
       } else {
         // For all other fields, use as-is (no data loss)
@@ -892,6 +901,52 @@ export class DBStorage {
 
   async getCreatorProfiles(): Promise<CreatorProfile[]> {
     return await db.select().from(creatorProfiles);
+  }
+
+  async updateCreatorProfile(id: number, profile: Partial<CreatorProfile>): Promise<CreatorProfile | undefined> {
+    // Clean the profile data to handle array and JSON fields properly with validation
+    const cleanProfile: Partial<CreatorProfile> = {};
+    
+    // Handle each field explicitly to avoid type conversion issues and prevent data loss
+    Object.keys(profile).forEach(key => {
+      const value = profile[key as keyof CreatorProfile];
+      
+      if (key === 'contentNiche' || key === 'secondaryNiches' || key === 'preferredBrands' || 
+          key === 'avoidBrands' || key === 'languages' || key === 'captionLanguages' || 
+          key === 'preferredCountries' || key === 'excludedCountries') {
+        // Handle array fields with proper validation
+        if (Array.isArray(value)) {
+          cleanProfile[key] = value.filter(item => typeof item === 'string');
+        } else if (typeof value === 'string') {
+          cleanProfile[key] = [value];
+        } else if (value !== undefined && value !== null) {
+          console.warn(`Unexpected array field data type for creator ${id} field ${key}:`, typeof value, value);
+        }
+      } else if (key === 'availableRegions' || key === 'specialAccess') {
+        // Handle JSON array fields
+        if (Array.isArray(value)) {
+          cleanProfile[key] = value;
+        } else if (value !== undefined && value !== null) {
+          console.warn(`Unexpected JSON array field data type for creator ${id} field ${key}:`, typeof value, value);
+        }
+      } else if (key === 'audienceDemographics' || key === 'verifiedStatus') {
+        // Handle JSON object fields with validation
+        if (typeof value === 'object' && value !== null && !Array.isArray(value) && !(value instanceof Date)) {
+          cleanProfile[key] = value;
+        } else if (value !== undefined && value !== null) {
+          console.warn(`Unexpected JSON object data type for creator ${id} field ${key}:`, typeof value, value);
+        }
+      } else {
+        // For all other fields, use as-is (no data loss)
+        cleanProfile[key] = value;
+      }
+    });
+
+    const [updatedProfile] = await db.update(creatorProfiles)
+      .set(cleanProfile)
+      .where(eq(creatorProfiles.id, id))
+      .returning();
+    return updatedProfile;
   }
 
   // Creator content packages

@@ -29,6 +29,7 @@ import { CreatorPortfolio } from "@/pages/creator/Portfolio";
 import { CreatorPackages } from "@/pages/creator/Packages";
 import { CreatorAnalytics } from "@/pages/creator/Analytics";
 import { CreatorOnboarding } from "@/components/creator/CreatorOnboarding";
+import CreatorProfileEdit from "@/pages/creator/profile-edit";
 import CreatorDiscovery from "@/pages/projects/CreatorDiscovery";
 import ClientDashboard from "@/pages/client/dashboard";
 import ClientProfile from "@/pages/client/profile";
@@ -43,6 +44,7 @@ import DirectorTagsPage from "@/pages/director/tags";
 import PhotographerDashboard from "@/pages/photographer/dashboard";
 import PhotographerProfileEdit from "@/pages/photographer/profile-edit";
 import EditorDashboard from "@/pages/editor/dashboard";
+import EditorProfileEdit from "@/pages/editor/profile-edit";
 import DirectorShowcase from "@/pages/director-showcase";
 import DirectorDashboardMain from "@/pages/director-dashboard";
 import DirectorProjects from "@/pages/director/projects";
@@ -315,10 +317,12 @@ function Router() {
       <ProtectedRoute path="/photographer" component={PhotographerDashboard} photographerOnly={true} />
       
       {/* Editor Routes - protected and editor only */}
+      <ProtectedRoute path="/editor/profile/:id/edit" component={EditorProfileEdit} editorOnly={true} />
       <ProtectedRoute path="/editor/dashboard" component={EditorDashboard} editorOnly={true} />
       <ProtectedRoute path="/editor" component={EditorDashboard} editorOnly={true} />
       
       {/* Creator Routes - protected and creator only */}
+      <ProtectedRoute path="/creator/profile/:id/edit" component={CreatorProfileEdit} creatorOnly={true} />
       <ProtectedRoute path="/creator/dashboard" component={() => <CreatorDashboard />} creatorOnly={true} />
       <ProtectedRoute path="/creator/portfolio" component={() => <CreatorPortfolio />} creatorOnly={true} />
       <ProtectedRoute path="/creator/packages" component={() => <CreatorPackages />} creatorOnly={true} />

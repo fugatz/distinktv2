@@ -2738,6 +2738,27 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
     }
   });
 
+  app.patch("/api/editors/:id", authController.requireAuth, async (req, res) => {
+    try {
+      const profileId = parseInt(req.params.id);
+      if (isNaN(profileId)) {
+        return sendError(res, 400, "Invalid profile ID");
+      }
+
+      // Get the profile to verify ownership
+      const profile = await storage.getEditorProfile(profileId);
+      if (!profile || profile.userId !== req.user!.id) {
+        return sendError(res, 403, "Unauthorized");
+      }
+
+      const updatedProfile = await storage.updateEditorProfile(profileId, req.body);
+      res.json(updatedProfile);
+    } catch (error) {
+      console.error('Error updating editor profile:', error);
+      sendError(res, 500, "Internal server error");
+    }
+  });
+
   app.get("/api/editors/search", async (req, res) => {
     try {
       const filters = {
@@ -3220,6 +3241,27 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       }
       
       const updatedProfile = await storage.updateCreatorProfile(profile.id, req.body);
+      res.json(updatedProfile);
+    } catch (error) {
+      console.error('Error updating creator profile:', error);
+      sendError(res, 500, "Internal server error");
+    }
+  });
+
+  app.patch('/api/creators/:id', authController.requireAuth, async (req, res) => {
+    try {
+      const profileId = parseInt(req.params.id);
+      if (isNaN(profileId)) {
+        return sendError(res, 400, "Invalid profile ID");
+      }
+
+      // Get the profile to verify ownership
+      const profile = await storage.getCreatorProfile(profileId);
+      if (!profile || profile.userId !== req.user!.id) {
+        return sendError(res, 403, "Unauthorized");
+      }
+
+      const updatedProfile = await storage.updateCreatorProfile(profileId, req.body);
       res.json(updatedProfile);
     } catch (error) {
       console.error('Error updating creator profile:', error);
