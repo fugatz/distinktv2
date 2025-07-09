@@ -14,7 +14,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { queryClient, apiRequest } from '@/lib/queryClient';
 import { motion } from 'framer-motion';
-import { ArrowLeft, Camera, Upload } from 'lucide-react';
+import { ArrowLeft, Camera, Upload, X, FileImage } from 'lucide-react';
 
 const portfolioItemSchema = z.object({
   title: z.string().min(1, 'Title is required'),
@@ -24,7 +24,19 @@ const portfolioItemSchema = z.object({
   year: z.number().min(2000).max(new Date().getFullYear()),
   cameraUsed: z.string().optional(),
   lensUsed: z.string().optional(),
-  imageUrl: z.string().url('Must be a valid URL').optional(),
+  imageUrl: z.string().min(1, 'Image is required').refine(
+    (val) => {
+      if (!val) return false;
+      // Check if it's a valid URL
+      try {
+        new URL(val);
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    { message: 'Must be a valid URL' }
+  ),
   tags: z.string().optional(),
 });
 
@@ -44,6 +56,8 @@ const PhotographerPortfolioAdd: React.FC = () => {
   const { user } = useAuth();
   const [, navigate] = useLocation();
   const { toast } = useToast();
+  const [uploadedImageUrl, setUploadedImageUrl] = useState<string>('');
+  const [isUploading, setIsUploading] = useState(false);
 
   // Fetch photographer profile to get photographer ID
   const { data: photographerData, isLoading } = useQuery({
@@ -52,6 +66,51 @@ const PhotographerPortfolioAdd: React.FC = () => {
   });
 
   const photographerId = photographerData?.profile?.id;
+
+  const handleImageUpload = async (file: File) => {
+    if (!photographerId) {
+      toast({
+        title: 'Error',
+        description: 'Photographer profile not found',
+        variant: 'destructive',
+      });
+      return;
+    }
+
+    setIsUploading(true);
+    
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+      
+      const response = await fetch('/api/upload', {
+        method: 'POST',
+        body: formData,
+        credentials: 'include',
+      });
+      
+      if (!response.ok) {
+        throw new Error('Failed to upload image');
+      }
+      
+      const data = await response.json();
+      setUploadedImageUrl(data.url);
+      form.setValue('imageUrl', data.url);
+      
+      toast({
+        title: 'Success',
+        description: 'Image uploaded successfully',
+      });
+    } catch (error) {
+      toast({
+        title: 'Error',
+        description: 'Failed to upload image',
+        variant: 'destructive',
+      });
+    } finally {
+      setIsUploading(false);
+    }
+  };
 
   const form = useForm<PortfolioItemForm>({
     resolver: zodResolver(portfolioItemSchema),
@@ -310,14 +369,88 @@ const PhotographerPortfolioAdd: React.FC = () => {
                     name="imageUrl"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Image URL</FormLabel>
-                        <FormControl>
-                          <Input 
-                            placeholder="https://example.com/image.jpg" 
-                            {...field}
-                            className="border-gray-300 focus:border-[#6A8D8D]"
-                          />
-                        </FormControl>
+                        <FormLabel>Portfolio Image *</FormLabel>
+                        <div className="space-y-4">
+                          {/* Option 1: Upload file */}
+                          <div className="space-y-2">
+                            <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-[#6A8D8D] transition-colors">
+                              {uploadedImageUrl ? (
+                                <div className="space-y-3">
+                                  <div className="relative inline-block">
+                                    <img 
+                                      src={uploadedImageUrl} 
+                                      alt="Uploaded" 
+                                      className="max-h-40 mx-auto rounded"
+                                    />
+                                    <Button
+                                      type="button"
+                                      variant="ghost"
+                                      size="sm"
+                                      onClick={() => {
+                                        setUploadedImageUrl('');
+                                        form.setValue('imageUrl', '');
+                                      }}
+                                      className="absolute -top-2 -right-2 h-8 w-8 rounded-full bg-red-500 hover:bg-red-600 text-white p-0"
+                                    >
+                                      <X className="h-4 w-4" />
+                                    </Button>
+                                  </div>
+                                  <p className="text-sm text-[#6A8D8D]">Image uploaded successfully</p>
+                                </div>
+                              ) : (
+                                <>
+                                  <input
+                                    type="file"
+                                    accept="image/*"
+                                    onChange={(e) => {
+                                      const file = e.target.files?.[0];
+                                      if (file) {
+                                        handleImageUpload(file);
+                                      }
+                                    }}
+                                    className="hidden"
+                                    id="image-upload"
+                                    disabled={isUploading}
+                                  />
+                                  <label
+                                    htmlFor="image-upload"
+                                    className="cursor-pointer"
+                                  >
+                                    <FileImage className="h-12 w-12 mx-auto text-gray-400 mb-3" />
+                                    <p className="text-sm font-medium text-gray-700">
+                                      {isUploading ? 'Uploading...' : 'Click to upload image'}
+                                    </p>
+                                    <p className="text-xs text-gray-500 mt-1">
+                                      JPG, PNG, GIF up to 50MB
+                                    </p>
+                                  </label>
+                                </>
+                              )}
+                            </div>
+                          </div>
+
+                          {/* Divider */}
+                          <div className="relative">
+                            <div className="absolute inset-0 flex items-center">
+                              <span className="w-full border-t border-gray-300" />
+                            </div>
+                            <div className="relative flex justify-center text-xs">
+                              <span className="bg-white px-2 text-gray-500">OR</span>
+                            </div>
+                          </div>
+
+                          {/* Option 2: Enter URL */}
+                          <div>
+                            <FormControl>
+                              <Input 
+                                placeholder="Enter image URL (e.g., https://example.com/image.jpg)" 
+                                {...field}
+                                disabled={isUploading || !!uploadedImageUrl}
+                                className="border-gray-300 focus:border-[#6A8D8D]"
+                              />
+                            </FormControl>
+                          </div>
+                        </div>
                         <FormMessage />
                       </FormItem>
                     )}
