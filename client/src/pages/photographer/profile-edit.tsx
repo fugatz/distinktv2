@@ -26,6 +26,7 @@ import { Switch } from '@/components/ui/switch';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
 import { apiRequest, queryClient } from '@/lib/queryClient';
+import { LocationPreferenceSelector } from '@/components/location/LocationPreferenceSelector';
 
 const photographerEditSchema = z.object({
   name: z.string().min(1, "Name is required"),
@@ -38,6 +39,17 @@ const photographerEditSchema = z.object({
   portfolioWebsite: z.string().url().optional().or(z.literal("")),
   dayRate: z.string().optional(),
   availableForWork: z.boolean(),
+  // Location preference fields
+  locationStrategy: z.enum(["anywhere", "inclusive", "exclusive", "home_base_only"]).optional(),
+  preferredCountries: z.array(z.string()).optional(),
+  excludedCountries: z.array(z.string()).optional(),
+  homeBaseCountry: z.string().optional(),
+  homeBaseCity: z.string().optional(),
+  homeBaseLat: z.number().optional(),
+  homeBaseLng: z.number().optional(),
+  maxTravelDistance: z.number().optional(),
+  remoteWorkAvailable: z.boolean().optional(),
+  locationNotes: z.string().optional(),
 });
 
 type PhotographerEditForm = z.infer<typeof photographerEditSchema>;
@@ -88,6 +100,17 @@ export default function PhotographerProfileEdit() {
       portfolioWebsite: "",
       dayRate: "",
       availableForWork: true,
+      // Location preference fields
+      locationStrategy: "anywhere" as const,
+      preferredCountries: [],
+      excludedCountries: [],
+      homeBaseCountry: "",
+      homeBaseCity: "",
+      homeBaseLat: undefined,
+      homeBaseLng: undefined,
+      maxTravelDistance: 500,
+      remoteWorkAvailable: false,
+      locationNotes: "",
     },
   });
 
@@ -105,6 +128,17 @@ export default function PhotographerProfileEdit() {
         portfolioWebsite: photographerProfile.portfolioWebsite || "",
         dayRate: photographerProfile.dayRate?.toString() || "",
         availableForWork: photographerProfile.availableForWork ?? true,
+        // Location preference fields
+        locationStrategy: photographerProfile.locationStrategy || "anywhere",
+        preferredCountries: photographerProfile.preferredCountries || [],
+        excludedCountries: photographerProfile.excludedCountries || [],
+        homeBaseCountry: photographerProfile.homeBaseCountry || "",
+        homeBaseCity: photographerProfile.homeBaseCity || "",
+        homeBaseLat: photographerProfile.homeBaseLat || undefined,
+        homeBaseLng: photographerProfile.homeBaseLng || undefined,
+        maxTravelDistance: photographerProfile.maxTravelDistance || 500,
+        remoteWorkAvailable: photographerProfile.remoteWorkAvailable || false,
+        locationNotes: photographerProfile.locationNotes || "",
       });
     }
   }, [photographerProfile, form]);
@@ -442,6 +476,12 @@ export default function PhotographerProfileEdit() {
                         </FormItem>
                       )}
                     />
+                  </div>
+
+                  {/* Location Preferences */}
+                  <div className="space-y-4">
+                    <h3 className="text-lg font-semibold text-[#2C5530]">Location Preferences</h3>
+                    <LocationPreferenceSelector form={form} />
                   </div>
 
                   {/* Submit Button */}

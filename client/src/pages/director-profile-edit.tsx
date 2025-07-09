@@ -63,6 +63,7 @@ import { Loader2, Save, ArrowLeft, Tag as TagIcon, PlusCircle, X, Edit, Trash2, 
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogTrigger } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { ChangePasswordForm } from "@/components/auth/change-password-form";
+import { LocationPreferenceSelector } from "@/components/location/LocationPreferenceSelector";
 
 // Define the form schema
 const directProfileSchema = z.object({
@@ -80,6 +81,17 @@ const directProfileSchema = z.object({
   snapchatUrl: customUrlValidation("Please enter a valid Snapchat URL"),
   phoneNumber: z.string().optional(),
   immigrationStatus: z.string().optional(),
+  // Location preference fields
+  locationStrategy: z.enum(["anywhere", "inclusive", "exclusive", "home_base_only"]).optional(),
+  preferredCountries: z.array(z.string()).optional(),
+  excludedCountries: z.array(z.string()).optional(),
+  homeBaseCountry: z.string().optional(),
+  homeBaseCity: z.string().optional(),
+  homeBaseLat: z.number().optional(),
+  homeBaseLng: z.number().optional(),
+  maxTravelDistance: z.number().optional(),
+  remoteWorkAvailable: z.boolean().optional(),
+  locationNotes: z.string().optional(),
   // Spotify fields
   spotifyUsername: z.string().optional().or(z.literal("")),
   allowPlaylistAnalysis: z.boolean().optional(),
@@ -158,6 +170,17 @@ type DirectorProfileType = {
   phoneNumber?: string;
   immigrationStatus?: string;
   portfolio?: PortfolioItem[];
+  // Location preference fields
+  locationStrategy?: "anywhere" | "inclusive" | "exclusive" | "home_base_only";
+  preferredCountries?: string[];
+  excludedCountries?: string[];
+  homeBaseCountry?: string;
+  homeBaseCity?: string;
+  homeBaseLat?: number;
+  homeBaseLng?: number;
+  maxTravelDistance?: number;
+  remoteWorkAvailable?: boolean;
+  locationNotes?: string;
   // Spotify-related fields
   spotifyUsername?: string;
   allowPlaylistAnalysis?: boolean;
@@ -277,6 +300,17 @@ export default function DirectorProfileEdit() {
       snapchatUrl: "",
       phoneNumber: "",
       immigrationStatus: "",
+      // Location preference fields
+      locationStrategy: "anywhere" as const,
+      preferredCountries: [],
+      excludedCountries: [],
+      homeBaseCountry: "",
+      homeBaseCity: "",
+      homeBaseLat: undefined,
+      homeBaseLng: undefined,
+      maxTravelDistance: 500,
+      remoteWorkAvailable: false,
+      locationNotes: "",
       // Spotify fields
       spotifyUsername: "",
       allowPlaylistAnalysis: false,
@@ -418,6 +452,17 @@ export default function DirectorProfileEdit() {
         snapchatUrl: typedDirectorProfile.snapchatUrl || "",
         phoneNumber: typedDirectorProfile.phoneNumber || "",
         immigrationStatus: typedDirectorProfile.immigrationStatus || "",
+        // Location preference fields
+        locationStrategy: typedDirectorProfile.locationStrategy || "anywhere",
+        preferredCountries: typedDirectorProfile.preferredCountries || [],
+        excludedCountries: typedDirectorProfile.excludedCountries || [],
+        homeBaseCountry: typedDirectorProfile.homeBaseCountry || "",
+        homeBaseCity: typedDirectorProfile.homeBaseCity || "",
+        homeBaseLat: typedDirectorProfile.homeBaseLat || undefined,
+        homeBaseLng: typedDirectorProfile.homeBaseLng || undefined,
+        maxTravelDistance: typedDirectorProfile.maxTravelDistance || 500,
+        remoteWorkAvailable: typedDirectorProfile.remoteWorkAvailable || false,
+        locationNotes: typedDirectorProfile.locationNotes || "",
         // Spotify fields
         spotifyUsername: typedDirectorProfile.spotifyUsername || "",
         allowPlaylistAnalysis: typedDirectorProfile.allowPlaylistAnalysis || false,
@@ -951,6 +996,7 @@ export default function DirectorProfileEdit() {
           <TabsList className="mb-6">
             <TabsTrigger value="basic">Basic Information</TabsTrigger>
             <TabsTrigger value="professional">Professional Details</TabsTrigger>
+            <TabsTrigger value="location">Location Preferences</TabsTrigger>
             <TabsTrigger value="reel">Demo Reel</TabsTrigger>
             <TabsTrigger value="portfolio">Portfolio</TabsTrigger>
             <TabsTrigger value="tags">Tags & Categories</TabsTrigger>
@@ -1332,6 +1378,61 @@ export default function DirectorProfileEdit() {
                         </FormControl>
                       </FormItem>
                     )}
+                  />
+                </CardContent>
+                <CardFooter className="flex justify-end">
+                  <Button
+                    type="submit"
+                    onClick={form.handleSubmit(onSubmit)}
+                    disabled={updateProfileMutation.isPending}
+                  >
+                    {updateProfileMutation.isPending ? (
+                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                    ) : (
+                      <Save className="h-4 w-4 mr-2" />
+                    )}
+                    Save Changes
+                  </Button>
+                </CardFooter>
+              </Card>
+            </TabsContent>
+
+            <TabsContent value="location">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Location Preferences</CardTitle>
+                  <CardDescription>
+                    Configure where you're available to work and your travel preferences. This helps us match you with projects in suitable locations.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  <LocationPreferenceSelector
+                    value={{
+                      strategy: form.watch("locationStrategy"),
+                      preferredCountries: form.watch("preferredCountries"),
+                      excludedCountries: form.watch("excludedCountries"),
+                      homeBaseCountry: form.watch("homeBaseCountry"),
+                      homeBaseCity: form.watch("homeBaseCity"),
+                      coordinates: {
+                        lat: form.watch("homeBaseLat"),
+                        lng: form.watch("homeBaseLng")
+                      },
+                      maxTravelDistance: form.watch("maxTravelDistance"),
+                      remoteWorkAvailable: form.watch("remoteWorkAvailable"),
+                      locationNotes: form.watch("locationNotes")
+                    }}
+                    onChange={(locationData) => {
+                      form.setValue("locationStrategy", locationData.strategy);
+                      form.setValue("preferredCountries", locationData.preferredCountries || []);
+                      form.setValue("excludedCountries", locationData.excludedCountries || []);
+                      form.setValue("homeBaseCountry", locationData.homeBaseCountry || "");
+                      form.setValue("homeBaseCity", locationData.homeBaseCity || "");
+                      form.setValue("homeBaseLat", locationData.coordinates?.lat);
+                      form.setValue("homeBaseLng", locationData.coordinates?.lng);
+                      form.setValue("maxTravelDistance", locationData.maxTravelDistance || 500);
+                      form.setValue("remoteWorkAvailable", locationData.remoteWorkAvailable || false);
+                      form.setValue("locationNotes", locationData.locationNotes || "");
+                    }}
                   />
                 </CardContent>
                 <CardFooter className="flex justify-end">

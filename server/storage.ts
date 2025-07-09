@@ -584,7 +584,7 @@ export class DBStorage {
     Object.keys(profile).forEach(key => {
       const value = profile[key as keyof DirectorProfile];
       
-      if (key === 'portfolioUrls' || key === 'territories' || key === 'availableRegions' || key === 'passports') {
+      if (key === 'portfolioUrls' || key === 'territories' || key === 'availableRegions' || key === 'passports' || key === 'preferredCountries' || key === 'excludedCountries') {
         // Handle array fields with proper validation
         if (Array.isArray(value)) {
           cleanProfile[key] = value.filter(item => typeof item === 'string');
@@ -780,7 +780,7 @@ export class DBStorage {
           console.warn(`Unexpected specialty data type for photographer ${id}:`, typeof value, value);
           cleanProfile[key] = Array.isArray(value) ? value : [];
         }
-      } else if (key === 'portfolioUrls' || key === 'publicationCredits') {
+      } else if (key === 'portfolioUrls' || key === 'publicationCredits' || key === 'preferredCountries' || key === 'excludedCountries' || key === 'passports') {
         // Ensure array fields are arrays with proper validation
         if (Array.isArray(value)) {
           cleanProfile[key] = value.filter(item => typeof item === 'string');
@@ -789,12 +789,12 @@ export class DBStorage {
         } else if (value !== undefined && value !== null) {
           console.warn(`Unexpected array field data type for photographer ${id} field ${key}:`, typeof value, value);
         }
-      } else if (key === 'equipmentList') {
+      } else if (key === 'equipmentList' || key === 'visaDetails') {
         // Ensure JSON fields are objects with validation
         if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
           cleanProfile[key] = value;
         } else if (value !== undefined && value !== null) {
-          console.warn(`Unexpected equipmentList data type for photographer ${id}:`, typeof value, value);
+          console.warn(`Unexpected ${key} data type for photographer ${id}:`, typeof value, value);
         }
       } else {
         // For all other fields, use as-is (no data loss)

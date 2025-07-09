@@ -255,7 +255,19 @@ export const directorProfiles = pgTable("director_profiles", {
   contactInfo: text("contact_info"), // Additional contact information
   // Citizenship and work authorization fields
   visaDetails: jsonb("visa_details").$type<{country: string, type: string, expiration: string}[]>(),
-  workRestrictions: text("work_restrictions")
+  workRestrictions: text("work_restrictions"),
+  
+  // New optimized location fields
+  locationStrategy: text("location_strategy").$type<"anywhere" | "inclusive" | "exclusive" | "home_base_only">().default("anywhere"),
+  preferredCountries: jsonb("preferred_countries").$type<string[]>().default([]), // Only for 'inclusive' strategy
+  excludedCountries: jsonb("excluded_countries").$type<string[]>().default([]),   // Only for 'exclusive' strategy
+  homeBaseCountry: text("home_base_country"), // Always required - for contracts & distance calc
+  homeBaseCity: text("home_base_city"),       // Always required - for contracts & distance calc  
+  homeBaseLat: real("home_base_lat"),         // For distance calculations
+  homeBaseLng: real("home_base_lng"),         // For distance calculations
+  maxTravelDistance: integer("max_travel_distance"), // Only for 'home_base_only' strategy (km)
+  remoteWorkAvailable: boolean("remote_work_available").default(false), // Standardize across all profiles
+  locationNotes: text("location_notes") // Free text for complex cases
 });
 
 export const insertDirectorProfileSchema = createInsertSchema(directorProfiles).pick({
@@ -302,6 +314,17 @@ export const insertDirectorProfileSchema = createInsertSchema(directorProfiles).
   // Citizenship and work authorization fields
   visaDetails: true,
   workRestrictions: true,
+  // New optimized location fields
+  locationStrategy: true,
+  preferredCountries: true,
+  excludedCountries: true,
+  homeBaseCountry: true,
+  homeBaseCity: true,
+  homeBaseLat: true,
+  homeBaseLng: true,
+  maxTravelDistance: true,
+  remoteWorkAvailable: true,
+  locationNotes: true,
 });
 
 export type InsertDirectorProfile = z.infer<typeof insertDirectorProfileSchema>;
@@ -357,6 +380,18 @@ export const photographerProfiles = pgTable("photographer_profiles", {
   visaDetails: jsonb("visa_details").$type<{country: string, type: string, expiration: string}[]>(),
   workRestrictions: text("work_restrictions"),
   
+  // New optimized location fields
+  locationStrategy: text("location_strategy").$type<"anywhere" | "inclusive" | "exclusive" | "home_base_only">().default("anywhere"),
+  preferredCountries: jsonb("preferred_countries").$type<string[]>().default([]), // Only for 'inclusive' strategy
+  excludedCountries: jsonb("excluded_countries").$type<string[]>().default([]),   // Only for 'exclusive' strategy
+  homeBaseCountry: text("home_base_country"), // Always required - for contracts & distance calc
+  homeBaseCity: text("home_base_city"),       // Always required - for contracts & distance calc  
+  homeBaseLat: real("home_base_lat"),         // For distance calculations
+  homeBaseLng: real("home_base_lng"),         // For distance calculations
+  maxTravelDistance: integer("max_travel_distance"), // Only for 'home_base_only' strategy (km)
+  remoteWorkAvailable: boolean("remote_work_available").default(false), // Standardize across all profiles
+  locationNotes: text("location_notes"), // Free text for complex cases
+  
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -400,6 +435,17 @@ export const insertPhotographerProfileSchema = createInsertSchema(photographerPr
   contactInfo: true,
   visaDetails: true,
   workRestrictions: true,
+  // New optimized location fields
+  locationStrategy: true,
+  preferredCountries: true,
+  excludedCountries: true,
+  homeBaseCountry: true,
+  homeBaseCity: true,
+  homeBaseLat: true,
+  homeBaseLng: true,
+  maxTravelDistance: true,
+  remoteWorkAvailable: true,
+  locationNotes: true,
 });
 
 export type InsertPhotographerProfile = z.infer<typeof insertPhotographerProfileSchema>;
@@ -452,6 +498,18 @@ export const editorProfiles = pgTable("editor_profiles", {
   visaDetails: jsonb("visa_details").$type<{country: string, type: string, expiration: string}[]>(),
   workRestrictions: text("work_restrictions"),
   
+  // New optimized location fields
+  locationStrategy: text("location_strategy").$type<"anywhere" | "inclusive" | "exclusive" | "home_base_only">().default("anywhere"),
+  preferredCountries: jsonb("preferred_countries").$type<string[]>().default([]), // Only for 'inclusive' strategy
+  excludedCountries: jsonb("excluded_countries").$type<string[]>().default([]),   // Only for 'exclusive' strategy
+  homeBaseCountry: text("home_base_country"), // Always required - for contracts & distance calc
+  homeBaseCity: text("home_base_city"),       // Always required - for contracts & distance calc  
+  homeBaseLat: real("home_base_lat"),         // For distance calculations
+  homeBaseLng: real("home_base_lng"),         // For distance calculations
+  maxTravelDistance: integer("max_travel_distance"), // Only for 'home_base_only' strategy (km)
+  remoteWorkAvailable: boolean("remote_work_available").default(false), // Standardize across all profiles
+  locationNotes: text("location_notes"), // Free text for complex cases
+  
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -492,6 +550,17 @@ export const insertEditorProfileSchema = createInsertSchema(editorProfiles).pick
   contactInfo: true,
   visaDetails: true,
   workRestrictions: true,
+  // New optimized location fields
+  locationStrategy: true,
+  preferredCountries: true,
+  excludedCountries: true,
+  homeBaseCountry: true,
+  homeBaseCity: true,
+  homeBaseLat: true,
+  homeBaseLng: true,
+  maxTravelDistance: true,
+  remoteWorkAvailable: true,
+  locationNotes: true,
 });
 
 export type InsertEditorProfile = z.infer<typeof insertEditorProfileSchema>;
@@ -582,6 +651,18 @@ export const creatorProfiles = pgTable("creator_profiles", {
   // Metadata
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  
+  // New optimized location fields
+  locationStrategy: text("location_strategy").$type<"anywhere" | "inclusive" | "exclusive" | "home_base_only">().default("anywhere"),
+  preferredCountries: jsonb("preferred_countries").$type<string[]>().default([]), // Only for 'inclusive' strategy
+  excludedCountries: jsonb("excluded_countries").$type<string[]>().default([]),   // Only for 'exclusive' strategy
+  homeBaseCountry: text("home_base_country"), // Always required - for contracts & distance calc
+  homeBaseCity: text("home_base_city"),       // Always required - for contracts & distance calc  
+  homeBaseLat: real("home_base_lat"),         // For distance calculations
+  homeBaseLng: real("home_base_lng"),         // For distance calculations
+  maxTravelDistance: integer("max_travel_distance"), // Only for 'home_base_only' strategy (km)
+  remoteWorkAvailable: boolean("remote_work_available").default(false), // Standardize across all profiles
+  locationNotes: text("location_notes"), // Free text for complex cases
 });
 
 export const insertCreatorProfileSchema = createInsertSchema(creatorProfiles).pick({
@@ -621,6 +702,17 @@ export const insertCreatorProfileSchema = createInsertSchema(creatorProfiles).pi
   remoteContentCapable: true,
   verifiedStatus: true,
   specialAccess: true,
+  // New optimized location fields
+  locationStrategy: true,
+  preferredCountries: true,
+  excludedCountries: true,
+  homeBaseCountry: true,
+  homeBaseCity: true,
+  homeBaseLat: true,
+  homeBaseLng: true,
+  maxTravelDistance: true,
+  remoteWorkAvailable: true,
+  locationNotes: true,
 }).extend({
   // Validations
   shortBio: z.string().max(150).optional(),
@@ -2216,6 +2308,14 @@ export const projects = pgTable("projects", {
   // Reference documents
   creativeDecks: jsonb("creative_decks").$type<{id: string, name: string, size: number, type: string, thumbnail?: string}[]>().default([]),
   productionDocs: jsonb("production_docs").$type<{id: string, name: string, size: number, type: string, thumbnail?: string}[]>().default([]),
+  
+  // Production location fields
+  shootCountry: text("shoot_country"),
+  shootCity: text("shoot_city"),  
+  shootLat: real("shoot_lat"),
+  shootLng: real("shoot_lng"),
+  allowRemote: boolean("allow_remote").default(false),
+  localTalentPreferred: boolean("local_talent_preferred").default(false),
 });
 
 
@@ -2256,6 +2356,14 @@ export const insertProjectSchema = createInsertSchema(projects)
     deadline: true,
     status: true,
     adminFeedback: true,
+    
+    // Production location fields
+    shootCountry: true,
+    shootCity: true,  
+    shootLat: true,
+    shootLng: true,
+    allowRemote: true,
+    localTalentPreferred: true,
   })
   .extend({
     // Make deadline accept ISO string format as well
