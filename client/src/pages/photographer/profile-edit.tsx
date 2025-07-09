@@ -481,7 +481,27 @@ export default function PhotographerProfileEdit() {
                   {/* Location Preferences */}
                   <div className="space-y-4">
                     <h3 className="text-lg font-semibold text-[#2C5530]">Location Preferences</h3>
-                    <LocationPreferenceSelector form={form} />
+                    <LocationPreferenceSelector
+                      strategy={form.watch("locationStrategy") || "anywhere"}
+                      preferredCountries={form.watch("preferredCountries") || []}
+                      excludedCountries={form.watch("excludedCountries") || []}
+                      homeBaseCountry={form.watch("homeBaseCountry") || ""}
+                      homeBaseCity={form.watch("homeBaseCity") || ""}
+                      maxTravelDistance={form.watch("maxTravelDistance") || 500}
+                      remoteWorkAvailable={form.watch("remoteWorkAvailable") || false}
+                      onStrategyChange={(strategy) => form.setValue("locationStrategy", strategy as any)}
+                      onCountriesChange={(preferred, excluded) => {
+                        form.setValue("preferredCountries", preferred);
+                        form.setValue("excludedCountries", excluded);
+                      }}
+                      onHomeBaseChange={(country, city) => {
+                        form.setValue("homeBaseCountry", country);
+                        form.setValue("homeBaseCity", city);
+                      }}
+                      onMaxTravelDistanceChange={(distance) => form.setValue("maxTravelDistance", distance)}
+                      onRemoteWorkChange={(available) => form.setValue("remoteWorkAvailable", available)}
+                      talentType="photographer"
+                    />
                   </div>
 
                   {/* Submit Button */}
