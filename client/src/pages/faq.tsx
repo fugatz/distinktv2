@@ -290,14 +290,22 @@ export default function FaqPage() {
               className="border-b border-gray-200"
             >
               <AccordionTrigger className="text-lg font-medium hover:no-underline">
-                Is there a fee for using Distinkt.co as a client?
+                Do you charge a service fee?
               </AccordionTrigger>
               <AccordionContent className="text-muted-foreground text-base">
+                <p className="mb-3">
+                  Yes. Our standard 10% service fee is included in all amounts quoted to you. 
+                  When you pay for Talent services, we deduct this 10% as our 
+                  commission and remit the remaining 90% to the Talent.
+                </p>
+                <p className="mb-3">
+                  For some categories—such as photographers or work involving licensing 
+                  or re-licensing of materials—a higher commission may apply, and we may 
+                  also participate in downstream licensing revenue. These terms will always 
+                  be clearly outlined in your project quote.
+                </p>
                 <p>
-                  Our 10% service fee is included in all amounts quoted to you.
-                  When you pay for Talent services, we deduct 10% as our
-                  commission and remit 90% to the Talent. There are no
-                  additional fees for clients beyond the quoted project costs.
+                  There are no surprise fees beyond the quoted project cost.
                 </p>
               </AccordionContent>
             </AccordionItem>
