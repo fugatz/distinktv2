@@ -137,9 +137,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
         used: false
       });
       
-      // Send password reset email
-      const { emailService } = await import("./services/email-service");
-      const emailSent = await emailService.sendPasswordResetEmail(email, resetToken);
+      // Send password reset email using enhanced email service
+      const { EmailService } = await import("./services/email-services");
+      const emailService = new EmailService();
+      
+      const resetUrl = `${process.env.FRONTEND_URL || 'https://distinkt.co'}/reset-password?token=${resetToken}`;
+      
+      const emailSent = await emailService.sendEmail({
+        to: email,
+        subject: 'Reset Your Password - Distinkt.co',
+        html: `
+          <h2>Reset Your Password</h2>
+          <p>Hi there,</p>
+          <p>You requested to reset your password for your Distinkt.co account.</p>
+          <p>Click the button below to reset your password:</p>
+          <p class="text-center">
+            <a href="${resetUrl}" class="button" style="display: inline-block; background-color: #000000; color: #ffffff; text-decoration: none; padding: 16px 32px; border-radius: 6px; font-weight: 600;">Reset Password</a>
+          </p>
+          <p>Or copy and paste this link into your browser:</p>
+          <p style="word-break: break-all; color: #666; font-size: 14px;">${resetUrl}</p>
+          <div class="warning" style="background-color: #fff3cd; border: 1px solid #ffeaa7; border-radius: 6px; padding: 16px; margin: 24px 0; color: #856404;">
+            This link will expire in 1 hour for security reasons.
+          </div>
+          <p>If you didn't request a password reset, please ignore this email.</p>
+          <p>Best regards,<br>The Distinkt.co Team</p>
+        `,
+        text: `Reset Your Password\n\nYou requested to reset your password for your Distinkt.co account.\n\nClick this link to reset your password:\n${resetUrl}\n\nThis link will expire in 1 hour for security reasons.\n\nIf you didn't request a password reset, please ignore this email.\n\nBest regards,\nThe Distinkt.co Team`
+      });
       
       if (!emailSent) {
         console.error(`Failed to send password reset email to ${email}`);
