@@ -1082,10 +1082,19 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       }
 
       // Update the director profile with new signature status
-      await storage.updateDirectorProfile(directorId, {
+      // Also update agreement_accepted when signature is completed
+      const updateData: any = {
         signatureStatus,
         ...(completedAt && { signatureCompletedAt: new Date(completedAt) })
-      });
+      };
+      
+      // When signature is completed, also mark agreement as accepted
+      if (signatureStatus === 'completed') {
+        updateData.agreementAccepted = true;
+        updateData.agreementAcceptedDate = new Date(completedAt || Date.now());
+      }
+      
+      await storage.updateDirectorProfile(directorId, updateData);
 
       res.json({
         success: true,
