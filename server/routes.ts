@@ -2580,12 +2580,12 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       
       // Handle location preference fields
       if (updateData.locationStrategy !== undefined) profileData.locationStrategy = updateData.locationStrategy;
-      // Don't include empty arrays in the initial insert - let the database use its defaults
-      if (updateData.preferredCountries !== undefined && Array.isArray(updateData.preferredCountries) && updateData.preferredCountries.length > 0) {
-        profileData.preferredCountries = updateData.preferredCountries;
+      // For updates, we need to handle empty arrays explicitly
+      if (updateData.preferredCountries !== undefined) {
+        profileData.preferredCountries = Array.isArray(updateData.preferredCountries) ? updateData.preferredCountries : [];
       }
-      if (updateData.excludedCountries !== undefined && Array.isArray(updateData.excludedCountries) && updateData.excludedCountries.length > 0) {
-        profileData.excludedCountries = updateData.excludedCountries;
+      if (updateData.excludedCountries !== undefined) {
+        profileData.excludedCountries = Array.isArray(updateData.excludedCountries) ? updateData.excludedCountries : [];
       }
       if (updateData.homeBaseCountry !== undefined) profileData.homeBaseCountry = updateData.homeBaseCountry || null;
       if (updateData.homeBaseCity !== undefined) profileData.homeBaseCity = updateData.homeBaseCity || null;

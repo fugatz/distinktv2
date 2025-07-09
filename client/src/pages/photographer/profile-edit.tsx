@@ -55,10 +55,10 @@ const photographerEditSchema = z.object({
 type PhotographerEditForm = z.infer<typeof photographerEditSchema>;
 
 const EXPERIENCE_LEVELS = [
-  { value: "beginner", label: "Beginner (0-2 years)" },
-  { value: "intermediate", label: "Intermediate (3-5 years)" },
-  { value: "experienced", label: "Experienced (6-10 years)" },
-  { value: "expert", label: "Expert (10+ years)" },
+  { value: "emerging", label: "Emerging (0-2 years)" },
+  { value: "mid-level", label: "Mid-Level (3-7 years)" },
+  { value: "established", label: "Established (8-15 years)" },
+  { value: "veteran", label: "Veteran (15+ years)" },
 ];
 
 const SPECIALTIES = [
