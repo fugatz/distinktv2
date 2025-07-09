@@ -30,6 +30,7 @@ import { CreatorPackages } from "@/pages/creator/Packages";
 import { CreatorAnalytics } from "@/pages/creator/Analytics";
 import { CreatorOnboarding } from "@/components/creator/CreatorOnboarding";
 import CreatorProfileEdit from "@/pages/creator/profile-edit";
+import CreatorPortfolioEdit from "@/pages/creator/portfolio-edit";
 import CreatorDiscovery from "@/pages/projects/CreatorDiscovery";
 import ClientDashboard from "@/pages/client/dashboard";
 import ClientProfile from "@/pages/client/profile";
@@ -45,6 +46,7 @@ import PhotographerDashboard from "@/pages/photographer/dashboard";
 import PhotographerProfileEdit from "@/pages/photographer/profile-edit";
 import PhotographerPortfolioAdd from "@/pages/photographer/portfolio-add";
 import PhotographerPortfolio from "@/pages/photographer/portfolio";
+import PhotographerPortfolioEdit from "@/pages/photographer/portfolio-edit";
 import EditorDashboard from "@/pages/editor/dashboard";
 import EditorProfileEdit from "@/pages/editor/profile-edit";
 import DirectorShowcase from "@/pages/director-showcase";
@@ -316,6 +318,7 @@ function Router() {
       {/* Photographer Routes - protected and photographer only */}
       <ProtectedRoute path="/photographer/profile/:id/edit" component={PhotographerProfileEdit} photographerOnly={true} />
       <ProtectedRoute path="/photographer/portfolio/:id/add" component={PhotographerPortfolioAdd} photographerOnly={true} />
+      <ProtectedRoute path="/photographer/portfolio/edit/:id" component={PhotographerPortfolioEdit} photographerOnly={true} />
       <ProtectedRoute path="/photographer/portfolio" component={PhotographerPortfolio} photographerOnly={true} />
       <ProtectedRoute path="/photographer/dashboard" component={PhotographerDashboard} photographerOnly={true} />
       <ProtectedRoute path="/photographer" component={PhotographerDashboard} photographerOnly={true} />
@@ -328,6 +331,7 @@ function Router() {
       {/* Creator Routes - protected and creator only */}
       <ProtectedRoute path="/creator/profile/:id/edit" component={CreatorProfileEdit} creatorOnly={true} />
       <ProtectedRoute path="/creator/dashboard" component={() => <CreatorDashboard />} creatorOnly={true} />
+      <ProtectedRoute path="/creator/portfolio/edit/:id" component={CreatorPortfolioEdit} creatorOnly={true} />
       <ProtectedRoute path="/creator/portfolio" component={() => <CreatorPortfolio />} creatorOnly={true} />
       <ProtectedRoute path="/creator/packages" component={() => <CreatorPackages />} creatorOnly={true} />
       <ProtectedRoute path="/creator/analytics" component={() => <CreatorAnalytics />} creatorOnly={true} />

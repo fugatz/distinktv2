@@ -18,7 +18,10 @@ import { Switch } from '@/components/ui/switch';
 import { useToast } from '@/hooks/use-toast';
 import { apiRequest } from '@/lib/queryClient';
 import { VideoPlayer } from '@/components/portfolio/VideoPlayer';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Upload, X } from 'lucide-react';
+import { useCallback } from 'react';
+import { useDropzone } from 'react-dropzone';
+import { cn } from '@/lib/utils';
 
 // Different schemas for different talent types
 const directorPortfolioSchema = z.object({
@@ -88,6 +91,10 @@ export default function AddPortfolioItemModal({
   const { toast } = useToast();
   const [isLoading, setIsLoading] = React.useState(false);
   const [videoPreview, setVideoPreview] = React.useState('');
+  const [uploadedFile, setUploadedFile] = React.useState<File | null>(null);
+  const [uploadedImageUrl, setUploadedImageUrl] = React.useState<string>('');
+  const [isUploading, setIsUploading] = React.useState(false);
+  const [imagePreview, setImagePreview] = React.useState<string>('');
 
   // Handle backward compatibility
   const effectiveTalentId = directorId || talentId;
@@ -141,6 +148,72 @@ export default function AddPortfolioItemModal({
   });
 
   const { register, handleSubmit, formState: { errors }, setValue, watch, reset } = form;
+
+  // Handle file upload for photographers
+  const handleImageUpload = async (file: File) => {
+    if (!effectiveTalentId) return;
+
+    setIsUploading(true);
+    const formData = new FormData();
+    formData.append('file', file);
+
+    try {
+      const response = await fetch('/api/upload', {
+        method: 'POST',
+        body: formData,
+      });
+
+      if (!response.ok) throw new Error('Upload failed');
+
+      const data = await response.json();
+      setUploadedImageUrl(data.url);
+      setValue('imageUrl', data.url);
+      setImagePreview(data.url);
+      toast({
+        title: 'Success',
+        description: 'Image uploaded successfully',
+      });
+    } catch (error) {
+      toast({
+        title: 'Error',
+        description: 'Failed to upload image',
+        variant: 'destructive',
+      });
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
+  const onDrop = useCallback((acceptedFiles: File[]) => {
+    const file = acceptedFiles[0];
+    if (file) {
+      setUploadedFile(file);
+      handleImageUpload(file);
+      
+      // Create preview
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        setImagePreview(e.target?.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  }, [effectiveTalentId]);
+
+  const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    onDrop,
+    accept: {
+      'image/*': ['.png', '.jpg', '.jpeg', '.gif', '.webp']
+    },
+    maxSize: 50 * 1024 * 1024, // 50MB
+    maxFiles: 1,
+  });
+
+  const removeImage = () => {
+    setUploadedFile(null);
+    setUploadedImageUrl('');
+    setImagePreview('');
+    setValue('imageUrl', '');
+  };
 
   // Watch video URL for director preview
   const videoUrl = effectiveTalentType === 'director' ? watch('videoUrl') : '';
@@ -255,16 +328,82 @@ export default function AddPortfolioItemModal({
           {/* Photographer-specific fields */}
           {effectiveTalentType === 'photographer' && (
             <>
-              <div>
-                <Label htmlFor="imageUrl">Image URL *</Label>
-                <Input
-                  id="imageUrl"
-                  {...register('imageUrl')}
-                  placeholder="URL to your photo"
-                />
-                {errors.imageUrl && (
-                  <p className="text-sm text-red-500 mt-1">{errors.imageUrl.message}</p>
+              <div className="space-y-4">
+                <Label>Upload Image *</Label>
+                
+                {/* File Upload Area */}
+                {!imagePreview && !uploadedImageUrl && (
+                  <div
+                    {...getRootProps()}
+                    className={cn(
+                      "border-2 border-dashed rounded-lg p-8 text-center cursor-pointer transition-colors",
+                      isDragActive ? "border-primary bg-primary/5" : "border-gray-300 hover:border-gray-400"
+                    )}
+                  >
+                    <input {...getInputProps()} />
+                    <Upload className="mx-auto h-12 w-12 text-gray-400 mb-4" />
+                    {isDragActive ? (
+                      <p className="text-sm text-gray-600">Drop the image here...</p>
+                    ) : (
+                      <div>
+                        <p className="text-sm text-gray-600">Drag & drop an image here, or click to select</p>
+                        <p className="text-xs text-gray-500 mt-2">JPG, PNG, GIF up to 50MB</p>
+                      </div>
+                    )}
+                  </div>
                 )}
+
+                {/* Image Preview */}
+                {imagePreview && (
+                  <div className="relative">
+                    <img
+                      src={imagePreview}
+                      alt="Preview"
+                      className="w-full rounded-lg shadow-md"
+                    />
+                    <Button
+                      type="button"
+                      variant="destructive"
+                      size="sm"
+                      className="absolute top-2 right-2"
+                      onClick={removeImage}
+                    >
+                      <X className="h-4 w-4" />
+                    </Button>
+                  </div>
+                )}
+
+                {/* Upload Progress */}
+                {isUploading && (
+                  <div className="flex items-center justify-center py-4">
+                    <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                    <span className="ml-2 text-sm text-gray-600">Uploading image...</span>
+                  </div>
+                )}
+
+                {/* OR Divider */}
+                <div className="relative">
+                  <div className="absolute inset-0 flex items-center">
+                    <div className="w-full border-t border-gray-300" />
+                  </div>
+                  <div className="relative flex justify-center text-sm">
+                    <span className="bg-white px-2 text-gray-500">OR</span>
+                  </div>
+                </div>
+
+                {/* Image URL Input */}
+                <div>
+                  <Label htmlFor="imageUrl">Image URL</Label>
+                  <Input
+                    id="imageUrl"
+                    {...register('imageUrl')}
+                    placeholder="Enter image URL"
+                    disabled={!!uploadedFile || isUploading}
+                  />
+                  {errors.imageUrl && !uploadedFile && (
+                    <p className="text-sm text-red-500 mt-1">{errors.imageUrl.message}</p>
+                  )}
+                </div>
               </div>
             </>
           )}
