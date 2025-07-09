@@ -2505,6 +2505,17 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
           portfolioWebsite: photographerProfiles.portfolioWebsite,
           dayRate: photographerProfiles.dayRate,
           availableForWork: photographerProfiles.availableForWork,
+          // Location preference fields
+          locationStrategy: photographerProfiles.locationStrategy,
+          preferredCountries: photographerProfiles.preferredCountries,
+          excludedCountries: photographerProfiles.excludedCountries,
+          homeBaseCountry: photographerProfiles.homeBaseCountry,
+          homeBaseCity: photographerProfiles.homeBaseCity,
+          homeBaseLat: photographerProfiles.homeBaseLat,
+          homeBaseLng: photographerProfiles.homeBaseLng,
+          maxTravelDistance: photographerProfiles.maxTravelDistance,
+          remoteWorkAvailable: photographerProfiles.remoteWorkAvailable,
+          locationNotes: photographerProfiles.locationNotes,
         })
         .from(users)
         .leftJoin(photographerProfiles, eq(users.id, photographerProfiles.userId))
@@ -2566,6 +2577,18 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       if (updateData.portfolioWebsite !== undefined) profileData.portfolioWebsite = updateData.portfolioWebsite || null;
       if (updateData.dayRate !== undefined) profileData.dayRate = updateData.dayRate ? parseInt(updateData.dayRate) : null;
       if (updateData.availableForWork !== undefined) profileData.availableForWork = Boolean(updateData.availableForWork);
+      
+      // Handle location preference fields
+      if (updateData.locationStrategy !== undefined) profileData.locationStrategy = updateData.locationStrategy;
+      if (updateData.preferredCountries !== undefined) profileData.preferredCountries = updateData.preferredCountries || [];
+      if (updateData.excludedCountries !== undefined) profileData.excludedCountries = updateData.excludedCountries || [];
+      if (updateData.homeBaseCountry !== undefined) profileData.homeBaseCountry = updateData.homeBaseCountry || null;
+      if (updateData.homeBaseCity !== undefined) profileData.homeBaseCity = updateData.homeBaseCity || null;
+      if (updateData.homeBaseLat !== undefined) profileData.homeBaseLat = updateData.homeBaseLat || null;
+      if (updateData.homeBaseLng !== undefined) profileData.homeBaseLng = updateData.homeBaseLng || null;
+      if (updateData.maxTravelDistance !== undefined) profileData.maxTravelDistance = updateData.maxTravelDistance || null;
+      if (updateData.remoteWorkAvailable !== undefined) profileData.remoteWorkAvailable = Boolean(updateData.remoteWorkAvailable);
+      if (updateData.locationNotes !== undefined) profileData.locationNotes = updateData.locationNotes || null;
 
       console.log('Clean profile data:', profileData);
 
@@ -2611,6 +2634,17 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
           portfolioWebsite: photographerProfiles.portfolioWebsite,
           dayRate: photographerProfiles.dayRate,
           availableForWork: photographerProfiles.availableForWork,
+          // Location preference fields
+          locationStrategy: photographerProfiles.locationStrategy,
+          preferredCountries: photographerProfiles.preferredCountries,
+          excludedCountries: photographerProfiles.excludedCountries,
+          homeBaseCountry: photographerProfiles.homeBaseCountry,
+          homeBaseCity: photographerProfiles.homeBaseCity,
+          homeBaseLat: photographerProfiles.homeBaseLat,
+          homeBaseLng: photographerProfiles.homeBaseLng,
+          maxTravelDistance: photographerProfiles.maxTravelDistance,
+          remoteWorkAvailable: photographerProfiles.remoteWorkAvailable,
+          locationNotes: photographerProfiles.locationNotes,
         })
         .from(users)
         .leftJoin(photographerProfiles, eq(users.id, photographerProfiles.userId))

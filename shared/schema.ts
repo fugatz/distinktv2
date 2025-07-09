@@ -363,6 +363,8 @@ export const photographerProfiles = pgTable("photographer_profiles", {
   phoneNumber: text("phone_number"),
   immigrationStatus: text("immigration_status"),
   
+
+  
   // Agreement fields
   agreementAccepted: boolean("agreement_accepted").default(false),
   agreementAcceptedDate: timestamp("agreement_accepted_date"),
