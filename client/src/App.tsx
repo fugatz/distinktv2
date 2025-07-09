@@ -49,6 +49,7 @@ import PhotographerPortfolio from "@/pages/photographer/portfolio";
 import PhotographerPortfolioEdit from "@/pages/photographer/portfolio-edit";
 import EditorDashboard from "@/pages/editor/dashboard";
 import EditorProfileEdit from "@/pages/editor/profile-edit";
+import EditorPortfolioEdit from "@/pages/editor/portfolio-edit";
 import DirectorShowcase from "@/pages/director-showcase";
 import DirectorDashboardMain from "@/pages/director-dashboard";
 import DirectorProjects from "@/pages/director/projects";
@@ -325,6 +326,7 @@ function Router() {
       
       {/* Editor Routes - protected and editor only */}
       <ProtectedRoute path="/editor/profile/:id/edit" component={EditorProfileEdit} editorOnly={true} />
+      <ProtectedRoute path="/editor/portfolio/edit/:id" component={EditorPortfolioEdit} editorOnly={true} />
       <ProtectedRoute path="/editor/dashboard" component={EditorDashboard} editorOnly={true} />
       <ProtectedRoute path="/editor" component={EditorDashboard} editorOnly={true} />
       
