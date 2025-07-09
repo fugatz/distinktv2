@@ -5041,7 +5041,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
           thumbnail: req.body.imageUrl,
           gallery: []
         } : { primary: '', thumbnail: '', gallery: [] },
-        styleTags: req.body.tags ? req.body.tags.split(',').map((t: string) => t.trim()).filter(Boolean) : [],
+        styleTags: req.body.tags ? (Array.isArray(req.body.tags) ? req.body.tags : req.body.tags.split(',').map((t: string) => t.trim()).filter(Boolean)) : [],
         categoryTags: req.body.categoryTags || [],
         cameraUsed: req.body.cameraUsed || null,
         lensUsed: req.body.lensUsed || null,
