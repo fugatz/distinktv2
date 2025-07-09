@@ -16,6 +16,11 @@ import {
   projectMetrics,
   treatments,
   directorQuestionnaires,
+  directorCreativeStyles,
+  directorProjectPreferences,
+  directorWorkingStyles,
+  directorCareerFocus,
+  directorOpenEndedResponses,
   systemSettings,
   photographerProfiles,
   editorProfiles,
@@ -28,7 +33,8 @@ import {
   creatorProjectMatches,
   companies,
   companyMembers,
-  teamMembers
+  teamMembers,
+  talentContactInquiries
 } from '../shared/schema';
 
 import type {
@@ -64,22 +70,87 @@ import type {
   TeamMember,
   InsertTeamMember,
   ProjectDocument,
-  InsertProjectDocument,
-  workflowPhases,
-  processNotifications,
-  talentInterests,
-  clientSelections,
-  processMetrics,
-  WorkflowPhase,
-  ProcessNotification,
-  TalentInterest,
-  ClientSelection,
-  ProcessMetric,
-  talentContactInquiries,
-  insertTalentContactInquirySchema,
-  TalentContactInquiry,
-  InsertTalentContactInquiry
+  InsertProjectDocument
 } from '../shared/schema';
+
+// Temporary interface definitions for missing workflow tables
+// TODO: Add these tables to schema.ts when implementing enhanced workflow
+export interface WorkflowPhase {
+  id: number;
+  projectId: number;
+  phase: string;
+  status: 'pending' | 'in_progress' | 'completed' | 'skipped';
+  startedAt?: Date | null;
+  completedAt?: Date | null;
+  assignedTo?: number | null;
+  notes?: string | null;
+  metadata: any;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface ProcessNotification {
+  id: number;
+  projectId: number;
+  phase: string;
+  recipientId: number;
+  type: string;
+  status: string;
+  sentAt?: Date | null;
+  readAt?: Date | null;
+  metadata: any;
+}
+
+export interface TalentInterest {
+  id: number;
+  projectId: number;
+  talentId: number;
+  role: string;
+  interestStatus: 'interested' | 'not_interested' | 'maybe';
+  availabilityStatus: 'available' | 'unavailable' | 'partial';
+  responseDate?: Date | null;
+  invitationSentDate?: Date | null;
+  metadata: any;
+}
+
+export interface ClientSelection {
+  id: number;
+  projectId: number;
+  talentId: number;
+  role: string;
+  selectionStatus: string;
+  selectionDate?: Date | null;
+  feedback?: string | null;
+}
+
+export interface ProcessMetric {
+  id: number;
+  projectId: number;
+  phase: string;
+  startTime: Date;
+  endTime?: Date | null;
+  durationMinutes?: number | null;
+  slaTarget?: number | null;
+  slaStatus: 'on_track' | 'at_risk' | 'breached';
+  participantCount?: number | null;
+  responseRate?: number | null;
+  bottlenecks: string[];
+}
+
+export interface TalentContactInquiry {
+  id: number;
+  name: string;
+  email: string;
+  phone?: string | null;
+  company?: string | null;
+  projectDetails?: string | null;
+  talentId: number;
+  talentType: string;
+  status: string;
+  createdAt: Date;
+}
+
+export type InsertTalentContactInquiry = Omit<TalentContactInquiry, 'id' | 'createdAt'>;
 
 // Additional type definitions for better type safety
 export interface DirectorStats {
@@ -1382,59 +1453,41 @@ export class DBStorage {
   }
 
   // Enhanced Workflow Storage Methods
+  // TODO: Implement these methods when workflow tables are added to schema.ts
   async getWorkflowPhases(projectId: number): Promise<WorkflowPhase[]> {
-    try {
-      return await db.select().from(workflowPhases).where(eq(workflowPhases.projectId, projectId));
-    } catch (error) {
-      console.error('Error getting workflow phases:', error);
-      return [];
-    }
+    // Stub implementation - workflow tables not yet in schema
+    console.warn('getWorkflowPhases called but workflow tables not implemented');
+    return [];
   }
 
   async updateWorkflowPhase(id: number, updates: Partial<WorkflowPhase>): Promise<WorkflowPhase | undefined> {
-    try {
-      const [result] = await db.update(workflowPhases).set(updates).where(eq(workflowPhases.id, id)).returning();
-      return result;
-    } catch (error) {
-      console.error('Error updating workflow phase:', error);
-      return undefined;
-    }
+    // Stub implementation - workflow tables not yet in schema
+    console.warn('updateWorkflowPhase called but workflow tables not implemented');
+    return undefined;
   }
 
   async getProcessNotifications(projectId: number): Promise<ProcessNotification[]> {
-    try {
-      return await db.select().from(processNotifications).where(eq(processNotifications.projectId, projectId));
-    } catch (error) {
-      console.error('Error getting process notifications:', error);
-      return [];
-    }
+    // Stub implementation - workflow tables not yet in schema
+    console.warn('getProcessNotifications called but workflow tables not implemented');
+    return [];
   }
 
   async getTalentInterests(projectId: number): Promise<TalentInterest[]> {
-    try {
-      return await db.select().from(talentInterests).where(eq(talentInterests.projectId, projectId));
-    } catch (error) {
-      console.error('Error getting talent interests:', error);
-      return [];
-    }
+    // Stub implementation - workflow tables not yet in schema
+    console.warn('getTalentInterests called but workflow tables not implemented');
+    return [];
   }
 
   async getClientSelections(projectId: number): Promise<ClientSelection[]> {
-    try {
-      return await db.select().from(clientSelections).where(eq(clientSelections.projectId, projectId));
-    } catch (error) {
-      console.error('Error getting client selections:', error);
-      return [];
-    }
+    // Stub implementation - workflow tables not yet in schema
+    console.warn('getClientSelections called but workflow tables not implemented');
+    return [];
   }
 
   async getProcessMetrics(projectId: number): Promise<ProcessMetric[]> {
-    try {
-      return await db.select().from(processMetrics).where(eq(processMetrics.projectId, projectId));
-    } catch (error) {
-      console.error('Error getting process metrics:', error);
-      return [];
-    }
+    // Stub implementation - workflow tables not yet in schema
+    console.warn('getProcessMetrics called but workflow tables not implemented');
+    return [];
   }
 
   // Duplicate method removed - getProjectShortlist already defined above
