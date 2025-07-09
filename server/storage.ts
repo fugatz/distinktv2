@@ -1912,6 +1912,20 @@ export class DBStorage {
     }
   }
 
+  async createPhotographerPortfolioItem(data: any): Promise<PhotographerPortfolioItem> {
+    try {
+      const [item] = await db
+        .insert(photographerPortfolioItems)
+        .values(data)
+        .returning();
+      
+      return item;
+    } catch (error) {
+      console.error('Error creating photographer portfolio item:', error);
+      throw error;
+    }
+  }
+
   // Project Tag Operations
   async addProjectTag(projectId: number, tagId: number): Promise<ProjectTag> {
     try {

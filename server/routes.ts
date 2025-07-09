@@ -5012,6 +5012,51 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
     }
   });
 
+  app.post("/api/photographers/:id/portfolio", authController.requireAuth, async (req, res) => {
+    try {
+      const photographerId = parseInt(req.params.id);
+      const userId = req.user!.id;
+      
+      // Verify the photographer profile belongs to the user
+      const photographer = await storage.getPhotographerProfile(photographerId);
+      if (!photographer) {
+        return sendError(res, 404, "Photographer profile not found");
+      }
+      
+      if (photographer.userId !== userId && req.user!.role !== 'admin') {
+        return sendError(res, 403, "Unauthorized");
+      }
+      
+      // Transform the form data to match the schema
+      const portfolioData = {
+        photographerId,
+        title: req.body.title,
+        description: req.body.description,
+        category: req.body.category,
+        clientName: req.body.client || null,
+        agencyName: req.body.agencyName || null,
+        year: req.body.year,
+        mediaUrls: req.body.imageUrl ? {
+          primary: req.body.imageUrl,
+          thumbnail: req.body.imageUrl,
+          gallery: []
+        } : { primary: '', thumbnail: '', gallery: [] },
+        styleTags: req.body.tags ? req.body.tags.split(',').map((t: string) => t.trim()).filter(Boolean) : [],
+        categoryTags: req.body.categoryTags || [],
+        cameraUsed: req.body.cameraUsed || null,
+        lensUsed: req.body.lensUsed || null,
+        featured: false,
+        displayOrder: 0
+      };
+      
+      const portfolioItem = await storage.createPhotographerPortfolioItem(portfolioData);
+      res.status(201).json(portfolioItem);
+    } catch (error) {
+      console.error('Error adding photographer portfolio item:', error);
+      sendError(res, 500, "Failed to add portfolio item");
+    }
+  });
+
   // BoldSign Creator Agreement Endpoint (no auth required for registration flow)
   app.post('/api/boldsign/creator-agreement', async (req, res) => {
     try {
