@@ -44,6 +44,7 @@ import DirectorTagsPage from "@/pages/director/tags";
 import PhotographerDashboard from "@/pages/photographer/dashboard";
 import PhotographerProfileEdit from "@/pages/photographer/profile-edit";
 import PhotographerPortfolioAdd from "@/pages/photographer/portfolio-add";
+import PhotographerPortfolio from "@/pages/photographer/portfolio";
 import EditorDashboard from "@/pages/editor/dashboard";
 import EditorProfileEdit from "@/pages/editor/profile-edit";
 import DirectorShowcase from "@/pages/director-showcase";
@@ -315,6 +316,7 @@ function Router() {
       {/* Photographer Routes - protected and photographer only */}
       <ProtectedRoute path="/photographer/profile/:id/edit" component={PhotographerProfileEdit} photographerOnly={true} />
       <ProtectedRoute path="/photographer/portfolio/:id/add" component={PhotographerPortfolioAdd} photographerOnly={true} />
+      <ProtectedRoute path="/photographer/portfolio" component={PhotographerPortfolio} photographerOnly={true} />
       <ProtectedRoute path="/photographer/dashboard" component={PhotographerDashboard} photographerOnly={true} />
       <ProtectedRoute path="/photographer" component={PhotographerDashboard} photographerOnly={true} />
       

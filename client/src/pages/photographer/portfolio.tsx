@@ -1,0 +1,300 @@
+import React, { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { Link, useLocation } from 'wouter';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Skeleton } from '@/components/ui/skeleton';
+import { useAuth } from '@/lib/auth';
+import { useToast } from '@/hooks/use-toast';
+import PhotographerLayout from '@/components/photographer/layout';
+import AddPortfolioItemModal from '@/components/portfolio/AddPortfolioItemModal';
+import { Plus, Camera, Eye, Edit2, Trash2 } from 'lucide-react';
+import { apiRequest } from '@/lib/queryClient';
+
+interface PhotographerProfile {
+  id: number;
+  userId: number;
+  bio?: string;
+  specialty?: string[];
+  experience?: string;
+}
+
+interface PortfolioItem {
+  id: number;
+  photographerId: number;
+  title: string;
+  description?: string;
+  category?: string;
+  clientName?: string;
+  year?: number;
+  mediaUrls: {
+    primary: string;
+    thumbnail: string;
+    gallery?: string[];
+  };
+  featured: boolean;
+  displayOrder: number;
+  createdAt: string;
+}
+
+const categoryDisplayNames: Record<string, string> = {
+  'fashion': 'Fashion',
+  'commercial': 'Commercial', 
+  'editorial': 'Editorial',
+  'portrait': 'Portrait',
+  'wedding': 'Wedding',
+  'event': 'Event',
+  'product': 'Product',
+  'food': 'Food',
+  'architecture': 'Architecture',
+  'landscape': 'Landscape',
+  'other': 'Other'
+};
+
+export default function PhotographerPortfolio() {
+  const { user } = useAuth();
+  const [, navigate] = useLocation();
+  const [selectedCategory, setSelectedCategory] = useState<string>('all');
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const { toast } = useToast();
+
+  // Get photographer profile
+  const { data: photographerData, isLoading: profileLoading } = useQuery({
+    queryKey: [`/api/photographers/user/${user?.id}`],
+    enabled: !!user?.id && user.role === 'photographer',
+  });
+
+  const photographerProfile = photographerData?.profile;
+
+  // Get portfolio items
+  const { data: portfolioItems = [], isLoading: portfolioLoading, refetch } = useQuery<PortfolioItem[]>({
+    queryKey: [`/api/photographers/${photographerProfile?.id}/portfolio`],
+    queryFn: async () => {
+      if (!photographerProfile?.id) return [];
+      const response = await apiRequest(`/api/photographers/${photographerProfile.id}/portfolio`);
+      return response.portfolioItems || [];
+    },
+    enabled: !!photographerProfile?.id,
+  });
+
+  if (profileLoading || portfolioLoading) {
+    return (
+      <PhotographerLayout>
+        <div className="space-y-6">
+          <div className="animate-pulse">
+            <div className="h-8 bg-gray-300 rounded w-1/3 mb-4"></div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {Array.from({ length: 6 }).map((_, i) => (
+                <div key={i} className="h-64 bg-gray-300 rounded"></div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </PhotographerLayout>
+    );
+  }
+
+  if (!user || user.role !== 'photographer') {
+    return (
+      <PhotographerLayout>
+        <div className="text-center py-16">
+          <h1 className="text-2xl font-bold text-gray-900 mb-4">Access Denied</h1>
+          <p className="text-gray-600 mb-6">You need to be logged in as a photographer to view this page.</p>
+          <Button onClick={() => navigate('/login')}>
+            Login
+          </Button>
+        </div>
+      </PhotographerLayout>
+    );
+  }
+
+  if (!photographerProfile) {
+    return (
+      <PhotographerLayout>
+        <div className="text-center py-16">
+          <h1 className="text-2xl font-bold text-gray-900 mb-4">Profile Not Found</h1>
+          <p className="text-gray-600 mb-6">Please complete your photographer profile to view your portfolio.</p>
+          <Button onClick={() => navigate('/photographer/profile/edit')}>
+            Complete Profile
+          </Button>
+        </div>
+      </PhotographerLayout>
+    );
+  }
+
+  // Group portfolio items by category
+  const portfolioByCategory = portfolioItems.reduce((acc, item) => {
+    const category = item.category || 'other';
+    if (!acc[category]) {
+      acc[category] = [];
+    }
+    acc[category].push(item);
+    return acc;
+  }, {} as Record<string, PortfolioItem[]>);
+
+  // Get all categories that have items
+  const categoriesWithItems = Object.keys(portfolioByCategory).filter(
+    category => portfolioByCategory[category].length > 0
+  );
+
+  // Add 'all' as first option if there are multiple categories
+  const allCategories = categoriesWithItems.length > 1 ? ['all', ...categoriesWithItems] : categoriesWithItems;
+
+  // Filter portfolio items based on selected category
+  const filteredPortfolioItems = selectedCategory === 'all' 
+    ? portfolioItems 
+    : portfolioItems.filter(item => item.category === selectedCategory);
+
+  const handleDeleteItem = async (itemId: number) => {
+    try {
+      await apiRequest(`/api/photographers/${photographerProfile.id}/portfolio/${itemId}`, {
+        method: 'DELETE',
+      });
+      toast({
+        title: 'Success',
+        description: 'Portfolio item deleted successfully',
+      });
+      refetch();
+    } catch (error) {
+      toast({
+        title: 'Error',
+        description: 'Failed to delete portfolio item',
+        variant: 'destructive',
+      });
+    }
+  };
+
+  const formatCategoryName = (category: string) => {
+    return categoryDisplayNames[category] || category.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase());
+  };
+
+  return (
+    <PhotographerLayout>
+      <div className="space-y-6">
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-3xl font-bold">My Portfolio</h1>
+            <p className="text-muted-foreground mt-2">
+              Manage your photography work and showcase your best shots
+            </p>
+          </div>
+          <div className="flex items-center gap-4">
+            <Link href={`/talent/photographers/${photographerProfile.id}`}>
+              <Button variant="outline">
+                <Eye className="h-4 w-4 mr-2" />
+                View Public Portfolio
+              </Button>
+            </Link>
+            <Badge variant="outline" className="text-sm">
+              {selectedCategory === 'all' ? portfolioItems.length : filteredPortfolioItems.length} Photo{(selectedCategory === 'all' ? portfolioItems.length : filteredPortfolioItems.length) !== 1 ? 's' : ''}
+            </Badge>
+            <Button onClick={() => setIsAddModalOpen(true)}>
+              <Plus className="h-4 w-4 mr-2" />
+              Add New Photo
+            </Button>
+          </div>
+        </div>
+
+        {/* Category Tabs */}
+        {allCategories.length > 1 && (
+          <Tabs value={selectedCategory} onValueChange={setSelectedCategory}>
+            <TabsList>
+              {allCategories.map((category) => (
+                <TabsTrigger key={category} value={category}>
+                  {formatCategoryName(category)}
+                  {category !== 'all' && (
+                    <Badge variant="secondary" className="ml-2">
+                      {portfolioByCategory[category].length}
+                    </Badge>
+                  )}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </Tabs>
+        )}
+
+        {/* Portfolio Grid */}
+        {filteredPortfolioItems.length === 0 ? (
+          <Card>
+            <CardContent className="py-16 text-center">
+              <Camera className="h-12 w-12 mx-auto mb-4 text-gray-400" />
+              <h3 className="text-lg font-semibold mb-2">No portfolio items yet</h3>
+              <p className="text-gray-600 mb-4">
+                Start showcasing your photography work by adding your first photo.
+              </p>
+              <Button onClick={() => setIsAddModalOpen(true)}>
+                <Plus className="h-4 w-4 mr-2" />
+                Add Your First Photo
+              </Button>
+            </CardContent>
+          </Card>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {filteredPortfolioItems.map((item) => (
+              <Card key={item.id} className="overflow-hidden group hover:shadow-lg transition-shadow">
+                <div className="relative aspect-video">
+                  <img
+                    src={item.mediaUrls.thumbnail || item.mediaUrls.primary}
+                    alt={item.title}
+                    className="w-full h-full object-cover"
+                  />
+                  {item.featured && (
+                    <Badge className="absolute top-2 left-2">Featured</Badge>
+                  )}
+                  <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-50 transition-opacity flex items-center justify-center opacity-0 group-hover:opacity-100">
+                    <div className="flex gap-2">
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        onClick={() => navigate(`/photographer/portfolio/edit/${item.id}`)}
+                      >
+                        <Edit2 className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="destructive"
+                        onClick={() => handleDeleteItem(item.id)}
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+                <CardHeader>
+                  <CardTitle className="text-lg">{item.title}</CardTitle>
+                  {item.clientName && (
+                    <CardDescription>Client: {item.clientName}</CardDescription>
+                  )}
+                  {item.year && (
+                    <CardDescription>Year: {item.year}</CardDescription>
+                  )}
+                </CardHeader>
+                {item.description && (
+                  <CardContent>
+                    <p className="text-sm text-gray-600 line-clamp-2">{item.description}</p>
+                  </CardContent>
+                )}
+              </Card>
+            ))}
+          </div>
+        )}
+
+        {/* Add Portfolio Item Modal */}
+        {photographerProfile && (
+          <AddPortfolioItemModal
+            isOpen={isAddModalOpen}
+            onClose={() => setIsAddModalOpen(false)}
+            talentId={photographerProfile.id}
+            talentType="photographer"
+            onSuccess={() => {
+              refetch();
+              setIsAddModalOpen(false);
+            }}
+          />
+        )}
+      </div>
+    </PhotographerLayout>
+  );
+}

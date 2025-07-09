@@ -1,0 +1,490 @@
+import React from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Switch } from '@/components/ui/switch';
+import { useToast } from '@/hooks/use-toast';
+import { apiRequest } from '@/lib/queryClient';
+import { VideoPlayer } from '@/components/portfolio/VideoPlayer';
+import { Loader2 } from 'lucide-react';
+
+// Different schemas for different talent types
+const directorPortfolioSchema = z.object({
+  title: z.string().min(1, 'Title is required').max(100),
+  description: z.string().max(500).optional(),
+  videoUrl: z.string().url('Please enter a valid video URL'),
+  thumbnailUrl: z.string().url().optional().or(z.literal('')),
+  category: z.string().min(1, 'Category is required'),
+  clientName: z.string().optional(),
+  year: z.number().min(1900).max(new Date().getFullYear()).optional(),
+  isPublic: z.boolean(),
+  featured: z.boolean(),
+});
+
+const photographerPortfolioSchema = z.object({
+  title: z.string().min(1, 'Title is required').max(100),
+  description: z.string().max(500).optional(),
+  imageUrl: z.string().url('Please enter a valid image URL'),
+  category: z.string().min(1, 'Category is required'),
+  client: z.string().optional(),
+  year: z.number().min(1900).max(new Date().getFullYear()).optional(),
+  tags: z.array(z.string()).optional(),
+  featured: z.boolean(),
+});
+
+const creatorPortfolioSchema = z.object({
+  title: z.string().min(1, 'Title is required').max(100),
+  description: z.string().max(500).optional(),
+  contentUrl: z.string().url('Please enter a valid content URL'),
+  thumbnailUrl: z.string().url().optional().or(z.literal('')),
+  platform: z.enum(['instagram', 'tiktok', 'youtube', 'twitter', 'facebook', 'linkedin', 'other']),
+  contentType: z.enum(['video', 'image', 'carousel', 'reel', 'story', 'post', 'article', 'other']),
+  platformId: z.string().optional(),
+  views: z.number().optional(),
+  likes: z.number().optional(),
+  comments: z.number().optional(),
+  shares: z.number().optional(),
+  publishedAt: z.string(),
+  featured: z.boolean(),
+  sponsored: z.boolean(),
+  brandPartner: z.string().optional(),
+});
+
+type DirectorFormData = z.infer<typeof directorPortfolioSchema>;
+type PhotographerFormData = z.infer<typeof photographerPortfolioSchema>;
+type CreatorFormData = z.infer<typeof creatorPortfolioSchema>;
+
+interface AddPortfolioItemModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  talentId: number;
+  talentType: 'director' | 'photographer' | 'creator';
+  onSuccess?: () => void;
+  directorId?: number; // For backward compatibility
+  onItemAdded?: (data: any) => void; // For backward compatibility
+}
+
+export default function AddPortfolioItemModal({
+  isOpen,
+  onClose,
+  talentId,
+  talentType,
+  onSuccess,
+  directorId, // For backward compatibility
+  onItemAdded, // For backward compatibility
+}: AddPortfolioItemModalProps) {
+  const { toast } = useToast();
+  const [isLoading, setIsLoading] = React.useState(false);
+  const [videoPreview, setVideoPreview] = React.useState('');
+
+  // Handle backward compatibility
+  const effectiveTalentId = directorId || talentId;
+  const effectiveTalentType = directorId ? 'director' : talentType;
+
+  // Choose schema based on talent type
+  const schema = effectiveTalentType === 'director' 
+    ? directorPortfolioSchema 
+    : effectiveTalentType === 'photographer' 
+    ? photographerPortfolioSchema 
+    : creatorPortfolioSchema;
+
+  const form = useForm({
+    resolver: zodResolver(schema),
+    defaultValues: effectiveTalentType === 'director' ? {
+      title: '',
+      description: '',
+      videoUrl: '',
+      thumbnailUrl: '',
+      category: 'commercial',
+      clientName: '',
+      year: new Date().getFullYear(),
+      isPublic: true,
+      featured: false,
+    } : effectiveTalentType === 'photographer' ? {
+      title: '',
+      description: '',
+      imageUrl: '',
+      category: 'commercial',
+      client: '',
+      year: new Date().getFullYear(),
+      tags: [],
+      featured: false,
+    } : {
+      title: '',
+      description: '',
+      contentUrl: '',
+      thumbnailUrl: '',
+      platform: 'instagram',
+      contentType: 'video',
+      platformId: '',
+      views: 0,
+      likes: 0,
+      comments: 0,
+      shares: 0,
+      publishedAt: new Date().toISOString().split('T')[0],
+      featured: false,
+      sponsored: false,
+      brandPartner: '',
+    },
+  });
+
+  const { register, handleSubmit, formState: { errors }, setValue, watch, reset } = form;
+
+  // Watch video URL for director preview
+  const videoUrl = effectiveTalentType === 'director' ? watch('videoUrl') : '';
+
+  React.useEffect(() => {
+    if (videoUrl && (videoUrl.includes('vimeo.com') || videoUrl.includes('youtube.com'))) {
+      setVideoPreview(videoUrl);
+    }
+  }, [videoUrl]);
+
+  const onSubmit = async (data: any) => {
+    setIsLoading(true);
+    try {
+      const endpoint = effectiveTalentType === 'director' 
+        ? `/api/directors/${effectiveTalentId}/portfolio`
+        : effectiveTalentType === 'photographer' 
+        ? `/api/photographers/${effectiveTalentId}/portfolio`
+        : `/api/creators/${effectiveTalentId}/portfolio`;
+
+      await apiRequest(endpoint, {
+        method: 'POST',
+        body: JSON.stringify(data),
+      });
+
+      toast({
+        title: 'Success',
+        description: 'Portfolio item added successfully',
+      });
+      
+      reset();
+      
+      // Handle callbacks
+      if (onSuccess) {
+        onSuccess();
+      }
+      if (onItemAdded) {
+        onItemAdded(data);
+      }
+      
+      onClose();
+    } catch (error) {
+      toast({
+        title: 'Error',
+        description: 'Failed to add portfolio item',
+        variant: 'destructive',
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <Dialog open={isOpen} onOpenChange={onClose}>
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>Add Portfolio Item</DialogTitle>
+          <DialogDescription>
+            {effectiveTalentType === 'director' && 'Add a new video to your portfolio'}
+            {effectiveTalentType === 'photographer' && 'Add a new photo to your portfolio'}
+            {effectiveTalentType === 'creator' && 'Add your content to your portfolio'}
+          </DialogDescription>
+        </DialogHeader>
+
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+          <div>
+            <Label htmlFor="title">Title *</Label>
+            <Input
+              id="title"
+              {...register('title')}
+              placeholder="Enter title"
+            />
+            {errors.title && (
+              <p className="text-sm text-red-500 mt-1">{errors.title.message}</p>
+            )}
+          </div>
+
+          {/* Director-specific fields */}
+          {effectiveTalentType === 'director' && (
+            <>
+              <div>
+                <Label htmlFor="videoUrl">Video URL *</Label>
+                <Input
+                  id="videoUrl"
+                  {...register('videoUrl')}
+                  placeholder="https://vimeo.com/123456789 or https://youtube.com/watch?v=..."
+                />
+                {errors.videoUrl && (
+                  <p className="text-sm text-red-500 mt-1">{errors.videoUrl.message}</p>
+                )}
+              </div>
+
+              {videoPreview && (
+                <div>
+                  <Label>Preview</Label>
+                  <div className="aspect-video bg-black rounded-lg overflow-hidden">
+                    <VideoPlayer url={videoPreview} />
+                  </div>
+                </div>
+              )}
+
+              <div>
+                <Label htmlFor="thumbnailUrl">Thumbnail URL (optional)</Label>
+                <Input
+                  id="thumbnailUrl"
+                  {...register('thumbnailUrl')}
+                  placeholder="URL to thumbnail image"
+                />
+              </div>
+            </>
+          )}
+
+          {/* Photographer-specific fields */}
+          {effectiveTalentType === 'photographer' && (
+            <>
+              <div>
+                <Label htmlFor="imageUrl">Image URL *</Label>
+                <Input
+                  id="imageUrl"
+                  {...register('imageUrl')}
+                  placeholder="URL to your photo"
+                />
+                {errors.imageUrl && (
+                  <p className="text-sm text-red-500 mt-1">{errors.imageUrl.message}</p>
+                )}
+              </div>
+            </>
+          )}
+
+          {/* Creator-specific fields */}
+          {effectiveTalentType === 'creator' && (
+            <>
+              <div>
+                <Label htmlFor="contentUrl">Content URL *</Label>
+                <Input
+                  id="contentUrl"
+                  {...register('contentUrl')}
+                  placeholder="Link to your content"
+                />
+                {errors.contentUrl && (
+                  <p className="text-sm text-red-500 mt-1">{errors.contentUrl.message}</p>
+                )}
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="platform">Platform *</Label>
+                  <Select
+                    onValueChange={(value) => setValue('platform', value)}
+                    defaultValue="instagram"
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select platform" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="instagram">Instagram</SelectItem>
+                      <SelectItem value="tiktok">TikTok</SelectItem>
+                      <SelectItem value="youtube">YouTube</SelectItem>
+                      <SelectItem value="twitter">Twitter/X</SelectItem>
+                      <SelectItem value="facebook">Facebook</SelectItem>
+                      <SelectItem value="linkedin">LinkedIn</SelectItem>
+                      <SelectItem value="other">Other</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div>
+                  <Label htmlFor="contentType">Content Type *</Label>
+                  <Select
+                    onValueChange={(value) => setValue('contentType', value)}
+                    defaultValue="video"
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select type" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="video">Video</SelectItem>
+                      <SelectItem value="image">Image</SelectItem>
+                      <SelectItem value="carousel">Carousel</SelectItem>
+                      <SelectItem value="reel">Reel</SelectItem>
+                      <SelectItem value="story">Story</SelectItem>
+                      <SelectItem value="post">Post</SelectItem>
+                      <SelectItem value="article">Article</SelectItem>
+                      <SelectItem value="other">Other</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+            </>
+          )}
+
+          <div>
+            <Label htmlFor="description">Description</Label>
+            <Textarea
+              id="description"
+              {...register('description')}
+              placeholder="Brief description"
+              rows={3}
+            />
+          </div>
+
+          {/* Category field for director and photographer */}
+          {(effectiveTalentType === 'director' || effectiveTalentType === 'photographer') && (
+            <div>
+              <Label htmlFor="category">Category *</Label>
+              <Select
+                onValueChange={(value) => setValue('category', value)}
+                defaultValue="commercial"
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Select category" />
+                </SelectTrigger>
+                <SelectContent>
+                  {effectiveTalentType === 'director' ? (
+                    <>
+                      <SelectItem value="commercial">Commercial</SelectItem>
+                      <SelectItem value="music_video">Music Video</SelectItem>
+                      <SelectItem value="feature">Feature</SelectItem>
+                      <SelectItem value="documentary">Documentary</SelectItem>
+                      <SelectItem value="short_film">Short Film</SelectItem>
+                      <SelectItem value="social_content">Social Content</SelectItem>
+                      <SelectItem value="other">Other</SelectItem>
+                    </>
+                  ) : (
+                    <>
+                      <SelectItem value="fashion">Fashion</SelectItem>
+                      <SelectItem value="commercial">Commercial</SelectItem>
+                      <SelectItem value="editorial">Editorial</SelectItem>
+                      <SelectItem value="portrait">Portrait</SelectItem>
+                      <SelectItem value="wedding">Wedding</SelectItem>
+                      <SelectItem value="event">Event</SelectItem>
+                      <SelectItem value="product">Product</SelectItem>
+                      <SelectItem value="food">Food</SelectItem>
+                      <SelectItem value="architecture">Architecture</SelectItem>
+                      <SelectItem value="landscape">Landscape</SelectItem>
+                      <SelectItem value="other">Other</SelectItem>
+                    </>
+                  )}
+                </SelectContent>
+              </Select>
+            </div>
+          )}
+
+          {/* Client and Year fields */}
+          {(effectiveTalentType === 'director' || effectiveTalentType === 'photographer') && (
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor={effectiveTalentType === 'director' ? 'clientName' : 'client'}>
+                  Client Name
+                </Label>
+                <Input
+                  id={effectiveTalentType === 'director' ? 'clientName' : 'client'}
+                  {...register(effectiveTalentType === 'director' ? 'clientName' : 'client')}
+                  placeholder="Client or brand name"
+                />
+              </div>
+              <div>
+                <Label htmlFor="year">Year</Label>
+                <Input
+                  id="year"
+                  type="number"
+                  {...register('year', { valueAsNumber: true })}
+                  placeholder={new Date().getFullYear().toString()}
+                />
+              </div>
+            </div>
+          )}
+
+          {/* Creator metrics */}
+          {effectiveTalentType === 'creator' && (
+            <>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="views">Views</Label>
+                  <Input
+                    id="views"
+                    type="number"
+                    {...register('views', { valueAsNumber: true })}
+                    placeholder="0"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="likes">Likes</Label>
+                  <Input
+                    id="likes"
+                    type="number"
+                    {...register('likes', { valueAsNumber: true })}
+                    placeholder="0"
+                  />
+                </div>
+              </div>
+
+              <div className="flex items-center space-x-2">
+                <Switch
+                  id="sponsored"
+                  {...register('sponsored')}
+                />
+                <Label htmlFor="sponsored">Sponsored Content</Label>
+              </div>
+
+              {watch('sponsored') && (
+                <div>
+                  <Label htmlFor="brandPartner">Brand Partner</Label>
+                  <Input
+                    id="brandPartner"
+                    {...register('brandPartner')}
+                    placeholder="Brand name"
+                  />
+                </div>
+              )}
+            </>
+          )}
+
+          {/* Featured switch */}
+          <div className="flex items-center space-x-2">
+            <Switch
+              id="featured"
+              {...register('featured')}
+            />
+            <Label htmlFor="featured">Feature this item</Label>
+          </div>
+
+          {/* Public switch for directors */}
+          {effectiveTalentType === 'director' && (
+            <div className="flex items-center space-x-2">
+              <Switch
+                id="isPublic"
+                {...register('isPublic')}
+                defaultChecked
+              />
+              <Label htmlFor="isPublic">Make this item public</Label>
+            </div>
+          )}
+
+          <div className="flex justify-end space-x-3">
+            <Button type="button" variant="outline" onClick={onClose}>
+              Cancel
+            </Button>
+            <Button type="submit" disabled={isLoading}>
+              {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              Add to Portfolio
+            </Button>
+          </div>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
