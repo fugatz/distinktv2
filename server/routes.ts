@@ -1106,6 +1106,48 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       return sendError(res, 500, "Failed to update signature status");
     }
   });
+  
+  // Editor signature status endpoint (uses same system as directors)
+  app.patch('/api/editors/:id/signature-status', authController.requireAuth, async (req, res) => {
+    try {
+      const editorId = parseInt(req.params.id);
+      const { signatureStatus, completedAt } = req.body;
+      
+      if (!signatureStatus) {
+        return sendError(res, 400, "signatureStatus is required");
+      }
+      
+      const editor = await storage.getEditorProfile(editorId);
+      if (!editor) {
+        return sendError(res, 404, "Editor not found");
+      }
+
+      // Update the editor profile with new signature status
+      // Also update agreement_accepted when signature is completed
+      const updateData: any = {
+        signatureStatus,
+        ...(completedAt && { signatureCompletedAt: new Date(completedAt) })
+      };
+      
+      // When signature is completed, also mark agreement as accepted
+      if (signatureStatus === 'completed') {
+        updateData.agreementAccepted = true;
+        updateData.agreementAcceptedDate = new Date(completedAt || Date.now());
+      }
+      
+      await storage.updateEditorProfile(editorId, updateData);
+
+      res.json({
+        success: true,
+        message: 'Signature status updated successfully',
+        signatureStatus
+      });
+    } catch (error) {
+      console.error('Error updating editor signature status:', error);
+      return sendError(res, 500, "Failed to update signature status");
+    }
+  });
+  
   app.post("/api/directors/:id/reset-signature", authController.requireAuth, signaturesController.resetDirectorSignature);
   
   // Photographer talent agreement creation endpoint
@@ -1183,6 +1225,47 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
     }
   });
 
+  // Photographer signature status endpoint
+  app.patch('/api/photographers/:id/signature-status', authController.requireAuth, async (req, res) => {
+    try {
+      const photographerId = parseInt(req.params.id);
+      const { signatureStatus, completedAt } = req.body;
+      
+      if (!signatureStatus) {
+        return sendError(res, 400, "signatureStatus is required");
+      }
+      
+      const photographer = await storage.getPhotographerProfile(photographerId);
+      if (!photographer) {
+        return sendError(res, 404, "Photographer not found");
+      }
+
+      // Update the photographer profile with new signature status
+      // Also update agreement_accepted when signature is completed
+      const updateData: any = {
+        signatureStatus,
+        ...(completedAt && { signatureCompletedAt: new Date(completedAt) })
+      };
+      
+      // When signature is completed, also mark agreement as accepted
+      if (signatureStatus === 'completed') {
+        updateData.agreementAccepted = true;
+        updateData.agreementAcceptedDate = new Date(completedAt || Date.now());
+      }
+      
+      await storage.updatePhotographerProfile(photographerId, updateData);
+
+      res.json({
+        success: true,
+        message: 'Signature status updated successfully',
+        signatureStatus
+      });
+    } catch (error) {
+      console.error('Error updating photographer signature status:', error);
+      return sendError(res, 500, "Failed to update signature status");
+    }
+  });
+
   // Editors use the same talent agreement as directors - no separate endpoint needed
 
   // Creator agreement creation endpoint
@@ -1257,6 +1340,47 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
         message: 'Failed to create creator agreement',
         error: error.message
       });
+    }
+  });
+
+  // Creator signature status endpoint
+  app.patch('/api/creators/:id/signature-status', authController.requireAuth, async (req, res) => {
+    try {
+      const creatorId = parseInt(req.params.id);
+      const { signatureStatus, completedAt } = req.body;
+      
+      if (!signatureStatus) {
+        return sendError(res, 400, "signatureStatus is required");
+      }
+      
+      const creator = await storage.getCreatorProfile(creatorId);
+      if (!creator) {
+        return sendError(res, 404, "Creator not found");
+      }
+
+      // Update the creator profile with new signature status
+      // Also update agreement_accepted when signature is completed
+      const updateData: any = {
+        signatureStatus,
+        ...(completedAt && { signatureCompletedAt: new Date(completedAt) })
+      };
+      
+      // When signature is completed, also mark agreement as accepted
+      if (signatureStatus === 'completed') {
+        updateData.agreementAccepted = true;
+        updateData.agreementAcceptedDate = new Date(completedAt || Date.now());
+      }
+      
+      await storage.updateCreatorProfile(creatorId, updateData);
+
+      res.json({
+        success: true,
+        message: 'Signature status updated successfully',
+        signatureStatus
+      });
+    } catch (error) {
+      console.error('Error updating creator signature status:', error);
+      return sendError(res, 500, "Failed to update signature status");
     }
   });
 

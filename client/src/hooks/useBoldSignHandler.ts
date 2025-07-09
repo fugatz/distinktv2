@@ -56,7 +56,7 @@ export function useBoldSignHandler(options: BoldSignHandlerOptions = {}) {
         
         // Update signature status in database
         if (directorId) {
-          updateSignatureStatus(directorId, 'completed');
+          updateSignatureStatus(directorId, 'completed', userRole);
         }
         
         // Invalidate relevant queries to refresh data
@@ -92,7 +92,7 @@ export function useBoldSignHandler(options: BoldSignHandlerOptions = {}) {
         });
         
         if (directorId) {
-          updateSignatureStatus(directorId, 'declined');
+          updateSignatureStatus(directorId, 'declined', userRole);
         }
         
         onDeclined?.(data);
@@ -152,7 +152,7 @@ export function useBoldSignHandler(options: BoldSignHandlerOptions = {}) {
           });
           
           if (directorId) {
-            updateSignatureStatus(directorId, 'completed');
+            updateSignatureStatus(directorId, 'completed', userRole);
           }
           
           // Invalidate queries to refresh data
@@ -168,7 +168,7 @@ export function useBoldSignHandler(options: BoldSignHandlerOptions = {}) {
           });
           
           if (directorId) {
-            updateSignatureStatus(directorId, 'declined');
+            updateSignatureStatus(directorId, 'declined', userRole);
           }
           break;
           
@@ -194,7 +194,7 @@ export function useBoldSignHandler(options: BoldSignHandlerOptions = {}) {
 
   return {
     // Helper function to manually trigger status updates
-    updateSignatureStatus: (id: number, status: string) => updateSignatureStatus(id, status)
+    updateSignatureStatus: (id: number, status: string) => updateSignatureStatus(id, status, userRole)
   };
 }
 
@@ -217,9 +217,28 @@ function getDashboardPath(userRole: string): string {
 }
 
 // Helper function to update signature status in the database
-async function updateSignatureStatus(directorId: number, status: string) {
+async function updateSignatureStatus(talentId: number, status: string, userRole: string = 'director') {
   try {
-    const response = await fetch(`/api/directors/${directorId}/signature-status`, {
+    // Determine the correct endpoint based on user role
+    let endpoint = '';
+    switch (userRole) {
+      case 'director':
+        endpoint = `/api/directors/${talentId}/signature-status`;
+        break;
+      case 'creator':
+        endpoint = `/api/creators/${talentId}/signature-status`;
+        break;
+      case 'editor':
+        endpoint = `/api/editors/${talentId}/signature-status`;
+        break;
+      case 'photographer':
+        endpoint = `/api/photographers/${talentId}/signature-status`;
+        break;
+      default:
+        endpoint = `/api/directors/${talentId}/signature-status`;
+    }
+    
+    const response = await fetch(endpoint, {
       method: 'PATCH',
       headers: {
         'Content-Type': 'application/json',
@@ -231,11 +250,11 @@ async function updateSignatureStatus(directorId: number, status: string) {
     });
     
     if (!response.ok) {
-      throw new Error('Failed to update signature status');
+      throw new Error(`Failed to update signature status for ${userRole}`);
     }
     
-    console.log(`Signature status updated to: ${status}`);
+    console.log(`${userRole} signature status updated to: ${status}`);
   } catch (error) {
-    console.error('Error updating signature status:', error);
+    console.error(`Error updating ${userRole} signature status:`, error);
   }
 }
