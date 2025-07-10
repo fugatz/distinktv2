@@ -1172,16 +1172,11 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
 
       console.log(`Creating talent agreement for photographer ${user.name} (${user.email})`);
       
-      // Use BoldSign embedded signing
+      // Use BoldSign embedded signing with photographer template
       try {
-        const { createAndGetEmbeddedSignLink } = await import('./services/boldsign-embedded');
+        const { createPhotographerAgreementSigningUrl } = await import('./services/boldsign-embedded');
         
-        const signingResult = await createAndGetEmbeddedSignLink({
-          templateId: process.env.BOLDSIGN_PHOTOGRAPHER_TEMPLATE_ID || process.env.BOLDSIGN_TALENT_TEMPLATE_ID!,
-          signerName: user.name,
-          signerEmail: user.email,
-          signerRole: 'Photographer'
-        });
+        const signingResult = await createPhotographerAgreementSigningUrl(user.name, user.email);
         
         if (signingResult.success && signingResult.sendUrl) {
           // Update photographer profile with signing info
@@ -1290,16 +1285,11 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
 
       console.log(`Creating creator agreement for ${user.name} (${user.email})`);
       
-      // Use BoldSign embedded signing with creator template
+      // Use BoldSign embedded signing with creator template (2 signers: Creator & Agency)
       try {
-        const { createAndGetEmbeddedSignLink } = await import('./services/boldsign-embedded');
+        const { createCreatorAgreementSigningUrl } = await import('./services/boldsign-embedded');
         
-        const signingResult = await createAndGetEmbeddedSignLink({
-          templateId: process.env.BOLDSIGN_CREATOR_TEMPLATE_ID!,
-          signerName: user.name,
-          signerEmail: user.email,
-          signerRole: 'Creator'
-        });
+        const signingResult = await createCreatorAgreementSigningUrl(user.name, user.email);
         
         if (signingResult.success && signingResult.sendUrl) {
           // Update creator profile with signing info

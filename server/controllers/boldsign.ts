@@ -260,23 +260,65 @@ export const handleWebhook = async (req: Request, res: Response, next: NextFunct
           }
         );
         
-        // Update the agreement record to mark it as accepted
-        if (signatureRequest.agreementType === 'client' && signatureRequest.agreementId) {
-          await storage.updateClientAgreement(
-            signatureRequest.agreementId,
-            {
-              agreementAccepted: true,
-              agreementAcceptedDate: new Date(EventData.CompletedDateTime)
+        // Update the agreement record to mark it as accepted based on talent type
+        const completedDate = new Date(EventData.CompletedDateTime);
+        
+        // Find which talent profile needs to be updated by checking signature request ID
+        try {
+          // Check photographer profiles
+          const photographers = await storage.getAllPhotographers();
+          for (const photographer of photographers) {
+            if (photographer.signatureRequestId === DocumentId) {
+              await storage.updatePhotographerProfile(photographer.id, {
+                agreementAccepted: true,
+                agreementAcceptedDate: completedDate
+              });
+              console.log(`Updated photographer agreement: ${photographer.id}`);
+              break;
             }
-          );
-        } else if (signatureRequest.agreementType === 'director' && signatureRequest.agreementId) {
-          await storage.updateDirectorAgreement(
-            signatureRequest.agreementId,
-            {
-              agreementAccepted: true,
-              agreementAcceptedDate: new Date(EventData.CompletedDateTime)
+          }
+          
+          // Check creator profiles
+          const creators = await storage.getAllCreators();
+          for (const creator of creators) {
+            if (creator.signatureRequestId === DocumentId) {
+              await storage.updateCreatorProfile(creator.id, {
+                agreementAccepted: true,
+                agreementAcceptedDate: completedDate
+              });
+              console.log(`Updated creator agreement: ${creator.id}`);
+              break;
             }
-          );
+          }
+          
+          // Check director profiles
+          const directors = await storage.getAllDirectors();
+          for (const director of directors) {
+            if (director.signatureRequestId === DocumentId) {
+              await storage.updateDirectorProfile(director.id, {
+                agreementAccepted: true,
+                agreementAcceptedDate: completedDate
+              });
+              console.log(`Updated director agreement: ${director.id}`);
+              break;
+            }
+          }
+          
+          // Check editor profiles (they use same agreement as directors)
+          const editors = await storage.getAllEditors();
+          for (const editor of editors) {
+            if (editor.signatureRequestId === DocumentId) {
+              await storage.updateEditorProfile(editor.id, {
+                agreementAccepted: true,
+                agreementAcceptedDate: completedDate
+              });
+              console.log(`Updated editor agreement: ${editor.id}`);
+              break;
+            }
+          }
+          
+        } catch (error) {
+          console.error('Error updating talent agreement status:', error);
         }
         break;
         

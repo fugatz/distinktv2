@@ -1161,6 +1161,26 @@ export class DBStorage {
     return this.getCreatorProfiles();
   }
 
+  async getAllPhotographers(): Promise<PhotographerProfile[]> {
+    const result = await db.select().from(photographerProfiles);
+    return result;
+  }
+
+  async getAllEditors(): Promise<EditorProfile[]> {
+    const result = await db.select().from(editorProfiles);
+    return result;
+  }
+
+  async getAllDirectors(): Promise<DirectorProfile[]> {
+    const result = await db.select().from(directorProfiles);
+    return result;
+  }
+
+  async getAllCreators(): Promise<CreatorProfile[]> {
+    const result = await db.select().from(creatorProfiles);
+    return result;
+  }
+
   async getCreatorProfileById(id: number): Promise<CreatorProfile | undefined> {
     return this.getCreatorProfile(id);
   }

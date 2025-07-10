@@ -11,8 +11,9 @@ documentApi.setApiKey(BOLDSIGN_API_KEY);
 
 // Template IDs for different agreement types
 const TEMPLATE_IDS = {
-  TALENT: "6225f0b2-01c8-45a0-9721-4165cc700011",
-  CREATOR: "cdba9b15-5141-4a47-8bbc-cfe7d4fc3c38",
+  TALENT: "6225f0b2-01c8-45a0-9721-4165cc700011", // Directors & Editors
+  CREATOR: "cdba9b15-5141-4a47-8bbc-cfe7d4fc3c38", // Creators (2 signers: Creator & Agency)
+  PHOTOGRAPHER: "13f09899-f82f-4dff-bfad-9f5cf32e3f86", // Photographers (1 signer: Talent)
   CLIENT: "f7755aff-c142-48df-b639-52fa01d5670d",
 };
 
@@ -71,6 +72,9 @@ export async function createMultiRoleEmbeddedSigningUrl(
     form.roles = roles;
     form.title = "Please Sign Your Agreement";
     form.message = "Please review and sign this agreement.";
+    form.redirectUrl = request.redirectUrl;
+    form.brandId = "";
+    form.hideDocumentId = false;
 
     // Initialize TemplateApi for sending using template
     const sendTemplateApi = new TemplateApi();
@@ -126,9 +130,9 @@ export async function createAndGetEmbeddedSignLink({
     form.roles = [createRole(1, signerName, signerEmail, signerRole)];
     form.title = "Sign your agreement";
     form.message = `Hi ${signerName}, please review and sign this agreement.`;
-    
-    // Add redirect URL to the form
     form.redirectUrl = redirectUrl;
+    form.brandId = "";
+    form.hideDocumentId = false;
 
     // Initialize TemplateApi for sending using template
     const sendTemplateApi = new TemplateApi();
@@ -187,12 +191,38 @@ export async function createCreatorAgreementSigningUrl(
   name: string,
   email: string,
 ): Promise<EmbeddedSigningResponse> {
-  return createEmbeddedSigningUrl({
+  // Creators have 2 signers: Creator & Agency
+  return createMultiRoleEmbeddedSigningUrl({
     templateId: TEMPLATE_IDS.CREATOR,
+    roles: [
+      {
+        roleIndex: 1,
+        signerName: name,
+        signerEmail: email,
+        signerRole: "Creator",
+      },
+      {
+        roleIndex: 2,
+        signerName: "Distinkt Agency",
+        signerEmail: "admin@distinkt.co",
+        signerRole: "Agency",
+      },
+    ],
+    redirectUrl: "https://distinkt.co/creator/dashboard?agreement=completed",
+  });
+}
+
+export async function createPhotographerAgreementSigningUrl(
+  name: string,
+  email: string,
+): Promise<EmbeddedSigningResponse> {
+  // Photographers have 1 signer: Talent
+  return createEmbeddedSigningUrl({
+    templateId: TEMPLATE_IDS.PHOTOGRAPHER,
     signerName: name,
     signerEmail: email,
-    signerRole: "Creator",
-    redirectUrl: "https://distinkt.co/creator/dashboard?agreement=completed",
+    signerRole: "Talent",
+    redirectUrl: "https://distinkt.co/photographer/dashboard?agreement=completed",
   });
 }
 
