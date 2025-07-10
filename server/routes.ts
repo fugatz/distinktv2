@@ -1172,11 +1172,16 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
 
       console.log(`Creating talent agreement for photographer ${user.name} (${user.email})`);
       
-      // Use BoldSign embedded signing with photographer template
+      // Use BoldSign embedded signing (mirroring director implementation)
       try {
-        const { createPhotographerAgreementSigningUrl } = await import('./services/boldsign-embedded');
+        const { createAndGetEmbeddedSignLink } = await import('./services/boldsign-embedded');
         
-        const signingResult = await createPhotographerAgreementSigningUrl(user.name, user.email);
+        const signingResult = await createAndGetEmbeddedSignLink({
+          templateId: process.env.BOLDSIGN_TALENT_TEMPLATE_ID!,
+          signerName: user.name,
+          signerEmail: user.email,
+          signerRole: 'Talent'
+        });
         
         if (signingResult.success && signingResult.sendUrl) {
           // Update photographer profile with signing info
@@ -1198,7 +1203,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       } catch (boldsignError) {
         console.error('Photographer talent agreement error:', boldsignError.message);
         
-        // Graceful fallback
+        // Graceful fallback - still update the profile but don't provide signing URL
         await storage.updatePhotographerProfile(photographerId, {
           signatureRequestId: `fallback-${Date.now()}`,
           signatureStatus: 'pending'

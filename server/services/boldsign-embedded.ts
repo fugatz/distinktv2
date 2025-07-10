@@ -70,11 +70,7 @@ export async function createMultiRoleEmbeddedSigningUrl(
     // Create the form object for BoldSign with only valid SDK properties
     const form = new SendForSignFromTemplateForm();
     form.roles = roles;
-    form.title = "Please Sign Your Agreement";
-    form.message = "Please review and sign this agreement.";
     form.redirectUrl = request.redirectUrl;
-    form.brandId = "";
-    form.hideDocumentId = false;
 
     // Initialize TemplateApi for sending using template
     const sendTemplateApi = new TemplateApi();
@@ -128,11 +124,7 @@ export async function createAndGetEmbeddedSignLink({
     // Create the form object for BoldSign with only valid SDK properties
     const form = new SendForSignFromTemplateForm();
     form.roles = [createRole(1, signerName, signerEmail, signerRole)];
-    form.title = "Sign your agreement";
-    form.message = `Hi ${signerName}, please review and sign this agreement.`;
     form.redirectUrl = redirectUrl;
-    form.brandId = "";
-    form.hideDocumentId = false;
 
     // Initialize TemplateApi for sending using template
     const sendTemplateApi = new TemplateApi();
@@ -216,14 +208,53 @@ export async function createPhotographerAgreementSigningUrl(
   name: string,
   email: string,
 ): Promise<EmbeddedSigningResponse> {
-  // Photographers have 1 signer: Talent
-  return createEmbeddedSigningUrl({
-    templateId: TEMPLATE_IDS.PHOTOGRAPHER,
-    signerName: name,
-    signerEmail: email,
-    signerRole: "Talent",
-    redirectUrl: "https://distinkt.co/photographer/dashboard?agreement=completed",
-  });
+  try {
+    console.log("Creating photographer agreement with minimal parameters...");
+    
+    // Create minimal form for photographer template (no message, no title)
+    const form = new SendForSignFromTemplateForm();
+    form.roles = [createRole(1, name, email, "Talent")];
+    form.redirectUrl = "https://distinkt.co/photographer/dashboard?agreement=completed";
+
+    // Initialize TemplateApi for sending using template
+    const sendTemplateApi = new TemplateApi();
+    sendTemplateApi.setApiKey(BOLDSIGN_API_KEY);
+
+    // Send the template with minimal parameters
+    const result = await sendTemplateApi.sendUsingTemplate(
+      TEMPLATE_IDS.PHOTOGRAPHER,
+      form
+    );
+
+    if (!result.documentId) {
+      throw new Error("No document ID returned from BoldSign");
+    }
+
+    console.log("Document created successfully:", result.documentId);
+
+    // Get embedded signing link
+    const linkResult = await documentApi.getEmbeddedSignLink({
+      documentId: result.documentId,
+      signerEmail: email,
+      redirectUrl: "https://distinkt.co/photographer/dashboard?agreement=completed",
+    });
+
+    if (!linkResult.signLink) {
+      throw new Error("No signLink returned from BoldSign");
+    }
+
+    return {
+      success: true,
+      sendUrl: linkResult.signLink,
+      documentId: result.documentId,
+    };
+  } catch (error) {
+    console.error("Photographer BoldSign signing error:", error);
+    return {
+      success: false,
+      error: error.message || "Failed to create photographer signing link",
+    };
+  }
 }
 
 export async function createClientAgreementSigningUrl(
