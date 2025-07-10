@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { useAuth } from "@/hooks/useAuth";
+import { useAuth } from "@/components/auth-provider";
 import { Redirect } from "wouter";
 import { ROUTES } from "@/lib/constants";
 import { Loader2 } from "lucide-react";

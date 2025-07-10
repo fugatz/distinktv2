@@ -1014,7 +1014,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
   app.post("/api/auth/login", authController.login);
   app.post("/api/auth/logout", authController.logout);
   app.post("/api/auth/change-password", authController.requireAuth, authController.changePassword);
-  app.get("/api/auth/me", authController.getCurrentUser);
+  // Removed duplicate /api/auth/me route - using the one from unified auth routes
   app.get("/api/auth/users", authController.requireAuth, authController.getUsers);
 
   // Director routes
