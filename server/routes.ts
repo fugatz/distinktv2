@@ -3220,9 +3220,19 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
         };
       }
 
-      // Set up session
+      // Set up session and wait for save to complete
       req.session.userId = newUser.id;
-      req.session.save();
+      await new Promise((resolve, reject) => {
+        req.session.save((err) => {
+          if (err) {
+            console.error('Session save error:', err);
+            reject(err);
+          } else {
+            console.log('✅ Session saved successfully for user:', newUser.id);
+            resolve(null);
+          }
+        });
+      });
 
       res.status(201).json({
         user: {

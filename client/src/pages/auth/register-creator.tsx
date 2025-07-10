@@ -179,13 +179,22 @@ export default function RegisterCreator() {
         // Open the signing interface directly
         window.open(agreementData.embeddedSigningUrl, '_blank');
         
-        // Navigate to dashboard after a short delay
+        // Navigate to dashboard after ensuring session is established
         setTimeout(() => {
           toast({
             title: "Welcome to Distinkt!",
             description: "Please complete signing in the new window, then return here.",
           });
-          navigate("/creator/dashboard");
+          // Add a small delay to ensure session is properly saved
+          setTimeout(() => {
+            try {
+              navigate("/creator/dashboard");
+            } catch (error) {
+              console.error("Navigation error:", error);
+              // Fallback to login page if navigation fails
+              navigate("/login?redirect=/creator/dashboard");
+            }
+          }, 100);
         }, 2000);
       } else {
         const agreementError = await agreementResponse.json();
@@ -215,7 +224,16 @@ export default function RegisterCreator() {
       title: "Welcome to Distinkt!",
       description: "Your creator profile has been created and agreement signed successfully.",
     });
-    navigate("/creator/dashboard");
+    // Add small delay to ensure session is established
+    setTimeout(() => {
+      try {
+        navigate("/creator/dashboard");
+      } catch (error) {
+        console.error("Navigation error:", error);
+        // Fallback to login page if navigation fails
+        navigate("/login?redirect=/creator/dashboard");
+      }
+    }, 100);
   };
 
   const handleAgreementCancel = () => {
