@@ -1344,6 +1344,47 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
     }
   });
 
+  // Editor signature status endpoint
+  app.patch('/api/editors/:id/signature-status', authController.requireAuth, async (req, res) => {
+    try {
+      const editorId = parseInt(req.params.id);
+      const { signatureStatus, completedAt } = req.body;
+      
+      if (!signatureStatus) {
+        return sendError(res, 400, "signatureStatus is required");
+      }
+      
+      const editor = await storage.getEditorById(editorId);
+      if (!editor) {
+        return sendError(res, 404, "Editor not found");
+      }
+
+      // Update the editor profile with new signature status
+      // Also update agreement_accepted when signature is completed
+      const updateData: any = {
+        signatureStatus,
+        ...(completedAt && { signatureCompletedAt: new Date(completedAt) })
+      };
+      
+      // When signature is completed, also mark agreement as accepted
+      if (signatureStatus === 'completed') {
+        updateData.agreementAccepted = true;
+        updateData.agreementAcceptedDate = new Date(completedAt || Date.now());
+      }
+      
+      await storage.updateEditorProfile(editorId, updateData);
+
+      res.json({
+        success: true,
+        message: 'Signature status updated successfully',
+        signatureStatus
+      });
+    } catch (error) {
+      console.error('Error updating editor signature status:', error);
+      return sendError(res, 500, "Failed to update signature status");
+    }
+  });
+
   // Creator agreement creation endpoint
   app.post('/api/creators/:id/create-creator-agreement', authController.requireAuth, async (req, res) => {
     try {
