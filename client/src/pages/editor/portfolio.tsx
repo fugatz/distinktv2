@@ -66,15 +66,15 @@ export default function EditorPortfolio() {
   const editorProfile = editorData?.profile;
 
   // Get portfolio items
-  const { data: portfolioItems = [], isLoading: portfolioLoading, refetch } = useQuery<PortfolioItem[]>({
+  const { data: portfolioResponse, isLoading: portfolioLoading, refetch } = useQuery({
     queryKey: [`/api/editors/${editorProfile?.id}/portfolio`],
-    queryFn: async () => {
-      if (!editorProfile?.id) return [];
-      const response = await apiRequest(`/api/editors/${editorProfile.id}/portfolio`);
-      return response.portfolioItems || [];
-    },
     enabled: !!editorProfile?.id,
   });
+
+  // Extract portfolio items from response
+  const portfolioItems = Array.isArray(portfolioResponse) ? portfolioResponse : 
+                         Array.isArray(portfolioResponse?.portfolioItems) ? portfolioResponse.portfolioItems : 
+                         [];
 
   if (profileLoading || portfolioLoading) {
     return (

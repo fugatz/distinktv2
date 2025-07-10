@@ -78,16 +78,16 @@ export default function CreatorPortfolio() {
   const creatorProfile = creatorData?.profile;
 
   // Get portfolio items
-  const { data: portfolioData, isLoading: portfolioLoading, refetch } = useQuery({
+  const { data: portfolioResponse, isLoading: portfolioLoading, refetch } = useQuery({
     queryKey: [`/api/creators/${creatorProfile?.id}/portfolio`],
-    queryFn: async () => {
-      if (!creatorProfile?.id) return { items: [] };
-      return await apiRequest(`/api/creators/${creatorProfile.id}/portfolio`);
-    },
     enabled: !!creatorProfile?.id,
   });
 
-  const portfolioItems: PortfolioItem[] = portfolioData?.items || [];
+  // Extract portfolio items from response - handle multiple response formats
+  const portfolioItems: PortfolioItem[] = Array.isArray(portfolioResponse) ? portfolioResponse : 
+                                          Array.isArray(portfolioResponse?.portfolioItems) ? portfolioResponse.portfolioItems : 
+                                          Array.isArray(portfolioResponse?.items) ? portfolioResponse.items : 
+                                          [];
 
   if (profileLoading || portfolioLoading) {
     return (
