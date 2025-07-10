@@ -132,7 +132,7 @@ export class MultiRoleService {
           day_rate = ${profileData.dayRate || null},
           experience_level = ${profileData.experienceLevel || null},
           available_for_work = ${profileData.availableForWork || false},
-          specialties = ${JSON.stringify(profileData.specialties || [])},
+          specialties = ${JSON.stringify(profileData.specialties || [])}::text[],
           software_proficiency = ${JSON.stringify(profileData.softwareProficiency || {})},
           hardware_setup = ${profileData.equipment || null}
         WHERE user_id = ${userId}
@@ -149,7 +149,7 @@ export class MultiRoleService {
           ${userId}, ${profileData.location || null}, ${profileData.bio || null},
           ${profileData.website || null}, ${profileData.dayRate || null},
           ${profileData.experienceLevel || null}, ${profileData.availableForWork || false},
-          ${JSON.stringify(profileData.specialties || [])}, 
+          ${JSON.stringify(profileData.specialties || [])}::text[], 
           ${JSON.stringify(profileData.softwareProficiency || {})},
           ${profileData.equipment || null}
         )
