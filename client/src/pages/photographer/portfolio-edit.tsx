@@ -51,10 +51,20 @@ export default function PhotographerPortfolioEdit() {
   const photographerProfile = photographerData?.profile;
 
   // Get portfolio item
-  const { data: portfolioItem, isLoading } = useQuery({
+  const { data: portfolioResponse, isLoading } = useQuery({
     queryKey: [`/api/photographers/${photographerProfile?.id}/portfolio/${id}`],
     enabled: !!photographerProfile?.id && !!id,
   });
+
+  // Extract portfolio item from response - handle different response formats
+  const portfolioItem = portfolioResponse?.portfolioItem || portfolioResponse;
+  
+  // Debug logging
+  useEffect(() => {
+    if (portfolioResponse) {
+      console.log('Portfolio API Response:', portfolioResponse);
+    }
+  }, [portfolioResponse]);
 
   const form = useForm<PortfolioItemFormData>({
     resolver: zodResolver(portfolioItemSchema),
@@ -75,17 +85,22 @@ export default function PhotographerPortfolioEdit() {
   // Update form when portfolio item loads
   useEffect(() => {
     if (portfolioItem) {
+      // Handle different field names between photographer and director portfolio items
+      const imageUrl = portfolioItem.imageUrl || portfolioItem.mediaUrls?.primary || '';
+      const tags = portfolioItem.tags || portfolioItem.styleTags || [];
+      const client = portfolioItem.client || portfolioItem.clientName || '';
+      
       reset({
         title: portfolioItem.title,
         description: portfolioItem.description || '',
-        imageUrl: portfolioItem.mediaUrls?.primary || '',
+        imageUrl: imageUrl,
         category: portfolioItem.category,
-        client: portfolioItem.clientName || '',
+        client: client,
         year: portfolioItem.year || new Date().getFullYear(),
-        tags: portfolioItem.styleTags || [],
+        tags: tags,
         featured: portfolioItem.featured,
       });
-      setImagePreview(portfolioItem.mediaUrls?.primary || '');
+      setImagePreview(imageUrl);
     }
   }, [portfolioItem, reset]);
 

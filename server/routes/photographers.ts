@@ -111,6 +111,32 @@ router.get('/portfolio/:photographerId', async (req, res) => {
   }
 });
 
+// Get single portfolio item
+router.get('/portfolio/:itemId', requireAuth, async (req, res) => {
+  try {
+    const itemId = parseInt(req.params.itemId);
+    
+    if (isNaN(itemId)) {
+      return res.status(400).json({ error: 'Invalid portfolio item ID' });
+    }
+
+    const item = await db
+      .select()
+      .from(photographerPortfolioItems)
+      .where(eq(photographerPortfolioItems.id, itemId))
+      .limit(1);
+
+    if (!item[0]) {
+      return res.status(404).json({ error: 'Portfolio item not found' });
+    }
+
+    res.json(item[0]);
+  } catch (error) {
+    console.error('Error fetching photographer portfolio item:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
 // Add portfolio item
 router.post('/portfolio', requireAuth, requireRole(['photographer', 'admin']), async (req, res) => {
   try {

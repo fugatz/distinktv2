@@ -5012,6 +5012,31 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
     }
   });
 
+  // Get single photographer portfolio item
+  app.get("/api/photographers/:id/portfolio/:itemId", authController.requireAuth, async (req, res) => {
+    try {
+      const photographerId = parseInt(req.params.id);
+      const itemId = parseInt(req.params.itemId);
+      
+      if (isNaN(photographerId) || isNaN(itemId)) {
+        return sendError(res, 400, "Invalid ID");
+      }
+
+      // Get the portfolio item
+      const items = await storage.getPhotographerPortfolioItems(photographerId);
+      const item = items.find(i => i.id === itemId);
+      
+      if (!item) {
+        return sendError(res, 404, "Portfolio item not found");
+      }
+
+      res.json(item);
+    } catch (error) {
+      console.error('Error fetching photographer portfolio item:', error);
+      sendError(res, 500, "Failed to fetch portfolio item");
+    }
+  });
+
   app.post("/api/photographers/:id/portfolio", authController.requireAuth, async (req, res) => {
     try {
       const photographerId = parseInt(req.params.id);
