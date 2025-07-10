@@ -3294,7 +3294,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
 
         // BoldSign embedded signing workflow
         console.log('Attempting to create embedded signing URL for creator agreement...');
-        const { createCreatorAgreementSigningUrl } = await import('./services/boldsign-embedded.js');
+        const { createCreatorAgreementSigningUrl } = await import('./services/boldsign-embedded');
         
         let response;
         try {
@@ -3461,7 +3461,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       let boldsignDocument = null;
       try {
         console.log('Creating BoldSign talent agreement for photographer...');
-        const { createTalentAgreementSigningUrl } = await import('./services/boldsign-embedded.js');
+        const { createTalentAgreementSigningUrl } = await import('./services/boldsign-embedded');
         
         let response;
         try {
@@ -3621,7 +3621,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       let boldsignDocument = null;
       try {
         console.log('Creating BoldSign talent agreement for editor...');
-        const { createTalentAgreementSigningUrl } = await import('./services/boldsign-embedded.js');
+        const { createTalentAgreementSigningUrl } = await import('./services/boldsign-embedded');
         
         let response;
         try {
@@ -3738,7 +3738,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       console.log(`Admin triggering talent agreement for photographer ${user.name} (${user.email})`);
       
       try {
-        const { createTalentAgreementSigningUrl } = await import('./services/boldsign-embedded.js');
+        const { createTalentAgreementSigningUrl } = await import('./services/boldsign-embedded');
         
         const signingResult = await createTalentAgreementSigningUrl(user.name, user.email);
         
