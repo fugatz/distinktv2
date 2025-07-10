@@ -2872,6 +2872,30 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
     }
   });
 
+  // Test endpoint to verify service is working (temporary)
+  app.get("/api/test/editor/:userId", async (req, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      console.log('🧪 TEST: Editor profile for user:', userId);
+      
+      const profile = await multiRoleService.getEditorProfileByUserId(userId);
+      console.log('🧪 TEST: Profile result:', profile);
+      
+      res.json({ 
+        success: true, 
+        profile: profile,
+        message: 'Service working correctly'
+      });
+    } catch (error) {
+      console.error('🧪 TEST ERROR:', error);
+      res.json({ 
+        success: false, 
+        error: error.message,
+        message: 'Service error'
+      });
+    }
+  });
+
   // Editor dashboard endpoint
   app.get("/api/editors/user/:userId", authController.requireAuth, async (req, res) => {
     try {

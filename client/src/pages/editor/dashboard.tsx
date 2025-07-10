@@ -26,20 +26,44 @@ import { EditorAgreementBanner } from '@/components/editor/editor-agreement-bann
 const EditorDashboard: React.FC = () => {
   const { user } = useAuth();
 
-  // Fetch editor profile
-  const { data: editorProfile, isLoading, error } = useQuery({
-    queryKey: ['GET', `/api/editors/user/${user?.id}`],
+  // Test the service first (temporary)
+  const { data: testResult } = useQuery({
+    queryKey: ['GET', `/api/test/editor/${user?.id}`],
     enabled: !!user?.id,
     retry: false
   });
+  
+  // Fetch editor profile - add delay to ensure session is ready
+  const { data: editorProfile, isLoading, error } = useQuery({
+    queryKey: ['GET', `/api/editors/user/${user?.id}`],
+    enabled: !!user?.id && !!user?.sessionToken,
+    retry: false
+  });
+  
+  // Add a small delay to ensure authentication is stable
+  const [isAuthReady, setIsAuthReady] = React.useState(false);
+  React.useEffect(() => {
+    if (user?.sessionToken) {
+      const timer = setTimeout(() => {
+        setIsAuthReady(true);
+      }, 500);
+      return () => clearTimeout(timer);
+    }
+  }, [user?.sessionToken]);
   
   // Debug logging
   console.log('🔍 Editor Dashboard Debug:', {
     user: user,
     userId: user?.id,
+    sessionToken: user?.sessionToken,
+    safariSessionToken: localStorage.getItem('safari-session-token'),
+    testResult: testResult,
     editorProfile: editorProfile,
     isLoading: isLoading,
     error: error,
+    errorMessage: error?.message,
+    errorStack: error?.stack,
+    errorStatus: error?.status,
     queryEnabled: !!user?.id
   });
 
@@ -55,7 +79,7 @@ const EditorDashboard: React.FC = () => {
     enabled: !!user?.id,
   });
 
-  if (isLoading) {
+  if (isLoading || !isAuthReady) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-[#E8F4F8] to-[#D1E7DD] flex items-center justify-center">
         <div className="text-center">

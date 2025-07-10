@@ -1,4 +1,4 @@
-import { createContext, ReactNode, useContext, useState, useEffect } from "react";
+import React, { createContext, ReactNode, useContext, useState, useEffect } from "react";
 import {
   useQuery,
   useMutation,
@@ -18,6 +18,7 @@ type NormalizedUser = {
   verified: boolean | null;
   status: string;
   createdAt: Date;
+  sessionToken?: string;
 };
 
 type AuthContextType = {
@@ -71,6 +72,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   });
 
   const user = data?.user || null;
+  
+  // Store session token for Safari when user data is available
+  React.useEffect(() => {
+    if (user && user.sessionToken && navigator.userAgent.includes('Safari')) {
+      const existingToken = localStorage.getItem('safari-session-token');
+      if (existingToken !== user.sessionToken) {
+        localStorage.setItem('safari-session-token', user.sessionToken);
+        console.log('🔑 Updated Safari session token from /api/me:', user.sessionToken);
+      }
+    }
+  }, [user?.sessionToken]);
 
   // Login mutation
   const loginMutation = useMutation<User, Error, LoginData>({
@@ -92,6 +104,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return response.json();
     },
     onSuccess: (user) => {
+      // Store session token for Safari compatibility
+      if (user && user.sessionToken && navigator.userAgent.includes('Safari')) {
+        localStorage.setItem('safari-session-token', user.sessionToken);
+        console.log('🔑 Stored Safari session token:', user.sessionToken);
+      }
+      
       // Set user data directly instead of invalidating to prevent refetch
       queryClient.setQueryData(["/api/me"], { user });
       
@@ -130,6 +148,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return response.json();
     },
     onSuccess: (user) => {
+      // Store session token for Safari compatibility
+      if (user && user.sessionToken && navigator.userAgent.includes('Safari')) {
+        localStorage.setItem('safari-session-token', user.sessionToken);
+        console.log('🔑 Stored Safari session token:', user.sessionToken);
+      }
+      
       // Set user data directly instead of invalidating to prevent refetch
       queryClient.setQueryData(["/api/me"], { user });
       toast({
@@ -161,6 +185,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     },
     onSuccess: () => {
+      // Clear Safari session token
+      if (navigator.userAgent.includes('Safari')) {
+        localStorage.removeItem('safari-session-token');
+        console.log('🔑 Removed Safari session token');
+      }
+      
       // Immediately clear auth state
       queryClient.setQueryData(["/api/me"], { user: null });
       // Clear all cached queries to prevent stale data

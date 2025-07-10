@@ -19,7 +19,8 @@ export function registerUnifiedAuthRoutes(app: Express) {
       profileImageUrl: user.profileImageUrl || user.profile_image_url || null,
       verified: user.verified || null,
       status: user.status || 'active',
-      createdAt: user.createdAt
+      createdAt: user.createdAt,
+      sessionToken: req.sessionID // Include session ID for Safari fallback
     };
 
     res.json({ user: normalizedUser });
