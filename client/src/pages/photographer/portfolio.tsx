@@ -181,7 +181,7 @@ export default function PhotographerPortfolio() {
             </p>
           </div>
           <div className="flex items-center gap-4">
-            <Link href={`/talent/photographers/${photographerProfile.id}`}>
+            <Link href={`/portfolio/photographer/${photographerProfile.id}`}>
               <Button variant="outline">
                 <Eye className="h-4 w-4 mr-2" />
                 View Public Portfolio
