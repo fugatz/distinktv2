@@ -2876,23 +2876,29 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
   app.get("/api/editors/user/:userId", authController.requireAuth, async (req, res) => {
     try {
       const userId = parseInt(req.params.userId);
+      console.log('🔍 Editor dashboard request:', { userId, requestUserId: req.user?.id, userRole: req.user?.role });
+      
       if (isNaN(userId)) {
         return sendError(res, 400, "Invalid user ID");
       }
       
       // Verify user can access this editor profile
       if (req.user!.id !== userId && req.user!.role !== 'admin') {
+        console.log('❌ Access denied: user ID mismatch');
         return sendError(res, 403, "Access denied");
       }
       
+      console.log('🔍 Fetching editor profile for user:', userId);
       const profile = await multiRoleService.getEditorProfileByUserId(userId);
+      console.log('🔍 Profile result:', profile ? 'Found' : 'Not found', profile);
+      
       if (!profile) {
         return sendError(res, 404, "Editor profile not found");
       }
       
       res.json(profile);
     } catch (error) {
-      console.error('Error fetching editor dashboard data:', error);
+      console.error('❌ Error fetching editor dashboard data:', error);
       sendError(res, 500, "Internal server error");
     }
   });

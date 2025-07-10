@@ -32,6 +32,16 @@ const EditorDashboard: React.FC = () => {
     enabled: !!user?.id,
     retry: false
   });
+  
+  // Debug logging
+  console.log('🔍 Editor Dashboard Debug:', {
+    user: user,
+    userId: user?.id,
+    editorProfile: editorProfile,
+    isLoading: isLoading,
+    error: error,
+    queryEnabled: !!user?.id
+  });
 
   // Fetch portfolio items
   const { data: portfolioItems } = useQuery({
