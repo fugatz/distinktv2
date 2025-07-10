@@ -3728,7 +3728,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
   app.get('/api/creators/profile', authController.requireAuth, async (req, res) => {
     try {
       const userId = req.user.id;
-      const profile = await storage.getCreatorProfile(userId);
+      const profile = await storage.getCreatorProfileByUserId(userId);
       
       if (!profile) {
         return sendError(res, 404, "Creator profile not found");
@@ -3747,7 +3747,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       const profileData = { ...req.body, userId };
       
       // Check if profile already exists
-      const existingProfile = await storage.getCreatorProfile(userId);
+      const existingProfile = await storage.getCreatorProfileByUserId(userId);
       
       if (existingProfile) {
         // Update existing profile instead of creating new one
@@ -3767,7 +3767,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
   app.put('/api/creators/profile', authController.requireAuth, async (req, res) => {
     try {
       const userId = req.user.id;
-      const profile = await storage.getCreatorProfile(userId);
+      const profile = await storage.getCreatorProfileByUserId(userId);
       
       if (!profile) {
         return sendError(res, 404, "Creator profile not found");
@@ -3806,7 +3806,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
   app.get('/api/creators/social-accounts', authController.requireAuth, async (req, res) => {
     try {
       const userId = req.user.id;
-      const profile = await storage.getCreatorProfile(userId);
+      const profile = await storage.getCreatorProfileByUserId(userId);
       
       if (!profile) {
         return sendError(res, 404, "Creator profile not found");
@@ -3823,7 +3823,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
   app.post('/api/creators/social-accounts', authController.requireAuth, async (req, res) => {
     try {
       const userId = req.user.id;
-      const profile = await storage.getCreatorProfile(userId);
+      const profile = await storage.getCreatorProfileByUserId(userId);
       
       if (!profile) {
         return sendError(res, 404, "Creator profile not found");
@@ -4188,7 +4188,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
   app.get('/api/creators/packages', authController.requireAuth, async (req, res) => {
     try {
       const userId = req.user.id;
-      const profile = await storage.getCreatorProfile(userId);
+      const profile = await storage.getCreatorProfileByUserId(userId);
       
       if (!profile) {
         return sendError(res, 404, "Creator profile not found");
@@ -4205,7 +4205,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
   app.post('/api/creators/packages', authController.requireAuth, async (req, res) => {
     try {
       const userId = req.user.id;
-      const profile = await storage.getCreatorProfile(userId);
+      const profile = await storage.getCreatorProfileByUserId(userId);
       
       if (!profile) {
         return sendError(res, 404, "Creator profile not found");
@@ -4261,16 +4261,83 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
   app.get('/api/creators/portfolio', authController.requireAuth, async (req, res) => {
     try {
       const userId = req.user.id;
-      const profile = await storage.getCreatorProfile(userId);
+      const profile = await storage.getCreatorProfileByUserId(userId);
       
       if (!profile) {
         return sendError(res, 404, "Creator profile not found");
       }
       
       const portfolioItems = await storage.getCreatorPortfolioItems(profile.id);
-      res.json(portfolioItems);
+      res.json({ items: portfolioItems });
     } catch (error) {
       console.error('Error fetching creator portfolio:', error);
+      sendError(res, 500, "Internal server error");
+    }
+  });
+
+  app.get('/api/creators/portfolio/stats', authController.requireAuth, async (req, res) => {
+    try {
+      const userId = req.user.id;
+      const profile = await storage.getCreatorProfileByUserId(userId);
+      
+      if (!profile) {
+        return sendError(res, 404, "Creator profile not found");
+      }
+      
+      const portfolioItems = await storage.getCreatorPortfolioItems(profile.id);
+      
+      if (!portfolioItems || portfolioItems.length === 0) {
+        return res.json({
+          totalItems: 0,
+          totalViews: 0,
+          totalEngagement: 0,
+          avgEngagementRate: 0,
+          featuredItems: 0,
+          sponsoredContent: 0,
+          topPerformingPlatform: 'N/A'
+        });
+      }
+      
+      const totalViews = portfolioItems.reduce((sum, item) => sum + (item.views || 0), 0);
+      const totalLikes = portfolioItems.reduce((sum, item) => sum + (item.likes || 0), 0);
+      const totalComments = portfolioItems.reduce((sum, item) => sum + (item.comments || 0), 0);
+      const totalShares = portfolioItems.reduce((sum, item) => sum + (item.shares || 0), 0);
+      const totalEngagement = totalLikes + totalComments + totalShares;
+      const featuredItems = portfolioItems.filter(item => item.featured).length;
+      const sponsoredContent = portfolioItems.filter(item => item.contentType === 'sponsored').length;
+      
+      const avgEngagementRate = portfolioItems.length > 0 
+        ? portfolioItems.reduce((sum, item) => {
+            const rate = typeof item.engagementRate === 'string' ? parseFloat(item.engagementRate) : (item.engagementRate || 0);
+            return sum + rate;
+          }, 0) / portfolioItems.length
+        : 0;
+      
+      // Find top performing platform
+      const platformStats = {};
+      portfolioItems.forEach(item => {
+        if (!platformStats[item.platform]) {
+          platformStats[item.platform] = { views: 0, count: 0 };
+        }
+        platformStats[item.platform].views += item.views || 0;
+        platformStats[item.platform].count += 1;
+      });
+      
+      const topPerformingPlatform = Object.keys(platformStats).reduce((top, platform) => {
+        return platformStats[platform].views > (platformStats[top]?.views || 0) ? platform : top;
+      }, 'N/A');
+      
+      res.json({
+        totalItems: portfolioItems.length,
+        totalViews,
+        totalEngagement,
+        avgEngagementRate,
+        featuredItems,
+        sponsoredContent,
+        topPerformingPlatform
+      });
+    } catch (error) {
+      console.error('Error fetching creator portfolio stats:', error);
       sendError(res, 500, "Internal server error");
     }
   });
@@ -4278,7 +4345,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
   app.post('/api/creators/portfolio', authController.requireAuth, async (req, res) => {
     try {
       const userId = req.user.id;
-      const profile = await storage.getCreatorProfile(userId);
+      const profile = await storage.getCreatorProfileByUserId(userId);
       
       if (!profile) {
         return sendError(res, 404, "Creator profile not found");
@@ -4319,7 +4386,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
   app.get('/api/creators/analytics', authController.requireAuth, async (req, res) => {
     try {
       const userId = req.user.id;
-      const profile = await storage.getCreatorProfile(userId);
+      const profile = await storage.getCreatorProfileByUserId(userId);
       
       if (!profile) {
         return sendError(res, 404, "Creator profile not found");
@@ -4337,7 +4404,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
   app.get('/api/creators/analytics/latest', authController.requireAuth, async (req, res) => {
     try {
       const userId = req.user.id;
-      const profile = await storage.getCreatorProfile(userId);
+      const profile = await storage.getCreatorProfileByUserId(userId);
       
       if (!profile) {
         return sendError(res, 404, "Creator profile not found");
@@ -4355,7 +4422,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
   app.get('/api/creators/matches', authController.requireAuth, async (req, res) => {
     try {
       const userId = req.user.id;
-      const profile = await storage.getCreatorProfile(userId);
+      const profile = await storage.getCreatorProfileByUserId(userId);
       
       if (!profile) {
         return sendError(res, 404, "Creator profile not found");

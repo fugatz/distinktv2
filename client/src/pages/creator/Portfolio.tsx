@@ -71,12 +71,12 @@ export function CreatorPortfolio() {
 
   const { data: portfolioData, isLoading, refetch } = useQuery({
     queryKey: ['/api/creators/portfolio', sortBy, filterPlatform, filterType],
-    queryFn: () => apiRequest(`/api/creators/portfolio?sort=${sortBy}&platform=${filterPlatform}&type=${filterType}`)
+    queryFn: () => apiRequest('GET', `/api/creators/portfolio?sort=${sortBy}&platform=${filterPlatform}&type=${filterType}`)
   });
 
   const { data: statsData } = useQuery({
     queryKey: ['/api/creators/portfolio/stats'],
-    queryFn: () => apiRequest('/api/creators/portfolio/stats')
+    queryFn: () => apiRequest('GET', '/api/creators/portfolio/stats')
   });
 
   const portfolioItems: PortfolioItem[] = portfolioData?.items || [];
