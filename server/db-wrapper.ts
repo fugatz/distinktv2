@@ -15,10 +15,14 @@ export class DatabaseWrapper {
     this.pool = new Pool({
       connectionString: process.env.DATABASE_URL,
       ssl: false,
-      max: 5,                         // Reduced for stability
-      idleTimeoutMillis: 30000,       // Shorter timeout
-      connectionTimeoutMillis: 5000,  // Faster fail
-      keepAlive: false,               // Disable keep-alive
+      max: 5,                         // Maximum connections
+      min: 1,                         // Minimum connections
+      idleTimeoutMillis: 10000,       // Close idle connections after 10s
+      connectionTimeoutMillis: 30000, // 30s to connect (increased from 5s)
+      query_timeout: 30000,           // 30s query timeout
+      statement_timeout: 30000,       // 30s statement timeout
+      keepAlive: true,                // Enable keep-alive for stability
+      keepAliveInitialDelayMillis: 10000,
     });
 
     this.pool.on('error', (err) => {
@@ -26,8 +30,17 @@ export class DatabaseWrapper {
       this.isConnected = false;
     });
 
-    this.pool.on('connect', () => {
+    this.pool.on('connect', (client) => {
       this.isConnected = true;
+      console.log('✅ New PostgreSQL client connected');
+      
+      // Set session timeouts on each connection
+      client.query(`
+        SET statement_timeout = '30s';
+        SET idle_in_transaction_session_timeout = '30s';
+      `).catch(err => {
+        console.warn('⚠️ Failed to set session timeouts:', err.message);
+      });
     });
   }
 

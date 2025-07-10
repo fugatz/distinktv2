@@ -192,49 +192,58 @@ export function setupAuth(app: Express) {
     }
   });
 
-  // Ensure admin user exists for development (with error handling)
-  app.use(async (req, res, next) => {
+  // One-time admin setup (moved outside of request middleware)
+  let adminSetupComplete = false;
+  
+  const setupAdmin = async () => {
+    if (adminSetupComplete) return;
+    
     try {
-      // Skip admin setup in case of database errors to allow server startup
-      let admin;
-      try {
-        admin = await storage.getUserByEmail("admin@distinkt.co");
-      } catch (err) {
-        console.log("Database not ready for admin setup, skipping:", err.message);
-        admin = null;
+      console.log("🔧 Starting admin setup...");
+      
+      // Add timeout to prevent hanging
+      const adminCheckPromise = storage.getUserByEmail("admin@distinkt.co");
+      const timeoutPromise = new Promise((_, reject) => 
+        setTimeout(() => reject(new Error("Admin setup timeout")), 10000)
+      );
+      
+      const admin = await Promise.race([adminCheckPromise, timeoutPromise]);
+      
+      // If admin doesn't exist or has unhashed password, create/update with secure password
+      if (!admin || (admin.password && !admin.password.includes("$"))) {
+        const securePassword = "AdminSecure123!"; // Known password for easier access
+        const hashedPassword = await hashPassword(securePassword);
+        
+        if (admin) {
+          // Update existing admin with properly hashed password
+          await storage.updateUserPassword(admin.id, hashedPassword);
+          console.log("✅ Updated admin user with secure password: AdminSecure123!");
+        } else {
+          // Create new admin user
+          await storage.createUser({
+            email: "admin@distinkt.co",
+            password: hashedPassword,
+            name: "Admin User",
+            role: "admin", 
+            profileImageUrl: null,
+            verified: true
+          });
+          console.log("✅ Created admin user - Email: admin@distinkt.co, Password: AdminSecure123!");
+        }
+      } else {
+        console.log("✅ Admin user already exists with proper password");
       }
       
-      // Only proceed if database is accessible
-      if (admin !== null) {
-        // If admin doesn't exist or has unhashed password, create/update with secure password
-        if (!admin || (admin.password && !admin.password.includes("$"))) {
-          const securePassword = "AdminSecure123!"; // Known password for easier access
-          const hashedPassword = await hashPassword(securePassword);
-          
-          if (admin) {
-            // Update existing admin with properly hashed password
-            await storage.updateUserPassword(admin.id, hashedPassword);
-            console.log("Updated admin user with secure password: AdminSecure123!");
-          } else {
-            // Create new admin user
-            await storage.createUser({
-              email: "admin@distinkt.co",
-              password: hashedPassword,
-              name: "Admin User",
-              role: "admin", 
-              profileImageUrl: null,
-              verified: true
-            });
-            console.log("Created admin user - Email: admin@distinkt.co, Password: AdminSecure123!");
-          }
-        }
-      }
-      next();
+      adminSetupComplete = true;
+      
     } catch (error) {
-      console.error("Error setting up admin user:", error);
-      next();
+      console.log("⚠️ Admin setup failed, will retry later:", error.message);
+      // Don't mark as complete so it can retry
     }
-    });
+  };
+
+  // Run admin setup after a short delay to allow server to start
+  setTimeout(setupAdmin, 2000);
 
   app.post("/api/register", async (req, res, next) => {
     try {

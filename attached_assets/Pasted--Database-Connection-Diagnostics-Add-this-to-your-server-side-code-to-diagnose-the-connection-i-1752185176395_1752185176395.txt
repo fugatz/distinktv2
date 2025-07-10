@@ -1,0 +1,195 @@
+// Database Connection Diagnostics
+// Add this to your server-side code to diagnose the connection issues
+
+console.log("=== DATABASE DIAGNOSTICS ===");
+
+// Test 1: Check database connection pool status
+async function checkDatabaseConnection() {
+  console.log("\n🔍 DATABASE CONNECTION TEST");
+  
+  try {
+    // If you're using a connection pool, check its status
+    if (global.db || process.db) {
+      const db = global.db || process.db;
+      console.log("Database pool info:", {
+        totalConnections: db.pool?.totalCount || 'Unknown',
+        activeConnections: db.pool?.activeCount || 'Unknown',
+        idleConnections: db.pool?.idleCount || 'Unknown',
+        waitingRequests: db.pool?.waitingCount || 'Unknown'
+      });
+    }
+    
+    // Test a simple query
+    const testQuery = "SELECT 1 as test";
+    const start = Date.now();
+    
+    // Replace with your actual database query method
+    // const result = await db.query(testQuery);
+    console.log("Simple query test - replace with your db.query method");
+    
+    const duration = Date.now() - start;
+    console.log(`✅ Database responding in ${duration}ms`);
+    
+  } catch (error) {
+    console.error("❌ Database connection failed:", error.message);
+    console.error("Error details:", {
+      code: error.code,
+      errno: error.errno,
+      sqlState: error.sqlState,
+      timeout: error.timeout
+    });
+  }
+}
+
+// Test 2: Check what the admin setup is trying to do
+async function checkAdminSetup() {
+  console.log("\n🔍 ADMIN SETUP ANALYSIS");
+  
+  try {
+    // Check if admin user exists
+    console.log("Checking admin user status...");
+    
+    // Replace with your actual user query
+    // const adminCheck = await db.query("SELECT * FROM users WHERE role = 'admin' LIMIT 1");
+    console.log("Admin user check - implement with your db.query");
+    
+    // Check users table structure
+    // const tableInfo = await db.query("DESCRIBE users");
+    console.log("Users table structure check - implement with your db.query");
+    
+  } catch (error) {
+    console.error("❌ Admin setup check failed:", error.message);
+  }
+}
+
+// Test 3: Check for connection leaks
+function checkConnectionLeaks() {
+  console.log("\n🔍 CONNECTION LEAK CHECK");
+  
+  // Check for unclosed connections
+  if (process._getActiveHandles) {
+    const handles = process._getActiveHandles();
+    const dbConnections = handles.filter(handle => 
+      handle.constructor.name.includes('Connection') || 
+      handle.constructor.name.includes('Socket')
+    );
+    
+    console.log("Active database-related handles:", dbConnections.length);
+    
+    if (dbConnections.length > 10) {
+      console.warn("⚠️ High number of active connections - possible leak");
+    }
+  }
+  
+  // Check event loop lag
+  const start = process.hrtime();
+  setImmediate(() => {
+    const delta = process.hrtime(start);
+    const nanosec = delta[0] * 1e9 + delta[1];
+    const millisec = nanosec / 1e6;
+    
+    if (millisec > 10) {
+      console.warn(`⚠️ Event loop lag: ${millisec.toFixed(2)}ms`);
+    } else {
+      console.log(`✅ Event loop healthy: ${millisec.toFixed(2)}ms`);
+    }
+  });
+}
+
+// Test 4: Database configuration check
+function checkDatabaseConfig() {
+  console.log("\n🔍 DATABASE CONFIG CHECK");
+  
+  const dbConfig = {
+    host: process.env.DB_HOST || 'localhost',
+    port: process.env.DB_PORT || 3306,
+    database: process.env.DB_NAME || 'unknown',
+    connectionTimeout: process.env.DB_CONNECTION_TIMEOUT || 'default',
+    acquireTimeout: process.env.DB_ACQUIRE_TIMEOUT || 'default',
+    timeout: process.env.DB_TIMEOUT || 'default',
+    connectionLimit: process.env.DB_CONNECTION_LIMIT || 'default'
+  };
+  
+  console.log("Database configuration:", dbConfig);
+  
+  // Check for timeout issues
+  if (dbConfig.connectionTimeout === 'default' || !dbConfig.connectionTimeout) {
+    console.warn("⚠️ No explicit connection timeout set");
+  }
+  
+  if (dbConfig.acquireTimeout === 'default' || !dbConfig.acquireTimeout) {
+    console.warn("⚠️ No explicit acquire timeout set");
+  }
+}
+
+// Quick fix suggestions
+function suggestDatabaseFixes() {
+  console.log("\n🔧 SUGGESTED FIXES:");
+  
+  console.log(`
+1. **Increase Connection Timeouts:**
+   Add to your .env file:
+   DB_CONNECTION_TIMEOUT=60000
+   DB_ACQUIRE_TIMEOUT=60000
+   DB_TIMEOUT=60000
+
+2. **Connection Pool Settings:**
+   DB_CONNECTION_LIMIT=10
+   DB_QUEUE_LIMIT=0
+
+3. **Check Database Config:**
+   - Verify database server is running
+   - Check if database host is reachable
+   - Verify credentials are correct
+
+4. **Replit-Specific Fix:**
+   Add this to your database connection setup:
+   
+   const dbConfig = {
+     host: process.env.DB_HOST,
+     user: process.env.DB_USER,
+     password: process.env.DB_PASSWORD,
+     database: process.env.DB_NAME,
+     acquireTimeout: 60000,
+     timeout: 60000,
+     reconnect: true,
+     pool: {
+       min: 0,
+       max: 5,
+       acquireTimeoutMillis: 60000,
+       createTimeoutMillis: 30000,
+       destroyTimeoutMillis: 5000,
+       idleTimeoutMillis: 30000,
+       reapIntervalMillis: 1000,
+       createRetryIntervalMillis: 200
+     }
+   };
+
+5. **If using MySQL/MariaDB, add:**
+   wait_timeout=28800
+   interactive_timeout=28800
+   max_connections=151
+  `);
+}
+
+// Export functions for manual testing
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = {
+    checkDatabaseConnection,
+    checkAdminSetup,
+    checkConnectionLeaks,
+    checkDatabaseConfig,
+    suggestDatabaseFixes
+  };
+}
+
+// Auto-run diagnostics
+async function runDatabaseDiagnostics() {
+  await checkDatabaseConnection();
+  await checkAdminSetup();
+  checkConnectionLeaks();
+  checkDatabaseConfig();
+  suggestDatabaseFixes();
+}
+
+console.log("Database diagnostics loaded. Call runDatabaseDiagnostics()");
