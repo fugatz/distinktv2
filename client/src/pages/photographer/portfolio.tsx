@@ -218,6 +218,52 @@ export default function PhotographerPortfolio() {
     }
   }, [portfolioItems]);
 
+  // Reorder mutation - MOVED TO TOP BEFORE ANY EARLY RETURNS
+  const reorderMutation = useMutation({
+    mutationFn: async (items: { id: number; displayOrder: number }[]) => {
+      return apiRequest('POST', `/api/photographers/${photographerProfile?.id}/portfolio/reorder`, {
+        items
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [`/api/photographers/${photographerProfile?.id}/portfolio`] });
+      toast({
+        title: 'Success',
+        description: 'Portfolio order updated',
+      });
+    },
+    onError: () => {
+      toast({
+        title: 'Error',
+        description: 'Failed to update portfolio order',
+        variant: 'destructive',
+      });
+    },
+  });
+
+  // Toggle featured mutation - MOVED TO TOP BEFORE ANY EARLY RETURNS
+  const toggleFeaturedMutation = useMutation({
+    mutationFn: async ({ itemId, featured }: { itemId: number; featured: boolean }) => {
+      return apiRequest('PATCH', `/api/photographers/${photographerProfile?.id}/portfolio/${itemId}/featured`, {
+        featured
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [`/api/photographers/${photographerProfile?.id}/portfolio`] });
+      toast({
+        title: 'Success',
+        description: 'Featured status updated',
+      });
+    },
+    onError: () => {
+      toast({
+        title: 'Error',
+        description: 'Failed to update featured status',
+        variant: 'destructive',
+      });
+    },
+  });
+
   if (profileLoading || portfolioLoading) {
     return (
       <PhotographerLayout>
@@ -285,52 +331,6 @@ export default function PhotographerPortfolio() {
   const filteredPortfolioItems = selectedCategory === 'all' 
     ? sortedItems 
     : sortedItems.filter(item => item.category === selectedCategory);
-
-  // Reorder mutation
-  const reorderMutation = useMutation({
-    mutationFn: async (items: { id: number; displayOrder: number }[]) => {
-      return apiRequest('POST', `/api/photographers/${photographerProfile?.id}/portfolio/reorder`, {
-        items
-      });
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [`/api/photographers/${photographerProfile?.id}/portfolio`] });
-      toast({
-        title: 'Success',
-        description: 'Portfolio order updated',
-      });
-    },
-    onError: () => {
-      toast({
-        title: 'Error',
-        description: 'Failed to update portfolio order',
-        variant: 'destructive',
-      });
-    },
-  });
-
-  // Toggle featured mutation
-  const toggleFeaturedMutation = useMutation({
-    mutationFn: async ({ itemId, featured }: { itemId: number; featured: boolean }) => {
-      return apiRequest('PATCH', `/api/photographers/${photographerProfile?.id}/portfolio/${itemId}/featured`, {
-        featured
-      });
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [`/api/photographers/${photographerProfile?.id}/portfolio`] });
-      toast({
-        title: 'Success',
-        description: 'Featured status updated',
-      });
-    },
-    onError: () => {
-      toast({
-        title: 'Error',
-        description: 'Failed to update featured status',
-        variant: 'destructive',
-      });
-    },
-  });
 
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
