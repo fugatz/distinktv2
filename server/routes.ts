@@ -66,6 +66,9 @@ import * as featureFlagsController from "./controllers/feature-flags-controller"
 import curationRoutes from "./routes/curation";
 import esignatureRoutes from "./routes/esignature";
 import signatureRoutes from "./routes/signature";
+import photographerRoutes from "./routes/photographers";
+import creatorRoutes from "./routes/creators";
+import editorRoutes from "./routes/editors";
 import { multiRoleService } from "./services/multi-role-service";
 import multer from "multer";
 
@@ -1482,6 +1485,11 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
   
   // Signature demo routes - intentionally not auth protected for easier testing
   app.use("/api/signature", signatureRoutes);
+  
+  // Talent portfolio routes
+  app.use("/api/photographers", photographerRoutes);
+  app.use("/api/creators", creatorRoutes);
+  app.use("/api/editors", editorRoutes);
   
   // Boldsign e-signature integration routes
   app.post("/api/boldsign/create", authController.requireAuth, boldsignController.createSignatureRequest);

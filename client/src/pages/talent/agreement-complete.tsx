@@ -1,11 +1,11 @@
 import React from 'react';
-import { useNavigate } from 'wouter';
+import { useLocation } from 'wouter';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { CheckCircle, FileText, Users, Briefcase } from 'lucide-react';
 
 export default function AgreementComplete() {
-  const [, navigate] = useNavigate();
+  const [, navigate] = useLocation();
 
   const handleGoToDashboard = () => {
     navigate('/creator/dashboard');
