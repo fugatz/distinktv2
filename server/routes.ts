@@ -5037,6 +5037,66 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
     }
   });
 
+  // Update photographer portfolio item
+  app.put("/api/photographers/:id/portfolio/:itemId", authController.requireAuth, async (req, res) => {
+    try {
+      const photographerId = parseInt(req.params.id);
+      const itemId = parseInt(req.params.itemId);
+      const userId = req.user!.id;
+      
+      if (isNaN(photographerId) || isNaN(itemId)) {
+        return sendError(res, 400, "Invalid ID");
+      }
+      
+      // Verify the photographer profile belongs to the user
+      const photographer = await storage.getPhotographerProfile(photographerId);
+      if (!photographer) {
+        return sendError(res, 404, "Photographer profile not found");
+      }
+      
+      if (photographer.userId !== userId && req.user!.role !== 'admin') {
+        return sendError(res, 403, "Unauthorized");
+      }
+      
+      // Verify the portfolio item exists
+      const items = await storage.getPhotographerPortfolioItems(photographerId);
+      const existingItem = items.find(i => i.id === itemId);
+      
+      if (!existingItem) {
+        return sendError(res, 404, "Portfolio item not found");
+      }
+      
+      // Update the portfolio item
+      const updateData = {
+        title: req.body.title,
+        description: req.body.description,
+        category: req.body.category,
+        clientName: req.body.client || req.body.clientName || null,
+        agencyName: req.body.agencyName || null,
+        year: req.body.year,
+        mediaUrls: req.body.mediaUrls || (req.body.imageUrl ? {
+          primary: req.body.imageUrl,
+          thumbnail: req.body.imageUrl,
+          gallery: []
+        } : existingItem.mediaUrls),
+        styleTags: req.body.tags ? (Array.isArray(req.body.tags) ? req.body.tags : req.body.tags.split(',').map((t: string) => t.trim()).filter(Boolean)) : existingItem.styleTags,
+        featured: req.body.featured !== undefined ? req.body.featured : existingItem.featured,
+        updatedAt: new Date()
+      };
+      
+      const [updatedItem] = await db
+        .update(photographerPortfolioItems)
+        .set(updateData)
+        .where(eq(photographerPortfolioItems.id, itemId))
+        .returning();
+      
+      res.json(updatedItem);
+    } catch (error) {
+      console.error('Error updating photographer portfolio item:', error);
+      sendError(res, 500, "Failed to update portfolio item");
+    }
+  });
+
   app.post("/api/photographers/:id/portfolio", authController.requireAuth, async (req, res) => {
     try {
       const photographerId = parseInt(req.params.id);

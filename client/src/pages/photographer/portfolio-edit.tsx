@@ -172,9 +172,19 @@ export default function PhotographerPortfolioEdit() {
 
   const updateMutation = useMutation({
     mutationFn: async (data: PortfolioItemFormData) => {
-      return apiRequest(`/api/photographers/${photographerProfile?.id}/portfolio/${id}`, {
-        method: 'PUT',
-        body: JSON.stringify(data),
+      return apiRequest('PUT', `/api/photographers/${photographerProfile?.id}/portfolio/${id}`, {
+        title: data.title,
+        description: data.description,
+        imageUrl: data.imageUrl,
+        category: data.category,
+        client: data.client,
+        year: data.year,
+        tags: data.tags,
+        featured: data.featured,
+        mediaUrls: {
+          primary: data.imageUrl,
+          thumbnail: data.imageUrl
+        }
       });
     },
     onSuccess: () => {
