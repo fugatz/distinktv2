@@ -255,6 +255,106 @@ router.delete('/portfolio/:itemId', requireAuth, requireRole(['photographer', 'a
   }
 });
 
+// Reorder portfolio items
+router.post('/:photographerId/portfolio/reorder', requireAuth, requireRole(['photographer', 'admin']), async (req, res) => {
+  try {
+    const photographerId = parseInt(req.params.photographerId);
+    const { items } = req.body;
+    const userId = req.user!.id;
+
+    if (isNaN(photographerId)) {
+      return res.status(400).json({ error: 'Invalid photographer ID' });
+    }
+
+    // Verify ownership
+    const profile = await db
+      .select({ userId: photographerProfiles.userId })
+      .from(photographerProfiles)
+      .where(eq(photographerProfiles.id, photographerId))
+      .limit(1);
+
+    if (!profile[0]) {
+      return res.status(404).json({ error: 'Photographer not found' });
+    }
+
+    if (profile[0].userId !== userId && req.user!.role !== 'admin') {
+      return res.status(403).json({ error: 'Unauthorized' });
+    }
+
+    // Update display order for each item
+    await db.transaction(async (tx) => {
+      for (const item of items) {
+        await tx
+          .update(photographerPortfolioItems)
+          .set({ displayOrder: item.displayOrder })
+          .where(
+            and(
+              eq(photographerPortfolioItems.id, item.id),
+              eq(photographerPortfolioItems.photographerId, photographerId)
+            )
+          );
+      }
+    });
+
+    res.json({ success: true });
+  } catch (error) {
+    console.error('Error reordering portfolio items:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// Toggle featured status
+router.patch('/:photographerId/portfolio/:itemId/featured', requireAuth, requireRole(['photographer', 'admin']), async (req, res) => {
+  try {
+    const photographerId = parseInt(req.params.photographerId);
+    const itemId = parseInt(req.params.itemId);
+    const { featured } = req.body;
+    const userId = req.user!.id;
+
+    if (isNaN(photographerId) || isNaN(itemId)) {
+      return res.status(400).json({ error: 'Invalid ID' });
+    }
+
+    // Verify ownership
+    const item = await db
+      .select({
+        photographerId: photographerPortfolioItems.photographerId,
+        userId: photographerProfiles.userId,
+      })
+      .from(photographerPortfolioItems)
+      .innerJoin(photographerProfiles, eq(photographerPortfolioItems.photographerId, photographerProfiles.id))
+      .where(
+        and(
+          eq(photographerPortfolioItems.id, itemId),
+          eq(photographerPortfolioItems.photographerId, photographerId)
+        )
+      )
+      .limit(1);
+
+    if (!item[0]) {
+      return res.status(404).json({ error: 'Portfolio item not found' });
+    }
+
+    if (item[0].userId !== userId && req.user!.role !== 'admin') {
+      return res.status(403).json({ error: 'Unauthorized' });
+    }
+
+    const [updatedItem] = await db
+      .update(photographerPortfolioItems)
+      .set({ 
+        featured,
+        updatedAt: new Date()
+      })
+      .where(eq(photographerPortfolioItems.id, itemId))
+      .returning();
+
+    res.json(updatedItem);
+  } catch (error) {
+    console.error('Error updating featured status:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
 // Search photographers
 router.get('/search', async (req, res) => {
   try {

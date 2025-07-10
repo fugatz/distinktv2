@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useMutation } from '@tanstack/react-query';
 import { Link, useLocation } from 'wouter';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -10,8 +10,25 @@ import { useAuth } from '@/lib/auth';
 import { useToast } from '@/hooks/use-toast';
 import PhotographerLayout from '@/components/photographer/layout';
 import AddPortfolioItemModal from '@/components/portfolio/AddPortfolioItemModal';
-import { Plus, Camera, Eye, Edit2, Trash2 } from 'lucide-react';
-import { apiRequest } from '@/lib/queryClient';
+import { Plus, Camera, Eye, Edit2, Trash2, GripVertical, Star } from 'lucide-react';
+import { apiRequest, queryClient } from '@/lib/queryClient';
+import {
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  DragEndEvent,
+} from '@dnd-kit/core';
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  verticalListSortingStrategy,
+} from '@dnd-kit/sortable';
+import { useSortable } from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
 
 interface PhotographerProfile {
   id: number;
@@ -53,12 +70,120 @@ const categoryDisplayNames: Record<string, string> = {
   'other': 'Other'
 };
 
+// Sortable Portfolio Item Component
+function SortablePortfolioItem({ 
+  item, 
+  photographerId, 
+  onDelete,
+  onToggleFeatured 
+}: { 
+  item: PortfolioItem; 
+  photographerId: number;
+  onDelete: (id: number) => void;
+  onToggleFeatured: (id: number, featured: boolean) => void;
+}) {
+  const [, navigate] = useLocation();
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: item.id });
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.5 : 1,
+  };
+
+  return (
+    <div ref={setNodeRef} style={style}>
+      <Card className="overflow-hidden group hover:shadow-lg transition-shadow">
+        <div className="relative aspect-video">
+          <img
+            src={item.mediaUrls.thumbnail || item.mediaUrls.primary}
+            alt={item.title}
+            className="w-full h-full object-cover"
+          />
+          {item.featured && (
+            <Badge className="absolute top-2 left-2">Featured</Badge>
+          )}
+          
+          {/* Drag Handle */}
+          <div
+            className="absolute top-2 right-2 bg-white/90 rounded p-1.5 opacity-0 group-hover:opacity-100 transition-opacity cursor-move"
+            {...attributes}
+            {...listeners}
+          >
+            <GripVertical className="h-4 w-4 text-gray-600" />
+          </div>
+          
+          <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-50 transition-opacity flex items-center justify-center opacity-0 group-hover:opacity-100">
+            <div className="flex gap-2">
+              <Button
+                size="sm"
+                variant={item.featured ? "default" : "secondary"}
+                onClick={() => onToggleFeatured(item.id, !item.featured)}
+                title={item.featured ? "Remove from featured" : "Mark as featured"}
+              >
+                <Star className={`h-4 w-4 ${item.featured ? 'fill-current' : ''}`} />
+              </Button>
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={() => navigate(`/photographer/portfolio/edit/${item.id}`)}
+              >
+                <Edit2 className="h-4 w-4" />
+              </Button>
+              <Button
+                size="sm"
+                variant="destructive"
+                onClick={() => {
+                  if (confirm('Are you sure you want to delete this item?')) {
+                    onDelete(item.id);
+                  }
+                }}
+              >
+                <Trash2 className="h-4 w-4" />
+              </Button>
+            </div>
+          </div>
+        </div>
+        <CardContent className="p-4">
+          <h3 className="font-semibold">{item.title}</h3>
+          {item.description && (
+            <p className="text-sm text-gray-600 mt-1 line-clamp-2">{item.description}</p>
+          )}
+          <div className="flex items-center gap-2 mt-2">
+            {item.clientName && (
+              <Badge variant="secondary" className="text-xs">{item.clientName}</Badge>
+            )}
+            {item.year && (
+              <Badge variant="outline" className="text-xs">{item.year}</Badge>
+            )}
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
 export default function PhotographerPortfolio() {
   const { user } = useAuth();
   const [, navigate] = useLocation();
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [sortedItems, setSortedItems] = useState<PortfolioItem[]>([]);
   const { toast } = useToast();
+
+  const sensors = useSensors(
+    useSensor(PointerSensor),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    })
+  );
 
   // Get photographer profile
   const { data: photographerData, isLoading: profileLoading } = useQuery({
@@ -78,6 +203,13 @@ export default function PhotographerPortfolio() {
   const portfolioItems = Array.isArray(portfolioResponse) ? portfolioResponse : 
                          Array.isArray(portfolioResponse?.portfolioItems) ? portfolioResponse.portfolioItems : 
                          [];
+
+  // Update sorted items when portfolio items change
+  React.useEffect(() => {
+    if (portfolioItems.length > 0) {
+      setSortedItems([...portfolioItems].sort((a, b) => a.displayOrder - b.displayOrder));
+    }
+  }, [portfolioItems]);
 
   if (profileLoading || portfolioLoading) {
     return (
@@ -142,16 +274,87 @@ export default function PhotographerPortfolio() {
   // Add 'all' as first option if there are multiple categories
   const allCategories = categoriesWithItems.length > 1 ? ['all', ...categoriesWithItems] : categoriesWithItems;
 
-  // Filter portfolio items based on selected category
+  // Filter sorted items based on selected category
   const filteredPortfolioItems = selectedCategory === 'all' 
-    ? portfolioItems 
-    : portfolioItems.filter(item => item.category === selectedCategory);
+    ? sortedItems 
+    : sortedItems.filter(item => item.category === selectedCategory);
+
+  // Reorder mutation
+  const reorderMutation = useMutation({
+    mutationFn: async (items: { id: number; displayOrder: number }[]) => {
+      return apiRequest('POST', `/api/photographers/${photographerProfile?.id}/portfolio/reorder`, {
+        items
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [`/api/photographers/${photographerProfile?.id}/portfolio`] });
+      toast({
+        title: 'Success',
+        description: 'Portfolio order updated',
+      });
+    },
+    onError: () => {
+      toast({
+        title: 'Error',
+        description: 'Failed to update portfolio order',
+        variant: 'destructive',
+      });
+    },
+  });
+
+  // Toggle featured mutation
+  const toggleFeaturedMutation = useMutation({
+    mutationFn: async ({ itemId, featured }: { itemId: number; featured: boolean }) => {
+      return apiRequest('PATCH', `/api/photographers/${photographerProfile?.id}/portfolio/${itemId}/featured`, {
+        featured
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [`/api/photographers/${photographerProfile?.id}/portfolio`] });
+      toast({
+        title: 'Success',
+        description: 'Featured status updated',
+      });
+    },
+    onError: () => {
+      toast({
+        title: 'Error',
+        description: 'Failed to update featured status',
+        variant: 'destructive',
+      });
+    },
+  });
+
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+
+    if (active.id !== over?.id) {
+      setSortedItems((items) => {
+        const oldIndex = items.findIndex((item) => item.id === active.id);
+        const newIndex = items.findIndex((item) => item.id === over?.id);
+        
+        const newItems = arrayMove(items, oldIndex, newIndex);
+        
+        // Update display order for all items
+        const reorderedItems = newItems.map((item, index) => ({
+          id: item.id,
+          displayOrder: index
+        }));
+        
+        // Send reorder request
+        reorderMutation.mutate(reorderedItems);
+        
+        return newItems.map((item, index) => ({
+          ...item,
+          displayOrder: index
+        }));
+      });
+    }
+  };
 
   const handleDeleteItem = async (itemId: number) => {
     try {
-      await apiRequest(`/api/photographers/${photographerProfile.id}/portfolio/${itemId}`, {
-        method: 'DELETE',
-      });
+      await apiRequest('DELETE', `/api/photographers/${photographerProfile.id}/portfolio/${itemId}`);
       toast({
         title: 'Success',
         description: 'Portfolio item deleted successfully',
@@ -164,6 +367,10 @@ export default function PhotographerPortfolio() {
         variant: 'destructive',
       });
     }
+  };
+
+  const handleToggleFeatured = (itemId: number, featured: boolean) => {
+    toggleFeaturedMutation.mutate({ itemId, featured });
   };
 
   const formatCategoryName = (category: string) => {
@@ -231,54 +438,28 @@ export default function PhotographerPortfolio() {
             </CardContent>
           </Card>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredPortfolioItems.map((item) => (
-              <Card key={item.id} className="overflow-hidden group hover:shadow-lg transition-shadow">
-                <div className="relative aspect-video">
-                  <img
-                    src={item.mediaUrls.thumbnail || item.mediaUrls.primary}
-                    alt={item.title}
-                    className="w-full h-full object-cover"
+          <DndContext
+            sensors={sensors}
+            collisionDetection={closestCenter}
+            onDragEnd={handleDragEnd}
+          >
+            <SortableContext
+              items={filteredPortfolioItems.map(item => item.id)}
+              strategy={verticalListSortingStrategy}
+            >
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {filteredPortfolioItems.map((item) => (
+                  <SortablePortfolioItem
+                    key={item.id}
+                    item={item}
+                    photographerId={photographerProfile.id}
+                    onDelete={handleDeleteItem}
+                    onToggleFeatured={handleToggleFeatured}
                   />
-                  {item.featured && (
-                    <Badge className="absolute top-2 left-2">Featured</Badge>
-                  )}
-                  <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-50 transition-opacity flex items-center justify-center opacity-0 group-hover:opacity-100">
-                    <div className="flex gap-2">
-                      <Button
-                        size="sm"
-                        variant="secondary"
-                        onClick={() => navigate(`/photographer/portfolio/edit/${item.id}`)}
-                      >
-                        <Edit2 className="h-4 w-4" />
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="destructive"
-                        onClick={() => handleDeleteItem(item.id)}
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  </div>
-                </div>
-                <CardHeader>
-                  <CardTitle className="text-lg">{item.title}</CardTitle>
-                  {item.clientName && (
-                    <CardDescription>Client: {item.clientName}</CardDescription>
-                  )}
-                  {item.year && (
-                    <CardDescription>Year: {item.year}</CardDescription>
-                  )}
-                </CardHeader>
-                {item.description && (
-                  <CardContent>
-                    <p className="text-sm text-gray-600 line-clamp-2">{item.description}</p>
-                  </CardContent>
-                )}
-              </Card>
-            ))}
-          </div>
+                ))}
+              </div>
+            </SortableContext>
+          </DndContext>
         )}
 
         {/* Add Portfolio Item Modal */}
