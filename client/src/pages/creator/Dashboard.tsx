@@ -29,6 +29,7 @@ import { formatNumber, formatPrice, formatDate } from '@/lib/utils';
 import { useAuth } from '@/hooks/useAuth';
 import { useQuery } from '@tanstack/react-query';
 import CreatorLayout from '@/components/creator/layout';
+import { CreatorAgreementBanner } from '@/components/creator/creator-agreement-banner';
 
 interface DashboardData {
   profile: any;
@@ -116,6 +117,11 @@ export function CreatorDashboard() {
   return (
     <CreatorLayout title="Dashboard">
       <div className="max-w-7xl mx-auto p-6 space-y-6">
+      {/* Agreement Banner */}
+      {profile?.id && (
+        <CreatorAgreementBanner creatorId={profile.id} />
+      )}
+
       {/* Welcome Header */}
       <div className="flex items-center justify-between">
         <div>

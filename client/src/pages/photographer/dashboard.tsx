@@ -21,6 +21,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import PhotographerLayout from '@/components/photographer/layout';
+import { PhotographerAgreementBanner } from '@/components/photographer/photographer-agreement-banner';
 
 const PhotographerDashboard: React.FC = () => {
   const { user } = useAuth();
@@ -71,6 +72,11 @@ const PhotographerDashboard: React.FC = () => {
   return (
     <PhotographerLayout title="Dashboard">
       <div className="container mx-auto px-4 py-8">
+        {/* Agreement Banner */}
+        {photographerId && (
+          <PhotographerAgreementBanner photographerId={photographerId} />
+        )}
+
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}

@@ -21,6 +21,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import EditorLayout from '@/components/editor/layout';
+import { EditorAgreementBanner } from '@/components/editor/editor-agreement-banner';
 
 const EditorDashboard: React.FC = () => {
   const { user } = useAuth();
@@ -63,6 +64,11 @@ const EditorDashboard: React.FC = () => {
   return (
     <EditorLayout title="Dashboard">
       <div className="container mx-auto px-4 py-8">
+        {/* Agreement Banner */}
+        {editorProfile?.id && (
+          <EditorAgreementBanner editorId={editorProfile.id} />
+        )}
+
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}

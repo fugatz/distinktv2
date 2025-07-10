@@ -3649,6 +3649,76 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
     }
   });
 
+  // Agreement status endpoints for all talent types
+  app.get('/api/photographers/:id/agreement-status', authController.requireAuth, async (req, res) => {
+    try {
+      const photographerId = parseInt(req.params.id);
+      if (isNaN(photographerId)) {
+        return res.status(400).json({ message: 'Invalid photographer ID' });
+      }
+      
+      const photographer = await storage.getPhotographerById(photographerId);
+      if (!photographer) {
+        return res.status(404).json({ message: 'Photographer not found' });
+      }
+      
+      return res.json({
+        agreementAccepted: photographer.agreementAccepted || false,
+        agreementAcceptedDate: photographer.agreementAcceptedDate,
+        signatureStatus: photographer.signatureStatus || 'not_started'
+      });
+    } catch (error) {
+      console.error("Error getting photographer agreement status:", error);
+      return res.status(500).json({ message: "An error occurred while fetching agreement status" });
+    }
+  });
+
+  app.get('/api/editors/:id/agreement-status', authController.requireAuth, async (req, res) => {
+    try {
+      const editorId = parseInt(req.params.id);
+      if (isNaN(editorId)) {
+        return res.status(400).json({ message: 'Invalid editor ID' });
+      }
+      
+      const editor = await storage.getEditorById(editorId);
+      if (!editor) {
+        return res.status(404).json({ message: 'Editor not found' });
+      }
+      
+      return res.json({
+        agreementAccepted: editor.agreementAccepted || false,
+        agreementAcceptedDate: editor.agreementAcceptedDate,
+        signatureStatus: editor.signatureStatus || 'not_started'
+      });
+    } catch (error) {
+      console.error("Error getting editor agreement status:", error);
+      return res.status(500).json({ message: "An error occurred while fetching agreement status" });
+    }
+  });
+
+  app.get('/api/creators/:id/agreement-status', authController.requireAuth, async (req, res) => {
+    try {
+      const creatorId = parseInt(req.params.id);
+      if (isNaN(creatorId)) {
+        return res.status(400).json({ message: 'Invalid creator ID' });
+      }
+      
+      const creator = await storage.getCreatorById(creatorId);
+      if (!creator) {
+        return res.status(404).json({ message: 'Creator not found' });
+      }
+      
+      return res.json({
+        agreementAccepted: creator.agreementAccepted || false,
+        agreementAcceptedDate: creator.agreementAcceptedDate,
+        signatureStatus: creator.signatureStatus || 'not_started'
+      });
+    } catch (error) {
+      console.error("Error getting creator agreement status:", error);
+      return res.status(500).json({ message: "An error occurred while fetching agreement status" });
+    }
+  });
+
   // Creator Profile API Routes
   app.get('/api/creators/profile', authController.requireAuth, async (req, res) => {
     try {
