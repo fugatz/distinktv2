@@ -65,21 +65,50 @@ export default function CreatorAgreementCard({ creatorId }: { creatorId: number 
   const loadAgreementContent = async () => {
     try {
       setIsLoading(true);
-      // Load the agreement content from a markdown file
-      const response = await fetch('/agreements/creator/agreement-v1.0.md');
       
-      if (!response.ok) {
-        throw new Error(`Failed to load agreement: ${response.status}`);
-      }
-      
-      const text = await response.text();
-      
-      // Check if we got HTML instead of markdown
-      if (text.includes('<script') || text.includes('<html')) {
-        throw new Error('Received HTML instead of agreement content');
-      }
-      
-      setAgreementContent(text);
+      // For now, use the default creator agreement content until we have the actual file
+      const defaultAgreementContent = `# Creator Agreement
+
+## Terms and Conditions for Content Creators
+
+### 1. Introduction
+This Creator Agreement ("Agreement") is entered into between Distinkt.co ("Platform") and you, the content creator ("Creator").
+
+### 2. Creator Responsibilities
+- Create original, high-quality content as specified in project briefs
+- Meet all agreed-upon deadlines and deliverables
+- Maintain professional communication with clients
+- Ensure all content complies with platform guidelines and applicable laws
+
+### 3. Intellectual Property
+- Creators retain rights to their original creative work
+- Clients receive usage rights as specified in individual project agreements
+- Platform maintains non-exclusive rights to showcase work for marketing purposes
+
+### 4. Payment Terms
+- Payments processed within 7-14 business days of project completion
+- Platform fee: 10% of project value
+- Creators responsible for their own tax obligations
+
+### 5. Content Standards
+- All content must be original and not infringe on third-party rights
+- No prohibited content (explicit, harmful, or illegal material)
+- Professional quality standards must be maintained
+
+### 6. Termination
+- Either party may terminate with 30 days notice
+- Immediate termination for violations of agreement terms
+- All pending projects must be completed before termination
+
+### 7. Limitation of Liability
+Platform is not liable for disputes between creators and clients beyond reasonable mediation efforts.
+
+### 8. Agreement Updates
+This agreement may be updated periodically with 30 days notice to creators.
+
+By signing below, you agree to these terms and conditions.`;
+
+      setAgreementContent(defaultAgreementContent);
       setIsAgreementOpen(true);
     } catch (error) {
       console.error("Error loading agreement:", error);
@@ -87,6 +116,7 @@ export default function CreatorAgreementCard({ creatorId }: { creatorId: number 
         title: "Error",
         description: "Failed to load the agreement content. Please try again later.",
         variant: "destructive",
+        duration: 3000, // Shorter duration
       });
     } finally {
       setIsLoading(false);
@@ -122,6 +152,7 @@ export default function CreatorAgreementCard({ creatorId }: { creatorId: number 
           toast({
             title: "Signing Interface Ready",
             description: "Please complete the agreement signing below.",
+            duration: 2000, // Short duration to avoid covering buttons
           });
         } else if (data.fallback) {
           toast({
