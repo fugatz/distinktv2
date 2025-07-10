@@ -126,15 +126,37 @@ export default function EditorRegistration() {
   const onSubmit = async (values: EditorRegisterFormValues) => {
     setIsLoading(true);
     try {
-      await register({
-        ...values,
-        role: "editor"
+      // Use atomic editor registration endpoint
+      const response = await fetch('/api/editors/register', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          ...values,
+          role: "editor"
+        }),
       });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || 'Registration failed');
+      }
+
+      const result = await response.json();
       
       toast({
         title: "Registration successful!",
         description: "Welcome to Distinkt. Your editor profile has been created.",
       });
+
+      // If BoldSign agreement was created, inform user
+      if (result.talentAgreement && result.talentAgreement.embeddedSigningUrl) {
+        toast({
+          title: "Agreement ready for signing",
+          description: "Please complete your talent agreement on your dashboard.",
+        });
+      }
       
       navigate(ROUTES.EDITOR_DASHBOARD);
     } catch (error: any) {

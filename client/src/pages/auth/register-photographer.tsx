@@ -125,15 +125,37 @@ export default function PhotographerRegistration() {
   const onSubmit = async (values: PhotographerRegisterFormValues) => {
     setIsLoading(true);
     try {
-      await register({
-        ...values,
-        role: "photographer"
+      // Use atomic photographer registration endpoint
+      const response = await fetch('/api/photographers/register', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          ...values,
+          role: "photographer"
+        }),
       });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || 'Registration failed');
+      }
+
+      const result = await response.json();
       
       toast({
         title: "Registration successful!",
         description: "Welcome to Distinkt. Your photographer profile has been created.",
       });
+
+      // If BoldSign agreement was created, inform user
+      if (result.talentAgreement && result.talentAgreement.embeddedSigningUrl) {
+        toast({
+          title: "Agreement ready for signing",
+          description: "Please complete your talent agreement on your dashboard.",
+        });
+      }
       
       navigate(ROUTES.PHOTOGRAPHER_DASHBOARD);
     } catch (error: any) {

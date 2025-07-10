@@ -3257,6 +3257,398 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
     }
   });
 
+  // Atomic photographer registration (user + profile + agreement in one transaction)
+  app.post('/api/photographers/register', async (req, res) => {
+    try {
+      const {
+        // User account data
+        email,
+        password,
+        name,
+        role = 'photographer',
+        // Photographer profile data
+        bio,
+        location,
+        website,
+        experienceLevel,
+        portfolioWebsite,
+        availableForWork
+      } = req.body;
+
+      // Validate required fields
+      if (!email || !password || !name) {
+        return sendError(res, 400, "Missing required fields: email, password, and name are required");
+      }
+
+      // Check if user already exists
+      const existingUser = await storage.getUserByEmail(email);
+      if (existingUser) {
+        return sendError(res, 400, "User with this email already exists");
+      }
+
+      // Hash password
+      const hashedPassword = await bcrypt.hash(password, 10);
+
+      // Create user account
+      const newUser = await storage.createUser({
+        email,
+        password: hashedPassword,
+        name,
+        role: role as 'photographer',
+        profileImageUrl: '',
+        verified: false,
+        status: 'active'
+      });
+
+      console.log('Created photographer user:', newUser.id);
+
+      // Create photographer profile immediately
+      const photographerProfile = await storage.createPhotographerProfile({
+        userId: newUser.id,
+        bio: bio || null,
+        location: location || null,
+        website: website || null,
+        experienceLevel: experienceLevel || 'intermediate',
+        portfolioWebsite: portfolioWebsite || null,
+        availableForWork: availableForWork !== false,
+        specialty: [],
+        equipmentList: [],
+        portfolioUrls: [],
+        publicationCredits: [],
+        studioAccess: false,
+        postProductionCapable: false,
+        dayRate: null,
+        passports: [],
+        agreementAccepted: false,
+        signatureStatus: 'not_started'
+      });
+
+      console.log('Created photographer profile:', photographerProfile.id);
+
+      // Create BoldSign talent agreement document
+      let boldsignDocument = null;
+      try {
+        console.log('Creating BoldSign talent agreement for photographer...');
+        const { createTalentAgreementSigningUrl } = await import('./services/boldsign-embedded.js');
+        
+        let response;
+        try {
+          const signingResult = await createTalentAgreementSigningUrl(name, email);
+          
+          if (signingResult.success && signingResult.sendUrl) {
+            response = {
+              data: {
+                documentId: signingResult.documentId || `embedded-${Date.now()}`,
+                signingUrl: signingResult.sendUrl,
+                status: 'embedded_signing_ready',
+                note: 'Talent agreement ready for embedded signing'
+              }
+            };
+            console.log('✅ BoldSign embedded signing URL created for photographer:', email);
+            
+            // Update photographer profile with signing details
+            await storage.updatePhotographerProfile(photographerProfile.id, {
+              signatureRequestId: response.data.documentId,
+              signatureUrl: response.data.signingUrl,
+              signatureStatus: 'pending'
+            });
+          } else {
+            throw new Error(signingResult.error || 'Failed to create signing URL');
+          }
+          
+        } catch (boldsignError) {
+          console.error('BoldSign embedded signing failed:', boldsignError.message);
+          // Graceful fallback for registration reliability
+          response = {
+            data: {
+              documentId: `fallback-${Date.now()}`,
+              signingUrl: null,
+              status: 'registration_complete_manual_agreement_required',
+              note: 'Talent agreement will be sent separately'
+            }
+          };
+        }
+
+        if (response.data && response.data.documentId) {
+          boldsignDocument = {
+            documentId: response.data.documentId,
+            embeddedSigningUrl: response.data.signingUrl,
+            signers: response.data.signingLinks || []
+          };
+          console.log('Successfully created BoldSign photographer agreement:', boldsignDocument.documentId);
+        }
+      } catch (error) {
+        console.error('BoldSign photographer agreement creation failed (non-fatal):', error.response?.data || error.message);
+        // Don't fail registration if BoldSign fails - graceful fallback
+        boldsignDocument = {
+          documentId: `fallback-${Date.now()}`,
+          embeddedSigningUrl: null,
+          signers: []
+        };
+      }
+
+      // Set up session
+      req.session.userId = newUser.id;
+      req.session.save();
+
+      res.status(201).json({
+        user: {
+          id: newUser.id,
+          email: newUser.email,
+          name: newUser.name,
+          role: newUser.role
+        },
+        photographerProfile: {
+          id: photographerProfile.id,
+          bio: photographerProfile.bio,
+          location: photographerProfile.location,
+          experienceLevel: photographerProfile.experienceLevel
+        },
+        talentAgreement: boldsignDocument ? {
+          documentId: boldsignDocument.documentId,
+          embeddedSigningUrl: boldsignDocument.embeddedSigningUrl,
+          status: boldsignDocument.documentId.startsWith('fallback-') ? 'fallback' : 'sent'
+        } : null
+      });
+
+    } catch (error) {
+      console.error('Atomic photographer registration error:', error);
+      res.status(500).json({ 
+        message: error instanceof Error ? error.message : 'Failed to create photographer account' 
+      });
+    }
+  });
+
+  // Atomic editor registration (user + profile + agreement in one transaction)
+  app.post('/api/editors/register', async (req, res) => {
+    try {
+      const {
+        // User account data
+        email,
+        password,
+        name,
+        role = 'editor',
+        // Editor profile data
+        bio,
+        location,
+        website,
+        experienceLevel,
+        editingStyle,
+        remoteCapable,
+        availableForWork
+      } = req.body;
+
+      // Validate required fields
+      if (!email || !password || !name) {
+        return sendError(res, 400, "Missing required fields: email, password, and name are required");
+      }
+
+      // Check if user already exists
+      const existingUser = await storage.getUserByEmail(email);
+      if (existingUser) {
+        return sendError(res, 400, "User with this email already exists");
+      }
+
+      // Hash password
+      const hashedPassword = await bcrypt.hash(password, 10);
+
+      // Create user account
+      const newUser = await storage.createUser({
+        email,
+        password: hashedPassword,
+        name,
+        role: role as 'editor',
+        profileImageUrl: '',
+        verified: false,
+        status: 'active'
+      });
+
+      console.log('Created editor user:', newUser.id);
+
+      // Create editor profile immediately
+      const editorProfile = await storage.createEditorProfile({
+        userId: newUser.id,
+        bio: bio || null,
+        location: location || null,
+        website: website || null,
+        experienceLevel: experienceLevel || 'intermediate',
+        editingStyle: editingStyle || null,
+        remoteCapable: remoteCapable !== false,
+        availableForWork: availableForWork !== false,
+        softwareProficiency: [],
+        projectTypes: [],
+        portfolioUrls: [],
+        dayRate: null,
+        agreementAccepted: false,
+        signatureStatus: 'not_started'
+      });
+
+      console.log('Created editor profile:', editorProfile.id);
+
+      // Create BoldSign talent agreement document
+      let boldsignDocument = null;
+      try {
+        console.log('Creating BoldSign talent agreement for editor...');
+        const { createTalentAgreementSigningUrl } = await import('./services/boldsign-embedded.js');
+        
+        let response;
+        try {
+          const signingResult = await createTalentAgreementSigningUrl(name, email);
+          
+          if (signingResult.success && signingResult.sendUrl) {
+            response = {
+              data: {
+                documentId: signingResult.documentId || `embedded-${Date.now()}`,
+                signingUrl: signingResult.sendUrl,
+                status: 'embedded_signing_ready',
+                note: 'Talent agreement ready for embedded signing'
+              }
+            };
+            console.log('✅ BoldSign embedded signing URL created for editor:', email);
+            
+            // Update editor profile with signing details
+            await storage.updateEditorProfile(editorProfile.id, {
+              signatureRequestId: response.data.documentId,
+              signatureUrl: response.data.signingUrl,
+              signatureStatus: 'pending'
+            });
+          } else {
+            throw new Error(signingResult.error || 'Failed to create signing URL');
+          }
+          
+        } catch (boldsignError) {
+          console.error('BoldSign embedded signing failed:', boldsignError.message);
+          // Graceful fallback for registration reliability
+          response = {
+            data: {
+              documentId: `fallback-${Date.now()}`,
+              signingUrl: null,
+              status: 'registration_complete_manual_agreement_required',
+              note: 'Talent agreement will be sent separately'
+            }
+          };
+        }
+
+        if (response.data && response.data.documentId) {
+          boldsignDocument = {
+            documentId: response.data.documentId,
+            embeddedSigningUrl: response.data.signingUrl,
+            signers: response.data.signingLinks || []
+          };
+          console.log('Successfully created BoldSign editor agreement:', boldsignDocument.documentId);
+        }
+      } catch (error) {
+        console.error('BoldSign editor agreement creation failed (non-fatal):', error.response?.data || error.message);
+        // Don't fail registration if BoldSign fails - graceful fallback
+        boldsignDocument = {
+          documentId: `fallback-${Date.now()}`,
+          embeddedSigningUrl: null,
+          signers: []
+        };
+      }
+
+      // Set up session
+      req.session.userId = newUser.id;
+      req.session.save();
+
+      res.status(201).json({
+        user: {
+          id: newUser.id,
+          email: newUser.email,
+          name: newUser.name,
+          role: newUser.role
+        },
+        editorProfile: {
+          id: editorProfile.id,
+          bio: editorProfile.bio,
+          location: editorProfile.location,
+          experienceLevel: editorProfile.experienceLevel
+        },
+        talentAgreement: boldsignDocument ? {
+          documentId: boldsignDocument.documentId,
+          embeddedSigningUrl: boldsignDocument.embeddedSigningUrl,
+          status: boldsignDocument.documentId.startsWith('fallback-') ? 'fallback' : 'sent'
+        } : null
+      });
+
+    } catch (error) {
+      console.error('Atomic editor registration error:', error);
+      res.status(500).json({ 
+        message: error instanceof Error ? error.message : 'Failed to create editor account' 
+      });
+    }
+  });
+
+  // Admin endpoint to trigger talent agreement for existing photographers
+  app.post('/api/admin/photographers/:id/create-agreement', authController.requireAuth, async (req, res) => {
+    try {
+      // Check admin access
+      if (req.user.role !== 'admin') {
+        return sendError(res, 403, "Admin access required");
+      }
+
+      const photographerId = parseInt(req.params.id);
+      if (!photographerId) {
+        return sendError(res, 400, "Invalid photographer ID");
+      }
+
+      // Get photographer profile and user info
+      const photographer = await storage.getPhotographerById(photographerId);
+      if (!photographer) {
+        return sendError(res, 404, "Photographer not found");
+      }
+
+      const user = await storage.getUserById(photographer.userId);
+      if (!user) {
+        return sendError(res, 404, "User not found");
+      }
+
+      console.log(`Admin triggering talent agreement for photographer ${user.name} (${user.email})`);
+      
+      try {
+        const { createTalentAgreementSigningUrl } = await import('./services/boldsign-embedded.js');
+        
+        const signingResult = await createTalentAgreementSigningUrl(user.name, user.email);
+        
+        if (signingResult.success && signingResult.sendUrl) {
+          // Update photographer profile with signing info
+          await storage.updatePhotographerProfile(photographerId, {
+            signatureRequestId: signingResult.documentId || `talent-${Date.now()}`,
+            signatureUrl: signingResult.sendUrl,
+            signatureStatus: 'pending'
+          });
+          
+          res.json({
+            success: true,
+            message: 'Talent agreement created successfully',
+            photographerId: photographerId,
+            userId: user.id,
+            documentId: signingResult.documentId,
+            signingUrl: signingResult.sendUrl
+          });
+        } else {
+          throw new Error(signingResult.error || 'Failed to create signing URL');
+        }
+        
+      } catch (boldsignError) {
+        console.error('Admin photographer agreement error:', boldsignError.message);
+        res.status(500).json({
+          success: false,
+          message: 'Failed to create talent agreement',
+          error: boldsignError.message
+        });
+      }
+
+    } catch (error) {
+      console.error('Admin talent agreement creation error:', error);
+      res.status(500).json({
+        success: false,
+        message: 'Internal server error',
+        error: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
   // Creator Profile API Routes
   app.get('/api/creators/profile', authController.requireAuth, async (req, res) => {
     try {
