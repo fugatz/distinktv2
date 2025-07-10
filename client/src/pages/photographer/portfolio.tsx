@@ -69,15 +69,15 @@ export default function PhotographerPortfolio() {
   const photographerProfile = photographerData?.profile;
 
   // Get portfolio items
-  const { data: portfolioItems = [], isLoading: portfolioLoading, refetch } = useQuery<PortfolioItem[]>({
+  const { data: portfolioResponse, isLoading: portfolioLoading, refetch } = useQuery({
     queryKey: [`/api/photographers/${photographerProfile?.id}/portfolio`],
-    queryFn: async () => {
-      if (!photographerProfile?.id) return [];
-      const response = await apiRequest(`/api/photographers/${photographerProfile.id}/portfolio`);
-      return response.portfolioItems || [];
-    },
     enabled: !!photographerProfile?.id,
   });
+
+  // Extract portfolio items from response
+  const portfolioItems = Array.isArray(portfolioResponse) ? portfolioResponse : 
+                         Array.isArray(portfolioResponse?.portfolioItems) ? portfolioResponse.portfolioItems : 
+                         [];
 
   if (profileLoading || portfolioLoading) {
     return (
