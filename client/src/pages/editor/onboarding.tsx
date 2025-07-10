@@ -29,10 +29,10 @@ interface EditorOnboardingData {
 }
 
 const EXPERIENCE_LEVELS = [
-  { value: 'entry-level', label: 'Entry Level (0-2 years)' },
-  { value: 'mid-level', label: 'Mid Level (3-5 years)' },
-  { value: 'senior', label: 'Senior (6-10 years)' },
-  { value: 'lead', label: 'Lead/Director (10+ years)' }
+  { value: 'emerging', label: 'Emerging (0-2 years)' },
+  { value: 'mid-level', label: 'Mid-Level (3-7 years)' },
+  { value: 'established', label: 'Established (8-15 years)' },
+  { value: 'veteran', label: 'Veteran (15+ years)' }
 ];
 
 const SPECIALTIES = [
