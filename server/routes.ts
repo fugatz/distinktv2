@@ -1177,7 +1177,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
         const { createAndGetEmbeddedSignLink } = await import('./services/boldsign-embedded');
         
         const signingResult = await createAndGetEmbeddedSignLink({
-          templateId: process.env.BOLDSIGN_TALENT_TEMPLATE_ID!,
+          templateId: process.env.BOLDSIGN_PHOTOGRAPHER_TEMPLATE_ID!,
           signerName: user.name,
           signerEmail: user.email,
           signerRole: 'Talent'
