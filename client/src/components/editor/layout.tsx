@@ -27,11 +27,11 @@ export default function EditorLayout({ children, title }: EditorLayoutProps) {
   
   // Fetch editor profile data
   const { data: editorData } = useQuery({
-    queryKey: [`/api/editors/user/${user?.id}`],
+    queryKey: ['GET', `/api/editors/user/${user?.id}`],
     enabled: !!user?.id && user.role === "editor",
   });
   
-  const editorId = editorData?.profile?.id || '';
+  const editorId = editorData?.id || '';
 
   // Define navigation groups for editors
   const navGroups: NavGroup[] = [

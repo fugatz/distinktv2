@@ -71,6 +71,11 @@ export class MultiRoleService {
     return result.rows[0] || null;
   }
 
+  // Alias for consistency with backend pattern
+  async getEditorProfileByUserId(userId: number) {
+    return await this.getEditorProfile(userId);
+  }
+
   // Create or update photographer profile
   async upsertPhotographerProfile(userId: number, profileData: any) {
     // Check if profile exists

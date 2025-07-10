@@ -210,6 +210,18 @@ export class DBStorage {
     return profile;
   }
 
+  async getEditorProfileByUserId(userId: number): Promise<EditorProfile | undefined> {
+    const [profile] = await db.select().from(editorProfiles)
+      .where(eq(editorProfiles.userId, userId));
+    return profile;
+  }
+
+  async getEditorPortfolioItems(editorId: number): Promise<EditorPortfolioItem[]> {
+    return await db.select().from(editorPortfolioItems)
+      .where(eq(editorPortfolioItems.editorId, editorId))
+      .orderBy(desc(editorPortfolioItems.createdAt));
+  }
+
   async updateEditorProfile(id: number, profile: Partial<EditorProfile>): Promise<EditorProfile | undefined> {
     const [updatedProfile] = await db.update(editorProfiles)
       .set(profile)

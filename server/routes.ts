@@ -2776,7 +2776,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
         return sendError(res, 400, "Invalid user ID");
       }
       
-      const profile = await multiRoleService.getEditorProfile(userId);
+      const profile = await multiRoleService.getEditorProfileByUserId(userId);
       if (!profile) {
         return sendError(res, 404, "Editor profile not found");
       }
@@ -2858,7 +2858,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
   app.post("/api/editors/portfolio", authController.requireAuth, async (req, res) => {
     try {
       const userId = req.user!.id;
-      const profile = await multiRoleService.getEditorProfile(userId);
+      const profile = await multiRoleService.getEditorProfileByUserId(userId);
       
       if (!profile) {
         return sendError(res, 404, "Editor profile not found");
@@ -2868,6 +2868,127 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       res.status(201).json(portfolioItem);
     } catch (error) {
       console.error('Error adding editor portfolio item:', error);
+      sendError(res, 500, "Internal server error");
+    }
+  });
+
+  // Editor dashboard endpoint
+  app.get("/api/editors/user/:userId", authController.requireAuth, async (req, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      if (isNaN(userId)) {
+        return sendError(res, 400, "Invalid user ID");
+      }
+      
+      // Verify user can access this editor profile
+      if (req.user!.id !== userId && req.user!.role !== 'admin') {
+        return sendError(res, 403, "Access denied");
+      }
+      
+      const profile = await storage.getEditorProfileByUserId(userId);
+      if (!profile) {
+        return sendError(res, 404, "Editor profile not found");
+      }
+      
+      res.json(profile);
+    } catch (error) {
+      console.error('Error fetching editor dashboard data:', error);
+      sendError(res, 500, "Internal server error");
+    }
+  });
+
+  // Editor portfolio stats endpoint
+  app.get("/api/editors/portfolio/stats", authController.requireAuth, async (req, res) => {
+    try {
+      const userId = req.user!.id;
+      const profile = await storage.getEditorProfileByUserId(userId);
+      
+      if (!profile) {
+        return sendError(res, 404, "Editor profile not found");
+      }
+      
+      // Get portfolio items for this editor
+      const portfolioItems = await storage.getEditorPortfolioItems(profile.id);
+      
+      const stats = {
+        totalItems: portfolioItems.length,
+        featuredItems: portfolioItems.filter(item => item.featured).length,
+        recentItems: portfolioItems.filter(item => {
+          const createdAt = new Date(item.createdAt);
+          const thirtyDaysAgo = new Date();
+          thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+          return createdAt > thirtyDaysAgo;
+        }).length,
+        categories: [...new Set(portfolioItems.map(item => item.category))].length
+      };
+      
+      res.json(stats);
+    } catch (error) {
+      console.error('Error fetching editor portfolio stats:', error);
+      sendError(res, 500, "Internal server error");
+    }
+  });
+
+  // Editor agreement status endpoint
+  app.get("/api/editors/:id/agreement-status", authController.requireAuth, async (req, res) => {
+    try {
+      const editorId = parseInt(req.params.id);
+      if (isNaN(editorId)) {
+        return sendError(res, 400, "Invalid editor ID");
+      }
+      
+      const editor = await storage.getEditorProfile(editorId);
+      if (!editor) {
+        return sendError(res, 404, "Editor not found");
+      }
+      
+      // Verify user can access this editor profile
+      if (req.user!.id !== editor.userId && req.user!.role !== 'admin') {
+        return sendError(res, 403, "Access denied");
+      }
+      
+      res.json({
+        agreementAccepted: editor.agreementAccepted || false,
+        agreementAcceptedDate: editor.agreementAcceptedDate || null
+      });
+    } catch (error) {
+      console.error('Error fetching editor agreement status:', error);
+      sendError(res, 500, "Internal server error");
+    }
+  });
+
+  // Editor signature status endpoint (for BoldSign completion)
+  app.patch("/api/editors/:id/signature-status", authController.requireAuth, async (req, res) => {
+    try {
+      const editorId = parseInt(req.params.id);
+      if (isNaN(editorId)) {
+        return sendError(res, 400, "Invalid editor ID");
+      }
+      
+      const editor = await storage.getEditorProfile(editorId);
+      if (!editor) {
+        return sendError(res, 404, "Editor not found");
+      }
+      
+      // Verify user can access this editor profile
+      if (req.user!.id !== editor.userId && req.user!.role !== 'admin') {
+        return sendError(res, 403, "Access denied");
+      }
+      
+      // Update both signature and agreement fields when signature completes
+      const updatedEditor = await storage.updateEditorProfile(editorId, {
+        agreementAccepted: true,
+        agreementAcceptedDate: new Date(),
+        // You may also want to update signature-specific fields here
+      });
+      
+      res.json({
+        agreementAccepted: true,
+        agreementAcceptedDate: updatedEditor.agreementAcceptedDate,
+        message: "Editor agreement completed successfully"
+      });
+    } catch (error) {
+      console.error('Error updating editor signature status:', error);
       sendError(res, 500, "Internal server error");
     }
   });
