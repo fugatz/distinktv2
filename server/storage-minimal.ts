@@ -204,6 +204,11 @@ export class DBStorage {
   }
 
   // Editor profiles
+  async createEditorProfile(profile: Omit<EditorProfile, 'id' | 'createdAt' | 'updatedAt'>): Promise<EditorProfile> {
+    const [newProfile] = await db.insert(editorProfiles).values(profile).returning();
+    return newProfile;
+  }
+
   async getEditorProfile(id: number): Promise<EditorProfile | undefined> {
     const [profile] = await db.select().from(editorProfiles)
       .where(eq(editorProfiles.id, id));
