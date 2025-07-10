@@ -367,13 +367,13 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
       hasSessionToken: !!sessionToken
     });
     
-    // Safari workaround: try to restore session from token if cookies missing
-    if (isSafari && sessionToken && !req.session.userId) {
+    // Session token workaround: try to restore session from token if no session
+    if (sessionToken && !req.session.userId) {
       // Simple token lookup - the token is the session ID
       const userId = global.safariSessionStore?.[sessionToken];
       if (userId) {
         req.session.userId = userId;
-        console.log("🔍 Safari Debug - Session restored from token for user:", userId);
+        console.log("🔍 Session restored from token for user:", userId);
       }
     }
     

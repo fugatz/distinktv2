@@ -28,7 +28,7 @@ const EditorDashboard: React.FC = () => {
 
   // Fetch editor profile
   const { data: editorProfile, isLoading, error } = useQuery({
-    queryKey: ['GET', `/api/editors/user/${user?.id}`],
+    queryKey: [`/api/editors/user/${user?.id}`],
     enabled: !!user?.id,
     retry: false
   });
@@ -45,7 +45,7 @@ const EditorDashboard: React.FC = () => {
 
   // Fetch portfolio items
   const { data: portfolioItems } = useQuery({
-    queryKey: ['GET', `/api/editors/portfolio/stats`],
+    queryKey: [`/api/editors/portfolio/stats`],
     enabled: !!user?.id && editorProfile?.id,
   });
 
