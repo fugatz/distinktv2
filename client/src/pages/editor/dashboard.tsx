@@ -45,8 +45,8 @@ const EditorDashboard: React.FC = () => {
 
   // Fetch portfolio items
   const { data: portfolioItems } = useQuery({
-    queryKey: [`/api/editors/portfolio/stats`],
-    enabled: !!user?.id && editorProfile?.id,
+    queryKey: [`/api/editors/${editorProfile?.id}/portfolio/stats`],
+    enabled: !!user?.id && !!editorProfile?.id,
   });
 
   // Fetch recent projects/opportunities
