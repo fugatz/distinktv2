@@ -27,9 +27,10 @@ const EditorDashboard: React.FC = () => {
   const { user } = useAuth();
 
   // Fetch editor profile
-  const { data: editorProfile, isLoading } = useQuery({
+  const { data: editorProfile, isLoading, error } = useQuery({
     queryKey: ['GET', `/api/editors/user/${user?.id}`],
     enabled: !!user?.id,
+    retry: false
   });
 
   // Fetch portfolio items
@@ -50,6 +51,34 @@ const EditorDashboard: React.FC = () => {
         <div className="text-center">
           <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-[#6A8D8D] mx-auto"></div>
           <p className="mt-4 text-[#6A8D8D] font-medium">Loading your dashboard...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Handle authentication or profile errors
+  if (error || !editorProfile) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-[#E8F4F8] to-[#D1E7DD] flex items-center justify-center">
+        <div className="text-center p-8">
+          <div className="mb-6">
+            <Scissors className="h-16 w-16 text-[#6A8D8D] mx-auto mb-4" />
+            <h2 className="text-2xl font-bold text-[#2C5530] mb-2">Editor Profile Setup Required</h2>
+            <p className="text-[#6A8D8D] mb-6">
+              {error?.message?.includes('Authentication') ? 
+                'Please log in again to continue.' : 
+                'Your editor profile needs to be created to access the dashboard.'
+              }
+            </p>
+          </div>
+          <div className="space-x-4">
+            <Button asChild className="bg-[#6A8D8D] hover:bg-[#5A7D7D]">
+              <Link href="/login">Log In Again</Link>
+            </Button>
+            <Button asChild variant="outline">
+              <Link href="/editor/onboarding">Complete Profile</Link>
+            </Button>
+          </div>
         </div>
       </div>
     );
