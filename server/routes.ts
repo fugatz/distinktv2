@@ -1269,7 +1269,80 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
     }
   });
 
-  // Editors use the same talent agreement as directors - no separate endpoint needed
+  // Editor talent agreement creation endpoint (same as directors)
+  app.post('/api/editors/:id/create-talent-agreement', authController.requireAuth, async (req, res) => {
+    try {
+      const editorId = parseInt(req.params.id);
+      
+      // Get editor profile
+      const editorProfile = await storage.getEditorById(editorId);
+      if (!editorProfile) {
+        return sendError(res, 404, "Editor profile not found");
+      }
+
+      // Get user data
+      const user = await storage.getUserById(editorProfile.userId);
+      if (!user) {
+        return sendError(res, 404, "User not found");
+      }
+
+      console.log(`Creating talent agreement for editor ${user.name} (${user.email})`);
+      
+      // Use BoldSign embedded signing (mirroring director implementation)
+      try {
+        const { createAndGetEmbeddedSignLink } = await import('./services/boldsign-embedded');
+        
+        const signingResult = await createAndGetEmbeddedSignLink({
+          templateId: process.env.BOLDSIGN_TALENT_TEMPLATE_ID!,
+          signerName: user.name,
+          signerEmail: user.email,
+          signerRole: 'Talent'
+        });
+        
+        if (signingResult.success && signingResult.sendUrl) {
+          // Update editor profile with signing info
+          await storage.updateEditorProfile(editorId, {
+            signatureRequestId: signingResult.documentId || `talent-${Date.now()}`,
+            signatureStatus: 'pending'
+          });
+          
+          res.json({
+            success: true,
+            message: 'Talent agreement signing URL created',
+            documentId: signingResult.documentId,
+            signingUrl: signingResult.sendUrl
+          });
+        } else {
+          throw new Error(signingResult.error || 'Failed to create signing URL');
+        }
+        
+      } catch (boldsignError) {
+        console.error('Editor talent agreement error:', boldsignError.message);
+        
+        // Graceful fallback - still update the profile but don't provide signing URL
+        await storage.updateEditorProfile(editorId, {
+          signatureRequestId: `fallback-${Date.now()}`,
+          signatureStatus: 'pending'
+        });
+        
+        res.json({
+          success: true,
+          message: 'Talent agreement initiated. Please contact support for signing assistance.',
+          documentId: `fallback-${Date.now()}`,
+          signingUrl: null,
+          fallback: true
+        });
+      }
+      
+    } catch (error) {
+      console.error('Editor talent agreement error:', error);
+      res.status(500).json({
+        success: false,
+        message: 'Failed to create talent agreement',
+        error: error.message
+      });
+    }
+  });
 
   // Creator agreement creation endpoint
   app.post('/api/creators/:id/create-creator-agreement', authController.requireAuth, async (req, res) => {
