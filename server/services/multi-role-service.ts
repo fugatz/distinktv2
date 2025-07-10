@@ -121,41 +121,34 @@ export class MultiRoleService {
     // Check if profile exists
     const existing = await this.getEditorProfile(userId);
     
+    const updateData = {
+      location: profileData.location || null,
+      bio: profileData.bio || null,
+      website: profileData.website || null,
+      dayRate: profileData.dayRate || null,
+      experienceLevel: profileData.experienceLevel || null,
+      availableForWork: profileData.availableForWork || false,
+      specialties: profileData.specialties || [],
+      softwareProficiency: profileData.softwareProficiency || {},
+      hardwareSetup: profileData.equipment || null
+    };
+    
     if (existing) {
       // Update existing profile
-      const result = await db.execute(sql`
-        UPDATE editor_profiles 
-        SET 
-          location = ${profileData.location || null},
-          bio = ${profileData.bio || null},
-          website = ${profileData.website || null},
-          day_rate = ${profileData.dayRate || null},
-          experience_level = ${profileData.experienceLevel || null},
-          available_for_work = ${profileData.availableForWork || false},
-          specialties = ${JSON.stringify(profileData.specialties || [])}::text[],
-          software_proficiency = ${JSON.stringify(profileData.softwareProficiency || {})},
-          hardware_setup = ${profileData.equipment || null}
-        WHERE user_id = ${userId}
-        RETURNING *
-      `);
-      return result.rows[0];
+      const result = await db.update(editorProfiles)
+        .set(updateData)
+        .where(eq(editorProfiles.userId, userId))
+        .returning();
+      return result[0];
     } else {
       // Create new profile
-      const result = await db.execute(sql`
-        INSERT INTO editor_profiles (
-          user_id, location, bio, website, day_rate, 
-          experience_level, available_for_work, specialties, software_proficiency, hardware_setup
-        ) VALUES (
-          ${userId}, ${profileData.location || null}, ${profileData.bio || null},
-          ${profileData.website || null}, ${profileData.dayRate || null},
-          ${profileData.experienceLevel || null}, ${profileData.availableForWork || false},
-          ${JSON.stringify(profileData.specialties || [])}::text[], 
-          ${JSON.stringify(profileData.softwareProficiency || {})},
-          ${profileData.equipment || null}
-        )
-        RETURNING *
-      `);
-      return result.rows[0];
+      const result = await db.insert(editorProfiles)
+        .values({
+          userId,
+          ...updateData
+        })
+        .returning();
+      return result[0];
     }
   }
 
