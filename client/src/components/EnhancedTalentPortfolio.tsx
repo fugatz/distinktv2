@@ -281,55 +281,71 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
                     key={item.id || index}
                     className="group cursor-pointer"
                     onClick={() => {
+                      const imageUrl = item.imageUrl || item.mediaUrls?.primary || item.mediaUrls?.thumbnail;
                       if (item.videoUrl) {
                         setSelectedVideo(item);
-                      } else if (item.imageUrl) {
-                        setImageGallery(filteredItems.filter((p: any) => p.imageUrl));
-                        setSelectedImageIndex(filteredItems.filter((p: any) => p.imageUrl).findIndex((p: any) => p.id === item.id));
+                      } else if (imageUrl) {
+                        const itemsWithImages = filteredItems.filter((p: any) => 
+                          p.imageUrl || p.mediaUrls?.primary || p.mediaUrls?.thumbnail
+                        );
+                        setImageGallery(itemsWithImages);
+                        setSelectedImageIndex(itemsWithImages.findIndex((p: any) => p.id === item.id));
                       }
                     }}
                   >
                     <div className="aspect-[16/9] bg-gray-100 mb-4 overflow-hidden relative">
-                      {item.videoUrl ? (
-                        <>
-                          {/* Video Thumbnail */}
-                          {item.imageUrl ? (
+                      {(() => {
+                        // Handle different data structures for different talent types
+                        const imageUrl = item.imageUrl || item.mediaUrls?.primary || item.mediaUrls?.thumbnail;
+                        const hasVideo = item.videoUrl || item.mediaType === 'video';
+                        
+                        if (hasVideo) {
+                          return (
+                            <>
+                              {/* Video Thumbnail */}
+                              {imageUrl ? (
+                                <img
+                                  src={imageUrl}
+                                  alt={item.title}
+                                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                                />
+                              ) : (
+                                <div className="w-full h-full bg-gradient-to-br from-gray-800 to-gray-900 flex items-center justify-center">
+                                  <div className="text-white text-lg font-light">Video</div>
+                                </div>
+                              )}
+                              {/* Play Button Overlay */}
+                              <div className="absolute inset-0 flex items-center justify-center">
+                                <div className="bg-black bg-opacity-60 rounded-full p-4 transition-all duration-300 group-hover:bg-opacity-80 group-hover:scale-110">
+                                  <svg className="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M8 5v10l8-5-8-5z"/>
+                                  </svg>
+                                </div>
+                              </div>
+                              {/* Video Badge */}
+                              <div className="absolute top-2 right-2">
+                                <div className="bg-black bg-opacity-75 text-white text-xs px-2 py-1 rounded">
+                                  VIDEO
+                                </div>
+                              </div>
+                            </>
+                          );
+                        } else if (imageUrl) {
+                          return (
                             <img
-                              src={item.imageUrl}
+                              src={imageUrl}
                               alt={item.title}
                               className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                             />
-                          ) : (
-                            <div className="w-full h-full bg-gradient-to-br from-gray-800 to-gray-900 flex items-center justify-center">
-                              <div className="text-white text-lg font-light">Video</div>
+                          );
+                        } else {
+                          return (
+                            <div className="w-full h-full flex items-center justify-center">
+                              <div className="text-gray-400 text-sm">No Image</div>
                             </div>
-                          )}
-                          {/* Play Button Overlay */}
-                          <div className="absolute inset-0 flex items-center justify-center">
-                            <div className="bg-black bg-opacity-60 rounded-full p-4 transition-all duration-300 group-hover:bg-opacity-80 group-hover:scale-110">
-                              <svg className="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 20 20">
-                                <path d="M8 5v10l8-5-8-5z"/>
-                              </svg>
-                            </div>
-                          </div>
-                          {/* Video Badge */}
-                          <div className="absolute top-2 right-2">
-                            <div className="bg-black bg-opacity-75 text-white text-xs px-2 py-1 rounded">
-                              VIDEO
-                            </div>
-                          </div>
-                        </>
-                      ) : item.imageUrl ? (
-                        <img
-                          src={item.imageUrl}
-                          alt={item.title}
-                          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                        />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center">
-                          <div className="text-gray-400 text-sm">No Image</div>
-                        </div>
-                      )}
+                          );
+                        }
+                      })()}
                     </div>
                     <div className="text-center">
                       <h3 className="text-lg font-light text-gray-900 mb-1">{item.title}</h3>
@@ -444,7 +460,9 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
 
             {/* Image */}
             <img
-              src={imageGallery[selectedImageIndex]?.imageUrl}
+              src={imageGallery[selectedImageIndex]?.imageUrl || 
+                   imageGallery[selectedImageIndex]?.mediaUrls?.primary || 
+                   imageGallery[selectedImageIndex]?.mediaUrls?.thumbnail}
               alt={imageGallery[selectedImageIndex]?.title}
               className="max-w-full max-h-full object-contain"
             />
