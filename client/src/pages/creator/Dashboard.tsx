@@ -52,7 +52,7 @@ export function CreatorDashboard() {
   
   const { data, isLoading, error } = useQuery({
     queryKey: ['/api/creators/dashboard'],
-    queryFn: () => apiRequest('/api/creators/dashboard')
+    queryFn: () => apiRequest('GET', '/api/creators/dashboard')
   });
 
   if (isLoading) {

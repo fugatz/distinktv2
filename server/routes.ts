@@ -3708,7 +3708,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
         return res.status(400).json({ message: 'Invalid creator ID' });
       }
       
-      const creator = await storage.getCreatorById(creatorId);
+      const creator = await storage.getCreatorProfile(creatorId);
       if (!creator) {
         return res.status(404).json({ message: 'Creator not found' });
       }
