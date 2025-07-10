@@ -2885,7 +2885,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
         return sendError(res, 403, "Access denied");
       }
       
-      const profile = await storage.getEditorProfileByUserId(userId);
+      const profile = await multiRoleService.getEditorProfileByUserId(userId);
       if (!profile) {
         return sendError(res, 404, "Editor profile not found");
       }
