@@ -288,6 +288,8 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
                         const itemsWithImages = filteredItems.filter((p: any) => 
                           p.imageUrl || p.mediaUrls?.primary || p.mediaUrls?.thumbnail
                         );
+                        console.log('Image clicked:', item);
+                        console.log('Items with images:', itemsWithImages);
                         setImageGallery(itemsWithImages);
                         setSelectedImageIndex(itemsWithImages.findIndex((p: any) => p.id === item.id));
                       }
@@ -459,13 +461,25 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
             )}
 
             {/* Image */}
-            <img
-              src={imageGallery[selectedImageIndex]?.imageUrl || 
-                   imageGallery[selectedImageIndex]?.mediaUrls?.primary || 
-                   imageGallery[selectedImageIndex]?.mediaUrls?.thumbnail}
-              alt={imageGallery[selectedImageIndex]?.title}
-              className="max-w-full max-h-full object-contain"
-            />
+            {(() => {
+              const currentItem = imageGallery[selectedImageIndex];
+              const imageSrc = currentItem?.imageUrl || 
+                               currentItem?.mediaUrls?.primary || 
+                               currentItem?.mediaUrls?.thumbnail;
+              console.log('Current item in modal:', currentItem);
+              console.log('Image src:', imageSrc);
+              
+              return (
+                <img
+                  src={imageSrc}
+                  alt={currentItem?.title}
+                  className="max-w-full max-h-full object-contain"
+                  onError={(e) => {
+                    console.error('Image failed to load:', imageSrc);
+                  }}
+                />
+              );
+            })()}
 
             {/* Image Info */}
             <div className="absolute bottom-4 left-4 text-white">
