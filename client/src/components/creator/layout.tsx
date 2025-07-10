@@ -16,7 +16,7 @@ import {
   DollarSign
 } from "lucide-react";
 import SidebarLayout, { NavGroup } from "@/components/layout/sidebar-layout";
-import { useAuth } from "@/lib/auth";
+import { useAuth } from "@/hooks/useAuth";
 import { useQuery } from "@tanstack/react-query";
 
 interface CreatorLayoutProps {

@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { ContextualHelp } from "@/components/ui/contextual-help";
-import { useAuth } from "@/lib/auth";
+import { useAuth } from "@/hooks/useAuth";
 
 interface FloatingAssistantProps {
   enabled?: boolean;

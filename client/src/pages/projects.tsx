@@ -33,7 +33,7 @@ import {
 import { API_ROUTES, PROJECT_STATUS_LABELS, PROJECT_STATUS_COLORS } from '@/lib/constants';
 import { Project } from '@shared/schema';
 import { formatCurrency, formatDate } from '@/lib/utils';
-import { useAuth } from '@/lib/auth';
+import { useAuth } from '@/hooks/useAuth';
 import ClientLayout from '@/components/client/layout';
 
 interface ProjectWithRelations extends Project {

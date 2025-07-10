@@ -1,5 +1,5 @@
 import DirectorQuestionnaire from "@/components/questionnaire/director-questionnaire";
-import { useAuth } from "@/lib/auth";
+import { useAuth } from "@/hooks/useAuth";
 import { Redirect } from "wouter";
 
 export default function DirectorQuestionnaireAdminPage() {
