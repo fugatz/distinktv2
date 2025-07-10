@@ -25,7 +25,7 @@ import {
   arrayMove,
   SortableContext,
   sortableKeyboardCoordinates,
-  verticalListSortingStrategy,
+  rectSortingStrategy,
 } from '@dnd-kit/sortable';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
@@ -99,8 +99,8 @@ function SortablePortfolioItem({
   };
 
   return (
-    <div ref={setNodeRef} style={style}>
-      <Card className="overflow-hidden group hover:shadow-lg transition-shadow">
+    <div ref={setNodeRef} style={style} {...attributes} {...listeners}>
+      <Card className="overflow-hidden group hover:shadow-lg transition-shadow cursor-move">
         <div className="relative aspect-video">
           <img
             src={item.mediaUrls.thumbnail || item.mediaUrls.primary}
@@ -111,21 +111,20 @@ function SortablePortfolioItem({
             <Badge className="absolute top-2 left-2">Featured</Badge>
           )}
           
-          {/* Drag Handle */}
-          <div
-            className="absolute top-2 right-2 bg-white/90 rounded p-1.5 opacity-0 group-hover:opacity-100 transition-opacity cursor-move"
-            {...attributes}
-            {...listeners}
-          >
-            <GripVertical className="h-4 w-4 text-gray-600" />
+          {/* Drag Handle Indicator */}
+          <div className="absolute top-2 right-2 bg-white/90 rounded p-2 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
+            <GripVertical className="h-5 w-5 text-gray-700" />
           </div>
           
-          <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-50 transition-opacity flex items-center justify-center opacity-0 group-hover:opacity-100">
-            <div className="flex gap-2">
+          <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-50 transition-opacity flex items-center justify-center opacity-0 group-hover:opacity-100 pointer-events-none">
+            <div className="flex gap-2 pointer-events-auto">
               <Button
                 size="sm"
                 variant={item.featured ? "default" : "secondary"}
-                onClick={() => onToggleFeatured(item.id, !item.featured)}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onToggleFeatured(item.id, !item.featured);
+                }}
                 title={item.featured ? "Remove from featured" : "Mark as featured"}
               >
                 <Star className={`h-4 w-4 ${item.featured ? 'fill-current' : ''}`} />
@@ -133,14 +132,18 @@ function SortablePortfolioItem({
               <Button
                 size="sm"
                 variant="secondary"
-                onClick={() => navigate(`/photographer/portfolio/edit/${item.id}`)}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  navigate(`/photographer/portfolio/edit/${item.id}`);
+                }}
               >
                 <Edit2 className="h-4 w-4" />
               </Button>
               <Button
                 size="sm"
                 variant="destructive"
-                onClick={() => {
+                onClick={(e) => {
+                  e.stopPropagation();
                   if (confirm('Are you sure you want to delete this item?')) {
                     onDelete(item.id);
                   }
@@ -179,7 +182,11 @@ export default function PhotographerPortfolio() {
   const { toast } = useToast();
 
   const sensors = useSensors(
-    useSensor(PointerSensor),
+    useSensor(PointerSensor, {
+      activationConstraint: {
+        distance: 8,
+      },
+    }),
     useSensor(KeyboardSensor, {
       coordinateGetter: sortableKeyboardCoordinates,
     })
@@ -328,10 +335,10 @@ export default function PhotographerPortfolio() {
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
 
-    if (active.id !== over?.id) {
+    if (active.id !== over?.id && over) {
       setSortedItems((items) => {
         const oldIndex = items.findIndex((item) => item.id === active.id);
-        const newIndex = items.findIndex((item) => item.id === over?.id);
+        const newIndex = items.findIndex((item) => item.id === over.id);
         
         const newItems = arrayMove(items, oldIndex, newIndex);
         
@@ -445,7 +452,7 @@ export default function PhotographerPortfolio() {
           >
             <SortableContext
               items={filteredPortfolioItems.map(item => item.id)}
-              strategy={verticalListSortingStrategy}
+              strategy={rectSortingStrategy}
             >
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {filteredPortfolioItems.map((item) => (
