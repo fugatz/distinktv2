@@ -59,9 +59,27 @@ export function useBoldSignHandler(options: BoldSignHandlerOptions = {}) {
           updateSignatureStatus(directorId, 'completed', userRole);
         }
         
-        // Invalidate relevant queries to refresh data
-        queryClient.invalidateQueries({ queryKey: ['signature-status'] });
-        queryClient.invalidateQueries({ queryKey: ['agreement-status'] });
+        // Invalidate relevant queries to refresh data with specific talent type endpoints
+        if (directorId) {
+          if (userRole === 'photographer') {
+            queryClient.invalidateQueries({ queryKey: [`/api/photographers/${directorId}/signature-status`] });
+            queryClient.invalidateQueries({ queryKey: [`/api/photographers/${directorId}/agreement-status`] });
+            queryClient.invalidateQueries({ queryKey: [`/api/photographers/${directorId}/agreement-version-status`] });
+          } else if (userRole === 'creator') {
+            queryClient.invalidateQueries({ queryKey: [`/api/creators/${directorId}/signature-status`] });
+            queryClient.invalidateQueries({ queryKey: [`/api/creators/${directorId}/agreement-status`] });
+            queryClient.invalidateQueries({ queryKey: [`/api/creators/${directorId}/agreement-version-status`] });
+          } else if (userRole === 'editor') {
+            queryClient.invalidateQueries({ queryKey: [`/api/editors/${directorId}/signature-status`] });
+            queryClient.invalidateQueries({ queryKey: [`/api/editors/${directorId}/agreement-status`] });
+            queryClient.invalidateQueries({ queryKey: [`/api/editors/${directorId}/agreement-version-status`] });
+          } else {
+            // Default to director endpoints
+            queryClient.invalidateQueries({ queryKey: [`/api/directors/${directorId}/signature-status`] });
+            queryClient.invalidateQueries({ queryKey: [`/api/directors/${directorId}/agreement-status`] });
+            queryClient.invalidateQueries({ queryKey: [`/api/directors/${directorId}/agreement-version-status`] });
+          }
+        }
         
         // Auto-redirect to dashboard after successful signing
         if (enableAutoRedirect) {
@@ -155,9 +173,27 @@ export function useBoldSignHandler(options: BoldSignHandlerOptions = {}) {
             updateSignatureStatus(directorId, 'completed', userRole);
           }
           
-          // Invalidate queries to refresh data
-          queryClient.invalidateQueries({ queryKey: ['signature-status'] });
-          queryClient.invalidateQueries({ queryKey: ['agreement-status'] });
+          // Invalidate queries to refresh data with specific talent type endpoints
+          if (directorId) {
+            if (userRole === 'photographer') {
+              queryClient.invalidateQueries({ queryKey: [`/api/photographers/${directorId}/signature-status`] });
+              queryClient.invalidateQueries({ queryKey: [`/api/photographers/${directorId}/agreement-status`] });
+              queryClient.invalidateQueries({ queryKey: [`/api/photographers/${directorId}/agreement-version-status`] });
+            } else if (userRole === 'creator') {
+              queryClient.invalidateQueries({ queryKey: [`/api/creators/${directorId}/signature-status`] });
+              queryClient.invalidateQueries({ queryKey: [`/api/creators/${directorId}/agreement-status`] });
+              queryClient.invalidateQueries({ queryKey: [`/api/creators/${directorId}/agreement-version-status`] });
+            } else if (userRole === 'editor') {
+              queryClient.invalidateQueries({ queryKey: [`/api/editors/${directorId}/signature-status`] });
+              queryClient.invalidateQueries({ queryKey: [`/api/editors/${directorId}/agreement-status`] });
+              queryClient.invalidateQueries({ queryKey: [`/api/editors/${directorId}/agreement-version-status`] });
+            } else {
+              // Default to director endpoints
+              queryClient.invalidateQueries({ queryKey: [`/api/directors/${directorId}/signature-status`] });
+              queryClient.invalidateQueries({ queryKey: [`/api/directors/${directorId}/agreement-status`] });
+              queryClient.invalidateQueries({ queryKey: [`/api/directors/${directorId}/agreement-version-status`] });
+            }
+          }
           break;
           
         case 'declined':
