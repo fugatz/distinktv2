@@ -13,7 +13,7 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { useState, useEffect } from "react";
 import { DirectorAgreementBanner } from "@/components/director/director-agreement-banner";
-import { useAuth } from "@/hooks/useAuth";
+import { useAuth } from "@/lib/auth";
 import { User } from "@shared/schema";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { SpotifyPreview } from "@/components/music-matching/spotify-preview";

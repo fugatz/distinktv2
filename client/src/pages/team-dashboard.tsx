@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { ThumbsUp, ThumbsDown, Loader2, Calendar, AlertCircle, FileText, Film, Users } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { useAuth } from "@/hooks/useAuth";
+import { useAuth } from "@/lib/auth";
 import { useTeam } from "@/hooks/use-team";
 import { TeamProvider } from "@/lib/team-provider";
 // Using Error instead of a custom ApiError class

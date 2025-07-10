@@ -1,4 +1,4 @@
-import { useAuth } from "@/hooks/useAuth";
+import { useAuth } from "@/lib/auth";
 import { ChangePasswordForm } from "@/components/auth/change-password-form";
 import {
   Card,

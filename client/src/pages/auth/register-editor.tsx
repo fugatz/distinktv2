@@ -12,7 +12,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Progress } from "@/components/ui/progress";
 import { useToast } from "@/hooks/use-toast";
-import { useAuth } from "@/hooks/useAuth";
+import { useAuth } from "@/lib/auth";
 import { ROUTES, EXPERIENCE_LEVELS } from "@/lib/constants";
 import { Link } from "wouter";
 import { ArrowLeft, Edit3, CheckCircle, Circle, ChevronRight, InfoIcon } from "lucide-react";

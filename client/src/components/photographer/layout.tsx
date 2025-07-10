@@ -13,7 +13,7 @@ import {
   PenTool
 } from "lucide-react";
 import SidebarLayout, { NavGroup } from "@/components/layout/sidebar-layout";
-import { useAuth } from "@/hooks/useAuth";
+import { useAuth } from "@/lib/auth";
 import { useQuery } from "@tanstack/react-query";
 
 interface PhotographerLayoutProps {

@@ -12,7 +12,7 @@ import { queryClient } from '@/lib/queryClient';
 import { DirectorProfile } from '@shared/schema';
 import { Loader2, Settings, Calendar, FileText, Award, User, Music, Globe } from 'lucide-react';
 import ProfileWizard from '@/components/director/profile-wizard';
-import { useAuth } from '@/hooks/useAuth';
+import { useAuth } from '@/lib/auth';
 import SpotifyForm from '@/components/questionnaire/spotify-form';
 
 export default function DirectorProfileEdit() {

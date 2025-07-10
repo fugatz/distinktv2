@@ -1014,7 +1014,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
   app.post("/api/auth/login", authController.login);
   app.post("/api/auth/logout", authController.logout);
   app.post("/api/auth/change-password", authController.requireAuth, authController.changePassword);
-  // Removed duplicate /api/auth/me route - using the one from unified auth routes
+  app.get("/api/auth/me", authController.getCurrentUser);
   app.get("/api/auth/users", authController.requireAuth, authController.getUsers);
 
   // Director routes
@@ -2869,30 +2869,6 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
     } catch (error) {
       console.error('Error adding editor portfolio item:', error);
       sendError(res, 500, "Internal server error");
-    }
-  });
-
-  // Test endpoint to verify service is working (temporary)
-  app.get("/api/test/editor/:userId", async (req, res) => {
-    try {
-      const userId = parseInt(req.params.userId);
-      console.log('🧪 TEST: Editor profile for user:', userId);
-      
-      const profile = await multiRoleService.getEditorProfileByUserId(userId);
-      console.log('🧪 TEST: Profile result:', profile);
-      
-      res.json({ 
-        success: true, 
-        profile: profile,
-        message: 'Service working correctly'
-      });
-    } catch (error) {
-      console.error('🧪 TEST ERROR:', error);
-      res.json({ 
-        success: false, 
-        error: error.message,
-        message: 'Service error'
-      });
     }
   });
 

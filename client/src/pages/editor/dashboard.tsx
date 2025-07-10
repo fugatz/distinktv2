@@ -1,183 +1,352 @@
-import { useAuth } from "@/hooks/useAuth";
-import { useBoldSignHandler } from "@/hooks/useBoldSignHandler";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+import React from 'react';
+import { useAuth } from '@/lib/auth';
+import { useQuery } from '@tanstack/react-query';
+import { Link } from 'wouter';
+import { motion } from 'framer-motion';
 import { 
   Scissors, 
   User, 
   Briefcase, 
-  MessageSquare, 
-  Star, 
-  TrendingUp,
+  Settings, 
+  FileText,
+  PlusCircle,
+  Eye,
+  MessageSquare,
   Calendar,
-  Film,
-  Edit
-} from "lucide-react";
-import { Link } from "wouter";
+  TrendingUp,
+  Film
+} from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Separator } from '@/components/ui/separator';
+import EditorLayout from '@/components/editor/layout';
+import { EditorAgreementBanner } from '@/components/editor/editor-agreement-banner';
 
-export default function EditorDashboard() {
+const EditorDashboard: React.FC = () => {
   const { user } = useAuth();
+
+  // Fetch editor profile
+  const { data: editorProfile, isLoading, error } = useQuery({
+    queryKey: ['GET', `/api/editors/user/${user?.id}`],
+    enabled: !!user?.id,
+    retry: false
+  });
   
-  // Set up BoldSign redirect handling for editor dashboard
-  useBoldSignHandler({
-    enableRedirectHandling: true
+  // Debug logging
+  console.log('🔍 Editor Dashboard Debug:', {
+    user: user,
+    userId: user?.id,
+    editorProfile: editorProfile,
+    isLoading: isLoading,
+    error: error,
+    queryEnabled: !!user?.id
   });
 
-  return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="container mx-auto px-4 py-8">
-        {/* Welcome Header */}
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900">
-            Welcome back, {user?.name || user?.first_name || "Editor"}!
-          </h1>
-          <p className="text-gray-600 mt-2">
-            Here's what's happening with your projects and profile.
-          </p>
+  // Fetch portfolio items
+  const { data: portfolioItems } = useQuery({
+    queryKey: ['GET', `/api/editors/portfolio/stats`],
+    enabled: !!user?.id && editorProfile?.id,
+  });
+
+  // Fetch recent projects/opportunities
+  const { data: recentProjects } = useQuery({
+    queryKey: ['/api/projects', { role: 'editor' }],
+    enabled: !!user?.id,
+  });
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-[#E8F4F8] to-[#D1E7DD] flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-[#6A8D8D] mx-auto"></div>
+          <p className="mt-4 text-[#6A8D8D] font-medium">Loading your dashboard...</p>
         </div>
+      </div>
+    );
+  }
 
-        {/* Quick Stats */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-          <Card>
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-medium text-gray-600">Active Projects</p>
-                  <p className="text-2xl font-bold text-gray-900">2</p>
-                </div>
-                <Briefcase className="h-8 w-8 text-blue-600" />
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-medium text-gray-600">Messages</p>
-                  <p className="text-2xl font-bold text-gray-900">4</p>
-                </div>
-                <MessageSquare className="h-8 w-8 text-green-600" />
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-medium text-gray-600">Profile Views</p>
-                  <p className="text-2xl font-bold text-gray-900">18</p>
-                </div>
-                <TrendingUp className="h-8 w-8 text-purple-600" />
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-medium text-gray-600">Rating</p>
-                  <p className="text-2xl font-bold text-gray-900">4.9</p>
-                </div>
-                <Star className="h-8 w-8 text-yellow-500" />
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Recent Projects */}
-          <div className="lg:col-span-2">
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Briefcase className="h-5 w-5" />
-                  Recent Project Activity
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
-                    <div>
-                      <h4 className="font-medium">Brand Campaign Edit</h4>
-                      <p className="text-sm text-gray-600">Awesome Agency</p>
-                    </div>
-                    <Badge variant="outline">In Progress</Badge>
-                  </div>
-                  <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
-                    <div>
-                      <h4 className="font-medium">Social Media Package</h4>
-                      <p className="text-sm text-gray-600">Creative Studio</p>
-                    </div>
-                    <Badge variant="outline">Review</Badge>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+  // Handle authentication or profile errors
+  if (error || !editorProfile) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-[#E8F4F8] to-[#D1E7DD] flex items-center justify-center">
+        <div className="text-center p-8">
+          <div className="mb-6">
+            <Scissors className="h-16 w-16 text-[#6A8D8D] mx-auto mb-4" />
+            <h2 className="text-2xl font-bold text-[#2C5530] mb-2">Editor Profile Setup Required</h2>
+            <p className="text-[#6A8D8D] mb-6">
+              {error?.message?.includes('Authentication') ? 
+                'Please log in again to continue.' : 
+                'Your editor profile needs to be created to access the dashboard.'
+              }
+            </p>
           </div>
-
-          {/* Quick Actions */}
-          <div className="space-y-6">
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <User className="h-5 w-5" />
-                  Quick Actions
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                <Button asChild className="w-full justify-start">
-                  <Link href="/editor/portfolio">
-                    <Film className="h-4 w-4 mr-2" />
-                    Manage Portfolio
-                  </Link>
-                </Button>
-                
-                <Button asChild variant="outline" className="w-full justify-start">
-                  <Link href={`/editor/profile/${user?.id}/edit`}>
-                    <Edit className="h-4 w-4 mr-2" />
-                    Edit Profile
-                  </Link>
-                </Button>
-                
-                <Button asChild variant="outline" className="w-full justify-start">
-                  <Link href="/messages">
-                    <MessageSquare className="h-4 w-4 mr-2" />
-                    Messages
-                  </Link>
-                </Button>
-              </CardContent>
-            </Card>
-
-            {/* Profile Completion */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <TrendingUp className="h-5 w-5" />
-                  Profile Strength
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-3">
-                  <div className="flex justify-between text-sm">
-                    <span className="text-gray-600">Completion</span>
-                    <span className="font-medium">85%</span>
-                  </div>
-                  <div className="w-full bg-gray-200 rounded-full h-2">
-                    <div className="bg-blue-600 h-2 rounded-full" style={{ width: '85%' }}></div>
-                  </div>
-                  <p className="text-xs text-gray-600">
-                    Complete your profile to get more project opportunities
-                  </p>
-                </div>
-              </CardContent>
-            </Card>
+          <div className="space-x-4">
+            <Button asChild className="bg-[#6A8D8D] hover:bg-[#5A7D7D]">
+              <Link href="/login">Log In Again</Link>
+            </Button>
+            <Button asChild variant="outline">
+              <Link href="/editor/onboarding">Complete Profile</Link>
+            </Button>
           </div>
         </div>
       </div>
-    </div>
+    );
+  }
+
+  const profileCompletion = editorProfile ? 
+    Math.round(
+      (Object.values(editorProfile).filter(val => val !== null && val !== '').length / 
+       Object.keys(editorProfile).length) * 100
+    ) : 0;
+
+  return (
+    <EditorLayout title="Dashboard">
+      <div className="container mx-auto px-4 py-8">
+        {/* Agreement Banner */}
+        {editorProfile?.id && (
+          <EditorAgreementBanner editorId={editorProfile.id} />
+        )}
+
+        {/* Header */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="mb-8"
+        >
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-3xl font-bold text-[#2C5530] mb-2">
+                Welcome back, {user?.name || 'Editor'}
+              </h1>
+              <p className="text-[#6A8D8D] text-lg">
+                Your creative editing dashboard
+              </p>
+            </div>
+            <div className="flex items-center space-x-4">
+              <Button asChild className="bg-[#6A8D8D] hover:bg-[#5A7D7D] text-white">
+                <Link href={`/editor/profile/${user?.id}`}>
+                  <User className="w-4 h-4 mr-2" />
+                  View Profile
+                </Link>
+              </Button>
+            </div>
+          </div>
+        </motion.div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          {/* Left Column - Profile & Stats */}
+          <div className="lg:col-span-1 space-y-6">
+            {/* Profile Overview */}
+            <motion.div
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 0.1 }}
+            >
+              <Card>
+                <CardHeader className="pb-4">
+                  <CardTitle className="flex items-center text-[#2C5530]">
+                    <Scissors className="w-5 h-5 mr-2" />
+                    Profile Overview
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm font-medium text-[#6A8D8D]">Profile Completion</span>
+                    <Badge variant={profileCompletion > 80 ? "default" : "secondary"}>
+                      {profileCompletion}%
+                    </Badge>
+                  </div>
+                  <div className="w-full bg-gray-200 rounded-full h-2">
+                    <div 
+                      className="bg-[#6A8D8D] h-2 rounded-full transition-all duration-300"
+                      style={{ width: `${profileCompletion}%` }}
+                    ></div>
+                  </div>
+                  
+                  <Separator />
+                  
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm text-gray-600">Specialization</span>
+                      <span className="text-sm font-medium">
+                        {editorProfile?.specialization || 'Not specified'}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm text-gray-600">Experience</span>
+                      <span className="text-sm font-medium">
+                        {editorProfile?.experienceLevel || 'Not specified'}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm text-gray-600">Location</span>
+                      <span className="text-sm font-medium">
+                        {editorProfile?.location || 'Not specified'}
+                      </span>
+                    </div>
+                  </div>
+
+                  <Button asChild variant="outline" className="w-full">
+                    <Link href={`/editor/profile/${user?.id}/edit`}>
+                      <Settings className="w-4 h-4 mr-2" />
+                      Edit Profile
+                    </Link>
+                  </Button>
+                </CardContent>
+              </Card>
+            </motion.div>
+
+            {/* Quick Stats */}
+            <motion.div
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 0.2 }}
+            >
+              <Card>
+                <CardHeader className="pb-4">
+                  <CardTitle className="flex items-center text-[#2C5530]">
+                    <TrendingUp className="w-5 h-5 mr-2" />
+                    Quick Stats
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="text-center">
+                      <div className="text-2xl font-bold text-[#6A8D8D]">
+                        {portfolioItems?.length || 0}
+                      </div>
+                      <div className="text-xs text-gray-600">Portfolio Items</div>
+                    </div>
+                    <div className="text-center">
+                      <div className="text-2xl font-bold text-[#6A8D8D]">
+                        {recentProjects?.length || 0}
+                      </div>
+                      <div className="text-xs text-gray-600">Active Projects</div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </motion.div>
+          </div>
+
+          {/* Right Column - Portfolio & Projects */}
+          <div className="lg:col-span-2 space-y-6">
+            {/* Portfolio Management */}
+            <motion.div
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 0.3 }}
+            >
+              <Card>
+                <CardHeader className="flex flex-row items-center justify-between">
+                  <div>
+                    <CardTitle className="flex items-center text-[#2C5530]">
+                      <Film className="w-5 h-5 mr-2" />
+                      Your Portfolio
+                    </CardTitle>
+                    <CardDescription>
+                      Showcase your best editing work
+                    </CardDescription>
+                  </div>
+                  <Button asChild>
+                    <Link href={`/editor/portfolio/${user?.id}/add`}>
+                      <PlusCircle className="w-4 h-4 mr-2" />
+                      Add Work
+                    </Link>
+                  </Button>
+                </CardHeader>
+                <CardContent>
+                  {portfolioItems && portfolioItems.length > 0 ? (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      {portfolioItems.slice(0, 4).map((item: any) => (
+                        <div key={item.id} className="border rounded-lg p-4 hover:shadow-md transition-shadow">
+                          <div className="flex items-center justify-between mb-2">
+                            <h4 className="font-medium text-[#2C5530]">{item.title}</h4>
+                            <Badge variant="outline">{item.category}</Badge>
+                          </div>
+                          <p className="text-sm text-gray-600 mb-3">{item.description}</p>
+                          <div className="flex items-center space-x-2">
+                            <Button size="sm" variant="outline" asChild>
+                              <Link href={`/editor/portfolio/${item.id}`}>
+                                <Eye className="w-3 h-3 mr-1" />
+                                View
+                              </Link>
+                            </Button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="text-center py-8">
+                      <Scissors className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+                      <h3 className="text-lg font-medium text-gray-900 mb-2">No portfolio items yet</h3>
+                      <p className="text-gray-600 mb-4">Start building your portfolio to attract clients</p>
+                      <Button asChild>
+                        <Link href={`/editor/portfolio/${user?.id}/add`}>
+                          <PlusCircle className="w-4 h-4 mr-2" />
+                          Add Your First Work
+                        </Link>
+                      </Button>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </motion.div>
+
+            {/* Recent Opportunities */}
+            <motion.div
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 0.4 }}
+            >
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center text-[#2C5530]">
+                    <MessageSquare className="w-5 h-5 mr-2" />
+                    Recent Opportunities
+                  </CardTitle>
+                  <CardDescription>
+                    Projects matching your editing skills
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  {recentProjects && recentProjects.length > 0 ? (
+                    <div className="space-y-4">
+                      {recentProjects.slice(0, 3).map((project: any) => (
+                        <div key={project.id} className="border rounded-lg p-4 hover:shadow-md transition-shadow">
+                          <div className="flex items-center justify-between mb-2">
+                            <h4 className="font-medium text-[#2C5530]">{project.title}</h4>
+                            <Badge variant="outline">{project.status}</Badge>
+                          </div>
+                          <p className="text-sm text-gray-600 mb-3">{project.description}</p>
+                          <div className="flex items-center justify-between">
+                            <span className="text-sm text-gray-500">
+                              {project.location && `📍 ${project.location}`}
+                            </span>
+                            <Button size="sm" variant="outline">
+                              <Eye className="w-3 h-3 mr-1" />
+                              View Details
+                            </Button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="text-center py-8">
+                      <Calendar className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+                      <h3 className="text-lg font-medium text-gray-900 mb-2">No opportunities yet</h3>
+                      <p className="text-gray-600">Complete your profile to start receiving project matches</p>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </motion.div>
+          </div>
+        </div>
+      </div>
+    </EditorLayout>
   );
-}
+};
+
+export default EditorDashboard;

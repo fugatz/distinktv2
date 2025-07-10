@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useLocation } from "wouter";
 import { DirectorAgreementStatus } from "@/components/admin/director-agreement-status";
-import { useAuth } from "@/hooks/useAuth";
+import { useAuth } from "@/lib/auth";
 import { ROUTES } from "@/lib/constants";
 import AdminLayout from "@/components/admin/layout";
 

@@ -1,7 +1,7 @@
 import { createContext, useContext, ReactNode, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
-import { useAuth } from "@/hooks/useAuth";
+import { useAuth } from "@/lib/auth";
 import { apiRequest } from "@/lib/queryClient";
 
 interface TeamMember {

@@ -1,5 +1,5 @@
 import DirectorQuestionnaireEnhanced from "@/components/questionnaire/director-questionnaire-enhanced";
-import { useAuth } from "@/hooks/useAuth";
+import { useAuth } from "@/lib/auth";
 import { Redirect } from "wouter";
 import DirectorLayout from "@/components/director/layout";
 

@@ -55,7 +55,7 @@ import {
 import { getQueryFn, apiRequest } from "@/lib/queryClient";
 import DirectorLayout from "@/components/director/layout";
 import { useParams, useLocation, Link } from "wouter";
-import { useAuth } from "@/hooks/useAuth";
+import { useAuth } from "@/lib/auth";
 import { ROUTES } from "@/lib/constants";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { getInitials } from "@/lib/utils";
