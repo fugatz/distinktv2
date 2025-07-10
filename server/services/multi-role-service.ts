@@ -128,13 +128,13 @@ export class MultiRoleService {
         SET 
           location = ${profileData.location || null},
           bio = ${profileData.bio || null},
-          portfolio_url = ${profileData.portfolioUrl || null},
+          website = ${profileData.website || null},
           day_rate = ${profileData.dayRate || null},
           experience_level = ${profileData.experienceLevel || null},
           available_for_work = ${profileData.availableForWork || false},
           specialties = ${JSON.stringify(profileData.specialties || [])},
-          software_expertise = ${JSON.stringify(profileData.softwareExpertise || [])},
-          updated_at = CURRENT_TIMESTAMP
+          software_proficiency = ${JSON.stringify(profileData.softwareProficiency || {})},
+          hardware_setup = ${profileData.equipment || null}
         WHERE user_id = ${userId}
         RETURNING *
       `);
@@ -143,14 +143,15 @@ export class MultiRoleService {
       // Create new profile
       const result = await db.execute(sql`
         INSERT INTO editor_profiles (
-          user_id, location, bio, portfolio_url, day_rate, 
-          experience_level, available_for_work, specialties, software_expertise
+          user_id, location, bio, website, day_rate, 
+          experience_level, available_for_work, specialties, software_proficiency, hardware_setup
         ) VALUES (
           ${userId}, ${profileData.location || null}, ${profileData.bio || null},
-          ${profileData.portfolioUrl || null}, ${profileData.dayRate || null},
+          ${profileData.website || null}, ${profileData.dayRate || null},
           ${profileData.experienceLevel || null}, ${profileData.availableForWork || false},
           ${JSON.stringify(profileData.specialties || [])}, 
-          ${JSON.stringify(profileData.softwareExpertise || [])}
+          ${JSON.stringify(profileData.softwareProficiency || {})},
+          ${profileData.equipment || null}
         )
         RETURNING *
       `);
