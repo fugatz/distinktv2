@@ -43,7 +43,7 @@ export default function PhotographerTagsPage() {
   const photographerId = photographerProfile?.profile?.id;
 
   // Fetch current photographer tags
-  const { data: photographerTags, isLoading: loadingTags } = useQuery<PhotographerTag[]>({
+  const { data: photographerTags, isLoading: loadingTags } = useQuery<Tag[]>({
     queryKey: [`/api/photographers/${photographerId}/tags`],
     enabled: !!photographerId,
   });
@@ -56,7 +56,7 @@ export default function PhotographerTagsPage() {
   // Update selected tags when photographer tags are loaded
   useEffect(() => {
     if (photographerTags) {
-      setSelectedTags(photographerTags.map(pt => pt.tag));
+      setSelectedTags(photographerTags);
     }
   }, [photographerTags]);
 
