@@ -12,6 +12,7 @@ import {
   messages,
   tags,
   directorTags,
+  photographerTags,
   projectTags,
   projectMetrics,
   treatments,
@@ -50,6 +51,7 @@ import type {
   Message,
   Tag,
   DirectorTag,
+  PhotographerTag,
   ProjectTag,
   InsertProjectTag,
   ProjectMetrics,
@@ -2345,6 +2347,65 @@ export class DBStorage {
       return result[0];
     } catch (error) {
       console.error("Error creating director open ended responses:", error);
+      throw error;
+    }
+  }
+
+  // === PHOTOGRAPHER TAG METHODS ===
+
+  async getPhotographerTags(photographerId: number): Promise<Tag[]> {
+    try {
+      const result = await db
+        .select({
+          id: tags.id,
+          name: tags.name,
+          type: tags.type,
+          category: tags.category,
+          description: tags.description,
+          color: tags.color,
+          createdAt: tags.createdAt,
+          updatedAt: tags.updatedAt,
+        })
+        .from(photographerTags)
+        .innerJoin(tags, eq(photographerTags.tagId, tags.id))
+        .where(eq(photographerTags.photographerId, photographerId));
+      
+      return result;
+    } catch (error) {
+      console.error("Error getting photographer tags:", error);
+      throw error;
+    }
+  }
+
+  async addPhotographerTag(photographerId: number, tagId: number): Promise<PhotographerTag> {
+    try {
+      const result = await db
+        .insert(photographerTags)
+        .values({
+          photographerId,
+          tagId,
+        })
+        .returning();
+      
+      return result[0];
+    } catch (error) {
+      console.error("Error adding photographer tag:", error);
+      throw error;
+    }
+  }
+
+  async removePhotographerTag(photographerId: number, tagId: number): Promise<void> {
+    try {
+      await db
+        .delete(photographerTags)
+        .where(
+          and(
+            eq(photographerTags.photographerId, photographerId),
+            eq(photographerTags.tagId, tagId)
+          )
+        );
+    } catch (error) {
+      console.error("Error removing photographer tag:", error);
       throw error;
     }
   }
