@@ -118,7 +118,7 @@ export default function RoleSelection() {
 
         {/* Filter Buttons */}
         <div className="flex justify-center mb-2">
-          <div className="inline-flex bg-gray-100 rounded-lg p-1">
+          <div className="inline-flex bg-gray-100 rounded-lg p-1 pl-[16px] pr-[16px] pt-[5px] pb-[5px] ml-[0px] mr-[0px]">
             <StarBorder
               isActive={viewMode === 'talent'}
               color="#6A8D8D"
