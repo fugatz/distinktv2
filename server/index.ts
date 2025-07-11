@@ -5,6 +5,10 @@ import { setupAuth } from "./auth";
 import { securityHeaders } from "./middleware/security";
 import path from "path";
 import { fileURLToPath } from 'url';
+import { config } from 'dotenv';
+
+// Load environment variables from .env file
+config();
 
 // Get the directory path for ES modules
 const __filename = fileURLToPath(import.meta.url);

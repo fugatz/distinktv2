@@ -192,53 +192,75 @@ export function setupAuth(app: Express) {
     }
   });
 
-  // One-time admin setup (moved outside of request middleware)
+  // Enhanced admin setup with security improvements
   let adminSetupComplete = false;
+  let adminSetupRetryCount = 0;
+  const MAX_RETRY_ATTEMPTS = 3;
   
   const setupAdmin = async () => {
     if (adminSetupComplete) return;
     
+    // Check if admin setup is enabled
+    const adminSetupEnabled = process.env.ADMIN_SETUP_ENABLED === 'true';
+    if (!adminSetupEnabled) {
+      console.log("⚠️ Admin setup disabled via environment variable");
+      return;
+    }
+    
     try {
       console.log("🔧 Starting admin setup...");
       
-      // Add timeout to prevent hanging
-      const adminCheckPromise = storage.getUserByEmail("admin@distinkt.co");
+      // Use configurable timeout
+      const timeoutMs = parseInt(process.env.ADMIN_SETUP_TIMEOUT || '30000');
+      const adminEmail = process.env.ADMIN_EMAIL || 'admin@distinkt.co';
+      
+      const adminCheckPromise = storage.getUserByEmail(adminEmail);
       const timeoutPromise = new Promise((_, reject) => 
-        setTimeout(() => reject(new Error("Admin setup timeout")), 10000)
+        setTimeout(() => reject(new Error(`Admin setup timeout after ${timeoutMs}ms`)), timeoutMs)
       );
       
       const admin = await Promise.race([adminCheckPromise, timeoutPromise]);
       
-      // If admin doesn't exist or has unhashed password, create/update with secure password
-      if (!admin || (admin.password && !admin.password.includes("$"))) {
-        const securePassword = "AdminSecure123!"; // Known password for easier access
-        const hashedPassword = await hashPassword(securePassword);
+      // Only create admin if doesn't exist (prevent overwriting existing admin)
+      if (!admin) {
+        const adminPassword = process.env.ADMIN_PASSWORD;
         
-        if (admin) {
-          // Update existing admin with properly hashed password
-          await storage.updateUserPassword(admin.id, hashedPassword);
-          console.log("✅ Updated admin user with secure password: AdminSecure123!");
-        } else {
-          // Create new admin user
-          await storage.createUser({
-            email: "admin@distinkt.co",
-            password: hashedPassword,
-            name: "Admin User",
-            role: "admin", 
-            profileImageUrl: null,
-            verified: true
-          });
-          console.log("✅ Created admin user - Email: admin@distinkt.co, Password: AdminSecure123!");
+        if (!adminPassword) {
+          throw new Error("ADMIN_PASSWORD environment variable is required for admin setup");
         }
+        
+        const hashedPassword = await hashPassword(adminPassword);
+        
+        // Create new admin user
+        await storage.createUser({
+          email: adminEmail,
+          password: hashedPassword,
+          name: "Admin User",
+          role: "admin", 
+          profileImageUrl: null,
+          verified: true
+        });
+        
+        console.log(`✅ Created admin user - Email: ${adminEmail}`);
+        console.log("⚠️ Admin password set from environment variable");
       } else {
-        console.log("✅ Admin user already exists with proper password");
+        console.log("✅ Admin user already exists - skipping setup");
       }
       
       adminSetupComplete = true;
       
     } catch (error) {
-      console.log("⚠️ Admin setup failed, will retry later:", error.message);
-      // Don't mark as complete so it can retry
+      adminSetupRetryCount++;
+      console.log(`⚠️ Admin setup failed (attempt ${adminSetupRetryCount}/${MAX_RETRY_ATTEMPTS}):`, error.message);
+      
+      // Schedule retry with exponential backoff
+      if (adminSetupRetryCount < MAX_RETRY_ATTEMPTS) {
+        const retryDelayMs = Math.min(2000 * Math.pow(2, adminSetupRetryCount), 30000);
+        console.log(`🔄 Retrying admin setup in ${retryDelayMs}ms...`);
+        setTimeout(setupAdmin, retryDelayMs);
+      } else {
+        console.log("❌ Admin setup failed after maximum retry attempts");
+      }
     }
   };
 
