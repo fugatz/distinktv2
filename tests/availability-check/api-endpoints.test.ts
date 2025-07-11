@@ -177,6 +177,71 @@ describe('Availability Check API Endpoints', () => {
     });
   });
   
+  describe('GET /api/availability-checks/:id', () => {
+    test('Retrieve availability check with all fields', async () => {
+      const response = await request(app)
+        .get(`/api/availability-checks/${availabilityCheckId}`)
+        .expect(200);
+      
+      expect(response.body.id).toBe(availabilityCheckId);
+      expect(response.body).toHaveProperty('response_token');
+      expect(response.body).toHaveProperty('viewed_at');
+      expect(response.body).toHaveProperty('metrics');
+      
+      console.log('✓ Retrieved availability check with all fields');
+    });
+    
+    test('Return 404 for non-existent check', async () => {
+      const response = await request(app)
+        .get('/api/availability-checks/999999')
+        .expect(404);
+      
+      expect(response.body).toHaveProperty('error');
+      console.log('✓ Returns 404 for non-existent check');
+    });
+  });
+  
+  describe('PUT /api/availability-checks/:id', () => {
+    test('Update availability check rates', async () => {
+      const updates = {
+        gross_rate: 6000,
+        commission_percentage: 15,
+        additional_notes: 'Updated notes'
+      };
+      
+      const response = await request(app)
+        .put(`/api/availability-checks/${availabilityCheckId}`)
+        .send(updates)
+        .expect(200);
+      
+      expect(response.body.gross_rate).toBe('6000.00');
+      expect(response.body.net_rate).toBe('5100.00');
+      expect(response.body.commission_amount).toBe('900.00');
+      expect(response.body.additional_notes).toBe('Updated notes');
+      
+      console.log('✓ Updated availability check rates');
+    });
+    
+    test('Update creative availability fields', async () => {
+      const creativeUpdates = {
+        crew_members: ['DP', 'Gaffer', 'Sound'],
+        equipment_needs: ['Camera', 'Lights', 'Audio'],
+        location_requirements: 'Updated location requirements'
+      };
+      
+      const response = await request(app)
+        .put(`/api/availability-checks/${availabilityCheckId}`)
+        .send(creativeUpdates)
+        .expect(200);
+      
+      expect(response.body.crew_members).toHaveLength(3);
+      expect(response.body.equipment_needs).toHaveLength(3);
+      expect(response.body.location_requirements).toBe('Updated location requirements');
+      
+      console.log('✓ Updated creative availability fields');
+    });
+  });
+  
   describe('PATCH /api/availability-checks/:id', () => {
     test('Update availability check status', async () => {
       const response = await request(app)
@@ -374,6 +439,244 @@ describe('Availability Check API Endpoints', () => {
       expect(Array.isArray(response.body.checks)).toBe(true);
       
       console.log('✓ Creates batch availability checks');
+    });
+  });
+  
+  // Phase 2 continuation: Enhanced availability check features
+  describe('Enhanced Availability Check Features', () => {
+    describe('Rate negotiation functionality', () => {
+      test('Counter rate proposal', async () => {
+        // Get the response token first
+        const check = await request(app)
+          .get(`/api/availability-checks/${availabilityCheckId}`)
+          .expect(200);
+        
+        const responseToken = check.body.response_token;
+        
+        const response = await request(app)
+          .post(`/api/availability-checks/${availabilityCheckId}/respond`)
+          .send({
+            token: responseToken,
+            response: 'negotiating',
+            rate_acceptable: false,
+            counter_rate: 6000,
+            talent_notes: 'Would be happy to work on this project with adjusted rate'
+          })
+          .expect(200);
+        
+        expect(response.body.status).toBe('negotiating');
+        expect(response.body.counter_rate).toBe(6000);
+        expect(response.body.rate_acceptable).toBe(false);
+        
+        console.log('✓ Processes counter rate proposal');
+      });
+      
+      test('Accept counter rate', async () => {
+        const response = await request(app)
+          .post(`/api/availability-checks/${availabilityCheckId}/accept-rate`)
+          .send({
+            accepted_rate: 6000
+          })
+          .expect(200);
+        
+        expect(response.body.gross_rate).toBe(6000);
+        expect(response.body.status).toBe('confirmed');
+        expect(response.body.rate_accepted_at).not.toBeNull();
+        
+        console.log('✓ Accepts counter rate');
+      });
+    });
+    
+    describe('Crew confirmation tracking', () => {
+      test('Update crew confirmations', async () => {
+        const response = await request(app)
+          .patch(`/api/availability-checks/${availabilityCheckId}/crew`)
+          .send({
+            crew_confirmations: {
+              DP: 'confirmed',
+              Gaffer: 'confirmed',
+              'Key Grip': 'declined'
+            }
+          })
+          .expect(200);
+        
+        expect(response.body.crew_confirmations).toEqual({
+          DP: 'confirmed',
+          Gaffer: 'confirmed',
+          'Key Grip': 'declined'
+        });
+        
+        console.log('✓ Updates crew confirmations');
+      });
+    });
+    
+    describe('Travel and accommodation preferences', () => {
+      test('Update travel preferences', async () => {
+        const response = await request(app)
+          .patch(`/api/availability-checks/${availabilityCheckId}/travel`)
+          .send({
+            travel_required: true,
+            travel_preferences: {
+              class: 'business',
+              dietary: 'vegetarian',
+              notes: 'Window seat preferred'
+            },
+            accommodation_preferences: {
+              type: 'hotel',
+              smoking: false,
+              notes: 'Quiet room needed for calls'
+            }
+          })
+          .expect(200);
+        
+        expect(response.body.travel_required).toBe(true);
+        expect(response.body.travel_preferences.class).toBe('business');
+        expect(response.body.accommodation_preferences.type).toBe('hotel');
+        
+        console.log('✓ Updates travel and accommodation preferences');
+      });
+    });
+    
+    describe('Conflict tracking', () => {
+      test('Add project conflicts', async () => {
+        const response = await request(app)
+          .patch(`/api/availability-checks/${availabilityCheckId}/conflicts`)
+          .send({
+            conflicts: [
+              {
+                date: '2024-03-15',
+                type: 'project',
+                description: 'Commercial shoot in LA'
+              },
+              {
+                date: '2024-03-16',
+                type: 'personal',
+                description: 'Family commitment'
+              }
+            ]
+          })
+          .expect(200);
+        
+        expect(Array.isArray(response.body.conflicts)).toBe(true);
+        expect(response.body.conflicts).toHaveLength(2);
+        expect(response.body.conflicts[0].type).toBe('project');
+        
+        console.log('✓ Tracks project conflicts');
+      });
+    });
+    
+    describe('Legal confirmation', () => {
+      test('Submit legal confirmation', async () => {
+        const response = await request(app)
+          .post(`/api/availability-checks/${availabilityCheckId}/legal-confirm`)
+          .send({
+            legal_confirmed: true,
+            legal_notes: 'Standard terms accepted',
+            ip_address: '192.168.1.1',
+            user_agent: 'Mozilla/5.0...'
+          })
+          .expect(200);
+        
+        expect(response.body.legal_confirmed).toBe(true);
+        expect(response.body.legal_confirmed_at).not.toBeNull();
+        expect(response.body.legal_confirmed_by).not.toBeNull();
+        
+        console.log('✓ Records legal confirmation');
+      });
+    });
+    
+    describe('Analytics and reporting', () => {
+      test('Get talent response analytics', async () => {
+        const response = await request(app)
+          .get('/api/availability-checks/analytics/talent-responses')
+          .query({
+            talent_id: directorId,
+            start_date: new Date(Date.now() - 90 * 24 * 60 * 60 * 1000).toISOString(),
+            end_date: new Date().toISOString()
+          })
+          .expect(200);
+        
+        expect(response.body).toHaveProperty('total_requests');
+        expect(response.body).toHaveProperty('confirmation_rate');
+        expect(response.body).toHaveProperty('average_response_time_hours');
+        expect(response.body).toHaveProperty('negotiation_rate');
+        expect(response.body).toHaveProperty('average_counter_rate_percentage');
+        
+        console.log('✓ Returns talent response analytics');
+      });
+      
+      test('Get project availability analytics', async () => {
+        const response = await request(app)
+          .get('/api/availability-checks/analytics/project')
+          .query({
+            project_id: projectId
+          })
+          .expect(200);
+        
+        expect(response.body).toHaveProperty('total_checks_sent');
+        expect(response.body).toHaveProperty('responses_received');
+        expect(response.body).toHaveProperty('confirmations');
+        expect(response.body).toHaveProperty('average_rate_adjustment');
+        expect(response.body).toHaveProperty('crew_confirmation_status');
+        
+        console.log('✓ Returns project availability analytics');
+      });
+    });
+    
+    describe('Email template management', () => {
+      test('Get email templates', async () => {
+        const response = await request(app)
+          .get('/api/availability-checks/email-templates')
+          .expect(200);
+        
+        expect(Array.isArray(response.body)).toBe(true);
+        expect(response.body.length).toBeGreaterThan(0);
+        expect(response.body[0]).toHaveProperty('name');
+        expect(response.body[0]).toHaveProperty('subject');
+        expect(response.body[0]).toHaveProperty('body');
+        
+        console.log('✓ Returns email templates');
+      });
+      
+      test('Create custom email template', async () => {
+        const template = {
+          name: 'urgent_availability_check',
+          subject: 'Urgent: Availability needed for {{project_name}}',
+          body: 'Hi {{talent_name}}, we urgently need to confirm your availability...',
+          variables: ['project_name', 'talent_name', 'shoot_dates']
+        };
+        
+        const response = await request(app)
+          .post('/api/availability-checks/email-templates')
+          .send(template)
+          .expect(201);
+        
+        expect(response.body.name).toBe(template.name);
+        expect(response.body.id).toBeDefined();
+        
+        console.log('✓ Creates custom email template');
+      });
+    });
+    
+    describe('Webhook notifications', () => {
+      test('Register webhook for availability updates', async () => {
+        const webhook = {
+          url: 'https://example.com/webhooks/availability',
+          events: ['response_received', 'rate_negotiated', 'confirmed'],
+          secret: 'webhook_secret_123'
+        };
+        
+        const response = await request(app)
+          .post('/api/availability-checks/webhooks')
+          .send(webhook)
+          .expect(201);
+        
+        expect(response.body.id).toBeDefined();
+        expect(response.body.url).toBe(webhook.url);
+        expect(response.body.active).toBe(true);
+        
+        console.log('✓ Registers webhook for updates');
+      });
     });
   });
 });
