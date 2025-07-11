@@ -6,6 +6,7 @@ import { ArrowLeft, Camera, Film, Edit3, CheckCircle, ChevronRight, Building2, S
 import { Link } from "wouter";
 import { cn } from "@/lib/utils";
 import StarBorder from "@/components/ui/star-border";
+import SpotlightCard from "@/components/ui/spotlight-card";
 
 const clientRole = {
   id: "client",
@@ -166,42 +167,47 @@ export default function RoleSelection() {
             const isSelected = selectedRole === role.id;
             
             return (
-              <Card 
+              <SpotlightCard 
                 key={role.id}
-                className={`cursor-pointer transition-all duration-200 hover:shadow-lg border-2 ${
-                  isSelected 
-                    ? 'border-sage-500 bg-sage-50 shadow-md' 
-                    : 'border-gray-200 hover:border-sage-300'
-                }`}
-                onClick={() => handleRoleSelect(role.id)}
+                spotlightColor={isSelected ? "rgba(106, 141, 141, 0.15)" : "rgba(106, 141, 141, 0.1)"}
+                className="rounded-lg"
               >
-                <CardHeader className="text-center pb-2">
-                  <div className="relative">
-                    <div className={`mx-auto w-12 h-12 rounded-full flex items-center justify-center mb-3 ${
-                      isSelected ? 'bg-sage-500 text-white' : 'bg-gray-100 text-gray-600'
-                    }`}>
-                      <IconComponent className="w-6 h-6" />
-                    </div>
-                    {isSelected && (
-                      <div className="absolute -top-1 -right-1">
-                        <CheckCircle className="w-5 h-5 text-sage-500 bg-white rounded-full" />
+                <Card 
+                  className={`cursor-pointer transition-all duration-200 hover:shadow-lg border-2 ${
+                    isSelected 
+                      ? 'border-sage-500 bg-sage-50 shadow-md' 
+                      : 'border-gray-200 hover:border-sage-300'
+                  }`}
+                  onClick={() => handleRoleSelect(role.id)}
+                >
+                  <CardHeader className="text-center pb-2">
+                    <div className="relative">
+                      <div className={`mx-auto w-12 h-12 rounded-full flex items-center justify-center mb-3 ${
+                        isSelected ? 'bg-sage-500 text-white' : 'bg-gray-100 text-gray-600'
+                      }`}>
+                        <IconComponent className="w-6 h-6" />
                       </div>
-                    )}
-                  </div>
-                  <CardTitle className="text-lg mb-1">{role.title}</CardTitle>
-                  <CardDescription className="text-xs">{role.description}</CardDescription>
-                </CardHeader>
-                <CardContent className="pt-0">
-                  <ul className="space-y-1">
-                    {role.features.map((feature, index) => (
-                      <li key={index} className="flex items-start text-xs text-gray-600">
-                        <CheckCircle className="w-3 h-3 text-sage-500 mr-1.5 mt-0.5 flex-shrink-0" />
-                        {feature}
-                      </li>
-                    ))}
-                  </ul>
-                </CardContent>
-              </Card>
+                      {isSelected && (
+                        <div className="absolute -top-1 -right-1">
+                          <CheckCircle className="w-5 h-5 text-sage-500 bg-white rounded-full" />
+                        </div>
+                      )}
+                    </div>
+                    <CardTitle className="text-lg mb-1">{role.title}</CardTitle>
+                    <CardDescription className="text-xs">{role.description}</CardDescription>
+                  </CardHeader>
+                  <CardContent className="pt-0">
+                    <ul className="space-y-1">
+                      {role.features.map((feature, index) => (
+                        <li key={index} className="flex items-start text-xs text-gray-600">
+                          <CheckCircle className="w-3 h-3 text-sage-500 mr-1.5 mt-0.5 flex-shrink-0" />
+                          {feature}
+                        </li>
+                      ))}
+                    </ul>
+                  </CardContent>
+                </Card>
+              </SpotlightCard>
             );
           })}
         </div>
