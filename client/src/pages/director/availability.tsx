@@ -51,6 +51,9 @@ import {
   Link as LinkIcon,
   Award,
   Plus,
+  CheckCircle,
+  User,
+  Trophy,
 } from "lucide-react";
 import { getQueryFn, apiRequest } from "@/lib/queryClient";
 import DirectorLayout from "@/components/director/layout";
@@ -60,16 +63,36 @@ import { ROUTES } from "@/lib/constants";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { getInitials } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
+import { cn } from "@/lib/utils";
 
 // Constants
 const DATE_FORMAT = "MMM d, yyyy";
 const MAX_REASON_LENGTH = 500;
-const CALENDAR_MODIFIERS = {
-  unavailable: "unavailable",
+const QUERY_KEYS = {
+  unavailableDates: (directorId: number) => `/api/directors/${directorId}/unavailable-dates`,
+  directorProfile: (id: number) => `/api/directors/${id}`,
 } as const;
 
-const CALENDAR_STYLES = {
-  unavailable: {
+// Calendar styling constants
+const CALENDAR_MODIFIERS = {
+  unavailable: "unavailable-date",
+  selected: "selected-range",
+  blocked: "blocked-date",
+} as const;
+
+const CALENDAR_MODIFIERS_STYLES = {
+  [CALENDAR_MODIFIERS.unavailable]: {
+    backgroundColor: "#fee2e2",
+    color: "#991b1b",
+    fontWeight: "600",
+  },
+  [CALENDAR_MODIFIERS.selected]: {
+    backgroundColor: "#dbeafe",
+    color: "#1e40af",
+    fontWeight: "600",
+  },
+  [CALENDAR_MODIFIERS.blocked]: {
     backgroundColor: "rgba(239, 68, 68, 0.15)",
     color: "#ef4444",
     fontWeight: "bold",
@@ -121,6 +144,51 @@ interface DateRangeValidationResult {
   isValid: boolean;
   error?: string;
 }
+
+// Skeleton Components
+const CalendarSkeleton = () => (
+  <div className="space-y-4">
+    <div className="h-10 bg-gray-200 animate-pulse rounded-md" />
+    <div className="grid grid-cols-7 gap-2">
+      {Array.from({ length: 35 }).map((_, i) => (
+        <div key={i} className="h-10 bg-gray-100 animate-pulse rounded" />
+      ))}
+    </div>
+  </div>
+);
+
+const HeaderSkeleton = () => (
+  <div className="space-y-6 animate-pulse">
+    <div className="flex items-start gap-6">
+      <div className="h-24 w-24 bg-gray-200 rounded-full" />
+      <div className="flex-1 space-y-3">
+        <div className="h-8 bg-gray-200 rounded w-1/3" />
+        <div className="flex gap-2">
+          <div className="h-5 bg-gray-100 rounded w-24" />
+          <div className="h-5 bg-gray-100 rounded w-32" />
+        </div>
+        <div className="h-16 bg-gray-100 rounded w-full" />
+      </div>
+      <div className="flex gap-2">
+        <div className="h-10 bg-gray-200 rounded w-32" />
+        <div className="h-10 bg-gray-200 rounded w-24" />
+      </div>
+    </div>
+  </div>
+);
+
+const DateItemSkeleton = () => (
+  <div className="bg-white rounded-lg shadow-sm p-4 animate-pulse">
+    <div className="flex items-start justify-between">
+      <div className="space-y-2 flex-1">
+        <div className="h-5 bg-gray-200 rounded w-2/3" />
+        <div className="h-4 bg-gray-100 rounded w-1/3" />
+        <div className="h-4 bg-gray-100 rounded w-full" />
+      </div>
+      <div className="h-8 w-8 bg-gray-200 rounded" />
+    </div>
+  </div>
+);
 
 // Custom hooks for better organization
 const useDirectorData = (directorId: number) => {
@@ -207,6 +275,48 @@ interface DirectorHeaderProps {
   onEditProfile: () => void;
   onViewProfile: () => void;
   onContact: () => void;
+}
+
+// Date Range Preview Component
+const DateRangePreview = ({ selectedDateRange, unavailableDates }: DateRangePreviewProps) => {
+  if (!selectedDateRange?.from) return null;
+
+  const validation = validateDateRange(selectedDateRange, unavailableDates);
+  const dayCount = selectedDateRange.to
+    ? getDaysBetween(selectedDateRange.from, selectedDateRange.to)
+    : 1;
+
+  return (
+    <div className={`mt-4 p-4 rounded-lg border ${
+      validation.isValid ? 'bg-green-50 border-green-200' : 'bg-amber-50 border-amber-200'
+    }`}>
+      <div className="flex items-start gap-3">
+        {validation.isValid ? (
+          <CheckCircle className="h-5 w-5 text-green-600 mt-0.5" />
+        ) : (
+          <AlertTriangle className="h-5 w-5 text-amber-600 mt-0.5" />
+        )}
+        <div>
+          <span className={`font-medium ${validation.isValid ? 'text-green-900' : 'text-amber-900'}`}>
+            {validation.isValid ? 'Date range is valid' : validation.error}
+          </span>
+          <div className={`mt-1 text-sm ${validation.isValid ? 'text-green-700' : 'text-amber-700'}`}>
+            {validation.isValid && (
+              <>
+                <strong>{formatDateRange(selectedDateRange)}</strong>
+                <span className="ml-2">({dayCount} {dayCount === 1 ? 'day' : 'days'})</span>
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+interface DateRangePreviewProps {
+  selectedDateRange: DateRange | undefined;
+  unavailableDates: UnavailableDate[];
 }
 
 const DirectorHeader = ({
