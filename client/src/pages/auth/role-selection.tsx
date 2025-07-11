@@ -107,7 +107,7 @@ export default function RoleSelection() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-sage-50 via-white to-teal-50 flex items-start justify-center p-4 pt-4">
+    <div className="min-h-screen from-sage-50 via-white to-teal-50 flex items-start justify-center p-4 pt-4 bg-[#6a8d8d]">
       <div className="w-full max-w-4xl">
         {/* Back Link */}
         <div className="mb-2">
