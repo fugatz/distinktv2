@@ -1651,25 +1651,66 @@ export const availabilityChecks = pgTable("availability_checks", {
   remindersSent: integer("reminders_sent").default(0),
   lastReminderSent: timestamp("last_reminder_sent"),
   // Enhanced Availability Check fields (Phase 2)
+  // Interest tracking
+  interestedStatus: text("interested_status").default("no_response"), // interested, not_interested, no_response
+  declineReason: text("decline_reason"), // location, rate, timing, legal, availability, project_fit, other
+  declineReasonDetails: text("decline_reason_details"),
   // Work location details
+  workLocationPreference: text("work_location_preference").default("on_location"), // on_location, remote, hybrid, flexible
   workLocationCountry: text("work_location_country"),
   workLocationCity: text("work_location_city"),
   workLocationLat: real("work_location_lat"),
   workLocationLng: real("work_location_lng"),
+  workCountry: text("work_country"), // alias for compatibility
+  workCity: text("work_city"), // alias for compatibility
+  locationAccepted: boolean("location_accepted").default(false),
+  locationNotes: text("location_notes"),
   // Legal eligibility
+  legalEligibilityConfirmed: boolean("legal_eligibility_confirmed").default(false),
+  legalCountry: text("legal_country"),
+  workPermitStatus: text("work_permit_status"), // citizen, permanent_resident, work_visa, requires_sponsorship, not_eligible
+  taxStatus: text("tax_status"),
+  legalNotes: text("legal_notes"),
   hasWorkPermit: boolean("has_work_permit"),
   workPermitDetails: text("work_permit_details"),
   // Rate negotiation
+  rateAccepted: boolean("rate_accepted").default(false),
   proposedDayRate: integer("proposed_day_rate"),
   proposedTotalFee: integer("proposed_total_fee"),
+  proposedGrossRate: integer("proposed_gross_rate"),
+  proposedNetRate: integer("proposed_net_rate"),
+  finalGrossRate: integer("final_gross_rate"),
+  finalNetRate: integer("final_net_rate"),
+  rateBelowPreference: boolean("rate_below_preference").default(false),
+  platformCommissionBasisPoints: integer("platform_commission_basis_points").default(1000),
+  counterRate: integer("counter_rate"),
   clientBudgetRange: text("client_budget_range"), // e.g., "$50k-$75k"
   rateNotes: text("rate_notes"),
+  // Enhanced timeline
+  firstReminderSentAt: timestamp("first_reminder_sent_at"),
+  secondReminderSentAt: timestamp("second_reminder_sent_at"),
+  // Decline details
+  unableToWorkDates: text("unable_to_work_dates"),
+  alternativeTalentSuggested: text("alternative_talent_suggested"),
+  // Enhanced availability details
+  availableFrom: date("available_from"),
+  availableTo: date("available_to"),
+  partialAvailability: boolean("partial_availability").default(false),
+  availabilityNotes: text("availability_notes"),
+  // Email campaign tracking
+  emailSent: boolean("email_sent").default(false),
+  emailOpenedAt: timestamp("email_opened_at"),
+  emailClickedAt: timestamp("email_clicked_at"),
+  formSubmittedAt: timestamp("form_submitted_at"),
   // Interest confirmation
   interestLevel: integer("interest_level"), // 1-10 scale
   interestConfirmedAt: timestamp("interest_confirmed_at"),
   // Analytics
   responseTime: integer("response_time"), // in hours
 });
+
+// Availability check types (schema is defined below)
+export type AvailabilityCheck = typeof availabilityChecks.$inferSelect;
 
 export const insertAvailabilityCheckSchema = createInsertSchema(availabilityChecks).pick({
   projectId: true,
