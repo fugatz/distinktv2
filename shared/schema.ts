@@ -1709,7 +1709,7 @@ export const availabilityChecks = pgTable("availability_checks", {
   responseTime: integer("response_time"), // in hours
 });
 
-// Availability check types (schema is defined below)
+// Availability check types
 export type AvailabilityCheck = typeof availabilityChecks.$inferSelect;
 
 export const insertAvailabilityCheckSchema = createInsertSchema(availabilityChecks).omit({
@@ -1719,7 +1719,6 @@ export const insertAvailabilityCheckSchema = createInsertSchema(availabilityChec
 });
 
 export type InsertAvailabilityCheck = z.infer<typeof insertAvailabilityCheckSchema>;
-export type AvailabilityCheck = typeof availabilityChecks.$inferSelect;
 
 // Advanced Matching Analytics for director-project compatibility
 export const matchingAnalytics = pgTable("matching_analytics", {
