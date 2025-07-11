@@ -166,10 +166,19 @@ export default function RoleSelection() {
             const IconComponent = role.icon;
             const isSelected = selectedRole === role.id;
             
+            // Define spotlight colors for different roles
+            const spotlightColors = {
+              director: isSelected ? "rgba(106, 141, 141, 0.25)" : "rgba(106, 141, 141, 0.2)",
+              photographer: isSelected ? "rgba(255, 165, 0, 0.25)" : "rgba(255, 165, 0, 0.2)",
+              editor: isSelected ? "rgba(147, 51, 234, 0.25)" : "rgba(147, 51, 234, 0.2)",
+              creator: isSelected ? "rgba(236, 72, 153, 0.25)" : "rgba(236, 72, 153, 0.2)",
+              client: isSelected ? "rgba(34, 197, 94, 0.25)" : "rgba(34, 197, 94, 0.2)"
+            };
+
             return (
               <SpotlightCard 
                 key={role.id}
-                spotlightColor={isSelected ? "rgba(106, 141, 141, 0.15)" : "rgba(106, 141, 141, 0.1)"}
+                spotlightColor={spotlightColors[role.id] || "rgba(106, 141, 141, 0.2)"}
                 className="rounded-lg"
               >
                 <Card 

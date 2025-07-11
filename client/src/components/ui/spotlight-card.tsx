@@ -25,7 +25,7 @@ const SpotlightCard = ({
 
   const handleFocus = () => {
     setIsFocused(true);
-    setOpacity(0.6);
+    setOpacity(0.8);
   };
 
   const handleBlur = () => {
@@ -34,7 +34,7 @@ const SpotlightCard = ({
   };
 
   const handleMouseEnter = () => {
-    setOpacity(0.6);
+    setOpacity(0.8);
   };
 
   const handleMouseLeave = () => {
@@ -52,10 +52,18 @@ const SpotlightCard = ({
       className={`relative overflow-hidden ${className}`}
     >
       <div
-        className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500 ease-in-out"
+        className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 ease-in-out"
         style={{
           opacity,
-          background: `radial-gradient(circle at ${position.x}px ${position.y}px, ${spotlightColor}, transparent 80%)`,
+          background: `radial-gradient(circle at ${position.x}px ${position.y}px, ${spotlightColor}, transparent 60%)`,
+        }}
+      />
+      <div
+        className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 ease-in-out"
+        style={{
+          opacity: opacity * 0.3,
+          background: `radial-gradient(circle at ${position.x}px ${position.y}px, white, transparent 40%)`,
+          mixBlendMode: 'overlay',
         }}
       />
       <div className="relative z-10">
