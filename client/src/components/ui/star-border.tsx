@@ -56,7 +56,7 @@ const StarBorder: React.FC<StarBorderProps> = ({
           animationDuration: speed,
         }}
       />
-      <div className="relative z-10 pl-[10px] pr-[10px] pt-[1px] pb-[1px]">
+      <div className="relative z-10 pt-[2px] pb-[2px] pl-[12px] pr-[12px]">
         {children}
       </div>
     </Component>
