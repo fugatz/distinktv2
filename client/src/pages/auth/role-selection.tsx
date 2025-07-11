@@ -5,6 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { ArrowLeft, Camera, Film, Edit3, CheckCircle, ChevronRight, Building2, Sparkles } from "lucide-react";
 import { Link } from "wouter";
 import { cn } from "@/lib/utils";
+import StarBorder from "@/components/ui/star-border";
 
 const clientRole = {
   id: "client",
@@ -118,7 +119,10 @@ export default function RoleSelection() {
         {/* Filter Buttons */}
         <div className="flex justify-center mb-2">
           <div className="inline-flex bg-gray-100 rounded-lg p-1">
-            <button
+            <StarBorder
+              isActive={viewMode === 'talent'}
+              color="#6A8D8D"
+              speed="3s"
               onClick={() => {
                 setViewMode('talent');
                 setSelectedRole('');
@@ -131,8 +135,11 @@ export default function RoleSelection() {
               )}
             >
               Talent
-            </button>
-            <button
+            </StarBorder>
+            <StarBorder
+              isActive={viewMode === 'client'}
+              color="#6A8D8D"
+              speed="3s"
               onClick={() => {
                 setViewMode('client');
                 setSelectedRole('');
@@ -145,7 +152,7 @@ export default function RoleSelection() {
               )}
             >
               Client
-            </button>
+            </StarBorder>
           </div>
         </div>
 
