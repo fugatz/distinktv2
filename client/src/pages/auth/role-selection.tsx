@@ -111,7 +111,7 @@ export default function RoleSelection() {
       <div className="w-full max-w-4xl">
         {/* Back Link */}
         <div className="mb-2">
-          <Link href="/auth" className="inline-flex items-center text-sm text-muted-foreground hover:text-foreground">
+          <Link href="/auth" className="inline-flex items-center text-sm hover:text-foreground text-[#ffa500]">
             <ArrowLeft className="mr-2 h-4 w-4" />
             Back to sign in
           </Link>
