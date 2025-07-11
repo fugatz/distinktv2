@@ -53,13 +53,14 @@ const SpotlightCard = ({
       style={{ isolation: 'isolate' }}
     >
       <div
-        className="pointer-events-none absolute inset-0 transition-opacity duration-150 ease-out z-0"
+        className="pointer-events-none absolute inset-0 transition-opacity duration-150 ease-out"
         style={{
-          opacity: isHovered ? 0.9 : 0,
-          background: `radial-gradient(350px circle at ${position.x}px ${position.y}px, ${spotlightColor}, transparent 60%)`,
+          opacity: isHovered ? 1 : 0,
+          background: `radial-gradient(300px circle at ${position.x}px ${position.y}px, ${spotlightColor}, transparent 50%)`,
+          zIndex: 1,
         }}
       />
-      <div className="relative z-10">
+      <div className="relative" style={{ zIndex: 10, pointerEvents: 'none' }}>
         {children}
       </div>
     </div>
