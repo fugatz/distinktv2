@@ -13,6 +13,7 @@ import {
   tags,
   directorTags,
   photographerTags,
+  editorTags,
   projectTags,
   projectMetrics,
   treatments,
@@ -52,6 +53,7 @@ import type {
   Tag,
   DirectorTag,
   PhotographerTag,
+  EditorTag,
   ProjectTag,
   InsertProjectTag,
   ProjectMetrics,
@@ -2378,6 +2380,37 @@ export class DBStorage {
       and(
         eq(photographerTags.photographerId, photographerId),
         eq(photographerTags.tagId, tagId)
+      )
+    );
+  }
+
+  // === EDITOR TAG METHODS ===
+
+  async getEditorTags(editorId: number): Promise<Tag[]> {
+    const result = await db
+      .select({
+        id: tags.id,
+        name: tags.name,
+        type: tags.type,
+        category: tags.category
+      })
+      .from(tags)
+      .innerJoin(editorTags, eq(tags.id, editorTags.tagId))
+      .where(eq(editorTags.editorId, editorId));
+    
+    return result;
+  }
+
+  async addEditorTag(editorId: number, tagId: number): Promise<EditorTag> {
+    const result = await db.insert(editorTags).values({ editorId, tagId }).returning();
+    return result[0];
+  }
+
+  async removeEditorTag(editorId: number, tagId: number): Promise<void> {
+    await db.delete(editorTags).where(
+      and(
+        eq(editorTags.editorId, editorId),
+        eq(editorTags.tagId, tagId)
       )
     );
   }
