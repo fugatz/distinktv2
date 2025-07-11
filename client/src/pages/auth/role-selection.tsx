@@ -182,10 +182,10 @@ export default function RoleSelection() {
                 className="rounded-lg"
               >
                 <Card 
-                  className={`cursor-pointer transition-all duration-200 hover:shadow-lg border-2 ${
+                  className={`cursor-pointer transition-all duration-200 border-2 ${
                     isSelected 
                       ? 'border-sage-500 bg-sage-50 shadow-md' 
-                      : 'border-gray-200 hover:border-sage-300'
+                      : 'border-gray-200'
                   }`}
                   onClick={() => handleRoleSelect(role.id)}
                 >
