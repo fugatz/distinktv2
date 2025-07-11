@@ -4,12 +4,14 @@ interface SpotlightCardProps {
   children: React.ReactNode;
   className?: string;
   spotlightColor?: string;
+  onClick?: () => void;
 }
 
 const SpotlightCard = ({ 
   children, 
   className = "", 
-  spotlightColor = "rgba(255, 255, 255, 0.25)" 
+  spotlightColor = "rgba(255, 255, 255, 0.25)",
+  onClick 
 }: SpotlightCardProps) => {
   const divRef = useRef<HTMLDivElement>(null);
   const [position, setPosition] = useState({ x: 150, y: 150 });
@@ -28,7 +30,6 @@ const SpotlightCard = ({
   };
 
   const handleMouseEnter = (e: React.MouseEvent<HTMLDivElement>) => {
-    console.log('SpotlightCard: Mouse Enter'); // Debug log
     setIsHovered(true);
     // Update position immediately on enter
     if (divRef.current) {
@@ -47,6 +48,7 @@ const SpotlightCard = ({
       onMouseMove={handleMouseMove}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
+      onClick={onClick}
       className={`relative overflow-hidden ${className}`}
       style={{ isolation: 'isolate' }}
     >
@@ -57,7 +59,7 @@ const SpotlightCard = ({
           background: `radial-gradient(350px circle at ${position.x}px ${position.y}px, ${spotlightColor}, transparent 60%)`,
         }}
       />
-      <div className="relative z-10" style={{ pointerEvents: 'auto' }}>
+      <div className="relative z-10">
         {children}
       </div>
     </div>

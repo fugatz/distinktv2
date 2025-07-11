@@ -166,20 +166,21 @@ export default function RoleSelection() {
             const IconComponent = role.icon;
             const isSelected = selectedRole === role.id;
             
-            // Define spotlight colors for different roles
+            // Define spotlight colors for different roles - consistent hover effect
             const spotlightColors = {
-              director: isSelected ? "rgba(106, 141, 141, 0.4)" : "rgba(106, 141, 141, 0.3)",
-              photographer: isSelected ? "rgba(255, 165, 0, 0.4)" : "rgba(255, 165, 0, 0.3)",
-              editor: isSelected ? "rgba(147, 51, 234, 0.4)" : "rgba(147, 51, 234, 0.3)",
-              creator: isSelected ? "rgba(236, 72, 153, 0.4)" : "rgba(236, 72, 153, 0.3)",
-              client: isSelected ? "rgba(34, 197, 94, 0.4)" : "rgba(34, 197, 94, 0.3)"
+              director: "rgba(106, 141, 141, 0.4)",
+              photographer: "rgba(255, 165, 0, 0.4)",
+              editor: "rgba(147, 51, 234, 0.4)",
+              creator: "rgba(236, 72, 153, 0.4)",
+              client: "rgba(34, 197, 94, 0.4)"
             };
 
             return (
               <SpotlightCard 
                 key={role.id}
-                spotlightColor={spotlightColors[role.id] || "rgba(106, 141, 141, 0.2)"}
+                spotlightColor={spotlightColors[role.id] || "rgba(106, 141, 141, 0.4)"}
                 className="rounded-lg"
+                onClick={() => handleRoleSelect(role.id)}
               >
                 <Card 
                   className={`cursor-pointer transition-all duration-200 border-2 ${
@@ -187,7 +188,6 @@ export default function RoleSelection() {
                       ? 'border-sage-500 bg-sage-50 shadow-md' 
                       : 'border-gray-200'
                   }`}
-                  onClick={() => handleRoleSelect(role.id)}
                 >
                   <CardHeader className="text-center pb-2">
                     <div className="relative">
