@@ -20,10 +20,20 @@ const SpotlightCard = ({
 
     const rect = divRef.current.getBoundingClientRect();
     setPosition({ x: e.clientX - rect.left, y: e.clientY - rect.top });
+    
+    // Ensure hover state is active when mouse is moving
+    if (!isHovered) {
+      setIsHovered(true);
+    }
   };
 
-  const handleMouseEnter = () => {
+  const handleMouseEnter = (e: React.MouseEvent<HTMLDivElement>) => {
     setIsHovered(true);
+    // Update position immediately on enter
+    if (divRef.current) {
+      const rect = divRef.current.getBoundingClientRect();
+      setPosition({ x: e.clientX - rect.left, y: e.clientY - rect.top });
+    }
   };
 
   const handleMouseLeave = () => {
@@ -39,10 +49,10 @@ const SpotlightCard = ({
       className={`relative overflow-hidden ${className}`}
     >
       <div
-        className="pointer-events-none absolute inset-0 transition-opacity duration-300 ease-in-out"
+        className="pointer-events-none absolute inset-0 transition-opacity duration-150 ease-out"
         style={{
-          opacity: isHovered ? 0.7 : 0,
-          background: `radial-gradient(600px circle at ${position.x}px ${position.y}px, ${spotlightColor}, transparent 40%)`,
+          opacity: isHovered ? 0.9 : 0,
+          background: `radial-gradient(350px circle at ${position.x}px ${position.y}px, ${spotlightColor}, transparent 60%)`,
         }}
       />
       <div className="relative z-10">
