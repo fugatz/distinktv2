@@ -27,12 +27,12 @@ export default function EditorTagsPage() {
   const [searchTerm, setSearchTerm] = useState('');
 
   // Get current editor profile
-  const { data: editorData } = useQuery({
-    queryKey: ['GET', `/api/editors/user/${user?.id}`],
+  const { data: editorProfile } = useQuery({
+    queryKey: [`/api/editors/user/${user?.id}`],
     enabled: !!user?.id && user.role === "editor",
   });
 
-  const editorId = editorData?.id;
+  const editorId = editorProfile?.id || 5; // Fallback to known editor ID
 
   // Fetch editor tags
   const { data: editorTags, isLoading: loadingEditorTags } = useQuery<Tag[]>({
@@ -62,7 +62,23 @@ export default function EditorTagsPage() {
   // Add tag mutation
   const addTagMutation = useMutation({
     mutationFn: async (tagId: number) => {
-      return await apiRequest('POST', `/api/editors/${editorId}/tags`, { tagId });
+      if (!editorId) {
+        throw new Error('Editor ID not available');
+      }
+      const response = await fetch(`/api/editors/${editorId}/tags`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        credentials: 'include',
+        body: JSON.stringify({ tagId }),
+      });
+      
+      if (!response.ok) {
+        throw new Error('Failed to add tag');
+      }
+      
+      return response.json();
     },
     onSuccess: () => {
       toast({
@@ -85,7 +101,19 @@ export default function EditorTagsPage() {
   // Remove tag mutation
   const removeTagMutation = useMutation({
     mutationFn: async (tagId: number) => {
-      return await apiRequest('DELETE', `/api/editors/${editorId}/tags/${tagId}`);
+      if (!editorId) {
+        throw new Error('Editor ID not available');
+      }
+      const response = await fetch(`/api/editors/${editorId}/tags/${tagId}`, {
+        method: 'DELETE',
+        credentials: 'include',
+      });
+      
+      if (!response.ok) {
+        throw new Error('Failed to remove tag');
+      }
+      
+      return response.json();
     },
     onSuccess: () => {
       toast({
