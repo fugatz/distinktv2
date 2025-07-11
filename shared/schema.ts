@@ -1712,34 +1712,10 @@ export const availabilityChecks = pgTable("availability_checks", {
 // Availability check types (schema is defined below)
 export type AvailabilityCheck = typeof availabilityChecks.$inferSelect;
 
-export const insertAvailabilityCheckSchema = createInsertSchema(availabilityChecks).pick({
-  projectId: true,
-  directorId: true,
-  role: true,
-  status: true,
-  requestSentAt: true,
-  responseReceivedAt: true,
-  message: true,
-  directorResponse: true,
-  hasCalendarConflict: true,
-  conflictDates: true,
-  responseDeadline: true,
-  remindersSent: true,
-  lastReminderSent: true,
-  // Enhanced fields
-  workLocationCountry: true,
-  workLocationCity: true,
-  workLocationLat: true,
-  workLocationLng: true,
-  hasWorkPermit: true,
-  workPermitDetails: true,
-  proposedDayRate: true,
-  proposedTotalFee: true,
-  clientBudgetRange: true,
-  rateNotes: true,
-  interestLevel: true,
-  interestConfirmedAt: true,
-  responseTime: true,
+export const insertAvailabilityCheckSchema = createInsertSchema(availabilityChecks).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
 });
 
 export type InsertAvailabilityCheck = z.infer<typeof insertAvailabilityCheckSchema>;
