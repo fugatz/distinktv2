@@ -38,7 +38,8 @@ import {
   teamMembers,
   talentContactInquiries,
   photographerPortfolioItems,
-  editorPortfolioItems
+  editorPortfolioItems,
+  availabilityChecks
 } from '../shared/schema';
 
 import type {
@@ -1283,17 +1284,63 @@ export class DBStorage {
   }
 
   async createAvailabilityCheck(data: Omit<AvailabilityCheckData, 'id' | 'createdAt'>): Promise<AvailabilityCheckData> {
-    const availabilityCheck: AvailabilityCheckData = {
-      id: Date.now(), // Using timestamp as temporary ID
-      createdAt: new Date(),
-      ...data
-    };
-    return availabilityCheck;
+    try {
+      const result = await db.insert(availabilityChecks).values({
+        projectId: data.projectId,
+        talentId: data.talentId,
+        talentType: data.talentType,
+        status: data.status,
+        requestSentAt: data.requestSentAt,
+        responseReceivedAt: data.responseReceivedAt,
+        interestLevel: data.interestLevel,
+        quotedRate: data.quotedRate,
+        proposedTimeline: data.proposedTimeline,
+        availabilityNotes: data.availabilityNotes,
+        treatmentSubmitted: data.treatmentSubmitted,
+        treatmentUrl: data.treatmentUrl,
+        internalNotes: data.internalNotes,
+        lastReminderSent: data.lastReminderSent,
+        remindersSent: data.remindersSent || 0,
+        createdAt: new Date()
+      }).returning();
+      
+      return result[0] as AvailabilityCheckData;
+    } catch (error) {
+      console.error("Error creating availability check:", error);
+      throw error;
+    }
   }
 
   async getAllAvailabilityResponses(): Promise<AvailabilityCheckData[]> {
-    // Return empty array for now - would be stored in a separate table
-    return [];
+    try {
+      const result = await db
+        .select({
+          id: availabilityChecks.id,
+          projectId: availabilityChecks.projectId,
+          talentId: availabilityChecks.talentId,
+          talentType: availabilityChecks.talentType,
+          status: availabilityChecks.status,
+          requestSentAt: availabilityChecks.requestSentAt,
+          responseReceivedAt: availabilityChecks.responseReceivedAt,
+          interestLevel: availabilityChecks.interestLevel,
+          quotedRate: availabilityChecks.quotedRate,
+          proposedTimeline: availabilityChecks.proposedTimeline,
+          availabilityNotes: availabilityChecks.availabilityNotes,
+          treatmentSubmitted: availabilityChecks.treatmentSubmitted,
+          treatmentUrl: availabilityChecks.treatmentUrl,
+          internalNotes: availabilityChecks.internalNotes,
+          lastReminderSent: availabilityChecks.lastReminderSent,
+          remindersSent: availabilityChecks.remindersSent,
+          createdAt: availabilityChecks.createdAt
+        })
+        .from(availabilityChecks)
+        .orderBy(desc(availabilityChecks.createdAt));
+
+      return result as AvailabilityCheckData[];
+    } catch (error) {
+      console.error("Error in getAllAvailabilityResponses:", error);
+      return [];
+    }
   }
 
   async getSystemSettings(): Promise<SystemSettings[]> {

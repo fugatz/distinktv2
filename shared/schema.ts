@@ -1630,7 +1630,7 @@ export const insertPerformanceCacheSchema = createInsertSchema(performanceCache)
 export type InsertPerformanceCache = z.infer<typeof insertPerformanceCacheSchema>;
 export type PerformanceCache = typeof performanceCache.$inferSelect;
 
-// Availability Check table - implements DirectorAvailabilityFlow.md
+// Availability Check table - implements DirectorAvailabilityFlow.md with enhanced features
 export const availabilityChecks = pgTable("availability_checks", {
   id: serial("id").primaryKey(),
   projectId: integer("project_id").references(() => projects.id).notNull(),
@@ -1650,6 +1650,25 @@ export const availabilityChecks = pgTable("availability_checks", {
   responseDeadline: timestamp("response_deadline"),
   remindersSent: integer("reminders_sent").default(0),
   lastReminderSent: timestamp("last_reminder_sent"),
+  // Enhanced Availability Check fields (Phase 2)
+  // Work location details
+  workLocationCountry: text("work_location_country"),
+  workLocationCity: text("work_location_city"),
+  workLocationLat: real("work_location_lat"),
+  workLocationLng: real("work_location_lng"),
+  // Legal eligibility
+  hasWorkPermit: boolean("has_work_permit"),
+  workPermitDetails: text("work_permit_details"),
+  // Rate negotiation
+  proposedDayRate: integer("proposed_day_rate"),
+  proposedTotalFee: integer("proposed_total_fee"),
+  clientBudgetRange: text("client_budget_range"), // e.g., "$50k-$75k"
+  rateNotes: text("rate_notes"),
+  // Interest confirmation
+  interestLevel: integer("interest_level"), // 1-10 scale
+  interestConfirmedAt: timestamp("interest_confirmed_at"),
+  // Analytics
+  responseTime: integer("response_time"), // in hours
 });
 
 export const insertAvailabilityCheckSchema = createInsertSchema(availabilityChecks).pick({
@@ -1666,6 +1685,20 @@ export const insertAvailabilityCheckSchema = createInsertSchema(availabilityChec
   responseDeadline: true,
   remindersSent: true,
   lastReminderSent: true,
+  // Enhanced fields
+  workLocationCountry: true,
+  workLocationCity: true,
+  workLocationLat: true,
+  workLocationLng: true,
+  hasWorkPermit: true,
+  workPermitDetails: true,
+  proposedDayRate: true,
+  proposedTotalFee: true,
+  clientBudgetRange: true,
+  rateNotes: true,
+  interestLevel: true,
+  interestConfirmedAt: true,
+  responseTime: true,
 });
 
 export type InsertAvailabilityCheck = z.infer<typeof insertAvailabilityCheckSchema>;
