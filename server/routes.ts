@@ -6508,6 +6508,51 @@ This inquiry has been logged in the system with ID: ${inquiry.id}
     }
   });
 
+  // Enhanced questionnaire completion endpoint
+  app.post('/api/users/:id/questionnaire/complete', authController.requireAuth, async (req, res) => {
+    try {
+      const userId = parseInt(req.params.id);
+      
+      // Get user data
+      const user = await storage.getUserById(userId);
+      if (!user) {
+        return sendError(res, 404, "User not found");
+      }
+      
+      // Currently only supporting director questionnaire completion
+      if (user.role === 'director') {
+        // Get director profile
+        const directorProfile = await storage.getDirectorProfileByUserId(userId);
+        if (!directorProfile) {
+          return sendError(res, 404, "Director profile not found");
+        }
+        
+        // Get the questionnaire
+        const questionnaire = await storage.getDirectorQuestionnaire(directorProfile.id);
+        if (!questionnaire) {
+          return sendError(res, 404, "Questionnaire not found");
+        }
+        
+        // Update the questionnaire with completion status
+        const updatedQuestionnaire = await storage.updateDirectorQuestionnaire(questionnaire.id, { 
+          completedAt: new Date(),
+          completionPercentage: 100
+        });
+        
+        res.json({
+          success: true,
+          message: "Questionnaire marked as complete",
+          questionnaire: updatedQuestionnaire
+        });
+      } else {
+        return sendError(res, 400, "Questionnaire completion not supported for this user role");
+      }
+    } catch (error) {
+      console.error('Error completing questionnaire:', error);
+      sendError(res, 500, "Failed to complete questionnaire");
+    }
+  });
+
   // REMOVED: Duplicate user questionnaire route (second instance)
 
   // ROUTE CLEANUP: Removed duplicate user questionnaire endpoints

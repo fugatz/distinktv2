@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "@/lib/auth";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { Loader2, FileText, Calendar, DollarSign, Clock, Building, CheckCircle, XCircle, Edit, FileSignature, AlertTriangle } from "lucide-react";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -115,14 +115,56 @@ export default function DirectorDashboard() {
     isLoading: questionnaireLoading,
     refetch: refetchQuestionnaire
   } = useQuery<QuestionnaireData>({
-    queryKey: [`/api/directors/${user?.id}/questionnaire`],
+    queryKey: [`/api/users/${user?.id}/questionnaire`],
     enabled: !!user && user.role === "director",
   });
   
-  // Check questionnaire completion
+  // Auto-complete questionnaire when all sections are done but not marked complete
+  const autoCompleteMutation = useMutation({
+    mutationFn: async () => {
+      const response = await fetch(`/api/users/${user?.id}/questionnaire/complete`, {
+        method: 'POST',
+        credentials: 'include'
+      });
+      if (!response.ok) {
+        throw new Error('Failed to complete questionnaire');
+      }
+      return response.json();
+    },
+    onSuccess: () => {
+      console.log('Questionnaire auto-completed successfully');
+      refetchQuestionnaire();
+    },
+    onError: (error) => {
+      console.error('Failed to auto-complete questionnaire:', error);
+    }
+  });
+
+  // Check questionnaire completion and auto-complete if needed
   useEffect(() => {
-    // Effect runs when questionnaire data changes
-  }, [questionnaireData]);
+    if (questionnaireData && user && user.role === 'director') {
+      const questionnaire = questionnaireData.questionnaire;
+      
+      // Check if all sections are complete but questionnaire is not marked as complete
+      const allSectionsComplete = questionnaire && 
+        questionnaire.creativeStyleId &&
+        questionnaire.projectPreferenceId &&
+        questionnaire.workingStyleId &&
+        questionnaire.careerFocusId &&
+        questionnaire.openEndedResponseId &&
+        questionnaire.basicInfoId &&
+        questionnaire.professionalLinksId &&
+        questionnaire.availabilityId;
+      
+      const isNotMarkedComplete = !questionnaire?.completedAt && 
+        (!questionnaire?.completionPercentage || questionnaire?.completionPercentage < 100);
+      
+      if (allSectionsComplete && isNotMarkedComplete) {
+        console.log('All sections complete, auto-completing questionnaire...');
+        autoCompleteMutation.mutate();
+      }
+    }
+  }, [questionnaireData, user, autoCompleteMutation]);
   
   useEffect(() => {
     if (user && user.role !== "director") {
