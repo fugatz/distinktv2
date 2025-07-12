@@ -1,0 +1,90 @@
+# How to Run the Auth & Storage Tests in Replit
+
+## 1. Save the Test File
+Save the test code as `test-auth-storage.ts` in your project root directory.
+
+## 2. Run the Tests
+
+### Option A: Using npm script
+Add to your `package.json`:
+```json
+"scripts": {
+  "test:auth": "tsx test-auth-storage.ts"
+}
+```
+
+Then run:
+```bash
+npm run test:auth
+```
+
+### Option B: Direct command in Replit Shell
+```bash
+npx tsx test-auth-storage.ts
+```
+
+### Option C: Using Node with TypeScript
+```bash
+npx ts-node test-auth-storage.ts
+```
+
+## 3. Expected Output
+
+If everything is working correctly, you'll see:
+```
+🧪 Starting Auth & Storage Compatibility Tests...
+
+✅ Test 1: Creating test users...
+✅ Test 2: Testing getUserByEmail with includeArchived parameter...
+✅ Test 3: Testing user status management (archive/reactivate)...
+✅ Test 4: Testing getAllUsers with filtering...
+✅ Test 5: Testing updateUser with automatic timestamps...
+✅ Test 6: Testing registration with archived user email...
+✅ Test 7: Testing login blocking for archived users...
+✅ Test 8: Testing availability check creation...
+✅ Test 9: Testing change password functionality...
+
+🎉 All tests passed successfully! Your auth and storage fixes are working correctly.
+
+🧹 Cleaning up test data...
+✅ Cleanup completed
+```
+
+## 4. If Tests Fail
+
+### Schema Update Needed
+If Test 8 fails with column errors:
+```
+❌ Schema may need updating - missing columns
+⚠️  Make sure you've added these fields to your schema:
+   - travelRequired: boolean('travel_required').default(false),
+   - travelDetails: text('travel_details'),
+```
+
+### After Schema Updates
+After updating schema.ts, run migrations:
+```bash
+npm run db:generate
+npm run db:migrate
+```
+
+Then run the tests again.
+
+## 5. What Each Test Verifies
+
+1. **User Creation** - Basic user creation works
+2. **getUserByEmail** - includeArchived parameter works correctly
+3. **User Status** - archiveUser/reactivateUser functions work
+4. **getAllUsers** - Filtering archived users works
+5. **updateUser** - Automatic timestamps work
+6. **Registration** - Archived users can re-register
+7. **Login** - Archived users are blocked from login
+8. **Availability** - All fields including new ones work
+9. **Password** - Change password functionality works
+
+## 6. Troubleshooting
+
+- **Import errors**: Make sure paths match your project structure
+- **Database errors**: Ensure database is running and migrations are up to date
+- **Permission errors**: Check database user permissions
+- **Type errors**: Ensure TypeScript types are properly generated
