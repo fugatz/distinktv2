@@ -73,13 +73,15 @@ import type {
   Company,
   CompanyMember,
   InsertCompany,
+  PhotographerPortfolioItem,
+  EditorPortfolioItem,
+  AvailabilityCheck,
+  InsertAvailabilityCheck,
   InsertCompanyMember,
   TeamMember,
   InsertTeamMember,
   ProjectDocument,
-  InsertProjectDocument,
-  AvailabilityCheck,
-  InsertAvailabilityCheck
+  InsertProjectDocument
 } from '../shared/schema';
 
 // Temporary interface definitions for missing workflow tables
@@ -192,148 +194,8 @@ export interface ProjectShortlistData {
   status: string;
 }
 
-export interface AvailabilityCheckData {
-  id: number;
-  projectId: number;
-  directorId: number;
-  startDate: Date;
-  endDate: Date;
-  location: string;
-  status: 'pending' | 'confirmed' | 'declined' | 'expired';
-  createdAt: Date;
-  updatedAt?: Date;
-  response?: string;
-  dayRate?: number;
-  
-  // Enhanced availability check fields - full schema compatibility
-  talentId?: number;
-  talentType?: 'director' | 'creator' | 'photographer' | 'editor';
-  requestSentAt?: Date;
-  responseReceivedAt?: Date;
-  
-  // Interest & timeline fields
-  interestLevel?: number;
-  interestConfirmedAt?: Date;
-  proposedTimeline?: string;
-  availabilityNotes?: string;
-  
-  // Treatment fields
-  treatmentSubmitted?: boolean;
-  treatmentUrl?: string;
-  treatmentSubmittedAt?: Date;
-  
-  // Rate fields
-  quotedRate?: number;
-  proposedDayRate?: number;
-  proposedTotalFee?: number;
-  clientBudgetRange?: string;
-  rateNotes?: string;
-  netRateForTalent?: number;
-  platformCommissionBasisPoints?: number;
-  talentDayRate?: number;
-  rateBelowPreference?: boolean;
-  rateGrossMargin?: number;
-  
-  // Legal confirmation fields
-  legalConfirmationRequired?: boolean;
-  legalConfirmationReceived?: boolean;
-  legalConfirmationReceivedAt?: Date;
-  signatureBuildId?: string;
-  signatureCompleted?: boolean;
-  signatureCompletedAt?: Date;
-  
-  // Work location fields
-  workLocationCountry?: string;
-  workLocationCity?: string;
-  workLocationLat?: number;
-  workLocationLng?: number;
-  workLocationState?: string;
-  remoteWorkOffered?: boolean;
-  remoteWorkPossible?: boolean;
-  remoteWorkDetails?: string;
-  
-  // Travel fields
-  travelRequired?: boolean;
-  travelDetails?: string;
-  
-  // Legal eligibility fields
-  hasWorkPermit?: boolean;
-  workPermitDetails?: string;
-  requiresWorkAuthorization?: boolean;
-  hasWorkVisa?: boolean;
-  visaDetails?: string;
-  hasInsurance?: boolean;
-  insuranceDetails?: string;
-  unionMember?: boolean;
-  unionDetails?: string;
-  
-  // Accommodation fields
-  accommodationProvided?: boolean;
-  accommodationDetails?: string;
-  accommodationNeeds?: string;
-  expensesReimbursement?: boolean;
-  perDiemAmount?: number;
-  
-  // Timeline fields
-  responseDeadline?: Date;
-  lastReminderSent?: Date;
-  remindersSent?: number;
-  reminderSentAt?: Date;
-  
-  // Email tracking
-  emailSent?: boolean;
-  emailSentAt?: Date;
-  emailOpenedAt?: Date;
-  
-  // Internal management
-  internalNotes?: string;
-  cancelledReason?: string;
-  declinedReason?: string;
-  declineReason?: string;
-  
-  // Response tracking
-  responseTime?: number;
-  
-  // Extended rate and financial fields
-  currencyCode?: string;
-  rateType?: 'day' | 'project' | 'hourly';
-  projectRate?: number;
-  hourlyRate?: number;
-  overtimeRate?: number;
-  weekendRate?: number;
-  rushRate?: number;
-  budgetNotes?: string;
-  
-  // Tracking fields
-  invitationSentAt?: Date;
-  invitationViewedAt?: Date;
-  reminderCount?: number;
-  lastContactedAt?: Date;
-  
-  // Analytics fields
-  responseTimeHours?: number;
-  viewCount?: number;
-  engagementScore?: number;
-  
-  // Project-specific requirements
-  specificRequirements?: string;
-  equipmentNeeds?: string;
-  crewSize?: number;
-  transportationNeeds?: string;
-  cateringNeeds?: string;
-  
-  // Email and communication
-  emailTo?: string;
-  emailCc?: string;
-  emailMessageId?: string;
-  
-  // Response tracking
-  confirmationToken?: string;
-  confirmationExpiresAt?: Date;
-  
-  // Additional metadata
-  metadata?: any;
-}
+// Remove the custom AvailabilityCheckData interface - we now use schema-generated types
+// Use AvailabilityCheck for select operations and InsertAvailabilityCheck for insert operations
 
 // ProjectDocument interface is now imported from schema.ts
 
@@ -1425,32 +1287,14 @@ export class DBStorage {
     }
   }
 
-  async getAllAvailabilityResponses(): Promise<AvailabilityCheckData[]> {
+  async getAllAvailabilityResponses(): Promise<AvailabilityCheck[]> {
     try {
       const result = await db
-        .select({
-          id: availabilityChecks.id,
-          projectId: availabilityChecks.projectId,
-          talentId: availabilityChecks.talentId,
-          talentType: availabilityChecks.talentType,
-          status: availabilityChecks.status,
-          requestSentAt: availabilityChecks.requestSentAt,
-          responseReceivedAt: availabilityChecks.responseReceivedAt,
-          interestLevel: availabilityChecks.interestLevel,
-          quotedRate: availabilityChecks.quotedRate,
-          proposedTimeline: availabilityChecks.proposedTimeline,
-          availabilityNotes: availabilityChecks.availabilityNotes,
-          treatmentSubmitted: availabilityChecks.treatmentSubmitted,
-          treatmentUrl: availabilityChecks.treatmentUrl,
-          internalNotes: availabilityChecks.internalNotes,
-          lastReminderSent: availabilityChecks.lastReminderSent,
-          remindersSent: availabilityChecks.remindersSent,
-          createdAt: availabilityChecks.createdAt
-        })
+        .select()
         .from(availabilityChecks)
         .orderBy(desc(availabilityChecks.createdAt));
 
-      return result as AvailabilityCheckData[];
+      return result;
     } catch (error) {
       console.error("Error in getAllAvailabilityResponses:", error);
       return [];
