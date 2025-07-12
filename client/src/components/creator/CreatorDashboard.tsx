@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
-import { AlertCircle, Users, DollarSign, TrendingUp, Calendar, Plus, Edit, Eye, Star, Heart, MessageSquare, Share2, BarChart3, Package, Camera, Video, Edit3 } from "lucide-react";
+import { AlertCircle, Users, DollarSign, TrendingUp, Calendar, Plus, Edit, Eye, Star, Heart, MessageSquare, Share2, BarChart3, Package, Camera, Video, Edit3, CheckCircle, FileText } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 
@@ -64,10 +64,53 @@ export function CreatorDashboard() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  const { data: profile, isLoading: profileLoading } = useQuery({
+  const { data: profile, isLoading: profileLoading, refetch: refetchProfile } = useQuery({
     queryKey: ["/api/creators/profile"],
     queryFn: () => apiRequest("/api/creators/profile")
   });
+
+  // Fetch creator questionnaire completion status
+  const { data: questionnaireData, refetch: refetchQuestionnaire } = useQuery({
+    queryKey: [`/api/users/${profile?.userId}/questionnaire`],
+    enabled: !!profile?.userId,
+  });
+
+  // Auto-complete questionnaire when profile is sufficiently complete
+  const autoCompleteMutation = useMutation({
+    mutationFn: async () => {
+      const response = await fetch(`/api/users/${profile?.userId}/questionnaire/complete`, {
+        method: 'POST',
+        credentials: 'include'
+      });
+      if (!response.ok) {
+        throw new Error('Failed to complete questionnaire');
+      }
+      return response.json();
+    },
+    onSuccess: () => {
+      console.log('Creator questionnaire auto-completed successfully');
+      refetchQuestionnaire();
+      refetchProfile();
+    },
+    onError: (error) => {
+      console.error('Failed to auto-complete creator questionnaire:', error);
+    }
+  });
+
+  // Check if profile is sufficiently complete to auto-complete questionnaire
+  useEffect(() => {
+    if (profile && profile.userId && !profile.questionnaireCompleted) {
+      // Check if basic profile fields are complete (simplified completion check)
+      const hasBasicInfo = profile.displayName && profile.bio && profile.location;
+      const hasContentInfo = profile.primaryPlatform && profile.contentNiche && profile.contentNiche.length > 0;
+      const hasPortfolio = socialAccounts.length > 0 || contentPackages.length > 0;
+      
+      if (hasBasicInfo && hasContentInfo && hasPortfolio) {
+        console.log('Creator profile sufficiently complete, auto-completing questionnaire...');
+        autoCompleteMutation.mutate();
+      }
+    }
+  }, [profile, socialAccounts, contentPackages, autoCompleteMutation]);
 
   const { data: socialAccounts = [] } = useQuery({
     queryKey: ["/api/creators/social-accounts"],
@@ -170,6 +213,52 @@ export function CreatorDashboard() {
           </Button>
         </div>
       </div>
+
+      {/* Questionnaire Completion Cards */}
+      {!profile?.questionnaireCompleted && (
+        <Card className="bg-muted/50 border-dashed">
+          <CardContent className="pt-6">
+            <div className="flex items-center gap-4">
+              <div className="bg-primary/10 p-3 rounded-full">
+                <FileText className="h-6 w-6 text-primary" />
+              </div>
+              <div className="flex-1">
+                <h3 className="font-medium">Complete Your Creator Profile</h3>
+                <p className="text-sm text-muted-foreground">
+                  Complete your profile information to help us match you with the right projects. Creators with complete profiles are more likely to be shortlisted.
+                </p>
+              </div>
+              <Button variant="default" size="sm">
+                Complete Profile
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+      
+      {profile?.questionnaireCompleted && (
+        <Card className="bg-green-50 border-green-200">
+          <CardContent className="pt-6">
+            <div className="flex items-center gap-4">
+              <div className="bg-green-100 p-3 rounded-full">
+                <CheckCircle className="h-6 w-6 text-green-600" />
+              </div>
+              <div className="flex-1">
+                <h3 className="font-medium">Creator Profile Complete</h3>
+                <p className="text-sm text-muted-foreground">
+                  Your profile is complete and ready for matching. You can edit your profile information at any time to keep it current.
+                </p>
+              </div>
+              <div className="flex gap-2">
+                <Button variant="outline" size="sm">
+                  <Edit className="h-4 w-4 mr-2" />
+                  Edit Profile
+                </Button>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Stats Overview */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">

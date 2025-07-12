@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useAuth } from '@/lib/auth';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useMutation } from '@tanstack/react-query';
 import { Link } from 'wouter';
 import { motion } from 'framer-motion';
 import { 
@@ -14,7 +14,9 @@ import {
   MessageSquare,
   Calendar,
   TrendingUp,
-  Film
+  Film,
+  CheckCircle,
+  Edit
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -27,11 +29,56 @@ const EditorDashboard: React.FC = () => {
   const { user } = useAuth();
 
   // Fetch editor profile
-  const { data: editorProfile, isLoading, error } = useQuery({
+  const { data: editorProfile, isLoading, error, refetch: refetchProfile } = useQuery({
     queryKey: [`/api/editors/user/${user?.id}`],
     enabled: !!user?.id,
     retry: false
   });
+
+  // Fetch editor questionnaire completion status
+  const { data: questionnaireData, refetch: refetchQuestionnaire } = useQuery({
+    queryKey: [`/api/users/${user?.id}/questionnaire`],
+    enabled: !!user && user.role === "editor",
+  });
+
+  // Auto-complete questionnaire when profile is sufficiently complete
+  const autoCompleteMutation = useMutation({
+    mutationFn: async () => {
+      const response = await fetch(`/api/users/${user?.id}/questionnaire/complete`, {
+        method: 'POST',
+        credentials: 'include'
+      });
+      if (!response.ok) {
+        throw new Error('Failed to complete questionnaire');
+      }
+      return response.json();
+    },
+    onSuccess: () => {
+      console.log('Editor questionnaire auto-completed successfully');
+      refetchQuestionnaire();
+      refetchProfile();
+    },
+    onError: (error) => {
+      console.error('Failed to auto-complete editor questionnaire:', error);
+    }
+  });
+
+  // Check if profile is sufficiently complete to auto-complete questionnaire
+  useEffect(() => {
+    if (editorProfile && user && user.role === 'editor' && !editorProfile.questionnaireCompleted) {
+      const profile = editorProfile;
+      
+      // Check if basic profile fields are complete (simplified completion check)
+      const hasBasicInfo = profile.bio && profile.location && profile.experienceLevel;
+      const hasPortfolio = profile.portfolioUrls && profile.portfolioUrls.length > 0;
+      const hasSkills = profile.softwareProficiency && profile.softwareProficiency.length > 0;
+      
+      if (hasBasicInfo && (hasPortfolio || hasSkills)) {
+        console.log('Editor profile sufficiently complete, auto-completing questionnaire...');
+        autoCompleteMutation.mutate();
+      }
+    }
+  }, [editorProfile, user, autoCompleteMutation]);
   
   // Debug logging
   console.log('🔍 Editor Dashboard Debug:', {
@@ -106,6 +153,56 @@ const EditorDashboard: React.FC = () => {
         {/* Agreement Banner */}
         {editorProfile?.id && (
           <EditorAgreementBanner editorId={editorProfile.id} />
+        )}
+
+        {/* Questionnaire Completion Cards */}
+        {!editorProfile?.questionnaireCompleted && (
+          <Card className="bg-muted/50 border-dashed mb-8">
+            <CardContent className="pt-6">
+              <div className="flex items-center gap-4">
+                <div className="bg-primary/10 p-3 rounded-full">
+                  <FileText className="h-6 w-6 text-primary" />
+                </div>
+                <div className="flex-1">
+                  <h3 className="font-medium">Complete Your Editor Profile</h3>
+                  <p className="text-sm text-muted-foreground">
+                    Complete your profile information to help us match you with the right projects. Editors with complete profiles are more likely to be shortlisted.
+                  </p>
+                </div>
+                <Button variant="default" size="sm" asChild>
+                  <Link href="/editor/profile-edit">
+                    Complete Profile
+                  </Link>
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+        
+        {editorProfile?.questionnaireCompleted && (
+          <Card className="bg-green-50 border-green-200 mb-8">
+            <CardContent className="pt-6">
+              <div className="flex items-center gap-4">
+                <div className="bg-green-100 p-3 rounded-full">
+                  <CheckCircle className="h-6 w-6 text-green-600" />
+                </div>
+                <div className="flex-1">
+                  <h3 className="font-medium">Editor Profile Complete</h3>
+                  <p className="text-sm text-muted-foreground">
+                    Your profile is complete and ready for matching. You can edit your profile information at any time to keep it current.
+                  </p>
+                </div>
+                <div className="flex gap-2">
+                  <Button variant="outline" size="sm" asChild>
+                    <Link href="/editor/profile-edit">
+                      <Edit className="h-4 w-4 mr-2" />
+                      Edit Profile
+                    </Link>
+                  </Button>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
         )}
 
         {/* Header */}
