@@ -95,8 +95,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Set up Replit Auth - temporarily disabled for testing
-  // await setupAuth(app);
+  // Set up Replit Auth - enabled for logout functionality
+  await setupAuth(app);
   
   // Set up Google and Apple Auth
   setupSocialProviders(app);
