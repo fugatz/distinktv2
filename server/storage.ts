@@ -77,7 +77,9 @@ import type {
   TeamMember,
   InsertTeamMember,
   ProjectDocument,
-  InsertProjectDocument
+  InsertProjectDocument,
+  AvailabilityCheck,
+  InsertAvailabilityCheck
 } from '../shared/schema';
 
 // Temporary interface definitions for missing workflow tables
@@ -202,15 +204,96 @@ export interface AvailabilityCheckData {
   updatedAt?: Date;
   response?: string;
   dayRate?: number;
-  // Extended work location fields
+  
+  // Enhanced availability check fields - full schema compatibility
+  talentId?: number;
+  talentType?: 'director' | 'creator' | 'photographer' | 'editor';
+  requestSentAt?: Date;
+  responseReceivedAt?: Date;
+  
+  // Interest & timeline fields
+  interestLevel?: number;
+  interestConfirmedAt?: Date;
+  proposedTimeline?: string;
+  availabilityNotes?: string;
+  
+  // Treatment fields
+  treatmentSubmitted?: boolean;
+  treatmentUrl?: string;
+  treatmentSubmittedAt?: Date;
+  
+  // Rate fields
+  quotedRate?: number;
+  proposedDayRate?: number;
+  proposedTotalFee?: number;
+  clientBudgetRange?: string;
+  rateNotes?: string;
+  netRateForTalent?: number;
+  platformCommissionBasisPoints?: number;
+  talentDayRate?: number;
+  rateBelowPreference?: boolean;
+  rateGrossMargin?: number;
+  
+  // Legal confirmation fields
+  legalConfirmationRequired?: boolean;
+  legalConfirmationReceived?: boolean;
+  legalConfirmationReceivedAt?: Date;
+  signatureBuildId?: string;
+  signatureCompleted?: boolean;
+  signatureCompletedAt?: Date;
+  
+  // Work location fields
   workLocationCountry?: string;
   workLocationCity?: string;
   workLocationLat?: number;
   workLocationLng?: number;
-  travelRequired?: boolean;
-  travelDetails?: string;
+  workLocationState?: string;
+  remoteWorkOffered?: boolean;
   remoteWorkPossible?: boolean;
   remoteWorkDetails?: string;
+  
+  // Travel fields
+  travelRequired?: boolean;
+  travelDetails?: string;
+  
+  // Legal eligibility fields
+  hasWorkPermit?: boolean;
+  workPermitDetails?: string;
+  requiresWorkAuthorization?: boolean;
+  hasWorkVisa?: boolean;
+  visaDetails?: string;
+  hasInsurance?: boolean;
+  insuranceDetails?: string;
+  unionMember?: boolean;
+  unionDetails?: string;
+  
+  // Accommodation fields
+  accommodationProvided?: boolean;
+  accommodationDetails?: string;
+  accommodationNeeds?: string;
+  expensesReimbursement?: boolean;
+  perDiemAmount?: number;
+  
+  // Timeline fields
+  responseDeadline?: Date;
+  lastReminderSent?: Date;
+  remindersSent?: number;
+  reminderSentAt?: Date;
+  
+  // Email tracking
+  emailSent?: boolean;
+  emailSentAt?: Date;
+  emailOpenedAt?: Date;
+  
+  // Internal management
+  internalNotes?: string;
+  cancelledReason?: string;
+  declinedReason?: string;
+  declineReason?: string;
+  
+  // Response tracking
+  responseTime?: number;
+  
   // Extended rate and financial fields
   currencyCode?: string;
   rateType?: 'day' | 'project' | 'hourly';
@@ -220,39 +303,34 @@ export interface AvailabilityCheckData {
   weekendRate?: number;
   rushRate?: number;
   budgetNotes?: string;
-  // Legal eligibility fields
-  hasWorkVisa?: boolean;
-  visaDetails?: string;
-  hasInsurance?: boolean;
-  insuranceDetails?: string;
-  unionMember?: boolean;
-  unionDetails?: string;
+  
   // Tracking fields
   invitationSentAt?: Date;
   invitationViewedAt?: Date;
-  responseReceivedAt?: Date;
-  reminderSentAt?: Date;
   reminderCount?: number;
   lastContactedAt?: Date;
+  
   // Analytics fields
   responseTimeHours?: number;
   viewCount?: number;
   engagementScore?: number;
+  
   // Project-specific requirements
   specificRequirements?: string;
   equipmentNeeds?: string;
   crewSize?: number;
-  accommodationNeeds?: string;
   transportationNeeds?: string;
   cateringNeeds?: string;
+  
   // Email and communication
   emailTo?: string;
   emailCc?: string;
   emailMessageId?: string;
+  
   // Response tracking
   confirmationToken?: string;
   confirmationExpiresAt?: Date;
-  declineReason?: string;
+  
   // Additional metadata
   metadata?: any;
 }
@@ -1337,89 +1415,10 @@ export class DBStorage {
     }
   }
 
-  async createAvailabilityCheck(data: Omit<AvailabilityCheckData, 'id' | 'createdAt'>): Promise<AvailabilityCheckData> {
+  async createAvailabilityCheck(data: InsertAvailabilityCheck): Promise<AvailabilityCheck> {
     try {
-      const result = await db.insert(availabilityChecks).values({
-        // Core fields
-        projectId: data.projectId,
-        talentId: data.talentId,
-        talentType: data.talentType,
-        status: data.status,
-        requestSentAt: data.requestSentAt,
-        responseReceivedAt: data.responseReceivedAt,
-        
-        // Interest & timeline fields
-        interestLevel: data.interestLevel,
-        interestConfirmedAt: data.interestConfirmedAt,
-        proposedTimeline: data.proposedTimeline,
-        availabilityNotes: data.availabilityNotes,
-        
-        // Treatment fields
-        treatmentSubmitted: data.treatmentSubmitted,
-        treatmentUrl: data.treatmentUrl,
-        treatmentSubmittedAt: data.treatmentSubmittedAt,
-        
-        // Rate & financial fields
-        quotedRate: data.quotedRate,
-        proposedDayRate: data.proposedDayRate,
-        proposedTotalFee: data.proposedTotalFee,
-        clientBudgetRange: data.clientBudgetRange,
-        rateNotes: data.rateNotes,
-        netRateForTalent: data.netRateForTalent,
-        platformCommissionBasisPoints: data.platformCommissionBasisPoints,
-        talentDayRate: data.talentDayRate,
-        rateBelowPreference: data.rateBelowPreference,
-        rateGrossMargin: data.rateGrossMargin,
-        
-        // Legal & contract fields
-        legalConfirmationRequired: data.legalConfirmationRequired,
-        legalConfirmationReceived: data.legalConfirmationReceived,
-        legalConfirmationReceivedAt: data.legalConfirmationReceivedAt,
-        signatureBuildId: data.signatureBuildId,
-        signatureCompleted: data.signatureCompleted,
-        signatureCompletedAt: data.signatureCompletedAt,
-        
-        // Work location fields
-        workLocationCountry: data.workLocationCountry,
-        workLocationCity: data.workLocationCity,
-        workLocationLat: data.workLocationLat,
-        workLocationLng: data.workLocationLng,
-        workLocationState: data.workLocationState,
-        remoteWorkOffered: data.remoteWorkOffered,
-        
-        // Work permit fields
-        hasWorkPermit: data.hasWorkPermit,
-        workPermitDetails: data.workPermitDetails,
-        requiresWorkAuthorization: data.requiresWorkAuthorization,
-        
-        // Travel & expense fields
-        travelRequired: data.travelRequired,
-        travelDetails: data.travelDetails,
-        accommodationProvided: data.accommodationProvided,
-        accommodationDetails: data.accommodationDetails,
-        expensesReimbursement: data.expensesReimbursement,
-        perDiemAmount: data.perDiemAmount,
-        
-        // Communication fields
-        responseDeadline: data.responseDeadline,
-        lastReminderSent: data.lastReminderSent,
-        remindersSent: data.remindersSent || 0,
-        emailSent: data.emailSent,
-        emailSentAt: data.emailSentAt,
-        emailOpenedAt: data.emailOpenedAt,
-        
-        // Admin fields
-        internalNotes: data.internalNotes,
-        cancelledReason: data.cancelledReason,
-        declinedReason: data.declinedReason,
-        responseTime: data.responseTime,
-        
-        // Metadata
-        createdAt: new Date(),
-        updatedAt: new Date()
-      }).returning();
-      
-      return result[0] as AvailabilityCheckData;
+      const result = await db.insert(availabilityChecks).values(data).returning();
+      return result[0];
     } catch (error) {
       console.error("Error creating availability check:", error);
       throw error;

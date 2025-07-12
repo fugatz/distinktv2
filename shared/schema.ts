@@ -1707,6 +1707,63 @@ export const availabilityChecks = pgTable("availability_checks", {
   interestConfirmedAt: timestamp("interest_confirmed_at"),
   // Analytics
   responseTime: integer("response_time"), // in hours
+  
+  // Enhanced availability check fields - Phase 2 enhancements
+  // Multi-talent support
+  talentId: integer("talent_id"), // Generic talent ID (can be director, editor, photographer, etc.)
+  talentType: text("talent_type"), // "director", "editor", "photographer", "creator"
+  
+  // Timeline and availability tracking
+  proposedTimeline: text("proposed_timeline"),
+  
+  // Treatment submission
+  treatmentSubmitted: boolean("treatment_submitted").default(false),
+  treatmentUrl: text("treatment_url"),
+  treatmentSubmittedAt: timestamp("treatment_submitted_at"),
+  
+  // Rate information
+  quotedRate: integer("quoted_rate"), // in cents
+  talentDayRate: integer("talent_day_rate"), // in cents
+  netRateForTalent: integer("net_rate_for_talent"), // in cents
+  rateGrossMargin: integer("rate_gross_margin"), // in cents
+  
+  // Legal confirmation tracking
+  legalConfirmationRequired: boolean("legal_confirmation_required").default(false),
+  legalConfirmationReceived: boolean("legal_confirmation_received").default(false),
+  legalConfirmationReceivedAt: timestamp("legal_confirmation_received_at"),
+  
+  // E-signature integration
+  signatureBuildId: text("signature_build_id"),
+  signatureCompleted: boolean("signature_completed").default(false),
+  signatureCompletedAt: timestamp("signature_completed_at"),
+  
+  // Work location details
+  workLocationState: text("work_location_state"),
+  remoteWorkOffered: boolean("remote_work_offered").default(false),
+  
+  // Work authorization
+  requiresWorkAuthorization: boolean("requires_work_authorization").default(false),
+  
+  // Travel requirements
+  travelRequired: boolean("travel_required").default(false),
+  travelDetails: text("travel_details"),
+  
+  // Accommodation and logistics
+  accommodationProvided: boolean("accommodation_provided").default(false),
+  accommodationDetails: text("accommodation_details"),
+  expensesReimbursement: boolean("expenses_reimbursement").default(false),
+  perDiemAmount: integer("per_diem_amount"), // in cents
+  
+  // Email tracking
+  emailSentAt: timestamp("email_sent_at"),
+  
+  // Internal management
+  internalNotes: text("internal_notes"),
+  cancelledReason: text("cancelled_reason"),
+  declinedReason: text("declined_reason"),
+  
+  // Response tracking
+  reminderSentAt: timestamp("reminder_sent_at")
 });
 
 // Availability check types
