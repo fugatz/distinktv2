@@ -3318,32 +3318,45 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
 
   app.put('/api/admin/photographers/:id', authController.requireAuth, authController.requireAdmin, async (req, res) => {
     try {
+      console.log('🔥 SERVER: PUT request received for photographer ID:', req.params.id);
+      console.log('🔥 SERVER: Request body:', JSON.stringify(req.body, null, 2));
+      console.log('🔥 SERVER: User making request:', req.user ? req.user.id : 'No user');
+      
       const photographerId = parseInt(req.params.id);
       
       if (!photographerId) {
+        console.log('🔥 SERVER: Invalid photographer ID');
         return sendError(res, 400, "Invalid photographer ID");
       }
 
       // Get the photographer profile first to get userId
+      console.log('🔥 SERVER: Getting photographer profile for ID:', photographerId);
       const photographer = await storage.getPhotographerProfile(photographerId);
       if (!photographer) {
+        console.log('🔥 SERVER: Photographer not found');
         return sendError(res, 404, "Photographer not found");
       }
 
+      console.log('🔥 SERVER: Found photographer:', photographer);
+      
       const updateData = req.body;
-      console.log('Admin updating photographer profile with data:', updateData);
+      console.log('🔥 SERVER: Processing update data:', updateData);
       
       // Update user table first if needed (name, email, verified, status)
-      if (updateData.name || updateData.email || updateData.verified !== undefined || updateData.status) {
+      const userUpdateFields = {
+        ...(updateData.name && { name: updateData.name }),
+        ...(updateData.email && { email: updateData.email }),
+        ...(updateData.verified !== undefined && { verified: updateData.verified }),
+        ...(updateData.status && { status: updateData.status }),
+      };
+      
+      if (Object.keys(userUpdateFields).length > 0) {
+        console.log('🔥 SERVER: Updating user table with:', userUpdateFields);
         await db
           .update(users)
-          .set({
-            ...(updateData.name && { name: updateData.name }),
-            ...(updateData.email && { email: updateData.email }),
-            ...(updateData.verified !== undefined && { verified: updateData.verified }),
-            ...(updateData.status && { status: updateData.status }),
-          })
+          .set(userUpdateFields)
           .where(eq(users.id, photographer.userId));
+        console.log('🔥 SERVER: User table updated successfully');
       }
 
       // Update photographer profile table
@@ -3361,10 +3374,13 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       };
 
       if (Object.keys(profileData).length > 0) {
+        console.log('🔥 SERVER: Updating photographer profile with:', profileData);
         await storage.updatePhotographerProfile(photographerId, profileData);
+        console.log('🔥 SERVER: Photographer profile updated successfully');
       }
 
       // Return updated photographer with user data
+      console.log('🔥 SERVER: Fetching updated photographer data');
       const updatedPhotographer = await db
         .select({
           id: photographerProfiles.id,
@@ -3385,9 +3401,11 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
         .where(eq(photographerProfiles.id, photographerId))
         .limit(1);
 
+      console.log('🔥 SERVER: Returning updated photographer:', updatedPhotographer[0]);
       res.json(updatedPhotographer[0]);
     } catch (error) {
-      console.error('Error updating photographer:', error);
+      console.error('🔥 SERVER: Error updating photographer:', error);
+      console.error('🔥 SERVER: Error stack:', error.stack);
       sendError(res, 500, "Internal server error");
     }
   });

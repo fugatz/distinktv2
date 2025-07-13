@@ -80,10 +80,20 @@ export default function AdminPhotographerEdit() {
 
   const updateMutation = useMutation({
     mutationFn: async (data: PhotographerEditForm) => {
-      return await apiRequest("PUT", `/api/admin/photographers/${photographerId}`, data);
+      console.log('🔥 CLIENT: Starting mutation with data:', data);
+      console.log('🔥 CLIENT: Making PUT request to:', `/api/admin/photographers/${photographerId}`);
+      
+      try {
+        const result = await apiRequest("PUT", `/api/admin/photographers/${photographerId}`, data);
+        console.log('🔥 CLIENT: Mutation successful, received:', result);
+        return result;
+      } catch (error) {
+        console.error('🔥 CLIENT: Mutation failed with error:', error);
+        throw error;
+      }
     },
     onSuccess: (data) => {
-      console.log('Update successful, received data:', data);
+      console.log('🔥 CLIENT: onSuccess triggered with data:', data);
       toast({
         title: "Success",
         description: "Photographer profile updated successfully",
@@ -93,7 +103,8 @@ export default function AdminPhotographerEdit() {
       navigate(`/admin/photographers/${photographerId}`);
     },
     onError: (error: Error) => {
-      console.error('Update failed:', error);
+      console.error('🔥 CLIENT: onError triggered with error:', error);
+      console.error('🔥 CLIENT: Error message:', error.message);
       toast({
         title: "Error",
         description: error.message || "Failed to update photographer profile",
@@ -103,6 +114,8 @@ export default function AdminPhotographerEdit() {
   });
 
   const onSubmit = (data: PhotographerEditForm) => {
+    console.log('🔥 CLIENT: Form submitted with data:', data);
+    console.log('🔥 CLIENT: Photographer ID:', photographerId);
     updateMutation.mutate(data);
   };
 
