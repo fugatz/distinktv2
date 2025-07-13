@@ -170,7 +170,13 @@ export default function AdminPhotographerEdit() {
 
         {/* Edit Form */}
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+          <form onSubmit={(e) => {
+            console.log('🔥 CLIENT: Form onSubmit event triggered');
+            console.log('🔥 CLIENT: Form validation state:', form.formState.isValid);
+            console.log('🔥 CLIENT: Form errors:', form.formState.errors);
+            console.log('🔥 CLIENT: Form values:', form.getValues());
+            return form.handleSubmit(onSubmit)(e);
+          }} className="space-y-6">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {/* Basic Information */}
               <Card>
