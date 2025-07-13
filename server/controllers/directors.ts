@@ -288,7 +288,7 @@ export async function getPortfolioItems(req: Request, res: Response) {
       return res.status(400).json({ message: 'Invalid director ID' });
     }
 
-    const portfolioItems = await storage.getDirectorPortfolio(directorId);
+    const portfolioItems = await storage.getDirectorPortfolioItems(directorId);
     return res.status(200).json(portfolioItems);
   } catch (error) {
     console.error('Error fetching portfolio items:', error);

@@ -221,6 +221,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Import directors controller
+  const directorsController = await import('./controllers/directors.js');
+
+  // Director routes
+  app.get("/api/directors/:id", directorsController.getDirectorById);
+  app.patch("/api/directors/:id", authController.requireAuth, directorsController.updateDirector);
+  
+  // Director portfolio routes
+  app.get("/api/directors/:id/portfolio", directorsController.getPortfolioItems);
+  app.post("/api/directors/:id/portfolio", authController.requireAuth, directorsController.addPortfolioItem);
+  app.delete("/api/directors/:id/portfolio/:itemId", authController.requireAuth, directorsController.removePortfolioItem);
+
   // Companies endpoint
   app.get("/api/companies", authController.requireAuth, async (req, res) => {
     try {

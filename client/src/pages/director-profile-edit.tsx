@@ -282,6 +282,16 @@ export default function DirectorProfileEdit() {
     enabled: !!user && user.role === "director",
   });
 
+  // Fetch portfolio items separately
+  const {
+    data: portfolioData,
+    isLoading: portfolioLoading,
+    error: portfolioError,
+  } = useQuery({
+    queryKey: [API_ROUTES.DIRECTOR_PORTFOLIO(userDirectorProfile?.id || 0)],
+    enabled: !!userDirectorProfile?.id,
+  });
+
   // Set up form with default values from the director profile
   const form = useForm<DirectorProfileFormValues>({
     resolver: zodResolver(directProfileSchema),
@@ -483,16 +493,17 @@ export default function DirectorProfileEdit() {
         setReelThumbnailUrl(typedDirectorProfile.reelThumbnailUrl);
       }
       
-      // Load portfolio items if available
-      if (typedDirectorProfile.portfolio && Array.isArray(typedDirectorProfile.portfolio)) {
-        setPortfolioItems(typedDirectorProfile.portfolio);
-      } else {
-        // If no portfolio is included in the profile data, 
-        // we could add a dedicated fetch for portfolio items here if needed in future
-        setPortfolioItems([]);
-      }
+      // Portfolio items are loaded separately via the portfolioData query
+      // No need to load from typedDirectorProfile.portfolio
     }
   }, [typedDirectorProfile, form]);
+
+  // Initialize portfolio items when portfolio data is loaded
+  useEffect(() => {
+    if (portfolioData && Array.isArray(portfolioData)) {
+      setPortfolioItems(portfolioData);
+    }
+  }, [portfolioData]);
 
   // Initialize selected tags when tags data is loaded
   useEffect(() => {
