@@ -73,6 +73,7 @@ import { TagsDemo } from "@/pages/tags-demo";
 import { AuthProvider } from "@/lib/auth";
 import ProjectsPage from "@/pages/projects";
 import ProjectDetailsPage from "@/pages/project-details";
+import ProjectHistoryPage from "@/pages/project-history";
 import CreateProjectPage from "@/pages/create-project";
 import ProjectDirectorsPage from "@/pages/projects/[id]/directors";
 import ClientProfileCreate from "@/pages/client-profile-create";
@@ -416,6 +417,7 @@ function Router() {
       
       {/* Projects management */}
       <ProtectedRoute path="/projects" component={ProjectsPage} requiresClientProfile={true} />
+      <ProtectedRoute path="/projects/history" component={ProjectHistoryPage} requiresClientProfile={true} />
       <ProtectedRoute path="/projects/creator-discovery" component={CreatorDiscovery} requiresClientProfile={true} />
       <ProtectedRoute path="/projects/new" component={CreateProjectPage} requiresClientProfile={true} />
       <ProtectedRoute path="/create-project" component={CreateProjectPage} requiresClientProfile={true} />
