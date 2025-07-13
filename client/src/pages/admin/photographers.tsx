@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import React, { useState, useEffect } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import AdminLayout from "@/components/admin/layout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -29,41 +29,43 @@ export default function AdminPhotographers() {
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [specializationFilter, setSpecializationFilter] = useState("all");
+  const queryClient = useQueryClient();
+
+  // Invalidate cache when component mounts
+  useEffect(() => {
+    queryClient.invalidateQueries({ queryKey: [ADMIN_API_ROUTES.PHOTOGRAPHERS] });
+  }, [queryClient]);
 
   // Fetch photographers data
   const { data: photographers, isLoading } = useQuery({
-    queryKey: [ADMIN_API_ROUTES.PHOTOGRAPHERS, { search: searchTerm, status: statusFilter, specialization: specializationFilter }],
-    initialData: []
+    queryKey: [ADMIN_API_ROUTES.PHOTOGRAPHERS, searchTerm, statusFilter, specializationFilter],
+    staleTime: 0, // Always fetch fresh data
+    gcTime: 0,    // Don't cache the data (renamed from cacheTime in v5)
+    refetchOnMount: true,
+    refetchOnWindowFocus: true
   });
 
   // Calculate real statistics from photographer data
-  const stats = photographers ? {
-    total: photographers.length,
-    verified: photographers.filter(p => p.verified).length,
-    active: photographers.filter(p => p.status === 'active').length,
-    newThisMonth: photographers.filter(p => {
+  const photographersList = photographers || [];
+  const stats = {
+    total: photographersList.length,
+    verified: photographersList.filter(p => p.verified).length,
+    active: photographersList.filter(p => p.status === 'active').length,
+    newThisMonth: photographersList.filter(p => {
       const joinDate = new Date(p.joinedDate);
       const now = new Date();
       return joinDate.getMonth() === now.getMonth() && joinDate.getFullYear() === now.getFullYear();
     }).length,
-    topSpecializations: Object.entries(photographers.reduce((acc, p) => {
+    topSpecializations: Object.entries(photographersList.reduce((acc, p) => {
       const spec = p.specialization || 'Other';
       acc[spec] = (acc[spec] || 0) + 1;
       return acc;
     }, {} as Record<string, number>)).map(([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count),
-    averageRating: photographers.length > 0 ? photographers.reduce((sum, p) => sum + (p.rating || 0), 0) / photographers.length : 0,
-    totalProjects: photographers.reduce((sum, p) => sum + (p.projectsCompleted || 0), 0)
-  } : {
-    total: 0,
-    verified: 0,
-    active: 0,
-    newThisMonth: 0,
-    topSpecializations: [],
-    averageRating: 0,
-    totalProjects: 0
+    averageRating: photographersList.length > 0 ? photographersList.reduce((sum, p) => sum + (p.rating || 0), 0) / photographersList.length : 0,
+    totalProjects: photographersList.reduce((sum, p) => sum + (p.projectsCompleted || 0), 0)
   };
 
-  const displayPhotographers = photographers || [];
+  const displayPhotographers = photographersList;
 
   return (
     <AdminLayout title="Photographers Management">

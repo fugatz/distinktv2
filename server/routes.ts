@@ -3250,7 +3250,15 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
   // Admin photographers list endpoint
   app.get('/api/admin/photographers', authController.requireAuth, authController.requireAdmin, async (req, res) => {
     try {
+      // Set cache-busting headers
+      res.set({
+        'Cache-Control': 'no-cache, no-store, must-revalidate',
+        'Pragma': 'no-cache',
+        'Expires': '0'
+      });
+      
       const photographers = await storage.getAllPhotographers();
+      console.log('📷 Admin photographers query returned:', photographers.length, 'photographers');
       
       // Enrich with user data
       const enrichedPhotographers = await Promise.all(
@@ -3267,6 +3275,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
         })
       );
 
+      console.log('📷 Admin photographers enriched data:', enrichedPhotographers.length, 'photographers');
       res.json(enrichedPhotographers);
     } catch (error) {
       console.error('Error fetching photographers:', error);
