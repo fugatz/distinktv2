@@ -36,72 +36,34 @@ export default function AdminPhotographers() {
     initialData: []
   });
 
-  // Fetch photographer statistics
-  const { data: stats } = useQuery({
-    queryKey: ['/api/admin/photographers/stats'],
-    initialData: {
-      total: 40,
-      verified: 32,
-      active: 28,
-      newThisMonth: 6,
-      topSpecializations: [
-        { name: "Portrait", count: 12 },
-        { name: "Commercial", count: 10 },
-        { name: "Fashion", count: 8 },
-        { name: "Product", count: 6 },
-        { name: "Event", count: 4 }
-      ],
-      averageRating: 4.3,
-      totalProjects: 185
-    }
-  });
+  // Calculate real statistics from photographer data
+  const stats = photographers ? {
+    total: photographers.length,
+    verified: photographers.filter(p => p.verified).length,
+    active: photographers.filter(p => p.status === 'active').length,
+    newThisMonth: photographers.filter(p => {
+      const joinDate = new Date(p.joinedDate);
+      const now = new Date();
+      return joinDate.getMonth() === now.getMonth() && joinDate.getFullYear() === now.getFullYear();
+    }).length,
+    topSpecializations: Object.entries(photographers.reduce((acc, p) => {
+      const spec = p.specialization || 'Other';
+      acc[spec] = (acc[spec] || 0) + 1;
+      return acc;
+    }, {} as Record<string, number>)).map(([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count),
+    averageRating: photographers.length > 0 ? photographers.reduce((sum, p) => sum + (p.rating || 0), 0) / photographers.length : 0,
+    totalProjects: photographers.reduce((sum, p) => sum + (p.projectsCompleted || 0), 0)
+  } : {
+    total: 0,
+    verified: 0,
+    active: 0,
+    newThisMonth: 0,
+    topSpecializations: [],
+    averageRating: 0,
+    totalProjects: 0
+  };
 
-  const mockPhotographers = [
-    {
-      id: 1,
-      name: "Sarah Chen",
-      email: "sarah.chen@email.com",
-      specialization: "Portrait",
-      experienceLevel: "Expert",
-      location: "Los Angeles, CA",
-      rating: 4.8,
-      projectsCompleted: 24,
-      profileImageUrl: null,
-      verified: true,
-      status: "active",
-      joinedDate: "2023-03-15"
-    },
-    {
-      id: 2,
-      name: "Marcus Rodriguez",
-      email: "marcus.r@email.com",
-      specialization: "Commercial",
-      experienceLevel: "Senior",
-      location: "New York, NY",
-      rating: 4.6,
-      projectsCompleted: 18,
-      profileImageUrl: null,
-      verified: true,
-      status: "active",
-      joinedDate: "2023-05-22"
-    },
-    {
-      id: 3,
-      name: "Emma Thompson",
-      email: "emma.t@email.com",
-      specialization: "Fashion",
-      experienceLevel: "Expert",
-      location: "London, UK",
-      rating: 4.9,
-      projectsCompleted: 31,
-      profileImageUrl: null,
-      verified: true,
-      status: "active",
-      joinedDate: "2023-01-08"
-    }
-  ];
-
-  const displayPhotographers = photographers.length > 0 ? photographers : mockPhotographers;
+  const displayPhotographers = photographers || [];
 
   return (
     <AdminLayout title="Photographers Management">

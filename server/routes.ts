@@ -3247,6 +3247,33 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
     }
   });
 
+  // Admin photographers list endpoint
+  app.get('/api/admin/photographers', authController.requireAuth, authController.requireAdmin, async (req, res) => {
+    try {
+      const photographers = await storage.getAllPhotographers();
+      
+      // Enrich with user data
+      const enrichedPhotographers = await Promise.all(
+        photographers.map(async (photographer) => {
+          const user = await storage.getUserById(photographer.userId);
+          return {
+            ...photographer,
+            name: user?.name || 'Unknown',
+            email: user?.email || 'Unknown',
+            verified: user?.verified || false,
+            status: user?.status || 'inactive',
+            joinedDate: user?.createdAt || new Date()
+          };
+        })
+      );
+
+      res.json(enrichedPhotographers);
+    } catch (error) {
+      console.error('Error fetching photographers:', error);
+      sendError(res, 500, "Internal server error");
+    }
+  });
+
   // Individual photographer endpoints for admin
   app.get('/api/admin/photographers/:id', authController.requireAuth, async (req, res) => {
     try {
@@ -3262,7 +3289,18 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
         return sendError(res, 404, "Photographer not found");
       }
 
-      res.json(photographer);
+      // Enrich with user data
+      const user = await storage.getUserById(photographer.userId);
+      const enrichedPhotographer = {
+        ...photographer,
+        name: user?.name || 'Unknown',
+        email: user?.email || 'Unknown',
+        verified: user?.verified || false,
+        status: user?.status || 'inactive',
+        joinedDate: user?.createdAt || new Date()
+      };
+
+      res.json(enrichedPhotographer);
     } catch (error) {
       console.error('Error fetching photographer:', error);
       sendError(res, 500, "Internal server error");
