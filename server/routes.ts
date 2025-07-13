@@ -201,6 +201,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Companies endpoint
+  app.get("/api/companies", authController.requireAuth, async (req, res) => {
+    try {
+      // Return empty array for now as companies feature is not yet implemented
+      // In the future, this would fetch companies from the database
+      res.json([]);
+    } catch (error) {
+      console.error('Error fetching companies:', error);
+      sendError(res, 500, "Internal server error");
+    }
+  });
+
   // Create HTTP server and Socket.IO server
   const httpServer = createServer(app);
   const io = new Server(httpServer, {

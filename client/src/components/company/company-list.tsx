@@ -50,7 +50,12 @@ export function CompanyList({ onSelectCompany, onViewMembers }: CompanyListProps
   const { data: companies, isLoading, error, refetch } = useQuery<Company[]>({
     queryKey: [API_ROUTES.COMPANIES],
     queryFn: async () => {
-      const res = await fetch(API_ROUTES.COMPANIES);
+      const res = await fetch(API_ROUTES.COMPANIES, {
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
       if (!res.ok) {
         if (res.status === 404) return [];
         throw new Error("Failed to fetch companies");
