@@ -5512,6 +5512,26 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
     }
   });
 
+  app.put('/api/admin/creators/:id', authController.requireAuth, authController.requireAdmin, async (req, res) => {
+    try {
+      const creatorId = parseInt(req.params.id);
+      
+      // Get creator profile to ensure it exists
+      const creator = await storage.getCreatorProfileById(creatorId);
+      if (!creator) {
+        return sendError(res, 404, "Creator not found");
+      }
+
+      // Update creator profile
+      const updatedCreator = await storage.updateCreatorProfile(creatorId, req.body);
+      
+      res.json(updatedCreator);
+    } catch (error) {
+      console.error('Error updating creator:', error);
+      sendError(res, 500, "Internal server error");
+    }
+  });
+
   app.delete('/api/admin/creators/:id', authController.requireAuth, authController.requireAdmin, async (req, res) => {
     try {
       const creatorId = parseInt(req.params.id);
