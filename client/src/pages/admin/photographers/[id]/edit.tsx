@@ -63,18 +63,28 @@ export default function AdminPhotographerEdit() {
   // Update form when data loads
   React.useEffect(() => {
     if (photographer) {
-      form.reset({
+      console.log('🔥 CLIENT: Loading photographer data into form:', photographer);
+      
+      // Handle specialization array conversion
+      const specialization = Array.isArray(photographer.specialization) 
+        ? photographer.specialization[0] || "" 
+        : photographer.specialization || "";
+      
+      const formData = {
         name: photographer.name || "",
         email: photographer.email || "",
         location: photographer.location || "",
-        specialization: photographer.specialization || "",
+        specialization: specialization,
         bio: photographer.bio || "",
         website: photographer.website || "",
         experienceLevel: photographer.experienceLevel || "",
         availableForWork: photographer.availableForWork ?? true,
         verified: photographer.verified ?? false,
         status: photographer.status || "active",
-      });
+      };
+      
+      console.log('🔥 CLIENT: Form data being set:', formData);
+      form.reset(formData);
     }
   }, [photographer, form]);
 
@@ -232,7 +242,7 @@ export default function AdminPhotographerEdit() {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>Specialization</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <Select onValueChange={field.onChange} value={field.value}>
                           <FormControl>
                             <SelectTrigger>
                               <SelectValue placeholder="Select specialization" />
@@ -268,7 +278,7 @@ export default function AdminPhotographerEdit() {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>Experience Level</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <Select onValueChange={field.onChange} value={field.value}>
                           <FormControl>
                             <SelectTrigger>
                               <SelectValue placeholder="Select experience level" />
@@ -349,7 +359,7 @@ export default function AdminPhotographerEdit() {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>Account Status</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <Select onValueChange={field.onChange} value={field.value}>
                           <FormControl>
                             <SelectTrigger>
                               <SelectValue placeholder="Select status" />
