@@ -289,6 +289,44 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Enhanced questionnaire endpoint for multi-role support
+  app.get('/api/users/:id/questionnaire', authController.requireAuth, async (req, res) => {
+    try {
+      const userId = parseInt(req.params.id);
+      const role = req.query.role as string;
+      
+      if (userId !== req.user.id) {
+        return sendError(res, 403, "Access denied");
+      }
+
+      // Get user data
+      const user = await storage.getUserById(userId);
+      if (!user) {
+        return sendError(res, 404, "User not found");
+      }
+
+      // Get questionnaire data based on role
+      let questionnaireData = null;
+      if (role === 'director' || user.role === 'director') {
+        // Get director profile first
+        const profile = await storage.getDirectorProfileByUserId(userId);
+        if (profile) {
+          questionnaireData = await storage.getDirectorQuestionnaire(profile.id);
+        }
+      }
+      
+      res.json({
+        success: true,
+        user,
+        questionnaire: questionnaireData,
+        role: user.role
+      });
+    } catch (error) {
+      console.error('Error fetching questionnaire:', error);
+      sendError(res, 500, "Failed to fetch questionnaire");
+    }
+  });
+
   // Companies endpoint
   app.get("/api/companies", authController.requireAuth, async (req, res) => {
     try {
