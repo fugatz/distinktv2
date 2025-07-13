@@ -368,6 +368,100 @@ export async function removePortfolioItem(req: Request, res: Response) {
   }
 }
 
+export async function reorderPortfolioItems(req: Request, res: Response) {
+  try {
+    const directorId = parseInt(req.params.id);
+    const { items } = req.body;
+    
+    if (isNaN(directorId)) {
+      return res.status(400).json({ message: "Invalid director ID" });
+    }
+    
+    if (!Array.isArray(items)) {
+      return res.status(400).json({ message: "Items must be an array" });
+    }
+    
+    // Get director profile to check ownership
+    const director = await storage.getDirectorProfile(directorId);
+    if (!director) {
+      return res.status(404).json({ message: "Director not found" });
+    }
+    
+    // Check if the current user is the owner of this profile or an admin
+    if (director.userId !== req.user!.id && req.user!.role !== 'admin') {
+      return res.status(403).json({ message: "Unauthorized" });
+    }
+    
+    // Update display order for each item
+    await storage.reorderPortfolioItems(items);
+    
+    return res.status(200).json({ message: "Portfolio items reordered successfully" });
+  } catch (error) {
+    console.error('Error reordering portfolio items:', error);
+    return res.status(500).json({ message: 'An error occurred while reordering portfolio items' });
+  }
+}
+
+export async function togglePortfolioItemVisibility(req: Request, res: Response) {
+  try {
+    const directorId = parseInt(req.params.id);
+    const itemId = parseInt(req.params.itemId);
+    
+    if (isNaN(directorId) || isNaN(itemId)) {
+      return res.status(400).json({ message: "Invalid ID parameters" });
+    }
+    
+    // Get director profile to check ownership
+    const director = await storage.getDirectorProfile(directorId);
+    if (!director) {
+      return res.status(404).json({ message: "Director not found" });
+    }
+    
+    // Check if the current user is the owner of this profile or an admin
+    if (director.userId !== req.user!.id && req.user!.role !== 'admin') {
+      return res.status(403).json({ message: "Unauthorized" });
+    }
+    
+    // Toggle visibility
+    await storage.togglePortfolioItemVisibility(itemId);
+    
+    return res.status(200).json({ message: "Portfolio item visibility toggled successfully" });
+  } catch (error) {
+    console.error('Error toggling portfolio item visibility:', error);
+    return res.status(500).json({ message: 'An error occurred while toggling portfolio item visibility' });
+  }
+}
+
+export async function togglePortfolioItemFeatured(req: Request, res: Response) {
+  try {
+    const directorId = parseInt(req.params.id);
+    const itemId = parseInt(req.params.itemId);
+    
+    if (isNaN(directorId) || isNaN(itemId)) {
+      return res.status(400).json({ message: "Invalid ID parameters" });
+    }
+    
+    // Get director profile to check ownership
+    const director = await storage.getDirectorProfile(directorId);
+    if (!director) {
+      return res.status(404).json({ message: "Director not found" });
+    }
+    
+    // Check if the current user is the owner of this profile or an admin
+    if (director.userId !== req.user!.id && req.user!.role !== 'admin') {
+      return res.status(403).json({ message: "Unauthorized" });
+    }
+    
+    // Toggle featured status
+    await storage.togglePortfolioItemFeatured(itemId);
+    
+    return res.status(200).json({ message: "Portfolio item featured status toggled successfully" });
+  } catch (error) {
+    console.error('Error toggling portfolio item featured status:', error);
+    return res.status(500).json({ message: 'An error occurred while toggling portfolio item featured status' });
+  }
+}
+
 export async function getDirectorProfileByUserId(req: Request, res: Response) {
   try {
     const userId = parseInt(req.params.userId);

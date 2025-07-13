@@ -34,6 +34,8 @@ import { CSS } from '@dnd-kit/utilities';
 import { AddPortfolioItemModal } from '@/components/director/AddPortfolioItemModal';
 import { EditPortfolioItemModal } from '@/components/director/EditPortfolioItemModal';
 import DirectorLayout from "@/components/director/layout";
+import { useAuth } from '@/lib/auth';
+import { useQuery } from '@tanstack/react-query';
 // Using local PortfolioItem interface to match component needs
 interface PortfolioItem {
   id: number;
@@ -173,10 +175,17 @@ function SortablePortfolioItem({
 
 export function EnhancedDirectorPortfolio() {
   const { toast } = useToast();
+  const { user } = useAuth();
   const [portfolioItems, setPortfolioItems] = React.useState<PortfolioItem[]>([]);
   const [isLoading, setIsLoading] = React.useState(true);
   const [isAddModalOpen, setIsAddModalOpen] = React.useState(false);
   const [editingItem, setEditingItem] = React.useState<PortfolioItem | null>(null);
+
+  // Get director profile to get the correct director ID
+  const { data: directorProfile } = useQuery({
+    queryKey: ['/api/director/profile/current'],
+    enabled: !!user && user.role === 'director',
+  });
 
   const sensors = useSensors(
     useSensor(PointerSensor),
@@ -187,13 +196,18 @@ export function EnhancedDirectorPortfolio() {
 
   // Fetch portfolio items
   const fetchPortfolioItems = async () => {
+    if (!directorProfile?.id) {
+      setIsLoading(false);
+      return;
+    }
+    
     try {
-      const response = await fetch('/api/directors/portfolio', {
+      const response = await fetch(`/api/directors/${directorProfile.id}/portfolio`, {
         credentials: 'include'
       });
       if (response.ok) {
         const data = await response.json();
-        setPortfolioItems(data.items || []);
+        setPortfolioItems(data || []);
       }
     } catch (error) {
       console.error('Error fetching portfolio items:', error);
@@ -208,8 +222,10 @@ export function EnhancedDirectorPortfolio() {
   };
 
   React.useEffect(() => {
-    fetchPortfolioItems();
-  }, []);
+    if (directorProfile?.id) {
+      fetchPortfolioItems();
+    }
+  }, [directorProfile?.id]);
 
   const handleDragEnd = async (event: any) => {
     const { active, over } = event;
@@ -223,7 +239,9 @@ export function EnhancedDirectorPortfolio() {
 
       // Update sort order on server
       try {
-        await fetch('/api/directors/portfolio/reorder', {
+        if (!directorProfile?.id) return;
+        
+        await fetch(`/api/directors/${directorProfile.id}/portfolio/reorder`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -260,7 +278,9 @@ export function EnhancedDirectorPortfolio() {
     }
 
     try {
-      const response = await fetch(`/api/directors/portfolio/${id}`, {
+      if (!directorProfile?.id) return;
+      
+      const response = await fetch(`/api/directors/${directorProfile.id}/portfolio/${id}`, {
         method: 'DELETE',
         credentials: 'include'
       });
@@ -286,7 +306,9 @@ export function EnhancedDirectorPortfolio() {
 
   const handleToggleVisibility = async (id: number) => {
     try {
-      const response = await fetch(`/api/directors/portfolio/${id}/visibility`, {
+      if (!directorProfile?.id) return;
+      
+      const response = await fetch(`/api/directors/${directorProfile.id}/portfolio/${id}/visibility`, {
         method: 'PATCH',
         credentials: 'include'
       });
@@ -317,7 +339,9 @@ export function EnhancedDirectorPortfolio() {
 
   const handleToggleFeatured = async (id: number) => {
     try {
-      const response = await fetch(`/api/directors/portfolio/${id}/featured`, {
+      if (!directorProfile?.id) return;
+      
+      const response = await fetch(`/api/directors/${directorProfile.id}/portfolio/${id}/featured`, {
         method: 'PATCH',
         credentials: 'include'
       });

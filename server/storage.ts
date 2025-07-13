@@ -456,6 +456,63 @@ export class DBStorage {
       .where(eq(portfolioItems.id, itemId));
   }
 
+  async reorderPortfolioItems(items: { id: number; displayOrder: number }[]): Promise<void> {
+    try {
+      // Update display order for each item
+      for (const item of items) {
+        await db
+          .update(portfolioItems)
+          .set({ displayOrder: item.displayOrder })
+          .where(eq(portfolioItems.id, item.id));
+      }
+    } catch (error) {
+      console.error('Error reordering portfolio items:', error);
+      throw error;
+    }
+  }
+
+  async togglePortfolioItemVisibility(itemId: number): Promise<void> {
+    try {
+      // Get current visibility state
+      const [item] = await db
+        .select({ isPublic: portfolioItems.isPublic })
+        .from(portfolioItems)
+        .where(eq(portfolioItems.id, itemId));
+      
+      if (item) {
+        // Toggle visibility
+        await db
+          .update(portfolioItems)
+          .set({ isPublic: !item.isPublic })
+          .where(eq(portfolioItems.id, itemId));
+      }
+    } catch (error) {
+      console.error('Error toggling portfolio item visibility:', error);
+      throw error;
+    }
+  }
+
+  async togglePortfolioItemFeatured(itemId: number): Promise<void> {
+    try {
+      // Get current featured state
+      const [item] = await db
+        .select({ featured: portfolioItems.featured })
+        .from(portfolioItems)
+        .where(eq(portfolioItems.id, itemId));
+      
+      if (item) {
+        // Toggle featured status
+        await db
+          .update(portfolioItems)
+          .set({ featured: !item.featured })
+          .where(eq(portfolioItems.id, itemId));
+      }
+    } catch (error) {
+      console.error('Error toggling portfolio item featured status:', error);
+      throw error;
+    }
+  }
+
   // Director Questionnaire methods
   async getCompleteQuestionnaireData(userId: number): Promise<any> {
     try {

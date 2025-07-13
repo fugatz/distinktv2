@@ -233,6 +233,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/directors/:id/portfolio", directorsController.getPortfolioItems);
   app.post("/api/directors/:id/portfolio", authController.requireAuth, directorsController.addPortfolioItem);
   app.delete("/api/directors/:id/portfolio/:itemId", authController.requireAuth, directorsController.removePortfolioItem);
+  app.post("/api/directors/:id/portfolio/reorder", authController.requireAuth, directorsController.reorderPortfolioItems);
+  app.patch("/api/directors/:id/portfolio/:itemId/visibility", authController.requireAuth, directorsController.togglePortfolioItemVisibility);
+  app.patch("/api/directors/:id/portfolio/:itemId/featured", authController.requireAuth, directorsController.togglePortfolioItemFeatured);
 
   // Enhanced questionnaire endpoints for multi-role support
   app.post('/api/users/:id/profile/init', authController.requireAuth, async (req, res) => {
