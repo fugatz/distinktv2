@@ -426,6 +426,198 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Authenticated photographer portfolio endpoint
+  app.get("/api/photographers/:id/portfolio", authController.requireAuth, async (req, res) => {
+    try {
+      const photographerId = parseInt(req.params.id);
+      
+      // Get photographer profile and user data
+      const photographer = await storage.getPhotographerProfile(photographerId);
+      if (!photographer) {
+        return sendError(res, 404, "Photographer not found");
+      }
+      
+      const user = await storage.getUser(photographer.userId);
+      const portfolioItems = await storage.getPhotographerPortfolioItems(photographerId);
+      
+      res.json({
+        id: photographer.id,
+        name: user?.name || 'Unknown Photographer',
+        talentType: 'photographer',
+        bio: photographer.bio,
+        extendedBio: photographer.extendedBio,
+        pressContent: photographer.pressContent,
+        contactInfo: photographer.contactInfo,
+        website: photographer.website,
+        photoUrl: photographer.photoUrl,
+        portfolioItems: portfolioItems || []
+      });
+    } catch (error) {
+      console.error('Error fetching photographer portfolio:', error);
+      sendError(res, 500, "Failed to fetch photographer portfolio");
+    }
+  });
+
+  // Authenticated editor portfolio endpoint
+  app.get("/api/editors/:id/portfolio", authController.requireAuth, async (req, res) => {
+    try {
+      const editorId = parseInt(req.params.id);
+      
+      // Get editor profile and user data
+      const editor = await storage.getEditorProfile(editorId);
+      if (!editor) {
+        return sendError(res, 404, "Editor not found");
+      }
+      
+      const user = await storage.getUser(editor.userId);
+      const portfolioItems = await storage.getEditorPortfolioItems(editorId);
+      
+      res.json({
+        id: editor.id,
+        name: user?.name || 'Unknown Editor',
+        talentType: 'editor',
+        bio: editor.bio,
+        extendedBio: editor.extendedBio,
+        pressContent: editor.pressContent,
+        contactInfo: editor.contactInfo,
+        website: editor.website,
+        photoUrl: editor.photoUrl,
+        portfolioItems: portfolioItems || []
+      });
+    } catch (error) {
+      console.error('Error fetching editor portfolio:', error);
+      sendError(res, 500, "Failed to fetch editor portfolio");
+    }
+  });
+
+  // Authenticated creator portfolio endpoint
+  app.get("/api/creators/:id/portfolio", authController.requireAuth, async (req, res) => {
+    try {
+      const creatorId = parseInt(req.params.id);
+      
+      // Get creator profile and user data
+      const creator = await storage.getCreatorProfile(creatorId);
+      if (!creator) {
+        return sendError(res, 404, "Creator not found");
+      }
+      
+      const user = await storage.getUser(creator.userId);
+      const portfolioItems = await storage.getCreatorPortfolioItems(creatorId);
+      
+      res.json({
+        id: creator.id,
+        name: user?.name || 'Unknown Creator',
+        talentType: 'creator',
+        bio: creator.bio,
+        extendedBio: creator.extendedBio,
+        pressContent: creator.pressContent,
+        contactInfo: creator.contactInfo,
+        website: creator.website,
+        photoUrl: creator.photoUrl,
+        portfolioItems: portfolioItems || []
+      });
+    } catch (error) {
+      console.error('Error fetching creator portfolio:', error);
+      sendError(res, 500, "Failed to fetch creator portfolio");
+    }
+  });
+
+  // Public photographer portfolio endpoint (no authentication required)
+  app.get("/api/public/photographers/:id/portfolio", async (req, res) => {
+    try {
+      const photographerId = parseInt(req.params.id);
+      
+      // Get photographer profile and user data
+      const photographer = await storage.getPhotographerProfile(photographerId);
+      if (!photographer) {
+        return sendError(res, 404, "Photographer not found");
+      }
+      
+      const user = await storage.getUser(photographer.userId);
+      const portfolioItems = await storage.getPhotographerPortfolioItems(photographerId);
+      
+      res.json({
+        id: photographer.id,
+        name: user?.name || 'Unknown Photographer',
+        talentType: 'photographer',
+        bio: photographer.bio,
+        extendedBio: photographer.extendedBio,
+        pressContent: photographer.pressContent,
+        contactInfo: photographer.contactInfo,
+        website: photographer.website,
+        photoUrl: photographer.photoUrl,
+        portfolioItems: portfolioItems || []
+      });
+    } catch (error) {
+      console.error('Error fetching photographer portfolio:', error);
+      sendError(res, 500, "Failed to fetch photographer portfolio");
+    }
+  });
+
+  // Public editor portfolio endpoint (no authentication required)
+  app.get("/api/public/editors/:id/portfolio", async (req, res) => {
+    try {
+      const editorId = parseInt(req.params.id);
+      
+      // Get editor profile and user data
+      const editor = await storage.getEditorProfile(editorId);
+      if (!editor) {
+        return sendError(res, 404, "Editor not found");
+      }
+      
+      const user = await storage.getUser(editor.userId);
+      const portfolioItems = await storage.getEditorPortfolioItems(editorId);
+      
+      res.json({
+        id: editor.id,
+        name: user?.name || 'Unknown Editor',
+        talentType: 'editor',
+        bio: editor.bio,
+        extendedBio: editor.extendedBio,
+        pressContent: editor.pressContent,
+        contactInfo: editor.contactInfo,
+        website: editor.website,
+        photoUrl: editor.photoUrl,
+        portfolioItems: portfolioItems || []
+      });
+    } catch (error) {
+      console.error('Error fetching editor portfolio:', error);
+      sendError(res, 500, "Failed to fetch editor portfolio");
+    }
+  });
+
+  // Public creator portfolio endpoint (no authentication required)
+  app.get("/api/public/creators/:id/portfolio", async (req, res) => {
+    try {
+      const creatorId = parseInt(req.params.id);
+      
+      // Get creator profile and user data
+      const creator = await storage.getCreatorProfile(creatorId);
+      if (!creator) {
+        return sendError(res, 404, "Creator not found");
+      }
+      
+      const user = await storage.getUser(creator.userId);
+      const portfolioItems = await storage.getCreatorPortfolioItems(creatorId);
+      
+      res.json({
+        id: creator.id,
+        name: user?.name || 'Unknown Creator',
+        talentType: 'creator',
+        bio: creator.bio,
+        extendedBio: creator.extendedBio,
+        pressContent: creator.pressContent,
+        contactInfo: creator.contactInfo,
+        website: creator.website,
+        photoUrl: creator.photoUrl,
+        portfolioItems: portfolioItems || []
+      });
+    } catch (error) {
+      console.error('Error fetching creator portfolio:', error);
+      sendError(res, 500, "Failed to fetch creator portfolio");
+    }
+  });
+
   // Create HTTP server and Socket.IO server
   const httpServer = createServer(app);
   const io = new Server(httpServer, {
