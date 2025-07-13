@@ -21,7 +21,7 @@ const photographerEditSchema = z.object({
   name: z.string().min(1, "Name is required"),
   email: z.string().email("Invalid email address"),
   location: z.string().min(1, "Location is required"),
-  specialization: z.string().min(1, "Specialization is required"),
+  specialization: z.string().optional(),
   bio: z.string().optional(),
   website: z.string().url().optional().or(z.literal("")),
   experienceLevel: z.string().optional(),
