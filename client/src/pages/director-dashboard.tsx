@@ -269,9 +269,9 @@ export default function DirectorDashboard() {
                   <FileText className="h-6 w-6 text-primary" />
                 </div>
                 <div className="flex-1">
-                  <h3 className="font-medium">Complete Your Director Profile</h3>
+                  <h3 className="font-medium">Complete Your AI Matching Questionnaire</h3>
                   <p className="text-sm text-muted-foreground">
-                    Fill out your profile questionnaire to help us match you with the right projects. Directors with complete profiles are more likely to be shortlisted.
+                    Answer open-ended questions to help our AI match you with the right projects. Directors with complete questionnaires are more likely to be shortlisted.
                   </p>
                 </div>
                 <Button
@@ -279,7 +279,7 @@ export default function DirectorDashboard() {
                   size="sm"
                   onClick={() => setLocation("/director-questionnaire")}
                 >
-                  Complete Profile
+                  Complete Questionnaire
                 </Button>
               </div>
             </CardContent>
@@ -294,9 +294,9 @@ export default function DirectorDashboard() {
                   <CheckCircle className="h-6 w-6 text-green-600" />
                 </div>
                 <div className="flex-1">
-                  <h3 className="font-medium">Director Profile Complete</h3>
+                  <h3 className="font-medium">AI Matching Questionnaire Complete</h3>
                   <p className="text-sm text-muted-foreground">
-                    Your profile is complete and ready for matching. You can edit both your profile and questionnaire responses at any time to ensure your information stays current.
+                    Your questionnaire is complete and ready for AI matching. You can edit both your profile and questionnaire responses at any time to ensure your information stays current.
                   </p>
                 </div>
                 <div className="flex gap-2">
