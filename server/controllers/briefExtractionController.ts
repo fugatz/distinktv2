@@ -183,10 +183,12 @@ export async function extractBrief(req: Request, res: Response) {
           
           if (file.mimetype === 'application/pdf') {
             try {
-              // Import pdf-parse dynamically for ES module compatibility
-              const { default: pdfParse } = await import('pdf-parse');
+              // Use require for pdf-parse to match working version
+              const pdfParse = require('pdf-parse');
               
+              console.log('🔍 PDF DEBUG - About to parse PDF buffer of size:', file.buffer.length);
               const pdfData = await pdfParse(file.buffer);
+              console.log('🔍 PDF DEBUG - Successfully parsed PDF, text length:', pdfData.text.length);
               extractedText = pdfData.text;
               
               // If minimal text extracted, likely image-based PDF
@@ -213,8 +215,10 @@ export async function extractBrief(req: Request, res: Response) {
               console.log('Continuing with fallback text for PDF processing failure');
             }
           } else if (file.mimetype === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document') {
-            const mammoth = await import('mammoth');
+            const mammoth = require('mammoth');
+            console.log('🔍 DOCX DEBUG - About to parse DOCX buffer of size:', file.buffer.length);
             const result = await mammoth.extractRawText({ buffer: file.buffer });
+            console.log('🔍 DOCX DEBUG - Successfully parsed DOCX, text length:', result.value.length);
             extractedText = result.value;
           } else if (file.mimetype === 'text/plain') {
             extractedText = file.buffer.toString('utf-8');
