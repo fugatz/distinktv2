@@ -74,6 +74,14 @@ export default function DirectorsPortfolio() {
     enabled: !!directorId,
   });
 
+  // Debug logging
+  console.log('Portfolio debug:', {
+    directorId,
+    portfolioItems,
+    portfolioItemsLength: portfolioItems.length,
+    isLoading: portfolioLoading
+  });
+
   if (directorLoading || portfolioLoading) {
     return (
       <div className="min-h-screen bg-gray-50 p-6">
