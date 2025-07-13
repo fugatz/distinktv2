@@ -3345,9 +3345,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
         return sendError(res, 400, "Invalid photographer ID");
       }
 
-      console.log('📷 PATCH request body:', req.body);
       const updatedPhotographer = await storage.updatePhotographerById(photographerId, req.body);
-      console.log('📷 PATCH response data:', updatedPhotographer);
       
       if (!updatedPhotographer) {
         return sendError(res, 404, "Photographer not found");
