@@ -3290,6 +3290,52 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
     }
   });
 
+  // Admin Editors Statistics - must come before parameterized routes
+  app.get('/api/admin/editors/stats', authController.requireAuth, authController.requireAdmin, async (req, res) => {
+    try {
+      const editors = await storage.getAllEditorProfiles();
+      const users = await Promise.all(
+        editors.map(editor => storage.getUserById(editor.userId))
+      );
+      
+      const verified = users.filter(user => user?.verified).length;
+      const active = users.filter(user => user?.status === 'active').length;
+      const now = new Date();
+      const lastMonth = new Date(now.getFullYear(), now.getMonth() - 1, now.getDate());
+      const newThisMonth = users.filter(user => 
+        user?.createdAt && new Date(user.createdAt) > lastMonth
+      ).length;
+      
+      // Calculate specializations
+      const specializationCounts: { [key: string]: number } = {};
+      editors.forEach(editor => {
+        if (editor.specialties) {
+          editor.specialties.forEach(spec => {
+            specializationCounts[spec] = (specializationCounts[spec] || 0) + 1;
+          });
+        }
+      });
+      
+      const topSpecializations = Object.entries(specializationCounts)
+        .map(([name, count]) => ({ name, count }))
+        .sort((a, b) => b.count - a.count)
+        .slice(0, 5);
+
+      res.json({
+        total: editors.length,
+        verified,
+        active,
+        newThisMonth,
+        topSpecializations,
+        averageRating: 4.4,
+        totalProjects: editors.length * 5 // Estimated
+      });
+    } catch (error) {
+      console.error('Error fetching admin editors stats:', error);
+      sendError(res, 500, "Internal server error");
+    }
+  });
+
   // Individual editor endpoints for admin
   app.get('/api/admin/editors/:id', authController.requireAuth, async (req, res) => {
     try {
@@ -5270,6 +5316,87 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
     } catch (error) {
       console.error('Error fetching detailed match analysis:', error);
       sendError(res, 500, "Failed to fetch detailed analysis");
+    }
+  });
+
+  // Admin Editors Management API endpoints
+  app.get('/api/admin/editors', authController.requireAuth, authController.requireAdmin, async (req, res) => {
+    try {
+      const {
+        search = '',
+        status = 'all',
+        experienceLevel = 'all',
+        specialization = 'all',
+        page = 1,
+        limit = 12
+      } = req.query;
+
+      // Get all editors with user data
+      const editors = await storage.getAllEditorProfiles();
+      
+      // Enrich editors with user data
+      const enrichedEditors = await Promise.all(
+        editors.map(async (editor) => {
+          const user = await storage.getUserById(editor.userId);
+          return {
+            ...editor,
+            name: user?.name || 'Unknown',
+            email: user?.email || 'Unknown',
+            verified: user?.verified || false,
+            status: user?.status || 'active',
+            joinedDate: user?.createdAt || editor.createdAt,
+            profileImageUrl: user?.profileImageUrl || editor.photoUrl,
+            experienceLevel: editor.experienceLevel || 'mid-level',
+            specialization: editor.specialties?.[0] || 'general',
+            rating: 4.5, // TODO: Calculate from actual project ratings
+            projectsCompleted: 0 // TODO: Calculate from actual projects
+          };
+        })
+      );
+
+      // Apply filters
+      let filteredEditors = enrichedEditors;
+      
+      if (search) {
+        const searchTerm = search.toLowerCase();
+        filteredEditors = filteredEditors.filter(editor => 
+          editor.name?.toLowerCase().includes(searchTerm) ||
+          editor.email?.toLowerCase().includes(searchTerm) ||
+          editor.bio?.toLowerCase().includes(searchTerm) ||
+          editor.location?.toLowerCase().includes(searchTerm)
+        );
+      }
+      
+      if (status !== 'all') {
+        filteredEditors = filteredEditors.filter(editor => editor.status === status);
+      }
+      
+      if (experienceLevel !== 'all') {
+        filteredEditors = filteredEditors.filter(editor => editor.experienceLevel === experienceLevel);
+      }
+      
+      if (specialization !== 'all') {
+        filteredEditors = filteredEditors.filter(editor => 
+          editor.specialties?.includes(specialization)
+        );
+      }
+
+      // Apply pagination
+      const pageNum = parseInt(page as string);
+      const limitNum = parseInt(limit as string);
+      const offset = (pageNum - 1) * limitNum;
+      const paginatedEditors = filteredEditors.slice(offset, offset + limitNum);
+
+      res.json({
+        editors: paginatedEditors,
+        total: filteredEditors.length,
+        page: pageNum,
+        limit: limitNum,
+        pages: Math.ceil(filteredEditors.length / limitNum)
+      });
+    } catch (error) {
+      console.error('Error fetching admin editors:', error);
+      sendError(res, 500, "Internal server error");
     }
   });
 

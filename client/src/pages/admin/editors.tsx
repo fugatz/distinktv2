@@ -32,77 +32,24 @@ export default function AdminEditors() {
   const [specializationFilter, setSpecializationFilter] = useState("all");
 
   // Fetch editors data
-  const { data: editors, isLoading } = useQuery({
+  const { data: editorsResponse, isLoading } = useQuery({
     queryKey: [ADMIN_API_ROUTES.EDITORS, { search: searchTerm, status: statusFilter, specialization: specializationFilter }],
-    initialData: []
+    queryFn: () => fetch(`${ADMIN_API_ROUTES.EDITORS}?search=${searchTerm}&status=${statusFilter}&specialization=${specializationFilter}`, {
+      credentials: 'include'
+    }).then(res => res.json())
   });
+
+  const editors = editorsResponse?.editors || [];
 
   // Fetch editor statistics
   const { data: stats } = useQuery({
     queryKey: ['/api/admin/editors/stats'],
-    initialData: {
-      total: 30,
-      verified: 24,
-      active: 22,
-      newThisMonth: 4,
-      topSpecializations: [
-        { name: "Narrative", count: 8 },
-        { name: "Commercial", count: 7 },
-        { name: "Documentary", count: 6 },
-        { name: "Music Video", count: 5 },
-        { name: "Corporate", count: 4 }
-      ],
-      averageRating: 4.4,
-      totalProjects: 142
-    }
+    queryFn: () => fetch('/api/admin/editors/stats', {
+      credentials: 'include'
+    }).then(res => res.json())
   });
 
-  const mockEditors = [
-    {
-      id: 1,
-      name: "Alex Morgan",
-      email: "alex.morgan@email.com",
-      specialization: "Narrative",
-      experienceLevel: "Expert",
-      location: "Los Angeles, CA",
-      rating: 4.7,
-      projectsCompleted: 19,
-      profileImageUrl: null,
-      verified: true,
-      status: "active",
-      joinedDate: "2023-02-12"
-    },
-    {
-      id: 2,
-      name: "Jordan Kim",
-      email: "jordan.k@email.com",
-      specialization: "Commercial",
-      experienceLevel: "Senior",
-      location: "New York, NY",
-      rating: 4.5,
-      projectsCompleted: 15,
-      profileImageUrl: null,
-      verified: true,
-      status: "active",
-      joinedDate: "2023-04-18"
-    },
-    {
-      id: 3,
-      name: "Riley Santos",
-      email: "riley.s@email.com",
-      specialization: "Documentary",
-      experienceLevel: "Expert",
-      location: "Austin, TX",
-      rating: 4.8,
-      projectsCompleted: 22,
-      profileImageUrl: null,
-      verified: true,
-      status: "active",
-      joinedDate: "2023-01-25"
-    }
-  ];
-
-  const displayEditors = editors.length > 0 ? editors : mockEditors;
+  const displayEditors = editors;
 
   return (
     <AdminLayout title="Editors Management">
@@ -115,11 +62,11 @@ export default function AdminEditors() {
               <Film className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{stats.total}</div>
+              <div className="text-2xl font-bold">{stats?.total || 0}</div>
               <p className="text-xs text-muted-foreground">
                 <span className="text-green-500 inline-flex items-center">
                   <TrendingUp className="mr-1 h-3 w-3" />
-                  {stats.newThisMonth}
+                  {stats?.newThisMonth || 0}
                 </span>{" "}
                 new this month
               </p>
@@ -132,9 +79,9 @@ export default function AdminEditors() {
               <Award className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{stats.verified}</div>
+              <div className="text-2xl font-bold">{stats?.verified || 0}</div>
               <p className="text-xs text-muted-foreground">
-                {Math.round((stats.verified / stats.total) * 100)}% verification rate
+                {stats?.total ? Math.round((stats.verified / stats.total) * 100) : 0}% verification rate
               </p>
             </CardContent>
           </Card>
@@ -145,7 +92,7 @@ export default function AdminEditors() {
               <Users className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{stats.active}</div>
+              <div className="text-2xl font-bold">{stats?.active || 0}</div>
               <p className="text-xs text-muted-foreground">
                 Currently taking projects
               </p>
@@ -158,9 +105,9 @@ export default function AdminEditors() {
               <Star className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{stats.averageRating}</div>
+              <div className="text-2xl font-bold">{stats?.averageRating || 0}</div>
               <p className="text-xs text-muted-foreground">
-                From {stats.totalProjects} projects
+                From {stats?.totalProjects || 0} projects
               </p>
             </CardContent>
           </Card>
@@ -309,20 +256,20 @@ export default function AdminEditors() {
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-3">
-                    {stats.topSpecializations.map((spec, index) => (
+                    {stats?.topSpecializations?.map((spec, index) => (
                       <div key={spec.name} className="flex items-center justify-between">
                         <span className="text-sm font-medium">{spec.name}</span>
                         <div className="flex items-center space-x-2">
                           <div className="w-24 bg-secondary rounded-full h-2">
                             <div 
                               className="bg-primary h-2 rounded-full" 
-                              style={{ width: `${(spec.count / stats.total) * 100}%` }}
+                              style={{ width: `${stats?.total ? (spec.count / stats.total) * 100 : 0}%` }}
                             />
                           </div>
                           <span className="text-sm text-muted-foreground">{spec.count}</span>
                         </div>
                       </div>
-                    ))}
+                    )) || <div className="text-sm text-muted-foreground">No specializations data available</div>}
                   </div>
                 </CardContent>
               </Card>
@@ -338,19 +285,19 @@ export default function AdminEditors() {
                   <div className="space-y-4">
                     <div className="flex justify-between items-center">
                       <span className="text-sm font-medium">Verification Rate</span>
-                      <span className="text-sm">{Math.round((stats.verified / stats.total) * 100)}%</span>
+                      <span className="text-sm">{stats?.total ? Math.round((stats.verified / stats.total) * 100) : 0}%</span>
                     </div>
                     <div className="flex justify-between items-center">
                       <span className="text-sm font-medium">Active Rate</span>
-                      <span className="text-sm">{Math.round((stats.active / stats.total) * 100)}%</span>
+                      <span className="text-sm">{stats?.total ? Math.round((stats.active / stats.total) * 100) : 0}%</span>
                     </div>
                     <div className="flex justify-between items-center">
                       <span className="text-sm font-medium">Average Projects</span>
-                      <span className="text-sm">{Math.round(stats.totalProjects / stats.total)}</span>
+                      <span className="text-sm">{stats?.total ? Math.round(stats.totalProjects / stats.total) : 0}</span>
                     </div>
                     <div className="flex justify-between items-center">
                       <span className="text-sm font-medium">Growth This Month</span>
-                      <span className="text-sm text-green-500">+{stats.newThisMonth}</span>
+                      <span className="text-sm text-green-500">+{stats?.newThisMonth || 0}</span>
                     </div>
                   </div>
                 </CardContent>
