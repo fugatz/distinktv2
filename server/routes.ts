@@ -3337,6 +3337,27 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
     }
   });
 
+  app.patch('/api/admin/photographers/:id', authController.requireAuth, async (req, res) => {
+    try {
+      const photographerId = parseInt(req.params.id);
+      
+      if (!photographerId) {
+        return sendError(res, 400, "Invalid photographer ID");
+      }
+
+      const updatedPhotographer = await storage.updatePhotographerById(photographerId, req.body);
+      
+      if (!updatedPhotographer) {
+        return sendError(res, 404, "Photographer not found");
+      }
+
+      res.json(updatedPhotographer);
+    } catch (error) {
+      console.error('Error updating photographer:', error);
+      sendError(res, 500, "Internal server error");
+    }
+  });
+
   // Admin Editors Statistics - must come before parameterized routes
   app.get('/api/admin/editors/stats', authController.requireAuth, authController.requireAdmin, async (req, res) => {
     try {
