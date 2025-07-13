@@ -56,7 +56,7 @@ export default function DirectorDashboard() {
   
   // Fetch director profile to get the correct profile ID
   const { data: directorProfile, isLoading: profileLoading } = useQuery<DirectorProfile>({
-    queryKey: ['/api/director/profile'],
+    queryKey: ['/api/director/profile/current'],
     enabled: !!user && user.role === 'director',
     staleTime: 5 * 60 * 1000, // Cache for 5 minutes
   });
