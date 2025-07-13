@@ -92,6 +92,39 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Static file serving
   app.use('/uploads', express.static('uploads'));
 
+  // Import project controller
+  const projectsController = await import('./controllers/projects.js');
+  
+  // Project routes
+  app.get("/api/projects", authController.requireAuth, projectsController.getProjects);
+  app.get("/api/projects/:id", authController.requireAuth, projectsController.getProjectById);
+  app.post("/api/projects", authController.requireAuth, projectsController.createProject);
+  app.put("/api/projects/:id", authController.requireAuth, projectsController.updateProject);
+  app.delete("/api/projects/:id", authController.requireAuth, projectsController.deleteProject);
+  
+  // Project documents routes
+  app.get("/api/projects/:projectId/documents", authController.requireAuth, async (req, res) => {
+    try {
+      const projectId = parseInt(req.params.projectId);
+      const documents = await storage.getProjectDocuments(projectId);
+      res.json(documents);
+    } catch (error) {
+      console.error("Error getting project documents:", error);
+      res.status(500).json({ message: "Failed to get project documents" });
+    }
+  });
+
+  // Tags endpoint
+  app.get("/api/tags", authController.requireAuth, async (req, res) => {
+    try {
+      const tags = await storage.getAllTags();
+      res.json(tags);
+    } catch (error) {
+      console.error("Error getting tags:", error);
+      res.status(500).json({ message: "Failed to get tags" });
+    }
+  });
+
   // Create HTTP server and Socket.IO server
   const httpServer = createServer(app);
   const io = new Server(httpServer, {
