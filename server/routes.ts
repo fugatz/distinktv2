@@ -362,6 +362,59 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Public API endpoints (no authentication required)
+  app.get("/api/public/directors/:id", async (req, res) => {
+    try {
+      const directorId = parseInt(req.params.id);
+      
+      // Get director profile and user data
+      const director = await storage.getDirectorProfile(directorId);
+      if (!director) {
+        return sendError(res, 404, "Director not found");
+      }
+      
+      const user = await storage.getUser(director.userId);
+      
+      res.json({
+        id: director.id,
+        userId: director.userId,
+        name: user?.name || 'Unknown Director',
+        bio: director.bio,
+        location: director.location,
+        experienceLevel: director.experienceLevel,
+        specialties: director.specialties || [],
+        dayRate: director.dayRate,
+        profileImageUrl: director.photoUrl || user?.profileImageUrl
+      });
+    } catch (error) {
+      console.error('Error fetching director profile:', error);
+      sendError(res, 500, "Failed to fetch director profile");
+    }
+  });
+
+  app.get("/api/public/directors/:id/portfolio", async (req, res) => {
+    try {
+      const directorId = parseInt(req.params.id);
+      
+      // Get director profile and user data
+      const director = await storage.getDirectorProfile(directorId);
+      if (!director) {
+        return sendError(res, 404, "Director not found");
+      }
+      
+      const user = await storage.getUser(director.userId);
+      const allPortfolioItems = await storage.getDirectorPortfolioItems(directorId);
+      
+      // Filter to only show public items
+      const publicPortfolioItems = allPortfolioItems?.filter(item => item.isPublic !== false) || [];
+      
+      res.json(publicPortfolioItems);
+    } catch (error) {
+      console.error('Error fetching director portfolio:', error);
+      sendError(res, 500, "Failed to fetch director portfolio");
+    }
+  });
+
   // Create HTTP server and Socket.IO server
   const httpServer = createServer(app);
   const io = new Server(httpServer, {

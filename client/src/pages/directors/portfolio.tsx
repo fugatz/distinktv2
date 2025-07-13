@@ -64,13 +64,13 @@ export default function DirectorsPortfolio() {
 
   // Get director profile
   const { data: director, isLoading: directorLoading } = useQuery<DirectorProfile>({
-    queryKey: [`/api/directors/${directorId}`],
+    queryKey: [`/api/public/directors/${directorId}`],
     enabled: !!directorId,
   });
 
   // Get portfolio items
   const { data: portfolioItems = [], isLoading: portfolioLoading } = useQuery<PortfolioItem[]>({
-    queryKey: [`/api/directors/${directorId}/portfolio`],
+    queryKey: [`/api/public/directors/${directorId}/portfolio`],
     enabled: !!directorId,
   });
 
