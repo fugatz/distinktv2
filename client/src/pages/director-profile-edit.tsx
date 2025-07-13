@@ -213,6 +213,13 @@ export default function DirectorProfileEdit() {
   const [profilePhotoUrl, setProfilePhotoUrl] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
 
+  // Debug authentication state
+  console.log("Authentication state:", { 
+    user: user ? { id: user.id, role: user.role, email: user.email } : null,
+    isAuthenticated: !!user,
+    isDirector: user?.role === "director"
+  });
+
   // Fetch the current user's director profile using the proper endpoint
   const {
     data: userDirectorProfile,
@@ -221,6 +228,7 @@ export default function DirectorProfileEdit() {
   } = useQuery({
     queryKey: ["/api/director/profile/current"],
     queryFn: async () => {
+      console.log("Making request to /api/director/profile/current");
       const res = await fetch("/api/director/profile/current", {
         method: "GET",
         credentials: "include",
@@ -232,7 +240,9 @@ export default function DirectorProfileEdit() {
         throw new Error(`Failed to fetch director profile: ${res.status}`);
       }
       
-      return await res.json();
+      const data = await res.json();
+      console.log("Director profile data received:", data);
+      return data;
     },
     enabled: !!user && user.role === "director",
   });
