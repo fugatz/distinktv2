@@ -3316,7 +3316,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
     }
   });
 
-  app.put('/api/admin/photographers/:id', authController.requireAuth, async (req, res) => {
+  app.put('/api/admin/photographers/:id', authController.requireAuth, authController.requireAdmin, async (req, res) => {
     try {
       const photographerId = parseInt(req.params.id);
       
@@ -3324,13 +3324,68 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
         return sendError(res, 400, "Invalid photographer ID");
       }
 
-      const updatedPhotographer = await storage.updatePhotographerById(photographerId, req.body);
-      
-      if (!updatedPhotographer) {
+      // Get the photographer profile first to get userId
+      const photographer = await storage.getPhotographerProfile(photographerId);
+      if (!photographer) {
         return sendError(res, 404, "Photographer not found");
       }
 
-      res.json(updatedPhotographer);
+      const updateData = req.body;
+      console.log('Admin updating photographer profile with data:', updateData);
+      
+      // Update user table first if needed (name, email, verified, status)
+      if (updateData.name || updateData.email || updateData.verified !== undefined || updateData.status) {
+        await db
+          .update(users)
+          .set({
+            ...(updateData.name && { name: updateData.name }),
+            ...(updateData.email && { email: updateData.email }),
+            ...(updateData.verified !== undefined && { verified: updateData.verified }),
+            ...(updateData.status && { status: updateData.status }),
+          })
+          .where(eq(users.id, photographer.userId));
+      }
+
+      // Update photographer profile table
+      const profileData = {
+        ...(updateData.bio !== undefined && { bio: updateData.bio }),
+        ...(updateData.location && { location: updateData.location }),
+        ...(updateData.specialization && { 
+          specialty: Array.isArray(updateData.specialization) 
+            ? updateData.specialization 
+            : [updateData.specialization] 
+        }),
+        ...(updateData.experienceLevel && { experienceLevel: updateData.experienceLevel }),
+        ...(updateData.website && { website: updateData.website }),
+        ...(updateData.availableForWork !== undefined && { availableForWork: updateData.availableForWork }),
+      };
+
+      if (Object.keys(profileData).length > 0) {
+        await storage.updatePhotographerProfile(photographerId, profileData);
+      }
+
+      // Return updated photographer with user data
+      const updatedPhotographer = await db
+        .select({
+          id: photographerProfiles.id,
+          userId: photographerProfiles.userId,
+          name: users.name,
+          email: users.email,
+          verified: users.verified,
+          status: users.status,
+          bio: photographerProfiles.bio,
+          location: photographerProfiles.location,
+          specialization: photographerProfiles.specialty,
+          experienceLevel: photographerProfiles.experienceLevel,
+          website: photographerProfiles.website,
+          availableForWork: photographerProfiles.availableForWork,
+        })
+        .from(photographerProfiles)
+        .innerJoin(users, eq(users.id, photographerProfiles.userId))
+        .where(eq(photographerProfiles.id, photographerId))
+        .limit(1);
+
+      res.json(updatedPhotographer[0]);
     } catch (error) {
       console.error('Error updating photographer:', error);
       sendError(res, 500, "Internal server error");
