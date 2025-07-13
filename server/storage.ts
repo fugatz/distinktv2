@@ -828,6 +828,15 @@ export class DBStorage {
     return profile;
   }
 
+  async getAllEditorProfiles(): Promise<EditorProfile[]> {
+    try {
+      return await db.select().from(editorProfiles);
+    } catch (error) {
+      console.error('Error getting all editor profiles:', error);
+      return [];
+    }
+  }
+
   async updateEditorProfile(id: number, profile: Partial<EditorProfile>): Promise<EditorProfile | undefined> {
     // Clean the profile data to handle array and JSON fields properly with validation
     const cleanProfile: Partial<EditorProfile> = {};
