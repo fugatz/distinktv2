@@ -234,6 +234,61 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/directors/:id/portfolio", authController.requireAuth, directorsController.addPortfolioItem);
   app.delete("/api/directors/:id/portfolio/:itemId", authController.requireAuth, directorsController.removePortfolioItem);
 
+  // Enhanced questionnaire endpoints for multi-role support
+  app.post('/api/users/:id/profile/init', authController.requireAuth, async (req, res) => {
+    try {
+      const userId = parseInt(req.params.id);
+      
+      if (userId !== req.user.id) {
+        return sendError(res, 403, "Access denied");
+      }
+
+      // Get user data
+      const user = await storage.getUserById(userId);
+      if (!user) {
+        return sendError(res, 404, "User not found");
+      }
+
+      // Get profile based on user role
+      let profile = null;
+      if (user.role === 'director') {
+        profile = await storage.getDirectorProfileByUserId(userId);
+        if (!profile) {
+          // Create new director profile
+          profile = await storage.createDirectorProfile({
+            userId,
+            bio: '',
+            location: '',
+            experienceLevel: 'mid',
+            specialties: [],
+            dayRate: null,
+            availability: 'available',
+            website: null,
+            instagram: null,
+            vimeo: null,
+            linkedin: null
+          });
+        }
+      } else if (user.role === 'creator') {
+        profile = await storage.getCreatorProfileByUserId(userId);
+      } else if (user.role === 'photographer') {
+        profile = await storage.getPhotographerProfileByUserId(userId);
+      } else if (user.role === 'editor') {
+        profile = await storage.getEditorProfileByUserId(userId);
+      }
+      
+      res.json({
+        success: true,
+        user,
+        profile,
+        role: user.role
+      });
+    } catch (error) {
+      console.error('Error initializing profile:', error);
+      sendError(res, 500, "Failed to initialize profile");
+    }
+  });
+
   // Companies endpoint
   app.get("/api/companies", authController.requireAuth, async (req, res) => {
     try {
