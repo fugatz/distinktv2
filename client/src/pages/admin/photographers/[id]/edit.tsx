@@ -82,7 +82,8 @@ export default function AdminPhotographerEdit() {
     mutationFn: async (data: PhotographerEditForm) => {
       return await apiRequest("PATCH", `/api/admin/photographers/${photographerId}`, data);
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
+      console.log('Update successful, received data:', data);
       toast({
         title: "Success",
         description: "Photographer profile updated successfully",
@@ -92,6 +93,7 @@ export default function AdminPhotographerEdit() {
       navigate(`/admin/photographers/${photographerId}`);
     },
     onError: (error: Error) => {
+      console.error('Update failed:', error);
       toast({
         title: "Error",
         description: error.message || "Failed to update photographer profile",
