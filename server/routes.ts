@@ -227,6 +227,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Director routes
   app.get("/api/directors/:id", directorsController.getDirectorById);
   app.patch("/api/directors/:id", authController.requireAuth, directorsController.updateDirector);
+  app.get("/api/director/profile/current", authController.requireAuth, directorsController.getCurrentUserDirectorProfile);
   
   // Director portfolio routes
   app.get("/api/directors/:id/portfolio", directorsController.getPortfolioItems);
