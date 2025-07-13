@@ -408,7 +408,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Filter to only show public items
       const publicPortfolioItems = allPortfolioItems?.filter(item => item.isPublic !== false) || [];
       
-      res.json(publicPortfolioItems);
+      res.json({
+        id: director.id,
+        name: user?.name || 'Unknown Director',
+        talentType: 'director',
+        bio: director.bio,
+        extendedBio: director.extendedBio,
+        pressContent: director.pressContent,
+        contactInfo: director.contactInfo,
+        website: director.website,
+        photoUrl: director.photoUrl,
+        portfolioItems: publicPortfolioItems
+      });
     } catch (error) {
       console.error('Error fetching director portfolio:', error);
       sendError(res, 500, "Failed to fetch director portfolio");
