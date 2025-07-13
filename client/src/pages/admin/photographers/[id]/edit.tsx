@@ -80,7 +80,7 @@ export default function AdminPhotographerEdit() {
 
   const updateMutation = useMutation({
     mutationFn: async (data: PhotographerEditForm) => {
-      return await apiRequest("PATCH", `/api/admin/photographers/${photographerId}`, data);
+      return await apiRequest("PUT", `/api/admin/photographers/${photographerId}`, data);
     },
     onSuccess: (data) => {
       console.log('Update successful, received data:', data);
