@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect } from "react";
 import { useAuth } from "@/lib/auth";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useLocation } from "wouter";
@@ -213,16 +213,29 @@ export default function DirectorProfileEdit() {
   const [profilePhotoUrl, setProfilePhotoUrl] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
 
-  // For now, hardcode the director profile ID since we know user 24 has director profile 17
-  const userDirectorProfile = useMemo(() => {
-    if (user && user.role === "director" && user.id === 24) {
-      return { id: 17 };
-    }
-    return null;
-  }, [user]);
-  
-  const userProfileLoading = false;
-  const userProfileError = null;
+  // Fetch the current user's director profile using the proper endpoint
+  const {
+    data: userDirectorProfile,
+    isLoading: userProfileLoading,
+    error: userProfileError,
+  } = useQuery({
+    queryKey: ["/api/director/profile/current"],
+    queryFn: async () => {
+      const res = await fetch("/api/director/profile/current", {
+        method: "GET",
+        credentials: "include",
+      });
+      
+      if (!res.ok) {
+        const errorText = await res.text();
+        console.error("Director profile fetch failed:", res.status, errorText);
+        throw new Error(`Failed to fetch director profile: ${res.status}`);
+      }
+      
+      return await res.json();
+    },
+    enabled: !!user && user.role === "director",
+  });
   
   // Now fetch the detailed director profile using the profile ID
   const {
