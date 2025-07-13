@@ -151,7 +151,7 @@ export default function DirectorDashboard() {
                   <div className="w-full bg-gray-200 rounded-full h-2">
                     <div className="bg-blue-600 h-2 rounded-full" style={{ width: '85%' }}></div>
                   </div>
-                  <Link href="/director/profile-edit">
+                  <Link href="/director-profile-edit">
                     <Button variant="outline" size="sm" className="w-full">
                       <Edit className="h-4 w-4 mr-2" />
                       Complete Profile
