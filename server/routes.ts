@@ -1,4 +1,5 @@
 import { Request, Response, Express } from 'express';
+import express from 'express';
 import { storage } from './storage.js';
 import { sendError } from './utils/responseHelpers';
 import { createServer } from 'http';
@@ -15,17 +16,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // app.get("/sitemap.xml", sitemapController.generateSitemap);
   // app.get("/robots.txt", sitemapController.generateRobotsTxt);
 
-  // Configure multer for PDF uploads per PRD specs
+  // Configure multer for project file uploads  
   const upload = multer({
-    storage: multer.memoryStorage(),
+    storage: multer.diskStorage({
+      destination: (req, file, cb) => {
+        const fs = require('fs');
+        const uploadsDir = 'uploads';
+        if (!fs.existsSync(uploadsDir)) {
+          fs.mkdirSync(uploadsDir, { recursive: true });
+        }
+        cb(null, uploadsDir);
+      },
+      filename: (req, file, cb) => {
+        const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
+        cb(null, uniqueSuffix + '-' + file.originalname);
+      }
+    }),
     limits: { fileSize: 50 * 1024 * 1024 }, // 50MB limit for PDFs per PRD
     fileFilter: (req, file, cb) => {
       if (file.mimetype === 'application/pdf' || 
           file.mimetype === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' ||
-          file.mimetype === 'text/plain') {
+          file.mimetype === 'text/plain' ||
+          file.mimetype.startsWith('image/')) {
         cb(null, true);
       } else {
-        cb(new Error('Only PDF, DOCX, and TXT files are allowed'));
+        cb(new Error('Only PDF, DOCX, TXT, and image files are allowed'));
       }
     }
   });
@@ -58,6 +73,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/auth/change-password", authController.requireAuth, authController.changePassword);
   app.get("/api/auth/me", authController.getCurrentUser);
   app.get("/api/auth/users", authController.requireAuth, authController.getUsers);
+
+  // File upload routes - for project creation forms
+  app.post('/api/upload', upload.single('file'), (req, res) => {
+    if (!req.file) {
+      return res.status(400).json({ error: 'No file uploaded' });
+    }
+    
+    const fileUrl = `${req.protocol}://${req.get('host')}/uploads/${req.file.filename}`;
+    res.json({ 
+      url: fileUrl,
+      filename: req.file.filename,
+      originalName: req.file.originalname,
+      size: req.file.size 
+    });
+  });
+
+  // Static file serving
+  app.use('/uploads', express.static('uploads'));
 
   // Create HTTP server and Socket.IO server
   const httpServer = createServer(app);
