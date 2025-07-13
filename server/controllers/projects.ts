@@ -138,6 +138,22 @@ export async function createProject(req: Request, res: Response) {
       clientId: clientProfile.id,
     };
     
+    // Process sharing fields
+    if (rawData.sharedWithEmails && Array.isArray(rawData.sharedWithEmails)) {
+      // Validate and normalize email addresses
+      const validEmails = rawData.sharedWithEmails
+        .filter(email => email && typeof email === 'string')
+        .map(email => email.toLowerCase().trim())
+        .filter(email => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)); // Basic email validation
+      
+      rawData.sharedWithEmails = validEmails;
+    } else {
+      rawData.sharedWithEmails = [];
+    }
+    
+    // Ensure shareWithCompany is a boolean
+    rawData.shareWithCompany = Boolean(rawData.shareWithCompany);
+    
     // Handle date conversion for deadline if it's a string
     if (typeof rawData.deadline === 'string' && rawData.deadline) {
       try {

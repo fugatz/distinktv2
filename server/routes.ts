@@ -108,6 +108,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.put("/api/projects/:id", authController.requireAuth, projectsController.updateProject);
   app.delete("/api/projects/:id", authController.requireAuth, projectsController.deleteProject);
   
+  // Shared projects endpoint
+  app.get("/api/projects/shared", authController.requireAuth, async (req, res) => {
+    try {
+      if (!req.user || !req.user.email) {
+        return sendError(res, 403, "Authentication required");
+      }
+      
+      const userEmail = req.user.email;
+      const sharedProjects = await storage.getSharedProjects(userEmail);
+      
+      // Log who viewed shared projects (for audit trail)
+      console.log(`User ${userEmail} viewed ${sharedProjects.length} shared projects`);
+      
+      res.json(sharedProjects);
+    } catch (error) {
+      console.error("Error getting shared projects:", error);
+      res.status(500).json({ message: "Failed to get shared projects" });
+    }
+  });
+  
   // Project documents routes
   app.get("/api/projects/:projectId/documents", authController.requireAuth, async (req, res) => {
     try {

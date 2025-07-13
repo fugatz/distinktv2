@@ -1076,6 +1076,34 @@ export class DBStorage {
     return await db.select().from(projects).orderBy(desc(projects.createdAt));
   }
 
+  async getSharedProjects(userEmail: string): Promise<Project[]> {
+    try {
+      // Get projects where:
+      // 1. shareWithCompany = true
+      // 2. sharedWithEmails contains the user's email (case-insensitive)
+      // 3. Not the user's own projects (they already have access)
+      
+      const lowerEmail = userEmail.toLowerCase();
+      
+      const sharedProjects = await db
+        .select()
+        .from(projects)
+        .innerJoin(clientProfiles, eq(projects.clientId, clientProfiles.id))
+        .innerJoin(users, eq(clientProfiles.userId, users.id))
+        .where(and(
+          eq(projects.shareWithCompany, true),
+          sql`LOWER(${projects.sharedWithEmails}::text) LIKE '%${lowerEmail}%'`,
+          ne(users.email, userEmail) // Exclude user's own projects
+        ))
+        .orderBy(desc(projects.createdAt));
+      
+      return sharedProjects.map(row => row.projects);
+    } catch (error) {
+      console.error('Error getting shared projects:', error);
+      return [];
+    }
+  }
+
   async getDirectorStatistics(): Promise<DirectorAnalytics> {
     const totalDirectors = await this.countDirectors();
     

@@ -2424,6 +2424,10 @@ export const projects = pgTable("projects", {
   shootLng: real("shoot_lng"),
   allowRemote: boolean("allow_remote").default(false),
   localTalentPreferred: boolean("local_talent_preferred").default(false),
+  
+  // Team project sharing fields
+  shareWithCompany: boolean("share_with_company").default(false),
+  sharedWithEmails: jsonb("shared_with_emails").$type<string[]>().default([]),
 });
 
 
@@ -2472,6 +2476,10 @@ export const insertProjectSchema = createInsertSchema(projects)
     shootLng: true,
     allowRemote: true,
     localTalentPreferred: true,
+    
+    // Team project sharing fields
+    shareWithCompany: true,
+    sharedWithEmails: true,
   })
   .extend({
     // Make deadline accept ISO string format as well
