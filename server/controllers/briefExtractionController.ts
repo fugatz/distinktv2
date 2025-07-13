@@ -128,9 +128,25 @@ export async function extractBrief(req: Request, res: Response) {
   const requestStartTime = Date.now();
   try {
     const { text, url, uploadMethod } = req.body;
-    const files = req.files as Express.Multer.File[];
     
-    console.log('Request body:', { text: text ? 'provided' : 'missing', url, uploadMethod, filesCount: files?.length || 0 });
+    // Handle both single files array and multiple field names
+    let files: Express.Multer.File[] = [];
+    
+    if (req.files) {
+      if (Array.isArray(req.files)) {
+        // If files is an array (from upload.array())
+        files = req.files;
+      } else {
+        // If files is an object (from upload.fields())
+        const fileFields = req.files as { [fieldname: string]: Express.Multer.File[] };
+        files = [
+          ...(fileFields.file || []),
+          ...(fileFields.files || [])
+        ];
+      }
+    }
+    
+    console.log('Request body:', { text: text ? 'provided' : 'missing', url, uploadMethod, filesCount: files.length });
     
     let contentToProcess = text;
     

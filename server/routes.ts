@@ -31,7 +31,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // AI brief extraction endpoint - MUST BE BEFORE GLOBAL AUTH MIDDLEWARE
-  app.post('/api/ai/extract-brief', upload.array('file', 5), extractBrief);
+  // Support both 'file' and 'files' field names for compatibility
+  const briefUpload = multer({
+    storage: multer.memoryStorage(),
+    limits: { fileSize: 50 * 1024 * 1024 }, // 50MB limit for PDFs per PRD
+    fileFilter: (req, file, cb) => {
+      if (file.mimetype === 'application/pdf' || 
+          file.mimetype === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' ||
+          file.mimetype === 'text/plain') {
+        cb(null, true);
+      } else {
+        cb(new Error('Only PDF, DOCX, and TXT files are allowed'));
+      }
+    }
+  });
+  
+  app.post('/api/ai/extract-brief', briefUpload.fields([
+    { name: 'file', maxCount: 5 },
+    { name: 'files', maxCount: 5 }
+  ]), extractBrief);
 
   // Authentication routes
   app.post("/api/auth/register", authController.register);
