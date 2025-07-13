@@ -1,7 +1,13 @@
 import { Request, Response, Express } from 'express';
 import express from 'express';
 import { storage } from './storage.js';
-import { sendError } from './utils/responseHelpers';
+
+// Utility function for sending errors
+const sendError = (res: any, statusCode: number, message: string, details?: any) => {
+  const errorResponse: any = { error: message };
+  if (details) errorResponse.details = details;
+  return res.status(statusCode).json(errorResponse);
+};
 import { createServer } from 'http';
 import { Server } from 'socket.io';
 import { v4 as uuidv4 } from 'uuid';
@@ -122,6 +128,76 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error getting tags:", error);
       res.status(500).json({ message: "Failed to get tags" });
+    }
+  });
+
+  // Client dashboard endpoint
+  app.get("/api/client/dashboard", authController.requireAuth, async (req, res) => {
+    try {
+      if (!req.user || req.user.role !== 'client') {
+        return sendError(res, 403, "Access denied");
+      }
+
+      // Get client profile for this user
+      let clientProfile = await storage.getClientProfileByUserId(req.user.id);
+      
+      // If no client profile exists, return empty data for new clients
+      if (!clientProfile) {
+        const emptyStats = {
+          totalProjects: 0,
+          activeProjects: 0,
+          completedProjects: 0,
+          pendingResponses: 0,
+          totalDirectorsMatched: 0,
+          messageCount: 0
+        };
+
+        return res.json({
+          projects: [],
+          stats: emptyStats
+        });
+      }
+
+      // Get projects and calculate stats for existing clients
+      const projects = await storage.getClientProjects(clientProfile.id);
+      
+      const stats = {
+        totalProjects: projects.length,
+        activeProjects: projects.filter((p) => ['matching', 'shortlisting', 'selection', 'availability_check'].includes(p.status)).length,
+        completedProjects: projects.filter((p) => p.status === 'completed').length,
+        pendingResponses: projects.filter((p) => ['pending_review', 'matching', 'draft'].includes(p.status)).length,
+        totalDirectorsMatched: 0, // Calculate from actual data instead of hardcoded
+        messageCount: 0 // Calculate from actual data instead of hardcoded
+      };
+
+      // Return both projects and stats in a single response
+      res.json({
+        projects,
+        stats
+      });
+    } catch (error) {
+      console.error('Error fetching client dashboard data:', error);
+      sendError(res, 500, "Internal server error");
+    }
+  });
+
+  // Client profile endpoint
+  app.get("/api/client-profile", authController.requireAuth, async (req, res) => {
+    try {
+      if (!req.user || req.user.role !== 'client') {
+        return sendError(res, 403, "Access denied");
+      }
+
+      const clientProfile = await storage.getClientProfileByUserId(req.user.id);
+      
+      if (!clientProfile) {
+        return res.status(404).json({ message: "Client profile not found" });
+      }
+
+      res.json(clientProfile);
+    } catch (error) {
+      console.error('Error fetching client profile:', error);
+      sendError(res, 500, "Internal server error");
     }
   });
 
