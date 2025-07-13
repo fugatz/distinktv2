@@ -183,7 +183,9 @@ export async function extractBrief(req: Request, res: Response) {
           
           if (file.mimetype === 'application/pdf') {
             try {
-              // Use require for pdf-parse to match working version
+              // Import pdf-parse using createRequire for ES modules
+              const { createRequire } = await import('module');
+              const require = createRequire(import.meta.url);
               const pdfParse = require('pdf-parse');
               
               console.log('🔍 PDF DEBUG - About to parse PDF buffer of size:', file.buffer.length);
@@ -215,6 +217,8 @@ export async function extractBrief(req: Request, res: Response) {
               console.log('Continuing with fallback text for PDF processing failure');
             }
           } else if (file.mimetype === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document') {
+            const { createRequire } = await import('module');
+            const require = createRequire(import.meta.url);
             const mammoth = require('mammoth');
             console.log('🔍 DOCX DEBUG - About to parse DOCX buffer of size:', file.buffer.length);
             const result = await mammoth.extractRawText({ buffer: file.buffer });
