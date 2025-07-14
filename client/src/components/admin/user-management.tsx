@@ -728,8 +728,39 @@ export default function UserManagement() {
                               variant="ghost"
                               size="sm"
                               onClick={() => {
-                                // Navigate to admin director detail page
-                                window.location.href = `/admin/directors/${user.id}/view`;
+                                console.log('🔍 DEBUG: View Profile clicked for director:', user);
+                                // Navigate to admin director detail page using proper user ID mapping
+                                const fetchDirectorProfile = async () => {
+                                  try {
+                                    console.log('🔍 DEBUG: Fetching director profile for user ID:', user.id);
+                                    const response = await fetch(`/api/users/${user.id}/director-profile`, {
+                                      credentials: 'include',
+                                      headers: {
+                                        'Content-Type': 'application/json',
+                                      },
+                                    });
+                                    console.log('🔍 DEBUG: Director response status:', response.status);
+                                    
+                                    if (!response.ok) {
+                                      const errorText = await response.text();
+                                      console.error('🔍 DEBUG: Director response error:', errorText);
+                                      throw new Error(`Failed to fetch profile: ${response.status} ${errorText}`);
+                                    }
+                                    
+                                    const profile = await response.json();
+                                    console.log('🔍 DEBUG: Director profile fetched:', profile);
+                                    console.log('🔍 DEBUG: Navigating to /admin/directors/', profile.id);
+                                    window.location.href = `/admin/directors/${profile.id}`;
+                                  } catch (error) {
+                                    console.error('🔍 DEBUG: Error fetching director profile:', error);
+                                    toast({
+                                      title: "Error",
+                                      description: `Could not load director profile: ${error.message}`,
+                                      variant: "destructive",
+                                    });
+                                  }
+                                };
+                                fetchDirectorProfile();
                               }}
                             >
                               <Eye className="h-4 w-4" />
@@ -910,31 +941,24 @@ export default function UserManagement() {
                               variant="ghost"
                               size="sm"
                               onClick={() => {
-                                console.log('🔍 DEBUG: View Profile clicked for photographer:', user);
                                 // Navigate to admin photographer detail page using proper user ID mapping
                                 const fetchPhotographerProfile = async () => {
                                   try {
-                                    console.log('🔍 DEBUG: Fetching photographer profile for user ID:', user.id);
                                     const response = await fetch(`/api/users/${user.id}/photographer-profile`, {
                                       credentials: 'include',
                                       headers: {
                                         'Content-Type': 'application/json',
                                       },
                                     });
-                                    console.log('🔍 DEBUG: Response status:', response.status);
                                     
                                     if (!response.ok) {
                                       const errorText = await response.text();
-                                      console.error('🔍 DEBUG: Response error:', errorText);
                                       throw new Error(`Failed to fetch profile: ${response.status} ${errorText}`);
                                     }
                                     
                                     const profile = await response.json();
-                                    console.log('🔍 DEBUG: Photographer profile fetched:', profile);
-                                    console.log('🔍 DEBUG: Navigating to /admin/photographers/', profile.id);
                                     window.location.href = `/admin/photographers/${profile.id}`;
                                   } catch (error) {
-                                    console.error('🔍 DEBUG: Error fetching photographer profile:', error);
                                     toast({
                                       title: "Error",
                                       description: `Could not load photographer profile: ${error.message}`,
@@ -956,8 +980,32 @@ export default function UserManagement() {
                             variant="ghost"
                             size="sm"
                             onClick={() => {
-                              // Navigate to admin editor detail page
-                              window.location.href = `/admin/editors/${user.id}`;
+                              // Navigate to admin editor detail page using proper user ID mapping
+                              const fetchEditorProfile = async () => {
+                                try {
+                                  const response = await fetch(`/api/users/${user.id}/editor-profile`, {
+                                    credentials: 'include',
+                                    headers: {
+                                      'Content-Type': 'application/json',
+                                    },
+                                  });
+                                  
+                                  if (!response.ok) {
+                                    const errorText = await response.text();
+                                    throw new Error(`Failed to fetch profile: ${response.status} ${errorText}`);
+                                  }
+                                  
+                                  const profile = await response.json();
+                                  window.location.href = `/admin/editors/${profile.id}`;
+                                } catch (error) {
+                                  toast({
+                                    title: "Error",
+                                    description: `Could not load editor profile: ${error.message}`,
+                                    variant: "destructive",
+                                  });
+                                }
+                              };
+                              fetchEditorProfile();
                             }}
                           >
                             <Eye className="h-4 w-4" />

@@ -984,6 +984,12 @@ export class DBStorage {
     return profile;
   }
 
+  async getEditorProfileByUserId(userId: number): Promise<EditorProfile | undefined> {
+    const [profile] = await db.select().from(editorProfiles)
+      .where(eq(editorProfiles.userId, userId));
+    return profile;
+  }
+
   async getCreatorProfiles(): Promise<CreatorProfile[]> {
     return await db.select().from(creatorProfiles);
   }
