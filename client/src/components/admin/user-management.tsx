@@ -967,6 +967,15 @@ export default function UserManagement() {
                                     if (!response.ok) {
                                       const errorText = await response.text();
                                       console.error('🔍 DEBUG: Error response text:', errorText);
+                                      console.error('🔍 DEBUG: Response headers:', response.headers);
+                                      
+                                      // Check if it's an authentication error
+                                      if (response.status === 401) {
+                                        console.error('🔍 DEBUG: Authentication failed - redirecting to login');
+                                        window.location.href = '/login';
+                                        return;
+                                      }
+                                      
                                       throw new Error(`Failed to fetch profile: ${response.status} ${errorText}`);
                                     }
                                     

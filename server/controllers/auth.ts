@@ -364,7 +364,9 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
       isAuthenticated: req.isAuthenticated?.(),
       userAgent: isSafari ? 'Safari' : 'Other',
       cookies: req.headers.cookie ? 'Present' : 'Missing',
-      hasSessionToken: !!sessionToken
+      hasSessionToken: !!sessionToken,
+      url: req.url,
+      method: req.method
     });
     
     // Session token workaround: try to restore session from token if no session
@@ -398,6 +400,7 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
     
     // Check if user is archived
     if (user.status === "archived") {
+      console.log("🔍 Safari Debug - User is archived:", user.email);
       return res.status(403).json({ 
         message: "This account has been archived. Please contact support for assistance.",
         archived: true
@@ -406,6 +409,7 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
     
     // Attach the user to the request
     req.user = user;
+    console.log("🔍 Safari Debug - Auth success, proceeding to next middleware");
     
     next();
   } catch (error) {

@@ -1410,28 +1410,42 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Add photographer-specific endpoint that matches the pattern used by director view
   app.get('/api/users/:userId/photographer-profile', authController.requireAuth, authController.requireAdmin, async (req, res) => {
     try {
+      console.log('🔍 DEBUG: photographer-profile endpoint called');
+      console.log('🔍 DEBUG: req.user:', req.user);
+      console.log('🔍 DEBUG: req.params.userId:', req.params.userId);
+      console.log('🔍 DEBUG: req.session:', req.session);
+      
       const userId = parseInt(req.params.userId);
       
       if (!userId) {
+        console.log('🔍 DEBUG: Invalid user ID');
         return sendError(res, 400, "Invalid user ID");
       }
 
+      console.log('🔍 DEBUG: Fetching photographer profile for userId:', userId);
+      
       // Get photographer profile by user ID
       const photographer = await storage.getPhotographerProfileByUserId(userId);
       
+      console.log('🔍 DEBUG: Photographer found:', photographer);
+      
       if (!photographer) {
+        console.log('🔍 DEBUG: Photographer profile not found');
         return sendError(res, 404, "Photographer profile not found");
       }
 
       // Get user data for additional fields
       const user = await storage.getUserById(userId);
+      console.log('🔍 DEBUG: User data:', user);
       
       // Get portfolio count
       const portfolioItems = await storage.getPhotographerPortfolioItems(photographer.id);
       const portfolioCount = portfolioItems?.length || 0;
+      console.log('🔍 DEBUG: Portfolio count:', portfolioCount);
       
       // Get tags
       const tags = await storage.getPhotographerTags(photographer.id);
+      console.log('🔍 DEBUG: Tags:', tags);
       
       // Build enriched response
       const enrichedPhotographer = {
@@ -1444,9 +1458,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         updatedAt: photographer.updatedAt || new Date().toISOString()
       };
 
+      console.log('🔍 DEBUG: Sending enriched photographer:', enrichedPhotographer);
       res.json(enrichedPhotographer);
     } catch (error) {
-      console.error('Error fetching photographer profile:', error);
+      console.error('🔍 DEBUG: Error fetching photographer profile:', error);
       sendError(res, 500, "Internal server error");
     }
   });
