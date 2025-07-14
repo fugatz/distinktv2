@@ -644,8 +644,8 @@ export default function ProjectMatchingPage() {
               <div>
                 <h3 className="font-medium mb-2">Tags</h3>
                 <div className="flex flex-wrap gap-2">
-                  {project.tags?.map((tag) => (
-                    <Badge key={tag.id} variant="outline">
+                  {project.tags?.map((tag, index) => (
+                    <Badge key={`project-tag-${tag.id}-${index}`} variant="outline">
                       {tag.name}
                     </Badge>
                   ))}
@@ -1098,8 +1098,8 @@ export default function ProjectMatchingPage() {
                         </TableCell>
                         <TableCell>
                           <div className="flex flex-wrap gap-1">
-                            {director.tags?.slice(0, 3)?.map((tag) => (
-                              <Badge key={tag.id} variant="outline" className="text-xs">
+                            {director.tags?.slice(0, 3)?.map((tag, index) => (
+                              <Badge key={`match-table-director-${director.id}-tag-${tag.id}-${index}`} variant="outline" className="text-xs">
                                 {tag.name}
                               </Badge>
                             ))}
@@ -1226,8 +1226,8 @@ export default function ProjectMatchingPage() {
                         </TableCell>
                         <TableCell>
                           <div className="flex flex-wrap gap-1">
-                            {director.tags?.slice(0, 3)?.map((tag) => (
-                              <Badge key={tag.id} variant="outline" className="text-xs">
+                            {director.tags?.slice(0, 3)?.map((tag, index) => (
+                              <Badge key={`shortlist-table-director-${director.id}-tag-${tag.id}-${index}`} variant="outline" className="text-xs">
                                 {tag.name}
                               </Badge>
                             ))}
