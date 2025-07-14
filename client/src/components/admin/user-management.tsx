@@ -1013,21 +1013,50 @@ export default function UserManagement() {
                               // Navigate to admin editor detail page using proper user ID mapping
                               const fetchEditorProfile = async () => {
                                 try {
-                                  const response = await fetch(`/api/users/${user.id}/editor-profile`, {
+                                  console.log('🔍 DEBUG: Editor Profile View Button Clicked');
+                                  console.log('🔍 DEBUG: User Object:', user);
+                                  console.log('🔍 DEBUG: User ID:', user.id);
+                                  console.log('🔍 DEBUG: User Email:', user.email);
+                                  console.log('🔍 DEBUG: User Role:', user.role);
+                                  console.log('🔍 DEBUG: Starting editor profile fetch for user ID:', user.id);
+                                  
+                                  const apiUrl = `/api/users/${user.id}/editor-profile`;
+                                  console.log('🔍 DEBUG: API URL:', apiUrl);
+                                  
+                                  const response = await fetch(apiUrl, {
                                     credentials: 'include',
                                     headers: {
                                       'Content-Type': 'application/json',
                                     },
                                   });
                                   
+                                  console.log('🔍 DEBUG: Response status:', response.status);
+                                  console.log('🔍 DEBUG: Response ok:', response.ok);
+                                  
                                   if (!response.ok) {
                                     const errorText = await response.text();
+                                    console.error('🔍 DEBUG: Error response text:', errorText);
+                                    console.error('🔍 DEBUG: Response headers:', response.headers);
+                                    
+                                    // Check if it's an authentication error
+                                    if (response.status === 401) {
+                                      console.error('🔍 DEBUG: Authentication failed - redirecting to login');
+                                      window.location.href = '/login';
+                                      return;
+                                    }
+                                    
                                     throw new Error(`Failed to fetch profile: ${response.status} ${errorText}`);
                                   }
                                   
                                   const profile = await response.json();
-                                  window.location.href = `/admin/editors/${profile.id}`;
+                                  console.log('🔍 DEBUG: Editor profile fetched successfully:', profile);
+                                  console.log('🔍 DEBUG: Profile ID:', profile.id);
+                                  
+                                  const targetUrl = `/admin/editors/${profile.id}`;
+                                  console.log('🔍 DEBUG: Navigating to:', targetUrl);
+                                  navigate(targetUrl);
                                 } catch (error) {
+                                  console.error('🔍 DEBUG: Error in editor profile fetch:', error);
                                   toast({
                                     title: "Error",
                                     description: `Could not load editor profile: ${error.message}`,
@@ -1049,7 +1078,7 @@ export default function UserManagement() {
                             size="sm"
                             onClick={() => {
                               // Navigate to admin user detail page (clients use generic user detail)
-                              window.location.href = `/admin/users/${user.id}`;
+                              navigate(`/admin/users/${user.id}`);
                             }}
                           >
                             <Eye className="h-4 w-4" />
