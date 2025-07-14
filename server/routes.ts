@@ -1251,6 +1251,87 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Admin Stats Dashboard
+  app.get('/api/admin/stats', authController.requireAuth, authController.requireAdmin, async (req, res) => {
+    try {
+      const [users, projects, activeProjects] = await Promise.all([
+        storage.getAllUsers(),
+        storage.getAllProjects(),
+        storage.countActiveProjects()
+      ]);
+      
+      const stats = {
+        userCount: users.length.toString(),
+        directorCount: users.filter(u => u.role === 'director').length.toString(),
+        photographerCount: users.filter(u => u.role === 'photographer').length.toString(),
+        editorCount: users.filter(u => u.role === 'editor').length.toString(),
+        creatorCount: users.filter(u => u.role === 'creator').length.toString(),
+        clientCount: users.filter(u => u.role === 'client').length.toString(),
+        projectCount: projects.length.toString(),
+        activeProjectCount: activeProjects.toString(),
+        allTalentCount: users.filter(u => ['director', 'photographer', 'editor', 'creator'].includes(u.role)).length.toString()
+      };
+      
+      res.json(stats);
+    } catch (error) {
+      console.error('Error fetching admin stats:', error);
+      sendError(res, 500, "Internal server error");
+    }
+  });
+
+  // Admin Unverified Users
+  app.get('/api/admin/users/unverified', authController.requireAuth, authController.requireAdmin, async (req, res) => {
+    try {
+      const users = await storage.getAllUsers();
+      const unverifiedUsers = users.filter(u => !u.verified);
+      
+      const unverifiedData = {
+        directors: unverifiedUsers.filter(u => u.role === 'director'),
+        photographers: unverifiedUsers.filter(u => u.role === 'photographer'),
+        editors: unverifiedUsers.filter(u => u.role === 'editor'),
+        creators: unverifiedUsers.filter(u => u.role === 'creator'),
+        clients: unverifiedUsers.filter(u => u.role === 'client'),
+        totalCount: unverifiedUsers.length
+      };
+      
+      res.json(unverifiedData);
+    } catch (error) {
+      console.error('Error fetching unverified users:', error);
+      sendError(res, 500, "Internal server error");
+    }
+  });
+
+  // Admin Recent Clients
+  app.get('/api/admin/clients/recent', authController.requireAuth, authController.requireAdmin, async (req, res) => {
+    try {
+      const users = await storage.getAllUsers();
+      const clientUsers = users
+        .filter(u => u.role === 'client')
+        .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+        .slice(0, 10);
+      
+      res.json(clientUsers);
+    } catch (error) {
+      console.error('Error fetching recent clients:', error);
+      sendError(res, 500, "Internal server error");
+    }
+  });
+
+  // Admin Recent Projects
+  app.get('/api/admin/projects/recent', authController.requireAuth, authController.requireAdmin, async (req, res) => {
+    try {
+      const projects = await storage.getAllProjects();
+      const recentProjects = projects
+        .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+        .slice(0, 10);
+      
+      res.json(recentProjects);
+    } catch (error) {
+      console.error('Error fetching recent projects:', error);
+      sendError(res, 500, "Internal server error");
+    }
+  });
+
   // Create HTTP server and Socket.IO server
   const httpServer = createServer(app);
   const io = new Server(httpServer, {
