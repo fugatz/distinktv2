@@ -1397,28 +1397,39 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Add photographer-specific endpoint that matches the pattern used by director view
   app.get('/api/users/:userId/photographer-profile', authController.requireAuth, authController.requireAdmin, async (req, res) => {
     try {
+      console.log('🔍 SERVER DEBUG: Photographer profile request received for user ID:', req.params.userId);
       const userId = parseInt(req.params.userId);
       
       if (!userId) {
+        console.log('🔍 SERVER DEBUG: Invalid user ID provided');
         return sendError(res, 400, "Invalid user ID");
       }
 
+      console.log('🔍 SERVER DEBUG: Fetching photographer profile for user ID:', userId);
       // Get photographer profile by user ID
       const photographer = await storage.getPhotographerProfileByUserId(userId);
+      console.log('🔍 SERVER DEBUG: Photographer profile result:', photographer);
       
       if (!photographer) {
+        console.log('🔍 SERVER DEBUG: Photographer profile not found');
         return sendError(res, 404, "Photographer profile not found");
       }
 
+      console.log('🔍 SERVER DEBUG: Fetching user data for user ID:', userId);
       // Get user data for additional fields
       const user = await storage.getUserById(userId);
+      console.log('🔍 SERVER DEBUG: User data result:', user);
       
+      console.log('🔍 SERVER DEBUG: Fetching portfolio items for photographer ID:', photographer.id);
       // Get portfolio count
       const portfolioItems = await storage.getPhotographerPortfolioItems(photographer.id);
+      console.log('🔍 SERVER DEBUG: Portfolio items result:', portfolioItems);
       const portfolioCount = portfolioItems?.length || 0;
       
+      console.log('🔍 SERVER DEBUG: Fetching tags for photographer ID:', photographer.id);
       // Get tags
       const tags = await storage.getPhotographerTags(photographer.id);
+      console.log('🔍 SERVER DEBUG: Tags result:', tags);
       
       // Build enriched response
       const enrichedPhotographer = {
@@ -1431,9 +1442,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         updatedAt: photographer.updatedAt || new Date().toISOString()
       };
 
+      console.log('🔍 SERVER DEBUG: Sending enriched photographer response:', enrichedPhotographer);
       res.json(enrichedPhotographer);
     } catch (error) {
-      console.error('Error fetching photographer profile:', error);
+      console.error('🔍 SERVER DEBUG: Error fetching photographer profile:', error);
+      console.error('🔍 SERVER DEBUG: Error stack:', error.stack);
       sendError(res, 500, "Internal server error");
     }
   });

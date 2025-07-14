@@ -910,18 +910,34 @@ export default function UserManagement() {
                               variant="ghost"
                               size="sm"
                               onClick={() => {
+                                console.log('🔍 DEBUG: View Profile clicked for photographer:', user);
                                 // Navigate to admin photographer detail page using proper user ID mapping
                                 const fetchPhotographerProfile = async () => {
                                   try {
-                                    const response = await fetch(`/api/users/${user.id}/photographer-profile`);
-                                    if (!response.ok) throw new Error("Failed to fetch profile");
+                                    console.log('🔍 DEBUG: Fetching photographer profile for user ID:', user.id);
+                                    const response = await fetch(`/api/users/${user.id}/photographer-profile`, {
+                                      credentials: 'include',
+                                      headers: {
+                                        'Content-Type': 'application/json',
+                                      },
+                                    });
+                                    console.log('🔍 DEBUG: Response status:', response.status);
+                                    
+                                    if (!response.ok) {
+                                      const errorText = await response.text();
+                                      console.error('🔍 DEBUG: Response error:', errorText);
+                                      throw new Error(`Failed to fetch profile: ${response.status} ${errorText}`);
+                                    }
                                     
                                     const profile = await response.json();
+                                    console.log('🔍 DEBUG: Photographer profile fetched:', profile);
+                                    console.log('🔍 DEBUG: Navigating to /admin/photographers/', profile.id);
                                     window.location.href = `/admin/photographers/${profile.id}`;
                                   } catch (error) {
+                                    console.error('🔍 DEBUG: Error fetching photographer profile:', error);
                                     toast({
                                       title: "Error",
-                                      description: "Could not load photographer profile",
+                                      description: `Could not load photographer profile: ${error.message}`,
                                       variant: "destructive",
                                     });
                                   }
