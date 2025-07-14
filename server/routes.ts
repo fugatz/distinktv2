@@ -1240,6 +1240,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Admin Users Management
+  app.get('/api/admin/users', authController.requireAuth, authController.requireAdmin, async (req, res) => {
+    try {
+      const users = await storage.getAllUsers();
+      res.json(users);
+    } catch (error) {
+      console.error('Error fetching admin users:', error);
+      sendError(res, 500, "Internal server error");
+    }
+  });
+
   // Create HTTP server and Socket.IO server
   const httpServer = createServer(app);
   const io = new Server(httpServer, {
