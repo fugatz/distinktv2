@@ -550,6 +550,68 @@ export async function generateInstantMatches(req: Request, res: Response) {
       considerAvailability: true 
     });
 
+    // Save rule-based matches to database so top-matches can retrieve them
+    console.log(`💾 Saving ${matches.length} rule-based matches to database`);
+    
+    // Clear existing matches for this project
+    await db.delete(shortlists).where(eq(shortlists.projectId, projectId));
+    
+    // Insert new rule-based matches
+    if (matches.length > 0) {
+      await db.insert(shortlists).values(
+        matches.map(match => ({
+          projectId,
+          directorId: match.directorId,
+          matchScore: match.matchScore,
+          selected: false,
+          createdAt: new Date(),
+          updatedAt: new Date()
+        }))
+      );
+    }
+
+    // Update metrics
+    await updateMatchingMetrics(projectId, matches.length);
+
+    console.log(`✅ Rule-based matches saved successfully`);
+
+    // Trigger AI enhancement in the background (non-blocking)
+    setImmediate(async () => {
+      try {
+        console.log(`🚀 Starting background AI enhancement for project ${projectId}`);
+        
+        // Generate AI-enhanced matches
+        const aiMatches = await generateAIMatches(projectId, { 
+          limit: 10, 
+          useAI: true, // AI-enhanced matching
+          considerAvailability: true 
+        });
+
+        // Replace rule-based matches with AI-enhanced ones
+        await db.delete(shortlists).where(eq(shortlists.projectId, projectId));
+        
+        if (aiMatches.length > 0) {
+          await db.insert(shortlists).values(
+            aiMatches.map(match => ({
+              projectId,
+              directorId: match.directorId,
+              matchScore: match.matchScore,
+              selected: false,
+              createdAt: new Date(),
+              updatedAt: new Date()
+            }))
+          );
+        }
+
+        // Update metrics to reflect AI enhancement
+        await updateMatchingMetrics(projectId, aiMatches.length);
+        
+        console.log(`✅ AI enhancement completed for project ${projectId} (${aiMatches.length} matches)`);
+      } catch (error) {
+        console.error(`❌ AI enhancement failed for project ${projectId}:`, error);
+      }
+    });
+
     res.json({ 
       message: "Instant matches generated successfully", 
       count: matches.length,

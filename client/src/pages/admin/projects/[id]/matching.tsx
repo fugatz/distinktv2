@@ -89,7 +89,7 @@ export default function ProjectMatchingPage() {
     retry: 1, // Only retry once to avoid hanging
   });
 
-  // Fetch top matching directors 
+  // Fetch top matching directors - only load after matches are generated
   const {
     data: matchingDirectors = [],
     isLoading: isLoadingMatches,
@@ -97,7 +97,7 @@ export default function ProjectMatchingPage() {
   } = useQuery<DirectorMatch[]>({
     queryKey: [`/api/projects/${projectId}/top-matches`],
     throwOnError: false,
-    enabled: !!projectId,  // Always fetch matches even if tab not active
+    enabled: false,  // Don't auto-load, only load after user clicks "Generate Matches"
   });
   
   // Fetch current shortlist
@@ -155,7 +155,44 @@ export default function ProjectMatchingPage() {
         setMatchType("rule-based");
         
         // Refresh matches display with instant results
-        queryClient.invalidateQueries({ queryKey: [`/api/projects/${projectId}/top-matches`] });
+        await refetchMatches();
+        
+        // Start background AI enhancement process
+        setIsEnhancingMatches(true);
+        
+        // Check for AI enhancement completion periodically
+        const checkEnhancement = setInterval(async () => {
+          try {
+            await refetchMatches();
+            // Check if matches have been enhanced (higher quality scores typically)
+            const currentMatches = queryClient.getQueryData<DirectorMatch[]>([`/api/projects/${projectId}/top-matches`]);
+            if (currentMatches && currentMatches.length > 0) {
+              // Check if we have enhanced match data (AI-enhanced matches typically have more detailed analysis)
+              const hasEnhancedData = currentMatches.some(match => 
+                match.matchAreas && (match.matchAreas.creative > 0 || match.matchAreas.technical > 0)
+              );
+              
+              if (hasEnhancedData) {
+                setIsEnhancingMatches(false);
+                setMatchType("ai-enhanced");
+                clearInterval(checkEnhancement);
+                toast({
+                  title: "AI Enhancement Complete",
+                  description: "Matches have been enhanced with AI analysis",
+                  duration: 3000,
+                });
+              }
+            }
+          } catch (error) {
+            console.error("Error checking AI enhancement:", error);
+          }
+        }, 3000); // Check every 3 seconds
+        
+        // Stop checking after 60 seconds
+        setTimeout(() => {
+          clearInterval(checkEnhancement);
+          setIsEnhancingMatches(false);
+        }, 60000);
         
         return instantResult;
       } else {
@@ -644,6 +681,21 @@ export default function ProjectMatchingPage() {
                       : "Never"}
                   </span>
                 </div>
+                <div className="flex justify-between">
+                  <span className="text-sm font-medium">Match Quality:</span>
+                  <span className="text-sm text-gray-600">
+                    {matchType === "ai-enhanced" ? "AI Enhanced" : "Rule-based"}
+                  </span>
+                </div>
+                {isEnhancingMatches && (
+                  <div className="flex justify-between">
+                    <span className="text-sm font-medium">AI Enhancement:</span>
+                    <span className="text-sm text-amber-600 flex items-center">
+                      <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-amber-600 mr-1"></div>
+                      Processing...
+                    </span>
+                  </div>
+                )}
               </div>
             </CardContent>
             <CardFooter className="flex-col space-y-2">
@@ -653,7 +705,7 @@ export default function ProjectMatchingPage() {
                 disabled={generateMatchesMutation.isPending}
               >
                 <Brain className="mr-2 h-4 w-4" />
-                {generateMatchesMutation.isPending ? "Processing..." : "Generate AI Matches"}
+                {generateMatchesMutation.isPending ? "Generating Matches..." : "Generate Matches"}
               </Button>
               <Button 
                 variant="outline" 
