@@ -1865,6 +1865,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.get("/api/users/:userId/client-profile", authController.requireAuth, async (req, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      if (isNaN(userId)) {
+        return sendError(res, 400, "Invalid user ID");
+      }
+      
+      const profile = await storage.getClientProfileByUserId(userId);
+      if (!profile) {
+        return sendError(res, 404, "Client profile not found");
+      }
+      
+      res.json(profile);
+    } catch (error) {
+      console.error("Error fetching client profile:", error);
+      sendError(res, 500, "Internal server error");
+    }
+  });
+
 
 
 

@@ -1130,8 +1130,49 @@ export default function UserManagement() {
                             variant="ghost"
                             size="sm"
                             onClick={() => {
-                              // Navigate to admin user detail page (clients use generic user detail)
-                              navigate(`/admin/users/${user.id}`);
+                              // Navigate to admin client detail page using proper user ID mapping
+                              const fetchClientProfile = async () => {
+                                try {
+                                  console.log('🔍 DEBUG: Client Profile View Button Clicked');
+                                  console.log('🔍 DEBUG: User Object:', user);
+                                  console.log('🔍 DEBUG: User ID:', user.id);
+                                  console.log('🔍 DEBUG: User Email:', user.email);
+                                  console.log('🔍 DEBUG: User Role:', user.role);
+                                  console.log('🔍 DEBUG: Starting client profile fetch for user ID:', user.id);
+                                  
+                                  const apiUrl = `/api/users/${user.id}/client-profile`;
+                                  console.log('🔍 DEBUG: API URL:', apiUrl);
+                                  
+                                  const response = await fetch(apiUrl, {
+                                    credentials: 'include',
+                                    headers: {
+                                      'Content-Type': 'application/json',
+                                    },
+                                  });
+                                  
+                                  console.log('🔍 DEBUG: Response status:', response.status);
+                                  console.log('🔍 DEBUG: Response ok:', response.ok);
+                                  
+                                  if (!response.ok) {
+                                    throw new Error(`HTTP error! status: ${response.status}`);
+                                  }
+                                  
+                                  const clientProfile = await response.json();
+                                  console.log('🔍 DEBUG: Client profile fetched successfully:', clientProfile);
+                                  console.log('🔍 DEBUG: Profile ID:', clientProfile.id);
+                                  console.log('🔍 DEBUG: Navigating to:', `/admin/clients/${clientProfile.id}`);
+                                  
+                                  navigate(`/admin/clients/${clientProfile.id}`);
+                                } catch (error) {
+                                  console.error('🔍 DEBUG: Error fetching client profile:', error);
+                                  toast({
+                                    title: "Error",
+                                    description: "Failed to load client profile. Please try again.",
+                                    variant: "destructive",
+                                  });
+                                }
+                              };
+                              fetchClientProfile();
                             }}
                           >
                             <Eye className="h-4 w-4" />
