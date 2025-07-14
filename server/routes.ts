@@ -945,7 +945,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return sendError(res, 404, "Director profile not found");
       }
 
-      res.json(director);
+      // Get user data for additional fields
+      const user = await storage.getUserById(userId);
+      
+      // Get portfolio count
+      const portfolioItems = await storage.getDirectorPortfolioItems(director.id);
+      const portfolioCount = portfolioItems?.length || 0;
+      
+      // Get tags
+      const tags = await storage.getDirectorTags(director.id);
+      
+      // Build enriched response
+      const enrichedDirector = {
+        ...director,
+        userName: user?.name || '',
+        userEmail: user?.email || '',
+        portfolioCount,
+        tags: tags?.map(tag => tag.name) || [],
+        createdAt: director.createdAt || new Date().toISOString(),
+        updatedAt: director.updatedAt || new Date().toISOString()
+      };
+
+      res.json(enrichedDirector);
     } catch (error) {
       console.error('Error fetching director profile by user ID:', error);
       sendError(res, 500, "Internal server error");
