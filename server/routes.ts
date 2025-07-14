@@ -101,6 +101,48 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Import project controller
   const projectsController = await import('./controllers/projects.js');
   
+  // Admin All Projects - Must be BEFORE general projects route to avoid conflicts
+  app.get('/api/admin/projects', authController.requireAuth, authController.requireAdmin, async (req, res) => {
+    try {
+      console.log("🔍 Admin all projects endpoint called");
+      const projects = await storage.getAllProjects();
+      console.log(`📊 Found ${projects?.length || 0} total projects`);
+      
+      if (!projects || !Array.isArray(projects)) {
+        console.log("⚠️ No projects found or invalid data");
+        return res.json([]);
+      }
+      
+      // Add client details to each project
+      const projectsWithDetails = await Promise.all(projects.map(async (project) => {
+        try {
+          // Get client details
+          const client = project.clientId ? await storage.getUser(project.clientId) : null;
+          
+          return {
+            ...project,
+            clientName: client?.name || "Unknown Client",
+            clientEmail: client?.email || "Unknown Email"
+          };
+        } catch (err) {
+          console.error(`Error processing project ${project.id}:`, err);
+          return {
+            ...project,
+            clientName: "Error Loading",
+            clientEmail: "Error Loading"
+          };
+        }
+      }));
+      
+      console.log(`✅ Returning ${projectsWithDetails.length} projects with details`);
+      res.setHeader('Content-Type', 'application/json');
+      res.json(projectsWithDetails);
+    } catch (error) {
+      console.error("❌ Error getting all projects:", error);
+      sendError(res, 500, "Internal server error");
+    }
+  });
+  
   // Project routes
   app.get("/api/projects", authController.requireAuth, projectsController.getProjects);
   app.get("/api/projects/:id", authController.requireAuth, projectsController.getProjectById);
@@ -1279,6 +1321,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+
+
   // Admin Pending Projects - Direct Implementation
   app.get('/api/admin/projects/pending', authController.requireAuth, authController.requireAdmin, async (req, res) => {
     try {
@@ -1456,6 +1500,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       sendError(res, 500, "Internal server error");
     }
   });
+
+
 
 
 
