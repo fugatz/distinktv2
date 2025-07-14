@@ -1043,7 +1043,83 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Admin Photographers Management - already exists but let's add the search endpoint
+  // Admin Photographers Management main endpoint
+  app.get('/api/admin/photographers', authController.requireAuth, authController.requireAdmin, async (req, res) => {
+    try {
+      const {
+        search = '',
+        status = 'all',
+        experienceLevel = 'all',
+        specialization = 'all',
+        page = 1,
+        limit = 12
+      } = req.query;
+
+      // Get all photographers with user data
+      const photographers = await storage.getAllPhotographerProfiles();
+      
+      // Enrich photographers with user data
+      const enrichedPhotographers = await Promise.all(
+        photographers.map(async (photographer) => {
+          const user = await storage.getUserById(photographer.userId);
+          return {
+            ...photographer,
+            name: user?.name || 'Unknown',
+            email: user?.email || 'Unknown',
+            verified: user?.verified || false,
+            status: user?.status || 'active',
+            joinedDate: user?.createdAt || photographer.createdAt,
+            profileImageUrl: user?.profileImageUrl || photographer.photoUrl,
+            experienceLevel: photographer.experienceLevel || 'mid-level',
+            specialization: photographer.specialty || 'general',
+            rating: 4.5, // TODO: Calculate from actual project ratings
+            projectsCompleted: 0 // TODO: Calculate from actual projects
+          };
+        })
+      );
+
+      // Apply filters
+      let filteredPhotographers = enrichedPhotographers;
+      
+      if (search) {
+        const searchTerm = search.toLowerCase();
+        filteredPhotographers = filteredPhotographers.filter(photographer => 
+          photographer.name?.toLowerCase().includes(searchTerm) ||
+          photographer.email?.toLowerCase().includes(searchTerm) ||
+          photographer.bio?.toLowerCase().includes(searchTerm) ||
+          photographer.location?.toLowerCase().includes(searchTerm)
+        );
+      }
+      
+      if (status !== 'all') {
+        filteredPhotographers = filteredPhotographers.filter(photographer => photographer.status === status);
+      }
+      
+      if (experienceLevel !== 'all') {
+        filteredPhotographers = filteredPhotographers.filter(photographer => photographer.experienceLevel === experienceLevel);
+      }
+      
+      if (specialization !== 'all') {
+        filteredPhotographers = filteredPhotographers.filter(photographer => 
+          photographer.specialization === specialization
+        );
+      }
+
+      // Apply pagination
+      const pageNum = parseInt(page as string);
+      const limitNum = parseInt(limit as string);
+      const offset = (pageNum - 1) * limitNum;
+      const paginatedPhotographers = filteredPhotographers.slice(offset, offset + limitNum);
+
+      // Return photographers array directly (not nested in object)
+      res.json(paginatedPhotographers);
+    } catch (error) {
+      console.error('Error fetching admin photographers:', error);
+      sendError(res, 500, "Internal server error");
+    }
+  });
+
+  // Admin Photographers search endpoint (alternative)
   app.get('/api/admin/photographers/search', authController.requireAuth, authController.requireAdmin, async (req, res) => {
     try {
       const {
