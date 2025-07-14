@@ -1884,6 +1884,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // AI Matching endpoints
+  const aiMatchingController = await import('./controllers/ai-matching.ts');
+  
+  // Calculate match score between project and director
+  app.get('/api/projects/:projectId/directors/:directorId/match-score', authController.requireAuth, aiMatchingController.calculateMatchScore);
+  
+  // Get detailed match analysis
+  app.get('/api/projects/:projectId/directors/:directorId/match-analysis', authController.requireAuth, aiMatchingController.getMatchAnalysis);
+  
+  // Find top matching directors for a project
+  app.get('/api/projects/:projectId/top-matches', authController.requireAuth, aiMatchingController.findTopMatches);
+  
+  // Generate AI matches for a project (admin only)
+  app.post('/api/projects/:projectId/generate-matches', authController.requireAuth, authController.requireAdmin, aiMatchingController.generateMatches);
+  
+  // Generate instant matches for admin workflow
+  app.post('/api/projects/:projectId/generate-instant-matches', authController.requireAuth, authController.requireAdmin, aiMatchingController.generateInstantMatches);
+
 
 
 
