@@ -831,17 +831,94 @@ export default function UserManagement() {
                         )}
                         
                         {user.role === "photographer" && (
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => {
-                              // Navigate to admin photographer detail page
-                              window.location.href = `/admin/photographers/${user.id}`;
-                            }}
-                          >
-                            <Eye className="h-4 w-4" />
-                            <span className="sr-only">View Profile</span>
-                          </Button>
+                          <>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => {
+                                // Fetch photographer profile
+                                const fetchPhotographerProfile = async () => {
+                                  try {
+                                    const response = await fetch(`/api/users/${user.id}/photographer-profile`);
+                                    if (!response.ok) throw new Error("Failed to fetch profile");
+                                    
+                                    const profile = await response.json();
+                                    setSelectedDirectorId(profile.id);
+                                    setSelectedDirectorName(user.name);
+                                    setCurrentPhotoUrl(profile.photoUrl);
+                                    setIsPhotoDialogOpen(true);
+                                  } catch (error) {
+                                    toast({
+                                      title: "Error",
+                                      description: "Could not load photographer profile",
+                                      variant: "destructive",
+                                    });
+                                  }
+                                };
+                                fetchPhotographerProfile();
+                              }}
+                            >
+                              <Image className="h-4 w-4" />
+                              <span className="sr-only">Update Photo</span>
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => {
+                                // Fetch photographer profile for tag management
+                                const fetchPhotographerProfile = async () => {
+                                  try {
+                                    const response = await fetch(`/api/users/${user.id}/photographer-profile`);
+                                    if (!response.ok) throw new Error("Failed to fetch profile");
+                                    
+                                    const profile = await response.json();
+                                    setSelectedDirectorId(profile.id);
+                                    setSelectedDirectorName(user.name);
+                                    
+                                    // Show the tag management section
+                                    setShowTagManagement(true);
+                                  } catch (error) {
+                                    toast({
+                                      title: "Error",
+                                      description: "Could not load photographer profile for tag management",
+                                      variant: "destructive",
+                                    });
+                                  }
+                                };
+                                fetchPhotographerProfile();
+                              }}
+                            >
+                              <TagIcon className="h-4 w-4" />
+                              <span className="sr-only">Manage Tags</span>
+                            </Button>
+                            
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => {
+                                // Navigate to admin photographer detail page using proper user ID mapping
+                                const fetchPhotographerProfile = async () => {
+                                  try {
+                                    const response = await fetch(`/api/users/${user.id}/photographer-profile`);
+                                    if (!response.ok) throw new Error("Failed to fetch profile");
+                                    
+                                    const profile = await response.json();
+                                    window.location.href = `/admin/photographers/${profile.id}`;
+                                  } catch (error) {
+                                    toast({
+                                      title: "Error",
+                                      description: "Could not load photographer profile",
+                                      variant: "destructive",
+                                    });
+                                  }
+                                };
+                                fetchPhotographerProfile();
+                              }}
+                            >
+                              <Eye className="h-4 w-4" />
+                              <span className="sr-only">View Profile</span>
+                            </Button>
+                          </>
                         )}
                         
                         {user.role === "editor" && (
