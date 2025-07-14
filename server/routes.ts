@@ -1195,13 +1195,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return sendError(res, 400, "Invalid creator ID");
       }
 
-      const creator = await storage.getCreatorById(creatorId);
+      const creator = await storage.getCreatorProfileById(creatorId);
       
       if (!creator) {
         return sendError(res, 404, "Creator not found");
       }
 
-      res.json(creator);
+      // Enrich with user data
+      const user = await storage.getUserById(creator.userId);
+      const enrichedCreator = {
+        ...creator,
+        user: user || null
+      };
+
+      res.json(enrichedCreator);
     } catch (error) {
       console.error('Error fetching creator:', error);
       sendError(res, 500, "Internal server error");
