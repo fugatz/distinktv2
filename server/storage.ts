@@ -878,6 +878,15 @@ export class DBStorage {
     return updatedProfile;
   }
 
+  async getAllPhotographerProfiles(): Promise<PhotographerProfile[]> {
+    try {
+      return await db.select().from(photographerProfiles);
+    } catch (error) {
+      console.error('Error getting all photographer profiles:', error);
+      return [];
+    }
+  }
+
   // Editor profiles
   async getEditorProfile(id: number): Promise<EditorProfile | undefined> {
     const [profile] = await db.select().from(editorProfiles)
