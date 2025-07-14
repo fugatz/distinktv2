@@ -1279,6 +1279,85 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Admin Matching Projects - Direct Implementation
+  app.get('/api/admin/projects/matching', authController.requireAuth, authController.requireAdmin, async (req, res) => {
+    try {
+      console.log("🔍 Admin matching projects endpoint called");
+      const projects = await storage.getProjectsByStatus("matching");
+      console.log(`📊 Found ${projects?.length || 0} projects with matching status`);
+      
+      if (!projects || !Array.isArray(projects)) {
+        console.log("⚠️ No projects found or invalid data");
+        return res.json([]);
+      }
+      
+      // Add client details and metrics to each project
+      const projectsWithDetails = await Promise.all(projects.map(async (project) => {
+        try {
+          // Get client details
+          const client = project.clientId ? await storage.getUser(project.clientId) : null;
+          
+          // Get project tags (optional - may not exist)
+          let tags = [];
+          try {
+            tags = await storage.getProjectTags(project.id) || [];
+          } catch (err) {
+            console.log(`No tags for project ${project.id}`);
+          }
+          
+          // Get project metrics (optional - may not exist)
+          let metrics = null;
+          try {
+            metrics = await storage.getProjectMetrics(project.id);
+          } catch (err) {
+            console.log(`No metrics for project ${project.id}`);
+          }
+          
+          // Get shortlist count (optional - may not exist)
+          let shortlistCount = 0;
+          try {
+            const shortlist = await storage.getProjectShortlist(project.id);
+            shortlistCount = shortlist ? shortlist.length : 0;
+          } catch (err) {
+            console.log(`No shortlist for project ${project.id}`);
+          }
+          
+          // Format the data for the frontend
+          const matchingStatus = {
+            totalDirectorsMatched: metrics?.totalDirectorsMatched || 0,
+            aiMatchingDate: metrics?.aiMatchingDate || null,
+            shortlistCount: shortlistCount
+          };
+          
+          return {
+            ...project,
+            clientName: client?.name || "Unknown Client",
+            tags: tags,
+            matchingStatus
+          };
+        } catch (err) {
+          console.error(`Error processing project ${project.id}:`, err);
+          return {
+            ...project,
+            clientName: "Error Loading",
+            tags: [],
+            matchingStatus: {
+              totalDirectorsMatched: 0,
+              aiMatchingDate: null,
+              shortlistCount: 0
+            }
+          };
+        }
+      }));
+      
+      console.log(`✅ Returning ${projectsWithDetails.length} projects with details`);
+      res.json(projectsWithDetails);
+    } catch (error) {
+      console.error("Error getting matching projects:", error);
+      sendError(res, 500, "Internal server error");
+    }
+  });
+
   // Admin Unverified Users
   app.get('/api/admin/users/unverified', authController.requireAuth, authController.requireAdmin, async (req, res) => {
     try {
@@ -1331,6 +1410,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       sendError(res, 500, "Internal server error");
     }
   });
+
+
 
   // Create HTTP server and Socket.IO server
   const httpServer = createServer(app);
