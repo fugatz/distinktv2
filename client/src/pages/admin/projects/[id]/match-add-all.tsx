@@ -29,13 +29,18 @@ type DirectorMatch = {
   id: number;
   directorId: number;
   matchScore: number;
-  director: {
+  director?: {
     id: number;
     name: string;
     photoUrl?: string;
     location?: string;
     experienceLevel?: string;
   };
+  // Direct properties (fallback)
+  name?: string;
+  profileImageUrl?: string;
+  location?: string;
+  experienceLevel?: string;
   alreadyInShortlist?: boolean;
 };
 
@@ -228,7 +233,7 @@ export default function ProjectMatchAddAllPage() {
                   <TableBody>
                     {matchingDirectors.map((match) => (
                       <TableRow key={match.id}>
-                        <TableCell className="font-medium">{match.director?.name || 'Unknown Director'}</TableCell>
+                        <TableCell className="font-medium">{match.director?.name || match.name || 'Unknown Director'}</TableCell>
                         <TableCell>{match.matchScore}%</TableCell>
                         <TableCell>
                           {match.alreadyInShortlist ? 
