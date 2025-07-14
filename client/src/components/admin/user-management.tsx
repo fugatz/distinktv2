@@ -851,8 +851,61 @@ export default function UserManagement() {
                               variant="ghost"
                               size="sm"
                               onClick={() => {
-                                // Navigate to admin user detail page (creators use generic user detail)
-                                navigate(`/admin/users/${user.id}`);
+                                // Navigate to admin creator detail page using proper user ID mapping
+                                const fetchCreatorProfile = async () => {
+                                  try {
+                                    console.log('🔍 DEBUG: Creator Profile View Button Clicked');
+                                    console.log('🔍 DEBUG: User Object:', user);
+                                    console.log('🔍 DEBUG: User ID:', user.id);
+                                    console.log('🔍 DEBUG: User Email:', user.email);
+                                    console.log('🔍 DEBUG: User Role:', user.role);
+                                    console.log('🔍 DEBUG: Starting creator profile fetch for user ID:', user.id);
+                                    
+                                    const apiUrl = `/api/users/${user.id}/creator-profile`;
+                                    console.log('🔍 DEBUG: API URL:', apiUrl);
+                                    
+                                    const response = await fetch(apiUrl, {
+                                      credentials: 'include',
+                                      headers: {
+                                        'Content-Type': 'application/json',
+                                      },
+                                    });
+                                    
+                                    console.log('🔍 DEBUG: Response status:', response.status);
+                                    console.log('🔍 DEBUG: Response ok:', response.ok);
+                                    
+                                    if (!response.ok) {
+                                      const errorText = await response.text();
+                                      console.error('🔍 DEBUG: Error response text:', errorText);
+                                      console.error('🔍 DEBUG: Response headers:', response.headers);
+                                      
+                                      // Check if it's an authentication error
+                                      if (response.status === 401) {
+                                        console.error('🔍 DEBUG: Authentication failed - redirecting to login');
+                                        window.location.href = '/login';
+                                        return;
+                                      }
+                                      
+                                      throw new Error(`Failed to fetch profile: ${response.status} ${errorText}`);
+                                    }
+                                    
+                                    const profile = await response.json();
+                                    console.log('🔍 DEBUG: Creator profile fetched successfully:', profile);
+                                    console.log('🔍 DEBUG: Profile ID:', profile.id);
+                                    
+                                    const targetUrl = `/admin/creators/${profile.id}`;
+                                    console.log('🔍 DEBUG: Navigating to:', targetUrl);
+                                    navigate(targetUrl);
+                                  } catch (error) {
+                                    console.error('🔍 DEBUG: Error in creator profile fetch:', error);
+                                    toast({
+                                      title: "Error",
+                                      description: `Could not load creator profile: ${error.message}`,
+                                      variant: "destructive",
+                                    });
+                                  }
+                                };
+                                fetchCreatorProfile();
                               }}
                             >
                               <Eye className="h-4 w-4" />
