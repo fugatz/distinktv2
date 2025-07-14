@@ -83,6 +83,7 @@ type UserFormValues = z.infer<typeof userFormSchema>;
 
 export default function UserManagement() {
   const { toast } = useToast();
+  const [, navigate] = useLocation();
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [isArchiveDialogOpen, setIsArchiveDialogOpen] = useState(false);
   const [isPhotoDialogOpen, setIsPhotoDialogOpen] = useState(false);
@@ -750,7 +751,7 @@ export default function UserManagement() {
                                     const profile = await response.json();
                                     console.log('🔍 DEBUG: Director profile fetched:', profile);
                                     console.log('🔍 DEBUG: Navigating to /admin/directors/', profile.id);
-                                    window.location.href = `/admin/directors/${profile.id}`;
+                                    navigate(`/admin/directors/${profile.id}`);
                                   } catch (error) {
                                     console.error('🔍 DEBUG: Error fetching director profile:', error);
                                     toast({
@@ -773,7 +774,7 @@ export default function UserManagement() {
                                 size="sm"
                                 onClick={() => {
                                   // Navigate to music analysis page with pre-selected director
-                                  window.location.href = `/admin/music-analysis?selectedUserId=${user.id}`;
+                                  navigate(`/admin/music-analysis?selectedUserId=${user.id}`);
                                 }}
                                 title={`View Music Analysis for ${user.name}`}
                               >
@@ -851,7 +852,7 @@ export default function UserManagement() {
                               size="sm"
                               onClick={() => {
                                 // Navigate to admin user detail page (creators use generic user detail)
-                                window.location.href = `/admin/users/${user.id}`;
+                                navigate(`/admin/users/${user.id}`);
                               }}
                             >
                               <Eye className="h-4 w-4" />
@@ -864,7 +865,7 @@ export default function UserManagement() {
                                 size="sm"
                                 onClick={() => {
                                   // Navigate to music analysis page with pre-selected creator
-                                  window.location.href = `/admin/music-analysis?selectedUserId=${user.id}`;
+                                  navigate(`/admin/music-analysis?selectedUserId=${user.id}`);
                                 }}
                                 title={`View Music Analysis for ${user.name}`}
                               >
@@ -985,7 +986,7 @@ export default function UserManagement() {
                                     
                                     const targetUrl = `/admin/photographers/${profile.id}`;
                                     console.log('🔍 DEBUG: Navigating to:', targetUrl);
-                                    window.location.href = targetUrl;
+                                    navigate(targetUrl);
                                   } catch (error) {
                                     console.error('🔍 DEBUG: Error in photographer profile fetch:', error);
                                     toast({
