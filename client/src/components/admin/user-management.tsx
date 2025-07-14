@@ -714,28 +714,12 @@ export default function UserManagement() {
                               variant="ghost"
                               size="sm"
                               onClick={() => {
-                                // Fetch director profile for preview
-                                const fetchDirectorProfile = async () => {
-                                  try {
-                                    const response = await fetch(`/api/users/${user.id}/director-profile`);
-                                    if (!response.ok) throw new Error("Failed to fetch profile");
-                                    
-                                    const profile = await response.json();
-                                    // Navigate to director profile page with admin preview parameter
-                                    window.location.href = `/directors/${profile.id}?admin_preview=true`;
-                                  } catch (error) {
-                                    toast({
-                                      title: "Error",
-                                      description: "Could not load director profile for preview",
-                                      variant: "destructive",
-                                    });
-                                  }
-                                };
-                                fetchDirectorProfile();
+                                // Navigate to admin director detail page
+                                window.location.href = `/admin/directors/${user.id}/view`;
                               }}
                             >
                               <Eye className="h-4 w-4" />
-                              <span className="sr-only">Preview Profile</span>
+                              <span className="sr-only">View Profile</span>
                             </Button>
                             
                             {getUserSpotifyStatus(user.id) && (
@@ -821,12 +805,12 @@ export default function UserManagement() {
                               variant="ghost"
                               size="sm"
                               onClick={() => {
-                                // Navigate to creator dashboard with admin preview
-                                window.location.href = `/creator-dashboard?admin_preview=true&user_id=${user.id}`;
+                                // Navigate to admin user detail page (creators use generic user detail)
+                                window.location.href = `/admin/users/${user.id}`;
                               }}
                             >
                               <Eye className="h-4 w-4" />
-                              <span className="sr-only">Preview Profile</span>
+                              <span className="sr-only">View Profile</span>
                             </Button>
                             
                             {getUserSpotifyStatus(user.id) && (
@@ -844,6 +828,48 @@ export default function UserManagement() {
                               </Button>
                             )}
                           </>
+                        )}
+                        
+                        {user.role === "photographer" && (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => {
+                              // Navigate to admin photographer detail page
+                              window.location.href = `/admin/photographers/${user.id}`;
+                            }}
+                          >
+                            <Eye className="h-4 w-4" />
+                            <span className="sr-only">View Profile</span>
+                          </Button>
+                        )}
+                        
+                        {user.role === "editor" && (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => {
+                              // Navigate to admin editor detail page
+                              window.location.href = `/admin/editors/${user.id}`;
+                            }}
+                          >
+                            <Eye className="h-4 w-4" />
+                            <span className="sr-only">View Profile</span>
+                          </Button>
+                        )}
+                        
+                        {user.role === "client" && (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => {
+                              // Navigate to admin user detail page (clients use generic user detail)
+                              window.location.href = `/admin/users/${user.id}`;
+                            }}
+                          >
+                            <Eye className="h-4 w-4" />
+                            <span className="sr-only">View Profile</span>
+                          </Button>
                         )}
                         
                         {user.status === "inactive" ? (
