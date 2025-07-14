@@ -1809,6 +1809,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
 
+  // User profile endpoints for admin navigation
+  app.get("/api/users/:userId/creator-profile", authController.requireAuth, async (req, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      if (isNaN(userId)) {
+        return sendError(res, 400, "Invalid user ID");
+      }
+      
+      const profile = await storage.getCreatorProfileByUserId(userId);
+      if (!profile) {
+        return sendError(res, 404, "Creator profile not found");
+      }
+      
+      res.json(profile);
+    } catch (error) {
+      console.error("Error fetching creator profile:", error);
+      sendError(res, 500, "Internal server error");
+    }
+  });
+
+
 
 
 
