@@ -973,6 +973,94 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Add editor-specific endpoint that matches the pattern used by photographer view
+  app.get('/api/users/:userId/editor-profile', authController.requireAuth, authController.requireAdmin, async (req, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      
+      if (!userId) {
+        return sendError(res, 400, "Invalid user ID");
+      }
+
+      // Get editor profile by user ID
+      const editor = await storage.getEditorProfileByUserId(userId);
+      
+      if (!editor) {
+        return sendError(res, 404, "Editor profile not found");
+      }
+
+      // Get user data for additional fields
+      const user = await storage.getUserById(userId);
+      
+      // Get portfolio count
+      const portfolioItems = await storage.getEditorPortfolioItems(editor.id);
+      const portfolioCount = portfolioItems?.length || 0;
+      
+      // Get tags
+      const tags = await storage.getEditorTags(editor.id);
+      
+      // Build enriched response
+      const enrichedEditor = {
+        ...editor,
+        userName: user?.name || '',
+        userEmail: user?.email || '',
+        portfolioCount,
+        tags: tags?.map(tag => tag.name) || [],
+        createdAt: editor.createdAt || new Date().toISOString(),
+        updatedAt: editor.updatedAt || new Date().toISOString()
+      };
+
+      res.json(enrichedEditor);
+    } catch (error) {
+      console.error('Error fetching editor profile:', error);
+      sendError(res, 500, "Internal server error");
+    }
+  });
+
+  // Add creator-specific endpoint that matches the pattern used by photographer view
+  app.get('/api/users/:userId/creator-profile', authController.requireAuth, authController.requireAdmin, async (req, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      
+      if (!userId) {
+        return sendError(res, 400, "Invalid user ID");
+      }
+
+      // Get creator profile by user ID
+      const creator = await storage.getCreatorProfileByUserId(userId);
+      
+      if (!creator) {
+        return sendError(res, 404, "Creator profile not found");
+      }
+
+      // Get user data for additional fields
+      const user = await storage.getUserById(userId);
+      
+      // Get portfolio count
+      const portfolioItems = await storage.getCreatorPortfolioItems(creator.id);
+      const portfolioCount = portfolioItems?.length || 0;
+      
+      // Get tags (creators might not have tags implemented yet)
+      const tags = await storage.getCreatorTags?.(creator.id) || [];
+      
+      // Build enriched response
+      const enrichedCreator = {
+        ...creator,
+        userName: user?.name || '',
+        userEmail: user?.email || '',
+        portfolioCount,
+        tags: Array.isArray(tags) ? tags?.map(tag => tag.name) || [] : [],
+        createdAt: creator.createdAt || new Date().toISOString(),
+        updatedAt: creator.updatedAt || new Date().toISOString()
+      };
+
+      res.json(enrichedCreator);
+    } catch (error) {
+      console.error('Error fetching creator profile:', error);
+      sendError(res, 500, "Internal server error");
+    }
+  });
+
   // Admin Creators Management API endpoints  
   app.get('/api/admin/creators/search', authController.requireAuth, authController.requireAdmin, async (req, res) => {
     try {

@@ -97,9 +97,19 @@ export default function UserManagement() {
   const [activeTab, setActiveTab] = useState("all");
   const [includeArchived, setIncludeArchived] = useState(false);
 
-  // Fetch Spotify connection data for directors
+  // Invalidate cache when component mounts (matching photographer admin pattern)
+  useEffect(() => {
+    queryClient.invalidateQueries({ queryKey: ['/api/admin/users'] });
+    queryClient.invalidateQueries({ queryKey: ['/api/admin/music-analysis/users'] });
+  }, []);
+
+  // Fetch Spotify connection data for directors (with proper auth pattern)
   const { data: spotifyUsers = [] } = useQuery({
     queryKey: ['/api/admin/music-analysis/users'],
+    staleTime: 0, // Always fetch fresh data
+    gcTime: 0,    // Don't cache the data
+    refetchOnMount: true,
+    refetchOnWindowFocus: true,
     retry: 1
   });
 
@@ -109,14 +119,18 @@ export default function UserManagement() {
     return spotifyUser?.spotifyConnected || false;
   };
 
-  // Fetch users
+  // Fetch users (with proper auth pattern matching photographer admin)
   const { 
     data: users = [], // Provide empty array as default value
     isLoading,
     isError,
     error 
   } = useQuery<User[]>({
-    queryKey: ['/api/admin/users'],
+    queryKey: ['/api/admin/users', searchQuery, roleFilter, verifiedFilter, activeTab, includeArchived],
+    staleTime: 0, // Always fetch fresh data
+    gcTime: 0,    // Don't cache the data (renamed from cacheTime in v5)
+    refetchOnMount: true,
+    refetchOnWindowFocus: true,
     retry: 1
   });
 
