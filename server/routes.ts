@@ -917,7 +917,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return sendError(res, 400, "Invalid director ID");
       }
 
-      const director = await storage.getDirectorById(directorId);
+      const director = await storage.getDirectorProfile(directorId);
       
       if (!director) {
         return sendError(res, 404, "Director not found");
@@ -926,6 +926,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(director);
     } catch (error) {
       console.error('Error fetching director:', error);
+      sendError(res, 500, "Internal server error");
+    }
+  });
+
+  // Admin endpoint for getting director profile by user ID
+  app.get('/api/users/:userId/director-profile', authController.requireAuth, authController.requireAdmin, async (req, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      
+      if (!userId) {
+        return sendError(res, 400, "Invalid user ID");
+      }
+
+      const director = await storage.getDirectorProfileByUserId(userId);
+      
+      if (!director) {
+        return sendError(res, 404, "Director profile not found");
+      }
+
+      res.json(director);
+    } catch (error) {
+      console.error('Error fetching director profile by user ID:', error);
       sendError(res, 500, "Internal server error");
     }
   });
