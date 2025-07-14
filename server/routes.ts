@@ -1204,6 +1204,152 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Individual photographer endpoints for admin
+  app.get('/api/admin/photographers/:id', authController.requireAuth, authController.requireAdmin, async (req, res) => {
+    try {
+      console.log(`🔍 Admin photographer endpoint called for ID: ${req.params.id}`);
+      const photographerId = parseInt(req.params.id);
+      
+      if (!photographerId) {
+        console.log('❌ Invalid photographer ID');
+        return sendError(res, 400, "Invalid photographer ID");
+      }
+
+      console.log(`🔍 Fetching photographer with ID: ${photographerId}`);
+      const photographer = await storage.getPhotographerById(photographerId);
+      
+      if (!photographer) {
+        console.log('❌ Photographer not found');
+        return sendError(res, 404, "Photographer not found");
+      }
+
+      console.log(`✅ Found photographer: ${photographer.id}`);
+
+      // Get user data for additional fields
+      const user = await storage.getUserById(photographer.userId);
+      
+      // Get portfolio count
+      const portfolioItems = await storage.getPhotographerPortfolioItems(photographer.id);
+      const portfolioCount = portfolioItems?.length || 0;
+      
+      // Get tags
+      const tags = await storage.getPhotographerTags(photographer.id);
+      
+      // Build enriched response
+      const enrichedPhotographer = {
+        ...photographer,
+        userName: user?.name || '',
+        userEmail: user?.email || '',
+        portfolioCount,
+        tags: tags?.map(tag => tag.name) || [],
+        name: user?.name || 'Unknown',
+        email: user?.email || 'Unknown',
+        verified: user?.verified || false,
+        status: user?.status || 'active',
+        joinedDate: user?.createdAt || photographer.createdAt,
+        profileImageUrl: user?.profileImageUrl || photographer.photoUrl,
+        experienceLevel: photographer.experienceLevel || 'mid-level',
+        specialization: photographer.specialty || 'general',
+        rating: 4.5, // TODO: Calculate from actual project ratings
+        projectsCompleted: 0, // TODO: Calculate from actual projects
+        createdAt: photographer.createdAt || new Date().toISOString(),
+        updatedAt: photographer.updatedAt || new Date().toISOString()
+      };
+
+      res.json(enrichedPhotographer);
+    } catch (error) {
+      console.error('Error fetching photographer:', error);
+      sendError(res, 500, "Internal server error");
+    }
+  });
+
+  // Edit photographer endpoint
+  app.patch('/api/admin/photographers/:id', authController.requireAuth, authController.requireAdmin, async (req, res) => {
+    try {
+      const photographerId = parseInt(req.params.id);
+      
+      if (!photographerId) {
+        return sendError(res, 400, "Invalid photographer ID");
+      }
+
+      const updateData = req.body;
+      
+      // Get photographer first to check if exists
+      const photographer = await storage.getPhotographerById(photographerId);
+      
+      if (!photographer) {
+        return sendError(res, 404, "Photographer not found");
+      }
+
+      // Update photographer profile
+      const updatedPhotographer = await storage.updatePhotographerProfile(photographerId, updateData);
+      
+      // Also update user data if name/email changed
+      if (updateData.name || updateData.email) {
+        const userUpdateData: any = {};
+        if (updateData.name) userUpdateData.name = updateData.name;
+        if (updateData.email) userUpdateData.email = updateData.email;
+        if (updateData.verified !== undefined) userUpdateData.verified = updateData.verified;
+        if (updateData.status) userUpdateData.status = updateData.status;
+        
+        await storage.updateUser(photographer.userId, userUpdateData);
+      }
+
+      res.json({ 
+        success: true, 
+        message: "Photographer updated successfully",
+        photographer: updatedPhotographer 
+      });
+    } catch (error) {
+      console.error('Error updating photographer:', error);
+      sendError(res, 500, "Internal server error");
+    }
+  });
+
+  // Add photographer-specific endpoint that matches the pattern used by director view
+  app.get('/api/users/:userId/photographer-profile', authController.requireAuth, authController.requireAdmin, async (req, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      
+      if (!userId) {
+        return sendError(res, 400, "Invalid user ID");
+      }
+
+      // Get photographer profile by user ID
+      const photographer = await storage.getPhotographerProfileByUserId(userId);
+      
+      if (!photographer) {
+        return sendError(res, 404, "Photographer profile not found");
+      }
+
+      // Get user data for additional fields
+      const user = await storage.getUserById(userId);
+      
+      // Get portfolio count
+      const portfolioItems = await storage.getPhotographerPortfolioItems(photographer.id);
+      const portfolioCount = portfolioItems?.length || 0;
+      
+      // Get tags
+      const tags = await storage.getPhotographerTags(photographer.id);
+      
+      // Build enriched response
+      const enrichedPhotographer = {
+        ...photographer,
+        userName: user?.name || '',
+        userEmail: user?.email || '',
+        portfolioCount,
+        tags: tags?.map(tag => tag.name) || [],
+        createdAt: photographer.createdAt || new Date().toISOString(),
+        updatedAt: photographer.updatedAt || new Date().toISOString()
+      };
+
+      res.json(enrichedPhotographer);
+    } catch (error) {
+      console.error('Error fetching photographer profile:', error);
+      sendError(res, 500, "Internal server error");
+    }
+  });
+
   // Admin Photographers search endpoint (alternative)
   app.get('/api/admin/photographers/search', authController.requireAuth, authController.requireAdmin, async (req, res) => {
     try {
@@ -1324,6 +1470,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       sendError(res, 500, "Internal server error");
     }
   });
+
+
 
   // Admin Users Management
   app.get('/api/admin/users', authController.requireAuth, authController.requireAdmin, async (req, res) => {
