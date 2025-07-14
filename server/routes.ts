@@ -1279,6 +1279,52 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Admin Pending Projects - Direct Implementation
+  app.get('/api/admin/projects/pending', authController.requireAuth, authController.requireAdmin, async (req, res) => {
+    try {
+      console.log("🔍 Admin pending projects endpoint called");
+      console.log("📋 Request headers:", req.headers);
+      console.log("📋 User info:", req.user ? `ID: ${req.user.id}, Role: ${req.user.role}` : "No user");
+      
+      const projects = await storage.getProjectsByStatus("draft");
+      console.log(`📊 Found ${projects?.length || 0} projects with draft status`);
+      
+      if (!projects || !Array.isArray(projects)) {
+        console.log("⚠️ No projects found or invalid data");
+        return res.json([]);
+      }
+      
+      // Add client details to each project
+      const projectsWithDetails = await Promise.all(projects.map(async (project) => {
+        try {
+          // Get client details
+          const client = project.clientId ? await storage.getUser(project.clientId) : null;
+          
+          return {
+            ...project,
+            clientName: client?.name || "Unknown Client",
+            clientEmail: client?.email || "Unknown Email"
+          };
+        } catch (err) {
+          console.error(`Error processing project ${project.id}:`, err);
+          return {
+            ...project,
+            clientName: "Error Loading",
+            clientEmail: "Error Loading"
+          };
+        }
+      }));
+      
+      console.log(`✅ Returning ${projectsWithDetails.length} pending projects with details`);
+      console.log("📋 Sample project:", projectsWithDetails[0] ? projectsWithDetails[0].title : "No projects");
+      res.setHeader('Content-Type', 'application/json');
+      res.json(projectsWithDetails);
+    } catch (error) {
+      console.error("❌ Error getting pending projects:", error);
+      sendError(res, 500, "Internal server error");
+    }
+  });
+
   // Admin Matching Projects - Direct Implementation
   app.get('/api/admin/projects/matching', authController.requireAuth, authController.requireAdmin, async (req, res) => {
     try {
