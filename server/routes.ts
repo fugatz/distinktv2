@@ -1800,6 +1800,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Admin Client Detail
+  app.get('/api/admin/clients/:id', authController.requireAuth, authController.requireAdmin, async (req, res) => {
+    try {
+      const clientId = parseInt(req.params.id);
+      
+      if (!clientId) {
+        return sendError(res, 400, "Invalid client ID");
+      }
+
+      const client = await storage.getClientProfile(clientId);
+      
+      if (!client) {
+        return sendError(res, 404, "Client not found");
+      }
+
+      // Enrich with user data
+      const user = await storage.getUserById(client.userId);
+      const enrichedClient = {
+        ...client,
+        user: user || null
+      };
+
+      res.json(enrichedClient);
+    } catch (error) {
+      console.error('Error fetching client:', error);
+      sendError(res, 500, "Internal server error");
+    }
+  });
+
   // Admin Recent Projects
   app.get('/api/admin/projects/recent', authController.requireAuth, authController.requireAdmin, async (req, res) => {
     try {
