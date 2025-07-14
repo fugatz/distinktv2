@@ -290,13 +290,13 @@ export default function MatchingProjectsPage() {
                     <TableCell>{project.clientName}</TableCell>
                     <TableCell>
                       <div className="flex flex-wrap gap-1">
-                        {project.tags?.slice(0, 3).map((tag) => (
-                          <Badge key={tag.id} variant="outline" className="text-xs">
+                        {project.tags?.slice(0, 3).map((tag, index) => (
+                          <Badge key={`tag-${project.id}-${tag.id || index}`} variant="outline" className="text-xs">
                             {tag.name}
                           </Badge>
                         ))}
                         {project.tags?.length > 3 && (
-                          <Badge variant="outline" className="text-xs">
+                          <Badge key={`more-tags-${project.id}`} variant="outline" className="text-xs">
                             +{project.tags.length - 3} more
                           </Badge>
                         )}
@@ -449,19 +449,19 @@ export default function MatchingProjectsPage() {
                   <CardHeader className="pb-2">
                     <CardTitle className="text-lg flex items-center">
                       <div className="h-8 w-8 rounded-full bg-gray-200 flex items-center justify-center overflow-hidden mr-2">
-                        {director.director.photoUrl ? (
+                        {director.profileImageUrl ? (
                           <img
-                            src={director.director.photoUrl}
-                            alt={director.director.name}
+                            src={director.profileImageUrl}
+                            alt={director.name}
                             className="h-full w-full object-cover"
                           />
                         ) : (
                           <span className="text-sm font-medium">
-                            {director.director.name?.charAt(0) || "?"}
+                            {director.name?.charAt(0) || "?"}
                           </span>
                         )}
                       </div>
-                      {director.director.name}
+                      {director.name}
                       <Badge className="ml-auto" variant={director.matchScore >= 75 ? "default" : "outline"}>
                         {director.matchScore}% Match
                       </Badge>
@@ -487,8 +487,8 @@ export default function MatchingProjectsPage() {
                       <div>
                         <h4 className="text-sm font-medium mb-1">Director Profile:</h4>
                         <div className="text-sm text-gray-600 space-y-1">
-                          <p><span className="font-medium">Location:</span> {director.director.location}</p>
-                          <p><span className="font-medium">Experience:</span> {director.director.experienceLevel}</p>
+                          <p><span className="font-medium">Location:</span> {director.location || "Not specified"}</p>
+                          <p><span className="font-medium">Experience:</span> {director.experienceLevel || "Not specified"}</p>
                         </div>
                       </div>
                       
