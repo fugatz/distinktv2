@@ -1844,6 +1844,47 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Admin Project Detail
+  app.get('/api/admin/projects/:id', authController.requireAuth, authController.requireAdmin, async (req, res) => {
+    try {
+      const projectId = parseInt(req.params.id);
+      
+      if (!projectId) {
+        return sendError(res, 400, "Invalid project ID");
+      }
+
+      const project = await storage.getProject(projectId);
+      
+      if (!project) {
+        return sendError(res, 404, "Project not found");
+      }
+
+      // Add matching status and metrics if available
+      try {
+        const matchingStatus = {
+          totalDirectorsMatched: 0,
+          aiMatchingDate: null,
+          shortlistCount: 0
+        };
+        
+        // Try to get shortlist count
+        const shortlist = await storage.getProjectShortlist(projectId);
+        matchingStatus.shortlistCount = shortlist ? shortlist.length : 0;
+        
+        res.json({
+          ...project,
+          matchingStatus
+        });
+      } catch (metricsError) {
+        console.log('Could not fetch metrics for project:', metricsError);
+        res.json(project);
+      }
+    } catch (error) {
+      console.error('Error fetching admin project:', error);
+      sendError(res, 500, "Internal server error");
+    }
+  });
+
 
   // User profile endpoints for admin navigation
   app.get("/api/users/:userId/creator-profile", authController.requireAuth, async (req, res) => {
@@ -1901,6 +1942,53 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   // Generate instant matches for admin workflow
   app.post('/api/projects/:projectId/generate-instant-matches', authController.requireAuth, authController.requireAdmin, aiMatchingController.generateInstantMatches);
+
+  // Shortlist endpoints
+  app.get('/api/projects/:projectId/shortlist', authController.requireAuth, async (req, res) => {
+    try {
+      const projectId = parseInt(req.params.projectId);
+      const shortlist = await storage.getProjectShortlist(projectId);
+      res.json(shortlist || []);
+    } catch (error) {
+      console.error('Error fetching shortlist:', error);
+      sendError(res, 500, "Failed to fetch shortlist");
+    }
+  });
+
+  app.post('/api/projects/:projectId/shortlist/:directorId', authController.requireAuth, async (req, res) => {
+    try {
+      const projectId = parseInt(req.params.projectId);
+      const directorId = parseInt(req.params.directorId);
+      await storage.addToShortlist(projectId, directorId);
+      res.json({ success: true });
+    } catch (error) {
+      console.error('Error adding to shortlist:', error);
+      sendError(res, 500, "Failed to add to shortlist");
+    }
+  });
+
+  app.delete('/api/projects/:projectId/shortlist/:directorId', authController.requireAuth, async (req, res) => {
+    try {
+      const projectId = parseInt(req.params.projectId);
+      const directorId = parseInt(req.params.directorId);
+      await storage.removeFromShortlist(projectId, directorId);
+      res.json({ success: true });
+    } catch (error) {
+      console.error('Error removing from shortlist:', error);
+      sendError(res, 500, "Failed to remove from shortlist");
+    }
+  });
+
+  app.post('/api/projects/:projectId/generate-shortlist', authController.requireAuth, authController.requireAdmin, async (req, res) => {
+    try {
+      const projectId = parseInt(req.params.projectId);
+      const shortlist = await storage.generateAutoShortlist(projectId);
+      res.json(shortlist);
+    } catch (error) {
+      console.error('Error generating shortlist:', error);
+      sendError(res, 500, "Failed to generate shortlist");
+    }
+  });
 
 
 

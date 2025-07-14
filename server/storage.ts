@@ -1706,9 +1706,33 @@ export class DBStorage {
     return item;
   }
 
-  async addToShortlist(data: Omit<Shortlist, 'id' | 'createdAt'>): Promise<Shortlist> {
+  async addToShortlist(projectId: number, directorId: number): Promise<Shortlist> {
+    const data = {
+      projectId,
+      directorId,
+      createdAt: new Date(),
+      status: 'active'
+    };
     const [newItem] = await db.insert(shortlists).values(data).returning();
     return newItem;
+  }
+
+  async removeFromShortlist(projectId: number, directorId: number): Promise<void> {
+    await db.delete(shortlists)
+      .where(and(eq(shortlists.projectId, projectId), eq(shortlists.directorId, directorId)));
+  }
+
+  async generateAutoShortlist(projectId: number): Promise<any[]> {
+    // This would typically generate a shortlist based on AI matching scores
+    // For now, we'll return an empty array or could be enhanced to use AI matching
+    try {
+      // Get top matches from AI matching system
+      // This is a placeholder implementation
+      return [];
+    } catch (error) {
+      console.error('Error generating auto shortlist:', error);
+      return [];
+    }
   }
 
   async updateShortlistSelection(projectId: number, directorId: number, updates: Partial<Shortlist>): Promise<Shortlist | undefined> {
