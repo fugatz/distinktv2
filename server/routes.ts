@@ -799,7 +799,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Admin Directors Management API endpoints
-  app.get('/api/admin/directors/search', authController.requireAuth, async (req, res) => {
+  app.get('/api/admin/directors/search', authController.requireAuth, authController.requireAdmin, async (req, res) => {
     try {
       const {
         search,
@@ -820,7 +820,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Apply additional filters
       let filteredDirectors = allDirectors;
       
-      if (location) {
+      if (location && location !== 'all') {
         filteredDirectors = filteredDirectors.filter(director => 
           director.location?.toLowerCase().includes(location.toLowerCase())
         );
@@ -832,9 +832,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         );
       }
       
-      if (available) {
+      if (available && available !== 'all') {
+        const isAvailable = available === 'available';
         filteredDirectors = filteredDirectors.filter(director => 
-          director.availability === (available === 'true')
+          director.availability === isAvailable
         );
       }
 
@@ -844,12 +845,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       res.json({
         directors: paginatedDirectors,
-        pagination: {
-          currentPage: pageNum,
-          totalPages: Math.ceil(filteredDirectors.length / limitNum),
-          totalItems: filteredDirectors.length,
-          itemsPerPage: limitNum
-        }
+        total: filteredDirectors.length,
+        page: pageNum,
+        limit: limitNum,
+        pages: Math.ceil(filteredDirectors.length / limitNum)
       });
     } catch (error) {
       console.error('Error searching directors:', error);
@@ -857,12 +856,310 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get('/api/admin/directors/stats', authController.requireAuth, async (req, res) => {
+  app.get('/api/admin/directors/stats', authController.requireAuth, authController.requireAdmin, async (req, res) => {
     try {
       const stats = await storage.getDirectorStatistics();
       res.json(stats);
     } catch (error) {
       console.error('Error fetching director statistics:', error);
+      sendError(res, 500, "Internal server error");
+    }
+  });
+
+  // Admin endpoint for individual director
+  app.get('/api/admin/directors/:id', authController.requireAuth, authController.requireAdmin, async (req, res) => {
+    try {
+      const directorId = parseInt(req.params.id);
+      
+      if (!directorId) {
+        return sendError(res, 400, "Invalid director ID");
+      }
+
+      const director = await storage.getDirectorById(directorId);
+      
+      if (!director) {
+        return sendError(res, 404, "Director not found");
+      }
+
+      res.json(director);
+    } catch (error) {
+      console.error('Error fetching director:', error);
+      sendError(res, 500, "Internal server error");
+    }
+  });
+
+  // Admin Creators Management API endpoints  
+  app.get('/api/admin/creators/search', authController.requireAuth, authController.requireAdmin, async (req, res) => {
+    try {
+      const {
+        search = '',
+        platform = 'all',
+        experienceLevel = 'all',
+        niche = 'all',
+        available = 'all',
+        page = 1,
+        limit = 12
+      } = req.query;
+
+      const filters: any = {};
+      
+      if (platform !== 'all') filters.primaryPlatform = platform;
+      if (experienceLevel !== 'all') filters.experienceLevel = experienceLevel;
+      if (available !== 'all') filters.availableForWork = available === 'true';
+      if (niche !== 'all') filters.contentNiche = [niche as string];
+
+      const creators = await storage.getAllCreatorProfiles(filters);
+      
+      // Apply text search if provided
+      let filteredCreators = creators;
+      if (search) {
+        const searchTerm = search.toLowerCase();
+        filteredCreators = creators.filter(creator => 
+          creator.displayName?.toLowerCase().includes(searchTerm) ||
+          creator.bio?.toLowerCase().includes(searchTerm) ||
+          creator.location?.toLowerCase().includes(searchTerm) ||
+          creator.primaryPlatform?.toLowerCase().includes(searchTerm)
+        );
+      }
+
+      // Apply pagination
+      const pageNum = parseInt(page as string);
+      const limitNum = parseInt(limit as string);
+      const offset = (pageNum - 1) * limitNum;
+      const paginatedCreators = filteredCreators.slice(offset, offset + limitNum);
+
+      // Enrich creators with user data
+      const enrichedCreators = await Promise.all(
+        paginatedCreators.map(async (creator) => {
+          const user = await storage.getUserById(creator.userId);
+          return {
+            ...creator,
+            userName: user?.name || 'Unknown',
+            userEmail: user?.email || 'Unknown'
+          };
+        })
+      );
+
+      res.json({
+        creators: enrichedCreators,
+        total: filteredCreators.length,
+        page: pageNum,
+        limit: limitNum,
+        pages: Math.ceil(filteredCreators.length / limitNum)
+      });
+    } catch (error) {
+      console.error('Error fetching creators for admin:', error);
+      sendError(res, 500, "Internal server error");
+    }
+  });
+
+  app.get('/api/admin/creators/stats', authController.requireAuth, authController.requireAdmin, async (req, res) => {
+    try {
+      const creators = await storage.getAllCreatorProfiles();
+      
+      const stats = {
+        totalCreators: creators.length,
+        availableCreators: creators.filter(c => c.availableForWork).length,
+        experienceLevels: creators.reduce((acc: Record<string, number>, creator) => {
+          const level = creator.experienceLevel || 'unknown';
+          acc[level] = (acc[level] || 0) + 1;
+          return acc;
+        }, {}),
+        topPlatforms: Object.entries(
+          creators.reduce((acc: Record<string, number>, creator) => {
+            const platform = creator.primaryPlatform || 'unknown';
+            acc[platform] = (acc[platform] || 0) + 1;
+            return acc;
+          }, {})
+        ).map(([platform, count]) => ({ platform, count }))
+          .sort((a, b) => b.count - a.count)
+          .slice(0, 5),
+        topNiches: Object.entries(
+          creators.reduce((acc: Record<string, number>, creator) => {
+            if (creator.contentNiche && Array.isArray(creator.contentNiche)) {
+              creator.contentNiche.forEach(niche => {
+                acc[niche] = (acc[niche] || 0) + 1;
+              });
+            }
+            return acc;
+          }, {})
+        ).map(([niche, count]) => ({ niche, count }))
+          .sort((a, b) => b.count - a.count)
+          .slice(0, 5),
+        recentSignups: creators.filter(creator => {
+          const createdAt = new Date(creator.createdAt);
+          const thirtyDaysAgo = new Date();
+          thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+          return createdAt > thirtyDaysAgo;
+        }).length
+      };
+
+      res.json(stats);
+    } catch (error) {
+      console.error('Error fetching creator statistics:', error);
+      sendError(res, 500, "Internal server error");
+    }
+  });
+
+  app.get('/api/admin/creators/:id', authController.requireAuth, authController.requireAdmin, async (req, res) => {
+    try {
+      const creatorId = parseInt(req.params.id);
+      
+      if (!creatorId) {
+        return sendError(res, 400, "Invalid creator ID");
+      }
+
+      const creator = await storage.getCreatorById(creatorId);
+      
+      if (!creator) {
+        return sendError(res, 404, "Creator not found");
+      }
+
+      res.json(creator);
+    } catch (error) {
+      console.error('Error fetching creator:', error);
+      sendError(res, 500, "Internal server error");
+    }
+  });
+
+  app.post('/api/admin/creators/:id/archive', authController.requireAuth, authController.requireAdmin, async (req, res) => {
+    try {
+      const creatorId = parseInt(req.params.id);
+      
+      if (!creatorId) {
+        return sendError(res, 400, "Invalid creator ID");
+      }
+
+      const result = await storage.archiveCreatorProfile(creatorId);
+      
+      if (!result) {
+        return sendError(res, 404, "Creator not found");
+      }
+
+      res.json({ success: true, message: "Creator archived successfully" });
+    } catch (error) {
+      console.error('Error archiving creator:', error);
+      sendError(res, 500, "Internal server error");
+    }
+  });
+
+  // Admin Photographers Management - already exists but let's add the search endpoint
+  app.get('/api/admin/photographers/search', authController.requireAuth, authController.requireAdmin, async (req, res) => {
+    try {
+      const {
+        search = '',
+        specialty = 'all',
+        experienceLevel = 'all',
+        location = 'all',
+        available = 'all',
+        page = 1,
+        limit = 12
+      } = req.query;
+
+      const photographers = await storage.getAllPhotographerProfiles();
+      
+      // Apply filters
+      let filteredPhotographers = photographers;
+      
+      // Text search
+      if (search) {
+        const searchTerm = search.toLowerCase();
+        filteredPhotographers = photographers.filter(photographer => 
+          photographer.bio?.toLowerCase().includes(searchTerm) ||
+          photographer.location?.toLowerCase().includes(searchTerm) ||
+          photographer.specialty?.toLowerCase().includes(searchTerm)
+        );
+      }
+      
+      // Specialty filter
+      if (specialty !== 'all') {
+        filteredPhotographers = filteredPhotographers.filter(p => p.specialty === specialty);
+      }
+      
+      // Experience level filter
+      if (experienceLevel !== 'all') {
+        filteredPhotographers = filteredPhotographers.filter(p => p.experienceLevel === experienceLevel);
+      }
+      
+      // Location filter
+      if (location !== 'all') {
+        filteredPhotographers = filteredPhotographers.filter(p => 
+          p.location?.toLowerCase().includes(location.toLowerCase())
+        );
+      }
+      
+      // Availability filter
+      if (available !== 'all') {
+        const isAvailable = available === 'available';
+        filteredPhotographers = filteredPhotographers.filter(p => p.availability === isAvailable);
+      }
+
+      // Apply pagination
+      const pageNum = parseInt(page as string);
+      const limitNum = parseInt(limit as string);
+      const offset = (pageNum - 1) * limitNum;
+      const paginatedPhotographers = filteredPhotographers.slice(offset, offset + limitNum);
+
+      // Enrich with user data
+      const enrichedPhotographers = await Promise.all(
+        paginatedPhotographers.map(async (photographer) => {
+          const user = await storage.getUserById(photographer.userId);
+          return {
+            ...photographer,
+            userName: user?.name || 'Unknown',
+            userEmail: user?.email || 'Unknown'
+          };
+        })
+      );
+
+      res.json({
+        photographers: enrichedPhotographers,
+        total: filteredPhotographers.length,
+        page: pageNum,
+        limit: limitNum,
+        pages: Math.ceil(filteredPhotographers.length / limitNum)
+      });
+    } catch (error) {
+      console.error('Error searching photographers:', error);
+      sendError(res, 500, "Internal server error");
+    }
+  });
+
+  app.get('/api/admin/photographers/stats', authController.requireAuth, authController.requireAdmin, async (req, res) => {
+    try {
+      const photographers = await storage.getAllPhotographerProfiles();
+      
+      const stats = {
+        totalPhotographers: photographers.length,
+        availablePhotographers: photographers.filter(p => p.availability).length,
+        experienceLevels: photographers.reduce((acc: Record<string, number>, photographer) => {
+          const level = photographer.experienceLevel || 'unknown';
+          acc[level] = (acc[level] || 0) + 1;
+          return acc;
+        }, {}),
+        topSpecialties: Object.entries(
+          photographers.reduce((acc: Record<string, number>, photographer) => {
+            const specialty = photographer.specialty || 'unknown';
+            acc[specialty] = (acc[specialty] || 0) + 1;
+            return acc;
+          }, {})
+        ).map(([specialty, count]) => ({ specialty, count }))
+          .sort((a, b) => b.count - a.count)
+          .slice(0, 5),
+        topLocations: Object.entries(
+          photographers.reduce((acc: Record<string, number>, photographer) => {
+            const location = photographer.location || 'unknown';
+            acc[location] = (acc[location] || 0) + 1;
+            return acc;
+          }, {})
+        ).map(([location, count]) => ({ location, count }))
+          .sort((a, b) => b.count - a.count)
+          .slice(0, 5)
+      };
+
+      res.json(stats);
+    } catch (error) {
+      console.error('Error fetching photographer statistics:', error);
       sendError(res, 500, "Internal server error");
     }
   });
