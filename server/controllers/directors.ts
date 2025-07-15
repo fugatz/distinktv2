@@ -626,7 +626,8 @@ export async function acceptDirectorAgreement(req: Request, res: Response) {
 
 export async function getDirectorAgreementStatus(req: Request, res: Response) {
   try {
-    console.log("Getting agreement status with params:", req.params);
+    console.log("🔍 getDirectorAgreementStatus called with params:", req.params);
+    console.log("🔍 getDirectorAgreementStatus authenticated user:", req.user);
     const idParam = parseInt(req.params.id);
     
     if (isNaN(idParam)) {
@@ -667,7 +668,7 @@ export async function getDirectorAgreementStatus(req: Request, res: Response) {
       idType
     });
     
-    return res.status(200).json({
+    const responseData = {
       agreementAccepted: director.agreementAccepted,
       agreementAcceptedDate: director.agreementAcceptedDate,
       agreementAcceptedByAdmin: director.agreementAcceptedByAdmin || false,
@@ -676,7 +677,10 @@ export async function getDirectorAgreementStatus(req: Request, res: Response) {
         userId: director.userId,
         idType
       }
-    });
+    };
+    
+    console.log("🔍 getDirectorAgreementStatus returning response:", responseData);
+    return res.status(200).json(responseData);
   } catch (error) {
     console.error("Error getting director agreement status:", error);
     return res.status(500).json({ message: "An error occurred while fetching agreement status" });
