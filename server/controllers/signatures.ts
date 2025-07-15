@@ -3,57 +3,27 @@ import { storage } from '../storage';
 import { SystemSettingsData } from '@shared/schema';
 import { DirectorProfile } from '@shared/schema';
 import { createCreatorAgreementSignature } from '../services/boldsign-sdk';
-import { getTemplateDetails } from '../services/boldsign';
+
 
 /**
- * Get the latest agreement version from BoldSign template
+ * Get the latest agreement version from local system settings only
+ * Removed BoldSign template version checking for simplicity
  */
-async function getBoldSignAgreementVersion(roleType: 'director' | 'creator' | 'photographer' | 'editor'): Promise<string | null> {
-  try {
-    // Get the template ID for the role type
-    const systemSettings = await storage.getSystemSettings();
-    const templateIdKey = `${roleType}AgreementTemplateId`;
-    const templateSetting = systemSettings?.find(setting => setting.key === templateIdKey);
-    
-    if (!templateSetting?.value) {
-      console.log(`🔍 No BoldSign template ID found for ${roleType}`);
-      return null;
-    }
-    
-    const templateId = templateSetting.value;
-    console.log(`🔍 Fetching BoldSign template details for ${roleType} template: ${templateId}`);
-    
-    // Call BoldSign API to get template version
-    const templateDetails = await getTemplateDetails(templateId);
-    
-    if (templateDetails && templateDetails.version) {
-      console.log(`🔍 BoldSign template version for ${roleType}: ${templateDetails.version}`);
-      return templateDetails.version;
-    } else {
-      console.log(`🔍 No version found in BoldSign template for ${roleType}, using fallback`);
-      return null;
-    }
-  } catch (error) {
-    console.error(`Error getting BoldSign agreement version for ${roleType}:`, error);
-    return null;
-  }
-}
-
-/**
- * Get agreement version from system settings as fallback
- */
-async function getSystemAgreementVersion(roleType: 'director' | 'creator' | 'photographer' | 'editor'): Promise<string | null> {
+async function getAgreementVersion(roleType: 'director' | 'creator' | 'photographer' | 'editor'): Promise<string> {
   try {
     const systemSettings = await storage.getSystemSettings();
     const versionKey = `${roleType}AgreementVersion`;
     const versionSetting = systemSettings?.find(setting => setting.key === versionKey);
     
-    return versionSetting?.value || null;
+    // Return the system version or default to "1.0"
+    return versionSetting?.value || "1.0";
   } catch (error) {
-    console.error(`Error getting system agreement version for ${roleType}:`, error);
-    return null;
+    console.error(`Error getting agreement version for ${roleType}:`, error);
+    return "1.0";
   }
 }
+
+
 
 /**
  * Create a signature request for a director agreement
@@ -474,9 +444,8 @@ export async function checkDirectorAgreementStatus(req: Request, res: Response) 
       return res.status(404).json({ message: 'Director profile not found' });
     }
     
-    // Get the latest agreement version from BoldSign if available, otherwise from system settings
-    const latestDirectorAgreementVersion = await getBoldSignAgreementVersion('director') || 
-      await getSystemAgreementVersion('director') || '1.0';
+    // Get the latest agreement version from system settings only
+    const latestDirectorAgreementVersion = await getAgreementVersion('director');
     
     const hasCurrentVersion = directorProfile.agreementVersion === latestDirectorAgreementVersion;
     
