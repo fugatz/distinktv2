@@ -1,10 +1,14 @@
-// BoldSign API integration without SDK dependency
+import { DocumentApi } from 'boldsign';
+
+// Initialize BoldSign client with API key from environment variables
+const documentApi = new DocumentApi();
+documentApi.setApiKey(process.env.BOLDSIGN_API_KEY || '');
 
 const BOLDSIGN_API_URL = process.env.BOLDSIGN_API_URL || 'https://api.boldsign.com';
 const BOLDSIGN_API_KEY = process.env.BOLDSIGN_API_KEY;
 
 /**
- * Get template details from BoldSign API
+ * Get template details from BoldSign API using the correct endpoint
  */
 export async function getTemplateDetails(templateId: string) {
   try {
@@ -13,7 +17,8 @@ export async function getTemplateDetails(templateId: string) {
       return null;
     }
 
-    const response = await fetch(`${BOLDSIGN_API_URL}/v1/template/properties?templateId=${templateId}`, {
+    // Try the document details endpoint first (since templateId might be a documentId)
+    const response = await fetch(`${BOLDSIGN_API_URL}/v1/document/details?documentId=${templateId}`, {
       headers: {
         'X-API-KEY': BOLDSIGN_API_KEY,
         'Content-Type': 'application/json'
@@ -27,12 +32,11 @@ export async function getTemplateDetails(templateId: string) {
 
     const data = await response.json();
     
-    // BoldSign template properties typically include version info in title, description, or custom fields
-    // We'll look for version patterns in the template data
+    // Extract version information from the document/template data
     return {
-      templateId: data.templateId,
-      title: data.title,
-      description: data.description,
+      templateId: data.documentId,
+      title: data.documentName,
+      description: data.message,
       version: extractVersionFromTemplate(data),
       lastModified: data.modifiedDate,
       createdDate: data.createdDate,
@@ -49,8 +53,8 @@ export async function getTemplateDetails(templateId: string) {
  */
 function extractVersionFromTemplate(templateData: any): string | null {
   // Check common places where version might be stored
-  const title = templateData.title || '';
-  const description = templateData.description || '';
+  const title = templateData.documentName || templateData.title || '';
+  const description = templateData.message || templateData.description || '';
   
   // Look for version patterns like "v1.1", "Version 1.1", "1.1" in title
   const versionPatterns = [
@@ -68,16 +72,6 @@ function extractVersionFromTemplate(templateData: any): string | null {
     const descMatch = description.match(pattern);
     if (descMatch) {
       return descMatch[1];
-    }
-  }
-  
-  // If no version found in title/description, check if there's a custom version field
-  if (templateData.customFields) {
-    const versionField = templateData.customFields.find((field: any) => 
-      field.name?.toLowerCase().includes('version')
-    );
-    if (versionField && versionField.value) {
-      return versionField.value;
     }
   }
   
