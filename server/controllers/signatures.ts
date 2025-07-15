@@ -425,17 +425,27 @@ export async function checkDirectorAgreementStatus(req: Request, res: Response) 
     
     // Get the latest agreement version
     const systemSettings = await storage.getSystemSettings();
-    const latestDirectorAgreementVersion = systemSettings?.directorAgreementVersion || '1.0';
+    console.log("🔍 systemSettings:", systemSettings);
+    
+    // Find the director agreement version from system settings
+    const directorAgreementSetting = systemSettings?.find(setting => setting.key === 'directorAgreementVersion');
+    console.log("🔍 directorAgreementSetting:", directorAgreementSetting);
+    
+    const latestDirectorAgreementVersion = directorAgreementSetting?.value ? 
+      JSON.parse(directorAgreementSetting.value) : '1.0';
     
     const hasCurrentVersion = directorProfile.agreementVersion === latestDirectorAgreementVersion;
     
-    return res.json({
+    const response = {
       hasCurrentVersion,
       currentVersion: directorProfile.agreementVersion,
       latestVersion: latestDirectorAgreementVersion,
       hasAcceptedAgreement: directorProfile.agreementAccepted,
       needsToAcceptNewVersion: directorProfile.agreementAccepted && !hasCurrentVersion
-    });
+    };
+    
+    console.log("🔍 checkDirectorAgreementStatus response:", response);
+    return res.json(response);
   } catch (error) {
     console.error("Error checking director agreement status:", error);
     return res.status(500).json({ 
