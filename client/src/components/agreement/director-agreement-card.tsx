@@ -324,38 +324,49 @@ export default function DirectorAgreementCard({ directorId }: { directorId: numb
         </DialogContent>
       </Dialog>
 
-      {/* BoldSign embedded signing dialog */}
-      {isSigningOpen && <div className="fixed top-0 left-0 z-50 bg-red-500 text-white p-2">DEBUG: Dialog should be open</div>}
-      <Dialog open={isSigningOpen} onOpenChange={setIsSigningOpen}>
-        <DialogContent className="max-w-5xl max-h-[90vh] p-0">
-          <DialogHeader className="p-6 pb-2">
-            <DialogTitle>Sign Director Agreement</DialogTitle>
-            <DialogDescription>
-              Complete your signature using the secure signing interface below
-            </DialogDescription>
-          </DialogHeader>
-          
-          {signingUrl && (
-            <div className="px-6 pb-6">
-              <Alert className="mb-4">
-                <ExternalLink className="h-4 w-4" />
-                <AlertDescription>
-                  Your agreement is ready for signing. Please review and sign the document below.
-                </AlertDescription>
-              </Alert>
-              
-              <div className="border rounded-lg overflow-hidden" style={{ height: '70vh' }}>
-                <iframe
-                  src={signingUrl}
-                  className="w-full h-full border-0"
-                  title="Director Agreement Signing"
-                  allow="camera; microphone; fullscreen; display-capture"
-                />
+      {/* BoldSign embedded signing dialog - Using manual modal instead of Dialog component */}
+      {isSigningOpen && (
+        <div className="fixed inset-0 z-50 bg-background/80 backdrop-blur-sm">
+          <div className="fixed inset-0 flex items-center justify-center p-4">
+            <div className="bg-white rounded-lg shadow-lg max-w-5xl w-full max-h-[90vh] overflow-hidden">
+              <div className="p-6 pb-2 border-b">
+                <div className="flex justify-between items-center">
+                  <div>
+                    <h2 className="text-lg font-semibold">Sign Director Agreement</h2>
+                    <p className="text-sm text-muted-foreground">Complete your signature using the secure signing interface below</p>
+                  </div>
+                  <button 
+                    onClick={() => setIsSigningOpen(false)}
+                    className="p-2 hover:bg-gray-100 rounded-full"
+                  >
+                    ✕
+                  </button>
+                </div>
               </div>
+              
+              {signingUrl && (
+                <div className="px-6 pb-6">
+                  <div className="mb-4 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                    <div className="flex items-center gap-2">
+                      <ExternalLink className="h-4 w-4" />
+                      <span className="text-sm">Your agreement is ready for signing. Please review and sign the document below.</span>
+                    </div>
+                  </div>
+                  
+                  <div className="border rounded-lg overflow-hidden" style={{ height: '70vh' }}>
+                    <iframe
+                      src={signingUrl}
+                      className="w-full h-full border-0"
+                      title="Director Agreement Signing"
+                      allow="camera; microphone; fullscreen; display-capture"
+                    />
+                  </div>
+                </div>
+              )}
             </div>
-          )}
-        </DialogContent>
-      </Dialog>
+          </div>
+        </div>
+      )}
     </Card>
   );
 }
