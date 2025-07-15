@@ -6,11 +6,12 @@ import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Mail, Send, User, Search, Filter, MessageSquare, Plus, Eye, UserCheck } from "lucide-react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
+import AdminLayout from "@/components/admin/layout";
 
 interface Message {
   id: number;
@@ -50,7 +51,7 @@ interface NewMessage {
   messageType: string;
 }
 
-export default function AdminMessages() {
+function AdminMessagesContent() {
   const [searchTerm, setSearchTerm] = useState("");
   const [filterRole, setFilterRole] = useState("all");
   const [selectedConversation, setSelectedConversation] = useState<Conversation | null>(null);
@@ -214,6 +215,9 @@ export default function AdminMessages() {
           <DialogContent className="sm:max-w-[425px]">
             <DialogHeader>
               <DialogTitle>Send New Message</DialogTitle>
+              <DialogDescription>
+                Send a message to any user on the platform
+              </DialogDescription>
             </DialogHeader>
             <div className="grid gap-4 py-4">
               <div className="grid grid-cols-4 items-center gap-4">
@@ -462,5 +466,13 @@ export default function AdminMessages() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function AdminMessages() {
+  return (
+    <AdminLayout title="Messages">
+      <AdminMessagesContent />
+    </AdminLayout>
   );
 }
