@@ -14,9 +14,17 @@ import { v4 as uuidv4 } from 'uuid';
 import multer from 'multer';
 import * as authController from './controllers/auth.js';
 import { extractBrief } from "./controllers/briefExtractionController.js";
+import * as messagingController from "./controllers/messaging.js";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Use the existing storage instance instead of creating a new one
+  
+  // Add API route prioritization middleware
+  app.use('/api', (req, res, next) => {
+    // Mark API routes for priority handling
+    res.locals.isApiRoute = true;
+    next();
+  });
   
   // SEO routes commented out - sitemap controller needs to be implemented
   // app.get("/sitemap.xml", sitemapController.generateSitemap);
@@ -79,6 +87,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/auth/change-password", authController.requireAuth, authController.changePassword);
   app.get("/api/auth/me", authController.getCurrentUser);
   app.get("/api/auth/users", authController.requireAuth, authController.getUsers);
+  
+  // Test route in same location as auth routes
+  app.get('/api/auth/test', (req, res) => {
+    console.log("🔍 Auth test endpoint called");
+    res.json({ message: "Auth test endpoint working", timestamp: new Date().toISOString() });
+  });
 
   // File upload routes - for project creation forms
   app.post('/api/upload', upload.single('file'), (req, res) => {
@@ -1988,6 +2002,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.error('Error generating shortlist:', error);
       sendError(res, 500, "Failed to generate shortlist");
     }
+  });
+
+  // Messaging routes
+  app.post('/api/messages', authController.requireAuth, messagingController.sendMessage);
+  app.get('/api/messages', authController.requireAuth, messagingController.getMyMessages);
+  app.get('/api/messages/conversation/:userId', authController.requireAuth, messagingController.getConversation);
+  app.put('/api/messages/:messageId/read', authController.requireAuth, messagingController.markMessageAsRead);
+  app.put('/api/messages/:messageId/flag', authController.requireAuth, messagingController.flagMessage);
+  
+  // Admin messaging routes
+  app.get('/api/admin/conversations', authController.requireAuth, authController.requireAdmin, messagingController.getAllConversations);
+  app.put('/api/admin/messages/:messageId/moderate', authController.requireAuth, authController.requireAdmin, messagingController.moderateMessage);
+  
+  // Test route to verify API is working
+  app.get('/api/test/basic', (req, res) => {
+    console.log("🔍 Basic test endpoint called");
+    res.json({ message: "Basic test endpoint working", timestamp: new Date().toISOString() });
+  });
+
+  app.get('/api/admin/test', authController.requireAuth, authController.requireAdmin, (req, res) => {
+    console.log("🔍 Test admin endpoint called");
+    console.log("🔍 Headers sent?", res.headersSent);
+    console.log("🔍 Response finished?", res.writableFinished);
+    res.json({ message: "Admin test endpoint working", user: req.user });
+    console.log("🔍 After res.json - Headers sent?", res.headersSent);
+    console.log("🔍 After res.json - Response finished?", res.writableFinished);
   });
 
 

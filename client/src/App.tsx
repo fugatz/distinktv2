@@ -99,6 +99,7 @@ import AdminProjectReviewPage from "@/pages/admin/projects/review";
 import AdminPendingProjectsPage from "@/pages/admin/projects/pending-review";
 import AdminMatchingProjectsPage from "@/pages/admin/projects/matching";
 import AdminMessagesPage from "@/pages/admin/messages";
+import AdminSimpleMessagesPage from "@/pages/admin/simple-messages";
 import AdminPhotographersPage from "@/pages/admin/photographers";
 import AdminPhotographerDetail from "@/pages/admin/photographers/[id]";
 import AdminPhotographerEdit from "@/pages/admin/photographers/[id]/edit";
@@ -382,6 +383,7 @@ function Router() {
       <ProtectedRoute path="/admin/projects/:id" component={ProjectViewPage} adminOnly={true} />
       <ProtectedRoute path={ROUTES.ADMIN_PROJECTS} component={AdminProjectsPage} adminOnly={true} />
       <ProtectedRoute path={ROUTES.ADMIN_MESSAGES} component={AdminMessagesPage} adminOnly={true} />
+      <ProtectedRoute path="/admin/simple-messages" component={AdminSimpleMessagesPage} adminOnly={true} />
       <ProtectedRoute path="/admin/directors/:id/edit" component={AdminDirectorEdit} adminOnly={true} />
       <ProtectedRoute path="/admin/directors/:id/view" component={AdminDirectorView} adminOnly={true} />
       <ProtectedRoute path="/admin/directors" component={AdminDirectorsPage} adminOnly={true} />

@@ -1,4 +1,4 @@
-import { eq, desc, or, like, sql, and, isNotNull, ne, gte, inArray } from 'drizzle-orm';
+import { eq, desc, or, like, sql, and, isNotNull, isNull, ne, gte, inArray } from 'drizzle-orm';
 import { db } from './db';
 import {
   users,
@@ -2821,6 +2821,127 @@ export class DBStorage {
       .limit(1);
     
     return result[0] || null;
+  }
+
+  // Messaging methods
+  async createMessage(messageData: any): Promise<Message> {
+    const result = await db.insert(messages).values(messageData).returning();
+    return result[0];
+  }
+
+  async getMessages(userId: number): Promise<Message[]> {
+    const result = await db
+      .select()
+      .from(messages)
+      .where(or(eq(messages.fromUserId, userId), eq(messages.toUserId, userId)))
+      .orderBy(desc(messages.createdAt));
+    
+    return result;
+  }
+
+  async getConversation(userId: number, otherUserId: number, projectId?: number): Promise<Message[]> {
+    const whereConditions = [
+      or(
+        and(eq(messages.fromUserId, userId), eq(messages.toUserId, otherUserId)),
+        and(eq(messages.fromUserId, otherUserId), eq(messages.toUserId, userId))
+      )
+    ];
+
+    if (projectId) {
+      whereConditions.push(eq(messages.projectId, projectId));
+    }
+
+    const result = await db
+      .select()
+      .from(messages)
+      .where(and(...whereConditions))
+      .orderBy(messages.createdAt);
+    
+    return result;
+  }
+
+  async markMessageAsRead(messageId: number): Promise<void> {
+    await db
+      .update(messages)
+      .set({ read: true })
+      .where(eq(messages.id, messageId));
+  }
+
+  async flagMessage(messageId: number): Promise<void> {
+    await db
+      .update(messages)
+      .set({ flagged: true })
+      .where(eq(messages.id, messageId));
+  }
+
+  async moderateMessage(messageId: number, moderated: boolean): Promise<void> {
+    await db
+      .update(messages)
+      .set({ moderated })
+      .where(eq(messages.id, messageId));
+  }
+
+  async getAllConversations(): Promise<any[]> {
+    // Get all unique conversation pairs with their latest messages
+    const result = await db
+      .select({
+        fromUserId: messages.fromUserId,
+        toUserId: messages.toUserId,
+        projectId: messages.projectId,
+        lastMessage: messages,
+        createdAt: messages.createdAt
+      })
+      .from(messages)
+      .orderBy(desc(messages.createdAt));
+
+    // Group by conversation pairs
+    const conversations = new Map<string, any>();
+    
+    for (const row of result) {
+      const participants = [row.fromUserId, row.toUserId].sort();
+      const key = `${participants[0]}-${participants[1]}-${row.projectId || 0}`;
+      
+      if (!conversations.has(key)) {
+        // Get unread count for this conversation
+        const unreadCount = await db
+          .select({ count: sql<number>`count(*)` })
+          .from(messages)
+          .where(
+            and(
+              or(
+                and(eq(messages.fromUserId, participants[0]), eq(messages.toUserId, participants[1])),
+                and(eq(messages.fromUserId, participants[1]), eq(messages.toUserId, participants[0]))
+              ),
+              eq(messages.read, false),
+              row.projectId ? eq(messages.projectId, row.projectId) : isNull(messages.projectId)
+            )
+          );
+
+        // Get total message count
+        const messageCount = await db
+          .select({ count: sql<number>`count(*)` })
+          .from(messages)
+          .where(
+            and(
+              or(
+                and(eq(messages.fromUserId, participants[0]), eq(messages.toUserId, participants[1])),
+                and(eq(messages.fromUserId, participants[1]), eq(messages.toUserId, participants[0]))
+              ),
+              row.projectId ? eq(messages.projectId, row.projectId) : isNull(messages.projectId)
+            )
+          );
+
+        conversations.set(key, {
+          participants,
+          lastMessage: row.lastMessage,
+          projectId: row.projectId,
+          unreadCount: unreadCount[0]?.count || 0,
+          messageCount: messageCount[0]?.count || 0
+        });
+      }
+    }
+
+    return Array.from(conversations.values());
   }
 }
 

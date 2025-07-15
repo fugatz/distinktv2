@@ -197,23 +197,31 @@ export const getMessageRecipients = async (req: Request, res: Response) => {
 // Get all conversations (admin only)
 export const getAllConversations = async (req: Request, res: Response) => {
   try {
+    console.log("🔍 getAllConversations called - method:", req.method, "url:", req.url);
+    console.log("🔍 Request headers:", req.headers);
+    console.log("🔍 Session data:", req.session);
+    console.log("🔍 User object:", req.user);
+    
     // Get user from session instead of relying on req.user
     const userId = req.session.userId;
-    console.log("Auth check - userId in session:", userId);
+    console.log("🔍 Auth check - userId in session:", userId);
     
     if (!userId) {
+      console.log("🔍 No userId in session");
       return res.status(401).json({ message: "Authentication required" });
     }
     
     const user = await storage.getUser(userId);
-    console.log("Auth check - user from storage:", user);
+    console.log("🔍 Auth check - user from storage:", user);
     
     if (!user || user.role !== "admin") {
+      console.log("🔍 User is not admin");
       return res.status(403).json({ message: "Admin access required" });
     }
     
-    console.log("Admin check passed, getting conversations");
+    console.log("🔍 Admin check passed, getting conversations");
     const conversations = await storage.getAllConversations();
+    console.log("🔍 Raw conversations:", conversations);
     
     // Enhance data with user details
     const enhancedConversations = await Promise.all(
@@ -231,9 +239,11 @@ export const getAllConversations = async (req: Request, res: Response) => {
       })
     );
     
+    console.log("🔍 Enhanced conversations:", enhancedConversations);
+    console.log("🔍 About to send JSON response");
     res.json(enhancedConversations);
   } catch (error) {
-    console.error("Error getting conversations:", error);
+    console.error("🔍 Error getting conversations:", error);
     res.status(500).json({ message: "Server error" });
   }
 };

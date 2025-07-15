@@ -366,7 +366,9 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
       cookies: req.headers.cookie ? 'Present' : 'Missing',
       hasSessionToken: !!sessionToken,
       url: req.url,
-      method: req.method
+      method: req.method,
+      sessionExists: !!req.session,
+      sessionData: req.session
     });
     
     // Session token workaround: try to restore session from token if no session
