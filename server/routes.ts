@@ -15,6 +15,7 @@ import multer from 'multer';
 import * as authController from './controllers/auth.js';
 import { extractBrief } from "./controllers/briefExtractionController.js";
 import * as messagingController from "./controllers/messaging.js";
+import * as signaturesController from "./controllers/signatures.js";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Use the existing storage instance instead of creating a new one
@@ -292,6 +293,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/directors/:id/portfolio/reorder", authController.requireAuth, directorsController.reorderPortfolioItems);
   app.patch("/api/directors/:id/portfolio/:itemId/visibility", authController.requireAuth, directorsController.togglePortfolioItemVisibility);
   app.patch("/api/directors/:id/portfolio/:itemId/featured", authController.requireAuth, directorsController.togglePortfolioItemFeatured);
+  
+  // Director signature status route
+  app.get("/api/directors/:id/signature-status", authController.requireAuth, signaturesController.getDirectorSignatureStatus);
+  
+  // Director agreement status route
+  app.get("/api/directors/:id/agreement-status", authController.requireAuth, directorsController.getDirectorAgreementStatus);
 
   // Enhanced questionnaire endpoints for multi-role support
   app.post('/api/users/:id/profile/init', authController.requireAuth, async (req, res) => {
