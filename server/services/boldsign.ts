@@ -17,7 +17,8 @@ export async function getTemplateDetails(templateId: string) {
       return null;
     }
 
-    // Try the template list endpoint first to verify the template exists
+    // Use template list endpoint to find the template by documentId
+    // Per BoldSign support: use documentId from /v1/template/list, ignore isTemplate property
     const listResponse = await fetch(`${BOLDSIGN_API_URL}/v1/template/list`, {
       headers: {
         'X-API-KEY': BOLDSIGN_API_KEY,
@@ -33,7 +34,7 @@ export async function getTemplateDetails(templateId: string) {
     const listData = await listResponse.json();
     const templates = listData.result || [];
     
-    // Find the template by documentId
+    // Find the template by documentId (this is the actual template ID per BoldSign support)
     const template = templates.find((t: any) => t.documentId === templateId);
     
     if (!template) {
@@ -48,30 +49,16 @@ export async function getTemplateDetails(templateId: string) {
 
     console.log(`Found template: ${template.documentName} (${template.documentId})`);
     
-    // Get detailed template information
-    const response = await fetch(`${BOLDSIGN_API_URL}/v1/template/details?templateId=${templateId}`, {
-      headers: {
-        'X-API-KEY': BOLDSIGN_API_KEY,
-        'Content-Type': 'application/json'
-      }
-    });
-
-    if (!response.ok) {
-      console.error(`BoldSign API error: ${response.status} ${response.statusText}`);
-      return null;
-    }
-
-    const data = await response.json();
-    
-    // Extract version information from the document/template data
+    // Return template information directly from the list response
+    // No need to call template details endpoint which returns 404
     return {
-      templateId: data.documentId,
-      title: data.documentName,
-      description: data.message,
-      version: extractVersionFromTemplate(data),
-      lastModified: data.modifiedDate,
-      createdDate: data.createdDate,
-      status: data.status
+      templateId: template.documentId,
+      title: template.documentName,
+      description: template.message || '',
+      version: extractVersionFromTemplate(template),
+      lastModified: template.modifiedDate,
+      createdDate: template.createdDate,
+      status: template.status || 'active'
     };
   } catch (error) {
     console.error('Error fetching BoldSign template details:', error);

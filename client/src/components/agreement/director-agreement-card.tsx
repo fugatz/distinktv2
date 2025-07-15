@@ -119,6 +119,8 @@ export default function DirectorAgreementCard({ directorId }: { directorId: numb
           setSigningUrl(data.signingUrl);
           setIsSigningOpen(true);
           
+          console.log("Dialog state set - isSigningOpen:", true, "signingUrl:", data.signingUrl);
+          
           toast({
             title: "Signing Interface Ready",
             description: "Please complete the agreement signing below.",
