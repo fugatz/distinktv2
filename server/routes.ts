@@ -297,11 +297,127 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Director signature status route
   app.get("/api/directors/:id/signature-status", authController.requireAuth, signaturesController.getDirectorSignatureStatus);
   
+  // Update director signature status (for BoldSign PostMessage handling)
+  app.patch('/api/directors/:id/signature-status', authController.requireAuth, async (req, res) => {
+    try {
+      const directorId = parseInt(req.params.id);
+      const { signatureStatus, completedAt } = req.body;
+      
+      if (!signatureStatus) {
+        return sendError(res, 400, "signatureStatus is required");
+      }
+      
+      const director = await storage.getDirectorProfile(directorId);
+      if (!director) {
+        return sendError(res, 404, "Director not found");
+      }
+
+      // Update the director profile with new signature status
+      // Also update agreement_accepted when signature is completed
+      const updateData: any = {
+        signatureStatus,
+        ...(completedAt && { signatureCompletedAt: new Date(completedAt) })
+      };
+      
+      // When signature is completed, also mark agreement as accepted
+      if (signatureStatus === 'completed') {
+        updateData.agreementAccepted = true;
+        updateData.agreementAcceptedDate = new Date(completedAt || Date.now());
+      }
+      
+      await storage.updateDirectorProfile(directorId, updateData);
+
+      res.json({
+        success: true,
+        message: 'Signature status updated successfully',
+        signatureStatus
+      });
+    } catch (error) {
+      console.error('Error updating director signature status:', error);
+      return sendError(res, 500, "Failed to update signature status");
+    }
+  });
+  
   // Director agreement status route
   app.get("/api/directors/:id/agreement-status", authController.requireAuth, directorsController.getDirectorAgreementStatus);
   
   // Director agreement version status route
   app.get("/api/directors/:id/agreement-version-status", authController.requireAuth, signaturesController.checkDirectorAgreementStatus);
+
+  // Director talent agreement creation endpoint
+  app.post('/api/directors/:id/create-talent-agreement', authController.requireAuth, async (req, res) => {
+    try {
+      const directorId = parseInt(req.params.id);
+      
+      // Get director profile
+      const directorProfile = await storage.getDirectorProfile(directorId);
+      if (!directorProfile) {
+        return sendError(res, 404, "Director profile not found");
+      }
+
+      // Get user data
+      const user = await storage.getUser(directorProfile.userId);
+      if (!user) {
+        return sendError(res, 404, "User not found");
+      }
+
+      console.log(`Creating talent agreement for director ${user.name} (${user.email})`);
+      
+      // Use BoldSign embedded signing (correct two-step process)
+      try {
+        const { createAndGetEmbeddedSignLink } = await import('./services/boldsign-embedded.js');
+        
+        const signingResult = await createAndGetEmbeddedSignLink({
+          templateId: process.env.BOLDSIGN_TALENT_TEMPLATE_ID!,
+          signerName: user.name,
+          signerEmail: user.email,
+          signerRole: 'Director'
+        });
+        
+        if (signingResult.success && signingResult.sendUrl) {
+          // Update director profile with signing info
+          await storage.updateDirectorProfile(directorId, {
+            signatureRequestId: signingResult.documentId || `talent-${Date.now()}`,
+            signatureStatus: 'pending'
+          });
+          
+          res.json({
+            success: true,
+            message: 'Talent agreement signing URL created',
+            documentId: signingResult.documentId,
+            signingUrl: signingResult.sendUrl
+          });
+        } else {
+          throw new Error(signingResult.error || 'Failed to create signing URL');
+        }
+        
+      } catch (boldsignError) {
+        console.error('Director talent agreement error:', boldsignError.message);
+        
+        // Graceful fallback - still update the profile but don't provide signing URL
+        await storage.updateDirectorProfile(directorId, {
+          signatureRequestId: `fallback-${Date.now()}`,
+          signatureStatus: 'pending'
+        });
+        
+        res.json({
+          success: true,
+          message: 'Talent agreement initiated. Please contact support for signing assistance.',
+          documentId: `fallback-${Date.now()}`,
+          signingUrl: null,
+          fallback: true
+        });
+      }
+      
+    } catch (error) {
+      console.error('Director talent agreement error:', error);
+      res.status(500).json({
+        success: false,
+        message: 'Failed to create talent agreement',
+        error: error.message
+      });
+    }
+  });
 
   // Enhanced questionnaire endpoints for multi-role support
   app.post('/api/users/:id/profile/init', authController.requireAuth, async (req, res) => {
