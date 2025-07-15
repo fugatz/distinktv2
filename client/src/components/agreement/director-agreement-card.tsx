@@ -91,7 +91,7 @@ export default function DirectorAgreementCard({ directorId }: { directorId: numb
         
         // Check if signing is complete
         if (signatureResult.data?.signatureStatus === 'completed' || 
-            agreementResult.data?.hasAcceptedAgreement) {
+            agreementResult.data?.hasAcceptedAgreement === true) {
           console.log("Signature completed - closing dialog");
           
           setIsSigningOpen(false);
@@ -104,11 +104,14 @@ export default function DirectorAgreementCard({ directorId }: { directorId: numb
           });
           
           clearInterval(pollInterval);
+        } else {
+          console.log("Signature status:", signatureResult.data?.signatureStatus, 
+                     "Agreement accepted:", agreementResult.data?.hasAcceptedAgreement);
         }
       } catch (error) {
         console.error("Error polling signature status:", error);
       }
-    }, 5000); // Poll every 5 seconds
+    }, 10000); // Poll every 10 seconds
 
     // Clean up interval on unmount or when dialog closes
     return () => clearInterval(pollInterval);
