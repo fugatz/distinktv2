@@ -1,236 +1,466 @@
-import React, { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { useAuth } from "@/lib/auth";
-import { apiRequest } from "@/lib/queryClient";
-import AdminLayout from "@/components/admin/layout";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { MessageInterface } from "@/components/messaging/message-interface";
-import { MessageSquare, AlertTriangle, Shield, User, Calendar } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import React, { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { ScrollArea } from "@/components/ui/scroll-area";
+import { Input } from "@/components/ui/input";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Mail, Send, User, Search, Filter, MessageSquare, Plus, Eye, UserCheck } from "lucide-react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
-import { Skeleton } from "@/components/ui/skeleton";
-import { format } from "date-fns";
+
+interface Message {
+  id: number;
+  fromUserId: number;
+  toUserId: number;
+  projectId?: number;
+  content: string;
+  createdAt: string;
+  read: boolean;
+  flagged: boolean;
+  moderated: boolean;
+  messageType: string;
+  actionUrl?: string;
+}
+
+interface User {
+  id: number;
+  name: string;
+  email: string;
+  role: string;
+}
 
 interface Conversation {
   participants: number[];
-  user1: {
-    id: number;
-    name: string;
-    role: string;
-  } | null;
-  user2: {
-    id: number;
-    name: string;
-    role: string;
-  } | null;
-  lastMessage: {
-    id: number;
-    content: string;
-    createdAt: string;
-    fromUserId: number;
-    toUserId: number;
-    projectId: number | null;
-    read: boolean | null;
-    flagged: boolean | null;
-    moderated: boolean | null;
-  };
-  projectId: number | null;
+  lastMessage: Message;
+  projectId?: number;
   unreadCount: number;
   messageCount: number;
+  user1?: User;
+  user2?: User;
 }
 
-const MessagesPage = () => {
-  const { user } = useAuth();
-  const { toast } = useToast();
+interface NewMessage {
+  toUserId: string;
+  content: string;
+  projectId?: string;
+  messageType: string;
+}
+
+export default function AdminMessages() {
+  const [searchTerm, setSearchTerm] = useState("");
+  const [filterRole, setFilterRole] = useState("all");
   const [selectedConversation, setSelectedConversation] = useState<Conversation | null>(null);
-  const [activeTab, setActiveTab] = useState("all");
+  const [conversationMessages, setConversationMessages] = useState<Message[]>([]);
+  const [newMessage, setNewMessage] = useState<NewMessage>({
+    toUserId: "",
+    content: "",
+    projectId: "",
+    messageType: "direct"
+  });
+  const [showNewMessageDialog, setShowNewMessageDialog] = useState(false);
+  const [availableUsers, setAvailableUsers] = useState<User[]>([]);
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
 
-  const { data: conversations, isLoading } = useQuery({
-    queryKey: ["/api/admin/conversations"],
-    queryFn: async () => {
-      const data = await apiRequest("GET", "/api/admin/conversations");
-      return data as Conversation[];
+  // Fetch conversations
+  const { data: conversations = [], isLoading, error } = useQuery({
+    queryKey: ['/api/admin/conversations'],
+    staleTime: 0,
+    gcTime: 0,
+  });
+
+  // Fetch all users for message composition
+  const { data: users = [] } = useQuery({
+    queryKey: ['/api/admin/users'],
+    staleTime: 300000, // 5 minutes
+  });
+
+  // Send message mutation
+  const sendMessageMutation = useMutation({
+    mutationFn: async (messageData: NewMessage) => {
+      const response = await fetch('/api/admin/messages', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        credentials: 'include',
+        body: JSON.stringify({
+          toUserId: parseInt(messageData.toUserId),
+          content: messageData.content,
+          projectId: messageData.projectId ? parseInt(messageData.projectId) : null,
+          messageType: messageData.messageType
+        })
+      });
+      
+      if (!response.ok) {
+        throw new Error('Failed to send message');
+      }
+      
+      return response.json();
     },
-    enabled: !!user && user.role === "admin",
+    onSuccess: () => {
+      toast({
+        title: "Message sent successfully",
+        description: "Your message has been delivered.",
+      });
+      setNewMessage({ toUserId: "", content: "", projectId: "", messageType: "direct" });
+      setShowNewMessageDialog(false);
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/conversations'] });
+    },
+    onError: (error) => {
+      toast({
+        title: "Failed to send message",
+        description: error.message,
+        variant: "destructive",
+      });
+    }
   });
 
-  // Filter conversations based on active tab
-  const filteredConversations = conversations?.filter((conversation) => {
-    if (activeTab === "all") return true;
-    if (activeTab === "flagged") return conversation.lastMessage.flagged;
-    if (activeTab === "moderated") return conversation.lastMessage.moderated;
-    if (activeTab === "unread") return conversation.unreadCount > 0;
-    return true;
-  });
-
-  const getOtherUser = (conversation: Conversation) => {
-    // Return user details for the conversation partner to display in the list
-    if (!user) return null;
+  const handleSendMessage = () => {
+    if (!newMessage.toUserId || !newMessage.content.trim()) {
+      toast({
+        title: "Please fill in required fields",
+        description: "Recipient and message content are required.",
+        variant: "destructive",
+      });
+      return;
+    }
     
-    return conversation.user1?.id === user.id
-      ? conversation.user2
-      : conversation.user1;
+    sendMessageMutation.mutate(newMessage);
   };
 
-  // Format date for display
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    const today = new Date();
-    const yesterday = new Date(today);
-    yesterday.setDate(yesterday.getDate() - 1);
-    
-    if (date.toDateString() === today.toDateString()) {
-      return format(date, "'Today at' h:mm a");
-    } else if (date.toDateString() === yesterday.toDateString()) {
-      return format(date, "'Yesterday at' h:mm a");
-    } else {
-      return format(date, "MMM d, yyyy 'at' h:mm a");
+  const loadConversationMessages = async (conversation: Conversation) => {
+    // This would normally fetch messages for the specific conversation
+    // For now, we'll use the lastMessage as a placeholder
+    setConversationMessages([conversation.lastMessage]);
+  };
+
+  const getRoleColor = (role: string) => {
+    switch (role) {
+      case "director": return "bg-blue-100 text-blue-800";
+      case "photographer": return "bg-green-100 text-green-800";
+      case "editor": return "bg-purple-100 text-purple-800";
+      case "creator": return "bg-orange-100 text-orange-800";
+      case "client": return "bg-gray-100 text-gray-800";
+      default: return "bg-gray-100 text-gray-800";
     }
   };
 
-  return (
-    <AdminLayout title="Messages & Moderation">
-      <div className="flex flex-col space-y-6">
-        <div className="flex justify-between items-center">
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight">Messages</h1>
-            <p className="text-muted-foreground">
-              Monitor and moderate messages between users.
-            </p>
-          </div>
-        </div>
+  const filteredConversations = conversations.filter((conversation: Conversation) => {
+    if (!conversation.user1 || !conversation.user2) return false;
+    
+    const matchesSearch = 
+      conversation.user1.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      conversation.user2.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      conversation.lastMessage.content.toLowerCase().includes(searchTerm.toLowerCase());
+    
+    const matchesRole = filterRole === "all" || 
+      conversation.user1.role === filterRole || 
+      conversation.user2.role === filterRole;
+    
+    return matchesSearch && matchesRole;
+  });
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <Card className="col-span-1">
-            <CardHeader>
-              <CardTitle>Conversations</CardTitle>
-              <CardDescription>
-                View and manage conversations between users
-              </CardDescription>
-              <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-                <TabsList className="grid grid-cols-4 w-full">
-                  <TabsTrigger value="all">All</TabsTrigger>
-                  <TabsTrigger value="flagged">
-                    <AlertTriangle className="w-4 h-4" />
-                    <span className="sr-only">Flagged</span>
-                  </TabsTrigger>
-                  <TabsTrigger value="moderated">
-                    <Shield className="w-4 h-4" />
-                    <span className="sr-only">Moderated</span>
-                  </TabsTrigger>
-                  <TabsTrigger value="unread">
-                    <MessageSquare className="w-4 h-4" />
-                    <span className="sr-only">Unread</span>
-                  </TabsTrigger>
-                </TabsList>
-              </Tabs>
-            </CardHeader>
-            <CardContent>
-              <ScrollArea className="h-[600px] pr-4">
-                {isLoading ? (
-                  <div className="space-y-4">
-                    {Array.from({ length: 5 }).map((_, i) => (
-                      <div key={i} className="flex items-center space-x-4">
-                        <Skeleton className="h-12 w-12 rounded-full" />
-                        <div className="space-y-2">
-                          <Skeleton className="h-4 w-[200px]" />
-                          <Skeleton className="h-4 w-[160px]" />
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="container mx-auto px-4 py-8">
+        <div className="flex items-center gap-4 mb-8">
+          <MessageSquare className="h-8 w-8 text-primary" />
+          <h1 className="text-3xl font-bold">Messages</h1>
+        </div>
+        <Card>
+          <CardContent className="p-8 text-center">
+            <div className="text-red-500 mb-4">
+              <MessageSquare className="h-16 w-16 mx-auto mb-4" />
+              <h3 className="text-lg font-semibold mb-2">Unable to load messages</h3>
+              <p className="text-gray-600">There was an error loading the messaging system. Please try again later.</p>
+            </div>
+            <Button onClick={() => window.location.reload()} className="mt-4">
+              Retry
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  return (
+    <div className="container mx-auto px-4 py-8">
+      <div className="flex items-center justify-between mb-8">
+        <div className="flex items-center gap-4">
+          <MessageSquare className="h-8 w-8 text-primary" />
+          <h1 className="text-3xl font-bold">Messages</h1>
+        </div>
+        
+        <Dialog open={showNewMessageDialog} onOpenChange={setShowNewMessageDialog}>
+          <DialogTrigger asChild>
+            <Button className="flex items-center gap-2">
+              <Plus className="h-4 w-4" />
+              New Message
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="sm:max-w-[425px]">
+            <DialogHeader>
+              <DialogTitle>Send New Message</DialogTitle>
+            </DialogHeader>
+            <div className="grid gap-4 py-4">
+              <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="recipient" className="text-right">
+                  To
+                </Label>
+                <Select value={newMessage.toUserId} onValueChange={(value) => setNewMessage({...newMessage, toUserId: value})}>
+                  <SelectTrigger className="col-span-3">
+                    <SelectValue placeholder="Select recipient" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {users.map((user: User) => (
+                      <SelectItem key={user.id} value={user.id.toString()}>
+                        <div className="flex items-center gap-2">
+                          <span>{user.name}</span>
+                          <Badge variant="secondary" className={getRoleColor(user.role)}>
+                            {user.role}
+                          </Badge>
                         </div>
-                      </div>
+                      </SelectItem>
                     ))}
-                  </div>
-                ) : filteredConversations && filteredConversations.length > 0 ? (
-                  <div className="space-y-4">
-                    {filteredConversations.map((conversation) => {
-                      const otherUser = getOtherUser(conversation);
-                      
-                      if (!otherUser && conversation.user1 && conversation.user2) {
-                        // If admin is not part of the conversation, show both users
-                        return (
-                          <Button
-                            key={`${conversation.participants[0]}-${conversation.participants[1]}-${conversation.projectId || 'null'}`}
-                            variant={selectedConversation === conversation ? "default" : "outline"}
-                            className="w-full justify-start"
-                            onClick={() => setSelectedConversation(conversation)}
-                          >
-                            <div className="flex items-center w-full">
-                              <div className="flex-1">
-                                <div className="font-medium flex items-center">
-                                  <User className="h-4 w-4 mr-1" />
-                                  {conversation.user1.name} & {conversation.user2.name}
-                                  {conversation.unreadCount > 0 && (
-                                    <Badge className="ml-2" variant="destructive">
-                                      {conversation.unreadCount}
-                                    </Badge>
-                                  )}
-                                </div>
-                                <div className="text-sm text-muted-foreground truncate">
-                                  {conversation.lastMessage.content.length > 30
-                                    ? conversation.lastMessage.content.substring(0, 30) + "..."
-                                    : conversation.lastMessage.content}
-                                </div>
-                                <div className="text-xs text-muted-foreground flex items-center mt-1">
-                                  <Calendar className="h-3 w-3 mr-1" />
-                                  {formatDate(conversation.lastMessage.createdAt)}
-                                </div>
-                              </div>
-                              <div className="flex flex-col items-end">
-                                {conversation.lastMessage.flagged && (
-                                  <AlertTriangle className="h-4 w-4 text-destructive" />
-                                )}
-                                {conversation.lastMessage.moderated && (
-                                  <Shield className="h-4 w-4 text-muted-foreground" />
-                                )}
-                              </div>
-                            </div>
-                          </Button>
-                        );
-                      }
-                      
-                      return null;
-                    })}
+                  </SelectContent>
+                </Select>
+              </div>
+              
+              <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="messageType" className="text-right">
+                  Type
+                </Label>
+                <Select value={newMessage.messageType} onValueChange={(value) => setNewMessage({...newMessage, messageType: value})}>
+                  <SelectTrigger className="col-span-3">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="direct">Direct Message</SelectItem>
+                    <SelectItem value="project">Project Message</SelectItem>
+                    <SelectItem value="notification">Notification</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              
+              <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="projectId" className="text-right">
+                  Project ID
+                </Label>
+                <Input
+                  id="projectId"
+                  value={newMessage.projectId}
+                  onChange={(e) => setNewMessage({...newMessage, projectId: e.target.value})}
+                  placeholder="Optional"
+                  className="col-span-3"
+                />
+              </div>
+              
+              <div className="grid grid-cols-4 items-start gap-4">
+                <Label htmlFor="content" className="text-right pt-2">
+                  Message
+                </Label>
+                <Textarea
+                  id="content"
+                  value={newMessage.content}
+                  onChange={(e) => setNewMessage({...newMessage, content: e.target.value})}
+                  placeholder="Enter your message here..."
+                  className="col-span-3"
+                  rows={4}
+                />
+              </div>
+            </div>
+            <div className="flex justify-end gap-2">
+              <Button variant="outline" onClick={() => setShowNewMessageDialog(false)}>
+                Cancel
+              </Button>
+              <Button onClick={handleSendMessage} disabled={sendMessageMutation.isPending}>
+                {sendMessageMutation.isPending ? "Sending..." : "Send Message"}
+              </Button>
+            </div>
+          </DialogContent>
+        </Dialog>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Conversations List */}
+        <div className="lg:col-span-1">
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg">Conversations</CardTitle>
+              
+              {/* Search and Filter */}
+              <div className="space-y-2">
+                <div className="relative">
+                  <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    placeholder="Search conversations..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="pl-8"
+                  />
+                </div>
+                <Select value={filterRole} onValueChange={setFilterRole}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Filter by role" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Roles</SelectItem>
+                    <SelectItem value="director">Directors</SelectItem>
+                    <SelectItem value="photographer">Photographers</SelectItem>
+                    <SelectItem value="editor">Editors</SelectItem>
+                    <SelectItem value="creator">Creators</SelectItem>
+                    <SelectItem value="client">Clients</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </CardHeader>
+            <CardContent className="p-0">
+              <div className="space-y-0">
+                {filteredConversations.length === 0 ? (
+                  <div className="p-8 text-center text-gray-500">
+                    <MessageSquare className="h-12 w-12 mx-auto mb-4 text-gray-400" />
+                    <p>No conversations found</p>
                   </div>
                 ) : (
-                  <div className="flex flex-col items-center justify-center h-40">
-                    <MessageSquare className="h-8 w-8 text-muted-foreground mb-2" />
-                    <p className="text-muted-foreground">No conversations found</p>
-                  </div>
+                  filteredConversations.map((conversation: Conversation, index: number) => (
+                    <div
+                      key={index}
+                      className={`p-4 border-b cursor-pointer hover:bg-gray-50 transition-colors ${
+                        selectedConversation === conversation ? 'bg-blue-50' : ''
+                      }`}
+                      onClick={() => {
+                        setSelectedConversation(conversation);
+                        loadConversationMessages(conversation);
+                      }}
+                    >
+                      <div className="flex items-start gap-3">
+                        <Avatar className="h-10 w-10">
+                          <AvatarFallback>
+                            {conversation.user1?.name ? conversation.user1.name.split(' ').map(n => n[0]).join('') : '??'}
+                          </AvatarFallback>
+                        </Avatar>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 mb-1">
+                            <span className={`font-medium ${conversation.unreadCount > 0 ? 'font-bold' : ''}`}>
+                              {conversation.user1?.name || 'Unknown'} ↔ {conversation.user2?.name || 'Unknown'}
+                            </span>
+                            {conversation.unreadCount > 0 && (
+                              <Badge variant="destructive" className="text-xs">
+                                {conversation.unreadCount}
+                              </Badge>
+                            )}
+                          </div>
+                          <div className="flex items-center gap-2 mb-1">
+                            <Badge variant="secondary" className={getRoleColor(conversation.user1?.role || '')}>
+                              {conversation.user1?.role || 'unknown'}
+                            </Badge>
+                            <Badge variant="secondary" className={getRoleColor(conversation.user2?.role || '')}>
+                              {conversation.user2?.role || 'unknown'}
+                            </Badge>
+                          </div>
+                          <p className={`text-sm ${conversation.unreadCount > 0 ? 'font-semibold' : 'text-gray-600'} truncate`}>
+                            {conversation.lastMessage.content}
+                          </p>
+                          <p className="text-xs text-gray-500 mt-1">
+                            {new Date(conversation.lastMessage.createdAt).toLocaleDateString()}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  ))
                 )}
-              </ScrollArea>
+              </div>
             </CardContent>
           </Card>
-          
-          <Card className="col-span-1 lg:col-span-2">
-            {selectedConversation ? (
-              <>
-                {selectedConversation.user1 && selectedConversation.user2 && (
-                  <MessageInterface 
-                    otherUser={{
-                      id: selectedConversation.user2.id,
-                      name: `${selectedConversation.user1.name} & ${selectedConversation.user2.name}`,
-                      profileImageUrl: null
-                    }}
-                    projectId={selectedConversation.projectId || undefined}
-                  />
-                )}
-              </>
-            ) : (
-              <div className="flex flex-col items-center justify-center h-[600px]">
-                <MessageSquare className="h-16 w-16 text-muted-foreground mb-2" />
-                <h3 className="text-xl font-medium">No Conversation Selected</h3>
-                <p className="text-muted-foreground mt-2">
-                  Select a conversation from the list to view and moderate messages.
-                </p>
-              </div>
-            )}
-          </Card>
+        </div>
+
+        {/* Conversation Detail */}
+        <div className="lg:col-span-2">
+          {selectedConversation ? (
+            <Card>
+              <CardHeader>
+                <div className="flex items-center gap-3">
+                  <Avatar className="h-12 w-12">
+                    <AvatarFallback>
+                      {selectedConversation.user1?.name ? selectedConversation.user1.name.split(' ').map(n => n[0]).join('') : '??'}
+                    </AvatarFallback>
+                  </Avatar>
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <h3 className="font-semibold">
+                        {selectedConversation.user1?.name || 'Unknown'} ↔ {selectedConversation.user2?.name || 'Unknown'}
+                      </h3>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Badge variant="secondary" className={getRoleColor(selectedConversation.user1?.role || '')}>
+                        {selectedConversation.user1?.role || 'unknown'}
+                      </Badge>
+                      <Badge variant="secondary" className={getRoleColor(selectedConversation.user2?.role || '')}>
+                        {selectedConversation.user2?.role || 'unknown'}
+                      </Badge>
+                    </div>
+                  </div>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  {conversationMessages.map((message, index) => (
+                    <div key={index} className="p-4 bg-gray-50 rounded-lg">
+                      <div className="flex items-start gap-3">
+                        <Avatar className="h-8 w-8">
+                          <AvatarFallback className="text-xs">
+                            {message.fromUserId === selectedConversation.user1?.id ? 
+                              selectedConversation.user1?.name.split(' ').map(n => n[0]).join('') : 
+                              selectedConversation.user2?.name.split(' ').map(n => n[0]).join('')
+                            }
+                          </AvatarFallback>
+                        </Avatar>
+                        <div className="flex-1">
+                          <div className="flex items-center gap-2 mb-1">
+                            <span className="font-medium text-sm">
+                              {message.fromUserId === selectedConversation.user1?.id ? 
+                                selectedConversation.user1?.name : 
+                                selectedConversation.user2?.name
+                              }
+                            </span>
+                            <span className="text-xs text-gray-500">
+                              {new Date(message.createdAt).toLocaleString()}
+                            </span>
+                          </div>
+                          <p className="text-sm whitespace-pre-wrap">{message.content}</p>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          ) : (
+            <Card>
+              <CardContent className="flex items-center justify-center h-96">
+                <div className="text-center">
+                  <MessageSquare className="h-16 w-16 text-gray-400 mx-auto mb-4" />
+                  <h3 className="text-lg font-semibold text-gray-600 mb-2">No Conversation Selected</h3>
+                  <p className="text-gray-500">Select a conversation to view messages</p>
+                </div>
+              </CardContent>
+            </Card>
+          )}
         </div>
       </div>
-    </AdminLayout>
+    </div>
   );
-};
-
-export default MessagesPage;
+}

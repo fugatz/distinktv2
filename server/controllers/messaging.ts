@@ -247,3 +247,50 @@ export const getAllConversations = async (req: Request, res: Response) => {
     res.status(500).json({ message: "Server error" });
   }
 };
+
+// Send admin message
+export const sendAdminMessage = async (req: Request, res: Response) => {
+  try {
+    console.log("🔍 sendAdminMessage called - request body:", req.body);
+    
+    // Get user from session
+    const userId = req.session.userId;
+    if (!userId) {
+      return res.status(401).json({ message: "Authentication required" });
+    }
+    
+    const user = await storage.getUser(userId);
+    if (!user || user.role !== "admin") {
+      return res.status(403).json({ message: "Admin access required" });
+    }
+    
+    const { toUserId, content, projectId, messageType } = req.body;
+    
+    // Validate required fields
+    if (!toUserId || !content) {
+      return res.status(400).json({ message: "toUserId and content are required" });
+    }
+    
+    // Create message data
+    const messageData = {
+      fromUserId: userId,
+      toUserId: parseInt(toUserId),
+      content: content.trim(),
+      projectId: projectId ? parseInt(projectId) : null,
+      messageType: messageType || "direct",
+      read: false,
+      flagged: false,
+      moderated: false
+    };
+    
+    console.log("🔍 Creating message with data:", messageData);
+    
+    const message = await storage.createMessage(messageData);
+    console.log("🔍 Message created successfully:", message);
+    
+    res.status(201).json(message);
+  } catch (error) {
+    console.error("🔍 Error sending admin message:", error);
+    res.status(500).json({ message: "Server error", error: error.message });
+  }
+};

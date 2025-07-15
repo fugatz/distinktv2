@@ -2013,6 +2013,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   // Admin messaging routes
   app.get('/api/admin/conversations', authController.requireAuth, authController.requireAdmin, messagingController.getAllConversations);
+  app.post('/api/admin/messages', authController.requireAuth, authController.requireAdmin, messagingController.sendAdminMessage);
   app.put('/api/admin/messages/:messageId/moderate', authController.requireAuth, authController.requireAdmin, messagingController.moderateMessage);
   
   // Test route to verify API is working
