@@ -299,6 +299,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   // Director agreement status route
   app.get("/api/directors/:id/agreement-status", authController.requireAuth, directorsController.getDirectorAgreementStatus);
+  
+  // Director agreement version status route
+  app.get("/api/directors/:id/agreement-version-status", authController.requireAuth, signaturesController.checkDirectorAgreementStatus);
 
   // Enhanced questionnaire endpoints for multi-role support
   app.post('/api/users/:id/profile/init', authController.requireAuth, async (req, res) => {
