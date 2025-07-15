@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
@@ -24,7 +24,7 @@ export default function DirectorAgreementCard({ directorId }: { directorId: numb
   const [isLoading, setIsLoading] = useState(false);
   const [isSigningOpen, setIsSigningOpen] = useState(false);
   const [signingUrl, setSigningUrl] = useState<string>("");
-  const [signingStartTime, setSigningStartTime] = useState<number | null>(null);
+
 
   // Set up BoldSign PostMessage handler with redirect handling
   useBoldSignHandler({
@@ -78,44 +78,7 @@ export default function DirectorAgreementCard({ directorId }: { directorId: numb
     queryKey: [`/api/directors/${directorId}/signature-status`],
   });
 
-  // Poll for signature completion while iframe is open
-  useEffect(() => {
-    if (!isSigningOpen || !signingStartTime) return;
 
-    const pollInterval = setInterval(async () => {
-      console.log("Polling signature status...");
-      
-      try {
-        const signatureResult = await refetchSignature();
-        const agreementResult = await refetchStatus();
-        
-        // Check if signing is complete - must be explicitly true, not just truthy
-        if (signatureResult.data?.signatureStatus === 'completed' && 
-            agreementResult.data?.hasAcceptedAgreement === true) {
-          console.log("Signature completed - closing iframe");
-          
-          setIsSigningOpen(false);
-          setSigningUrl("");
-          setSigningStartTime(null);
-          
-          toast({
-            title: "Agreement Signed Successfully!",
-            description: "Your director agreement has been completed.",
-          });
-          
-          clearInterval(pollInterval);
-        } else {
-          console.log("Signature status:", signatureResult.data?.signatureStatus, 
-                     "Agreement accepted:", agreementResult.data?.hasAcceptedAgreement);
-        }
-      } catch (error) {
-        console.error("Error polling signature status:", error);
-      }
-    }, 10000); // Poll every 10 seconds
-
-    // Clean up interval on unmount or when dialog closes
-    return () => clearInterval(pollInterval);
-  }, [isSigningOpen, signingStartTime, refetchSignature, refetchStatus, toast]);
 
   const loadAgreementContent = async () => {
     try {
@@ -173,11 +136,10 @@ export default function DirectorAgreementCard({ directorId }: { directorId: numb
           
           setSigningUrl(data.signingUrl);
           setIsSigningOpen(true);
-          setSigningStartTime(Date.now());
           
           toast({
-            title: "Signing Interface Ready",
-            description: "Please complete the agreement signing in the window below.",
+            title: "Agreement Ready",
+            description: "Your talent agreement is ready for signing. Please complete the signing process.",
           });
         } else if (data.fallback) {
           toast({
@@ -367,7 +329,6 @@ export default function DirectorAgreementCard({ directorId }: { directorId: numb
               
               setIsSigningOpen(false);
               setSigningUrl("");
-              setSigningStartTime(null);
               
               // Show appropriate message based on status
               if (signatureStatus?.signatureStatus === 'completed' || 
