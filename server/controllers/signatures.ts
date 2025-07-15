@@ -5,6 +5,52 @@ import { DirectorProfile } from '@shared/schema';
 import { createCreatorAgreementSignature } from '../services/boldsign-sdk';
 
 /**
+ * Get the latest agreement version from BoldSign template
+ */
+async function getBoldSignAgreementVersion(roleType: 'director' | 'creator' | 'photographer' | 'editor'): Promise<string | null> {
+  try {
+    // Get the template ID for the role type
+    const systemSettings = await storage.getSystemSettings();
+    const templateIdKey = `${roleType}AgreementTemplateId`;
+    const templateSetting = systemSettings?.find(setting => setting.key === templateIdKey);
+    
+    if (!templateSetting?.value) {
+      console.log(`🔍 No BoldSign template ID found for ${roleType}`);
+      return null;
+    }
+    
+    const templateId = templateSetting.value;
+    
+    // TODO: Implement BoldSign API call to get template version
+    // For now, this is a placeholder that would call BoldSign API
+    // const templateDetails = await boldSignService.getTemplateDetails(templateId);
+    // return templateDetails?.version || null;
+    
+    console.log(`🔍 BoldSign integration placeholder for ${roleType} template: ${templateId}`);
+    return null; // Return null to fallback to system settings for now
+  } catch (error) {
+    console.error(`Error getting BoldSign agreement version for ${roleType}:`, error);
+    return null;
+  }
+}
+
+/**
+ * Get agreement version from system settings as fallback
+ */
+async function getSystemAgreementVersion(roleType: 'director' | 'creator' | 'photographer' | 'editor'): Promise<string | null> {
+  try {
+    const systemSettings = await storage.getSystemSettings();
+    const versionKey = `${roleType}AgreementVersion`;
+    const versionSetting = systemSettings?.find(setting => setting.key === versionKey);
+    
+    return versionSetting?.value || null;
+  } catch (error) {
+    console.error(`Error getting system agreement version for ${roleType}:`, error);
+    return null;
+  }
+}
+
+/**
  * Create a signature request for a director agreement
  * 
  * Note: This is a temporary implementation that will be replaced with a new e-signature solution.
@@ -423,29 +469,19 @@ export async function checkDirectorAgreementStatus(req: Request, res: Response) 
       return res.status(404).json({ message: 'Director profile not found' });
     }
     
-    // Get the latest agreement version
-    const systemSettings = await storage.getSystemSettings();
-    console.log("🔍 systemSettings:", systemSettings);
-    
-    // Find the director agreement version from system settings
-    const directorAgreementSetting = systemSettings?.find(setting => setting.key === 'directorAgreementVersion');
-    console.log("🔍 directorAgreementSetting:", directorAgreementSetting);
-    
-    const latestDirectorAgreementVersion = directorAgreementSetting?.value ? 
-      JSON.parse(directorAgreementSetting.value) : '1.0';
+    // Get the latest agreement version from BoldSign if available, otherwise from system settings
+    const latestDirectorAgreementVersion = await getBoldSignAgreementVersion('director') || 
+      await getSystemAgreementVersion('director') || '1.0';
     
     const hasCurrentVersion = directorProfile.agreementVersion === latestDirectorAgreementVersion;
     
-    const response = {
+    return res.json({
       hasCurrentVersion,
       currentVersion: directorProfile.agreementVersion,
       latestVersion: latestDirectorAgreementVersion,
       hasAcceptedAgreement: directorProfile.agreementAccepted,
       needsToAcceptNewVersion: directorProfile.agreementAccepted && !hasCurrentVersion
-    };
-    
-    console.log("🔍 checkDirectorAgreementStatus response:", response);
-    return res.json(response);
+    });
   } catch (error) {
     console.error("Error checking director agreement status:", error);
     return res.status(500).json({ 
