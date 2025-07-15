@@ -133,9 +133,14 @@ export default function DirectorAgreementCard({ directorId }: { directorId: numb
         // If we got a signing URL, open it in an embedded iframe
         if (data.signingUrl) {
           console.log("Opening BoldSign embedded signing interface:", data.signingUrl);
+          console.log("Setting isSigningOpen to true");
           
           setSigningUrl(data.signingUrl);
           setIsSigningOpen(true);
+          
+          // Additional debugging
+          console.log("SigningUrl set to:", data.signingUrl);
+          console.log("IsSigningOpen should be true now");
           
           toast({
             title: "Agreement Ready",
@@ -297,6 +302,7 @@ export default function DirectorAgreementCard({ directorId }: { directorId: numb
 
       {/* BoldSign embedded signing dialog */}
       <Dialog open={isSigningOpen} onOpenChange={setIsSigningOpen}>
+        {console.log("Dialog render - isSigningOpen:", isSigningOpen, "signingUrl:", signingUrl)}
         <DialogContent className="max-w-6xl max-h-[90vh] p-0">
           <DialogHeader className="p-6 pb-0">
             <DialogTitle>Complete Agreement Signing</DialogTitle>
