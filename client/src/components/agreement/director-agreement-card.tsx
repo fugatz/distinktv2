@@ -1,12 +1,13 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { useQuery } from "@tanstack/react-query";
 import { useBoldSignHandler } from "@/hooks/useBoldSignHandler";
 import { Loader2, ExternalLink, CheckCircle, AlertTriangle } from "lucide-react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { marked } from "marked";
 
 interface DirectorAgreementStatus {
@@ -25,6 +26,10 @@ export default function DirectorAgreementCard({ directorId }: { directorId: numb
   const [isSigningOpen, setIsSigningOpen] = useState(false);
   const [signingUrl, setSigningUrl] = useState<string>("");
 
+  // Debug state changes
+  useEffect(() => {
+    console.log("Dialog state changed - isSigningOpen:", isSigningOpen, "signingUrl:", signingUrl);
+  }, [isSigningOpen, signingUrl]);
 
   // Set up BoldSign PostMessage handler with redirect handling
   useBoldSignHandler({
@@ -302,57 +307,33 @@ export default function DirectorAgreementCard({ directorId }: { directorId: numb
 
       {/* BoldSign embedded signing dialog */}
       <Dialog open={isSigningOpen} onOpenChange={setIsSigningOpen}>
-        {console.log("Dialog render - isSigningOpen:", isSigningOpen, "signingUrl:", signingUrl)}
-        <DialogContent className="max-w-6xl max-h-[90vh] p-0">
-          <DialogHeader className="p-6 pb-0">
-            <DialogTitle>Complete Agreement Signing</DialogTitle>
+        <DialogContent className="max-w-5xl max-h-[90vh] p-0">
+          <DialogHeader className="p-6 pb-2">
+            <DialogTitle>Sign Director Agreement</DialogTitle>
+            <DialogDescription>
+              Complete your signature using the secure signing interface below
+            </DialogDescription>
           </DialogHeader>
           
-          <div className="flex-1 min-h-[600px] p-6 pt-0">
-            {signingUrl && (
-              <iframe
-                src={signingUrl}
-                className="w-full h-[600px] border rounded-md"
-                title="BoldSign Agreement Signing"
-                allow="camera; microphone; geolocation"
-                sandbox="allow-same-origin allow-scripts allow-popups allow-forms allow-popups-to-escape-sandbox allow-top-navigation"
-                onLoad={() => {
-                  console.log('BoldSign iframe loaded successfully');
-                }}
-              />
-            )}
-          </div>
-          
-          <div className="flex justify-end space-x-2 p-6 pt-0">
-            <Button variant="outline" onClick={async () => {
-              // Check if signing is complete before closing
-              await refetchSignature();
-              const currentStatus = await refetchStatus();
+          {signingUrl && (
+            <div className="px-6 pb-6">
+              <Alert className="mb-4">
+                <ExternalLink className="h-4 w-4" />
+                <AlertDescription>
+                  Your agreement is ready for signing. Please review and sign the document below.
+                </AlertDescription>
+              </Alert>
               
-              // Log the current status for debugging
-              console.log("Current signature status on close:", signatureStatus);
-              console.log("Current agreement status on close:", agreementStatus);
-              
-              setIsSigningOpen(false);
-              setSigningUrl("");
-              
-              // Show appropriate message based on status
-              if (signatureStatus?.signatureStatus === 'completed' || 
-                  agreementStatus?.hasAcceptedAgreement) {
-                toast({
-                  title: "Agreement Completed",
-                  description: "Your agreement has been successfully signed.",
-                });
-              } else {
-                toast({
-                  title: "Dialog Closed",
-                  description: "You can reopen the signing dialog anytime.",
-                });
-              }
-            }}>
-              Close & Check Status
-            </Button>
-          </div>
+              <div className="border rounded-lg overflow-hidden" style={{ height: '70vh' }}>
+                <iframe
+                  src={signingUrl}
+                  className="w-full h-full border-0"
+                  title="Director Agreement Signing"
+                  allow="camera; microphone; fullscreen; display-capture"
+                />
+              </div>
+            </div>
+          )}
         </DialogContent>
       </Dialog>
     </Card>
