@@ -245,32 +245,149 @@ export default function DirectorAgreementCard({ directorId }: { directorId: numb
   // Agreement needs to be updated to a new version
   if (agreementStatus?.hasAcceptedAgreement && agreementStatus?.needsToAcceptNewVersion) {
     return (
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <AlertTriangle className="h-5 w-5 text-amber-500" />
-            Director Agreement Update Required
-          </CardTitle>
-          <CardDescription>
-            A new version of our director agreement (v{agreementStatus.latestVersion}) is available.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <p className="text-sm text-muted-foreground">
-            You have previously accepted version {agreementStatus.currentVersion}, but we've updated our terms.
-            Please review and accept the latest version to continue using our platform.
-          </p>
-        </CardContent>
-        <CardFooter className="flex flex-col space-y-2 items-stretch sm:flex-row sm:space-y-0 sm:space-x-2">
-          <Button variant="outline" onClick={loadAgreementContent}>
-            View New Agreement
-          </Button>
-          <Button onClick={handleRequestSignature} disabled={isLoading}>
-            {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-            Sign New Version
-          </Button>
-        </CardFooter>
-      </Card>
+      <>
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <AlertTriangle className="h-5 w-5 text-amber-500" />
+              Director Agreement Update Required
+            </CardTitle>
+            <CardDescription>
+              A new version of our director agreement (v{agreementStatus.latestVersion}) is available.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <p className="text-sm text-muted-foreground">
+              You have previously accepted version {agreementStatus.currentVersion}, but we've updated our terms.
+              Please review and accept the latest version to continue using our platform.
+            </p>
+          </CardContent>
+          <CardFooter className="flex flex-col space-y-2 items-stretch sm:flex-row sm:space-y-0 sm:space-x-2">
+            <Button variant="outline" onClick={loadAgreementContent}>
+              View New Agreement
+            </Button>
+            <Button onClick={handleRequestSignature} disabled={isLoading}>
+              {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+              Sign New Version
+            </Button>
+          </CardFooter>
+        </Card>
+        
+        {/* Agreement content dialog */}
+        <Dialog open={isAgreementOpen} onOpenChange={setIsAgreementOpen}>
+          <DialogContent className="max-w-4xl">
+            <DialogHeader>
+              <DialogTitle>Director Agreement</DialogTitle>
+            </DialogHeader>
+            
+            <ScrollArea className="h-[500px] w-full border rounded-md p-4 bg-white">
+              <div 
+                className="prose prose-sm max-w-none" 
+                dangerouslySetInnerHTML={{ __html: marked.parse(agreementContent) }} 
+              />
+            </ScrollArea>
+            
+            <div className="flex justify-end space-x-2">
+              <Button variant="outline" onClick={() => setIsAgreementOpen(false)}>
+                Close
+              </Button>
+              <Button onClick={handleRequestSignature} disabled={isLoading}>
+                {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+                Sign Agreement
+              </Button>
+            </div>
+          </DialogContent>
+        </Dialog>
+
+        {/* TEST: Hardcoded modal to verify rendering works */}
+        {true && (
+          <div 
+            data-modal="test-modal"
+            style={{
+              position: 'fixed',
+              top: 0,
+              left: 0,
+              right: 0,
+              bottom: 0,
+              zIndex: 9999,
+              background: 'rgba(255,0,0,0.5)',
+              color: 'white',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center'
+            }}
+          >
+            <div style={{
+              background: 'white',
+              color: 'black',
+              padding: '2rem',
+              borderRadius: '8px',
+              maxWidth: '500px'
+            }}>
+              <h2>TEST MODAL - This should be visible</h2>
+              <p>If you can see this, modal rendering works</p>
+              <button onClick={() => setIsSigningOpen(false)}>Close</button>
+            </div>
+          </div>
+        )}
+
+        {/* BoldSign embedded signing dialog - Using manual modal instead of Dialog component */}
+        {isSigningOpen && (
+          <div 
+            data-modal="director-agreement"
+            className="fixed inset-0 z-50 bg-background/80 backdrop-blur-sm"
+            style={{
+              position: 'fixed',
+              top: 0,
+              left: 0,
+              right: 0,
+              bottom: 0,
+              zIndex: 9999,
+              background: 'rgba(0,0,0,0.5)',
+              color: 'white'
+            }}
+          >
+            <div className="fixed inset-0 flex items-center justify-center p-4">
+              <div className="bg-white rounded-lg shadow-lg max-w-5xl w-full max-h-[90vh] overflow-hidden">
+                <div className="p-6 pb-2 border-b">
+                  <div className="flex justify-between items-center">
+                    <div>
+                      <h2 className="text-lg font-semibold">Sign Director Agreement</h2>
+                      <p className="text-sm text-muted-foreground">Complete your signature using the secure signing interface below</p>
+                    </div>
+                    <button 
+                      onClick={() => setIsSigningOpen(false)}
+                      className="p-2 hover:bg-gray-100 rounded-full"
+                    >
+                      ✕
+                    </button>
+                  </div>
+                </div>
+                
+                {signingUrl && (
+                  <div className="px-6 pb-6">
+                    <div className="mb-4 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                      <div className="flex items-center gap-2">
+                        <ExternalLink className="h-4 w-4" />
+                        <span className="text-sm">Your agreement is ready for signing. Please review and sign the document below.</span>
+                      </div>
+                    </div>
+                    
+                    <div className="border rounded-lg overflow-hidden" style={{ height: '70vh' }}>
+                      <iframe
+                        src={signingUrl}
+                        className="w-full h-full border-0"
+                        title="Director Agreement Signing"
+                        allow="camera; microphone; fullscreen; display-capture"
+                      />
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+      </>
     );
   }
 
