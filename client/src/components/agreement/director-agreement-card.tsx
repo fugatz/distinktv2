@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
@@ -24,6 +24,7 @@ export default function DirectorAgreementCard({ directorId }: { directorId: numb
   const [isLoading, setIsLoading] = useState(false);
   const [isSigningOpen, setIsSigningOpen] = useState(false);
   const [signingUrl, setSigningUrl] = useState<string>("");
+  const [signingStartTime, setSigningStartTime] = useState<number | null>(null);
 
   // Set up BoldSign PostMessage handler with redirect handling
   useBoldSignHandler({
@@ -38,9 +39,19 @@ export default function DirectorAgreementCard({ directorId }: { directorId: numb
       // Refresh status queries
       refetchSignature();
       refetchStatus();
+      // Show success toast
+      toast({
+        title: "Agreement Signed Successfully!",
+        description: "Your director agreement has been completed.",
+      });
     },
     onError: (data) => {
       console.error('BoldSign signing error:', data);
+      toast({
+        title: "Signing Error",
+        description: "There was an error signing the agreement. Please try again.",
+        variant: "destructive",
+      });
     },
     onDeclined: (data) => {
       console.log('BoldSign agreement declined:', data);
@@ -49,6 +60,11 @@ export default function DirectorAgreementCard({ directorId }: { directorId: numb
       // Refresh status queries
       refetchSignature();
       refetchStatus();
+      toast({
+        title: "Agreement Declined",
+        description: "You have declined the agreement.",
+        variant: "destructive",
+      });
     }
   });
 
@@ -61,6 +77,42 @@ export default function DirectorAgreementCard({ directorId }: { directorId: numb
   const { data: signatureStatus, isLoading: isSignatureLoading, refetch: refetchSignature } = useQuery({
     queryKey: [`/api/directors/${directorId}/signature-status`],
   });
+
+  // Poll for signature completion while dialog is open
+  useEffect(() => {
+    if (!isSigningOpen || !signingStartTime) return;
+
+    const pollInterval = setInterval(async () => {
+      console.log("Polling signature status...");
+      
+      try {
+        const signatureResult = await refetchSignature();
+        const agreementResult = await refetchStatus();
+        
+        // Check if signing is complete
+        if (signatureResult.data?.signatureStatus === 'completed' || 
+            agreementResult.data?.hasAcceptedAgreement) {
+          console.log("Signature completed - closing dialog");
+          
+          setIsSigningOpen(false);
+          setSigningUrl("");
+          setSigningStartTime(null);
+          
+          toast({
+            title: "Agreement Signed Successfully!",
+            description: "Your director agreement has been completed.",
+          });
+          
+          clearInterval(pollInterval);
+        }
+      } catch (error) {
+        console.error("Error polling signature status:", error);
+      }
+    }, 5000); // Poll every 5 seconds
+
+    // Clean up interval on unmount or when dialog closes
+    return () => clearInterval(pollInterval);
+  }, [isSigningOpen, signingStartTime, refetchSignature, refetchStatus, toast]);
 
   const loadAgreementContent = async () => {
     try {
@@ -118,6 +170,7 @@ export default function DirectorAgreementCard({ directorId }: { directorId: numb
           
           setSigningUrl(data.signingUrl);
           setIsSigningOpen(true);
+          setSigningStartTime(Date.now());
           
           console.log("Dialog state set - isSigningOpen:", true, "signingUrl:", data.signingUrl);
           
@@ -302,14 +355,34 @@ export default function DirectorAgreementCard({ directorId }: { directorId: numb
           </div>
           
           <div className="flex justify-end space-x-2 p-6 pt-0">
-            <Button variant="outline" onClick={() => {
+            <Button variant="outline" onClick={async () => {
+              // Check if signing is complete before closing
+              await refetchSignature();
+              const currentStatus = await refetchStatus();
+              
+              // Log the current status for debugging
+              console.log("Current signature status on close:", signatureStatus);
+              console.log("Current agreement status on close:", agreementStatus);
+              
               setIsSigningOpen(false);
               setSigningUrl("");
-              // Refresh status after closing
-              refetchSignature();
-              refetchStatus();
+              setSigningStartTime(null);
+              
+              // Show appropriate message based on status
+              if (signatureStatus?.signatureStatus === 'completed' || 
+                  agreementStatus?.hasAcceptedAgreement) {
+                toast({
+                  title: "Agreement Completed",
+                  description: "Your agreement has been successfully signed.",
+                });
+              } else {
+                toast({
+                  title: "Dialog Closed",
+                  description: "You can reopen the signing dialog anytime.",
+                });
+              }
             }}>
-              Close
+              Close & Check Status
             </Button>
           </div>
         </DialogContent>
