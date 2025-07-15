@@ -3,6 +3,7 @@ import { storage } from '../storage';
 import { SystemSettingsData } from '@shared/schema';
 import { DirectorProfile } from '@shared/schema';
 import { createCreatorAgreementSignature } from '../services/boldsign-sdk';
+import { getTemplateDetails } from '../services/boldsign';
 
 /**
  * Get the latest agreement version from BoldSign template
@@ -20,14 +21,18 @@ async function getBoldSignAgreementVersion(roleType: 'director' | 'creator' | 'p
     }
     
     const templateId = templateSetting.value;
+    console.log(`🔍 Fetching BoldSign template details for ${roleType} template: ${templateId}`);
     
-    // TODO: Implement BoldSign API call to get template version
-    // For now, this is a placeholder that would call BoldSign API
-    // const templateDetails = await boldSignService.getTemplateDetails(templateId);
-    // return templateDetails?.version || null;
+    // Call BoldSign API to get template version
+    const templateDetails = await getTemplateDetails(templateId);
     
-    console.log(`🔍 BoldSign integration placeholder for ${roleType} template: ${templateId}`);
-    return null; // Return null to fallback to system settings for now
+    if (templateDetails && templateDetails.version) {
+      console.log(`🔍 BoldSign template version for ${roleType}: ${templateDetails.version}`);
+      return templateDetails.version;
+    } else {
+      console.log(`🔍 No version found in BoldSign template for ${roleType}, using fallback`);
+      return null;
+    }
   } catch (error) {
     console.error(`Error getting BoldSign agreement version for ${roleType}:`, error);
     return null;
