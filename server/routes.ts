@@ -323,6 +323,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (signatureStatus === 'completed') {
         updateData.agreementAccepted = true;
         updateData.agreementAcceptedDate = new Date(completedAt || Date.now());
+        
+        // Update agreement version to the current version
+        const { getAgreementVersion } = await import('./controllers/signatures.js');
+        const currentVersion = await getAgreementVersion('director');
+        updateData.agreementVersion = currentVersion;
       }
       
       await storage.updateDirectorProfile(directorId, updateData);
