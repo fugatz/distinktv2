@@ -29,6 +29,7 @@ export default function DirectorAgreementCard({ directorId }: { directorId: numb
   // Debug state changes
   useEffect(() => {
     console.log("Dialog state changed - isSigningOpen:", isSigningOpen, "signingUrl:", signingUrl);
+    console.log("Dialog DOM element exists:", document.querySelector('[role="dialog"]'));
   }, [isSigningOpen, signingUrl]);
 
   // Set up BoldSign PostMessage handler with redirect handling
@@ -306,6 +307,7 @@ export default function DirectorAgreementCard({ directorId }: { directorId: numb
       </Dialog>
 
       {/* BoldSign embedded signing dialog */}
+      {isSigningOpen && <div className="fixed top-0 left-0 z-50 bg-red-500 text-white p-2">DEBUG: Dialog should be open</div>}
       <Dialog open={isSigningOpen} onOpenChange={setIsSigningOpen}>
         <DialogContent className="max-w-5xl max-h-[90vh] p-0">
           <DialogHeader className="p-6 pb-2">

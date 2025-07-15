@@ -1,0 +1,78 @@
+Ah — if it’s an <iframe>, and the popup isn’t loading inside it, then the issue likely lies in one of the following areas:
+
+⸻
+
+🔍 Key Iframe Debug Checklist
+
+✅ 1. Is the src set correctly?
+
+Check that the iframe’s src is being set correctly and not empty or undefined.
+
+Open Safari dev tools and inspect the iframe element:
+
+<iframe src="https://example.com/embed/abc123" />
+
+Make sure:
+	•	It has a valid src URL
+	•	The link opens correctly when pasted into a new Safari tab
+
+⸻
+
+✅ 2. Cross-Origin Restrictions (CORS / X-Frame-Options)
+
+This is a very common cause of iframe issues.
+	•	Does the iframe content come from a different domain (like boldsign.com, docusign.net, etc)?
+	•	If so, make sure the external service allows embedding.
+
+Check the response headers from the iframe src:
+	•	❌ X-Frame-Options: DENY or SAMEORIGIN → blocks embedding
+	•	✅ X-Frame-Options: ALLOWALL or no header → fine
+
+Also inspect Content-Security-Policy → frame-ancestors must include your origin
+
+⸻
+
+✅ 3. Safari-Specific Iframe Cookie Rules
+
+Safari (especially in private mode or on iOS) blocks third-party cookies by default.
+
+If the iframe requires login/session cookies:
+	•	🔒 Cookies may not be sent
+	•	That causes “silent failure” or login redirect loops inside the iframe
+
+Fix: Ensure the iframe URL has a token-based auth fallback, or use same-origin iframe flow if possible
+
+⸻
+
+✅ 4. JavaScript Errors or Refused Connections
+
+Open Safari DevTools → Console and Network tabs:
+	•	Look for any errors inside the iframe
+	•	Filter by “Documents” and look for iframe network failures (status 4xx/5xx)
+
+⸻
+
+✅ 5. Is it Hidden by CSS?
+
+Sometimes iframes are being loaded but not displayed because of CSS:
+	•	display: none
+	•	opacity: 0
+	•	height: 0
+
+Inspect and make sure it’s visible and has some defined height:
+
+iframe {
+  width: 100%;
+  height: 500px;
+  border: none;
+}
+
+
+⸻
+
+If you can share:
+	•	The iframe snippet
+	•	Where the src is set
+	•	Whether it’s an embedded signing tool like BoldSign or DocuSign
+
+…I can help you zero in even further.
