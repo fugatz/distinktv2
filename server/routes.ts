@@ -344,6 +344,176 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Director agreement version status route
   app.get("/api/directors/:id/agreement-version-status", authController.requireAuth, signaturesController.checkDirectorAgreementStatus);
 
+  // Editor agreement status route (mirroring director pattern)
+  app.get("/api/editors/:id/agreement-status", authController.requireAuth, async (req, res) => {
+    try {
+      const editorId = parseInt(req.params.id);
+      if (isNaN(editorId)) {
+        return sendError(res, 400, "Invalid editor ID");
+      }
+      
+      const editor = await storage.getEditorById(editorId);
+      if (!editor) {
+        return sendError(res, 404, "Editor not found");
+      }
+      
+      return res.json({
+        agreementAccepted: editor.agreementAccepted || false,
+        agreementAcceptedDate: editor.agreementAcceptedDate,
+        signatureStatus: editor.signatureStatus || 'not_started'
+      });
+    } catch (error) {
+      console.error("Error getting editor agreement status:", error);
+      sendError(res, 500, "Internal server error");
+    }
+  });
+  
+  // Editor agreement version status route (mirroring director pattern)
+  app.get("/api/editors/:id/agreement-version-status", authController.requireAuth, async (req, res) => {
+    try {
+      const editorId = parseInt(req.params.id);
+      if (isNaN(editorId)) {
+        return sendError(res, 400, "Invalid editor ID");
+      }
+      
+      const editor = await storage.getEditorById(editorId);
+      if (!editor) {
+        return sendError(res, 404, "Editor not found");
+      }
+      
+      // Use same logic as director - check system version vs signed version
+      const systemVersion = "1.1"; // Latest version
+      const signedVersion = editor.agreementVersion || null;
+      
+      return res.json({
+        hasCurrentVersion: signedVersion === systemVersion,
+        currentVersion: signedVersion,
+        latestVersion: systemVersion,
+        hasAcceptedAgreement: editor.agreementAccepted || false,
+        needsToAcceptNewVersion: !editor.agreementAccepted || signedVersion !== systemVersion
+      });
+    } catch (error) {
+      console.error("Error getting editor agreement version status:", error);
+      sendError(res, 500, "Internal server error");
+    }
+  });
+
+  // Editor talent agreement creation endpoint (mirroring director pattern)
+  app.post('/api/editors/:id/create-talent-agreement', authController.requireAuth, async (req, res) => {
+    try {
+      const editorId = parseInt(req.params.id);
+      
+      // Get editor profile
+      const editorProfile = await storage.getEditorById(editorId);
+      if (!editorProfile) {
+        return sendError(res, 404, "Editor profile not found");
+      }
+
+      // Get user data
+      const user = await storage.getUserById(editorProfile.userId);
+      if (!user) {
+        return sendError(res, 404, "User not found");
+      }
+
+      console.log(`Creating talent agreement for editor ${user.name} (${user.email})`);
+      
+      // Use BoldSign embedded signing (mirroring director implementation)
+      try {
+        const { createAndGetEmbeddedSignLink } = await import('./services/boldsign-embedded');
+        
+        const signingResult = await createAndGetEmbeddedSignLink({
+          templateId: process.env.BOLDSIGN_TALENT_TEMPLATE_ID!,
+          signerName: user.name,
+          signerEmail: user.email,
+          signerRole: 'Talent'
+        });
+        
+        if (signingResult.success && signingResult.sendUrl) {
+          // Update editor profile with signing info
+          await storage.updateEditorProfile(editorId, {
+            signatureRequestId: signingResult.documentId || `talent-${Date.now()}`,
+            signatureStatus: 'pending'
+          });
+          
+          res.json({
+            success: true,
+            message: 'Talent agreement signing URL created',
+            documentId: signingResult.documentId,
+            signingUrl: signingResult.sendUrl
+          });
+        } else {
+          throw new Error(signingResult.error || 'Failed to create signing URL');
+        }
+        
+      } catch (boldsignError) {
+        console.error('Editor talent agreement error:', boldsignError.message);
+        
+        // Graceful fallback - still update the profile but don't provide signing URL
+        await storage.updateEditorProfile(editorId, {
+          signatureRequestId: `fallback-${Date.now()}`,
+          signatureStatus: 'pending'
+        });
+        
+        res.json({
+          success: true,
+          message: 'Talent agreement initiated. Please contact support for signing assistance.',
+          documentId: `fallback-${Date.now()}`,
+          signingUrl: null,
+          fallback: true
+        });
+      }
+      
+    } catch (error) {
+      console.error('Editor talent agreement error:', error);
+      res.status(500).json({
+        success: false,
+        message: 'Failed to create talent agreement',
+        error: error.message
+      });
+    }
+  });
+
+  // Editor signature status endpoint (mirroring director pattern)
+  app.patch('/api/editors/:id/signature-status', authController.requireAuth, async (req, res) => {
+    try {
+      const editorId = parseInt(req.params.id);
+      const { signatureStatus, completedAt } = req.body;
+      
+      if (!signatureStatus) {
+        return sendError(res, 400, "signatureStatus is required");
+      }
+      
+      const editor = await storage.getEditorById(editorId);
+      if (!editor) {
+        return sendError(res, 404, "Editor not found");
+      }
+
+      // Update the editor profile with new signature status
+      // Also update agreement_accepted when signature is completed
+      const updateData: any = {
+        signatureStatus,
+        ...(completedAt && { signatureCompletedAt: new Date(completedAt) })
+      };
+      
+      // When signature is completed, also mark agreement as accepted
+      if (signatureStatus === 'completed') {
+        updateData.agreementAccepted = true;
+        updateData.agreementAcceptedDate = new Date(completedAt || Date.now());
+      }
+      
+      await storage.updateEditorProfile(editorId, updateData);
+
+      res.json({
+        success: true,
+        message: 'Signature status updated successfully',
+        signatureStatus
+      });
+    } catch (error) {
+      console.error('Error updating editor signature status:', error);
+      return sendError(res, 500, "Failed to update signature status");
+    }
+  });
+
   // Director talent agreement creation endpoint
   app.post('/api/directors/:id/create-talent-agreement', authController.requireAuth, async (req, res) => {
     try {
@@ -356,16 +526,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Get user data
-      const user = await storage.getUser(directorProfile.userId);
+      const user = await storage.getUserById(directorProfile.userId);
       if (!user) {
         return sendError(res, 404, "User not found");
       }
 
       console.log(`Creating talent agreement for director ${user.name} (${user.email})`);
       
-      // Use BoldSign embedded signing (correct two-step process)
+      // Use BoldSign embedded signing (mirroring editor implementation)
       try {
-        const { createAndGetEmbeddedSignLink } = await import('./services/boldsign-embedded.js');
+        const { createAndGetEmbeddedSignLink } = await import('./services/boldsign-embedded');
         
         const signingResult = await createAndGetEmbeddedSignLink({
           templateId: process.env.BOLDSIGN_TALENT_TEMPLATE_ID!,
