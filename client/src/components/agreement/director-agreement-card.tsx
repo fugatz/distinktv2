@@ -26,28 +26,29 @@ export default function DirectorAgreementCard({ directorId }: { directorId: numb
   const [isSigningOpen, setIsSigningOpen] = useState(false);
   const [signingUrl, setSigningUrl] = useState<string>("");
 
-  // Debug state changes and iframe issues
+  // Debug state changes and modal rendering
   useEffect(() => {
-    console.log("Dialog state changed - isSigningOpen:", isSigningOpen, "signingUrl:", signingUrl);
-    console.log("Dialog DOM element exists:", document.querySelector('[role="dialog"]'));
+    console.log("🔍 MODAL DEBUG:");
+    console.log("  - isSigningOpen:", isSigningOpen);
+    console.log("  - signingUrl:", signingUrl);
+    console.log("  - Component re-render triggered");
     
-    // Check iframe debugging
-    if (isSigningOpen && signingUrl) {
-      setTimeout(() => {
-        const iframe = document.querySelector('iframe[title="Director Agreement Signing"]');
-        console.log("🔍 IFRAME DEBUG:");
-        console.log("  - Iframe element exists:", !!iframe);
-        console.log("  - Iframe src:", iframe?.getAttribute('src'));
-        console.log("  - Iframe visible:", iframe && window.getComputedStyle(iframe).display !== 'none');
-        console.log("  - Iframe dimensions:", iframe && `${iframe.offsetWidth}x${iframe.offsetHeight}`);
-        console.log("  - Dialog container visible:", !!document.querySelector('[role="dialog"]'));
-        
-        // Test if URL works in new tab
-        if (signingUrl) {
-          console.log("  - Test URL in new tab:", signingUrl);
-        }
-      }, 100);
-    }
+    // Check if modal DOM exists
+    setTimeout(() => {
+      const testModal = document.querySelector('[data-modal="test-modal"]');
+      console.log("  - Test modal (hardcoded) exists:", !!testModal);
+      
+      const modalElement = document.querySelector('[data-modal="director-agreement"]');
+      console.log("  - Director agreement modal exists:", !!modalElement);
+      
+      const iframe = document.querySelector('iframe[title="Director Agreement Signing"]');
+      console.log("  - Iframe element exists:", !!iframe);
+      console.log("  - Iframe src:", iframe?.getAttribute('src'));
+      
+      // Test if hardcoded modal would show
+      console.log("  - Condition check: isSigningOpen =", isSigningOpen);
+      console.log("  - JSX should render:", isSigningOpen && signingUrl);
+    }, 100);
   }, [isSigningOpen, signingUrl]);
 
   // Set up BoldSign PostMessage handler with redirect handling
@@ -324,9 +325,54 @@ export default function DirectorAgreementCard({ directorId }: { directorId: numb
         </DialogContent>
       </Dialog>
 
+      {/* TEST: Hardcoded modal to verify rendering works */}
+      {true && (
+        <div 
+          data-modal="test-modal"
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            zIndex: 9999,
+            background: 'rgba(255,0,0,0.5)',
+            color: 'white',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center'
+          }}
+        >
+          <div style={{
+            background: 'white',
+            color: 'black',
+            padding: '2rem',
+            borderRadius: '8px',
+            maxWidth: '500px'
+          }}>
+            <h2>TEST MODAL - This should be visible</h2>
+            <p>If you can see this, modal rendering works</p>
+            <button onClick={() => setIsSigningOpen(false)}>Close</button>
+          </div>
+        </div>
+      )}
+
       {/* BoldSign embedded signing dialog - Using manual modal instead of Dialog component */}
       {isSigningOpen && (
-        <div className="fixed inset-0 z-50 bg-background/80 backdrop-blur-sm">
+        <div 
+          data-modal="director-agreement"
+          className="fixed inset-0 z-50 bg-background/80 backdrop-blur-sm"
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            zIndex: 9999,
+            background: 'rgba(0,0,0,0.5)',
+            color: 'white'
+          }}
+        >
           <div className="fixed inset-0 flex items-center justify-center p-4">
             <div className="bg-white rounded-lg shadow-lg max-w-5xl w-full max-h-[90vh] overflow-hidden">
               <div className="p-6 pb-2 border-b">
