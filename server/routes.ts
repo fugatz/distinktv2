@@ -321,13 +321,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // When signature is completed, also mark agreement as accepted
       if (signatureStatus === 'completed') {
-        updateData.agreementAccepted = true;
-        updateData.agreementAcceptedDate = new Date(completedAt || Date.now());
+        // Use the new agreement version checker component
+        const { agreementVersionChecker } = await import('./services/agreement-version-checker.js');
+        await agreementVersionChecker.updateAgreementVersionAfterSigning('director', directorId);
         
-        // Update agreement version to the current version
-        const { getAgreementVersion } = await import('./controllers/signatures.js');
-        const currentVersion = await getAgreementVersion('director');
-        updateData.agreementVersion = currentVersion;
+        // Still update basic signature status
+        updateData.signatureStatus = signatureStatus;
+        updateData.signatureCompletedAt = new Date(completedAt || Date.now());
       }
       
       await storage.updateDirectorProfile(directorId, updateData);
@@ -348,6 +348,58 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   // Director agreement version status route
   app.get("/api/directors/:id/agreement-version-status", authController.requireAuth, signaturesController.checkDirectorAgreementStatus);
+  
+  // Universal agreement version status routes for all talent types
+  app.get("/api/photographers/:id/agreement-version-status", authController.requireAuth, async (req, res) => {
+    try {
+      const photographerId = parseInt(req.params.id);
+      if (isNaN(photographerId)) {
+        return sendError(res, 400, "Invalid photographer ID");
+      }
+      
+      const { agreementVersionChecker } = await import('./services/agreement-version-checker.js');
+      const versionStatus = await agreementVersionChecker.checkAgreementVersionStatus('photographer', photographerId);
+      
+      return res.json(versionStatus);
+    } catch (error) {
+      console.error("Error checking photographer agreement status:", error);
+      return sendError(res, 500, "An error occurred while checking the agreement status");
+    }
+  });
+  
+  app.get("/api/editors/:id/agreement-version-status", authController.requireAuth, async (req, res) => {
+    try {
+      const editorId = parseInt(req.params.id);
+      if (isNaN(editorId)) {
+        return sendError(res, 400, "Invalid editor ID");
+      }
+      
+      const { agreementVersionChecker } = await import('./services/agreement-version-checker.js');
+      const versionStatus = await agreementVersionChecker.checkAgreementVersionStatus('editor', editorId);
+      
+      return res.json(versionStatus);
+    } catch (error) {
+      console.error("Error checking editor agreement status:", error);
+      return sendError(res, 500, "An error occurred while checking the agreement status");
+    }
+  });
+  
+  app.get("/api/creators/:id/agreement-version-status", authController.requireAuth, async (req, res) => {
+    try {
+      const creatorId = parseInt(req.params.id);
+      if (isNaN(creatorId)) {
+        return sendError(res, 400, "Invalid creator ID");
+      }
+      
+      const { agreementVersionChecker } = await import('./services/agreement-version-checker.js');
+      const versionStatus = await agreementVersionChecker.checkAgreementVersionStatus('creator', creatorId);
+      
+      return res.json(versionStatus);
+    } catch (error) {
+      console.error("Error checking creator agreement status:", error);
+      return sendError(res, 500, "An error occurred while checking the agreement status");
+    }
+  });
 
   // Editor agreement status route (mirroring director pattern)
   app.get("/api/editors/:id/agreement-status", authController.requireAuth, async (req, res) => {

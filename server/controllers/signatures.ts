@@ -3,6 +3,7 @@ import { storage } from '../storage';
 import { SystemSettingsData } from '@shared/schema';
 import { DirectorProfile } from '@shared/schema';
 import { createCreatorAgreementSignature } from '../services/boldsign-sdk';
+import { agreementVersionChecker } from '../services/agreement-version-checker';
 
 
 /**
@@ -15,8 +16,14 @@ async function getAgreementVersion(roleType: 'director' | 'creator' | 'photograp
     const versionKey = `${roleType}AgreementVersion`;
     const versionSetting = systemSettings?.find(setting => setting.key === versionKey);
     
-    // Return the system version or default to "1.0"
-    return versionSetting?.value || "1.0";
+    let version = versionSetting?.value || "1.0";
+    
+    // Clean up any extra quotes from JSON parsing
+    if (typeof version === 'string') {
+      version = version.replace(/^""|""$/g, '').replace(/^"|"$/g, '');
+    }
+    
+    return version;
   } catch (error) {
     console.error(`Error getting agreement version for ${roleType}:`, error);
     return "1.0";
@@ -438,24 +445,10 @@ export async function checkDirectorAgreementStatus(req: Request, res: Response) 
       return res.status(400).json({ message: 'Invalid director ID' });
     }
     
-    const directorProfile = await storage.getDirectorProfile(directorId);
+    // Use the new agreement version checker component
+    const versionStatus = await agreementVersionChecker.checkAgreementVersionStatus('director', directorId);
     
-    if (!directorProfile) {
-      return res.status(404).json({ message: 'Director profile not found' });
-    }
-    
-    // Get the latest agreement version from system settings only
-    const latestDirectorAgreementVersion = await getAgreementVersion('director');
-    
-    const hasCurrentVersion = directorProfile.agreementVersion === latestDirectorAgreementVersion;
-    
-    return res.json({
-      hasCurrentVersion,
-      currentVersion: directorProfile.agreementVersion,
-      latestVersion: latestDirectorAgreementVersion,
-      hasAcceptedAgreement: directorProfile.agreementAccepted,
-      needsToAcceptNewVersion: directorProfile.agreementAccepted && !hasCurrentVersion
-    });
+    return res.json(versionStatus);
   } catch (error) {
     console.error("Error checking director agreement status:", error);
     return res.status(500).json({ 

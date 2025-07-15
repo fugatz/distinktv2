@@ -1,0 +1,208 @@
+// Note: BoldSignApi is available in boldsign-embedded if needed
+
+interface BoldSignDocument {
+  documentId: string;
+  documentName: string;
+  status: string;
+  createdDate: string;
+  modifiedDate: string;
+  completedDate?: string;
+  signers: Array<{
+    signerEmail: string;
+    signerName: string;
+    signerOrder: number;
+    signedDate?: string;
+  }>;
+}
+
+interface DocumentProperties {
+  documentId: string;
+  documentName: string;
+  createdDate: string;
+  modifiedDate: string;
+  status: string;
+  templateId?: string;
+  signers: Array<{
+    signerEmail: string;
+    signerName: string;
+    signedDate?: string;
+  }>;
+}
+
+export class BoldSignVersionChecker {
+  private apiKey: string;
+  private baseUrl: string;
+
+  constructor() {
+    this.apiKey = process.env.BOLDSIGN_API_KEY!;
+    this.baseUrl = process.env.BOLDSIGN_API_URL!;
+  }
+
+  /**
+   * Check if a user has signed the most recent version of a template
+   */
+  async hasSignedLatestVersion(
+    userEmail: string,
+    templateId: string
+  ): Promise<{
+    hasSignedLatest: boolean;
+    lastSignedDate?: string;
+    lastSignedDocumentId?: string;
+    templateVersion?: string;
+  }> {
+    try {
+      // Step 1: List all completed documents for this user
+      const completedDocuments = await this.getCompletedDocuments(userEmail);
+      
+      // Step 2: Filter documents that match our template
+      const templateDocuments = completedDocuments.filter(doc => 
+        doc.templateId === templateId
+      );
+
+      if (templateDocuments.length === 0) {
+        return {
+          hasSignedLatest: false
+        };
+      }
+
+      // Step 3: Get the most recently signed document
+      const latestSignedDoc = templateDocuments
+        .sort((a, b) => new Date(b.completedDate || b.modifiedDate).getTime() - 
+                       new Date(a.completedDate || a.modifiedDate).getTime())[0];
+
+      // Step 4: Check if this is the latest version by comparing with template
+      const isLatestVersion = await this.isDocumentLatestVersion(
+        latestSignedDoc.documentId,
+        templateId
+      );
+
+      return {
+        hasSignedLatest: isLatestVersion,
+        lastSignedDate: latestSignedDoc.completedDate || latestSignedDoc.modifiedDate,
+        lastSignedDocumentId: latestSignedDoc.documentId,
+        templateVersion: await this.getDocumentVersion(latestSignedDoc.documentId)
+      };
+    } catch (error) {
+      console.error('Error checking BoldSign version:', error);
+      return {
+        hasSignedLatest: false
+      };
+    }
+  }
+
+  /**
+   * Get all completed documents for a user
+   */
+  private async getCompletedDocuments(userEmail: string): Promise<DocumentProperties[]> {
+    try {
+      const response = await fetch(`${this.baseUrl}/v1/document/list?signers[]=${userEmail}&status=Completed`, {
+        method: 'GET',
+        headers: {
+          'Authorization': `Bearer ${this.apiKey}`,
+          'Content-Type': 'application/json'
+        }
+      });
+
+      if (!response.ok) {
+        throw new Error(`BoldSign API error: ${response.status}`);
+      }
+
+      const data = await response.json();
+      return data.documents || [];
+    } catch (error) {
+      console.error('Error fetching completed documents:', error);
+      return [];
+    }
+  }
+
+  /**
+   * Get document properties including version info
+   */
+  private async getDocumentProperties(documentId: string): Promise<DocumentProperties | null> {
+    try {
+      const response = await fetch(`${this.baseUrl}/v1/document/properties?documentId=${documentId}`, {
+        method: 'GET',
+        headers: {
+          'Authorization': `Bearer ${this.apiKey}`,
+          'Content-Type': 'application/json'
+        }
+      });
+
+      if (!response.ok) {
+        throw new Error(`BoldSign API error: ${response.status}`);
+      }
+
+      return await response.json();
+    } catch (error) {
+      console.error('Error fetching document properties:', error);
+      return null;
+    }
+  }
+
+  /**
+   * Check if a document is the latest version of a template
+   */
+  private async isDocumentLatestVersion(documentId: string, templateId: string): Promise<boolean> {
+    try {
+      const documentProps = await this.getDocumentProperties(documentId);
+      if (!documentProps) return false;
+
+      // Get template information to compare versions
+      const templateInfo = await this.getTemplateInfo(templateId);
+      if (!templateInfo) return false;
+
+      // Compare document creation/modification date with template last modified
+      const documentDate = new Date(documentProps.modifiedDate);
+      const templateDate = new Date(templateInfo.modifiedDate);
+
+      // If document was created after template was last modified, it's likely the latest version
+      return documentDate >= templateDate;
+    } catch (error) {
+      console.error('Error checking document version:', error);
+      return false;
+    }
+  }
+
+  /**
+   * Get template information
+   */
+  private async getTemplateInfo(templateId: string): Promise<any> {
+    try {
+      const response = await fetch(`${this.baseUrl}/v1/template/properties?templateId=${templateId}`, {
+        method: 'GET',
+        headers: {
+          'Authorization': `Bearer ${this.apiKey}`,
+          'Content-Type': 'application/json'
+        }
+      });
+
+      if (!response.ok) {
+        throw new Error(`BoldSign API error: ${response.status}`);
+      }
+
+      return await response.json();
+    } catch (error) {
+      console.error('Error fetching template info:', error);
+      return null;
+    }
+  }
+
+  /**
+   * Get document version (if available in metadata)
+   */
+  private async getDocumentVersion(documentId: string): Promise<string | undefined> {
+    try {
+      const props = await this.getDocumentProperties(documentId);
+      if (!props) return undefined;
+
+      // Extract version from document name or metadata
+      const versionMatch = props.documentName.match(/v(\d+\.\d+)/);
+      return versionMatch ? versionMatch[1] : undefined;
+    } catch (error) {
+      console.error('Error getting document version:', error);
+      return undefined;
+    }
+  }
+}
+
+export const boldSignVersionChecker = new BoldSignVersionChecker();
