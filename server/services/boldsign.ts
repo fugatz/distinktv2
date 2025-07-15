@@ -17,8 +17,39 @@ export async function getTemplateDetails(templateId: string) {
       return null;
     }
 
-    // Try the document details endpoint first (since templateId might be a documentId)
-    const response = await fetch(`${BOLDSIGN_API_URL}/v1/document/details?documentId=${templateId}`, {
+    // Try the template list endpoint first to verify the template exists
+    const listResponse = await fetch(`${BOLDSIGN_API_URL}/v1/template/list`, {
+      headers: {
+        'X-API-KEY': BOLDSIGN_API_KEY,
+        'Content-Type': 'application/json'
+      }
+    });
+
+    if (!listResponse.ok) {
+      console.error(`BoldSign template list API error: ${listResponse.status} ${listResponse.statusText}`);
+      return null;
+    }
+
+    const listData = await listResponse.json();
+    const templates = listData.result || [];
+    
+    // Find the template by documentId
+    const template = templates.find((t: any) => t.documentId === templateId);
+    
+    if (!template) {
+      console.error(`Template not found with documentId: ${templateId}`);
+      console.log('Available templates:', templates.map((t: any) => ({ 
+        documentId: t.documentId, 
+        name: t.documentName,
+        templateId: t.templateId
+      })));
+      return null;
+    }
+
+    console.log(`Found template: ${template.documentName} (${template.documentId})`);
+    
+    // Get detailed template information
+    const response = await fetch(`${BOLDSIGN_API_URL}/v1/template/details?templateId=${templateId}`, {
       headers: {
         'X-API-KEY': BOLDSIGN_API_KEY,
         'Content-Type': 'application/json'
