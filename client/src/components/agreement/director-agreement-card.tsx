@@ -26,30 +26,7 @@ export default function DirectorAgreementCard({ directorId }: { directorId: numb
   const [isSigningOpen, setIsSigningOpen] = useState(false);
   const [signingUrl, setSigningUrl] = useState<string>("");
 
-  // Debug state changes and modal rendering
-  useEffect(() => {
-    console.log("🔍 MODAL DEBUG:");
-    console.log("  - isSigningOpen:", isSigningOpen);
-    console.log("  - signingUrl:", signingUrl);
-    console.log("  - Component re-render triggered");
-    
-    // Check if modal DOM exists
-    setTimeout(() => {
-      const testModal = document.querySelector('[data-modal="test-modal"]');
-      console.log("  - Test modal (hardcoded) exists:", !!testModal);
-      
-      const modalElement = document.querySelector('[data-modal="director-agreement"]');
-      console.log("  - Director agreement modal exists:", !!modalElement);
-      
-      const iframe = document.querySelector('iframe[title="Director Agreement Signing"]');
-      console.log("  - Iframe element exists:", !!iframe);
-      console.log("  - Iframe src:", iframe?.getAttribute('src'));
-      
-      // Test if hardcoded modal would show
-      console.log("  - Condition check: isSigningOpen =", isSigningOpen);
-      console.log("  - JSX should render:", isSigningOpen && signingUrl);
-    }, 100);
-  }, [isSigningOpen, signingUrl]);
+
 
   // Set up BoldSign PostMessage handler with redirect handling
   useBoldSignHandler({
@@ -218,27 +195,51 @@ export default function DirectorAgreementCard({ directorId }: { directorId: numb
   // Agreement is accepted and current
   if (agreementStatus?.hasAcceptedAgreement && agreementStatus?.hasCurrentVersion) {
     return (
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <CheckCircle className="h-5 w-5 text-green-500" />
-            Director Agreement
-          </CardTitle>
-          <CardDescription>
-            Your director agreement (v{agreementStatus.currentVersion}) has been accepted.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <p className="text-sm text-muted-foreground">
-            You have accepted the most recent version of our director agreement. Thank you!
-          </p>
-        </CardContent>
-        <CardFooter>
-          <Button variant="outline" onClick={loadAgreementContent}>
-            View Agreement
-          </Button>
-        </CardFooter>
-      </Card>
+      <>
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <CheckCircle className="h-5 w-5 text-green-500" />
+              Director Agreement
+            </CardTitle>
+            <CardDescription>
+              Your director agreement (v{agreementStatus.currentVersion}) has been accepted.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <p className="text-sm text-muted-foreground">
+              You have accepted the most recent version of our director agreement. Thank you!
+            </p>
+          </CardContent>
+          <CardFooter>
+            <Button variant="outline" onClick={loadAgreementContent}>
+              View Agreement
+            </Button>
+          </CardFooter>
+        </Card>
+        
+        {/* Agreement content dialog */}
+        <Dialog open={isAgreementOpen} onOpenChange={setIsAgreementOpen}>
+          <DialogContent className="max-w-4xl">
+            <DialogHeader>
+              <DialogTitle>Director Agreement</DialogTitle>
+            </DialogHeader>
+            
+            <ScrollArea className="h-[500px] w-full border rounded-md p-4 bg-white">
+              <div 
+                className="prose prose-sm max-w-none" 
+                dangerouslySetInnerHTML={{ __html: marked.parse(agreementContent) }} 
+              />
+            </ScrollArea>
+            
+            <div className="flex justify-end space-x-2">
+              <Button variant="outline" onClick={() => setIsAgreementOpen(false)}>
+                Close
+              </Button>
+            </div>
+          </DialogContent>
+        </Dialog>
+      </>
     );
   }
 
@@ -299,37 +300,7 @@ export default function DirectorAgreementCard({ directorId }: { directorId: numb
           </DialogContent>
         </Dialog>
 
-        {/* TEST: Hardcoded modal to verify rendering works */}
-        {true && (
-          <div 
-            data-modal="test-modal"
-            style={{
-              position: 'fixed',
-              top: 0,
-              left: 0,
-              right: 0,
-              bottom: 0,
-              zIndex: 9999,
-              background: 'rgba(255,0,0,0.5)',
-              color: 'white',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center'
-            }}
-          >
-            <div style={{
-              background: 'white',
-              color: 'black',
-              padding: '2rem',
-              borderRadius: '8px',
-              maxWidth: '500px'
-            }}>
-              <h2>TEST MODAL - This should be visible</h2>
-              <p>If you can see this, modal rendering works</p>
-              <button onClick={() => setIsSigningOpen(false)}>Close</button>
-            </div>
-          </div>
-        )}
+
 
         {/* BoldSign embedded signing dialog - Using manual modal instead of Dialog component */}
         {isSigningOpen && (
