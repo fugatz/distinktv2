@@ -26,10 +26,28 @@ export default function DirectorAgreementCard({ directorId }: { directorId: numb
   const [isSigningOpen, setIsSigningOpen] = useState(false);
   const [signingUrl, setSigningUrl] = useState<string>("");
 
-  // Debug state changes
+  // Debug state changes and iframe issues
   useEffect(() => {
     console.log("Dialog state changed - isSigningOpen:", isSigningOpen, "signingUrl:", signingUrl);
     console.log("Dialog DOM element exists:", document.querySelector('[role="dialog"]'));
+    
+    // Check iframe debugging
+    if (isSigningOpen && signingUrl) {
+      setTimeout(() => {
+        const iframe = document.querySelector('iframe[title="Director Agreement Signing"]');
+        console.log("🔍 IFRAME DEBUG:");
+        console.log("  - Iframe element exists:", !!iframe);
+        console.log("  - Iframe src:", iframe?.getAttribute('src'));
+        console.log("  - Iframe visible:", iframe && window.getComputedStyle(iframe).display !== 'none');
+        console.log("  - Iframe dimensions:", iframe && `${iframe.offsetWidth}x${iframe.offsetHeight}`);
+        console.log("  - Dialog container visible:", !!document.querySelector('[role="dialog"]'));
+        
+        // Test if URL works in new tab
+        if (signingUrl) {
+          console.log("  - Test URL in new tab:", signingUrl);
+        }
+      }, 100);
+    }
   }, [isSigningOpen, signingUrl]);
 
   // Set up BoldSign PostMessage handler with redirect handling
