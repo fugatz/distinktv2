@@ -78,7 +78,7 @@ export default function DirectorAgreementCard({ directorId }: { directorId: numb
     queryKey: [`/api/directors/${directorId}/signature-status`],
   });
 
-  // Poll for signature completion while dialog is open
+  // Poll for signature completion while iframe is open
   useEffect(() => {
     if (!isSigningOpen || !signingStartTime) return;
 
@@ -89,10 +89,10 @@ export default function DirectorAgreementCard({ directorId }: { directorId: numb
         const signatureResult = await refetchSignature();
         const agreementResult = await refetchStatus();
         
-        // Check if signing is complete
-        if (signatureResult.data?.signatureStatus === 'completed' || 
+        // Check if signing is complete - must be explicitly true, not just truthy
+        if (signatureResult.data?.signatureStatus === 'completed' && 
             agreementResult.data?.hasAcceptedAgreement === true) {
-          console.log("Signature completed - closing dialog");
+          console.log("Signature completed - closing iframe");
           
           setIsSigningOpen(false);
           setSigningUrl("");
@@ -175,11 +175,9 @@ export default function DirectorAgreementCard({ directorId }: { directorId: numb
           setIsSigningOpen(true);
           setSigningStartTime(Date.now());
           
-          console.log("Dialog state set - isSigningOpen:", true, "signingUrl:", data.signingUrl);
-          
           toast({
             title: "Signing Interface Ready",
-            description: "Please complete the agreement signing below.",
+            description: "Please complete the agreement signing in the window below.",
           });
         } else if (data.fallback) {
           toast({
