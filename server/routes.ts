@@ -2015,5 +2015,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     });
   });
 
+  // OneSignal Notification routes
+  const notificationRoutes = await import('./routes/notifications.js');
+  app.use('/api/notifications', notificationRoutes.default);
+
   return httpServer;
 }

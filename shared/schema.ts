@@ -191,6 +191,9 @@ export const users = pgTable("users", {
   profileImageUrl: text("profile_image_url"),
   verified: boolean("verified").default(false),
   status: text("status").$type<UserStatus>().notNull().default("active"),
+  // OneSignal integration fields
+  onesignalPlayerIds: text("onesignal_player_ids").array(),
+  onesignalExternalId: text("onesignal_external_id"),
 });
 
 export const insertUserSchema = createInsertSchema(users).pick({
@@ -2720,6 +2723,10 @@ export const messages = pgTable("messages", {
   moderated: boolean("moderated").default(false),
   messageType: text("message_type").default("standard"),
   actionUrl: text("action_url"),
+  // OneSignal notification tracking
+  notificationSent: boolean("notification_sent").default(false),
+  notificationSentAt: timestamp("notification_sent_at"),
+  notificationId: text("notification_id"),
 });
 
 export const insertMessageSchema = createInsertSchema(messages).pick({
@@ -3930,3 +3937,280 @@ export const insertSignatureRequestSchema = createInsertSchema(signatureRequests
 
 export type InsertSignatureRequest = z.infer<typeof insertSignatureRequestSchema>;
 export type SignatureRequest = typeof signatureRequests.$inferSelect;
+
+// OneSignal Notification System Tables
+
+// Notification categories
+export const notificationCategories = ["project_updates", "messages", "system", "availability", "agreements", "portfolio", "analytics"] as const;
+export type NotificationCategory = typeof notificationCategories[number];
+
+// Notification priorities
+export const notificationPriorities = ["low", "medium", "high", "urgent"] as const;
+export type NotificationPriority = typeof notificationPriorities[number];
+
+// Notification channels
+export const notificationChannels = ["push", "email", "sms", "in_app"] as const;
+export type NotificationChannel = typeof notificationChannels[number];
+
+// Notification preferences table
+export const notificationPreferences = pgTable("notification_preferences", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id).unique(),
+  
+  // Global notification settings
+  globalEnabled: boolean("global_enabled").default(true),
+  quietHoursStart: text("quiet_hours_start").default("22:00"),
+  quietHoursEnd: text("quiet_hours_end").default("08:00"),
+  timezone: text("timezone").default("UTC"),
+  
+  // Category-specific preferences
+  projectUpdatesEnabled: boolean("project_updates_enabled").default(true),
+  messagesEnabled: boolean("messages_enabled").default(true),
+  systemEnabled: boolean("system_enabled").default(true),
+  availabilityEnabled: boolean("availability_enabled").default(true),
+  agreementsEnabled: boolean("agreements_enabled").default(true),
+  portfolioEnabled: boolean("portfolio_enabled").default(true),
+  analyticsEnabled: boolean("analytics_enabled").default(false),
+  
+  // Channel preferences
+  pushEnabled: boolean("push_enabled").default(true),
+  emailEnabled: boolean("email_enabled").default(true),
+  smsEnabled: boolean("sms_enabled").default(false),
+  inAppEnabled: boolean("in_app_enabled").default(true),
+  
+  // Priority thresholds
+  minPriorityPush: text("min_priority_push").$type<NotificationPriority>().default("medium"),
+  minPriorityEmail: text("min_priority_email").$type<NotificationPriority>().default("high"),
+  minPrioritySms: text("min_priority_sms").$type<NotificationPriority>().default("urgent"),
+  
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const insertNotificationPreferencesSchema = createInsertSchema(notificationPreferences).pick({
+  userId: true,
+  globalEnabled: true,
+  quietHoursStart: true,
+  quietHoursEnd: true,
+  timezone: true,
+  projectUpdatesEnabled: true,
+  messagesEnabled: true,
+  systemEnabled: true,
+  availabilityEnabled: true,
+  agreementsEnabled: true,
+  portfolioEnabled: true,
+  analyticsEnabled: true,
+  pushEnabled: true,
+  emailEnabled: true,
+  smsEnabled: true,
+  inAppEnabled: true,
+  minPriorityPush: true,
+  minPriorityEmail: true,
+  minPrioritySms: true,
+});
+
+export type InsertNotificationPreferences = z.infer<typeof insertNotificationPreferencesSchema>;
+export type NotificationPreferences = typeof notificationPreferences.$inferSelect;
+
+// Notification templates table
+export const notificationTemplates = pgTable("notification_templates", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull().unique(),
+  category: text("category").$type<NotificationCategory>().notNull(),
+  priority: text("priority").$type<NotificationPriority>().notNull(),
+  
+  // Template content
+  title: text("title").notNull(),
+  message: text("message").notNull(),
+  emailSubject: text("email_subject"),
+  emailBody: text("email_body"),
+  smsMessage: text("sms_message"),
+  
+  // OneSignal specific fields
+  icon: text("icon"),
+  image: text("image"),
+  url: text("url"),
+  webUrl: text("web_url"),
+  appUrl: text("app_url"),
+  
+  // Metadata
+  variables: jsonb("variables").$type<string[]>().default([]),
+  isActive: boolean("is_active").default(true),
+  
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const insertNotificationTemplateSchema = createInsertSchema(notificationTemplates).pick({
+  name: true,
+  category: true,
+  priority: true,
+  title: true,
+  message: true,
+  emailSubject: true,
+  emailBody: true,
+  smsMessage: true,
+  icon: true,
+  image: true,
+  url: true,
+  webUrl: true,
+  appUrl: true,
+  variables: true,
+  isActive: true,
+});
+
+export type InsertNotificationTemplate = z.infer<typeof insertNotificationTemplateSchema>;
+export type NotificationTemplate = typeof notificationTemplates.$inferSelect;
+
+// Notification queue table
+export const notificationQueue = pgTable("notification_queue", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id),
+  templateId: integer("template_id").references(() => notificationTemplates.id),
+  
+  // Notification content
+  title: text("title").notNull(),
+  message: text("message").notNull(),
+  category: text("category").$type<NotificationCategory>().notNull(),
+  priority: text("priority").$type<NotificationPriority>().notNull(),
+  
+  // Channels to send to
+  channels: text("channels").$type<NotificationChannel>().array().notNull(),
+  
+  // Metadata
+  data: jsonb("data").$type<Record<string, any>>().default({}),
+  
+  // Scheduling
+  scheduledFor: timestamp("scheduled_for").defaultNow().notNull(),
+  
+  // Status tracking
+  status: text("status").default("pending"), // pending, processing, sent, failed, cancelled
+  attempts: integer("attempts").default(0),
+  maxAttempts: integer("max_attempts").default(3),
+  
+  // Results
+  pushResult: jsonb("push_result"),
+  emailResult: jsonb("email_result"),
+  smsResult: jsonb("sms_result"),
+  
+  // Timestamps
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  processedAt: timestamp("processed_at"),
+  sentAt: timestamp("sent_at"),
+  failedAt: timestamp("failed_at"),
+});
+
+export const insertNotificationQueueSchema = createInsertSchema(notificationQueue).pick({
+  userId: true,
+  templateId: true,
+  title: true,
+  message: true,
+  category: true,
+  priority: true,
+  channels: true,
+  data: true,
+  scheduledFor: true,
+  maxAttempts: true,
+});
+
+export type InsertNotificationQueue = z.infer<typeof insertNotificationQueueSchema>;
+export type NotificationQueue = typeof notificationQueue.$inferSelect;
+
+// Notification history table
+export const notificationHistory = pgTable("notification_history", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id),
+  queueId: integer("queue_id").references(() => notificationQueue.id),
+  
+  // Notification content
+  title: text("title").notNull(),
+  message: text("message").notNull(),
+  category: text("category").$type<NotificationCategory>().notNull(),
+  priority: text("priority").$type<NotificationPriority>().notNull(),
+  
+  // Channel used
+  channel: text("channel").$type<NotificationChannel>().notNull(),
+  
+  // OneSignal specific tracking
+  onesignalNotificationId: text("onesignal_notification_id"),
+  onesignalExternalId: text("onesignal_external_id"),
+  
+  // Delivery status
+  status: text("status").notNull(), // sent, delivered, clicked, failed
+  
+  // Interaction tracking
+  read: boolean("read").default(false),
+  readAt: timestamp("read_at"),
+  clicked: boolean("clicked").default(false),
+  clickedAt: timestamp("clicked_at"),
+  
+  // Metadata
+  data: jsonb("data").$type<Record<string, any>>().default({}),
+  
+  // Timestamps
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  deliveredAt: timestamp("delivered_at"),
+});
+
+export const insertNotificationHistorySchema = createInsertSchema(notificationHistory).pick({
+  userId: true,
+  queueId: true,
+  title: true,
+  message: true,
+  category: true,
+  priority: true,
+  channel: true,
+  onesignalNotificationId: true,
+  onesignalExternalId: true,
+  status: true,
+  data: true,
+  deliveredAt: true,
+});
+
+export type InsertNotificationHistory = z.infer<typeof insertNotificationHistorySchema>;
+export type NotificationHistory = typeof notificationHistory.$inferSelect;
+
+// OneSignal player IDs table
+export const oneSignalPlayers = pgTable("onesignal_players", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id),
+  playerId: text("player_id").notNull().unique(),
+  deviceType: text("device_type").notNull(), // ios, android, web
+  
+  // Device info
+  deviceModel: text("device_model"),
+  deviceOs: text("device_os"),
+  appVersion: text("app_version"),
+  
+  // Status
+  isActive: boolean("is_active").default(true),
+  lastSeen: timestamp("last_seen").defaultNow().notNull(),
+  
+  // Metadata
+  timezone: text("timezone"),
+  language: text("language"),
+  country: text("country"),
+  
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, (table) => [
+  index("idx_onesignal_players_user_id").on(table.userId),
+  index("idx_onesignal_players_player_id").on(table.playerId),
+]);
+
+export const insertOneSignalPlayerSchema = createInsertSchema(oneSignalPlayers).pick({
+  userId: true,
+  playerId: true,
+  deviceType: true,
+  deviceModel: true,
+  deviceOs: true,
+  appVersion: true,
+  isActive: true,
+  lastSeen: true,
+  timezone: true,
+  language: true,
+  country: true,
+});
+
+export type InsertOneSignalPlayer = z.infer<typeof insertOneSignalPlayerSchema>;
+export type OneSignalPlayer = typeof oneSignalPlayers.$inferSelect;

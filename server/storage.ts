@@ -39,7 +39,12 @@ import {
   talentContactInquiries,
   photographerPortfolioItems,
   editorPortfolioItems,
-  availabilityChecks
+  availabilityChecks,
+  notificationPreferences,
+  notificationTemplates,
+  notificationQueue,
+  notificationHistory,
+  oneSignalPlayers
 } from '../shared/schema';
 
 import type {
@@ -81,7 +86,17 @@ import type {
   TeamMember,
   InsertTeamMember,
   ProjectDocument,
-  InsertProjectDocument
+  InsertProjectDocument,
+  NotificationPreferences,
+  InsertNotificationPreferences,
+  NotificationTemplate,
+  InsertNotificationTemplate,
+  NotificationQueue,
+  InsertNotificationQueue,
+  NotificationHistory,
+  InsertNotificationHistory,
+  OneSignalPlayer,
+  InsertOneSignalPlayer
 } from '../shared/schema';
 
 // Temporary interface definitions for missing workflow tables
@@ -2551,6 +2566,261 @@ export class DBStorage {
         eq(editorTags.tagId, tagId)
       )
     );
+  }
+
+  // === ONESIGNAL NOTIFICATION METHODS ===
+
+  // Notification Preferences
+  async getNotificationPreferences(userId: number): Promise<NotificationPreferences | null> {
+    const result = await db
+      .select()
+      .from(notificationPreferences)
+      .where(eq(notificationPreferences.userId, userId))
+      .limit(1);
+    
+    return result[0] || null;
+  }
+
+  async createNotificationPreferences(data: InsertNotificationPreferences): Promise<NotificationPreferences> {
+    const result = await db.insert(notificationPreferences).values(data).returning();
+    return result[0];
+  }
+
+  async updateNotificationPreferences(userId: number, updates: Partial<NotificationPreferences>): Promise<NotificationPreferences> {
+    const result = await db
+      .update(notificationPreferences)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(notificationPreferences.userId, userId))
+      .returning();
+    
+    return result[0];
+  }
+
+  // Notification Templates
+  async getNotificationTemplate(templateId: number): Promise<NotificationTemplate | null> {
+    const result = await db
+      .select()
+      .from(notificationTemplates)
+      .where(eq(notificationTemplates.id, templateId))
+      .limit(1);
+    
+    return result[0] || null;
+  }
+
+  async getNotificationTemplateByName(name: string): Promise<NotificationTemplate | null> {
+    const result = await db
+      .select()
+      .from(notificationTemplates)
+      .where(eq(notificationTemplates.name, name))
+      .limit(1);
+    
+    return result[0] || null;
+  }
+
+  async createNotificationTemplate(data: InsertNotificationTemplate): Promise<NotificationTemplate> {
+    const result = await db.insert(notificationTemplates).values(data).returning();
+    return result[0];
+  }
+
+  async updateNotificationTemplate(templateId: number, updates: Partial<NotificationTemplate>): Promise<NotificationTemplate> {
+    const result = await db
+      .update(notificationTemplates)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(notificationTemplates.id, templateId))
+      .returning();
+    
+    return result[0];
+  }
+
+  async getActiveNotificationTemplates(): Promise<NotificationTemplate[]> {
+    return await db
+      .select()
+      .from(notificationTemplates)
+      .where(eq(notificationTemplates.isActive, true))
+      .orderBy(notificationTemplates.name);
+  }
+
+  // Notification Queue
+  async createNotificationQueue(data: InsertNotificationQueue): Promise<NotificationQueue> {
+    const result = await db.insert(notificationQueue).values(data).returning();
+    return result[0];
+  }
+
+  async updateNotificationQueueStatus(queueId: number, status: string): Promise<void> {
+    await db
+      .update(notificationQueue)
+      .set({ 
+        status, 
+        processedAt: status === 'processing' ? new Date() : undefined,
+        sentAt: status === 'sent' ? new Date() : undefined,
+        failedAt: status === 'failed' ? new Date() : undefined
+      })
+      .where(eq(notificationQueue.id, queueId));
+  }
+
+  async getPendingNotifications(limit: number = 100): Promise<NotificationQueue[]> {
+    return await db
+      .select()
+      .from(notificationQueue)
+      .where(
+        and(
+          eq(notificationQueue.status, 'pending'),
+          sql`${notificationQueue.scheduledFor} <= NOW()`
+        )
+      )
+      .orderBy(notificationQueue.scheduledFor)
+      .limit(limit);
+  }
+
+  async getNotificationQueue(userId: number, limit: number = 50): Promise<NotificationQueue[]> {
+    return await db
+      .select()
+      .from(notificationQueue)
+      .where(eq(notificationQueue.userId, userId))
+      .orderBy(desc(notificationQueue.createdAt))
+      .limit(limit);
+  }
+
+  // Notification History
+  async createNotificationHistory(data: InsertNotificationHistory): Promise<NotificationHistory> {
+    const result = await db.insert(notificationHistory).values(data).returning();
+    return result[0];
+  }
+
+  async getNotificationHistory(userId: number, limit: number = 50, offset: number = 0): Promise<NotificationHistory[]> {
+    return await db
+      .select()
+      .from(notificationHistory)
+      .where(eq(notificationHistory.userId, userId))
+      .orderBy(desc(notificationHistory.createdAt))
+      .limit(limit)
+      .offset(offset);
+  }
+
+  async updateNotificationHistory(historyId: number, updates: Partial<NotificationHistory>): Promise<NotificationHistory> {
+    const result = await db
+      .update(notificationHistory)
+      .set(updates)
+      .where(eq(notificationHistory.id, historyId))
+      .returning();
+    
+    return result[0];
+  }
+
+  async getUnreadNotifications(userId: number): Promise<NotificationHistory[]> {
+    return await db
+      .select()
+      .from(notificationHistory)
+      .where(
+        and(
+          eq(notificationHistory.userId, userId),
+          eq(notificationHistory.read, false)
+        )
+      )
+      .orderBy(desc(notificationHistory.createdAt));
+  }
+
+  // OneSignal Players
+  async createOneSignalPlayer(data: InsertOneSignalPlayer): Promise<OneSignalPlayer> {
+    const result = await db.insert(oneSignalPlayers).values(data).returning();
+    return result[0];
+  }
+
+  async getOneSignalPlayer(playerId: string): Promise<OneSignalPlayer | null> {
+    const result = await db
+      .select()
+      .from(oneSignalPlayers)
+      .where(eq(oneSignalPlayers.playerId, playerId))
+      .limit(1);
+    
+    return result[0] || null;
+  }
+
+  async getOneSignalPlayersByUser(userId: number): Promise<OneSignalPlayer[]> {
+    return await db
+      .select()
+      .from(oneSignalPlayers)
+      .where(
+        and(
+          eq(oneSignalPlayers.userId, userId),
+          eq(oneSignalPlayers.isActive, true)
+        )
+      )
+      .orderBy(desc(oneSignalPlayers.lastSeen));
+  }
+
+  async updateOneSignalPlayer(playerId: string, updates: Partial<OneSignalPlayer>): Promise<OneSignalPlayer> {
+    const result = await db
+      .update(oneSignalPlayers)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(oneSignalPlayers.playerId, playerId))
+      .returning();
+    
+    return result[0];
+  }
+
+  async updateOneSignalPlayerLastSeen(playerId: string): Promise<void> {
+    await db
+      .update(oneSignalPlayers)
+      .set({ lastSeen: new Date(), updatedAt: new Date() })
+      .where(eq(oneSignalPlayers.playerId, playerId));
+  }
+
+  async deactivateOneSignalPlayer(playerId: string): Promise<void> {
+    await db
+      .update(oneSignalPlayers)
+      .set({ isActive: false, updatedAt: new Date() })
+      .where(eq(oneSignalPlayers.playerId, playerId));
+  }
+
+  // Notification Analytics
+  async getNotificationAnalytics(userId?: number, startDate?: Date, endDate?: Date): Promise<any> {
+    const whereConditions = [];
+    
+    if (userId) {
+      whereConditions.push(eq(notificationHistory.userId, userId));
+    }
+    
+    if (startDate) {
+      whereConditions.push(sql`${notificationHistory.createdAt} >= ${startDate}`);
+    }
+    
+    if (endDate) {
+      whereConditions.push(sql`${notificationHistory.createdAt} <= ${endDate}`);
+    }
+
+    const result = await db
+      .select({
+        category: notificationHistory.category,
+        channel: notificationHistory.channel,
+        status: notificationHistory.status,
+        count: sql<number>`count(*)`,
+        readCount: sql<number>`count(case when ${notificationHistory.read} = true then 1 end)`,
+        clickedCount: sql<number>`count(case when ${notificationHistory.clicked} = true then 1 end)`
+      })
+      .from(notificationHistory)
+      .where(and(...whereConditions))
+      .groupBy(notificationHistory.category, notificationHistory.channel, notificationHistory.status);
+
+    return result;
+  }
+
+  // User OneSignal integration methods
+  async updateUserOneSignalInfo(userId: number, data: { onesignalPlayerIds?: string[], onesignalExternalId?: string }): Promise<void> {
+    await db
+      .update(users)
+      .set(data)
+      .where(eq(users.id, userId));
+  }
+
+  async getUserById(userId: number): Promise<User | null> {
+    const result = await db
+      .select()
+      .from(users)
+      .where(eq(users.id, userId))
+      .limit(1);
+    
+    return result[0] || null;
   }
 }
 
