@@ -371,7 +371,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           templateId: process.env.BOLDSIGN_TALENT_TEMPLATE_ID!,
           signerName: user.name,
           signerEmail: user.email,
-          signerRole: 'Director'
+          signerRole: 'Talent'
         });
         
         if (signingResult.success && signingResult.sendUrl) {
