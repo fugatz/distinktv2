@@ -10,8 +10,49 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Globe, MapPin, Ban, Home, Info } from 'lucide-react';
+import { Globe, MapPin, Ban, Home, Info, AlertTriangle } from 'lucide-react';
 import { cn } from '@/lib/utils';
+
+// Error Boundary component for map errors
+class ErrorBoundary extends React.Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false, error: null };
+  }
+
+  static getDerivedStateFromError(error) {
+    return { hasError: true, error };
+  }
+
+  componentDidCatch(error, errorInfo) {
+    console.error('🚨 Map Error Boundary caught error:', error, errorInfo);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return this.props.fallback || <div>Something went wrong with the map.</div>;
+    }
+
+    return this.props.children;
+  }
+}
+
+// Map error fallback component
+function MapError() {
+  return (
+    <div className="h-full w-full flex items-center justify-center bg-muted/50 rounded-lg">
+      <div className="text-center space-y-2">
+        <AlertTriangle className="h-8 w-8 text-muted-foreground mx-auto" />
+        <p className="text-sm text-muted-foreground">
+          Map temporarily unavailable
+        </p>
+        <p className="text-xs text-muted-foreground">
+          You can still select countries from the list below
+        </p>
+      </div>
+    </div>
+  );
+}
 
 // Fix for Leaflet marker icons in React
 delete (L.Icon.Default.prototype as any)._getIconUrl;
@@ -91,10 +132,23 @@ export function LocationPreferenceSelector({
 
   // Load GeoJSON data for world map
   useEffect(() => {
+    console.log('🗺️ Loading GeoJSON data...');
     fetch('https://raw.githubusercontent.com/holtzy/D3-graph-gallery/master/DATA/world.geojson')
-      .then((response) => response.json())
-      .then((data) => setGeoJsonData(data))
-      .catch((error) => console.error('Error loading GeoJSON:', error));
+      .then((response) => {
+        console.log('🗺️ GeoJSON response:', response.status);
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        return response.json();
+      })
+      .then((data) => {
+        console.log('🗺️ GeoJSON data loaded successfully:', data?.features?.length, 'features');
+        setGeoJsonData(data);
+      })
+      .catch((error) => {
+        console.error('🚨 Error loading GeoJSON:', error);
+        setGeoJsonData(null);
+      });
   }, []);
 
   const handleCountryClick = useCallback((countryCode: string) => {
@@ -313,25 +367,27 @@ export function LocationPreferenceSelector({
           </CardHeader>
           <CardContent>
             <div className="h-[400px] w-full rounded-lg overflow-hidden border">
-              <MapContainer
-                key={mapKey}
-                center={[20, 0]}
-                zoom={2}
-                style={{ height: '100%', width: '100%' }}
-                scrollWheelZoom={false}
-              >
-                <TileLayer
-                  attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-                  url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-                />
-                {geoJsonData && (
-                  <GeoJSON
-                    data={geoJsonData}
-                    style={getCountryStyle}
-                    onEachFeature={onEachCountry}
+              <ErrorBoundary fallback={<MapError />}>
+                <MapContainer
+                  key={mapKey}
+                  center={[20, 0]}
+                  zoom={2}
+                  style={{ height: '100%', width: '100%' }}
+                  scrollWheelZoom={false}
+                >
+                  <TileLayer
+                    attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+                    url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
                   />
-                )}
-              </MapContainer>
+                  {geoJsonData && (
+                    <GeoJSON
+                      data={geoJsonData}
+                      style={getCountryStyle}
+                      onEachFeature={onEachCountry}
+                    />
+                  )}
+                </MapContainer>
+              </ErrorBoundary>
             </div>
             
             {/* Country List */}
