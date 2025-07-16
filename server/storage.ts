@@ -925,11 +925,63 @@ export class DBStorage {
     
     console.log('DB Profile with proper arrays:', JSON.stringify(dbProfile, null, 2));
     
-    const [updatedProfile] = await db.update(photographerProfiles)
-      .set(dbProfile)
-      .where(eq(photographerProfiles.id, id))
-      .returning();
-    return updatedProfile;
+    // Debug the actual types being sent to Drizzle
+    console.log('Type debugging:');
+    console.log('- preferredCountries type:', typeof dbProfile.preferredCountries, 'isArray:', Array.isArray(dbProfile.preferredCountries));
+    console.log('- excludedCountries type:', typeof dbProfile.excludedCountries, 'isArray:', Array.isArray(dbProfile.excludedCountries));
+    console.log('- specialty type:', typeof dbProfile.specialty, 'isArray:', Array.isArray(dbProfile.specialty));
+    
+    try {
+      const [updatedProfile] = await db.update(photographerProfiles)
+        .set(dbProfile)
+        .where(eq(photographerProfiles.id, id))
+        .returning();
+      return updatedProfile;
+    } catch (error) {
+      console.error('Database update error details:', error);
+      
+      // Try a different approach - update fields individually
+      console.log('Attempting individual field updates...');
+      
+      // First update non-array fields
+      const nonArrayFields = { ...dbProfile };
+      delete nonArrayFields.preferredCountries;
+      delete nonArrayFields.excludedCountries;
+      delete nonArrayFields.specialty;
+      
+      console.log('Updating non-array fields:', nonArrayFields);
+      
+      const [partialUpdate] = await db.update(photographerProfiles)
+        .set(nonArrayFields)
+        .where(eq(photographerProfiles.id, id))
+        .returning();
+      
+      // Then update array fields one by one
+      if (dbProfile.preferredCountries !== undefined) {
+        console.log('Updating preferredCountries:', dbProfile.preferredCountries);
+        await db.update(photographerProfiles)
+          .set({ preferredCountries: dbProfile.preferredCountries })
+          .where(eq(photographerProfiles.id, id));
+      }
+      
+      if (dbProfile.excludedCountries !== undefined) {
+        console.log('Updating excludedCountries:', dbProfile.excludedCountries);
+        await db.update(photographerProfiles)
+          .set({ excludedCountries: dbProfile.excludedCountries })
+          .where(eq(photographerProfiles.id, id));
+      }
+      
+      if (dbProfile.specialty !== undefined) {
+        console.log('Updating specialty:', dbProfile.specialty);
+        await db.update(photographerProfiles)
+          .set({ specialty: dbProfile.specialty })
+          .where(eq(photographerProfiles.id, id));
+      }
+      
+      // Return the updated profile
+      const [finalProfile] = await db.select().from(photographerProfiles).where(eq(photographerProfiles.id, id));
+      return finalProfile;
+    }
   }
 
   async getAllPhotographerProfiles(): Promise<PhotographerProfile[]> {
