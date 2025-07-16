@@ -115,6 +115,7 @@ export default function PhotographerProfileEdit() {
   // Update form when data loads
   useEffect(() => {
     if (photographerProfile && user) {
+      console.log('🔍 Populating form with photographer profile:', photographerProfile);
       form.reset({
         name: user.name || "",
         email: user.email || "",
@@ -347,7 +348,7 @@ export default function PhotographerProfileEdit() {
                             <Star className="w-4 h-4 mr-2" />
                             Specialty
                           </FormLabel>
-                          <Select onValueChange={field.onChange} defaultValue={field.value}>
+                          <Select onValueChange={field.onChange} value={field.value}>
                             <FormControl>
                               <SelectTrigger className="border-gray-300 focus:border-[#6A8D8D]">
                                 <SelectValue placeholder="Select your specialty" />
@@ -375,7 +376,7 @@ export default function PhotographerProfileEdit() {
                             <Briefcase className="w-4 h-4 mr-2" />
                             Experience Level
                           </FormLabel>
-                          <Select onValueChange={field.onChange} defaultValue={field.value}>
+                          <Select onValueChange={field.onChange} value={field.value}>
                             <FormControl>
                               <SelectTrigger className="border-gray-300 focus:border-[#6A8D8D]">
                                 <SelectValue placeholder="Select experience level" />

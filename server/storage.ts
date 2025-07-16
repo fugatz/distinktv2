@@ -896,6 +896,9 @@ export class DBStorage {
 
     console.log('Updating photographer profile with cleaned data:', cleanProfile);
 
+    // Debug the final data before database update
+    console.log('Final data being sent to database:', JSON.stringify(cleanProfile, null, 2));
+    
     const [updatedProfile] = await db.update(photographerProfiles)
       .set(cleanProfile)
       .where(eq(photographerProfiles.id, id))
