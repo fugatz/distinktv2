@@ -143,10 +143,15 @@ export default function PhotographerProfileEdit() {
 
   const updateMutation = useMutation({
     mutationFn: async (data: PhotographerEditForm) => {
+      console.log('🔍 Making API request with data:', {
+        ...data,
+        dayRate: data.dayRate ? parseFloat(data.dayRate) : null,
+      });
       const response = await apiRequest("PATCH", `/api/photographer/profile/current`, {
         ...data,
         dayRate: data.dayRate ? parseFloat(data.dayRate) : null,
       });
+      console.log('🔍 API response:', response);
       return response; // apiRequest now returns parsed JSON directly
     },
     onSuccess: () => {
@@ -168,6 +173,9 @@ export default function PhotographerProfileEdit() {
   });
 
   const onSubmit = (data: PhotographerEditForm) => {
+    console.log('🔍 Form submitted with data:', data);
+    console.log('🔍 Current user:', user);
+    console.log('🔍 Mutation starting...');
     updateMutation.mutate(data);
   };
 
