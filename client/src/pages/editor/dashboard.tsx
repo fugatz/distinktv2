@@ -194,7 +194,7 @@ const EditorDashboard: React.FC = () => {
                 </div>
                 <div className="flex gap-2">
                   <Button variant="outline" size="sm" asChild>
-                    <Link href="/editor/profile-edit">
+                    <Link href={`/editor/profile/${editorProfile?.id}/edit`}>
                       <Edit className="h-4 w-4 mr-2" />
                       Edit Profile
                     </Link>
