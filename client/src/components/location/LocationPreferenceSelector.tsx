@@ -697,6 +697,7 @@ export function LocationPreferenceSelector({
               {/* Map Toggle Button */}
               <div className="flex justify-center">
                 <Button
+                  type="button"
                   variant="outline"
                   size="sm"
                   className="flex items-center gap-2"
@@ -773,6 +774,7 @@ export function LocationPreferenceSelector({
                     return (
                       <Button
                         key={country.code}
+                        type="button"
                         variant={
                           isSelected
                             ? strategy === "inclusive"

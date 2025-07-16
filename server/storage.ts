@@ -872,15 +872,13 @@ export class DBStorage {
           console.warn(`Unexpected array field data type for photographer ${id} field ${key}:`, typeof value, value);
         }
       } else if (key === 'preferredCountries' || key === 'excludedCountries') {
-        // Handle JSONB array fields - these are stored as JSON
+        // Handle JSONB array fields - these are stored as JSON and need to be arrays, not strings
         if (Array.isArray(value)) {
           cleanProfile[key] = value.filter(item => typeof item === 'string' && item.trim() !== '');
         } else if (typeof value === 'string' && value.trim() !== '') {
           cleanProfile[key] = [value];
-        } else if (value === undefined || value === null) {
-          cleanProfile[key] = [];
         } else {
-          console.warn(`Unexpected JSONB array field data type for photographer ${id} field ${key}:`, typeof value, value);
+          // Always set as empty array for JSONB fields
           cleanProfile[key] = [];
         }
       } else if (key === 'equipmentList' || key === 'visaDetails') {
