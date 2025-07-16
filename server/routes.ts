@@ -752,6 +752,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return sendError(res, 404, "Director profile not found");
       }
 
+      console.log('🔍 Raw profile data from database:', JSON.stringify(profile, null, 2));
+      console.log('🔍 Location preference fields:', {
+        locationStrategy: profile.locationStrategy,
+        homeBaseCountry: profile.homeBaseCountry,
+        homeBaseCity: profile.homeBaseCity,
+        preferredCountries: profile.preferredCountries,
+        excludedCountries: profile.excludedCountries,
+        maxTravelDistance: profile.maxTravelDistance,
+        remoteWorkAvailable: profile.remoteWorkAvailable,
+        locationNotes: profile.locationNotes
+      });
+
       res.json(profile);
     } catch (error) {
       console.error('Error fetching current director profile:', error);
