@@ -121,7 +121,7 @@ export default function PhotographerProfileEdit() {
         email: user.email || "",
         bio: photographerProfile.bio || "",
         location: photographerProfile.location || "",
-        specialty: Array.isArray(photographerProfile.specialty) ? photographerProfile.specialty[0] || "" : photographerProfile.specialty || "",
+        specialty: Array.isArray(photographerProfile.specialty) ? (photographerProfile.specialty.length > 0 ? photographerProfile.specialty[0] : "") : photographerProfile.specialty || "",
         experienceLevel: photographerProfile.experienceLevel || "",
         website: photographerProfile.website || "",
         portfolioWebsite: photographerProfile.portfolioWebsite || "",
