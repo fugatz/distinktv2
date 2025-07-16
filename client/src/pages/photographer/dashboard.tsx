@@ -29,13 +29,12 @@ const PhotographerDashboard: React.FC = () => {
   const { user } = useAuth();
 
   // First, fetch photographer profile by user ID
-  const { data: photographerData, isLoading, refetch: refetchProfile } = useQuery({
+  const { data: photographerProfile, isLoading, refetch: refetchProfile } = useQuery({
     queryKey: [`/api/photographers/profile/${user?.id}`],
     enabled: !!user?.id,
   });
 
-  const photographerProfile = photographerData?.profile;
-  const photographerId = photographerData?.profile?.id;
+  const photographerId = photographerProfile?.id;
 
   // Fetch photographer questionnaire completion status
   const { data: questionnaireData, refetch: refetchQuestionnaire } = useQuery({
