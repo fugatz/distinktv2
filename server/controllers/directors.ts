@@ -195,8 +195,36 @@ export async function updateDirector(req: Request, res: Response) {
       return res.status(403).json({ message: 'Unauthorized' });
     }
     
+    // Debug logging for location preferences
+    console.log('🔍 Director profile update request body:', JSON.stringify(req.body, null, 2));
+    console.log('🔍 Location preference fields in request:', {
+      locationStrategy: req.body.locationStrategy,
+      preferredCountries: req.body.preferredCountries,
+      excludedCountries: req.body.excludedCountries,
+      homeBaseCountry: req.body.homeBaseCountry,
+      homeBaseCity: req.body.homeBaseCity,
+      homeBaseLat: req.body.homeBaseLat,
+      homeBaseLng: req.body.homeBaseLng,
+      maxTravelDistance: req.body.maxTravelDistance,
+      remoteWorkAvailable: req.body.remoteWorkAvailable,
+      locationNotes: req.body.locationNotes,
+    });
+    
     // Update the director profile
     const updatedDirector = await storage.updateDirectorProfile(id, req.body);
+    
+    console.log('✅ Director profile updated successfully, location fields:', {
+      locationStrategy: updatedDirector?.locationStrategy,
+      preferredCountries: updatedDirector?.preferredCountries,
+      excludedCountries: updatedDirector?.excludedCountries,
+      homeBaseCountry: updatedDirector?.homeBaseCountry,
+      homeBaseCity: updatedDirector?.homeBaseCity,
+      homeBaseLat: updatedDirector?.homeBaseLat,
+      homeBaseLng: updatedDirector?.homeBaseLng,
+      maxTravelDistance: updatedDirector?.maxTravelDistance,
+      remoteWorkAvailable: updatedDirector?.remoteWorkAvailable,
+      locationNotes: updatedDirector?.locationNotes,
+    });
     
     return res.json(updatedDirector);
   } catch (error) {
