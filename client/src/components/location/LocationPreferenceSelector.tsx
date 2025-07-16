@@ -491,7 +491,7 @@ export function LocationPreferenceSelector({
         countryNameToCode[countryName] ||
         countryNameToCode[feature.properties.name];
 
-      console.log("🌍 Processing country:", countryName, "Code:", countryCode, "Properties:", feature.properties);
+      // console.log("🌍 Processing country:", countryName, "Code:", countryCode); // Debug logging if needed
 
       // Skip if no valid country code or if it's a known problematic code
       if (
