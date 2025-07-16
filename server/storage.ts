@@ -843,60 +843,40 @@ export class DBStorage {
   }
 
   async updatePhotographerProfile(id: number, profile: Partial<PhotographerProfile>): Promise<PhotographerProfile | undefined> {
-    // Clean the profile data to handle array fields properly with safer type handling
+    // Clean the profile data to handle array and JSON fields properly with validation
     const cleanProfile: Partial<PhotographerProfile> = {};
     
-    // Handle each field explicitly to avoid array conversion issues and prevent data loss
+    // Handle each field explicitly to avoid type conversion issues and prevent data loss
     Object.keys(profile).forEach(key => {
       const value = profile[key as keyof PhotographerProfile];
       
-      if (key === 'specialty') {
-        // Handle specialty array field with validation - PostgreSQL text array
-        if (typeof value === 'string') {
-          cleanProfile[key] = [value];
-        } else if (Array.isArray(value)) {
-          // Validate array contains only strings and filter out empty values
-          cleanProfile[key] = value.filter(item => typeof item === 'string' && item.trim() !== '');
-        } else if (value !== undefined && value !== null) {
-          // Log warning for unexpected data type but preserve original if possible
-          console.warn(`Unexpected specialty data type for photographer ${id}:`, typeof value, value);
-          cleanProfile[key] = [];
-        }
-      } else if (key === 'portfolioUrls' || key === 'publicationCredits' || key === 'passports') {
-        // Handle PostgreSQL text array fields 
+      if (key === 'portfolioUrls' || key === 'publicationCredits' || key === 'passports' || key === 'preferredCountries' || key === 'excludedCountries') {
+        // Handle JSONB array fields with proper validation (same as directors)
         if (Array.isArray(value)) {
-          cleanProfile[key] = value.filter(item => typeof item === 'string' && item.trim() !== '');
-        } else if (typeof value === 'string' && value.trim() !== '') {
+          cleanProfile[key] = value.filter(item => typeof item === 'string');
+        } else if (typeof value === 'string') {
           cleanProfile[key] = [value];
         } else if (value !== undefined && value !== null) {
           console.warn(`Unexpected array field data type for photographer ${id} field ${key}:`, typeof value, value);
         }
-      } else if (key === 'preferredCountries' || key === 'excludedCountries') {
-        // Handle JSONB array fields - these are stored as JSON and need to be arrays, not strings
+      } else if (key === 'specialty') {
+        // Handle specialty as text array - convert single string to array
         if (Array.isArray(value)) {
-          cleanProfile[key] = value.filter(item => typeof item === 'string' && item.trim() !== '');
+          cleanProfile[key] = value.filter(item => typeof item === 'string');
         } else if (typeof value === 'string') {
-          try {
-            // Try to parse if it's a JSON string
-            const parsed = JSON.parse(value);
-            if (Array.isArray(parsed)) {
-              cleanProfile[key] = parsed.filter(item => typeof item === 'string' && item.trim() !== '');
-            } else {
-              cleanProfile[key] = value.trim() !== '' ? [value] : [];
-            }
-          } catch {
-            cleanProfile[key] = value.trim() !== '' ? [value] : [];
-          }
-        } else {
-          // Always set as empty array for JSONB fields
-          cleanProfile[key] = [];
-        }
-      } else if (key === 'equipmentList' || key === 'visaDetails') {
-        // Ensure JSON fields are objects with validation
-        if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
-          cleanProfile[key] = value;
+          cleanProfile[key] = [value];
         } else if (value !== undefined && value !== null) {
-          console.warn(`Unexpected ${key} data type for photographer ${id}:`, typeof value, value);
+          console.warn(`Unexpected specialty data type for photographer ${id}:`, typeof value, value);
+        }
+      } else if (key === 'visaDetails') {
+        // Handle complex JSON array fields with validation
+        if (Array.isArray(value)) {
+          cleanProfile[key] = value.filter(item => 
+            typeof item === 'object' && item !== null && 
+            'country' in item && 'type' in item && 'expiration' in item
+          ) as {country: string, type: string, expiration: string}[];
+        } else if (value !== undefined && value !== null) {
+          console.warn(`Unexpected visaDetails data type for photographer ${id}:`, typeof value, value);
         }
       } else {
         // For all other fields, use as-is (no data loss)
@@ -904,118 +884,29 @@ export class DBStorage {
       }
     });
 
-    console.log('Updating photographer profile with cleaned data:', cleanProfile);
+    console.log("Clean profile object:", JSON.stringify(cleanProfile, null, 2));
+    console.log("Clean profile keys:", Object.keys(cleanProfile));
+    console.log("Clean profile length:", Object.keys(cleanProfile).length);
 
-    // Debug the final data before database update
-    console.log('Final data being sent to database:', JSON.stringify(cleanProfile, null, 2));
-    
-    // Ensure arrays are properly typed for PostgreSQL
-    const dbProfile = { ...cleanProfile };
-    
-    // Force arrays to be proper arrays for PostgreSQL
-    if (dbProfile.preferredCountries && Array.isArray(dbProfile.preferredCountries)) {
-      dbProfile.preferredCountries = dbProfile.preferredCountries.slice(); // Create new array reference
-    }
-    if (dbProfile.excludedCountries && Array.isArray(dbProfile.excludedCountries)) {
-      dbProfile.excludedCountries = dbProfile.excludedCountries.slice(); // Create new array reference
-    }
-    if (dbProfile.specialty && Array.isArray(dbProfile.specialty)) {
-      dbProfile.specialty = dbProfile.specialty.slice(); // Create new array reference
-    }
-    
-    console.log('DB Profile with proper arrays:', JSON.stringify(dbProfile, null, 2));
-    
-    // Debug the actual types being sent to Drizzle
-    console.log('Type debugging:');
-    console.log('- preferredCountries type:', typeof dbProfile.preferredCountries, 'isArray:', Array.isArray(dbProfile.preferredCountries));
-    console.log('- excludedCountries type:', typeof dbProfile.excludedCountries, 'isArray:', Array.isArray(dbProfile.excludedCountries));
-    console.log('- specialty type:', typeof dbProfile.specialty, 'isArray:', Array.isArray(dbProfile.specialty));
-    
-    try {
-      // Use raw SQL for array updates to bypass Drizzle serialization issues
-      const { rows } = await db.execute(sql`
-        UPDATE photographer_profiles SET
-          name = ${dbProfile.name},
-          email = ${dbProfile.email},
-          bio = ${dbProfile.bio},
-          location = ${dbProfile.location},
-          specialty = ${dbProfile.specialty}::text[],
-          experience_level = ${dbProfile.experienceLevel},
-          website = ${dbProfile.website},
-          portfolio_website = ${dbProfile.portfolioWebsite},
-          day_rate = ${dbProfile.dayRate},
-          available_for_work = ${dbProfile.availableForWork},
-          location_strategy = ${dbProfile.locationStrategy},
-          preferred_countries = ${JSON.stringify(dbProfile.preferredCountries)}::jsonb,
-          excluded_countries = ${JSON.stringify(dbProfile.excludedCountries)}::jsonb,
-          home_base_country = ${dbProfile.homeBaseCountry},
-          home_base_city = ${dbProfile.homeBaseCity},
-          max_travel_distance = ${dbProfile.maxTravelDistance},
-          remote_work_available = ${dbProfile.remoteWorkAvailable},
-          location_notes = ${dbProfile.locationNotes},
-          updated_at = NOW()
-        WHERE id = ${id}
-        RETURNING *
-      `);
-      
-      if (rows.length > 0) {
-        console.log('✅ Raw SQL update successful');
-        return rows[0];
-      } else {
-        console.error('❌ No rows returned from raw SQL update');
-        return undefined;
-      }
-    } catch (error) {
-      console.error('❌ Raw SQL update failed:', error);
-      
-      // Fallback to individual field updates
-      console.log('Attempting fallback individual field updates...');
-      
-      // First update non-array fields
-      const nonArrayFields = { ...dbProfile };
-      delete nonArrayFields.preferredCountries;
-      delete nonArrayFields.excludedCountries;
-      delete nonArrayFields.specialty;
-      
-      console.log('Updating non-array fields:', nonArrayFields);
-      
-      const [partialUpdate] = await db.update(photographerProfiles)
-        .set(nonArrayFields)
+    // Only update if we have data to update
+    if (Object.keys(cleanProfile).length === 0) {
+      console.log("No data to update, returning existing profile");
+      // Return the existing profile if no updates needed
+      const [existingProfile] = await db.select()
+        .from(photographerProfiles)
         .where(eq(photographerProfiles.id, id))
-        .returning();
-      
-      // Update JSONB fields with explicit JSON stringification
-      if (dbProfile.preferredCountries !== undefined) {
-        console.log('Updating preferredCountries as JSONB:', dbProfile.preferredCountries);
-        await db.execute(sql`
-          UPDATE photographer_profiles 
-          SET preferred_countries = ${JSON.stringify(dbProfile.preferredCountries)}::jsonb
-          WHERE id = ${id}
-        `);
-      }
-      
-      if (dbProfile.excludedCountries !== undefined) {
-        console.log('Updating excludedCountries as JSONB:', dbProfile.excludedCountries);
-        await db.execute(sql`
-          UPDATE photographer_profiles 
-          SET excluded_countries = ${JSON.stringify(dbProfile.excludedCountries)}::jsonb
-          WHERE id = ${id}
-        `);
-      }
-      
-      if (dbProfile.specialty !== undefined) {
-        console.log('Updating specialty as text array:', dbProfile.specialty);
-        await db.execute(sql`
-          UPDATE photographer_profiles 
-          SET specialty = ${dbProfile.specialty}::text[]
-          WHERE id = ${id}
-        `);
-      }
-      
-      // Return the updated profile
-      const [finalProfile] = await db.select().from(photographerProfiles).where(eq(photographerProfiles.id, id));
-      return finalProfile;
+        .limit(1);
+      return existingProfile;
     }
+
+    console.log("Attempting database update with cleanProfile:", cleanProfile);
+    console.log("Photographer ID:", id);
+
+    const [updatedProfile] = await db.update(photographerProfiles)
+      .set(cleanProfile)
+      .where(eq(photographerProfiles.id, id))
+      .returning();
+    return updatedProfile;
   }
 
   async getAllPhotographerProfiles(): Promise<PhotographerProfile[]> {
