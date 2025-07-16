@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useCallback } from "react";
-import { MapContainer, TileLayer, GeoJSON } from "react-leaflet";
+import React, { useState, useEffect, useCallback, useRef } from "react";
+import { MapContainer, TileLayer, GeoJSON, useMap } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -33,6 +33,17 @@ import {
   Map,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+
+// Fix for Leaflet marker icons in React - IMPORTANT for default markers
+delete (L.Icon.Default.prototype as any)._getIconUrl;
+L.Icon.Default.mergeOptions({
+  iconRetinaUrl:
+    "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon-2x.png",
+  iconUrl:
+    "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon.png",
+  shadowUrl:
+    "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-shadow.png",
+});
 
 // Error Boundary component for map errors
 class ErrorBoundary extends React.Component {
@@ -77,16 +88,20 @@ function MapError() {
   );
 }
 
-// Fix for Leaflet marker icons in React
-delete (L.Icon.Default.prototype as any)._getIconUrl;
-L.Icon.Default.mergeOptions({
-  iconRetinaUrl:
-    "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon-2x.png",
-  iconUrl:
-    "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon.png",
-  shadowUrl:
-    "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-shadow.png",
-});
+// Component to invalidate map size when dialog opens
+function MapInvalidator({ isOpen }) {
+  const map = useMap();
+  useEffect(() => {
+    if (isOpen) {
+      // Small delay to ensure dialog is fully rendered before invalidating size
+      setTimeout(() => {
+        map.invalidateSize();
+        console.log("🗺️ Map size invalidated.");
+      }, 100);
+    }
+  }, [isOpen, map]);
+  return null;
+}
 
 export interface LocationPreferenceSelectorProps {
   strategy: "anywhere" | "inclusive" | "exclusive" | "home_base_only";
@@ -142,7 +157,7 @@ export function LocationPreferenceSelector({
   talentType = "director",
 }: LocationPreferenceSelectorProps) {
   const [geoJsonData, setGeoJsonData] = useState<any>(null);
-  const [mapKey, setMapKey] = useState(0);
+  const [mapKey, setMapKey] = useState(0); // Used to force remount of MapContainer
   const [isMapModalOpen, setIsMapModalOpen] = useState(false);
 
   // Debug logging for props
@@ -193,8 +208,12 @@ export function LocationPreferenceSelector({
     (countryCode: string) => {
       console.log("🖱️ Country clicked:", countryCode);
 
-      if (!countryCode || countryCode === "undefined") {
-        console.warn("⚠️ Invalid country code:", countryCode);
+      if (
+        !countryCode ||
+        countryCode === "undefined" ||
+        countryCode === "-99"
+      ) {
+        console.warn("⚠️ Invalid or unselectable country code:", countryCode);
         return;
       }
 
@@ -220,9 +239,13 @@ export function LocationPreferenceSelector({
       const countryCode =
         feature.properties.ISO_A2 || feature.properties.iso_a2;
 
-      if (!countryCode) {
+      if (
+        !countryCode ||
+        countryCode === "-99" ||
+        countryCode === "undefined"
+      ) {
         return {
-          fillColor: "#e5e7eb",
+          fillColor: "#e5e7eb", // Light grey for non-selectable or unknown
           weight: 1,
           opacity: 0.7,
           color: "white",
@@ -232,7 +255,7 @@ export function LocationPreferenceSelector({
 
       if (strategy === "anywhere") {
         return {
-          fillColor: "#22c55e",
+          fillColor: "#22c55e", // Green for "anywhere"
           weight: 1,
           opacity: 0.7,
           color: "white",
@@ -241,8 +264,8 @@ export function LocationPreferenceSelector({
       } else if (strategy === "inclusive") {
         return {
           fillColor: preferredCountries.includes(countryCode)
-            ? "#22c55e"
-            : "#e5e7eb",
+            ? "#22c55e" // Green if preferred
+            : "#e5e7eb", // Light grey if not preferred
           weight: preferredCountries.includes(countryCode) ? 2 : 1,
           opacity: 0.7,
           color: preferredCountries.includes(countryCode) ? "#15803d" : "white",
@@ -251,8 +274,8 @@ export function LocationPreferenceSelector({
       } else if (strategy === "exclusive") {
         return {
           fillColor: excludedCountries.includes(countryCode)
-            ? "#ef4444"
-            : "#22c55e",
+            ? "#ef4444" // Red if excluded
+            : "#22c55e", // Green if not excluded (i.e., selectable)
           weight: excludedCountries.includes(countryCode) ? 2 : 1,
           opacity: 0.7,
           color: excludedCountries.includes(countryCode) ? "#991b1b" : "white",
@@ -261,7 +284,7 @@ export function LocationPreferenceSelector({
       } else {
         // home_base_only
         return {
-          fillColor: countryCode === homeBaseCountry ? "#3b82f6" : "#e5e7eb",
+          fillColor: countryCode === homeBaseCountry ? "#3b82f6" : "#e5e7eb", // Blue for home base, grey otherwise
           weight: countryCode === homeBaseCountry ? 3 : 1,
           opacity: 0.7,
           color: countryCode === homeBaseCountry ? "#1e3a8a" : "white",
@@ -281,45 +304,61 @@ export function LocationPreferenceSelector({
       const countryCode =
         feature.properties.ISO_A2 || feature.properties.iso_a2;
 
-      // Only bind events if we have a valid country code
-      if (!countryCode || countryCode === "-99") {
+      // console.log("🌍 Processing country:", countryName, "Code:", countryCode); // Keep this for debugging if needed
+
+      // Skip if no valid country code or if it's a known problematic code
+      if (
+        !countryCode ||
+        countryCode === "-99" ||
+        countryCode === "undefined"
+      ) {
+        // console.log("⚠️ Skipping country with invalid code:", countryName); // Optional: verbose logging
         return;
       }
 
+      // Bind tooltip for all countries
       layer.bindTooltip(countryName || "Unknown", {
         permanent: false,
         direction: "top",
       });
 
+      // Only add click events and hover styles for inclusive/exclusive strategies
       if (strategy === "inclusive" || strategy === "exclusive") {
         (layer as any).on({
           click: (e: any) => {
-            console.log("🎯 Map click event fired for country:", countryCode);
-            L.DomEvent.stop(e); // Prevent event bubbling
-            e.originalEvent?.stopPropagation(); // Additional event stopping
+            console.log("🖱️ Map click on:", countryName, countryCode);
+            L.DomEvent.stop(e); // Prevent event bubbling, important for modals
             handleCountryClick(countryCode);
           },
           mouseover: (e: any) => {
-            console.log("🖱️ Mouse over country:", countryCode);
             const layer = e.target;
             layer.setStyle({
               weight: 3,
               opacity: 1,
               fillOpacity: 0.8,
             });
-            layer.bringToFront();
+            if (layer.bringToFront) {
+              layer.bringToFront();
+            }
           },
           mouseout: (e: any) => {
             const layer = e.target;
+            // Reset style to original based on current strategy and selection
             layer.setStyle(getCountryStyle(feature));
           },
         });
+        // Set cursor style to indicate clickability
+        (layer as any).setStyle({ cursor: "pointer" });
+      } else {
+        // For 'anywhere' or 'home_base_only' strategies, ensure no pointer cursor
+        (layer as any).setStyle({ cursor: "default" });
       }
     },
     [strategy, handleCountryClick, getCountryStyle],
   );
 
   // Force map re-render when strategy or selections change
+  // This ensures onEachCountry and getCountryStyle are re-applied
   useEffect(() => {
     setMapKey((prev) => prev + 1);
   }, [strategy, preferredCountries.length, excludedCountries.length]);
@@ -467,83 +506,63 @@ export function LocationPreferenceSelector({
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
-              {/* Map Button */}
+              {/* Map Toggle Button */}
               <div className="flex justify-center">
-                <Dialog open={isMapModalOpen} onOpenChange={setIsMapModalOpen}>
-                  <DialogTrigger asChild>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="flex items-center gap-2"
-                    >
-                      <Map className="h-4 w-4" />
-                      Open World Map
-                    </Button>
-                  </DialogTrigger>
-                  <DialogContent className="max-w-4xl w-full max-h-[80vh]" onInteractOutside={(e) => e.preventDefault()}>
-                    <DialogHeader>
-                      <DialogTitle>
-                        {strategy === "inclusive"
-                          ? "Click countries where you can work"
-                          : "Click countries to exclude"}
-                      </DialogTitle>
-                    </DialogHeader>
-                    <div className="mb-4">
-                      <Button 
-                        variant="outline" 
-                        size="sm" 
-                        onClick={() => handleCountryClick('US')}
-                        className="mr-2"
-                      >
-                        Test Click US
-                      </Button>
-                      <Button 
-                        variant="outline" 
-                        size="sm" 
-                        onClick={() => handleCountryClick('GB')}
-                      >
-                        Test Click UK
-                      </Button>
-                    </div>
-                    <div className="h-[500px] w-full rounded-lg overflow-hidden border relative">
-                      <ErrorBoundary fallback={<MapError />}>
-                        {geoJsonData ? (
-                          <MapContainer
-                            key={mapKey}
-                            center={[20, 0]}
-                            zoom={2}
-                            style={{ height: "100%", width: "100%", position: "relative", zIndex: 1 }}
-                            scrollWheelZoom={true}
-                            doubleClickZoom={true}
-                            dragging={true}
-                            touchZoom={true}
-                            keyboard={true}
-                            boxZoom={true}
-                            tap={true}
-                            zoomControl={true}
-                          >
-                            <TileLayer
-                              attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-                              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-                            />
-                            <GeoJSON
-                              data={geoJsonData}
-                              style={getCountryStyle}
-                              onEachFeature={onEachCountry}
-                            />
-                          </MapContainer>
-                        ) : (
-                          <div className="h-full w-full flex items-center justify-center">
-                            <p className="text-muted-foreground">
-                              Loading map data...
-                            </p>
-                          </div>
-                        )}
-                      </ErrorBoundary>
-                    </div>
-                  </DialogContent>
-                </Dialog>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="flex items-center gap-2"
+                  onClick={() => setIsMapModalOpen(!isMapModalOpen)}
+                >
+                  <Map className="h-4 w-4" />
+                  {isMapModalOpen ? "Hide World Map" : "Show World Map"}
+                </Button>
               </div>
+
+              {/* Collapsible Map Section */}
+              {isMapModalOpen && (
+                <div className="mt-4">
+                  <div className="mb-2 text-sm font-medium text-center">
+                    {strategy === "inclusive"
+                      ? "Click countries where you can work"
+                      : "Click countries to exclude"}
+                  </div>
+                  <div className="h-[400px] w-full rounded-lg overflow-hidden border bg-gray-50">
+                    <ErrorBoundary fallback={<MapError />}>
+                      {geoJsonData ? (
+                        <MapContainer
+                          key={mapKey}
+                          center={[20, 0]}
+                          zoom={2}
+                          style={{ height: "100%", width: "100%" }}
+                          scrollWheelZoom={true}
+                          doubleClickZoom={true}
+                          dragging={true}
+                          touchZoom={true}
+                          keyboard={true}
+                          boxZoom={true}
+                        >
+                          <TileLayer
+                            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+                            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                          />
+                          <GeoJSON
+                            data={geoJsonData}
+                            style={getCountryStyle}
+                            onEachFeature={onEachCountry}
+                          />
+                        </MapContainer>
+                      ) : (
+                        <div className="h-full w-full flex items-center justify-center">
+                          <p className="text-muted-foreground">
+                            Loading map data...
+                          </p>
+                        </div>
+                      )}
+                    </ErrorBoundary>
+                  </div>
+                </div>
+              )}
 
               {/* Country List */}
               <div>
@@ -554,7 +573,9 @@ export function LocationPreferenceSelector({
                   </AlertDescription>
                 </Alert>
 
-                <div className="mt-4 grid grid-cols-3 gap-2">
+                <div className="mt-4 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 max-h-60 overflow-y-auto pr-2">
+                  {" "}
+                  {/* Added max-height and overflow */}
                   {COUNTRIES.map((country) => {
                     const isSelected =
                       strategy === "inclusive"
@@ -652,8 +673,8 @@ export function LocationPreferenceSelector({
 // Example usage component
 export default function App() {
   const [strategy, setStrategy] = useState("anywhere");
-  const [preferredCountries, setPreferredCountries] = useState([]);
-  const [excludedCountries, setExcludedCountries] = useState([]);
+  const [preferredCountries, setPreferredCountries] = useState<string[]>([]);
+  const [excludedCountries, setExcludedCountries] = useState<string[]>([]);
   const [homeBaseCountry, setHomeBaseCountry] = useState("");
   const [homeBaseCity, setHomeBaseCity] = useState("");
   const [maxTravelDistance, setMaxTravelDistance] = useState(500);
