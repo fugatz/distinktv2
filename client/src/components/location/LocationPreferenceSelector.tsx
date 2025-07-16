@@ -41,6 +41,7 @@ const countryNameToCode: { [key: string]: string } = {
   "Canada": "CA",
   "United Kingdom": "GB",
   "Great Britain": "GB",
+  "England": "GB",
   "Germany": "DE",
   "France": "FR",
   "Italy": "IT",
