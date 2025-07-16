@@ -1,0 +1,198 @@
+_app-8dfbdb3ede56bd11.js:38 
+      /////////////////////
+   ///////////////////////////
+  ////////@@@@@@@//////////////
+  ////////@@@@@@@//////////////
+  ////////@@@@@@@//////////////        Curious and driven?
+  ///////////////@@@@@@@///////        Work with us!
+  ///////////////@@@@@@@///////
+  ///////////////@@@@@@@///////        https://join.replit.com/hack.with.us
+  ////////@@@@@@@//////////////
+  ////////@@@@@@@//////////////
+  ////////@@@@@@#//////////////
+   ///////////////////////////
+      /////////////////////
+      
+_app-8dfbdb3ede56bd11.js:38 [LaunchDarkly] LaunchDarkly client initialized
+Distinkt:1 Banner not shown: beforeinstallpromptevent.preventDefault() called. The page must call beforeinstallpromptevent.prompt() to show the banner.
+_app-8dfbdb3ede56bd11.js:38 Adding extension: Icon Generator Object
+framework-0550d6b2121221ed.js:1 Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+_ @ framework-0550d6b2121221ed.js:1
+framework-0550d6b2121221ed.js:1 Unrecognized feature: 'ambient-light-sensor'.
+_ @ framework-0550d6b2121221ed.js:1
+framework-0550d6b2121221ed.js:1 Unrecognized feature: 'battery'.
+_ @ framework-0550d6b2121221ed.js:1
+framework-0550d6b2121221ed.js:1 Unrecognized feature: 'execution-while-not-rendered'.
+_ @ framework-0550d6b2121221ed.js:1
+framework-0550d6b2121221ed.js:1 Unrecognized feature: 'execution-while-out-of-viewport'.
+_ @ framework-0550d6b2121221ed.js:1
+framework-0550d6b2121221ed.js:1 Unrecognized feature: 'layout-animations'.
+_ @ framework-0550d6b2121221ed.js:1
+framework-0550d6b2121221ed.js:1 Unrecognized feature: 'legacy-image-formats'.
+_ @ framework-0550d6b2121221ed.js:1
+framework-0550d6b2121221ed.js:1 Unrecognized feature: 'navigation-override'.
+_ @ framework-0550d6b2121221ed.js:1
+framework-0550d6b2121221ed.js:1 Unrecognized feature: 'oversized-images'.
+_ @ framework-0550d6b2121221ed.js:1
+framework-0550d6b2121221ed.js:1 Unrecognized feature: 'publickey-credentials'.
+_ @ framework-0550d6b2121221ed.js:1
+framework-0550d6b2121221ed.js:1 Unrecognized feature: 'speaker-selection'.
+_ @ framework-0550d6b2121221ed.js:1
+framework-0550d6b2121221ed.js:1 Unrecognized feature: 'unoptimized-images'.
+_ @ framework-0550d6b2121221ed.js:1
+framework-0550d6b2121221ed.js:1 Unrecognized feature: 'unsized-media'.
+_ @ framework-0550d6b2121221ed.js:1
+framework-0550d6b2121221ed.js:1 Unrecognized feature: 'pointer-lock'.
+_ @ framework-0550d6b2121221ed.js:1
+framework-0550d6b2121221ed.js:1 Allow attribute will take precedence over 'allowfullscreen'.
+_ @ framework-0550d6b2121221ed.js:1
+framework-0550d6b2121221ed.js:1 Allow attribute will take precedence over 'allowpaymentrequest'.
+_ @ framework-0550d6b2121221ed.js:1
+injected.js:5 [USO] Button detection aborting due to timeout.
+injected.js:5 Caught error handling <hide-notification> message
+(anonymous) @ injected.js:5
+framework-0550d6b2121221ed.js:1 Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+_ @ framework-0550d6b2121221ed.js:1
+injected.js:5 Caught error handling <hide-notification> message
+(anonymous) @ injected.js:5
+framework-0550d6b2121221ed.js:1 Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+_ @ framework-0550d6b2121221ed.js:1
+injected.js:5 Caught error handling <hide-notification> message
+(anonymous) @ injected.js:5
+framework-0550d6b2121221ed.js:1 Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+_ @ framework-0550d6b2121221ed.js:1
+framework-0550d6b2121221ed.js:1 Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+_ @ framework-0550d6b2121221ed.js:1
+framework-0550d6b2121221ed.js:1 Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+_ @ framework-0550d6b2121221ed.js:1
+framework-0550d6b2121221ed.js:1 Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+_ @ framework-0550d6b2121221ed.js:1
+framework-0550d6b2121221ed.js:1 Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+_ @ framework-0550d6b2121221ed.js:1
+_app-8dfbdb3ede56bd11.js:38 WARN: A component changed from uncontrolled to controlled.
+(anonymous) @ _app-8dfbdb3ede56bd11.js:38
+_app-8dfbdb3ede56bd11.js:38 WARN: A component changed from uncontrolled to controlled.
+(anonymous) @ _app-8dfbdb3ede56bd11.js:38
+_app-8dfbdb3ede56bd11.js:38 WARN: A component changed from controlled to uncontrolled.
+(anonymous) @ _app-8dfbdb3ede56bd11.js:38
+_app-8dfbdb3ede56bd11.js:38 WARN: A component changed from uncontrolled to controlled.
+(anonymous) @ _app-8dfbdb3ede56bd11.js:38
+_app-8dfbdb3ede56bd11.js:38 WARN: A component changed from uncontrolled to controlled.
+(anonymous) @ _app-8dfbdb3ede56bd11.js:38
+framework-0550d6b2121221ed.js:1 Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+_ @ framework-0550d6b2121221ed.js:1
+framework-0550d6b2121221ed.js:1 Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+_ @ framework-0550d6b2121221ed.js:1
+framework-0550d6b2121221ed.js:1 Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+_ @ framework-0550d6b2121221ed.js:1
+framework-0550d6b2121221ed.js:1 Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+_ @ framework-0550d6b2121221ed.js:1
+framework-0550d6b2121221ed.js:1 Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+_ @ framework-0550d6b2121221ed.js:1
+framework-0550d6b2121221ed.js:1 Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+_ @ framework-0550d6b2121221ed.js:1
+workspace_iframe.html:32 Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+workspace_iframe.html:32 Unrecognized feature: 'ambient-light-sensor'.
+workspace_iframe.html:32 Unrecognized feature: 'battery'.
+workspace_iframe.html:32 Unrecognized feature: 'execution-while-not-rendered'.
+workspace_iframe.html:32 Unrecognized feature: 'execution-while-out-of-viewport'.
+workspace_iframe.html:32 Unrecognized feature: 'layout-animations'.
+workspace_iframe.html:32 Unrecognized feature: 'legacy-image-formats'.
+workspace_iframe.html:32 Unrecognized feature: 'navigation-override'.
+workspace_iframe.html:32 Unrecognized feature: 'oversized-images'.
+workspace_iframe.html:32 Unrecognized feature: 'publickey-credentials'.
+workspace_iframe.html:32 Unrecognized feature: 'speaker-selection'.
+workspace_iframe.html:32 Unrecognized feature: 'unoptimized-images'.
+workspace_iframe.html:32 Unrecognized feature: 'unsized-media'.
+workspace_iframe.html:32 Allow attribute will take precedence over 'allowfullscreen'.
+workspace_iframe.html:32 Allow attribute will take precedence over 'allowpaymentrequest'.
+9782f7cc-02a3-47b1-a6c1-30c1928d89ee-00-1jebm5xwo1yui.picard.replit.dev/:43 X-Frame-Options may only be set via an HTTP header sent along with a document. It may not be set inside <meta>.
+Console.js:61 [vite] connecting...
+Console.js:61 [vite] connected.
+Console.js:61 ⏱️ Started measuring: App Initialization
+Console.js:61 📊 Page Load Performance
+Console.js:61 🟢 DNS Lookup: 0.00ms
+Console.js:61 🟢 Connection: 0.00ms
+Console.js:61 🟢 Request: 424.50ms
+Console.js:61 🟢 Response: 118.90ms
+Console.js:61 🔴 DOM Processing: 17716.70ms
+Console.js:61 🟢 Resource Loading: -18261.50ms
+Console.js:61 🟢 Total Load Time: NaNms
+Console.js:61 🟢 Measurement: App Initialization took 31.90ms
+9782f7cc-02a3-47b1-a6c1-30c1928d89ee-00-1jebm5xwo1yui.picard.replit.dev/:1 The resource https://9782f7cc-02a3-47b1-a6c1-30c1928d89ee-00-1jebm5xwo1yui.picard.replit.dev/src/App.tsx was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.
+9782f7cc-02a3-47b1-a6c1-30c1928d89ee-00-1jebm5xwo1yui.picard.replit.dev/:1 The resource https://9782f7cc-02a3-47b1-a6c1-30c1928d89ee-00-1jebm5xwo1yui.picard.replit.dev/src/main.tsx was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.
+Console.js:61 Login successful - user data: Object
+Console.js:61 Redirecting to director dashboard
+Console.js:61 Authentication state: Object
+Console.js:61 Authentication state: Object
+Console.js:61 Authentication state: Object
+Console.js:61 Authentication state: Object
+Console.js:61 Authentication state: Object
+Console.js:61 Authentication state: Object
+Console.js:61 Authentication state: Object
+Console.js:61 Authentication state: Object
+Console.js:61 Authentication state: Object
+Console.js:61 Authentication state: Object
+Console.js:61 Authentication state: Object
+Console.js:61 Authentication state: Object
+Console.js:61 🔍 LocationPreferenceSelector props: Object
+director-profile-edit:1 The resource https://9782f7cc-02a3-47b1-a6c1-30c1928d89ee-00-1jebm5xwo1yui.picard.replit.dev/src/App.tsx was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.
+director-profile-edit:1 The resource https://9782f7cc-02a3-47b1-a6c1-30c1928d89ee-00-1jebm5xwo1yui.picard.replit.dev/src/main.tsx was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.
+director-profile-edit:1 The resource https://9782f7cc-02a3-47b1-a6c1-30c1928d89ee-00-1jebm5xwo1yui.picard.replit.dev/src/App.tsx was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.
+director-profile-edit:1 The resource https://9782f7cc-02a3-47b1-a6c1-30c1928d89ee-00-1jebm5xwo1yui.picard.replit.dev/src/main.tsx was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.
+_app-8dfbdb3ede56bd11.js:38 Fetch finished loading: POST "https://logs.browser-intake-us5-datadoghq.com/api/v2/logs?ddsource=browser&ddtags=sdk_version%3A4.46.0%2Capi%3Afetch%2Cenv%3Aproduction%2Cservice%3Awebsite%2Cversion%3A13cffcd9&dd-api-key=pub31a5047a3a4692afb84a423db984dc57&dd-evp-origin-version=4.46.0&dd-evp-origin=browser&dd-request-id=add4cb42-5149-4f7b-b0c7-c2bd8a2c2471".
+(anonymous) @ _app-8dfbdb3ede56bd11.js:38
+a @ _app-8dfbdb3ede56bd11.js:26
+m @ _app-8dfbdb3ede56bd11.js:26
+g @ _app-8dfbdb3ede56bd11.js:26
+send @ _app-8dfbdb3ede56bd11.js:26
+e.flush @ _app-8dfbdb3ede56bd11.js:11
+(anonymous) @ _app-8dfbdb3ede56bd11.js:11
+(anonymous) @ _app-8dfbdb3ede56bd11.js:11
+e.notify @ _app-8dfbdb3ede56bd11.js:11
+f @ _app-8dfbdb3ede56bd11.js:11
+(anonymous) @ _app-8dfbdb3ede56bd11.js:11
+d @ _app-8dfbdb3ede56bd11.js:6
+(anonymous) @ _app-8dfbdb3ede56bd11.js:6
+n @ _app-8dfbdb3ede56bd11.js:38
+ Fetch finished loading: POST "https://replit.com/graphql".
+(anonymous) @ _app-8dfbdb3ede56bd11.js:38
+(anonymous) @ _app-8dfbdb3ede56bd11.js:25
+e @ _app-8dfbdb3ede56bd11.js:14
+t.subscribe @ _app-8dfbdb3ede56bd11.js:14
+e.consumeQueue @ _app-8dfbdb3ede56bd11.js:25
+(anonymous) @ _app-8dfbdb3ede56bd11.js:25
+n @ _app-8dfbdb3ede56bd11.js:38
+setTimeout
+(anonymous) @ _app-8dfbdb3ede56bd11.js:38
+e.scheduleQueueConsumption @ _app-8dfbdb3ede56bd11.js:25
+(anonymous) @ _app-8dfbdb3ede56bd11.js:25
+e @ _app-8dfbdb3ede56bd11.js:14
+t.subscribe @ _app-8dfbdb3ede56bd11.js:14
+(anonymous) @ _app-8dfbdb3ede56bd11.js:25
+e @ _app-8dfbdb3ede56bd11.js:14
+t.subscribe @ _app-8dfbdb3ede56bd11.js:14
+e.try @ _app-8dfbdb3ede56bd11.js:25
+e.start @ _app-8dfbdb3ede56bd11.js:25
+t.request @ _app-8dfbdb3ede56bd11.js:25
+(anonymous) @ _app-8dfbdb3ede56bd11.js:14
+(anonymous) @ _app-8dfbdb3ede56bd11.js:14
+(anonymous) @ _app-8dfbdb3ede56bd11.js:25
+(anonymous) @ _app-8dfbdb3ede56bd11.js:14
+e.execute @ _app-8dfbdb3ede56bd11.js:14
+e.getObservableFromLink @ _app-8dfbdb3ede56bd11.js:11
+(anonymous) @ _app-8dfbdb3ede56bd11.js:11
+(anonymous) @ _app-8dfbdb3ede56bd11.js:11
+(anonymous) @ _app-8dfbdb3ede56bd11.js:11
+(anonymous) @ _app-8dfbdb3ede56bd11.js:11
+s @ _app-8dfbdb3ede56bd11.js:11
+e.mutate @ _app-8dfbdb3ede56bd11.js:11
+e.mutate @ _app-8dfbdb3ede56bd11.js:11
+(anonymous) @ _app-8dfbdb3ede56bd11.js:14
+(anonymous) @ _app-8dfbdb3ede56bd11.js:40
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+n @ main-302cd91b72ebd7ec.js:1
+u @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+(anonymous) @ main-302cd91b72ebd7ec.js:1
+n @ _app-8dfbdb3ede56bd11.js:38

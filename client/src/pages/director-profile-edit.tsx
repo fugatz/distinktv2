@@ -672,6 +672,19 @@ export default function DirectorProfileEdit() {
 
   // Handle form submission
   const onSubmit = (data: DirectorProfileFormValues) => {
+    console.log('🔍 Form submission data:', JSON.stringify(data, null, 2));
+    console.log('🔍 Location preference fields being submitted:', {
+      locationStrategy: data.locationStrategy,
+      preferredCountries: data.preferredCountries,
+      excludedCountries: data.excludedCountries,
+      homeBaseCountry: data.homeBaseCountry,
+      homeBaseCity: data.homeBaseCity,
+      homeBaseLat: data.homeBaseLat,
+      homeBaseLng: data.homeBaseLng,
+      maxTravelDistance: data.maxTravelDistance,
+      remoteWorkAvailable: data.remoteWorkAvailable,
+      locationNotes: data.locationNotes,
+    });
     updateProfileMutation.mutate(data);
   };
 
