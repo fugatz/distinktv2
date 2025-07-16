@@ -932,16 +932,44 @@ export class DBStorage {
     console.log('- specialty type:', typeof dbProfile.specialty, 'isArray:', Array.isArray(dbProfile.specialty));
     
     try {
-      const [updatedProfile] = await db.update(photographerProfiles)
-        .set(dbProfile)
-        .where(eq(photographerProfiles.id, id))
-        .returning();
-      return updatedProfile;
-    } catch (error) {
-      console.error('Database update error details:', error);
+      // Use raw SQL for array updates to bypass Drizzle serialization issues
+      const { rows } = await db.execute(sql`
+        UPDATE photographer_profiles SET
+          name = ${dbProfile.name},
+          email = ${dbProfile.email},
+          bio = ${dbProfile.bio},
+          location = ${dbProfile.location},
+          specialty = ${dbProfile.specialty}::text[],
+          experience_level = ${dbProfile.experienceLevel},
+          website = ${dbProfile.website},
+          portfolio_website = ${dbProfile.portfolioWebsite},
+          day_rate = ${dbProfile.dayRate},
+          available_for_work = ${dbProfile.availableForWork},
+          location_strategy = ${dbProfile.locationStrategy},
+          preferred_countries = ${JSON.stringify(dbProfile.preferredCountries)}::jsonb,
+          excluded_countries = ${JSON.stringify(dbProfile.excludedCountries)}::jsonb,
+          home_base_country = ${dbProfile.homeBaseCountry},
+          home_base_city = ${dbProfile.homeBaseCity},
+          max_travel_distance = ${dbProfile.maxTravelDistance},
+          remote_work_available = ${dbProfile.remoteWorkAvailable},
+          location_notes = ${dbProfile.locationNotes},
+          updated_at = NOW()
+        WHERE id = ${id}
+        RETURNING *
+      `);
       
-      // Try a different approach - update fields individually
-      console.log('Attempting individual field updates...');
+      if (rows.length > 0) {
+        console.log('✅ Raw SQL update successful');
+        return rows[0];
+      } else {
+        console.error('❌ No rows returned from raw SQL update');
+        return undefined;
+      }
+    } catch (error) {
+      console.error('❌ Raw SQL update failed:', error);
+      
+      // Fallback to individual field updates
+      console.log('Attempting fallback individual field updates...');
       
       // First update non-array fields
       const nonArrayFields = { ...dbProfile };
@@ -956,26 +984,32 @@ export class DBStorage {
         .where(eq(photographerProfiles.id, id))
         .returning();
       
-      // Then update array fields one by one
+      // Update JSONB fields with explicit JSON stringification
       if (dbProfile.preferredCountries !== undefined) {
-        console.log('Updating preferredCountries:', dbProfile.preferredCountries);
-        await db.update(photographerProfiles)
-          .set({ preferredCountries: dbProfile.preferredCountries })
-          .where(eq(photographerProfiles.id, id));
+        console.log('Updating preferredCountries as JSONB:', dbProfile.preferredCountries);
+        await db.execute(sql`
+          UPDATE photographer_profiles 
+          SET preferred_countries = ${JSON.stringify(dbProfile.preferredCountries)}::jsonb
+          WHERE id = ${id}
+        `);
       }
       
       if (dbProfile.excludedCountries !== undefined) {
-        console.log('Updating excludedCountries:', dbProfile.excludedCountries);
-        await db.update(photographerProfiles)
-          .set({ excludedCountries: dbProfile.excludedCountries })
-          .where(eq(photographerProfiles.id, id));
+        console.log('Updating excludedCountries as JSONB:', dbProfile.excludedCountries);
+        await db.execute(sql`
+          UPDATE photographer_profiles 
+          SET excluded_countries = ${JSON.stringify(dbProfile.excludedCountries)}::jsonb
+          WHERE id = ${id}
+        `);
       }
       
       if (dbProfile.specialty !== undefined) {
-        console.log('Updating specialty:', dbProfile.specialty);
-        await db.update(photographerProfiles)
-          .set({ specialty: dbProfile.specialty })
-          .where(eq(photographerProfiles.id, id));
+        console.log('Updating specialty as text array:', dbProfile.specialty);
+        await db.execute(sql`
+          UPDATE photographer_profiles 
+          SET specialty = ${dbProfile.specialty}::text[]
+          WHERE id = ${id}
+        `);
       }
       
       // Return the updated profile
