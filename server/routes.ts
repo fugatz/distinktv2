@@ -424,6 +424,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
       sendError(res, 500, "Internal server error");
     }
   });
+
+  // Photographer agreement status route (mirroring director pattern)
+  app.get("/api/photographers/:id/agreement-status", authController.requireAuth, async (req, res) => {
+    try {
+      const photographerId = parseInt(req.params.id);
+      if (isNaN(photographerId)) {
+        return sendError(res, 400, "Invalid photographer ID");
+      }
+      
+      const photographer = await storage.getPhotographerById(photographerId);
+      if (!photographer) {
+        return sendError(res, 404, "Photographer not found");
+      }
+      
+      return res.json({
+        agreementAccepted: photographer.agreementAccepted || false,
+        agreementAcceptedDate: photographer.agreementAcceptedDate,
+        signatureStatus: photographer.signatureStatus || 'not_started'
+      });
+    } catch (error) {
+      console.error("Error getting photographer agreement status:", error);
+      sendError(res, 500, "Internal server error");
+    }
+  });
   
   // Editor agreement version status route (mirroring director pattern)
   app.get("/api/editors/:id/agreement-version-status", authController.requireAuth, async (req, res) => {
@@ -527,6 +551,132 @@ export async function registerRoutes(app: Express): Promise<Server> {
         message: 'Failed to create talent agreement',
         error: error.message
       });
+    }
+  });
+
+  // Photographer signature status endpoint (mirroring director pattern)
+  app.get("/api/photographers/:id/signature-status", authController.requireAuth, async (req, res) => {
+    try {
+      const photographerId = parseInt(req.params.id);
+      if (isNaN(photographerId)) {
+        return sendError(res, 400, "Invalid photographer ID");
+      }
+      
+      const photographer = await storage.getPhotographerById(photographerId);
+      if (!photographer) {
+        return sendError(res, 404, "Photographer not found");
+      }
+      
+      return res.json({
+        signatureStatus: photographer.signatureStatus || 'not_started',
+        signatureCompletedAt: photographer.signatureCompletedAt,
+        agreementAccepted: photographer.agreementAccepted || false
+      });
+    } catch (error) {
+      console.error("Error getting photographer signature status:", error);
+      sendError(res, 500, "Internal server error");
+    }
+  });
+
+  app.patch('/api/photographers/:id/signature-status', authController.requireAuth, async (req, res) => {
+    try {
+      const photographerId = parseInt(req.params.id);
+      const { signatureStatus, completedAt } = req.body;
+      
+      if (!signatureStatus) {
+        return sendError(res, 400, "Signature status is required");
+      }
+      
+      const updateData: any = {};
+      
+      if (signatureStatus === 'completed') {
+        updateData.agreementAccepted = true;
+        updateData.agreementAcceptedDate = new Date(completedAt || Date.now());
+        
+        // Update agreement version on completion
+        const { agreementVersionChecker } = await import('./services/agreement-version-checker.js');
+        await agreementVersionChecker.updateAgreementVersionAfterSigning('photographer', photographerId);
+        
+        // Still update basic signature status
+        updateData.signatureStatus = signatureStatus;
+        updateData.signatureCompletedAt = new Date(completedAt || Date.now());
+      }
+      
+      await storage.updatePhotographerProfile(photographerId, updateData);
+
+      res.json({
+        success: true,
+        message: 'Signature status updated successfully',
+        signatureStatus
+      });
+    } catch (error) {
+      console.error('Error updating photographer signature status:', error);
+      return sendError(res, 500, "Failed to update signature status");
+    }
+  });
+
+  // Photographer agreement creation endpoint
+  app.post('/api/photographers/:id/create-photographer-agreement', authController.requireAuth, async (req, res) => {
+    try {
+      const photographerId = parseInt(req.params.id);
+      
+      // Get photographer profile
+      const photographerProfile = await storage.getPhotographerById(photographerId);
+      if (!photographerProfile) {
+        return sendError(res, 404, "Photographer profile not found");
+      }
+
+      // Get user data
+      const user = await storage.getUserById(photographerProfile.userId);
+      if (!user) {
+        return sendError(res, 404, "User not found");
+      }
+
+      console.log(`Creating photographer agreement for photographer ${user.name} (${user.email})`);
+      
+      // Import BoldSign service
+      const { createAndGetEmbeddedSignLink } = await import('./services/boldsign.js');
+      
+      // Use photographer-specific template first, fallback to talent template if needed
+      const photographerTemplateId = process.env.BOLDSIGN_PHOTOGRAPHER_TEMPLATE_ID;
+      const talentTemplateId = process.env.BOLDSIGN_TALENT_TEMPLATE_ID;
+      
+      if (!photographerTemplateId && !talentTemplateId) {
+        return sendError(res, 500, "BoldSign photographer template not configured");
+      }
+
+      const templateId = photographerTemplateId || talentTemplateId;
+      console.log(`Using template: ${templateId} (${photographerTemplateId ? 'photographer' : 'talent fallback'})`);
+      
+      // Create embedded signing link
+      const result = await createAndGetEmbeddedSignLink(templateId, {
+        name: user.name,
+        email: user.email,
+        role: 'photographer'
+      });
+      
+      if (result.success) {
+        console.log(`Photographer agreement created successfully for ${user.email}`);
+        
+        res.json({
+          success: true,
+          message: 'Photographer agreement created successfully',
+          signingUrl: result.signingUrl,
+          documentId: result.documentId
+        });
+      } else {
+        console.error('Failed to create photographer agreement:', result.error);
+        
+        // Provide fallback response
+        res.json({
+          success: false,
+          fallback: true,
+          message: result.error || 'Failed to create photographer agreement. Please contact support.'
+        });
+      }
+    } catch (error) {
+      console.error('Error creating photographer agreement:', error);
+      sendError(res, 500, 'Failed to create photographer agreement');
     }
   });
 

@@ -72,11 +72,11 @@ export function PhotographerAgreementBanner({ photographerId }: PhotographerAgre
     <>
       <Alert className="mb-6 border-amber-300 bg-amber-50">
         <AlertTriangle className="h-4 w-4 text-amber-600" />
-        <AlertTitle className="text-amber-800">Talent Agreement Required</AlertTitle>
+        <AlertTitle className="text-amber-800">Photographer Agreement Required</AlertTitle>
         <AlertDescription className="text-amber-700">
           <p>
-            You need to accept the Talent Agreement before your profile can be matched with clients.
-            This is required to ensure all talent understand the terms of working through our platform.
+            You need to accept the Photographer Agreement before your profile can be matched with clients.
+            This is required to ensure all photographers understand the terms of working through our platform.
           </p>
           <Button
             variant="outline"

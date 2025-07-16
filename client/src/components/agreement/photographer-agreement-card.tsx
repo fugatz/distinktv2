@@ -66,7 +66,7 @@ export default function PhotographerAgreementCard({ photographerId }: { photogra
     try {
       setIsLoading(true);
       // Load the agreement content from a markdown file
-      const response = await fetch('/agreements/talent/agreement-v1.0.md');
+      const response = await fetch('/agreements/photographer/agreement-v1.0.md');
       
       if (!response.ok) {
         throw new Error(`Failed to load agreement: ${response.status}`);
@@ -97,8 +97,8 @@ export default function PhotographerAgreementCard({ photographerId }: { photogra
     try {
       setIsLoading(true);
       
-      // Create BoldSign talent agreement using the template
-      const response = await fetch(`/api/photographers/${photographerId}/create-talent-agreement`, {
+      // Create BoldSign photographer agreement using the template
+      const response = await fetch(`/api/photographers/${photographerId}/create-photographer-agreement`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -106,7 +106,7 @@ export default function PhotographerAgreementCard({ photographerId }: { photogra
       });
       
       if (!response.ok) {
-        throw new Error('Failed to create talent agreement');
+        throw new Error('Failed to create photographer agreement');
       }
       
       const data = await response.json();
@@ -141,10 +141,10 @@ export default function PhotographerAgreementCard({ photographerId }: { photogra
       refetchStatus();
       
     } catch (error) {
-      console.error("Talent agreement error:", error);
+      console.error("Photographer agreement error:", error);
       toast({
         title: "Error",
-        description: "Failed to create talent agreement. Please try again.",
+        description: "Failed to create photographer agreement. Please try again.",
         variant: "destructive",
       });
     } finally {
@@ -184,7 +184,7 @@ export default function PhotographerAgreementCard({ photographerId }: { photogra
         </CardHeader>
         <CardContent>
           <p className="text-sm text-muted-foreground">
-            You have accepted the most recent version of our talent agreement. Thank you!
+            You have accepted the most recent version of our photographer agreement. Thank you!
           </p>
         </CardContent>
         <CardFooter>
