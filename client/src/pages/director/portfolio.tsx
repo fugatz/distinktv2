@@ -108,6 +108,12 @@ export default function DirectorPortfolio() {
     enabled: !!directorProfile?.id,
   });
 
+  // Debug logging
+  console.log('Director profile:', directorProfile);
+  console.log('Portfolio items:', portfolioItems);
+  console.log('Portfolio loading:', portfolioLoading);
+  console.log('Portfolio error:', portfolioError);
+
   if (profileLoading || portfolioLoading) {
     return (
       <DirectorLayout>
