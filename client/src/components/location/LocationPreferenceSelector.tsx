@@ -326,8 +326,10 @@ export function LocationPreferenceSelector({
       if (strategy === "inclusive" || strategy === "exclusive") {
         (layer as any).on({
           click: (e: any) => {
-            console.log("🖱️ Map click on:", countryName, countryCode);
-            L.DomEvent.stop(e); // Prevent event bubbling, important for modals
+            console.log("🎯 CLICK DETECTED on:", countryName, countryCode);
+            console.log("🎯 Click event:", e);
+            L.DomEvent.stop(e);
+            e.originalEvent?.stopPropagation();
             handleCountryClick(countryCode);
           },
           mouseover: (e: any) => {
@@ -507,7 +509,7 @@ export function LocationPreferenceSelector({
           <CardContent>
             <div className="space-y-4">
               {/* Map Toggle Button */}
-              <div className="flex justify-center">
+              <div className="flex justify-center gap-2">
                 <Button
                   variant="outline"
                   size="sm"
@@ -516,6 +518,16 @@ export function LocationPreferenceSelector({
                 >
                   <Map className="h-4 w-4" />
                   {isMapModalOpen ? "Hide World Map" : "Show World Map"}
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    console.log("🧪 Test button clicked");
+                    handleCountryClick('US');
+                  }}
+                >
+                  Test US
                 </Button>
               </div>
 
