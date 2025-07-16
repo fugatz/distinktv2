@@ -327,7 +327,7 @@ const PhotographerDashboard: React.FC = () => {
                     </CardDescription>
                   </div>
                   <Button asChild>
-                    <Link href={`/photographer/portfolio/${user?.id}/add`}>
+                    <Link href={`/photographer/portfolio/${photographerId}/add`}>
                       <PlusCircle className="w-4 h-4 mr-2" />
                       Add Work
                     </Link>
@@ -360,7 +360,7 @@ const PhotographerDashboard: React.FC = () => {
                       <h3 className="text-lg font-medium text-gray-900 mb-2">No portfolio items yet</h3>
                       <p className="text-gray-600 mb-4">Start building your portfolio to attract clients</p>
                       <Button asChild>
-                        <Link href={`/photographer/portfolio/${user?.id}/add`}>
+                        <Link href={`/photographer/portfolio/${photographerId}/add`}>
                           <PlusCircle className="w-4 h-4 mr-2" />
                           Add Your First Work
                         </Link>

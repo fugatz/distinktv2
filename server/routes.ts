@@ -1064,6 +1064,41 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Basic photographer profile endpoint
+  app.get("/api/photographers/:id", authController.requireAuth, async (req, res) => {
+    try {
+      const photographerId = parseInt(req.params.id);
+      
+      // Get photographer profile and user data
+      const photographer = await storage.getPhotographerProfile(photographerId);
+      if (!photographer) {
+        return sendError(res, 404, "Photographer not found");
+      }
+      
+      const user = await storage.getUser(photographer.userId);
+      
+      res.json({
+        id: photographer.id,
+        userId: photographer.userId,
+        name: user?.name || 'Unknown Photographer',
+        talentType: 'photographer',
+        bio: photographer.bio,
+        extendedBio: photographer.extendedBio,
+        pressContent: photographer.pressContent,
+        contactInfo: photographer.contactInfo,
+        website: photographer.website,
+        photoUrl: photographer.photoUrl,
+        location: photographer.location,
+        experienceLevel: photographer.experienceLevel,
+        dayRate: photographer.dayRate,
+        photographySpecialty: photographer.photographySpecialty
+      });
+    } catch (error) {
+      console.error('Error fetching photographer profile:', error);
+      sendError(res, 500, "Failed to fetch photographer profile");
+    }
+  });
+
   // Authenticated photographer portfolio endpoint
   app.get("/api/photographers/:id/portfolio", authController.requireAuth, async (req, res) => {
     try {

@@ -59,13 +59,15 @@ const PhotographerPortfolioAdd: React.FC = () => {
   const [uploadedImageUrl, setUploadedImageUrl] = useState<string>('');
   const [isUploading, setIsUploading] = useState(false);
 
-  // Fetch photographer profile to get photographer ID
-  const { data: photographerData, isLoading } = useQuery({
-    queryKey: [`/api/photographers/user/${user?.id}`],
-    enabled: !!user?.id,
-  });
+  // Get photographer ID from URL parameter
+  const pathSegments = window.location.pathname.split('/');
+  const photographerId = pathSegments[3]; // /photographer/portfolio/:id/add
 
-  const photographerId = photographerData?.profile?.id;
+  // Fetch photographer profile to verify ownership
+  const { data: photographerData, isLoading } = useQuery({
+    queryKey: [`/api/photographers/${photographerId}`],
+    enabled: !!photographerId,
+  });
 
   const handleImageUpload = async (file: File) => {
     if (!photographerId) {
