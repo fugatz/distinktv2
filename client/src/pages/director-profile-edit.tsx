@@ -1415,32 +1415,25 @@ export default function DirectorProfileEdit() {
                 </CardHeader>
                 <CardContent className="space-y-6">
                   <LocationPreferenceSelector
-                    value={{
-                      strategy: form.watch("locationStrategy"),
-                      preferredCountries: form.watch("preferredCountries"),
-                      excludedCountries: form.watch("excludedCountries"),
-                      homeBaseCountry: form.watch("homeBaseCountry"),
-                      homeBaseCity: form.watch("homeBaseCity"),
-                      coordinates: {
-                        lat: form.watch("homeBaseLat"),
-                        lng: form.watch("homeBaseLng")
-                      },
-                      maxTravelDistance: form.watch("maxTravelDistance"),
-                      remoteWorkAvailable: form.watch("remoteWorkAvailable"),
-                      locationNotes: form.watch("locationNotes")
+                    strategy={form.watch("locationStrategy") || "anywhere"}
+                    preferredCountries={form.watch("preferredCountries") || []}
+                    excludedCountries={form.watch("excludedCountries") || []}
+                    homeBaseCountry={form.watch("homeBaseCountry") || ""}
+                    homeBaseCity={form.watch("homeBaseCity") || ""}
+                    maxTravelDistance={form.watch("maxTravelDistance") || 500}
+                    remoteWorkAvailable={form.watch("remoteWorkAvailable") || false}
+                    onStrategyChange={(strategy) => form.setValue("locationStrategy", strategy as any)}
+                    onCountriesChange={(preferred, excluded) => {
+                      form.setValue("preferredCountries", preferred);
+                      form.setValue("excludedCountries", excluded);
                     }}
-                    onChange={(locationData) => {
-                      form.setValue("locationStrategy", locationData.strategy);
-                      form.setValue("preferredCountries", locationData.preferredCountries || []);
-                      form.setValue("excludedCountries", locationData.excludedCountries || []);
-                      form.setValue("homeBaseCountry", locationData.homeBaseCountry || "");
-                      form.setValue("homeBaseCity", locationData.homeBaseCity || "");
-                      form.setValue("homeBaseLat", locationData.coordinates?.lat);
-                      form.setValue("homeBaseLng", locationData.coordinates?.lng);
-                      form.setValue("maxTravelDistance", locationData.maxTravelDistance || 500);
-                      form.setValue("remoteWorkAvailable", locationData.remoteWorkAvailable || false);
-                      form.setValue("locationNotes", locationData.locationNotes || "");
+                    onHomeBaseChange={(country, city) => {
+                      form.setValue("homeBaseCountry", country);
+                      form.setValue("homeBaseCity", city);
                     }}
+                    onMaxTravelDistanceChange={(distance) => form.setValue("maxTravelDistance", distance)}
+                    onRemoteWorkChange={(available) => form.setValue("remoteWorkAvailable", available)}
+                    talentType="director"
                   />
                 </CardContent>
                 <CardFooter className="flex justify-end">
