@@ -21,6 +21,32 @@ function requireRole(roles: string[]) {
 
 const router = Router();
 
+// Get photographer profile by user ID - for dashboard usage
+router.get('/user/:userId', async (req, res) => {
+  try {
+    const userId = parseInt(req.params.userId);
+    if (isNaN(userId)) {
+      return res.status(400).json({ error: 'Invalid user ID' });
+    }
+
+    const profile = await db
+      .select()
+      .from(photographerProfiles)
+      .innerJoin(users, eq(photographerProfiles.userId, users.id))
+      .where(eq(photographerProfiles.userId, userId))
+      .limit(1);
+
+    if (!profile[0]) {
+      return res.status(404).json({ error: 'Photographer profile not found' });
+    }
+
+    res.json({ profile: profile[0] });
+  } catch (error) {
+    console.error('Error fetching photographer profile:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
 // Get photographer profile by user ID
 router.get('/profile/:userId', async (req, res) => {
   try {

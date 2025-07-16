@@ -1219,6 +1219,41 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Photographer dashboard profile endpoint - using different pattern to avoid conflicts
+  app.get("/api/photographers/profile/:userId", authController.requireAuth, async (req, res) => {
+    try {
+      console.log('🔍 PHOTOGRAPHER PROFILE ROUTE HIT - Request params:', req.params);
+      console.log('🔍 PHOTOGRAPHER PROFILE ROUTE HIT - Request URL:', req.url);
+      console.log('🔍 PHOTOGRAPHER PROFILE ROUTE HIT - Request user:', req.user);
+      
+      const userId = parseInt(req.params.userId);
+      console.log('🔍 Photographer dashboard request:', { userId, requestUserId: req.user?.id, userRole: req.user?.role });
+      
+      if (isNaN(userId)) {
+        return sendError(res, 400, "Invalid user ID");
+      }
+      
+      // Verify user can access this photographer profile
+      if (req.user!.id !== userId && req.user!.role !== 'admin') {
+        console.log('❌ Access denied: user ID mismatch');
+        return sendError(res, 403, "Access denied");
+      }
+      
+      console.log('🔍 Fetching photographer profile for user:', userId);
+      const profile = await storage.getPhotographerProfileByUserId(userId);
+      console.log('🔍 Profile result:', profile ? 'Found' : 'Not found', profile);
+      
+      if (!profile) {
+        return sendError(res, 404, "Photographer profile not found");
+      }
+      
+      res.json(profile);
+    } catch (error) {
+      console.error('❌ Error fetching photographer dashboard data:', error);
+      sendError(res, 500, "Internal server error");
+    }
+  });
+
   // Admin Directors Management API endpoints
   app.get('/api/admin/directors/search', authController.requireAuth, authController.requireAdmin, async (req, res) => {
     try {

@@ -30,7 +30,7 @@ const PhotographerDashboard: React.FC = () => {
 
   // First, fetch photographer profile by user ID
   const { data: photographerData, isLoading, refetch: refetchProfile } = useQuery({
-    queryKey: [`/api/photographers/user/${user?.id}`],
+    queryKey: [`/api/photographers/profile/${user?.id}`],
     enabled: !!user?.id,
   });
 
