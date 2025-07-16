@@ -967,9 +967,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       console.log('🔍 Updating photographer profile with data:', req.body);
+      console.log('🔍 Profile ID being updated:', profile.id);
 
       // Update photographer profile
       const updatedProfile = await storage.updatePhotographerProfile(profile.id, req.body);
+      console.log('🔍 Updated profile result:', updatedProfile);
       
       // Also update user table if name/email changed
       if (req.body.name || req.body.email) {
