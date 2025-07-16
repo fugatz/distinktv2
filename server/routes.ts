@@ -1405,6 +1405,40 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Regular editor profile endpoint for profile editing
+  app.get('/api/editors/:id', authController.requireAuth, async (req, res) => {
+    try {
+      const editorId = parseInt(req.params.id);
+      
+      if (!editorId) {
+        return sendError(res, 400, "Invalid editor ID");
+      }
+
+      const editor = await storage.getEditorProfile(editorId);
+      
+      if (!editor) {
+        return sendError(res, 404, "Editor profile not found");
+      }
+
+      // Get user data for additional fields
+      const user = await storage.getUserById(editor.userId);
+      
+      // Build enriched response for profile edit
+      const enrichedEditor = {
+        ...editor,
+        name: user?.name || '',
+        email: user?.email || '',
+        createdAt: editor.createdAt || new Date().toISOString(),
+        updatedAt: editor.updatedAt || new Date().toISOString()
+      };
+
+      res.json(enrichedEditor);
+    } catch (error) {
+      console.error('Error fetching editor profile:', error);
+      sendError(res, 500, "Internal server error");
+    }
+  });
+
   // Editor user profile endpoint for dashboard
   app.get("/api/editors/user/:userId", authController.requireAuth, async (req, res) => {
     try {
