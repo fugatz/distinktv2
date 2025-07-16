@@ -139,7 +139,7 @@ const PhotographerDashboard: React.FC = () => {
                   </p>
                 </div>
                 <Button variant="default" size="sm" asChild>
-                  <Link href="/photographer/profile-edit">
+                  <Link href="/photographer-profile-edit">
                     Complete Profile
                   </Link>
                 </Button>
@@ -163,7 +163,7 @@ const PhotographerDashboard: React.FC = () => {
                 </div>
                 <div className="flex gap-2">
                   <Button variant="outline" size="sm" asChild>
-                    <Link href="/photographer/profile-edit">
+                    <Link href="/photographer-profile-edit">
                       <Edit className="h-4 w-4 mr-2" />
                       Edit Profile
                     </Link>
@@ -266,7 +266,7 @@ const PhotographerDashboard: React.FC = () => {
                   </div>
 
                   <Button asChild variant="outline" className="w-full">
-                    <Link href={`/photographer/profile/${user?.id}/edit`}>
+                    <Link href="/photographer-profile-edit">
                       <Settings className="w-4 h-4 mr-2" />
                       Edit Profile
                     </Link>

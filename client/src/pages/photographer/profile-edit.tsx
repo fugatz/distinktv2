@@ -76,15 +76,13 @@ const SPECIALTIES = [
 
 export default function PhotographerProfileEdit() {
   const { user } = useAuth();
-  const [, params] = useRoute("/photographer/profile/:id/edit");
   const [, navigate] = useLocation();
   const { toast } = useToast();
-  const photographerId = params?.id;
 
-  // Fetch photographer profile
+  // Fetch current photographer profile (like directors do)
   const { data: photographerProfile, isLoading } = useQuery({
-    queryKey: [`/api/photographers/${photographerId}`],
-    enabled: !!photographerId,
+    queryKey: [`/api/photographer/profile/current`],
+    enabled: !!user && user.role === 'photographer',
   });
 
   const form = useForm<PhotographerEditForm>({
@@ -116,10 +114,10 @@ export default function PhotographerProfileEdit() {
 
   // Update form when data loads
   useEffect(() => {
-    if (photographerProfile) {
+    if (photographerProfile && user) {
       form.reset({
-        name: photographerProfile.name || "",
-        email: photographerProfile.email || "",
+        name: user.name || "",
+        email: user.email || "",
         bio: photographerProfile.bio || "",
         location: photographerProfile.location || "",
         specialty: photographerProfile.specialty || "",
@@ -141,11 +139,11 @@ export default function PhotographerProfileEdit() {
         locationNotes: photographerProfile.locationNotes || "",
       });
     }
-  }, [photographerProfile, form]);
+  }, [photographerProfile, user, form]);
 
   const updateMutation = useMutation({
     mutationFn: async (data: PhotographerEditForm) => {
-      const response = await apiRequest("PATCH", `/api/photographers/${photographerId}`, {
+      const response = await apiRequest("PATCH", `/api/photographer/profile/current`, {
         ...data,
         dayRate: data.dayRate ? parseFloat(data.dayRate) : null,
       });
@@ -156,7 +154,8 @@ export default function PhotographerProfileEdit() {
         title: "Success",
         description: "Profile updated successfully",
       });
-      queryClient.invalidateQueries({ queryKey: [`/api/photographers/${photographerId}`] });
+      queryClient.invalidateQueries({ queryKey: [`/api/photographer/profile/current`] });
+      queryClient.invalidateQueries({ queryKey: [`/api/photographers/profile/${user?.id}`] });
       navigate(`/photographer/dashboard`);
     },
     onError: (error: Error) => {

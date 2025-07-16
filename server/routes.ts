@@ -771,6 +771,71 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Photographer profile current endpoint for profile edit form
+  app.get('/api/photographer/profile/current', authController.requireAuth, async (req, res) => {
+    try {
+      if (req.user.role !== 'photographer') {
+        return sendError(res, 403, "Photographer access required");
+      }
+
+      // Get photographer profile for current user
+      const profile = await storage.getPhotographerProfileByUserId(req.user.id);
+      if (!profile) {
+        return sendError(res, 404, "Photographer profile not found");
+      }
+
+      console.log('🔍 Raw photographer profile data from database:', JSON.stringify(profile, null, 2));
+      console.log('🔍 Photographer location preference fields:', {
+        locationStrategy: profile.locationStrategy,
+        homeBaseCountry: profile.homeBaseCountry,
+        homeBaseCity: profile.homeBaseCity,
+        preferredCountries: profile.preferredCountries,
+        excludedCountries: profile.excludedCountries,
+        maxTravelDistance: profile.maxTravelDistance,
+        remoteWorkAvailable: profile.remoteWorkAvailable,
+        locationNotes: profile.locationNotes
+      });
+
+      res.json(profile);
+    } catch (error) {
+      console.error('Error fetching current photographer profile:', error);
+      sendError(res, 500, "Failed to fetch photographer profile");
+    }
+  });
+
+  // Photographer profile update endpoint
+  app.patch('/api/photographer/profile/current', authController.requireAuth, async (req, res) => {
+    try {
+      if (req.user.role !== 'photographer') {
+        return sendError(res, 403, "Photographer access required");
+      }
+
+      // Get photographer profile for current user
+      const profile = await storage.getPhotographerProfileByUserId(req.user.id);
+      if (!profile) {
+        return sendError(res, 404, "Photographer profile not found");
+      }
+
+      console.log('🔍 Updating photographer profile with data:', req.body);
+
+      // Update photographer profile
+      const updatedProfile = await storage.updatePhotographerProfile(profile.id, req.body);
+      
+      // Also update user table if name/email changed
+      if (req.body.name || req.body.email) {
+        await storage.updateUser(req.user.id, {
+          name: req.body.name,
+          email: req.body.email
+        });
+      }
+
+      res.json(updatedProfile);
+    } catch (error) {
+      console.error('Error updating photographer profile:', error);
+      sendError(res, 500, "Failed to update photographer profile");
+    }
+  });
+
   // Companies endpoint
   app.get("/api/companies", authController.requireAuth, async (req, res) => {
     try {
