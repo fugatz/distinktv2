@@ -19,10 +19,8 @@ export const securityHeaders = (req: Request, res: Response, next: NextFunction)
     "upgrade-insecure-requests"
   ];
 
-  // Apply different CSP for authenticated routes
-  if (req.path.startsWith('/director/portfolio') || req.path.startsWith('/api/')) {
-    res.setHeader('Content-Security-Policy', cspDirectives.join('; '));
-  }
+  // Apply CSP to all routes to ensure video support
+  res.setHeader('Content-Security-Policy', cspDirectives.join('; '));
 
   // Other security headers
   res.setHeader('X-Content-Type-Options', 'nosniff');

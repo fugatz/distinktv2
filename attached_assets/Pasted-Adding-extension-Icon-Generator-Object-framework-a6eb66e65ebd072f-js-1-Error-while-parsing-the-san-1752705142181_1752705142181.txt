@@ -1,0 +1,101 @@
+Adding extension: Icon Generator Object
+framework-a6eb66e65ebd072f.js:1 Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+_ @ framework-a6eb66e65ebd072f.js:1Understand this error
+framework-a6eb66e65ebd072f.js:1 Unrecognized feature: 'ambient-light-sensor'.
+_ @ framework-a6eb66e65ebd072f.js:1Understand this warning
+framework-a6eb66e65ebd072f.js:1 Unrecognized feature: 'battery'.
+_ @ framework-a6eb66e65ebd072f.js:1Understand this warning
+framework-a6eb66e65ebd072f.js:1 Unrecognized feature: 'execution-while-not-rendered'.
+_ @ framework-a6eb66e65ebd072f.js:1Understand this warning
+framework-a6eb66e65ebd072f.js:1 Unrecognized feature: 'execution-while-out-of-viewport'.
+_ @ framework-a6eb66e65ebd072f.js:1Understand this warning
+framework-a6eb66e65ebd072f.js:1 Unrecognized feature: 'layout-animations'.
+_ @ framework-a6eb66e65ebd072f.js:1Understand this warning
+framework-a6eb66e65ebd072f.js:1 Unrecognized feature: 'legacy-image-formats'.
+_ @ framework-a6eb66e65ebd072f.js:1Understand this warning
+framework-a6eb66e65ebd072f.js:1 Unrecognized feature: 'navigation-override'.
+_ @ framework-a6eb66e65ebd072f.js:1Understand this warning
+framework-a6eb66e65ebd072f.js:1 Unrecognized feature: 'oversized-images'.
+_ @ framework-a6eb66e65ebd072f.js:1Understand this warning
+framework-a6eb66e65ebd072f.js:1 Unrecognized feature: 'publickey-credentials'.
+_ @ framework-a6eb66e65ebd072f.js:1Understand this warning
+framework-a6eb66e65ebd072f.js:1 Unrecognized feature: 'speaker-selection'.
+_ @ framework-a6eb66e65ebd072f.js:1Understand this warning
+framework-a6eb66e65ebd072f.js:1 Unrecognized feature: 'unoptimized-images'.
+_ @ framework-a6eb66e65ebd072f.js:1Understand this warning
+framework-a6eb66e65ebd072f.js:1 Unrecognized feature: 'unsized-media'.
+_ @ framework-a6eb66e65ebd072f.js:1Understand this warning
+framework-a6eb66e65ebd072f.js:1 Unrecognized feature: 'pointer-lock'.
+_ @ framework-a6eb66e65ebd072f.js:1Understand this warning
+framework-a6eb66e65ebd072f.js:1 Allow attribute will take precedence over 'allowfullscreen'.
+_ @ framework-a6eb66e65ebd072f.js:1Understand this warning
+framework-a6eb66e65ebd072f.js:1 Allow attribute will take precedence over 'allowpaymentrequest'.
+_ @ framework-a6eb66e65ebd072f.js:1Understand this warning
+injected.js:5 Caught error handling <hide-notification> message
+(anonymous) @ injected.js:5Understand this warning
+framework-a6eb66e65ebd072f.js:1 Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+_ @ framework-a6eb66e65ebd072f.js:1Understand this error
+injected.js:5 Caught error handling <hide-notification> message
+(anonymous) @ injected.js:5Understand this warning
+framework-a6eb66e65ebd072f.js:1 Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+_ @ framework-a6eb66e65ebd072f.js:1Understand this error
+injected.js:5 Caught error handling <hide-notification> message
+(anonymous) @ injected.js:5Understand this warning
+injected.js:5 Caught error handling <hide-notification> message
+(anonymous) @ injected.js:5Understand this warning
+framework-a6eb66e65ebd072f.js:1 Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+_ @ framework-a6eb66e65ebd072f.js:1Understand this error
+framework-a6eb66e65ebd072f.js:1 Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+_ @ framework-a6eb66e65ebd072f.js:1Understand this error
+workspace_iframe.html:32 Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.Understand this error
+workspace_iframe.html:32 Unrecognized feature: 'ambient-light-sensor'.Understand this warning
+workspace_iframe.html:32 Unrecognized feature: 'battery'.Understand this warning
+workspace_iframe.html:32 Unrecognized feature: 'execution-while-not-rendered'.Understand this warning
+workspace_iframe.html:32 Unrecognized feature: 'execution-while-out-of-viewport'.Understand this warning
+workspace_iframe.html:32 Unrecognized feature: 'layout-animations'.Understand this warning
+workspace_iframe.html:32 Unrecognized feature: 'legacy-image-formats'.Understand this warning
+workspace_iframe.html:32 Unrecognized feature: 'navigation-override'.Understand this warning
+workspace_iframe.html:32 Unrecognized feature: 'oversized-images'.Understand this warning
+workspace_iframe.html:32 Unrecognized feature: 'publickey-credentials'.Understand this warning
+workspace_iframe.html:32 Unrecognized feature: 'speaker-selection'.Understand this warning
+workspace_iframe.html:32 Unrecognized feature: 'unoptimized-images'.Understand this warning
+workspace_iframe.html:32 Unrecognized feature: 'unsized-media'.Understand this warning
+workspace_iframe.html:32 Allow attribute will take precedence over 'allowfullscreen'.Understand this warning
+workspace_iframe.html:32 Allow attribute will take precedence over 'allowpaymentrequest'.Understand this warning
+Console.js:61 [vite] connecting...
+Console.js:61 [vite] connected.
+Console.js:61 ⏱️ Started measuring: App Initialization
+Console.js:61 🟢 Measurement: App Initialization took 21.50ms
+Console.js:61 📊 Page Load Performance
+Console.js:61 🟢 DNS Lookup: 0.00ms
+Console.js:61 🟢 Connection: 0.00ms
+Console.js:61 🟡 Request: 685.50ms
+Console.js:61 🟢 Response: 116.40ms
+Console.js:61 🔴 DOM Processing: 23213.60ms
+Console.js:61 🟢 Resource Loading: -24016.80ms
+Console.js:61 🟢 Total Load Time: NaNms
+9782f7cc-02a3-47b1-a6c1-30c1928d89ee-00-1jebm5xwo1yui.picard.replit.dev/:1 The resource https://9782f7cc-02a3-47b1-a6c1-30c1928d89ee-00-1jebm5xwo1yui.picard.replit.dev/src/App.tsx was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.Understand this warning
+9782f7cc-02a3-47b1-a6c1-30c1928d89ee-00-1jebm5xwo1yui.picard.replit.dev/:1 The resource https://9782f7cc-02a3-47b1-a6c1-30c1928d89ee-00-1jebm5xwo1yui.picard.replit.dev/src/main.tsx was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.Understand this warning
+Console.js:61 Login successful - user data: Object
+Console.js:61 Redirecting to director dashboard
+injected.js:5 Caught error handling <hide-notification> message
+(anonymous) @ injected.js:5Understand this warning
+portfolio:1 Refused to frame 'https://player.vimeo.com/' because it violates the following Content Security Policy directive: "frame-src 'self' https://app.boldsign.com https://replit.com".
+Understand this error
+portfolio:1 Refused to frame 'https://player.vimeo.com/' because it violates the following Content Security Policy directive: "frame-src 'self' https://app.boldsign.com https://replit.com".
+Understand this error
+portfolio:1 Refused to frame 'https://player.vimeo.com/' because it violates the following Content Security Policy directive: "frame-src 'self' https://app.boldsign.com https://replit.com".
+Understand this error
+portfolio:1 The resource https://9782f7cc-02a3-47b1-a6c1-30c1928d89ee-00-1jebm5xwo1yui.picard.replit.dev/src/App.tsx was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.Understand this warning
+portfolio:1 The resource https://9782f7cc-02a3-47b1-a6c1-30c1928d89ee-00-1jebm5xwo1yui.picard.replit.dev/src/main.tsx was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.Understand this warning
+_app-ebde936cd71a743a.js:38 Fetch failed loading: POST "https://analytics.google.com/g/collect?v=2&tid=G-MPJY3F1YEL&gtm=45je57f0v9135634466za200&_p=1752701599667&gcd=13l3l3l3l2l1&npa=0&dma=0&tag_exp=101509157~103116026~103200004~103233427~103351869~103351871~104630779~104630781~104684208~104684211~104732253~104732255~104908321~104908323~104964065~104964067&ul=en-us&sr=1728x1117&cid=1394532035.1746384345&ecid=1474780477&ir=1&uaa=arm&uab=64&uafvl=Not)A%253BBrand%3B8.0.0.0%7CChromium%3B138.0.7204.101%7CGoogle%2520Chrome%3B138.0.7204.101&uamb=0&uam=&uap=macOS&uapv=15.5.0&uaw=0&are=1&frm=0&pscdl=noapi&_eu=EBAIAAQ&_s=26&dl=https%3A%2F%2Freplit.com%2F%40gibbin%2FDistinkt&dp=%2F%40gibbin%2FDistinkt&dt=replEnvironmentDesktop&sid=1752701600&sct=341&seg=1&_tu=wAQ&en=Workspace%20Tab%20Opened&_ee=1&ep.event_category=All&ep.value=0&_et=5772&tfd=3528308".
+(anonymous) @ _app-ebde936cd71a743a.js:38
+Xc @ js?id=G-MPJY3F1YEL&cx=c&_slc=1:226
+nm @ js?id=G-MPJY3F1YEL&cx=c&_slc=1:406
+cN @ js?id=G-MPJY3F1YEL&cx=c&_slc=1:841
+k.flush @ js?id=G-MPJY3F1YEL&cx=c&_slc=1:848
+(anonymous) @ js?id=G-MPJY3F1YEL&cx=c&_slc=1:846
+n @ _app-ebde936cd71a743a.js:38
+portfolio:1 The resource https://9782f7cc-02a3-47b1-a6c1-30c1928d89ee-00-1jebm5xwo1yui.picard.replit.dev/src/App.tsx was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.Understand this warning
+portfolio:1 The resource https://9782f7cc-02a3-47b1-a6c1-30c1928d89ee-00-1jebm5xwo1yui.picard.replit.dev/src/main.tsx was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.Understand this warning
+_app-ebde936cd71a743a.js:38 Fetch finished loading: POST "https://sp.replit.com/v1/m".
