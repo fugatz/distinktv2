@@ -251,7 +251,10 @@ export default function PhotographerProfileEdit() {
             </CardHeader>
             <CardContent>
               <Form {...form}>
-                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+                <form onSubmit={form.handleSubmit(onSubmit, (errors) => {
+                  console.log('🔍 Form validation errors:', errors);
+                  console.log('🔍 Form state:', form.formState);
+                })} className="space-y-6">
                   {/* Basic Information */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <FormField
@@ -525,6 +528,11 @@ export default function PhotographerProfileEdit() {
                       type="submit" 
                       disabled={updateMutation.isPending}
                       className="bg-[#6A8D8D] hover:bg-[#5A7D7D] text-white"
+                      onClick={() => {
+                        console.log('🔍 Save button clicked');
+                        console.log('🔍 Form valid:', form.formState.isValid);
+                        console.log('🔍 Form errors:', form.formState.errors);
+                      }}
                     >
                       {updateMutation.isPending ? (
                         <>
