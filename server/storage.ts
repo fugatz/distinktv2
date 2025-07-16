@@ -851,25 +851,37 @@ export class DBStorage {
       const value = profile[key as keyof PhotographerProfile];
       
       if (key === 'specialty') {
-        // Handle specialty array field with validation
+        // Handle specialty array field with validation - PostgreSQL text array
         if (typeof value === 'string') {
           cleanProfile[key] = [value];
         } else if (Array.isArray(value)) {
-          // Validate array contains only strings
-          cleanProfile[key] = value.filter(item => typeof item === 'string');
+          // Validate array contains only strings and filter out empty values
+          cleanProfile[key] = value.filter(item => typeof item === 'string' && item.trim() !== '');
         } else if (value !== undefined && value !== null) {
           // Log warning for unexpected data type but preserve original if possible
           console.warn(`Unexpected specialty data type for photographer ${id}:`, typeof value, value);
-          cleanProfile[key] = Array.isArray(value) ? value : [];
+          cleanProfile[key] = [];
         }
-      } else if (key === 'portfolioUrls' || key === 'publicationCredits' || key === 'preferredCountries' || key === 'excludedCountries' || key === 'passports') {
-        // Ensure array fields are arrays with proper validation
+      } else if (key === 'portfolioUrls' || key === 'publicationCredits' || key === 'passports') {
+        // Handle PostgreSQL text array fields 
         if (Array.isArray(value)) {
-          cleanProfile[key] = value.filter(item => typeof item === 'string');
-        } else if (typeof value === 'string') {
+          cleanProfile[key] = value.filter(item => typeof item === 'string' && item.trim() !== '');
+        } else if (typeof value === 'string' && value.trim() !== '') {
           cleanProfile[key] = [value];
         } else if (value !== undefined && value !== null) {
           console.warn(`Unexpected array field data type for photographer ${id} field ${key}:`, typeof value, value);
+        }
+      } else if (key === 'preferredCountries' || key === 'excludedCountries') {
+        // Handle JSONB array fields - these are stored as JSON
+        if (Array.isArray(value)) {
+          cleanProfile[key] = value.filter(item => typeof item === 'string' && item.trim() !== '');
+        } else if (typeof value === 'string' && value.trim() !== '') {
+          cleanProfile[key] = [value];
+        } else if (value === undefined || value === null) {
+          cleanProfile[key] = [];
+        } else {
+          console.warn(`Unexpected JSONB array field data type for photographer ${id} field ${key}:`, typeof value, value);
+          cleanProfile[key] = [];
         }
       } else if (key === 'equipmentList' || key === 'visaDetails') {
         // Ensure JSON fields are objects with validation
