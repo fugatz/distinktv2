@@ -34,6 +34,13 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
+// EU countries list for bulk selection
+const EU_COUNTRIES = [
+  "AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", 
+  "DE", "GR", "HU", "IE", "IT", "LV", "LT", "LU", "MT", "NL", 
+  "PL", "PT", "RO", "SK", "SI", "ES", "SE"
+];
+
 // Country name to ISO code mapping for GeoJSON data
 const countryNameToCode: { [key: string]: string } = {
   "USA": "US",
@@ -66,6 +73,7 @@ const countryNameToCode: { [key: string]: string } = {
   "Iceland": "IS",
   "Luxembourg": "LU",
   "Malta": "MT",
+  "Republic of Malta": "MT",
   "Cyprus": "CY",
   "Estonia": "EE",
   "Latvia": "LV",
@@ -311,6 +319,26 @@ const COUNTRIES: CountryData[] = [
   { code: "AU", name: "Australia" },
   { code: "DE", name: "Germany" },
   { code: "FR", name: "France" },
+  { code: "IT", name: "Italy" },
+  { code: "ES", name: "Spain" },
+  { code: "NL", name: "Netherlands" },
+  { code: "BE", name: "Belgium" },
+  { code: "CH", name: "Switzerland" },
+  { code: "AT", name: "Austria" },
+  { code: "SE", name: "Sweden" },
+  { code: "NO", name: "Norway" },
+  { code: "DK", name: "Denmark" },
+  { code: "FI", name: "Finland" },
+  { code: "PL", name: "Poland" },
+  { code: "CZ", name: "Czech Republic" },
+  { code: "HU", name: "Hungary" },
+  { code: "PT", name: "Portugal" },
+  { code: "IE", name: "Ireland" },
+  { code: "MT", name: "Malta" },
+  { code: "CY", name: "Cyprus" },
+  { code: "EE", name: "Estonia" },
+  { code: "LV", name: "Latvia" },
+  { code: "LT", name: "Lithuania" },
   { code: "JP", name: "Japan" },
   { code: "BR", name: "Brazil" },
   { code: "IN", name: "India" },
@@ -412,17 +440,41 @@ export function LocationPreferenceSelector({
     [strategy, preferredCountries, excludedCountries, onCountriesChange],
   );
 
+  const handleEUSelection = useCallback(() => {
+    if (strategy === "inclusive") {
+      // Add all EU countries to preferred list (avoiding duplicates)
+      const newPreferred = Array.from(new Set([...preferredCountries, ...EU_COUNTRIES]));
+      console.log("🇪🇺 Adding EU countries to preferred list:", newPreferred);
+      onCountriesChange(newPreferred, excludedCountries);
+    } else if (strategy === "exclusive") {
+      // Remove all EU countries from excluded list
+      const newExcluded = excludedCountries.filter(country => !EU_COUNTRIES.includes(country));
+      console.log("🇪🇺 Removing EU countries from excluded list:", newExcluded);
+      onCountriesChange(preferredCountries, newExcluded);
+    }
+  }, [strategy, preferredCountries, excludedCountries, onCountriesChange]);
+
   const getCountryStyle = useCallback(
     (feature: any) => {
       const countryName =
         feature.properties.ADMIN ||
         feature.properties.NAME ||
         feature.properties.name;
-      const countryCode =
+      
+      // Enhanced country code resolution with multiple fallbacks
+      let countryCode = 
         feature.properties.ISO_A2 || 
         feature.properties.iso_a2 ||
+        feature.properties.ISO_A2_EH ||
         countryNameToCode[countryName] ||
-        countryNameToCode[feature.properties.name];
+        countryNameToCode[feature.properties.name] ||
+        countryNameToCode[feature.properties.NAME] ||
+        countryNameToCode[feature.properties.ADMIN];
+
+      // Special handling for Malta - it's a small island that might have different naming
+      if (countryName && countryName.toLowerCase().includes('malta')) {
+        countryCode = 'MT';
+      }
 
       if (
         !countryCode ||
@@ -486,11 +538,22 @@ export function LocationPreferenceSelector({
         feature.properties.ADMIN ||
         feature.properties.NAME ||
         feature.properties.name;
-      const countryCode =
+      
+      // Enhanced country code resolution with multiple fallbacks
+      let countryCode = 
         feature.properties.ISO_A2 || 
         feature.properties.iso_a2 ||
+        feature.properties.ISO_A2_EH ||
         countryNameToCode[countryName] ||
-        countryNameToCode[feature.properties.name];
+        countryNameToCode[feature.properties.name] ||
+        countryNameToCode[feature.properties.NAME] ||
+        countryNameToCode[feature.properties.ADMIN];
+
+      // Special handling for Malta - it's a small island that might have different naming
+      if (countryName && countryName.toLowerCase().includes('malta')) {
+        countryCode = 'MT';
+        console.log("🇲🇹 Malta detected, forcing country code to MT");
+      }
 
       // console.log("🌍 Processing country:", countryName, "Code:", countryCode); // Debug logging if needed
 
@@ -694,8 +757,8 @@ export function LocationPreferenceSelector({
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
-              {/* Map Toggle Button */}
-              <div className="flex justify-center">
+              {/* Map Toggle Button and EU Button */}
+              <div className="flex justify-center gap-2">
                 <Button
                   type="button"
                   variant="outline"
@@ -705,6 +768,15 @@ export function LocationPreferenceSelector({
                 >
                   <Map className="h-4 w-4" />
                   {isMapModalOpen ? "Hide World Map" : "Show World Map"}
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="flex items-center gap-2 bg-blue-50 text-blue-700 hover:bg-blue-100"
+                  onClick={handleEUSelection}
+                >
+                  🇪🇺 EU
                 </Button>
               </div>
 
