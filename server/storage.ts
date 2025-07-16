@@ -875,8 +875,18 @@ export class DBStorage {
         // Handle JSONB array fields - these are stored as JSON and need to be arrays, not strings
         if (Array.isArray(value)) {
           cleanProfile[key] = value.filter(item => typeof item === 'string' && item.trim() !== '');
-        } else if (typeof value === 'string' && value.trim() !== '') {
-          cleanProfile[key] = [value];
+        } else if (typeof value === 'string') {
+          try {
+            // Try to parse if it's a JSON string
+            const parsed = JSON.parse(value);
+            if (Array.isArray(parsed)) {
+              cleanProfile[key] = parsed.filter(item => typeof item === 'string' && item.trim() !== '');
+            } else {
+              cleanProfile[key] = value.trim() !== '' ? [value] : [];
+            }
+          } catch {
+            cleanProfile[key] = value.trim() !== '' ? [value] : [];
+          }
         } else {
           // Always set as empty array for JSONB fields
           cleanProfile[key] = [];
@@ -899,8 +909,24 @@ export class DBStorage {
     // Debug the final data before database update
     console.log('Final data being sent to database:', JSON.stringify(cleanProfile, null, 2));
     
+    // Ensure arrays are properly typed for PostgreSQL
+    const dbProfile = { ...cleanProfile };
+    
+    // Force arrays to be proper arrays for PostgreSQL
+    if (dbProfile.preferredCountries && Array.isArray(dbProfile.preferredCountries)) {
+      dbProfile.preferredCountries = dbProfile.preferredCountries.slice(); // Create new array reference
+    }
+    if (dbProfile.excludedCountries && Array.isArray(dbProfile.excludedCountries)) {
+      dbProfile.excludedCountries = dbProfile.excludedCountries.slice(); // Create new array reference
+    }
+    if (dbProfile.specialty && Array.isArray(dbProfile.specialty)) {
+      dbProfile.specialty = dbProfile.specialty.slice(); // Create new array reference
+    }
+    
+    console.log('DB Profile with proper arrays:', JSON.stringify(dbProfile, null, 2));
+    
     const [updatedProfile] = await db.update(photographerProfiles)
-      .set(cleanProfile)
+      .set(dbProfile)
       .where(eq(photographerProfiles.id, id))
       .returning();
     return updatedProfile;
