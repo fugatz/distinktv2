@@ -331,14 +331,14 @@ export default function DirectorPortfolio() {
                         {/* Media */}
                         {item.videoUrl ? (
                           <div className="aspect-video bg-black rounded-lg overflow-hidden">
-                            <video
-                              src={item.videoUrl}
-                              controls
+                            <VideoPlayer
+                              url={item.videoUrl}
+                              title={item.title}
                               className="w-full h-full"
-                              poster={item.thumbnailUrl}
-                            >
-                              Your browser does not support the video tag.
-                            </video>
+                              controls={true}
+                              autoplay={false}
+                              muted={false}
+                            />
                           </div>
                         ) : item.imageUrl ? (
                           <div className="aspect-video bg-gray-100 rounded-lg overflow-hidden">
