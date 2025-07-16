@@ -5,10 +5,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useQuery } from "@tanstack/react-query";
 import { useBoldSignHandler } from "@/hooks/useBoldSignHandler";
 import { Loader2, ExternalLink, CheckCircle, AlertTriangle } from "lucide-react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { marked } from "marked";
 
 interface DirectorAgreementStatus {
   hasCurrentVersion: boolean;
@@ -20,8 +17,7 @@ interface DirectorAgreementStatus {
 
 export default function DirectorAgreementCard({ directorId }: { directorId: number }) {
   const { toast } = useToast();
-  const [isAgreementOpen, setIsAgreementOpen] = useState(false);
-  const [agreementContent, setAgreementContent] = useState<string>("");
+
   const [isLoading, setIsLoading] = useState(false);
   const [isSigningOpen, setIsSigningOpen] = useState(false);
   const [signingUrl, setSigningUrl] = useState<string>("");
@@ -82,36 +78,7 @@ export default function DirectorAgreementCard({ directorId }: { directorId: numb
 
 
 
-  const loadAgreementContent = async () => {
-    try {
-      setIsLoading(true);
-      // Load the agreement content from a markdown file
-      const response = await fetch('/agreements/director/agreement-v1.0.md');
-      
-      if (!response.ok) {
-        throw new Error(`Failed to load agreement: ${response.status}`);
-      }
-      
-      const text = await response.text();
-      
-      // Check if we got HTML instead of markdown
-      if (text.includes('<script') || text.includes('<html')) {
-        throw new Error('Received HTML instead of agreement content');
-      }
-      
-      setAgreementContent(text);
-      setIsAgreementOpen(true);
-    } catch (error) {
-      console.error("Error loading agreement:", error);
-      toast({
-        title: "Error",
-        description: "Failed to load the agreement content. Please try again later.",
-        variant: "destructive",
-      });
-    } finally {
-      setIsLoading(false);
-    }
-  };
+
 
   const handleRequestSignature = async () => {
     try {
@@ -211,34 +178,7 @@ export default function DirectorAgreementCard({ directorId }: { directorId: numb
               You have accepted the most recent version of our director agreement. Thank you!
             </p>
           </CardContent>
-          <CardFooter>
-            <Button variant="outline" onClick={loadAgreementContent}>
-              View Agreement
-            </Button>
-          </CardFooter>
         </Card>
-        
-        {/* Agreement content dialog */}
-        <Dialog open={isAgreementOpen} onOpenChange={setIsAgreementOpen}>
-          <DialogContent className="max-w-4xl">
-            <DialogHeader>
-              <DialogTitle>Director Agreement</DialogTitle>
-            </DialogHeader>
-            
-            <ScrollArea className="h-[500px] w-full border rounded-md p-4 bg-white">
-              <div 
-                className="prose prose-sm max-w-none" 
-                dangerouslySetInnerHTML={{ __html: marked.parse(agreementContent) }} 
-              />
-            </ScrollArea>
-            
-            <div className="flex justify-end space-x-2">
-              <Button variant="outline" onClick={() => setIsAgreementOpen(false)}>
-                Close
-              </Button>
-            </div>
-          </DialogContent>
-        </Dialog>
       </>
     );
   }
@@ -263,42 +203,13 @@ export default function DirectorAgreementCard({ directorId }: { directorId: numb
               Please review and accept the latest version to continue using our platform.
             </p>
           </CardContent>
-          <CardFooter className="flex flex-col space-y-2 items-stretch sm:flex-row sm:space-y-0 sm:space-x-2">
-            <Button variant="outline" onClick={loadAgreementContent}>
-              View New Agreement
-            </Button>
+          <CardFooter>
             <Button onClick={handleRequestSignature} disabled={isLoading}>
               {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
               Sign New Version
             </Button>
           </CardFooter>
         </Card>
-        
-        {/* Agreement content dialog */}
-        <Dialog open={isAgreementOpen} onOpenChange={setIsAgreementOpen}>
-          <DialogContent className="max-w-4xl">
-            <DialogHeader>
-              <DialogTitle>Director Agreement</DialogTitle>
-            </DialogHeader>
-            
-            <ScrollArea className="h-[500px] w-full border rounded-md p-4 bg-white">
-              <div 
-                className="prose prose-sm max-w-none" 
-                dangerouslySetInnerHTML={{ __html: marked.parse(agreementContent) }} 
-              />
-            </ScrollArea>
-            
-            <div className="flex justify-end space-x-2">
-              <Button variant="outline" onClick={() => setIsAgreementOpen(false)}>
-                Close
-              </Button>
-              <Button onClick={handleRequestSignature} disabled={isLoading}>
-                {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-                Sign Agreement
-              </Button>
-            </div>
-          </DialogContent>
-        </Dialog>
 
 
 
@@ -377,73 +288,13 @@ export default function DirectorAgreementCard({ directorId }: { directorId: numb
           This agreement outlines the terms of our working relationship.
         </p>
       </CardContent>
-      <CardFooter className="flex flex-col space-y-2 items-stretch sm:flex-row sm:space-y-0 sm:space-x-2">
-        <Button variant="outline" onClick={loadAgreementContent}>
-          View Agreement
-        </Button>
+      <CardFooter>
         <Button onClick={handleRequestSignature} disabled={isLoading}>
           {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
           Sign Agreement
         </Button>
       </CardFooter>
-      
-      {/* Agreement content dialog */}
-      <Dialog open={isAgreementOpen} onOpenChange={setIsAgreementOpen}>
-        <DialogContent className="max-w-4xl">
-          <DialogHeader>
-            <DialogTitle>Director Agreement</DialogTitle>
-          </DialogHeader>
-          
-          <ScrollArea className="h-[500px] w-full border rounded-md p-4 bg-white">
-            <div 
-              className="prose prose-sm max-w-none" 
-              dangerouslySetInnerHTML={{ __html: marked.parse(agreementContent) }} 
-            />
-          </ScrollArea>
-          
-          <div className="flex justify-end space-x-2">
-            <Button variant="outline" onClick={() => setIsAgreementOpen(false)}>
-              Close
-            </Button>
-            <Button onClick={handleRequestSignature} disabled={isLoading}>
-              {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-              Sign Agreement
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
 
-      {/* TEST: Hardcoded modal to verify rendering works */}
-      {true && (
-        <div 
-          data-modal="test-modal"
-          style={{
-            position: 'fixed',
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            zIndex: 9999,
-            background: 'rgba(255,0,0,0.5)',
-            color: 'white',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center'
-          }}
-        >
-          <div style={{
-            background: 'white',
-            color: 'black',
-            padding: '2rem',
-            borderRadius: '8px',
-            maxWidth: '500px'
-          }}>
-            <h2>TEST MODAL - This should be visible</h2>
-            <p>If you can see this, modal rendering works</p>
-            <button onClick={() => setIsSigningOpen(false)}>Close</button>
-          </div>
-        </div>
-      )}
 
       {/* BoldSign embedded signing dialog - Using manual modal instead of Dialog component */}
       {isSigningOpen && (
