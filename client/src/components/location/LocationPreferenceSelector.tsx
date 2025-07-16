@@ -34,6 +34,183 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
+// Country name to ISO code mapping for GeoJSON data
+const countryNameToCode: { [key: string]: string } = {
+  "USA": "US",
+  "United States of America": "US",
+  "Canada": "CA",
+  "United Kingdom": "GB",
+  "Great Britain": "GB",
+  "Germany": "DE",
+  "France": "FR",
+  "Italy": "IT",
+  "Spain": "ES",
+  "Netherlands": "NL",
+  "Belgium": "BE",
+  "Switzerland": "CH",
+  "Austria": "AT",
+  "Sweden": "SE",
+  "Norway": "NO",
+  "Denmark": "DK",
+  "Finland": "FI",
+  "Poland": "PL",
+  "Czech Republic": "CZ",
+  "Slovakia": "SK",
+  "Hungary": "HU",
+  "Romania": "RO",
+  "Bulgaria": "BG",
+  "Greece": "GR",
+  "Portugal": "PT",
+  "Ireland": "IE",
+  "Iceland": "IS",
+  "Luxembourg": "LU",
+  "Malta": "MT",
+  "Cyprus": "CY",
+  "Estonia": "EE",
+  "Latvia": "LV",
+  "Lithuania": "LT",
+  "Slovenia": "SI",
+  "Croatia": "HR",
+  "Bosnia and Herzegovina": "BA",
+  "Serbia": "RS",
+  "Republic of Serbia": "RS",
+  "Montenegro": "ME",
+  "Albania": "AL",
+  "Macedonia": "MK",
+  "Russia": "RU",
+  "Russian Federation": "RU",
+  "Ukraine": "UA",
+  "Belarus": "BY",
+  "Moldova": "MD",
+  "Georgia": "GE",
+  "Armenia": "AM",
+  "Azerbaijan": "AZ",
+  "Turkey": "TR",
+  "Kazakhstan": "KZ",
+  "Uzbekistan": "UZ",
+  "Turkmenistan": "TM",
+  "Tajikistan": "TJ",
+  "Kyrgyzstan": "KG",
+  "Afghanistan": "AF",
+  "Pakistan": "PK",
+  "India": "IN",
+  "Bangladesh": "BD",
+  "Sri Lanka": "LK",
+  "Nepal": "NP",
+  "Bhutan": "BT",
+  "Myanmar": "MM",
+  "Thailand": "TH",
+  "Laos": "LA",
+  "Vietnam": "VN",
+  "Cambodia": "KH",
+  "Malaysia": "MY",
+  "Singapore": "SG",
+  "Indonesia": "ID",
+  "Philippines": "PH",
+  "Taiwan": "TW",
+  "South Korea": "KR",
+  "North Korea": "KP",
+  "Japan": "JP",
+  "China": "CN",
+  "Mongolia": "MN",
+  "Australia": "AU",
+  "New Zealand": "NZ",
+  "Papua New Guinea": "PG",
+  "Fiji": "FJ",
+  "Brazil": "BR",
+  "Argentina": "AR",
+  "Chile": "CL",
+  "Peru": "PE",
+  "Colombia": "CO",
+  "Venezuela": "VE",
+  "Ecuador": "EC",
+  "Bolivia": "BO",
+  "Uruguay": "UY",
+  "Paraguay": "PY",
+  "Guyana": "GY",
+  "Suriname": "SR",
+  "Mexico": "MX",
+  "Guatemala": "GT",
+  "Belize": "BZ",
+  "El Salvador": "SV",
+  "Honduras": "HN",
+  "Nicaragua": "NI",
+  "Costa Rica": "CR",
+  "Panama": "PA",
+  "Cuba": "CU",
+  "Jamaica": "JM",
+  "Haiti": "HT",
+  "Dominican Republic": "DO",
+  "Trinidad and Tobago": "TT",
+  "Barbados": "BB",
+  "Egypt": "EG",
+  "Libya": "LY",
+  "Sudan": "SD",
+  "Algeria": "DZ",
+  "Morocco": "MA",
+  "Tunisia": "TN",
+  "Ethiopia": "ET",
+  "Kenya": "KE",
+  "Uganda": "UG",
+  "Tanzania": "TZ",
+  "United Republic of Tanzania": "TZ",
+  "Rwanda": "RW",
+  "Burundi": "BI",
+  "Somalia": "SO",
+  "Djibouti": "DJ",
+  "Eritrea": "ER",
+  "South Sudan": "SS",
+  "Chad": "TD",
+  "Central African Republic": "CF",
+  "Cameroon": "CM",
+  "Nigeria": "NG",
+  "Niger": "NE",
+  "Mali": "ML",
+  "Burkina Faso": "BF",
+  "Senegal": "SN",
+  "Mauritania": "MR",
+  "Guinea": "GN",
+  "Guinea-Bissau": "GW",
+  "Sierra Leone": "SL",
+  "Liberia": "LR",
+  "Ivory Coast": "CI",
+  "Ghana": "GH",
+  "Togo": "TG",
+  "Benin": "BJ",
+  "Gabon": "GA",
+  "Equatorial Guinea": "GQ",
+  "Republic of the Congo": "CG",
+  "Democratic Republic of the Congo": "CD",
+  "Angola": "AO",
+  "Zambia": "ZM",
+  "Zimbabwe": "ZW",
+  "Botswana": "BW",
+  "Namibia": "NA",
+  "South Africa": "ZA",
+  "Lesotho": "LS",
+  "Swaziland": "SZ",
+  "Madagascar": "MG",
+  "Mauritius": "MU",
+  "Comoros": "KM",
+  "Seychelles": "SC",
+  "Cape Verde": "CV",
+  "Iran": "IR",
+  "Iraq": "IQ",
+  "Syria": "SY",
+  "Jordan": "JO",
+  "Lebanon": "LB",
+  "Israel": "IL",
+  "Palestine": "PS",
+  "West Bank": "PS",
+  "Kuwait": "KW",
+  "Saudi Arabia": "SA",
+  "Yemen": "YE",
+  "Oman": "OM",
+  "United Arab Emirates": "AE",
+  "Qatar": "QA",
+  "Bahrain": "BH"
+};
+
 // Fix for Leaflet marker icons in React - IMPORTANT for default markers
 delete (L.Icon.Default.prototype as any)._getIconUrl;
 L.Icon.Default.mergeOptions({
@@ -236,8 +413,15 @@ export function LocationPreferenceSelector({
 
   const getCountryStyle = useCallback(
     (feature: any) => {
+      const countryName =
+        feature.properties.ADMIN ||
+        feature.properties.NAME ||
+        feature.properties.name;
       const countryCode =
-        feature.properties.ISO_A2 || feature.properties.iso_a2;
+        feature.properties.ISO_A2 || 
+        feature.properties.iso_a2 ||
+        countryNameToCode[countryName] ||
+        countryNameToCode[feature.properties.name];
 
       if (
         !countryCode ||
@@ -302,9 +486,12 @@ export function LocationPreferenceSelector({
         feature.properties.NAME ||
         feature.properties.name;
       const countryCode =
-        feature.properties.ISO_A2 || feature.properties.iso_a2;
+        feature.properties.ISO_A2 || 
+        feature.properties.iso_a2 ||
+        countryNameToCode[countryName] ||
+        countryNameToCode[feature.properties.name];
 
-      // console.log("🌍 Processing country:", countryName, "Code:", countryCode); // Keep this for debugging if needed
+      console.log("🌍 Processing country:", countryName, "Code:", countryCode, "Properties:", feature.properties);
 
       // Skip if no valid country code or if it's a known problematic code
       if (
@@ -326,8 +513,6 @@ export function LocationPreferenceSelector({
       if (strategy === "inclusive" || strategy === "exclusive") {
         (layer as any).on({
           click: (e: any) => {
-            console.log("🎯 CLICK DETECTED on:", countryName, countryCode);
-            console.log("🎯 Click event:", e);
             L.DomEvent.stop(e);
             e.originalEvent?.stopPropagation();
             handleCountryClick(countryCode);
@@ -509,7 +694,7 @@ export function LocationPreferenceSelector({
           <CardContent>
             <div className="space-y-4">
               {/* Map Toggle Button */}
-              <div className="flex justify-center gap-2">
+              <div className="flex justify-center">
                 <Button
                   variant="outline"
                   size="sm"
@@ -518,16 +703,6 @@ export function LocationPreferenceSelector({
                 >
                   <Map className="h-4 w-4" />
                   {isMapModalOpen ? "Hide World Map" : "Show World Map"}
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => {
-                    console.log("🧪 Test button clicked");
-                    handleCountryClick('US');
-                  }}
-                >
-                  Test US
                 </Button>
               </div>
 
