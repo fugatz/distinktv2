@@ -77,6 +77,18 @@ export function LocationPreferenceSelector({
   const [geoJsonData, setGeoJsonData] = useState<any>(null);
   const [mapKey, setMapKey] = useState(0);
 
+  // Debug logging for props
+  useEffect(() => {
+    console.log('🔍 LocationPreferenceSelector props:', {
+      strategy,
+      homeBaseCountry,
+      homeBaseCity,
+      onHomeBaseChange: typeof onHomeBaseChange,
+      onStrategyChange: typeof onStrategyChange,
+      onCountriesChange: typeof onCountriesChange,
+    });
+  }, [strategy, homeBaseCountry, homeBaseCity, onHomeBaseChange, onStrategyChange, onCountriesChange]);
+
   // Load GeoJSON data for world map
   useEffect(() => {
     fetch('https://raw.githubusercontent.com/holtzy/D3-graph-gallery/master/DATA/world.geojson')
