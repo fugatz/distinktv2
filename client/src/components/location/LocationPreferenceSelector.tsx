@@ -10,7 +10,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Globe, MapPin, Ban, Home, Info, AlertTriangle } from 'lucide-react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Globe, MapPin, Ban, Home, Info, AlertTriangle, Map } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 // Error Boundary component for map errors
@@ -117,6 +118,7 @@ export function LocationPreferenceSelector({
 }: LocationPreferenceSelectorProps) {
   const [geoJsonData, setGeoJsonData] = useState<any>(null);
   const [mapKey, setMapKey] = useState(0);
+  const [isMapModalOpen, setIsMapModalOpen] = useState(false);
 
   // Debug logging for props
   useEffect(() => {
@@ -352,12 +354,12 @@ export function LocationPreferenceSelector({
         </CardContent>
       </Card>
 
-      {/* Conditional Map Display */}
-      {(strategy === 'inclusive' || strategy === 'exclusive') && geoJsonData && (
+      {/* Country Selection for inclusive/exclusive strategies */}
+      {(strategy === 'inclusive' || strategy === 'exclusive') && (
         <Card>
           <CardHeader>
             <CardTitle>
-              {strategy === 'inclusive' ? 'Click countries where you can work' : 'Click countries to exclude'}
+              {strategy === 'inclusive' ? 'Select countries where you can work' : 'Select countries to exclude'}
             </CardTitle>
             <CardDescription>
               {strategy === 'inclusive' 
@@ -366,57 +368,77 @@ export function LocationPreferenceSelector({
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="h-[400px] w-full rounded-lg overflow-hidden border">
-              <ErrorBoundary fallback={<MapError />}>
-                <MapContainer
-                  key={mapKey}
-                  center={[20, 0]}
-                  zoom={2}
-                  style={{ height: '100%', width: '100%' }}
-                  scrollWheelZoom={false}
-                >
-                  <TileLayer
-                    attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-                    url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-                  />
-                  {geoJsonData && (
-                    <GeoJSON
-                      data={geoJsonData}
-                      style={getCountryStyle}
-                      onEachFeature={onEachCountry}
-                    />
-                  )}
-                </MapContainer>
-              </ErrorBoundary>
-            </div>
-            
-            {/* Country List */}
-            <div className="mt-4">
-              <Alert>
-                <Info className="h-4 w-4" />
-                <AlertDescription>
-                  Click on countries on the map or select from the list below
-                </AlertDescription>
-              </Alert>
-              
-              <div className="mt-4 grid grid-cols-3 gap-2">
-                {COUNTRIES.map((country) => {
-                  const isSelected = strategy === 'inclusive' 
-                    ? preferredCountries.includes(country.code)
-                    : excludedCountries.includes(country.code);
-                  
-                  return (
-                    <Button
-                      key={country.code}
-                      variant={isSelected ? (strategy === 'inclusive' ? 'default' : 'destructive') : 'outline'}
-                      size="sm"
-                      onClick={() => handleCountryClick(country.code)}
-                      className="justify-start"
-                    >
-                      {country.name}
+            <div className="space-y-4">
+              {/* Map Button */}
+              <div className="flex justify-center">
+                <Dialog open={isMapModalOpen} onOpenChange={setIsMapModalOpen}>
+                  <DialogTrigger asChild>
+                    <Button variant="outline" size="sm" className="flex items-center gap-2">
+                      <Map className="h-4 w-4" />
+                      Open World Map
                     </Button>
-                  );
-                })}
+                  </DialogTrigger>
+                  <DialogContent className="max-w-4xl w-full max-h-[80vh]">
+                    <DialogHeader>
+                      <DialogTitle>
+                        {strategy === 'inclusive' ? 'Click countries where you can work' : 'Click countries to exclude'}
+                      </DialogTitle>
+                    </DialogHeader>
+                    <div className="h-[500px] w-full rounded-lg overflow-hidden border">
+                      <ErrorBoundary fallback={<MapError />}>
+                        <MapContainer
+                          key={mapKey}
+                          center={[20, 0]}
+                          zoom={2}
+                          style={{ height: '100%', width: '100%' }}
+                          scrollWheelZoom={true}
+                        >
+                          <TileLayer
+                            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+                            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                          />
+                          {geoJsonData && (
+                            <GeoJSON
+                              data={geoJsonData}
+                              style={getCountryStyle}
+                              onEachFeature={onEachCountry}
+                            />
+                          )}
+                        </MapContainer>
+                      </ErrorBoundary>
+                    </div>
+                  </DialogContent>
+                </Dialog>
+              </div>
+
+              {/* Country List */}
+              <div>
+                <Alert>
+                  <Info className="h-4 w-4" />
+                  <AlertDescription>
+                    Use the world map above or select from the list below
+                  </AlertDescription>
+                </Alert>
+                
+                <div className="mt-4 grid grid-cols-3 gap-2">
+                  {COUNTRIES.map((country) => {
+                    const isSelected = strategy === 'inclusive' 
+                      ? preferredCountries.includes(country.code)
+                      : excludedCountries.includes(country.code);
+                    
+                    return (
+                      <Button
+                        key={country.code}
+                        variant={isSelected ? (strategy === 'inclusive' ? 'default' : 'destructive') : 'outline'}
+                        size="sm"
+                        onClick={() => handleCountryClick(country.code)}
+                        className="justify-start"
+                      >
+                        {country.name}
+                      </Button>
+                    );
+                  })}
+                </div>
               </div>
             </div>
           </CardContent>
