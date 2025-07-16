@@ -2119,6 +2119,63 @@ export class DBStorage {
     }
   }
 
+  async getPhotographerPortfolioItem(itemId: number): Promise<PhotographerPortfolioItem | null> {
+    try {
+      const [item] = await db
+        .select()
+        .from(photographerPortfolioItems)
+        .where(eq(photographerPortfolioItems.id, itemId))
+        .limit(1);
+      
+      return item || null;
+    } catch (error) {
+      console.error('Error getting photographer portfolio item:', error);
+      return null;
+    }
+  }
+
+  async updatePhotographerPortfolioItem(itemId: number, data: any): Promise<PhotographerPortfolioItem | null> {
+    try {
+      const [item] = await db
+        .update(photographerPortfolioItems)
+        .set(data)
+        .where(eq(photographerPortfolioItems.id, itemId))
+        .returning();
+      
+      return item || null;
+    } catch (error) {
+      console.error('Error updating photographer portfolio item:', error);
+      throw error;
+    }
+  }
+
+  async updatePhotographerPortfolioItemOrder(itemId: number, displayOrder: number): Promise<void> {
+    try {
+      await db
+        .update(photographerPortfolioItems)
+        .set({ displayOrder })
+        .where(eq(photographerPortfolioItems.id, itemId));
+    } catch (error) {
+      console.error('Error updating photographer portfolio item order:', error);
+      throw error;
+    }
+  }
+
+  async updatePhotographerPortfolioItemFeatured(itemId: number, featured: boolean): Promise<PhotographerPortfolioItem | null> {
+    try {
+      const [item] = await db
+        .update(photographerPortfolioItems)
+        .set({ featured })
+        .where(eq(photographerPortfolioItems.id, itemId))
+        .returning();
+      
+      return item || null;
+    } catch (error) {
+      console.error('Error updating photographer portfolio item featured status:', error);
+      throw error;
+    }
+  }
+
   // Project Tag Operations
   async addProjectTag(projectId: number, tagId: number): Promise<ProjectTag> {
     try {

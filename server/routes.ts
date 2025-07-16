@@ -1160,6 +1160,190 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // POST endpoint for adding photographer portfolio items
+  app.post("/api/photographers/:id/portfolio", authController.requireAuth, async (req, res) => {
+    try {
+      const photographerId = parseInt(req.params.id);
+      const userId = req.user!.id;
+      
+      // Verify the photographer profile belongs to the user
+      const photographer = await storage.getPhotographerProfile(photographerId);
+      if (!photographer) {
+        return sendError(res, 404, "Photographer profile not found");
+      }
+      
+      if (photographer.userId !== userId && req.user!.role !== 'admin') {
+        return sendError(res, 403, "Unauthorized");
+      }
+      
+      // Transform the form data to match the schema
+      const portfolioData = {
+        photographerId,
+        title: req.body.title,
+        description: req.body.description,
+        category: req.body.category,
+        clientName: req.body.client || req.body.clientName || null,
+        agencyName: req.body.agencyName || null,
+        year: req.body.year,
+        mediaUrls: req.body.imageUrl ? {
+          primary: req.body.imageUrl,
+          thumbnail: req.body.imageUrl,
+          gallery: []
+        } : { primary: '', thumbnail: '', gallery: [] },
+        styleTags: req.body.tags ? (Array.isArray(req.body.tags) ? req.body.tags : req.body.tags.split(',').map((t: string) => t.trim()).filter(Boolean)) : [],
+        categoryTags: req.body.categoryTags || [],
+        shootingConditions: req.body.shootingConditions || null,
+        role: req.body.role || "primary photographer",
+        teamCredits: req.body.teamCredits || {},
+        budgetTier: req.body.budgetTier || null,
+        usageRights: req.body.usageRights || null,
+        featured: false,
+        displayOrder: 0
+      };
+      
+      const portfolioItem = await storage.createPhotographerPortfolioItem(portfolioData);
+      res.status(201).json(portfolioItem);
+    } catch (error) {
+      console.error('Error adding photographer portfolio item:', error);
+      sendError(res, 500, "Failed to add portfolio item");
+    }
+  });
+
+  // PUT endpoint for updating photographer portfolio items
+  app.put("/api/photographers/:id/portfolio/:itemId", authController.requireAuth, async (req, res) => {
+    try {
+      const photographerId = parseInt(req.params.id);
+      const itemId = parseInt(req.params.itemId);
+      const userId = req.user!.id;
+      
+      // Verify the photographer profile belongs to the user
+      const photographer = await storage.getPhotographerProfile(photographerId);
+      if (!photographer) {
+        return sendError(res, 404, "Photographer profile not found");
+      }
+      
+      if (photographer.userId !== userId && req.user!.role !== 'admin') {
+        return sendError(res, 403, "Unauthorized");
+      }
+      
+      // Update the portfolio item
+      const portfolioData = {
+        title: req.body.title,
+        description: req.body.description,
+        category: req.body.category,
+        clientName: req.body.client || req.body.clientName || null,
+        agencyName: req.body.agencyName || null,
+        year: req.body.year,
+        mediaUrls: req.body.imageUrl ? {
+          primary: req.body.imageUrl,
+          thumbnail: req.body.imageUrl,
+          gallery: []
+        } : undefined,
+        styleTags: req.body.tags ? (Array.isArray(req.body.tags) ? req.body.tags : req.body.tags.split(',').map((t: string) => t.trim()).filter(Boolean)) : [],
+        categoryTags: req.body.categoryTags || [],
+        shootingConditions: req.body.shootingConditions || null,
+        role: req.body.role || "primary photographer",
+        teamCredits: req.body.teamCredits || {},
+        budgetTier: req.body.budgetTier || null,
+        usageRights: req.body.usageRights || null,
+      };
+      
+      const updatedItem = await storage.updatePhotographerPortfolioItem(itemId, portfolioData);
+      res.json(updatedItem);
+    } catch (error) {
+      console.error('Error updating photographer portfolio item:', error);
+      sendError(res, 500, "Failed to update portfolio item");
+    }
+  });
+
+  // GET endpoint for fetching individual photographer portfolio items
+  app.get("/api/photographers/:id/portfolio/:itemId", authController.requireAuth, async (req, res) => {
+    try {
+      const photographerId = parseInt(req.params.id);
+      const itemId = parseInt(req.params.itemId);
+      const userId = req.user!.id;
+      
+      // Verify the photographer profile belongs to the user
+      const photographer = await storage.getPhotographerProfile(photographerId);
+      if (!photographer) {
+        return sendError(res, 404, "Photographer profile not found");
+      }
+      
+      if (photographer.userId !== userId && req.user!.role !== 'admin') {
+        return sendError(res, 403, "Unauthorized");
+      }
+      
+      const portfolioItem = await storage.getPhotographerPortfolioItem(itemId);
+      if (!portfolioItem) {
+        return sendError(res, 404, "Portfolio item not found");
+      }
+      
+      res.json(portfolioItem);
+    } catch (error) {
+      console.error('Error fetching photographer portfolio item:', error);
+      sendError(res, 500, "Failed to fetch portfolio item");
+    }
+  });
+
+  // POST endpoint for reordering photographer portfolio items
+  app.post("/api/photographers/:id/portfolio/reorder", authController.requireAuth, async (req, res) => {
+    try {
+      const photographerId = parseInt(req.params.id);
+      const userId = req.user!.id;
+      
+      // Verify the photographer profile belongs to the user
+      const photographer = await storage.getPhotographerProfile(photographerId);
+      if (!photographer) {
+        return sendError(res, 404, "Photographer profile not found");
+      }
+      
+      if (photographer.userId !== userId && req.user!.role !== 'admin') {
+        return sendError(res, 403, "Unauthorized");
+      }
+      
+      const { items } = req.body;
+      if (!Array.isArray(items)) {
+        return sendError(res, 400, "Items must be an array");
+      }
+      
+      // Update display order for each item
+      for (const item of items) {
+        await storage.updatePhotographerPortfolioItemOrder(item.id, item.displayOrder);
+      }
+      
+      res.json({ success: true });
+    } catch (error) {
+      console.error('Error reordering photographer portfolio:', error);
+      sendError(res, 500, "Failed to reorder portfolio");
+    }
+  });
+
+  // PATCH endpoint for toggling featured status
+  app.patch("/api/photographers/:id/portfolio/:itemId/featured", authController.requireAuth, async (req, res) => {
+    try {
+      const photographerId = parseInt(req.params.id);
+      const itemId = parseInt(req.params.itemId);
+      const userId = req.user!.id;
+      
+      // Verify the photographer profile belongs to the user
+      const photographer = await storage.getPhotographerProfile(photographerId);
+      if (!photographer) {
+        return sendError(res, 404, "Photographer profile not found");
+      }
+      
+      if (photographer.userId !== userId && req.user!.role !== 'admin') {
+        return sendError(res, 403, "Unauthorized");
+      }
+      
+      const { featured } = req.body;
+      const updatedItem = await storage.updatePhotographerPortfolioItemFeatured(itemId, featured);
+      res.json(updatedItem);
+    } catch (error) {
+      console.error('Error updating featured status:', error);
+      sendError(res, 500, "Failed to update featured status");
+    }
+  });
+
   // Public photographer portfolio endpoint (no authentication required)
   app.get("/api/public/photographers/:id/portfolio", async (req, res) => {
     try {
