@@ -233,10 +233,7 @@ export default function AddPortfolioItemModal({
         ? `/api/photographers/${effectiveTalentId}/portfolio`
         : `/api/creators/${effectiveTalentId}/portfolio`;
 
-      await apiRequest(endpoint, {
-        method: 'POST',
-        body: JSON.stringify(data),
-      });
+      await apiRequest('POST', endpoint, data);
 
       toast({
         title: 'Success',
