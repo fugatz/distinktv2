@@ -2012,9 +2012,27 @@ export class DBStorage {
   // Portfolio Items Operations
   async getDirectorPortfolioItems(directorId: number): Promise<PortfolioItem[]> {
     try {
-      return await db.select().from(portfolioItems)
+      const items = await db.select().from(portfolioItems)
         .where(eq(portfolioItems.directorId, directorId))
         .orderBy(desc(portfolioItems.displayOrder), desc(portfolioItems.featured));
+      
+      // Transform snake_case fields to camelCase for frontend compatibility
+      return items.map(item => ({
+        ...item,
+        imageUrl: item.imageUrl || item.image_url,
+        thumbnailUrl: item.thumbnailUrl || item.thumbnail_url,
+        videoUrl: item.videoUrl || item.video_url,
+        clientName: item.clientName || item.client_name,
+        sortOrder: item.sortOrder || item.sort_order,
+        displayOrder: item.displayOrder || item.display_order,
+        isPublic: item.isPublic !== undefined ? item.isPublic : item.is_public,
+        creativeIntent: item.creativeIntent || item.creative_intent,
+        technicalApproach: item.technicalApproach || item.technical_approach,
+        clientContext: item.clientContext || item.client_context,
+        directorRole: item.directorRole || item.director_role,
+        budgetTier: item.budgetTier || item.budget_tier,
+        productionChallenges: item.productionChallenges || item.production_challenges
+      }));
     } catch (error) {
       console.error('Error getting director portfolio items:', error);
       return [];
