@@ -40,6 +40,7 @@ export class BoldSignVersionChecker {
 
   /**
    * Check if a user has signed the most recent version of a template
+   * Following the BoldSign API documentation: https://developers.boldsign.com/documents/list-documents/
    */
   async hasSignedLatestVersion(
     userEmail: string,
@@ -51,30 +52,46 @@ export class BoldSignVersionChecker {
     templateVersion?: string;
   }> {
     try {
+      console.log(`🔍 Checking BoldSign version for ${userEmail} with template ${templateId}`);
+      
       // Step 1: List all completed documents for this user
       const completedDocuments = await this.getCompletedDocuments(userEmail);
+      console.log(`📄 Found ${completedDocuments.length} completed documents for ${userEmail}`);
       
-      // Step 2: Filter documents that match our template
-      const templateDocuments = completedDocuments.filter(doc => 
-        doc.templateId === templateId
-      );
-
-      if (templateDocuments.length === 0) {
-        return {
-          hasSignedLatest: false
-        };
+      if (completedDocuments.length === 0) {
+        console.log(`❌ No completed documents found for ${userEmail}`);
+        return { hasSignedLatest: false };
       }
 
-      // Step 3: Get the most recently signed document
-      const latestSignedDoc = templateDocuments
+      // Step 2: Get the most recently signed document (sorted by completion date)
+      const latestSignedDoc = completedDocuments
         .sort((a, b) => new Date(b.completedDate || b.modifiedDate).getTime() - 
                        new Date(a.completedDate || a.modifiedDate).getTime())[0];
 
-      // Step 4: Check if this is the latest version by comparing with template
-      const isLatestVersion = await this.isDocumentLatestVersion(
-        latestSignedDoc.documentId,
-        templateId
-      );
+      console.log(`📋 Latest signed document: ${latestSignedDoc.documentId} (${latestSignedDoc.completedDate || latestSignedDoc.modifiedDate})`);
+
+      // Step 3: Get detailed properties for this document
+      const documentProps = await this.getDocumentProperties(latestSignedDoc.documentId);
+      if (!documentProps) {
+        console.log(`❌ Could not get document properties for ${latestSignedDoc.documentId}`);
+        return { hasSignedLatest: false };
+      }
+
+      // Step 4: Get template information to compare versions
+      const templateInfo = await this.getTemplateInfo(templateId);
+      if (!templateInfo) {
+        console.log(`❌ Could not get template info for ${templateId}`);
+        return { hasSignedLatest: false };
+      }
+
+      // Step 5: Compare document date with template modification date
+      const documentDate = new Date(documentProps.modifiedDate);
+      const templateDate = new Date(templateInfo.modifiedDate);
+      const isLatestVersion = documentDate >= templateDate;
+
+      console.log(`📅 Document date: ${documentDate.toISOString()}`);
+      console.log(`📅 Template date: ${templateDate.toISOString()}`);
+      console.log(`✅ Is latest version: ${isLatestVersion}`);
 
       return {
         hasSignedLatest: isLatestVersion,
@@ -83,7 +100,7 @@ export class BoldSignVersionChecker {
         templateVersion: await this.getDocumentVersion(latestSignedDoc.documentId)
       };
     } catch (error) {
-      console.error('Error checking BoldSign version:', error);
+      console.error('❌ Error checking BoldSign version:', error);
       return {
         hasSignedLatest: false
       };
