@@ -1,15 +1,10 @@
 import { Request, Response } from "express";
 import { storage } from "../storage";
-import { scrypt, randomBytes, timingSafeEqual } from "crypto";
-import { promisify } from "util";
+import * as bcrypt from "bcrypt";
 import { eq, and, or, desc } from "drizzle-orm";
 
-const scryptAsync = promisify(scrypt);
-
 async function hashPassword(password: string) {
-  const salt = randomBytes(16).toString("hex");
-  const buf = (await scryptAsync(password, salt, 64)) as Buffer;
-  return `${buf.toString("hex")}.${salt}`;
+  return bcrypt.hashSync(password, 10);
 }
 
 export async function getAllUsers(req: Request, res: Response) {
