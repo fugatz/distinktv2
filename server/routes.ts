@@ -1,6 +1,7 @@
 import { Request, Response, Express } from 'express';
 import express from 'express';
 import { storage } from './storage.js';
+import fs from 'fs';
 
 // Utility function for sending errors
 const sendError = (res: any, statusCode: number, message: string, details?: any) => {
@@ -35,7 +36,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
   const upload = multer({
     storage: multer.diskStorage({
       destination: (req, file, cb) => {
-        const fs = require('fs');
         const uploadsDir = 'uploads';
         if (!fs.existsSync(uploadsDir)) {
           fs.mkdirSync(uploadsDir, { recursive: true });
