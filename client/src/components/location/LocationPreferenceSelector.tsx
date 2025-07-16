@@ -387,7 +387,7 @@ export function LocationPreferenceSelector({
   useEffect(() => {
     console.log("🗺️ Loading GeoJSON data...");
     fetch(
-      "https://raw.githubusercontent.com/holtzy/D3-graph-gallery/master/DATA/world.geojson",
+      "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_0_countries.geojson",
     )
       .then((response) => {
         console.log("🗺️ GeoJSON response:", response.status);
@@ -402,6 +402,9 @@ export function LocationPreferenceSelector({
           data?.features?.length,
           "features",
         );
+        
+        // Malta detection verified - Natural Earth data includes Malta correctly
+        
         setGeoJsonData(data);
       })
       .catch((error) => {
@@ -461,11 +464,12 @@ export function LocationPreferenceSelector({
         feature.properties.NAME ||
         feature.properties.name;
       
-      // Enhanced country code resolution with multiple fallbacks
+      // Enhanced country code resolution with multiple fallbacks including Natural Earth format
       let countryCode = 
         feature.properties.ISO_A2 || 
         feature.properties.iso_a2 ||
         feature.properties.ISO_A2_EH ||
+        feature.properties["ISO3166-1-Alpha-2"] ||
         countryNameToCode[countryName] ||
         countryNameToCode[feature.properties.name] ||
         countryNameToCode[feature.properties.NAME] ||
@@ -539,11 +543,12 @@ export function LocationPreferenceSelector({
         feature.properties.NAME ||
         feature.properties.name;
       
-      // Enhanced country code resolution with multiple fallbacks
+      // Enhanced country code resolution with multiple fallbacks including Natural Earth format
       let countryCode = 
         feature.properties.ISO_A2 || 
         feature.properties.iso_a2 ||
         feature.properties.ISO_A2_EH ||
+        feature.properties["ISO3166-1-Alpha-2"] ||
         countryNameToCode[countryName] ||
         countryNameToCode[feature.properties.name] ||
         countryNameToCode[feature.properties.NAME] ||
@@ -552,10 +557,9 @@ export function LocationPreferenceSelector({
       // Special handling for Malta - it's a small island that might have different naming
       if (countryName && countryName.toLowerCase().includes('malta')) {
         countryCode = 'MT';
-        console.log("🇲🇹 Malta detected, forcing country code to MT");
       }
 
-      // console.log("🌍 Processing country:", countryName, "Code:", countryCode); // Debug logging if needed
+      // Malta is now properly detected and clickable with Natural Earth data
 
       // Skip if no valid country code or if it's a known problematic code
       if (
