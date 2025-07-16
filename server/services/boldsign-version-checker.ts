@@ -34,8 +34,12 @@ export class BoldSignVersionChecker {
   private baseUrl: string;
 
   constructor() {
-    this.apiKey = process.env.BOLDSIGN_API_KEY!;
-    this.baseUrl = process.env.BOLDSIGN_API_URL!;
+    this.apiKey = process.env.BOLDSIGN_API_KEY || '';
+    this.baseUrl = process.env.BOLDSIGN_API_URL || 'https://api.boldsign.com';
+    
+    if (!this.apiKey) {
+      console.log('⚠️ BOLDSIGN_API_KEY not found - BoldSign version checking will be disabled');
+    }
   }
 
   /**
@@ -51,10 +55,17 @@ export class BoldSignVersionChecker {
     lastSignedDocumentId?: string;
     templateVersion?: string;
   }> {
+    // Return false if API key is not available
+    if (!this.apiKey) {
+      console.log(`⚠️ BoldSign API key not available - skipping version check for ${userEmail}`);
+      return { hasSignedLatest: false };
+    }
+
     try {
       console.log(`🔍 Checking BoldSign version for ${userEmail} with template ${templateId}`);
       
       // Step 1: List all completed documents for this user
+      // Using the BoldSign API as per documentation: https://developers.boldsign.com/documents/list-documents/
       const completedDocuments = await this.getCompletedDocuments(userEmail);
       console.log(`📄 Found ${completedDocuments.length} completed documents for ${userEmail}`);
       
@@ -71,13 +82,15 @@ export class BoldSignVersionChecker {
       console.log(`📋 Latest signed document: ${latestSignedDoc.documentId} (${latestSignedDoc.completedDate || latestSignedDoc.modifiedDate})`);
 
       // Step 3: Get detailed properties for this document
+      // Using Get Document Properties API as per your instructions
       const documentProps = await this.getDocumentProperties(latestSignedDoc.documentId);
       if (!documentProps) {
         console.log(`❌ Could not get document properties for ${latestSignedDoc.documentId}`);
         return { hasSignedLatest: false };
       }
 
-      // Step 4: Get template information to compare versions
+      // Step 4: Check if document is the latest version by comparing timestamps
+      // This follows your BoldSign documentation guidance
       const templateInfo = await this.getTemplateInfo(templateId);
       if (!templateInfo) {
         console.log(`❌ Could not get template info for ${templateId}`);
