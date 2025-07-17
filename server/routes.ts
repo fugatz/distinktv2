@@ -1258,7 +1258,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Authenticated photographer portfolio endpoint
+  // Authenticated photographer portfolio endpoint  
   app.get("/api/photographers/:id/portfolio", authController.requireAuth, async (req, res) => {
     try {
       const photographerId = parseInt(req.params.id);

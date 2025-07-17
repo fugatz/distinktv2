@@ -129,7 +129,8 @@ const PhotographerDashboard: React.FC = () => {
 
   // Safe data access with proper typing
   const safeProfile = photographerProfile || {};
-  const safePortfolio = Array.isArray(portfolioItems) ? portfolioItems : [];
+  const safePortfolio = Array.isArray(portfolioItems?.portfolioItems) ? portfolioItems.portfolioItems : 
+                        Array.isArray(portfolioItems) ? portfolioItems : [];
   const safeProjects = Array.isArray(recentProjects) ? recentProjects : [];
 
   return (
