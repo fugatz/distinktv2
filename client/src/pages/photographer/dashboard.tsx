@@ -97,10 +97,35 @@ const PhotographerDashboard: React.FC = () => {
   }
 
   const profileCompletion = photographerProfile ? 
-    Math.round(
-      (Object.values(photographerProfile).filter(val => val !== null && val !== '').length / 
-       Object.keys(photographerProfile).length) * 100
-    ) : 0;
+    (() => {
+      const profile = photographerProfile;
+      const essentialFields = [
+        'bio',
+        'location', 
+        'experienceLevel',
+        'specialty',
+        'dayRate',
+        'availableForWork',
+        'website',
+        'portfolioWebsite',
+        'locationStrategy',
+        'homeBaseCountry',
+        'homeBaseCity',
+        'preferredCountries',
+        'studioAccess',
+        'postProductionCapable'
+      ];
+      
+      const completedFields = essentialFields.filter(field => {
+        const value = profile[field];
+        if (Array.isArray(value)) {
+          return value.length > 0;
+        }
+        return value !== null && value !== undefined && value !== '';
+      });
+      
+      return Math.round((completedFields.length / essentialFields.length) * 100);
+    })() : 0;
 
   // Safe data access with proper typing
   const safeProfile = photographerProfile || {};
