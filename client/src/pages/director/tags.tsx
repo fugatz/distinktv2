@@ -34,16 +34,21 @@ export default function DirectorTagsPage() {
   const [availableTags, setAvailableTags] = useState<Tag[]>([]);
 
   // Fetch director profile to get the director ID
-  const { data: directorQuestionnaireData } = useQuery({
-    queryKey: [`/api/directors/${user?.id}/questionnaire`],
+  const { data: directorProfile } = useQuery({
+    queryKey: ['/api/director/profile/current'],
     enabled: !!user?.id,
   });
 
-  // Extract the profile ID from the questionnaire data
-  const directorId = (directorQuestionnaireData as any)?.questionnaire?.directorId;
+  // Extract the profile ID from the director profile
+  const directorId = directorProfile?.id;
+
+  // Debug logging
+  console.log('🎬 Director profile data:', directorProfile);
+  console.log('🎬 Director ID extracted:', directorId);
+  console.log('🎬 Director tags data:', directorTags);
 
   // Fetch current director tags
-  const { data: directorTags, isLoading: loadingTags } = useQuery<DirectorTag[]>({
+  const { data: directorTags, isLoading: loadingTags } = useQuery<Tag[]>({
     queryKey: [`/api/directors/${directorId}/tags`],
     enabled: !!directorId,
   });
@@ -56,7 +61,7 @@ export default function DirectorTagsPage() {
   // Update selected tags when director tags are loaded
   useEffect(() => {
     if (directorTags) {
-      setSelectedTags(directorTags.map(dt => dt.tag));
+      setSelectedTags(directorTags);
     }
   }, [directorTags]);
 
