@@ -33,7 +33,7 @@ import {
   Map,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { countryData } from "@/data/countries";
+// Lazy load the Natural Earth GeoJSON data to improve startup performance
 
 // EU countries list for bulk selection
 const EU_COUNTRIES = [
@@ -364,6 +364,7 @@ export function LocationPreferenceSelector({
   talentType = "director",
 }: LocationPreferenceSelectorProps) {
   const [geoJsonData, setGeoJsonData] = useState<any>(null);
+  const [isLoadingGeoJson, setIsLoadingGeoJson] = useState(true);
   const [mapKey, setMapKey] = useState(0); // Used to force remount of MapContainer
   const [isMapModalOpen, setIsMapModalOpen] = useState(false);
 
@@ -384,28 +385,36 @@ export function LocationPreferenceSelector({
     excludedCountries,
   ]);
 
-  // Load GeoJSON data for world map from local Natural Earth data
+  // Lazy load GeoJSON data for world map from local Natural Earth data
   useEffect(() => {
-    console.log("🗺️ Loading GeoJSON data from local Natural Earth dataset...");
+    console.log("🗺️ Lazy loading GeoJSON data from local Natural Earth dataset...");
     
-    // Use local Natural Earth country data directly - no external fetching
-    try {
-      console.log(
-        "🗺️ Local Natural Earth GeoJSON loaded:",
-        countryData?.features?.length,
-        "features",
-      );
-      setGeoJsonData(countryData);
-    } catch (localError) {
-      console.error("🚨 Error loading local GeoJSON:", localError);
-      // Create a simple fallback data structure if local data fails
-      const fallbackData = {
-        type: "FeatureCollection",
-        features: [], // Empty features array - will disable map but keep other functionality
-      };
-      console.log("🔄 Using empty fallback data - map will be disabled");
-      setGeoJsonData(fallbackData);
-    }
+    // Lazy load the Natural Earth data to improve startup performance
+    const loadGeoJsonData = async () => {
+      try {
+        // Dynamic import to lazy load the large GeoJSON file
+        const { countryData } = await import("@/data/countries");
+        console.log(
+          "🗺️ Local Natural Earth GeoJSON lazy loaded:",
+          countryData?.features?.length,
+          "features",
+        );
+        setGeoJsonData(countryData);
+      } catch (localError) {
+        console.error("🚨 Error lazy loading local GeoJSON:", localError);
+        // Create a simple fallback data structure if local data fails
+        const fallbackData = {
+          type: "FeatureCollection",
+          features: [], // Empty features array - will disable map but keep other functionality
+        };
+        console.log("🔄 Using empty fallback data - map will be disabled");
+        setGeoJsonData(fallbackData);
+      } finally {
+        setIsLoadingGeoJson(false);
+      }
+    };
+
+    loadGeoJsonData();
   }, []);
 
   const handleCountryClick = useCallback(
@@ -789,7 +798,7 @@ export function LocationPreferenceSelector({
                   </div>
                   <div className="h-[400px] w-full rounded-lg overflow-hidden border bg-gray-50">
                     <ErrorBoundary fallback={<MapError />}>
-                      {geoJsonData ? (
+                      {!isLoadingGeoJson && geoJsonData ? (
                         <MapContainer
                           key={mapKey}
                           center={[20, 0]}
@@ -815,7 +824,7 @@ export function LocationPreferenceSelector({
                       ) : (
                         <div className="h-full w-full flex items-center justify-center">
                           <p className="text-muted-foreground">
-                            Loading map data...
+                            Loading Natural Earth map data...
                           </p>
                         </div>
                       )}
