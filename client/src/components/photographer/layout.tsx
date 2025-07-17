@@ -26,11 +26,11 @@ export default function PhotographerLayout({ children, title }: PhotographerLayo
   
   // Fetch photographer profile data
   const { data: photographerData } = useQuery({
-    queryKey: [`/api/photographers/user/${user?.id}`],
-    enabled: !!user?.id && user.role === "photographer",
+    queryKey: ["/api/photographer/profile"],
+    enabled: !!user && user.role === "photographer",
   });
   
-  const photographerId = photographerData?.profile?.id || '';
+  const photographerId = photographerData?.id || '';
 
   // Define navigation groups for photographers
   const navGroups: NavGroup[] = [
