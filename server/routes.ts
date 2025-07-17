@@ -839,26 +839,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       console.log(`Creating creator agreement for ${user.name} (${user.email})`);
       
-      // Use BoldSign embedded signing with creator template (2 signers: Creator & Agency)
+      // Use BoldSign embedded signing with creator template (matching director implementation)
       try {
-        const { createMultiRoleEmbeddedSigningUrl } = await import('./services/boldsign-embedded');
+        const { createAndGetEmbeddedSignLink } = await import('./services/boldsign-embedded');
         
-        const signingResult = await createMultiRoleEmbeddedSigningUrl({
+        const signingResult = await createAndGetEmbeddedSignLink({
           templateId: process.env.BOLDSIGN_CREATOR_TEMPLATE_ID || "cdba9b15-5141-4a47-8bbc-cfe7d4fc3c38",
-          roles: [
-            {
-              signerName: user.name,
-              signerEmail: user.email,
-              signerRole: 'Creator',
-              roleIndex: 1
-            },
-            {
-              signerName: 'Distinkt.co Admin',
-              signerEmail: 'admin@distinkt.co',
-              signerRole: 'Admin',
-              roleIndex: 2
-            }
-          ]
+          signerName: user.name,
+          signerEmail: user.email,
+          signerRole: 'Creator',
+          redirectUrl: "https://distinkt.co/creator/dashboard?agreement=completed"
         });
         
         if (signingResult.success && signingResult.sendUrl) {
