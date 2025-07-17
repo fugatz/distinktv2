@@ -72,6 +72,7 @@ import DirectorAgreement from "./pages/director-agreement";
 import Pricing from "./pages/pricing";
 import FaqPage from "./pages/faq";
 import { TagsDemo } from "@/pages/tags-demo";
+import BulkUploadDemo from "@/pages/bulk-upload-demo";
 import { AuthProvider } from "@/lib/auth";
 import ProjectsPage from "@/pages/projects";
 import ProjectDetailsPage from "@/pages/project-details";
@@ -285,6 +286,11 @@ function Router() {
       <Route path="/tags-demo">
         <PublicLayout>
           <TagsDemo />
+        </PublicLayout>
+      </Route>
+      <Route path="/demo/bulk-upload">
+        <PublicLayout>
+          <BulkUploadDemo />
         </PublicLayout>
       </Route>
       
