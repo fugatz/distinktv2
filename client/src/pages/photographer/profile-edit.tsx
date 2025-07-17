@@ -15,7 +15,9 @@ import {
   Globe, 
   DollarSign,
   Star,
-  Briefcase
+  Briefcase,
+  Tags,
+  ExternalLink
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -510,6 +512,29 @@ export default function PhotographerProfileEdit() {
                       onRemoteWorkChange={(available) => form.setValue("remoteWorkAvailable", available)}
                       talentType="photographer"
                     />
+                  </div>
+
+                  {/* Tags Information Card */}
+                  <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
+                    <div className="flex items-start space-x-3">
+                      <Tags className="w-5 h-5 text-blue-600 mt-0.5 flex-shrink-0" />
+                      <div className="flex-1">
+                        <h3 className="text-sm font-medium text-blue-900 mb-1">
+                          Looking for Tags & Specialties?
+                        </h3>
+                        <p className="text-sm text-blue-700 mb-2">
+                          Tags help our AI system match you with the right projects. They're managed separately from your profile.
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => navigate("/photographer/tags")}
+                          className="inline-flex items-center text-sm font-medium text-blue-600 hover:text-blue-500"
+                        >
+                          Manage Tags & Specialties
+                          <ExternalLink className="w-4 h-4 ml-1" />
+                        </button>
+                      </div>
+                    </div>
                   </div>
 
                   {/* Submit Button */}
