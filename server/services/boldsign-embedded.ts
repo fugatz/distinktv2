@@ -63,6 +63,9 @@ export async function createMultiRoleEmbeddedSigningUrl(
 ): Promise<EmbeddedSigningResponse> {
   try {
     console.log("Creating multi-role embedded signing URL...");
+    console.log("Template ID:", request.templateId);
+    console.log("Roles:", request.roles);
+    
     const roles = request.roles.map((r) =>
       createRole(r.roleIndex, r.signerName, r.signerEmail, r.signerRole),
     );
@@ -72,26 +75,33 @@ export async function createMultiRoleEmbeddedSigningUrl(
     form.roles = roles;
     form.redirectUrl = request.redirectUrl;
 
+    console.log("BoldSign form:", JSON.stringify(form, null, 2));
+
     // Initialize TemplateApi for sending using template
     const sendTemplateApi = new TemplateApi();
     sendTemplateApi.setApiKey(BOLDSIGN_API_KEY);
     
     // Use the correct method signature: templateId, form object
     const result = await sendTemplateApi.sendUsingTemplate(request.templateId, form);
+    console.log("BoldSign sendUsingTemplate result:", result);
 
     if (!result.documentId) {
       throw new Error("No documentId returned from BoldSign");
     }
 
+    // Get embedded sign link for the first signer (Creator)
     const firstSignerEmail = request.roles[0]?.signerEmail;
     if (!firstSignerEmail) {
       throw new Error("Missing signer email for embedded sign link");
     }
 
+    console.log("Getting embedded sign link for:", firstSignerEmail);
     const linkResult = await documentApi.getEmbeddedSignLink(
       result.documentId,
       firstSignerEmail,
     );
+    console.log("BoldSign getEmbeddedSignLink result:", linkResult);
+    
     if (!linkResult.signLink) {
       throw new Error("No signLink returned from BoldSign");
     }
@@ -103,6 +113,7 @@ export async function createMultiRoleEmbeddedSigningUrl(
     };
   } catch (error) {
     console.error("BoldSign multi-role signing error:", error);
+    console.error("Error details:", error.response?.data || error);
     return {
       success: false,
       error:
