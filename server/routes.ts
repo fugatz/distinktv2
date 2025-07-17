@@ -1429,6 +1429,196 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // POST endpoint for adding editor portfolio items
+  app.post("/api/editors/:id/portfolio", authController.requireAuth, async (req, res) => {
+    try {
+      const editorId = parseInt(req.params.id);
+      const userId = req.user!.id;
+      
+      // Verify the editor profile belongs to the user
+      const editor = await storage.getEditorProfile(editorId);
+      if (!editor) {
+        return sendError(res, 404, "Editor profile not found");
+      }
+      
+      if (editor.userId !== userId && req.user!.role !== 'admin') {
+        return sendError(res, 403, "Unauthorized");
+      }
+      
+      const portfolioData = {
+        editorId,
+        ...req.body,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      };
+      
+      const newItem = await storage.addEditorPortfolioItem(portfolioData);
+      res.status(201).json(newItem);
+    } catch (error) {
+      console.error('Error adding editor portfolio item:', error);
+      sendError(res, 500, "Failed to add portfolio item");
+    }
+  });
+
+  // PUT endpoint for updating editor portfolio items
+  app.put("/api/editors/:id/portfolio/:itemId", authController.requireAuth, async (req, res) => {
+    try {
+      const editorId = parseInt(req.params.id);
+      const itemId = parseInt(req.params.itemId);
+      const userId = req.user!.id;
+      
+      // Verify the editor profile belongs to the user
+      const editor = await storage.getEditorProfile(editorId);
+      if (!editor) {
+        return sendError(res, 404, "Editor profile not found");
+      }
+      
+      if (editor.userId !== userId && req.user!.role !== 'admin') {
+        return sendError(res, 403, "Unauthorized");
+      }
+      
+      const updateData = {
+        ...req.body,
+        updatedAt: new Date().toISOString()
+      };
+      
+      const updatedItem = await storage.updateEditorPortfolioItem(itemId, updateData);
+      if (!updatedItem) {
+        return sendError(res, 404, "Portfolio item not found");
+      }
+      
+      res.json(updatedItem);
+    } catch (error) {
+      console.error('Error updating editor portfolio item:', error);
+      sendError(res, 500, "Failed to update portfolio item");
+    }
+  });
+
+  // GET endpoint for fetching individual editor portfolio items
+  app.get("/api/editors/:id/portfolio/:itemId", authController.requireAuth, async (req, res) => {
+    try {
+      const editorId = parseInt(req.params.id);
+      const itemId = parseInt(req.params.itemId);
+      const userId = req.user!.id;
+      
+      // Verify the editor profile belongs to the user
+      const editor = await storage.getEditorProfile(editorId);
+      if (!editor) {
+        return sendError(res, 404, "Editor profile not found");
+      }
+      
+      if (editor.userId !== userId && req.user!.role !== 'admin') {
+        return sendError(res, 403, "Unauthorized");
+      }
+      
+      const portfolioItem = await storage.getEditorPortfolioItem(itemId);
+      if (!portfolioItem) {
+        return sendError(res, 404, "Portfolio item not found");
+      }
+      
+      res.json(portfolioItem);
+    } catch (error) {
+      console.error('Error fetching editor portfolio item:', error);
+      sendError(res, 500, "Failed to fetch portfolio item");
+    }
+  });
+
+  // POST endpoint for reordering editor portfolio items
+  app.post("/api/editors/:id/portfolio/reorder", authController.requireAuth, async (req, res) => {
+    try {
+      const editorId = parseInt(req.params.id);
+      const userId = req.user!.id;
+      
+      // Verify the editor profile belongs to the user
+      const editor = await storage.getEditorProfile(editorId);
+      if (!editor) {
+        return sendError(res, 404, "Editor profile not found");
+      }
+      
+      if (editor.userId !== userId && req.user!.role !== 'admin') {
+        return sendError(res, 403, "Unauthorized");
+      }
+      
+      const { items } = req.body;
+      if (!Array.isArray(items)) {
+        return sendError(res, 400, "Items must be an array");
+      }
+      
+      // Update display order for each item
+      for (const item of items) {
+        await storage.updateEditorPortfolioItemOrder(item.id, item.displayOrder);
+      }
+      
+      res.json({ success: true });
+    } catch (error) {
+      console.error('Error reordering editor portfolio:', error);
+      sendError(res, 500, "Failed to reorder portfolio");
+    }
+  });
+
+  // PATCH endpoint for toggling editor portfolio featured status
+  app.patch("/api/editors/:id/portfolio/:itemId/featured", authController.requireAuth, async (req, res) => {
+    try {
+      const editorId = parseInt(req.params.id);
+      const itemId = parseInt(req.params.itemId);
+      const userId = req.user!.id;
+      
+      // Verify the editor profile belongs to the user
+      const editor = await storage.getEditorProfile(editorId);
+      if (!editor) {
+        return sendError(res, 404, "Editor profile not found");
+      }
+      
+      if (editor.userId !== userId && req.user!.role !== 'admin') {
+        return sendError(res, 403, "Unauthorized");
+      }
+      
+      const { featured } = req.body;
+      const updatedItem = await storage.updateEditorPortfolioItemFeatured(itemId, featured);
+      res.json(updatedItem);
+    } catch (error) {
+      console.error('Error updating editor featured status:', error);
+      sendError(res, 500, "Failed to update featured status");
+    }
+  });
+
+  // DELETE endpoint for editor portfolio items
+  app.delete("/api/editors/:id/portfolio/:itemId", authController.requireAuth, async (req, res) => {
+    try {
+      const editorId = parseInt(req.params.id);
+      const itemId = parseInt(req.params.itemId);
+      const userId = req.user!.id;
+      
+      // Verify the editor profile belongs to the user
+      const editor = await storage.getEditorProfile(editorId);
+      if (!editor) {
+        return sendError(res, 404, "Editor profile not found");
+      }
+      
+      if (editor.userId !== userId && req.user!.role !== 'admin') {
+        return sendError(res, 403, "Unauthorized");
+      }
+      
+      // Verify the portfolio item exists and belongs to this editor
+      const portfolioItem = await storage.getEditorPortfolioItem(itemId);
+      if (!portfolioItem) {
+        return sendError(res, 404, "Portfolio item not found");
+      }
+      
+      if (portfolioItem.editorId !== editorId) {
+        return sendError(res, 403, "Portfolio item doesn't belong to this editor");
+      }
+      
+      // Delete the portfolio item
+      await storage.deleteEditorPortfolioItem(itemId);
+      
+      res.status(204).send();
+    } catch (error) {
+      console.error('Error deleting editor portfolio item:', error);
+      sendError(res, 500, "Failed to delete portfolio item");
+    }
+  });
+
   // Authenticated creator portfolio endpoint
   app.get("/api/creators/:id/portfolio", authController.requireAuth, async (req, res) => {
     try {
@@ -1458,6 +1648,196 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error('Error fetching creator portfolio:', error);
       sendError(res, 500, "Failed to fetch creator portfolio");
+    }
+  });
+
+  // POST endpoint for adding creator portfolio items
+  app.post("/api/creators/:id/portfolio", authController.requireAuth, async (req, res) => {
+    try {
+      const creatorId = parseInt(req.params.id);
+      const userId = req.user!.id;
+      
+      // Verify the creator profile belongs to the user
+      const creator = await storage.getCreatorProfile(creatorId);
+      if (!creator) {
+        return sendError(res, 404, "Creator profile not found");
+      }
+      
+      if (creator.userId !== userId && req.user!.role !== 'admin') {
+        return sendError(res, 403, "Unauthorized");
+      }
+      
+      const portfolioData = {
+        creatorId,
+        ...req.body,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      };
+      
+      const newItem = await storage.addCreatorPortfolioItem(portfolioData);
+      res.status(201).json(newItem);
+    } catch (error) {
+      console.error('Error adding creator portfolio item:', error);
+      sendError(res, 500, "Failed to add portfolio item");
+    }
+  });
+
+  // PUT endpoint for updating creator portfolio items
+  app.put("/api/creators/:id/portfolio/:itemId", authController.requireAuth, async (req, res) => {
+    try {
+      const creatorId = parseInt(req.params.id);
+      const itemId = parseInt(req.params.itemId);
+      const userId = req.user!.id;
+      
+      // Verify the creator profile belongs to the user
+      const creator = await storage.getCreatorProfile(creatorId);
+      if (!creator) {
+        return sendError(res, 404, "Creator profile not found");
+      }
+      
+      if (creator.userId !== userId && req.user!.role !== 'admin') {
+        return sendError(res, 403, "Unauthorized");
+      }
+      
+      const updateData = {
+        ...req.body,
+        updatedAt: new Date().toISOString()
+      };
+      
+      const updatedItem = await storage.updateCreatorPortfolioItem(itemId, updateData);
+      if (!updatedItem) {
+        return sendError(res, 404, "Portfolio item not found");
+      }
+      
+      res.json(updatedItem);
+    } catch (error) {
+      console.error('Error updating creator portfolio item:', error);
+      sendError(res, 500, "Failed to update portfolio item");
+    }
+  });
+
+  // GET endpoint for fetching individual creator portfolio items
+  app.get("/api/creators/:id/portfolio/:itemId", authController.requireAuth, async (req, res) => {
+    try {
+      const creatorId = parseInt(req.params.id);
+      const itemId = parseInt(req.params.itemId);
+      const userId = req.user!.id;
+      
+      // Verify the creator profile belongs to the user
+      const creator = await storage.getCreatorProfile(creatorId);
+      if (!creator) {
+        return sendError(res, 404, "Creator profile not found");
+      }
+      
+      if (creator.userId !== userId && req.user!.role !== 'admin') {
+        return sendError(res, 403, "Unauthorized");
+      }
+      
+      const portfolioItem = await storage.getCreatorPortfolioItem(itemId);
+      if (!portfolioItem) {
+        return sendError(res, 404, "Portfolio item not found");
+      }
+      
+      res.json(portfolioItem);
+    } catch (error) {
+      console.error('Error fetching creator portfolio item:', error);
+      sendError(res, 500, "Failed to fetch portfolio item");
+    }
+  });
+
+  // POST endpoint for reordering creator portfolio items
+  app.post("/api/creators/:id/portfolio/reorder", authController.requireAuth, async (req, res) => {
+    try {
+      const creatorId = parseInt(req.params.id);
+      const userId = req.user!.id;
+      
+      // Verify the creator profile belongs to the user
+      const creator = await storage.getCreatorProfile(creatorId);
+      if (!creator) {
+        return sendError(res, 404, "Creator profile not found");
+      }
+      
+      if (creator.userId !== userId && req.user!.role !== 'admin') {
+        return sendError(res, 403, "Unauthorized");
+      }
+      
+      const { items } = req.body;
+      if (!Array.isArray(items)) {
+        return sendError(res, 400, "Items must be an array");
+      }
+      
+      // Update display order for each item
+      for (const item of items) {
+        await storage.updateCreatorPortfolioItemOrder(item.id, item.displayOrder);
+      }
+      
+      res.json({ success: true });
+    } catch (error) {
+      console.error('Error reordering creator portfolio:', error);
+      sendError(res, 500, "Failed to reorder portfolio");
+    }
+  });
+
+  // PATCH endpoint for toggling creator portfolio featured status
+  app.patch("/api/creators/:id/portfolio/:itemId/featured", authController.requireAuth, async (req, res) => {
+    try {
+      const creatorId = parseInt(req.params.id);
+      const itemId = parseInt(req.params.itemId);
+      const userId = req.user!.id;
+      
+      // Verify the creator profile belongs to the user
+      const creator = await storage.getCreatorProfile(creatorId);
+      if (!creator) {
+        return sendError(res, 404, "Creator profile not found");
+      }
+      
+      if (creator.userId !== userId && req.user!.role !== 'admin') {
+        return sendError(res, 403, "Unauthorized");
+      }
+      
+      const { featured } = req.body;
+      const updatedItem = await storage.updateCreatorPortfolioItemFeatured(itemId, featured);
+      res.json(updatedItem);
+    } catch (error) {
+      console.error('Error updating creator featured status:', error);
+      sendError(res, 500, "Failed to update featured status");
+    }
+  });
+
+  // DELETE endpoint for creator portfolio items
+  app.delete("/api/creators/:id/portfolio/:itemId", authController.requireAuth, async (req, res) => {
+    try {
+      const creatorId = parseInt(req.params.id);
+      const itemId = parseInt(req.params.itemId);
+      const userId = req.user!.id;
+      
+      // Verify the creator profile belongs to the user
+      const creator = await storage.getCreatorProfile(creatorId);
+      if (!creator) {
+        return sendError(res, 404, "Creator profile not found");
+      }
+      
+      if (creator.userId !== userId && req.user!.role !== 'admin') {
+        return sendError(res, 403, "Unauthorized");
+      }
+      
+      // Verify the portfolio item exists and belongs to this creator
+      const portfolioItem = await storage.getCreatorPortfolioItem(itemId);
+      if (!portfolioItem) {
+        return sendError(res, 404, "Portfolio item not found");
+      }
+      
+      if (portfolioItem.creatorId !== creatorId) {
+        return sendError(res, 403, "Portfolio item doesn't belong to this creator");
+      }
+      
+      // Delete the portfolio item
+      await storage.deleteCreatorPortfolioItem(itemId);
+      
+      res.status(204).send();
+    } catch (error) {
+      console.error('Error deleting creator portfolio item:', error);
+      sendError(res, 500, "Failed to delete portfolio item");
     }
   });
 

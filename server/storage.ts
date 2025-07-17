@@ -1086,6 +1086,88 @@ export class DBStorage {
       .orderBy(desc(creatorPortfolioItems.updatedAt));
   }
 
+  async getCreatorPortfolioItem(itemId: number): Promise<CreatorPortfolioItem | null> {
+    try {
+      const [item] = await db
+        .select()
+        .from(creatorPortfolioItems)
+        .where(eq(creatorPortfolioItems.id, itemId))
+        .limit(1);
+      
+      return item || null;
+    } catch (error) {
+      console.error('Error getting creator portfolio item:', error);
+      return null;
+    }
+  }
+
+  async addCreatorPortfolioItem(data: any): Promise<CreatorPortfolioItem> {
+    try {
+      const [item] = await db
+        .insert(creatorPortfolioItems)
+        .values(data)
+        .returning();
+      
+      return item;
+    } catch (error) {
+      console.error('Error adding creator portfolio item:', error);
+      throw error;
+    }
+  }
+
+  async updateCreatorPortfolioItem(itemId: number, data: any): Promise<CreatorPortfolioItem | null> {
+    try {
+      const [item] = await db
+        .update(creatorPortfolioItems)
+        .set(data)
+        .where(eq(creatorPortfolioItems.id, itemId))
+        .returning();
+      
+      return item || null;
+    } catch (error) {
+      console.error('Error updating creator portfolio item:', error);
+      throw error;
+    }
+  }
+
+  async updateCreatorPortfolioItemOrder(itemId: number, displayOrder: number): Promise<void> {
+    try {
+      await db
+        .update(creatorPortfolioItems)
+        .set({ displayOrder })
+        .where(eq(creatorPortfolioItems.id, itemId));
+    } catch (error) {
+      console.error('Error updating creator portfolio item order:', error);
+      throw error;
+    }
+  }
+
+  async updateCreatorPortfolioItemFeatured(itemId: number, featured: boolean): Promise<CreatorPortfolioItem | null> {
+    try {
+      const [item] = await db
+        .update(creatorPortfolioItems)
+        .set({ featured })
+        .where(eq(creatorPortfolioItems.id, itemId))
+        .returning();
+      
+      return item || null;
+    } catch (error) {
+      console.error('Error updating creator portfolio item featured status:', error);
+      throw error;
+    }
+  }
+
+  async deleteCreatorPortfolioItem(itemId: number): Promise<void> {
+    try {
+      await db
+        .delete(creatorPortfolioItems)
+        .where(eq(creatorPortfolioItems.id, itemId));
+    } catch (error) {
+      console.error('Error deleting creator portfolio item:', error);
+      throw error;
+    }
+  }
+
   // Creator analytics history
   async getCreatorAnalyticsHistoryByCreator(creatorId: number): Promise<CreatorAnalyticsHistory[]> {
     return await db.select().from(creatorAnalyticsHistory)
@@ -2111,6 +2193,88 @@ export class DBStorage {
     } catch (error) {
       console.error('Error getting editor portfolio items:', error);
       return [];
+    }
+  }
+
+  async getEditorPortfolioItem(itemId: number): Promise<EditorPortfolioItem | null> {
+    try {
+      const [item] = await db
+        .select()
+        .from(editorPortfolioItems)
+        .where(eq(editorPortfolioItems.id, itemId))
+        .limit(1);
+      
+      return item || null;
+    } catch (error) {
+      console.error('Error getting editor portfolio item:', error);
+      return null;
+    }
+  }
+
+  async addEditorPortfolioItem(data: any): Promise<EditorPortfolioItem> {
+    try {
+      const [item] = await db
+        .insert(editorPortfolioItems)
+        .values(data)
+        .returning();
+      
+      return item;
+    } catch (error) {
+      console.error('Error adding editor portfolio item:', error);
+      throw error;
+    }
+  }
+
+  async updateEditorPortfolioItem(itemId: number, data: any): Promise<EditorPortfolioItem | null> {
+    try {
+      const [item] = await db
+        .update(editorPortfolioItems)
+        .set(data)
+        .where(eq(editorPortfolioItems.id, itemId))
+        .returning();
+      
+      return item || null;
+    } catch (error) {
+      console.error('Error updating editor portfolio item:', error);
+      throw error;
+    }
+  }
+
+  async updateEditorPortfolioItemOrder(itemId: number, displayOrder: number): Promise<void> {
+    try {
+      await db
+        .update(editorPortfolioItems)
+        .set({ displayOrder })
+        .where(eq(editorPortfolioItems.id, itemId));
+    } catch (error) {
+      console.error('Error updating editor portfolio item order:', error);
+      throw error;
+    }
+  }
+
+  async updateEditorPortfolioItemFeatured(itemId: number, featured: boolean): Promise<EditorPortfolioItem | null> {
+    try {
+      const [item] = await db
+        .update(editorPortfolioItems)
+        .set({ featured })
+        .where(eq(editorPortfolioItems.id, itemId))
+        .returning();
+      
+      return item || null;
+    } catch (error) {
+      console.error('Error updating editor portfolio item featured status:', error);
+      throw error;
+    }
+  }
+
+  async deleteEditorPortfolioItem(itemId: number): Promise<void> {
+    try {
+      await db
+        .delete(editorPortfolioItems)
+        .where(eq(editorPortfolioItems.id, itemId));
+    } catch (error) {
+      console.error('Error deleting editor portfolio item:', error);
+      throw error;
     }
   }
 
