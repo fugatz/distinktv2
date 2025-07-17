@@ -33,6 +33,7 @@ import {
   Map,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { countryData } from "@/data/countries";
 
 // EU countries list for bulk selection
 const EU_COUNTRIES = [
@@ -383,34 +384,27 @@ export function LocationPreferenceSelector({
     excludedCountries,
   ]);
 
-  // Load GeoJSON data for world map
+  // Load GeoJSON data for world map from local import
   useEffect(() => {
-    console.log("🗺️ Loading GeoJSON data...");
-    fetch(
-      "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_0_countries.geojson",
-    )
-      .then((response) => {
-        console.log("🗺️ GeoJSON response:", response.status);
-        if (!response.ok) {
-          throw new Error(`HTTP error! status: ${response.status}`);
-        }
-        return response.json();
-      })
-      .then((data) => {
-        console.log(
-          "🗺️ GeoJSON data loaded successfully:",
-          data?.features?.length,
-          "features",
-        );
-        
-        // Malta detection verified - Natural Earth data includes Malta correctly
-        
-        setGeoJsonData(data);
-      })
-      .catch((error) => {
-        console.error("🚨 Error loading GeoJSON:", error);
-        setGeoJsonData(null);
-      });
+    console.log("🗺️ Loading local GeoJSON data from import...");
+    
+    try {
+      console.log(
+        "🗺️ Local GeoJSON data loaded successfully:",
+        countryData?.features?.length,
+        "features",
+      );
+      setGeoJsonData(countryData);
+    } catch (error) {
+      console.error("🚨 Error loading local GeoJSON:", error);
+      // Create a simple fallback data structure if local import fails
+      const fallbackData = {
+        type: "FeatureCollection",
+        features: [], // Empty features array - will disable map but keep other functionality
+      };
+      console.log("🔄 Using fallback data - map will be disabled");
+      setGeoJsonData(fallbackData);
+    }
   }, []);
 
   const handleCountryClick = useCallback(
