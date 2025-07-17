@@ -1490,6 +1490,42 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Photographer tags routes - authenticated
+  app.get("/api/photographers/:photographerId/tags", authController.requireAuth, async (req, res) => {
+    try {
+      const photographerId = parseInt(req.params.photographerId);
+      const tags = await storage.getPhotographerTags(photographerId);
+      res.json(tags);
+    } catch (error) {
+      console.error('Error fetching photographer tags:', error);
+      sendError(res, 500, "Failed to fetch photographer tags");
+    }
+  });
+
+  app.post("/api/photographers/:photographerId/tags", authController.requireAuth, async (req, res) => {
+    try {
+      const photographerId = parseInt(req.params.photographerId);
+      const { name, type, category } = req.body;
+      const tag = await storage.addPhotographerTag(photographerId, name, type, category);
+      res.json(tag);
+    } catch (error) {
+      console.error('Error adding photographer tag:', error);
+      sendError(res, 500, "Failed to add photographer tag");
+    }
+  });
+
+  app.delete("/api/photographers/:photographerId/tags/:tagId", authController.requireAuth, async (req, res) => {
+    try {
+      const photographerId = parseInt(req.params.photographerId);
+      const tagId = parseInt(req.params.tagId);
+      await storage.removePhotographerTag(photographerId, tagId);
+      res.json({ success: true });
+    } catch (error) {
+      console.error('Error removing photographer tag:', error);
+      sendError(res, 500, "Failed to remove photographer tag");
+    }
+  });
+
   // Public editor portfolio endpoint (no authentication required)
   app.get("/api/public/editors/:id/portfolio", async (req, res) => {
     try {

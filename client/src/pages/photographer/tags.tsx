@@ -40,7 +40,7 @@ export default function PhotographerTagsPage() {
   });
 
   // Extract the profile ID from the photographer profile
-  const photographerId = photographerProfile?.profile?.id;
+  const photographerId = photographerProfile?.profile?.id || photographerProfile?.id;
 
   // Fetch current photographer tags
   const { data: photographerTags, isLoading: loadingTags } = useQuery<Tag[]>({
