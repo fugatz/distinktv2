@@ -45,10 +45,10 @@ const PhotographerDashboard: React.FC = () => {
   // Auto-complete questionnaire when profile is sufficiently complete
   const autoCompleteMutation = useMutation({
     mutationFn: async () => {
-      return apiRequest('POST', `/api/users/${user?.id}/questionnaire/complete`);
+      return apiRequest('POST', `/api/users/${user?.id}/questionnaire/complete`, {});
     },
-    onSuccess: () => {
-      console.log('Photographer questionnaire auto-completed successfully');
+    onSuccess: (data) => {
+      console.log('Photographer questionnaire auto-completed successfully:', data);
       refetchQuestionnaire();
       refetchProfile();
     },

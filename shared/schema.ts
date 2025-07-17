@@ -378,6 +378,10 @@ export const photographerProfiles = pgTable("photographer_profiles", {
   signatureStatus: text("signature_status").default("not_started"),
   signatureCompletedAt: timestamp("signature_completed_at"),
   
+  // Questionnaire completion fields
+  questionnaireCompleted: boolean("questionnaire_completed").default(false),
+  questionnaireCompletedAt: timestamp("questionnaire_completed_at"),
+  
   // Extended info
   pressContent: text("press_content"),
   extendedBio: text("extended_bio"),
