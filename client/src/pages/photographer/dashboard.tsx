@@ -262,66 +262,7 @@ const PhotographerDashboard: React.FC = () => {
           </div>
         </div>
 
-        {/* Portfolio Preview */}
-        <Card className="mt-6">
-          <CardHeader className="pb-3">
-            <CardTitle className="text-lg flex items-center justify-between">
-              <span className="flex items-center">
-                <Camera className="w-5 h-5 mr-2" />
-                Portfolio Preview
-              </span>
-              <Link href="/photographer/portfolio">
-                <Button variant="outline" size="sm">
-                  <Eye className="w-4 h-4 mr-2" />
-                  View All
-                </Button>
-              </Link>
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            {safePortfolio.length === 0 ? (
-              <div className="text-center py-8 text-gray-500">
-                <Camera className="w-8 h-8 mx-auto mb-2 opacity-50" />
-                <p>No portfolio items yet</p>
-                <Link href="/photographer/portfolio/add">
-                  <Button variant="outline" size="sm" className="mt-2">
-                    <Plus className="w-4 h-4 mr-2" />
-                    Add Your First Work
-                  </Button>
-                </Link>
-              </div>
-            ) : (
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                {safePortfolio.slice(0, 4).map((item: any) => (
-                  <div key={item.id} className="relative group">
-                    <div className="aspect-square bg-gray-100 rounded-lg overflow-hidden">
-                      {item.imageUrl ? (
-                        <img 
-                          src={item.imageUrl} 
-                          alt={item.title}
-                          className="w-full h-full object-cover"
-                        />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center">
-                          <Camera className="w-8 h-8 text-gray-400" />
-                        </div>
-                      )}
-                      {item.featured && (
-                        <div className="absolute top-2 right-2">
-                          <Star className="w-4 h-4 text-yellow-500 fill-current" />
-                        </div>
-                      )}
-                    </div>
-                    <div className="mt-2">
-                      <h4 className="font-medium text-sm truncate">{item.title}</h4>
-                      <p className="text-xs text-gray-600 truncate">{item.category}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </CardContent>
-        </Card>
+
       </div>
     </PhotographerLayout>
   );
