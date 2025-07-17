@@ -19,14 +19,21 @@ export async function getProjects(req: Request, res: Response) {
     let projects = [];
     
     if (user.role === "client") {
-      // Get client profile
-      const clientProfile = await storage.getClientProfileByUserId(userId);
-      if (!clientProfile) {
+      // Get all client profiles for this user (handle multiple profiles)
+      const clientProfiles = await storage.getAllClientProfilesByUserId(userId);
+      if (!clientProfiles || clientProfiles.length === 0) {
         return res.status(404).json({ message: "Client profile not found" });
       }
       
-      // Get projects for client
-      projects = await storage.getClientProjects(clientProfile.id);
+      // Get projects for all client profiles
+      const allProjects = [];
+      for (const clientProfile of clientProfiles) {
+        const profileProjects = await storage.getClientProjects(clientProfile.id);
+        allProjects.push(...profileProjects);
+      }
+      
+      // Sort by creation date (newest first)
+      projects = allProjects.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
     } else if (user.role === "director") {
       // Get director profile
       const directorProfile = await storage.getDirectorProfileByUserId(userId);
