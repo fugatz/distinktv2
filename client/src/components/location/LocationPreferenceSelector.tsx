@@ -364,7 +364,7 @@ export function LocationPreferenceSelector({
   talentType = "director",
 }: LocationPreferenceSelectorProps) {
   const [geoJsonData, setGeoJsonData] = useState<any>(null);
-  const [isLoadingGeoJson, setIsLoadingGeoJson] = useState(true);
+  const [isLoadingGeoJson, setIsLoadingGeoJson] = useState(false);
   const [mapKey, setMapKey] = useState(0); // Used to force remount of MapContainer
   const [isMapModalOpen, setIsMapModalOpen] = useState(false);
 
@@ -385,37 +385,35 @@ export function LocationPreferenceSelector({
     excludedCountries,
   ]);
 
-  // Lazy load GeoJSON data for world map from local Natural Earth data
-  useEffect(() => {
-    console.log("🗺️ Lazy loading GeoJSON data from local Natural Earth dataset...");
+  // Lazy load GeoJSON data only when map is actually needed (when modal opens)
+  const loadGeoJsonData = useCallback(async () => {
+    if (geoJsonData || isLoadingGeoJson) return; // Already loaded or loading
     
-    // Lazy load the Natural Earth data to improve startup performance
-    const loadGeoJsonData = async () => {
-      try {
-        // Dynamic import to lazy load the large GeoJSON file
-        const { countryData } = await import("@/data/countries");
-        console.log(
-          "🗺️ Local Natural Earth GeoJSON lazy loaded:",
-          countryData?.features?.length,
-          "features",
-        );
-        setGeoJsonData(countryData);
-      } catch (localError) {
-        console.error("🚨 Error lazy loading local GeoJSON:", localError);
-        // Create a simple fallback data structure if local data fails
-        const fallbackData = {
-          type: "FeatureCollection",
-          features: [], // Empty features array - will disable map but keep other functionality
-        };
-        console.log("🔄 Using empty fallback data - map will be disabled");
-        setGeoJsonData(fallbackData);
-      } finally {
-        setIsLoadingGeoJson(false);
-      }
-    };
-
-    loadGeoJsonData();
-  }, []);
+    console.log("🗺️ Lazy loading GeoJSON data when map is needed...");
+    setIsLoadingGeoJson(true);
+    
+    try {
+      // Dynamic import to lazy load the large GeoJSON file only when needed
+      const { countryData } = await import("@/data/countries");
+      console.log(
+        "🗺️ Local Natural Earth GeoJSON lazy loaded:",
+        countryData?.features?.length,
+        "features",
+      );
+      setGeoJsonData(countryData);
+    } catch (localError) {
+      console.error("🚨 Error lazy loading local GeoJSON:", localError);
+      // Create a simple fallback data structure if local data fails
+      const fallbackData = {
+        type: "FeatureCollection",
+        features: [], // Empty features array - will disable map but keep other functionality
+      };
+      console.log("🔄 Using empty fallback data - map will be disabled");
+      setGeoJsonData(fallbackData);
+    } finally {
+      setIsLoadingGeoJson(false);
+    }
+  }, [geoJsonData, isLoadingGeoJson]);
 
   const handleCountryClick = useCallback(
     (countryCode: string) => {
@@ -772,7 +770,13 @@ export function LocationPreferenceSelector({
                   variant="outline"
                   size="sm"
                   className="flex items-center gap-2"
-                  onClick={() => setIsMapModalOpen(!isMapModalOpen)}
+                  onClick={() => {
+                    if (!isMapModalOpen) {
+                      // Load GeoJSON data when map is first opened
+                      loadGeoJsonData();
+                    }
+                    setIsMapModalOpen(!isMapModalOpen);
+                  }}
                 >
                   <Map className="h-4 w-4" />
                   {isMapModalOpen ? "Hide World Map" : "Show World Map"}
@@ -821,10 +825,16 @@ export function LocationPreferenceSelector({
                             onEachFeature={onEachCountry}
                           />
                         </MapContainer>
-                      ) : (
+                      ) : isLoadingGeoJson ? (
                         <div className="h-full w-full flex items-center justify-center">
                           <p className="text-muted-foreground">
                             Loading Natural Earth map data...
+                          </p>
+                        </div>
+                      ) : (
+                        <div className="h-full w-full flex items-center justify-center">
+                          <p className="text-muted-foreground">
+                            Click "Show World Map" to load interactive map
                           </p>
                         </div>
                       )}

@@ -29,37 +29,38 @@ import { CreatorPortfolio } from "@/pages/creator/Portfolio";
 import { CreatorPackages } from "@/pages/creator/Packages";
 import { CreatorAnalytics } from "@/pages/creator/Analytics";
 import { CreatorOnboarding } from "@/components/creator/CreatorOnboarding";
-import CreatorProfileEdit from "@/pages/creator/profile-edit";
-import CreatorPortfolioEdit from "@/pages/creator/portfolio-edit";
-import CreatorDiscovery from "@/pages/projects/CreatorDiscovery";
-import ClientDashboard from "@/pages/client/dashboard";
-import ClientProfile from "@/pages/client/profile";
-import DirectorDiscovery from "@/pages/director/discovery";
-import DirectorProfile from "@/pages/director/profile";
-import DirectorAvailability from "@/pages/director/availability";
-import DirectorPortfolio from "@/pages/director/portfolio-enhanced";
-import DirectorsPortfolio from "@/pages/directors/portfolio";
-import ProfileWizardPage from "@/pages/director/profile-wizard";
-import DirectorSettings from "@/pages/director/settings";
-import DirectorTagsPage from "@/pages/director/tags";
-import PhotographerDashboard from "@/pages/photographer/dashboard";
-import PhotographerProfileEdit from "@/pages/photographer/profile-edit";
-import PhotographerPortfolioAdd from "@/pages/photographer/portfolio-add";
-import PhotographerPortfolio from "@/pages/photographer/portfolio";
-import PhotographerPortfolioEdit from "@/pages/photographer/portfolio-edit";
-import PhotographerTagsPage from "@/pages/photographer/tags";
-import EditorDashboard from "@/pages/editor/dashboard";
-import EditorProfileEdit from "@/pages/editor/profile-edit";
-import EditorPortfolio from "@/pages/editor/portfolio";
-import EditorPortfolioEdit from "@/pages/editor/portfolio-edit";
-import EditorTagsPage from "@/pages/editor/tags";
-import EditorOnboarding from "@/pages/editor/onboarding";
-import EditorProfileEditRedirect from "@/components/editor/EditorProfileEditRedirect";
-import DirectorShowcase from "@/pages/director-showcase";
-import DirectorDashboardMain from "@/pages/director-dashboard";
-import DirectorProjects from "@/pages/director/projects";
-import DirectorQuestionnairePage from "@/pages/director-questionnaire-page";
-import DirectorProfileEdit from "@/pages/director-profile-edit";
+// Lazy load profile edit pages to avoid loading LocationPreferenceSelector at startup
+const CreatorProfileEdit = React.lazy(() => import("@/pages/creator/profile-edit"));
+const CreatorPortfolioEdit = React.lazy(() => import("@/pages/creator/portfolio-edit"));
+const CreatorDiscovery = React.lazy(() => import("@/pages/projects/CreatorDiscovery"));
+const ClientDashboard = React.lazy(() => import("@/pages/client/dashboard"));
+const ClientProfile = React.lazy(() => import("@/pages/client/profile"));
+const DirectorDiscovery = React.lazy(() => import("@/pages/director/discovery"));
+const DirectorProfile = React.lazy(() => import("@/pages/director/profile"));
+const DirectorAvailability = React.lazy(() => import("@/pages/director/availability"));
+const DirectorPortfolio = React.lazy(() => import("@/pages/director/portfolio-enhanced"));
+const DirectorsPortfolio = React.lazy(() => import("@/pages/directors/portfolio"));
+const ProfileWizardPage = React.lazy(() => import("@/pages/director/profile-wizard"));
+const DirectorSettings = React.lazy(() => import("@/pages/director/settings"));
+const DirectorTagsPage = React.lazy(() => import("@/pages/director/tags"));
+const PhotographerDashboard = React.lazy(() => import("@/pages/photographer/dashboard"));
+const PhotographerProfileEdit = React.lazy(() => import("@/pages/photographer/profile-edit"));
+const PhotographerPortfolioAdd = React.lazy(() => import("@/pages/photographer/portfolio-add"));
+const PhotographerPortfolio = React.lazy(() => import("@/pages/photographer/portfolio"));
+const PhotographerPortfolioEdit = React.lazy(() => import("@/pages/photographer/portfolio-edit"));
+const PhotographerTagsPage = React.lazy(() => import("@/pages/photographer/tags"));
+const EditorDashboard = React.lazy(() => import("@/pages/editor/dashboard"));
+const EditorProfileEdit = React.lazy(() => import("@/pages/editor/profile-edit"));
+const EditorPortfolio = React.lazy(() => import("@/pages/editor/portfolio"));
+const EditorPortfolioEdit = React.lazy(() => import("@/pages/editor/portfolio-edit"));
+const EditorTagsPage = React.lazy(() => import("@/pages/editor/tags"));
+const EditorOnboarding = React.lazy(() => import("@/pages/editor/onboarding"));
+const EditorProfileEditRedirect = React.lazy(() => import("@/components/editor/EditorProfileEditRedirect"));
+const DirectorShowcase = React.lazy(() => import("@/pages/director-showcase"));
+const DirectorDashboardMain = React.lazy(() => import("@/pages/director-dashboard"));
+const DirectorProjects = React.lazy(() => import("@/pages/director/projects"));
+const DirectorQuestionnairePage = React.lazy(() => import("@/pages/director-questionnaire-page"));
+const DirectorProfileEdit = React.lazy(() => import("@/pages/director-profile-edit"));
 import Home from "@/pages/home";
 import HowItWorks from "@/pages/how-it-works";
 import Services from "./pages/services";
@@ -152,7 +153,8 @@ function Router() {
   }, []);
 
   return (
-    <Switch>
+    <React.Suspense fallback={<div className="flex items-center justify-center min-h-screen">Loading...</div>}>
+      <Switch>
       {/* Public routes with header and footer */}
       <Route path={ROUTES.HOME}>
         <PublicLayout
@@ -512,6 +514,7 @@ function Router() {
         </PublicLayout>
       </Route>
     </Switch>
+    </React.Suspense>
   );
 }
 
