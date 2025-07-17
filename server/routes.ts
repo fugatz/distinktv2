@@ -843,8 +843,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       try {
         const { createMultiRoleEmbeddedSigningUrl } = await import('./services/boldsign-embedded');
         
+        const creatorTemplateId = process.env.BOLDSIGN_CREATOR_TEMPLATE_ID || "cdba9b15-5141-4a47-8bbc-cfe7d4fc3c38";
+        console.log("Using creator template ID:", creatorTemplateId);
+        
         const signingResult = await createMultiRoleEmbeddedSigningUrl({
-          templateId: process.env.BOLDSIGN_CREATOR_TEMPLATE_ID || "cdba9b15-5141-4a47-8bbc-cfe7d4fc3c38",
+          templateId: creatorTemplateId,
           roles: [
             {
               signerName: user.name,
