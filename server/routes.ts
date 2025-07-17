@@ -401,6 +401,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Creator agreement status route (mirroring director pattern)
+  app.get("/api/creators/:id/agreement-status", authController.requireAuth, async (req, res) => {
+    try {
+      const creatorId = parseInt(req.params.id);
+      if (isNaN(creatorId)) {
+        return sendError(res, 400, "Invalid creator ID");
+      }
+      
+      const creator = await storage.getCreatorProfile(creatorId);
+      if (!creator) {
+        return sendError(res, 404, "Creator not found");
+      }
+      
+      res.json({
+        agreementAccepted: creator.agreementAccepted || false,
+        agreementAcceptedDate: creator.agreementAcceptedDate || null,
+        signatureStatus: creator.signatureStatus || 'pending'
+      });
+    } catch (error) {
+      console.error("Error fetching creator agreement status:", error);
+      return sendError(res, 500, "An error occurred while fetching agreement status");
+    }
+  });
+
   // Editor agreement status route (mirroring director pattern)
   app.get("/api/editors/:id/agreement-status", authController.requireAuth, async (req, res) => {
     try {
@@ -791,6 +815,81 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({
         success: false,
         message: 'Failed to create talent agreement',
+        error: error.message
+      });
+    }
+  });
+
+  // Creator agreement creation endpoint
+  app.post('/api/creators/:id/create-creator-agreement', authController.requireAuth, async (req, res) => {
+    try {
+      const creatorId = parseInt(req.params.id);
+      
+      // Get creator profile
+      const creatorProfile = await storage.getCreatorProfile(creatorId);
+      if (!creatorProfile) {
+        return sendError(res, 404, "Creator profile not found");
+      }
+
+      // Get user data
+      const user = await storage.getUser(creatorProfile.userId);
+      if (!user) {
+        return sendError(res, 404, "User not found");
+      }
+
+      console.log(`Creating creator agreement for ${user.name} (${user.email})`);
+      
+      // Use BoldSign embedded signing with creator template (2 signers: Creator & Agency)
+      try {
+        const { createAndGetEmbeddedSignLink } = await import('./services/boldsign-embedded');
+        
+        const signingResult = await createAndGetEmbeddedSignLink({
+          templateId: process.env.BOLDSIGN_CREATOR_TEMPLATE_ID || process.env.BOLDSIGN_TALENT_TEMPLATE_ID!,
+          signerName: user.name,
+          signerEmail: user.email,
+          signerRole: 'Creator'
+        });
+        
+        if (signingResult.success && signingResult.sendUrl) {
+          // Update creator profile with signing info
+          await storage.updateCreatorProfile(creatorId, {
+            signatureRequestId: signingResult.documentId || `creator-${Date.now()}`,
+            signatureStatus: 'pending'
+          });
+          
+          res.json({
+            success: true,
+            message: 'Creator agreement signing URL created',
+            documentId: signingResult.documentId,
+            signingUrl: signingResult.sendUrl
+          });
+        } else {
+          throw new Error(signingResult.error || 'Failed to create signing URL');
+        }
+        
+      } catch (boldsignError) {
+        console.error('Creator agreement error:', boldsignError.message);
+        
+        // Graceful fallback - still update the profile but don't provide signing URL
+        await storage.updateCreatorProfile(creatorId, {
+          signatureRequestId: `fallback-${Date.now()}`,
+          signatureStatus: 'pending'
+        });
+        
+        res.json({
+          success: true,
+          message: 'Creator agreement initiated. Please contact support for signing assistance.',
+          documentId: `fallback-${Date.now()}`,
+          signingUrl: null,
+          fallback: true
+        });
+      }
+      
+    } catch (error) {
+      console.error('Creator agreement error:', error);
+      res.status(500).json({
+        success: false,
+        message: 'Failed to create creator agreement',
         error: error.message
       });
     }
