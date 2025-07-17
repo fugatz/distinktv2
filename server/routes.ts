@@ -1645,6 +1645,43 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // DELETE endpoint for photographer portfolio items
+  app.delete("/api/photographers/:id/portfolio/:itemId", authController.requireAuth, async (req, res) => {
+    try {
+      const photographerId = parseInt(req.params.id);
+      const itemId = parseInt(req.params.itemId);
+      const userId = req.user!.id;
+      
+      // Verify the photographer profile belongs to the user
+      const photographer = await storage.getPhotographerProfile(photographerId);
+      if (!photographer) {
+        return sendError(res, 404, "Photographer profile not found");
+      }
+      
+      if (photographer.userId !== userId && req.user!.role !== 'admin') {
+        return sendError(res, 403, "Unauthorized");
+      }
+      
+      // Verify the portfolio item exists and belongs to this photographer
+      const portfolioItem = await storage.getPhotographerPortfolioItem(itemId);
+      if (!portfolioItem) {
+        return sendError(res, 404, "Portfolio item not found");
+      }
+      
+      if (portfolioItem.photographerId !== photographerId) {
+        return sendError(res, 403, "Portfolio item doesn't belong to this photographer");
+      }
+      
+      // Delete the portfolio item
+      await storage.deletePhotographerPortfolioItem(itemId);
+      
+      res.status(204).send();
+    } catch (error) {
+      console.error('Error deleting photographer portfolio item:', error);
+      sendError(res, 500, "Failed to delete portfolio item");
+    }
+  });
+
   // Public photographer portfolio endpoint (no authentication required)
   app.get("/api/public/photographers/:id/portfolio", async (req, res) => {
     try {

@@ -2196,6 +2196,17 @@ export class DBStorage {
     }
   }
 
+  async deletePhotographerPortfolioItem(itemId: number): Promise<void> {
+    try {
+      await db
+        .delete(photographerPortfolioItems)
+        .where(eq(photographerPortfolioItems.id, itemId));
+    } catch (error) {
+      console.error('Error deleting photographer portfolio item:', error);
+      throw error;
+    }
+  }
+
   // Project Tag Operations
   async addProjectTag(projectId: number, tagId: number): Promise<ProjectTag> {
     try {
