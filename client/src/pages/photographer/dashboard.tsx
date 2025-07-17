@@ -205,8 +205,52 @@ const PhotographerDashboard: React.FC = () => {
                 Your creative photography dashboard
               </p>
             </div>
-
           </div>
+        </motion.div>
+
+        {/* Portfolio Quick Status */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.1 }}
+          className="mb-8"
+        >
+          <Card className="bg-gradient-to-r from-[#E8F4F8] to-[#D1E7DD] border-[#6A8D8D]/20">
+            <CardContent className="pt-6">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-4">
+                  <div className="bg-[#6A8D8D]/10 p-3 rounded-full">
+                    <Image className="h-6 w-6 text-[#6A8D8D]" />
+                  </div>
+                  <div>
+                    <h3 className="font-medium text-[#2C5530]">
+                      Portfolio Status: {Array.isArray(safePortfolio) && safePortfolio.length > 0 ? `${safePortfolio.length} items` : 'Empty'}
+                    </h3>
+                    <p className="text-sm text-[#6A8D8D]">
+                      {Array.isArray(safePortfolio) && safePortfolio.length > 0 
+                        ? `You have ${safePortfolio.length} portfolio item${safePortfolio.length !== 1 ? 's' : ''} showcasing your work`
+                        : 'Start building your portfolio to attract clients and showcase your photography skills'
+                      }
+                    </p>
+                  </div>
+                </div>
+                <div className="flex gap-2">
+                  <Button asChild variant="outline" size="sm">
+                    <Link href="/photographer/portfolio">
+                      <Eye className="w-4 h-4 mr-2" />
+                      View Portfolio
+                    </Link>
+                  </Button>
+                  <Button asChild size="sm">
+                    <Link href={`/photographer/portfolio/${photographerId}/add`}>
+                      <PlusCircle className="w-4 h-4 mr-2" />
+                      Add Work
+                    </Link>
+                  </Button>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
         </motion.div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -336,12 +380,20 @@ const PhotographerDashboard: React.FC = () => {
                       Showcase your best photography work
                     </CardDescription>
                   </div>
-                  <Button asChild>
-                    <Link href={`/photographer/portfolio/${photographerId}/add`}>
-                      <PlusCircle className="w-4 h-4 mr-2" />
-                      Add Work
-                    </Link>
-                  </Button>
+                  <div className="flex gap-2">
+                    <Button asChild>
+                      <Link href="/photographer/portfolio">
+                        <Eye className="w-4 h-4 mr-2" />
+                        View Portfolio
+                      </Link>
+                    </Button>
+                    <Button asChild variant="outline">
+                      <Link href={`/photographer/portfolio/${photographerId}/add`}>
+                        <PlusCircle className="w-4 h-4 mr-2" />
+                        Add Work
+                      </Link>
+                    </Button>
+                  </div>
                 </CardHeader>
                 <CardContent>
                   {Array.isArray(safePortfolio) && safePortfolio.length > 0 ? (
@@ -368,13 +420,21 @@ const PhotographerDashboard: React.FC = () => {
                     <div className="text-center py-8">
                       <Camera className="w-12 h-12 text-gray-400 mx-auto mb-4" />
                       <h3 className="text-lg font-medium text-gray-900 mb-2">No portfolio items yet</h3>
-                      <p className="text-gray-600 mb-4">Start building your portfolio to attract clients</p>
-                      <Button asChild>
-                        <Link href={`/photographer/portfolio/${photographerId}/add`}>
-                          <PlusCircle className="w-4 h-4 mr-2" />
-                          Add Your First Work
-                        </Link>
-                      </Button>
+                      <p className="text-gray-600 mb-4">Start building your portfolio to attract clients and showcase your work</p>
+                      <div className="flex justify-center gap-2">
+                        <Button asChild>
+                          <Link href={`/photographer/portfolio/${photographerId}/add`}>
+                            <PlusCircle className="w-4 h-4 mr-2" />
+                            Add Your First Work
+                          </Link>
+                        </Button>
+                        <Button asChild variant="outline">
+                          <Link href="/photographer/portfolio">
+                            <Eye className="w-4 h-4 mr-2" />
+                            View Portfolio
+                          </Link>
+                        </Button>
+                      </div>
                     </div>
                   )}
                 </CardContent>
