@@ -1,4 +1,4 @@
-import { eq, desc, or, like, sql, and, isNotNull, isNull, ne, gte, inArray } from 'drizzle-orm';
+import { eq, desc, or, like, sql, and, isNotNull, isNull, ne, gte, inArray, asc } from 'drizzle-orm';
 import { db } from './db';
 import {
   users,
