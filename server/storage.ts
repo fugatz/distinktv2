@@ -315,7 +315,7 @@ export class DBStorage {
   async getAllClientProfilesByUserId(userId: number): Promise<ClientProfile[]> {
     return await db.select().from(clientProfiles)
       .where(eq(clientProfiles.userId, userId))
-      .orderBy(desc(clientProfiles.createdAt));
+      .orderBy(desc(clientProfiles.id));
   }
 
   async getClientProfile(id: number): Promise<ClientProfile | undefined> {
