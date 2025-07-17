@@ -5,7 +5,6 @@ import { Link } from 'wouter';
 import { motion } from 'framer-motion';
 import { 
   Camera, 
-  User, 
   Briefcase, 
   Settings, 
   FileText,
@@ -181,14 +180,7 @@ const PhotographerDashboard: React.FC = () => {
                 Your creative photography dashboard
               </p>
             </div>
-            <div className="flex items-center space-x-4">
-              <Button asChild className="bg-[#6A8D8D] hover:bg-[#5A7D7D] text-white">
-                <Link href={`/photographer/profile/${user?.id}`}>
-                  <User className="w-4 h-4 mr-2" />
-                  View Profile
-                </Link>
-              </Button>
-            </div>
+
           </div>
         </motion.div>
 
