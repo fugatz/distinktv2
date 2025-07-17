@@ -889,6 +889,85 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Enhanced questionnaire completion endpoint
+  app.post('/api/users/:id/questionnaire/complete', authController.requireAuth, async (req, res) => {
+    try {
+      const userId = parseInt(req.params.id);
+      
+      if (userId !== req.user.id) {
+        return sendError(res, 403, "Access denied");
+      }
+      
+      // Get user data
+      const user = await storage.getUserById(userId);
+      if (!user) {
+        return sendError(res, 404, "User not found");
+      }
+      
+      // Support questionnaire completion for all talent types
+      if (user.role === 'photographer') {
+        // Get photographer profile
+        const photographerProfile = await storage.getPhotographerProfileByUserId(userId);
+        if (!photographerProfile) {
+          return sendError(res, 404, "Photographer profile not found");
+        }
+        
+        // Mark the profile as questionnaire complete
+        await storage.updatePhotographerProfile(photographerProfile.id, {
+          questionnaireCompleted: true,
+          questionnaireCompletedAt: new Date()
+        });
+        
+        res.json({
+          success: true,
+          message: "Questionnaire marked as complete",
+          profile: photographerProfile
+        });
+      } else if (user.role === 'editor') {
+        // Get editor profile
+        const editorProfile = await storage.getEditorProfileByUserId(userId);
+        if (!editorProfile) {
+          return sendError(res, 404, "Editor profile not found");
+        }
+        
+        // Mark the profile as questionnaire complete
+        await storage.updateEditorProfile(editorProfile.id, {
+          questionnaireCompleted: true,
+          questionnaireCompletedAt: new Date()
+        });
+        
+        res.json({
+          success: true,
+          message: "Questionnaire marked as complete",
+          profile: editorProfile
+        });
+      } else if (user.role === 'creator') {
+        // Get creator profile
+        const creatorProfile = await storage.getCreatorProfileByUserId(userId);
+        if (!creatorProfile) {
+          return sendError(res, 404, "Creator profile not found");
+        }
+        
+        // Mark the profile as questionnaire complete
+        await storage.updateCreatorProfile(creatorProfile.id, {
+          questionnaireCompleted: true,
+          questionnaireCompletedAt: new Date()
+        });
+        
+        res.json({
+          success: true,
+          message: "Questionnaire marked as complete",
+          profile: creatorProfile
+        });
+      } else {
+        return sendError(res, 400, "Questionnaire completion not supported for this user role");
+      }
+    } catch (error) {
+      console.error('Error completing questionnaire:', error);
+      sendError(res, 500, "Failed to complete questionnaire");
+    }
+  });
+
   // Director profile current endpoint for profile edit form
   app.get('/api/director/profile/current', authController.requireAuth, async (req, res) => {
     try {

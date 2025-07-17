@@ -59,7 +59,7 @@ const PhotographerDashboard: React.FC = () => {
 
   // Check if profile is sufficiently complete to auto-complete questionnaire
   useEffect(() => {
-    if (photographerProfile && user && user.role === 'photographer' && !photographerProfile.questionnaireCompleted) {
+    if (photographerProfile && user && user.role === 'photographer' && !photographerProfile.questionnaireCompleted && !autoCompleteMutation.isPending) {
       const profile = photographerProfile;
       
       // Check if basic profile fields are complete (simplified completion check)
@@ -72,7 +72,7 @@ const PhotographerDashboard: React.FC = () => {
         autoCompleteMutation.mutate();
       }
     }
-  }, [photographerProfile, user, autoCompleteMutation]);
+  }, [photographerProfile, user]);
 
   // Fetch portfolio items using photographer profile ID
   const { data: portfolioItems } = useQuery({
