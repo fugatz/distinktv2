@@ -22,6 +22,9 @@ app.use(express.urlencoded({ extended: false }));
 // Serve uploaded files
 app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 
+// Serve static files from public directory (for GeoJSON data)
+app.use('/data', express.static(path.join(__dirname, '../public/data')));
+
 // Setup authentication - enabled for login functionality
 setupAuth(app);
 
