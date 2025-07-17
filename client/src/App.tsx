@@ -329,6 +329,7 @@ function Router() {
       
       {/* Photographer Routes - protected and photographer only */}
       <ProtectedRoute path="/photographer/profile-edit" component={PhotographerProfileEdit} photographerOnly={true} />
+      <ProtectedRoute path="/photographer/portfolio/add" component={PhotographerPortfolioAdd} photographerOnly={true} />
       <ProtectedRoute path="/photographer/portfolio/:id/add" component={PhotographerPortfolioAdd} photographerOnly={true} />
       <ProtectedRoute path="/photographer/portfolio/edit/:id" component={PhotographerPortfolioEdit} photographerOnly={true} />
       <ProtectedRoute path="/photographer/portfolio" component={PhotographerPortfolio} photographerOnly={true} />

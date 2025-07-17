@@ -59,18 +59,19 @@ const PhotographerPortfolioAdd: React.FC = () => {
   const [uploadedImageUrl, setUploadedImageUrl] = useState<string>('');
   const [isUploading, setIsUploading] = useState(false);
 
-  // Get photographer ID from URL parameter
+  // Get photographer ID from URL parameter or use current user
   const pathSegments = window.location.pathname.split('/');
-  const photographerId = pathSegments[3]; // /photographer/portfolio/:id/add
+  const urlPhotographerId = pathSegments[3]; // /photographer/portfolio/:id/add
+  const photographerId = urlPhotographerId && !isNaN(parseInt(urlPhotographerId)) ? urlPhotographerId : null;
 
-  // Fetch photographer profile to verify ownership
+  // Fetch photographer profile - either by ID or current user
   const { data: photographerData, isLoading } = useQuery({
-    queryKey: [`/api/photographers/${photographerId}`],
-    enabled: !!photographerId,
+    queryKey: photographerId ? [`/api/photographers/${photographerId}`] : [`/api/photographers/profile/${user?.id}`],
+    enabled: !!user?.id,
   });
 
   const handleImageUpload = async (file: File) => {
-    if (!photographerId) {
+    if (!photographerData?.id) {
       toast({
         title: 'Error',
         description: 'Photographer profile not found',
@@ -131,7 +132,11 @@ const PhotographerPortfolioAdd: React.FC = () => {
 
   const createMutation = useMutation({
     mutationFn: async (data: PortfolioItemForm) => {
-      const response = await apiRequest('POST', `/api/photographers/${photographerId}/portfolio`, {
+      const profileId = photographerData?.id;
+      if (!profileId) {
+        throw new Error('Photographer profile not found');
+      }
+      const response = await apiRequest('POST', `/api/photographers/${profileId}/portfolio`, {
         ...data,
         tags: data.tags ? data.tags.split(',').map(t => t.trim()) : [],
       });
@@ -142,7 +147,10 @@ const PhotographerPortfolioAdd: React.FC = () => {
         title: 'Success',
         description: 'Portfolio item added successfully',
       });
-      queryClient.invalidateQueries({ queryKey: [`/api/photographers/${photographerId}/portfolio`] });
+      const profileId = photographerData?.id;
+      if (profileId) {
+        queryClient.invalidateQueries({ queryKey: [`/api/photographers/${profileId}/portfolio`] });
+      }
       navigate('/photographer/dashboard');
     },
     onError: (error: Error) => {
@@ -155,7 +163,7 @@ const PhotographerPortfolioAdd: React.FC = () => {
   });
 
   const onSubmit = (data: PortfolioItemForm) => {
-    if (!photographerId) {
+    if (!photographerData?.id) {
       toast({
         title: 'Error',
         description: 'Photographer profile not found',
