@@ -1505,8 +1505,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/photographers/:photographerId/tags", authController.requireAuth, async (req, res) => {
     try {
       const photographerId = parseInt(req.params.photographerId);
-      const { name, type, category } = req.body;
-      const tag = await storage.addPhotographerTag(photographerId, name, type, category);
+      const { tagId } = req.body;
+      const tag = await storage.addPhotographerTag(photographerId, tagId);
       res.json(tag);
     } catch (error) {
       console.error('Error adding photographer tag:', error);

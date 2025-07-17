@@ -35,12 +35,16 @@ export default function PhotographerTagsPage() {
 
   // Fetch photographer profile to get the photographer ID
   const { data: photographerProfile } = useQuery({
-    queryKey: [`/api/photographers/user/${user?.id}`],
+    queryKey: ['/api/photographer/profile/current'],
     enabled: !!user?.id,
   });
 
   // Extract the profile ID from the photographer profile
-  const photographerId = photographerProfile?.profile?.id || photographerProfile?.id;
+  const photographerId = photographerProfile?.id;
+
+  // Debug logging
+  console.log('📸 Photographer profile data:', photographerProfile);
+  console.log('📸 Photographer ID extracted:', photographerId);
 
   // Fetch current photographer tags
   const { data: photographerTags, isLoading: loadingTags } = useQuery<Tag[]>({
