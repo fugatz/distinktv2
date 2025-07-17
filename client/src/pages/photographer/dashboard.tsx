@@ -72,7 +72,7 @@ const PhotographerDashboard: React.FC = () => {
       // Check if basic profile fields are complete (simplified completion check)
       const hasBasicInfo = profile.bio && profile.location && profile.experienceLevel;
       const hasPortfolio = profile.portfolioUrls && profile.portfolioUrls.length > 0;
-      const hasSpecialty = profile.photographySpecialty && profile.photographySpecialty.length > 0;
+      const hasSpecialty = profile.specialty && profile.specialty.length > 0;
       
       if (hasBasicInfo && (hasPortfolio || hasSpecialty)) {
         console.log('Photographer profile sufficiently complete, auto-completing questionnaire...');
