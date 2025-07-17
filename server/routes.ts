@@ -1526,6 +1526,42 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Director tags routes - authenticated
+  app.get("/api/directors/:directorId/tags", authController.requireAuth, async (req, res) => {
+    try {
+      const directorId = parseInt(req.params.directorId);
+      const tags = await storage.getDirectorTags(directorId);
+      res.json(tags);
+    } catch (error) {
+      console.error('Error fetching director tags:', error);
+      sendError(res, 500, "Failed to fetch director tags");
+    }
+  });
+
+  app.post("/api/directors/:directorId/tags", authController.requireAuth, async (req, res) => {
+    try {
+      const directorId = parseInt(req.params.directorId);
+      const { tagId } = req.body;
+      const tag = await storage.addDirectorTag(directorId, tagId);
+      res.json(tag);
+    } catch (error) {
+      console.error('Error adding director tag:', error);
+      sendError(res, 500, "Failed to add director tag");
+    }
+  });
+
+  app.delete("/api/directors/:directorId/tags/:tagId", authController.requireAuth, async (req, res) => {
+    try {
+      const directorId = parseInt(req.params.directorId);
+      const tagId = parseInt(req.params.tagId);
+      await storage.removeDirectorTag(directorId, tagId);
+      res.json({ success: true });
+    } catch (error) {
+      console.error('Error removing director tag:', error);
+      sendError(res, 500, "Failed to remove director tag");
+    }
+  });
+
   // Public editor portfolio endpoint (no authentication required)
   app.get("/api/public/editors/:id/portfolio", async (req, res) => {
     try {
