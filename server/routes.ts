@@ -841,13 +841,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Use BoldSign embedded signing with creator template (2 signers: Creator & Agency)
       try {
-        const { createAndGetEmbeddedSignLink } = await import('./services/boldsign-embedded');
+        const { createMultiRoleEmbeddedSigningUrl } = await import('./services/boldsign-embedded');
         
-        const signingResult = await createAndGetEmbeddedSignLink({
-          templateId: process.env.BOLDSIGN_CREATOR_TEMPLATE_ID || process.env.BOLDSIGN_TALENT_TEMPLATE_ID!,
-          signerName: user.name,
-          signerEmail: user.email,
-          signerRole: 'Creator'
+        const signingResult = await createMultiRoleEmbeddedSigningUrl({
+          templateId: process.env.BOLDSIGN_CREATOR_TEMPLATE_ID || "cdba9b15-5141-4a47-8bbc-cfe7d4fc3c38",
+          roles: [
+            {
+              signerName: user.name,
+              signerEmail: user.email,
+              signerRole: 'Creator',
+              roleIndex: 1
+            },
+            {
+              signerName: 'Distinkt.co Admin',
+              signerEmail: 'admin@distinkt.co',
+              signerRole: 'Admin',
+              roleIndex: 2
+            }
+          ]
         });
         
         if (signingResult.success && signingResult.sendUrl) {
