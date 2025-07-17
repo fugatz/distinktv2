@@ -322,7 +322,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // When signature is completed, also mark agreement as accepted
       if (signatureStatus === 'completed') {
         // Use the new agreement version checker component
-        const { agreementVersionChecker } = await import('./services/agreement-version-checker.js');
+        const { agreementVersionChecker } = await import('./services/agreement-version-checker');
         await agreementVersionChecker.updateAgreementVersionAfterSigning('director', directorId);
         
         // Still update basic signature status
@@ -357,7 +357,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return sendError(res, 400, "Invalid photographer ID");
       }
       
-      const { agreementVersionChecker } = await import('./services/agreement-version-checker.js');
+      const { agreementVersionChecker } = await import('./services/agreement-version-checker');
       const versionStatus = await agreementVersionChecker.checkAgreementVersionStatus('photographer', photographerId);
       
       return res.json(versionStatus);
@@ -374,7 +374,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return sendError(res, 400, "Invalid editor ID");
       }
       
-      const { agreementVersionChecker } = await import('./services/agreement-version-checker.js');
+      const { agreementVersionChecker } = await import('./services/agreement-version-checker');
       const versionStatus = await agreementVersionChecker.checkAgreementVersionStatus('editor', editorId);
       
       return res.json(versionStatus);
@@ -391,7 +391,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return sendError(res, 400, "Invalid creator ID");
       }
       
-      const { agreementVersionChecker } = await import('./services/agreement-version-checker.js');
+      const { agreementVersionChecker } = await import('./services/agreement-version-checker');
       const versionStatus = await agreementVersionChecker.checkAgreementVersionStatus('creator', creatorId);
       
       return res.json(versionStatus);
@@ -618,7 +618,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         updateData.agreementAcceptedDate = new Date(completedAt || Date.now());
         
         // Update agreement version on completion
-        const { agreementVersionChecker } = await import('./services/agreement-version-checker.js');
+        const { agreementVersionChecker } = await import('./services/agreement-version-checker');
         await agreementVersionChecker.updateAgreementVersionAfterSigning('photographer', photographerId);
         
         // Still update basic signature status
