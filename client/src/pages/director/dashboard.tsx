@@ -1,5 +1,6 @@
 import { useAuth } from "@/hooks/useAuth";
 import { useBoldSignHandler } from "@/hooks/useBoldSignHandler";
+import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -11,7 +12,12 @@ import {
   TrendingUp,
   Calendar,
   Play,
-  Edit
+  Edit,
+  Check,
+  X,
+  Video,
+  Plus,
+  Eye
 } from "lucide-react";
 import { Link } from "wouter";
 
@@ -22,6 +28,51 @@ export default function DirectorDashboard() {
   useBoldSignHandler({
     enableRedirectHandling: true
   });
+
+  // Fetch director profile
+  const { data: directorProfile } = useQuery({
+    queryKey: [`/api/directors/profile/${user?.id}`],
+    enabled: !!user?.id,
+  });
+
+  // Fetch director portfolio
+  const { data: portfolioItems } = useQuery({
+    queryKey: [`/api/directors/${directorProfile?.id}/portfolio`],
+    enabled: !!directorProfile?.id,
+  });
+
+  // Profile completion checks
+  const safeProfile = directorProfile || {};
+  const safePortfolio = Array.isArray(portfolioItems?.portfolioItems) ? portfolioItems.portfolioItems : [];
+  
+  const profileComplete = safeProfile.bio && safeProfile.location && safeProfile.experienceLevel && safeProfile.dayRate;
+  const portfolioComplete = safePortfolio.length >= 3;
+  const agreementComplete = safeProfile.agreementAccepted;
+
+  const StatusCheck = ({ label, complete, description, actionHref, actionText }: { 
+    label: string; 
+    complete: boolean; 
+    description: string; 
+    actionHref?: string; 
+    actionText?: string;
+  }) => (
+    <div className="flex items-center space-x-3 p-2 rounded-lg hover:bg-gray-50">
+      <div className={`w-5 h-5 rounded-full flex items-center justify-center ${complete ? 'bg-green-500' : 'bg-red-500'}`}>
+        {complete ? <Check className="w-3 h-3 text-white" /> : <X className="w-3 h-3 text-white" />}
+      </div>
+      <div className="flex-1">
+        <div className="font-medium text-sm">{label}</div>
+        <div className="text-xs text-gray-600">{description}</div>
+        {!complete && actionHref && actionText && (
+          <Link href={actionHref}>
+            <Button variant="link" size="sm" className="h-auto p-0 text-xs text-blue-600 hover:text-blue-800">
+              {actionText} →
+            </Button>
+          </Link>
+        )}
+      </div>
+    </div>
+  );
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -88,7 +139,69 @@ export default function DirectorDashboard() {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Recent Projects */}
+          {/* Left Column - Profile Status */}
+          <div className="lg:col-span-1">
+            <Card className="mb-6">
+              <CardHeader className="pb-3">
+                <CardTitle className="text-lg flex items-center">
+                  <Video className="w-5 h-5 mr-2" />
+                  Profile Status
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-1">
+                <StatusCheck 
+                  label="Profile Complete" 
+                  complete={profileComplete}
+                  description={profileComplete ? "All required fields filled" : "Missing bio, location, experience, or rate"}
+                  actionHref="/director/profile/edit"
+                  actionText="Edit Profile"
+                />
+                <StatusCheck 
+                  label="Portfolio Ready" 
+                  complete={portfolioComplete}
+                  description={portfolioComplete ? `${safePortfolio.length} items` : "Need at least 3 portfolio items"}
+                  actionHref="/director/portfolio/add"
+                  actionText="Add Work"
+                />
+                <StatusCheck 
+                  label="Agreement Signed" 
+                  complete={agreementComplete}
+                  description={agreementComplete ? "Legal agreement completed" : "Agreement signature required"}
+                  actionHref="#"
+                  actionText="Sign Agreement"
+                />
+              </CardContent>
+            </Card>
+
+            {/* Quick Actions */}
+            <Card>
+              <CardHeader className="pb-3">
+                <CardTitle className="text-lg">Quick Actions</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-2">
+                <Link href="/director/portfolio">
+                  <Button variant="outline" className="w-full justify-start">
+                    <Eye className="w-4 h-4 mr-2" />
+                    View Portfolio
+                  </Button>
+                </Link>
+                <Link href="/director/portfolio/add">
+                  <Button variant="outline" className="w-full justify-start">
+                    <Plus className="w-4 h-4 mr-2" />
+                    Add Work
+                  </Button>
+                </Link>
+                <Link href="/director/profile/edit">
+                  <Button variant="outline" className="w-full justify-start">
+                    <Edit className="w-4 h-4 mr-2" />
+                    Edit Profile
+                  </Button>
+                </Link>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Right Column - Recent Projects */}
           <div className="lg:col-span-2">
             <Card>
               <CardHeader>

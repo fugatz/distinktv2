@@ -1312,6 +1312,91 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Director profile endpoint
+  app.get("/api/directors/profile/:userId", authController.requireAuth, async (req, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      
+      // Get director profile by user ID
+      const director = await storage.getDirectorProfileByUserId(userId);
+      if (!director) {
+        return sendError(res, 404, "Director profile not found");
+      }
+      
+      res.json(director);
+    } catch (error) {
+      console.error('Error fetching director profile:', error);
+      sendError(res, 500, "Failed to fetch director profile");
+    }
+  });
+
+  // Authenticated director portfolio endpoint
+  app.get("/api/directors/:id/portfolio", authController.requireAuth, async (req, res) => {
+    try {
+      const directorId = parseInt(req.params.id);
+      
+      // Get director profile and user data
+      const director = await storage.getDirectorProfile(directorId);
+      if (!director) {
+        return sendError(res, 404, "Director not found");
+      }
+      
+      const user = await storage.getUser(director.userId);
+      const portfolioItems = await storage.getDirectorPortfolioItems(directorId);
+      
+      res.json({
+        id: director.id,
+        name: user?.name || 'Unknown Director',
+        talentType: 'director',
+        bio: director.bio,
+        extendedBio: director.extendedBio,
+        pressContent: director.pressContent,
+        contactInfo: director.contactInfo,
+        website: director.website,
+        photoUrl: director.photoUrl,
+        portfolioItems: portfolioItems || []
+      });
+    } catch (error) {
+      console.error('Error fetching director portfolio:', error);
+      sendError(res, 500, "Failed to fetch director portfolio");
+    }
+  });
+
+  // Editor profile by user ID endpoint
+  app.get("/api/editors/user/:userId", authController.requireAuth, async (req, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      
+      // Get editor profile by user ID
+      const editor = await storage.getEditorProfileByUserId(userId);
+      if (!editor) {
+        return sendError(res, 404, "Editor profile not found");
+      }
+      
+      res.json(editor);
+    } catch (error) {
+      console.error('Error fetching editor profile:', error);
+      sendError(res, 500, "Failed to fetch editor profile");
+    }
+  });
+
+  // Editor portfolio stats endpoint
+  app.get("/api/editors/:id/portfolio/stats", authController.requireAuth, async (req, res) => {
+    try {
+      const editorId = parseInt(req.params.id);
+      
+      // Get editor portfolio items
+      const portfolioItems = await storage.getEditorPortfolioItems(editorId);
+      
+      res.json({
+        portfolioItems: portfolioItems || []
+      });
+    } catch (error) {
+      console.error('Error fetching editor portfolio stats:', error);
+      sendError(res, 500, "Failed to fetch editor portfolio stats");
+    }
+  });
+
   // Authenticated editor portfolio endpoint
   app.get("/api/editors/:id/portfolio", authController.requireAuth, async (req, res) => {
     try {

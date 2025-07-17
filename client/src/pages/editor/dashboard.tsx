@@ -16,7 +16,10 @@ import {
   TrendingUp,
   Film,
   CheckCircle,
-  Edit
+  Edit,
+  Check,
+  X,
+  Plus
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -147,6 +150,39 @@ const EditorDashboard: React.FC = () => {
        Object.keys(editorProfile).length) * 100
     ) : 0;
 
+  // Profile completion checks
+  const safeProfile = editorProfile || {};
+  const safePortfolio = Array.isArray(portfolioItems?.portfolioItems) ? portfolioItems.portfolioItems : [];
+  
+  const profileComplete = safeProfile.bio && safeProfile.location && safeProfile.experienceLevel && safeProfile.dayRate;
+  const portfolioComplete = safePortfolio.length >= 3;
+  const agreementComplete = safeProfile.agreementAccepted;
+
+  const StatusCheck = ({ label, complete, description, actionHref, actionText }: { 
+    label: string; 
+    complete: boolean; 
+    description: string; 
+    actionHref?: string; 
+    actionText?: string;
+  }) => (
+    <div className="flex items-center space-x-3 p-2 rounded-lg hover:bg-gray-50">
+      <div className={`w-5 h-5 rounded-full flex items-center justify-center ${complete ? 'bg-green-500' : 'bg-red-500'}`}>
+        {complete ? <Check className="w-3 h-3 text-white" /> : <X className="w-3 h-3 text-white" />}
+      </div>
+      <div className="flex-1">
+        <div className="font-medium text-sm">{label}</div>
+        <div className="text-xs text-gray-600">{description}</div>
+        {!complete && actionHref && actionText && (
+          <Link href={actionHref}>
+            <Button variant="link" size="sm" className="h-auto p-0 text-xs text-blue-600 hover:text-blue-800">
+              {actionText} →
+            </Button>
+          </Link>
+        )}
+      </div>
+    </div>
+  );
+
   return (
     <EditorLayout title="Dashboard">
       <div className="container mx-auto px-4 py-8">
@@ -155,55 +191,45 @@ const EditorDashboard: React.FC = () => {
           <EditorAgreementBanner editorId={editorProfile.id} />
         )}
 
-        {/* Questionnaire Completion Cards */}
-        {!editorProfile?.questionnaireCompleted && (
-          <Card className="bg-muted/50 border-dashed mb-8">
-            <CardContent className="pt-6">
-              <div className="flex items-center gap-4">
-                <div className="bg-primary/10 p-3 rounded-full">
-                  <FileText className="h-6 w-6 text-primary" />
-                </div>
-                <div className="flex-1">
-                  <h3 className="font-medium">Complete Your Editor Profile</h3>
-                  <p className="text-sm text-muted-foreground">
-                    Complete your profile information to help us match you with the right projects. Editors with complete profiles are more likely to be shortlisted.
-                  </p>
-                </div>
-                <Button variant="default" size="sm" asChild>
-                  <Link href="/editor/profile-edit">
-                    Complete Profile
-                  </Link>
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-        )}
-        
-        {editorProfile?.questionnaireCompleted && (
-          <Card className="bg-green-50 border-green-200 mb-8">
-            <CardContent className="pt-6">
-              <div className="flex items-center gap-4">
-                <div className="bg-green-100 p-3 rounded-full">
-                  <CheckCircle className="h-6 w-6 text-green-600" />
-                </div>
-                <div className="flex-1">
-                  <h3 className="font-medium">Editor Profile Complete</h3>
-                  <p className="text-sm text-muted-foreground">
-                    Your profile is complete and ready for matching. You can edit your profile information at any time to keep it current.
-                  </p>
-                </div>
-                <div className="flex gap-2">
-                  <Button variant="outline" size="sm" asChild>
-                    <Link href={`/editor/profile/${editorProfile?.id}/edit`}>
-                      <Edit className="h-4 w-4 mr-2" />
-                      Edit Profile
-                    </Link>
-                  </Button>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        )}
+        {/* Profile Status Section */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
+          <div className="lg:col-span-1">
+            <Card>
+              <CardHeader className="pb-3">
+                <CardTitle className="text-lg flex items-center">
+                  <Scissors className="w-5 h-5 mr-2" />
+                  Profile Status
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-1">
+                <StatusCheck 
+                  label="Profile Complete" 
+                  complete={profileComplete}
+                  description={profileComplete ? "All required fields filled" : "Missing bio, location, experience, or rate"}
+                  actionHref={`/editor/profile/${editorProfile?.id}/edit`}
+                  actionText="Edit Profile"
+                />
+                <StatusCheck 
+                  label="Portfolio Ready" 
+                  complete={portfolioComplete}
+                  description={portfolioComplete ? `${safePortfolio.length} items` : "Need at least 3 portfolio items"}
+                  actionHref="/editor/portfolio/add"
+                  actionText="Add Work"
+                />
+                <StatusCheck 
+                  label="Agreement Signed" 
+                  complete={agreementComplete}
+                  description={agreementComplete ? "Legal agreement completed" : "Agreement signature required"}
+                  actionHref="#"
+                  actionText="Sign Agreement"
+                />
+              </CardContent>
+            </Card>
+          </div>
+          <div className="lg:col-span-2">
+            {/* Placeholder for other content */}
+          </div>
+        </div>
 
         {/* Header */}
         <motion.div

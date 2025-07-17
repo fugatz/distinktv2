@@ -22,7 +22,11 @@ import {
   AlertCircle,
   BarChart3,
   Settings,
-  PieChart
+  PieChart,
+  Check,
+  X,
+  Eye,
+  Edit
 } from 'lucide-react';
 import { apiRequest } from '@/lib/queryClient';
 import { formatNumber, formatPrice, formatDate } from '@/lib/utils';
@@ -114,6 +118,37 @@ export function CreatorDashboard() {
   const noPackages = !profile?.hasPackages;
   const noPortfolio = !profile?.hasPortfolio;
 
+  // Profile completion checks
+  const safeProfile = profile || {};
+  const profileComplete = safeProfile.displayName && safeProfile.bio && safeProfile.location && safeProfile.website;
+  const portfolioComplete = safeProfile.hasPortfolio && topContent?.length >= 3;
+  const agreementComplete = safeProfile.agreementAccepted;
+
+  const StatusCheck = ({ label, complete, description, actionHref, actionText }: { 
+    label: string; 
+    complete: boolean; 
+    description: string; 
+    actionHref?: string; 
+    actionText?: string;
+  }) => (
+    <div className="flex items-center space-x-3 p-2 rounded-lg hover:bg-gray-50">
+      <div className={`w-5 h-5 rounded-full flex items-center justify-center ${complete ? 'bg-green-500' : 'bg-red-500'}`}>
+        {complete ? <Check className="w-3 h-3 text-white" /> : <X className="w-3 h-3 text-white" />}
+      </div>
+      <div className="flex-1">
+        <div className="font-medium text-sm">{label}</div>
+        <div className="text-xs text-gray-600">{description}</div>
+        {!complete && actionHref && actionText && (
+          <Link href={actionHref}>
+            <Button variant="link" size="sm" className="h-auto p-0 text-xs text-blue-600 hover:text-blue-800">
+              {actionText} →
+            </Button>
+          </Link>
+        )}
+      </div>
+    </div>
+  );
+
   return (
     <CreatorLayout title="Dashboard">
       <div className="max-w-7xl mx-auto p-6 space-y-6">
@@ -152,63 +187,79 @@ export function CreatorDashboard() {
         </div>
       </div>
 
-      {/* Action Items */}
-      {(profileIncomplete || noPackages || noPortfolio || notifications?.length > 0) && (
-        <div className="space-y-3">
-          {profileIncomplete && (
-            <Alert>
-              <AlertCircle className="h-4 w-4" />
-              <AlertDescription>
-                Your profile is {profile?.profileCompleteness || 0}% complete. 
-                <Link href="/creator/profile/edit" className="font-medium underline ml-1">
-                  Complete your profile
-                </Link> 
-                to get 3x more brand inquiries.
-              </AlertDescription>
-            </Alert>
-          )}
-          
-          {noPackages && (
-            <Alert>
-              <Package className="h-4 w-4" />
-              <AlertDescription>
-                You haven't created any service packages yet.
-                <Link href="/creator/packages" className="font-medium underline ml-1">
-                  Create your first package
-                </Link>
-                to make it easy for brands to book you.
-              </AlertDescription>
-            </Alert>
-          )}
-          
-          {noPortfolio && (
-            <Alert>
-              <Star className="h-4 w-4" />
-              <AlertDescription>
-                Your portfolio is empty.
-                <Link href="/creator/portfolio" className="font-medium underline ml-1">
-                  Add your best work
-                </Link>
-                to showcase your talent to brands.
-              </AlertDescription>
-            </Alert>
-          )}
-          
-          {notifications?.map((notification: any) => (
-            <Alert key={notification.id} variant={notification.type === 'urgent' ? 'destructive' : 'default'}>
-              <Bell className="h-4 w-4" />
-              <AlertDescription>
-                {notification.message}
-                {notification.actionUrl && (
-                  <Link href={notification.actionUrl} className="font-medium underline ml-1">
-                    {notification.actionText}
-                  </Link>
-                )}
-              </AlertDescription>
-            </Alert>
-          ))}
+      {/* Profile Status Section */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="lg:col-span-1">
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-lg flex items-center">
+                <Star className="w-5 h-5 mr-2" />
+                Profile Status
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-1">
+              <StatusCheck 
+                label="Profile Complete" 
+                complete={profileComplete}
+                description={profileComplete ? "All required fields filled" : "Missing display name, bio, location, or website"}
+                actionHref="/creator/profile/edit"
+                actionText="Edit Profile"
+              />
+              <StatusCheck 
+                label="Portfolio Ready" 
+                complete={portfolioComplete}
+                description={portfolioComplete ? `${topContent?.length || 0} items` : "Need at least 3 portfolio items"}
+                actionHref="/creator/portfolio"
+                actionText="Add Work"
+              />
+              <StatusCheck 
+                label="Agreement Signed" 
+                complete={agreementComplete}
+                description={agreementComplete ? "Legal agreement completed" : "Agreement signature required"}
+                actionHref="#"
+                actionText="Sign Agreement"
+              />
+            </CardContent>
+          </Card>
+
+          {/* Quick Actions */}
+          <Card className="mt-6">
+            <CardHeader className="pb-3">
+              <CardTitle className="text-lg">Quick Actions</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-2">
+              <Link href="/creator/portfolio">
+                <Button variant="outline" className="w-full justify-start">
+                  <Eye className="w-4 h-4 mr-2" />
+                  View Portfolio
+                </Button>
+              </Link>
+              <Link href="/creator/portfolio">
+                <Button variant="outline" className="w-full justify-start">
+                  <Plus className="w-4 h-4 mr-2" />
+                  Add Work
+                </Button>
+              </Link>
+              <Link href="/creator/profile/edit">
+                <Button variant="outline" className="w-full justify-start">
+                  <Edit className="w-4 h-4 mr-2" />
+                  Edit Profile
+                </Button>
+              </Link>
+              <Link href="/creator/packages">
+                <Button variant="outline" className="w-full justify-start">
+                  <Package className="w-4 h-4 mr-2" />
+                  Packages
+                </Button>
+              </Link>
+            </CardContent>
+          </Card>
         </div>
-      )}
+
+        <div className="lg:col-span-2">
+          {/* Key Metrics will be moved here */}
+        </div>
+      </div>
 
       {/* Key Metrics */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
