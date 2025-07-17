@@ -1290,6 +1290,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Photographer recent projects endpoint
+  app.get("/api/photographers/:id/projects/recent", authController.requireAuth, async (req, res) => {
+    try {
+      // For now, return empty array since we don't have project assignment system yet
+      res.json([]);
+    } catch (error) {
+      console.error("Error fetching photographer recent projects:", error);
+      sendError(res, 500, "Failed to fetch recent projects");
+    }
+  });
+
+  // Photographer job opportunities endpoint
+  app.get("/api/photographers/:id/opportunities", authController.requireAuth, async (req, res) => {
+    try {
+      // For now, return empty array since we don't have matching system integration yet
+      res.json([]);
+    } catch (error) {
+      console.error("Error fetching photographer opportunities:", error);
+      sendError(res, 500, "Failed to fetch opportunities");
+    }
+  });
+
   // Authenticated editor portfolio endpoint
   app.get("/api/editors/:id/portfolio", authController.requireAuth, async (req, res) => {
     try {
