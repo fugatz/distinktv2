@@ -38,7 +38,9 @@ const upload = multer({
       // Video files
       ".mp4", ".webm", ".mov", ".avi", ".mkv",
       // Archives
-      ".zip"
+      ".zip",
+      // Code files
+      ".ts", ".tsx", ".js", ".jsx", ".json", ".md", ".css", ".html", ".xml", ".yaml", ".yml"
     ];
     
     const ext = path.extname(file.originalname).toLowerCase();

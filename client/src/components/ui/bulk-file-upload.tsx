@@ -28,10 +28,15 @@ interface BulkFileUploadProps {
 export function BulkFileUpload({
   onUploadComplete,
   accept = {
-    'image/*': ['.jpeg', '.jpg', '.png', '.gif', '.webp'],
-    'video/*': ['.mp4', '.mov', '.avi', '.mkv'],
+    'image/*': ['.jpeg', '.jpg', '.png', '.gif', '.webp', '.svg'],
+    'video/*': ['.mp4', '.mov', '.avi', '.mkv', '.webm'],
     'application/pdf': ['.pdf'],
-    'text/*': ['.txt', '.md']
+    'text/*': ['.txt', '.md', '.ts', '.tsx', '.js', '.jsx', '.json', '.css', '.html', '.xml', '.yaml', '.yml'],
+    'application/msword': ['.doc'],
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document': ['.docx'],
+    'application/vnd.ms-powerpoint': ['.ppt'],
+    'application/vnd.openxmlformats-officedocument.presentationml.presentation': ['.pptx'],
+    'application/zip': ['.zip']
   },
   maxSize = 50 * 1024 * 1024, // 50MB
   maxFiles = 50,
