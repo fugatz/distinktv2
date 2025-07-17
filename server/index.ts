@@ -3,6 +3,7 @@ import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 import { setupAuth } from "./auth";
 import { securityHeaders } from "./middleware/security";
+import { startupManager } from "./startup";
 import path from "path";
 import { fileURLToPath } from 'url';
 import { config } from 'dotenv';
@@ -65,6 +66,9 @@ app.use((req, res, next) => {
 });
 
 (async () => {
+  // Ensure proper startup sequence
+  await startupManager.ensureStartup();
+  
   const server = await registerRoutes(app);
 
   // Global error handler with conditional stack traces

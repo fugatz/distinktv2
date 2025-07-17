@@ -207,15 +207,18 @@ export function setupAuth(app: Express) {
       return;
     }
     
+    // Add delay to ensure database is fully ready
+    await new Promise(resolve => setTimeout(resolve, 1000));
+    
     try {
       console.log("🔧 Starting admin setup...");
       
-      // Use configurable timeout
-      const timeoutMs = parseInt(process.env.ADMIN_SETUP_TIMEOUT || '30000');
+      // Use shorter timeout to avoid blocking startup
+      const timeoutMs = parseInt(process.env.ADMIN_SETUP_TIMEOUT || '10000');
       const adminEmail = process.env.ADMIN_EMAIL || 'admin@distinkt.co';
       
       const adminCheckPromise = storage.getUserByEmail(adminEmail);
-      const timeoutPromise = new Promise((_, reject) => 
+      const timeoutPromise = new Promise<any>((_, reject) => 
         setTimeout(() => reject(new Error(`Admin setup timeout after ${timeoutMs}ms`)), timeoutMs)
       );
       
@@ -253,19 +256,27 @@ export function setupAuth(app: Express) {
       adminSetupRetryCount++;
       console.log(`⚠️ Admin setup failed (attempt ${adminSetupRetryCount}/${MAX_RETRY_ATTEMPTS}):`, error.message);
       
-      // Schedule retry with exponential backoff
+      // Schedule retry with exponential backoff (less aggressive)
       if (adminSetupRetryCount < MAX_RETRY_ATTEMPTS) {
-        const retryDelayMs = Math.min(2000 * Math.pow(2, adminSetupRetryCount), 30000);
+        const retryDelayMs = Math.min(1000 * Math.pow(1.5, adminSetupRetryCount), 10000);
         console.log(`🔄 Retrying admin setup in ${retryDelayMs}ms...`);
-        setTimeout(setupAdmin, retryDelayMs);
+        setTimeout(() => {
+          setupAdmin().catch(err => {
+            console.log("⚠️ Admin setup retry failed:", err.message);
+          });
+        }, retryDelayMs);
       } else {
         console.log("❌ Admin setup failed after maximum retry attempts");
       }
     }
   };
 
-  // Run admin setup after a short delay to allow server to start
-  setTimeout(setupAdmin, 2000);
+  // Run admin setup asynchronously without blocking server startup
+  setImmediate(() => {
+    setupAdmin().catch(err => {
+      console.log("⚠️ Admin setup failed during startup:", err.message);
+    });
+  });
 
   app.post("/api/register", async (req, res, next) => {
     try {
