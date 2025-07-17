@@ -30,20 +30,27 @@ export default function CreatorAgreementCard({ creatorId }: { creatorId: number 
     directorId: creatorId, // Using directorId parameter for the creator ID
     userRole: 'creator',
     enableRedirectHandling: true,
-    enableAutoRedirect: true,
+    enableAutoRedirect: false, // Disable auto-redirect to prevent dialog closing issues
     onSuccess: (data) => {
       console.log('BoldSign agreement signed successfully:', data);
-      setIsSigningOpen(false);
-      setSigningUrl("");
-      // Refresh status queries
-      refetchSignature();
-      refetchStatus();
+      // Immediately close the dialog
+      setTimeout(() => {
+        setIsSigningOpen(false);
+        setSigningUrl("");
+        // Refresh status queries
+        refetchSignature();
+        refetchStatus();
+      }, 100); // Small delay to ensure state propagation
     },
     onError: (data) => {
       console.error('BoldSign signing error:', data);
+      // Close dialog on error too
+      setIsSigningOpen(false);
+      setSigningUrl("");
     },
     onDeclined: (data) => {
       console.log('BoldSign agreement declined:', data);
+      // Close dialog when declined
       setIsSigningOpen(false);
       setSigningUrl("");
       // Refresh status queries
