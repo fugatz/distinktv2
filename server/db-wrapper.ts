@@ -15,19 +15,31 @@ export class DatabaseWrapper {
     this.pool = new Pool({
       connectionString: process.env.DATABASE_URL,
       ssl: false,
-      max: 5,                         // Maximum connections
-      min: 1,                         // Minimum connections
-      idleTimeoutMillis: 10000,       // Close idle connections after 10s
-      connectionTimeoutMillis: 30000, // 30s to connect (increased from 5s)
-      query_timeout: 30000,           // 30s query timeout
-      statement_timeout: 30000,       // 30s statement timeout
+      max: 10,                        // Increased max connections
+      min: 2,                         // Increased min connections
+      idleTimeoutMillis: 30000,       // Increased idle timeout to 30s
+      connectionTimeoutMillis: 60000, // Increased connection timeout to 60s
+      query_timeout: 60000,           // Increased query timeout to 60s
+      statement_timeout: 60000,       // Increased statement timeout to 60s
       keepAlive: true,                // Enable keep-alive for stability
       keepAliveInitialDelayMillis: 10000,
+      allowExitOnIdle: false,         // Prevent pool from closing when idle
     });
 
     this.pool.on('error', (err) => {
       console.error('PostgreSQL pool error:', err.message);
       this.isConnected = false;
+      
+      // Attempt to reconnect after a brief delay
+      setTimeout(async () => {
+        try {
+          console.log('🔄 Attempting to reconnect to database...');
+          await this.testConnection();
+          console.log('✅ Database reconnection successful');
+        } catch (reconnectError) {
+          console.error('❌ Database reconnection failed:', reconnectError);
+        }
+      }, 5000);
     });
 
     this.pool.on('connect', (client) => {
@@ -52,17 +64,28 @@ export class DatabaseWrapper {
   }
 
   async testConnection(): Promise<boolean> {
-    try {
-      const client = await this.pool.connect();
-      await client.query('SELECT 1');
-      client.release();
-      this.isConnected = true;
-      return true;
-    } catch (error) {
-      console.error('Database connection test failed:', error);
-      this.isConnected = false;
-      return false;
+    let retries = 3;
+    while (retries > 0) {
+      try {
+        const client = await this.pool.connect();
+        await client.query('SELECT 1');
+        client.release();
+        this.isConnected = true;
+        return true;
+      } catch (error) {
+        retries--;
+        console.error(`Database connection test failed (${3 - retries}/3):`, error);
+        
+        if (retries > 0) {
+          console.log(`⏳ Retrying connection in 2 seconds...`);
+          await new Promise(resolve => setTimeout(resolve, 2000));
+        } else {
+          this.isConnected = false;
+          return false;
+        }
+      }
     }
+    return false;
   }
 
   async close() {

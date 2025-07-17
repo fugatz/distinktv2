@@ -69,10 +69,12 @@ app.use((req, res, next) => {
 });
 
 (async () => {
-  // Ensure proper startup sequence
-  await startupManager.ensureStartup();
-  
-  const server = await registerRoutes(app);
+  try {
+    // Ensure proper startup sequence
+    console.log("🚀 Initializing server startup...");
+    await startupManager.ensureStartup();
+    
+    const server = await registerRoutes(app);
 
   // Global error handler with conditional stack traces
   app.use((err: any, req: Request, res: Response, next: NextFunction) => {
@@ -129,10 +131,19 @@ app.use((req, res, next) => {
   });
 
   server.listen({
-    port,
-    host: "0.0.0.0",
-    reusePort: true,
-  }, () => {
-    log(`serving on port ${port}`);
-  });
+      port,
+      host: "0.0.0.0",
+      reusePort: true,
+    }, () => {
+      log(`serving on port ${port}`);
+    });
+  } catch (startupError) {
+    console.error("❌ Server startup failed:", startupError);
+    
+    // Attempt graceful shutdown
+    setTimeout(() => {
+      console.error("🔄 Attempting server restart...");
+      process.exit(1);
+    }, 5000);
+  }
 })();

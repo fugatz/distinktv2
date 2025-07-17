@@ -54,13 +54,24 @@ export class StartupManager {
   }
 
   private async testDatabaseConnection(): Promise<void> {
-    try {
-      // Simple test query
-      const result = await storage.db.execute(storage.db.select().from(storage.users).limit(1));
-      return;
-    } catch (error) {
-      console.error("Database connection test failed:", error);
-      throw error;
+    let retries = 3;
+    while (retries > 0) {
+      try {
+        // Simple test query
+        const result = await storage.db.execute(storage.db.select().from(storage.users).limit(1));
+        return;
+      } catch (error) {
+        retries--;
+        console.error(`Database connection test failed (${3 - retries}/3):`, error);
+        
+        if (retries > 0) {
+          console.log(`⏳ Retrying database test in 3 seconds...`);
+          await new Promise(resolve => setTimeout(resolve, 3000));
+        } else {
+          console.error("❌ All database connection attempts failed");
+          throw error;
+        }
+      }
     }
   }
 
