@@ -384,67 +384,28 @@ export function LocationPreferenceSelector({
     excludedCountries,
   ]);
 
-  // Load GeoJSON data for world map from CDN with proper country boundaries
+  // Load GeoJSON data for world map from local Natural Earth data
   useEffect(() => {
-    console.log("🗺️ Loading GeoJSON data from CDN...");
+    console.log("🗺️ Loading GeoJSON data from local Natural Earth dataset...");
     
-    // Use Natural Earth 50m resolution world countries data - multiple CDN sources
-    const geoJsonUrls = [
-      "https://raw.githubusercontent.com/holtzy/D3-graph-gallery/master/DATA/world.geojson",
-      "https://raw.githubusercontent.com/holtzy/D3-graph-gallery/master/DATA/world.json",
-      "https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json"
-    ];
-    
-    // Try multiple CDN sources sequentially
-    const tryFetchGeoJson = async (urls: string[]) => {
-      for (const url of urls) {
-        try {
-          console.log(`🗺️ Trying to fetch from: ${url}`);
-          const response = await fetch(url);
-          if (!response.ok) {
-            throw new Error(`HTTP error! status: ${response.status}`);
-          }
-          const data = await response.json();
-          console.log(
-            "🗺️ GeoJSON data loaded successfully:",
-            data?.features?.length,
-            "features",
-          );
-          return data;
-        } catch (error) {
-          console.log(`❌ Failed to fetch from ${url}:`, error);
-        }
-      }
-      throw new Error("All CDN sources failed");
-    };
-
-    tryFetchGeoJson(geoJsonUrls)
-      .then((data) => {
-        setGeoJsonData(data);
-      })
-      .catch((error) => {
-        console.error("🚨 Error loading GeoJSON from CDN:", error);
-        console.log("🔄 Falling back to local data...");
-        
-        // Fallback to local data if CDN fails
-        try {
-          console.log(
-            "🗺️ Local GeoJSON fallback loaded:",
-            countryData?.features?.length,
-            "features",
-          );
-          setGeoJsonData(countryData);
-        } catch (localError) {
-          console.error("🚨 Error loading local GeoJSON:", localError);
-          // Create a simple fallback data structure if both fail
-          const fallbackData = {
-            type: "FeatureCollection",
-            features: [], // Empty features array - will disable map but keep other functionality
-          };
-          console.log("🔄 Using empty fallback data - map will be disabled");
-          setGeoJsonData(fallbackData);
-        }
-      });
+    // Use local Natural Earth country data directly - no external fetching
+    try {
+      console.log(
+        "🗺️ Local Natural Earth GeoJSON loaded:",
+        countryData?.features?.length,
+        "features",
+      );
+      setGeoJsonData(countryData);
+    } catch (localError) {
+      console.error("🚨 Error loading local GeoJSON:", localError);
+      // Create a simple fallback data structure if local data fails
+      const fallbackData = {
+        type: "FeatureCollection",
+        features: [], // Empty features array - will disable map but keep other functionality
+      };
+      console.log("🔄 Using empty fallback data - map will be disabled");
+      setGeoJsonData(fallbackData);
+    }
   }, []);
 
   const handleCountryClick = useCallback(
