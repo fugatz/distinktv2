@@ -1,0 +1,3961 @@
+import { pgTable, text, serial, integer, boolean, jsonb, timestamp, real, date, numeric, varchar, index } from "drizzle-orm/pg-core";
+import { createInsertSchema } from "drizzle-zod";
+import { z } from "zod";
+
+// Session storage table for Replit Auth
+export const sessions = pgTable(
+  "sessions",
+  {
+    sid: varchar("sid").primaryKey(),
+    sess: jsonb("sess").notNull(),
+    expire: timestamp("expire").notNull(),
+  },
+  (table) => [index("IDX_session_expire").on(table.expire)],
+);
+
+// Replit Auth User table
+export const replitUsers = pgTable("replit_users", {
+  id: varchar("id").primaryKey().notNull(),
+  email: varchar("email").unique(),
+  firstName: varchar("first_name"),
+  lastName: varchar("last_name"),
+  profileImageUrl: varchar("profile_image_url"),
+  role: text("role").$type<UserRole>(),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export type UpsertUser = typeof replitUsers.$inferInsert;
+export type ReplitUser = typeof replitUsers.$inferSelect;
+
+// Provider Auth Users table
+export const providerUsers = pgTable("provider_users", {
+  id: serial("id").primaryKey(),
+  provider: text("provider").notNull(), // "google", "apple", etc.
+  providerId: text("provider_id").notNull(),
+  email: varchar("email"),
+  firstName: varchar("first_name"),
+  lastName: varchar("last_name"),
+  profileImageUrl: varchar("profile_image_url"),
+  role: text("role").$type<UserRole>(),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export type UpsertProviderUser = typeof providerUsers.$inferInsert;
+export type ProviderUser = typeof providerUsers.$inferSelect;
+
+// Password Reset Tokens table
+export const passwordResetTokens = pgTable("password_reset_tokens", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull(),
+  token: text("token").notNull().unique(),
+  expiresAt: timestamp("expires_at").notNull(),
+  used: boolean("used").default(false),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export type PasswordResetToken = typeof passwordResetTokens.$inferSelect;
+export type InsertPasswordResetToken = typeof passwordResetTokens.$inferInsert;
+
+// System Settings table
+export const systemSettings = pgTable("system_settings", {
+  id: serial("id").primaryKey(),
+  key: text("key").notNull().unique(),
+  value: jsonb("value").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export type SystemSettings = {
+  id: number;
+  key: string;
+  value: any;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+// Specific system settings types
+export type SystemSettingsData = {
+  directorAgreementVersion?: string;
+  clientAgreementVersion?: string;
+  directorAgreementTemplateId?: string;  // Dropbox Sign template ID for director agreements
+  clientAgreementTemplateId?: string;    // Dropbox Sign template ID for client agreements
+  platformFeatures?: {
+    enableMusicMatching?: boolean;
+    enableAIMatching?: boolean;
+    enablePortfolio?: boolean;
+  };
+  aiMatchingSettings?: {
+    defaultThreshold?: number;
+    maxResults?: number;
+  };
+  agreementSettings?: {
+    useTemplates?: boolean;        // When true, use templates instead of file uploads
+    defaultSignerRole?: string;    // Default role for the primary signer in template (e.g., "Director")
+    defaultCounterpartyRole?: string; // Default role for the counterparty in template (e.g., "Company")
+  };
+};
+
+// Custom URL validation using a very forgiving pattern
+const urlRegex = /^(https?:\/\/)?([\w-]+(\.[\w-]+)+)([\w.,@?^=%&:/~+#-]*[\w@?^=%&/~+#-])?$/;
+const customUrlValidation = () => z.string().optional().or(z.literal('')).refine(
+  (val) => !val || val === '' || urlRegex.test(val),
+  { message: "Please enter a valid website URL" }
+);
+
+// Contact form inquiry types for dynamic branching
+export const inquiryTypes = [
+  "general",
+  "support", 
+  "sales",
+  "talent_inquiry",
+  "client_inquiry",
+  "partnership",
+  "media"
+] as const;
+export type InquiryType = typeof inquiryTypes[number];
+
+// Contact form schema with enhanced fields and dynamic branching
+export const contactFormSchema = z.object({
+  // Step 1: Basic contact info
+  name: z.string().min(2, { message: "Name must be at least 2 characters." }),
+  email: z.string().email({ message: "Please enter a valid email address." }),
+  inquiryType: z.enum(inquiryTypes, { message: "Please select an inquiry type." }),
+  
+  // Step 2: Conditional fields based on inquiry type
+  subject: z.string().min(5, { message: "Subject must be at least 5 characters." }).optional(),
+  message: z.string().min(10, { message: "Message must be at least 10 characters." }),
+  
+  // Conditional fields for specific inquiry types
+  company: z.string().optional(),
+  budget: z.string().optional(),
+  timeline: z.string().optional(),
+  projectType: z.string().optional(),
+  
+
+  
+  // Contact preferences
+  preferredContactMethod: z.enum(["email", "phone", "video_call"]).default("email"),
+  phoneNumber: z.string().optional(),
+  
+  // System fields
+  recaptchaToken: z.string().optional(),
+}).refine((data) => {
+  // Require company for business inquiries
+  if (['sales', 'client_inquiry', 'partnership'].includes(data.inquiryType) && !data.company) {
+    return false;
+  }
+  // Require phone for phone contact preference
+  if (data.preferredContactMethod === 'phone' && !data.phoneNumber) {
+    return false;
+  }
+  return true;
+}, {
+  message: "Please fill in all required fields for your inquiry type.",
+});
+
+export type ContactFormData = z.infer<typeof contactFormSchema>;
+
+// User types and roles - expanded for multi-role platform
+export const userRoles = ["director", "photographer", "editor", "creator", "client", "admin", "team_member"] as const;
+export type UserRole = typeof userRoles[number];
+
+// Enhanced questionnaire types
+export enum QuestionnaireUserRole {
+  CREATOR = 'creator',
+  DIRECTOR = 'director', 
+  EDITOR = 'editor',
+  PHOTOGRAPHER = 'photographer'
+}
+
+export const ROLE_DISPLAY_NAMES = {
+  [QuestionnaireUserRole.CREATOR]: 'Content Creator',
+  [QuestionnaireUserRole.DIRECTOR]: 'Director',
+  [QuestionnaireUserRole.EDITOR]: 'Editor',
+  [QuestionnaireUserRole.PHOTOGRAPHER]: 'Photographer'
+};
+
+// User status types
+export const userStatuses = ["active", "inactive", "suspended", "archived"] as const;
+export type UserStatus = typeof userStatuses[number];
+
+// User table
+export const users = pgTable("users", {
+  id: serial("id").primaryKey(),
+  email: text("email").notNull().unique(),
+  password: text("password").notNull(),
+  role: text("role").$type<UserRole>().notNull().default("client"),
+  name: text("name").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  profileImageUrl: text("profile_image_url"),
+  verified: boolean("verified").default(false),
+  status: text("status").$type<UserStatus>().notNull().default("active"),
+});
+
+export const insertUserSchema = createInsertSchema(users).pick({
+  email: true,
+  password: true,
+  role: true,
+  name: true,
+  profileImageUrl: true,
+  verified: true,
+  status: true,
+});
+
+export type InsertUser = z.infer<typeof insertUserSchema>;
+export type User = typeof users.$inferSelect;
+
+// Director profile table
+export const directorProfiles = pgTable("director_profiles", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id),
+  bio: text("bio"),
+  location: text("location"),
+  website: text("website"),
+  availableForWork: boolean("available_for_work").default(true),
+  experienceLevel: text("experience_level"),
+  portfolioUrls: jsonb("portfolio_urls").$type<string[]>(),
+  reelUrl: text("reel_url"),
+  reelThumbnailUrl: text("reel_thumbnail_url"),
+  photoUrl: text("photo_url"),
+  gender: text("gender"),
+  nationality: text("nationality"),
+  territories: jsonb("territories").$type<string[]>().default([]),
+  availableRegions: jsonb("available_regions").$type<string[]>().default([]),
+  travelWillingness: text("travel_willingness").default("local"),
+  remoteCapable: boolean("remote_capable").default(false),
+  travelDayRateMultiplier: real("travel_day_rate_multiplier").default(1.0),
+  dayRate: integer("day_rate"),
+  passports: jsonb("passports").$type<string[]>(),
+  instagramUrl: text("instagram_url"),
+  snapchatUrl: text("snapchat_url"),
+  phoneNumber: text("phone_number"),
+  immigrationStatus: text("immigration_status"),
+  agreementAccepted: boolean("agreement_accepted").default(false),
+  agreementAcceptedDate: timestamp("agreement_accepted_date"),
+  agreementAcceptedByAdmin: boolean("agreement_accepted_by_admin").default(false),
+  agreementVersion: text("agreement_version"), // Tracks which version of the agreement was signed
+  lastAgreementReminderSent: timestamp("last_agreement_reminder_sent"),
+  // Electronic signature fields
+  signatureRequestId: text("signature_request_id"), // Dropbox Sign signature request ID
+  signatureUrl: text("signature_url"), // URL for electronic signature flow
+  signatureStatus: text("signature_status").default("not_started"), // Status of the signature process: not_started, in_progress, completed, declined
+  signatureCompletedAt: timestamp("signature_completed_at"), // When the signature was completed
+  // Spotify integration fields
+  spotifyUsername: text("spotify_username"),
+  allowPlaylistAnalysis: boolean("allow_playlist_analysis").default(false),
+  spotifyConnected: boolean("spotify_connected").default(false),
+  spotifyAccessToken: text("spotify_access_token"),
+  spotifyRefreshToken: text("spotify_refresh_token"),
+  spotifyTokenExpiry: timestamp("spotify_token_expiry"),
+  // Enhanced profile fields
+  pressContent: text("press_content"), // For storing press information
+  extendedBio: text("extended_bio"), // For the detailed BIO section
+  contactInfo: text("contact_info"), // Additional contact information
+  // Citizenship and work authorization fields
+  visaDetails: jsonb("visa_details").$type<{country: string, type: string, expiration: string}[]>(),
+  workRestrictions: text("work_restrictions"),
+  
+  // New optimized location fields
+  locationStrategy: text("location_strategy").$type<"anywhere" | "inclusive" | "exclusive" | "home_base_only">().default("anywhere"),
+  preferredCountries: jsonb("preferred_countries").$type<string[]>().default([]), // Only for 'inclusive' strategy
+  excludedCountries: jsonb("excluded_countries").$type<string[]>().default([]),   // Only for 'exclusive' strategy
+  homeBaseCountry: text("home_base_country"), // Always required - for contracts & distance calc
+  homeBaseCity: text("home_base_city"),       // Always required - for contracts & distance calc  
+  homeBaseLat: real("home_base_lat"),         // For distance calculations
+  homeBaseLng: real("home_base_lng"),         // For distance calculations
+  maxTravelDistance: integer("max_travel_distance"), // Only for 'home_base_only' strategy (km)
+  remoteWorkAvailable: boolean("remote_work_available").default(false), // Standardize across all profiles
+  locationNotes: text("location_notes") // Free text for complex cases
+});
+
+export const insertDirectorProfileSchema = createInsertSchema(directorProfiles).pick({
+  userId: true,
+  bio: true,
+  location: true,
+  website: true,
+  availableForWork: true,
+  experienceLevel: true,
+  portfolioUrls: true,
+  reelUrl: true,
+  reelThumbnailUrl: true,
+  photoUrl: true,
+  gender: true,
+  nationality: true,
+  territories: true,
+  availableRegions: true,
+  travelWillingness: true,
+  remoteCapable: true,
+  travelDayRateMultiplier: true,
+  dayRate: true,
+  passports: true,
+  instagramUrl: true,
+  snapchatUrl: true,
+  phoneNumber: true,
+  immigrationStatus: true,
+  agreementAccepted: true,
+  agreementAcceptedDate: true,
+  agreementAcceptedByAdmin: true,
+  agreementVersion: true,
+  lastAgreementReminderSent: true,
+  // Electronic signature fields
+  signatureRequestId: true,
+  signatureUrl: true,
+  signatureCompletedAt: true,
+  signatureStatus: true,
+  // Spotify fields
+  spotifyUsername: true,
+  allowPlaylistAnalysis: true,
+  // Enhanced profile fields
+  pressContent: true,
+  extendedBio: true,
+  contactInfo: true,
+  // Citizenship and work authorization fields
+  visaDetails: true,
+  workRestrictions: true,
+  // New optimized location fields
+  locationStrategy: true,
+  preferredCountries: true,
+  excludedCountries: true,
+  homeBaseCountry: true,
+  homeBaseCity: true,
+  homeBaseLat: true,
+  homeBaseLng: true,
+  maxTravelDistance: true,
+  remoteWorkAvailable: true,
+  locationNotes: true,
+});
+
+export type InsertDirectorProfile = z.infer<typeof insertDirectorProfileSchema>;
+export type DirectorProfile = typeof directorProfiles.$inferSelect;
+
+// Photographer profile table
+export const photographerProfiles = pgTable("photographer_profiles", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id).unique(),
+  bio: text("bio"),
+  location: text("location"),
+  website: text("website"),
+  availableForWork: boolean("available_for_work").default(true),
+  experienceLevel: text("experience_level"), // 'emerging', 'mid-level', 'established', 'veteran'
+  portfolioUrls: jsonb("portfolio_urls").$type<string[]>().default([]),
+  photoUrl: text("photo_url"),
+  
+  // Photographer-specific fields
+  specialty: text("specialty").array().default([]), // ['fashion', 'commercial', 'portrait', 'product', 'editorial']
+  equipmentList: jsonb("equipment_list").$type<{[key: string]: any}>().default({}),
+  studioAccess: boolean("studio_access").default(false),
+  studioLocation: text("studio_location"),
+  portfolioWebsite: text("portfolio_website"),
+  publicationCredits: jsonb("publication_credits").$type<string[]>().default([]),
+  shootingStyle: text("shooting_style"),
+  postProductionCapable: boolean("post_production_capable").default(true),
+  
+  // Common professional fields
+  gender: text("gender"),
+  nationality: text("nationality"),
+  territories: text("territories"),
+  dayRate: integer("day_rate"),
+  passports: jsonb("passports").$type<string[]>().default([]),
+  instagramUrl: text("instagram_url"),
+  snapchatUrl: text("snapchat_url"),
+  phoneNumber: text("phone_number"),
+  immigrationStatus: text("immigration_status"),
+  
+
+  
+  // Agreement fields
+  agreementAccepted: boolean("agreement_accepted").default(false),
+  agreementAcceptedDate: timestamp("agreement_accepted_date"),
+  agreementAcceptedByAdmin: boolean("agreement_accepted_by_admin").default(false),
+  agreementVersion: text("agreement_version"),
+  signatureRequestId: text("signature_request_id"),
+  signatureUrl: text("signature_url"),
+  signatureStatus: text("signature_status").default("not_started"),
+  signatureCompletedAt: timestamp("signature_completed_at"),
+  
+  // Extended info
+  pressContent: text("press_content"),
+  extendedBio: text("extended_bio"),
+  contactInfo: text("contact_info"),
+  visaDetails: jsonb("visa_details").$type<{country: string, type: string, expiration: string}[]>(),
+  workRestrictions: text("work_restrictions"),
+  
+  // New optimized location fields
+  locationStrategy: text("location_strategy").$type<"anywhere" | "inclusive" | "exclusive" | "home_base_only">().default("anywhere"),
+  preferredCountries: jsonb("preferred_countries").$type<string[]>().default([]), // Only for 'inclusive' strategy
+  excludedCountries: jsonb("excluded_countries").$type<string[]>().default([]),   // Only for 'exclusive' strategy
+  homeBaseCountry: text("home_base_country"), // Always required - for contracts & distance calc
+  homeBaseCity: text("home_base_city"),       // Always required - for contracts & distance calc  
+  homeBaseLat: real("home_base_lat"),         // For distance calculations
+  homeBaseLng: real("home_base_lng"),         // For distance calculations
+  maxTravelDistance: integer("max_travel_distance"), // Only for 'home_base_only' strategy (km)
+  remoteWorkAvailable: boolean("remote_work_available").default(false), // Standardize across all profiles
+  locationNotes: text("location_notes"), // Free text for complex cases
+  
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertPhotographerProfileSchema = createInsertSchema(photographerProfiles).pick({
+  userId: true,
+  bio: true,
+  location: true,
+  website: true,
+  availableForWork: true,
+  experienceLevel: true,
+  portfolioUrls: true,
+  photoUrl: true,
+  specialty: true,
+  equipmentList: true,
+  studioAccess: true,
+  studioLocation: true,
+  portfolioWebsite: true,
+  publicationCredits: true,
+  shootingStyle: true,
+  postProductionCapable: true,
+  gender: true,
+  nationality: true,
+  territories: true,
+  dayRate: true,
+  passports: true,
+  instagramUrl: true,
+  snapchatUrl: true,
+  phoneNumber: true,
+  immigrationStatus: true,
+  agreementAccepted: true,
+  agreementAcceptedDate: true,
+  agreementAcceptedByAdmin: true,
+  agreementVersion: true,
+  signatureRequestId: true,
+  signatureUrl: true,
+  signatureStatus: true,
+  signatureCompletedAt: true,
+  pressContent: true,
+  extendedBio: true,
+  contactInfo: true,
+  visaDetails: true,
+  workRestrictions: true,
+  // New optimized location fields
+  locationStrategy: true,
+  preferredCountries: true,
+  excludedCountries: true,
+  homeBaseCountry: true,
+  homeBaseCity: true,
+  homeBaseLat: true,
+  homeBaseLng: true,
+  maxTravelDistance: true,
+  remoteWorkAvailable: true,
+  locationNotes: true,
+});
+
+export type InsertPhotographerProfile = z.infer<typeof insertPhotographerProfileSchema>;
+export type PhotographerProfile = typeof photographerProfiles.$inferSelect;
+
+// Editor profile table
+export const editorProfiles = pgTable("editor_profiles", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id).unique(),
+  bio: text("bio"),
+  location: text("location"),
+  website: text("website"),
+  availableForWork: boolean("available_for_work").default(true),
+  experienceLevel: text("experience_level"), // 'emerging', 'mid-level', 'established', 'veteran'
+  portfolioUrls: jsonb("portfolio_urls").$type<string[]>().default([]),
+  photoUrl: text("photo_url"),
+  
+  // Editor-specific fields
+  softwareProficiency: jsonb("software_proficiency").$type<{[key: string]: string}>().default({}), // {premiere: "expert", resolve: "intermediate"}
+  editingStyle: text("editing_style"),
+  specialties: text("specialties").array(), // ['narrative', 'commercial', 'music_video', 'documentary']
+  colorGradingCapable: boolean("color_grading_capable").default(false),
+  motionGraphicsCapable: boolean("motion_graphics_capable").default(false),
+  soundDesignCapable: boolean("sound_design_capable").default(false),
+  hardwareSetup: text("hardware_setup"),
+  remoteCapable: boolean("remote_capable").default(true),
+  
+  // Common professional fields
+  gender: text("gender"),
+  nationality: text("nationality"),
+  territories: text("territories"),
+  dayRate: integer("day_rate"),
+  passports: jsonb("passports").$type<string[]>().default([]),
+  instagramUrl: text("instagram_url"),
+  phoneNumber: text("phone_number"),
+  immigrationStatus: text("immigration_status"),
+  
+  // Agreement fields
+  agreementAccepted: boolean("agreement_accepted").default(false),
+  agreementAcceptedDate: timestamp("agreement_accepted_date"),
+  signatureRequestId: text("signature_request_id"),
+  signatureUrl: text("signature_url"),
+  signatureStatus: text("signature_status").default("not_started"),
+  signatureCompletedAt: timestamp("signature_completed_at"),
+  
+  // Extended info
+  pressContent: text("press_content"),
+  extendedBio: text("extended_bio"),
+  contactInfo: text("contact_info"),
+  visaDetails: jsonb("visa_details").$type<{country: string, type: string, expiration: string}[]>(),
+  workRestrictions: text("work_restrictions"),
+  
+  // New optimized location fields
+  locationStrategy: text("location_strategy").$type<"anywhere" | "inclusive" | "exclusive" | "home_base_only">().default("anywhere"),
+  preferredCountries: jsonb("preferred_countries").$type<string[]>().default([]), // Only for 'inclusive' strategy
+  excludedCountries: jsonb("excluded_countries").$type<string[]>().default([]),   // Only for 'exclusive' strategy
+  homeBaseCountry: text("home_base_country"), // Always required - for contracts & distance calc
+  homeBaseCity: text("home_base_city"),       // Always required - for contracts & distance calc  
+  homeBaseLat: real("home_base_lat"),         // For distance calculations
+  homeBaseLng: real("home_base_lng"),         // For distance calculations
+  maxTravelDistance: integer("max_travel_distance"), // Only for 'home_base_only' strategy (km)
+  remoteWorkAvailable: boolean("remote_work_available").default(false), // Standardize across all profiles
+  locationNotes: text("location_notes"), // Free text for complex cases
+  
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertEditorProfileSchema = createInsertSchema(editorProfiles).pick({
+  userId: true,
+  bio: true,
+  location: true,
+  website: true,
+  availableForWork: true,
+  experienceLevel: true,
+  portfolioUrls: true,
+  photoUrl: true,
+  softwareProficiency: true,
+  editingStyle: true,
+  specialties: true,
+  colorGradingCapable: true,
+  motionGraphicsCapable: true,
+  soundDesignCapable: true,
+  hardwareSetup: true,
+  remoteCapable: true,
+  gender: true,
+  nationality: true,
+  territories: true,
+  dayRate: true,
+  passports: true,
+  instagramUrl: true,
+  phoneNumber: true,
+  immigrationStatus: true,
+  agreementAccepted: true,
+  agreementAcceptedDate: true,
+  signatureRequestId: true,
+  signatureUrl: true,
+  signatureStatus: true,
+  signatureCompletedAt: true,
+  pressContent: true,
+  extendedBio: true,
+  contactInfo: true,
+  visaDetails: true,
+  workRestrictions: true,
+  // New optimized location fields
+  locationStrategy: true,
+  preferredCountries: true,
+  excludedCountries: true,
+  homeBaseCountry: true,
+  homeBaseCity: true,
+  homeBaseLat: true,
+  homeBaseLng: true,
+  maxTravelDistance: true,
+  remoteWorkAvailable: true,
+  locationNotes: true,
+});
+
+export type InsertEditorProfile = z.infer<typeof insertEditorProfileSchema>;
+export type EditorProfile = typeof editorProfiles.$inferSelect;
+
+// Creator profile table
+export const creatorProfiles = pgTable("creator_profiles", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id).unique(),
+  
+  // Basic information
+  displayName: text("display_name").notNull(),
+  bio: text("bio"),
+  shortBio: text("short_bio"), // 150 char limit for cards
+  location: text("location"),
+  website: text("website"),
+  availableForWork: boolean("available_for_work").default(true),
+  
+  // Creator classification
+  experienceLevel: text("experience_level").$type<"micro" | "emerging" | "established" | "top_tier">().default("emerging"),
+  creatorType: text("creator_type").$type<"content_creator" | "influencer" | "hybrid">().default("content_creator"),
+  
+  // Primary platform and niche
+  primaryPlatform: text("primary_platform").$type<"tiktok" | "youtube" | "instagram" | "multi_platform">().notNull(),
+  contentNiche: text("content_niche").array().notNull().default([]),
+  secondaryNiches: text("secondary_niches").array().default([]),
+  
+  // Audience metrics (aggregated from all platforms)
+  totalFollowers: integer("total_followers").default(0),
+  avgEngagementRate: numeric("avg_engagement_rate", { precision: 5, scale: 2 }).default("0"),
+  audienceDemographics: jsonb("audience_demographics").$type<{
+    ageRanges: { "13-17": number, "18-24": number, "25-34": number, "35-44": number, "45+": number },
+    genderSplit: { male: number, female: number, other: number },
+    topCountries: string[],
+    topCities: string[],
+    interests: string[]
+  }>(),
+  
+  // Work preferences
+  turnaroundTime: text("turnaround_time").$type<"24-48h" | "3-5days" | "1week" | "2weeks">().default("3-5days"),
+  responseTime: text("response_time").$type<"instant" | "same_day" | "24h" | "48h">().default("24h"),
+  preferredBrands: text("preferred_brands").array().default([]),
+  avoidBrands: text("avoid_brands").array().default([]), // Competitor exclusions
+  
+  // Language capabilities
+  languages: text("languages").array().default(["English"]),
+  captionLanguages: text("caption_languages").array().default(["English"]),
+  
+  // Pricing structure
+  baseContentRate: integer("base_content_rate"), // Starting price per piece in cents
+  preferredDealStructure: text("preferred_deal_structure").$type<"per_post" | "package" | "campaign" | "flexible">().default("flexible"),
+  minProjectBudget: integer("min_project_budget"), // Minimum project size in cents
+  
+  // Professional details
+  hasMediaKit: boolean("has_media_kit").default(false),
+  mediaKitUrl: text("media_kit_url"),
+  hasRateCard: boolean("has_rate_card").default(false),
+  rateCardUrl: text("rate_card_url"),
+  
+  // Career progression
+  commercialExperience: boolean("commercial_experience").default(false),
+  traditionalMediaInterest: boolean("traditional_media_interest").default(false),
+  completedBrandDeals: integer("completed_brand_deals").default(0),
+  totalEarnings: integer("total_earnings").default(0), // Track platform earnings
+  
+  // Geographic availability
+  availableRegions: jsonb("available_regions").$type<string[]>().default([]),
+  travelWillingness: text("travel_willingness").$type<"local_only" | "regional" | "national" | "international">().default("local_only"),
+  remoteContentCapable: boolean("remote_content_capable").default(true),
+  
+  // Platform features
+  verifiedStatus: jsonb("verified_status").$type<Record<string, boolean>>().default({}), // {tiktok: true, instagram: false}
+  specialAccess: jsonb("special_access").$type<string[]>().default([]), // ["instagram_reels_play", "youtube_shorts_fund"]
+  
+  // Agreement and compliance
+  agreementAccepted: boolean("agreement_accepted").default(false),
+  agreementAcceptedDate: timestamp("agreement_accepted_date"),
+  agreementVersion: text("agreement_version"),
+  signatureRequestId: text("signature_request_id"),
+  signatureUrl: text("signature_url"),
+  signatureStatus: text("signature_status").default("not_started"),
+  signatureCompletedAt: timestamp("signature_completed_at"),
+  
+  // Profile completeness
+  profileCompleteness: integer("profile_completeness").default(0), // 0-100 percentage
+  lastActiveAt: timestamp("last_active_at").defaultNow(),
+  
+  // Metadata
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  
+  // New optimized location fields
+  locationStrategy: text("location_strategy").$type<"anywhere" | "inclusive" | "exclusive" | "home_base_only">().default("anywhere"),
+  preferredCountries: jsonb("preferred_countries").$type<string[]>().default([]), // Only for 'inclusive' strategy
+  excludedCountries: jsonb("excluded_countries").$type<string[]>().default([]),   // Only for 'exclusive' strategy
+  homeBaseCountry: text("home_base_country"), // Always required - for contracts & distance calc
+  homeBaseCity: text("home_base_city"),       // Always required - for contracts & distance calc  
+  homeBaseLat: real("home_base_lat"),         // For distance calculations
+  homeBaseLng: real("home_base_lng"),         // For distance calculations
+  maxTravelDistance: integer("max_travel_distance"), // Only for 'home_base_only' strategy (km)
+  remoteWorkAvailable: boolean("remote_work_available").default(false), // Standardize across all profiles
+  locationNotes: text("location_notes"), // Free text for complex cases
+});
+
+export const insertCreatorProfileSchema = createInsertSchema(creatorProfiles).pick({
+  userId: true,
+  displayName: true,
+  bio: true,
+  shortBio: true,
+  location: true,
+  website: true,
+  availableForWork: true,
+  experienceLevel: true,
+  creatorType: true,
+  primaryPlatform: true,
+  contentNiche: true,
+  secondaryNiches: true,
+  totalFollowers: true,
+  avgEngagementRate: true,
+  audienceDemographics: true,
+  turnaroundTime: true,
+  responseTime: true,
+  preferredBrands: true,
+  avoidBrands: true,
+  languages: true,
+  captionLanguages: true,
+  baseContentRate: true,
+  preferredDealStructure: true,
+  minProjectBudget: true,
+  hasMediaKit: true,
+  mediaKitUrl: true,
+  hasRateCard: true,
+  rateCardUrl: true,
+  commercialExperience: true,
+  traditionalMediaInterest: true,
+  completedBrandDeals: true,
+  availableRegions: true,
+  travelWillingness: true,
+  remoteContentCapable: true,
+  verifiedStatus: true,
+  specialAccess: true,
+  // New optimized location fields
+  locationStrategy: true,
+  preferredCountries: true,
+  excludedCountries: true,
+  homeBaseCountry: true,
+  homeBaseCity: true,
+  homeBaseLat: true,
+  homeBaseLng: true,
+  maxTravelDistance: true,
+  remoteWorkAvailable: true,
+  locationNotes: true,
+}).extend({
+  // Validations
+  shortBio: z.string().max(150).optional(),
+  website: z.string().url().optional().or(z.literal("")),
+  mediaKitUrl: z.string().url().optional().or(z.literal("")),
+  rateCardUrl: z.string().url().optional().or(z.literal("")),
+});
+
+export type InsertCreatorProfile = z.infer<typeof insertCreatorProfileSchema>;
+export type CreatorProfile = typeof creatorProfiles.$inferSelect;
+
+// Creator social media accounts
+export const creatorSocialAccounts = pgTable("creator_social_accounts", {
+  id: serial("id").primaryKey(),
+  creatorId: integer("creator_id").notNull().references(() => creatorProfiles.id, { onDelete: "cascade" }),
+  
+  // Platform identification
+  platform: text("platform").$type<"tiktok" | "youtube" | "instagram" | "twitter" | "linkedin" | "facebook">().notNull(),
+  username: text("username").notNull(),
+  profileUrl: text("profile_url").notNull(),
+  profileImageUrl: text("profile_image_url"),
+  
+  // Authentication (encrypted)
+  platformUserId: text("platform_user_id"),
+  accessToken: text("access_token"), // Encrypted
+  refreshToken: text("refresh_token"), // Encrypted
+  tokenExpiry: timestamp("token_expiry"),
+  scopesGranted: text("scopes_granted").array().default([]),
+  
+  // Account metrics
+  followers: integer("followers").default(0),
+  following: integer("following").default(0),
+  totalPosts: integer("total_posts").default(0),
+  avgViews: integer("avg_views").default(0),
+  avgLikes: integer("avg_likes").default(0),
+  avgComments: integer("avg_comments").default(0),
+  avgShares: integer("avg_shares").default(0),
+  engagementRate: numeric("engagement_rate", { precision: 5, scale: 2 }).default("0"),
+  
+  // Platform-specific metrics
+  platformMetrics: jsonb("platform_metrics").$type<Record<string, any>>().default({}),
+  
+  // Audience insights
+  audienceGender: jsonb("audience_gender").$type<{ male: number, female: number, other: number }>(),
+  audienceAge: jsonb("audience_age").$type<Record<string, number>>(),
+  audienceLocation: jsonb("audience_location").$type<{ countries: Record<string, number>, cities: Record<string, number> }>(),
+  audienceInterests: text("audience_interests").array().default([]),
+  
+  // Sync configuration
+  syncEnabled: boolean("sync_enabled").default(true),
+  syncFrequency: text("sync_frequency").$type<"hourly" | "daily" | "weekly" | "manual">().default("daily"),
+  lastSyncedAt: timestamp("last_synced_at"),
+  lastSyncError: text("last_sync_error"),
+  syncAttempts: integer("sync_attempts").default(0),
+  
+  // Verification and status
+  isVerified: boolean("is_verified").default(false),
+  verificationDate: timestamp("verification_date"),
+  accountStatus: text("account_status").$type<"active" | "inactive" | "suspended" | "deleted">().default("active"),
+  
+  // Metadata
+  addedAt: timestamp("added_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, (table) => [
+  // Ensure unique platform accounts per creator
+  index("idx_creator_platform_unique").on(table.creatorId, table.platform),
+]);
+
+export const insertCreatorSocialAccountSchema = createInsertSchema(creatorSocialAccounts).pick({
+  creatorId: true,
+  platform: true,
+  username: true,
+  profileUrl: true,
+  profileImageUrl: true,
+  platformUserId: true,
+  followers: true,
+  following: true,
+  totalPosts: true,
+  avgViews: true,
+  avgLikes: true,
+  avgComments: true,
+  avgShares: true,
+  engagementRate: true,
+  platformMetrics: true,
+  audienceGender: true,
+  audienceAge: true,
+  audienceLocation: true,
+  audienceInterests: true,
+  syncEnabled: true,
+  syncFrequency: true,
+  isVerified: true,
+  accountStatus: true,
+}).extend({
+  profileUrl: z.string().url(),
+  profileImageUrl: z.string().url().optional(),
+});
+
+export type InsertCreatorSocialAccount = z.infer<typeof insertCreatorSocialAccountSchema>;
+export type CreatorSocialAccount = typeof creatorSocialAccounts.$inferSelect;
+
+// Creator content packages
+export const creatorContentPackages = pgTable("creator_content_packages", {
+  id: serial("id").primaryKey(),
+  creatorId: integer("creator_id").notNull().references(() => creatorProfiles.id, { onDelete: "cascade" }),
+  
+  // Package identification
+  packageName: text("package_name").notNull(),
+  packageType: text("package_type").$type<"standard" | "premium" | "custom" | "bulk">().notNull(),
+  description: text("description"),
+  shortDescription: text("short_description"), // For cards
+  
+  // Content specifications
+  contentTypes: text("content_types").array().notNull(), // ["post", "story", "reel", "video"]
+  platforms: text("platforms").array().notNull(), // ["instagram", "tiktok", "youtube"]
+  deliverableCount: integer("deliverable_count").notNull(),
+  revisionRounds: integer("revision_rounds").default(2),
+  
+  // Pricing structure
+  basePrice: integer("base_price").notNull(), // In cents
+  currency: text("currency").default("USD"),
+  pricePerDeliverable: integer("price_per_deliverable"), // If applicable
+  
+  // Timeline
+  turnaroundDays: integer("turnaround_days").notNull(),
+  rushAvailable: boolean("rush_available").default(false),
+  rushUpcharge: integer("rush_upcharge").default(0), // Percentage or fixed amount
+  
+  // Content specifications
+  contentSpecs: jsonb("content_specs").$type<{
+    videoLength?: { min: number, max: number }, // seconds
+    imageSpecs?: { width: number, height: number, formats: string[] },
+    captionLength?: { min: number, max: number }, // characters
+    hashtagsIncluded?: boolean,
+    brandMentionRequired?: boolean,
+    callToActionIncluded?: boolean,
+    contentThemes?: string[],
+    stylRequirements?: string[]
+  }>(),
+  
+  // Usage rights and licensing
+  usageRights: jsonb("usage_rights").$type<{
+    duration: string, // "30_days", "90_days", "1_year", "perpetual"
+    platforms: string[], // Where brand can repost
+    modifications: boolean, // Can brand edit content
+    commercial: boolean, // Commercial usage allowed
+    exclusivity: boolean, // Exclusive to this brand
+    geography: string[], // Geographic restrictions
+    additionalTerms?: string[]
+  }>(),
+  
+  // Add-ons and extras
+  availableAddons: jsonb("available_addons").$type<Array<{
+    name: string,
+    description: string,
+    price: number, // In cents
+    type: "content" | "service" | "rights"
+  }>>().default([]),
+  
+  // Performance and requirements
+  minimumFollowers: integer("minimum_followers").default(0),
+  targetAudience: text("target_audience").array().default([]),
+  contentCategories: text("content_categories").array().default([]),
+  brandRestrictions: text("brand_restrictions").array().default([]),
+  
+  // Package status and visibility
+  isActive: boolean("is_active").default(true),
+  isPublic: boolean("is_public").default(true),
+  isFeatured: boolean("is_featured").default(false),
+  displayOrder: integer("display_order").default(0),
+  
+  // Performance tracking
+  viewCount: integer("view_count").default(0),
+  inquiryCount: integer("inquiry_count").default(0),
+  bookingCount: integer("booking_count").default(0),
+  completionRate: numeric("completion_rate", { precision: 5, scale: 2 }).default("0"),
+  averageRating: numeric("average_rating", { precision: 3, scale: 2 }).default("0"),
+  
+  // Metadata
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, (table) => [
+  index("idx_creator_packages_active").on(table.creatorId, table.isActive),
+  index("idx_packages_featured").on(table.isFeatured, table.displayOrder),
+]);
+
+export const insertCreatorContentPackageSchema = createInsertSchema(creatorContentPackages).pick({
+  creatorId: true,
+  packageName: true,
+  packageType: true,
+  description: true,
+  shortDescription: true,
+  contentTypes: true,
+  platforms: true,
+  deliverableCount: true,
+  revisionRounds: true,
+  basePrice: true,
+  currency: true,
+  pricePerDeliverable: true,
+  turnaroundDays: true,
+  rushAvailable: true,
+  rushUpcharge: true,
+  contentSpecs: true,
+  usageRights: true,
+  availableAddons: true,
+  minimumFollowers: true,
+  targetAudience: true,
+  contentCategories: true,
+  brandRestrictions: true,
+  isActive: true,
+  isPublic: true,
+  isFeatured: true,
+  displayOrder: true,
+}).extend({
+  shortDescription: z.string().max(200).optional(),
+  basePrice: z.number().min(1),
+  turnaroundDays: z.number().min(1),
+});
+
+export type InsertCreatorContentPackage = z.infer<typeof insertCreatorContentPackageSchema>;
+export type CreatorContentPackage = typeof creatorContentPackages.$inferSelect;
+
+// Creator portfolio items
+export const creatorPortfolioItems = pgTable("creator_portfolio_items", {
+  id: serial("id").primaryKey(),
+  creatorId: integer("creator_id").notNull().references(() => creatorProfiles.id, { onDelete: "cascade" }),
+  
+  // Content identification
+  title: text("title").notNull(),
+  description: text("description"),
+  contentType: text("content_type").$type<"post" | "story" | "reel" | "video" | "carousel" | "live">().notNull(),
+  platform: text("platform").$type<"tiktok" | "youtube" | "instagram" | "twitter" | "linkedin" | "facebook">().notNull(),
+  
+  // Content URLs and media
+  contentUrl: text("content_url"), // Original platform URL
+  thumbnailUrl: text("thumbnail_url"),
+  mediaUrls: text("media_urls").array().default([]), // Downloaded/cached media
+  embedCode: text("embed_code"), // For embedding on external sites
+  
+  // Performance metrics
+  views: integer("views").default(0),
+  likes: integer("likes").default(0),
+  comments: integer("comments").default(0),
+  shares: integer("shares").default(0),
+  saves: integer("saves").default(0),
+  engagementRate: numeric("engagement_rate", { precision: 5, scale: 2 }).default("0"),
+  
+  // Content details
+  publishedAt: timestamp("published_at"),
+  contentTags: text("content_tags").array().default([]),
+  contentCategory: text("content_category"),
+  brandMention: text("brand_mention"), // If sponsored content
+  isSponsored: boolean("is_sponsored").default(false),
+  
+  // Technical specifications
+  duration: integer("duration"), // For video content in seconds
+  dimensions: jsonb("dimensions").$type<{ width: number, height: number }>(),
+  fileSize: integer("file_size"), // In bytes
+  format: text("format"), // mp4, jpg, png, etc.
+  
+  // Portfolio management
+  isFeature: boolean("is_featured").default(false),
+  displayOrder: integer("display_order").default(0),
+  isPublic: boolean("is_public").default(true),
+  portfolioCategory: text("portfolio_category"), // Custom creator categories
+  
+  // Campaign and brand information
+  campaignName: text("campaign_name"),
+  brandName: text("brand_name"),
+  campaignObjective: text("campaign_objective"),
+  targetAudience: text("target_audience").array().default([]),
+  
+  // Performance tracking over time
+  metricsHistory: jsonb("metrics_history").$type<Array<{
+    date: string,
+    views: number,
+    likes: number,
+    comments: number,
+    shares: number,
+    saves?: number
+  }>>().default([]),
+  
+  // Sync and validation
+  lastSyncedAt: timestamp("last_synced_at"),
+  isValid: boolean("is_valid").default(true), // Content still exists on platform
+  validationError: text("validation_error"),
+  
+  // Metadata
+  addedAt: timestamp("added_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, (table) => [
+  index("idx_creator_portfolio_featured").on(table.creatorId, table.isFeature),
+  index("idx_portfolio_performance").on(table.creatorId, table.engagementRate),
+  index("idx_portfolio_category").on(table.creatorId, table.portfolioCategory),
+]);
+
+export const insertCreatorPortfolioItemSchema = createInsertSchema(creatorPortfolioItems).pick({
+  creatorId: true,
+  title: true,
+  description: true,
+  contentType: true,
+  platform: true,
+  contentUrl: true,
+  thumbnailUrl: true,
+  mediaUrls: true,
+  embedCode: true,
+  views: true,
+  likes: true,
+  comments: true,
+  shares: true,
+  saves: true,
+  engagementRate: true,
+  publishedAt: true,
+  contentTags: true,
+  contentCategory: true,
+  brandMention: true,
+  isSponsored: true,
+  duration: true,
+  dimensions: true,
+  fileSize: true,
+  format: true,
+  isFeature: true,
+  displayOrder: true,
+  isPublic: true,
+  portfolioCategory: true,
+  campaignName: true,
+  brandName: true,
+  campaignObjective: true,
+  targetAudience: true,
+}).extend({
+  contentUrl: z.string().url().optional(),
+  thumbnailUrl: z.string().url().optional(),
+  mediaUrls: z.array(z.string().url()).optional(),
+});
+
+export type InsertCreatorPortfolioItem = z.infer<typeof insertCreatorPortfolioItemSchema>;
+export type CreatorPortfolioItem = typeof creatorPortfolioItems.$inferSelect;
+
+// Creator analytics history
+export const creatorAnalyticsHistory = pgTable("creator_analytics_history", {
+  id: serial("id").primaryKey(),
+  creatorId: integer("creator_id").notNull().references(() => creatorProfiles.id, { onDelete: "cascade" }),
+  
+  // Time period
+  recordDate: timestamp("record_date").notNull(),
+  periodType: text("period_type").$type<"daily" | "weekly" | "monthly">().notNull(),
+  
+  // Aggregated metrics across all platforms
+  totalFollowers: integer("total_followers").default(0),
+  followerGrowth: integer("follower_growth").default(0),
+  totalViews: integer("total_views").default(0),
+  totalEngagements: integer("total_engagements").default(0),
+  avgEngagementRate: numeric("avg_engagement_rate", { precision: 5, scale: 2 }).default("0"),
+  
+  // Platform-specific breakdowns
+  platformMetrics: jsonb("platform_metrics").$type<Record<string, {
+    followers: number,
+    followerGrowth: number,
+    views: number,
+    engagements: number,
+    engagementRate: number,
+    posts: number
+  }>>().default({}),
+  
+  // Content performance
+  postsPublished: integer("posts_published").default(0),
+  topPerformingPost: jsonb("top_performing_post").$type<{
+    id: number,
+    platform: string,
+    views: number,
+    engagements: number,
+    url?: string
+  }>(),
+  
+  // Audience insights snapshot
+  audienceSnapshot: jsonb("audience_snapshot").$type<{
+    demographics: {
+      ageRanges: Record<string, number>,
+      genderSplit: Record<string, number>,
+      topCountries: string[],
+      topCities: string[]
+    },
+    interests: string[],
+    activeHours: number[]
+  }>(),
+  
+  // Business metrics
+  campaignsActive: integer("campaigns_active").default(0),
+  revenueGenerated: integer("revenue_generated").default(0), // In cents
+  avgCPM: numeric("avg_cpm", { precision: 8, scale: 2 }),
+  avgCPC: numeric("avg_cpc", { precision: 8, scale: 2 }),
+  
+  // Growth metrics
+  growthMetrics: jsonb("growth_metrics").$type<{
+    followerGrowthRate: number,
+    engagementGrowthRate: number,
+    viewGrowthRate: number,
+    reachGrowthRate: number
+  }>(),
+  
+  // Metadata
+  dataSource: text("data_source").default("platform_api"), // How data was collected
+  dataQuality: text("data_quality").$type<"high" | "medium" | "low">().default("high"),
+  processingNotes: text("processing_notes"),
+  
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+}, (table) => [
+  index("idx_creator_analytics_date").on(table.creatorId, table.recordDate),
+  index("idx_analytics_period").on(table.periodType, table.recordDate),
+]);
+
+export const insertCreatorAnalyticsHistorySchema = createInsertSchema(creatorAnalyticsHistory).pick({
+  creatorId: true,
+  recordDate: true,
+  periodType: true,
+  totalFollowers: true,
+  followerGrowth: true,
+  totalViews: true,
+  totalEngagements: true,
+  avgEngagementRate: true,
+  platformMetrics: true,
+  postsPublished: true,
+  topPerformingPost: true,
+  audienceSnapshot: true,
+  campaignsActive: true,
+  revenueGenerated: true,
+  avgCPM: true,
+  avgCPC: true,
+  growthMetrics: true,
+  dataSource: true,
+  dataQuality: true,
+  processingNotes: true,
+});
+
+export type InsertCreatorAnalyticsHistory = z.infer<typeof insertCreatorAnalyticsHistorySchema>;
+export type CreatorAnalyticsHistory = typeof creatorAnalyticsHistory.$inferSelect;
+
+// Creator project matches - junction table for AI matching
+export const creatorProjectMatches = pgTable("creator_project_matches", {
+  id: serial("id").primaryKey(),
+  creatorId: integer("creator_id").notNull().references(() => creatorProfiles.id, { onDelete: "cascade" }),
+  projectId: integer("project_id").notNull().references(() => projects.id, { onDelete: "cascade" }),
+  
+  // Matching metadata
+  matchScore: numeric("match_score", { precision: 5, scale: 2 }).notNull(), // 0.00 to 100.00
+  matchReason: text("match_reason"),
+  aiAnalysis: jsonb("ai_analysis").$type<{
+    audienceAlignment: number,
+    contentStyleMatch: number,
+    brandSafety: number,
+    performancePrediction: number,
+    budgetCompatibility: number,
+    availabilityMatch: number,
+    strengths: string[],
+    concerns: string[],
+    recommendations: string[]
+  }>(),
+  
+  // Match status and progression
+  matchStatus: text("match_status").$type<"pending" | "presented" | "interested" | "declined" | "shortlisted" | "selected" | "contracted">().default("pending"),
+  creatorResponse: text("creator_response").$type<"interested" | "not_interested" | "need_more_info">(),
+  clientResponse: text("client_response").$type<"interested" | "not_interested" | "shortlisted" | "selected">(),
+  
+  // Communication tracking
+  initialContactSent: boolean("initial_contact_sent").default(false),
+  creatorViewed: boolean("creator_viewed").default(false),
+  creatorResponseDate: timestamp("creator_response_date"),
+  clientViewedCreator: boolean("client_viewed_creator").default(false),
+  
+  // Proposal and negotiation
+  proposalSent: boolean("proposal_sent").default(false),
+  proposalAccepted: boolean("proposal_accepted").default(false),
+  negotiationNotes: text("negotiation_notes"),
+  agreedRate: integer("agreed_rate"), // In cents if selected
+  
+  // Performance prediction
+  predictedEngagement: numeric("predicted_engagement", { precision: 5, scale: 2 }),
+  predictedReach: integer("predicted_reach"),
+  riskFactors: text("risk_factors").array().default([]),
+  
+  // Metadata
+  matchedAt: timestamp("matched_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, (table) => [
+  // Ensure unique creator-project pairs
+  index("idx_creator_project_unique").on(table.creatorId, table.projectId),
+  index("idx_project_matches_score").on(table.projectId, table.matchScore),
+  index("idx_creator_matches_status").on(table.creatorId, table.matchStatus),
+]);
+
+export const insertCreatorProjectMatchSchema = createInsertSchema(creatorProjectMatches).pick({
+  creatorId: true,
+  projectId: true,
+  matchScore: true,
+  matchReason: true,
+  aiAnalysis: true,
+  matchStatus: true,
+  creatorResponse: true,
+  clientResponse: true,
+  proposalSent: true,
+  proposalAccepted: true,
+  negotiationNotes: true,
+  agreedRate: true,
+  predictedEngagement: true,
+  predictedReach: true,
+  riskFactors: true,
+});
+
+export type InsertCreatorProjectMatch = z.infer<typeof insertCreatorProjectMatchSchema>;
+export type CreatorProjectMatch = typeof creatorProjectMatches.$inferSelect;
+
+// Section 8: Analytics Integration - Package Performance Analytics
+export const packageAnalytics = pgTable("package_analytics", {
+  id: serial("id").primaryKey(),
+  packageId: integer("package_id").notNull().references(() => creatorContentPackages.id, { onDelete: "cascade" }),
+  creatorId: integer("creator_id").notNull().references(() => creatorProfiles.id, { onDelete: "cascade" }),
+  
+  // Time period tracking
+  recordDate: timestamp("record_date").notNull(),
+  periodType: text("period_type").$type<"daily" | "weekly" | "monthly" | "quarterly">().notNull(),
+  
+  // Performance metrics
+  viewCount: integer("view_count").default(0),
+  inquiryCount: integer("inquiry_count").default(0),
+  proposalRequests: integer("proposal_requests").default(0),
+  bookingCount: integer("booking_count").default(0),
+  conversionRate: numeric("conversion_rate", { precision: 5, scale: 2 }).default("0"),
+  
+  // Revenue tracking
+  totalRevenue: integer("total_revenue").default(0), // In cents
+  averageBookingValue: integer("average_booking_value").default(0), // In cents
+  revenueGrowth: numeric("revenue_growth", { precision: 5, scale: 2 }).default("0"),
+  
+  // Engagement analytics
+  clickThroughRate: numeric("click_through_rate", { precision: 5, scale: 2 }).default("0"),
+  timeSpentViewing: integer("time_spent_viewing").default(0), // In seconds
+  returnVisitorRate: numeric("return_visitor_rate", { precision: 5, scale: 2 }).default("0"),
+  
+  // Competition analysis
+  marketPosition: integer("market_position"), // Ranking among similar packages
+  priceCompetitiveness: numeric("price_competitiveness", { precision: 5, scale: 2 }),
+  
+  // Client feedback aggregation
+  averageRating: numeric("average_rating", { precision: 3, scale: 2 }).default("0"),
+  reviewCount: integer("review_count").default(0),
+  clientSatisfactionScore: numeric("client_satisfaction_score", { precision: 5, scale: 2 }),
+  
+  // Performance optimization insights
+  optimizationSuggestions: jsonb("optimization_suggestions").$type<Array<{
+    type: "pricing" | "content" | "delivery" | "marketing",
+    suggestion: string,
+    impact: "high" | "medium" | "low",
+    effort: "high" | "medium" | "low"
+  }>>().default([]),
+  
+  // Metadata
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, (table) => [
+  index("idx_package_analytics_date").on(table.packageId, table.recordDate),
+  index("idx_package_analytics_performance").on(table.packageId, table.conversionRate),
+  index("idx_creator_package_analytics").on(table.creatorId, table.recordDate),
+]);
+
+// Creator Revenue Analytics
+export const creatorRevenueAnalytics = pgTable("creator_revenue_analytics", {
+  id: serial("id").primaryKey(),
+  creatorId: integer("creator_id").notNull().references(() => creatorProfiles.id, { onDelete: "cascade" }),
+  
+  // Time period
+  recordDate: timestamp("record_date").notNull(),
+  periodType: text("period_type").$type<"daily" | "weekly" | "monthly" | "quarterly" | "yearly">().notNull(),
+  
+  // Revenue breakdown
+  totalRevenue: integer("total_revenue").default(0), // In cents
+  packageRevenue: integer("package_revenue").default(0), // From packages
+  customProjectRevenue: integer("custom_project_revenue").default(0), // From custom projects
+  tipRevenue: integer("tip_revenue").default(0), // From tips/bonuses
+  
+  // Revenue by platform
+  revenueByPlatform: jsonb("revenue_by_platform").$type<Record<string, number>>().default({}),
+  
+  // Revenue by package type
+  revenueByPackageType: jsonb("revenue_by_package_type").$type<Record<string, number>>().default({}),
+  
+  // Client analysis
+  newClients: integer("new_clients").default(0),
+  returningClients: integer("returning_clients").default(0),
+  clientRetentionRate: numeric("client_retention_rate", { precision: 5, scale: 2 }).default("0"),
+  averageClientValue: integer("average_client_value").default(0), // In cents
+  
+  // Growth metrics
+  revenueGrowthRate: numeric("revenue_growth_rate", { precision: 5, scale: 2 }).default("0"),
+  projectedRevenue: integer("projected_revenue").default(0), // In cents
+  goalProgress: numeric("goal_progress", { precision: 5, scale: 2 }).default("0"),
+  
+  // Seasonal insights
+  seasonalTrends: jsonb("seasonal_trends").$type<Array<{
+    month: number,
+    averageRevenue: number,
+    trend: "up" | "down" | "stable"
+  }>>().default([]),
+  
+  // Expense tracking
+  platformFees: integer("platform_fees").default(0), // In cents
+  marketingSpend: integer("marketing_spend").default(0), // In cents
+  netRevenue: integer("net_revenue").default(0), // In cents
+  profitMargin: numeric("profit_margin", { precision: 5, scale: 2 }).default("0"),
+  
+  // Metadata
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, (table) => [
+  index("idx_creator_revenue_date").on(table.creatorId, table.recordDate),
+  index("idx_revenue_growth").on(table.creatorId, table.revenueGrowthRate),
+]);
+
+// Creator Performance Benchmarks
+export const creatorPerformanceBenchmarks = pgTable("creator_performance_benchmarks", {
+  id: serial("id").primaryKey(),
+  creatorId: integer("creator_id").notNull().references(() => creatorProfiles.id, { onDelete: "cascade" }),
+  
+  // Benchmark categories
+  category: text("category").$type<"engagement" | "revenue" | "client_satisfaction" | "growth" | "efficiency">().notNull(),
+  metric: text("metric").notNull(), // Specific metric being benchmarked
+  
+  // Benchmark data
+  creatorValue: numeric("creator_value", { precision: 10, scale: 2 }).notNull(),
+  industryAverage: numeric("industry_average", { precision: 10, scale: 2 }),
+  percentileRank: integer("percentile_rank"), // 1-100
+  
+  // Comparison groups
+  comparedToPeers: jsonb("compared_to_peers").$type<{
+    similarFollowerCount: { average: number, percentile: number },
+    sameNiche: { average: number, percentile: number },
+    sameExperience: { average: number, percentile: number }
+  }>(),
+  
+  // Trend analysis
+  trendDirection: text("trend_direction").$type<"improving" | "declining" | "stable">(),
+  changeFromLastPeriod: numeric("change_from_last_period", { precision: 5, scale: 2 }),
+  
+  // Goal tracking
+  personalGoal: numeric("personal_goal", { precision: 10, scale: 2 }),
+  goalProgress: numeric("goal_progress", { precision: 5, scale: 2 }).default("0"),
+  daysToGoal: integer("days_to_goal"),
+  
+  // Recommendations
+  improvementRecommendations: jsonb("improvement_recommendations").$type<Array<{
+    area: string,
+    action: string,
+    expectedImpact: string,
+    timeframe: string
+  }>>().default([]),
+  
+  // Time tracking
+  recordDate: timestamp("record_date").notNull(),
+  validUntil: timestamp("valid_until"),
+  
+  // Metadata
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, (table) => [
+  index("idx_creator_benchmarks").on(table.creatorId, table.category),
+  index("idx_benchmark_performance").on(table.creatorId, table.percentileRank),
+]);
+
+// Analytics Dashboard Widgets
+export const analyticsDashboardWidgets = pgTable("analytics_dashboard_widgets", {
+  id: serial("id").primaryKey(),
+  creatorId: integer("creator_id").notNull().references(() => creatorProfiles.id, { onDelete: "cascade" }),
+  
+  // Widget configuration
+  widgetType: text("widget_type").$type<"revenue_chart" | "package_performance" | "engagement_metrics" | "client_analytics" | "growth_trends" | "benchmarks" | "goals" | "calendar">().notNull(),
+  widgetTitle: text("widget_title").notNull(),
+  
+  // Layout and positioning
+  position: integer("position").notNull(),
+  size: text("size").$type<"small" | "medium" | "large" | "full">().default("medium"),
+  isVisible: boolean("is_visible").default(true),
+  
+  // Widget-specific configuration
+  widgetConfig: jsonb("widget_config").$type<{
+    timeRange?: string,
+    metrics?: string[],
+    filters?: Record<string, any>,
+    chartType?: string,
+    groupBy?: string,
+    showComparison?: boolean
+  }>().default({}),
+  
+  // Data refresh settings
+  refreshInterval: integer("refresh_interval").default(3600), // In seconds
+  lastRefreshed: timestamp("last_refreshed"),
+  autoRefresh: boolean("auto_refresh").default(true),
+  
+  // Custom styling
+  customStyling: jsonb("custom_styling").$type<{
+    backgroundColor?: string,
+    textColor?: string,
+    borderColor?: string,
+    chartColors?: string[]
+  }>(),
+  
+  // Metadata
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, (table) => [
+  index("idx_creator_dashboard_widgets").on(table.creatorId, table.position),
+  index("idx_visible_widgets").on(table.creatorId, table.isVisible),
+]);
+
+// Insert schemas
+export const insertPackageAnalyticsSchema = createInsertSchema(packageAnalytics).pick({
+  packageId: true,
+  creatorId: true,
+  recordDate: true,
+  periodType: true,
+  viewCount: true,
+  inquiryCount: true,
+  proposalRequests: true,
+  bookingCount: true,
+  conversionRate: true,
+  totalRevenue: true,
+  averageBookingValue: true,
+  revenueGrowth: true,
+  clickThroughRate: true,
+  timeSpentViewing: true,
+  returnVisitorRate: true,
+  marketPosition: true,
+  priceCompetitiveness: true,
+  averageRating: true,
+  reviewCount: true,
+  clientSatisfactionScore: true,
+  optimizationSuggestions: true,
+});
+
+export const insertCreatorRevenueAnalyticsSchema = createInsertSchema(creatorRevenueAnalytics).pick({
+  creatorId: true,
+  recordDate: true,
+  periodType: true,
+  totalRevenue: true,
+  packageRevenue: true,
+  customProjectRevenue: true,
+  tipRevenue: true,
+  revenueByPlatform: true,
+  revenueByPackageType: true,
+  newClients: true,
+  returningClients: true,
+  clientRetentionRate: true,
+  averageClientValue: true,
+  revenueGrowthRate: true,
+  projectedRevenue: true,
+  goalProgress: true,
+  seasonalTrends: true,
+  platformFees: true,
+  marketingSpend: true,
+  netRevenue: true,
+  profitMargin: true,
+});
+
+export const insertCreatorPerformanceBenchmarksSchema = createInsertSchema(creatorPerformanceBenchmarks).pick({
+  creatorId: true,
+  category: true,
+  metric: true,
+  creatorValue: true,
+  industryAverage: true,
+  percentileRank: true,
+  comparedToPeers: true,
+  trendDirection: true,
+  changeFromLastPeriod: true,
+  personalGoal: true,
+  goalProgress: true,
+  daysToGoal: true,
+  improvementRecommendations: true,
+  recordDate: true,
+  validUntil: true,
+});
+
+export const insertAnalyticsDashboardWidgetsSchema = createInsertSchema(analyticsDashboardWidgets).pick({
+  creatorId: true,
+  widgetType: true,
+  widgetTitle: true,
+  position: true,
+  size: true,
+  isVisible: true,
+  widgetConfig: true,
+  refreshInterval: true,
+  autoRefresh: true,
+  customStyling: true,
+});
+
+// Type exports
+export type InsertPackageAnalytics = z.infer<typeof insertPackageAnalyticsSchema>;
+export type PackageAnalytics = typeof packageAnalytics.$inferSelect;
+
+export type InsertCreatorRevenueAnalytics = z.infer<typeof insertCreatorRevenueAnalyticsSchema>;
+export type CreatorRevenueAnalytics = typeof creatorRevenueAnalytics.$inferSelect;
+
+export type InsertCreatorPerformanceBenchmarks = z.infer<typeof insertCreatorPerformanceBenchmarksSchema>;
+export type CreatorPerformanceBenchmarks = typeof creatorPerformanceBenchmarks.$inferSelect;
+
+export type InsertAnalyticsDashboardWidgets = z.infer<typeof insertAnalyticsDashboardWidgetsSchema>;
+export type AnalyticsDashboardWidgets = typeof analyticsDashboardWidgets.$inferSelect;
+
+// Company table
+export const companies = pgTable("companies", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  clientType: text("client_type"),   // Agency, Production Company, Brand, or Producer
+  industry: text("industry"),
+  website: text("website"),
+  companySize: text("company_size"),
+  logo: text("logo"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  // Brand information
+  brandHistory: text("brand_history"),
+  brandGuidelines: text("brand_guidelines"),
+  styleGuide: text("style_guide"),
+  previousWork: jsonb("previous_work").$type<string[]>(),
+  createdBy: integer("created_by").references(() => users.id),
+});
+
+export const insertCompanySchema = createInsertSchema(companies)
+  .pick({
+    name: true,
+    clientType: true,
+    industry: true,
+    website: true,
+    companySize: true,
+    logo: true,
+    brandHistory: true,
+    brandGuidelines: true,
+    styleGuide: true,
+    previousWork: true,
+    createdBy: true,
+  })
+  .extend({
+    website: customUrlValidation(),
+  });
+
+export type InsertCompany = z.infer<typeof insertCompanySchema>;
+export type Company = typeof companies.$inferSelect;
+
+// Company members table (for user-company relationship)
+export const companyMembers = pgTable("company_members", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id),
+  companyId: integer("company_id").notNull().references(() => companies.id),
+  role: text("role").default("member").notNull(), // admin, member, etc.
+  joinedAt: timestamp("joined_at").defaultNow().notNull(),
+  invitedBy: integer("invited_by").references(() => users.id),
+});
+
+// AI Extraction Analytics table for Phase 4 Scale
+export const aiExtractionAnalytics = pgTable("ai_extraction_analytics", {
+  id: serial("id").primaryKey(),
+  projectId: integer("project_id").references(() => projects.id),
+  extractionTimeMs: integer("extraction_time_ms").notNull(),
+  fieldsExtracted: integer("fields_extracted").notNull(),
+  confidenceScores: jsonb("confidence_scores").$type<Record<string, number>>(),
+  userModifications: jsonb("user_modifications").$type<Record<string, any>>(),
+  documentType: text("document_type"), // pdf, docx, image, slides_url, etc.
+  documentSizeBytes: integer("document_size_bytes"),
+  processingModel: text("processing_model").default("gpt-4o"),
+  errorDetails: jsonb("error_details"),
+  benchmarkDataGenerated: boolean("benchmark_data_generated").default(false),
+  scopeWarningsTriggered: integer("scope_warnings_triggered").default(0),
+  valueOptimizationsCount: integer("value_optimizations_count").default(0),
+  similarityScore: real("similarity_score"), // for benchmark matching
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertAiExtractionAnalyticsSchema = createInsertSchema(aiExtractionAnalytics).pick({
+  projectId: true,
+  extractionTimeMs: true,
+  fieldsExtracted: true,
+  confidenceScores: true,
+  userModifications: true,
+  documentType: true,
+  documentSizeBytes: true,
+  processingModel: true,
+  errorDetails: true,
+  benchmarkDataGenerated: true,
+  scopeWarningsTriggered: true,
+  valueOptimizationsCount: true,
+  similarityScore: true,
+});
+
+export type InsertAiExtractionAnalytics = z.infer<typeof insertAiExtractionAnalyticsSchema>;
+export type AiExtractionAnalytics = typeof aiExtractionAnalytics.$inferSelect;
+
+// Performance Cache table for Phase 4 optimization
+export const performanceCache = pgTable("performance_cache", {
+  id: serial("id").primaryKey(),
+  cacheKey: text("cache_key").notNull().unique(),
+  cacheData: jsonb("cache_data").notNull(),
+  documentHash: text("document_hash"), // for document content-based caching
+  expiresAt: timestamp("expires_at").notNull(),
+  hitCount: integer("hit_count").default(0),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const insertPerformanceCacheSchema = createInsertSchema(performanceCache).pick({
+  cacheKey: true,
+  cacheData: true,
+  documentHash: true,
+  expiresAt: true,
+  hitCount: true,
+});
+
+export type InsertPerformanceCache = z.infer<typeof insertPerformanceCacheSchema>;
+export type PerformanceCache = typeof performanceCache.$inferSelect;
+
+// Availability Check table - implements DirectorAvailabilityFlow.md with enhanced features
+export const availabilityChecks = pgTable("availability_checks", {
+  id: serial("id").primaryKey(),
+  projectId: integer("project_id").references(() => projects.id).notNull(),
+  directorId: integer("director_id").references(() => directorProfiles.id).notNull(),
+  role: text("role").notNull().default("director"), // director, editor, photographer
+  status: text("status").notNull().default("pending"), // pending, available, unavailable, no_response
+  requestSentAt: timestamp("request_sent_at"),
+  responseReceivedAt: timestamp("response_received_at"),
+  message: text("message"), // Custom message sent to director
+  directorResponse: text("director_response"), // Director's response message
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  // Calendar conflict tracking
+  hasCalendarConflict: boolean("has_calendar_conflict").default(false),
+  conflictDates: jsonb("conflict_dates").$type<string[]>(), // ISO date strings
+  // Response deadline
+  responseDeadline: timestamp("response_deadline"),
+  remindersSent: integer("reminders_sent").default(0),
+  lastReminderSent: timestamp("last_reminder_sent"),
+  // Enhanced Availability Check fields (Phase 2)
+  // Interest tracking
+  interestedStatus: text("interested_status").default("no_response"), // interested, not_interested, no_response
+  declineReason: text("decline_reason"), // location, rate, timing, legal, availability, project_fit, other
+  declineReasonDetails: text("decline_reason_details"),
+  // Work location details
+  workLocationPreference: text("work_location_preference").default("on_location"), // on_location, remote, hybrid, flexible
+  workLocationCountry: text("work_location_country"),
+  workLocationCity: text("work_location_city"),
+  workLocationLat: real("work_location_lat"),
+  workLocationLng: real("work_location_lng"),
+  workCountry: text("work_country"), // alias for compatibility
+  workCity: text("work_city"), // alias for compatibility
+  locationAccepted: boolean("location_accepted").default(false),
+  locationNotes: text("location_notes"),
+  // Legal eligibility
+  legalEligibilityConfirmed: boolean("legal_eligibility_confirmed").default(false),
+  legalCountry: text("legal_country"),
+  workPermitStatus: text("work_permit_status"), // citizen, permanent_resident, work_visa, requires_sponsorship, not_eligible
+  taxStatus: text("tax_status"),
+  legalNotes: text("legal_notes"),
+  hasWorkPermit: boolean("has_work_permit"),
+  workPermitDetails: text("work_permit_details"),
+  // Rate negotiation
+  rateAccepted: boolean("rate_accepted").default(false),
+  proposedDayRate: integer("proposed_day_rate"),
+  proposedTotalFee: integer("proposed_total_fee"),
+  proposedGrossRate: integer("proposed_gross_rate"),
+  proposedNetRate: integer("proposed_net_rate"),
+  finalGrossRate: integer("final_gross_rate"),
+  finalNetRate: integer("final_net_rate"),
+  rateBelowPreference: boolean("rate_below_preference").default(false),
+  platformCommissionBasisPoints: integer("platform_commission_basis_points").default(1000),
+  counterRate: integer("counter_rate"),
+  clientBudgetRange: text("client_budget_range"), // e.g., "$50k-$75k"
+  rateNotes: text("rate_notes"),
+  // Enhanced timeline
+  firstReminderSentAt: timestamp("first_reminder_sent_at"),
+  secondReminderSentAt: timestamp("second_reminder_sent_at"),
+  // Decline details
+  unableToWorkDates: text("unable_to_work_dates"),
+  alternativeTalentSuggested: text("alternative_talent_suggested"),
+  // Enhanced availability details
+  availableFrom: date("available_from"),
+  availableTo: date("available_to"),
+  partialAvailability: boolean("partial_availability").default(false),
+  availabilityNotes: text("availability_notes"),
+  // Email campaign tracking
+  emailSent: boolean("email_sent").default(false),
+  emailOpenedAt: timestamp("email_opened_at"),
+  emailClickedAt: timestamp("email_clicked_at"),
+  formSubmittedAt: timestamp("form_submitted_at"),
+  // Interest confirmation
+  interestLevel: integer("interest_level"), // 1-10 scale
+  interestConfirmedAt: timestamp("interest_confirmed_at"),
+  // Analytics
+  responseTime: integer("response_time"), // in hours
+  
+  // Enhanced availability check fields - Phase 2 enhancements
+  // Multi-talent support
+  talentId: integer("talent_id"), // Generic talent ID (can be director, editor, photographer, etc.)
+  talentType: text("talent_type"), // "director", "editor", "photographer", "creator"
+  
+  // Timeline and availability tracking
+  proposedTimeline: text("proposed_timeline"),
+  
+  // Treatment submission
+  treatmentSubmitted: boolean("treatment_submitted").default(false),
+  treatmentUrl: text("treatment_url"),
+  treatmentSubmittedAt: timestamp("treatment_submitted_at"),
+  
+  // Rate information
+  quotedRate: integer("quoted_rate"), // in cents
+  talentDayRate: integer("talent_day_rate"), // in cents
+  netRateForTalent: integer("net_rate_for_talent"), // in cents
+  rateGrossMargin: integer("rate_gross_margin"), // in cents
+  
+  // Legal confirmation tracking
+  legalConfirmationRequired: boolean("legal_confirmation_required").default(false),
+  legalConfirmationReceived: boolean("legal_confirmation_received").default(false),
+  legalConfirmationReceivedAt: timestamp("legal_confirmation_received_at"),
+  
+  // E-signature integration
+  signatureBuildId: text("signature_build_id"),
+  signatureCompleted: boolean("signature_completed").default(false),
+  signatureCompletedAt: timestamp("signature_completed_at"),
+  
+  // Work location details
+  workLocationState: text("work_location_state"),
+  remoteWorkOffered: boolean("remote_work_offered").default(false),
+  
+  // Work authorization
+  requiresWorkAuthorization: boolean("requires_work_authorization").default(false),
+  
+  // Travel requirements
+  travelRequired: boolean("travel_required").default(false),
+  travelDetails: text("travel_details"),
+  
+  // Accommodation and logistics
+  accommodationProvided: boolean("accommodation_provided").default(false),
+  accommodationDetails: text("accommodation_details"),
+  expensesReimbursement: boolean("expenses_reimbursement").default(false),
+  perDiemAmount: integer("per_diem_amount"), // in cents
+  
+  // Email tracking
+  emailSentAt: timestamp("email_sent_at"),
+  
+  // Internal management
+  internalNotes: text("internal_notes"),
+  cancelledReason: text("cancelled_reason"),
+  declinedReason: text("declined_reason"),
+  
+  // Response tracking
+  reminderSentAt: timestamp("reminder_sent_at")
+});
+
+// Availability check types
+export type AvailabilityCheck = typeof availabilityChecks.$inferSelect;
+
+export const insertAvailabilityCheckSchema = createInsertSchema(availabilityChecks).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InsertAvailabilityCheck = z.infer<typeof insertAvailabilityCheckSchema>;
+
+// Advanced Matching Analytics for director-project compatibility
+export const matchingAnalytics = pgTable("matching_analytics", {
+  id: serial("id").primaryKey(),
+  projectId: integer("project_id").references(() => projects.id),
+  directorId: integer("director_id").references(() => directorProfiles.id),
+  compatibilityScore: real("compatibility_score").notNull(),
+  matchingFactors: jsonb("matching_factors").$type<{
+    budget: number;
+    location: number;
+    style: number;
+    experience: number;
+    availability: number;
+  }>(),
+  selectedForShortlist: boolean("selected_for_shortlist").default(false),
+  clientFeedback: text("client_feedback"),
+  directorResponse: text("director_response"),
+  finalOutcome: text("final_outcome"), // hired, declined, no_response, etc.
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertMatchingAnalyticsSchema = createInsertSchema(matchingAnalytics).pick({
+  projectId: true,
+  directorId: true,
+  compatibilityScore: true,
+  matchingFactors: true,
+  selectedForShortlist: true,
+  clientFeedback: true,
+  directorResponse: true,
+  finalOutcome: true,
+});
+
+export type InsertMatchingAnalytics = z.infer<typeof insertMatchingAnalyticsSchema>;
+export type MatchingAnalytics = typeof matchingAnalytics.$inferSelect;
+
+export const insertCompanyMemberSchema = createInsertSchema(companyMembers)
+  .pick({
+    userId: true,
+    companyId: true,
+    role: true,
+    invitedBy: true,
+  });
+
+export type InsertCompanyMember = z.infer<typeof insertCompanyMemberSchema>;
+export type CompanyMember = typeof companyMembers.$inferSelect;
+
+// Client profile table - modified to optionally reference a company
+export const clientProfiles = pgTable("client_profiles", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id),
+  companyId: integer("company_id").references(() => companies.id), // Optional reference to company
+  companyName: text("company_name").notNull(),
+  industry: text("industry"),
+  website: text("website"),
+  companySize: text("company_size"),
+  useCompanyResources: boolean("use_company_resources").default(false),
+  // Contact fields
+  cellPhone: text("cell_phone"),
+  businessPhone: text("business_phone"),
+  // Agreement fields
+  agreementAccepted: boolean("agreement_accepted").default(false),
+  agreementAcceptedDate: timestamp("agreement_accepted_date"),
+  // Electronic signature fields
+  signatureRequestId: text("signature_request_id"), // Dropbox Sign signature request ID
+  signatureUrl: text("signature_url"), // URL for electronic signature flow
+  signatureCompletedAt: timestamp("signature_completed_at"), // When the signature was completed
+  signatureStatus: text("signature_status").default("not_started"), // Status of the signature process: not_started, in_progress, completed, declined
+});
+
+export const insertClientProfileSchema = createInsertSchema(clientProfiles)
+  .pick({
+    userId: true,
+    companyId: true,
+    companyName: true,
+    industry: true,
+    website: true,
+    companySize: true,
+    useCompanyResources: true,
+    // Contact fields
+    cellPhone: true,
+    businessPhone: true,
+    // Agreement fields
+    agreementAccepted: true,
+    agreementAcceptedDate: true,
+    // Electronic signature fields
+    signatureRequestId: true, 
+    signatureUrl: true,
+    signatureCompletedAt: true,
+    signatureStatus: true,
+  })
+  .extend({
+    website: customUrlValidation(),
+  });
+
+export type InsertClientProfile = z.infer<typeof insertClientProfileSchema>;
+export type ClientProfile = typeof clientProfiles.$inferSelect;
+
+// Tags table
+export const tags = pgTable("tags", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull().unique(),
+  category: text("category").notNull(),
+  type: text("type").notNull(), // "self" or "curator"
+});
+
+export const insertTagSchema = createInsertSchema(tags).pick({
+  name: true,
+  category: true,
+  type: true,
+});
+
+export type InsertTag = z.infer<typeof insertTagSchema>;
+export type Tag = typeof tags.$inferSelect;
+
+// Director Tags junction table
+export const directorTags = pgTable("director_tags", {
+  id: serial("id").primaryKey(),
+  directorId: integer("director_id").notNull().references(() => directorProfiles.id),
+  tagId: integer("tag_id").notNull().references(() => tags.id),
+});
+
+export const insertDirectorTagSchema = createInsertSchema(directorTags).pick({
+  directorId: true,
+  tagId: true,
+});
+
+export type InsertDirectorTag = z.infer<typeof insertDirectorTagSchema>;
+export type DirectorTag = typeof directorTags.$inferSelect;
+
+// Photographer Tags junction table
+export const photographerTags = pgTable("photographer_tags", {
+  id: serial("id").primaryKey(),
+  photographerId: integer("photographer_id").notNull().references(() => photographerProfiles.id),
+  tagId: integer("tag_id").notNull().references(() => tags.id),
+});
+
+export const insertPhotographerTagSchema = createInsertSchema(photographerTags).pick({
+  photographerId: true,
+  tagId: true,
+});
+
+export type InsertPhotographerTag = z.infer<typeof insertPhotographerTagSchema>;
+export type PhotographerTag = typeof photographerTags.$inferSelect;
+
+// Editor Tags junction table
+export const editorTags = pgTable("editor_tags", {
+  id: serial("id").primaryKey(),
+  editorId: integer("editor_id").notNull().references(() => editorProfiles.id),
+  tagId: integer("tag_id").notNull().references(() => tags.id),
+});
+
+export const insertEditorTagSchema = createInsertSchema(editorTags).pick({
+  editorId: true,
+  tagId: true,
+});
+
+export type InsertEditorTag = z.infer<typeof insertEditorTagSchema>;
+export type EditorTag = typeof editorTags.$inferSelect;
+
+// Portfolio item category enum
+export const portfolioCategories = [
+  "features",
+  "commercials",
+  "music_videos",
+  "short_films",
+  "documentaries",
+  "social",
+  "stills",
+  "press",
+  "other"
+] as const;
+export type PortfolioCategory = typeof portfolioCategories[number];
+
+// Director roles in a project
+export const directorRoleOptions = [
+  "director_only",
+  "director_dp",
+  "director_editor",
+  "full_creative_lead"
+] as const;
+export type DirectorRole = typeof directorRoleOptions[number];
+
+// Budget tier options
+export const budgetTierOptions = [
+  "low_budget",
+  "mid_range",
+  "high_end",
+  "premium"
+] as const;
+export type BudgetTier = typeof budgetTierOptions[number];
+
+// Creative category tags
+export const creativeCategories = [
+  "narrative",
+  "documentary",
+  "comedy",
+  "beauty",
+  "automotive",
+  "lifestyle",
+  "emotional",
+  "conceptual",
+  "action",
+  "product_focused",
+  "dialogue_driven",
+  "testimonial",
+  "other"
+] as const;
+export type CreativeCategory = typeof creativeCategories[number];
+
+// Visual style tags for portfolio items
+export const visualStyles = [
+  "cinematic",
+  "raw_authentic",
+  "stylized",
+  "minimalist",
+  "vibrant",
+  "moody",
+  "futuristic",
+  "vintage",
+  "high_contrast",
+  "whimsical",
+  "gritty",
+  "elegant",
+  "surreal",
+  "other"
+] as const;
+export type VisualStyleTag = typeof visualStyles[number];
+
+// Portfolio items table for directors
+export const portfolioItems = pgTable("portfolio_items", {
+  id: serial("id").primaryKey(),
+  directorId: integer("director_id").notNull().references(() => directorProfiles.id),
+  title: text("title").notNull(),
+  description: text("description"),
+  category: text("category").$type<PortfolioCategory>().notNull(),
+  imageUrl: text("image_url"),
+  videoUrl: text("video_url").notNull(),
+  thumbnailUrl: text("thumbnail_url"),
+  clientName: text("client_name"),
+  year: integer("year"),
+  sortOrder: integer("sort_order").default(0),
+  displayOrder: integer("display_order").default(0),
+  featured: boolean("featured").default(false),
+  isPublic: boolean("is_public").default(true),
+  
+  // New metadata fields
+  creativeIntent: text("creative_intent"), // Director's statement about vision/concept (150 chars max)
+  technicalApproach: text("technical_approach"), // Production techniques, equipment, visual style (150 chars max)
+  clientContext: text("client_context"), // Industry, campaign goals, target audience (100 chars max)
+  directorRole: text("director_role").$type<DirectorRole>(), // [Director only, Director+DP, Director+Editor, Full Creative Lead]
+  budgetTier: text("budget_tier").$type<BudgetTier>(), // [Low Budget, Mid-Range, High-End, Premium]
+  productionChallenges: text("production_challenges"), // Obstacles overcome during production (150 chars max)
+  creativeCategories: jsonb("creative_categories").$type<CreativeCategory[]>(), // [Narrative, Documentary, Comedy, Beauty, etc]
+  visualStyles: jsonb("visual_styles").$type<VisualStyleTag[]>(), // [Cinematic, Raw/Authentic, Stylized, Minimalist, etc]
+  
+  // Admin-only fields
+  adminNotes: text("admin_notes"), // Notes visible only to admins
+  adminTags: jsonb("admin_tags").$type<string[]>(), // Admin-only curation tags
+  adminEdits: jsonb("admin_edits").$type<{ timestamp: string, fieldName: string, oldValue: string, newValue: string, adminId: number }[]>(), // Track admin edits
+  flaggedForReview: boolean("flagged_for_review").default(false), // Flag for admin review
+  
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const insertPortfolioItemSchema = createInsertSchema(portfolioItems).pick({
+  directorId: true,
+  title: true,
+  description: true,
+  category: true,
+  imageUrl: true,
+  videoUrl: true,
+  thumbnailUrl: true,
+  clientName: true,
+  year: true,
+  sortOrder: true,
+  displayOrder: true,
+  featured: true,
+  isPublic: true,
+  
+  // New metadata fields
+  creativeIntent: true,
+  technicalApproach: true,
+  clientContext: true,
+  directorRole: true,
+  budgetTier: true,
+  productionChallenges: true,
+  creativeCategories: true,
+  visualStyles: true,
+  
+  // Admin-only fields (typically only set by admin users)
+  adminNotes: true,
+  adminTags: true,
+  flaggedForReview: true,
+}).extend({
+  // Add validation for character limits
+  creativeIntent: z.string().max(150, { message: "Creative intent must be 150 characters or less" }).optional().nullable(),
+  technicalApproach: z.string().max(150, { message: "Technical approach must be 150 characters or less" }).optional().nullable(),
+  clientContext: z.string().max(100, { message: "Client/brand context must be 100 characters or less" }).optional().nullable(),
+  productionChallenges: z.string().max(150, { message: "Production challenges must be 150 characters or less" }).optional().nullable(),
+});
+
+export type InsertPortfolioItem = z.infer<typeof insertPortfolioItemSchema>;
+export type PortfolioItem = typeof portfolioItems.$inferSelect;
+
+// Photographer portfolio items table
+export const photographerPortfolioItems = pgTable("photographer_portfolio_items", {
+  id: serial("id").primaryKey(),
+  photographerId: integer("photographer_id").notNull().references(() => photographerProfiles.id),
+  title: text("title").notNull(),
+  description: text("description"),
+  category: text("category"), // 'fashion', 'commercial', 'editorial', etc.
+  clientName: text("client_name"),
+  agencyName: text("agency_name"),
+  year: integer("year"),
+  
+  // Media fields for photos
+  mediaType: text("media_type").default("image"), // 'image', 'gallery', 'video'
+  mediaUrls: jsonb("media_urls").$type<{primary: string, thumbnail: string, gallery?: string[]}>().notNull(),
+  platform: text("platform"), // 'cloudinary', 'instagram', 'behance'
+  platformId: text("platform_id"),
+  
+  // Categorization
+  styleTags: jsonb("style_tags").$type<string[]>().default([]),
+  categoryTags: jsonb("category_tags").$type<string[]>().default([]),
+  shootingConditions: text("shooting_conditions").array(), // ['studio', 'outdoor', 'underwater', 'aerial']
+  
+  // Professional details
+  role: text("role").default("primary photographer"),
+  teamCredits: jsonb("team_credits").$type<{[key: string]: string}>().default({}), // {stylist: "Name", makeup: "Name"}
+  budgetTier: text("budget_tier"),
+  usageRights: text("usage_rights"),
+  
+  featured: boolean("featured").default(false),
+  displayOrder: integer("display_order").default(0),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertPhotographerPortfolioItemSchema = createInsertSchema(photographerPortfolioItems).pick({
+  photographerId: true,
+  title: true,
+  description: true,
+  category: true,
+  clientName: true,
+  agencyName: true,
+  year: true,
+  mediaType: true,
+  mediaUrls: true,
+  platform: true,
+  platformId: true,
+  styleTags: true,
+  categoryTags: true,
+  shootingConditions: true,
+  role: true,
+  teamCredits: true,
+  budgetTier: true,
+  usageRights: true,
+  featured: true,
+  displayOrder: true,
+});
+
+export type InsertPhotographerPortfolioItem = z.infer<typeof insertPhotographerPortfolioItemSchema>;
+export type PhotographerPortfolioItem = typeof photographerPortfolioItems.$inferSelect;
+
+// Editor portfolio items table
+export const editorPortfolioItems = pgTable("editor_portfolio_items", {
+  id: serial("id").primaryKey(),
+  editorId: integer("editor_id").notNull().references(() => editorProfiles.id),
+  title: text("title").notNull(),
+  description: text("description"),
+  category: text("category"),
+  clientName: text("client_name"),
+  agencyName: text("agency_name"),
+  year: integer("year"),
+  
+  // Media fields
+  mediaType: text("media_type").default("video"),
+  videoUrl: text("video_url"),
+  thumbnailUrl: text("thumbnail_url"),
+  vimeoId: text("vimeo_id"),
+  youtubeId: text("youtube_id"),
+  
+  // Editor-specific details
+  projectType: text("project_type"), // 'commercial', 'feature', 'short', 'music_video'
+  durationSeconds: integer("duration_seconds"),
+  directorName: text("director_name"),
+  role: text("role").default("editor"), // 'editor', 'assistant_editor', 'colorist'
+  softwareUsed: text("software_used").array(),
+  
+  // Categorization
+  styleTags: jsonb("style_tags").$type<string[]>().default([]),
+  categoryTags: jsonb("category_tags").$type<string[]>().default([]),
+  
+  featured: boolean("featured").default(false),
+  displayOrder: integer("display_order").default(0),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertEditorPortfolioItemSchema = createInsertSchema(editorPortfolioItems).pick({
+  editorId: true,
+  title: true,
+  description: true,
+  category: true,
+  clientName: true,
+  agencyName: true,
+  year: true,
+  mediaType: true,
+  videoUrl: true,
+  thumbnailUrl: true,
+  vimeoId: true,
+  youtubeId: true,
+  projectType: true,
+  durationSeconds: true,
+  directorName: true,
+  role: true,
+  softwareUsed: true,
+  styleTags: true,
+  categoryTags: true,
+  featured: true,
+  displayOrder: true,
+});
+
+export type InsertEditorPortfolioItem = z.infer<typeof insertEditorPortfolioItemSchema>;
+export type EditorPortfolioItem = typeof editorPortfolioItems.$inferSelect;
+
+// Talent Contact Inquiries
+export const talentContactInquiries = pgTable("talent_contact_inquiries", {
+  id: serial("id").primaryKey(),
+  talentId: integer("talent_id").notNull(),
+  talentName: text("talent_name").notNull(),
+  talentType: text("talent_type").$type<"director" | "photographer" | "editor" | "creator">().notNull(),
+  
+  // Contact Information
+  name: text("name").notNull(),
+  email: text("email").notNull(),
+  company: text("company"),
+  phone: text("phone"),
+  
+  // Inquiry Details
+  inquiryType: text("inquiry_type").$type<"collaboration" | "booking" | "general_inquiry" | "commercial_project" | "event_coverage" | "other">().notNull(),
+  message: text("message").notNull(),
+  
+  // Tracking
+  sourceUrl: text("source_url"),
+  status: text("status").$type<"new" | "contacted" | "in_discussion" | "closed">().default("new"),
+  
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertTalentContactInquirySchema = createInsertSchema(talentContactInquiries).pick({
+  talentId: true,
+  talentName: true,
+  talentType: true,
+  name: true,
+  email: true,
+  company: true,
+  phone: true,
+  inquiryType: true,
+  message: true,
+  sourceUrl: true,
+});
+
+export type InsertTalentContactInquiry = z.infer<typeof insertTalentContactInquirySchema>;
+export type TalentContactInquiry = typeof talentContactInquiries.$inferSelect;
+
+// Project status enum
+export const projectStatuses = [
+  "draft",
+  "pending_review",
+  "matching",
+  "availability_check",
+  "shortlisting",
+  "selection",
+  "completed",
+  "cancelled",
+] as const;
+export type ProjectStatus = typeof projectStatuses[number];
+
+// Document types for file uploads
+export const documentTypes = [
+  "brief",
+  "creative_deck",
+  "moodboard",
+  "schedule",
+  "nda",
+  "reference",
+  "other",
+] as const;
+export type DocumentType = typeof documentTypes[number];
+
+// AI Processing types
+export const processingStatuses = [
+  "pending",
+  "processing", 
+  "completed",
+  "failed",
+  "requires_review"
+] as const;
+export type ProcessingStatus = typeof processingStatuses[number];
+
+// AI Extraction types
+export interface ExtractedField<T = string> {
+  value: T;
+  confidence: "high" | "medium" | "low";
+  confidenceScore: number; // 0.0 to 1.0
+}
+
+export interface ExtractedBrief {
+  fields: {
+    title?: ExtractedField<string>;
+    description?: ExtractedField<string>;
+    briefSummary?: ExtractedField<string>;
+    background?: ExtractedField<string>;
+    businessChallenge?: ExtractedField<string>;
+    campaignObjectives?: ExtractedField<string[]>;
+    deliverables?: ExtractedField<string[]>;
+    budget?: {
+      min: number;
+      max: number;
+      confirmed: boolean;
+      confidence: "high" | "medium" | "low";
+      confidenceScore: number;
+      notes: string;
+    };
+    timeline?: ExtractedField<string>;
+    location?: ExtractedField<string>;
+    targetAudience?: ExtractedField<string>;
+    projectType?: ExtractedField<string>;
+    keyInsights?: ExtractedField<string>;
+    creativeDirection?: ExtractedField<string>;
+    campaignProposition?: ExtractedField<string>;
+    toneAndManner?: ExtractedField<string>;
+    notes?: ExtractedField<string>;
+  };
+  mapped_tags?: string[];
+  raw_tag_insights?: string[];
+  canonicalTags?: string[];
+  metadata: {
+    extractionQuality: number; // 0.0 to 1.0
+    ambiguities: string[];
+    suggestions: string[];
+    missingFields: string[];
+    valueOptimizations?: string[];
+  };
+  benchmarking?: {
+    similarProjectsCount: number;
+    averageBudget: { min: number; max: number };
+    averageTimeline: string;
+    industryStandards: string;
+    recommendedAdjustments: string[];
+  };
+  strategy?: {
+    keyInsights: { value: string; confidence: string };
+    creativeDirection: { value: string; confidence: string };
+    campaignProposition: { value: string; confidence: string };
+    toneAndManner: { value: string; confidence: string };
+  };
+  documentMode?: "text-heavy" | "image-heavy" | "mixed";
+  userFeedback?: {
+    acceptedFields: string[];
+    modifiedFields: { field: string; original: string; updated: string }[];
+  };
+}
+
+export interface ExtractedImage {
+  url: string;
+  caption: string;
+  relevance: "high" | "medium" | "low";
+  extractedAt: string;
+}
+
+export interface BenchmarkData {
+  similarProjects: number;
+  budgetComparison: {
+    percentile: number;
+    suggestion: string;
+  };
+  timelineComparison: {
+    typical: string;
+    suggestion: string;
+  };
+  bundleOpportunities: {
+    service: string;
+    savings: number;
+    description: string;
+  }[];
+}
+
+// Projects table
+export const projects = pgTable("projects", {
+  id: serial("id").primaryKey(),
+  clientId: integer("client_id").notNull().references(() => clientProfiles.id),
+  title: text("title").notNull(),
+  description: text("description").notNull(),
+  
+  // Main brief fields
+  brief: text("brief"),
+  background: text("background"),
+  businessChallenge: text("business_challenge"),
+  campaignObjectives: text("campaign_objectives"),
+  targetAudience: text("target_audience"),
+  keyInsights: text("key_insights"),
+  campaignProposition: text("campaign_proposition"),
+  toneAndManner: text("tone_and_manner"),
+  creativeDirection: text("creative_direction"),
+  
+  // Technical details
+  creativeLinks: jsonb("creative_links").$type<string[]>(),
+  deliverables: jsonb("deliverables").$type<string[]>(),
+  timing: text("timing"),
+  budgetMin: integer("budget_min"),
+  budgetMax: integer("budget_max"),
+  projectType: text("project_type").array(),
+  location: text("location"),
+  buildRequired: boolean("build_required").default(false),
+  prelightDays: integer("prelight_days"),
+  fullProductionBid: boolean("full_production_bid").default(false),
+  
+  // Project tracking
+  measurementCriteria: text("measurement_criteria"),
+  additionalConsiderations: text("additional_considerations"),
+  notes: text("notes"), // Catch-all for extracted text that doesn't fit specific fields (script examples, etc.)
+  awardDate: timestamp("award_date"),
+  deadline: timestamp("deadline"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  status: text("status").$type<ProjectStatus>().notNull().default("draft"),
+  adminFeedback: text("admin_feedback"),
+  
+  // AI Extracted fields (PRD requirement)
+  extractedBudgetMin: integer("extracted_budget_min"),
+  extractedBudgetMax: integer("extracted_budget_max"),
+  extractedDeadline: date("extracted_deadline"),
+  extractedProjectType: text("extracted_project_type"),
+  
+  // Reference documents
+  creativeDecks: jsonb("creative_decks").$type<{id: string, name: string, size: number, type: string, thumbnail?: string}[]>().default([]),
+  productionDocs: jsonb("production_docs").$type<{id: string, name: string, size: number, type: string, thumbnail?: string}[]>().default([]),
+  
+  // Production location fields
+  shootCountry: text("shoot_country"),
+  shootCity: text("shoot_city"),  
+  shootLat: real("shoot_lat"),
+  shootLng: real("shoot_lng"),
+  allowRemote: boolean("allow_remote").default(false),
+  localTalentPreferred: boolean("local_talent_preferred").default(false),
+  
+  // Team project sharing fields
+  shareWithCompany: boolean("share_with_company").default(false),
+  sharedWithEmails: jsonb("shared_with_emails").$type<string[]>().default([]),
+});
+
+
+
+export const insertProjectSchema = createInsertSchema(projects)
+  .pick({
+    clientId: true,
+    title: true,
+    description: true,
+    
+    // Main brief fields
+    brief: true,
+    background: true,
+    businessChallenge: true,
+    campaignObjectives: true,
+    targetAudience: true,
+    keyInsights: true,
+    campaignProposition: true,
+    toneAndManner: true,
+    
+    // Technical details
+    creativeLinks: true,
+    deliverables: true,
+    timing: true,
+    budgetMin: true,
+    budgetMax: true,
+    projectType: true,
+    location: true, 
+    buildRequired: true,
+    prelightDays: true,
+    fullProductionBid: true,
+    
+    // Project tracking
+    measurementCriteria: true,
+    additionalConsiderations: true,
+    notes: true,
+    awardDate: true,
+    deadline: true,
+    status: true,
+    adminFeedback: true,
+    
+    // Production location fields
+    shootCountry: true,
+    shootCity: true,  
+    shootLat: true,
+    shootLng: true,
+    allowRemote: true,
+    localTalentPreferred: true,
+    
+    // Team project sharing fields
+    shareWithCompany: true,
+    sharedWithEmails: true,
+  })
+  .extend({
+    // Make deadline accept ISO string format as well
+    deadline: z.string().nullable().optional().or(z.date().nullable().optional()),
+    awardDate: z.string().nullable().optional().or(z.date().nullable().optional()),
+  });
+
+export type InsertProject = z.infer<typeof insertProjectSchema>;
+export type Project = typeof projects.$inferSelect;
+
+// Project Tags junction table
+// Project Documents table
+export const projectDocuments = pgTable("project_documents", {
+  id: serial("id").primaryKey(),
+  projectId: integer("project_id").notNull().references(() => projects.id),
+  fileName: text("file_name").notNull(),
+  filePath: text("file_path").notNull(),
+  fileSize: integer("file_size").notNull(),
+  fileType: text("file_type").notNull(),  // MIME type
+  documentType: text("document_type").$type<DocumentType>().notNull(),
+  description: text("description"),
+  uploadedAt: timestamp("uploaded_at").defaultNow().notNull(),
+  uploadedBy: integer("uploaded_by").notNull().references(() => users.id),
+  textContent: text("text_content"),  // Extracted text for AI processing
+  
+  // AI Extraction fields
+  aiExtractedData: jsonb("ai_extracted_data").$type<ExtractedBrief>(),
+  extractionConfidence: numeric("extraction_confidence", { precision: 3, scale: 2 }),
+  benchmarkData: jsonb("benchmark_data").$type<BenchmarkData>(),
+  processingStatus: text("processing_status").$type<ProcessingStatus>().default("pending"),
+  extractedImages: jsonb("extracted_images").$type<ExtractedImage[]>(),
+  processingStartedAt: timestamp("processing_started_at"),
+  processingCompletedAt: timestamp("processing_completed_at"),
+  
+  // Enhanced Tag Strategy - PRD v2.3
+  rawTagInsights: text("raw_tag_insights").array(), // Freeform phrases captured during AI parsing
+});
+
+export const insertProjectDocumentSchema = createInsertSchema(projectDocuments).pick({
+  projectId: true,
+  fileName: true,
+  filePath: true,
+  fileSize: true,
+  fileType: true,
+  documentType: true,
+  description: true,
+  uploadedBy: true,
+  textContent: true,
+  aiExtractedData: true,
+  extractionConfidence: true,
+  benchmarkData: true,
+  processingStatus: true,
+  extractedImages: true,
+  processingStartedAt: true,
+  processingCompletedAt: true,
+  rawTagInsights: true,
+});
+
+export type InsertProjectDocument = z.infer<typeof insertProjectDocumentSchema>;
+export type ProjectDocument = typeof projectDocuments.$inferSelect;
+
+export const projectTags = pgTable("project_tags", {
+  id: serial("id").primaryKey(),
+  projectId: integer("project_id").notNull().references(() => projects.id),
+  tagId: integer("tag_id").notNull().references(() => tags.id),
+});
+
+export const insertProjectTagSchema = createInsertSchema(projectTags).pick({
+  projectId: true,
+  tagId: true,
+});
+
+export type InsertProjectTag = z.infer<typeof insertProjectTagSchema>;
+export type ProjectTag = typeof projectTags.$inferSelect;
+
+// Multi-role project requirements table
+export const projectRoleRequirements = pgTable("project_role_requirements", {
+  id: serial("id").primaryKey(),
+  projectId: integer("project_id").notNull().references(() => projects.id),
+  role: text("role").$type<UserRole>().notNull(),
+  quantityNeeded: integer("quantity_needed").default(1),
+  specificRequirements: text("specific_requirements"),
+  budgetMin: integer("budget_min"),
+  budgetMax: integer("budget_max"),
+  experienceLevelRequired: text("experience_level_required"),
+  requiredSkills: jsonb("required_skills").$type<string[]>().default([]),
+  niceToHaveSkills: jsonb("nice_to_have_skills").$type<string[]>().default([]),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertProjectRoleRequirementSchema = createInsertSchema(projectRoleRequirements).pick({
+  projectId: true,
+  role: true,
+  quantityNeeded: true,
+  specificRequirements: true,
+  budgetMin: true,
+  budgetMax: true,
+  experienceLevelRequired: true,
+  requiredSkills: true,
+  niceToHaveSkills: true,
+});
+
+export type InsertProjectRoleRequirement = z.infer<typeof insertProjectRoleRequirementSchema>;
+export type ProjectRoleRequirement = typeof projectRoleRequirements.$inferSelect;
+
+// Generic availability for any creative role
+export const creativeAvailabilityChecks = pgTable("creative_availability_checks", {
+  id: serial("id").primaryKey(),
+  projectId: integer("project_id").notNull().references(() => projects.id),
+  userId: integer("user_id").notNull().references(() => users.id),
+  role: text("role").$type<UserRole>().notNull(),
+  status: text("status").default("pending"),
+  requestSentAt: timestamp("request_sent_at"),
+  responseReceivedAt: timestamp("response_received_at"),
+  message: text("message"),
+  creativeResponse: text("creative_response"),
+  hasCalendarConflict: boolean("has_calendar_conflict").default(false),
+  conflictDates: jsonb("conflict_dates").$type<string[]>(),
+  responseDeadline: timestamp("response_deadline"),
+  remindersSent: integer("reminders_sent").default(0),
+  lastReminderSent: timestamp("last_reminder_sent"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertCreativeAvailabilityCheckSchema = createInsertSchema(creativeAvailabilityChecks).pick({
+  projectId: true,
+  userId: true,
+  role: true,
+  status: true,
+  requestSentAt: true,
+  responseReceivedAt: true,
+  message: true,
+  creativeResponse: true,
+  hasCalendarConflict: true,
+  conflictDates: true,
+  responseDeadline: true,
+  remindersSent: true,
+  lastReminderSent: true,
+});
+
+export type InsertCreativeAvailabilityCheck = z.infer<typeof insertCreativeAvailabilityCheckSchema>;
+export type CreativeAvailabilityCheck = typeof creativeAvailabilityChecks.$inferSelect;
+
+// Director Interest/Availability Status types
+export const availabilityStatuses = ["available", "unavailable", "tentative"] as const;
+export type AvailabilityStatus = typeof availabilityStatuses[number];
+
+export const interestStatuses = ["interested", "not_interested", "no_response"] as const;
+export type InterestStatus = typeof interestStatuses[number];
+
+// Director Project Interests table (Step 4)
+export const directorProjectInterests = pgTable("director_project_interests", {
+  id: serial("id").primaryKey(),
+  projectId: integer("project_id").notNull().references(() => projects.id),
+  directorId: integer("director_id").notNull().references(() => directorProfiles.id),
+  availabilityStatus: text("availability_status").$type<AvailabilityStatus>().default("tentative"),
+  interestStatus: text("interest_status").$type<InterestStatus>().default("no_response"),
+  responseDate: timestamp("response_date"),
+  invitationSentDate: timestamp("invitation_sent_date"),
+  followUpSentDate: timestamp("follow_up_sent_date"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  // Additional timeframe information
+  availableFrom: date("available_from"),
+  availableTo: date("available_to"),
+  additionalNotes: text("additional_notes"),
+});
+
+export const insertDirectorProjectInterestSchema = createInsertSchema(directorProjectInterests).pick({
+  projectId: true,
+  directorId: true,
+  availabilityStatus: true,
+  interestStatus: true,
+  responseDate: true,
+  invitationSentDate: true,
+  followUpSentDate: true,
+  availableFrom: true,
+  availableTo: true,
+  additionalNotes: true,
+});
+
+export type InsertDirectorProjectInterest = z.infer<typeof insertDirectorProjectInterestSchema>;
+export type DirectorProjectInterest = typeof directorProjectInterests.$inferSelect;
+
+// Shortlist table
+export const shortlists = pgTable("shortlists", {
+  id: serial("id").primaryKey(),
+  projectId: integer("project_id").notNull().references(() => projects.id),
+  directorId: integer("director_id").notNull().references(() => directorProfiles.id),
+  matchScore: real("match_score"),
+  selected: boolean("selected").default(false),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  // New fields for tracking director notification and commitment (Step 8)
+  notificationSentDate: timestamp("notification_sent_date"),
+  commitmentConfirmed: boolean("commitment_confirmed").default(false),
+  commitmentDate: timestamp("commitment_date"),
+  treatmentDeadline: timestamp("treatment_deadline"),
+  // Selection process fields (Step 12-13)
+  isWinner: boolean("is_winner").default(false),
+  selectionDate: timestamp("selection_date"),
+  notifiedOfSelection: boolean("notified_of_selection").default(false),
+  notificationDate: timestamp("notification_date"),
+  feedbackProvided: boolean("feedback_provided").default(false),
+  selectionRationale: text("selection_rationale"),
+});
+
+export const insertShortlistSchema = createInsertSchema(shortlists).pick({
+  projectId: true,
+  directorId: true,
+  matchScore: true,
+  selected: true,
+  notificationSentDate: true,
+  commitmentConfirmed: true,
+  commitmentDate: true,
+  treatmentDeadline: true,
+  isWinner: true,
+  selectionDate: true,
+  notifiedOfSelection: true,
+  notificationDate: true,
+  feedbackProvided: true,
+  selectionRationale: true,
+});
+
+export type InsertShortlist = z.infer<typeof insertShortlistSchema>;
+export type Shortlist = typeof shortlists.$inferSelect;
+
+// Messages table
+export const messages = pgTable("messages", {
+  id: serial("id").primaryKey(),
+  fromUserId: integer("from_user_id").notNull().references(() => users.id),
+  toUserId: integer("to_user_id").notNull().references(() => users.id),
+  projectId: integer("project_id").references(() => projects.id),
+  content: text("content").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  read: boolean("read").default(false),
+  flagged: boolean("flagged").default(false),
+  moderated: boolean("moderated").default(false),
+  messageType: text("message_type").default("standard"),
+  actionUrl: text("action_url"),
+});
+
+export const insertMessageSchema = createInsertSchema(messages).pick({
+  fromUserId: true,
+  toUserId: true,
+  projectId: true,
+  content: true,
+  messageType: true,
+  actionUrl: true,
+});
+
+export const directorAvailability = pgTable("director_availability", {
+  id: serial("id").primaryKey(),
+  projectId: integer("project_id").notNull().references(() => projects.id),
+  directorId: integer("director_id").notNull().references(() => directorProfiles.id),
+  status: text("status").default("pending").notNull(), // pending, available, unavailable
+  responseDate: timestamp("response_date"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  notes: text("notes"),
+});
+
+export const insertDirectorAvailabilitySchema = createInsertSchema(directorAvailability).pick({
+  projectId: true,
+  directorId: true,
+  status: true,
+  notes: true,
+});
+
+export type InsertMessage = z.infer<typeof insertMessageSchema>;
+export type Message = typeof messages.$inferSelect;
+
+export type InsertDirectorAvailability = z.infer<typeof insertDirectorAvailabilitySchema>;
+export type DirectorAvailability = typeof directorAvailability.$inferSelect;
+
+// Director Unavailable Dates table - for general availability calendar
+export const directorUnavailableDates = pgTable("director_unavailable_dates", {
+  id: serial("id").primaryKey(),
+  directorId: integer("director_id").notNull().references(() => directorProfiles.id),
+  startDate: date("start_date").notNull(),
+  endDate: date("end_date").notNull(),
+  reason: text("reason"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const insertDirectorUnavailableDateSchema = createInsertSchema(directorUnavailableDates).pick({
+  directorId: true,
+  startDate: true,
+  endDate: true,
+  reason: true,
+});
+
+export type InsertDirectorUnavailableDate = z.infer<typeof insertDirectorUnavailableDateSchema>;
+export type DirectorUnavailableDate = typeof directorUnavailableDates.$inferSelect;
+
+
+
+// Treatment submission table
+export const treatments = pgTable("treatments", {
+  id: serial("id").primaryKey(),
+  shortlistId: integer("shortlist_id").notNull().references(() => shortlists.id),
+  content: text("content").notNull(),
+  attachments: jsonb("attachments").$type<string[]>(),
+  status: text("status").notNull().default("submitted"), // submitted, approved, rejected
+  feedback: text("feedback"),
+  submittedAt: timestamp("submitted_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  // Additional fields for client review process (Step 11)
+  reviewedByClient: boolean("reviewed_by_client").default(false),
+  reviewDate: timestamp("review_date"),
+  clientNotes: text("client_notes"),
+});
+
+export const insertTreatmentSchema = createInsertSchema(treatments).pick({
+  shortlistId: true,
+  content: true,
+  attachments: true,
+  status: true,
+  feedback: true,
+  reviewedByClient: true,
+  reviewDate: true,
+  clientNotes: true,
+});
+
+export type InsertTreatment = z.infer<typeof insertTreatmentSchema>;
+export type Treatment = typeof treatments.$inferSelect;
+
+// Treatment Evaluation table (Step 11)
+export const treatmentEvaluations = pgTable("treatment_evaluations", {
+  id: serial("id").primaryKey(),
+  treatmentId: integer("treatment_id").notNull().references(() => treatments.id),
+  userId: integer("user_id").notNull().references(() => users.id), // who submitted the evaluation (client or admin)
+  creativeScore: integer("creative_score"), // 1-10 rating
+  feasibilityScore: integer("feasibility_score"), // 1-10 rating
+  alignmentScore: integer("alignment_score"), // 1-10 rating
+  overallScore: integer("overall_score"), // 1-10 rating
+  comments: text("comments"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertTreatmentEvaluationSchema = createInsertSchema(treatmentEvaluations).pick({
+  treatmentId: true,
+  userId: true,
+  creativeScore: true,
+  feasibilityScore: true,
+  alignmentScore: true,
+  overallScore: true,
+  comments: true,
+});
+
+export type InsertTreatmentEvaluation = z.infer<typeof insertTreatmentEvaluationSchema>;
+export type TreatmentEvaluation = typeof treatmentEvaluations.$inferSelect;
+
+// Project Timeline Metrics table (Step 14)
+export const projectMetrics = pgTable("project_metrics", {
+  id: serial("id").primaryKey(),
+  projectId: integer("project_id").notNull().references(() => projects.id),
+  // Timeline metrics
+  briefSubmissionDate: timestamp("brief_submission_date"),
+  aiMatchingDate: timestamp("ai_matching_date"),
+  adminReviewDate: timestamp("admin_review_date"),
+  clientShortlistDate: timestamp("client_shortlist_date"),
+  treatmentsReceivedDate: timestamp("treatments_received_date"),
+  winnerSelectedDate: timestamp("winner_selected_date"),
+  projectCompletedDate: timestamp("project_completed_date"),
+  // Process metrics
+  totalDirectorsMatched: integer("total_directors_matched"),
+  totalDirectorsInterested: integer("total_directors_interested"),
+  totalDirectorsShortlisted: integer("total_directors_shortlisted"),
+  totalTreatmentsSubmitted: integer("total_treatments_submitted"),
+  // Outcome metrics
+  clientSatisfactionScore: integer("client_satisfaction_score"), // 1-10 rating
+  directorSatisfactionScore: integer("director_satisfaction_score"), // 1-10 rating
+  projectSuccessNotes: text("project_success_notes"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const insertProjectMetricsSchema = createInsertSchema(projectMetrics).pick({
+  projectId: true,
+  briefSubmissionDate: true,
+  aiMatchingDate: true,
+  adminReviewDate: true,
+  clientShortlistDate: true,
+  treatmentsReceivedDate: true,
+  winnerSelectedDate: true,
+  projectCompletedDate: true,
+  totalDirectorsMatched: true,
+  totalDirectorsInterested: true,
+  totalDirectorsShortlisted: true,
+  totalTreatmentsSubmitted: true,
+  clientSatisfactionScore: true,
+  directorSatisfactionScore: true,
+  projectSuccessNotes: true,
+});
+
+export type InsertProjectMetrics = z.infer<typeof insertProjectMetricsSchema>;
+export type ProjectMetrics = typeof projectMetrics.$inferSelect;
+
+// AI Matching Configuration table for tiered batching
+export const aiMatchingConfigurations = pgTable("ai_matching_configurations", {
+  id: serial("id").primaryKey(),
+  projectId: integer("project_id").notNull().references(() => projects.id),
+  batchSize: integer("batch_size").default(20).notNull(),
+  minMatchScore: numeric("min_match_score", { precision: 3, scale: 2 }).default("0.85").notNull(),
+  dayRateVariance: numeric("day_rate_variance", { precision: 3, scale: 2 }).default("0.15").notNull(),
+  maxBatches: integer("max_batches"),
+  currentBatch: integer("current_batch").default(1).notNull(),
+  totalProcessed: integer("total_processed").default(0).notNull(),
+  totalMatched: integer("total_matched").default(0).notNull(),
+  status: text("status").$type<"running" | "completed" | "paused" | "error">().default("running").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  createdBy: integer("created_by").notNull().references(() => users.id),
+});
+
+export const insertAiMatchingConfigurationSchema = createInsertSchema(aiMatchingConfigurations).pick({
+  projectId: true,
+  batchSize: true,
+  minMatchScore: true,
+  dayRateVariance: true,
+  maxBatches: true,
+  createdBy: true,
+});
+
+export type InsertAiMatchingConfiguration = z.infer<typeof insertAiMatchingConfigurationSchema>;
+export type AiMatchingConfiguration = typeof aiMatchingConfigurations.$inferSelect;
+
+// AI Matching Results table for storing batch results
+export const aiMatchingResults = pgTable("ai_matching_results", {
+  id: serial("id").primaryKey(),
+  configurationId: integer("configuration_id").notNull().references(() => aiMatchingConfigurations.id),
+  projectId: integer("project_id").notNull().references(() => projects.id),
+  directorId: integer("director_id").notNull().references(() => directorProfiles.id),
+  batchNumber: integer("batch_number").notNull(),
+  matchScore: numeric("match_score", { precision: 3, scale: 2 }).notNull(),
+  confidenceLevel: text("confidence_level").$type<"high" | "medium" | "low">().notNull(),
+  reasoning: text("reasoning"),
+  matchFactors: jsonb("match_factors").$type<string[]>(),
+  processingTime: integer("processing_time_ms"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+}, (table) => [
+  index("idx_ai_matching_results_project_director").on(table.projectId, table.directorId),
+  index("idx_ai_matching_results_configuration").on(table.configurationId),
+  index("idx_ai_matching_results_match_score").on(table.matchScore),
+]);
+
+export const insertAiMatchingResultSchema = createInsertSchema(aiMatchingResults).pick({
+  configurationId: true,
+  projectId: true,
+  directorId: true,
+  batchNumber: true,
+  matchScore: true,
+  confidenceLevel: true,
+  reasoning: true,
+  matchFactors: true,
+  processingTime: true,
+});
+
+export type InsertAiMatchingResult = z.infer<typeof insertAiMatchingResultSchema>;
+export type AiMatchingResult = typeof aiMatchingResults.$inferSelect;
+
+// Director Questionnaire Tables
+
+// Creative style and influences
+export const visualStyleOptions = [
+  "Cinematic/filmic",
+  "Documentary/observational",
+  "Highly stylized/design-focused",
+  "Naturalistic/authentic",
+  "Experimental/avant-garde",
+  "Comedy/humorous",
+  "Emotionally driven",
+  "Narrative-focused",
+  "VFX/technically innovative",
+  "Minimalist/simple"
+] as const;
+export type VisualStyleOption = typeof visualStyleOptions[number];
+
+export const influenceAspectOptions = [
+  "Visual composition",
+  "Storytelling approach",
+  "Working with actors",
+  "Editing style",
+  "Use of music/sound",
+  "Production design",
+  "Technical innovation",
+  "Conceptual thinking"
+] as const;
+export type InfluenceAspect = typeof influenceAspectOptions[number];
+
+export const directorCreativeStyles = pgTable("director_creative_styles", {
+  id: serial("id").primaryKey(),
+  directorId: integer("director_id").notNull().references(() => directorProfiles.id),
+  visualStyles: jsonb("visual_styles").$type<VisualStyleOption[]>().notNull(),
+  influencingDirectors: jsonb("influencing_directors").$type<string[]>().notNull(),
+  influenceAspects: jsonb("influence_aspects").$type<InfluenceAspect[]>().notNull(),
+});
+
+export const insertDirectorCreativeStyleSchema = createInsertSchema(directorCreativeStyles).pick({
+  directorId: true,
+  visualStyles: true,
+  influencingDirectors: true,
+  influenceAspects: true,
+});
+
+export type InsertDirectorCreativeStyle = z.infer<typeof insertDirectorCreativeStyleSchema>;
+export type DirectorCreativeStyle = typeof directorCreativeStyles.$inferSelect;
+
+// Project preferences
+export const projectTypeOptions = [
+  "Character-driven narratives",
+  "Visually striking/design-focused",
+  "Documentary/interview-based",
+  "Comedy/humorous",
+  "Product demonstration",
+  "Celebrity/talent-focused"
+] as const;
+export type ProjectType = typeof projectTypeOptions[number];
+
+export const projectAvoidanceOptions = [
+  "Those with unrealistic timelines",
+  "Those with insufficient budget for the concept",
+  "Those requiring capabilities outside my expertise",
+  "Those with creative direction I disagree with",
+  "Those for brands/products I don't support",
+  "Those that feel too similar to work I've already done"
+] as const;
+export type ProjectAvoidance = typeof projectAvoidanceOptions[number];
+
+export const productionScenarioOptions = [
+  "Large crew productions",
+  "Small, nimble team setups",
+  "Studio-controlled environments",
+  "Location shooting with natural elements",
+  "Working with professional actors",
+  "Working with non-actors/real people",
+  "Technical/VFX-heavy productions",
+  "Spontaneous/reactive shooting situations"
+] as const;
+export type ProductionScenario = typeof productionScenarioOptions[number];
+
+export const directorProjectPreferences = pgTable("director_project_preferences", {
+  id: serial("id").primaryKey(),
+  directorId: integer("director_id").notNull().references(() => directorProfiles.id),
+  projectTypeRankings: jsonb("project_type_rankings").$type<Record<ProjectType, number>>().notNull(),
+  projectTypesAvoid: jsonb("project_types_avoid").$type<ProjectAvoidance[]>().notNull(),
+  productionScenarios: jsonb("production_scenarios").$type<ProductionScenario[]>().notNull(),
+});
+
+export const insertDirectorProjectPreferenceSchema = createInsertSchema(directorProjectPreferences).pick({
+  directorId: true,
+  projectTypeRankings: true,
+  projectTypesAvoid: true,
+  productionScenarios: true,
+});
+
+export type InsertDirectorProjectPreference = z.infer<typeof insertDirectorProjectPreferenceSchema>;
+export type DirectorProjectPreference = typeof directorProjectPreferences.$inferSelect;
+
+// Working style
+export const directingStyleOptions = [
+  "Highly preparatory - extensive storyboarding and planning",
+  "Balanced - planned but open to organic discoveries",
+  "Improvisational - minimal pre-planning, discover on set",
+  "Collaborative - heavily involve crew and talent in creative decisions",
+  "Visionary - strong predetermined vision I execute precisely"
+] as const;
+export type DirectingStyle = typeof directingStyleOptions[number];
+
+export const talentApproachOptions = [
+  "I prefer avoiding non-professionals when possible",
+  "I use careful casting and minimal dialogue",
+  "I spend extensive time making them comfortable",
+  "I create controlled environments for authentic moments",
+  "I thrive capturing authentic moments with real people"
+] as const;
+export type TalentApproach = typeof talentApproachOptions[number];
+
+export const clientCollaborationOptions = [
+  "I prefer clear boundaries - they define goals, I execute creative",
+  "I invite deep collaboration throughout the process",
+  "I present options and guide them to the best solution",
+  "I educate clients and manage expectations actively",
+  "I adapt my approach based on the client's experience"
+] as const;
+export type ClientCollaboration = typeof clientCollaborationOptions[number];
+
+export const directorWorkingStyles = pgTable("director_working_styles", {
+  id: serial("id").primaryKey(),
+  directorId: integer("director_id").notNull().references(() => directorProfiles.id),
+  directingStyle: text("directing_style").$type<DirectingStyle>().notNull(),
+  talentApproach: text("talent_approach").$type<TalentApproach>().notNull(),
+  clientCollaboration: text("client_collaboration").$type<ClientCollaboration>().notNull(),
+});
+
+export const insertDirectorWorkingStyleSchema = createInsertSchema(directorWorkingStyles).pick({
+  directorId: true,
+  directingStyle: true,
+  talentApproach: true,
+  clientCollaboration: true,
+});
+
+export type InsertDirectorWorkingStyle = z.infer<typeof insertDirectorWorkingStyleSchema>;
+export type DirectorWorkingStyle = typeof directorWorkingStyles.$inferSelect;
+
+// Career Focus
+export const careerFocusOptions = [
+  "Expanding into new commercial genres",
+  "Refining my unique visual style",
+  "Building relationships with higher-tier agencies/brands",
+  "Incorporating new technology/techniques",
+  "Improving storytelling capabilities",
+  "Expanding into longer-form content"
+] as const;
+export type CareerFocus = typeof careerFocusOptions[number];
+
+export const projectScaleOptions = [
+  "Social media/digital content (smaller budgets, faster turnaround)",
+  "Mid-range commercials (moderate budgets, standard production)",
+  "High-end commercials (larger budgets, extensive production)",
+  "Any scale - I adjust my approach to the project needs"
+] as const;
+export type ProjectScale = typeof projectScaleOptions[number];
+
+export const directorCareerFocus = pgTable("director_career_focus", {
+  id: serial("id").primaryKey(),
+  directorId: integer("director_id").notNull().references(() => directorProfiles.id),
+  developmentAreas: jsonb("development_areas").$type<CareerFocus[]>().notNull(),
+  projectScalePreference: text("project_scale_preference").$type<ProjectScale>().notNull(),
+});
+
+export const insertDirectorCareerFocusSchema = createInsertSchema(directorCareerFocus).pick({
+  directorId: true,
+  developmentAreas: true,
+  projectScalePreference: true,
+});
+
+export type InsertDirectorCareerFocus = z.infer<typeof insertDirectorCareerFocusSchema>;
+export type DirectorCareerFocus = typeof directorCareerFocus.$inferSelect;
+
+// Open-ended responses
+export const directorOpenEndedResponses = pgTable("director_open_ended_responses", {
+  id: serial("id").primaryKey(),
+  directorId: integer("director_id").notNull().references(() => directorProfiles.id),
+  directorMotivation: text("director_motivation").notNull(),
+  commercialSuccessDefinition: text("commercial_success_definition").notNull(),
+  reelSelectionCriteria: text("reel_selection_criteria").notNull(),
+  problemSolvingExample: text("problem_solving_example").notNull(),
+  preferredBriefType: text("preferred_brief_type").notNull(),
+  visualStorytellingApproach: text("visual_storytelling_approach").notNull(),
+  uniqueDirectorialQuality: text("unique_directorial_quality").notNull(),
+});
+
+export const insertDirectorOpenEndedResponseSchema = createInsertSchema(directorOpenEndedResponses).pick({
+  directorId: true,
+  directorMotivation: true,
+  commercialSuccessDefinition: true,
+  reelSelectionCriteria: true,
+  problemSolvingExample: true,
+  preferredBriefType: true,
+  visualStorytellingApproach: true,
+  uniqueDirectorialQuality: true,
+});
+
+export type InsertDirectorOpenEndedResponse = z.infer<typeof insertDirectorOpenEndedResponseSchema>;
+export type DirectorOpenEndedResponse = typeof directorOpenEndedResponses.$inferSelect;
+
+// Enhanced Visual Style Options for Multi-Role System
+export const VISUAL_STYLES = {
+  common: [
+    "Cinematic",
+    "Authentic/Documentary", 
+    "Stylized",
+    "Minimalist",
+    "Abstract/Experimental",
+    "Comedy/Humorous",
+    "Narrative-driven",
+    "Technical/VFX-heavy",
+    "Fashion/Beauty",
+    "Performance-focused"
+  ],
+  creator: [
+    "Lifestyle",
+    "User-Generated Style",
+    "Educational/How-to",
+    "Vlog/Personal"
+  ],
+  photographer: [
+    "Editorial",
+    "Commercial",
+    "Portrait", 
+    "Product"
+  ],
+  editor: [
+    "Fast-paced/Dynamic",
+    "Smooth/Seamless",
+    "Rhythmic/Musical",
+    "Montage"
+  ],
+  director: []
+} as const;
+
+// Content niches for creators
+export const CONTENT_NICHES = [
+  "Fashion & Style",
+  "Beauty & Makeup",
+  "Fitness & Wellness",
+  "Food & Cooking",
+  "Travel & Adventure",
+  "Tech & Gaming",
+  "Comedy & Entertainment",
+  "Education & How-to",
+  "Lifestyle & Vlog",
+  "Business & Entrepreneurship"
+] as const;
+
+// Software proficiency for editors
+export const EDITING_SOFTWARE = [
+  "Adobe Premiere Pro",
+  "Final Cut Pro",
+  "DaVinci Resolve",
+  "Avid Media Composer",
+  "After Effects",
+  "Cinema 4D"
+] as const;
+
+// Photography specialties
+export const PHOTOGRAPHY_SPECIALTIES = [
+  "Fashion",
+  "Beauty",
+  "Product",
+  "Lifestyle",
+  "Food & Beverage",
+  "Automotive",
+  "Architecture",
+  "Portrait",
+  "Event"
+] as const;
+
+// User profiles table to track questionnaire roles
+export const userProfiles = pgTable("user_profiles", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().unique().references(() => users.id),
+  role: text("role").$type<QuestionnaireUserRole>().notNull(),
+  completionStatus: integer("completion_status").default(0),
+  isActive: boolean("is_active").default(false),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export type UserProfile = typeof userProfiles.$inferSelect;
+export type InsertUserProfile = typeof userProfiles.$inferInsert;
+
+// Common availability table for all roles
+export const userAvailability = pgTable("user_availability", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id),
+  role: text("role").$type<QuestionnaireUserRole>().notNull(),
+  regionalExpertise: text("regional_expertise"),
+  marketsExperience: text("markets_experience"),
+  territoriesUnavailable: text("territories_unavailable"),
+  travelAvailability: boolean("travel_availability").default(true),
+  typicalDayRate: text("typical_day_rate"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, (table) => [
+  index("idx_user_availability_unique").on(table.userId, table.role),
+]);
+
+export type UserAvailability = typeof userAvailability.$inferSelect;
+export type InsertUserAvailability = typeof userAvailability.$inferInsert;
+
+// Common integrations table for all roles
+export const userIntegrations = pgTable("user_integrations", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id),
+  role: text("role").$type<QuestionnaireUserRole>().notNull(),
+  spotifyConnected: boolean("spotify_connected").default(false),
+  spotifyData: jsonb("spotify_data"),
+  instagramConnected: boolean("instagram_connected").default(false),
+  instagramData: jsonb("instagram_data"),
+  tiktokConnected: boolean("tiktok_connected").default(false),
+  tiktokData: jsonb("tiktok_data"),
+  youtubeConnected: boolean("youtube_connected").default(false),
+  youtubeData: jsonb("youtube_data"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, (table) => [
+  index("idx_user_integrations_unique").on(table.userId, table.role),
+]);
+
+export type UserIntegrations = typeof userIntegrations.$inferSelect;
+export type InsertUserIntegrations = typeof userIntegrations.$inferInsert;
+
+// CREATOR TABLES
+export const creatorQuestionnaires = pgTable("creator_questionnaires", {
+  id: serial("id").primaryKey(),
+  creatorId: integer("creator_id").notNull().references(() => creatorProfiles.id),
+  basicInfoId: integer("basic_info_id"),
+  professionalLinksId: integer("professional_links_id"),
+  creativeStyleId: integer("creative_style_id"),
+  projectPreferenceId: integer("project_preference_id"),
+  workingStyleId: integer("working_style_id"),
+  availabilityId: integer("availability_id"),
+  careerFocusId: integer("career_focus_id"),
+  openEndedResponseId: integer("open_ended_response_id"),
+  integrationsId: integer("integrations_id"),
+  completedAt: timestamp("completed_at"),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  completionPercentage: integer("completion_percentage").default(0),
+  embeddings: jsonb("embeddings"),
+});
+
+export type CreatorQuestionnaire = typeof creatorQuestionnaires.$inferSelect;
+export type InsertCreatorQuestionnaire = typeof creatorQuestionnaires.$inferInsert;
+
+export const creatorBasicInfo = pgTable("creator_basic_info", {
+  id: serial("id").primaryKey(),
+  creatorId: integer("creator_id").notNull().references(() => creatorProfiles.id),
+  fullName: text("full_name"),
+  email: text("email"),
+  phone: text("phone"),
+  city: text("city"),
+  country: text("country"),
+  profilePhoto: text("profile_photo"),
+  eligibleUS: text("eligible_us"),
+  eligibilityDetails: text("eligibility_details"),
+  yearsExperience: text("years_experience"),
+  currentlyRepresented: text("currently_represented"),
+  representationDetails: text("representation_details"),
+  unionAffiliations: text("union_affiliations"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export type CreatorBasicInfo = typeof creatorBasicInfo.$inferSelect;
+export type InsertCreatorBasicInfo = typeof creatorBasicInfo.$inferInsert;
+
+export const creatorProfessionalLinks = pgTable("creator_professional_links", {
+  id: serial("id").primaryKey(),
+  creatorId: integer("creator_id").notNull().references(() => creatorProfiles.id),
+  website: text("website"),
+  instagram: text("instagram"),
+  tiktok: text("tiktok"),
+  youtube: text("youtube"),
+  linkedin: text("linkedin"),
+  otherLinks: jsonb("other_links"),
+  notableBrands: text("notable_brands"),
+  awardsRecognition: text("awards_recognition"),
+  followerMetrics: jsonb("follower_metrics"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export type CreatorProfessionalLinks = typeof creatorProfessionalLinks.$inferSelect;
+export type InsertCreatorProfessionalLinks = typeof creatorProfessionalLinks.$inferInsert;
+
+export const creatorCreativeStyles = pgTable("creator_creative_styles", {
+  id: serial("id").primaryKey(),
+  creatorId: integer("creator_id").notNull().references(() => creatorProfiles.id),
+  visualStyles: jsonb("visual_styles").$type<string[]>().default([]),
+  contentNiches: jsonb("content_niches").$type<string[]>().default([]),
+  contentFormats: jsonb("content_formats").$type<string[]>().default([]),
+  colorPalettes: jsonb("color_palettes").$type<string[]>().default([]),
+  visualInfluences: jsonb("visual_influences").$type<string[]>().default([]),
+  influencingCreators: jsonb("influencing_creators").$type<string[]>().default([]),
+  referenceLinks: text("reference_links"),
+  styleDescription: text("style_description"),
+  audienceDemographics: text("audience_demographics"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export type CreatorCreativeStyle = typeof creatorCreativeStyles.$inferSelect;
+export type InsertCreatorCreativeStyle = typeof creatorCreativeStyles.$inferInsert;
+
+export const creatorProjectPreferences = pgTable("creator_project_preferences", {
+  id: serial("id").primaryKey(),
+  creatorId: integer("creator_id").notNull().references(() => creatorProfiles.id),
+  projectTypeRankings: jsonb("project_type_rankings"),
+  brandCollaborationPreferences: jsonb("brand_collaboration_preferences").$type<string[]>().default([]),
+  projectTypesAvoid: jsonb("project_types_avoid").$type<string[]>().default([]),
+  projectScalePreference: text("project_scale_preference"),
+  contentExclusivity: text("content_exclusivity"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export type CreatorProjectPreference = typeof creatorProjectPreferences.$inferSelect;
+export type InsertCreatorProjectPreference = typeof creatorProjectPreferences.$inferInsert;
+
+export const creatorWorkingStyles = pgTable("creator_working_styles", {
+  id: serial("id").primaryKey(),
+  creatorId: integer("creator_id").notNull().references(() => creatorProfiles.id),
+  contentPlanningStyle: text("content_planning_style"),
+  brandGuidelinesApproach: text("brand_guidelines_approach"),
+  clientCollaboration: text("client_collaboration"),
+  revisionApproach: text("revision_approach"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export type CreatorWorkingStyle = typeof creatorWorkingStyles.$inferSelect;
+export type InsertCreatorWorkingStyle = typeof creatorWorkingStyles.$inferInsert;
+
+export const creatorCareerFocus = pgTable("creator_career_focus", {
+  id: serial("id").primaryKey(),
+  creatorId: integer("creator_id").notNull().references(() => creatorProfiles.id),
+  developmentAreas: jsonb("development_areas").$type<string[]>().default([]),
+  growthStrategy: text("growth_strategy"),
+  monetizationGoals: text("monetization_goals"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export type CreatorCareerFocus = typeof creatorCareerFocus.$inferSelect;
+export type InsertCreatorCareerFocus = typeof creatorCareerFocus.$inferInsert;
+
+export const creatorOpenEndedResponses = pgTable("creator_open_ended_responses", {
+  id: serial("id").primaryKey(),
+  creatorId: integer("creator_id").notNull().references(() => creatorProfiles.id),
+  personalCreativeProcess: text("personal_creative_process"),
+  uniqueStrengths: text("unique_strengths"),
+  idealProjectDescription: text("ideal_project_description"),
+  creativeChallenges: text("creative_challenges"),
+  additionalInformation: text("additional_information"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export type CreatorOpenEndedResponse = typeof creatorOpenEndedResponses.$inferSelect;
+export type InsertCreatorOpenEndedResponse = typeof creatorOpenEndedResponses.$inferInsert;
+
+// EDITOR TABLES
+export const editorQuestionnaires = pgTable("editor_questionnaires", {
+  id: serial("id").primaryKey(),
+  editorId: integer("editor_id").notNull().references(() => editorProfiles.id),
+  basicInfoId: integer("basic_info_id"),
+  professionalLinksId: integer("professional_links_id"),
+  creativeStyleId: integer("creative_style_id"),
+  projectPreferenceId: integer("project_preference_id"),
+  workingStyleId: integer("working_style_id"),
+  availabilityId: integer("availability_id"),
+  careerFocusId: integer("career_focus_id"),
+  openEndedResponseId: integer("open_ended_response_id"),
+  completedAt: timestamp("completed_at"),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  completionPercentage: integer("completion_percentage").default(0),
+  embeddings: jsonb("embeddings"),
+});
+
+export type EditorQuestionnaire = typeof editorQuestionnaires.$inferSelect;
+export type InsertEditorQuestionnaire = typeof editorQuestionnaires.$inferInsert;
+
+export const editorBasicInfo = pgTable("editor_basic_info", {
+  id: serial("id").primaryKey(),
+  editorId: integer("editor_id").notNull().references(() => editorProfiles.id),
+  fullName: text("full_name"),
+  email: text("email"),
+  phone: text("phone"),
+  city: text("city"),
+  country: text("country"),
+  profilePhoto: text("profile_photo"),
+  eligibleUS: text("eligible_us"),
+  eligibilityDetails: text("eligibility_details"),
+  yearsExperience: text("years_experience"),
+  currentlyRepresented: text("currently_represented"),
+  representationDetails: text("representation_details"),
+  unionAffiliations: text("union_affiliations"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export type EditorBasicInfo = typeof editorBasicInfo.$inferSelect;
+export type InsertEditorBasicInfo = typeof editorBasicInfo.$inferInsert;
+
+export const editorCreativeStyles = pgTable("editor_creative_styles", {
+  id: serial("id").primaryKey(),
+  editorId: integer("editor_id").notNull().references(() => editorProfiles.id),
+  visualStyles: jsonb("visual_styles").$type<string[]>().default([]),
+  editingSpecialties: jsonb("editing_specialties").$type<string[]>().default([]),
+  softwareProficiency: jsonb("software_proficiency").$type<string[]>().default([]),
+  editingPace: jsonb("editing_pace").$type<string[]>().default([]),
+  colorPalettes: jsonb("color_palettes").$type<string[]>().default([]),
+  visualInfluences: jsonb("visual_influences").$type<string[]>().default([]),
+  influencingEditors: jsonb("influencing_editors").$type<string[]>().default([]),
+  referenceLinks: text("reference_links"),
+  styleDescription: text("style_description"),
+  turnaroundSpeed: text("turnaround_speed"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export type EditorCreativeStyle = typeof editorCreativeStyles.$inferSelect;
+export type InsertEditorCreativeStyle = typeof editorCreativeStyles.$inferInsert;
+
+// PHOTOGRAPHER TABLES
+export const photographerQuestionnaires = pgTable("photographer_questionnaires", {
+  id: serial("id").primaryKey(),
+  photographerId: integer("photographer_id").notNull().references(() => photographerProfiles.id),
+  basicInfoId: integer("basic_info_id"),
+  professionalLinksId: integer("professional_links_id"),
+  creativeStyleId: integer("creative_style_id"),
+  projectPreferenceId: integer("project_preference_id"),
+  workingStyleId: integer("working_style_id"),
+  availabilityId: integer("availability_id"),
+  careerFocusId: integer("career_focus_id"),
+  openEndedResponseId: integer("open_ended_response_id"),
+  completedAt: timestamp("completed_at"),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  completionPercentage: integer("completion_percentage").default(0),
+  embeddings: jsonb("embeddings"),
+});
+
+export type PhotographerQuestionnaire = typeof photographerQuestionnaires.$inferSelect;
+export type InsertPhotographerQuestionnaire = typeof photographerQuestionnaires.$inferInsert;
+
+export const photographerCreativeStyles = pgTable("photographer_creative_styles", {
+  id: serial("id").primaryKey(),
+  photographerId: integer("photographer_id").notNull().references(() => photographerProfiles.id),
+  visualStyles: jsonb("visual_styles").$type<string[]>().default([]),
+  photographySpecialties: jsonb("photography_specialties").$type<string[]>().default([]),
+  technicalSkills: jsonb("technical_skills").$type<string[]>().default([]),
+  colorPalettes: jsonb("color_palettes").$type<string[]>().default([]),
+  visualInfluences: jsonb("visual_influences").$type<string[]>().default([]),
+  influencingPhotographers: jsonb("influencing_photographers").$type<string[]>().default([]),
+  referenceLinks: text("reference_links"),
+  styleDescription: text("style_description"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export type PhotographerCreativeStyle = typeof photographerCreativeStyles.$inferSelect;
+export type InsertPhotographerCreativeStyle = typeof photographerCreativeStyles.$inferInsert;
+
+// Main questionnaire table linking all responses
+export const directorQuestionnaires = pgTable("director_questionnaires", {
+  id: serial("id").primaryKey(),
+  directorId: integer("director_id").notNull().references(() => directorProfiles.id),
+  creativeStyleId: integer("creative_style_id").references(() => directorCreativeStyles.id),
+  projectPreferenceId: integer("project_preference_id").references(() => directorProjectPreferences.id),
+  workingStyleId: integer("working_style_id").references(() => directorWorkingStyles.id),
+  careerFocusId: integer("career_focus_id").references(() => directorCareerFocus.id),
+  openEndedResponseId: integer("open_ended_response_id").references(() => directorOpenEndedResponses.id),
+  completedAt: timestamp("completed_at"),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  completionPercentage: integer("completion_percentage").default(0),
+  embeddings: jsonb("embeddings"), // Store the vector embeddings from OpenAI
+});
+
+export const insertDirectorQuestionnaireSchema = createInsertSchema(directorQuestionnaires).pick({
+  directorId: true,
+  creativeStyleId: true,
+  projectPreferenceId: true,
+  workingStyleId: true,
+  careerFocusId: true,
+  openEndedResponseId: true,
+  completedAt: true,
+  completionPercentage: true,
+  embeddings: true,
+});
+
+export type InsertDirectorQuestionnaire = z.infer<typeof insertDirectorQuestionnaireSchema>;
+export type DirectorQuestionnaire = typeof directorQuestionnaires.$inferSelect;
+
+// Team Member tables for client organization collaboration
+export const teamMembers = pgTable("team_members", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id),
+  clientProfileId: integer("client_profile_id").notNull().references(() => clientProfiles.id),
+  role: text("role").notNull(),
+  permissions: jsonb("permissions").$type<string[]>().default([]),
+  invitedBy: integer("invited_by").references(() => users.id),
+  invitedAt: timestamp("invited_at").defaultNow().notNull(),
+  invitationAccepted: boolean("invitation_accepted").default(false),
+  invitationAcceptedAt: timestamp("invitation_accepted_at"),
+});
+
+export const insertTeamMemberSchema = createInsertSchema(teamMembers).pick({
+  userId: true,
+  clientProfileId: true,
+  role: true,
+  permissions: true,
+  invitedBy: true,
+});
+
+export type InsertTeamMember = z.infer<typeof insertTeamMemberSchema>;
+export type TeamMember = typeof teamMembers.$inferSelect;
+
+// Feedback types
+export const feedbackTypes = ["thumbs_up", "thumbs_down", "neutral"] as const;
+export type FeedbackType = typeof feedbackTypes[number];
+
+// Director Reel Feedback table
+export const reelFeedback = pgTable("reel_feedback", {
+  id: serial("id").primaryKey(),
+  directorProfileId: integer("director_profile_id").notNull().references(() => directorProfiles.id),
+  userId: integer("user_id").notNull().references(() => users.id),
+  projectId: integer("project_id").references(() => projects.id),
+  feedbackType: text("feedback_type").$type<FeedbackType>().notNull(),
+  notes: text("notes"),
+  timestamp: timestamp("timestamp").defaultNow().notNull(),
+});
+
+export const insertReelFeedbackSchema = createInsertSchema(reelFeedback).pick({
+  directorProfileId: true,
+  userId: true,
+  projectId: true,
+  feedbackType: true, 
+  notes: true,
+});
+
+export type InsertReelFeedback = z.infer<typeof insertReelFeedbackSchema>;
+export type ReelFeedback = typeof reelFeedback.$inferSelect;
+
+// Treatment Feedback table
+export const treatmentFeedback = pgTable("treatment_feedback", {
+  id: serial("id").primaryKey(),
+  treatmentId: integer("treatment_id").notNull().references(() => treatments.id),
+  userId: integer("user_id").notNull().references(() => users.id),
+  feedbackType: text("feedback_type").$type<FeedbackType>().notNull(),
+  notes: text("notes"),
+  timestamp: timestamp("timestamp").defaultNow().notNull(),
+});
+
+export const insertTreatmentFeedbackSchema = createInsertSchema(treatmentFeedback).pick({
+  treatmentId: true,
+  userId: true,
+  feedbackType: true,
+  notes: true,
+});
+
+export type InsertTreatmentFeedback = z.infer<typeof insertTreatmentFeedbackSchema>;
+export type TreatmentFeedback = typeof treatmentFeedback.$inferSelect;
+
+// Music Feature Schema Definitions
+
+/**
+ * Director Music Preferences Table
+ * 
+ * Stores a director's music preferences, including:
+ * - Spotify integration status
+ * - Manual preferences (genres, artists, tracks)
+ * - Privacy and sharing settings
+ */
+export const directorMusicPreferences = pgTable("director_music_preferences", {
+  id: serial("id").primaryKey(),
+  directorId: integer("director_id").notNull().references(() => directorProfiles.id).unique(),
+  
+  // Spotify integration
+  spotifyConnected: boolean("spotify_connected").default(false),
+  spotifyUserId: text("spotify_user_id"),
+  spotifyRefreshToken: text("spotify_refresh_token"),
+  
+  // Manual preferences
+  genres: jsonb("genres").$type<string[]>().default([]),
+  artists: jsonb("artists").$type<string[]>().default([]),
+  tracks: jsonb("tracks").$type<{id: string, name: string, artist: string, album: string}[]>().default([]),
+  
+  // Privacy settings
+  shareMusicProfile: boolean("share_music_profile").default(false),
+  allowDataCollection: boolean("allow_data_collection").default(false),
+  
+  // Stored Personality Analysis Results
+  personalityAnalysis: jsonb("personality_analysis").$type<{
+    creativity: {
+      score: number;
+      traits: string[];
+      description: string;
+    };
+    energy: {
+      score: number;
+      description: string;
+    };
+    mood: {
+      primary: string;
+      secondary: string;
+      description: string;
+    };
+    workingStyle: {
+      type: string;
+      description: string;
+      recommendations: string[];
+    };
+    summary: string;
+  }>(),
+  personalityAnalysisGeneratedAt: timestamp("personality_analysis_generated_at"),
+  
+  // Timestamps
+  lastUpdated: timestamp("last_updated").defaultNow(),
+  lastAnalyzed: timestamp("last_analyzed"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertDirectorMusicPreferenceSchema = createInsertSchema(directorMusicPreferences).pick({
+  directorId: true,
+  spotifyConnected: true,
+  spotifyUserId: true,
+  spotifyRefreshToken: true,
+  genres: true,
+  artists: true,
+  tracks: true,
+  shareMusicProfile: true,
+  allowDataCollection: true,
+});
+
+export type InsertDirectorMusicPreference = z.infer<typeof insertDirectorMusicPreferenceSchema>;
+export type DirectorMusicPreference = typeof directorMusicPreferences.$inferSelect;
+
+/**
+ * Director Music Analysis Table
+ * 
+ * Stores the analysis of a director's music preferences, including:
+ * - Personality traits inferred from music
+ * - Musical dimensions (tempo, energy, valence)
+ * - Audio feature analysis
+ * - Lyrical themes
+ */
+export const directorMusicAnalysis = pgTable("director_music_analysis", {
+  id: serial("id").primaryKey(),
+  directorId: integer("director_id").notNull().references(() => directorProfiles.id).unique(),
+  
+  // Big Five personality traits (0-1 scale)
+  openness: numeric("openness", { precision: 3, scale: 2 }),
+  conscientiousness: numeric("conscientiousness", { precision: 3, scale: 2 }),
+  extraversion: numeric("extraversion", { precision: 3, scale: 2 }),
+  agreeableness: numeric("agreeableness", { precision: 3, scale: 2 }),
+  neuroticism: numeric("neuroticism", { precision: 3, scale: 2 }),
+  
+  // Musical dimensions
+  musicalDimensions: jsonb("musical_dimensions").$type<string[]>().default([]),
+  
+  // Audio features (averages)
+  avgTempo: numeric("avg_tempo", { precision: 5, scale: 2 }),
+  avgEnergy: numeric("avg_energy", { precision: 3, scale: 2 }),
+  avgValence: numeric("avg_valence", { precision: 3, scale: 2 }),
+  avgAcousticness: numeric("avg_acousticness", { precision: 3, scale: 2 }),
+  
+  // Lyrical themes
+  lyricalThemes: jsonb("lyrical_themes").$type<string[]>().default([]),
+  
+  // Analysis metadata
+  analysisDate: timestamp("analysis_date").defaultNow().notNull(),
+  analysisVersion: text("analysis_version").default("1.0"),
+  confidenceScore: numeric("confidence_score", { precision: 3, scale: 2 }),
+});
+
+export const insertDirectorMusicAnalysisSchema = createInsertSchema(directorMusicAnalysis).omit({
+  id: true,
+  analysisDate: true,
+});
+
+export type InsertDirectorMusicAnalysis = z.infer<typeof insertDirectorMusicAnalysisSchema>;
+export type DirectorMusicAnalysis = typeof directorMusicAnalysis.$inferSelect;
+
+/**
+ * Project Music References Table
+ * 
+ * Allows clients to specify music references for their project, including:
+ * - References to artists that represent the desired commercial feel
+ * - References to specific songs that capture the desired mood/tone
+ * - General music style preferences for the project
+ */
+export const projectMusicReferences = pgTable("project_music_references", {
+  id: serial("id").primaryKey(),
+  projectId: integer("project_id").notNull().references(() => projects.id).unique(),
+  
+  // Music references
+  artistReferences: jsonb("artist_references").$type<string[]>().default([]),
+  songReferences: jsonb("song_references").$type<{title: string, artist: string, link?: string}[]>().default([]),
+  
+  // Music style preferences
+  musicStyles: jsonb("music_styles").$type<string[]>().default([]),
+  musicMood: text("music_mood"),
+  musicTempo: text("music_tempo"),
+  
+  // Free text descriptions
+  musicNotes: text("music_notes"),
+  
+  // Timestamps
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertProjectMusicReferenceSchema = createInsertSchema(projectMusicReferences).pick({
+  projectId: true,
+  artistReferences: true,
+  songReferences: true,
+  musicStyles: true,
+  musicMood: true,
+  musicTempo: true,
+  musicNotes: true,
+});
+
+export type InsertProjectMusicReference = z.infer<typeof insertProjectMusicReferenceSchema>;
+export type ProjectMusicReference = typeof projectMusicReferences.$inferSelect;
+
+/**
+ * Music Compatibility Score Table
+ * 
+ * Stores the music-based compatibility scores between directors and projects:
+ * - Overall compatibility score
+ * - Component scores (personality match, style match, mood match)
+ * - Explanation of the compatibility analysis
+ */
+export const musicCompatibilityScores = pgTable("music_compatibility_scores", {
+  id: serial("id").primaryKey(),
+  directorId: integer("director_id").notNull().references(() => directorProfiles.id),
+  projectId: integer("project_id").notNull().references(() => projects.id),
+  
+  // Compatibility scores (0-1 scale)
+  overallScore: numeric("overall_score", { precision: 3, scale: 2 }),
+  personalityMatchScore: numeric("personality_match_score", { precision: 3, scale: 2 }),
+  styleMatchScore: numeric("style_match_score", { precision: 3, scale: 2 }),
+  moodMatchScore: numeric("mood_match_score", { precision: 3, scale: 2 }),
+  
+  // Explanation
+  compatibilityExplanation: text("compatibility_explanation"),
+  
+  // Timestamp
+  calculatedAt: timestamp("calculated_at").defaultNow().notNull(),
+});
+
+export const insertMusicCompatibilityScoreSchema = createInsertSchema(musicCompatibilityScores).omit({
+  id: true,
+  calculatedAt: true,
+});
+
+export type InsertMusicCompatibilityScore = z.infer<typeof insertMusicCompatibilityScoreSchema>;
+export type MusicCompatibilityScore = typeof musicCompatibilityScores.$inferSelect;
+
+// Feature flags table
+export const featureFlags = pgTable("feature_flags", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull().unique(),
+  enabled: boolean("enabled").default(false),
+  description: text("description"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const insertFeatureFlagSchema = createInsertSchema(featureFlags).pick({
+  name: true,
+  enabled: true,
+  description: true,
+});
+
+export type InsertFeatureFlag = z.infer<typeof insertFeatureFlagSchema>;
+export type FeatureFlag = typeof featureFlags.$inferSelect;
+
+// Curation related tables
+
+// Director curation status types
+export const curationStatusTypes = ["added", "removed", "unchanged"] as const;
+export type CurationStatusType = typeof curationStatusTypes[number];
+
+// Director curation status
+export const directorCurationStatus = pgTable("director_curation_status", {
+  id: serial("id").primaryKey(),
+  projectId: integer("project_id").notNull().references(() => projects.id),
+  directorId: integer("director_id").notNull().references(() => directorProfiles.id),
+  directorName: text("director_name").notNull(),
+  status: text("status").$type<CurationStatusType>().notNull(),
+  reason: text("reason").notNull(),
+  curatorId: integer("curator_id").notNull().references(() => users.id),
+  curatedAt: timestamp("curated_at").defaultNow().notNull(),
+});
+
+export const insertDirectorCurationStatusSchema = createInsertSchema(directorCurationStatus).pick({
+  projectId: true,
+  directorId: true,
+  directorName: true,
+  status: true,
+  reason: true,
+  curatorId: true,
+  curatedAt: true,
+});
+
+export type InsertDirectorCurationStatus = z.infer<typeof insertDirectorCurationStatusSchema>;
+export type DirectorCurationStatus = typeof directorCurationStatus.$inferSelect;
+
+// Curation notes
+export const curationNotes = pgTable("curation_notes", {
+  id: serial("id").primaryKey(),
+  projectId: integer("project_id").notNull().references(() => projects.id),
+  directorId: integer("director_id").references(() => directorProfiles.id),
+  note: text("note").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  curatorId: integer("curator_id").notNull().references(() => users.id),
+  curatorName: text("curator_name").notNull(),
+});
+
+export const insertCurationNoteSchema = createInsertSchema(curationNotes).pick({
+  projectId: true,
+  directorId: true,
+  note: true,
+  curatorId: true,
+  curatorName: true,
+  createdAt: true,
+});
+
+export type InsertCurationNote = z.infer<typeof insertCurationNoteSchema>;
+export type CurationNote = typeof curationNotes.$inferSelect;
+
+// Curation metrics
+export const curationMetrics = pgTable("curation_metrics", {
+  id: serial("id").primaryKey(),
+  projectId: integer("project_id").notNull().references(() => projects.id).unique(),
+  total: integer("total").notNull().default(0),
+  addedCount: integer("added_count").notNull().default(0),
+  removedCount: integer("removed_count").notNull().default(0),
+  lastCuratedAt: timestamp("last_curated_at"),
+  curatorName: text("curator_name"),
+});
+
+export const insertCurationMetricsSchema = createInsertSchema(curationMetrics).pick({
+  projectId: true,
+  total: true,
+  addedCount: true,
+  removedCount: true,
+  lastCuratedAt: true,
+  curatorName: true,
+});
+
+export type InsertCurationMetrics = z.infer<typeof insertCurationMetricsSchema>;
+export type CurationMetrics = typeof curationMetrics.$inferSelect;
+
+// Table for tracking signature requests for BoldSign integration
+export const signatureRequests = pgTable("signature_requests", {
+  id: serial("id").primaryKey(),
+  documentId: text("document_id").notNull().unique(), // BoldSign document ID
+  userId: integer("user_id").references(() => users.id).notNull(),
+  userType: text("user_type").notNull(), // 'client' or 'director'
+  status: text("status").notNull().default("created"), // created, sent, completed, expired, canceled
+  embeddedSigningUrl: text("embedded_signing_url"),
+  agreementType: text("agreement_type").notNull(), // 'client' or 'director'
+  agreementVersion: text("agreement_version"), // Tracks which version of the agreement was signed
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull()
+});
+
+export const insertSignatureRequestSchema = createInsertSchema(signatureRequests).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true
+});
+
+export type InsertSignatureRequest = z.infer<typeof insertSignatureRequestSchema>;
+export type SignatureRequest = typeof signatureRequests.$inferSelect;
+
+// Admin action logs for audit trail
+export const adminActionLogs = pgTable("admin_action_logs", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id),
+  userEmail: text("user_email").notNull(),
+  action: text("action").$type<"curate" | "approve" | "reject" | "bulk_update">().notNull(),
+  resourceType: text("resource_type").$type<"match" | "project">().notNull(),
+  resourceId: integer("resource_id").notNull(),
+  projectId: integer("project_id").notNull().references(() => projects.id),
+  changes: jsonb("changes").$type<Record<string, { old: any; new: any }>>().notNull().default({}),
+  reason: text("reason"),
+  ipAddress: text("ip_address"),
+  userAgent: text("user_agent"),
+  createdAt: timestamp("created_at").defaultNow().notNull()
+}, (table) => [
+  index("idx_admin_logs_project").on(table.projectId),
+  index("idx_admin_logs_user").on(table.userId),
+  index("idx_admin_logs_created").on(table.createdAt),
+  index("idx_admin_logs_action").on(table.action)
+]);
+
+export const insertAdminActionLogSchema = createInsertSchema(adminActionLogs).omit({
+  id: true,
+  createdAt: true
+});
+
+export type InsertAdminActionLog = z.infer<typeof insertAdminActionLogSchema>;
+export type AdminActionLog = typeof adminActionLogs.$inferSelect;

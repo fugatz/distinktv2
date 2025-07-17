@@ -1,0 +1,286 @@
+import { db } from '../db.js';
+import { 
+  projects, 
+  matchingAnalytics, 
+  creatorProjectMatches,
+  availabilityChecks,
+  aiMatchingConfigurations,
+  treatments,
+  shortlists,
+  projectMetrics,
+  directorProfiles
+} from '../../shared/schema.js';
+import { eq, and, inArray } from 'drizzle-orm';
+import { addDays } from 'date-fns';
+
+export class TalentMatchingWorkflow {
+  // Phase 1: Initiate Matching
+  async initiateMatching(projectId: number, adminId: number) {
+    // Start transaction
+    await db.transaction(async (tx) => {
+      // Update project status
+      await tx.update(projects)
+        .set({ 
+          status: 'matching_initiated',
+          matchingStartedAt: new Date() 
+        })
+        .where(eq(projects.id, projectId));
+      
+      // Create AI configuration
+      await tx.insert(aiMatchingConfigurations).values({
+        projectId,
+        batchSize: 20,
+        minMatchScore: '0.85',
+        dayRateVariance: '0.15',
+        createdBy: adminId,
+        status: 'running'
+      });
+    });
+    
+    // Trigger async matching process
+    await this.runMatchingProcess(projectId);
+  }
+  
+  // Phase 2: Run Matching (Rules + AI)
+  async runMatchingProcess(projectId: number) {
+    // Get project details
+    const project = await db.query.projects.findFirst({
+      where: eq(projects.id, projectId)
+    });
+    
+    if (!project) {
+      throw new Error('Project not found');
+    }
+    
+    // For now, run matching for directors (can be extended to other talent types)
+    const ruleMatches = await this.rulesBasedMatch(projectId);
+    
+    // AI matching in batches
+    await this.aiMatch(projectId, ruleMatches);
+  }
+  
+  // Rules-based matching
+  async rulesBasedMatch(projectId: number) {
+    // Get all active directors
+    const directors = await db.query.directorProfiles.findMany({
+      where: eq(directorProfiles.availableForWork, true),
+      with: {
+        user: true
+      }
+    });
+    
+    // Basic rule matching (can be enhanced with more sophisticated rules)
+    const matches = directors.map(director => ({
+      projectId,
+      creatorId: director.id,
+      matchScore: '0.75', // Basic rule score
+      matchStatus: 'pending',
+      createdAt: new Date()
+    }));
+    
+    return matches;
+  }
+  
+  // AI matching enhancement
+  async aiMatch(projectId: number, ruleMatches: any[]) {
+    // Insert initial matches
+    await db.insert(creatorProjectMatches).values(ruleMatches);
+    
+    // Here you would integrate with your existing AI matching system
+    // This is a placeholder for the AI enhancement logic
+    console.log(`AI matching process initiated for project ${projectId}`);
+  }
+  
+  // Phase 3: Admin Curation
+  async presentMatchesToAdmin(projectId: number) {
+    // Get all matches with their analysis
+    const matches = await db.query.creatorProjectMatches.findMany({
+      where: eq(creatorProjectMatches.projectId, projectId),
+      with: {
+        creator: {
+          with: {
+            user: true
+          }
+        }
+      }
+    });
+    
+    // Group by recommendation tier
+    return {
+      perfect: matches.filter(m => parseFloat(m.matchScore) >= 0.85),
+      strong: matches.filter(m => parseFloat(m.matchScore) >= 0.75),
+      good: matches.filter(m => parseFloat(m.matchScore) >= 0.65),
+      possible: matches.filter(m => parseFloat(m.matchScore) >= 0.50)
+    };
+  }
+  
+  // Phase 4: Create Availability Checks
+  async createAvailabilityChecks(projectId: number, approvedMatches: number[]) {
+    const checks = approvedMatches.map(talentId => ({
+      projectId,
+      directorId: talentId,
+      status: 'pending' as const,
+      message: 'We have an exciting project opportunity for you',
+      responseDeadline: addDays(new Date(), 3),
+      emailSentAt: new Date()
+    }));
+    
+    await db.insert(availabilityChecks).values(checks);
+    
+    // Update match status
+    await db.update(creatorProjectMatches)
+      .set({ matchStatus: 'presented' })
+      .where(
+        and(
+          eq(creatorProjectMatches.projectId, projectId),
+          inArray(creatorProjectMatches.creatorId, approvedMatches)
+        )
+      );
+  }
+  
+  // Phase 5: Process Availability Responses
+  async processAvailabilityResponse(checkId: number, response: {
+    interestLevel: number; // 1-5 scale
+    quotedRate?: number;
+    availabilityNotes?: string;
+  }) {
+    await db.update(availabilityChecks)
+      .set({
+        status: 'responded',
+        responseReceivedAt: new Date(),
+        interestLevel: response.interestLevel,
+        quotedRate: response.quotedRate,
+        availabilityNotes: response.availabilityNotes
+      })
+      .where(eq(availabilityChecks.id, checkId));
+    
+    // Update match status based on interest
+    if (response.interestLevel >= 3) {
+      const check = await db.query.availabilityChecks.findFirst({
+        where: eq(availabilityChecks.id, checkId)
+      });
+      
+      if (check) {
+        await db.update(creatorProjectMatches)
+          .set({ creatorResponse: 'interested' })
+          .where(
+            and(
+              eq(creatorProjectMatches.projectId, check.projectId),
+              eq(creatorProjectMatches.creatorId, check.directorId)
+            )
+          );
+      }
+    }
+  }
+  
+  // Phase 6: Client Shortlisting
+  async createShortlist(projectId: number, clientId: number, selectedTalent: number[]) {
+    // Create shortlist record
+    const [shortlist] = await db.insert(shortlists)
+      .values({
+        projectId,
+        createdBy: clientId,
+        status: 'active',
+        metadata: { selectedTalent }
+      })
+      .returning();
+    
+    // Update matches
+    await db.update(creatorProjectMatches)
+      .set({ 
+        clientResponse: 'shortlisted',
+        matchStatus: 'shortlisted' 
+      })
+      .where(
+        and(
+          eq(creatorProjectMatches.projectId, projectId),
+          inArray(creatorProjectMatches.creatorId, selectedTalent)
+        )
+      );
+    
+    // Update analytics
+    await db.update(matchingAnalytics)
+      .set({ selectedForShortlist: true })
+      .where(
+        and(
+          eq(matchingAnalytics.projectId, projectId),
+          inArray(matchingAnalytics.directorId, selectedTalent)
+        )
+      );
+    
+    return shortlist;
+  }
+  
+  // Phase 7: Treatment Management
+  async initiateTreatmentPhase(projectId: number, shortlistedTalent: number[]) {
+    // Create treatment records
+    const treatmentRecords = shortlistedTalent.map(talentId => ({
+      projectId,
+      userId: talentId,
+      status: 'in_progress' as const,
+      deadline: addDays(new Date(), 7)
+    }));
+    
+    await db.insert(treatments).values(treatmentRecords);
+  }
+  
+  // Phase 8: Winner Selection
+  async selectWinner(treatmentId: number) {
+    const treatment = await db.query.treatments.findFirst({
+      where: eq(treatments.id, treatmentId)
+    });
+    
+    if (!treatment) {
+      throw new Error('Treatment not found');
+    }
+    
+    await db.transaction(async (tx) => {
+      // Mark treatment as selected
+      await tx.update(treatments)
+        .set({ selected: true })
+        .where(eq(treatments.id, treatmentId));
+      
+      // Update project
+      await tx.update(projects)
+        .set({
+          status: 'awarded',
+          awardedTo: treatment.userId,
+          awardDate: new Date()
+        })
+        .where(eq(projects.id, treatment.projectId));
+      
+      // Update matching analytics
+      await tx.update(matchingAnalytics)
+        .set({ 
+          finalOutcome: 'hired',
+          clientFeedback: 'Selected after treatment review'
+        })
+        .where(
+          and(
+            eq(matchingAnalytics.projectId, treatment.projectId),
+            eq(matchingAnalytics.directorId, treatment.userId)
+          )
+        );
+      
+      // Update match status
+      await tx.update(creatorProjectMatches)
+        .set({ matchStatus: 'selected' })
+        .where(
+          and(
+            eq(creatorProjectMatches.projectId, treatment.projectId),
+            eq(creatorProjectMatches.creatorId, treatment.userId)
+          )
+        );
+    });
+  }
+  
+  // Utility: Update project metrics
+  async updateProjectMetrics(projectId: number, updates: any) {
+    await db.update(projectMetrics)
+      .set({
+        ...updates,
+        updatedAt: new Date()
+      })
+      .where(eq(projectMetrics.projectId, projectId));
+  }
+}
