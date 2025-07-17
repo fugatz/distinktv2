@@ -847,7 +847,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           templateId: process.env.BOLDSIGN_CREATOR_TEMPLATE_ID || "cdba9b15-5141-4a47-8bbc-cfe7d4fc3c38",
           signerName: user.name,
           signerEmail: user.email,
-          signerRole: 'Creator',
+          signerRole: 'Agency',
           redirectUrl: "https://distinkt.co/creator/dashboard?agreement=completed"
         });
         
