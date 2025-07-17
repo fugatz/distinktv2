@@ -3296,6 +3296,64 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post('/api/admin/messages', authController.requireAuth, authController.requireAdmin, messagingController.sendAdminMessage);
   app.put('/api/admin/messages/:messageId/moderate', authController.requireAuth, authController.requireAdmin, messagingController.moderateMessage);
   
+  // Creator dashboard endpoint
+  app.get('/api/creators/dashboard', authController.requireAuth, async (req, res) => {
+    try {
+      const userId = req.user.id;
+      if (!userId) {
+        return sendError(res, 401, "Authentication required");
+      }
+
+      if (req.user.role !== 'creator') {
+        return sendError(res, 403, "Creator role required");
+      }
+
+      // Get creator profile by user ID
+      const profile = await storage.getCreatorProfileByUserId(userId);
+      if (!profile) {
+        return sendError(res, 404, "Creator profile not found");
+      }
+
+      // Get portfolio items
+      const portfolioItems = await storage.getCreatorPortfolioItems(profile.id) || [];
+      
+      // Calculate profile completeness
+      const checks = [
+        !!(profile.displayName && profile.bio), // Basic info
+        portfolioItems.length > 0, // Has portfolio
+        !!(profile.location && profile.website), // Extended info
+      ];
+      const completeness = Math.round((checks.filter(Boolean).length / checks.length) * 100);
+
+      const dashboardData = {
+        profile: {
+          ...profile,
+          profileCompleteness: completeness,
+          hasBasicInfo: !!(profile.displayName && profile.bio),
+          hasPortfolio: portfolioItems.length > 0,
+          hasPackages: false, // Would need to implement content packages
+        },
+        metrics: {
+          totalFollowers: profile.totalFollowers || 0,
+          avgEngagementRate: profile.avgEngagementRate || 0,
+          completedDeals: 0,
+          totalEarnings: 0,
+          activeProjects: 0,
+          pendingInvites: 0,
+        },
+        recentActivity: [],
+        upcomingDeadlines: [],
+        topContent: portfolioItems.slice(0, 3),
+        notifications: [],
+      };
+
+      res.json(dashboardData);
+    } catch (error) {
+      console.error('Error fetching creator dashboard data:', error);
+      sendError(res, 500, "Failed to fetch creator dashboard data");
+    }
+  });
+
   // Test route to verify API is working
   app.get('/api/test/basic', (req, res) => {
     console.log("🔍 Basic test endpoint called");
