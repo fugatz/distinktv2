@@ -28,11 +28,11 @@ export default function EditorTagsPage() {
 
   // Get current editor profile
   const { data: editorProfile } = useQuery({
-    queryKey: [`/api/editors/user/${user?.id}`],
+    queryKey: ['/api/editor/profile/current'],
     enabled: !!user?.id && user.role === "editor",
   });
 
-  const editorId = editorProfile?.id || 5; // Fallback to known editor ID
+  const editorId = editorProfile?.id;
 
   // Fetch editor tags
   const { data: editorTags, isLoading: loadingEditorTags } = useQuery<Tag[]>({

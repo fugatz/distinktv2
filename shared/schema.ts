@@ -1942,6 +1942,21 @@ export const insertEditorTagSchema = createInsertSchema(editorTags).pick({
 export type InsertEditorTag = z.infer<typeof insertEditorTagSchema>;
 export type EditorTag = typeof editorTags.$inferSelect;
 
+// Creator Tags junction table
+export const creatorTags = pgTable("creator_tags", {
+  id: serial("id").primaryKey(),
+  creatorId: integer("creator_id").notNull().references(() => creatorProfiles.id),
+  tagId: integer("tag_id").notNull().references(() => tags.id),
+});
+
+export const insertCreatorTagSchema = createInsertSchema(creatorTags).pick({
+  creatorId: true,
+  tagId: true,
+});
+
+export type InsertCreatorTag = z.infer<typeof insertCreatorTagSchema>;
+export type CreatorTag = typeof creatorTags.$inferSelect;
+
 // Portfolio item category enum
 export const portfolioCategories = [
   "features",

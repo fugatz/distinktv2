@@ -1067,6 +1067,46 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Editor profile current endpoint for profile edit form
+  app.get('/api/editor/profile/current', authController.requireAuth, async (req, res) => {
+    try {
+      if (req.user.role !== 'editor') {
+        return sendError(res, 403, "Editor access required");
+      }
+
+      // Get editor profile for current user
+      const profile = await storage.getEditorProfileByUserId(req.user.id);
+      if (!profile) {
+        return sendError(res, 404, "Editor profile not found");
+      }
+
+      res.json(profile);
+    } catch (error) {
+      console.error('Error fetching current editor profile:', error);
+      sendError(res, 500, "Failed to fetch editor profile");
+    }
+  });
+
+  // Creator profile current endpoint for profile edit form
+  app.get('/api/creator/profile/current', authController.requireAuth, async (req, res) => {
+    try {
+      if (req.user.role !== 'creator') {
+        return sendError(res, 403, "Creator access required");
+      }
+
+      // Get creator profile for current user
+      const profile = await storage.getCreatorProfileByUserId(req.user.id);
+      if (!profile) {
+        return sendError(res, 404, "Creator profile not found");
+      }
+
+      res.json(profile);
+    } catch (error) {
+      console.error('Error fetching current creator profile:', error);
+      sendError(res, 500, "Failed to fetch creator profile");
+    }
+  });
+
   // Companies endpoint
   app.get("/api/companies", authController.requireAuth, async (req, res) => {
     try {
@@ -1559,6 +1599,78 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error('Error removing director tag:', error);
       sendError(res, 500, "Failed to remove director tag");
+    }
+  });
+
+  // Editor tags routes - authenticated
+  app.get("/api/editors/:editorId/tags", authController.requireAuth, async (req, res) => {
+    try {
+      const editorId = parseInt(req.params.editorId);
+      const tags = await storage.getEditorTags(editorId);
+      res.json(tags);
+    } catch (error) {
+      console.error('Error fetching editor tags:', error);
+      sendError(res, 500, "Failed to fetch editor tags");
+    }
+  });
+
+  app.post("/api/editors/:editorId/tags", authController.requireAuth, async (req, res) => {
+    try {
+      const editorId = parseInt(req.params.editorId);
+      const { tagId } = req.body;
+      const tag = await storage.addEditorTag(editorId, tagId);
+      res.json(tag);
+    } catch (error) {
+      console.error('Error adding editor tag:', error);
+      sendError(res, 500, "Failed to add editor tag");
+    }
+  });
+
+  app.delete("/api/editors/:editorId/tags/:tagId", authController.requireAuth, async (req, res) => {
+    try {
+      const editorId = parseInt(req.params.editorId);
+      const tagId = parseInt(req.params.tagId);
+      await storage.removeEditorTag(editorId, tagId);
+      res.json({ success: true });
+    } catch (error) {
+      console.error('Error removing editor tag:', error);
+      sendError(res, 500, "Failed to remove editor tag");
+    }
+  });
+
+  // Creator tags routes - authenticated
+  app.get("/api/creators/:creatorId/tags", authController.requireAuth, async (req, res) => {
+    try {
+      const creatorId = parseInt(req.params.creatorId);
+      const tags = await storage.getCreatorTags(creatorId);
+      res.json(tags);
+    } catch (error) {
+      console.error('Error fetching creator tags:', error);
+      sendError(res, 500, "Failed to fetch creator tags");
+    }
+  });
+
+  app.post("/api/creators/:creatorId/tags", authController.requireAuth, async (req, res) => {
+    try {
+      const creatorId = parseInt(req.params.creatorId);
+      const { tagId } = req.body;
+      const tag = await storage.addCreatorTag(creatorId, tagId);
+      res.json(tag);
+    } catch (error) {
+      console.error('Error adding creator tag:', error);
+      sendError(res, 500, "Failed to add creator tag");
+    }
+  });
+
+  app.delete("/api/creators/:creatorId/tags/:tagId", authController.requireAuth, async (req, res) => {
+    try {
+      const creatorId = parseInt(req.params.creatorId);
+      const tagId = parseInt(req.params.tagId);
+      await storage.removeCreatorTag(creatorId, tagId);
+      res.json({ success: true });
+    } catch (error) {
+      console.error('Error removing creator tag:', error);
+      sendError(res, 500, "Failed to remove creator tag");
     }
   });
 
