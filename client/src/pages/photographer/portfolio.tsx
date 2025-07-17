@@ -193,12 +193,10 @@ export default function PhotographerPortfolio() {
   );
 
   // Get photographer profile
-  const { data: photographerData, isLoading: profileLoading } = useQuery({
-    queryKey: [`/api/photographers/user/${user?.id}`],
-    enabled: !!user?.id && user.role === 'photographer',
+  const { data: photographerProfile, isLoading: profileLoading } = useQuery({
+    queryKey: ["/api/photographer/profile"],
+    enabled: !!user && user.role === 'photographer',
   });
-
-  const photographerProfile = photographerData?.profile;
 
   // Get portfolio items
   const { data: portfolioResponse, isLoading: portfolioLoading, refetch } = useQuery({

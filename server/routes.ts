@@ -968,6 +968,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Director profile endpoint for portfolio page
+  app.get('/api/director/profile', authController.requireAuth, async (req, res) => {
+    try {
+      if (req.user.role !== 'director') {
+        return sendError(res, 403, "Director access required");
+      }
+
+      // Get director profile for current user
+      const profile = await storage.getDirectorProfileByUserId(req.user.id);
+      if (!profile) {
+        return sendError(res, 404, "Director profile not found");
+      }
+
+      res.json(profile);
+    } catch (error) {
+      console.error('Error fetching director profile:', error);
+      sendError(res, 500, "Failed to fetch director profile");
+    }
+  });
+
   // Director profile current endpoint for profile edit form
   app.get('/api/director/profile/current', authController.requireAuth, async (req, res) => {
     try {
@@ -997,6 +1017,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error('Error fetching current director profile:', error);
       sendError(res, 500, "Failed to fetch director profile");
+    }
+  });
+
+  // Photographer profile endpoint for portfolio page
+  app.get('/api/photographer/profile', authController.requireAuth, async (req, res) => {
+    try {
+      if (req.user.role !== 'photographer') {
+        return sendError(res, 403, "Photographer access required");
+      }
+
+      // Get photographer profile for current user
+      const profile = await storage.getPhotographerProfileByUserId(req.user.id);
+      if (!profile) {
+        return sendError(res, 404, "Photographer profile not found");
+      }
+
+      res.json(profile);
+    } catch (error) {
+      console.error('Error fetching photographer profile:', error);
+      sendError(res, 500, "Failed to fetch photographer profile");
     }
   });
 
