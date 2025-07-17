@@ -49,13 +49,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }),
     limits: { fileSize: 50 * 1024 * 1024 }, // 50MB limit for PDFs per PRD
     fileFilter: (req, file, cb) => {
-      if (file.mimetype === 'application/pdf' || 
-          file.mimetype === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' ||
-          file.mimetype === 'text/plain' ||
-          file.mimetype.startsWith('image/')) {
+      const allowedTypes = [
+        'application/pdf',
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        'application/msword',
+        'text/plain',
+        'text/markdown',
+        'video/mp4',
+        'video/quicktime',
+        'video/x-msvideo',
+        'video/x-matroska'
+      ];
+      
+      if (allowedTypes.includes(file.mimetype) || 
+          file.mimetype.startsWith('image/') || 
+          file.mimetype.startsWith('video/')) {
         cb(null, true);
       } else {
-        cb(new Error('Only PDF, DOCX, TXT, and image files are allowed'));
+        cb(new Error(`File type ${file.mimetype} not allowed. Supported: images, videos, PDF, DOCX, TXT, MD`));
       }
     }
   });
@@ -95,20 +106,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json({ message: "Auth test endpoint working", timestamp: new Date().toISOString() });
   });
 
-  // File upload routes - for project creation forms
-  app.post('/api/upload', upload.single('file'), (req, res) => {
-    if (!req.file) {
-      return res.status(400).json({ error: 'No file uploaded' });
-    }
-    
-    const fileUrl = `${req.protocol}://${req.get('host')}/uploads/${req.file.filename}`;
-    res.json({ 
-      url: fileUrl,
-      filename: req.file.filename,
-      originalName: req.file.originalname,
-      size: req.file.size 
-    });
-  });
+  // File upload routes - use dedicated upload controller with proper file type support
+  const uploadRoutes = await import('./routes/upload.js');
+  app.use('/api/upload', uploadRoutes.default);
 
   // Static file serving
   app.use('/uploads', express.static('uploads'));
