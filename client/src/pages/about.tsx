@@ -15,38 +15,30 @@ export default function AboutPage() {
             <div className="space-y-12">
               {/* Main content section with dark background */}
               <div className="bg-black rounded-lg p-8 lg:p-12 shadow-xl">
-                <h2 className="text-2xl lg:text-3xl font-bold mb-8 text-white">The Evolution of Story</h2>
+                <h2 className="text-2xl lg:text-3xl font-bold mb-8 text-white">The Evolution of Storytelling—And Us</h2>
                 <div className="space-y-6 text-white">
                   <p className="text-lg leading-relaxed">
-                    From the Lumière brothers' first screening to the AI-driven tools reshaping creativity today, visual storytelling has never stopped evolving—and neither have we.
+                    From the Lumière brothers to AI-driven tools, storytelling has never stopped evolving—and neither have we.
+                  </p>
+                  
+                  <p className="text-lg leading-relaxed">
+                    You shouldn't trust us just because we've won Cannes Lions, Clios, and D&ADs, or crafted campaigns for brands like Nike, Apple, BMW, Amazon, and Coca-Cola.
+                  </p>
+                  
+                  <p className="text-lg leading-relaxed">
+                    Or because we've collaborated with visionary directors, legendary cinematographers, iconic photographers, and Oscar-winning editors.
+                  </p>
+                  
+                  <p className="text-lg leading-relaxed">
+                    Or because we've built and led agencies, launched global studios, produced Sundance films, and developed emerging talent alongside the likes of Wim Wenders and Paul Schrader.
                   </p>
                   
                   <p className="text-lg leading-relaxed font-medium">
-                    So why trust us with your brand's story?
+                    You should trust us because we believe storytelling is in constant motion—from cave walls to iPhones. The tools change, but the purpose doesn't.
                   </p>
                   
                   <p className="text-lg leading-relaxed">
-                    It shouldn't be because we've won Cannes Lions, Clios, D&ADs, while producing award-winning campaigns for brands like Adidas, Nike, Apple, BMW, Amazon, Coca-Cola, Warner Bros., Halo 5, Microsoft, Honda, AB InBev, and Chase—or created groundbreaking branded entertainment for Mountain Dew and Regal Cinemas.
-                  </p>
-                  
-                  <p className="text-lg leading-relaxed">
-                    Or because we've spent decades collaborating with visionary directors like David Fincher, James L. Brooks, and Cameron Crowe—legendary cinematographers like Darius Khondji, Janusz Kamiński, Phedon Papamichael, Sven Nykvist, Ed Lachman, Tak Fujimoto, Ueli Steiger, Amir Mokri, and Haskell Wexler—master photographers like Annie Leibovitz, Gregory Crewdson, and David LaChapelle—and award-winning editors like Walter Murch, Thelma Schoonmaker, and Angus Wall. We've learned from the best and delivered at the highest levels.
-                  </p>
-                  
-                  <p className="text-lg leading-relaxed">
-                    It's not just because we've founded and led ad agencies and production companies, or pioneered social-first, multi-discipline studios that embrace global talent—from directors and photographers to editors and digital creators. Or because we've scaled companies into international networks—launching offices in São Paulo, Moscow, Prague, Stockholm, Shanghai, Tokyo, Paris, Berlin, London, and Los Angeles—serving clients across entertainment, advertising, music, and the arts.
-                  </p>
-                  
-                  <p className="text-lg leading-relaxed">
-                    Or even because we've launched platforms to develop emerging directors, photographers, and creators, working alongside storytellers like Wim Wenders, Colin Firth, Paul Schrader, and Bill Pullman. We've produced and sold feature films that premiered at Sundance and Tribeca. And with every technological shift—from film to digital, from broadcast to social—we've stayed ahead of the curve.
-                  </p>
-                  
-                  <p className="text-lg leading-relaxed font-medium">
-                    No—you should trust us because we believe storytelling is always in motion—from cave walls to iPhone screens. The medium changes, but the mission doesn't.
-                  </p>
-                  
-                  <p className="text-lg leading-relaxed">
-                    At Distinkt.co, we bring this belief—and a deep well of experience—into the AI era. We're not tech bros hopped up on hype. We're seasoned producers connecting exceptional Creative Partners—directors, photographers, editors, and creators—with brands that believe in bold, honest storytelling. Our platform makes it easier to find the right creative match—so you can spend less time searching, and more time telling stories that matter.
+                    At Distinkt.co, we bring decades of high-level experience into the AI era—connecting bold brands with exceptional Creative Partners. Directors, photographers, editors, creators. All curated. No hype. Just story.
                   </p>
                 </div>
               </div>
