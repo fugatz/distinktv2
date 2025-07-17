@@ -745,6 +745,72 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Creator signature status endpoint (mirroring editor pattern)
+  app.patch('/api/creators/:id/signature-status', authController.requireAuth, async (req, res) => {
+    try {
+      const creatorId = parseInt(req.params.id);
+      const { signatureStatus, completedAt } = req.body;
+      
+      if (!signatureStatus) {
+        return sendError(res, 400, "signatureStatus is required");
+      }
+      
+      const creator = await storage.getCreatorProfile(creatorId);
+      if (!creator) {
+        return sendError(res, 404, "Creator not found");
+      }
+
+      // Update the creator profile with new signature status
+      // Also update agreement_accepted when signature is completed
+      const updateData: any = {
+        signatureStatus,
+        ...(completedAt && { signatureCompletedAt: new Date(completedAt) })
+      };
+      
+      // When signature is completed, also mark agreement as accepted
+      if (signatureStatus === 'completed') {
+        updateData.agreementAccepted = true;
+        updateData.agreementAcceptedDate = new Date(completedAt || Date.now());
+      }
+      
+      await storage.updateCreatorProfile(creatorId, updateData);
+
+      res.json({
+        success: true,
+        message: 'Signature status updated successfully',
+        signatureStatus
+      });
+    } catch (error) {
+      console.error('Error updating creator signature status:', error);
+      return sendError(res, 500, "Failed to update signature status");
+    }
+  });
+
+  // Creator signature status GET endpoint  
+  app.get("/api/creators/:id/signature-status", authController.requireAuth, async (req, res) => {
+    try {
+      const creatorId = parseInt(req.params.id);
+      if (isNaN(creatorId)) {
+        return sendError(res, 400, "Invalid creator ID");
+      }
+      
+      const creator = await storage.getCreatorProfile(creatorId);
+      if (!creator) {
+        return sendError(res, 404, "Creator not found");
+      }
+      
+      res.json({
+        signatureStatus: creator.signatureStatus || 'pending',
+        signatureCompletedAt: creator.signatureCompletedAt || null,
+        agreementAccepted: creator.agreementAccepted || false,
+        agreementAcceptedDate: creator.agreementAcceptedDate || null
+      });
+    } catch (error) {
+      console.error("Error fetching creator signature status:", error);
+      return sendError(res, 500, "An error occurred while fetching signature status");
+    }
+  });
+
   // Director talent agreement creation endpoint
   app.post('/api/directors/:id/create-talent-agreement', authController.requireAuth, async (req, res) => {
     try {
