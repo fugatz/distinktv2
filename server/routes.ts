@@ -923,7 +923,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             },
             {
               signerName: 'Distinkt Agency',
-              signerEmail: 'enquires@distinkt.co',
+              signerEmail: 'enquiries@distinkt.co',
               signerRole: 'Agency',
               roleIndex: 2
             }
