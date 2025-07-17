@@ -393,17 +393,21 @@ export function LocationPreferenceSelector({
     setIsLoadingGeoJson(true);
     
     try {
-      // Dynamic import to lazy load the large GeoJSON file only when needed
-      const { countryData } = await import("@/data/countries");
+      // Fetch GeoJSON data from public folder instead of importing at build time
+      const response = await fetch("/data/countries.json");
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      const countryData = await response.json();
       console.log(
-        "🗺️ Local Natural Earth GeoJSON lazy loaded:",
+        "🗺️ GeoJSON data fetched from public folder:",
         countryData?.features?.length,
         "features",
       );
       setGeoJsonData(countryData);
-    } catch (localError) {
-      console.error("🚨 Error lazy loading local GeoJSON:", localError);
-      // Create a simple fallback data structure if local data fails
+    } catch (fetchError) {
+      console.error("🚨 Error fetching GeoJSON data:", fetchError);
+      // Create a simple fallback data structure if fetch fails
       const fallbackData = {
         type: "FeatureCollection",
         features: [], // Empty features array - will disable map but keep other functionality
