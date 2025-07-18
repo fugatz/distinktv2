@@ -204,6 +204,7 @@ export default function TalentMatchingDemo() {
             <WorkflowStatus 
               projectId={demoProjectId}
               onActionClick={handleWorkflowAction}
+              demoMode={true}
             />
           </div>
         </TabsContent>
