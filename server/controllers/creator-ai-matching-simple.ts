@@ -8,6 +8,13 @@ const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,
 });
 
+// Configuration for JSON mode support
+const AI_CONFIG = {
+  MODEL: "gpt-4o", // Supports JSON mode
+  TEMPERATURE: 0.3,
+  MAX_TOKENS: 2000,
+} as const;
+
 /**
  * Simple Creator AI Matching Controller
  * Implements basic AI matching functionality for creators
@@ -150,13 +157,14 @@ Return top ${limit} matches.`;
 
   try {
     const response = await openai.chat.completions.create({
-      model: "gpt-4",
+      model: AI_CONFIG.MODEL,
       messages: [
         { role: "system", content: systemPrompt },
         { role: "user", content: userPrompt }
       ],
-      temperature: 0.1,
-      max_tokens: 1000
+      temperature: AI_CONFIG.TEMPERATURE,
+      max_tokens: AI_CONFIG.MAX_TOKENS,
+      response_format: { type: "json_object" }
     });
 
     const content = response.choices[0].message.content || '';
