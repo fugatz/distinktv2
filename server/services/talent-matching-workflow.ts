@@ -240,7 +240,7 @@ export class TalentMatchingWorkflow {
       where: eq(creatorProjectMatches.projectId, projectId)
     });
     
-    const availabilityChecks = await db.query.availabilityChecks.findMany({
+    const availabilityChecks2 = await db.query.availabilityChecks.findMany({
       where: eq(availabilityChecks.projectId, projectId)
     });
     
@@ -266,7 +266,7 @@ export class TalentMatchingWorkflow {
       phaseNumber = 3;
     }
     
-    if (availabilityChecks.length > 0) {
+    if (availabilityChecks2.length > 0) {
       currentPhase = 'availability_pending';
       phaseNumber = 4;
     }
