@@ -3776,6 +3776,95 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Admin Project Update
+  app.patch('/api/admin/projects/:id', authController.requireAuth, authController.requireAdmin, async (req, res) => {
+    try {
+      const projectId = parseInt(req.params.id);
+      
+      if (!projectId) {
+        return sendError(res, 400, "Invalid project ID");
+      }
+
+      console.log('📝 Updating admin project:', projectId, 'with data:', req.body);
+
+      const updatedProject = await storage.updateProject(projectId, req.body);
+      
+      if (!updatedProject) {
+        return sendError(res, 404, "Project not found");
+      }
+
+      console.log('✅ Successfully updated project:', projectId);
+      res.json(updatedProject);
+    } catch (error) {
+      console.error('❌ Error updating admin project:', error);
+      sendError(res, 500, "Failed to update project");
+    }
+  });
+
+  // Project Tags Endpoints
+  app.get('/api/projects/:id/tags', authController.requireAuth, async (req, res) => {
+    try {
+      const projectId = parseInt(req.params.id);
+      
+      if (!projectId) {
+        return sendError(res, 400, "Invalid project ID");
+      }
+
+      const tags = await storage.getProjectTags(projectId);
+      res.json(tags || []);
+    } catch (error) {
+      console.error('Error fetching project tags:', error);
+      sendError(res, 500, "Failed to fetch project tags");
+    }
+  });
+
+  app.post('/api/projects/:id/tags', authController.requireAuth, async (req, res) => {
+    try {
+      const projectId = parseInt(req.params.id);
+      const { name } = req.body;
+      
+      if (!projectId || !name) {
+        return sendError(res, 400, "Invalid project ID or tag name");
+      }
+
+      console.log('🏷️ Adding tag to project:', projectId, 'tag:', name);
+
+      // First, find or create the tag
+      let tag = await storage.getTagByName(name);
+      if (!tag) {
+        tag = await storage.createTag(name);
+      }
+
+      // Then add the tag to the project
+      const projectTag = await storage.addProjectTag(projectId, tag.id);
+      console.log('✅ Successfully added tag to project:', projectId);
+      res.json({ ...tag, projectTagId: projectTag.id });
+    } catch (error) {
+      console.error('❌ Error adding project tag:', error);
+      sendError(res, 500, "Failed to add project tag");
+    }
+  });
+
+  app.delete('/api/projects/:id/tags/:tagId', authController.requireAuth, async (req, res) => {
+    try {
+      const projectId = parseInt(req.params.id);
+      const tagId = parseInt(req.params.tagId);
+      
+      if (!projectId || !tagId) {
+        return sendError(res, 400, "Invalid project ID or tag ID");
+      }
+
+      console.log('🗑️ Removing tag from project:', projectId, 'tagId:', tagId);
+
+      await storage.removeProjectTag(projectId, tagId);
+      console.log('✅ Successfully removed tag from project:', projectId);
+      res.status(204).send();
+    } catch (error) {
+      console.error('❌ Error removing project tag:', error);
+      sendError(res, 500, "Failed to remove project tag");
+    }
+  });
+
 
   // User profile endpoints for admin navigation
   app.get("/api/users/:userId/creator-profile", authController.requireAuth, async (req, res) => {

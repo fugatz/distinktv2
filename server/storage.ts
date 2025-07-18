@@ -1576,8 +1576,21 @@ export class DBStorage {
   }
 
   async getProjectTags(projectId: number): Promise<Tag[]> {
-    // Return empty array for now - project tags can be implemented later
-    return [];
+    try {
+      const result = await db
+        .select({
+          id: tags.id,
+          name: tags.name,
+          createdAt: tags.createdAt
+        })
+        .from(projectTags)
+        .innerJoin(tags, eq(projectTags.tagId, tags.id))
+        .where(eq(projectTags.projectId, projectId));
+      return result;
+    } catch (error) {
+      console.error('Error getting project tags:', error);
+      return [];
+    }
   }
 
   // Tags management methods
@@ -3247,6 +3260,31 @@ export class DBStorage {
     }
 
     return Array.from(conversations.values());
+  }
+
+  // === TAG MANAGEMENT METHODS ===
+  async getTagByName(name: string): Promise<Tag | undefined> {
+    try {
+      const [tag] = await db.select().from(tags).where(eq(tags.name, name));
+      return tag;
+    } catch (error) {
+      console.error('Error getting tag by name:', error);
+      return undefined;
+    }
+  }
+
+  async createTag(name: string): Promise<Tag> {
+    try {
+      const [tag] = await db.insert(tags).values({ 
+        name,
+        category: 'Custom',
+        type: 'custom'
+      }).returning();
+      return tag;
+    } catch (error) {
+      console.error('Error creating tag:', error);
+      throw error;
+    }
   }
 }
 
