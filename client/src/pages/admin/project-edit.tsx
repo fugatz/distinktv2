@@ -6,10 +6,11 @@ import Layout from "@/components/admin/layout";
 import ProjectForm from "@/components/admin/project-form";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 
 export default function ProjectEditPage() {
   const { toast } = useToast();
+  const [location, setLocation] = useLocation();
   const [projectId, setProjectId] = useState<number | null>(null);
   const [isCreating, setIsCreating] = useState(false);
 
@@ -44,13 +45,13 @@ export default function ProjectEditPage() {
         : "The project has been updated successfully.",
     });
     
-    // Navigate back to projects list
-    window.location.href = "/admin/projects";
+    // Navigate back to projects list using proper router navigation
+    setLocation("/admin/projects");
   };
 
   const handleCancel = () => {
-    // Navigate back to projects list
-    window.location.href = "/admin/projects";
+    // Navigate back to projects list using proper router navigation
+    setLocation("/admin/projects");
   };
 
   // Loading state

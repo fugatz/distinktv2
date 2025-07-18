@@ -366,7 +366,7 @@ function Router() {
       <Route path="/creator/agreement-complete" component={CreatorAgreementComplete} />
       <Route path="/agreement-complete" component={AgreementComplete} />
       <ProtectedRoute path="/creator" component={() => <CreatorDashboard />} creatorOnly={true} />
-      <ProtectedRoute path="/creator/onboarding" component={() => <CreatorOnboarding onComplete={() => window.location.href = '/creator/dashboard'} />} creatorOnly={true} />
+      <ProtectedRoute path="/creator/onboarding" component={() => <CreatorOnboarding onComplete={() => {}} />} creatorOnly={true} />
       
       {/* Admin Routes - protected and admin only */}
       <ProtectedRoute path={ROUTES.ADMIN} component={AdminDashboardPage} adminOnly={true} />
