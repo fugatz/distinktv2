@@ -22,15 +22,15 @@ interface WorkflowStatusProps {
 export function WorkflowStatus({ projectId, onActionClick, demoMode = false }: WorkflowStatusProps) {
   // Mock data for demo mode
   const mockWorkflowStatus = {
-    phase: 'matches_review',
-    progress: 35,
-    totalMatches: 10,
+    phase: 'draft',
+    progress: 10,
+    totalMatches: 0,
     availabilityChecks: 0,
     shortlistItems: 0,
     treatments: 0,
     analytics: {
       avgResponseTime: 0,
-      matchQuality: 0.89,
+      matchQuality: 0,
       clientSatisfaction: 0
     }
   };

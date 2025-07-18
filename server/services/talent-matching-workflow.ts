@@ -10,7 +10,7 @@ import {
   directorProfiles,
   aiMatchingConfigurations
 } from '../../shared/schema.js';
-import { eq, and, inArray } from 'drizzle-orm';
+import { eq, and, inArray, sql } from 'drizzle-orm';
 import { addDays } from 'date-fns';
 
 export class TalentMatchingWorkflow {
@@ -240,9 +240,11 @@ export class TalentMatchingWorkflow {
       where: eq(creatorProjectMatches.projectId, projectId)
     });
     
-    const availabilityChecks2 = await db.query.availabilityChecks.findMany({
-      where: eq(availabilityChecks.projectId, projectId)
-    });
+    // Use raw SQL to avoid schema mismatch issues
+    const availabilityChecksResult = await db.execute(
+      sql`SELECT COUNT(*) as count FROM availability_checks WHERE project_id = ${projectId}`
+    );
+    const availabilityChecksCount = Number(availabilityChecksResult[0]?.count || 0);
     
     const shortlistRecords = await db.query.shortlists.findMany({
       where: eq(shortlists.projectId, projectId)
@@ -266,7 +268,7 @@ export class TalentMatchingWorkflow {
       phaseNumber = 3;
     }
     
-    if (availabilityChecks2.length > 0) {
+    if (availabilityChecksCount > 0) {
       currentPhase = 'availability_pending';
       phaseNumber = 4;
     }
@@ -299,7 +301,7 @@ export class TalentMatchingWorkflow {
       phaseProgress: Math.round((phaseNumber / 8) * 100),
       status: project.status,
       matchCount: matches.length,
-      availabilityCheckCount: availabilityChecks.length,
+      availabilityCheckCount: availabilityChecksCount,
       shortlistCount: shortlistRecords.length,
       treatmentCount: treatmentRecords.length,
       timestamps: {
