@@ -77,16 +77,30 @@ export function WorkflowStatus({ projectId, onActionClick, demoMode = false }: W
         return { label: 'Matching Initiated', color: 'bg-blue-100 text-blue-800', icon: Clock };
       case 'admin_review':
         return { label: 'Admin Review', color: 'bg-yellow-100 text-yellow-800', icon: Users };
+      case 'admin_curation':
+        return { label: 'Admin Curation', color: 'bg-yellow-100 text-yellow-800', icon: Users };
       case 'availability_pending':
         return { label: 'Availability Pending', color: 'bg-purple-100 text-purple-800', icon: Clock };
+      case 'availability_check_sent':
+        return { label: 'Availability Check Sent', color: 'bg-purple-100 text-purple-800', icon: Clock };
+      case 'availability_complete':
+        return { label: 'Availability Complete', color: 'bg-purple-100 text-purple-800', icon: CheckCircle };
       case 'client_review':
         return { label: 'Client Review', color: 'bg-orange-100 text-orange-800', icon: Users };
+      case 'shortlist_notified':
+        return { label: 'Shortlist Notified', color: 'bg-orange-100 text-orange-800', icon: Users };
       case 'treatments_ready':
         return { label: 'Treatments Ready', color: 'bg-indigo-100 text-indigo-800', icon: FileText };
+      case 'selection_in_progress':
+        return { label: 'Selection In Progress', color: 'bg-indigo-100 text-indigo-800', icon: FileText };
+      case 'winner_selected':
+        return { label: 'Winner Selected', color: 'bg-green-100 text-green-800', icon: Award };
       case 'awarded':
         return { label: 'Awarded', color: 'bg-green-100 text-green-800', icon: Award };
       case 'completed':
         return { label: 'Completed', color: 'bg-green-100 text-green-800', icon: CheckCircle };
+      case 'error':
+        return { label: 'Error', color: 'bg-red-100 text-red-800', icon: AlertCircle };
       default:
         return { label: 'Unknown', color: 'bg-gray-100 text-gray-800', icon: Clock };
     }
@@ -169,55 +183,165 @@ export function WorkflowStatus({ projectId, onActionClick, demoMode = false }: W
         <div className="space-y-3">
           <p className="text-sm font-medium">Available Actions</p>
           
+          {/* Phase 1: Draft - Ready to start matching */}
           {(data?.currentPhase === 'draft' || data?.phase === 'draft') && (
             <Button 
               onClick={() => onActionClick?.('initiate-matching')}
-              className="w-full"
+              className="w-full bg-blue-600 hover:bg-blue-700 text-white"
             >
               <Users className="h-4 w-4 mr-2" />
-              Initiate Matching Process
+              Initiate AI Matching
             </Button>
           )}
           
+          {/* Phase 2: Matching Initiated - In progress */}
           {(data?.currentPhase === 'matching_initiated' || data?.phase === 'matching_initiated') && (
-            <Button 
-              onClick={() => onActionClick?.('review-matches')}
-              className="w-full"
-            >
-              <CheckCircle className="h-4 w-4 mr-2" />
-              Review Matches
-            </Button>
+            <div className="space-y-2">
+              <div className="text-sm text-gray-600 text-center py-2">
+                AI Matching in progress...
+              </div>
+              <Button 
+                onClick={() => onActionClick?.('view-matches')}
+                variant="outline"
+                className="w-full"
+              >
+                <CheckCircle className="h-4 w-4 mr-2" />
+                View Current Matches
+              </Button>
+            </div>
           )}
           
+          {/* Phase 3: Admin Review - Review AI matches */}
           {(data?.currentPhase === 'admin_review' || data?.phase === 'admin_review') && (
+            <div className="space-y-2">
+              <Button 
+                onClick={() => onActionClick?.('review-matches')}
+                className="w-full bg-yellow-600 hover:bg-yellow-700 text-white"
+              >
+                <CheckCircle className="h-4 w-4 mr-2" />
+                Review AI Matches
+              </Button>
+              <Button 
+                onClick={() => onActionClick?.('approve-curation')}
+                variant="outline"
+                className="w-full"
+              >
+                <ArrowRight className="h-4 w-4 mr-2" />
+                Approve for Availability Check
+              </Button>
+            </div>
+          )}
+          
+          {/* Phase 4: Admin Curation - Finalize match selection */}
+          {(data?.currentPhase === 'admin_curation' || data?.phase === 'admin_curation') && (
             <Button 
               onClick={() => onActionClick?.('send-availability-checks')}
-              className="w-full"
+              className="w-full bg-purple-600 hover:bg-purple-700 text-white"
             >
-              <ArrowRight className="h-4 w-4 mr-2" />
+              <Clock className="h-4 w-4 mr-2" />
               Send Availability Checks
             </Button>
           )}
           
+          {/* Phase 5: Availability Pending - Waiting for talent responses */}
           {(data?.currentPhase === 'availability_pending' || data?.phase === 'availability_pending') && (
+            <div className="space-y-2">
+              <Button 
+                onClick={() => onActionClick?.('view-responses')}
+                variant="outline"
+                className="w-full"
+              >
+                <Clock className="h-4 w-4 mr-2" />
+                View Responses ({data?.availabilityCheckCount || 0})
+              </Button>
+              <Button 
+                onClick={() => onActionClick?.('complete-availability')}
+                className="w-full"
+                disabled={!data?.availabilityCheckCount}
+              >
+                <CheckCircle className="h-4 w-4 mr-2" />
+                Complete Availability Phase
+              </Button>
+            </div>
+          )}
+          
+          {/* Phase 6: Availability Complete - Ready for client review */}
+          {(data?.currentPhase === 'availability_complete' || data?.phase === 'availability_complete') && (
             <Button 
-              onClick={() => onActionClick?.('view-responses')}
-              variant="outline"
-              className="w-full"
+              onClick={() => onActionClick?.('present-to-client')}
+              className="w-full bg-orange-600 hover:bg-orange-700 text-white"
             >
-              <Clock className="h-4 w-4 mr-2" />
-              View Responses
+              <Users className="h-4 w-4 mr-2" />
+              Present to Client
             </Button>
           )}
           
+          {/* Phase 7: Client Review - Client making selections */}
           {(data?.currentPhase === 'client_review' || data?.phase === 'client_review') && (
-            <Button 
-              onClick={() => onActionClick?.('create-shortlist')}
-              className="w-full"
-            >
-              <FileText className="h-4 w-4 mr-2" />
-              Create Shortlist
-            </Button>
+            <div className="space-y-2">
+              <Button 
+                onClick={() => onActionClick?.('create-shortlist')}
+                className="w-full"
+              >
+                <FileText className="h-4 w-4 mr-2" />
+                Create Shortlist
+              </Button>
+              <Button 
+                onClick={() => onActionClick?.('notify-shortlist')}
+                variant="outline"
+                className="w-full"
+              >
+                <ArrowRight className="h-4 w-4 mr-2" />
+                Notify Shortlisted Talent
+              </Button>
+            </div>
+          )}
+          
+          {/* Phase 8: Treatments Ready - Final selection phase */}
+          {(data?.currentPhase === 'treatments_ready' || data?.phase === 'treatments_ready') && (
+            <div className="space-y-2">
+              <Button 
+                onClick={() => onActionClick?.('review-treatments')}
+                className="w-full"
+              >
+                <FileText className="h-4 w-4 mr-2" />
+                Review Treatments
+              </Button>
+              <Button 
+                onClick={() => onActionClick?.('select-winner')}
+                className="w-full bg-green-600 hover:bg-green-700 text-white"
+              >
+                <Award className="h-4 w-4 mr-2" />
+                Select Winner
+              </Button>
+            </div>
+          )}
+          
+          {/* Final Phases: Awarded/Completed */}
+          {((data?.currentPhase === 'awarded' || data?.phase === 'awarded') || 
+            (data?.currentPhase === 'completed' || data?.phase === 'completed')) && (
+            <div className="text-center py-4">
+              <div className="text-sm text-green-600 font-medium">
+                🎉 Project Successfully Completed!
+              </div>
+            </div>
+          )}
+          
+          {/* Error State */}
+          {(data?.currentPhase === 'error' || data?.phase === 'error') && (
+            <div className="space-y-2">
+              <div className="text-sm text-red-600 text-center py-2">
+                ⚠️ Workflow Error Detected
+              </div>
+              <Button 
+                onClick={() => onActionClick?.('restart-workflow')}
+                variant="outline"
+                className="w-full border-red-200 text-red-600 hover:bg-red-50"
+              >
+                <ArrowRight className="h-4 w-4 mr-2" />
+                Restart Workflow
+              </Button>
+            </div>
           )}
         </div>
 

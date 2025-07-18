@@ -8,6 +8,73 @@ import { eq, and } from 'drizzle-orm';
 const router = Router();
 const workflow = new TalentMatchingWorkflow();
 
+// Workflow status endpoint for the 8-phase system
+router.get('/projects/:id/workflow/status', requireAuth, async (req, res) => {
+  try {
+    const projectId = parseInt(req.params.id);
+    
+    // Get project details
+    const [project] = await db
+      .select()
+      .from(projects)
+      .where(eq(projects.id, projectId));
+
+    if (!project) {
+      return res.status(404).json({ error: 'Project not found' });
+    }
+
+    // Get match count
+    const matchCount = await db.select()
+      .from(creatorProjectMatches)
+      .where(eq(creatorProjectMatches.projectId, projectId));
+
+    // Get availability check count
+    const availabilityCount = await db.select()
+      .from(availabilityChecks)
+      .where(eq(availabilityChecks.projectId, projectId));
+
+    // Determine current phase and progress
+    const currentPhase = project.status || 'draft';
+    let phaseProgress = 0;
+
+    const phases = [
+      'draft',
+      'matching_initiated', 
+      'admin_review',
+      'availability_pending',
+      'client_review', 
+      'treatments_ready',
+      'awarded',
+      'completed'
+    ];
+
+    const currentIndex = phases.indexOf(currentPhase);
+    if (currentIndex >= 0) {
+      phaseProgress = ((currentIndex + 1) / phases.length) * 100;
+    }
+
+    const workflowStatus = {
+      currentPhase,
+      phaseProgress,
+      matchCount: matchCount.length,
+      availabilityCheckCount: availabilityCount.length,
+      projectStatus: project.status,
+      lastUpdated: project.updatedAt,
+      analytics: {
+        matchingStartedAt: project.matchingStartedAt,
+        avgResponseTime: 0,
+        matchQuality: matchCount.length > 0 ? 'AI Enhanced' : 'None',
+        clientSatisfaction: 0
+      }
+    };
+
+    res.json(workflowStatus);
+  } catch (error) {
+    console.error('Error getting workflow status:', error);
+    res.status(500).json({ error: 'Failed to get workflow status' });
+  }
+});
+
 // Initiate matching
 router.post('/projects/:id/matching/initiate', requireAuth, async (req, res) => {
   try {

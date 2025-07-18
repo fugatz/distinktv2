@@ -50,3 +50,13 @@ export function formatDate(date: Date | string): string {
     day: 'numeric'
   }).format(dateObj);
 }
+
+export function calculateMatchPercentage(score: number): number {
+  // Convert score to percentage (assuming score is between 0-1)
+  return Math.round(score * 100);
+}
+
+export function truncateText(text: string, maxLength: number = 100): string {
+  if (text.length <= maxLength) return text;
+  return text.substring(0, maxLength).trim() + '...';
+}
