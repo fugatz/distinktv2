@@ -13,6 +13,7 @@ import {
   FileCheck,
   Bell,
   Shield,
+  Upload,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useQuery } from "@tanstack/react-query";
@@ -161,6 +162,11 @@ export default function AdminLayout({ children, title }: AdminLayoutProps) {
           title: "Agreements",
           href: "/admin/agreements",
           icon: <FileText className="h-5 w-5" />,
+        },
+        {
+          title: "Bulk Upload",
+          href: "/admin/bulk-upload",
+          icon: <Upload className="h-5 w-5" />,
         },
       ]
     }

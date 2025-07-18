@@ -74,6 +74,7 @@ import FaqPage from "./pages/faq";
 import { TagsDemo } from "@/pages/tags-demo";
 import BulkUploadDemo from "@/pages/bulk-upload-demo";
 import TalentMatchingDemo from "@/pages/talent-matching-demo";
+import AdminBulkUpload from "@/pages/admin/bulk-upload";
 import { AuthProvider } from "@/lib/auth";
 import ProjectsPage from "@/pages/projects";
 import ProjectDetailsPage from "@/pages/project-details";
@@ -289,11 +290,7 @@ function Router() {
           <TagsDemo />
         </PublicLayout>
       </Route>
-      <Route path="/demo/bulk-upload">
-        <PublicLayout>
-          <BulkUploadDemo />
-        </PublicLayout>
-      </Route>
+
       <Route path="/demo/talent-matching">
         <PublicLayout>
           <TalentMatchingDemo />
@@ -377,6 +374,7 @@ function Router() {
       <ProtectedRoute path={ROUTES.ADMIN_USERS} component={AdminUsersPage} adminOnly={true} />
       <ProtectedRoute path={ROUTES.ADMIN_TAGS} component={AdminTagsPage} adminOnly={true} />
       <ProtectedRoute path={ROUTES.ADMIN_SETTINGS} component={AdminSettingsPage} adminOnly={true} />
+      <ProtectedRoute path="/admin/bulk-upload" component={AdminBulkUpload} adminOnly={true} />
       <ProtectedRoute path="/admin/music-analysis" component={AdminMusicAnalysis} adminOnly={true} />
       <ProtectedRoute path="/admin/music-personality" component={AdminMusicPersonality} adminOnly={true} />
       <ProtectedRoute path={ROUTES.ADMIN_DIRECTOR_AGREEMENTS} component={DirectorAgreementsPage} adminOnly={true} />
