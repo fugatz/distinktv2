@@ -3821,23 +3821,48 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/projects/:id/tags', authController.requireAuth, async (req, res) => {
     try {
+      const userId = req.session.userId!;
       const projectId = parseInt(req.params.id);
-      const { name } = req.body;
+      const { tagId } = req.body;
       
-      if (!projectId || !name) {
-        return sendError(res, 400, "Invalid project ID or tag name");
+      if (!projectId || !tagId) {
+        return sendError(res, 400, "Invalid project ID or tag ID");
       }
 
-      console.log('🏷️ Adding tag to project:', projectId, 'tag:', name);
+      console.log('🏷️ Adding tag to project:', projectId, 'tagId:', tagId);
 
-      // First, find or create the tag
-      let tag = await storage.getTagByName(name);
+      // Check if the project exists
+      const project = await storage.getProject(projectId);
+      if (!project) {
+        return sendError(res, 404, "Project not found");
+      }
+
+      // Check if the user has permission to modify this project
+      const clientProfile = await storage.getClientProfileByUserId(userId);
+      if (!clientProfile || clientProfile.id !== project.clientId) {
+        // Check if the user is an admin
+        const user = await storage.getUser(userId);
+        if (!user || user.role !== "admin") {
+          return sendError(res, 403, "Not authorized to modify this project");
+        }
+      }
+
+      // Check if the tag exists
+      const tag = await storage.getTag(tagId);
       if (!tag) {
-        tag = await storage.createTag(name);
+        return sendError(res, 404, "Tag not found");
+      }
+
+      // For curator tags, the user must be an admin
+      if (tag.type === "curator") {
+        const user = await storage.getUser(userId);
+        if (!user || user.role !== "admin") {
+          return sendError(res, 403, "Only admins can assign curator tags");
+        }
       }
 
       // Then add the tag to the project
-      const projectTag = await storage.addProjectTag(projectId, tag.id);
+      const projectTag = await storage.addProjectTag(projectId, tagId);
       console.log('✅ Successfully added tag to project:', projectId);
       res.json({ ...tag, projectTagId: projectTag.id });
     } catch (error) {
