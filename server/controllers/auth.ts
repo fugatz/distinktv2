@@ -331,6 +331,8 @@ export async function logout(req: Request, res: Response) {
 
 // Get current user handler
 export async function getCurrentUser(req: Request, res: Response) {
+  // Ensure we always return JSON, never HTML
+  res.setHeader('Content-Type', 'application/json');
   try {
     const userId = req.session.userId;
     

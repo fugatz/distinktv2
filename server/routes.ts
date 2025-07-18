@@ -99,6 +99,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/auth/logout", authController.logout);
   app.post("/api/auth/change-password", authController.requireAuth, authController.changePassword);
   app.get("/api/auth/me", authController.getCurrentUser);
+  app.get("/api/me", authController.getCurrentUser); // Add unified /api/me endpoint
   app.get("/api/auth/users", authController.requireAuth, authController.getUsers);
   
   // Test route in same location as auth routes
