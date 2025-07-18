@@ -4110,6 +4110,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
   const notificationRoutes = await import('./routes/notifications.js');
   app.use('/api/notifications', notificationRoutes.default);
 
+  // Creator AI matching routes - MUST BE BEFORE OTHER MIDDLEWARE
+  const creatorAIMatchingController = await import('./controllers/creator-ai-matching-simple.js');
+  app.post('/api/projects/:projectId/creator-matches', authController.requireAuth, creatorAIMatchingController.generateCreatorMatches);
+  app.get('/api/projects/:projectId/creator-matches', authController.requireAuth, creatorAIMatchingController.getCreatorMatches);
+  app.put('/api/creator-matches/:matchId/status', authController.requireAuth, creatorAIMatchingController.updateMatchStatus);
+
   // Talent Matching Workflow routes
   app.use('/api/talent-matching', talentMatchingRoutes);
 
