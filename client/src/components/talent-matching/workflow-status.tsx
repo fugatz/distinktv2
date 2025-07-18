@@ -74,17 +74,19 @@ export function WorkflowStatus({ projectId, onActionClick, demoMode = false }: W
       case 'draft':
         return { label: 'Draft', color: 'bg-gray-100 text-gray-800', icon: FileText };
       case 'matching_initiated':
-        return { label: 'Matching Initiated', color: 'bg-blue-100 text-blue-800', icon: Users };
+        return { label: 'Matching Initiated', color: 'bg-blue-100 text-blue-800', icon: Clock };
       case 'admin_review':
-        return { label: 'Admin Review', color: 'bg-yellow-100 text-yellow-800', icon: Clock };
+        return { label: 'Admin Review', color: 'bg-yellow-100 text-yellow-800', icon: Users };
       case 'availability_pending':
-        return { label: 'Availability Pending', color: 'bg-orange-100 text-orange-800', icon: AlertCircle };
+        return { label: 'Availability Pending', color: 'bg-purple-100 text-purple-800', icon: Clock };
       case 'client_review':
-        return { label: 'Client Review', color: 'bg-purple-100 text-purple-800', icon: Users };
+        return { label: 'Client Review', color: 'bg-orange-100 text-orange-800', icon: Users };
       case 'treatments_ready':
         return { label: 'Treatments Ready', color: 'bg-indigo-100 text-indigo-800', icon: FileText };
       case 'awarded':
         return { label: 'Awarded', color: 'bg-green-100 text-green-800', icon: Award };
+      case 'completed':
+        return { label: 'Completed', color: 'bg-green-100 text-green-800', icon: CheckCircle };
       default:
         return { label: 'Unknown', color: 'bg-gray-100 text-gray-800', icon: Clock };
     }
@@ -105,9 +107,9 @@ export function WorkflowStatus({ projectId, onActionClick, demoMode = false }: W
     return currentIndex >= 0 ? ((currentIndex + 1) / stages.length) * 100 : 0;
   };
 
-  const statusInfo = getStatusInfo(data?.phase || 'admin_review');
+  const statusInfo = getStatusInfo(data?.currentPhase || data?.phase || 'admin_review');
   const StatusIcon = statusInfo.icon;
-  const progress = data?.progress || getWorkflowProgress(data?.phase || 'admin_review');
+  const progress = data?.phaseProgress || data?.progress || getWorkflowProgress(data?.currentPhase || data?.phase || 'admin_review');
 
   return (
     <Card>
@@ -148,7 +150,7 @@ export function WorkflowStatus({ projectId, onActionClick, demoMode = false }: W
               <span className="text-sm font-medium">Matches Found</span>
             </div>
             <p className="text-2xl font-bold text-blue-600">
-              {data?.totalMatches || 0}
+              {data?.matchCount || data?.totalMatches || 0}
             </p>
           </div>
           
@@ -158,7 +160,7 @@ export function WorkflowStatus({ projectId, onActionClick, demoMode = false }: W
               <span className="text-sm font-medium">Availability Checks</span>
             </div>
             <p className="text-2xl font-bold text-orange-600">
-              {data?.availabilityChecks || 0}
+              {data?.availabilityCheckCount || data?.availabilityChecks || 0}
             </p>
           </div>
         </div>
@@ -167,7 +169,7 @@ export function WorkflowStatus({ projectId, onActionClick, demoMode = false }: W
         <div className="space-y-3">
           <p className="text-sm font-medium">Available Actions</p>
           
-          {data?.phase === 'draft' && (
+          {(data?.currentPhase === 'draft' || data?.phase === 'draft') && (
             <Button 
               onClick={() => onActionClick?.('initiate-matching')}
               className="w-full"
@@ -177,7 +179,7 @@ export function WorkflowStatus({ projectId, onActionClick, demoMode = false }: W
             </Button>
           )}
           
-          {data?.phase === 'matching_initiated' && (
+          {(data?.currentPhase === 'matching_initiated' || data?.phase === 'matching_initiated') && (
             <Button 
               onClick={() => onActionClick?.('review-matches')}
               className="w-full"
@@ -187,7 +189,7 @@ export function WorkflowStatus({ projectId, onActionClick, demoMode = false }: W
             </Button>
           )}
           
-          {data?.phase === 'matches_review' && (
+          {(data?.currentPhase === 'admin_review' || data?.phase === 'admin_review') && (
             <Button 
               onClick={() => onActionClick?.('send-availability-checks')}
               className="w-full"
@@ -197,7 +199,7 @@ export function WorkflowStatus({ projectId, onActionClick, demoMode = false }: W
             </Button>
           )}
           
-          {data?.phase === 'availability_pending' && (
+          {(data?.currentPhase === 'availability_pending' || data?.phase === 'availability_pending') && (
             <Button 
               onClick={() => onActionClick?.('view-responses')}
               variant="outline"
@@ -208,7 +210,7 @@ export function WorkflowStatus({ projectId, onActionClick, demoMode = false }: W
             </Button>
           )}
           
-          {data?.phase === 'client_review' && (
+          {(data?.currentPhase === 'client_review' || data?.phase === 'client_review') && (
             <Button 
               onClick={() => onActionClick?.('create-shortlist')}
               className="w-full"

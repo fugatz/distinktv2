@@ -2905,39 +2905,12 @@ export const insertProjectMetricsSchema = createInsertSchema(projectMetrics).pic
 export type InsertProjectMetrics = z.infer<typeof insertProjectMetricsSchema>;
 export type ProjectMetrics = typeof projectMetrics.$inferSelect;
 
-// AI Matching Configuration table for tiered batching
-export const aiMatchingConfigurations = pgTable("ai_matching_configurations", {
-  id: serial("id").primaryKey(),
-  projectId: integer("project_id").notNull().references(() => projects.id),
-  batchSize: integer("batch_size").default(20).notNull(),
-  minMatchScore: numeric("min_match_score", { precision: 3, scale: 2 }).default("0.85").notNull(),
-  dayRateVariance: numeric("day_rate_variance", { precision: 3, scale: 2 }).default("0.15").notNull(),
-  maxBatches: integer("max_batches"),
-  currentBatch: integer("current_batch").default(1).notNull(),
-  totalProcessed: integer("total_processed").default(0).notNull(),
-  totalMatched: integer("total_matched").default(0).notNull(),
-  status: text("status").$type<"running" | "completed" | "paused" | "error">().default("running").notNull(),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-  updatedAt: timestamp("updated_at").defaultNow().notNull(),
-  createdBy: integer("created_by").notNull().references(() => users.id),
-});
-
-export const insertAiMatchingConfigurationSchema = createInsertSchema(aiMatchingConfigurations).pick({
-  projectId: true,
-  batchSize: true,
-  minMatchScore: true,
-  dayRateVariance: true,
-  maxBatches: true,
-  createdBy: true,
-});
-
-export type InsertAiMatchingConfiguration = z.infer<typeof insertAiMatchingConfigurationSchema>;
-export type AiMatchingConfiguration = typeof aiMatchingConfigurations.$inferSelect;
+// AI Matching Configuration table for tiered batching (removed - using comprehensive workflow tables instead)
 
 // AI Matching Results table for storing batch results
 export const aiMatchingResults = pgTable("ai_matching_results", {
   id: serial("id").primaryKey(),
-  configurationId: integer("configuration_id").notNull().references(() => aiMatchingConfigurations.id),
+  configurationId: integer("configuration_id").notNull(),
   projectId: integer("project_id").notNull().references(() => projects.id),
   directorId: integer("director_id").notNull().references(() => directorProfiles.id),
   batchNumber: integer("batch_number").notNull(),
@@ -4233,3 +4206,51 @@ export const insertOneSignalPlayerSchema = createInsertSchema(oneSignalPlayers).
 
 export type InsertOneSignalPlayer = z.infer<typeof insertOneSignalPlayerSchema>;
 export type OneSignalPlayer = typeof oneSignalPlayers.$inferSelect;
+
+// ==================== WORKFLOW STATUS EXTENSIONS ====================
+
+// Adding workflow status values to existing project status enum
+export const PROJECT_STATUS_ADDITIONS = [
+  'matching_initiated',
+  'admin_review', 
+  'admin_curation',
+  'availability_pending',
+  'availability_check_sent',
+  'availability_complete',
+  'client_review',
+  'shortlist_notified', 
+  'treatments_ready',
+  'selection_in_progress',
+  'winner_selected'
+] as const;
+
+// ==================== ESSENTIAL WORKFLOW TABLES ====================
+
+// AI Matching Configurations table (required by workflow)
+export const aiMatchingConfigurations = pgTable("ai_matching_configurations", {
+  id: serial("id").primaryKey(),
+  projectId: integer("project_id").notNull().references(() => projects.id),
+  batchSize: integer("batch_size").default(20),
+  minMatchScore: numeric("min_match_score", { precision: 3, scale: 2 }).default("0.85"),
+  dayRateVariance: numeric("day_rate_variance", { precision: 3, scale: 2 }).default("0.15"),
+  createdBy: integer("created_by").notNull().references(() => users.id),
+  status: text("status").default("pending"), // pending, running, completed, failed
+  
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, (table) => [
+  index("idx_ai_matching_project_id").on(table.projectId),
+  index("idx_ai_matching_status").on(table.status),
+]);
+
+export const insertAiMatchingConfigurationSchema = createInsertSchema(aiMatchingConfigurations).pick({
+  projectId: true,
+  batchSize: true,
+  minMatchScore: true,
+  dayRateVariance: true,
+  createdBy: true,
+  status: true,
+});
+
+export type InsertAiMatchingConfiguration = z.infer<typeof insertAiMatchingConfigurationSchema>;
+export type AiMatchingConfiguration = typeof aiMatchingConfigurations.$inferSelect;

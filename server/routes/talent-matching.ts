@@ -171,33 +171,8 @@ router.post('/treatments/:id/select', requireAuth, async (req, res) => {
 // Get project workflow status
 router.get('/projects/:id/workflow/status', requireAuth, async (req, res) => {
   try {
-    const projectId = parseInt(req.params.id);
-    
-    // Get project details
-    const project = await db.query.projects.findFirst({
-      where: eq(projects.id, projectId)
-    });
-    
-    if (!project) {
-      return res.status(404).json({ error: 'Project not found' });
-    }
-    
-    // For now, use simplified workflow status without missing tables
-    const workflowStatus = {
-      phase: project.status || 'draft',
-      progress: calculateWorkflowProgress(project.status || 'draft'),
-      totalMatches: 0,
-      availabilityChecks: 0,
-      shortlistItems: 0,
-      treatments: 0,
-      analytics: {
-        avgResponseTime: 0,
-        matchQuality: 0.89,
-        clientSatisfaction: 0
-      }
-    };
-    
-    res.json(workflowStatus);
+    const status = await workflow.getWorkflowStatus(parseInt(req.params.id));
+    res.json(status);
   } catch (error) {
     console.error('Error getting workflow status:', error);
     res.status(500).json({ error: 'Failed to get workflow status' });

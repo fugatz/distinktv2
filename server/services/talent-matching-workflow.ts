@@ -7,7 +7,8 @@ import {
   treatments,
   shortlists,
   projectMetrics,
-  directorProfiles
+  directorProfiles,
+  aiMatchingConfigurations
 } from '../../shared/schema.js';
 import { eq, and, inArray } from 'drizzle-orm';
 import { addDays } from 'date-fns';
@@ -24,6 +25,16 @@ export class TalentMatchingWorkflow {
           matchingStartedAt: new Date() 
         })
         .where(eq(projects.id, projectId));
+      
+      // Create AI configuration
+      await tx.insert(aiMatchingConfigurations).values({
+        projectId,
+        batchSize: 20,
+        minMatchScore: '0.85',
+        dayRateVariance: '0.15',
+        createdBy: adminId,
+        status: 'running'
+      });
     });
     
     // Trigger async matching process
@@ -63,7 +74,7 @@ export class TalentMatchingWorkflow {
       projectId,
       creatorId: director.id,
       matchScore: '0.75', // Basic rule score
-      matchStatus: 'pending',
+      matchStatus: 'pending' as const,
       createdAt: new Date()
     }));
     
@@ -73,11 +84,21 @@ export class TalentMatchingWorkflow {
   // AI matching enhancement
   async aiMatch(projectId: number, ruleMatches: any[]) {
     // Insert initial matches
-    await db.insert(creatorProjectMatches).values(ruleMatches);
+    if (ruleMatches.length > 0) {
+      await db.insert(creatorProjectMatches).values(ruleMatches);
+    }
     
-    // Here you would integrate with your existing AI matching system
-    // This is a placeholder for the AI enhancement logic
-    console.log(`AI matching process initiated for project ${projectId}`);
+    // Update AI configuration status
+    await db.update(aiMatchingConfigurations)
+      .set({ status: 'completed' })
+      .where(eq(aiMatchingConfigurations.projectId, projectId));
+    
+    // Update project status
+    await db.update(projects)
+      .set({ status: 'admin_review' })
+      .where(eq(projects.id, projectId));
+    
+    console.log(`AI matching process completed for project ${projectId}`);
   }
   
   // Phase 3: Admin Curation
@@ -198,6 +219,95 @@ export class TalentMatchingWorkflow {
       );
     
     return shortlist;
+  }
+  
+  // Get workflow status for a project
+  async getWorkflowStatus(projectId: number) {
+    const project = await db.query.projects.findFirst({
+      where: eq(projects.id, projectId)
+    });
+    
+    if (!project) {
+      throw new Error('Project not found');
+    }
+    
+    // Check various workflow states
+    const aiConfig = await db.query.aiMatchingConfigurations.findFirst({
+      where: eq(aiMatchingConfigurations.projectId, projectId)
+    });
+    
+    const matches = await db.query.creatorProjectMatches.findMany({
+      where: eq(creatorProjectMatches.projectId, projectId)
+    });
+    
+    const availabilityChecks = await db.query.availabilityChecks.findMany({
+      where: eq(availabilityChecks.projectId, projectId)
+    });
+    
+    const shortlistRecords = await db.query.shortlists.findMany({
+      where: eq(shortlists.projectId, projectId)
+    });
+    
+    const treatmentRecords = await db.query.treatments.findMany({
+      where: eq(treatments.projectId, projectId)
+    });
+    
+    // Determine current phase based on project status and data
+    let currentPhase = 'draft';
+    let phaseNumber = 1;
+    
+    if (project.status === 'matching_initiated' || aiConfig) {
+      currentPhase = 'matching_initiated';
+      phaseNumber = 2;
+    }
+    
+    if (project.status === 'admin_review' || matches.length > 0) {
+      currentPhase = 'admin_review';
+      phaseNumber = 3;
+    }
+    
+    if (availabilityChecks.length > 0) {
+      currentPhase = 'availability_pending';
+      phaseNumber = 4;
+    }
+    
+    if (project.status === 'client_review' || shortlistRecords.length > 0) {
+      currentPhase = 'client_review';
+      phaseNumber = 5;
+    }
+    
+    if (treatmentRecords.length > 0) {
+      currentPhase = 'treatments_ready';
+      phaseNumber = 6;
+    }
+    
+    if (project.status === 'awarded') {
+      currentPhase = 'awarded';
+      phaseNumber = 7;
+    }
+    
+    if (project.status === 'completed') {
+      currentPhase = 'completed';
+      phaseNumber = 8;
+    }
+    
+    return {
+      projectId,
+      currentPhase,
+      phaseNumber,
+      totalPhases: 8,
+      phaseProgress: Math.round((phaseNumber / 8) * 100),
+      status: project.status,
+      matchCount: matches.length,
+      availabilityCheckCount: availabilityChecks.length,
+      shortlistCount: shortlistRecords.length,
+      treatmentCount: treatmentRecords.length,
+      timestamps: {
+        created: project.createdAt,
+        matchingStarted: project.matchingStartedAt,
+        lastUpdated: project.updatedAt
+      }
+    };
   }
   
   // Phase 7: Treatment Management
