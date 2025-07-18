@@ -79,6 +79,18 @@ export default function ProjectMatchingPage() {
   const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState("workflow");
   const [workflowPhase, setWorkflowPhase] = useState("draft");
+  
+  // Fetch workflow status
+  const {
+    data: workflowStatus,
+    isLoading: isLoadingWorkflow,
+  } = useQuery<any>({
+    queryKey: [`/api/talent-matching/projects/${projectId}/workflow/status`],
+    throwOnError: false,
+    enabled: !!projectId,
+  });
+  
+
 
   // Fetch project details
   const {
@@ -112,6 +124,22 @@ export default function ProjectMatchingPage() {
     throwOnError: false,
     enabled: !!projectId,  // Always fetch shortlist even if tab not active
   });
+  
+  // Update workflow phase when status changes
+  useEffect(() => {
+    if (workflowStatus?.currentPhase) {
+      setWorkflowPhase(workflowStatus.currentPhase);
+    } else {
+      // Fallback logic when API is failing
+      if (matchingDirectors?.length > 0 && shortlistedDirectors?.length === 0) {
+        setWorkflowPhase("admin_review");
+      } else if (shortlistedDirectors?.length > 0) {
+        setWorkflowPhase("availability_pending");
+      } else if (matchingDirectors?.length > 0) {
+        setWorkflowPhase("admin_review");
+      }
+    }
+  }, [workflowStatus, matchingDirectors, shortlistedDirectors]);
   
   // Automatically switch to matches tab when directors are available
   useEffect(() => {
@@ -803,27 +831,43 @@ export default function ProjectMatchingPage() {
             <h2 className="text-xl font-bold">Talent Matching</h2>
             {matchingDirectors?.length > 0 && (
               <div className="flex space-x-2">
-                <Button 
-                  variant="default" 
-                  onClick={() => addAllMatchesToShortlistMutation.mutate()}
-                  disabled={addAllMatchesToShortlistMutation.isPending}
-                >
-                  <UserCheck className="h-4 w-4 mr-2" />
-                  {addAllMatchesToShortlistMutation.isPending ? "Processing..." : "Accept All Matches"}
-                </Button>
-                <Button 
-                  variant="default" 
-                  onClick={() => startAvailabilityCheckMutation.mutate()}
-                  className="bg-purple-600 hover:bg-purple-700 text-white"
-                  disabled={startAvailabilityCheckMutation.isPending || project.status !== "matching"}
-                >
-                  {startAvailabilityCheckMutation.isPending ? (
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  ) : (
-                    <Clock className="mr-2 h-4 w-4" />
-                  )}
-                  Start Availability Check
-                </Button>
+                {/* Phase 3: Admin Review - Manual Curation */}
+                {workflowPhase === 'admin_review' && (
+                  <>
+                    <Button 
+                      variant="outline" 
+                      onClick={() => setActiveTab("matches")}
+                    >
+                      <Users className="h-4 w-4 mr-2" />
+                      Review & Curate Matches
+                    </Button>
+                    <Button 
+                      variant="default" 
+                      onClick={() => addAllMatchesToShortlistMutation.mutate()}
+                      disabled={addAllMatchesToShortlistMutation.isPending}
+                    >
+                      <UserCheck className="h-4 w-4 mr-2" />
+                      {addAllMatchesToShortlistMutation.isPending ? "Processing..." : "Accept All for Shortlist"}
+                    </Button>
+                  </>
+                )}
+                
+                {/* Phase 4: Ready for Availability Checks */}
+                {(shortlistedDirectors?.length > 0 && workflowPhase !== 'admin_review') && (
+                  <Button 
+                    variant="default" 
+                    onClick={() => startAvailabilityCheckMutation.mutate()}
+                    className="bg-purple-600 hover:bg-purple-700 text-white"
+                    disabled={startAvailabilityCheckMutation.isPending}
+                  >
+                    {startAvailabilityCheckMutation.isPending ? (
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    ) : (
+                      <Clock className="mr-2 h-4 w-4" />
+                    )}
+                    Start Availability Check
+                  </Button>
+                )}
               </div>
             )}
           </div>

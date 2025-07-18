@@ -263,7 +263,8 @@ export class TalentMatchingWorkflow {
       phaseNumber = 2;
     }
     
-    if (project.status === 'admin_review' || matches.length > 0) {
+    // Check if we have matches but no shortlist yet - this is admin review phase
+    if (matches.length > 0 && shortlistRecords.length === 0) {
       currentPhase = 'admin_review';
       phaseNumber = 3;
     }
