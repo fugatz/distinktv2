@@ -148,24 +148,7 @@ export default function ProjectMatchingPage() {
     }
   }, [matchingDirectors, activeTab]);
 
-  // Workflow management mutations
-  const initiateMatchingMutation = useMutation({
-    mutationFn: async () => {
-      return await apiRequest(
-        "POST",
-        `/api/talent-matching/projects/${projectId}/matching/initiate`,
-        {}
-      );
-    },
-    onSuccess: () => {
-      setWorkflowPhase("matching_initiated");
-      toast({
-        title: "Matching Initiated",
-        description: "AI talent matching process has begun",
-      });
-      queryClient.invalidateQueries({ queryKey: [`/api/admin/projects/${projectId}`] });
-    },
-  });
+  // Remove unused initiate matching mutation - we use generateMatches instead
 
   const approveMatchesMutation = useMutation({
     mutationFn: async (approvedTalentIds: number[]) => {
@@ -919,7 +902,8 @@ export default function ProjectMatchingPage() {
                   // Handle workflow actions
                   switch(action) {
                     case 'initiate_matching':
-                      initiateMatchingMutation.mutate();
+                      // Redirect to using the working Generate Matches button
+                      setActiveTab("overview");
                       break;
                     case 'approve_matches':
                       // Navigate to matches tab for selection
@@ -945,15 +929,7 @@ export default function ProjectMatchingPage() {
                     </CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-2">
-                    <Button
-                      variant="outline"
-                      className="w-full justify-start"
-                      onClick={() => initiateMatchingMutation.mutate()}
-                      disabled={initiateMatchingMutation.isPending || workflowPhase !== 'draft'}
-                    >
-                      <Zap className="h-4 w-4 mr-2" />
-                      {initiateMatchingMutation.isPending ? 'Initiating...' : 'Initiate Matching'}
-                    </Button>
+                    {/* Removed duplicate "Initiate Matching" button - using "Generate Matches" instead */}
                     
                     <Button
                       variant="outline"
