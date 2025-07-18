@@ -337,20 +337,20 @@ export async function getCurrentUser(req: Request, res: Response) {
     const userId = req.session.userId;
     
     if (!userId) {
-      return res.status(401).json({ message: "Not authenticated" });
+      return res.status(401).json({ user: null });
     }
     
     const user = await storage.getUserById(userId);
     if (!user || user.status === "archived") {
       req.session.destroy(() => {});
-      return res.status(401).json({ message: user?.status === "archived" ? "Account archived" : "User not found" });
+      return res.status(401).json({ user: null });
     }
     
-    // Send back user without password
+    // Send back user without password in correct format
     const { password, ...userWithoutPassword } = user;
-    return res.status(200).json(userWithoutPassword);
+    return res.status(200).json({ user: userWithoutPassword });
   } catch (error) {
-    return res.status(500).json({ message: "Failed to get current user" });
+    return res.status(500).json({ user: null });
   }
 }
 
