@@ -61,13 +61,10 @@ export class TalentMatchingWorkflow {
   
   // Rules-based matching
   async rulesBasedMatch(projectId: number) {
-    // Get all active directors
-    const directors = await db.query.directorProfiles.findMany({
-      where: eq(directorProfiles.availableForWork, true),
-      with: {
-        user: true
-      }
-    });
+    // Get all active directors without complex relations
+    const directors = await db.select()
+      .from(directorProfiles)
+      .where(eq(directorProfiles.availableForWork, true));
     
     // Basic rule matching (can be enhanced with more sophisticated rules)
     const matches = directors.map(director => ({
@@ -103,17 +100,10 @@ export class TalentMatchingWorkflow {
   
   // Phase 3: Admin Curation
   async presentMatchesToAdmin(projectId: number) {
-    // Get all matches with their analysis
-    const matches = await db.query.creatorProjectMatches.findMany({
-      where: eq(creatorProjectMatches.projectId, projectId),
-      with: {
-        creator: {
-          with: {
-            user: true
-          }
-        }
-      }
-    });
+    // Get all matches without complex relations  
+    const matches = await db.select()
+      .from(creatorProjectMatches)
+      .where(eq(creatorProjectMatches.projectId, projectId));
     
     // Group by recommendation tier
     return {
@@ -240,11 +230,14 @@ export class TalentMatchingWorkflow {
       where: eq(creatorProjectMatches.projectId, projectId)
     });
     
-    // Use raw SQL to avoid schema mismatch issues
-    const availabilityChecksResult = await db.execute(
-      sql`SELECT COUNT(*) as count FROM availability_checks WHERE project_id = ${projectId}`
-    );
-    const availabilityChecksCount = Number(availabilityChecksResult[0]?.count || 0);
+    // Get availability checks count - simplified approach
+    let availabilityChecksCount = 0;
+    try {
+      const checksResult = await db.execute(sql`SELECT COUNT(*) as count FROM availability_checks WHERE project_id = ${projectId}`);
+      availabilityChecksCount = Number(checksResult[0]?.count || 0);
+    } catch (error) {
+      console.warn('Could not fetch availability checks, continuing without:', error.message);
+    }
     
     const shortlistRecords = await db.query.shortlists.findMany({
       where: eq(shortlists.projectId, projectId)
