@@ -237,8 +237,8 @@ export default function ProjectMatchingPage() {
       // For client users: Skip to AI matching directly (premium experience)
       if (user?.role === 'admin') {
         // Step 1: Get instant rule-based matches for admins
-        console.log("🚀 Admin workflow: Getting instant rule-based matches...");
-        const instantResult = await apiRequest("POST", `/api/projects/${projectId}/generate-instant-matches`, {});
+        console.log("🚀 NEW WORKFLOW: Initiating 8-phase talent matching...");
+        const instantResult = await apiRequest("POST", `/api/talent-matching/projects/${projectId}/matching/initiate`, {});
         
         // Show instant results immediately for admin efficiency
         setMatchType("rule-based");
@@ -286,7 +286,7 @@ export default function ProjectMatchingPage() {
         return instantResult;
       } else {
         // Clients get AI-enhanced matches directly (core value proposition)
-        console.log("🚀 Client workflow: Generating premium AI matches...");
+        console.log("🚀 NEW WORKFLOW: Initiating 8-phase talent matching for client...");
         startAILoading('Generating AI-powered talent matches...');
         
         const progressTimeouts = [
@@ -299,7 +299,7 @@ export default function ProjectMatchingPage() {
         
         timeoutRefs.current = progressTimeouts;
 
-        const aiResult = await apiRequest("POST", `/api/projects/${projectId}/generate-matches`, {});
+        const aiResult = await apiRequest("POST", `/api/talent-matching/projects/${projectId}/matching/initiate`, {});
         
         // Complete AI processing
         updateAIProgress(100, 'AI matching complete!');
