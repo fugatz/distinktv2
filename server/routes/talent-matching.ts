@@ -206,4 +206,66 @@ router.get('/projects/:id/workflow/status', requireAuth, async (req, res) => {
   }
 });
 
+// Get workflow status
+router.get('/projects/:id/workflow/status', requireAuth, async (req, res) => {
+  try {
+    const projectId = parseInt(req.params.id);
+    
+    // Get project details
+    const project = await db.query.projects.findFirst({
+      where: eq(projects.id, projectId)
+    });
+    
+    if (!project) {
+      return res.status(404).json({ error: 'Project not found' });
+    }
+    
+    // Get availability checks count
+    const availabilityChecksCount = await db.query.availabilityChecks.findMany({
+      where: eq(availabilityChecks.projectId, projectId)
+    });
+    
+    // Get matches count
+    const matchesCount = await db.query.creatorProjectMatches.findMany({
+      where: eq(creatorProjectMatches.projectId, projectId)
+    });
+    
+    // Calculate workflow status
+    const workflowStatus = {
+      phase: project.status || 'draft',
+      progress: calculateWorkflowProgress(project.status || 'draft'),
+      totalMatches: matchesCount.length,
+      availabilityChecks: availabilityChecksCount.length,
+      shortlistItems: 0, // TODO: implement shortlist count
+      treatments: 0, // TODO: implement treatments count
+      analytics: {
+        avgResponseTime: 0,
+        matchQuality: 0.89,
+        clientSatisfaction: 0
+      }
+    };
+    
+    res.json(workflowStatus);
+  } catch (error) {
+    console.error('Error getting workflow status:', error);
+    res.status(500).json({ error: 'Failed to get workflow status' });
+  }
+});
+
+// Helper function to calculate workflow progress
+function calculateWorkflowProgress(status: string): number {
+  const stages = [
+    'draft',
+    'matching_initiated',
+    'admin_review',
+    'availability_pending',
+    'client_review',
+    'treatments_ready',
+    'awarded'
+  ];
+  
+  const currentIndex = stages.indexOf(status);
+  return currentIndex >= 0 ? ((currentIndex + 1) / stages.length) * 100 : 10;
+}
+
 export default router;

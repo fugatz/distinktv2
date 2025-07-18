@@ -33,6 +33,7 @@ import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { GeographicMatchDisplay, MatchScoreBreakdown } from "@/components/admin/geographic-match-display";
 import AILoadingModal, { useAILoading } from "@/components/ui/ai-loading-modal";
+import { WorkflowStatus } from "@/components/talent-matching/workflow-status";
 
 // Types
 type Project = {
@@ -76,7 +77,8 @@ export default function ProjectMatchingPage() {
   const { toast } = useToast();
   const { user } = useAuth();
   const queryClient = useQueryClient();
-  const [activeTab, setActiveTab] = useState("overview");
+  const [activeTab, setActiveTab] = useState("workflow");
+  const [workflowPhase, setWorkflowPhase] = useState("draft");
 
   // Fetch project details
   const {
@@ -118,11 +120,87 @@ export default function ProjectMatchingPage() {
     }
   }, [matchingDirectors, activeTab]);
 
+  // Workflow management mutations
+  const initiateMatchingMutation = useMutation({
+    mutationFn: async () => {
+      return await apiRequest(
+        "POST",
+        `/api/talent-matching/projects/${projectId}/matching/initiate`,
+        {}
+      );
+    },
+    onSuccess: () => {
+      setWorkflowPhase("matching_initiated");
+      toast({
+        title: "Matching Initiated",
+        description: "AI talent matching process has begun",
+      });
+      queryClient.invalidateQueries({ queryKey: [`/api/admin/projects/${projectId}`] });
+    },
+  });
+
+  const approveMatchesMutation = useMutation({
+    mutationFn: async (approvedTalentIds: number[]) => {
+      return await apiRequest(
+        "POST",
+        `/api/talent-matching/projects/${projectId}/matches/approve`,
+        { approvedTalentIds }
+      );
+    },
+    onSuccess: () => {
+      setWorkflowPhase("availability_pending");
+      toast({
+        title: "Availability Checks Sent",
+        description: "Talent has been notified and availability checks initiated",
+      });
+      queryClient.invalidateQueries({ queryKey: [`/api/admin/projects/${projectId}`] });
+      setActiveTab("availability");
+    },
+  });
+
+  const createShortlistMutation = useMutation({
+    mutationFn: async (selectedTalent: number[]) => {
+      return await apiRequest(
+        "POST",
+        `/api/talent-matching/projects/${projectId}/shortlist`,
+        { selectedTalent }
+      );
+    },
+    onSuccess: () => {
+      setWorkflowPhase("shortlist_notified");
+      toast({
+        title: "Shortlist Created",
+        description: "Client shortlist has been created and talent notified",
+      });
+      queryClient.invalidateQueries({ queryKey: [`/api/admin/projects/${projectId}`] });
+      setActiveTab("treatments");
+    },
+  });
+
+  const initiateTreatmentsMutation = useMutation({
+    mutationFn: async (shortlistedTalent: number[]) => {
+      return await apiRequest(
+        "POST",
+        `/api/talent-matching/projects/${projectId}/treatments/initiate`,
+        { shortlistedTalent }
+      );
+    },
+    onSuccess: () => {
+      setWorkflowPhase("treatments_ready");
+      toast({
+        title: "Treatment Phase Started",
+        description: "Treatment submissions are now open for shortlisted talent",
+      });
+      queryClient.invalidateQueries({ queryKey: [`/api/admin/projects/${projectId}`] });
+    },
+  });
+
   // Log data for debugging
   console.log("Project data:", project);
   console.log("Matching directors:", matchingDirectors);
   console.log("Shortlisted directors:", shortlistedDirectors);
   console.log("Active tab:", activeTab);
+  console.log("Workflow phase:", workflowPhase);
   
   // Ensure matchingStatus exists even if the API doesn't provide it
   if (project && !project.matchingStatus) {
@@ -751,7 +829,13 @@ export default function ProjectMatchingPage() {
           </div>
           
           <Tabs value={activeTab} onValueChange={setActiveTab}>
-            <TabsList className="grid w-full grid-cols-3">
+            <TabsList className="grid w-full grid-cols-5">
+              <TabsTrigger value="workflow">
+                <div className="flex items-center gap-2">
+                  <Clock className="h-4 w-4" />
+                  Workflow
+                </div>
+              </TabsTrigger>
               <TabsTrigger value="overview">Overview</TabsTrigger>
               <TabsTrigger value="matches">
                 Talent Matches
@@ -775,7 +859,120 @@ export default function ProjectMatchingPage() {
                   </Badge>
                 )}
               </TabsTrigger>
+              <TabsTrigger value="availability">
+                Availability
+                <Badge variant="outline" className="ml-2 text-xs">
+                  New
+                </Badge>
+              </TabsTrigger>
             </TabsList>
+            
+            <TabsContent value="workflow" className="space-y-4 mt-4">
+              <WorkflowStatus 
+                projectId={projectId} 
+                onActionClick={(action) => {
+                  console.log("Workflow action clicked:", action);
+                  // Handle workflow actions
+                  switch(action) {
+                    case 'initiate_matching':
+                      initiateMatchingMutation.mutate();
+                      break;
+                    case 'approve_matches':
+                      // Navigate to matches tab for selection
+                      setActiveTab("matches");
+                      break;
+                    case 'create_shortlist':
+                      setActiveTab("shortlist");
+                      break;
+                    case 'initiate_treatments':
+                      initiateTreatmentsMutation.mutate(shortlistedDirectors.map(d => d.id));
+                      break;
+                  }
+                }} 
+              />
+              
+              {/* Workflow Actions */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="text-lg">Phase Actions</CardTitle>
+                    <CardDescription>
+                      Workflow management controls
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent className="space-y-2">
+                    <Button
+                      variant="outline"
+                      className="w-full justify-start"
+                      onClick={() => initiateMatchingMutation.mutate()}
+                      disabled={initiateMatchingMutation.isPending || workflowPhase !== 'draft'}
+                    >
+                      <Zap className="h-4 w-4 mr-2" />
+                      {initiateMatchingMutation.isPending ? 'Initiating...' : 'Initiate Matching'}
+                    </Button>
+                    
+                    <Button
+                      variant="outline"
+                      className="w-full justify-start"
+                      onClick={() => setActiveTab("matches")}
+                      disabled={matchingDirectors?.length === 0}
+                    >
+                      <Users className="h-4 w-4 mr-2" />
+                      Review Matches
+                    </Button>
+                    
+                    <Button
+                      variant="outline"
+                      className="w-full justify-start"
+                      onClick={() => setActiveTab("availability")}
+                      disabled={workflowPhase !== 'availability_pending'}
+                    >
+                      <Clock className="h-4 w-4 mr-2" />
+                      Check Availability
+                    </Button>
+                  </CardContent>
+                </Card>
+                
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="text-lg">Workflow Progress</CardTitle>
+                    <CardDescription>
+                      Current phase: {workflowPhase.replace('_', ' ')}
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="space-y-2">
+                      <div className="flex justify-between text-sm">
+                        <span>Progress</span>
+                        <span>
+                          {workflowPhase === 'draft' && '10%'}
+                          {workflowPhase === 'matching_initiated' && '25%'}
+                          {workflowPhase === 'admin_review' && '40%'}
+                          {workflowPhase === 'availability_pending' && '60%'}
+                          {workflowPhase === 'shortlist_notified' && '80%'}
+                          {workflowPhase === 'treatments_ready' && '90%'}
+                          {workflowPhase === 'awarded' && '100%'}
+                        </span>
+                      </div>
+                      <div className="w-full bg-gray-200 rounded-full h-2">
+                        <div 
+                          className="bg-blue-600 h-2 rounded-full transition-all duration-300"
+                          style={{ width: 
+                            workflowPhase === 'draft' ? '10%' :
+                            workflowPhase === 'matching_initiated' ? '25%' :
+                            workflowPhase === 'admin_review' ? '40%' :
+                            workflowPhase === 'availability_pending' ? '60%' :
+                            workflowPhase === 'shortlist_notified' ? '80%' :
+                            workflowPhase === 'treatments_ready' ? '90%' :
+                            workflowPhase === 'awarded' ? '100%' : '10%'
+                          }}
+                        />
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+            </TabsContent>
             
             <TabsContent value="overview" className="space-y-4 mt-4">
             <Card>
@@ -1280,6 +1477,54 @@ export default function ProjectMatchingPage() {
                 )}
               </div>
             )}
+          </TabsContent>
+          
+          <TabsContent value="availability" className="space-y-4 mt-4">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Clock className="h-5 w-5" />
+                  Availability Checks
+                </CardTitle>
+                <CardDescription>
+                  Track talent availability responses for this project
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div className="border rounded-lg p-4">
+                      <div className="text-2xl font-bold text-blue-600">0</div>
+                      <div className="text-sm text-gray-600">Pending</div>
+                    </div>
+                    <div className="border rounded-lg p-4">
+                      <div className="text-2xl font-bold text-green-600">0</div>
+                      <div className="text-sm text-gray-600">Confirmed</div>
+                    </div>
+                    <div className="border rounded-lg p-4">
+                      <div className="text-2xl font-bold text-red-600">0</div>
+                      <div className="text-sm text-gray-600">Declined</div>
+                    </div>
+                  </div>
+                  
+                  <div className="border rounded-md p-8 text-center">
+                    <h3 className="text-lg font-medium text-gray-900 mb-1">
+                      No availability checks sent yet
+                    </h3>
+                    <p className="text-gray-500 mb-4">
+                      Start by generating matches and creating availability checks
+                    </p>
+                    <Button 
+                      variant="outline"
+                      onClick={() => setActiveTab("matches")}
+                    >
+                      <Users className="h-4 w-4 mr-2" />
+                      Review Matches First
+                    </Button>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
           </TabsContent>
         </Tabs>
         </div>
