@@ -2905,7 +2905,7 @@ export const insertProjectMetricsSchema = createInsertSchema(projectMetrics).pic
 export type InsertProjectMetrics = z.infer<typeof insertProjectMetricsSchema>;
 export type ProjectMetrics = typeof projectMetrics.$inferSelect;
 
-// AI Matching Configuration table for tiered batching (removed - using comprehensive workflow tables instead)
+// AI Matching Configuration table for tiered batching (defined later in schema)
 
 // AI Matching Results table for storing batch results
 export const aiMatchingResults = pgTable("ai_matching_results", {
