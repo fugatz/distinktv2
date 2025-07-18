@@ -4,7 +4,6 @@ import {
   matchingAnalytics, 
   creatorProjectMatches,
   availabilityChecks,
-  aiMatchingConfigurations,
   treatments,
   shortlists,
   projectMetrics,
@@ -25,16 +24,6 @@ export class TalentMatchingWorkflow {
           matchingStartedAt: new Date() 
         })
         .where(eq(projects.id, projectId));
-      
-      // Create AI configuration
-      await tx.insert(aiMatchingConfigurations).values({
-        projectId,
-        batchSize: 20,
-        minMatchScore: '0.85',
-        dayRateVariance: '0.15',
-        createdBy: adminId,
-        status: 'running'
-      });
     });
     
     // Trigger async matching process

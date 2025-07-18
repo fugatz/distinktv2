@@ -178,66 +178,18 @@ router.get('/projects/:id/workflow/status', requireAuth, async (req, res) => {
       where: eq(projects.id, projectId)
     });
     
-    // Get matches count
-    const matchesCount = await db.query.creatorProjectMatches.findMany({
-      where: eq(creatorProjectMatches.projectId, projectId)
-    });
-    
-    // Get availability checks
-    const availabilityChecks = await db.query.availabilityChecks.findMany({
-      where: eq(availabilityChecks.projectId, projectId)
-    });
-    
-    // Get treatments
-    const treatments = await db.query.treatments.findMany({
-      where: eq(treatments.projectId, projectId)
-    });
-    
-    res.json({
-      project,
-      matchesCount: matchesCount.length,
-      availabilityChecks: availabilityChecks.length,
-      treatments: treatments.length,
-      status: project?.status || 'unknown'
-    });
-  } catch (error) {
-    console.error('Error getting workflow status:', error);
-    res.status(500).json({ error: 'Failed to get workflow status' });
-  }
-});
-
-// Get workflow status
-router.get('/projects/:id/workflow/status', requireAuth, async (req, res) => {
-  try {
-    const projectId = parseInt(req.params.id);
-    
-    // Get project details
-    const project = await db.query.projects.findFirst({
-      where: eq(projects.id, projectId)
-    });
-    
     if (!project) {
       return res.status(404).json({ error: 'Project not found' });
     }
     
-    // Get availability checks count
-    const availabilityChecksCount = await db.query.availabilityChecks.findMany({
-      where: eq(availabilityChecks.projectId, projectId)
-    });
-    
-    // Get matches count
-    const matchesCount = await db.query.creatorProjectMatches.findMany({
-      where: eq(creatorProjectMatches.projectId, projectId)
-    });
-    
-    // Calculate workflow status
+    // For now, use simplified workflow status without missing tables
     const workflowStatus = {
       phase: project.status || 'draft',
       progress: calculateWorkflowProgress(project.status || 'draft'),
-      totalMatches: matchesCount.length,
-      availabilityChecks: availabilityChecksCount.length,
-      shortlistItems: 0, // TODO: implement shortlist count
-      treatments: 0, // TODO: implement treatments count
+      totalMatches: 0,
+      availabilityChecks: 0,
+      shortlistItems: 0,
+      treatments: 0,
       analytics: {
         avgResponseTime: 0,
         matchQuality: 0.89,
