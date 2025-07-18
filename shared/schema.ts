@@ -1659,7 +1659,7 @@ export const availabilityChecks = pgTable("availability_checks", {
   lastReminderSent: timestamp("last_reminder_sent"),
   // Enhanced Availability Check fields (Phase 2)
   // Interest tracking
-  interestedStatus: text("interested_status").default("no_response"), // interested, not_interested, no_response
+  interestLevel: text("interest_level"), // interested, not_interested, no_response
   declineReason: text("decline_reason"), // location, rate, timing, legal, availability, project_fit, other
   declineReasonDetails: text("decline_reason_details"),
   // Work location details
@@ -1710,7 +1710,7 @@ export const availabilityChecks = pgTable("availability_checks", {
   emailClickedAt: timestamp("email_clicked_at"),
   formSubmittedAt: timestamp("form_submitted_at"),
   // Interest confirmation
-  interestLevel: integer("interest_level"), // 1-10 scale
+  interestNotes: text("interest_notes"),
   interestConfirmedAt: timestamp("interest_confirmed_at"),
   // Analytics
   responseTime: integer("response_time"), // in hours
