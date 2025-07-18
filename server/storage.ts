@@ -752,6 +752,20 @@ export class DBStorage {
       // Clean the project data - remove fields that shouldn't be updated directly
       const cleanProject: any = { ...project };
       
+      // Convert date strings to Date objects for timestamp fields
+      const dateFields = ['awardDate', 'deadline', 'createdAt', 'updatedAt'];
+      dateFields.forEach(field => {
+        if (cleanProject[field]) {
+          if (typeof cleanProject[field] === 'string') {
+            console.log(`Converting ${field} from string to Date:`, cleanProject[field]);
+            cleanProject[field] = new Date(cleanProject[field]);
+          } else if (!(cleanProject[field] instanceof Date)) {
+            console.log(`Removing invalid ${field} value:`, cleanProject[field]);
+            delete cleanProject[field];
+          }
+        }
+      });
+      
       // Remove auto-generated fields
       delete cleanProject.id;
       delete cleanProject.createdAt;
