@@ -71,6 +71,46 @@ type CreatorMatch = {
   };
 };
 
+type PhotographerMatch = {
+  id: number;
+  photographerId: number;
+  projectId: number;
+  matchScore: number;
+  matchReason: string;
+  aiAnalysis: any;
+  matchStatus: string;
+  matchedAt: string;
+  photographer?: {
+    id: number;
+    name: string;
+    email: string;
+    bio: string;
+    location: string;
+    specialty: string;
+    experienceLevel: string;
+  };
+};
+
+type EditorMatch = {
+  id: number;
+  editorId: number;
+  projectId: number;
+  matchScore: number;
+  matchReason: string;
+  aiAnalysis: any;
+  matchStatus: string;
+  matchedAt: string;
+  editor?: {
+    id: number;
+    name: string;
+    email: string;
+    bio: string;
+    location: string;
+    specialty: string;
+    experienceLevel: string;
+  };
+};
+
 export default function ProjectMatchingPage() {
   const { id } = useParams();
   const projectId = parseInt(id);
@@ -131,6 +171,28 @@ export default function ProjectMatchingPage() {
     refetch: refetchCreatorMatches,
   } = useQuery<CreatorMatch[]>({
     queryKey: [`/api/projects/${projectId}/creator-matches`],
+    throwOnError: false,
+    enabled: !!projectId,
+  });
+  
+  // Fetch photographer matches
+  const {
+    data: photographerMatches = [],
+    isLoading: isLoadingPhotographerMatches,
+    refetch: refetchPhotographerMatches,
+  } = useQuery<PhotographerMatch[]>({
+    queryKey: [`/api/projects/${projectId}/photographer-matches`],
+    throwOnError: false,
+    enabled: !!projectId,
+  });
+  
+  // Fetch editor matches
+  const {
+    data: editorMatches = [],
+    isLoading: isLoadingEditorMatches,
+    refetch: refetchEditorMatches,
+  } = useQuery<EditorMatch[]>({
+    queryKey: [`/api/projects/${projectId}/editor-matches`],
     throwOnError: false,
     enabled: !!projectId,
   });
@@ -248,6 +310,58 @@ export default function ProjectMatchingPage() {
     },
   });
 
+  // Generate photographer matches mutation
+  const generatePhotographerMatchesMutation = useMutation({
+    mutationFn: async () => {
+      console.log("🚀 Generating AI photographer matches...");
+      const result = await apiRequest("POST", `/api/projects/${projectId}/photographer-matches`, {
+        limit: 5,
+        regenerate: true
+      });
+      return result;
+    },
+    onSuccess: (data) => {
+      toast({
+        title: "Photographer Matches Generated",
+        description: `Generated ${data.matches?.length || 0} photographer matches using AI`,
+      });
+      refetchPhotographerMatches();
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error generating photographer matches",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Generate editor matches mutation
+  const generateEditorMatchesMutation = useMutation({
+    mutationFn: async () => {
+      console.log("🚀 Generating AI editor matches...");
+      const result = await apiRequest("POST", `/api/projects/${projectId}/editor-matches`, {
+        limit: 5,
+        regenerate: true
+      });
+      return result;
+    },
+    onSuccess: (data) => {
+      toast({
+        title: "Editor Matches Generated",
+        description: `Generated ${data.matches?.length || 0} editor matches using AI`,
+      });
+      refetchEditorMatches();
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error generating editor matches",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
   if (isLoadingProject) {
     return (
       <AdminLayout>
@@ -359,13 +473,15 @@ export default function ProjectMatchingPage() {
 
         {/* NEW 8-PHASE WORKFLOW UI */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-6">
+          <TabsList className="grid w-full grid-cols-8">
             <TabsTrigger value="workflow">Workflow</TabsTrigger>
             <TabsTrigger value="overview">Overview</TabsTrigger>
-            <TabsTrigger value="matches">Director Matches</TabsTrigger>
-            <TabsTrigger value="creators">Creator Matches</TabsTrigger>
+            <TabsTrigger value="matches">Directors</TabsTrigger>
+            <TabsTrigger value="creators">Creators</TabsTrigger>
+            <TabsTrigger value="photographers">Photographers</TabsTrigger>
+            <TabsTrigger value="editors">Editors</TabsTrigger>
             <TabsTrigger value="shortlist">Shortlist ({shortlistedDirectors?.length || 0})</TabsTrigger>
-            <TabsTrigger value="availability">Availability (New)</TabsTrigger>
+            <TabsTrigger value="availability">Availability</TabsTrigger>
           </TabsList>
 
           {/* WORKFLOW TAB - Primary interface */}
@@ -597,6 +713,128 @@ export default function ProjectMatchingPage() {
                   disabled={generateCreatorMatchesMutation.isPending}
                 >
                   {generateCreatorMatchesMutation.isPending ? "Generating..." : "Generate Creator Matches"}
+                </Button>
+              </div>
+            )}
+          </TabsContent>
+
+          {/* PHOTOGRAPHER MATCHES TAB */}
+          <TabsContent value="photographers" className="space-y-6">
+            {photographerMatches?.length > 0 ? (
+              <Card>
+                <CardHeader>
+                  <CardTitle>Matched Photographers</CardTitle>
+                  <CardDescription>AI-generated photographer matches for this project</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Photographer Name</TableHead>
+                        <TableHead>Match Score</TableHead>
+                        <TableHead>Specialty</TableHead>
+                        <TableHead>Experience</TableHead>
+                        <TableHead>Location</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {photographerMatches.map((match) => (
+                        <TableRow key={match.id}>
+                          <TableCell className="font-medium">
+                            <div>
+                              <div className="font-medium">{match.photographer?.name || 'Unknown Photographer'}</div>
+                              <div className="text-sm text-gray-500">{match.photographer?.email}</div>
+                            </div>
+                          </TableCell>
+                          <TableCell>
+                            <Badge variant="outline">{match.matchScore}%</Badge>
+                          </TableCell>
+                          <TableCell>
+                            <div className="text-sm">{match.photographer?.specialty || 'N/A'}</div>
+                          </TableCell>
+                          <TableCell>
+                            <div className="text-sm">{match.photographer?.experienceLevel || 'N/A'}</div>
+                          </TableCell>
+                          <TableCell>
+                            <div className="text-sm">{match.photographer?.location || 'N/A'}</div>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </CardContent>
+              </Card>
+            ) : (
+              <div className="text-center py-12">
+                <Users className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+                <h3 className="text-lg font-medium text-gray-900 mb-2">No photographer matches found</h3>
+                <p className="text-gray-500 mb-4">Generate matches to see AI-powered photographer recommendations</p>
+                <Button 
+                  onClick={() => generatePhotographerMatchesMutation.mutate()}
+                  disabled={generatePhotographerMatchesMutation.isPending}
+                >
+                  {generatePhotographerMatchesMutation.isPending ? "Generating..." : "Generate Photographer Matches"}
+                </Button>
+              </div>
+            )}
+          </TabsContent>
+
+          {/* EDITOR MATCHES TAB */}
+          <TabsContent value="editors" className="space-y-6">
+            {editorMatches?.length > 0 ? (
+              <Card>
+                <CardHeader>
+                  <CardTitle>Matched Editors</CardTitle>
+                  <CardDescription>AI-generated editor matches for this project</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Editor Name</TableHead>
+                        <TableHead>Match Score</TableHead>
+                        <TableHead>Specialty</TableHead>
+                        <TableHead>Experience</TableHead>
+                        <TableHead>Location</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {editorMatches.map((match) => (
+                        <TableRow key={match.id}>
+                          <TableCell className="font-medium">
+                            <div>
+                              <div className="font-medium">{match.editor?.name || 'Unknown Editor'}</div>
+                              <div className="text-sm text-gray-500">{match.editor?.email}</div>
+                            </div>
+                          </TableCell>
+                          <TableCell>
+                            <Badge variant="outline">{match.matchScore}%</Badge>
+                          </TableCell>
+                          <TableCell>
+                            <div className="text-sm">{match.editor?.specialty || 'N/A'}</div>
+                          </TableCell>
+                          <TableCell>
+                            <div className="text-sm">{match.editor?.experienceLevel || 'N/A'}</div>
+                          </TableCell>
+                          <TableCell>
+                            <div className="text-sm">{match.editor?.location || 'N/A'}</div>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </CardContent>
+              </Card>
+            ) : (
+              <div className="text-center py-12">
+                <Users className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+                <h3 className="text-lg font-medium text-gray-900 mb-2">No editor matches found</h3>
+                <p className="text-gray-500 mb-4">Generate matches to see AI-powered editor recommendations</p>
+                <Button 
+                  onClick={() => generateEditorMatchesMutation.mutate()}
+                  disabled={generateEditorMatchesMutation.isPending}
+                >
+                  {generateEditorMatchesMutation.isPending ? "Generating..." : "Generate Editor Matches"}
                 </Button>
               </div>
             )}
