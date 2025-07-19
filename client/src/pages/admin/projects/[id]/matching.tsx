@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useParams, useLocation } from "wouter";
 import { useAuth } from "@/lib/auth";
-import { ArrowLeft, Users, Clock, FileText, Award, CheckCircle, Target, MessageSquare, UserCheck, Star, Trophy } from "lucide-react";
+import { ArrowLeft, Users, Clock, FileText, Award, CheckCircle, Target, MessageSquare, UserCheck, Star, Trophy, Eye, Brain } from "lucide-react";
 
 import AdminLayout from "@/components/admin/layout";
 import { WorkflowNavigation } from "@/components/admin/workflow-navigation";
@@ -18,6 +18,8 @@ import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { WorkflowStatus } from "@/components/talent-matching/workflow-status";
 import { Progress } from "@/components/ui/progress";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { WorkflowPhaseAudit } from "@/components/workflow-phase-audit";
 
 // Types
 type Project = {
@@ -486,6 +488,14 @@ export default function ProjectMatchingPage() {
 
           {/* WORKFLOW TAB - Primary interface */}
           <TabsContent value="workflow" className="space-y-6">
+            <WorkflowPhaseAudit
+              projectId={projectId}
+              currentPhase={project?.status || 'draft'}
+              matchCount={matchingDirectors?.length || 0}
+              shortlistCount={shortlistedDirectors?.length || 0}
+              availabilityCount={0}
+            />
+            
             <WorkflowStatus 
               projectId={projectId} 
               onActionClick={(action) => {
@@ -587,6 +597,7 @@ export default function ProjectMatchingPage() {
                       <TableRow>
                         <TableHead>Director Name</TableHead>
                         <TableHead>Match Score</TableHead>
+                        <TableHead>AI Rationale</TableHead>
                         <TableHead>Status</TableHead>
                         <TableHead>Actions</TableHead>
                       </TableRow>
@@ -596,12 +607,55 @@ export default function ProjectMatchingPage() {
                         <TableRow key={director.id}>
                           <TableCell className="font-medium">
                             <div>
-                              <div className="font-medium">{director.name || 'Unknown Director'}</div>
-                              <div className="text-sm text-gray-500">{director.location || 'N/A'}</div>
+                              <div className="font-medium">{director.director?.name || director.name || 'Unknown Director'}</div>
+                              <div className="text-sm text-gray-500">{director.director?.location || director.location || 'N/A'}</div>
                             </div>
                           </TableCell>
                           <TableCell>
-                            <Badge variant="outline">{director.score || director.matchScore || 0}%</Badge>
+                            <Badge variant="outline">{director.matchScore || director.score || 0}%</Badge>
+                          </TableCell>
+                          <TableCell className="max-w-xs">
+                            <div className="flex items-center gap-2">
+                              <div className="text-sm text-gray-600 truncate flex-1" title={director.matchReason || director.aiAnalysis?.reasoning || 'No rationale provided'}>
+                                {director.matchReason || director.aiAnalysis?.reasoning || 'No rationale provided'}
+                              </div>
+                              {(director.matchReason || director.aiAnalysis) && (
+                                <Dialog>
+                                  <DialogTrigger asChild>
+                                    <Button variant="ghost" size="sm" className="h-6 w-6 p-0">
+                                      <Eye className="h-3 w-3" />
+                                    </Button>
+                                  </DialogTrigger>
+                                  <DialogContent className="max-w-2xl">
+                                    <DialogHeader>
+                                      <DialogTitle className="flex items-center gap-2">
+                                        <Brain className="h-5 w-5" />
+                                        AI Matching Analysis - {director.director?.name || director.name}
+                                      </DialogTitle>
+                                      <DialogDescription>
+                                        Detailed AI reasoning for this director match
+                                      </DialogDescription>
+                                    </DialogHeader>
+                                    <div className="space-y-4">
+                                      <div>
+                                        <h4 className="font-semibold mb-2">Match Score: {director.matchScore || director.score || 0}%</h4>
+                                        <p className="text-sm text-gray-600">
+                                          {director.matchReason || director.aiAnalysis?.reasoning || 'No detailed analysis available'}
+                                        </p>
+                                      </div>
+                                      {director.aiAnalysis && (
+                                        <div>
+                                          <h4 className="font-semibold mb-2">Additional Analysis:</h4>
+                                          <pre className="text-xs bg-gray-50 p-3 rounded overflow-auto max-h-64">
+                                            {JSON.stringify(director.aiAnalysis, null, 2)}
+                                          </pre>
+                                        </div>
+                                      )}
+                                    </div>
+                                  </DialogContent>
+                                </Dialog>
+                              )}
+                            </div>
                           </TableCell>
                           <TableCell>
                             <Badge variant={director.alreadyInShortlist ? "default" : "secondary"}>
