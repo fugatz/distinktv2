@@ -499,6 +499,27 @@ export default function ProjectMatchingPage() {
                 console.log("Workflow action clicked:", action);
                 if (action === 'initiate-matching') {
                   generateMatchesMutation.mutate();
+                } else if (action === 'review-matches') {
+                  // Switch to Talent tab to review AI matches
+                  setActiveTab("talent");
+                  toast({
+                    title: "Viewing AI Matches",
+                    description: "Review the AI-generated talent matches in the Talent tab",
+                  });
+                } else if (action === 'approve-curation') {
+                  // Switch to Shortlist tab for curation
+                  setActiveTab("shortlist");
+                  toast({
+                    title: "Reviewing Shortlist",
+                    description: "Review and approve your talent shortlist",
+                  });
+                } else if (action === 'send-availability-checks') {
+                  // Switch to Availability tab
+                  setActiveTab("availability");
+                  toast({
+                    title: "Managing Availability",
+                    description: "Send availability checks to shortlisted talent",
+                  });
                 }
               }}
             />
