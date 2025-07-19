@@ -3948,6 +3948,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   // Generate instant matches for admin workflow
   app.post('/api/projects/:projectId/generate-instant-matches', authController.requireAuth, authController.requireAdmin, aiMatchingController.generateInstantMatches);
+  
+  // Availability check routes
+  app.post('/api/projects/:projectId/directors/:directorId/availability-check', authController.requireAuth, authController.requireAdmin, aiMatchingController.addToAvailabilityCheck);
 
   // Shortlist endpoints
   app.get('/api/projects/:projectId/shortlist', authController.requireAuth, async (req, res) => {

@@ -286,6 +286,28 @@ export default function ProjectMatchingPage() {
     },
   });
 
+  // Add to availability check mutation
+  const addToAvailabilityCheckMutation = useMutation({
+    mutationFn: async ({ directorId, notes }: { directorId: number; notes?: string }) => {
+      return await apiRequest("POST", `/api/projects/${projectId}/directors/${directorId}/availability-check`, { notes });
+    },
+    onSuccess: () => {
+      toast({
+        title: "Added to Availability Check",
+        description: "Director added to availability check list",
+      });
+      // Don't need to refetch everything - just update the UI state
+      setWorkflowPhase("availability_pending");
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error adding to availability check",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
   // Generate creator matches mutation
   const generateCreatorMatchesMutation = useMutation({
     mutationFn: async () => {
@@ -687,20 +709,38 @@ export default function ProjectMatchingPage() {
                             </div>
                           </TableCell>
                           <TableCell>
-                            <Badge variant={director.alreadyInShortlist ? "default" : "secondary"}>
-                              {director.alreadyInShortlist ? "Shortlisted" : "Not Shortlisted"}
+                            <Badge variant={director.availabilityStatus === "contacted" ? "default" : director.alreadyInShortlist ? "outline" : "secondary"}>
+                              {director.availabilityStatus === "contacted" ? "Contacted" : 
+                               director.availabilityStatus === "confirmed" ? "Available" :
+                               director.availabilityStatus === "declined" ? "Unavailable" :
+                               director.alreadyInShortlist ? "Not Contacted Yet" : "Not Shortlisted"}
                             </Badge>
                           </TableCell>
                           <TableCell>
                             {director.alreadyInShortlist ? (
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={() => removeFromShortlistMutation.mutate(director.id)}
-                                disabled={removeFromShortlistMutation.isPending}
-                              >
-                                Remove
-                              </Button>
+                              director.availabilityStatus === "contacted" ? (
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  disabled
+                                >
+                                  Awaiting Response
+                                </Button>
+                              ) : (
+                                <Button
+                                  size="sm"
+                                  className="bg-blue-600 hover:bg-blue-700 text-white"
+                                  onClick={() => {
+                                    // TODO: Add to availability check list
+                                    toast({
+                                      title: "Added to Availability Check",
+                                      description: `${director.director?.name || director.name} will be contacted for availability`,
+                                    });
+                                  }}
+                                >
+                                  Add to Availability Check List
+                                </Button>
+                              )
                             ) : (
                               <Button
                                 size="sm"

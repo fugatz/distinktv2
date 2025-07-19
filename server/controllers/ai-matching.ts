@@ -11,7 +11,7 @@ import {
   getMultipleDirectorMatchingData
 } from "../services/ai-matching";
 import { DirectorMatchResult } from "../services/openai";
-import { directorProfiles, shortlists, projects, projectMetrics, clientProfiles, users } from "@shared/schema";
+import { directorProfiles, shortlists, projects, projectMetrics, clientProfiles, users, aiMatchingResults, availabilityChecks } from "@shared/schema";
 
 /**
  * Calculate match score between a project and director
@@ -306,7 +306,7 @@ export async function findTopMatches(req: Request, res: Response) {
       return res.status(404).json({ error: "Project not found" });
     }
 
-    // First, try to get cached matches from the shortlists table
+    // First, try to get cached matches from the shortlists table with AI rationale data
     const cachedMatches = await db
       .select({
         id: shortlists.directorId,
@@ -326,25 +326,66 @@ export async function findTopMatches(req: Request, res: Response) {
       .orderBy(desc(shortlists.matchScore))
       .limit(parseInt(limit as string));
 
-    // If we have cached matches, return them immediately
+    // If we have cached matches, enhance them with AI rationale data
     if (cachedMatches.length > 0) {
       console.log(`⚡ Found ${cachedMatches.length} cached matches for project ${projectId}`);
-      console.log('Raw cached match data:', cachedMatches[0]); // Debug first match
       
-      const formattedMatches = cachedMatches.map(match => ({
-        id: match.directorId,
-        directorId: match.directorId,
-        matchScore: match.matchScore || 0, // Use stored score as-is
-        director: {
-          id: match.directorId,
-          name: match.name || `Director ${match.directorId}`,
-          photoUrl: match.profileImageUrl || match.photoUrl,
-          location: match.location || "Not specified",
-          experienceLevel: match.experienceLevel || "Not specified"
+      // Try to get AI rationale data for these matches
+      const enhancedMatches = await Promise.all(cachedMatches.map(async (match) => {
+        try {
+          // Look for AI rationale data in ai_matching_results table
+          const [aiData] = await db
+            .select({
+              reasoning: aiMatchingResults.reasoning,
+              matchFactors: aiMatchingResults.match_factors,
+              confidenceLevel: aiMatchingResults.confidence_level
+            })
+            .from(aiMatchingResults)
+            .where(
+              and(
+                eq(aiMatchingResults.project_id, parseInt(projectId)),
+                eq(aiMatchingResults.director_id, match.directorId)
+              )
+            )
+            .limit(1);
+
+          return {
+            id: match.directorId,
+            directorId: match.directorId,
+            matchScore: match.matchScore || 0,
+            matchReason: aiData?.reasoning || `${match.name} shows strong compatibility for this project type`,
+            aiAnalysis: aiData ? {
+              reasoning: aiData.reasoning,
+              matchFactors: aiData.matchFactors,
+              confidenceLevel: aiData.confidenceLevel
+            } : null,
+            director: {
+              id: match.directorId,
+              name: match.name || `Director ${match.directorId}`,
+              photoUrl: match.profileImageUrl || match.photoUrl,
+              location: match.location || "Not specified",
+              experienceLevel: match.experienceLevel || "Not specified"
+            }
+          };
+        } catch (error) {
+          console.error(`Error enhancing match ${match.directorId}:`, error);
+          return {
+            id: match.directorId,
+            directorId: match.directorId,
+            matchScore: match.matchScore || 0,
+            matchReason: `${match.name} is a suitable match for this project`,
+            director: {
+              id: match.directorId,
+              name: match.name || `Director ${match.directorId}`,
+              photoUrl: match.profileImageUrl || match.photoUrl,
+              location: match.location || "Not specified",
+              experienceLevel: match.experienceLevel || "Not specified"
+            }
+          };
         }
       }));
 
-      return res.status(200).json(formattedMatches);
+      return res.status(200).json(enhancedMatches);
     }
 
     // Fall back to AI matching if no cached results
@@ -527,6 +568,94 @@ export async function generateShortlist(req: Request, res: Response) {
     console.error("Error generating shortlist:", error);
     res.status(500).json({ 
       error: "An error occurred while generating shortlist",
+      details: error instanceof Error ? error.message : String(error)
+    });
+  }
+}
+
+/**
+ * Add director to availability check list
+ */
+export async function addToAvailabilityCheck(req: Request, res: Response) {
+  try {
+    const { projectId, directorId } = req.params;
+    const { notes = "" } = req.body;
+
+    // Validate parameters
+    if (!projectId || !directorId) {
+      return res.status(400).json({ 
+        error: "Missing required parameters: projectId and directorId" 
+      });
+    }
+
+    // Check if project exists
+    const [project] = await db
+      .select()
+      .from(projects)
+      .where(eq(projects.id, parseInt(projectId)));
+
+    if (!project) {
+      return res.status(404).json({ error: "Project not found" });
+    }
+
+    // Check if director exists
+    const [director] = await db
+      .select()
+      .from(directorProfiles)
+      .where(eq(directorProfiles.id, parseInt(directorId)));
+
+    if (!director) {
+      return res.status(404).json({ error: "Director not found" });
+    }
+
+    // Check if availability check already exists
+    const [existingCheck] = await db
+      .select()
+      .from(availabilityChecks)
+      .where(
+        and(
+          eq(availabilityChecks.projectId, parseInt(projectId)),
+          eq(availabilityChecks.directorId, parseInt(directorId))
+        )
+      );
+
+    if (existingCheck) {
+      return res.status(409).json({ 
+        error: "Director already in availability check list",
+        availabilityCheck: existingCheck
+      });
+    }
+
+    // Create new availability check entry
+    const [newAvailabilityCheck] = await db.insert(availabilityChecks)
+      .values({
+        projectId: parseInt(projectId),
+        directorId: parseInt(directorId),
+        status: "pending",
+        contactMethod: "email",
+        priorityLevel: "medium",
+        internalNotes: notes || `Added to availability check for project ${project.title}`,
+        createdAt: new Date(),
+        updatedAt: new Date()
+      })
+      .returning();
+
+    // Update project status to availability_pending if it's currently in admin_review
+    if (project.status === "admin_review" || project.status === "matching_initiated") {
+      await db.update(projects)
+        .set({ status: "availability_pending" })
+        .where(eq(projects.id, parseInt(projectId)));
+    }
+
+    res.status(201).json({
+      message: "Director added to availability check list",
+      availabilityCheck: newAvailabilityCheck
+    });
+
+  } catch (error) {
+    console.error("Error adding to availability check:", error);
+    res.status(500).json({ 
+      error: "An error occurred while adding to availability check",
       details: error instanceof Error ? error.message : String(error)
     });
   }
