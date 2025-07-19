@@ -252,9 +252,19 @@ export class TalentMatchingWorkflow {
       where: eq(shortlists.projectId, projectId)
     });
     
-    const treatmentRecords = await db.query.treatments.findMany({
-      where: eq(treatments.projectId, projectId)
-    });
+    // Get treatments via shortlists since treatments are linked to shortlists, not directly to projects
+    let treatmentRecords = [];
+    try {
+      const shortlistIds = shortlistRecords.map(s => s.id);
+      if (shortlistIds.length > 0) {
+        treatmentRecords = await db.query.treatments.findMany({
+          where: sql`${treatments.shortlistId} IN (${sql.join(shortlistIds.map(id => sql`${id}`), sql`, `)})`
+        });
+      }
+    } catch (error) {
+      console.warn('Could not fetch treatments, defaulting to empty array:', error.message);
+      treatmentRecords = [];
+    }
     
     // Determine current phase based on project status and data
     let currentPhase = 'draft';
@@ -277,13 +287,21 @@ export class TalentMatchingWorkflow {
       phaseNumber = 4;
     }
     
-    // If we have availability checks, we're still in availability phase until client review starts
+    // If we have availability checks, we can progress to client review phase
+    // User should be able to proceed to curation (client_review) without needing ALL directors
     if (availabilityChecksCount > 0) {
-      currentPhase = 'availability_pending';
-      phaseNumber = 4;
+      // Allow progression to client review phase automatically if we have some availability checks
+      // The admin can manually progress to client review without waiting for all directors
+      if (project.status === 'client_review' || availabilityChecksCount >= 1) {
+        currentPhase = 'client_review';
+        phaseNumber = 5;
+      } else {
+        currentPhase = 'availability_pending';
+        phaseNumber = 4;
+      }
     }
     
-    // Only move to client review when explicitly set or when we have availability responses
+    // Explicitly set client review phase
     if (project.status === 'client_review') {
       currentPhase = 'client_review';
       phaseNumber = 5;
