@@ -631,10 +631,9 @@ export async function addToAvailabilityCheck(req: Request, res: Response) {
       .values({
         projectId: parseInt(projectId),
         directorId: parseInt(directorId),
+        role: "director",
         status: "pending",
-        contactMethod: "email",
-        priorityLevel: "medium",
-        internalNotes: notes || `Added to availability check for project ${project.title}`,
+        message: notes || `Added to availability check for project ${project.title}`,
         createdAt: new Date(),
         updatedAt: new Date()
       })

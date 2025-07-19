@@ -228,10 +228,10 @@ export class TalentMatchingWorkflow {
       where: eq(aiMatchingConfigurations.projectId, projectId)
     });
     
-    // Get actual matches count from director_project_matches table
+    // Get actual matches count from shortlists table (where AI matches are stored)
     let matchesCount = 0;
     try {
-      const matchesResult = await db.execute(sql`SELECT COUNT(*) as count FROM director_project_matches WHERE project_id = ${projectId}`);
+      const matchesResult = await db.execute(sql`SELECT COUNT(*) as count FROM shortlists WHERE project_id = ${projectId}`);
       matchesCount = Number(matchesResult.rows?.[0]?.count || 0);
     } catch (error) {
       console.warn('Could not fetch matches count, defaulting to 0:', error.message);
