@@ -150,7 +150,7 @@ export default function ProjectMatchingPage() {
   } = useQuery<DirectorMatch[]>({
     queryKey: [`/api/projects/${projectId}/top-matches`],
     throwOnError: false,
-    enabled: false,
+    enabled: !!projectId,
   });
   
   // Fetch current shortlist
@@ -557,7 +557,7 @@ export default function ProjectMatchingPage() {
                       disabled={generateMatchesMutation.isPending}
                     >
                       <Target className="mr-2 h-4 w-4" />
-                      Generate Matches
+                      {generateMatchesMutation.isPending ? "Generating..." : "Generate Director Matches"}
                     </Button>
                     <Button 
                       variant="outline" 
@@ -594,9 +594,14 @@ export default function ProjectMatchingPage() {
                     <TableBody>
                       {matchingDirectors.map((director) => (
                         <TableRow key={director.id}>
-                          <TableCell className="font-medium">{director.name}</TableCell>
+                          <TableCell className="font-medium">
+                            <div>
+                              <div className="font-medium">{director.name || 'Unknown Director'}</div>
+                              <div className="text-sm text-gray-500">{director.location || 'N/A'}</div>
+                            </div>
+                          </TableCell>
                           <TableCell>
-                            <Badge variant="outline">{director.score}%</Badge>
+                            <Badge variant="outline">{director.score || director.matchScore || 0}%</Badge>
                           </TableCell>
                           <TableCell>
                             <Badge variant={director.alreadyInShortlist ? "default" : "secondary"}>
@@ -634,8 +639,11 @@ export default function ProjectMatchingPage() {
                 <Target className="h-12 w-12 text-gray-400 mx-auto mb-4" />
                 <h3 className="text-lg font-medium text-gray-900 mb-2">No director matches found</h3>
                 <p className="text-gray-500 mb-4">Generate matches to see AI-powered director recommendations</p>
-                <Button onClick={() => generateMatchesMutation.mutate()}>
-                  Generate Director Matches
+                <Button 
+                  onClick={() => generateMatchesMutation.mutate()}
+                  disabled={generateMatchesMutation.isPending}
+                >
+                  {generateMatchesMutation.isPending ? "Generating..." : "Generate Director Matches"}
                 </Button>
               </div>
             )}
