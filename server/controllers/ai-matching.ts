@@ -1,7 +1,7 @@
 import { Request, Response } from "express";
 import { storage } from "../storage";
 import { db } from "../db";
-import { eq, and, desc } from "drizzle-orm";
+import { eq, and, desc, sql } from "drizzle-orm";
 import { 
   generateAIMatches,
   generateDirectorMatchExplanation,
@@ -626,18 +626,22 @@ export async function addToAvailabilityCheck(req: Request, res: Response) {
       });
     }
 
-    // Create new availability check entry
-    const [newAvailabilityCheck] = await db.insert(availabilityChecks)
-      .values({
-        projectId: parseInt(projectId),
-        directorId: parseInt(directorId),
-        role: "director",
-        status: "pending",
-        message: notes || `Added to availability check for project ${project.title}`,
-        createdAt: new Date(),
-        updatedAt: new Date()
-      })
-      .returning();
+    // Create new availability check entry using raw SQL to avoid schema conflicts
+    const insertQuery = `
+      INSERT INTO availability_checks (project_id, director_id, role, status, message, created_at, updated_at)
+      VALUES ($1, $2, $3, $4, $5, NOW(), NOW())
+      RETURNING *
+    `;
+    
+    const result = await db.execute(sql.raw(insertQuery, [
+      parseInt(projectId),
+      parseInt(directorId),
+      "director",
+      "pending",
+      notes || `Added to availability check for project ${project.title}`
+    ]));
+    
+    const newAvailabilityCheck = result.rows[0];
 
     // Update project status to availability_pending if it's currently in admin_review
     if (project.status === "admin_review" || project.status === "matching_initiated") {
