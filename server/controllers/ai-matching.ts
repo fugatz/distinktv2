@@ -626,22 +626,14 @@ export async function addToAvailabilityCheck(req: Request, res: Response) {
       });
     }
 
-    // Create new availability check entry using minimal raw SQL with only basic columns
-    const insertQuery = `
-      INSERT INTO availability_checks (project_id, director_id, role, status, message)
-      VALUES ($1, $2, $3, $4, $5)
-      RETURNING id, project_id, director_id, role, status, message, created_at
-    `;
-    
-    const result = await db.execute(sql.raw(insertQuery, [
-      parseInt(projectId),
-      parseInt(directorId),
-      "director",
-      "pending",
-      notes || `Added to availability check for project ${project.title}`
-    ]));
-    
-    const newAvailabilityCheck = result.rows[0];
+    // Create new availability check entry using Drizzle ORM now that schema is aligned
+    const [newAvailabilityCheck] = await db.insert(availabilityChecks).values({
+      projectId: parseInt(projectId),
+      directorId: parseInt(directorId),
+      role: "director",
+      status: "pending",
+      message: notes || `Added to availability check for project ${project.title}`,
+    }).returning();
 
     // Update project status to availability_pending if it's currently in admin_review
     if (project.status === "admin_review" || project.status === "matching_initiated") {
