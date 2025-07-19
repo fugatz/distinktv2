@@ -228,8 +228,15 @@ export class TalentMatchingWorkflow {
       where: eq(aiMatchingConfigurations.projectId, projectId)
     });
     
-    // Use existing shortlist table to check for matches
-    const matchesCount = 0; // For now, we'll determine phase based on other factors
+    // Get actual matches count from director_project_matches table
+    let matchesCount = 0;
+    try {
+      const matchesResult = await db.execute(sql`SELECT COUNT(*) as count FROM director_project_matches WHERE project_id = ${projectId}`);
+      matchesCount = Number(matchesResult.rows?.[0]?.count || 0);
+    } catch (error) {
+      console.warn('Could not fetch matches count, defaulting to 0:', error.message);
+      matchesCount = 0;
+    }
     
     // Get availability checks count - use manual count for now
     let availabilityChecksCount = 0;
@@ -264,12 +271,20 @@ export class TalentMatchingWorkflow {
       phaseNumber = 3;
     }
     
+    // If we have shortlist but no availability checks, we should be in availability phase
+    if (shortlistRecords.length > 0 && availabilityChecksCount === 0) {
+      currentPhase = 'availability_pending';
+      phaseNumber = 4;
+    }
+    
+    // If we have availability checks, we're still in availability phase until client review starts
     if (availabilityChecksCount > 0) {
       currentPhase = 'availability_pending';
       phaseNumber = 4;
     }
     
-    if (project.status === 'client_review' || shortlistRecords.length > 0) {
+    // Only move to client review when explicitly set or when we have availability responses
+    if (project.status === 'client_review') {
       currentPhase = 'client_review';
       phaseNumber = 5;
     }
@@ -296,7 +311,7 @@ export class TalentMatchingWorkflow {
       totalPhases: 8,
       phaseProgress: Math.round((phaseNumber / 8) * 100),
       status: project.status,
-      matchCount: matches.length,
+      matchCount: matchesCount,
       availabilityCheckCount: availabilityChecksCount,
       shortlistCount: shortlistRecords.length,
       treatmentCount: treatmentRecords.length,
