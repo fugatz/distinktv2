@@ -665,9 +665,9 @@ export default function ProjectMatchingPage() {
                           <TableCell>
                             <Badge variant="outline">{director.matchScore || director.score || 0}%</Badge>
                           </TableCell>
-                          <TableCell className="max-w-xs">
+                          <TableCell className="max-w-md">
                             <div className="flex items-center gap-2">
-                              <div className="text-sm text-gray-600 truncate flex-1" title={director.matchReason || director.aiAnalysis?.reasoning || 'No rationale provided'}>
+                              <div className="text-sm text-gray-600 break-words flex-1" title={director.matchReason || director.aiAnalysis?.reasoning || 'No rationale provided'}>
                                 {director.matchReason || director.aiAnalysis?.reasoning || 'No rationale provided'}
                               </div>
                               {(director.matchReason || director.aiAnalysis) && (
@@ -730,15 +730,13 @@ export default function ProjectMatchingPage() {
                                 <Button
                                   size="sm"
                                   className="bg-blue-600 hover:bg-blue-700 text-white"
-                                  onClick={() => {
-                                    // TODO: Add to availability check list
-                                    toast({
-                                      title: "Added to Availability Check",
-                                      description: `${director.director?.name || director.name} will be contacted for availability`,
-                                    });
-                                  }}
+                                  onClick={() => addToAvailabilityCheckMutation.mutate({ 
+                                    directorId: director.directorId || director.id,
+                                    notes: `AI Match: ${director.matchScore}% compatibility` 
+                                  })}
+                                  disabled={addToAvailabilityCheckMutation.isPending}
                                 >
-                                  Add to Availability Check List
+                                  {addToAvailabilityCheckMutation.isPending ? "Adding..." : "Add to Availability Check List"}
                                 </Button>
                               )
                             ) : (
