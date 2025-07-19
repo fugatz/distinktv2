@@ -48,6 +48,29 @@ type DirectorMatch = {
   alreadyInShortlist?: boolean;
 };
 
+type CreatorMatch = {
+  id: number;
+  creatorId: number;
+  projectId: number;
+  matchScore: string;
+  matchReason: string;
+  aiAnalysis: any;
+  matchStatus: string;
+  predictedEngagement: string;
+  predictedReach: number;
+  riskFactors: string[];
+  matchedAt: string;
+  creator?: {
+    id: number;
+    name: string;
+    email: string;
+    bio: string;
+    location: string;
+    total_followers: number;
+    avg_engagement_rate: string;
+  };
+};
+
 export default function ProjectMatchingPage() {
   const { id } = useParams();
   const projectId = parseInt(id);
@@ -97,6 +120,17 @@ export default function ProjectMatchingPage() {
     refetch: refetchShortlist,
   } = useQuery<DirectorMatch[]>({
     queryKey: [`/api/projects/${projectId}/shortlist`],
+    throwOnError: false,
+    enabled: !!projectId,
+  });
+  
+  // Fetch creator matches
+  const {
+    data: creatorMatches = [],
+    isLoading: isLoadingCreatorMatches,
+    refetch: refetchCreatorMatches,
+  } = useQuery<CreatorMatch[]>({
+    queryKey: [`/api/projects/${projectId}/creator-matches`],
     throwOnError: false,
     enabled: !!projectId,
   });
@@ -182,6 +216,32 @@ export default function ProjectMatchingPage() {
     onError: (error: Error) => {
       toast({
         title: "Error removing from shortlist",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Generate creator matches mutation
+  const generateCreatorMatchesMutation = useMutation({
+    mutationFn: async () => {
+      console.log("🚀 Generating AI creator matches...");
+      const result = await apiRequest("POST", `/api/projects/${projectId}/creator-matches`, {
+        limit: 5,
+        regenerate: true
+      });
+      return result;
+    },
+    onSuccess: (data) => {
+      toast({
+        title: "Creator Matches Generated",
+        description: `Generated ${data.matches?.length || 0} creator matches using AI`,
+      });
+      refetchCreatorMatches();
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error generating creator matches",
         description: error.message,
         variant: "destructive",
       });
@@ -299,10 +359,11 @@ export default function ProjectMatchingPage() {
 
         {/* NEW 8-PHASE WORKFLOW UI */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-5">
+          <TabsList className="grid w-full grid-cols-6">
             <TabsTrigger value="workflow">Workflow</TabsTrigger>
             <TabsTrigger value="overview">Overview</TabsTrigger>
-            <TabsTrigger value="matches">Talent Matches</TabsTrigger>
+            <TabsTrigger value="matches">Director Matches</TabsTrigger>
+            <TabsTrigger value="creators">Creator Matches</TabsTrigger>
             <TabsTrigger value="shortlist">Shortlist ({shortlistedDirectors?.length || 0})</TabsTrigger>
             <TabsTrigger value="availability">Availability (New)</TabsTrigger>
           </TabsList>
@@ -396,13 +457,13 @@ export default function ProjectMatchingPage() {
             </div>
           </TabsContent>
 
-          {/* TALENT MATCHES TAB */}
+          {/* DIRECTOR MATCHES TAB */}
           <TabsContent value="matches" className="space-y-6">
             {matchingDirectors?.length > 0 ? (
               <Card>
                 <CardHeader>
                   <CardTitle>Matched Directors</CardTitle>
-                  <CardDescription>AI-generated talent matches for this project</CardDescription>
+                  <CardDescription>AI-generated director matches for this project</CardDescription>
                 </CardHeader>
                 <CardContent>
                   <Table>
@@ -455,10 +516,87 @@ export default function ProjectMatchingPage() {
             ) : (
               <div className="text-center py-12">
                 <Target className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                <h3 className="text-lg font-medium text-gray-900 mb-2">No matches found</h3>
-                <p className="text-gray-500 mb-4">Generate matches to see AI-powered talent recommendations</p>
+                <h3 className="text-lg font-medium text-gray-900 mb-2">No director matches found</h3>
+                <p className="text-gray-500 mb-4">Generate matches to see AI-powered director recommendations</p>
                 <Button onClick={() => generateMatchesMutation.mutate()}>
-                  Generate Matches
+                  Generate Director Matches
+                </Button>
+              </div>
+            )}
+          </TabsContent>
+
+          {/* CREATOR MATCHES TAB */}
+          <TabsContent value="creators" className="space-y-6">
+            {creatorMatches?.length > 0 ? (
+              <Card>
+                <CardHeader>
+                  <CardTitle>Matched Creators</CardTitle>
+                  <CardDescription>AI-generated creator matches for this project</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Creator Name</TableHead>
+                        <TableHead>Match Score</TableHead>
+                        <TableHead>Followers</TableHead>
+                        <TableHead>Engagement</TableHead>
+                        <TableHead>Predicted Reach</TableHead>
+                        <TableHead>Risk Factors</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {creatorMatches.map((match) => (
+                        <TableRow key={match.id}>
+                          <TableCell className="font-medium">
+                            <div>
+                              <div className="font-medium">{match.creator?.name || 'Unknown Creator'}</div>
+                              <div className="text-sm text-gray-500">{match.creator?.location}</div>
+                            </div>
+                          </TableCell>
+                          <TableCell>
+                            <Badge variant="outline">{parseFloat(match.matchScore).toFixed(0)}%</Badge>
+                          </TableCell>
+                          <TableCell>
+                            <div className="text-sm">
+                              {match.creator?.total_followers?.toLocaleString() || '0'}
+                            </div>
+                          </TableCell>
+                          <TableCell>
+                            <div className="text-sm">
+                              {parseFloat(match.creator?.avg_engagement_rate || '0').toFixed(1)}%
+                            </div>
+                          </TableCell>
+                          <TableCell>
+                            <div className="text-sm">
+                              {match.predictedReach?.toLocaleString() || '0'}
+                            </div>
+                          </TableCell>
+                          <TableCell>
+                            <div className="flex flex-wrap gap-1">
+                              {match.riskFactors?.map((risk, index) => (
+                                <Badge key={index} variant="destructive" className="text-xs">
+                                  {risk}
+                                </Badge>
+                              ))}
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </CardContent>
+              </Card>
+            ) : (
+              <div className="text-center py-12">
+                <Users className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+                <h3 className="text-lg font-medium text-gray-900 mb-2">No creator matches found</h3>
+                <p className="text-gray-500 mb-4">Generate matches to see AI-powered creator recommendations</p>
+                <Button 
+                  onClick={() => generateCreatorMatchesMutation.mutate()}
+                  disabled={generateCreatorMatchesMutation.isPending}
+                >
+                  {generateCreatorMatchesMutation.isPending ? "Generating..." : "Generate Creator Matches"}
                 </Button>
               </div>
             )}
