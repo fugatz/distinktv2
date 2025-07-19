@@ -35,6 +35,7 @@ import {
 import { Calendar } from "@/components/ui/calendar";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
 import { TagSelector } from "@/components/tags/tag-selector";
 import { useTags, type Tag } from "@/hooks/use-tags";
 
@@ -63,6 +64,11 @@ const projectFormSchema = z.object({
   status: z.enum(["draft", "matching", "shortlisting", "selection", "completed", "cancelled"], {
     required_error: "Please select a project status",
   }),
+  // Team member requirements
+  needsDirectors: z.boolean().default(true),
+  needsCreators: z.boolean().default(false),
+  needsPhotographers: z.boolean().default(false),
+  needsEditors: z.boolean().default(false),
 });
 
 type ProjectFormValues = z.infer<typeof projectFormSchema>;
@@ -114,6 +120,11 @@ export default function ProjectForm({ initialData, onSuccess, onCancel }: Projec
     awardDate: null,
     deadline: null,
     status: "draft",
+    // Team member requirements - Directors enabled by default
+    needsDirectors: true,
+    needsCreators: false,
+    needsPhotographers: false,
+    needsEditors: false,
   };
   
   // Initialize form
@@ -168,6 +179,11 @@ export default function ProjectForm({ initialData, onSuccess, onCancel }: Projec
           awardDate: project.awardDate ? new Date(project.awardDate) : null,
           deadline: project.deadline ? new Date(project.deadline) : null,
           status: project.status,
+          // Team member requirements
+          needsDirectors: project.needsDirectors ?? true,
+          needsCreators: project.needsCreators ?? false,
+          needsPhotographers: project.needsPhotographers ?? false,
+          needsEditors: project.needsEditors ?? false,
         });
       }
     }
@@ -827,6 +843,109 @@ export default function ProjectForm({ initialData, onSuccess, onCancel }: Projec
             </FormItem>
           )}
         />
+
+        {/* Team Member Requirements Section */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Team Member Requirements</CardTitle>
+            <p className="text-sm text-muted-foreground">
+              Select which types of talent you need for this project. This determines which talent tabs will appear in the matching interface.
+            </p>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <FormField
+              control={form.control}
+              name="needsDirectors"
+              render={({ field }) => (
+                <FormItem className="flex flex-row items-start space-x-3 space-y-0">
+                  <FormControl>
+                    <Checkbox
+                      checked={field.value}
+                      onCheckedChange={field.onChange}
+                    />
+                  </FormControl>
+                  <div className="space-y-1 leading-none">
+                    <FormLabel>
+                      Directors
+                    </FormLabel>
+                    <FormDescription>
+                      Need directors for commercials, music videos, or narrative content
+                    </FormDescription>
+                  </div>
+                </FormItem>
+              )}
+            />
+            
+            <FormField
+              control={form.control}
+              name="needsCreators"
+              render={({ field }) => (
+                <FormItem className="flex flex-row items-start space-x-3 space-y-0">
+                  <FormControl>
+                    <Checkbox
+                      checked={field.value}
+                      onCheckedChange={field.onChange}
+                    />
+                  </FormControl>
+                  <div className="space-y-1 leading-none">
+                    <FormLabel>
+                      Creators
+                    </FormLabel>
+                    <FormDescription>
+                      Need content creators, influencers, or social media talent
+                    </FormDescription>
+                  </div>
+                </FormItem>
+              )}
+            />
+            
+            <FormField
+              control={form.control}
+              name="needsPhotographers"
+              render={({ field }) => (
+                <FormItem className="flex flex-row items-start space-x-3 space-y-0">
+                  <FormControl>
+                    <Checkbox
+                      checked={field.value}
+                      onCheckedChange={field.onChange}
+                    />
+                  </FormControl>
+                  <div className="space-y-1 leading-none">
+                    <FormLabel>
+                      Photographers
+                    </FormLabel>
+                    <FormDescription>
+                      Need photographers for stills, behind-the-scenes, or campaign photography
+                    </FormDescription>
+                  </div>
+                </FormItem>
+              )}
+            />
+            
+            <FormField
+              control={form.control}
+              name="needsEditors"
+              render={({ field }) => (
+                <FormItem className="flex flex-row items-start space-x-3 space-y-0">
+                  <FormControl>
+                    <Checkbox
+                      checked={field.value}
+                      onCheckedChange={field.onChange}
+                    />
+                  </FormControl>
+                  <div className="space-y-1 leading-none">
+                    <FormLabel>
+                      Editors
+                    </FormLabel>
+                    <FormDescription>
+                      Need editors for post-production, color grading, or motion graphics
+                    </FormDescription>
+                  </div>
+                </FormItem>
+              )}
+            />
+          </CardContent>
+        </Card>
 
         {/* Project Tags Section */}
         <Card>

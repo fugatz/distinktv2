@@ -21,26 +21,26 @@ export function WorkflowPhaseAudit({
   const phases = [
     {
       id: 'draft',
-      name: 'Draft',
+      name: '1. Draft',
       description: 'Project created, awaiting AI matching initiation',
       icon: Clock,
-      uiComponents: ['Project creation form', 'Brief upload'],
+      uiComponents: ['Project creation form', 'Brief upload', 'Team member selection checkboxes'],
       dataSource: 'projects table',
       status: currentPhase === 'draft' ? 'active' : 'completed'
     },
     {
-      id: 'matching_initiated',
-      name: 'AI Matching',
-      description: `AI analysis complete with ${matchCount} director matches found`,
+      id: 'ai_matching',
+      name: '2. AI Matching',
+      description: `AI analysis complete with ${matchCount} talent matches found`,
       icon: Target,
-      uiComponents: ['Multi-talent AI matching tabs', 'Director matches display with rationale'],
+      uiComponents: ['Consolidated Talent tab', 'AI rationale display with Eye/Brain icons'],
       dataSource: 'directorProjectMatches, creatorProjectMatches, photographerProjectMatches, editorProjectMatches',
-      status: matchCount > 0 ? 'completed' : (currentPhase === 'matching_initiated' ? 'active' : 'pending'),
+      status: matchCount > 0 ? 'completed' : (currentPhase === 'ai_matching' ? 'active' : 'pending'),
       aiRationaleDisplayed: true
     },
     {
       id: 'admin_review',
-      name: 'Admin Review',
+      name: '3. Admin Review',
       description: 'Admin curating matches and creating shortlist',
       icon: Users,
       uiComponents: ['Admin matching interface', 'Shortlist management', 'Match quality review'],
@@ -48,17 +48,17 @@ export function WorkflowPhaseAudit({
       status: shortlistCount > 0 ? 'completed' : (currentPhase === 'admin_review' ? 'active' : 'pending')
     },
     {
-      id: 'availability_pending',
-      name: 'Availability Check',
+      id: 'availability',
+      name: '4. Availability',
       description: `Talent availability requests sent (${availabilityCount} responses)`,
       icon: MessageSquare,
       uiComponents: ['Availability request forms', 'Response tracking', 'Communication timeline'],
       dataSource: 'availabilityChecks table',
-      status: availabilityCount > 0 ? 'completed' : (currentPhase === 'availability_pending' ? 'active' : 'pending')
+      status: availabilityCount > 0 ? 'completed' : (currentPhase === 'availability' ? 'active' : 'pending')
     },
     {
       id: 'client_review',
-      name: 'Client Selection',
+      name: '5. Client Review',
       description: 'Client reviewing available talent and making selections',
       icon: Award,
       uiComponents: ['Client selection interface', 'Talent profiles', 'Decision tracking'],
@@ -66,17 +66,17 @@ export function WorkflowPhaseAudit({
       status: currentPhase === 'client_review' ? 'active' : 'pending'
     },
     {
-      id: 'treatments_ready',
-      name: 'Treatments',
+      id: 'treatments',
+      name: '6. Treatments',
       description: 'Creative treatments being prepared by selected talent',
       icon: Target,
       uiComponents: ['Treatment upload interface', 'Review workflow', 'Feedback system'],
       dataSource: 'treatments table',
-      status: currentPhase === 'treatments_ready' ? 'active' : 'pending'
+      status: currentPhase === 'treatments' ? 'active' : 'pending'
     },
     {
       id: 'awarded',
-      name: 'Project Awarded',
+      name: '7. Awarded',
       description: 'Final talent selection made, project awarded',
       icon: Trophy,
       uiComponents: ['Award notification system', 'Contract generation', 'Project kickoff'],
@@ -85,7 +85,7 @@ export function WorkflowPhaseAudit({
     },
     {
       id: 'completed',
-      name: 'Completed',
+      name: '8. Completed',
       description: 'Project successfully completed',
       icon: CheckCircle,
       uiComponents: ['Project summary', 'Performance metrics', 'Archive system'],

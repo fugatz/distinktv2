@@ -475,13 +475,10 @@ export default function ProjectMatchingPage() {
 
         {/* NEW 8-PHASE WORKFLOW UI */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-8">
+          <TabsList className="grid w-full grid-cols-5">
             <TabsTrigger value="workflow">Workflow</TabsTrigger>
             <TabsTrigger value="overview">Overview</TabsTrigger>
-            <TabsTrigger value="matches">Directors</TabsTrigger>
-            <TabsTrigger value="creators">Creators</TabsTrigger>
-            <TabsTrigger value="photographers">Photographers</TabsTrigger>
-            <TabsTrigger value="editors">Editors</TabsTrigger>
+            <TabsTrigger value="talent">Talent</TabsTrigger>
             <TabsTrigger value="shortlist">Shortlist ({shortlistedDirectors?.length || 0})</TabsTrigger>
             <TabsTrigger value="availability">Availability</TabsTrigger>
           </TabsList>
@@ -583,9 +580,20 @@ export default function ProjectMatchingPage() {
             </div>
           </TabsContent>
 
-          {/* DIRECTOR MATCHES TAB */}
-          <TabsContent value="matches" className="space-y-6">
-            {matchingDirectors?.length > 0 ? (
+          {/* CONSOLIDATED TALENT TAB */}
+          <TabsContent value="talent" className="space-y-6">
+            <Tabs defaultValue="directors" className="w-full">
+              <TabsList>
+                {/* Conditional display based on project requirements */}
+                <TabsTrigger value="directors">Directors ({matchingDirectors?.length || 0})</TabsTrigger>
+                <TabsTrigger value="creators">Creators ({creatorMatches?.length || 0})</TabsTrigger>
+                <TabsTrigger value="photographers">Photographers ({photographerMatches?.length || 0})</TabsTrigger>
+                <TabsTrigger value="editors">Editors ({editorMatches?.length || 0})</TabsTrigger>
+              </TabsList>
+
+              {/* DIRECTORS SUB-TAB */}
+              <TabsContent value="directors" className="space-y-6">
+                {matchingDirectors?.length > 0 ? (
               <Card>
                 <CardHeader>
                   <CardTitle>Matched Directors</CardTitle>
@@ -699,13 +707,13 @@ export default function ProjectMatchingPage() {
                 >
                   {generateMatchesMutation.isPending ? "Generating..." : "Generate Director Matches"}
                 </Button>
-              </div>
-            )}
-          </TabsContent>
+                </div>
+                )}
+              </TabsContent>
 
-          {/* CREATOR MATCHES TAB */}
-          <TabsContent value="creators" className="space-y-6">
-            {creatorMatches?.length > 0 ? (
+              {/* CREATOR SUB-TAB */}
+              <TabsContent value="creators" className="space-y-6">
+                {creatorMatches?.length > 0 ? (
               <Card>
                 <CardHeader>
                   <CardTitle>Matched Creators</CardTitle>
@@ -776,13 +784,13 @@ export default function ProjectMatchingPage() {
                 >
                   {generateCreatorMatchesMutation.isPending ? "Generating..." : "Generate Creator Matches"}
                 </Button>
-              </div>
-            )}
-          </TabsContent>
+                </div>
+                )}
+              </TabsContent>
 
-          {/* PHOTOGRAPHER MATCHES TAB */}
-          <TabsContent value="photographers" className="space-y-6">
-            {photographerMatches?.length > 0 ? (
+              {/* PHOTOGRAPHER SUB-TAB */}
+              <TabsContent value="photographers" className="space-y-6">
+                {photographerMatches?.length > 0 ? (
               <Card>
                 <CardHeader>
                   <CardTitle>Matched Photographers</CardTitle>
@@ -837,13 +845,13 @@ export default function ProjectMatchingPage() {
                 >
                   {generatePhotographerMatchesMutation.isPending ? "Generating..." : "Generate Photographer Matches"}
                 </Button>
-              </div>
-            )}
-          </TabsContent>
+                </div>
+                )}
+              </TabsContent>
 
-          {/* EDITOR MATCHES TAB */}
-          <TabsContent value="editors" className="space-y-6">
-            {editorMatches?.length > 0 ? (
+              {/* EDITOR SUB-TAB */}
+              <TabsContent value="editors" className="space-y-6">
+                {editorMatches?.length > 0 ? (
               <Card>
                 <CardHeader>
                   <CardTitle>Matched Editors</CardTitle>
@@ -898,8 +906,10 @@ export default function ProjectMatchingPage() {
                 >
                   {generateEditorMatchesMutation.isPending ? "Generating..." : "Generate Editor Matches"}
                 </Button>
-              </div>
-            )}
+                </div>
+                )}
+              </TabsContent>
+            </Tabs>
           </TabsContent>
 
           {/* SHORTLIST TAB */}
