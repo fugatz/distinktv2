@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useParams, useLocation } from "wouter";
 import { useAuth } from "@/lib/auth";
@@ -213,6 +213,20 @@ export default function ProjectMatchingPage() {
       }
     }
   }, [workflowStatus, matchingDirectors, shortlistedDirectors]);
+
+  // Cross-reference directors with shortlist status
+  const directorsWithShortlistStatus = useMemo(() => {
+    if (!matchingDirectors || !shortlistedDirectors) return matchingDirectors || [];
+    
+    return matchingDirectors.map(director => ({
+      ...director,
+      alreadyInShortlist: shortlistedDirectors.some(shortlisted => 
+        shortlisted.directorId === director.directorId || 
+        shortlisted.directorId === director.id ||
+        shortlisted.id === director.id
+      )
+    }));
+  }, [matchingDirectors, shortlistedDirectors]);
 
   // 8-Phase Workflow Initiation
   const generateMatchesMutation = useMutation({
@@ -584,7 +598,7 @@ export default function ProjectMatchingPage() {
                   <div className="space-y-2">
                     <div className="flex justify-between">
                       <span className="text-sm font-medium">Talent Matched:</span>
-                      <span className="font-semibold">{matchingDirectors?.length || 0}</span>
+                      <span className="font-semibold">{directorsWithShortlistStatus?.length || 0}</span>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-sm font-medium">Shortlisted:</span>
@@ -628,7 +642,7 @@ export default function ProjectMatchingPage() {
             <Tabs defaultValue="directors" className="w-full">
               <TabsList>
                 {/* Conditional display based on project requirements */}
-                <TabsTrigger value="directors">Directors ({matchingDirectors?.length || 0})</TabsTrigger>
+                <TabsTrigger value="directors">Directors ({directorsWithShortlistStatus?.length || 0})</TabsTrigger>
                 <TabsTrigger value="creators">Creators ({creatorMatches?.length || 0})</TabsTrigger>
                 <TabsTrigger value="photographers">Photographers ({photographerMatches?.length || 0})</TabsTrigger>
                 <TabsTrigger value="editors">Editors ({editorMatches?.length || 0})</TabsTrigger>
@@ -636,7 +650,7 @@ export default function ProjectMatchingPage() {
 
               {/* DIRECTORS SUB-TAB */}
               <TabsContent value="directors" className="space-y-6">
-                {matchingDirectors?.length > 0 ? (
+                {directorsWithShortlistStatus?.length > 0 ? (
               <Card>
                 <CardHeader>
                   <CardTitle>Matched Directors</CardTitle>
@@ -654,7 +668,7 @@ export default function ProjectMatchingPage() {
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {matchingDirectors.map((director) => (
+                      {directorsWithShortlistStatus.map((director) => (
                         <TableRow key={director.id}>
                           <TableCell className="font-medium">
                             <div>

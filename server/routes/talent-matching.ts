@@ -13,68 +13,26 @@ router.get('/projects/:id/workflow/status', requireAuth, async (req, res) => {
   try {
     const projectId = parseInt(req.params.id);
     
-    // Get project details
-    const [project] = await db
-      .select()
-      .from(projects)
-      .where(eq(projects.id, projectId));
-
-    if (!project) {
-      return res.status(404).json({ error: 'Project not found' });
-    }
-
-    // Get match count
-    const matchCount = await db.select()
-      .from(creatorProjectMatches)
-      .where(eq(creatorProjectMatches.projectId, projectId));
-
-    // Get availability check count - simplified to avoid missing column error
-    let availabilityCount = [];
-    try {
-      availabilityCount = await db.select({ id: availabilityChecks.id })
-        .from(availabilityChecks)
-        .where(eq(availabilityChecks.projectId, projectId));
-    } catch (error) {
-      console.warn('Error fetching availability checks:', error);
-      availabilityCount = [];
-    }
-
-    // Determine current phase and progress
-    const currentPhase = project.status || 'draft';
-    let phaseProgress = 0;
-
-    const phases = [
-      'draft',
-      'matching_initiated', 
-      'admin_review',
-      'availability_pending',
-      'client_review', 
-      'treatments_ready',
-      'awarded',
-      'completed'
-    ];
-
-    const currentIndex = phases.indexOf(currentPhase);
-    if (currentIndex >= 0) {
-      phaseProgress = ((currentIndex + 1) / phases.length) * 100;
-    }
-
-    const workflowStatus = {
-      currentPhase,
-      phaseProgress,
-      matchCount: matchCount.length,
-      availabilityCheckCount: availabilityCount.length,
-      projectStatus: project.status,
-      lastUpdated: project.updatedAt,
+    // Use the proper workflow service that has the correct phase detection logic
+    const workflowStatus = await workflow.getWorkflowStatus(projectId);
+    
+    // Format the response to match what the frontend expects
+    const response = {
+      currentPhase: workflowStatus.currentPhase,
+      phaseProgress: workflowStatus.phaseProgress,
+      matchCount: workflowStatus.matchCount,
+      availabilityCheckCount: workflowStatus.availabilityCheckCount,
+      projectStatus: workflowStatus.status,
+      lastUpdated: workflowStatus.timestamps.lastUpdated,
       analytics: {
-        matchingStartedAt: project.matchingStartedAt,
+        matchingStartedAt: workflowStatus.timestamps.matchingStarted,
         avgResponseTime: 0,
-        matchQuality: matchCount.length > 0 ? 'AI Enhanced' : 'None',
+        matchQuality: workflowStatus.matchCount > 0 ? 'AI Enhanced' : 'None',
         clientSatisfaction: 0
       }
     };
 
-    res.json(workflowStatus);
+    res.json(response);
   } catch (error) {
     console.error('Error getting workflow status:', error);
     res.status(500).json({ error: 'Failed to get workflow status' });
