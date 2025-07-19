@@ -626,11 +626,11 @@ export async function addToAvailabilityCheck(req: Request, res: Response) {
       });
     }
 
-    // Create new availability check entry using raw SQL to avoid schema conflicts
+    // Create new availability check entry using minimal raw SQL with only basic columns
     const insertQuery = `
-      INSERT INTO availability_checks (project_id, director_id, role, status, message, created_at, updated_at)
-      VALUES ($1, $2, $3, $4, $5, NOW(), NOW())
-      RETURNING *
+      INSERT INTO availability_checks (project_id, director_id, role, status, message)
+      VALUES ($1, $2, $3, $4, $5)
+      RETURNING id, project_id, director_id, role, status, message, created_at
     `;
     
     const result = await db.execute(sql.raw(insertQuery, [
