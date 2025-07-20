@@ -47,9 +47,12 @@ export async function generateMultiRoleMatches(req: Request, res: Response) {
       return res.status(400).json({ error: "Invalid project ID" });
     }
 
+    console.log(`🔍 Raw request body:`, req.body);
+
     // Validate request body
     const validationResult = multiRoleMatchingRequestSchema.safeParse(req.body);
     if (!validationResult.success) {
+      console.log(`🔍 Validation failed:`, validationResult.error.errors);
       return res.status(400).json({ 
         error: "Invalid request format",
         details: validationResult.error.errors
@@ -57,6 +60,8 @@ export async function generateMultiRoleMatches(req: Request, res: Response) {
     }
 
     const { roleRequirements = {}, filters = {} } = validationResult.data;
+    console.log(`🔍 Parsed roleRequirements:`, roleRequirements);
+    console.log(`🔍 Parsed filters:`, filters);
 
     // Get project details
     const project = await storage.getProject(projectId);
