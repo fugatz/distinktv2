@@ -1,6 +1,6 @@
 import { Request, Response } from "express";
 import { z } from "zod";
-import { storage } from "../storage";
+import { storage } from "../storage.js";
 import * as multiRoleAI from "../services/multi-role-ai-matching";
 
 // Validation schemas

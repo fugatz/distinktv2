@@ -3976,6 +3976,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   // Generate instant matches for admin workflow
   app.post('/api/projects/:projectId/generate-instant-matches', authController.requireAuth, authController.requireAdmin, aiMatchingController.generateInstantMatches);
+
+  // Multi-role AI matching endpoint
+  const multiRoleController = await import('./controllers/multi-role-ai-matching.js');
+  app.post('/api/projects/:projectId/generate-multi-role-matches', authController.requireAuth, multiRoleController.generateMultiRoleMatches);
   
   // Availability check routes
   app.post('/api/projects/:projectId/directors/:directorId/availability-check', authController.requireAuth, authController.requireAdmin, aiMatchingController.addToAvailabilityCheck);

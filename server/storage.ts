@@ -3370,6 +3370,25 @@ export class DBStorage {
       return [];
     }
   }
+
+  async getCreatorsForMatching(filters?: any): Promise<any[]> {
+    try {
+      let query = db.select().from(creatorProfiles).where(eq(creatorProfiles.availableForWork, true));
+      
+      if (filters?.location) {
+        query = query.where(like(creatorProfiles.location, `%${filters.location}%`));
+      }
+      
+      if (filters?.contentNiche) {
+        query = query.where(like(creatorProfiles.contentNiche, `%${filters.contentNiche}%`));
+      }
+      
+      return await query.limit(20);
+    } catch (error) {
+      console.error("Error getting creators for matching:", error);
+      return [];
+    }
+  }
 }
 
 export const storage = new DBStorage();
