@@ -254,14 +254,20 @@ export default function ProjectMatchingPage() {
     mutationFn: async () => {
       console.log("🚀 Generating AI matches with database persistence...");
       const result = await apiRequest("POST", `/api/projects/${projectId}/generate-multi-role-matches`, {
-        roleRequirements: { directors: 5 }
+        roleRequirements: { 
+          directors: 5,
+          photographers: 3,
+          editors: 3,
+          creators: 3
+        }
       });
       return result;
     },
     onSuccess: (data) => {
+      const totalMatches = data.summary?.totalMatches || data.matches?.directors?.length || 0;
       toast({
         title: "AI Matches Generated",
-        description: `Generated ${data.length || 0} director matches successfully`,
+        description: `Generated ${totalMatches} total matches successfully`,
       });
       
       setWorkflowPhase("admin_review");

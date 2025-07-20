@@ -53,7 +53,7 @@ export async function generateMultiRoleMatches(req: Request, res: Response) {
 
     // If body is empty, provide default for testing
     const requestBody = Object.keys(req.body).length === 0 ? 
-      { roleRequirements: { directors: 5 } } : req.body;
+      { roleRequirements: { directors: 5, photographers: 3, editors: 3, creators: 3 } } : req.body;
     
     console.log(`🔍 Using request body:`, requestBody);
 
@@ -137,14 +137,39 @@ export async function generateMultiRoleMatches(req: Request, res: Response) {
 
     // Fetch photographers if requested
     if (roleRequirements.photographers && roleRequirements.photographers > 0) {
+      console.log(`🔍 Fetching photographers for matching...`);
       const photographers = await storage.getPhotographersForMatching(filters.photographers);
+      console.log(`🔍 Found ${photographers.length} photographers from storage`);
       creativePools.photographers = photographers.map(transformPhotographerProfile);
+      console.log(`🔍 Transformed ${creativePools.photographers.length} photographer profiles`);
+    } else {
+      console.log(`🔍 Skipping photographer fetch - photographers not requested or count is 0`);
     }
 
     // Fetch editors if requested
     if (roleRequirements.editors && roleRequirements.editors > 0) {
+      console.log(`🔍 Fetching editors for matching...`);
       const editors = await storage.getEditorsForMatching(filters.editors);
+      console.log(`🔍 Found ${editors.length} editors from storage`);
       creativePools.editors = editors.map(transformEditorProfile);
+      console.log(`🔍 Transformed ${creativePools.editors.length} editor profiles`);
+    } else {
+      console.log(`🔍 Skipping editor fetch - editors not requested or count is 0`);
+    }
+
+    // Fetch creators if requested
+    if (roleRequirements.creators && roleRequirements.creators > 0) {
+      console.log(`🔍 Fetching creators for matching...`);
+      try {
+        const creators = await storage.getCreatorsForMatching(filters.creators);
+        console.log(`🔍 Found ${creators.length} creators from storage`);
+        // creativePools.creators = creators.map(transformCreatorProfile);
+        console.log(`🔍 Creator transformation not implemented yet`);
+      } catch (error) {
+        console.log(`🔍 Creator fetching not available:`, error.message);
+      }
+    } else {
+      console.log(`🔍 Skipping creator fetch - creators not requested or count is 0`);
     }
 
     // First check if we have any saved matches in ai_matching_results
@@ -194,7 +219,24 @@ export async function generateMultiRoleMatches(req: Request, res: Response) {
       console.log(`Multi-role matching completed - Directors: ${validDirectors.length}, Photographers: 0, Editors: 0`);
       console.log(`🔍 Returning saved matches:`, validDirectors);
       
-      return res.json(validDirectors);
+      // Return consistent structure for frontend
+      return res.json({
+        projectId,
+        projectTitle: project.title,
+        matches: {
+          directors: validDirectors,
+          photographers: [],
+          editors: [],
+          creators: []
+        },
+        summary: {
+          directorsFound: validDirectors.length,
+          photographersFound: 0,
+          editorsFound: 0,
+          creatorsFound: 0,
+          totalMatches: validDirectors.length
+        }
+      });
     }
 
     // No saved matches, run the AI matching
@@ -212,7 +254,8 @@ export async function generateMultiRoleMatches(req: Request, res: Response) {
         directorsFound: matches.directors.length,
         photographersFound: matches.photographers.length,
         editorsFound: matches.editors.length,
-        totalMatches: matches.directors.length + matches.photographers.length + matches.editors.length
+        creatorsFound: matches.creators?.length || 0,
+        totalMatches: matches.directors.length + matches.photographers.length + matches.editors.length + (matches.creators?.length || 0)
       }
     });
 
