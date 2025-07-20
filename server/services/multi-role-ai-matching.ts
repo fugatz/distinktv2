@@ -2,14 +2,16 @@ import OpenAI from "openai";
 
 // Configuration constants
 const AI_CONFIG = {
-  DEFAULT_MODEL: process.env.OPENAI_MODEL || "gpt-4o-mini",
-  FALLBACK_MODEL: "gpt-3.5-turbo",
+  DEFAULT_MODEL: process.env.OPENAI_MODEL || "gpt-4.1",
+  FALLBACK_MODEL: "gpt-4o",
   MAX_RETRIES: 3,
   BASE_DELAY: 1000,
   MAX_PROFILES_PER_REQUEST: 15,
   DEFAULT_TEMPERATURE: 0.5,
   TIMEOUT_MS: 30000,
   TOKEN_LIMITS: {
+    "gpt-4.1": 200000,
+    "gpt-4o": 128000,
     "gpt-4o-mini": 128000,
     "gpt-3.5-turbo": 16384,
     "gpt-4": 8192

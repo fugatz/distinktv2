@@ -144,7 +144,7 @@ export async function generateCreatorMatches(
     // Call OpenAI API with retry logic
     const response = await retryWithBackoff(() => 
       openai!.chat.completions.create({
-        model: "gpt-4o",
+        model: "gpt-4.1",
         messages: [
           { role: "system", content: systemPrompt },
           { role: "user", content: userMessage }
