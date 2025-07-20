@@ -3,14 +3,64 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { BarChart3, FileText, Brain, Clock, Users, CheckCircle } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
 import { DashboardStats } from "./dashboard-stats";
 import { LoadingStats, LoadingTable } from "./loading-states";
+
+interface Project {
+  id: number;
+  title: string;
+  status: string;
+  clientName?: string;
+  companyName?: string;
+  budgetMin?: number;
+  budgetMax?: number;
+  createdAt: string;
+}
+
+interface PendingProject {
+  id: number;
+  title: string;
+  status: string;
+  clientName?: string;
+  companyName?: string;
+  createdAt: string;
+}
 
 interface ProjectTabsProps {
   isLoading?: boolean;
 }
 
 export function ProjectTabs({ isLoading = false }: ProjectTabsProps) {
+  // Fetch recent projects
+  const { 
+    data: recentProjects, 
+    isLoading: recentProjectsLoading 
+  } = useQuery<Project[]>({
+    queryKey: ['/api/admin/projects/recent'],
+    staleTime: 1000 * 60 * 2, // 2 minutes
+  });
+
+  // Fetch pending projects for reviews tab
+  const { 
+    data: pendingProjects, 
+    isLoading: pendingProjectsLoading 
+  } = useQuery<PendingProject[]>({
+    queryKey: ['/api/admin/projects/pending'],
+    staleTime: 1000 * 60, // 1 minute
+  });
+
+  // Fetch all projects for matching tab
+  const { 
+    data: allProjects, 
+    isLoading: allProjectsLoading 
+  } = useQuery<Project[]>({
+    queryKey: ['/api/admin/projects'],
+    staleTime: 1000 * 60 * 5, // 5 minutes
+  });
+
+  const isAnyLoading = isLoading || recentProjectsLoading || pendingProjectsLoading || allProjectsLoading;
+
   if (isLoading) {
     return (
       <div className="space-y-4">
@@ -19,6 +69,25 @@ export function ProjectTabs({ isLoading = false }: ProjectTabsProps) {
       </div>
     );
   }
+
+  const getStatusVariant = (status: string) => {
+    switch (status?.toLowerCase()) {
+      case 'completed':
+        return 'default';
+      case 'pending_review':
+      case 'draft':
+        return 'secondary';
+      case 'matching':
+      case 'availability_check':
+        return 'outline';
+      default:
+        return 'outline';
+    }
+  };
+
+  const formatStatus = (status: string) => {
+    return status?.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()) || 'Unknown';
+  };
 
   return (
     <Tabs defaultValue="overview" className="w-full">
@@ -42,11 +111,11 @@ export function ProjectTabs({ isLoading = false }: ProjectTabsProps) {
       </TabsList>
 
       <TabsContent value="overview" className="mt-6">
-        {isLoading ? <LoadingStats /> : <DashboardStats />}
+        {isAnyLoading ? <LoadingStats /> : <DashboardStats />}
       </TabsContent>
 
       <TabsContent value="projects" className="mt-6">
-        {isLoading ? (
+        {recentProjectsLoading ? (
           <LoadingTable />
         ) : (
           <Card>
@@ -58,19 +127,32 @@ export function ProjectTabs({ isLoading = false }: ProjectTabsProps) {
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                {[1, 2, 3, 4, 5].map((project) => (
-                  <div key={project} className="flex items-center justify-between p-4 border rounded-lg hover:bg-muted/50 transition-colors">
-                    <div className="space-y-1">
-                      <p className="font-medium">Project {project}</p>
-                      <p className="text-sm text-muted-foreground">
-                        Commercial video production for {project % 2 === 0 ? 'Nike' : 'Adidas'}
-                      </p>
+                {recentProjects?.length ? (
+                  recentProjects.slice(0, 10).map((project) => (
+                    <div key={project.id} className="flex items-center justify-between p-4 border rounded-lg hover:bg-muted/50 transition-colors">
+                      <div className="space-y-1">
+                        <p className="font-medium">{project.title}</p>
+                        <p className="text-sm text-muted-foreground">
+                          {project.companyName || project.clientName || 'Client'} • 
+                          {project.budgetMin && project.budgetMax 
+                            ? ` $${project.budgetMin.toLocaleString()} - $${project.budgetMax.toLocaleString()}`
+                            : ' Budget TBD'
+                          }
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          Created: {new Date(project.createdAt).toLocaleDateString()}
+                        </p>
+                      </div>
+                      <Badge variant={getStatusVariant(project.status)}>
+                        {formatStatus(project.status)}
+                      </Badge>
                     </div>
-                    <Badge variant={project % 3 === 0 ? "default" : project % 2 === 0 ? "secondary" : "outline"}>
-                      {project % 3 === 0 ? "Active" : project % 2 === 0 ? "Review" : "Draft"}
-                    </Badge>
+                  ))
+                ) : (
+                  <div className="text-center py-8 text-muted-foreground">
+                    No recent projects found
                   </div>
-                ))}
+                )}
               </div>
             </CardContent>
           </Card>
@@ -78,62 +160,82 @@ export function ProjectTabs({ isLoading = false }: ProjectTabsProps) {
       </TabsContent>
 
       <TabsContent value="matching" className="mt-6">
-        <Card>
-          <CardHeader>
-            <CardTitle>AI Matching Status</CardTitle>
-            <CardDescription>
-              Current AI matching processes and their progress
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              <div className="flex items-center justify-between p-4 border rounded-lg">
-                <div className="space-y-1">
-                  <p className="font-medium">Nike Commercial - Directors</p>
-                  <p className="text-sm text-muted-foreground">
-                    Processing 47 directors for compatibility analysis
-                  </p>
-                </div>
-                <Badge variant="default">In Progress</Badge>
+        {allProjectsLoading ? (
+          <LoadingTable />
+        ) : (
+          <Card>
+            <CardHeader>
+              <CardTitle>AI Matching Status</CardTitle>
+              <CardDescription>
+                Projects in matching phase and their progress
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                {allProjects?.filter(p => p.status === 'matching' || p.status === 'availability_check')?.length ? (
+                  allProjects
+                    .filter(p => p.status === 'matching' || p.status === 'availability_check')
+                    .slice(0, 5)
+                    .map((project) => (
+                      <div key={project.id} className="flex items-center justify-between p-4 border rounded-lg">
+                        <div className="space-y-1">
+                          <p className="font-medium">{project.title}</p>
+                          <p className="text-sm text-muted-foreground">
+                            {project.companyName || project.clientName || 'Client'} • 
+                            {project.status === 'matching' ? 'AI analysis in progress' : 'Checking availability'}
+                          </p>
+                        </div>
+                        <Badge variant={project.status === 'matching' ? "default" : "outline"}>
+                          {formatStatus(project.status)}
+                        </Badge>
+                      </div>
+                    ))
+                ) : (
+                  <div className="text-center py-8 text-muted-foreground">
+                    No projects currently in matching phase
+                  </div>
+                )}
               </div>
-              <div className="flex items-center justify-between p-4 border rounded-lg">
-                <div className="space-y-1">
-                  <p className="font-medium">Adidas Campaign - Photographers</p>
-                  <p className="text-sm text-muted-foreground">
-                    Completed matching for 23 photographers
-                  </p>
-                </div>
-                <Badge variant="secondary">Completed</Badge>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+            </CardContent>
+          </Card>
+        )}
       </TabsContent>
 
       <TabsContent value="reviews" className="mt-6">
-        <Card>
-          <CardHeader>
-            <CardTitle>Pending Reviews</CardTitle>
-            <CardDescription>
-              Projects and matches awaiting admin review
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              {[1, 2, 3].map((review) => (
-                <div key={review} className="flex items-center justify-between p-4 border rounded-lg">
-                  <div className="space-y-1">
-                    <p className="font-medium">Review Item {review}</p>
-                    <p className="text-sm text-muted-foreground">
-                      {review % 2 === 0 ? 'Director match approval needed' : 'Project brief validation required'}
-                    </p>
+        {pendingProjectsLoading ? (
+          <LoadingTable />
+        ) : (
+          <Card>
+            <CardHeader>
+              <CardTitle>Pending Reviews</CardTitle>
+              <CardDescription>
+                Projects awaiting admin review and approval
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                {pendingProjects?.length ? (
+                  pendingProjects.slice(0, 8).map((project) => (
+                    <div key={project.id} className="flex items-center justify-between p-4 border rounded-lg">
+                      <div className="space-y-1">
+                        <p className="font-medium">{project.title}</p>
+                        <p className="text-sm text-muted-foreground">
+                          {project.companyName || project.clientName || 'Client'} • 
+                          Submitted {new Date(project.createdAt).toLocaleDateString()}
+                        </p>
+                      </div>
+                      <Badge variant="outline">{formatStatus(project.status)}</Badge>
+                    </div>
+                  ))
+                ) : (
+                  <div className="text-center py-8 text-muted-foreground">
+                    No projects pending review
                   </div>
-                  <Badge variant="outline">Pending</Badge>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+        )}
       </TabsContent>
     </Tabs>
   );

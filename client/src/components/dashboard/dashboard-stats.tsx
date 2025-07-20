@@ -1,6 +1,7 @@
 import React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { useQuery } from "@tanstack/react-query";
 import { 
   TrendingUp, 
   TrendingDown, 
@@ -21,80 +22,117 @@ export interface DashboardStat {
   variant?: "default" | "success" | "warning" | "destructive";
 }
 
-export const mockStats: DashboardStat[] = [
-  {
-    title: "Total Projects",
-    value: "1,234",
-    change: "+12% from last month",
-    trend: "up",
-    icon: <FileText className="h-4 w-4" />,
-    variant: "default"
-  },
-  {
-    title: "Active Matches",
-    value: "89",
-    change: "+5% from last week", 
-    trend: "up",
-    icon: <Brain className="h-4 w-4" />,
-    variant: "success"
-  },
-  {
-    title: "Pending Reviews",
-    value: "23",
-    change: "Awaiting approval",
-    trend: "neutral",
-    icon: <Clock className="h-4 w-4" />,
-    variant: "warning"
-  },
-  {
-    title: "Active Talent",
-    value: "456",
-    change: "+8% this quarter",
-    trend: "up", 
-    icon: <Users className="h-4 w-4" />,
-    variant: "default"
-  },
-  {
-    title: "Completed Projects",
-    value: "342",
-    change: "+15% this month",
-    trend: "up",
-    icon: <CheckCircle className="h-4 w-4" />,
-    variant: "success"
-  },
-  {
-    title: "Success Rate",
-    value: "94.2%",
-    change: "+2.1% improvement",
-    trend: "up",
-    icon: <TrendingUp className="h-4 w-4" />,
-    variant: "success"
-  },
-  {
-    title: "Response Time",
-    value: "2.4h",
-    change: "-15min faster",
-    trend: "up",
-    icon: <Clock className="h-4 w-4" />,
-    variant: "success"
-  },
-  {
-    title: "Issues",
-    value: "5",
-    change: "-3 from last week",
-    trend: "up",
-    icon: <AlertCircle className="h-4 w-4" />,
-    variant: "destructive"
-  }
-];
+interface AdminStatsResponse {
+  userCount: string;
+  directorCount: string;
+  photographerCount: string;
+  editorCount: string;
+  creatorCount: string;
+  clientCount: string;
+  projectCount: string;
+  activeProjectCount: string;
+  allTalentCount: string;
+}
 
 interface DashboardStatsProps {
-  stats?: DashboardStat[];
   isLoading?: boolean;
 }
 
-export function DashboardStats({ stats = mockStats, isLoading = false }: DashboardStatsProps) {
-  if (isLoading) {
+export function DashboardStats({ isLoading = false }: DashboardStatsProps) {
+  // Fetch real admin stats
+  const { 
+    data: adminStats, 
+    isLoading: statsLoading,
+    error: statsError 
+  } = useQuery<AdminStatsResponse>({
+    queryKey: ['/api/admin/stats'],
+    staleTime: 1000 * 60 * 5, // 5 minutes
+    retry: 2,
+  });
+
+  // Fetch pending projects count
+  const { 
+    data: pendingData, 
+    isLoading: pendingLoading 
+  } = useQuery<{ count: number }>({
+    queryKey: ['/api/admin/projects/pending/count'],
+    staleTime: 1000 * 60, // 1 minute
+  });
+
+  const isDataLoading = isLoading || statsLoading || pendingLoading;
+
+  // Generate stats from real data
+  const stats: DashboardStat[] = React.useMemo(() => {
+    if (!adminStats) return [];
+    
+    return [
+      {
+        title: "Total Projects",
+        value: adminStats.projectCount || "0",
+        change: "All projects in system",
+        trend: "neutral",
+        icon: <FileText className="h-4 w-4" />,
+        variant: "default"
+      },
+      {
+        title: "Pending Projects",
+        value: (pendingData?.count || "0").toString(),
+        change: "Awaiting review",
+        trend: "neutral",
+        icon: <Clock className="h-4 w-4" />,
+        variant: "warning"
+      },
+      {
+        title: "Active Projects",
+        value: adminStats.activeProjectCount || "0",
+        change: "Currently active",
+        trend: "up",
+        icon: <CheckCircle className="h-4 w-4" />,
+        variant: "success"
+      },
+      {
+        title: "Total Users",
+        value: adminStats.userCount || "0",
+        change: "Registered users",
+        trend: "up",
+        icon: <Users className="h-4 w-4" />,
+        variant: "default"
+      },
+      {
+        title: "Directors",
+        value: adminStats.directorCount || "0",
+        change: "Active directors",
+        trend: "up",
+        icon: <Brain className="h-4 w-4" />,
+        variant: "success"
+      },
+      {
+        title: "Photographers",
+        value: adminStats.photographerCount || "0",
+        change: "Active photographers",
+        trend: "up",
+        icon: <TrendingUp className="h-4 w-4" />,
+        variant: "success"
+      },
+      {
+        title: "Editors",
+        value: adminStats.editorCount || "0",
+        change: "Active editors",
+        trend: "up",
+        icon: <TrendingUp className="h-4 w-4" />,
+        variant: "success"
+      },
+      {
+        title: "All Talent",
+        value: adminStats.allTalentCount || "0",
+        change: "Total talent users",
+        trend: "up",
+        icon: <Users className="h-4 w-4" />,
+        variant: "success"
+      }
+    ];
+  }, [adminStats, pendingData]);
+  if (isDataLoading) {
     return (
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         {Array.from({ length: 8 }).map((_, i) => (
