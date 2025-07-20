@@ -3959,27 +3959,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // AI Matching endpoints
-  const aiMatchingController = await import('./controllers/ai-matching.ts');
-  
-  // Calculate match score between project and director
-  app.get('/api/projects/:projectId/directors/:directorId/match-score', authController.requireAuth, aiMatchingController.calculateMatchScore);
-  
-  // Get detailed match analysis
-  app.get('/api/projects/:projectId/directors/:directorId/match-analysis', authController.requireAuth, aiMatchingController.getMatchAnalysis);
-  
-  // Find top matching directors for a project
-  app.get('/api/projects/:projectId/top-matches', authController.requireAuth, aiMatchingController.findTopMatches);
-  
-  // Generate AI matches for a project (admin only)
-  app.post('/api/projects/:projectId/generate-matches', authController.requireAuth, authController.requireAdmin, aiMatchingController.generateMatches);
-  
-  // Generate instant matches for admin workflow
-  app.post('/api/projects/:projectId/generate-instant-matches', authController.requireAuth, authController.requireAdmin, aiMatchingController.generateInstantMatches);
-
-  // Multi-role AI matching endpoint
+  // AI Matching endpoints - Standardized on Multi-Role System
   const multiRoleController = await import('./controllers/multi-role-ai-matching.js');
+  
+  // Primary multi-role matching endpoint
   app.post('/api/projects/:projectId/generate-multi-role-matches', authController.requireAuth, multiRoleController.generateMultiRoleMatches);
+  
+  // Legacy endpoints redirected to multi-role system for backward compatibility
+  app.post('/api/projects/:projectId/generate-matches', authController.requireAuth, authController.requireAdmin, multiRoleController.generateMultiRoleMatches);
+  app.post('/api/projects/:projectId/generate-instant-matches', authController.requireAuth, authController.requireAdmin, multiRoleController.generateMultiRoleMatches);
+  app.get('/api/projects/:projectId/top-matches', authController.requireAuth, multiRoleController.generateMultiRoleMatches);
+  
+  // Individual role matching endpoints using multi-role architecture
+  app.post('/api/projects/:projectId/generate-director-matches', authController.requireAuth, multiRoleController.generateDirectorMatches);
+  app.post('/api/projects/:projectId/generate-photographer-matches', authController.requireAuth, multiRoleController.generatePhotographerMatches);
+  app.post('/api/projects/:projectId/generate-editor-matches', authController.requireAuth, multiRoleController.generateEditorMatches);
+  
+  // Legacy match analysis endpoints (kept for compatibility)
+  const aiMatchingController = await import('./controllers/ai-matching.ts');
+  app.get('/api/projects/:projectId/directors/:directorId/match-score', authController.requireAuth, aiMatchingController.calculateMatchScore);
+  app.get('/api/projects/:projectId/directors/:directorId/match-analysis', authController.requireAuth, aiMatchingController.getMatchAnalysis);
   
   // Availability check routes
   app.post('/api/projects/:projectId/directors/:directorId/availability-check', authController.requireAuth, authController.requireAdmin, aiMatchingController.addToAvailabilityCheck);
