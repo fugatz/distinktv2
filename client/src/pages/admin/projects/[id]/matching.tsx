@@ -732,8 +732,8 @@ export default function ProjectMatchingPage() {
                           </TableCell>
                           <TableCell className="max-w-md">
                             <div className="flex items-center gap-2">
-                              <div className="text-sm text-gray-600 break-words flex-1" title={director.matchReason || director.aiAnalysis?.reasoning || 'No rationale provided'}>
-                                {director.matchReason || director.aiAnalysis?.reasoning || 'No rationale provided'}
+                              <div className="text-sm text-gray-600 break-words flex-1" title={director.matchReasons?.[0] || director.matchReason || director.aiAnalysis?.reasoning || 'No rationale provided'}>
+                                {director.matchReasons?.[0] || director.matchReason || director.aiAnalysis?.reasoning || 'No rationale provided'}
                               </div>
                               {(director.matchReason || director.aiAnalysis) && (
                                 <Dialog>
@@ -869,12 +869,15 @@ export default function ProjectMatchingPage() {
                           </TableCell>
                           <TableCell>
                             <div className="text-sm">
-                              {match.creator?.total_followers?.toLocaleString() || '0'}
+                              {/* Use AI-provided data if available, otherwise show database value */}
+                              {match.totalFollowers?.toLocaleString() || match.creator?.total_followers?.toLocaleString() || 'N/A'}
                             </div>
                           </TableCell>
                           <TableCell>
                             <div className="text-sm">
-                              {parseFloat(match.creator?.avg_engagement_rate || '0').toFixed(1)}%
+                              {/* Use AI-provided data if available, otherwise show database value */}
+                              {match.avgEngagementRate ? `${parseFloat(match.avgEngagementRate).toFixed(1)}%` : 
+                               match.creator?.avg_engagement_rate ? `${parseFloat(match.creator.avg_engagement_rate).toFixed(1)}%` : 'N/A'}
                             </div>
                           </TableCell>
                           <TableCell>
@@ -944,7 +947,12 @@ export default function ProjectMatchingPage() {
                             <Badge variant="outline">{match.matchScore}%</Badge>
                           </TableCell>
                           <TableCell>
-                            <div className="text-sm">{match.photographer?.specialty || 'N/A'}</div>
+                            <div className="text-sm">
+                              {Array.isArray(match.photographer?.specialty) 
+                                ? match.photographer.specialty.join(', ')
+                                : match.photographer?.specialty || 'N/A'
+                              }
+                            </div>
                           </TableCell>
                           <TableCell>
                             <div className="text-sm">{match.photographer?.experienceLevel || 'N/A'}</div>
