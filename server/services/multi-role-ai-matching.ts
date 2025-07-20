@@ -31,7 +31,7 @@ const TALENT_MATCH_SCHEMA = {
         type: "object",
         properties: {
           creativeId: { type: "integer" },
-          role: { type: "string", enum: ["director", "photographer", "editor"] },
+          role: { type: "string", enum: ["director", "photographer", "editor", "creator"] },
           matchScore: { type: "integer", minimum: 0, maximum: 100 },
           matchReasons: {
             type: "array",
@@ -323,7 +323,7 @@ export interface ProjectBriefMatchingData {
 
 export interface CreativeMatchResult {
   creativeId: number;
-  role: 'director' | 'photographer' | 'editor';
+  role: 'director' | 'photographer' | 'editor' | 'creator';
   matchScore: number; // 0-100
   matchReasons: string[];
   matchAreas: {
@@ -359,7 +359,8 @@ function validateMatchResult(result: any): result is CreativeMatchResult {
     typeof result.matchAreas.practical === 'number' &&
     typeof result.matchAreas.personal === 'number' &&
     Array.isArray(result.matchStrengths) &&
-    Array.isArray(result.matchWeaknesses);
+    Array.isArray(result.matchWeaknesses) &&
+    ['director', 'photographer', 'editor', 'creator'].includes(result.role);
   
   if (!hasRequiredFields) return false;
   
@@ -762,6 +763,56 @@ Return JSON format:
 Return exactly the top ${topN} best matches, ranked by overall compatibility.`;
 }
 
+// Create creator-specific system prompt
+function createCreatorSystemPrompt(topN: number): string {
+  return `You are an expert content creator talent matching specialist. Your task is to analyze content creators and match them to brand campaigns based on comprehensive compatibility assessment.
+
+Evaluate creators across these dimensions:
+1. CREATIVE ALIGNMENT (40%): Content style match, brand fit, audience alignment, storytelling approach
+2. TECHNICAL CAPABILITIES (30%): Content creation skills, platform expertise, production quality, analytics understanding
+3. PRACTICAL CONSIDERATIONS (20%): Follower count/engagement rates, budget compatibility, timeline feasibility, campaign experience
+4. PERSONAL FIT (10%): Brand safety, values alignment, communication style, professional approach
+
+For each creator, provide:
+- matchScore: Overall compatibility (0-100)
+- matchAreas: Breakdown scores for creative, technical, practical, personal
+- matchReasons: Key factors driving the match
+- matchStrengths: Specific advantages this creator brings
+- matchWeaknesses: Potential concerns or gaps
+- creativeProfile: Detailed creative identity analysis
+
+Return JSON format:
+{
+  "matches": [
+    {
+      "creativeId": number,
+      "role": "creator",
+      "matchScore": number,
+      "matchReasons": ["reason1", "reason2"],
+      "matchAreas": {
+        "creative": number,
+        "technical": number,
+        "practical": number,
+        "personal": number
+      },
+      "matchStrengths": ["strength1", "strength2"],
+      "matchWeaknesses": ["weakness1", "weakness2"],
+      "creativeProfile": {
+        "identity": "string",
+        "creativeStyle": "string",
+        "workingApproach": "string",
+        "psychologicalTraits": "string",
+        "marketPositioning": "string",
+        "projectFitSpecifics": "string",
+        "potentialChallenges": "string"
+      }
+    }
+  ]
+}
+
+Return exactly the top ${topN} best matches, ranked by overall compatibility.`;
+}
+
 // Public API functions
 export async function generateDirectorMatches(
   projectBrief: ProjectBriefMatchingData,
@@ -805,6 +856,21 @@ export async function generateEditorMatches(
   );
 }
 
+// Creator matching function
+export async function generateCreatorMatches(
+  projectBrief: ProjectBriefMatchingData,
+  creators: CreatorProfileMatchingData[],
+  topN: number = 5
+): Promise<CreativeMatchResult[]> {
+  return generateCreativeMatches(
+    'creator',
+    projectBrief,
+    creators,
+    topN,
+    createCreatorSystemPrompt
+  );
+}
+
 // Multi-role matching function
 export async function generateMultiRoleMatches(
   projectBrief: ProjectBriefMatchingData,
@@ -812,36 +878,42 @@ export async function generateMultiRoleMatches(
     directors?: DirectorProfileMatchingData[];
     photographers?: PhotographerProfileMatchingData[];
     editors?: EditorProfileMatchingData[];
+    creators?: CreatorProfileMatchingData[];
   },
   options: {
     directorsCount?: number;
     photographersCount?: number;
     editorsCount?: number;
+    creatorsCount?: number;
   } = {}
 ): Promise<{
   directors: CreativeMatchResult[];
   photographers: CreativeMatchResult[];
   editors: CreativeMatchResult[];
+  creators: CreativeMatchResult[];
 }> {
   const {
     directorsCount = 5,
     photographersCount = 5,
-    editorsCount = 5
+    editorsCount = 5,
+    creatorsCount = 5
   } = options;
 
   console.log('Starting multi-role AI matching...');
   
   // Execute all matching operations in parallel for efficiency
-  const [directors, photographers, editors] = await Promise.allSettled([
+  const [directors, photographers, editors, creators] = await Promise.allSettled([
     talent.directors ? generateDirectorMatches(projectBrief, talent.directors, directorsCount) : Promise.resolve([]),
     talent.photographers ? generatePhotographerMatches(projectBrief, talent.photographers, photographersCount) : Promise.resolve([]),
-    talent.editors ? generateEditorMatches(projectBrief, talent.editors, editorsCount) : Promise.resolve([])
+    talent.editors ? generateEditorMatches(projectBrief, talent.editors, editorsCount) : Promise.resolve([]),
+    talent.creators ? generateCreatorMatches(projectBrief, talent.creators, creatorsCount) : Promise.resolve([])
   ]);
 
   const results = {
     directors: directors.status === 'fulfilled' ? directors.value : [],
     photographers: photographers.status === 'fulfilled' ? photographers.value : [],
-    editors: editors.status === 'fulfilled' ? editors.value : []
+    editors: editors.status === 'fulfilled' ? editors.value : [],
+    creators: creators.status === 'fulfilled' ? creators.value : []
   };
 
   // Log any failures
@@ -854,8 +926,11 @@ export async function generateMultiRoleMatches(
   if (editors.status === 'rejected') {
     console.error('Editor matching failed:', editors.reason);
   }
+  if (creators.status === 'rejected') {
+    console.error('Creator matching failed:', creators.reason);
+  }
 
-  console.log(`Multi-role matching completed - Directors: ${results.directors.length}, Photographers: ${results.photographers.length}, Editors: ${results.editors.length}`);
+  console.log(`Multi-role matching completed - Directors: ${results.directors.length}, Photographers: ${results.photographers.length}, Editors: ${results.editors.length}, Creators: ${results.creators.length}`);
   
   return results;
 }

@@ -184,38 +184,44 @@ export default function ProjectMatchingPage() {
     enabled: !!projectId,
   });
   
-  // Fetch creator matches
-  const {
-    data: creatorMatches = [],
-    isLoading: isLoadingCreatorMatches,
-    refetch: refetchCreatorMatches,
-  } = useQuery<CreatorMatch[]>({
-    queryKey: [`/api/projects/${projectId}/creator-matches`],
-    throwOnError: false,
-    enabled: !!projectId,
-  });
+  // Extract creator matches from multi-role response
+  const creatorMatches = useMemo(() => {
+    if (!topMatchesData) return [];
+    
+    // Handle multi-role structure
+    if (topMatchesData.matches?.creators && Array.isArray(topMatchesData.matches.creators)) {
+      return topMatchesData.matches.creators;
+    }
+    
+    // Fallback for any other structure
+    return [];
+  }, [topMatchesData]);
   
-  // Fetch photographer matches
-  const {
-    data: photographerMatches = [],
-    isLoading: isLoadingPhotographerMatches,
-    refetch: refetchPhotographerMatches,
-  } = useQuery<PhotographerMatch[]>({
-    queryKey: [`/api/projects/${projectId}/photographer-matches`],
-    throwOnError: false,
-    enabled: !!projectId,
-  });
+  // Extract photographer matches from multi-role response
+  const photographerMatches = useMemo(() => {
+    if (!topMatchesData) return [];
+    
+    // Handle multi-role structure
+    if (topMatchesData.matches?.photographers && Array.isArray(topMatchesData.matches.photographers)) {
+      return topMatchesData.matches.photographers;
+    }
+    
+    // Fallback for any other structure
+    return [];
+  }, [topMatchesData]);
   
-  // Fetch editor matches
-  const {
-    data: editorMatches = [],
-    isLoading: isLoadingEditorMatches,
-    refetch: refetchEditorMatches,
-  } = useQuery<EditorMatch[]>({
-    queryKey: [`/api/projects/${projectId}/editor-matches`],
-    throwOnError: false,
-    enabled: !!projectId,
-  });
+  // Extract editor matches from multi-role response
+  const editorMatches = useMemo(() => {
+    if (!topMatchesData) return [];
+    
+    // Handle multi-role structure  
+    if (topMatchesData.matches?.editors && Array.isArray(topMatchesData.matches.editors)) {
+      return topMatchesData.matches.editors;
+    }
+    
+    // Fallback for any other structure
+    return [];
+  }, [topMatchesData]);
   
   // Update workflow phase when status changes
   useEffect(() => {
@@ -264,7 +270,11 @@ export default function ProjectMatchingPage() {
       return result;
     },
     onSuccess: (data) => {
-      const totalMatches = data.summary?.totalMatches || data.matches?.directors?.length || 0;
+      const totalMatches = data.summary?.totalMatches || 
+        (data.matches?.directors?.length || 0) + 
+        (data.matches?.photographers?.length || 0) + 
+        (data.matches?.editors?.length || 0) + 
+        (data.matches?.creators?.length || 0);
       toast({
         title: "AI Matches Generated",
         description: `Generated ${totalMatches} total matches successfully`,
