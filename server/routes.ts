@@ -199,6 +199,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.post("/api/projects/:projectId/documents", authController.requireAuth, upload.single('document'), async (req, res) => {
+    try {
+      const projectId = parseInt(req.params.projectId);
+      const { documentType, description } = req.body;
+      
+      if (!req.file) {
+        return res.status(400).json({ error: "No file uploaded" });
+      }
+
+      const document = await storage.createProjectDocument({
+        projectId,
+        fileName: req.file.originalname,
+        filePath: `/uploads/${req.file.filename}`,
+        fileSize: req.file.size,
+        fileType: req.file.mimetype,
+        documentType: documentType || 'reference',
+        description: description || '',
+        uploadedBy: req.user.id,
+        textContent: null,
+      });
+
+      res.json(document);
+    } catch (error) {
+      console.error("Error uploading project document:", error);
+      res.status(500).json({ error: "Failed to upload document" });
+    }
+  });
+
   // Tags endpoint
   app.get("/api/tags", authController.requireAuth, async (req, res) => {
     try {
