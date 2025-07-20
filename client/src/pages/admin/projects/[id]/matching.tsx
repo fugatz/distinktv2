@@ -146,14 +146,32 @@ export default function ProjectMatchingPage() {
 
   // Fetch top matching directors
   const {
-    data: matchingDirectors = [],
+    data: topMatchesData,
     isLoading: isLoadingMatches,
     refetch: refetchMatches,
-  } = useQuery<DirectorMatch[]>({
+  } = useQuery<any>({
     queryKey: [`/api/projects/${projectId}/top-matches`],
     throwOnError: false,
     enabled: !!projectId,
   });
+  
+  // Extract directors from multi-role response structure
+  const matchingDirectors = useMemo(() => {
+    if (!topMatchesData) return [];
+    
+    // Handle both old and new data structures
+    if (Array.isArray(topMatchesData)) {
+      return topMatchesData; // Old structure
+    }
+    
+    // New multi-role structure
+    if (topMatchesData.directors && Array.isArray(topMatchesData.directors)) {
+      return topMatchesData.directors;
+    }
+    
+    // Fallback for any other structure
+    return [];
+  }, [topMatchesData]);
   
   // Fetch current shortlist
   const {
@@ -204,11 +222,12 @@ export default function ProjectMatchingPage() {
     if (workflowStatus?.currentPhase) {
       setWorkflowPhase(workflowStatus.currentPhase);
     } else {
-      if (matchingDirectors?.length > 0 && shortlistedDirectors?.length === 0) {
+      const directorsArray = Array.isArray(matchingDirectors) ? matchingDirectors : [];
+      if (directorsArray.length > 0 && shortlistedDirectors?.length === 0) {
         setWorkflowPhase("admin_review");
       } else if (shortlistedDirectors?.length > 0) {
         setWorkflowPhase("availability_pending");
-      } else if (matchingDirectors?.length > 0) {
+      } else if (directorsArray.length > 0) {
         setWorkflowPhase("admin_review");
       }
     }
@@ -216,7 +235,9 @@ export default function ProjectMatchingPage() {
 
   // Cross-reference directors with shortlist status
   const directorsWithShortlistStatus = useMemo(() => {
-    if (!matchingDirectors || !shortlistedDirectors) return matchingDirectors || [];
+    if (!matchingDirectors || !Array.isArray(matchingDirectors) || !shortlistedDirectors) {
+      return Array.isArray(matchingDirectors) ? matchingDirectors : [];
+    }
     
     return matchingDirectors.map(director => ({
       ...director,
