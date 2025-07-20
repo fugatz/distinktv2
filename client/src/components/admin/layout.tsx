@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useMemo } from "react";
 import SidebarLayout, { NavGroup } from "@/components/layout/sidebar-layout";
 import {
   BarChart3,
@@ -14,37 +14,77 @@ import {
   Bell,
   Shield,
   Upload,
+  Video,
+  Camera,
+  Scissors,
+  Sparkles,
+  AlertCircle,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useQuery } from "@tanstack/react-query";
 import { ADMIN_API_ROUTES } from "@/lib/constants";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 
 interface AdminLayoutProps {
   children: React.ReactNode;
   title?: string;
 }
 
+// TypeScript types for API responses
+interface PendingCountResponse {
+  count: number;
+}
+
+interface ApiError {
+  message: string;
+  status?: number;
+}
+
 export default function AdminLayout({ children, title }: AdminLayoutProps) {
-  // Fetch pending projects count for badge
-  const { data: pendingCountData } = useQuery<{ count: number }>({
+  // Fetch pending projects count for badge with proper error handling
+  const { 
+    data: pendingCountData, 
+    isLoading: pendingCountLoading,
+    error: pendingCountError 
+  } = useQuery<PendingCountResponse, ApiError>({
     queryKey: [ADMIN_API_ROUTES.PENDING_PROJECTS_COUNT],
     staleTime: 1000 * 60, // 1 minute
+    retry: 2,
+    refetchOnWindowFocus: false,
   });
   
-  // Badge for pending reviews
-  const PendingBadge = () => {
-    if (pendingCountData && pendingCountData.count > 0) {
-      return (
-        <Badge variant="secondary" className="ml-auto">
-          {pendingCountData.count}
-        </Badge>
-      );
-    }
-    return null;
-  };
+  // Memoized badge component for better performance
+  const PendingBadge = useMemo(() => {
+    return () => {
+      if (pendingCountLoading) {
+        return (
+          <Badge variant="outline" className="ml-auto">
+            ...
+          </Badge>
+        );
+      }
+      
+      if (pendingCountError) {
+        return (
+          <Badge variant="destructive" className="ml-auto">
+            !
+          </Badge>
+        );
+      }
+      
+      if (pendingCountData && pendingCountData.count > 0) {
+        return (
+          <Badge variant="secondary" className="ml-auto">
+            {pendingCountData.count}
+          </Badge>
+        );
+      }
+      return null;
+    };
+  }, [pendingCountData, pendingCountLoading, pendingCountError]);
 
-  // Define navigation groups for better organization
-  const navGroups: NavGroup[] = [
+  // Memoized navigation groups for better performance
+  const navGroups: NavGroup[] = useMemo(() => [
     {
       name: "Overview",
       items: [
@@ -89,22 +129,22 @@ export default function AdminLayout({ children, title }: AdminLayoutProps) {
             {
               title: "Directors",
               href: "/admin/directors",
-              icon: <Users className="h-5 w-5" />,
+              icon: <Video className="h-5 w-5" />,
             },
             {
               title: "Creators",
-              href: "/admin/creators",
-              icon: <Users className="h-5 w-5" />,
+              href: "/admin/creators", 
+              icon: <Sparkles className="h-5 w-5" />,
             },
             {
               title: "Photographers",
               href: "/admin/photographers",
-              icon: <Users className="h-5 w-5" />,
+              icon: <Camera className="h-5 w-5" />,
             },
             {
               title: "Editors",
               href: "/admin/editors",
-              icon: <Users className="h-5 w-5" />,
+              icon: <Scissors className="h-5 w-5" />,
             },
             {
               title: "Music Analysis",
@@ -170,7 +210,21 @@ export default function AdminLayout({ children, title }: AdminLayoutProps) {
         },
       ]
     }
-  ];
+  ], [PendingBadge]); // Dependencies for memoization
+
+  // Error display for critical errors
+  if (pendingCountError && pendingCountError.status && pendingCountError.status >= 500) {
+    return (
+      <div className="p-6">
+        <Alert variant="destructive">
+          <AlertCircle className="h-4 w-4" />
+          <AlertDescription>
+            Unable to load admin interface. Please try refreshing the page.
+          </AlertDescription>
+        </Alert>
+      </div>
+    );
+  }
 
   return (
     <SidebarLayout 
