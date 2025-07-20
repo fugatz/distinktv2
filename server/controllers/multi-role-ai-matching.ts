@@ -2,6 +2,9 @@ import { Request, Response } from "express";
 import { z } from "zod";
 import { storage } from "../storage.js";
 import * as multiRoleAI from "../services/multi-role-ai-matching";
+import { db } from "../db.js";
+import { aiMatchingResults, directorProfiles, users } from "../../shared/schema.js";
+import { eq } from "drizzle-orm";
 
 // Validation schemas
 const multiRoleMatchingRequestSchema = z.object({
@@ -124,7 +127,56 @@ export async function generateMultiRoleMatches(req: Request, res: Response) {
       creativePools.editors = editors.map(transformEditorProfile);
     }
 
-    // Generate AI matches for all requested roles
+    // First check if we have any saved matches in ai_matching_results
+    const savedMatches = await db.select({
+      directorId: aiMatchingResults.directorId,
+      matchScore: aiMatchingResults.matchScore,
+      reasoning: aiMatchingResults.reasoning,
+      confidenceLevel: aiMatchingResults.confidenceLevel
+    })
+    .from(aiMatchingResults)
+    .where(eq(aiMatchingResults.projectId, projectId));
+
+    if (savedMatches.length > 0) {
+      console.log(`Found ${savedMatches.length} saved director matches for project ${projectId}`);
+      
+      // We have saved matches, return them in the expected format
+      const directorsWithDetails = await Promise.all(
+        savedMatches.map(async (match) => {
+          const [director] = await db.select()
+            .from(directorProfiles)
+            .innerJoin(users, eq(directorProfiles.userId, users.id))
+            .where(eq(directorProfiles.id, match.directorId))
+            .limit(1);
+
+          if (director) {
+            return {
+              id: director.director_profiles.id,
+              directorId: director.director_profiles.id,
+              matchScore: Math.round(match.matchScore * 100),
+              director: {
+                id: director.director_profiles.id,
+                name: director.users.name || `Director ${director.director_profiles.id}`,
+                photoUrl: director.users.profileImageUrl,
+                location: director.director_profiles.location,
+                experienceLevel: director.director_profiles.experienceLevel
+              },
+              reasoning: match.reasoning,
+              confidence: match.confidenceLevel
+            };
+          }
+          return null;
+        })
+      );
+
+      const validDirectors = directorsWithDetails.filter(Boolean);
+      
+      console.log(`Multi-role matching completed - Directors: ${validDirectors.length}, Photographers: 0, Editors: 0`);
+      
+      return res.json(validDirectors);
+    }
+
+    // No saved matches, run the AI matching
     const matches = await multiRoleAI.generateMultiRoleMatches(
       projectBrief,
       creativePools,

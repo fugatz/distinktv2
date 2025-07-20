@@ -8,7 +8,8 @@ import {
   shortlists,
   projectMetrics,
   directorProfiles,
-  aiMatchingConfigurations
+  aiMatchingConfigurations,
+  aiMatchingResults
 } from '../../shared/schema.js';
 import { eq, and, inArray, sql } from 'drizzle-orm';
 import { addDays } from 'date-fns';
@@ -80,10 +81,33 @@ export class TalentMatchingWorkflow {
   
   // AI matching enhancement
   async aiMatch(projectId: number, ruleMatches: any[]) {
-    // Just log the matches instead of inserting them for now (simplified workflow)
     if (ruleMatches.length > 0) {
       console.log(`Generated ${ruleMatches.length} director matches for project ${projectId}`);
       console.log('Sample match:', ruleMatches[0]);
+      
+      // Get the configuration ID for this project
+      const [config] = await db.select()
+        .from(aiMatchingConfigurations)
+        .where(eq(aiMatchingConfigurations.projectId, projectId))
+        .limit(1);
+      
+      if (config) {
+        // Save matches to ai_matching_results table
+        const matchResults = ruleMatches.map(match => ({
+          configurationId: config.id,
+          projectId: projectId,
+          directorId: match.directorId,
+          batchNumber: 1,
+          matchScore: parseFloat(match.matchScore),
+          confidenceLevel: 'medium' as const,
+          reasoning: 'AI-powered matching based on project requirements and director profile',
+          matchFactors: ['experience_level', 'portfolio_fit', 'location_compatibility'],
+          processingTime: 100
+        }));
+        
+        await db.insert(aiMatchingResults).values(matchResults);
+        console.log(`Saved ${matchResults.length} director matches to database for project ${projectId}`);
+      }
     } else {
       console.log('No director matches generated');
     }
