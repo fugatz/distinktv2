@@ -12,6 +12,7 @@ const multiRoleMatchingRequestSchema = z.object({
     directors: z.number().min(0).max(10).optional(),
     photographers: z.number().min(0).max(10).optional(),
     editors: z.number().min(0).max(10).optional(),
+    creators: z.number().min(0).max(10).optional(),
   }).optional(),
   filters: z.object({
     directors: z.object({
@@ -32,6 +33,14 @@ const multiRoleMatchingRequestSchema = z.object({
       location: z.string().optional(),
       remoteCapable: z.boolean().optional(),
     }).optional(),
+    creators: z.object({
+      contentType: z.string().optional(),
+      platform: z.string().optional(),
+      followersRange: z.object({
+        min: z.number().optional(),
+        max: z.number().optional(),
+      }).optional(),
+    }).optional(),
   }).optional(),
 });
 
@@ -51,6 +60,10 @@ export async function generateMultiRoleMatches(req: Request, res: Response) {
     console.log(`🔍 Request body type:`, typeof req.body);
     console.log(`🔍 Request headers:`, req.headers);
 
+    // Debug the actual request body received
+    console.log(`🔍 Raw request body keys:`, Object.keys(req.body));
+    console.log(`🔍 Raw request body length:`, Object.keys(req.body).length);
+    
     // If body is empty, provide default for testing
     const requestBody = Object.keys(req.body).length === 0 ? 
       { roleRequirements: { directors: 5, photographers: 3, editors: 3, creators: 3 } } : req.body;
@@ -112,6 +125,7 @@ export async function generateMultiRoleMatches(req: Request, res: Response) {
         directors: roleRequirements.directors ? { count: roleRequirements.directors, priority: 'primary' } : undefined,
         photographers: roleRequirements.photographers ? { count: roleRequirements.photographers, priority: 'primary' } : undefined,
         editors: roleRequirements.editors ? { count: roleRequirements.editors, priority: 'primary' } : undefined,
+        creators: roleRequirements.creators ? { count: roleRequirements.creators, priority: 'primary' } : undefined,
       }
     };
 
