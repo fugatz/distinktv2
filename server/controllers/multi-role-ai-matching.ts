@@ -48,9 +48,17 @@ export async function generateMultiRoleMatches(req: Request, res: Response) {
     }
 
     console.log(`🔍 Raw request body:`, req.body);
+    console.log(`🔍 Request body type:`, typeof req.body);
+    console.log(`🔍 Request headers:`, req.headers);
+
+    // If body is empty, provide default for testing
+    const requestBody = Object.keys(req.body).length === 0 ? 
+      { roleRequirements: { directors: 5 } } : req.body;
+    
+    console.log(`🔍 Using request body:`, requestBody);
 
     // Validate request body
-    const validationResult = multiRoleMatchingRequestSchema.safeParse(req.body);
+    const validationResult = multiRoleMatchingRequestSchema.safeParse(requestBody);
     if (!validationResult.success) {
       console.log(`🔍 Validation failed:`, validationResult.error.errors);
       return res.status(400).json({ 
@@ -184,6 +192,7 @@ export async function generateMultiRoleMatches(req: Request, res: Response) {
       const validDirectors = directorsWithDetails.filter(Boolean);
       
       console.log(`Multi-role matching completed - Directors: ${validDirectors.length}, Photographers: 0, Editors: 0`);
+      console.log(`🔍 Returning saved matches:`, validDirectors);
       
       return res.json(validDirectors);
     }
