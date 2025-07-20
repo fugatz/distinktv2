@@ -3333,6 +3333,76 @@ export class DBStorage {
     }
   }
 
+  async getDirectorWithUserForMatching(directorId: number) {
+    const result = await db
+      .select({
+        director_profiles: directorProfiles,
+        users: users,
+      })
+      .from(directorProfiles)
+      .innerJoin(users, eq(directorProfiles.userId, users.id))
+      .where(eq(directorProfiles.id, directorId))
+      .limit(1);
+    
+    return result[0] || null;
+  }
+
+  async getPhotographerWithUserForMatching(photographerId: number) {
+    const result = await db
+      .select({
+        photographer_profiles: photographerProfiles,
+        users: users,
+      })
+      .from(photographerProfiles)
+      .innerJoin(users, eq(photographerProfiles.userId, users.id))
+      .where(eq(photographerProfiles.id, photographerId))
+      .limit(1);
+    
+    return result[0] || null;
+  }
+
+  async getEditorWithUserForMatching(editorId: number) {
+    const result = await db
+      .select({
+        editor_profiles: editorProfiles,
+        users: users,
+      })
+      .from(editorProfiles)
+      .innerJoin(users, eq(editorProfiles.userId, users.id))
+      .where(eq(editorProfiles.id, editorId))
+      .limit(1);
+    
+    return result[0] || null;
+  }
+
+  async getCreatorWithUserForMatching(creatorId: number) {
+    const result = await db
+      .select({
+        creator_profiles: creatorProfiles,
+        users: users,
+      })
+      .from(creatorProfiles)
+      .innerJoin(users, eq(creatorProfiles.userId, users.id))
+      .where(eq(creatorProfiles.id, creatorId))
+      .limit(1);
+    
+    return result[0] || null;
+  }
+
+  async getCreatorWithUserForMatching(creatorId: number) {
+    const result = await db
+      .select({
+        creator_profiles: creatorProfiles,
+        users: users,
+      })
+      .from(creatorProfiles)
+      .innerJoin(users, eq(creatorProfiles.userId, users.id))
+      .where(eq(creatorProfiles.id, creatorId))
+      .limit(1);
+    
+    return result[0] || null;
+  }
+
   async getPhotographersForMatching(filters?: any): Promise<any[]> {
     try {
       let query = db.select().from(photographerProfiles).where(eq(photographerProfiles.availableForWork, true));

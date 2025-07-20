@@ -261,16 +261,24 @@ export async function generateMultiRoleMatches(req: Request, res: Response) {
       roleRequirements
     );
 
+    // Enrich AI results with profile data for frontend display
+    const enrichedMatches = {
+      directors: await enrichDirectorMatches(matches.directors),
+      photographers: await enrichPhotographerMatches(matches.photographers),
+      editors: await enrichEditorMatches(matches.editors),
+      creators: await enrichCreatorMatches(matches.creators)
+    };
+
     res.json({
       projectId,
       projectTitle: project.title,
-      matches,
+      matches: enrichedMatches,
       summary: {
-        directorsFound: matches.directors.length,
-        photographersFound: matches.photographers.length,
-        editorsFound: matches.editors.length,
-        creatorsFound: matches.creators?.length || 0,
-        totalMatches: matches.directors.length + matches.photographers.length + matches.editors.length + (matches.creators?.length || 0)
+        directorsFound: enrichedMatches.directors.length,
+        photographersFound: enrichedMatches.photographers.length,
+        editorsFound: enrichedMatches.editors.length,
+        creatorsFound: enrichedMatches.creators.length,
+        totalMatches: enrichedMatches.directors.length + enrichedMatches.photographers.length + enrichedMatches.editors.length + enrichedMatches.creators.length
       }
     });
 
@@ -281,6 +289,128 @@ export async function generateMultiRoleMatches(req: Request, res: Response) {
       message: error instanceof Error ? error.message : "Unknown error"
     });
   }
+}
+
+// Helper functions to enrich AI results with profile data
+async function enrichDirectorMatches(matches: any[]): Promise<any[]> {
+  const enrichedMatches = await Promise.all(
+    matches.map(async (match) => {
+      const director = await storage.getDirectorWithUserForMatching(match.creativeId);
+      if (director) {
+        return {
+          id: match.creativeId,
+          directorId: match.creativeId,
+          matchScore: Math.round(match.matchScore),
+          director: {
+            id: director.director_profiles.id,
+            name: director.users.name || `Director ${director.director_profiles.id}`,
+            email: director.users.email,
+            photoUrl: director.users.profileImageUrl,
+            location: director.director_profiles.location,
+            experienceLevel: director.director_profiles.experienceLevel
+          },
+          matchReasons: match.matchReasons || [],
+          matchStrengths: match.matchStrengths || [],
+          matchWeaknesses: match.matchWeaknesses || [],
+          aiAnalysis: match.creativeProfile || {}
+        };
+      }
+      return null;
+    })
+  );
+  return enrichedMatches.filter(Boolean);
+}
+
+async function enrichPhotographerMatches(matches: any[]): Promise<any[]> {
+  const enrichedMatches = await Promise.all(
+    matches.map(async (match) => {
+      const photographer = await storage.getPhotographerWithUserForMatching(match.creativeId);
+      if (photographer) {
+        return {
+          id: match.creativeId,
+          photographerId: match.creativeId,
+          matchScore: Math.round(match.matchScore),
+          photographer: {
+            id: photographer.photographer_profiles.id,
+            name: photographer.users.name || `Photographer ${photographer.photographer_profiles.id}`,
+            email: photographer.users.email,
+            photoUrl: photographer.users.profileImageUrl,
+            location: photographer.photographer_profiles.location,
+            specialty: photographer.photographer_profiles.specialty,
+            experienceLevel: photographer.photographer_profiles.experienceLevel
+          },
+          matchReasons: match.matchReasons || [],
+          matchStrengths: match.matchStrengths || [],
+          matchWeaknesses: match.matchWeaknesses || [],
+          aiAnalysis: match.creativeProfile || {}
+        };
+      }
+      return null;
+    })
+  );
+  return enrichedMatches.filter(Boolean);
+}
+
+async function enrichEditorMatches(matches: any[]): Promise<any[]> {
+  const enrichedMatches = await Promise.all(
+    matches.map(async (match) => {
+      const editor = await storage.getEditorWithUserForMatching(match.creativeId);
+      if (editor) {
+        return {
+          id: match.creativeId,
+          editorId: match.creativeId,
+          matchScore: Math.round(match.matchScore),
+          editor: {
+            id: editor.editor_profiles.id,
+            name: editor.users.name || `Editor ${editor.editor_profiles.id}`,
+            email: editor.users.email,
+            photoUrl: editor.users.profileImageUrl,
+            location: editor.editor_profiles.location,
+            specialty: editor.editor_profiles.specialty,
+            experienceLevel: editor.editor_profiles.experienceLevel
+          },
+          matchReasons: match.matchReasons || [],
+          matchStrengths: match.matchStrengths || [],
+          matchWeaknesses: match.matchWeaknesses || [],
+          aiAnalysis: match.creativeProfile || {}
+        };
+      }
+      return null;
+    })
+  );
+  return enrichedMatches.filter(Boolean);
+}
+
+async function enrichCreatorMatches(matches: any[]): Promise<any[]> {
+  const enrichedMatches = await Promise.all(
+    matches.map(async (match) => {
+      const creator = await storage.getCreatorWithUserForMatching(match.creativeId);
+      if (creator) {
+        return {
+          id: match.creativeId,
+          creatorId: match.creativeId,
+          matchScore: Math.round(match.matchScore),
+          creator: {
+            id: creator.creator_profiles.id,
+            name: creator.users.name || `Creator ${creator.creator_profiles.id}`,
+            email: creator.users.email,
+            photoUrl: creator.users.profileImageUrl,
+            location: creator.creator_profiles.location,
+            total_followers: creator.creator_profiles.followerCount || 0,
+            avg_engagement_rate: creator.creator_profiles.engagementRate || 0
+          },
+          matchReasons: match.matchReasons || [],
+          matchStrengths: match.matchStrengths || [],
+          matchWeaknesses: match.matchWeaknesses || [],
+          predictedReach: match.creativeProfile?.marketPositioning || 0,
+          riskFactors: match.matchWeaknesses || [],
+          aiAnalysis: match.creativeProfile || {}
+        };
+      }
+      return null;
+    })
+  );
+  return enrichedMatches.filter(Boolean);
 }
 
 export async function generateDirectorMatches(req: Request, res: Response) {
