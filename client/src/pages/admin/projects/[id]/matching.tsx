@@ -271,10 +271,16 @@ export default function ProjectMatchingPage() {
       });
       
       setWorkflowPhase("admin_review");
-      refetchMatches();
+      // Invalidate all talent-related queries
       queryClient.invalidateQueries({ queryKey: [`/api/admin/projects/${projectId}`] });
       queryClient.invalidateQueries({ queryKey: [`/api/talent-matching/projects/${projectId}/workflow/status`] });
       queryClient.invalidateQueries({ queryKey: [`/api/projects/${projectId}/top-matches`] });
+      queryClient.invalidateQueries({ queryKey: [`/api/projects/${projectId}/multi-role-matches`] });
+      queryClient.invalidateQueries({ queryKey: [`/api/projects/${projectId}/director-matches`] });
+      queryClient.invalidateQueries({ queryKey: [`/api/projects/${projectId}/photographer-matches`] });
+      queryClient.invalidateQueries({ queryKey: [`/api/projects/${projectId}/editor-matches`] });
+      queryClient.invalidateQueries({ queryKey: [`/api/projects/${projectId}/creator-matches`] });
+      refetchMatches();
       setActiveTab("talent");
     },
     onError: (error: Error) => {

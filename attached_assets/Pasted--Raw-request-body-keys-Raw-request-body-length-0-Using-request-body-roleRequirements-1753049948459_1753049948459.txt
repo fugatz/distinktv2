@@ -1,0 +1,79 @@
+ Raw request body keys: []
+🔍 Raw request body length: 0
+🔍 Using request body: {
+  roleRequirements: { directors: 5, photographers: 3, editors: 3, creators: 3 }
+}
+🔍 Parsed roleRequirements: { directors: 5, photographers: 3, editors: 3, creators: 3 }
+🔍 Parsed filters: {}
+🔍 Role requirements: { directors: 5, photographers: 3, editors: 3, creators: 3 }
+🔍 Checking directors: roleRequirements.directors=5
+🔍 Fetching directors for matching...
+🔍 Found 20 directors from storage
+🔍 Transformed 20 director profiles
+🔍 Fetching photographers for matching...
+🔍 Found 6 photographers from storage
+🔍 Transformed 6 photographer profiles
+🔍 Fetching editors for matching...
+🔍 Found 4 editors from storage
+🔍 Transformed 4 editor profiles
+🔍 Fetching creators for matching...
+🔍 Found 20 creators from storage
+🔍 Creator transformation not implemented yet
+Starting multi-role AI matching...
+Starting director AI matching for project "INSPIRE Sleep" with 20 directors (requesting top 5)
+Using 15 director profiles (optimal for token limit)
+Using structured JSON schema for director matching with gpt-4.1
+Starting photographer AI matching for project "INSPIRE Sleep" with 6 photographers (requesting top 5)
+Using 6 photographer profiles (optimal for token limit)
+Using structured JSON schema for photographer matching with gpt-4.1
+Starting editor AI matching for project "INSPIRE Sleep" with 4 editors (requesting top 5)
+Using 4 editor profiles (optimal for token limit)
+Using structured JSON schema for editor matching with gpt-4.1
+director analysis metadata: {
+  profilesAnalyzed: 16,
+  averageScore: 65.4,
+  confidence: 'high',
+  keyFactors: [
+    'Creative alignment with comedic, modern, professional style',
+    'Proven technical ability with both practical and post effects',
+    'Experience with high-budget commercial productions'
+  ]
+}
+director AI matching completed in 28116ms - found 5 valid matches from 5 total
+Multi-role matching completed - Directors: 5, Photographers: 5, Editors: 4
+10:17:45 PM [express] GET /api/projects/91/top-matches 200 in 28293ms :: {"projectId":91,"projectTitl…
+director analysis metadata: {
+  profilesAnalyzed: 16,
+  averageScore: 68.25,
+  confidence: 'high',
+  keyFactors: [
+    'Creative vision and comedic storytelling alignment',
+    'Technical experience with practical/post effects integration',
+    'Location and logistical compatibility (Canada/US/UK)'
+  ]
+}
+director AI matching completed in 15050ms - found 5 valid matches from 5 total
+editor analysis metadata: {
+  profilesAnalyzed: 4,
+  averageScore: 73,
+  confidence: 'high',
+  keyFactors: [
+    'Alignment with commercial editing and comedic visual style',
+    'Senior-level experience and portfolio strength',
+    'Technical proficiency in motion graphics, color grading, and editing software'
+  ]
+}
+editor AI matching completed in 17136ms - found 4 valid matches from 4 total
+photographer analysis metadata: {
+  profilesAnalyzed: 6,
+  averageScore: 65.6,
+  confidence: 'high',
+  keyFactors: [
+    'Portfolio relevance to commercial product/lifestyle campaigns',
+    'Technical resources (studio, equipment, post-production)',
+    'Experience level and publication credits'
+  ]
+}
+photographer AI matching completed in 29122ms - found 5 valid matches from 5 total
+Multi-role matching completed - Directors: 5, Photographers: 5, Editors: 4
+10:18:05 PM [express] GET /api/projects/91/top-matches 200 in 29295ms :: {"projectId":91,"projectTitl…

@@ -134,6 +134,7 @@ export async function generateMultiRoleMatches(req: Request, res: Response) {
       directors?: multiRoleAI.DirectorProfileMatchingData[];
       photographers?: multiRoleAI.PhotographerProfileMatchingData[];
       editors?: multiRoleAI.EditorProfileMatchingData[];
+      creators?: multiRoleAI.CreatorProfileMatchingData[];
     } = {};
 
     // Fetch directors if requested
@@ -177,8 +178,8 @@ export async function generateMultiRoleMatches(req: Request, res: Response) {
       try {
         const creators = await storage.getCreatorsForMatching(filters.creators);
         console.log(`🔍 Found ${creators.length} creators from storage`);
-        // creativePools.creators = creators.map(transformCreatorProfile);
-        console.log(`🔍 Creator transformation not implemented yet`);
+        creativePools.creators = creators.map(transformCreatorProfile);
+        console.log(`🔍 Transformed ${creativePools.creators.length} creator profiles`);
       } catch (error) {
         console.log(`🔍 Creator fetching not available:`, error.message);
       }
@@ -542,6 +543,53 @@ function transformEditorProfile(editor: any): multiRoleAI.EditorProfileMatchingD
       maxTravelDistance: editor.maxTravelDistance || 1000,
       remoteWorkAvailable: editor.remoteWorkAvailable || editor.remoteCapable || false,
       locationNotes: editor.locationNotes || ""
+    }
+  };
+}
+
+function transformCreatorProfile(creator: any): multiRoleAI.CreatorProfileMatchingData {
+  return {
+    id: creator.id,
+    name: `Creator ${creator.id}`,
+    bio: creator.bio,
+    location: creator.location,
+    contentNiches: Array.isArray(creator.contentNiches) ? creator.contentNiches : 
+                  (creator.contentNiches && typeof creator.contentNiches === 'string') ? creator.contentNiches.split(',') : [],
+    platforms: Array.isArray(creator.platforms) ? creator.platforms : 
+              (creator.platforms && typeof creator.platforms === 'string') ? creator.platforms.split(',') : [],
+    contentTypes: Array.isArray(creator.contentTypes) ? creator.contentTypes : 
+                 (creator.contentTypes && typeof creator.contentTypes === 'string') ? creator.contentTypes.split(',') : [],
+    experienceLevel: creator.experienceLevel,
+    totalFollowers: creator.totalFollowers || 0,
+    avgEngagementRate: creator.avgEngagementRate || 0,
+    campaignTypes: Array.isArray(creator.campaignTypes) ? creator.campaignTypes : 
+                  (creator.campaignTypes && typeof creator.campaignTypes === 'string') ? creator.campaignTypes.split(',') : [],
+    brandCollaborations: creator.brandCollaborations || "",
+    contentProductionLevel: creator.contentProductionLevel || "intermediate",
+    languages: Array.isArray(creator.languages) ? creator.languages : 
+              (creator.languages && typeof creator.languages === 'string') ? creator.languages.split(',') : [],
+    contentPackageRates: creator.contentPackageRates || {},
+    geographicProfile: {
+      baseLocation: creator.location || "",
+      territories: Array.isArray(creator.territories) ? creator.territories : 
+                  (creator.territories && typeof creator.territories === 'string') ? creator.territories.split(',') : [],
+      travelWillingness: creator.travelWillingness || "medium",
+      remoteCapable: true,
+      passports: Array.isArray(creator.passports) ? creator.passports : 
+                (creator.passports && typeof creator.passports === 'string') ? creator.passports.split(',') : [],
+      workRestrictions: creator.workRestrictions || "None"
+    },
+    locationPreferences: {
+      locationStrategy: creator.locationStrategy || "anywhere",
+      preferredCountries: creator.preferredCountries || [],
+      excludedCountries: creator.excludedCountries || [],
+      homeBaseCity: creator.homeBaseCity || creator.location || "",
+      homeBaseCountry: creator.homeBaseCountry || "",
+      homeLat: creator.homeLat,
+      homeLng: creator.homeLng,
+      maxTravelDistance: creator.maxTravelDistance || 1000,
+      remoteWorkAvailable: true,
+      locationNotes: creator.locationNotes || ""
     }
   };
 }
