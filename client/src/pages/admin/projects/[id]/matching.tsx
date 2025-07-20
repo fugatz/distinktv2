@@ -164,7 +164,12 @@ export default function ProjectMatchingPage() {
       return topMatchesData; // Old structure
     }
     
-    // New multi-role structure
+    // New multi-role structure - check matches.directors first
+    if (topMatchesData.matches?.directors && Array.isArray(topMatchesData.matches.directors)) {
+      return topMatchesData.matches.directors;
+    }
+    
+    // Direct directors array fallback
     if (topMatchesData.directors && Array.isArray(topMatchesData.directors)) {
       return topMatchesData.directors;
     }
