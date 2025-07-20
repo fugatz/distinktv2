@@ -249,28 +249,31 @@ export default function ProjectMatchingPage() {
     }));
   }, [matchingDirectors, shortlistedDirectors]);
 
-  // 8-Phase Workflow Initiation
+  // Multi-Role AI Matching with Database Persistence
   const generateMatchesMutation = useMutation({
     mutationFn: async () => {
-      console.log("🚀 NEW WORKFLOW: Initiating 8-phase talent matching workflow...");
-      const result = await apiRequest("POST", `/api/talent-matching/projects/${projectId}/matching/initiate`, {});
+      console.log("🚀 Generating AI matches with database persistence...");
+      const result = await apiRequest("POST", `/api/projects/${projectId}/multi-role-matches`, {
+        roleRequirements: { directors: 5 }
+      });
       return result;
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
       toast({
-        title: "8-Phase Workflow Initiated",
-        description: "Matching process has been started successfully",
+        title: "AI Matches Generated",
+        description: `Generated ${data.length || 0} director matches successfully`,
       });
       
       setWorkflowPhase("admin_review");
       refetchMatches();
       queryClient.invalidateQueries({ queryKey: [`/api/admin/projects/${projectId}`] });
       queryClient.invalidateQueries({ queryKey: [`/api/talent-matching/projects/${projectId}/workflow/status`] });
-      setActiveTab("matches");
+      queryClient.invalidateQueries({ queryKey: [`/api/projects/${projectId}/top-matches`] });
+      setActiveTab("talent");
     },
     onError: (error: Error) => {
       toast({
-        title: "Error initiating workflow",
+        title: "Error generating matches",
         description: error.message,
         variant: "destructive",
       });
