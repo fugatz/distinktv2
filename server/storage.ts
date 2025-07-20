@@ -3312,6 +3312,64 @@ export class DBStorage {
       throw error;
     }
   }
+
+  // AI Matching Functions
+  async getDirectorsForMatching(filters?: any): Promise<any[]> {
+    try {
+      let query = db.select().from(directorProfiles).where(eq(directorProfiles.availableForWork, true));
+      
+      if (filters?.location) {
+        query = query.where(like(directorProfiles.location, `%${filters.location}%`));
+      }
+      
+      if (filters?.experienceLevel) {
+        query = query.where(eq(directorProfiles.experienceLevel, filters.experienceLevel));
+      }
+      
+      return await query.limit(20);
+    } catch (error) {
+      console.error("Error getting directors for matching:", error);
+      return [];
+    }
+  }
+
+  async getPhotographersForMatching(filters?: any): Promise<any[]> {
+    try {
+      let query = db.select().from(photographerProfiles).where(eq(photographerProfiles.availableForWork, true));
+      
+      if (filters?.location) {
+        query = query.where(like(photographerProfiles.location, `%${filters.location}%`));
+      }
+      
+      if (filters?.specialty) {
+        query = query.where(eq(photographerProfiles.specialty, filters.specialty));
+      }
+      
+      return await query.limit(20);
+    } catch (error) {
+      console.error("Error getting photographers for matching:", error);
+      return [];
+    }
+  }
+
+  async getEditorsForMatching(filters?: any): Promise<any[]> {
+    try {
+      let query = db.select().from(editorProfiles).where(eq(editorProfiles.availableForWork, true));
+      
+      if (filters?.location) {
+        query = query.where(like(editorProfiles.location, `%${filters.location}%`));
+      }
+      
+      if (filters?.remoteCapable !== undefined) {
+        query = query.where(eq(editorProfiles.remoteCapable, filters.remoteCapable));
+      }
+      
+      return await query.limit(20);
+    } catch (error) {
+      console.error("Error getting editors for matching:", error);
+      return [];
+    }
+  }
 }
 
 export const storage = new DBStorage();
