@@ -24,6 +24,7 @@ import { Badge } from "@/components/ui/badge";
 import { useQuery } from "@tanstack/react-query";
 import { ADMIN_API_ROUTES } from "@/lib/constants";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { ProjectTabs } from "@/components/dashboard/project-tabs";
 
 interface AdminLayoutProps {
   children: React.ReactNode;
@@ -232,7 +233,10 @@ export default function AdminLayout({ children, title }: AdminLayoutProps) {
       navGroups={navGroups} 
       title={title}
     >
-      {children}
+      <div className="space-y-6">
+        <ProjectTabs isLoading={pendingCountLoading} />
+        {children}
+      </div>
     </SidebarLayout>
   );
 }
