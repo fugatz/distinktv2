@@ -253,7 +253,7 @@ export default function ProjectMatchingPage() {
   const generateMatchesMutation = useMutation({
     mutationFn: async () => {
       console.log("🚀 Generating AI matches with database persistence...");
-      const result = await apiRequest("POST", `/api/projects/${projectId}/multi-role-matches`, {
+      const result = await apiRequest("POST", `/api/projects/${projectId}/generate-multi-role-matches`, {
         roleRequirements: { directors: 5 }
       });
       return result;

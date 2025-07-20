@@ -110,9 +110,16 @@ export async function generateMultiRoleMatches(req: Request, res: Response) {
     } = {};
 
     // Fetch directors if requested
+    console.log(`🔍 Role requirements:`, roleRequirements);
+    console.log(`🔍 Checking directors: roleRequirements.directors=${roleRequirements.directors}`);
     if (roleRequirements.directors && roleRequirements.directors > 0) {
+      console.log(`🔍 Fetching directors for matching...`);
       const directors = await storage.getDirectorsForMatching(filters.directors);
+      console.log(`🔍 Found ${directors.length} directors from storage`);
       creativePools.directors = directors.map(transformDirectorProfile);
+      console.log(`🔍 Transformed ${creativePools.directors.length} director profiles`);
+    } else {
+      console.log(`🔍 Skipping director fetch - directors not requested or count is 0`);
     }
 
     // Fetch photographers if requested
