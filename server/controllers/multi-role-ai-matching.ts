@@ -470,7 +470,8 @@ function transformPhotographerProfile(photographer: any): multiRoleAI.Photograph
     passports: Array.isArray(photographer.passports) ? photographer.passports : 
               (photographer.passports && typeof photographer.passports === 'string') ? photographer.passports.split(',') : [],
     workRestrictions: photographer.workRestrictions,
-    portfolioUrls: photographer.portfolioUrls ? photographer.portfolioUrls.split(',') : [],
+    portfolioUrls: Array.isArray(photographer.portfolioUrls) ? photographer.portfolioUrls : 
+                  (photographer.portfolioUrls && typeof photographer.portfolioUrls === 'string') ? photographer.portfolioUrls.split(',') : [],
     geographicProfile: {
       baseLocation: photographer.location || "",
       territories: Array.isArray(photographer.territories) ? photographer.territories : 
@@ -505,23 +506,29 @@ function transformEditorProfile(editor: any): multiRoleAI.EditorProfileMatchingD
     experienceLevel: editor.experienceLevel,
     softwareProficiency: editor.softwareProficiency,
     editingStyle: editor.editingStyle,
-    specialties: editor.specialties ? editor.specialties.split(',') : [],
+    specialties: Array.isArray(editor.specialties) ? editor.specialties : 
+                (editor.specialties && typeof editor.specialties === 'string') ? editor.specialties.split(',') : [],
     colorGradingCapable: editor.colorGradingCapable,
     motionGraphicsCapable: editor.motionGraphicsCapable,
     soundDesignCapable: editor.soundDesignCapable,
     hardwareSetup: editor.hardwareSetup,
     remoteCapable: editor.remoteCapable,
-    territories: editor.territories ? editor.territories.split(',') : [],
+    territories: Array.isArray(editor.territories) ? editor.territories : 
+                (editor.territories && typeof editor.territories === 'string') ? editor.territories.split(',') : [],
     dayRate: editor.dayRate,
-    passports: editor.passports ? editor.passports.split(',') : [],
+    passports: Array.isArray(editor.passports) ? editor.passports : 
+              (editor.passports && typeof editor.passports === 'string') ? editor.passports.split(',') : [],
     workRestrictions: editor.workRestrictions,
-    portfolioUrls: editor.portfolioUrls ? editor.portfolioUrls.split(',') : [],
+    portfolioUrls: Array.isArray(editor.portfolioUrls) ? editor.portfolioUrls : 
+                  (editor.portfolioUrls && typeof editor.portfolioUrls === 'string') ? editor.portfolioUrls.split(',') : [],
     geographicProfile: {
       baseLocation: editor.location || "",
-      territories: editor.territories ? editor.territories.split(',') : [],
+      territories: Array.isArray(editor.territories) ? editor.territories : 
+                  (editor.territories && typeof editor.territories === 'string') ? editor.territories.split(',') : [],
       travelWillingness: editor.travelWillingness || (editor.remoteCapable ? "high" : "medium"),
       remoteCapable: editor.remoteCapable || false,
-      passports: editor.passports ? editor.passports.split(',') : [],
+      passports: Array.isArray(editor.passports) ? editor.passports : 
+                (editor.passports && typeof editor.passports === 'string') ? editor.passports.split(',') : [],
       workRestrictions: editor.workRestrictions || "None"
     },
     locationPreferences: {
