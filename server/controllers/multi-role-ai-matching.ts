@@ -82,6 +82,16 @@ export async function generateMultiRoleMatches(req: Request, res: Response) {
       preferredApproach: "Collaborative",
       clientPreferences: "High quality production",
       additionalDetails: project.brief || "",
+      locationDetails: {
+        country: project.shootCountry || "",
+        city: project.shootCity || "",
+        coordinates: project.shootLat && project.shootLng ? {
+          lat: project.shootLat,
+          lng: project.shootLng
+        } : undefined,
+        allowRemote: project.allowRemote || false,
+        localTalentPreferred: project.localTalentPreferred || false
+      },
       roleRequirements: {
         directors: roleRequirements.directors ? { count: roleRequirements.directors, priority: 'primary' } : undefined,
         photographers: roleRequirements.photographers ? { count: roleRequirements.photographers, priority: 'primary' } : undefined,
@@ -263,6 +273,16 @@ function createProjectBrief(project: any): multiRoleAI.ProjectBriefMatchingData 
     preferredApproach: "Collaborative",
     clientPreferences: "High quality production",
     additionalDetails: project.brief || "",
+    locationDetails: {
+      country: project.shootCountry || "",
+      city: project.shootCity || "",
+      coordinates: project.shootLat && project.shootLng ? {
+        lat: project.shootLat,
+        lng: project.shootLng
+      } : undefined,
+      allowRemote: project.allowRemote || false,
+      localTalentPreferred: project.localTalentPreferred || false
+    }
   };
 }
 
@@ -277,11 +297,23 @@ function transformDirectorProfile(director: any): multiRoleAI.DirectorProfileMat
       baseLocation: director.location || "",
       territories: director.territories ? director.territories.split(',') : [],
       availableRegions: [director.location || ""],
-      travelWillingness: "Medium",
-      remoteCapable: true,
-      travelDayRateMultiplier: 1.5,
+      travelWillingness: director.travelWillingness || "medium",
+      remoteCapable: director.remoteCapable || false,
+      travelDayRateMultiplier: director.travelDayRateMultiplier || 1.5,
       passports: director.passports ? director.passports.split(',') : ["US"],
       workRestrictions: director.workRestrictions || "None"
+    },
+    locationPreferences: {
+      locationStrategy: director.locationStrategy || "anywhere",
+      preferredCountries: director.preferredCountries || [],
+      excludedCountries: director.excludedCountries || [],
+      homeBaseCity: director.homeBaseCity || director.location || "",
+      homeBaseCountry: director.homeBaseCountry || "",
+      homeLat: director.homeLat,
+      homeLng: director.homeLng,
+      maxTravelDistance: director.maxTravelDistance || 1000,
+      remoteWorkAvailable: director.remoteWorkAvailable || false,
+      locationNotes: director.locationNotes || ""
     }
   };
 }
@@ -308,10 +340,22 @@ function transformPhotographerProfile(photographer: any): multiRoleAI.Photograph
     geographicProfile: {
       baseLocation: photographer.location || "",
       territories: photographer.territories ? photographer.territories.split(',') : [],
-      travelWillingness: "Medium",
-      remoteCapable: photographer.postProductionCapable || false,
+      travelWillingness: photographer.travelWillingness || "medium",
+      remoteCapable: photographer.remoteWorkAvailable || photographer.postProductionCapable || false,
       passports: photographer.passports ? photographer.passports.split(',') : [],
       workRestrictions: photographer.workRestrictions || "None"
+    },
+    locationPreferences: {
+      locationStrategy: photographer.locationStrategy || "anywhere",
+      preferredCountries: photographer.preferredCountries || [],
+      excludedCountries: photographer.excludedCountries || [],
+      homeBaseCity: photographer.homeBaseCity || photographer.location || "",
+      homeBaseCountry: photographer.homeBaseCountry || "",
+      homeLat: photographer.homeLat,
+      homeLng: photographer.homeLng,
+      maxTravelDistance: photographer.maxTravelDistance || 1000,
+      remoteWorkAvailable: photographer.remoteWorkAvailable || false,
+      locationNotes: photographer.locationNotes || ""
     }
   };
 }
@@ -339,10 +383,22 @@ function transformEditorProfile(editor: any): multiRoleAI.EditorProfileMatchingD
     geographicProfile: {
       baseLocation: editor.location || "",
       territories: editor.territories ? editor.territories.split(',') : [],
-      travelWillingness: editor.remoteCapable ? "High" : "Medium",
+      travelWillingness: editor.travelWillingness || (editor.remoteCapable ? "high" : "medium"),
       remoteCapable: editor.remoteCapable || false,
       passports: editor.passports ? editor.passports.split(',') : [],
       workRestrictions: editor.workRestrictions || "None"
+    },
+    locationPreferences: {
+      locationStrategy: editor.locationStrategy || "anywhere",
+      preferredCountries: editor.preferredCountries || [],
+      excludedCountries: editor.excludedCountries || [],
+      homeBaseCity: editor.homeBaseCity || editor.location || "",
+      homeBaseCountry: editor.homeBaseCountry || "",
+      homeLat: editor.homeLat,
+      homeLng: editor.homeLng,
+      maxTravelDistance: editor.maxTravelDistance || 1000,
+      remoteWorkAvailable: editor.remoteWorkAvailable || editor.remoteCapable || false,
+      locationNotes: editor.locationNotes || ""
     }
   };
 }
