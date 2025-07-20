@@ -78,7 +78,7 @@ const TALENT_MATCH_SCHEMA = {
           items: { type: "string" }
         }
       },
-      required: ["totalProfilesAnalyzed", "averageMatchScore", "analysisConfidence"],
+      required: ["totalProfilesAnalyzed", "averageMatchScore", "analysisConfidence", "keyFactors"],
       additionalProperties: false
     }
   },
