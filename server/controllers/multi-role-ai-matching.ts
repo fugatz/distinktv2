@@ -354,12 +354,14 @@ function transformDirectorProfile(director: any): multiRoleAI.DirectorProfileMat
     experienceLevel: director.experienceLevel,
     geographicProfile: {
       baseLocation: director.location || "",
-      territories: director.territories ? director.territories.split(',') : [],
+      territories: Array.isArray(director.territories) ? director.territories : 
+                   (director.territories && typeof director.territories === 'string') ? director.territories.split(',') : [],
       availableRegions: [director.location || ""],
       travelWillingness: director.travelWillingness || "medium",
       remoteCapable: director.remoteCapable || false,
       travelDayRateMultiplier: director.travelDayRateMultiplier || 1.5,
-      passports: director.passports ? director.passports.split(',') : ["US"],
+      passports: Array.isArray(director.passports) ? director.passports : 
+                (director.passports && typeof director.passports === 'string') ? director.passports.split(',') : ["US"],
       workRestrictions: director.workRestrictions || "None"
     },
     locationPreferences: {
@@ -391,17 +393,21 @@ function transformPhotographerProfile(photographer: any): multiRoleAI.Photograph
     studioLocation: photographer.studioLocation,
     publicationCredits: photographer.publicationCredits,
     postProductionCapable: photographer.postProductionCapable,
-    territories: photographer.territories ? photographer.territories.split(',') : [],
+    territories: Array.isArray(photographer.territories) ? photographer.territories : 
+                (photographer.territories && typeof photographer.territories === 'string') ? photographer.territories.split(',') : [],
     dayRate: photographer.dayRate,
-    passports: photographer.passports ? photographer.passports.split(',') : [],
+    passports: Array.isArray(photographer.passports) ? photographer.passports : 
+              (photographer.passports && typeof photographer.passports === 'string') ? photographer.passports.split(',') : [],
     workRestrictions: photographer.workRestrictions,
     portfolioUrls: photographer.portfolioUrls ? photographer.portfolioUrls.split(',') : [],
     geographicProfile: {
       baseLocation: photographer.location || "",
-      territories: photographer.territories ? photographer.territories.split(',') : [],
+      territories: Array.isArray(photographer.territories) ? photographer.territories : 
+                  (photographer.territories && typeof photographer.territories === 'string') ? photographer.territories.split(',') : [],
       travelWillingness: photographer.travelWillingness || "medium",
       remoteCapable: photographer.remoteWorkAvailable || photographer.postProductionCapable || false,
-      passports: photographer.passports ? photographer.passports.split(',') : [],
+      passports: Array.isArray(photographer.passports) ? photographer.passports : 
+                (photographer.passports && typeof photographer.passports === 'string') ? photographer.passports.split(',') : [],
       workRestrictions: photographer.workRestrictions || "None"
     },
     locationPreferences: {
