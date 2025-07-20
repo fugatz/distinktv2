@@ -30,16 +30,18 @@ export class DatabaseWrapper {
       console.error('PostgreSQL pool error:', err.message);
       this.isConnected = false;
       
-      // Attempt to reconnect after a brief delay
-      setTimeout(async () => {
-        try {
-          console.log('🔄 Attempting to reconnect to database...');
-          await this.testConnection();
-          console.log('✅ Database reconnection successful');
-        } catch (reconnectError) {
-          console.error('❌ Database reconnection failed:', reconnectError);
-        }
-      }, 5000);
+      // Don't attempt reconnection for termination errors - they're usually temporary
+      if (err.code !== '57P01') {
+        setTimeout(async () => {
+          try {
+            console.log('🔄 Attempting to reconnect to database...');
+            await this.testConnection();
+            console.log('✅ Database reconnection successful');
+          } catch (reconnectError) {
+            console.error('❌ Database reconnection failed:', reconnectError);
+          }
+        }, 5000);
+      }
     });
 
     this.pool.on('connect', (client) => {

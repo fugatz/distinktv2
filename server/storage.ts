@@ -245,8 +245,20 @@ export class DBStorage {
   }
 
   async getUserByEmail(email: string): Promise<User | undefined> {
-    const [user] = await db.select().from(users).where(eq(users.email, email));
-    return user;
+    try {
+      const [user] = await db.select().from(users).where(eq(users.email, email));
+      return user;
+    } catch (error: any) {
+      // Handle connection termination gracefully
+      if (error.code === '57P01') {
+        console.log('🔄 Database connection terminated, retrying getUserByEmail...');
+        // Wait a moment and retry once
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        const [user] = await db.select().from(users).where(eq(users.email, email));
+        return user;
+      }
+      throw error;
+    }
   }
 
   async updateUser(id: number, user: Partial<User>): Promise<User | undefined> {
