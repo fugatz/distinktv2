@@ -62,7 +62,7 @@ const TALENT_MATCH_SCHEMA = {
         },
         required: [
           "creativeId", "role", "matchScore", "matchReasons", 
-          "matchAreas", "matchStrengths", "matchWeaknesses"
+          "matchAreas", "matchStrengths", "matchWeaknesses", "recommendationNotes"
         ],
         additionalProperties: false
       }
@@ -334,7 +334,7 @@ export interface CreativeMatchResult {
   };
   matchStrengths: string[];
   matchWeaknesses: string[];
-  recommendationNotes?: string;
+  recommendationNotes: string;
   creativeProfile?: {
     identity: string;
     creativeStyle: string;
