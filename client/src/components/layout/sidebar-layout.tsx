@@ -11,7 +11,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth";
 import { Separator } from "@/components/ui/separator";
-import { Badge } from "@/components/ui/badge";
+// Badge import removed as it's not used in this component
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -73,21 +73,39 @@ export default function SidebarLayout({
   };
 
   const handleLogout = async () => {
-    await logout();
+    try {
+      await logout();
+    } catch (error) {
+      console.error('Logout failed:', error);
+    }
   };
 
   const toggleSidebar = () => {
     setSidebarOpen(!sidebarOpen);
   };
 
+  // Close sidebar when clicking outside on mobile
+  const handleOverlayClick = () => {
+    setSidebarOpen(false);
+  };
+
+  // Handle keyboard navigation
+  const handleKeyDown = (event: React.KeyboardEvent) => {
+    if (event.key === 'Escape') {
+      setSidebarOpen(false);
+    }
+  };
+
   return (
-    <div className="w-full bg-background">
+    <div className="w-full bg-background" onKeyDown={handleKeyDown}>
       {/* Mobile sidebar toggle */}
       <Button
         variant="ghost"
         size="icon"
         className="fixed top-4 left-4 z-50 md:hidden"
         onClick={toggleSidebar}
+        aria-label={sidebarOpen ? "Close sidebar" : "Open sidebar"}
+        aria-expanded={sidebarOpen}
       >
         {sidebarOpen ? (
           <X className="h-6 w-6" />
@@ -96,6 +114,15 @@ export default function SidebarLayout({
         )}
       </Button>
 
+      {/* Mobile overlay */}
+      {sidebarOpen && (
+        <div
+          className="fixed inset-0 z-40 bg-black/50 md:hidden"
+          onClick={handleOverlayClick}
+          aria-hidden="true"
+        />
+      )}
+
       {/* Sidebar */}
       <div
         className={cn(
@@ -103,6 +130,8 @@ export default function SidebarLayout({
           sidebarOpen ? "translate-x-0" : "-translate-x-full",
           "md:translate-x-0"
         )}
+        role="navigation"
+        aria-label="Main navigation"
       >
         <div className="flex flex-col h-full">
           <div className="flex items-center justify-between mb-6 mt-2">
@@ -175,6 +204,8 @@ export default function SidebarLayout({
                             ? "bg-primary/10 text-primary"
                             : "text-foreground"
                         )}
+                        role="menuitem"
+                        aria-current={isActive(item.href) ? "page" : undefined}
                       >
                         {item.icon}
                         <span className="ml-3 flex-1">{item.title}</span>
@@ -194,6 +225,8 @@ export default function SidebarLayout({
                                   ? "bg-primary/5 text-primary font-medium"
                                   : "text-muted-foreground"
                               )}
+                              role="menuitem"
+                              aria-current={isActive(subItem.href) ? "page" : undefined}
                             >
                               {subItem.icon}
                               <span className="ml-3 flex-1">{subItem.title}</span>
@@ -208,25 +241,13 @@ export default function SidebarLayout({
               </div>
             ))}
           </nav>
-
-          <div className="mt-auto">
-            <Separator className="my-4" />
-            <Button
-              variant="outline"
-              className="w-full justify-start"
-              onClick={handleLogout}
-            >
-              <LogOut className="mr-2 h-4 w-4" />
-              Log out
-            </Button>
-          </div>
         </div>
       </div>
 
       {/* Main content */}
       <div className={cn(
         "transition-all duration-200 ease-in-out pb-24",
-        "md:ml-64 p-6"
+        "pt-20 md:pt-6 md:ml-64 p-6"
       )}>
         <div className="max-w-7xl mx-auto">
           {title && (
