@@ -9,6 +9,7 @@ const AI_CONFIG = {
   MAX_PROFILES_PER_REQUEST: 15,
   DEFAULT_TEMPERATURE: 0.5,
   TIMEOUT_MS: 30000,
+  USE_STRUCTURED_OUTPUTS: true, // Enable GPT-4.1 structured JSON
   TOKEN_LIMITS: {
     "gpt-4.1": 200000,
     "gpt-4o": 128000,
@@ -18,6 +19,71 @@ const AI_CONFIG = {
   },
   ESTIMATED_TOKENS_PER_PROFILE: 300,
   ESTIMATED_TOKENS_PER_BRIEF: 500
+} as const;
+
+// JSON Schema for structured talent matching responses
+const TALENT_MATCH_SCHEMA = {
+  type: "object",
+  properties: {
+    matches: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          creativeId: { type: "integer" },
+          role: { type: "string", enum: ["director", "photographer", "editor"] },
+          matchScore: { type: "integer", minimum: 0, maximum: 100 },
+          matchReasons: {
+            type: "array",
+            items: { type: "string" },
+            minItems: 1
+          },
+          matchAreas: {
+            type: "object",
+            properties: {
+              creative: { type: "integer", minimum: 0, maximum: 100 },
+              technical: { type: "integer", minimum: 0, maximum: 100 },
+              practical: { type: "integer", minimum: 0, maximum: 100 },
+              personal: { type: "integer", minimum: 0, maximum: 100 }
+            },
+            required: ["creative", "technical", "practical", "personal"],
+            additionalProperties: false
+          },
+          matchStrengths: {
+            type: "array",
+            items: { type: "string" },
+            minItems: 1
+          },
+          matchWeaknesses: {
+            type: "array",
+            items: { type: "string" }
+          },
+          recommendationNotes: { type: "string" }
+        },
+        required: [
+          "creativeId", "role", "matchScore", "matchReasons", 
+          "matchAreas", "matchStrengths", "matchWeaknesses"
+        ],
+        additionalProperties: false
+      }
+    },
+    analysisMetadata: {
+      type: "object",
+      properties: {
+        totalProfilesAnalyzed: { type: "integer" },
+        averageMatchScore: { type: "number" },
+        analysisConfidence: { type: "string", enum: ["high", "medium", "low"] },
+        keyFactors: {
+          type: "array",
+          items: { type: "string" }
+        }
+      },
+      required: ["totalProfilesAnalyzed", "averageMatchScore", "analysisConfidence"],
+      additionalProperties: false
+    }
+  },
+  required: ["matches", "analysisMetadata"],
+  additionalProperties: false
 } as const;
 
 // Custom error types for better error handling
@@ -372,27 +438,71 @@ async function generateCreativeMatches<T extends { id: number; name: string }>(
     const systemPrompt = promptCreator(topN);
     const briefDescription = createProjectBriefDescription(projectBrief);
     
-    const userMessage = `
-      ${briefDescription}
-      
-      ${role.toUpperCase()} PROFILES:
-      ${JSON.stringify(limitedProfiles, null, 2)}
-      
-      Please analyze each ${role} and return a JSON object with a "matches" array containing the top ${topN} matches with their match scores and details.
-    `;
+    // Create structured input for GPT-4.1
+    const structuredInput = {
+      projectBrief: {
+        title: projectBrief.title,
+        description: projectBrief.description,
+        budget: projectBrief.budget,
+        timeline: projectBrief.timeline,
+        location: projectBrief.location,
+        industry: projectBrief.industry,
+        requiredExperience: projectBrief.requiredExperience,
+        visualStyle: projectBrief.visualStyle,
+        requiredSkills: projectBrief.requiredSkills,
+        roleRequirements: projectBrief.roleRequirements?.[`${role}s` as keyof typeof projectBrief.roleRequirements]
+      },
+      talentProfiles: limitedProfiles,
+      matchingCriteria: {
+        targetRole: role,
+        requestedMatches: topN,
+        scoringWeights: {
+          creative: 40,
+          technical: 30,
+          practical: 20,
+          personal: 10
+        }
+      }
+    };
+
+    const userMessage = `Analyze the following structured project brief and ${role} profiles to find the best talent matches.
+
+PROJECT & TALENT DATA (JSON):
+${JSON.stringify(structuredInput, null, 2)}
+
+Provide a comprehensive matching analysis with detailed scoring for each of the top ${topN} ${role}s. Focus on compatibility across creative vision, technical capabilities, practical considerations (location, budget, timeline), and personal working style alignment.`;
 
     let response;
     try {
+      // Use structured outputs for GPT-4.1 with JSON schema
+      const requestConfig: any = {
+        model,
+        messages: [
+          { role: "system", content: systemPrompt },
+          { role: "user", content: userMessage }
+        ],
+        temperature: AI_CONFIG.DEFAULT_TEMPERATURE,
+      };
+
+      // Enable structured outputs if using GPT-4.1 or compatible model
+      if (AI_CONFIG.USE_STRUCTURED_OUTPUTS && (model.includes("gpt-4.1") || model.includes("gpt-4o"))) {
+        requestConfig.response_format = {
+          type: "json_schema",
+          json_schema: {
+            name: `${role}_matching_analysis`,
+            strict: true,
+            schema: TALENT_MATCH_SCHEMA
+          }
+        };
+        console.log(`Using structured JSON schema for ${role} matching with ${model}`);
+      } else {
+        // Fallback to basic JSON object mode
+        requestConfig.response_format = { type: "json_object" };
+        console.log(`Using basic JSON mode for ${role} matching with ${model}`);
+      }
+
       response = await retryWithBackoff(() => 
-        openai!.chat.completions.create({
-          model,
-          messages: [
-            { role: "system", content: systemPrompt },
-            { role: "user", content: userMessage }
-          ],
-          response_format: { type: "json_object" },
-          temperature: AI_CONFIG.DEFAULT_TEMPERATURE,
-        })
+        openai!.chat.completions.create(requestConfig)
       );
     } catch (error) {
       // Try fallback model if main model fails
@@ -420,24 +530,46 @@ async function generateCreativeMatches<T extends { id: number; name: string }>(
     try {
       const result = JSON.parse(content);
       const matches = result.matches || [];
+      const metadata = result.analysisMetadata || {};
       
       if (!Array.isArray(matches)) {
         console.warn(`No valid ${role} matches found in AI response`);
         return [];
       }
       
-      // Validate and transform matches
+      // Log structured analysis metadata
+      if (metadata.totalProfilesAnalyzed) {
+        console.log(`${role} analysis metadata:`, {
+          profilesAnalyzed: metadata.totalProfilesAnalyzed,
+          averageScore: metadata.averageMatchScore,
+          confidence: metadata.analysisConfidence,
+          keyFactors: metadata.keyFactors?.slice(0, 3) // Log first 3 factors
+        });
+      }
+      
+      // Enhanced validation with structured schema compliance
       const validatedMatches = matches
         .map(match => ({
           ...match,
           role,
           creativeId: match.creativeId || match.directorId || match.photographerId || match.editorId
         }))
-        .filter(validateMatchResult)
+        .filter((match, index) => {
+          const isValid = validateMatchResult(match);
+          if (!isValid) {
+            console.warn(`${role} match ${index + 1} failed validation:`, {
+              id: match.creativeId,
+              hasScore: typeof match.matchScore === 'number',
+              hasAreas: match.matchAreas && typeof match.matchAreas === 'object',
+              hasReasons: Array.isArray(match.matchReasons)
+            });
+          }
+          return isValid;
+        })
         .slice(0, topN);
       
       const duration = Date.now() - startTime;
-      console.log(`${role} AI matching completed in ${duration}ms - found ${validatedMatches.length} valid matches`);
+      console.log(`${role} AI matching completed in ${duration}ms - found ${validatedMatches.length} valid matches from ${matches.length} total`);
       
       return validatedMatches;
     } catch (parseError) {
