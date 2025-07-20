@@ -281,6 +281,10 @@ const projectFormSchema = z.object({
   
   // Tags
   projectTags: z.array(z.any()).optional(),
+  
+  // Multi-role selection fields
+  rolesNeeded: z.array(z.string()).optional().default([]),
+  roleSelectionCompleted: z.boolean().optional().default(false),
 });
 
 type ProjectFormValues = z.infer<typeof projectFormSchema>;
@@ -751,7 +755,11 @@ const CreateProjectPage: React.FC = () => {
     notes: '',
     deadline: '',
     creativeLinksString: '',
-    status: 'draft'
+    status: 'draft',
+    
+    // Role selection fields
+    rolesNeeded: [] as string[],
+    roleSelectionCompleted: false
   };
 
   const form = useForm<ProjectFormValues>({
@@ -870,6 +878,8 @@ const CreateProjectPage: React.FC = () => {
         deliverablesString,
         deadline: formattedDeadline,
         projectTags: projectTags,
+        rolesNeeded: existingProject.rolesNeeded || [],
+        roleSelectionCompleted: Boolean(existingProject.roleSelectionCompleted),
       });
     }
   }, [isEditMode, existingProject, form, projectTags, setSavedProject]);
@@ -905,7 +915,11 @@ const CreateProjectPage: React.FC = () => {
         prelightDays: data.prelightDays ? Number(data.prelightDays) : null,
         
         // Status field
-        status: data.status || 'draft'
+        status: data.status || 'draft',
+        
+        // Role selection fields
+        rolesNeeded: data.rolesNeeded || [],
+        roleSelectionCompleted: Boolean(data.roleSelectionCompleted)
       };
       
       // Handle arrays for creative links and deliverables
@@ -1443,6 +1457,62 @@ const CreateProjectPage: React.FC = () => {
                       )}
                     />
                   </div>
+                </CardContent>
+              </Card>
+
+              {/* Role Selection Card */}
+              <Card>
+                <CardHeader>
+                  <CardTitle>Team Roles Needed</CardTitle>
+                  <CardDescription>
+                    Select which creative professionals you need for this project
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <FormField
+                    control={form.control}
+                    name="rolesNeeded"
+                    render={({ field }) => (
+                      <FormItem>
+                        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                          {[
+                            { value: "director", label: "Director", description: "Commercial & content direction" },
+                            { value: "photographer", label: "Photographer", description: "Photography & stills" },
+                            { value: "editor", label: "Editor", description: "Post-production & editing" },
+                            { value: "creator", label: "Creator", description: "Content creation & social" }
+                          ].map((role) => (
+                            <div key={role.value} className="relative">
+                              <label className="flex flex-col items-start space-y-2 p-4 border rounded-lg cursor-pointer hover:bg-gray-50 has-[:checked]:bg-blue-50 has-[:checked]:border-blue-300">
+                                <div className="flex items-center space-x-2">
+                                  <Checkbox
+                                    checked={field.value?.includes(role.value) || false}
+                                    onCheckedChange={(checked) => {
+                                      const currentRoles = field.value || [];
+                                      if (checked) {
+                                        field.onChange([...currentRoles, role.value]);
+                                      } else {
+                                        field.onChange(currentRoles.filter((r: string) => r !== role.value));
+                                      }
+                                      // Mark role selection as completed when user interacts
+                                      form.setValue("roleSelectionCompleted", true);
+                                    }}
+                                  />
+                                  <span className="font-medium">{role.label}</span>
+                                </div>
+                                <span className="text-sm text-muted-foreground text-left">
+                                  {role.description}
+                                </span>
+                              </label>
+                            </div>
+                          ))}
+                        </div>
+                        <FormDescription className="mt-4">
+                          Select all roles you need for your project. This helps us match you with the right talent.
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
                 </CardContent>
               </Card>
 

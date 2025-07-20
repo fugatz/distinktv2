@@ -2450,6 +2450,10 @@ export const projects = pgTable("projects", {
   // Team project sharing fields
   shareWithCompany: boolean("share_with_company").default(false),
   sharedWithEmails: jsonb("shared_with_emails").$type<string[]>().default([]),
+  
+  // Multi-role selection fields
+  rolesNeeded: text("roles_needed").array().default([]), // Array of roles: ['director', 'photographer', 'editor', 'creator']
+  roleSelectionCompleted: boolean("role_selection_completed").default(false),
 });
 
 
@@ -2502,6 +2506,10 @@ export const insertProjectSchema = createInsertSchema(projects)
     // Team project sharing fields
     shareWithCompany: true,
     sharedWithEmails: true,
+    
+    // Multi-role selection fields
+    rolesNeeded: true,
+    roleSelectionCompleted: true,
   })
   .extend({
     // Make deadline accept ISO string format as well
