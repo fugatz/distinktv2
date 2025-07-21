@@ -373,6 +373,30 @@ export default function ProjectMatchingPage() {
     },
   });
 
+  // Bulk add all roles to availability check mutation
+  const bulkAvailabilityCheckMutation = useMutation({
+    mutationFn: async ({ message }: { message?: string }) => {
+      return await apiRequest("POST", `/api/projects/${projectId}/bulk-availability-check`, { message });
+    },
+    onSuccess: (data) => {
+      toast({
+        title: "Bulk Availability Check Complete",
+        description: `Added ${data.created} talent to availability list. Skipped ${data.skippedExisting} existing.`,
+      });
+      setWorkflowPhase("availability_pending");
+      // Refresh project data
+      queryClient.invalidateQueries({ queryKey: [`/api/admin/projects/${projectId}`] });
+      queryClient.invalidateQueries({ queryKey: [`/api/talent-matching/projects/${projectId}/workflow/status`] });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error in bulk availability check",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
   // Generate creator matches mutation
   const generateCreatorMatchesMutation = useMutation({
     mutationFn: async () => {
@@ -606,6 +630,11 @@ export default function ProjectMatchingPage() {
                   toast({
                     title: "Managing Availability",
                     description: "Send availability checks to shortlisted talent",
+                  });
+                } else if (action === 'bulk-availability-check') {
+                  // Trigger bulk availability check directly
+                  bulkAvailabilityCheckMutation.mutate({ 
+                    message: `Availability check for ${project?.title || "project"}` 
                   });
                 }
               }}
@@ -1259,10 +1288,51 @@ export default function ProjectMatchingPage() {
 
           {/* AVAILABILITY TAB */}
           <TabsContent value="availability" className="space-y-6">
-            <div className="text-center py-12">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Clock className="h-5 w-5" />
+                  Availability Check Actions
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="flex flex-col space-y-3">
+                  <Button
+                    onClick={() => bulkAvailabilityCheckMutation.mutate({ 
+                      message: `Availability check for ${project?.title || "project"}` 
+                    })}
+                    disabled={bulkAvailabilityCheckMutation.isPending}
+                    className="w-full bg-blue-600 hover:bg-blue-700"
+                  >
+                    <Users className="mr-2 h-4 w-4" />
+                    {bulkAvailabilityCheckMutation.isPending ? "Processing..." : "Add all roles to availability list"}
+                  </Button>
+                  
+                  <p className="text-sm text-gray-500">
+                    This will add all AI-matched talent across all roles (directors, photographers, editors, creators) 
+                    to the availability check list and update the project status.
+                  </p>
+                  
+                  {(matchingDirectors?.length > 0 || photographerMatches?.length > 0 || 
+                    editorMatches?.length > 0 || creatorMatches?.length > 0) && (
+                    <div className="bg-gray-50 p-3 rounded-md">
+                      <h4 className="font-medium mb-2">Matched Talent Summary:</h4>
+                      <div className="grid grid-cols-2 gap-2 text-sm">
+                        <span>Directors: {matchingDirectors?.length || 0}</span>
+                        <span>Photographers: {photographerMatches?.length || 0}</span>
+                        <span>Editors: {editorMatches?.length || 0}</span>
+                        <span>Creators: {creatorMatches?.length || 0}</span>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+
+            <div className="text-center py-8">
               <Clock className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-              <h3 className="text-lg font-medium text-gray-900 mb-2">Availability Checks</h3>
-              <p className="text-gray-500 mb-4">Track talent availability responses</p>
+              <h3 className="text-lg font-medium text-gray-900 mb-2">Individual Availability Tracking</h3>
+              <p className="text-gray-500 mb-4">Advanced availability response tracking interface</p>
               <Badge variant="outline">Coming Soon</Badge>
             </div>
           </TabsContent>

@@ -1543,6 +1543,43 @@ export class DBStorage {
     }
   }
 
+  async getAvailabilityCheckByProjectAndDirector(projectId: number, directorId: number): Promise<AvailabilityCheck | undefined> {
+    try {
+      const [check] = await db
+        .select()
+        .from(availabilityChecks)
+        .where(
+          and(
+            eq(availabilityChecks.projectId, projectId),
+            eq(availabilityChecks.directorId, directorId)
+          )
+        );
+      return check;
+    } catch (error) {
+      console.error("Error getting availability check by project and director:", error);
+      return undefined;
+    }
+  }
+
+  async getProjectMatches(projectId: number): Promise<any[]> {
+    try {
+      // Get director matches from the database
+      const directorMatches = await db
+        .select({
+          directorId: directorProjectMatches.directorId,
+          matchScore: directorProjectMatches.matchScore,
+          matchReason: directorProjectMatches.matchReason,
+        })
+        .from(directorProjectMatches)
+        .where(eq(directorProjectMatches.projectId, projectId));
+      
+      return directorMatches;
+    } catch (error) {
+      console.error("Error getting project matches:", error);
+      return [];
+    }
+  }
+
   async getAllAvailabilityResponses(): Promise<AvailabilityCheck[]> {
     try {
       const result = await db

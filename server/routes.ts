@@ -4013,6 +4013,75 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   // Availability check routes
   app.post('/api/projects/:projectId/directors/:directorId/availability-check', authController.requireAuth, authController.requireAdmin, aiMatchingController.addToAvailabilityCheck);
+  
+  // Bulk availability check route - add all matched talent to availability list
+  app.post('/api/projects/:projectId/bulk-availability-check', authController.requireAuth, authController.requireAdmin, async (req, res) => {
+    try {
+      const projectId = parseInt(req.params.projectId);
+      const { message } = req.body;
+      
+      if (isNaN(projectId)) {
+        return sendError(res, 400, "Invalid project ID");
+      }
+
+      console.log(`🚀 Starting bulk availability check for project ${projectId}`);
+
+      // Get project to verify it exists
+      const project = await storage.getProject(projectId);
+      if (!project) {
+        return sendError(res, 404, "Project not found");
+      }
+
+      // Get all director matches for this project from the database
+      const matches = await storage.getProjectMatches(projectId);
+      
+      if (!matches || matches.length === 0) {
+        return sendError(res, 404, "No AI matches found for this project. Please run AI matching first.");
+      }
+
+      const availabilityChecks = [];
+      const skippedExisting = [];
+      
+      // Process each director match
+      for (const match of matches) {
+        if (match.directorId) {
+          // Check if availability check already exists for this director
+          const existingCheck = await storage.getAvailabilityCheckByProjectAndDirector(projectId, match.directorId);
+          if (!existingCheck) {
+            const checkData = {
+              projectId: projectId,
+              directorId: match.directorId,
+              role: "director" as const,
+              status: "pending" as const,
+              message: message || `Bulk availability check for ${project.title}`,
+              requestSentAt: new Date(),
+            };
+            const check = await storage.createAvailabilityCheck(checkData);
+            availabilityChecks.push(check);
+          } else {
+            skippedExisting.push(match.directorId);
+          }
+        }
+      }
+
+      // Update project status to availability_pending if we added any new checks
+      if (availabilityChecks.length > 0) {
+        await storage.updateProject(projectId, { status: "availability_pending" });
+      }
+
+      res.status(201).json({
+        message: `Successfully added ${availabilityChecks.length} talent to availability check list`,
+        availabilityChecks,
+        totalProcessed: matches.length,
+        created: availabilityChecks.length,
+        skippedExisting: skippedExisting.length
+      });
+
+    } catch (error) {
+      console.error("Error in bulk availability check:", error);
+      sendError(res, 500, "Failed to create bulk availability checks");
+    }
+  });
 
   // Shortlist endpoints
   app.get('/api/projects/:projectId/shortlist', authController.requireAuth, async (req, res) => {
