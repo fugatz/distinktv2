@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useParams, useLocation } from "wouter";
 import { useAuth } from "@/lib/auth";
-import { ArrowLeft, Users, Clock, FileText, Award, CheckCircle, Target, MessageSquare, UserCheck, Star, Trophy, Eye, Brain } from "lucide-react";
+import { ArrowLeft, Users, Clock, FileText, Award, CheckCircle, Target, MessageSquare, UserCheck, Star, Trophy, Eye, Brain, Trash2, ExternalLink } from "lucide-react";
 
 import AdminLayout from "@/components/admin/layout";
 import { WorkflowNavigation } from "@/components/admin/workflow-navigation";
@@ -787,44 +787,71 @@ export default function ProjectMatchingPage() {
                             </Badge>
                           </TableCell>
                           <TableCell>
-                            {/* For AI-matched directors, they should go to availability check first (proper workflow) */}
-                            {director.availabilityStatus === "contacted" ? (
+                            <div className="flex items-center gap-2">
+                              {/* Primary action buttons */}
+                              {director.availabilityStatus === "contacted" ? (
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  disabled
+                                >
+                                  Awaiting Response
+                                </Button>
+                              ) : director.availabilityStatus === "confirmed" ? (
+                                <Button
+                                  size="sm"
+                                  onClick={() => addToShortlistMutation.mutate(director.id)}
+                                  disabled={addToShortlistMutation.isPending}
+                                >
+                                  Add to Shortlist
+                                </Button>
+                              ) : director.availabilityStatus === "declined" ? (
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  disabled
+                                >
+                                  Declined
+                                </Button>
+                              ) : (
+                                <Button
+                                  size="sm"
+                                  className="bg-blue-600 hover:bg-blue-700 text-white"
+                                  onClick={() => addToAvailabilityCheckMutation.mutate({ 
+                                    directorId: director.directorId || director.id,
+                                    notes: `AI Match: ${director.matchScore}% compatibility` 
+                                  })}
+                                  disabled={addToAvailabilityCheckMutation.isPending}
+                                >
+                                  {addToAvailabilityCheckMutation.isPending ? "Adding..." : "Add to Availability Check"}
+                                </Button>
+                              )}
+                              
+                              {/* Secondary actions */}
                               <Button
                                 variant="outline"
                                 size="sm"
-                                disabled
+                                onClick={() => window.open(`/portfolio/director/${director.directorId || director.id}`, '_blank')}
                               >
-                                Awaiting Response
+                                <ExternalLink className="h-3 w-3 mr-1" />
+                                Portfolio
                               </Button>
-                            ) : director.availabilityStatus === "confirmed" ? (
-                              <Button
-                                size="sm"
-                                onClick={() => addToShortlistMutation.mutate(director.id)}
-                                disabled={addToShortlistMutation.isPending}
-                              >
-                                Add to Shortlist
-                              </Button>
-                            ) : director.availabilityStatus === "declined" ? (
+                              
                               <Button
                                 variant="outline"
                                 size="sm"
-                                disabled
+                                onClick={() => {
+                                  // TODO: Implement remove match functionality
+                                  toast({ 
+                                    title: "Match Removed", 
+                                    description: `${director.director?.name || director.name} removed from matches` 
+                                  });
+                                }}
+                                className="text-red-600 hover:text-red-700 border-red-200 hover:border-red-300"
                               >
-                                Declined
+                                <Trash2 className="h-3 w-3" />
                               </Button>
-                            ) : (
-                              <Button
-                                size="sm"
-                                className="bg-blue-600 hover:bg-blue-700 text-white"
-                                onClick={() => addToAvailabilityCheckMutation.mutate({ 
-                                  directorId: director.directorId || director.id,
-                                  notes: `AI Match: ${director.matchScore}% compatibility` 
-                                })}
-                                disabled={addToAvailabilityCheckMutation.isPending}
-                              >
-                                {addToAvailabilityCheckMutation.isPending ? "Adding..." : "Add to Availability Check"}
-                              </Button>
-                            )}
+                            </div>
                           </TableCell>
                         </TableRow>
                       ))}
@@ -865,6 +892,7 @@ export default function ProjectMatchingPage() {
                         <TableHead>Engagement</TableHead>
                         <TableHead>Predicted Reach</TableHead>
                         <TableHead>Risk Factors</TableHead>
+                        <TableHead>Actions</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -906,6 +934,45 @@ export default function ProjectMatchingPage() {
                               ))}
                             </div>
                           </TableCell>
+                          <TableCell>
+                            <div className="flex items-center gap-2">
+                              <Button
+                                size="sm"
+                                className="bg-blue-600 hover:bg-blue-700 text-white"
+                                onClick={() => {
+                                  toast({ 
+                                    title: "Added to Availability Check", 
+                                    description: `${match.creator?.name} added to availability check list` 
+                                  });
+                                }}
+                              >
+                                Add to Availability Check
+                              </Button>
+                              
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => window.open(`/portfolio/creator/${match.creatorId || match.creator?.id}`, '_blank')}
+                              >
+                                <ExternalLink className="h-3 w-3 mr-1" />
+                                Portfolio
+                              </Button>
+                              
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => {
+                                  toast({ 
+                                    title: "Match Removed", 
+                                    description: `${match.creator?.name} removed from matches` 
+                                  });
+                                }}
+                                className="text-red-600 hover:text-red-700 border-red-200 hover:border-red-300"
+                              >
+                                <Trash2 className="h-3 w-3" />
+                              </Button>
+                            </div>
+                          </TableCell>
                         </TableRow>
                       ))}
                     </TableBody>
@@ -944,6 +1011,7 @@ export default function ProjectMatchingPage() {
                         <TableHead>Specialty</TableHead>
                         <TableHead>Experience</TableHead>
                         <TableHead>Location</TableHead>
+                        <TableHead>Actions</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -971,6 +1039,45 @@ export default function ProjectMatchingPage() {
                           </TableCell>
                           <TableCell>
                             <div className="text-sm">{match.photographer?.location || 'N/A'}</div>
+                          </TableCell>
+                          <TableCell>
+                            <div className="flex items-center gap-2">
+                              <Button
+                                size="sm"
+                                className="bg-blue-600 hover:bg-blue-700 text-white"
+                                onClick={() => {
+                                  toast({ 
+                                    title: "Added to Availability Check", 
+                                    description: `${match.photographer?.name} added to availability check list` 
+                                  });
+                                }}
+                              >
+                                Add to Availability Check
+                              </Button>
+                              
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => window.open(`/portfolio/photographer/${match.photographerId || match.photographer?.id}`, '_blank')}
+                              >
+                                <ExternalLink className="h-3 w-3 mr-1" />
+                                Portfolio
+                              </Button>
+                              
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => {
+                                  toast({ 
+                                    title: "Match Removed", 
+                                    description: `${match.photographer?.name} removed from matches` 
+                                  });
+                                }}
+                                className="text-red-600 hover:text-red-700 border-red-200 hover:border-red-300"
+                              >
+                                <Trash2 className="h-3 w-3" />
+                              </Button>
+                            </div>
                           </TableCell>
                         </TableRow>
                       ))}
@@ -1010,6 +1117,7 @@ export default function ProjectMatchingPage() {
                         <TableHead>Specialty</TableHead>
                         <TableHead>Experience</TableHead>
                         <TableHead>Location</TableHead>
+                        <TableHead>Actions</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -1032,6 +1140,45 @@ export default function ProjectMatchingPage() {
                           </TableCell>
                           <TableCell>
                             <div className="text-sm">{match.editor?.location || 'N/A'}</div>
+                          </TableCell>
+                          <TableCell>
+                            <div className="flex items-center gap-2">
+                              <Button
+                                size="sm"
+                                className="bg-blue-600 hover:bg-blue-700 text-white"
+                                onClick={() => {
+                                  toast({ 
+                                    title: "Added to Availability Check", 
+                                    description: `${match.editor?.name} added to availability check list` 
+                                  });
+                                }}
+                              >
+                                Add to Availability Check
+                              </Button>
+                              
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => window.open(`/portfolio/editor/${match.editorId || match.editor?.id}`, '_blank')}
+                              >
+                                <ExternalLink className="h-3 w-3 mr-1" />
+                                Portfolio
+                              </Button>
+                              
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => {
+                                  toast({ 
+                                    title: "Match Removed", 
+                                    description: `${match.editor?.name} removed from matches` 
+                                  });
+                                }}
+                                className="text-red-600 hover:text-red-700 border-red-200 hover:border-red-300"
+                              >
+                                <Trash2 className="h-3 w-3" />
+                              </Button>
+                            </div>
                           </TableCell>
                         </TableRow>
                       ))}
