@@ -198,12 +198,16 @@ export async function generateMultiRoleMatches(req: Request, res: Response) {
     }
 
     // Check for any saved matches across all talent types
+    console.log(`🔍 DEBUGGING: Querying for saved matches for project ${projectId}...`);
     const [savedDirectorMatches, savedPhotographerMatches, savedEditorMatches, savedCreatorMatches] = await Promise.all([
       db.select().from(directorProjectMatches).where(eq(directorProjectMatches.projectId, projectId)),
       db.select().from(photographerProjectMatches).where(eq(photographerProjectMatches.projectId, projectId)),
       db.select().from(editorProjectMatches).where(eq(editorProjectMatches.projectId, projectId)),
       db.select().from(creatorProjectMatches).where(eq(creatorProjectMatches.projectId, projectId))
     ]);
+    console.log(`🔍 DEBUGGING: Raw database query results - Directors: ${savedDirectorMatches.length}, Photographers: ${savedPhotographerMatches.length}, Editors: ${savedEditorMatches.length}, Creators: ${savedCreatorMatches.length}`);
+    console.log(`🔍 DEBUGGING: Director sample data:`, savedDirectorMatches[0]);
+    console.log(`🔍 DEBUGGING: Creator sample data:`, savedCreatorMatches[0]);
 
     const hasAnyMatches = savedDirectorMatches.length > 0 || savedPhotographerMatches.length > 0 || 
                           savedEditorMatches.length > 0 || savedCreatorMatches.length > 0;
@@ -215,9 +219,11 @@ export async function generateMultiRoleMatches(req: Request, res: Response) {
       const [enrichedDirectors, enrichedPhotographers, enrichedEditors, enrichedCreators] = await Promise.all([
         // Enrich director matches
         Promise.all(savedDirectorMatches.map(async (match) => {
+          console.log(`🔍 Enriching director match: directorId=${match.directorId}`);
           const director = await storage.getDirectorWithUserForMatching(match.directorId);
+          console.log(`🔍 Director lookup result:`, director ? 'Found' : 'Not found');
           if (director) {
-            return {
+            const enriched = {
               id: match.directorId,
               directorId: match.directorId,
               matchScore: Math.round(match.matchScore || 0),
@@ -235,12 +241,16 @@ export async function generateMultiRoleMatches(req: Request, res: Response) {
               riskFactors: Array.isArray(match.riskFactors) ? match.riskFactors : [],
               aiAnalysis: match.aiAnalysis || {}
             };
+            console.log(`🔍 Enriched director: ${enriched.director.name}`);
+            return enriched;
           }
+          console.log(`🔍 Director ${match.directorId} not found in database`);
           return null;
         })),
         
         // Enrich photographer matches
         Promise.all(savedPhotographerMatches.map(async (match) => {
+          console.log(`🔍 Enriching photographer match: photographerId=${match.photographerId}`);
           const photographer = await storage.getPhotographerWithUserForMatching(match.photographerId);
           if (photographer) {
             return {
@@ -267,6 +277,7 @@ export async function generateMultiRoleMatches(req: Request, res: Response) {
         
         // Enrich editor matches
         Promise.all(savedEditorMatches.map(async (match) => {
+          console.log(`🔍 Enriching editor match: editorId=${match.editorId}`);
           const editor = await storage.getEditorWithUserForMatching(match.editorId);
           if (editor) {
             return {
@@ -320,6 +331,11 @@ export async function generateMultiRoleMatches(req: Request, res: Response) {
         }))
       ]);
 
+      console.log(`🔍 Enrichment results - Directors: ${enrichedDirectors.length} raw, ${enrichedDirectors.filter(Boolean).length} valid`);
+      console.log(`🔍 Enrichment results - Photographers: ${enrichedPhotographers.length} raw, ${enrichedPhotographers.filter(Boolean).length} valid`);
+      console.log(`🔍 Enrichment results - Editors: ${enrichedEditors.length} raw, ${enrichedEditors.filter(Boolean).length} valid`);
+      console.log(`🔍 Enrichment results - Creators: ${enrichedCreators.length} raw, ${enrichedCreators.filter(Boolean).length} valid`);
+      
       const validDirectors = enrichedDirectors.filter(Boolean);
       const validPhotographers = enrichedPhotographers.filter(Boolean);
       const validEditors = enrichedEditors.filter(Boolean);
@@ -947,15 +963,21 @@ export async function getMultiRoleMatches(req: Request, res: Response) {
 
     console.log(`🔍 Retrieving saved multi-role matches for project ${projectId}`);
 
-    // Check for saved multi-role matching results in creator matches table (temporary until we create unified table)
-    const savedCreatorMatches = await db
-      .select()
-      .from(creatorProjectMatches)
-      .where(eq(creatorProjectMatches.projectId, projectId))
-      .orderBy(desc(creatorProjectMatches.matchedAt))
-      .limit(10);
+    // Check for saved matches across ALL talent types
+    console.log(`🔍 DEBUGGING: Querying all talent match tables for project ${projectId}...`);
+    const [savedDirectorMatches, savedPhotographerMatches, savedEditorMatches, savedCreatorMatches] = await Promise.all([
+      db.select().from(directorProjectMatches).where(eq(directorProjectMatches.projectId, projectId)),
+      db.select().from(photographerProjectMatches).where(eq(photographerProjectMatches.projectId, projectId)),
+      db.select().from(editorProjectMatches).where(eq(editorProjectMatches.projectId, projectId)),
+      db.select().from(creatorProjectMatches).where(eq(creatorProjectMatches.projectId, projectId))
+    ]);
 
-    if (!savedCreatorMatches || savedCreatorMatches.length === 0) {
+    console.log(`🔍 DEBUGGING: Match counts - Directors: ${savedDirectorMatches.length}, Photographers: ${savedPhotographerMatches.length}, Editors: ${savedEditorMatches.length}, Creators: ${savedCreatorMatches.length}`);
+    console.log(`🔍 DEBUGGING: Sample director match:`, savedDirectorMatches[0]);
+
+    // Check if there are any matches at all
+    const totalMatches = savedDirectorMatches.length + savedPhotographerMatches.length + savedEditorMatches.length + savedCreatorMatches.length;
+    if (totalMatches === 0) {
       console.log(`No saved matches found for project ${projectId}`);
       return res.json({
         projectId,
@@ -975,9 +997,103 @@ export async function getMultiRoleMatches(req: Request, res: Response) {
       });
     }
 
-    // Transform creator matches from database format to frontend format
-    const enrichedCreators = await Promise.all(
-      savedCreatorMatches.map(async (match) => {
+    // Enrich matches from all talent types
+    console.log(`🔍 DEBUGGING: Starting enrichment process...`);
+    console.log(`🔍 DEBUGGING: About to enrich - Directors: ${savedDirectorMatches.length}, Photographers: ${savedPhotographerMatches.length}, Editors: ${savedEditorMatches.length}, Creators: ${savedCreatorMatches.length}`);
+    
+    const [enrichedDirectors, enrichedPhotographers, enrichedEditors, enrichedCreators] = await Promise.all([
+      // Enrich director matches
+      Promise.all(savedDirectorMatches.map(async (match) => {
+        try {
+          console.log(`🔍 Enriching director match: directorId=${match.directorId}`);
+          const director = await storage.getDirectorWithUserForMatching(match.directorId);
+          console.log(`🔍 Director lookup result:`, director ? 'Found' : 'Not found');
+          if (director) {
+          const enriched = {
+            id: match.directorId,
+            directorId: match.directorId,
+            matchScore: Math.round(match.matchScore || 0),
+            director: {
+              id: director.director_profiles.id,
+              name: director.users.name || `Director ${director.director_profiles.id}`,
+              email: director.users.email,
+              photoUrl: director.users.profileImageUrl,
+              location: director.director_profiles.location,
+              experienceLevel: director.director_profiles.experienceLevel
+            },
+            matchReasons: match.matchReason ? [match.matchReason] : [],
+            matchStrengths: match.aiAnalysis?.strengths || [],
+            matchWeaknesses: match.aiAnalysis?.weaknesses || [],
+            riskFactors: Array.isArray(match.riskFactors) ? match.riskFactors : [],
+            aiAnalysis: match.aiAnalysis || {}
+          };
+          console.log(`🔍 Enriched director: ${enriched.director.name}`);
+          return enriched;
+        }
+        console.log(`🔍 Director ${match.directorId} not found in database`);
+        return null;
+        } catch (error) {
+          console.error(`🔍 Error enriching director ${match.directorId}:`, error);
+          return null;
+        }
+      })),
+
+      // Enrich photographer matches
+      Promise.all(savedPhotographerMatches.map(async (match) => {
+        console.log(`🔍 Enriching photographer match: photographerId=${match.photographerId}`);
+        const photographer = await storage.getPhotographerWithUserForMatching(match.photographerId);
+        if (photographer) {
+          return {
+            id: match.photographerId,
+            photographerId: match.photographerId,
+            matchScore: Math.round(match.matchScore || 0),
+            photographer: {
+              id: photographer.photographer_profiles.id,
+              name: photographer.users.name || `Photographer ${photographer.photographer_profiles.id}`,
+              email: photographer.users.email,
+              photoUrl: photographer.users.profileImageUrl,
+              location: photographer.photographer_profiles.location,
+              specialty: photographer.photographer_profiles.specialty
+            },
+            matchReasons: match.matchReason ? [match.matchReason] : [],
+            matchStrengths: match.aiAnalysis?.strengths || [],
+            matchWeaknesses: match.aiAnalysis?.weaknesses || [],
+            riskFactors: Array.isArray(match.riskFactors) ? match.riskFactors : [],
+            aiAnalysis: match.aiAnalysis || {}
+          };
+        }
+        return null;
+      })),
+
+      // Enrich editor matches
+      Promise.all(savedEditorMatches.map(async (match) => {
+        console.log(`🔍 Enriching editor match: editorId=${match.editorId}`);
+        const editor = await storage.getEditorWithUserForMatching(match.editorId);
+        if (editor) {
+          return {
+            id: match.editorId,
+            editorId: match.editorId,
+            matchScore: Math.round(match.matchScore || 0),
+            editor: {
+              id: editor.editor_profiles.id,
+              name: editor.users.name || `Editor ${editor.editor_profiles.id}`,
+              email: editor.users.email,
+              photoUrl: editor.users.profileImageUrl,
+              location: editor.editor_profiles.location,
+              experienceLevel: editor.editor_profiles.experienceLevel
+            },
+            matchReasons: match.matchReason ? [match.matchReason] : [],
+            matchStrengths: match.aiAnalysis?.strengths || [],
+            matchWeaknesses: match.aiAnalysis?.weaknesses || [],
+            riskFactors: Array.isArray(match.riskFactors) ? match.riskFactors : [],
+            aiAnalysis: match.aiAnalysis || {}
+          };
+        }
+        return null;
+      })),
+
+      // Enrich creator matches  
+      Promise.all(savedCreatorMatches.map(async (match) => {
         const creator = await storage.getCreatorWithUserForMatching(match.creatorId);
         if (creator) {
           return {
@@ -1002,29 +1118,38 @@ export async function getMultiRoleMatches(req: Request, res: Response) {
           };
         }
         return null;
-      })
-    );
+      }))
+    ]);
 
-    // For now, only return creators since that's what we have in the database
-    const enrichedMatches = {
-      directors: [], // TODO: Add director_project_matches table
-      photographers: [], // TODO: Add photographer_project_matches table  
-      editors: [], // TODO: Add editor_project_matches table
-      creators: enrichedCreators.filter(Boolean)
-    };
+    console.log(`🔍 Enrichment results - Directors: ${enrichedDirectors.length} raw, ${enrichedDirectors.filter(Boolean).length} valid`);
+    console.log(`🔍 Enrichment results - Photographers: ${enrichedPhotographers.length} raw, ${enrichedPhotographers.filter(Boolean).length} valid`);
+    console.log(`🔍 Enrichment results - Editors: ${enrichedEditors.length} raw, ${enrichedEditors.filter(Boolean).length} valid`);
+    console.log(`🔍 Enrichment results - Creators: ${enrichedCreators.length} raw, ${enrichedCreators.filter(Boolean).length} valid`);
+
+    const validDirectors = enrichedDirectors.filter(Boolean);
+    const validPhotographers = enrichedPhotographers.filter(Boolean);
+    const validEditors = enrichedEditors.filter(Boolean);
+    const validCreators = enrichedCreators.filter(Boolean);
 
     const project = await storage.getProject(projectId);
     
+    console.log(`Multi-role matching retrieval completed - Directors: ${validDirectors.length}, Photographers: ${validPhotographers.length}, Editors: ${validEditors.length}, Creators: ${validCreators.length}`);
+    
     return res.json({
       projectId,
-      projectTitle: project?.title,
-      matches: enrichedMatches,
+      projectTitle: project?.title || "Unknown Project",
+      matches: {
+        directors: validDirectors,
+        photographers: validPhotographers,
+        editors: validEditors,
+        creators: validCreators
+      },
       summary: {
-        directorsFound: enrichedMatches.directors.length,
-        photographersFound: enrichedMatches.photographers.length,
-        editorsFound: enrichedMatches.editors.length,
-        creatorsFound: enrichedMatches.creators.length,
-        totalMatches: enrichedMatches.directors.length + enrichedMatches.photographers.length + enrichedMatches.editors.length + enrichedMatches.creators.length
+        directorsFound: validDirectors.length,
+        photographersFound: validPhotographers.length,
+        editorsFound: validEditors.length,
+        creatorsFound: validCreators.length,
+        totalMatches: validDirectors.length + validPhotographers.length + validEditors.length + validCreators.length
       }
     });
 
