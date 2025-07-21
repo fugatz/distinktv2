@@ -3989,6 +3989,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Primary multi-role matching endpoint
   app.post('/api/projects/:projectId/generate-multi-role-matches', authController.requireAuth, multiRoleController.generateMultiRoleMatches);
   
+  // GET endpoints to retrieve saved matches
+  app.get('/api/projects/:projectId/multi-role-matches', authController.requireAuth, multiRoleController.getMultiRoleMatches);
+  app.get('/api/projects/:projectId/director-matches', authController.requireAuth, multiRoleController.getDirectorMatches);
+  app.get('/api/projects/:projectId/photographer-matches', authController.requireAuth, multiRoleController.getPhotographerMatches);
+  app.get('/api/projects/:projectId/editor-matches', authController.requireAuth, multiRoleController.getEditorMatches);
+  app.get('/api/projects/:projectId/creator-matches', authController.requireAuth, multiRoleController.getCreatorMatches);
+  
   // Legacy endpoints redirected to multi-role system for backward compatibility
   app.post('/api/projects/:projectId/generate-matches', authController.requireAuth, authController.requireAdmin, multiRoleController.generateMultiRoleMatches);
   app.post('/api/projects/:projectId/generate-instant-matches', authController.requireAuth, authController.requireAdmin, multiRoleController.generateMultiRoleMatches);

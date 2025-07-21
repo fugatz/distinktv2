@@ -1232,6 +1232,234 @@ export const insertCreatorProjectMatchSchema = createInsertSchema(creatorProject
 export type InsertCreatorProjectMatch = z.infer<typeof insertCreatorProjectMatchSchema>;
 export type CreatorProjectMatch = typeof creatorProjectMatches.$inferSelect;
 
+// Director project matches - separate table for director-specific matching
+export const directorProjectMatches = pgTable("director_project_matches", {
+  id: serial("id").primaryKey(),
+  directorId: integer("director_id").notNull().references(() => directorProfiles.id, { onDelete: "cascade" }),
+  projectId: integer("project_id").notNull().references(() => projects.id, { onDelete: "cascade" }),
+  
+  // Matching metadata  
+  matchScore: numeric("match_score", { precision: 5, scale: 2 }).notNull(), // 0.00 to 100.00
+  matchReason: text("match_reason"),
+  aiAnalysis: jsonb("ai_analysis").$type<{
+    creative: number,
+    technical: number,
+    practical: number,
+    personal: number,
+    visualStyle: number,
+    storytelling: number,
+    strengths: string[],
+    weaknesses: string[],
+    recommendations: string[]
+  }>(),
+  
+  // Match status and progression
+  matchStatus: text("match_status").$type<"pending" | "presented" | "interested" | "declined" | "shortlisted" | "selected" | "contracted">().default("pending"),
+  directorResponse: text("director_response").$type<"interested" | "not_interested" | "need_more_info">(),
+  clientResponse: text("client_response").$type<"interested" | "not_interested" | "shortlisted" | "selected">(),
+  
+  // Communication tracking
+  initialContactSent: boolean("initial_contact_sent").default(false),
+  directorViewed: boolean("director_viewed").default(false),
+  directorResponseDate: timestamp("director_response_date"),
+  clientViewedDirector: boolean("client_viewed_director").default(false),
+  
+  // Proposal and negotiation
+  proposalSent: boolean("proposal_sent").default(false),
+  proposalAccepted: boolean("proposal_accepted").default(false),
+  negotiationNotes: text("negotiation_notes"),
+  agreedRate: integer("agreed_rate"), // In cents if selected
+  
+  // Director-specific predictions
+  predictedDeliverables: jsonb("predicted_deliverables").$type<{
+    treatmentQuality: number,
+    onTimeDelivery: number,
+    budgetAdherence: number,
+    clientSatisfaction: number
+  }>(),
+  riskFactors: text("risk_factors").array().default([]),
+  
+  // Metadata
+  matchedAt: timestamp("matched_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, (table) => [
+  index("idx_director_project_unique").on(table.directorId, table.projectId),
+  index("idx_director_project_matches_score").on(table.projectId, table.matchScore),
+  index("idx_director_matches_status").on(table.directorId, table.matchStatus),
+]);
+
+export const insertDirectorProjectMatchSchema = createInsertSchema(directorProjectMatches).pick({
+  directorId: true,
+  projectId: true,
+  matchScore: true,
+  matchReason: true,
+  aiAnalysis: true,
+  matchStatus: true,
+  directorResponse: true,
+  clientResponse: true,
+  proposalSent: true,
+  proposalAccepted: true,
+  negotiationNotes: true,
+  agreedRate: true,
+  predictedDeliverables: true,
+  riskFactors: true,
+});
+
+export type InsertDirectorProjectMatch = z.infer<typeof insertDirectorProjectMatchSchema>;
+export type DirectorProjectMatch = typeof directorProjectMatches.$inferSelect;
+
+// Photographer project matches
+export const photographerProjectMatches = pgTable("photographer_project_matches", {
+  id: serial("id").primaryKey(),
+  photographerId: integer("photographer_id").notNull().references(() => photographerProfiles.id, { onDelete: "cascade" }),
+  projectId: integer("project_id").notNull().references(() => projects.id, { onDelete: "cascade" }),
+  
+  // Matching metadata
+  matchScore: numeric("match_score", { precision: 5, scale: 2 }).notNull(),
+  matchReason: text("match_reason"),
+  aiAnalysis: jsonb("ai_analysis").$type<{
+    creative: number,
+    technical: number,
+    practical: number,
+    personal: number,
+    aesthetic: number,
+    portfolio: number,
+    strengths: string[],
+    weaknesses: string[],
+    recommendations: string[]
+  }>(),
+  
+  // Match status and progression
+  matchStatus: text("match_status").$type<"pending" | "presented" | "interested" | "declined" | "shortlisted" | "selected" | "contracted">().default("pending"),
+  photographerResponse: text("photographer_response").$type<"interested" | "not_interested" | "need_more_info">(),
+  clientResponse: text("client_response").$type<"interested" | "not_interested" | "shortlisted" | "selected">(),
+  
+  // Communication tracking
+  initialContactSent: boolean("initial_contact_sent").default(false),
+  photographerViewed: boolean("photographer_viewed").default(false),
+  photographerResponseDate: timestamp("photographer_response_date"),
+  clientViewedPhotographer: boolean("client_viewed_photographer").default(false),
+  
+  // Proposal and negotiation
+  proposalSent: boolean("proposal_sent").default(false),
+  proposalAccepted: boolean("proposal_accepted").default(false),
+  negotiationNotes: text("negotiation_notes"),
+  agreedRate: integer("agreed_rate"),
+  
+  // Photographer-specific predictions
+  predictedShootMetrics: jsonb("predicted_shoot_metrics").$type<{
+    imageQuality: number,
+    shotVariety: number,
+    postProcessingSpeed: number,
+    clientCollaboration: number
+  }>(),
+  riskFactors: text("risk_factors").array().default([]),
+  
+  // Metadata
+  matchedAt: timestamp("matched_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, (table) => [
+  index("idx_photographer_project_unique").on(table.photographerId, table.projectId),
+  index("idx_photographer_project_matches_score").on(table.projectId, table.matchScore),
+  index("idx_photographer_matches_status").on(table.photographerId, table.matchStatus),
+]);
+
+export const insertPhotographerProjectMatchSchema = createInsertSchema(photographerProjectMatches).pick({
+  photographerId: true,
+  projectId: true,
+  matchScore: true,
+  matchReason: true,
+  aiAnalysis: true,
+  matchStatus: true,
+  photographerResponse: true,
+  clientResponse: true,
+  proposalSent: true,
+  proposalAccepted: true,
+  negotiationNotes: true,
+  agreedRate: true,
+  predictedShootMetrics: true,
+  riskFactors: true,
+});
+
+export type InsertPhotographerProjectMatch = z.infer<typeof insertPhotographerProjectMatchSchema>;
+export type PhotographerProjectMatch = typeof photographerProjectMatches.$inferSelect;
+
+// Editor project matches
+export const editorProjectMatches = pgTable("editor_project_matches", {
+  id: serial("id").primaryKey(),
+  editorId: integer("editor_id").notNull().references(() => editorProfiles.id, { onDelete: "cascade" }),
+  projectId: integer("project_id").notNull().references(() => projects.id, { onDelete: "cascade" }),
+  
+  // Matching metadata
+  matchScore: numeric("match_score", { precision: 5, scale: 2 }).notNull(),
+  matchReason: text("match_reason"),
+  aiAnalysis: jsonb("ai_analysis").$type<{
+    creative: number,
+    technical: number,
+    practical: number,
+    personal: number,
+    editingStyle: number,
+    softwareProficiency: number,
+    strengths: string[],
+    weaknesses: string[],
+    recommendations: string[]
+  }>(),
+  
+  // Match status and progression
+  matchStatus: text("match_status").$type<"pending" | "presented" | "interested" | "declined" | "shortlisted" | "selected" | "contracted">().default("pending"),
+  editorResponse: text("editor_response").$type<"interested" | "not_interested" | "need_more_info">(),
+  clientResponse: text("client_response").$type<"interested" | "not_interested" | "shortlisted" | "selected">(),
+  
+  // Communication tracking
+  initialContactSent: boolean("initial_contact_sent").default(false),
+  editorViewed: boolean("editor_viewed").default(false),
+  editorResponseDate: timestamp("editor_response_date"),
+  clientViewedEditor: boolean("client_viewed_editor").default(false),
+  
+  // Proposal and negotiation
+  proposalSent: boolean("proposal_sent").default(false),
+  proposalAccepted: boolean("proposal_accepted").default(false),
+  negotiationNotes: text("negotiation_notes"),
+  agreedRate: integer("agreed_rate"),
+  
+  // Editor-specific predictions
+  predictedEditMetrics: jsonb("predicted_edit_metrics").$type<{
+    editingSpeed: number,
+    creativeFlair: number,
+    revisionHandling: number,
+    technicalExecution: number
+  }>(),
+  riskFactors: text("risk_factors").array().default([]),
+  
+  // Metadata
+  matchedAt: timestamp("matched_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, (table) => [
+  index("idx_editor_project_unique").on(table.editorId, table.projectId),
+  index("idx_editor_project_matches_score").on(table.projectId, table.matchScore),
+  index("idx_editor_matches_status").on(table.editorId, table.matchStatus),
+]);
+
+export const insertEditorProjectMatchSchema = createInsertSchema(editorProjectMatches).pick({
+  editorId: true,
+  projectId: true,
+  matchScore: true,
+  matchReason: true,
+  aiAnalysis: true,
+  matchStatus: true,
+  editorResponse: true,
+  clientResponse: true,
+  proposalSent: true,
+  proposalAccepted: true,
+  negotiationNotes: true,
+  agreedRate: true,
+  predictedEditMetrics: true,
+  riskFactors: true,
+});
+
+export type InsertEditorProjectMatch = z.infer<typeof insertEditorProjectMatchSchema>;
+export type EditorProjectMatch = typeof editorProjectMatches.$inferSelect;
+
 // Section 8: Analytics Integration - Package Performance Analytics
 export const packageAnalytics = pgTable("package_analytics", {
   id: serial("id").primaryKey(),
