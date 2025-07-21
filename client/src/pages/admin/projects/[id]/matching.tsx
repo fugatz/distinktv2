@@ -774,43 +774,55 @@ export default function ProjectMatchingPage() {
                             </div>
                           </TableCell>
                           <TableCell>
-                            <Badge variant={director.availabilityStatus === "contacted" ? "default" : director.alreadyInShortlist ? "outline" : "secondary"}>
+                            <Badge variant={
+                              director.availabilityStatus === "contacted" ? "default" : 
+                              director.availabilityStatus === "confirmed" ? "default" :
+                              director.availabilityStatus === "declined" ? "destructive" : 
+                              "secondary"
+                            }>
                               {director.availabilityStatus === "contacted" ? "Contacted" : 
                                director.availabilityStatus === "confirmed" ? "Available" :
                                director.availabilityStatus === "declined" ? "Unavailable" :
-                               director.alreadyInShortlist ? "Not Contacted Yet" : "Not Shortlisted"}
+                               "Not Contacted"}
                             </Badge>
                           </TableCell>
                           <TableCell>
-                            {director.alreadyInShortlist ? (
-                              director.availabilityStatus === "contacted" ? (
-                                <Button
-                                  variant="outline"
-                                  size="sm"
-                                  disabled
-                                >
-                                  Awaiting Response
-                                </Button>
-                              ) : (
-                                <Button
-                                  size="sm"
-                                  className="bg-blue-600 hover:bg-blue-700 text-white"
-                                  onClick={() => addToAvailabilityCheckMutation.mutate({ 
-                                    directorId: director.directorId || director.id,
-                                    notes: `AI Match: ${director.matchScore}% compatibility` 
-                                  })}
-                                  disabled={addToAvailabilityCheckMutation.isPending}
-                                >
-                                  {addToAvailabilityCheckMutation.isPending ? "Adding..." : "Add to Availability Check List"}
-                                </Button>
-                              )
-                            ) : (
+                            {/* For AI-matched directors, they should go to availability check first (proper workflow) */}
+                            {director.availabilityStatus === "contacted" ? (
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                disabled
+                              >
+                                Awaiting Response
+                              </Button>
+                            ) : director.availabilityStatus === "confirmed" ? (
                               <Button
                                 size="sm"
                                 onClick={() => addToShortlistMutation.mutate(director.id)}
                                 disabled={addToShortlistMutation.isPending}
                               >
                                 Add to Shortlist
+                              </Button>
+                            ) : director.availabilityStatus === "declined" ? (
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                disabled
+                              >
+                                Declined
+                              </Button>
+                            ) : (
+                              <Button
+                                size="sm"
+                                className="bg-blue-600 hover:bg-blue-700 text-white"
+                                onClick={() => addToAvailabilityCheckMutation.mutate({ 
+                                  directorId: director.directorId || director.id,
+                                  notes: `AI Match: ${director.matchScore}% compatibility` 
+                                })}
+                                disabled={addToAvailabilityCheckMutation.isPending}
+                              >
+                                {addToAvailabilityCheckMutation.isPending ? "Adding..." : "Add to Availability Check"}
                               </Button>
                             )}
                           </TableCell>
