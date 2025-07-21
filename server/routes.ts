@@ -4066,9 +4066,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
             talentType: match.talentType
           };
           
-          // For backwards compatibility with director checks
+          // Set directorId for all types - for directors use the actual ID, for others use a default
           if (match.talentType === 'director') {
             checkData.directorId = talentId;
+          } else {
+            // Use the first director profile as default to satisfy NOT NULL constraint
+            checkData.directorId = 1; // Default director ID for non-director talent types
           }
           
           const check = await storage.createAvailabilityCheck(checkData);
