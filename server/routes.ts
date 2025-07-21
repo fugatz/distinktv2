@@ -3135,6 +3135,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.put('/api/admin/creators/:id', authController.requireAuth, authController.requireAdmin, async (req, res) => {
+    try {
+      const creatorId = parseInt(req.params.id);
+      
+      if (!creatorId) {
+        return sendError(res, 400, "Invalid creator ID");
+      }
+
+      // Get creator profile to ensure it exists
+      const creator = await storage.getCreatorProfileById(creatorId);
+      if (!creator) {
+        return sendError(res, 404, "Creator not found");
+      }
+
+      // Update creator profile
+      const updatedCreator = await storage.updateCreatorProfile(creatorId, req.body);
+      
+      res.json(updatedCreator);
+    } catch (error) {
+      console.error('Error updating creator:', error);
+      sendError(res, 500, "Internal server error");
+    }
+  });
+
   app.post('/api/admin/creators/:id/archive', authController.requireAuth, authController.requireAdmin, async (req, res) => {
     try {
       const creatorId = parseInt(req.params.id);
