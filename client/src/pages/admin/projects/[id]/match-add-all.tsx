@@ -110,44 +110,34 @@ export default function ProjectMatchAddAllPage() {
     retry: 1, // Only retry once
   });
 
-  // Add all matches to shortlist function
+  // Add all matches to availability list function
   const addAllToShortlist = async () => {
     setIsLoading(true);
     setResult(null);
     
     try {
-      // Filter out directors that are already in the shortlist
-      const directorsToAdd = matchingDirectors.filter(director => !director.alreadyInShortlist);
+      // Use the bulk availability check endpoint
+      const response = await apiRequest(
+        "POST",
+        `/api/projects/${projectId}/bulk-availability-check`,
+        {
+          message: `Bulk availability check for ${project?.title || "this project"}`
+        }
+      );
       
-      if (directorsToAdd.length === 0) {
-        setResult("All directors are already in the shortlist");
-        setIsLoading(false);
-        return;
-      }
-      
-      // Add all directors to shortlist sequentially
-      for (const director of directorsToAdd) {
-        // apiRequest already parses the JSON response
-        await apiRequest(
-          "POST",
-          `/api/projects/${projectId}/shortlist/${director.id}`,
-          {}
-        );
-      }
-      
-      setResult(`Successfully added ${directorsToAdd.length} directors to the shortlist`);
+      setResult(`Successfully added ${response.created} talent to availability list. ${response.skippedExisting} were already added.`);
       toast({
-        title: "Success",
-        description: `Added ${directorsToAdd.length} directors to the shortlist`,
+        title: "Success", 
+        description: `Added ${response.created} talent to availability list`,
       });
       
-      queryClient.invalidateQueries({ queryKey: [`/api/projects/${projectId}/shortlist`] });
+      queryClient.invalidateQueries({ queryKey: [`/api/projects/${projectId}/availability-checks`] });
       queryClient.invalidateQueries({ queryKey: [`/api/projects/${projectId}/top-matches`] });
       queryClient.invalidateQueries({ queryKey: [`/api/admin/projects/${projectId}`] });
       
       refetchMatches();
     } catch (error: any) {
-      console.error("Error adding directors to shortlist:", error);
+      console.error("Error adding talent to availability list:", error);
       setResult(`Error: ${error.message}`);
       toast({
         title: "Error",
@@ -169,17 +159,17 @@ export default function ProjectMatchAddAllPage() {
         
         <PageHeader
           heading={`Add All Matches: ${project?.title || "Project"}`}
-          description="Add all matched directors to the shortlist"
+          description="Add all matched talent to the availability list"
         />
 
         <Card>
           <CardHeader>
-            <CardTitle>Add All Matches to Shortlist</CardTitle>
+            <CardTitle>Add All Matches to Availability List</CardTitle>
             <CardDescription>
               {matchingDirectors.length === 0 ? (
-                "There are no matched directors for this project yet. Please generate matches first."
+                "There are no matched talent for this project yet. Please generate matches first."
               ) : (
-                `Add all ${matchingDirectors.length} matched directors to the shortlist.`
+                `Add all ${matchingDirectors.length} matched talent to the availability list.`
               )}
             </CardDescription>
           </CardHeader>
@@ -191,7 +181,7 @@ export default function ProjectMatchAddAllPage() {
                 className="w-full"
               >
                 <UserCheck className="mr-2 h-4 w-4" />
-                {isLoading ? "Processing..." : "Add All Matches to Shortlist"}
+                {isLoading ? "Processing..." : "Add All to Availability List"}
               </Button>
             </div>
 
