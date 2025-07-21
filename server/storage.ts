@@ -45,7 +45,10 @@ import {
   notificationTemplates,
   notificationQueue,
   notificationHistory,
-  oneSignalPlayers
+  oneSignalPlayers,
+  directorProjectMatches,
+  photographerProjectMatches,
+  editorProjectMatches
 } from '../shared/schema';
 
 import type {
@@ -1563,17 +1566,55 @@ export class DBStorage {
 
   async getProjectMatches(projectId: number): Promise<any[]> {
     try {
-      // Get director matches from the database
+      const allMatches = [];
+      
+      // Get director matches
       const directorMatches = await db
         .select({
-          directorId: directorProjectMatches.directorId,
+          talentId: directorProjectMatches.directorId,
           matchScore: directorProjectMatches.matchScore,
           matchReason: directorProjectMatches.matchReason,
+          talentType: sql<string>`'director'`,
         })
         .from(directorProjectMatches)
         .where(eq(directorProjectMatches.projectId, projectId));
       
-      return directorMatches;
+      // Get photographer matches
+      const photographerMatches = await db
+        .select({
+          talentId: photographerProjectMatches.photographerId,
+          matchScore: photographerProjectMatches.matchScore,
+          matchReason: photographerProjectMatches.matchReason,
+          talentType: sql<string>`'photographer'`,
+        })
+        .from(photographerProjectMatches)
+        .where(eq(photographerProjectMatches.projectId, projectId));
+      
+      // Get editor matches  
+      const editorMatches = await db
+        .select({
+          talentId: editorProjectMatches.editorId,
+          matchScore: editorProjectMatches.matchScore,
+          matchReason: editorProjectMatches.matchReason,
+          talentType: sql<string>`'editor'`,
+        })
+        .from(editorProjectMatches)
+        .where(eq(editorProjectMatches.projectId, projectId));
+      
+      // Get creator matches
+      const creatorMatches = await db
+        .select({
+          talentId: creatorProjectMatches.creatorId,
+          matchScore: creatorProjectMatches.matchScore,
+          matchReason: creatorProjectMatches.matchReason,
+          talentType: sql<string>`'creator'`,
+        })
+        .from(creatorProjectMatches)
+        .where(eq(creatorProjectMatches.projectId, projectId));
+      
+      allMatches.push(...directorMatches, ...photographerMatches, ...editorMatches, ...creatorMatches);
+      
+      return allMatches;
     } catch (error) {
       console.error("Error getting project matches:", error);
       return [];

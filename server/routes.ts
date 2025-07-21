@@ -4042,25 +4042,75 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const availabilityChecks = [];
       const skippedExisting = [];
       
-      // Process each director match
+      // Process each match across all talent types
       for (const match of matches) {
-        if (match.directorId) {
-          // Check if availability check already exists for this director
-          const existingCheck = await storage.getAvailabilityCheckByProjectAndDirector(projectId, match.directorId);
-          if (!existingCheck) {
-            const checkData = {
-              projectId: projectId,
-              directorId: match.directorId,
-              role: "director" as const,
-              status: "pending" as const,
-              message: message || `Bulk availability check for ${project.title}`,
-              requestSentAt: new Date(),
-            };
-            const check = await storage.createAvailabilityCheck(checkData);
-            availabilityChecks.push(check);
-          } else {
-            skippedExisting.push(match.directorId);
+        let talentId;
+        let existingCheck;
+        
+        if (match.talentType === 'director' && match.talentId) {
+          talentId = match.talentId;
+          existingCheck = await storage.getAvailabilityCheckByProjectAndDirector(projectId, talentId);
+        } else if (match.talentType === 'photographer' && match.talentId) {
+          talentId = match.talentId;
+          existingCheck = await db
+            .select()
+            .from(availabilityChecks)
+            .where(
+              and(
+                eq(availabilityChecks.projectId, projectId),
+                eq(availabilityChecks.talentId, talentId),
+                eq(availabilityChecks.talentType, 'photographer')
+              )
+            )
+            .then(results => results[0]);
+        } else if (match.talentType === 'editor' && match.talentId) {
+          talentId = match.talentId;
+          existingCheck = await db
+            .select()
+            .from(availabilityChecks)
+            .where(
+              and(
+                eq(availabilityChecks.projectId, projectId),
+                eq(availabilityChecks.talentId, talentId),
+                eq(availabilityChecks.talentType, 'editor')
+              )
+            )
+            .then(results => results[0]);
+        } else if (match.talentType === 'creator' && match.talentId) {
+          talentId = match.talentId;
+          existingCheck = await db
+            .select()
+            .from(availabilityChecks)
+            .where(
+              and(
+                eq(availabilityChecks.projectId, projectId),
+                eq(availabilityChecks.talentId, talentId),
+                eq(availabilityChecks.talentType, 'creator')
+              )
+            )
+            .then(results => results[0]);
+        }
+        
+        if (talentId && !existingCheck) {
+          const checkData: any = {
+            projectId: projectId,
+            role: match.talentType as const,
+            status: "pending" as const,
+            message: message || `Bulk availability check for ${project.title}`,
+            requestSentAt: new Date(),
+            talentId: talentId,
+            talentType: match.talentType
+          };
+          
+          // For backwards compatibility with director checks
+          if (match.talentType === 'director') {
+            checkData.directorId = talentId;
           }
+          
+          const check = await storage.createAvailabilityCheck(checkData);
+          availabilityChecks.push(check);
+        } else if (talentId) {
+          skippedExisting.push(talentId);
         }
       }
 
