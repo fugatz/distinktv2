@@ -1564,6 +1564,25 @@ export class DBStorage {
     }
   }
 
+  async getAvailabilityCheckByProjectAndTalent(projectId: number, talentId: number, talentType: string): Promise<AvailabilityCheck | undefined> {
+    try {
+      const [check] = await db
+        .select()
+        .from(availabilityChecks)
+        .where(
+          and(
+            eq(availabilityChecks.projectId, projectId),
+            eq(availabilityChecks.talentId, talentId),
+            eq(availabilityChecks.talentType, talentType)
+          )
+        );
+      return check;
+    } catch (error) {
+      console.error("Error getting availability check by project and talent:", error);
+      return undefined;
+    }
+  }
+
   async getProjectMatches(projectId: number): Promise<any[]> {
     try {
       const allMatches = [];

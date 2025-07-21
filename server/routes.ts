@@ -4050,45 +4050,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         if (match.talentType === 'director' && match.talentId) {
           talentId = match.talentId;
           existingCheck = await storage.getAvailabilityCheckByProjectAndDirector(projectId, talentId);
-        } else if (match.talentType === 'photographer' && match.talentId) {
+        } else if (match.talentId && ['photographer', 'editor', 'creator'].includes(match.talentType)) {
           talentId = match.talentId;
-          existingCheck = await db
-            .select()
-            .from(availabilityChecks)
-            .where(
-              and(
-                eq(availabilityChecks.projectId, projectId),
-                eq(availabilityChecks.talentId, talentId),
-                eq(availabilityChecks.talentType, 'photographer')
-              )
-            )
-            .then(results => results[0]);
-        } else if (match.talentType === 'editor' && match.talentId) {
-          talentId = match.talentId;
-          existingCheck = await db
-            .select()
-            .from(availabilityChecks)
-            .where(
-              and(
-                eq(availabilityChecks.projectId, projectId),
-                eq(availabilityChecks.talentId, talentId),
-                eq(availabilityChecks.talentType, 'editor')
-              )
-            )
-            .then(results => results[0]);
-        } else if (match.talentType === 'creator' && match.talentId) {
-          talentId = match.talentId;
-          existingCheck = await db
-            .select()
-            .from(availabilityChecks)
-            .where(
-              and(
-                eq(availabilityChecks.projectId, projectId),
-                eq(availabilityChecks.talentId, talentId),
-                eq(availabilityChecks.talentType, 'creator')
-              )
-            )
-            .then(results => results[0]);
+          existingCheck = await storage.getAvailabilityCheckByProjectAndTalent(projectId, talentId, match.talentType);
         }
         
         if (talentId && !existingCheck) {
