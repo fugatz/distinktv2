@@ -41,7 +41,7 @@ type DirectorMatch = {
   profileImageUrl?: string;
   location?: string;
   experienceLevel?: string;
-  alreadyInShortlist?: boolean;
+  alreadyInShortlist?: boolean; // Different from availability list - this is the final shortlist phase
 };
 
 export default function ProjectMatchAddAllPage() {
@@ -111,7 +111,7 @@ export default function ProjectMatchAddAllPage() {
   });
 
   // Add all matches to availability list function
-  const addAllToShortlist = async () => {
+  const addAllToAvailabilityList = async () => {
     setIsLoading(true);
     setResult(null);
     
@@ -182,7 +182,7 @@ export default function ProjectMatchAddAllPage() {
           <CardContent className="space-y-6">
             <div className="flex justify-between items-center">
               <Button
-                onClick={addAllToShortlist}
+                onClick={addAllToAvailabilityList}
                 disabled={isLoading || matchingDirectors.length === 0 || result?.includes("Successfully")}
                 className="w-full"
               >
@@ -247,11 +247,11 @@ export default function ProjectMatchAddAllPage() {
                           {match.alreadyInShortlist ? 
                             <span className="text-green-600 font-medium flex items-center">
                               <CheckCircle className="h-4 w-4 mr-1" />
-                              In Shortlist
+                              In Final Shortlist
                             </span> : 
                             <span className="text-amber-600 flex items-center">
                               <AlertCircle className="h-4 w-4 mr-1" />
-                              Not Shortlisted
+                              Not in Final Shortlist
                             </span>
                           }
                         </TableCell>
