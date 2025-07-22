@@ -689,7 +689,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log(`Creating photographer agreement for photographer ${user.name} (${user.email})`);
       
       // Import BoldSign service
-      const { createAndGetEmbeddedSignLink } = await import('./services/boldsign.js');
+      const { createAndGetEmbeddedSignLink } = await import('./controllers/signatures');
       
       // Use photographer-specific template first, fallback to talent template if needed
       const photographerTemplateId = process.env.BOLDSIGN_PHOTOGRAPHER_TEMPLATE_ID;
@@ -1625,11 +1625,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         name: user?.name || 'Unknown Editor',
         talentType: 'editor',
         bio: editor.bio,
-        extendedBio: editor.extendedBio,
-        pressContent: editor.pressContent,
-        contactInfo: editor.contactInfo,
         website: editor.website,
-        photoUrl: editor.photoUrl,
         portfolioItems: portfolioItems || []
       });
     } catch (error) {
@@ -1847,11 +1843,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         name: user?.name || 'Unknown Creator',
         talentType: 'creator',
         bio: creator.bio,
-        extendedBio: creator.extendedBio,
-        pressContent: creator.pressContent,
-        contactInfo: creator.contactInfo,
         website: creator.website,
-        photoUrl: creator.photoUrl,
         portfolioItems: portfolioItems || []
       });
     } catch (error) {
@@ -2466,11 +2458,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         name: user?.name || 'Unknown Editor',
         talentType: 'editor',
         bio: editor.bio,
-        extendedBio: editor.extendedBio,
-        pressContent: editor.pressContent,
-        contactInfo: editor.contactInfo,
         website: editor.website,
-        photoUrl: editor.photoUrl,
         portfolioItems: portfolioItems || []
       });
     } catch (error) {
@@ -2498,11 +2486,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         name: user?.name || 'Unknown Creator',
         talentType: 'creator',
         bio: creator.bio,
-        extendedBio: creator.extendedBio,
-        pressContent: creator.pressContent,
-        contactInfo: creator.contactInfo,
         website: creator.website,
-        photoUrl: creator.photoUrl,
         portfolioItems: portfolioItems || []
       });
     } catch (error) {
