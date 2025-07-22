@@ -74,10 +74,10 @@ export class AvailabilityNotificationService {
       }
 
       // Send email notification via OneSignal
-      const emailResult = await this.sendOneSignalEmail(user, data);
-      if (emailResult) {
+      const oneSignalEmailResult = await this.sendOneSignalEmail(user, data);
+      if (oneSignalEmailResult) {
         result.emailSent = true;
-        result.emailId = emailResult.id;
+        result.emailId = oneSignalEmailResult.id;
       }
 
       // Send email notification

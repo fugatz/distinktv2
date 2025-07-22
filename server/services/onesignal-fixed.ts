@@ -119,9 +119,7 @@ export class OneSignalService {
         await db
           .update(oneSignalPlayers)
           .set({
-            userId: userId,
-            lastSeen: new Date(),
-            updatedAt: new Date()
+            userId: userId
           })
           .where(eq(oneSignalPlayers.playerId, playerId));
       } else {
@@ -131,8 +129,7 @@ export class OneSignalService {
           .values({
             userId: userId,
             playerId: playerId,
-            deviceType: deviceType,
-            lastSeen: new Date()
+            deviceType: deviceType
           });
       }
 

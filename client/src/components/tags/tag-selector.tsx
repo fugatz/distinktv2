@@ -222,14 +222,14 @@ export function TagSelector({
       <div className="space-y-4">
         <h3 className="text-lg font-semibold">Selected Tags</h3>
         
-        {selectedTagsByCategory.map(({ category, tags }) => (
-          tags.length > 0 && (
-            <div key={category} className="space-y-2">
+        {selectedTagsByCategory.map(({ category, tags }) => 
+          tags.length > 0 ? (
+            <div key={`selected-${category}`} className="space-y-2">
               <h4 className="text-sm font-medium text-gray-700 capitalize">{category}</h4>
               <div className="flex flex-wrap gap-2">
                 {tags.map((tag) => (
                   <div 
-                    key={tag.id} 
+                    key={`selected-${tag.id}`} 
                     className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-sm font-medium
                       ${tag.type === 'curator' 
                         ? 'bg-blue-100 text-blue-800 border border-blue-200'
@@ -249,8 +249,8 @@ export function TagSelector({
                 ))}
               </div>
             </div>
-          )
-        ))}
+          ) : null
+        )}
         
         {selectedTags.length === 0 && (
           <p className="text-sm text-gray-500 py-4 border border-dashed border-gray-300 rounded-lg text-center">
@@ -305,8 +305,8 @@ export function TagSelector({
                         <SelectValue placeholder="Select category" />
                       </SelectTrigger>
                       <SelectContent>
-                        {displayCategories.map((category) => (
-                          <SelectItem key={category} value={category}>
+                        {displayCategories.map((category, index) => (
+                          <SelectItem key={`category-${index}-${category}`} value={category}>
                             {category}
                           </SelectItem>
                         ))}
@@ -359,7 +359,7 @@ export function TagSelector({
             );
             
             return (
-              <div key={category} className="space-y-3">
+              <div key={`available-${category}`} className="space-y-3">
                 <div className="flex items-center gap-2">
                   <h4 className="text-sm font-medium text-gray-700">{category}</h4>
                   <span className="text-xs text-gray-500">({tagsInCategory.length} available)</span>
@@ -371,7 +371,7 @@ export function TagSelector({
                   <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
                     {tagsInCategory.map((tag: Tag) => (
                       <button
-                        key={tag.id}
+                        key={`available-${tag.id}`}
                         onClick={() => handleAddExistingTag(tag.id)}
                         className={`p-2 text-sm text-left rounded-lg border transition-all hover:shadow-sm
                           ${tag.type === 'curator' 
