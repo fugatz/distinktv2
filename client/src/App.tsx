@@ -74,6 +74,7 @@ import FaqPage from "./pages/faq";
 import { TagsDemo } from "@/pages/tags-demo";
 import BulkUploadDemo from "@/pages/bulk-upload-demo";
 const NotificationTest = React.lazy(() => import("@/pages/NotificationTest"));
+const OneSignalTest = React.lazy(() => import("@/pages/test/onesignal-test"));
 import TalentMatchingDemo from "@/pages/talent-matching-demo";
 import AdminBulkUpload from "@/pages/admin/bulk-upload";
 import { AuthProvider } from "@/lib/auth";
@@ -463,6 +464,13 @@ function Router() {
         <PublicLayout>
           <React.Suspense fallback={<div>Loading...</div>}>
             <NotificationTest />
+          </React.Suspense>
+        </PublicLayout>
+      </Route>
+      <Route path="/test/onesignal">
+        <PublicLayout>
+          <React.Suspense fallback={<div>Loading...</div>}>
+            <OneSignalTest />
           </React.Suspense>
         </PublicLayout>
       </Route>

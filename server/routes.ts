@@ -124,6 +124,137 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
     }
   });
+
+  // Test availability notification endpoint
+  app.post('/api/test/availability-notification', async (req, res) => {
+    try {
+      const { email, projectTitle, clientName, shootDate, budget, location } = req.body;
+      const targetEmail = email || 'gibbin@gmail.com';
+      
+      console.log(`🧪 Testing availability notification to ${targetEmail}`);
+      
+      // Import the availability notification service
+      const { AvailabilityNotificationService } = await import('./services/availability-notifications-fixed.js');
+      const notificationService = new AvailabilityNotificationService();
+      
+      // Get user from database
+      const user = await storage.getUserByEmail(targetEmail);
+      if (!user) {
+        return res.json({
+          success: false,
+          message: `User not found: ${targetEmail}`,
+          userExists: false
+        });
+      }
+      
+      console.log(`✅ Found user: ${user.name} (ID: ${user.id})`);
+      
+      // Create test availability notification data
+      const testData = {
+        talentUserId: user.id,
+        projectId: 999,
+        clientName: clientName || 'Test Client Agency',
+        projectTitle: projectTitle || 'Test Commercial Project',
+        talentType: 'director' as const,
+        shootDate: shootDate || '2025-02-15',
+        budget: budget || '$10,000',
+        location: location || 'Los Angeles, CA',
+        urgency: 'normal' as const,
+        deadline: '2025-01-30'
+      };
+      
+      // Send availability notification
+      const result = await notificationService.sendAvailabilityCheckNotification(testData);
+      
+      console.log(`📧 Availability notification test result:`, result);
+      
+      if (result.pushSent || result.emailSent) {
+        return res.json({
+          success: true,
+          message: `Availability notification sent to ${targetEmail}`,
+          result: {
+            pushSent: result.pushSent,
+            emailSent: result.emailSent,
+            notificationId: result.notificationId,
+            emailId: result.emailId,
+            userFound: true,
+            userName: user.name,
+            userId: user.id
+          }
+        });
+      } else {
+        return res.json({
+          success: false,
+          message: 'No notification channels available',
+          result: {
+            pushSent: false,
+            emailSent: false,
+            userFound: true,
+            userName: user.name,
+            userId: user.id
+          }
+        });
+      }
+      
+    } catch (error) {
+      console.error('📧 Availability notification test failed:', error);
+      return res.json({
+        success: false,
+        message: `Availability notification test failed: ${error.message}`,
+        error: error.message
+      });
+    }
+  });
+
+  // Test push notification endpoint
+  app.post('/api/notifications/test-push', async (req, res) => {
+    try {
+      const { playerId, title, message } = req.body;
+      
+      console.log(`🧪 Testing push notification to player: ${playerId}`);
+      
+      // Import OneSignal service
+      const { oneSignalService } = await import('./services/onesignal-fixed.js');
+      
+      const payload = {
+        title: title || 'Test Push Notification',
+        message: message || 'This is a test push notification from Distinkt.co',
+        url: 'https://distinkt.co/test',
+        data: {
+          testType: 'push_verification'
+        }
+      };
+      
+      // Send push notification to specific player
+      const result = await oneSignalService.sendToPlayerId(playerId, payload);
+      
+      console.log(`📱 Push notification test result:`, result);
+      
+      if (result) {
+        return res.json({
+          success: true,
+          message: 'Push notification sent successfully',
+          result: {
+            notificationId: result.id,
+            recipients: result.recipients || 1
+          }
+        });
+      } else {
+        return res.json({
+          success: false,
+          message: 'Push notification failed to send'
+        });
+      }
+      
+    } catch (error) {
+      console.error('📱 Push notification test failed:', error);
+      return res.json({
+        success: false,
+        message: `Push notification test failed: ${error.message}`,
+        error: error.message
+      });
+    }
+  });
   
   // SEO routes commented out - sitemap controller needs to be implemented
   // app.get("/sitemap.xml", sitemapController.generateSitemap);
