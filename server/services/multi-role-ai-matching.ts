@@ -223,6 +223,18 @@ export interface DirectorProfileMatchingData {
     challengingProject: string;
     dreamProject: string;
   };
+  locationPreferences?: {
+    locationStrategy: string;
+    preferredCountries: string[];
+    excludedCountries: string[];
+    homeBaseCity: string;
+    homeBaseCountry: string;
+    homeLat?: number;
+    homeLng?: number;
+    maxTravelDistance: number;
+    remoteWorkAvailable: boolean;
+    locationNotes: string;
+  };
 }
 
 export interface PhotographerProfileMatchingData {
@@ -250,6 +262,18 @@ export interface PhotographerProfileMatchingData {
     remoteCapable: boolean;
     passports: string[];
     workRestrictions: string;
+  };
+  locationPreferences?: {
+    locationStrategy: string;
+    preferredCountries: string[];
+    excludedCountries: string[];
+    homeBaseCity: string;
+    homeBaseCountry: string;
+    homeLat?: number;
+    homeLng?: number;
+    maxTravelDistance: number;
+    remoteWorkAvailable: boolean;
+    locationNotes: string;
   };
 }
 
@@ -279,6 +303,56 @@ export interface EditorProfileMatchingData {
     remoteCapable: boolean;
     passports: string[];
     workRestrictions: string;
+  };
+  locationPreferences?: {
+    locationStrategy: string;
+    preferredCountries: string[];
+    excludedCountries: string[];
+    homeBaseCity: string;
+    homeBaseCountry: string;
+    homeLat?: number;
+    homeLng?: number;
+    maxTravelDistance: number;
+    remoteWorkAvailable: boolean;
+    locationNotes: string;
+  };
+}
+
+export interface CreatorProfileMatchingData {
+  id: number;
+  name: string;
+  bio?: string;
+  location?: string;
+  contentNiches?: string[];
+  platforms?: string[];
+  contentTypes?: string[];
+  experienceLevel?: string;
+  totalFollowers?: number;
+  avgEngagementRate?: number;
+  campaignTypes?: string[];
+  brandCollaborations?: string;
+  contentProductionLevel?: string;
+  languages?: string[];
+  contentPackageRates?: Record<string, any>;
+  geographicProfile?: {
+    baseLocation: string;
+    territories: string[];
+    travelWillingness: string;
+    remoteCapable: boolean;
+    passports: string[];
+    workRestrictions: string;
+  };
+  locationPreferences?: {
+    locationStrategy: string;
+    preferredCountries: string[];
+    excludedCountries: string[];
+    homeBaseCity: string;
+    homeBaseCountry: string;
+    homeLat?: number;
+    homeLng?: number;
+    maxTravelDistance: number;
+    remoteWorkAvailable: boolean;
+    locationNotes: string;
   };
 }
 
@@ -318,6 +392,21 @@ export interface ProjectBriefMatchingData {
       priority: 'primary' | 'secondary';
       specificRequirements?: string;
     };
+    creators?: {
+      count: number;
+      priority: 'primary' | 'secondary';
+      specificRequirements?: string;
+    };
+  };
+  locationDetails?: {
+    country: string;
+    city: string;
+    coordinates?: {
+      lat: number;
+      lng: number;
+    };
+    allowRemote: boolean;
+    localTalentPreferred: boolean;
   };
 }
 
@@ -415,7 +504,7 @@ function calculateOptimalProfileCount(
 
 // Generic matching function to reduce code duplication
 async function generateCreativeMatches<T extends { id: number; name: string }>(
-  role: 'director' | 'photographer' | 'editor',
+  role: 'director' | 'photographer' | 'editor' | 'creator',
   projectBrief: ProjectBriefMatchingData,
   profiles: T[],
   topN: number = 5,

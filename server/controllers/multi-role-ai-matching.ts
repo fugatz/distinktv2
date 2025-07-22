@@ -16,6 +16,81 @@ import {
 } from "../../shared/schema.js";
 import { eq, desc } from "drizzle-orm";
 
+// Constants
+const DEFAULT_ROLE_REQUIREMENTS = {
+  directors: 5,
+  photographers: 3,
+  editors: 3,
+  creators: 3
+};
+
+const LOG_PREFIX = "🔍 Multi-Role Matching:";
+
+// Type definitions for better type safety
+type RoleType = 'directors' | 'photographers' | 'editors' | 'creators';
+
+interface EnrichedMatch {
+  id: number;
+  matchScore: number;
+  matchReasons: string[];
+  matchStrengths: string[];
+  matchWeaknesses: string[];
+  riskFactors: any[];
+  aiAnalysis: any;
+}
+
+interface EnrichedDirectorMatch extends EnrichedMatch {
+  directorId: number;
+  director: {
+    id: number;
+    name: string;
+    email: string;
+    photoUrl?: string;
+    location?: string;
+    experienceLevel?: string;
+  };
+}
+
+interface EnrichedPhotographerMatch extends EnrichedMatch {
+  photographerId: number;
+  photographer: {
+    id: number;
+    name: string;
+    email: string;
+    photoUrl?: string;
+    location?: string;
+    specialty?: string;
+    experienceLevel?: string;
+  };
+}
+
+interface EnrichedEditorMatch extends EnrichedMatch {
+  editorId: number;
+  editor: {
+    id: number;
+    name: string;
+    email: string;
+    photoUrl?: string;
+    location?: string;
+    specialty?: string;
+    experienceLevel?: string;
+  };
+}
+
+interface EnrichedCreatorMatch extends EnrichedMatch {
+  creatorId: number;
+  creator: {
+    id: number;
+    name: string;
+    email: string;
+    photoUrl?: string;
+    location?: string;
+    total_followers: number;
+    avg_engagement_rate: number;
+  };
+  predictedReach?: number;
+}
+
 // Validation schemas
 const multiRoleMatchingRequestSchema = z.object({
   roleRequirements: z.object({
@@ -59,6 +134,33 @@ const singleRoleMatchingRequestSchema = z.object({
   filters: z.record(z.any()).optional(),
 });
 
+// Helper function for consistent logging
+function log(message: string, data?: any) {
+  if (data !== undefined) {
+    console.log(`${LOG_PREFIX} ${message}`, data);
+  } else {
+    console.log(`${LOG_PREFIX} ${message}`);
+  }
+}
+
+// Helper function for error logging
+function logError(message: string, error: any) {
+  console.error(`${LOG_PREFIX} ERROR: ${message}`, error);
+}
+
+// Generic function to safely parse arrays from database
+function parseArrayField(field: any): string[] {
+  if (Array.isArray(field)) return field;
+  if (typeof field === 'string' && field) return field.split(',');
+  return [];
+}
+
+// Generic function to safely get numeric value
+function getNumericValue(value: any, defaultValue: number = 0): number {
+  const num = Number(value);
+  return isNaN(num) ? defaultValue : num;
+}
+
 export async function generateMultiRoleMatches(req: Request, res: Response) {
   try {
     const projectId = parseInt(req.params.projectId);
@@ -66,24 +168,18 @@ export async function generateMultiRoleMatches(req: Request, res: Response) {
       return res.status(400).json({ error: "Invalid project ID" });
     }
 
-    console.log(`🔍 Raw request body:`, req.body);
-    console.log(`🔍 Request body type:`, typeof req.body);
-    console.log(`🔍 Request headers:`, req.headers);
+    log("Starting multi-role match generation", { projectId });
 
-    // Debug the actual request body received
-    console.log(`🔍 Raw request body keys:`, Object.keys(req.body));
-    console.log(`🔍 Raw request body length:`, Object.keys(req.body).length);
-    
-    // If body is empty, provide default for testing
+    // Handle empty request body gracefully
     const requestBody = Object.keys(req.body).length === 0 ? 
-      { roleRequirements: { directors: 5, photographers: 3, editors: 3, creators: 3 } } : req.body;
+      { roleRequirements: DEFAULT_ROLE_REQUIREMENTS } : req.body;
     
-    console.log(`🔍 Using request body:`, requestBody);
+    log("Request body", requestBody);
 
     // Validate request body
     const validationResult = multiRoleMatchingRequestSchema.safeParse(requestBody);
     if (!validationResult.success) {
-      console.log(`🔍 Validation failed:`, validationResult.error.errors);
+      log("Validation failed", validationResult.error.errors);
       return res.status(400).json({ 
         error: "Invalid request format",
         details: validationResult.error.errors
@@ -91,8 +187,6 @@ export async function generateMultiRoleMatches(req: Request, res: Response) {
     }
 
     const { roleRequirements = {}, filters = {} } = validationResult.data;
-    console.log(`🔍 Parsed roleRequirements:`, roleRequirements);
-    console.log(`🔍 Parsed filters:`, filters);
 
     // Get project details
     const project = await storage.getProject(projectId);
@@ -100,378 +194,48 @@ export async function generateMultiRoleMatches(req: Request, res: Response) {
       return res.status(404).json({ error: "Project not found" });
     }
 
-    // Prepare project brief for AI matching
-    const projectBrief: multiRoleAI.ProjectBriefMatchingData = {
-      id: project.id,
-      title: project.title,
-      description: project.description || "",
-      budget: {
-        min: project.budgetMin || project.extractedBudgetMin || 50000,
-        max: project.budgetMax || project.extractedBudgetMax || 500000,
-      },
-      timeline: {
-        start: new Date().toISOString(),
-        end: project.deadline ? new Date(project.deadline).toISOString() : new Date(Date.now() + 90 * 24 * 60 * 60 * 1000).toISOString(),
-      },
-      location: project.location || "Remote",
-      industry: "Commercial",
-      requiredExperience: "Senior",
-      visualStyle: ["Modern", "Professional"],
-      requiredSkills: ["Commercial Production"],
-      preferredApproach: "Collaborative",
-      clientPreferences: "High quality production",
-      additionalDetails: project.brief || "",
-      locationDetails: {
-        country: project.shootCountry || "",
-        city: project.shootCity || "",
-        coordinates: project.shootLat && project.shootLng ? {
-          lat: project.shootLat,
-          lng: project.shootLng
-        } : undefined,
-        allowRemote: project.allowRemote || false,
-        localTalentPreferred: project.localTalentPreferred || false
-      },
-      roleRequirements: {
-        directors: roleRequirements.directors ? { count: roleRequirements.directors, priority: 'primary' } : undefined,
-        photographers: roleRequirements.photographers ? { count: roleRequirements.photographers, priority: 'primary' } : undefined,
-        editors: roleRequirements.editors ? { count: roleRequirements.editors, priority: 'primary' } : undefined,
-        creators: roleRequirements.creators ? { count: roleRequirements.creators, priority: 'primary' } : undefined,
-      }
+    // Check for existing matches first
+    const existingMatches = await checkExistingMatches(projectId);
+    if (existingMatches.hasMatches) {
+      log("Found existing matches", existingMatches.summary);
+      const enrichedMatches = await enrichAllMatches(existingMatches);
+      return res.json(formatMatchResponse(projectId, project.title, enrichedMatches));
+    }
+
+    // No existing matches, generate new ones
+    const projectBrief = createProjectBrief(project, roleRequirements);
+    const creativePools = await fetchCreativePools(roleRequirements, filters);
+    
+    log("Creative pools fetched", {
+      directors: creativePools.directors?.length || 0,
+      photographers: creativePools.photographers?.length || 0,
+      editors: creativePools.editors?.length || 0,
+      creators: creativePools.creators?.length || 0
+    });
+
+    // Generate AI matches with correct options format
+    const options = {
+      directorsCount: roleRequirements?.directors || DEFAULT_ROLE_REQUIREMENTS.directors,
+      photographersCount: roleRequirements?.photographers || DEFAULT_ROLE_REQUIREMENTS.photographers,
+      editorsCount: roleRequirements?.editors || DEFAULT_ROLE_REQUIREMENTS.editors,
+      creatorsCount: roleRequirements?.creators || DEFAULT_ROLE_REQUIREMENTS.creators
     };
-
-    // Fetch creative pools based on requirements
-    const creativePools: {
-      directors?: multiRoleAI.DirectorProfileMatchingData[];
-      photographers?: multiRoleAI.PhotographerProfileMatchingData[];
-      editors?: multiRoleAI.EditorProfileMatchingData[];
-      creators?: multiRoleAI.CreatorProfileMatchingData[];
-    } = {};
-
-    // Fetch directors if requested
-    console.log(`🔍 Role requirements:`, roleRequirements);
-    console.log(`🔍 Checking directors: roleRequirements.directors=${roleRequirements.directors}`);
-    if (roleRequirements.directors && roleRequirements.directors > 0) {
-      console.log(`🔍 Fetching directors for matching...`);
-      const directors = await storage.getDirectorsForMatching(filters.directors);
-      console.log(`🔍 Found ${directors.length} directors from storage`);
-      creativePools.directors = directors.map(transformDirectorProfile);
-      console.log(`🔍 Transformed ${creativePools.directors.length} director profiles`);
-    } else {
-      console.log(`🔍 Skipping director fetch - directors not requested or count is 0`);
-    }
-
-    // Fetch photographers if requested
-    if (roleRequirements.photographers && roleRequirements.photographers > 0) {
-      console.log(`🔍 Fetching photographers for matching...`);
-      const photographers = await storage.getPhotographersForMatching(filters.photographers);
-      console.log(`🔍 Found ${photographers.length} photographers from storage`);
-      creativePools.photographers = photographers.map(transformPhotographerProfile);
-      console.log(`🔍 Transformed ${creativePools.photographers.length} photographer profiles`);
-    } else {
-      console.log(`🔍 Skipping photographer fetch - photographers not requested or count is 0`);
-    }
-
-    // Fetch editors if requested
-    if (roleRequirements.editors && roleRequirements.editors > 0) {
-      console.log(`🔍 Fetching editors for matching...`);
-      const editors = await storage.getEditorsForMatching(filters.editors);
-      console.log(`🔍 Found ${editors.length} editors from storage`);
-      creativePools.editors = editors.map(transformEditorProfile);
-      console.log(`🔍 Transformed ${creativePools.editors.length} editor profiles`);
-    } else {
-      console.log(`🔍 Skipping editor fetch - editors not requested or count is 0`);
-    }
-
-    // Fetch creators if requested
-    if (roleRequirements.creators && roleRequirements.creators > 0) {
-      console.log(`🔍 Fetching creators for matching...`);
-      try {
-        const creators = await storage.getCreatorsForMatching(filters.creators);
-        console.log(`🔍 Found ${creators.length} creators from storage`);
-        creativePools.creators = creators.map(transformCreatorProfile);
-        console.log(`🔍 Transformed ${creativePools.creators.length} creator profiles`);
-      } catch (error) {
-        console.log(`🔍 Creator fetching not available:`, error.message);
-      }
-    } else {
-      console.log(`🔍 Skipping creator fetch - creators not requested or count is 0`);
-    }
-
-    // Check for any saved matches across all talent types
-    console.log(`🔍 DEBUGGING: Querying for saved matches for project ${projectId}...`);
-    const [savedDirectorMatches, savedPhotographerMatches, savedEditorMatches, savedCreatorMatches] = await Promise.all([
-      db.select().from(directorProjectMatches).where(eq(directorProjectMatches.projectId, projectId)),
-      db.select().from(photographerProjectMatches).where(eq(photographerProjectMatches.projectId, projectId)),
-      db.select().from(editorProjectMatches).where(eq(editorProjectMatches.projectId, projectId)),
-      db.select().from(creatorProjectMatches).where(eq(creatorProjectMatches.projectId, projectId))
-    ]);
-    console.log(`🔍 DEBUGGING: Raw database query results - Directors: ${savedDirectorMatches.length}, Photographers: ${savedPhotographerMatches.length}, Editors: ${savedEditorMatches.length}, Creators: ${savedCreatorMatches.length}`);
-    console.log(`🔍 DEBUGGING: Director sample data:`, savedDirectorMatches[0]);
-    console.log(`🔍 DEBUGGING: Creator sample data:`, savedCreatorMatches[0]);
-
-    const hasAnyMatches = savedDirectorMatches.length > 0 || savedPhotographerMatches.length > 0 || 
-                          savedEditorMatches.length > 0 || savedCreatorMatches.length > 0;
-
-    if (hasAnyMatches) {
-      console.log(`Found saved matches for project ${projectId}: Directors: ${savedDirectorMatches.length}, Photographers: ${savedPhotographerMatches.length}, Editors: ${savedEditorMatches.length}, Creators: ${savedCreatorMatches.length}`);
-      
-      // Generic enrichment function to reduce code duplication
-      async function enrichMatches<T extends { [key: string]: any }>(
-        matches: T[],
-        talentType: 'director' | 'photographer' | 'editor' | 'creator',
-        getterFunction: (id: number) => Promise<any>
-      ) {
-        const idField = `${talentType}Id`;
-        const profileField = `${talentType}_profiles`;
-        
-        return Promise.all(matches.map(async (match) => {
-          const talentId = match[idField];
-          console.log(`🔍 Enriching ${talentType} match: ${idField}=${talentId}`);
-          
-          const talent = await getterFunction(talentId);
-          if (!talent) {
-            console.log(`🔍 ${talentType} ${talentId} not found in database`);
-            return null;
-          }
-          
-          console.log(`🔍 ${talentType} lookup result: Found`);
-          
-          // Base talent profile data
-          const profileData: any = {
-            id: talent[profileField].id,
-            name: talent.users.name || `${talentType.charAt(0).toUpperCase() + talentType.slice(1)} ${talent[profileField].id}`,
-            email: talent.users.email,
-            photoUrl: talent.users.profileImageUrl,
-            location: talent[profileField].location
-          };
-          
-          // Add talent-specific fields
-          if (talentType === 'director' || talentType === 'editor') {
-            profileData.experienceLevel = talent[profileField].experienceLevel;
-          }
-          if (talentType === 'photographer') {
-            profileData.specialty = talent[profileField].specialty;
-          }
-          if (talentType === 'creator') {
-            profileData.total_followers = talent[profileField].followerCount || 0;
-            profileData.avg_engagement_rate = talent[profileField].engagementRate || 0;
-          }
-          
-          // Build enriched match object
-          const enriched: any = {
-            id: talentId,
-            [idField]: talentId,
-            matchScore: Math.round(match.matchScore || 0),
-            [talentType]: profileData,
-            matchReasons: match.matchReason ? [match.matchReason] : [],
-            riskFactors: Array.isArray(match.riskFactors) ? match.riskFactors : [],
-            aiAnalysis: match.aiAnalysis || {}
-          };
-          
-          // Handle talent-specific match data
-          if (talentType === 'creator') {
-            enriched.matchStrengths = match.strengths ? match.strengths.split(',') : (match.aiAnalysis?.strengths || []);
-            enriched.matchWeaknesses = match.concerns ? match.concerns.split(',') : (match.aiAnalysis?.weaknesses || []);
-            enriched.predictedReach = match.predictedReach || 0;
-          } else {
-            enriched.matchStrengths = match.aiAnalysis?.strengths || [];
-            enriched.matchWeaknesses = match.aiAnalysis?.weaknesses || [];
-          }
-          
-          console.log(`🔍 Enriched ${talentType}: ${profileData.name}`);
-          return enriched;
-        }));
-      }
-
-      // Enrich all saved matches using the generic function
-      const [enrichedDirectors, enrichedPhotographers, enrichedEditors, enrichedCreators] = await Promise.all([
-        enrichMatches(savedDirectorMatches, 'director', storage.getDirectorWithUserForMatching.bind(storage)),
-        enrichMatches(savedPhotographerMatches, 'photographer', storage.getPhotographerWithUserForMatching.bind(storage)),
-        enrichMatches(savedEditorMatches, 'editor', storage.getEditorWithUserForMatching.bind(storage)),
-        enrichMatches(savedCreatorMatches, 'creator', storage.getCreatorWithUserForMatching.bind(storage))
-      ]);
-
-      console.log(`🔍 Enrichment results - Directors: ${enrichedDirectors.length} raw, ${enrichedDirectors.filter(Boolean).length} valid`);
-      console.log(`🔍 Enrichment results - Photographers: ${enrichedPhotographers.length} raw, ${enrichedPhotographers.filter(Boolean).length} valid`);
-      console.log(`🔍 Enrichment results - Editors: ${enrichedEditors.length} raw, ${enrichedEditors.filter(Boolean).length} valid`);
-      console.log(`🔍 Enrichment results - Creators: ${enrichedCreators.length} raw, ${enrichedCreators.filter(Boolean).length} valid`);
-      
-      const validDirectors = enrichedDirectors.filter(Boolean);
-      const validPhotographers = enrichedPhotographers.filter(Boolean);
-      const validEditors = enrichedEditors.filter(Boolean);
-      const validCreators = enrichedCreators.filter(Boolean);
-      
-      console.log(`Multi-role matching completed - Directors: ${validDirectors.length}, Photographers: ${validPhotographers.length}, Editors: ${validEditors.length}, Creators: ${validCreators.length}`);
-      
-      return res.json({
-        projectId,
-        projectTitle: project.title,
-        matches: {
-          directors: validDirectors,
-          photographers: validPhotographers,
-          editors: validEditors,
-          creators: validCreators
-        },
-        summary: {
-          directorsFound: validDirectors.length,
-          photographersFound: validPhotographers.length,
-          editorsFound: validEditors.length,
-          creatorsFound: validCreators.length,
-          totalMatches: validDirectors.length + validPhotographers.length + validEditors.length + validCreators.length
-        }
-      });
-    }
-
-    // No saved matches, run the AI matching
+    
     const matches = await multiRoleAI.generateMultiRoleMatches(
       projectBrief,
       creativePools,
-      roleRequirements
+      options
     );
 
-    // Save AI results to database for future retrieval
-    await Promise.all([
-      // Save director matches
-      matches.directors && matches.directors.length > 0 ? 
-        db.insert(directorProjectMatches).values(
-          matches.directors.map((match: any) => ({
-            directorId: match.creativeId,
-            projectId: projectId,
-            matchScore: match.matchScore || 0,
-            matchReason: match.matchReasons?.join(', ') || '',
-            aiAnalysis: {
-              creative: match.matchAreas?.creative || 0,
-              technical: match.matchAreas?.technical || 0,
-              practical: match.matchAreas?.practical || 0,
-              personal: match.matchAreas?.personal || 0,
-              visualStyle: 85, // Default
-              storytelling: 85, // Default
-              strengths: match.matchStrengths || [],
-              weaknesses: match.matchWeaknesses || [],
-              recommendations: [match.recommendationNotes || '']
-            },
-            matchStatus: "pending" as const,
-            predictedDeliverables: {
-              treatmentQuality: 85,
-              onTimeDelivery: 90,
-              budgetAdherence: 85,
-              clientSatisfaction: 88
-            },
-            riskFactors: match.matchWeaknesses || []
-          }))
-        ) : Promise.resolve(),
+    // Save matches to database
+    await saveMatchesToDatabase(projectId, matches);
 
-      // Save photographer matches
-      matches.photographers && matches.photographers.length > 0 ?
-        db.insert(photographerProjectMatches).values(
-          matches.photographers.map((match: any) => ({
-            photographerId: match.creativeId,
-            projectId: projectId,
-            matchScore: match.matchScore || 0,
-            matchReason: match.matchReasons?.join(', ') || '',
-            aiAnalysis: {
-              creative: match.matchAreas?.creative || 0,
-              technical: match.matchAreas?.technical || 0,
-              practical: match.matchAreas?.practical || 0,
-              personal: match.matchAreas?.personal || 0,
-              aesthetic: 85, // Default
-              portfolio: 85, // Default
-              strengths: match.matchStrengths || [],
-              weaknesses: match.matchWeaknesses || [],
-              recommendations: [match.recommendationNotes || '']
-            },
-            matchStatus: "pending" as const,
-            predictedShootMetrics: {
-              imageQuality: 88,
-              shotVariety: 85,
-              postProcessingSpeed: 80,
-              clientCollaboration: 87
-            },
-            riskFactors: match.matchWeaknesses || []
-          }))
-        ) : Promise.resolve(),
-
-      // Save editor matches
-      matches.editors && matches.editors.length > 0 ?
-        db.insert(editorProjectMatches).values(
-          matches.editors.map((match: any) => ({
-            editorId: match.creativeId,
-            projectId: projectId,
-            matchScore: match.matchScore || 0,
-            matchReason: match.matchReasons?.join(', ') || '',
-            aiAnalysis: {
-              creative: match.matchAreas?.creative || 0,
-              technical: match.matchAreas?.technical || 0,
-              practical: match.matchAreas?.practical || 0,
-              personal: match.matchAreas?.personal || 0,
-              editingStyle: 85, // Default
-              softwareProficiency: 88, // Default
-              strengths: match.matchStrengths || [],
-              weaknesses: match.matchWeaknesses || [],
-              recommendations: [match.recommendationNotes || '']
-            },
-            matchStatus: "pending" as const,
-            predictedEditMetrics: {
-              editingSpeed: 85,
-              creativeFlair: 88,
-              revisionHandling: 87,
-              technicalExecution: 90
-            },
-            riskFactors: match.matchWeaknesses || []
-          }))
-        ) : Promise.resolve(),
-
-      // Save creator matches (to the existing creator table)
-      matches.creators && matches.creators.length > 0 ?
-        db.insert(creatorProjectMatches).values(
-          matches.creators.map((match: any) => ({
-            creatorId: match.creativeId,
-            projectId: projectId,
-            matchScore: match.matchScore || 0,
-            matchReason: match.matchReasons?.join(', ') || '',
-            aiAnalysis: {
-              audienceAlignment: match.matchAreas?.personal || 0,
-              contentStyleMatch: match.matchAreas?.creative || 0,
-              brandSafety: 85, // Default value
-              performancePrediction: match.matchAreas?.practical || 0,
-              budgetCompatibility: match.matchAreas?.practical || 0,
-              availabilityMatch: match.matchAreas?.practical || 0,
-              strengths: match.matchStrengths || [],
-              concerns: match.matchWeaknesses || [],
-              recommendations: [match.recommendationNotes || '']
-            },
-            matchStatus: "pending" as const,
-            predictedReach: 10000 + Math.floor(Math.random() * 90000), // Estimated reach
-            riskFactors: match.matchWeaknesses || []
-          }))
-        ) : Promise.resolve()
-    ]);
-
-    console.log(`💾 Saved AI matches to database - Directors: ${matches.directors?.length || 0}, Photographers: ${matches.photographers?.length || 0}, Editors: ${matches.editors?.length || 0}, Creators: ${matches.creators?.length || 0}`);
-
-    // Enrich AI results with profile data for frontend display
-    const enrichedMatches = {
-      directors: await enrichDirectorMatches(matches.directors),
-      photographers: await enrichPhotographerMatches(matches.photographers),
-      editors: await enrichEditorMatches(matches.editors),
-      creators: await enrichCreatorMatches(matches.creators)
-    };
-
-    res.json({
-      projectId,
-      projectTitle: project.title,
-      matches: enrichedMatches,
-      summary: {
-        directorsFound: enrichedMatches.directors.length,
-        photographersFound: enrichedMatches.photographers.length,
-        editorsFound: enrichedMatches.editors.length,
-        creatorsFound: enrichedMatches.creators.length,
-        totalMatches: enrichedMatches.directors.length + enrichedMatches.photographers.length + enrichedMatches.editors.length + enrichedMatches.creators.length
-      }
-    });
+    // Enrich and return matches
+    const enrichedMatches = await enrichAIMatches(matches);
+    return res.json(formatMatchResponse(projectId, project.title, enrichedMatches));
 
   } catch (error) {
-    console.error("Multi-role AI matching error:", error);
+    logError("Multi-role AI matching failed", error);
     res.status(500).json({ 
       error: "AI matching failed",
       message: error instanceof Error ? error.message : "Unknown error"
@@ -479,128 +243,512 @@ export async function generateMultiRoleMatches(req: Request, res: Response) {
   }
 }
 
-// Helper functions to enrich AI results with profile data
-async function enrichDirectorMatches(matches: any[]): Promise<any[]> {
-  const enrichedMatches = await Promise.all(
-    matches.map(async (match) => {
-      const director = await storage.getDirectorWithUserForMatching(match.creativeId);
-      if (director) {
-        return {
-          id: match.creativeId,
+// Check for existing matches in the database
+async function checkExistingMatches(projectId: number) {
+  const [directors, photographers, editors, creators] = await Promise.all([
+    db.select().from(directorProjectMatches).where(eq(directorProjectMatches.projectId, projectId)),
+    db.select().from(photographerProjectMatches).where(eq(photographerProjectMatches.projectId, projectId)),
+    db.select().from(editorProjectMatches).where(eq(editorProjectMatches.projectId, projectId)),
+    db.select().from(creatorProjectMatches).where(eq(creatorProjectMatches.projectId, projectId))
+  ]);
+
+  return {
+    hasMatches: directors.length > 0 || photographers.length > 0 || editors.length > 0 || creators.length > 0,
+    directors,
+    photographers,
+    editors,
+    creators,
+    summary: {
+      directors: directors.length,
+      photographers: photographers.length,
+      editors: editors.length,
+      creators: creators.length
+    }
+  };
+}
+
+// Fetch creative pools based on requirements
+async function fetchCreativePools(roleRequirements: any, filters: any) {
+  const creativePools: {
+    directors?: multiRoleAI.DirectorProfileMatchingData[];
+    photographers?: multiRoleAI.PhotographerProfileMatchingData[];
+    editors?: multiRoleAI.EditorProfileMatchingData[];
+    creators?: multiRoleAI.CreatorProfileMatchingData[];
+  } = {};
+
+  const fetchPromises = [];
+
+  if (roleRequirements.directors && roleRequirements.directors > 0) {
+    fetchPromises.push(
+      storage.getDirectorsForMatching(filters.directors)
+        .then(directors => {
+          creativePools.directors = directors.map(transformDirectorProfile);
+          log(`Fetched ${directors.length} directors`);
+        })
+    );
+  }
+
+  if (roleRequirements.photographers && roleRequirements.photographers > 0) {
+    fetchPromises.push(
+      storage.getPhotographersForMatching(filters.photographers)
+        .then(photographers => {
+          creativePools.photographers = photographers.map(transformPhotographerProfile);
+          log(`Fetched ${photographers.length} photographers`);
+        })
+    );
+  }
+
+  if (roleRequirements.editors && roleRequirements.editors > 0) {
+    fetchPromises.push(
+      storage.getEditorsForMatching(filters.editors)
+        .then(editors => {
+          creativePools.editors = editors.map(transformEditorProfile);
+          log(`Fetched ${editors.length} editors`);
+        })
+    );
+  }
+
+  if (roleRequirements.creators && roleRequirements.creators > 0) {
+    fetchPromises.push(
+      storage.getCreatorsForMatching(filters.creators)
+        .then(creators => {
+          creativePools.creators = creators.map(transformCreatorProfile);
+          log(`Fetched ${creators.length} creators`);
+        })
+        .catch(error => {
+          log("Creator fetching not available", error.message);
+        })
+    );
+  }
+
+  await Promise.all(fetchPromises);
+  return creativePools;
+}
+
+// Save matches to database
+async function saveMatchesToDatabase(projectId: number, matches: any) {
+  const savePromises = [];
+
+  if (matches.directors?.length > 0) {
+    savePromises.push(
+      db.insert(directorProjectMatches).values(
+        matches.directors.map((match: any) => ({
           directorId: match.creativeId,
-          matchScore: Math.round(match.matchScore),
-          director: {
-            id: director.director_profiles.id,
-            name: director.users.name || `Director ${director.director_profiles.id}`,
-            email: director.users.email,
-            photoUrl: director.users.profileImageUrl,
-            location: director.director_profiles.location,
-            experienceLevel: director.director_profiles.experienceLevel
-          },
-          matchReasons: match.matchReasons || [],
-          matchStrengths: match.matchStrengths || [],
-          matchWeaknesses: match.matchWeaknesses || [],
-          aiAnalysis: match.creativeProfile || {}
-        };
-      }
-      return null;
-    })
-  );
-  return enrichedMatches.filter(Boolean);
-}
+          projectId: projectId,
+          matchScore: match.matchScore || 0,
+          matchReason: match.matchReasons?.join(', ') || '',
+          aiAnalysis: createAIAnalysis(match, 'director'),
+          matchStatus: "pending" as const,
+          // Use AI-generated metrics if available, otherwise omit
+          predictedDeliverables: match.predictedMetrics || undefined,
+          riskFactors: match.matchWeaknesses || []
+        }))
+      )
+    );
+  }
 
-async function enrichPhotographerMatches(matches: any[]): Promise<any[]> {
-  const enrichedMatches = await Promise.all(
-    matches.map(async (match) => {
-      const photographer = await storage.getPhotographerWithUserForMatching(match.creativeId);
-      if (photographer) {
-        return {
-          id: match.creativeId,
+  if (matches.photographers?.length > 0) {
+    savePromises.push(
+      db.insert(photographerProjectMatches).values(
+        matches.photographers.map((match: any) => ({
           photographerId: match.creativeId,
-          matchScore: Math.round(match.matchScore),
-          photographer: {
-            id: photographer.photographer_profiles.id,
-            name: photographer.users.name || `Photographer ${photographer.photographer_profiles.id}`,
-            email: photographer.users.email,
-            photoUrl: photographer.users.profileImageUrl,
-            location: photographer.photographer_profiles.location,
-            specialty: photographer.photographer_profiles.specialty,
-            experienceLevel: photographer.photographer_profiles.experienceLevel
-          },
-          matchReasons: match.matchReasons || [],
-          matchStrengths: match.matchStrengths || [],
-          matchWeaknesses: match.matchWeaknesses || [],
-          aiAnalysis: match.creativeProfile || {}
-        };
-      }
-      return null;
-    })
-  );
-  return enrichedMatches.filter(Boolean);
-}
+          projectId: projectId,
+          matchScore: match.matchScore || 0,
+          matchReason: match.matchReasons?.join(', ') || '',
+          aiAnalysis: createAIAnalysis(match, 'photographer'),
+          matchStatus: "pending" as const,
+          // Use AI-generated metrics if available
+          predictedShootMetrics: match.predictedMetrics || undefined,
+          riskFactors: match.matchWeaknesses || []
+        }))
+      )
+    );
+  }
 
-async function enrichEditorMatches(matches: any[]): Promise<any[]> {
-  const enrichedMatches = await Promise.all(
-    matches.map(async (match) => {
-      const editor = await storage.getEditorWithUserForMatching(match.creativeId);
-      if (editor) {
-        return {
-          id: match.creativeId,
+  if (matches.editors?.length > 0) {
+    savePromises.push(
+      db.insert(editorProjectMatches).values(
+        matches.editors.map((match: any) => ({
           editorId: match.creativeId,
-          matchScore: Math.round(match.matchScore),
-          editor: {
-            id: editor.editor_profiles.id,
-            name: editor.users.name || `Editor ${editor.editor_profiles.id}`,
-            email: editor.users.email,
-            photoUrl: editor.users.profileImageUrl,
-            location: editor.editor_profiles.location,
-            specialty: editor.editor_profiles.specialty,
-            experienceLevel: editor.editor_profiles.experienceLevel
-          },
-          matchReasons: match.matchReasons || [],
-          matchStrengths: match.matchStrengths || [],
-          matchWeaknesses: match.matchWeaknesses || [],
-          aiAnalysis: match.creativeProfile || {}
-        };
-      }
-      return null;
-    })
-  );
-  return enrichedMatches.filter(Boolean);
-}
+          projectId: projectId,
+          matchScore: match.matchScore || 0,
+          matchReason: match.matchReasons?.join(', ') || '',
+          aiAnalysis: createAIAnalysis(match, 'editor'),
+          matchStatus: "pending" as const,
+          // Use AI-generated metrics if available
+          predictedEditMetrics: match.predictedMetrics || undefined,
+          riskFactors: match.matchWeaknesses || []
+        }))
+      )
+    );
+  }
 
-async function enrichCreatorMatches(matches: any[]): Promise<any[]> {
-  const enrichedMatches = await Promise.all(
-    matches.map(async (match) => {
-      const creator = await storage.getCreatorWithUserForMatching(match.creativeId);
-      if (creator) {
-        return {
-          id: match.creativeId,
+  if (matches.creators?.length > 0) {
+    savePromises.push(
+      db.insert(creatorProjectMatches).values(
+        matches.creators.map((match: any) => ({
           creatorId: match.creativeId,
-          matchScore: Math.round(match.matchScore),
-          creator: {
-            id: creator.creator_profiles.id,
-            name: creator.users.name || `Creator ${creator.creator_profiles.id}`,
-            email: creator.users.email,
-            photoUrl: creator.users.profileImageUrl,
-            location: creator.creator_profiles.location,
-            total_followers: creator.creator_profiles.followerCount || 0,
-            avg_engagement_rate: creator.creator_profiles.engagementRate || 0
-          },
-          matchReasons: match.matchReasons || [],
-          matchStrengths: match.matchStrengths || [],
-          matchWeaknesses: match.matchWeaknesses || [],
-          predictedReach: match.creativeProfile?.marketPositioning || 0,
-          riskFactors: match.matchWeaknesses || [],
-          aiAnalysis: match.creativeProfile || {}
-        };
-      }
-      return null;
-    })
-  );
-  return enrichedMatches.filter(Boolean);
+          projectId: projectId,
+          matchScore: match.matchScore || 0,
+          matchReason: match.matchReasons?.join(', ') || '',
+          aiAnalysis: createAIAnalysis(match, 'creator'),
+          matchStatus: "pending" as const,
+          // Use actual predicted reach from AI if available
+          predictedReach: match.predictedReach || match.estimatedReach || 0,
+          riskFactors: match.matchWeaknesses || []
+        }))
+      )
+    );
+  }
+
+  await Promise.all(savePromises);
+  log("Saved matches to database", {
+    directors: matches.directors?.length || 0,
+    photographers: matches.photographers?.length || 0,
+    editors: matches.editors?.length || 0,
+    creators: matches.creators?.length || 0
+  });
 }
 
+// Create AI analysis object with role-specific defaults
+function createAIAnalysis(match: any, role: string) {
+  const base = {
+    creative: match.matchAreas?.creative || 0,
+    technical: match.matchAreas?.technical || 0,
+    practical: match.matchAreas?.practical || 0,
+    personal: match.matchAreas?.personal || 0,
+    strengths: match.matchStrengths || [],
+    weaknesses: match.matchWeaknesses || [],
+    recommendations: [match.recommendationNotes || '']
+  };
+
+  // Add role-specific fields only if provided by AI
+  switch (role) {
+    case 'director':
+      return {
+        ...base,
+        visualStyle: match.matchAreas?.visualStyle,
+        storytelling: match.matchAreas?.storytelling
+      };
+    case 'photographer':
+      return {
+        ...base,
+        aesthetic: match.matchAreas?.aesthetic,
+        portfolio: match.matchAreas?.portfolio
+      };
+    case 'editor':
+      return {
+        ...base,
+        editingStyle: match.matchAreas?.editingStyle,
+        softwareProficiency: match.matchAreas?.softwareProficiency
+      };
+    case 'creator':
+      return {
+        ...base,
+        audienceAlignment: match.matchAreas?.audienceAlignment || match.matchAreas?.personal,
+        contentStyleMatch: match.matchAreas?.contentStyleMatch || match.matchAreas?.creative,
+        brandSafety: match.matchAreas?.brandSafety,
+        performancePrediction: match.matchAreas?.performancePrediction || match.matchAreas?.practical,
+        budgetCompatibility: match.matchAreas?.budgetCompatibility || match.matchAreas?.practical,
+        availabilityMatch: match.matchAreas?.availabilityMatch || match.matchAreas?.practical
+      };
+    default:
+      return base;
+  }
+}
+
+// Enrich all matches from database
+async function enrichAllMatches(existingMatches: any) {
+  const [directors, photographers, editors, creators] = await Promise.all([
+    enrichDirectorMatchesFromDB(existingMatches.directors),
+    enrichPhotographerMatchesFromDB(existingMatches.photographers),
+    enrichEditorMatchesFromDB(existingMatches.editors),
+    enrichCreatorMatchesFromDB(existingMatches.creators)
+  ]);
+
+  return { directors, photographers, editors, creators };
+}
+
+// Enrich AI-generated matches
+async function enrichAIMatches(matches: any) {
+  const [directors, photographers, editors, creators] = await Promise.all([
+    enrichDirectorMatches(matches.directors || []),
+    enrichPhotographerMatches(matches.photographers || []),
+    enrichEditorMatches(matches.editors || []),
+    enrichCreatorMatches(matches.creators || [])
+  ]);
+
+  return { directors, photographers, editors, creators };
+}
+
+// Generic enrichment function with proper ID extraction
+async function enrichMatchesGeneric<T extends EnrichedMatch>(
+  matches: any[],
+  fetchFunction: (id: number) => Promise<any>,
+  transformFunction: (match: any, profile: any) => T | null,
+  idExtractor: (match: any) => number
+): Promise<T[]> {
+  const enrichmentPromises = matches.map(async (match) => {
+    try {
+      const id = idExtractor(match);
+      if (!id || isNaN(id)) {
+        logError(`Invalid ID for match`, match);
+        return null;
+      }
+      const profile = await fetchFunction(id);
+      return profile ? transformFunction(match, profile) : null;
+    } catch (error) {
+      logError(`Failed to enrich match`, { match, error });
+      return null;
+    }
+  });
+
+  const results = await Promise.all(enrichmentPromises);
+  return results.filter((match) => match !== null) as T[];
+}
+
+// Enrich director matches from database
+async function enrichDirectorMatchesFromDB(matches: any[]): Promise<EnrichedDirectorMatch[]> {
+  return enrichMatchesGeneric(
+    matches,
+    (id) => storage.getDirectorWithUserForMatching(id),
+    (match, director) => ({
+      id: match.directorId,
+      directorId: match.directorId,
+      matchScore: Math.round(match.matchScore || 0),
+      director: {
+        id: director.director_profiles.id,
+        name: director.users.name || `Director ${director.director_profiles.id}`,
+        email: director.users.email,
+        photoUrl: director.users.profileImageUrl,
+        location: director.director_profiles.location,
+        experienceLevel: director.director_profiles.experienceLevel
+      },
+      matchReasons: match.matchReason ? [match.matchReason] : [],
+      matchStrengths: match.aiAnalysis?.strengths || [],
+      matchWeaknesses: match.aiAnalysis?.weaknesses || [],
+      riskFactors: Array.isArray(match.riskFactors) ? match.riskFactors : [],
+      aiAnalysis: match.aiAnalysis || {}
+    }),
+    (match) => match.directorId  // ID extractor for DB records
+  );
+}
+
+// Enrich photographer matches from database
+async function enrichPhotographerMatchesFromDB(matches: any[]): Promise<EnrichedPhotographerMatch[]> {
+  return enrichMatchesGeneric(
+    matches,
+    (id) => storage.getPhotographerWithUserForMatching(id),
+    (match, photographer) => ({
+      id: match.photographerId,
+      photographerId: match.photographerId,
+      matchScore: Math.round(match.matchScore || 0),
+      photographer: {
+        id: photographer.photographer_profiles.id,
+        name: photographer.users.name || `Photographer ${photographer.photographer_profiles.id}`,
+        email: photographer.users.email,
+        photoUrl: photographer.users.profileImageUrl,
+        location: photographer.photographer_profiles.location,
+        specialty: photographer.photographer_profiles.specialty?.[0] || undefined, // specialty is array, take first
+        experienceLevel: photographer.photographer_profiles.experienceLevel
+      },
+      matchReasons: match.matchReason ? [match.matchReason] : [],
+      matchStrengths: match.aiAnalysis?.strengths || [],
+      matchWeaknesses: match.aiAnalysis?.weaknesses || [],
+      riskFactors: Array.isArray(match.riskFactors) ? match.riskFactors : [],
+      aiAnalysis: match.aiAnalysis || {}
+    }),
+    (match) => match.photographerId  // ID extractor for DB records
+  );
+}
+
+// Enrich editor matches from database
+async function enrichEditorMatchesFromDB(matches: any[]): Promise<EnrichedEditorMatch[]> {
+  return enrichMatchesGeneric(
+    matches,
+    (id) => storage.getEditorWithUserForMatching(id),
+    (match, editor) => ({
+      id: match.editorId,
+      editorId: match.editorId,
+      matchScore: Math.round(match.matchScore || 0),
+      editor: {
+        id: editor.editor_profiles.id,
+        name: editor.users.name || `Editor ${editor.editor_profiles.id}`,
+        email: editor.users.email,
+        photoUrl: editor.users.profileImageUrl,
+        location: editor.editor_profiles.location,
+        // Remove specialty if not in editor schema, keep experienceLevel
+        specialty: editor.editor_profiles.specialties?.[0] || undefined,
+        experienceLevel: editor.editor_profiles.experienceLevel
+      },
+      matchReasons: match.matchReason ? [match.matchReason] : [],
+      matchStrengths: match.aiAnalysis?.strengths || [],
+      matchWeaknesses: match.aiAnalysis?.weaknesses || [],
+      riskFactors: Array.isArray(match.riskFactors) ? match.riskFactors : [],
+      aiAnalysis: match.aiAnalysis || {}
+    }),
+    (match) => match.editorId  // ID extractor for DB records
+  );
+}
+
+// Enrich creator matches from database
+async function enrichCreatorMatchesFromDB(matches: any[]): Promise<EnrichedCreatorMatch[]> {
+  return enrichMatchesGeneric(
+    matches,
+    (id) => storage.getCreatorWithUserForMatching(id),
+    (match, creator) => ({
+      id: match.creatorId,
+      creatorId: match.creatorId,
+      matchScore: Math.round(match.matchScore || 0),
+      creator: {
+        id: creator.creator_profiles.id,
+        name: creator.users.name || `Creator ${creator.creator_profiles.id}`,
+        email: creator.users.email,
+        photoUrl: creator.users.profileImageUrl,
+        location: creator.creator_profiles.location,
+        total_followers: creator.creator_profiles.followerCount || 0,
+        avg_engagement_rate: creator.creator_profiles.engagementRate || 0
+      },
+      matchReasons: match.matchReason ? [match.matchReason] : [],
+      matchStrengths: match.strengths ? match.strengths.split(',') : (match.aiAnalysis?.strengths || []),
+      matchWeaknesses: match.concerns ? match.concerns.split(',') : (match.aiAnalysis?.weaknesses || []),
+      predictedReach: match.predictedReach || 0,
+      riskFactors: Array.isArray(match.riskFactors) ? match.riskFactors : [],
+      aiAnalysis: match.aiAnalysis || {}
+    }),
+    (match) => match.creatorId  // ID extractor for DB records
+  );
+}
+
+// Format the final response
+function formatMatchResponse(projectId: number, projectTitle: string, matches: any) {
+  const summary = {
+    directorsFound: matches.directors.length,
+    photographersFound: matches.photographers.length,
+    editorsFound: matches.editors.length,
+    creatorsFound: matches.creators.length,
+    totalMatches: matches.directors.length + matches.photographers.length + 
+                  matches.editors.length + matches.creators.length
+  };
+
+  return {
+    projectId,
+    projectTitle,
+    matches,
+    summary
+  };
+}
+
+// Helper functions to enrich AI results with profile data
+async function enrichDirectorMatches(matches: any[]): Promise<EnrichedDirectorMatch[]> {
+  return enrichMatchesGeneric(
+    matches,
+    (id) => storage.getDirectorWithUserForMatching(id),
+    (match, director) => ({
+      id: match.creativeId,
+      directorId: match.creativeId,
+      matchScore: Math.round(match.matchScore),
+      director: {
+        id: director.director_profiles.id,
+        name: director.users.name || `Director ${director.director_profiles.id}`,
+        email: director.users.email,
+        photoUrl: director.users.profileImageUrl,
+        location: director.director_profiles.location,
+        experienceLevel: director.director_profiles.experienceLevel
+      },
+      matchReasons: match.matchReasons || [],
+      matchStrengths: match.matchStrengths || [],
+      matchWeaknesses: match.matchWeaknesses || [],
+      riskFactors: match.matchWeaknesses || [],
+      aiAnalysis: match.creativeProfile || {}
+    }),
+    (match) => match.creativeId  // ID extractor for AI-generated matches
+  );
+}
+
+async function enrichPhotographerMatches(matches: any[]): Promise<EnrichedPhotographerMatch[]> {
+  return enrichMatchesGeneric(
+    matches,
+    (id) => storage.getPhotographerWithUserForMatching(id),
+    (match, photographer) => ({
+      id: match.creativeId,
+      photographerId: match.creativeId,
+      matchScore: Math.round(match.matchScore),
+      photographer: {
+        id: photographer.photographer_profiles.id,
+        name: photographer.users.name || `Photographer ${photographer.photographer_profiles.id}`,
+        email: photographer.users.email,
+        photoUrl: photographer.users.profileImageUrl,
+        location: photographer.photographer_profiles.location,
+        specialty: photographer.photographer_profiles.specialty?.[0] || undefined, // specialty is array, take first
+        experienceLevel: photographer.photographer_profiles.experienceLevel
+      },
+      matchReasons: match.matchReasons || [],
+      matchStrengths: match.matchStrengths || [],
+      matchWeaknesses: match.matchWeaknesses || [],
+      riskFactors: match.matchWeaknesses || [],
+      aiAnalysis: match.creativeProfile || {}
+    }),
+    (match) => match.creativeId  // ID extractor for AI-generated matches
+  );
+}
+
+async function enrichEditorMatches(matches: any[]): Promise<EnrichedEditorMatch[]> {
+  return enrichMatchesGeneric(
+    matches,
+    (id) => storage.getEditorWithUserForMatching(id),
+    (match, editor) => ({
+      id: match.creativeId,
+      editorId: match.creativeId,
+      matchScore: Math.round(match.matchScore),
+      editor: {
+        id: editor.editor_profiles.id,
+        name: editor.users.name || `Editor ${editor.editor_profiles.id}`,
+        email: editor.users.email,
+        photoUrl: editor.users.profileImageUrl,
+        location: editor.editor_profiles.location,
+        specialty: editor.editor_profiles.specialties?.[0] || undefined,
+        experienceLevel: editor.editor_profiles.experienceLevel
+      },
+      matchReasons: match.matchReasons || [],
+      matchStrengths: match.matchStrengths || [],
+      matchWeaknesses: match.matchWeaknesses || [],
+      riskFactors: match.matchWeaknesses || [],
+      aiAnalysis: match.creativeProfile || {}
+    }),
+    (match) => match.creativeId  // ID extractor for AI-generated matches
+  );
+}
+
+async function enrichCreatorMatches(matches: any[]): Promise<EnrichedCreatorMatch[]> {
+  return enrichMatchesGeneric(
+    matches,
+    (id) => storage.getCreatorWithUserForMatching(id),
+    (match, creator) => ({
+      id: match.creativeId,
+      creatorId: match.creativeId,
+      matchScore: Math.round(match.matchScore),
+      creator: {
+        id: creator.creator_profiles.id,
+        name: creator.users.name || `Creator ${creator.creator_profiles.id}`,
+        email: creator.users.email,
+        photoUrl: creator.users.profileImageUrl,
+        location: creator.creator_profiles.location,
+        total_followers: creator.creator_profiles.followerCount || 0,
+        avg_engagement_rate: creator.creator_profiles.engagementRate || 0
+      },
+      matchReasons: match.matchReasons || [],
+      matchStrengths: match.matchStrengths || [],
+      matchWeaknesses: match.matchWeaknesses || [],
+      predictedReach: match.creativeProfile?.marketPositioning || 0,
+      riskFactors: match.matchWeaknesses || [],
+      aiAnalysis: match.creativeProfile || {}
+    }),
+    (match) => match.creativeId  // ID extractor for AI-generated matches
+  );
+}
+
+// Single role matching endpoints
 export async function generateDirectorMatches(req: Request, res: Response) {
   try {
     const projectId = parseInt(req.params.projectId);
@@ -626,7 +774,7 @@ export async function generateDirectorMatches(req: Request, res: Response) {
     res.json({ matches });
 
   } catch (error) {
-    console.error("Director AI matching error:", error);
+    logError("Director AI matching failed", error);
     res.status(500).json({ 
       error: "Director AI matching failed",
       message: error instanceof Error ? error.message : "Unknown error"
@@ -659,7 +807,7 @@ export async function generatePhotographerMatches(req: Request, res: Response) {
     res.json({ matches });
 
   } catch (error) {
-    console.error("Photographer AI matching error:", error);
+    logError("Photographer AI matching failed", error);
     res.status(500).json({ 
       error: "Photographer AI matching failed",
       message: error instanceof Error ? error.message : "Unknown error"
@@ -692,7 +840,7 @@ export async function generateEditorMatches(req: Request, res: Response) {
     res.json({ matches });
 
   } catch (error) {
-    console.error("Editor AI matching error:", error);
+    logError("Editor AI matching failed", error);
     res.status(500).json({ 
       error: "Editor AI matching failed",
       message: error instanceof Error ? error.message : "Unknown error"
@@ -701,8 +849,8 @@ export async function generateEditorMatches(req: Request, res: Response) {
 }
 
 // Helper functions
-function createProjectBrief(project: any): multiRoleAI.ProjectBriefMatchingData {
-  return {
+function createProjectBrief(project: any, roleRequirements?: any): multiRoleAI.ProjectBriefMatchingData {
+  const brief: multiRoleAI.ProjectBriefMatchingData = {
     id: project.id,
     title: project.title,
     description: project.description || "",
@@ -712,7 +860,8 @@ function createProjectBrief(project: any): multiRoleAI.ProjectBriefMatchingData 
     },
     timeline: {
       start: new Date().toISOString(),
-      end: project.deadline ? new Date(project.deadline).toISOString() : new Date(Date.now() + 90 * 24 * 60 * 60 * 1000).toISOString(),
+      end: project.deadline ? new Date(project.deadline).toISOString() : 
+           new Date(Date.now() + 90 * 24 * 60 * 60 * 1000).toISOString(),
     },
     location: project.location || "Remote",
     industry: "Commercial",
@@ -733,36 +882,51 @@ function createProjectBrief(project: any): multiRoleAI.ProjectBriefMatchingData 
       localTalentPreferred: project.localTalentPreferred || false
     }
   };
+
+  if (roleRequirements) {
+    brief.roleRequirements = {
+      directors: roleRequirements.directors ? 
+        { count: roleRequirements.directors, priority: 'primary' } : undefined,
+      photographers: roleRequirements.photographers ? 
+        { count: roleRequirements.photographers, priority: 'primary' } : undefined,
+      editors: roleRequirements.editors ? 
+        { count: roleRequirements.editors, priority: 'primary' } : undefined,
+      creators: roleRequirements.creators ? 
+        { count: roleRequirements.creators, priority: 'primary' } : undefined,
+    };
+  }
+
+  return brief;
 }
 
+// Transform functions with improved type safety and error handling
 function transformDirectorProfile(director: any): multiRoleAI.DirectorProfileMatchingData {
   return {
     id: director.id,
     name: `Director ${director.id}`,
-    bio: director.bio,
-    location: director.location,
-    experienceLevel: director.experienceLevel,
+    bio: director.bio || "",
+    location: director.location || "",
+    experienceLevel: director.experienceLevel || "intermediate",
     geographicProfile: {
       baseLocation: director.location || "",
-      territories: Array.isArray(director.territories) ? director.territories : 
-                   (director.territories && typeof director.territories === 'string') ? director.territories.split(',') : [],
+      territories: parseArrayField(director.territories),
       availableRegions: [director.location || ""],
       travelWillingness: director.travelWillingness || "medium",
       remoteCapable: director.remoteCapable || false,
-      travelDayRateMultiplier: director.travelDayRateMultiplier || 1.5,
-      passports: Array.isArray(director.passports) ? director.passports : 
-                (director.passports && typeof director.passports === 'string') ? director.passports.split(',') : ["US"],
+      travelDayRateMultiplier: getNumericValue(director.travelDayRateMultiplier, 1.5),
+      passports: parseArrayField(director.passports).length > 0 ? 
+                 parseArrayField(director.passports) : ["US"],
       workRestrictions: director.workRestrictions || "None"
     },
     locationPreferences: {
       locationStrategy: director.locationStrategy || "anywhere",
-      preferredCountries: director.preferredCountries || [],
-      excludedCountries: director.excludedCountries || [],
+      preferredCountries: parseArrayField(director.preferredCountries),
+      excludedCountries: parseArrayField(director.excludedCountries),
       homeBaseCity: director.homeBaseCity || director.location || "",
       homeBaseCountry: director.homeBaseCountry || "",
       homeLat: director.homeLat,
       homeLng: director.homeLng,
-      maxTravelDistance: director.maxTravelDistance || 1000,
+      maxTravelDistance: getNumericValue(director.maxTravelDistance, 1000),
       remoteWorkAvailable: director.remoteWorkAvailable || false,
       locationNotes: director.locationNotes || ""
     }
@@ -773,43 +937,40 @@ function transformPhotographerProfile(photographer: any): multiRoleAI.Photograph
   return {
     id: photographer.id,
     name: `Photographer ${photographer.id}`,
-    bio: photographer.bio,
-    location: photographer.location,
-    experienceLevel: photographer.experienceLevel,
-    specialty: photographer.specialty,
-    shootingStyle: photographer.shootingStyle,
-    equipmentList: photographer.equipmentList,
-    studioAccess: photographer.studioAccess,
-    studioLocation: photographer.studioLocation,
-    publicationCredits: photographer.publicationCredits,
-    postProductionCapable: photographer.postProductionCapable,
-    territories: Array.isArray(photographer.territories) ? photographer.territories : 
-                (photographer.territories && typeof photographer.territories === 'string') ? photographer.territories.split(',') : [],
-    dayRate: photographer.dayRate,
-    passports: Array.isArray(photographer.passports) ? photographer.passports : 
-              (photographer.passports && typeof photographer.passports === 'string') ? photographer.passports.split(',') : [],
-    workRestrictions: photographer.workRestrictions,
-    portfolioUrls: Array.isArray(photographer.portfolioUrls) ? photographer.portfolioUrls : 
-                  (photographer.portfolioUrls && typeof photographer.portfolioUrls === 'string') ? photographer.portfolioUrls.split(',') : [],
+    bio: photographer.bio || "",
+    location: photographer.location || "",
+    experienceLevel: photographer.experienceLevel || "intermediate",
+    specialty: photographer.specialty || "",
+    shootingStyle: photographer.shootingStyle || "",
+    equipmentList: photographer.equipmentList || "",
+    studioAccess: photographer.studioAccess || false,
+    studioLocation: photographer.studioLocation || "",
+    publicationCredits: photographer.publicationCredits || "",
+    postProductionCapable: photographer.postProductionCapable || false,
+    territories: parseArrayField(photographer.territories),
+    dayRate: getNumericValue(photographer.dayRate, 0),
+    passports: parseArrayField(photographer.passports),
+    workRestrictions: photographer.workRestrictions || "",
+    portfolioUrls: parseArrayField(photographer.portfolioUrls),
     geographicProfile: {
       baseLocation: photographer.location || "",
-      territories: Array.isArray(photographer.territories) ? photographer.territories : 
-                  (photographer.territories && typeof photographer.territories === 'string') ? photographer.territories.split(',') : [],
+      territories: parseArrayField(photographer.territories),
       travelWillingness: photographer.travelWillingness || "medium",
-      remoteCapable: photographer.remoteWorkAvailable || photographer.postProductionCapable || false,
-      passports: Array.isArray(photographer.passports) ? photographer.passports : 
-                (photographer.passports && typeof photographer.passports === 'string') ? photographer.passports.split(',') : [],
+      remoteCapable: photographer.remoteWorkAvailable || 
+                     photographer.postProductionCapable || false,
+      passports: parseArrayField(photographer.passports).length > 0 ? 
+                 parseArrayField(photographer.passports) : ["US"],
       workRestrictions: photographer.workRestrictions || "None"
     },
     locationPreferences: {
       locationStrategy: photographer.locationStrategy || "anywhere",
-      preferredCountries: photographer.preferredCountries || [],
-      excludedCountries: photographer.excludedCountries || [],
+      preferredCountries: parseArrayField(photographer.preferredCountries),
+      excludedCountries: parseArrayField(photographer.excludedCountries),
       homeBaseCity: photographer.homeBaseCity || photographer.location || "",
       homeBaseCountry: photographer.homeBaseCountry || "",
       homeLat: photographer.homeLat,
       homeLng: photographer.homeLng,
-      maxTravelDistance: photographer.maxTravelDistance || 1000,
+      maxTravelDistance: getNumericValue(photographer.maxTravelDistance, 1000),
       remoteWorkAvailable: photographer.remoteWorkAvailable || false,
       locationNotes: photographer.locationNotes || ""
     }
@@ -820,45 +981,41 @@ function transformEditorProfile(editor: any): multiRoleAI.EditorProfileMatchingD
   return {
     id: editor.id,
     name: `Editor ${editor.id}`,
-    bio: editor.bio,
-    location: editor.location,
-    experienceLevel: editor.experienceLevel,
-    softwareProficiency: editor.softwareProficiency,
-    editingStyle: editor.editingStyle,
-    specialties: Array.isArray(editor.specialties) ? editor.specialties : 
-                (editor.specialties && typeof editor.specialties === 'string') ? editor.specialties.split(',') : [],
-    colorGradingCapable: editor.colorGradingCapable,
-    motionGraphicsCapable: editor.motionGraphicsCapable,
-    soundDesignCapable: editor.soundDesignCapable,
-    hardwareSetup: editor.hardwareSetup,
-    remoteCapable: editor.remoteCapable,
-    territories: Array.isArray(editor.territories) ? editor.territories : 
-                (editor.territories && typeof editor.territories === 'string') ? editor.territories.split(',') : [],
-    dayRate: editor.dayRate,
-    passports: Array.isArray(editor.passports) ? editor.passports : 
-              (editor.passports && typeof editor.passports === 'string') ? editor.passports.split(',') : [],
-    workRestrictions: editor.workRestrictions,
-    portfolioUrls: Array.isArray(editor.portfolioUrls) ? editor.portfolioUrls : 
-                  (editor.portfolioUrls && typeof editor.portfolioUrls === 'string') ? editor.portfolioUrls.split(',') : [],
+    bio: editor.bio || "",
+    location: editor.location || "",
+    experienceLevel: editor.experienceLevel || "intermediate",
+    softwareProficiency: editor.softwareProficiency || "",
+    editingStyle: editor.editingStyle || "",
+    specialties: parseArrayField(editor.specialties),
+    colorGradingCapable: editor.colorGradingCapable || false,
+    motionGraphicsCapable: editor.motionGraphicsCapable || false,
+    soundDesignCapable: editor.soundDesignCapable || false,
+    hardwareSetup: editor.hardwareSetup || "",
+    remoteCapable: editor.remoteCapable || false,
+    territories: parseArrayField(editor.territories),
+    dayRate: getNumericValue(editor.dayRate, 0),
+    passports: parseArrayField(editor.passports),
+    workRestrictions: editor.workRestrictions || "",
+    portfolioUrls: parseArrayField(editor.portfolioUrls),
     geographicProfile: {
       baseLocation: editor.location || "",
-      territories: Array.isArray(editor.territories) ? editor.territories : 
-                  (editor.territories && typeof editor.territories === 'string') ? editor.territories.split(',') : [],
-      travelWillingness: editor.travelWillingness || (editor.remoteCapable ? "high" : "medium"),
+      territories: parseArrayField(editor.territories),
+      travelWillingness: editor.travelWillingness || 
+                         (editor.remoteCapable ? "high" : "medium"),
       remoteCapable: editor.remoteCapable || false,
-      passports: Array.isArray(editor.passports) ? editor.passports : 
-                (editor.passports && typeof editor.passports === 'string') ? editor.passports.split(',') : [],
+      passports: parseArrayField(editor.passports).length > 0 ? 
+                 parseArrayField(editor.passports) : ["US"],
       workRestrictions: editor.workRestrictions || "None"
     },
     locationPreferences: {
       locationStrategy: editor.locationStrategy || "anywhere",
-      preferredCountries: editor.preferredCountries || [],
-      excludedCountries: editor.excludedCountries || [],
+      preferredCountries: parseArrayField(editor.preferredCountries),
+      excludedCountries: parseArrayField(editor.excludedCountries),
       homeBaseCity: editor.homeBaseCity || editor.location || "",
       homeBaseCountry: editor.homeBaseCountry || "",
       homeLat: editor.homeLat,
       homeLng: editor.homeLng,
-      maxTravelDistance: editor.maxTravelDistance || 1000,
+      maxTravelDistance: getNumericValue(editor.maxTravelDistance, 1000),
       remoteWorkAvailable: editor.remoteWorkAvailable || editor.remoteCapable || false,
       locationNotes: editor.locationNotes || ""
     }
@@ -869,43 +1026,37 @@ function transformCreatorProfile(creator: any): multiRoleAI.CreatorProfileMatchi
   return {
     id: creator.id,
     name: `Creator ${creator.id}`,
-    bio: creator.bio,
-    location: creator.location,
-    contentNiches: Array.isArray(creator.contentNiches) ? creator.contentNiches : 
-                  (creator.contentNiches && typeof creator.contentNiches === 'string') ? creator.contentNiches.split(',') : [],
-    platforms: Array.isArray(creator.platforms) ? creator.platforms : 
-              (creator.platforms && typeof creator.platforms === 'string') ? creator.platforms.split(',') : [],
-    contentTypes: Array.isArray(creator.contentTypes) ? creator.contentTypes : 
-                 (creator.contentTypes && typeof creator.contentTypes === 'string') ? creator.contentTypes.split(',') : [],
-    experienceLevel: creator.experienceLevel,
-    totalFollowers: creator.totalFollowers || 0,
-    avgEngagementRate: creator.avgEngagementRate || 0,
-    campaignTypes: Array.isArray(creator.campaignTypes) ? creator.campaignTypes : 
-                  (creator.campaignTypes && typeof creator.campaignTypes === 'string') ? creator.campaignTypes.split(',') : [],
+    bio: creator.bio || "",
+    location: creator.location || "",
+    contentNiches: parseArrayField(creator.contentNiches),
+    platforms: parseArrayField(creator.platforms),
+    contentTypes: parseArrayField(creator.contentTypes),
+    experienceLevel: creator.experienceLevel || "intermediate",
+    totalFollowers: getNumericValue(creator.totalFollowers, 0),
+    avgEngagementRate: getNumericValue(creator.avgEngagementRate, 0),
+    campaignTypes: parseArrayField(creator.campaignTypes),
     brandCollaborations: creator.brandCollaborations || "",
     contentProductionLevel: creator.contentProductionLevel || "intermediate",
-    languages: Array.isArray(creator.languages) ? creator.languages : 
-              (creator.languages && typeof creator.languages === 'string') ? creator.languages.split(',') : [],
+    languages: parseArrayField(creator.languages),
     contentPackageRates: creator.contentPackageRates || {},
     geographicProfile: {
       baseLocation: creator.location || "",
-      territories: Array.isArray(creator.territories) ? creator.territories : 
-                  (creator.territories && typeof creator.territories === 'string') ? creator.territories.split(',') : [],
+      territories: parseArrayField(creator.territories),
       travelWillingness: creator.travelWillingness || "medium",
       remoteCapable: true,
-      passports: Array.isArray(creator.passports) ? creator.passports : 
-                (creator.passports && typeof creator.passports === 'string') ? creator.passports.split(',') : [],
+      passports: parseArrayField(creator.passports).length > 0 ? 
+                 parseArrayField(creator.passports) : ["US"],
       workRestrictions: creator.workRestrictions || "None"
     },
     locationPreferences: {
       locationStrategy: creator.locationStrategy || "anywhere",
-      preferredCountries: creator.preferredCountries || [],
-      excludedCountries: creator.excludedCountries || [],
+      preferredCountries: parseArrayField(creator.preferredCountries),
+      excludedCountries: parseArrayField(creator.excludedCountries),
       homeBaseCity: creator.homeBaseCity || creator.location || "",
       homeBaseCountry: creator.homeBaseCountry || "",
       homeLat: creator.homeLat,
       homeLng: creator.homeLng,
-      maxTravelDistance: creator.maxTravelDistance || 1000,
+      maxTravelDistance: getNumericValue(creator.maxTravelDistance, 1000),
       remoteWorkAvailable: true,
       locationNotes: creator.locationNotes || ""
     }
@@ -913,7 +1064,6 @@ function transformCreatorProfile(creator: any): multiRoleAI.CreatorProfileMatchi
 }
 
 // GET endpoints to retrieve saved matches
-
 export async function getMultiRoleMatches(req: Request, res: Response) {
   try {
     const projectId = parseInt(req.params.projectId);
@@ -921,200 +1071,33 @@ export async function getMultiRoleMatches(req: Request, res: Response) {
       return res.status(400).json({ error: "Invalid project ID" });
     }
 
-    console.log(`🔍 Retrieving saved multi-role matches for project ${projectId}`);
+    log(`Retrieving saved multi-role matches for project ${projectId}`);
 
-    // Check for saved matches across ALL talent types
-    console.log(`🔍 DEBUGGING: Querying all talent match tables for project ${projectId}...`);
-    const [savedDirectorMatches, savedPhotographerMatches, savedEditorMatches, savedCreatorMatches] = await Promise.all([
-      db.select().from(directorProjectMatches).where(eq(directorProjectMatches.projectId, projectId)),
-      db.select().from(photographerProjectMatches).where(eq(photographerProjectMatches.projectId, projectId)),
-      db.select().from(editorProjectMatches).where(eq(editorProjectMatches.projectId, projectId)),
-      db.select().from(creatorProjectMatches).where(eq(creatorProjectMatches.projectId, projectId))
-    ]);
-
-    console.log(`🔍 DEBUGGING: Match counts - Directors: ${savedDirectorMatches.length}, Photographers: ${savedPhotographerMatches.length}, Editors: ${savedEditorMatches.length}, Creators: ${savedCreatorMatches.length}`);
-    console.log(`🔍 DEBUGGING: Sample director match:`, savedDirectorMatches[0]);
-
-    // Check if there are any matches at all
-    const totalMatches = savedDirectorMatches.length + savedPhotographerMatches.length + savedEditorMatches.length + savedCreatorMatches.length;
-    if (totalMatches === 0) {
-      console.log(`No saved matches found for project ${projectId}`);
-      return res.json({
-        projectId,
-        matches: {
-          directors: [],
-          photographers: [],
-          editors: [],
-          creators: []
-        },
-        summary: {
-          directorsFound: 0,
-          photographersFound: 0,
-          editorsFound: 0,
-          creatorsFound: 0,
-          totalMatches: 0
-        }
-      });
+    const existingMatches = await checkExistingMatches(projectId);
+    
+    if (!existingMatches.hasMatches) {
+      log(`No saved matches found for project ${projectId}`);
+      return res.json(formatMatchResponse(projectId, "Unknown Project", {
+        directors: [],
+        photographers: [],
+        editors: [],
+        creators: []
+      }));
     }
 
-    // Enrich matches from all talent types
-    console.log(`🔍 DEBUGGING: Starting enrichment process...`);
-    console.log(`🔍 DEBUGGING: About to enrich - Directors: ${savedDirectorMatches.length}, Photographers: ${savedPhotographerMatches.length}, Editors: ${savedEditorMatches.length}, Creators: ${savedCreatorMatches.length}`);
-    
-    const [enrichedDirectors, enrichedPhotographers, enrichedEditors, enrichedCreators] = await Promise.all([
-      // Enrich director matches
-      Promise.all(savedDirectorMatches.map(async (match) => {
-        try {
-          console.log(`🔍 Enriching director match: directorId=${match.directorId}`);
-          const director = await storage.getDirectorWithUserForMatching(match.directorId);
-          console.log(`🔍 Director lookup result:`, director ? 'Found' : 'Not found');
-          if (director) {
-          const enriched = {
-            id: match.directorId,
-            directorId: match.directorId,
-            matchScore: Math.round(match.matchScore || 0),
-            director: {
-              id: director.director_profiles.id,
-              name: director.users.name || `Director ${director.director_profiles.id}`,
-              email: director.users.email,
-              photoUrl: director.users.profileImageUrl,
-              location: director.director_profiles.location,
-              experienceLevel: director.director_profiles.experienceLevel
-            },
-            matchReasons: match.matchReason ? [match.matchReason] : [],
-            matchStrengths: match.aiAnalysis?.strengths || [],
-            matchWeaknesses: match.aiAnalysis?.weaknesses || [],
-            riskFactors: Array.isArray(match.riskFactors) ? match.riskFactors : [],
-            aiAnalysis: match.aiAnalysis || {}
-          };
-          console.log(`🔍 Enriched director: ${enriched.director.name}`);
-          return enriched;
-        }
-        console.log(`🔍 Director ${match.directorId} not found in database`);
-        return null;
-        } catch (error) {
-          console.error(`🔍 Error enriching director ${match.directorId}:`, error);
-          return null;
-        }
-      })),
-
-      // Enrich photographer matches
-      Promise.all(savedPhotographerMatches.map(async (match) => {
-        console.log(`🔍 Enriching photographer match: photographerId=${match.photographerId}`);
-        const photographer = await storage.getPhotographerWithUserForMatching(match.photographerId);
-        if (photographer) {
-          return {
-            id: match.photographerId,
-            photographerId: match.photographerId,
-            matchScore: Math.round(match.matchScore || 0),
-            photographer: {
-              id: photographer.photographer_profiles.id,
-              name: photographer.users.name || `Photographer ${photographer.photographer_profiles.id}`,
-              email: photographer.users.email,
-              photoUrl: photographer.users.profileImageUrl,
-              location: photographer.photographer_profiles.location,
-              specialty: photographer.photographer_profiles.specialty
-            },
-            matchReasons: match.matchReason ? [match.matchReason] : [],
-            matchStrengths: match.aiAnalysis?.strengths || [],
-            matchWeaknesses: match.aiAnalysis?.weaknesses || [],
-            riskFactors: Array.isArray(match.riskFactors) ? match.riskFactors : [],
-            aiAnalysis: match.aiAnalysis || {}
-          };
-        }
-        return null;
-      })),
-
-      // Enrich editor matches
-      Promise.all(savedEditorMatches.map(async (match) => {
-        console.log(`🔍 Enriching editor match: editorId=${match.editorId}`);
-        const editor = await storage.getEditorWithUserForMatching(match.editorId);
-        if (editor) {
-          return {
-            id: match.editorId,
-            editorId: match.editorId,
-            matchScore: Math.round(match.matchScore || 0),
-            editor: {
-              id: editor.editor_profiles.id,
-              name: editor.users.name || `Editor ${editor.editor_profiles.id}`,
-              email: editor.users.email,
-              photoUrl: editor.users.profileImageUrl,
-              location: editor.editor_profiles.location,
-              experienceLevel: editor.editor_profiles.experienceLevel
-            },
-            matchReasons: match.matchReason ? [match.matchReason] : [],
-            matchStrengths: match.aiAnalysis?.strengths || [],
-            matchWeaknesses: match.aiAnalysis?.weaknesses || [],
-            riskFactors: Array.isArray(match.riskFactors) ? match.riskFactors : [],
-            aiAnalysis: match.aiAnalysis || {}
-          };
-        }
-        return null;
-      })),
-
-      // Enrich creator matches  
-      Promise.all(savedCreatorMatches.map(async (match) => {
-        const creator = await storage.getCreatorWithUserForMatching(match.creatorId);
-        if (creator) {
-          return {
-            id: match.creatorId,
-            creatorId: match.creatorId,
-            matchScore: Math.round(match.matchScore || 0),
-            creator: {
-              id: creator.creator_profiles.id,
-              name: creator.users.name || `Creator ${creator.creator_profiles.id}`,
-              email: creator.users.email,
-              photoUrl: creator.users.profileImageUrl,
-              location: creator.creator_profiles.location,
-              total_followers: creator.creator_profiles.followerCount || 0,
-              avg_engagement_rate: creator.creator_profiles.engagementRate || 0
-            },
-            matchReasons: match.matchReason ? [match.matchReason] : [],
-            matchStrengths: match.strengths ? match.strengths.split(',') : [],
-            matchWeaknesses: match.concerns ? match.concerns.split(',') : [],
-            predictedReach: match.predictedReach || 0,
-            riskFactors: Array.isArray(match.riskFactors) ? match.riskFactors : [],
-            aiAnalysis: match.aiAnalysis || {}
-          };
-        }
-        return null;
-      }))
-    ]);
-
-    console.log(`🔍 Enrichment results - Directors: ${enrichedDirectors.length} raw, ${enrichedDirectors.filter(Boolean).length} valid`);
-    console.log(`🔍 Enrichment results - Photographers: ${enrichedPhotographers.length} raw, ${enrichedPhotographers.filter(Boolean).length} valid`);
-    console.log(`🔍 Enrichment results - Editors: ${enrichedEditors.length} raw, ${enrichedEditors.filter(Boolean).length} valid`);
-    console.log(`🔍 Enrichment results - Creators: ${enrichedCreators.length} raw, ${enrichedCreators.filter(Boolean).length} valid`);
-
-    const validDirectors = enrichedDirectors.filter(Boolean);
-    const validPhotographers = enrichedPhotographers.filter(Boolean);
-    const validEditors = enrichedEditors.filter(Boolean);
-    const validCreators = enrichedCreators.filter(Boolean);
-
+    const enrichedMatches = await enrichAllMatches(existingMatches);
     const project = await storage.getProject(projectId);
     
-    console.log(`Multi-role matching retrieval completed - Directors: ${validDirectors.length}, Photographers: ${validPhotographers.length}, Editors: ${validEditors.length}, Creators: ${validCreators.length}`);
+    log("Multi-role matching retrieval completed", existingMatches.summary);
     
-    return res.json({
-      projectId,
-      projectTitle: project?.title || "Unknown Project",
-      matches: {
-        directors: validDirectors,
-        photographers: validPhotographers,
-        editors: validEditors,
-        creators: validCreators
-      },
-      summary: {
-        directorsFound: validDirectors.length,
-        photographersFound: validPhotographers.length,
-        editorsFound: validEditors.length,
-        creatorsFound: validCreators.length,
-        totalMatches: validDirectors.length + validPhotographers.length + validEditors.length + validCreators.length
-      }
-    });
+    return res.json(formatMatchResponse(
+      projectId, 
+      project?.title || "Unknown Project", 
+      enrichedMatches
+    ));
 
   } catch (error) {
-    console.error("Error retrieving multi-role matches:", error);
+    logError("Error retrieving multi-role matches", error);
     res.status(500).json({
       error: "Failed to retrieve matches",
       message: error instanceof Error ? error.message : "Unknown error"
@@ -1122,6 +1105,7 @@ export async function getMultiRoleMatches(req: Request, res: Response) {
   }
 }
 
+// Individual role GET endpoints
 export async function getDirectorMatches(req: Request, res: Response) {
   try {
     const projectId = parseInt(req.params.projectId);
@@ -1129,14 +1113,15 @@ export async function getDirectorMatches(req: Request, res: Response) {
       return res.status(400).json({ error: "Invalid project ID" });
     }
 
-    const multiRoleData = await getMultiRoleMatches(req, { ...res, json: (data: any) => data } as any);
-    if (multiRoleData && typeof multiRoleData === 'object' && 'matches' in multiRoleData) {
-      return res.json({ directors: multiRoleData.matches.directors || [] });
-    }
+    const matches = await db.select()
+      .from(directorProjectMatches)
+      .where(eq(directorProjectMatches.projectId, projectId));
+    
+    const enriched = await enrichDirectorMatchesFromDB(matches);
+    return res.json({ directors: enriched });
 
-    return res.json({ directors: [] });
   } catch (error) {
-    console.error("Error retrieving director matches:", error);
+    logError("Error retrieving director matches", error);
     res.status(500).json({ error: "Failed to retrieve director matches" });
   }
 }
@@ -1148,14 +1133,15 @@ export async function getPhotographerMatches(req: Request, res: Response) {
       return res.status(400).json({ error: "Invalid project ID" });
     }
 
-    const multiRoleData = await getMultiRoleMatches(req, { ...res, json: (data: any) => data } as any);
-    if (multiRoleData && typeof multiRoleData === 'object' && 'matches' in multiRoleData) {
-      return res.json({ photographers: multiRoleData.matches.photographers || [] });
-    }
+    const matches = await db.select()
+      .from(photographerProjectMatches)
+      .where(eq(photographerProjectMatches.projectId, projectId));
+    
+    const enriched = await enrichPhotographerMatchesFromDB(matches);
+    return res.json({ photographers: enriched });
 
-    return res.json({ photographers: [] });
   } catch (error) {
-    console.error("Error retrieving photographer matches:", error);
+    logError("Error retrieving photographer matches", error);
     res.status(500).json({ error: "Failed to retrieve photographer matches" });
   }
 }
@@ -1167,14 +1153,15 @@ export async function getEditorMatches(req: Request, res: Response) {
       return res.status(400).json({ error: "Invalid project ID" });
     }
 
-    const multiRoleData = await getMultiRoleMatches(req, { ...res, json: (data: any) => data } as any);
-    if (multiRoleData && typeof multiRoleData === 'object' && 'matches' in multiRoleData) {
-      return res.json({ editors: multiRoleData.matches.editors || [] });
-    }
+    const matches = await db.select()
+      .from(editorProjectMatches)
+      .where(eq(editorProjectMatches.projectId, projectId));
+    
+    const enriched = await enrichEditorMatchesFromDB(matches);
+    return res.json({ editors: enriched });
 
-    return res.json({ editors: [] });
   } catch (error) {
-    console.error("Error retrieving editor matches:", error);
+    logError("Error retrieving editor matches", error);
     res.status(500).json({ error: "Failed to retrieve editor matches" });
   }
 }
@@ -1186,14 +1173,15 @@ export async function getCreatorMatches(req: Request, res: Response) {
       return res.status(400).json({ error: "Invalid project ID" });
     }
 
-    const multiRoleData = await getMultiRoleMatches(req, { ...res, json: (data: any) => data } as any);
-    if (multiRoleData && typeof multiRoleData === 'object' && 'matches' in multiRoleData) {
-      return res.json({ creators: multiRoleData.matches.creators || [] });
-    }
+    const matches = await db.select()
+      .from(creatorProjectMatches)
+      .where(eq(creatorProjectMatches.projectId, projectId));
+    
+    const enriched = await enrichCreatorMatchesFromDB(matches);
+    return res.json({ creators: enriched });
 
-    return res.json({ creators: [] });
   } catch (error) {
-    console.error("Error retrieving creator matches:", error);
+    logError("Error retrieving creator matches", error);
     res.status(500).json({ error: "Failed to retrieve creator matches" });
   }
 }
