@@ -4269,22 +4269,10 @@ export const notificationTemplates = pgTable("notification_templates", {
   index("idx_notification_templates_key").on(table.templateKey),
 ]);
 
-export const insertNotificationTemplateSchema = createInsertSchema(notificationTemplates).pick({
-  name: true,
-  category: true,
-  priority: true,
-  title: true,
-  message: true,
-  emailSubject: true,
-  emailBody: true,
-  smsMessage: true,
-  icon: true,
-  image: true,
-  url: true,
-  webUrl: true,
-  appUrl: true,
-  variables: true,
-  isActive: true,
+export const insertNotificationTemplateSchema = createInsertSchema(notificationTemplates).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
 });
 
 export type InsertNotificationTemplate = z.infer<typeof insertNotificationTemplateSchema>;
