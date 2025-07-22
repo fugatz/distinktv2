@@ -30,6 +30,100 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.locals.isApiRoute = true;
     next();
   });
+
+  // Test email endpoint - Add early in routes for priority
+  app.post('/api/test/email', async (req, res) => {
+    try {
+      const targetEmail = 'gibbin@gmail.com';
+      
+      console.log(`🧪 Testing OneSignal email send to ${targetEmail}`);
+      
+      // Import OneSignal service
+      const { oneSignalService } = await import('./services/onesignal-fixed.js');
+      
+      // Check if user exists
+      const user = await storage.getUserByEmail(targetEmail);
+      if (!user) {
+        return res.json({
+          success: false,
+          message: `User not found: ${targetEmail}`,
+          userExists: false
+        });
+      }
+      
+      console.log(`✅ Found user: ${user.name} (ID: ${user.id})`);
+      
+      // Create test notification payload
+      const payload = {
+        title: '🎬 Test Email from Distinkt.co',
+        message: 'This is a test email to verify our OneSignal email integration is working correctly.',
+        url: 'https://distinkt.co/test',
+        data: {
+          emailHtml: `
+            <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+              <div style="background: linear-gradient(135deg, #6A8D8D, #4A6B6B); color: white; padding: 20px; text-align: center;">
+                <h1>🧪 Email Test Successful!</h1>
+                <p>OneSignal email integration is working properly</p>
+              </div>
+              <div style="padding: 20px; background: white;">
+                <p>Hi ${user.name},</p>
+                <p>This is a test email to verify that our OneSignal email system is functioning correctly.</p>
+                <p>If you received this email, our integration is working perfectly!</p>
+                <hr>
+                <p style="color: #666; font-size: 12px;">
+                  Sent from Distinkt.co email testing system
+                </p>
+              </div>
+            </div>
+          `,
+          testType: 'email_verification',
+          userId: user.id
+        }
+      };
+      
+      // Send OneSignal email notification
+      const result = await oneSignalService.sendEmailNotification(
+        targetEmail,
+        payload,
+        `talent_${user.id}`
+      );
+      
+      console.log(`📧 OneSignal email test result:`, result);
+      
+      if (result) {
+        return res.json({
+          success: true,
+          message: `Test email sent successfully to ${targetEmail}`,
+          result: {
+            notificationId: result.id,
+            recipients: result.recipients,
+            service: 'OneSignal',
+            userFound: true,
+            userName: user.name,
+            userId: user.id
+          }
+        });
+      } else {
+        return res.json({
+          success: false,
+          message: 'OneSignal email sending failed - check configuration',
+          service: 'OneSignal',
+          userFound: true,
+          userName: user.name,
+          userId: user.id
+        });
+      }
+      
+    } catch (error) {
+      console.error('📧 Test email failed:', error);
+      return res.json({
+        success: false,
+        message: `Email test failed: ${error.message}`,
+        error: error.message,
+        service: 'OneSignal'
+      });
+    }
+  });
   
   // SEO routes commented out - sitemap controller needs to be implemented
   // app.get("/sitemap.xml", sitemapController.generateSitemap);
@@ -4200,8 +4294,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     console.log("🔍 After res.json - Headers sent?", res.headersSent);
     console.log("🔍 After res.json - Response finished?", res.writableFinished);
   });
-
-
 
 
 
