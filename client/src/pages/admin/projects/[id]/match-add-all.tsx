@@ -127,15 +127,21 @@ export default function ProjectMatchAddAllPage() {
       
       setResult(`Successfully added ${response.created} talent to availability list. ${response.skippedExisting} were already added.`);
       toast({
-        title: "Success", 
-        description: `Added ${response.created} talent to availability list`,
+        title: "Bulk Availability Check Complete", 
+        description: `Added ${response.created} talent to availability list. Progressing to Curation phase.`,
       });
       
       queryClient.invalidateQueries({ queryKey: [`/api/projects/${projectId}/availability-checks`] });
       queryClient.invalidateQueries({ queryKey: [`/api/projects/${projectId}/top-matches`] });
       queryClient.invalidateQueries({ queryKey: [`/api/admin/projects/${projectId}`] });
+      queryClient.invalidateQueries({ queryKey: [`/api/talent-matching/projects/${projectId}/workflow/status`] });
       
       refetchMatches();
+      
+      // Automatically redirect to matching page with availability tab after a brief delay
+      setTimeout(() => {
+        navigate(`/admin/projects/${projectId}/matching?tab=availability`);
+      }, 2000);
     } catch (error: any) {
       console.error("Error adding talent to availability list:", error);
       setResult(`Error: ${error.message}`);
@@ -177,17 +183,29 @@ export default function ProjectMatchAddAllPage() {
             <div className="flex justify-between items-center">
               <Button
                 onClick={addAllToShortlist}
-                disabled={isLoading || matchingDirectors.length === 0}
+                disabled={isLoading || matchingDirectors.length === 0 || result?.includes("Successfully")}
                 className="w-full"
               >
                 <UserCheck className="mr-2 h-4 w-4" />
-                {isLoading ? "Processing..." : "Add All to Availability List"}
+                {isLoading ? "Processing..." : result?.includes("Successfully") ? "Completed - Redirecting..." : "Add All to Availability List"}
               </Button>
             </div>
 
             {result && (
               <div className={`mt-4 p-3 border rounded-md ${result.includes("Error") ? "border-red-300 bg-red-50" : "border-green-300 bg-green-50"}`}>
-                {result}
+                <div className="flex items-center">
+                  {result.includes("Error") ? (
+                    <AlertCircle className="h-4 w-4 mr-2 text-red-600" />
+                  ) : (
+                    <CheckCircle className="h-4 w-4 mr-2 text-green-600" />
+                  )}
+                  {result}
+                </div>
+                {!result.includes("Error") && (
+                  <div className="mt-2 text-sm text-green-700">
+                    Redirecting to Availability management in 2 seconds...
+                  </div>
+                )}
               </div>
             )}
 
@@ -221,8 +239,8 @@ export default function ProjectMatchAddAllPage() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {matchingDirectors.map((match) => (
-                      <TableRow key={match.id}>
+                    {matchingDirectors.map((match, index) => (
+                      <TableRow key={`director-match-${match.id}-${index}`}>
                         <TableCell className="font-medium">{match.director?.name || match.name || 'Unknown Director'}</TableCell>
                         <TableCell>{match.matchScore}%</TableCell>
                         <TableCell>
