@@ -1,4 +1,4 @@
-import { oneSignalService } from './onesignal';
+import { oneSignalService } from './onesignal-fixed';
 import { db } from '../db';
 import { users, projects, availabilityChecks, directorProfiles, photographerProfiles, editorProfiles, creatorProfiles } from '../../shared/schema';
 import { eq, and, sql } from 'drizzle-orm';

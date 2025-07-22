@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { requireAuth } from '../middleware/auth';
-import { oneSignalService } from '../services/onesignal';
-import { availabilityNotificationService } from '../services/availability-notifications';
+import { oneSignalService } from '../services/onesignal-fixed';
+import { availabilityNotificationService } from '../services/availability-notifications-fixed';
 import { db } from '../db';
 import { users, notificationPreferences } from '../../shared/schema';
 import { eq } from 'drizzle-orm';

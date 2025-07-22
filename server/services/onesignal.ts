@@ -4,12 +4,16 @@ import { db } from '../db';
 import { eq } from 'drizzle-orm';
 
 // OneSignal Configuration with fallback for development
-const app = new OneSignal.DefaultApi(
-  OneSignal.createConfiguration({
-    appKey: process.env.ONESIGNAL_REST_API_KEY || 'development_key',
-    userKey: process.env.ONESIGNAL_USER_KEY || 'development_user_key',
-  })
-);
+const configuration = OneSignal.createConfiguration({
+  authMethods: {
+    app_key: {
+      tokenProvider: {
+        getToken: () => process.env.ONESIGNAL_REST_API_KEY || 'development_key'
+      }
+    }
+  }
+});
+const app = new OneSignal.DefaultApi(configuration);
 
 export interface NotificationPayload {
   title: string;
@@ -62,13 +66,11 @@ export class OneSignalService {
       notification.url = payload.url;
       
       if (payload.buttons) {
-        notification.buttons = payload.buttons.map(button => {
-          const btn = new OneSignal.Button();
-          btn.id = button.id;
-          btn.text = button.text;
-          btn.url = button.url;
-          return btn;
-        });
+        notification.buttons = payload.buttons.map(button => ({
+          id: button.id,
+          text: button.text,
+          url: button.url
+        }));
       }
 
       // Set targeting
