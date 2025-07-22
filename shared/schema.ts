@@ -194,6 +194,9 @@ export const users = pgTable("users", {
   // OneSignal integration fields
   onesignalPlayerIds: text("onesignal_player_ids").array(),
   onesignalExternalId: text("onesignal_external_id"),
+  pushOptInStatus: boolean("push_opt_in_status").default(false),
+  pushOptInDate: timestamp("push_opt_in_date"),
+  lastNotificationSentAt: timestamp("last_notification_sent_at"),
 });
 
 export const insertUserSchema = createInsertSchema(users).pick({
@@ -4166,10 +4169,10 @@ export const insertSignatureRequestSchema = createInsertSchema(signatureRequests
 export type InsertSignatureRequest = z.infer<typeof insertSignatureRequestSchema>;
 export type SignatureRequest = typeof signatureRequests.$inferSelect;
 
-// OneSignal Notification System Tables
+// ==================== ONESIGNAL NOTIFICATION SYSTEM (ENHANCED) ====================
 
-// Notification categories
-export const notificationCategories = ["project_updates", "messages", "system", "availability", "agreements", "portfolio", "analytics"] as const;
+// Notification categories based on PRD specifications  
+export const notificationCategories = ["project_invitation", "availability_request", "project_award", "agreement_signature", "new_message", "portfolio_update", "system_maintenance", "welcome_message"] as const;
 export type NotificationCategory = typeof notificationCategories[number];
 
 // Notification priorities
@@ -4180,25 +4183,10 @@ export type NotificationPriority = typeof notificationPriorities[number];
 export const notificationChannels = ["push", "email", "sms", "in_app"] as const;
 export type NotificationChannel = typeof notificationChannels[number];
 
-// Notification preferences table
+// Enhanced notification preferences table
 export const notificationPreferences = pgTable("notification_preferences", {
   id: serial("id").primaryKey(),
-  userId: integer("user_id").notNull().references(() => users.id).unique(),
-  
-  // Global notification settings
-  globalEnabled: boolean("global_enabled").default(true),
-  quietHoursStart: text("quiet_hours_start").default("22:00"),
-  quietHoursEnd: text("quiet_hours_end").default("08:00"),
-  timezone: text("timezone").default("UTC"),
-  
-  // Category-specific preferences
-  projectUpdatesEnabled: boolean("project_updates_enabled").default(true),
-  messagesEnabled: boolean("messages_enabled").default(true),
-  systemEnabled: boolean("system_enabled").default(true),
-  availabilityEnabled: boolean("availability_enabled").default(true),
-  agreementsEnabled: boolean("agreements_enabled").default(true),
-  portfolioEnabled: boolean("portfolio_enabled").default(true),
-  analyticsEnabled: boolean("analytics_enabled").default(false),
+  userId: integer("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   
   // Channel preferences
   pushEnabled: boolean("push_enabled").default(true),
@@ -4206,68 +4194,80 @@ export const notificationPreferences = pgTable("notification_preferences", {
   smsEnabled: boolean("sms_enabled").default(false),
   inAppEnabled: boolean("in_app_enabled").default(true),
   
-  // Priority thresholds
-  minPriorityPush: text("min_priority_push").$type<NotificationPriority>().default("medium"),
-  minPriorityEmail: text("min_priority_email").$type<NotificationPriority>().default("high"),
-  minPrioritySms: text("min_priority_sms").$type<NotificationPriority>().default("urgent"),
+  // Category-specific preferences (using PRD names)
+  projectInvitationsEnabled: boolean("project_invitations_enabled").default(true),
+  availabilityRequestsEnabled: boolean("availability_requests_enabled").default(true),
+  projectAwardsEnabled: boolean("project_awards_enabled").default(true),
+  agreementSignaturesEnabled: boolean("agreement_signatures_enabled").default(true),
+  newMessagesEnabled: boolean("new_messages_enabled").default(true),
+  portfolioUpdatesEnabled: boolean("portfolio_updates_enabled").default(true),
+  systemMaintenanceEnabled: boolean("system_maintenance_enabled").default(true),
+  welcomeMessagesEnabled: boolean("welcome_messages_enabled").default(true),
+  
+  // Quiet hours
+  quietHoursEnabled: boolean("quiet_hours_enabled").default(false),
+  quietHoursStart: text("quiet_hours_start"),
+  quietHoursEnd: text("quiet_hours_end"),
+  quietHoursTimezone: text("quiet_hours_timezone"),
+  
+  // Priority filtering
+  minPriorityLevel: text("min_priority_level").$type<NotificationPriority>().default("low"),
+  
+  // Digest settings
+  digestEmailEnabled: boolean("digest_email_enabled").default(false),
+  digestFrequency: text("digest_frequency").$type<"daily" | "weekly" | "monthly">().default("weekly"),
   
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
-});
+}, (table) => [
+  index("idx_notification_preferences_user_id").on(table.userId),
+]);
 
-export const insertNotificationPreferencesSchema = createInsertSchema(notificationPreferences).pick({
-  userId: true,
-  globalEnabled: true,
-  quietHoursStart: true,
-  quietHoursEnd: true,
-  timezone: true,
-  projectUpdatesEnabled: true,
-  messagesEnabled: true,
-  systemEnabled: true,
-  availabilityEnabled: true,
-  agreementsEnabled: true,
-  portfolioEnabled: true,
-  analyticsEnabled: true,
-  pushEnabled: true,
-  emailEnabled: true,
-  smsEnabled: true,
-  inAppEnabled: true,
-  minPriorityPush: true,
-  minPriorityEmail: true,
-  minPrioritySms: true,
-});
-
-export type InsertNotificationPreferences = z.infer<typeof insertNotificationPreferencesSchema>;
-export type NotificationPreferences = typeof notificationPreferences.$inferSelect;
-
-// Notification templates table
+// Enhanced notification templates table
 export const notificationTemplates = pgTable("notification_templates", {
   id: serial("id").primaryKey(),
-  name: text("name").notNull().unique(),
+  
+  // Template identification
+  templateKey: text("template_key").notNull().unique(),
+  templateName: text("template_name").notNull(),
   category: text("category").$type<NotificationCategory>().notNull(),
-  priority: text("priority").$type<NotificationPriority>().notNull(),
   
-  // Template content
-  title: text("title").notNull(),
-  message: text("message").notNull(),
+  // Multi-channel content
+  pushTitle: text("push_title"),
+  pushMessage: text("push_message"),
   emailSubject: text("email_subject"),
-  emailBody: text("email_body"),
+  emailHtml: text("email_html"),
+  emailText: text("email_text"),
   smsMessage: text("sms_message"),
+  inAppTitle: text("in_app_title"),
+  inAppMessage: text("in_app_message"),
   
-  // OneSignal specific fields
-  icon: text("icon"),
-  image: text("image"),
-  url: text("url"),
-  webUrl: text("web_url"),
-  appUrl: text("app_url"),
-  
-  // Metadata
+  // Template configuration
+  supportedChannels: text("supported_channels").array().default([]),
+  priority: text("priority").$type<NotificationPriority>().default("medium"),
   variables: jsonb("variables").$type<string[]>().default([]),
+  
+  // OneSignal specific
+  oneSignalHeadings: jsonb("onesignal_headings").$type<Record<string, string>>(),
+  oneSignalContents: jsonb("onesignal_contents").$type<Record<string, string>>(),
+  oneSignalData: jsonb("onesignal_data").$type<Record<string, any>>(),
+  oneSignalButtons: jsonb("onesignal_buttons").$type<Array<{
+    id: string,
+    text: string,
+    url?: string,
+    icon?: string
+  }>>(),
+  
+  // Template metadata
   isActive: boolean("is_active").default(true),
+  version: text("version").default("1.0"),
   
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
-});
+}, (table) => [
+  index("idx_notification_templates_category").on(table.category),
+  index("idx_notification_templates_key").on(table.templateKey),
+]);
 
 export const insertNotificationTemplateSchema = createInsertSchema(notificationTemplates).pick({
   name: true,
@@ -4490,3 +4490,5 @@ export const insertAiMatchingConfigurationSchema = createInsertSchema(aiMatching
 
 export type InsertAiMatchingConfiguration = z.infer<typeof insertAiMatchingConfigurationSchema>;
 export type AiMatchingConfiguration = typeof aiMatchingConfigurations.$inferSelect;
+
+

@@ -18,6 +18,7 @@ import { extractBrief } from "./controllers/briefExtractionController.js";
 import * as messagingController from "./controllers/messaging.js";
 import * as signaturesController from "./controllers/signatures.js";
 import talentMatchingRoutes from './routes/talent-matching.js';
+import notificationRoutes from './routes/notifications.js';
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Use the existing storage instance instead of creating a new one

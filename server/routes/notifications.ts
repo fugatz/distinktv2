@@ -1,404 +1,440 @@
 import { Router } from 'express';
 import { requireAuth } from '../middleware/auth';
-import { storage } from '../storage';
-import { getNotificationService } from '../services/notification-service';
-import { 
-  insertNotificationPreferencesSchema,
-  insertNotificationTemplateSchema,
-  insertOneSignalPlayerSchema,
-  NotificationCategory,
-  NotificationPriority,
-  NotificationChannel
-} from '../../shared/schema';
+import { oneSignalService } from '../services/onesignal';
+import { availabilityNotificationService } from '../services/availability-notifications';
+import { db } from '../db';
+import { users, notificationPreferences } from '../../shared/schema';
+import { eq } from 'drizzle-orm';
 
 const router = Router();
 
-// Get notification service instance
-const getNotificationServiceInstance = () => {
-  return getNotificationService(storage);
-};
-
-// === NOTIFICATION PREFERENCES ===
-
-// Get user notification preferences
-router.get('/preferences', requireAuth, async (req, res) => {
-  try {
-    const notificationService = getNotificationServiceInstance(req);
-    const preferences = await notificationService.getUserPreferences(req.user.id);
-    res.json(preferences);
-  } catch (error) {
-    console.error('Error fetching notification preferences:', error);
-    res.status(500).json({ error: 'Failed to fetch notification preferences' });
-  }
-});
-
-// Update user notification preferences
-router.put('/preferences', requireAuth, async (req, res) => {
-  try {
-    const notificationService = getNotificationServiceInstance(req);
-    const preferences = await notificationService.updateUserPreferences(req.user.id, req.body);
-    res.json(preferences);
-  } catch (error) {
-    console.error('Error updating notification preferences:', error);
-    res.status(500).json({ error: 'Failed to update notification preferences' });
-  }
-});
-
-// === NOTIFICATION HISTORY ===
-
-// Get notification history for user
-router.get('/history', requireAuth, async (req, res) => {
-  try {
-    const { limit = 50, offset = 0 } = req.query;
-    const notificationService = getNotificationServiceInstance(req);
-    const history = await notificationService.getNotificationHistory(
-      req.user.id,
-      parseInt(limit as string),
-      parseInt(offset as string)
-    );
-    res.json(history);
-  } catch (error) {
-    console.error('Error fetching notification history:', error);
-    res.status(500).json({ error: 'Failed to fetch notification history' });
-  }
-});
-
-// Get unread notifications
-router.get('/unread', requireAuth, async (req, res) => {
-  try {
-    const unreadNotifications = await storage.getUnreadNotifications(req.user.id);
-    res.json(unreadNotifications);
-  } catch (error) {
-    console.error('Error fetching unread notifications:', error);
-    res.status(500).json({ error: 'Failed to fetch unread notifications' });
-  }
-});
-
-// Mark notification as read
-router.put('/history/:id/read', requireAuth, async (req, res) => {
-  try {
-    const { id } = req.params;
-    const notificationService = getNotificationServiceInstance(req);
-    await notificationService.markAsRead(parseInt(id));
-    res.json({ success: true });
-  } catch (error) {
-    console.error('Error marking notification as read:', error);
-    res.status(500).json({ error: 'Failed to mark notification as read' });
-  }
-});
-
-// Mark notification as clicked
-router.put('/history/:id/clicked', requireAuth, async (req, res) => {
-  try {
-    const { id } = req.params;
-    const notificationService = getNotificationServiceInstance(req);
-    await notificationService.markAsClicked(parseInt(id));
-    res.json({ success: true });
-  } catch (error) {
-    console.error('Error marking notification as clicked:', error);
-    res.status(500).json({ error: 'Failed to mark notification as clicked' });
-  }
-});
-
-// === ONESIGNAL INTEGRATION ===
-
-// Register OneSignal player
-router.post('/onesignal/players', requireAuth, async (req, res) => {
-  try {
-    const playerData = {
-      ...req.body,
-      userId: req.user.id
-    };
-    
-    const validatedData = insertOneSignalPlayerSchema.parse(playerData);
-    const player = await storage.createOneSignalPlayer(validatedData);
-    
-    // Update user's OneSignal info
-    const existingPlayers = await storage.getOneSignalPlayersByUser(req.user.id);
-    const playerIds = existingPlayers.map(p => p.playerId);
-    
-    await storage.updateUserOneSignalInfo(req.user.id, {
-      onesignalPlayerIds: playerIds,
-      onesignalExternalId: req.user.id.toString()
-    });
-    
-    res.json(player);
-  } catch (error) {
-    console.error('Error registering OneSignal player:', error);
-    res.status(500).json({ error: 'Failed to register OneSignal player' });
-  }
-});
-
-// Update OneSignal player
-router.put('/onesignal/players/:playerId', requireAuth, async (req, res) => {
-  try {
-    const { playerId } = req.params;
-    
-    // Verify player belongs to user
-    const existingPlayer = await storage.getOneSignalPlayer(playerId);
-    if (!existingPlayer || existingPlayer.userId !== req.user.id) {
-      return res.status(403).json({ error: 'Player not found or access denied' });
-    }
-    
-    const updatedPlayer = await storage.updateOneSignalPlayer(playerId, req.body);
-    res.json(updatedPlayer);
-  } catch (error) {
-    console.error('Error updating OneSignal player:', error);
-    res.status(500).json({ error: 'Failed to update OneSignal player' });
-  }
-});
-
-// Update player last seen
-router.put('/onesignal/players/:playerId/ping', requireAuth, async (req, res) => {
-  try {
-    const { playerId } = req.params;
-    
-    // Verify player belongs to user
-    const existingPlayer = await storage.getOneSignalPlayer(playerId);
-    if (!existingPlayer || existingPlayer.userId !== req.user.id) {
-      return res.status(403).json({ error: 'Player not found or access denied' });
-    }
-    
-    await storage.updateOneSignalPlayerLastSeen(playerId);
-    res.json({ success: true });
-  } catch (error) {
-    console.error('Error updating player last seen:', error);
-    res.status(500).json({ error: 'Failed to update player last seen' });
-  }
-});
-
-// Get user's OneSignal players
-router.get('/onesignal/players', requireAuth, async (req, res) => {
-  try {
-    const players = await storage.getOneSignalPlayersByUser(req.user.id);
-    res.json(players);
-  } catch (error) {
-    console.error('Error fetching OneSignal players:', error);
-    res.status(500).json({ error: 'Failed to fetch OneSignal players' });
-  }
-});
-
-// === SEND NOTIFICATIONS ===
-
-// Send notification to user (admin only)
-router.post('/send', requireAuth, async (req, res) => {
-  try {
-    // Check if user is admin
-    if (req.user.role !== 'admin') {
-      return res.status(403).json({ error: 'Admin access required' });
-    }
-    
-    const {
-      userId,
-      title,
-      message,
-      category,
-      priority,
-      url,
-      webUrl,
-      appUrl,
-      data,
-      channels,
-      icon,
-      image
-    } = req.body;
-    
-    const notificationService = getNotificationServiceInstance(req);
-    const result = await notificationService.sendNotification({
-      userId,
-      title,
-      message,
-      category: category as NotificationCategory,
-      priority: priority as NotificationPriority,
-      url,
-      webUrl,
-      appUrl,
-      data,
-      channels: channels as NotificationChannel[],
-      icon,
-      image
-    });
-    
-    res.json(result);
-  } catch (error) {
-    console.error('Error sending notification:', error);
-    res.status(500).json({ error: 'Failed to send notification' });
-  }
-});
-
-// Send notification using template (admin only)
-router.post('/send-template', requireAuth, async (req, res) => {
-  try {
-    // Check if user is admin
-    if (req.user.role !== 'admin') {
-      return res.status(403).json({ error: 'Admin access required' });
-    }
-    
-    const {
-      templateId,
-      userId,
-      variables,
-      scheduledFor,
-      channels
-    } = req.body;
-    
-    const notificationService = getNotificationServiceInstance(req);
-    const result = await notificationService.sendWithTemplate(
-      templateId,
-      userId,
-      variables,
-      {
-        scheduledFor: scheduledFor ? new Date(scheduledFor) : undefined,
-        channels: channels as NotificationChannel[]
-      }
-    );
-    
-    res.json(result);
-  } catch (error) {
-    console.error('Error sending notification with template:', error);
-    res.status(500).json({ error: 'Failed to send notification with template' });
-  }
-});
-
-// === NOTIFICATION TEMPLATES (Admin only) ===
-
-// Get all notification templates
-router.get('/templates', requireAuth, async (req, res) => {
-  try {
-    if (req.user.role !== 'admin') {
-      return res.status(403).json({ error: 'Admin access required' });
-    }
-    
-    const templates = await storage.getActiveNotificationTemplates();
-    res.json(templates);
-  } catch (error) {
-    console.error('Error fetching notification templates:', error);
-    res.status(500).json({ error: 'Failed to fetch notification templates' });
-  }
-});
-
-// Create notification template
-router.post('/templates', requireAuth, async (req, res) => {
-  try {
-    if (req.user.role !== 'admin') {
-      return res.status(403).json({ error: 'Admin access required' });
-    }
-    
-    const validatedData = insertNotificationTemplateSchema.parse(req.body);
-    const notificationService = getNotificationServiceInstance(req);
-    const template = await notificationService.createTemplate(validatedData);
-    res.json(template);
-  } catch (error) {
-    console.error('Error creating notification template:', error);
-    res.status(500).json({ error: 'Failed to create notification template' });
-  }
-});
-
-// Get notification template by ID
-router.get('/templates/:id', requireAuth, async (req, res) => {
-  try {
-    if (req.user.role !== 'admin') {
-      return res.status(403).json({ error: 'Admin access required' });
-    }
-    
-    const { id } = req.params;
-    const notificationService = getNotificationServiceInstance(req);
-    const template = await notificationService.getTemplate(parseInt(id));
-    
-    if (!template) {
-      return res.status(404).json({ error: 'Template not found' });
-    }
-    
-    res.json(template);
-  } catch (error) {
-    console.error('Error fetching notification template:', error);
-    res.status(500).json({ error: 'Failed to fetch notification template' });
-  }
-});
-
-// Update notification template
-router.put('/templates/:id', requireAuth, async (req, res) => {
-  try {
-    if (req.user.role !== 'admin') {
-      return res.status(403).json({ error: 'Admin access required' });
-    }
-    
-    const { id } = req.params;
-    const template = await storage.updateNotificationTemplate(parseInt(id), req.body);
-    res.json(template);
-  } catch (error) {
-    console.error('Error updating notification template:', error);
-    res.status(500).json({ error: 'Failed to update notification template' });
-  }
-});
-
-// === ANALYTICS ===
-
-// Get notification analytics
-router.get('/analytics', requireAuth, async (req, res) => {
-  try {
-    const { startDate, endDate } = req.query;
-    const notificationService = getNotificationServiceInstance(req);
-    
-    const analytics = await notificationService.getAnalytics(
-      req.user.id,
-      startDate ? new Date(startDate as string) : undefined,
-      endDate ? new Date(endDate as string) : undefined
-    );
-    
-    res.json(analytics);
-  } catch (error) {
-    console.error('Error fetching notification analytics:', error);
-    res.status(500).json({ error: 'Failed to fetch notification analytics' });
-  }
-});
-
-// Get global notification analytics (admin only)
-router.get('/analytics/global', requireAuth, async (req, res) => {
-  try {
-    if (req.user.role !== 'admin') {
-      return res.status(403).json({ error: 'Admin access required' });
-    }
-    
-    const { startDate, endDate } = req.query;
-    const notificationService = getNotificationServiceInstance(req);
-    
-    const analytics = await notificationService.getAnalytics(
-      undefined, // No user filter for global analytics
-      startDate ? new Date(startDate as string) : undefined,
-      endDate ? new Date(endDate as string) : undefined
-    );
-    
-    res.json(analytics);
-  } catch (error) {
-    console.error('Error fetching global notification analytics:', error);
-    res.status(500).json({ error: 'Failed to fetch global notification analytics' });
-  }
-});
-
-// === TESTING ===
-
-// Test notification endpoint (admin only)
+/**
+ * Send a test notification to the current user
+ */
 router.post('/test', requireAuth, async (req, res) => {
   try {
-    if (req.user.role !== 'admin') {
-      return res.status(403).json({ error: 'Admin access required' });
-    }
-    
-    const notificationService = getNotificationServiceInstance(req);
-    const result = await notificationService.sendNotification({
-      userId: req.user.id,
-      title: 'Test Notification',
-      message: 'This is a test notification from the Distinkt platform.',
-      category: 'system',
-      priority: 'medium',
-      channels: ['push', 'in_app']
+    const userId = req.session.user!.id;
+    const { title, message, url } = req.body;
+
+    const result = await oneSignalService.sendToUser(userId, {
+      title: title || 'Test Notification',
+      message: message || 'This is a test notification from Distinkt.co',
+      url: url
     });
-    
-    res.json(result);
+
+    if (!result) {
+      return res.status(400).json({
+        error: 'No OneSignal player IDs found for user',
+        message: 'Please ensure you have subscribed to push notifications'
+      });
+    }
+
+    res.json({
+      success: true,
+      notificationId: result.id,
+      recipients: result.recipients,
+      message: 'Test notification sent successfully'
+    });
+
   } catch (error) {
-    console.error('Error sending test notification:', error);
-    res.status(500).json({ error: 'Failed to send test notification' });
+    console.error('Test notification failed:', error);
+    res.status(500).json({
+      error: 'Failed to send test notification',
+      details: error instanceof Error ? error.message : 'Unknown error'
+    });
+  }
+});
+
+/**
+ * Send notification to specific user(s)
+ */
+router.post('/send', requireAuth, async (req, res) => {
+  try {
+    const { userIds, title, message, url, data, buttons } = req.body;
+
+    if (!userIds || !Array.isArray(userIds) || userIds.length === 0) {
+      return res.status(400).json({ error: 'userIds array is required' });
+    }
+
+    if (!title || !message) {
+      return res.status(400).json({ error: 'title and message are required' });
+    }
+
+    let result;
+    if (userIds.length === 1) {
+      result = await oneSignalService.sendToUser(userIds[0], {
+        title,
+        message,
+        url,
+        data,
+        buttons
+      });
+    } else {
+      result = await oneSignalService.sendToUsers(userIds, {
+        title,
+        message,
+        url,
+        data,
+        buttons
+      });
+    }
+
+    if (!result) {
+      return res.status(400).json({
+        error: 'No valid OneSignal targets found',
+        message: 'Users may not have subscribed to push notifications'
+      });
+    }
+
+    res.json({
+      success: true,
+      notificationId: result.id,
+      recipients: result.recipients,
+      targetUsers: userIds.length
+    });
+
+  } catch (error) {
+    console.error('Send notification failed:', error);
+    res.status(500).json({
+      error: 'Failed to send notification',
+      details: error instanceof Error ? error.message : 'Unknown error'
+    });
+  }
+});
+
+/**
+ * Add OneSignal player ID for current user
+ */
+router.post('/player', requireAuth, async (req, res) => {
+  try {
+    const userId = req.session.user!.id;
+    const { playerId } = req.body;
+
+    if (!playerId) {
+      return res.status(400).json({ error: 'playerId is required' });
+    }
+
+    await oneSignalService.addUserPlayerId(userId, playerId);
+
+    res.json({
+      success: true,
+      message: 'Player ID added successfully'
+    });
+
+  } catch (error) {
+    console.error('Add player ID failed:', error);
+    res.status(500).json({
+      error: 'Failed to add player ID',
+      details: error instanceof Error ? error.message : 'Unknown error'
+    });
+  }
+});
+
+/**
+ * Remove OneSignal player ID for current user
+ */
+router.delete('/player/:playerId', requireAuth, async (req, res) => {
+  try {
+    const userId = req.session.user!.id;
+    const { playerId } = req.params;
+
+    await oneSignalService.removeUserPlayerId(userId, playerId);
+
+    res.json({
+      success: true,
+      message: 'Player ID removed successfully'
+    });
+
+  } catch (error) {
+    console.error('Remove player ID failed:', error);
+    res.status(500).json({
+      error: 'Failed to remove player ID',
+      details: error instanceof Error ? error.message : 'Unknown error'
+    });
+  }
+});
+
+/**
+ * Set external user ID for OneSignal
+ */
+router.post('/external-id', requireAuth, async (req, res) => {
+  try {
+    const userId = req.session.user!.id;
+    const { externalId } = req.body;
+
+    if (!externalId) {
+      return res.status(400).json({ error: 'externalId is required' });
+    }
+
+    await oneSignalService.setUserExternalId(userId, externalId);
+
+    res.json({
+      success: true,
+      message: 'External ID set successfully'
+    });
+
+  } catch (error) {
+    console.error('Set external ID failed:', error);
+    res.status(500).json({
+      error: 'Failed to set external ID',
+      details: error instanceof Error ? error.message : 'Unknown error'
+    });
+  }
+});
+
+/**
+ * Get user's notification preferences
+ */
+router.get('/preferences', requireAuth, async (req, res) => {
+  try {
+    const userId = req.session.user!.id;
+
+    const [preferences] = await db
+      .select()
+      .from(notificationPreferences)
+      .where(eq(notificationPreferences.userId, userId));
+
+    if (!preferences) {
+      // Return default preferences if none exist
+      return res.json({
+        pushEnabled: true,
+        emailEnabled: true,
+        smsEnabled: false,
+        inAppEnabled: true,
+        projectInvitationsEnabled: true,
+        availabilityRequestsEnabled: true,
+        projectAwardsEnabled: true,
+        agreementSignaturesEnabled: true,
+        newMessagesEnabled: true,
+        portfolioUpdatesEnabled: true,
+        systemMaintenanceEnabled: true,
+        welcomeMessagesEnabled: true,
+        quietHoursEnabled: false,
+        minPriorityLevel: 'low',
+        digestEmailEnabled: false,
+        digestFrequency: 'weekly'
+      });
+    }
+
+    res.json(preferences);
+
+  } catch (error) {
+    console.error('Get preferences failed:', error);
+    res.status(500).json({
+      error: 'Failed to get notification preferences',
+      details: error instanceof Error ? error.message : 'Unknown error'
+    });
+  }
+});
+
+/**
+ * Update user's notification preferences
+ */
+router.put('/preferences', requireAuth, async (req, res) => {
+  try {
+    const userId = req.session.user!.id;
+    const preferences = req.body;
+
+    // Check if preferences exist
+    const [existing] = await db
+      .select()
+      .from(notificationPreferences)
+      .where(eq(notificationPreferences.userId, userId));
+
+    if (existing) {
+      // Update existing preferences
+      await db
+        .update(notificationPreferences)
+        .set({
+          ...preferences,
+          updatedAt: new Date()
+        })
+        .where(eq(notificationPreferences.userId, userId));
+    } else {
+      // Create new preferences
+      await db
+        .insert(notificationPreferences)
+        .values({
+          userId,
+          ...preferences
+        });
+    }
+
+    res.json({
+      success: true,
+      message: 'Notification preferences updated successfully'
+    });
+
+  } catch (error) {
+    console.error('Update preferences failed:', error);
+    res.status(500).json({
+      error: 'Failed to update notification preferences',
+      details: error instanceof Error ? error.message : 'Unknown error'
+    });
+  }
+});
+
+/**
+ * Get user's OneSignal status
+ */
+router.get('/status', requireAuth, async (req, res) => {
+  try {
+    const userId = req.session.user!.id;
+
+    const [user] = await db
+      .select({
+        onesignalPlayerIds: users.onesignal_player_ids,
+        onesignalExternalId: users.onesignal_external_id,
+        pushOptInStatus: users.push_opt_in_status,
+        pushOptInDate: users.push_opt_in_date,
+        lastNotificationSentAt: users.last_notification_sent_at
+      })
+      .from(users)
+      .where(eq(users.id, userId));
+
+    if (!user) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+
+    res.json({
+      hasPlayerIds: user.onesignalPlayerIds && user.onesignalPlayerIds.length > 0,
+      playerIdsCount: user.onesignalPlayerIds?.length || 0,
+      hasExternalId: !!user.onesignalExternalId,
+      pushOptInStatus: user.pushOptInStatus,
+      pushOptInDate: user.pushOptInDate,
+      lastNotificationSentAt: user.lastNotificationSentAt,
+      canReceiveNotifications: (user.onesignalPlayerIds && user.onesignalPlayerIds.length > 0) || !!user.onesignalExternalId
+    });
+
+  } catch (error) {
+    console.error('Get OneSignal status failed:', error);
+    res.status(500).json({
+      error: 'Failed to get OneSignal status',
+      details: error instanceof Error ? error.message : 'Unknown error'
+    });
+  }
+});
+
+/**
+ * Send availability check notification to talent
+ */
+router.post('/availability-check', requireAuth, async (req, res) => {
+  try {
+    const { 
+      projectId, 
+      projectTitle, 
+      talentUserId, 
+      talentName, 
+      talentType, 
+      clientName, 
+      shootDate, 
+      budget, 
+      location, 
+      urgency 
+    } = req.body;
+
+    if (!projectId || !talentUserId || !talentName || !talentType) {
+      return res.status(400).json({ 
+        error: 'Missing required fields: projectId, talentUserId, talentName, talentType' 
+      });
+    }
+
+    const result = await availabilityNotificationService.sendAvailabilityCheck({
+      projectId,
+      projectTitle: projectTitle || 'Project Opportunity',
+      talentUserId,
+      talentName,
+      talentType,
+      clientName: clientName || 'Client',
+      shootDate,
+      budget,
+      location,
+      urgency: urgency || 'normal'
+    });
+
+    res.json({
+      success: true,
+      message: 'Availability check notification sent',
+      pushSent: result.pushSent,
+      emailSent: result.emailSent,
+      smsEnabled: result.smsEnabled
+    });
+
+  } catch (error) {
+    console.error('Availability check notification failed:', error);
+    res.status(500).json({
+      error: 'Failed to send availability check notification',
+      details: error instanceof Error ? error.message : 'Unknown error'
+    });
+  }
+});
+
+/**
+ * Send bulk availability check notifications
+ */
+router.post('/availability-check/bulk', requireAuth, async (req, res) => {
+  try {
+    const { projectId, talentUserIds } = req.body;
+
+    if (!projectId || !Array.isArray(talentUserIds) || talentUserIds.length === 0) {
+      return res.status(400).json({ 
+        error: 'projectId and talentUserIds array are required' 
+      });
+    }
+
+    const result = await availabilityNotificationService.sendBulkAvailabilityChecks(
+      projectId, 
+      talentUserIds
+    );
+
+    res.json({
+      success: true,
+      message: 'Bulk availability check notifications processed',
+      ...result
+    });
+
+  } catch (error) {
+    console.error('Bulk availability check failed:', error);
+    res.status(500).json({
+      error: 'Failed to send bulk availability check notifications',
+      details: error instanceof Error ? error.message : 'Unknown error'
+    });
+  }
+});
+
+/**
+ * Send availability reminder notification
+ */
+router.post('/availability-reminder/:availabilityCheckId', requireAuth, async (req, res) => {
+  try {
+    const availabilityCheckId = parseInt(req.params.availabilityCheckId);
+
+    if (isNaN(availabilityCheckId)) {
+      return res.status(400).json({ error: 'Invalid availability check ID' });
+    }
+
+    const success = await availabilityNotificationService.sendAvailabilityReminder(
+      availabilityCheckId
+    );
+
+    if (success) {
+      res.json({
+        success: true,
+        message: 'Availability reminder sent successfully'
+      });
+    } else {
+      res.status(400).json({
+        error: 'Failed to send reminder',
+        message: 'Availability check may not exist or already responded'
+      });
+    }
+
+  } catch (error) {
+    console.error('Availability reminder failed:', error);
+    res.status(500).json({
+      error: 'Failed to send availability reminder',
+      details: error instanceof Error ? error.message : 'Unknown error'
+    });
   }
 });
 

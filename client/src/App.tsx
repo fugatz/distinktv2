@@ -73,6 +73,7 @@ import Pricing from "./pages/pricing";
 import FaqPage from "./pages/faq";
 import { TagsDemo } from "@/pages/tags-demo";
 import BulkUploadDemo from "@/pages/bulk-upload-demo";
+const NotificationTest = React.lazy(() => import("@/pages/NotificationTest"));
 import TalentMatchingDemo from "@/pages/talent-matching-demo";
 import AdminBulkUpload from "@/pages/admin/bulk-upload";
 import { AuthProvider } from "@/lib/auth";
@@ -456,6 +457,13 @@ function Router() {
       <Route path="/demo/ai-loading">
         <PublicLayout>
           <AILoadingDemo />
+        </PublicLayout>
+      </Route>
+      <Route path="/demo/notifications">
+        <PublicLayout>
+          <React.Suspense fallback={<div>Loading...</div>}>
+            <NotificationTest />
+          </React.Suspense>
         </PublicLayout>
       </Route>
       <Route path="/demo/agreement">
