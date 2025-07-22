@@ -518,7 +518,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Use same logic as director - check system version vs signed version
       const systemVersion = "1.1"; // Latest version
-      const signedVersion = "1.0"; // Default signed version since agreementVersion not in schema
+      const signedVersion = editor.agreementVersion || "1.0";
       
       return res.json({
         hasCurrentVersion: signedVersion === systemVersion,
