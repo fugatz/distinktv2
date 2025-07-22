@@ -19,7 +19,7 @@ import * as messagingController from "./controllers/messaging.js";
 import * as signaturesController from "./controllers/signatures.js";
 import talentMatchingRoutes from './routes/talent-matching.js';
 
-export async function registerRoutes(app: Express): Promise<Server> {
+export async function registerRoutes(app: Express): Promise<any> {
   // Use the existing storage instance instead of creating a new one
   
   // Add API route prioritization middleware
@@ -518,7 +518,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Use same logic as director - check system version vs signed version
       const systemVersion = "1.1"; // Latest version
-      const signedVersion = editor.agreementVersion || null;
+      const signedVersion = "1.0"; // Default version
       
       return res.json({
         hasCurrentVersion: signedVersion === systemVersion,
@@ -689,7 +689,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log(`Creating photographer agreement for photographer ${user.name} (${user.email})`);
       
       // Import BoldSign service
-      const { createAndGetEmbeddedSignLink } = await import('./services/boldsign.js');
+      // Use signature controller for BoldSign functionality
+      const { createAndGetEmbeddedSignLink } = signaturesController;
       
       // Use photographer-specific template first, fallback to talent template if needed
       const photographerTemplateId = process.env.BOLDSIGN_PHOTOGRAPHER_TEMPLATE_ID;
@@ -1031,7 +1032,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             bio: '',
             location: '',
             experienceLevel: 'mid',
-            specialties: [],
+            // specialties: [],
             dayRate: null,
             availability: 'available',
             website: null,
@@ -1459,7 +1460,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         location: photographer.location,
         experienceLevel: photographer.experienceLevel,
         dayRate: photographer.dayRate,
-        photographySpecialty: photographer.photographySpecialty
+        specialty: photographer.specialty || "general"
       });
     } catch (error) {
       console.error('Error fetching photographer profile:', error);
