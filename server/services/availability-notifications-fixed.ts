@@ -73,6 +73,13 @@ export class AvailabilityNotificationService {
         result.notificationId = pushResult.id;
       }
 
+      // Send email notification via OneSignal
+      const emailResult = await this.sendOneSignalEmail(user, data);
+      if (emailResult) {
+        result.emailSent = true;
+        result.emailId = emailResult.id;
+      }
+
       // Send email notification
       const emailResult = await this.sendEmailNotification(user, data);
       if (emailResult) {
@@ -316,6 +323,121 @@ The Distinkt.co Team`
       console.error('Failed to send availability reminder:', error);
       return false;
     }
+  }
+
+  /**
+   * Send email via OneSignal (primary method)
+   */
+  private async sendOneSignalEmail(user: any, data: AvailabilityNotificationData): Promise<{ id: string } | null> {
+    try {
+      const emailHtml = this.generateEmailTemplate(data);
+      const subject = `🎬 New Project Opportunity: ${data.projectTitle}`;
+      
+      const result = await oneSignalService.sendEmailNotification(
+        user.email,
+        {
+          title: subject,
+          message: `You've been matched with a new ${data.talentType} project that fits your expertise.`,
+          url: `${process.env.APP_URL || 'http://localhost:5000'}/availability-check/${data.projectId}`,
+          data: {
+            emailHtml,
+            projectId: data.projectId,
+            talentType: data.talentType,
+            urgency: data.urgency
+          }
+        },
+        `talent_${user.id}`
+      );
+
+      if (result) {
+        console.log(`OneSignal email sent successfully to ${user.email}:`, result.id);
+        return { id: result.id };
+      }
+
+      return null;
+    } catch (error) {
+      console.error('OneSignal email sending failed:', error);
+      return null;
+    }
+  }
+
+  /**
+   * Generate professional HTML email template
+   */
+  private generateEmailTemplate(data: AvailabilityNotificationData): string {
+    const urgencyColor = {
+      low: '#28a745',
+      normal: '#6A8D8D', 
+      high: '#fd7e14',
+      urgent: '#dc3545'
+    }[data.urgency];
+
+    const urgencyText = {
+      low: 'Standard Timeline',
+      normal: 'Normal Priority',
+      high: 'High Priority',
+      urgent: 'URGENT'
+    }[data.urgency];
+
+    return `
+      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 30px; background: #f8f9fa;">
+        <div style="background: white; padding: 40px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.1);">
+          
+          <!-- Header -->
+          <div style="text-align: center; margin-bottom: 30px;">
+            <h1 style="color: #6A8D8D; font-size: 28px; margin: 0;">🎬 Distinkt.co</h1>
+            <p style="color: #666; margin: 10px 0 0 0; font-size: 14px;">Creative Talent Management Platform</p>
+          </div>
+
+          <!-- Priority Badge -->
+          <div style="background: ${urgencyColor}; color: white; padding: 15px; border-radius: 8px; text-align: center; margin-bottom: 30px;">
+            <h2 style="margin: 0 0 5px 0; font-size: 22px;">New ${data.talentType.charAt(0).toUpperCase() + data.talentType.slice(1)} Opportunity</h2>
+            <p style="margin: 0; opacity: 0.9; font-size: 14px;">${urgencyText}</p>
+          </div>
+
+          <!-- Project Details -->
+          <div style="background: #f0f8f8; padding: 25px; border-radius: 8px; border-left: 4px solid #6A8D8D; margin-bottom: 25px;">
+            <h3 style="color: #6A8D8D; margin: 0 0 15px 0;">Project Details</h3>
+            <table style="width: 100%; border-collapse: collapse;">
+              <tr><td style="padding: 8px 0; color: #666; width: 30%;"><strong>Project:</strong></td><td style="padding: 8px 0; color: #333;">${data.projectTitle}</td></tr>
+              <tr><td style="padding: 8px 0; color: #666;"><strong>Client:</strong></td><td style="padding: 8px 0; color: #333;">${data.clientName}</td></tr>
+              <tr><td style="padding: 8px 0; color: #666;"><strong>Location:</strong></td><td style="padding: 8px 0; color: #333;">${data.location}</td></tr>
+              <tr><td style="padding: 8px 0; color: #666;"><strong>Shoot Date:</strong></td><td style="padding: 8px 0; color: #333;">${data.shootDate}</td></tr>
+              <tr><td style="padding: 8px 0; color: #666;"><strong>Budget:</strong></td><td style="padding: 8px 0; color: #333;">${data.budget}</td></tr>
+              ${data.deadline ? `<tr><td style="padding: 8px 0; color: #666;"><strong>Response Deadline:</strong></td><td style="padding: 8px 0; color: #dc3545; font-weight: bold;">${data.deadline}</td></tr>` : ''}
+            </table>
+          </div>
+
+          <!-- Call to Action -->
+          <div style="text-align: center; margin: 30px 0;">
+            <a href="${process.env.APP_URL || 'http://localhost:5000'}/availability-check/${data.projectId}" 
+               style="background: linear-gradient(135deg, #6A8D8D 0%, #5a7a7a 100%); color: white; padding: 18px 40px; 
+                      text-decoration: none; border-radius: 8px; font-weight: 600; font-size: 16px; display: inline-block; 
+                      box-shadow: 0 4px 15px rgba(106,141,141,0.3);">
+              ✅ Confirm Availability
+            </a>
+          </div>
+
+          <!-- Important Note -->
+          <div style="background: #fff3cd; border: 1px solid #ffeaa7; padding: 15px; border-radius: 6px; margin: 20px 0;">
+            <p style="margin: 0; color: #856404; font-size: 14px;">
+              <strong>⏰ Time Sensitive:</strong> This opportunity is being offered to select ${data.talentType}s. 
+              Please respond as soon as possible to secure your consideration.
+            </p>
+          </div>
+
+          <!-- Footer -->
+          <div style="border-top: 2px solid #eee; padding-top: 25px; text-align: center; color: #888; font-size: 14px;">
+            <p style="margin: 0 0 10px 0;">Questions? Contact our team at <a href="mailto:enquires@distinkt.co" style="color: #6A8D8D;">enquires@distinkt.co</a></p>
+            <p style="margin: 5px 0;">🎬 Connecting exceptional talent with outstanding projects</p>
+            <p style="margin: 15px 0 0 0; font-size: 12px; color: #aaa;">
+              Powered by Distinkt.co • Creative Talent Management Platform
+            </p>
+          </div>
+
+        </div>
+      </div>
+    `;
   }
 }
 

@@ -180,6 +180,125 @@ export class OneSignalService {
   }
 
   /**
+   * Create or update a OneSignal user with email subscription
+   */
+  async createEmailSubscription(email: string, externalUserId?: string, name?: string): Promise<{
+    success: boolean;
+    identity?: any;
+    subscription?: any;
+  }> {
+    try {
+      if (!this.appId || !this.restApiKey) {
+        console.warn('OneSignal not configured, skipping email subscription creation');
+        return { success: false };
+      }
+
+      // Create or update user with email subscription
+      const userData = {
+        app_id: this.appId,
+        identity: externalUserId ? { external_id: externalUserId } : undefined,
+        subscriptions: [
+          {
+            type: 'Email',
+            token: email,
+            enabled: true
+          }
+        ],
+        properties: name ? { tags: { name: name } } : undefined
+      };
+
+      const response = await fetch('https://onesignal.com/api/v1/users', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Basic ${this.restApiKey}`,
+        },
+        body: JSON.stringify(userData),
+      });
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error(`OneSignal user creation error: ${response.status} ${response.statusText} - ${errorText}`);
+        return { success: false };
+      }
+
+      const result = await response.json();
+      console.log('OneSignal user created successfully:', { email, externalUserId, result });
+      
+      return {
+        success: true,
+        identity: result.identity,
+        subscription: result.subscriptions?.[0]
+      };
+
+    } catch (error) {
+      console.error('OneSignal email subscription creation failed:', error);
+      return { success: false };
+    }
+  }
+
+  /**
+   * Send email notification to specific email address
+   */
+  async sendEmailNotification(
+    email: string, 
+    payload: NotificationPayload,
+    externalUserId?: string
+  ): Promise<{ id: string; recipients: number } | null> {
+    try {
+      if (!this.appId || !this.restApiKey) {
+        console.warn('OneSignal not configured, skipping email notification');
+        return null;
+      }
+
+      // First ensure the email subscription exists
+      await this.createEmailSubscription(email, externalUserId || `email_${email.replace('@', '_at_')}`);
+
+      // Send notification using external user ID targeting
+      const notificationData = {
+        app_id: this.appId,
+        headings: { en: payload.title },
+        contents: { en: payload.message },
+        include_external_user_ids: [externalUserId || `email_${email.replace('@', '_at_')}`],
+        channel_for_external_user_ids: 'email',
+        email_subject: payload.title,
+        email_body: payload.data?.emailHtml || payload.message,
+        email_from_name: 'Distinkt Projects',
+        email_from_address: 'noreply@distinkt.co',
+        data: payload.data || {},
+        url: payload.url,
+      };
+
+      const response = await fetch('https://onesignal.com/api/v1/notifications', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Basic ${this.restApiKey}`,
+        },
+        body: JSON.stringify(notificationData),
+      });
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error(`OneSignal notification error: ${response.status} ${response.statusText} - ${errorText}`);
+        return null;
+      }
+
+      const result = await response.json();
+      console.log('OneSignal email notification sent successfully:', { email, notificationId: result.id });
+      
+      return {
+        id: result.id,
+        recipients: result.recipients || 1
+      };
+
+    } catch (error) {
+      console.error('OneSignal email notification failed:', error);
+      return null;
+    }
+  }
+
+  /**
    * Test notification sending
    */
   async sendTestNotification(payload: NotificationPayload): Promise<{ id: string; recipients: number } | null> {
