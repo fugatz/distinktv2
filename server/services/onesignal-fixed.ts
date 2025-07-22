@@ -120,7 +120,6 @@ export class OneSignalService {
           .update(oneSignalPlayers)
           .set({
             userId: userId,
-            isActive: true,
             lastSeen: new Date(),
             updatedAt: new Date()
           })
@@ -133,10 +132,7 @@ export class OneSignalService {
             userId: userId,
             playerId: playerId,
             deviceType: deviceType,
-            isActive: true,
-            lastSeen: new Date(),
-            createdAt: new Date(),
-            updatedAt: new Date()
+            lastSeen: new Date()
           });
       }
 
