@@ -105,8 +105,6 @@ router.post('/test', requireAuth, async (req, res) => {
         console.error('❌ Direct OneSignal API failed:', errorText);
         throw new Error(`Direct API call failed: ${directResult.status} - ${errorText}`);
       }
-        throw new Error(`Direct API call failed: ${directResult.status}`);
-      }
     }
 
     console.log('✅ Test notification sent:', {
@@ -153,16 +151,14 @@ router.post('/send', requireAuth, async (req, res) => {
         title,
         message,
         url,
-        data,
-        buttons
+        data
       });
     } else {
       result = await oneSignalService.sendToUsers(userIds, {
         title,
         message,
         url,
-        data,
-        buttons
+        data
       });
     }
 
