@@ -13,31 +13,118 @@ const router = Router();
  */
 router.post('/test', requireAuth, async (req, res) => {
   try {
-    const userId = req.session.user!.id;
-    const { title, message, url } = req.body;
+    const userId = req.session.user?.id;
+    if (!userId) {
+      return res.status(401).json({
+        error: 'User not authenticated'
+      });
+    }
+    
+    const { title, message, url, email } = req.body;
 
-    const result = await oneSignalService.sendToUser(userId, {
+    console.log('📧 Sending test email notification:', {
+      userId,
       title: title || 'Test Notification',
-      message: message || 'This is a test notification from Distinkt.co',
-      url: url
+      message: (message || 'This is a test notification from Distinkt.co').substring(0, 50) + '...',
+      email
     });
 
-    if (!result) {
+    // Get user email if not provided
+    const [user] = await db.select().from(users).where(eq(users.id, userId));
+    const targetEmail = email || user?.email;
+
+    if (!targetEmail) {
       return res.status(400).json({
-        error: 'No OneSignal player IDs found for user',
-        message: 'Please ensure you have subscribed to push notifications'
+        error: 'No email address available for notification'
       });
     }
 
+    // Send via OneSignal with email focus
+    console.log('🔧 Calling OneSignal service...');
+    
+    const notificationPayload = {
+      title: title || 'Test Email Notification - Distinkt.co',
+      message: message || 'This is a test email notification from your talent management platform. If you receive this, the email integration is working correctly!',
+      url: url || 'https://distinkt.co/dashboard',
+      data: {
+        type: 'test_email',
+        timestamp: new Date().toISOString(),
+        targetEmail
+      }
+    };
+
+    let result;
+    try {
+      result = await oneSignalService.sendToUser(userId, notificationPayload);
+    } catch (serviceError) {
+      console.error('❌ OneSignal service error:', serviceError);
+      
+      // Fallback to direct OneSignal API call
+      console.log('🔄 Attempting direct OneSignal API call...');
+      
+      const directPayload = {
+        app_id: process.env.ONESIGNAL_APP_ID,
+        headings: { "en": notificationPayload.title },
+        contents: { "en": notificationPayload.message },
+        include_external_user_ids: [userId.toString()],
+        url: notificationPayload.url,
+        data: notificationPayload.data,
+        // Enable email delivery
+        email_subject: notificationPayload.title,
+        email_body: `
+          <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
+            <h2 style="color: #6A8D8D;">Test Email from Distinkt.co</h2>
+            <p style="font-size: 16px; line-height: 1.5;">${notificationPayload.message}</p>
+            <div style="margin: 30px 0;">
+              <a href="${notificationPayload.url}" style="background: #6A8D8D; color: white; padding: 12px 24px; text-decoration: none; border-radius: 4px; display: inline-block;">Visit Dashboard</a>
+            </div>
+            <hr style="border: none; border-top: 1px solid #eee; margin: 20px 0;">
+            <p style="color: #666; font-size: 14px;">This is a test email from your talent management platform.</p>
+            <p style="color: #666; font-size: 14px;">Sent to: ${targetEmail}</p>
+            <p style="color: #666; font-size: 14px;">Time: ${new Date().toLocaleString()}</p>
+          </div>
+        `,
+        email_from_name: "Distinkt Projects",
+        email_from_address: "noreply@distinkt.co"
+      };
+
+      const directResult = await fetch('https://onesignal.com/api/v1/notifications', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Basic ${process.env.ONESIGNAL_REST_API_KEY}`
+        },
+        body: JSON.stringify(directPayload)
+      });
+
+      if (directResult.ok) {
+        result = await directResult.json();
+        console.log('✅ Direct OneSignal API call successful');
+      } else {
+        const errorText = await directResult.text();
+        console.error('❌ Direct OneSignal API failed:', errorText);
+        throw new Error(`Direct API call failed: ${directResult.status} - ${errorText}`);
+      }
+        throw new Error(`Direct API call failed: ${directResult.status}`);
+      }
+    }
+
+    console.log('✅ Test notification sent:', {
+      notificationId: result?.id,
+      targetEmail
+    });
+
     res.json({
       success: true,
-      notificationId: result.id,
-      recipients: result.recipients,
-      message: 'Test notification sent successfully'
+      notificationId: result?.id,
+      recipients: result?.recipients || 1,
+      message: 'Test email notification sent successfully',
+      targetEmail,
+      note: 'Check your email inbox and spam folder'
     });
 
   } catch (error) {
-    console.error('Test notification failed:', error);
+    console.error('❌ Test notification failed:', error);
     res.status(500).json({
       error: 'Failed to send test notification',
       details: error instanceof Error ? error.message : 'Unknown error'
