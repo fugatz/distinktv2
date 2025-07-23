@@ -30,17 +30,17 @@ const EditorProjectsPage = () => {
 
   const { data: editor } = useQuery({
     queryKey: [`/api/editors/user/${user?.id}`],
-    enabled: !!user?.id && user?.role === 'editor'
+    enabled: !!user?.id && (user as any)?.role === 'editor'
   });
 
   const { data: projectInvitations = [], isLoading } = useQuery({
-    queryKey: [`/api/editors/${editor?.id}/project-invitations`],
-    enabled: !!editor?.id
+    queryKey: [`/api/editors/${(editor as any)?.id}/project-invitations`],
+    enabled: !!(editor as any)?.id
   });
 
   const { data: recentProjects = [] } = useQuery({
-    queryKey: [`/api/editors/${editor?.id}/projects/recent`],
-    enabled: !!editor?.id
+    queryKey: [`/api/editors/${(editor as any)?.id}/projects/recent`],
+    enabled: !!(editor as any)?.id
   });
 
   const getStatusColor = (status: string) => {
@@ -110,7 +110,7 @@ const EditorProjectsPage = () => {
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">
-                {projectInvitations.filter((inv: any) => inv.status === 'pending').length}
+                {(projectInvitations as any[]).filter((inv: any) => inv.status === 'pending').length}
               </div>
             </CardContent>
           </Card>
@@ -122,7 +122,7 @@ const EditorProjectsPage = () => {
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">
-                {projectInvitations.filter((inv: any) => inv.status === 'accepted').length}
+                {(projectInvitations as any[]).filter((inv: any) => inv.status === 'accepted').length}
               </div>
             </CardContent>
           </Card>
@@ -134,7 +134,7 @@ const EditorProjectsPage = () => {
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">
-                {recentProjects.filter((proj: any) => proj.status === 'completed').length}
+                {(recentProjects as any[]).filter((proj: any) => proj.status === 'completed').length}
               </div>
             </CardContent>
           </Card>
@@ -146,7 +146,7 @@ const EditorProjectsPage = () => {
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">
-                {projectInvitations.filter((inv: any) => {
+                {(projectInvitations as any[]).filter((inv: any) => {
                   const inviteDate = new Date(inv.invitedAt);
                   const now = new Date();
                   return inviteDate.getMonth() === now.getMonth() && inviteDate.getFullYear() === now.getFullYear();
@@ -157,7 +157,7 @@ const EditorProjectsPage = () => {
         </div>
 
         {/* Active Project Invitations */}
-        {projectInvitations.length > 0 && (
+        {(projectInvitations as any[]).length > 0 && (
           <Card>
             <CardHeader>
               <CardTitle>Project Invitations</CardTitle>
@@ -167,7 +167,7 @@ const EditorProjectsPage = () => {
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                {projectInvitations.map((invitation: ProjectInvitation) => (
+                {(projectInvitations as any[]).map((invitation: ProjectInvitation) => (
                   <div key={invitation.id} className="border rounded-lg p-4 space-y-3">
                     <div className="flex justify-between items-start">
                       <div className="space-y-1">
@@ -235,7 +235,7 @@ const EditorProjectsPage = () => {
         )}
 
         {/* Recent Projects */}
-        {recentProjects.length > 0 && (
+        {(recentProjects as any[]).length > 0 && (
           <Card>
             <CardHeader>
               <CardTitle>Recent Projects</CardTitle>
@@ -245,7 +245,7 @@ const EditorProjectsPage = () => {
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                {recentProjects.map((project: any) => (
+                {(recentProjects as any[]).map((project: any) => (
                   <div key={project.id} className="border rounded-lg p-4">
                     <div className="flex justify-between items-start mb-2">
                       <h3 className="font-semibold">{project.title}</h3>
@@ -276,7 +276,7 @@ const EditorProjectsPage = () => {
         )}
 
         {/* Empty States */}
-        {projectInvitations.length === 0 && recentProjects.length === 0 && (
+        {(projectInvitations as any[]).length === 0 && (recentProjects as any[]).length === 0 && (
           <Card>
             <CardContent className="text-center py-12">
               <Calendar className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
