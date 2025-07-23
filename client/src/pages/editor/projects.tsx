@@ -24,8 +24,13 @@ interface ProjectInvitation {
 }
 
 const EditorProjectsPage = () => {
+  const { data: user } = useQuery({
+    queryKey: ['/api/me'],
+  });
+
   const { data: editor } = useQuery({
-    queryKey: ['/api/editor/profile/current'],
+    queryKey: [`/api/editors/user/${user?.id}`],
+    enabled: !!user?.id && user?.role === 'editor'
   });
 
   const { data: projectInvitations = [], isLoading } = useQuery({
