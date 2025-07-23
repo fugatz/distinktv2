@@ -82,6 +82,17 @@ router.get("/:id/projects/recent", requireAuth, async (req, res) => {
   }
 });
 
+// Editor project invitations endpoint
+router.get("/:id/project-invitations", requireAuth, async (req, res) => {
+  try {
+    // For now, return empty array since we don't have project invitation system yet
+    res.json([]);
+  } catch (error) {
+    console.error("Error fetching editor project invitations:", error);
+    sendError(res, 500, "Failed to fetch project invitations");
+  }
+});
+
 // Editor job opportunities endpoint
 router.get("/:id/opportunities", requireAuth, async (req, res) => {
   try {

@@ -1,328 +1,290 @@
-import React, { useState } from "react";
-import { useAuth } from "@/lib/auth";
-import { useQuery } from "@tanstack/react-query";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { 
-  Search, 
-  Calendar, 
-  MapPin, 
-  DollarSign, 
-  Clock, 
-  Eye,
-  Filter,
-  FolderOpen,
-  Briefcase
-} from "lucide-react";
-import { format, parseISO } from "date-fns";
-import { Link } from "wouter";
+import React from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Calendar, Clock, MapPin, DollarSign, User, Building2 } from 'lucide-react';
+import EditorLayout from '@/components/editor/layout';
+import { Skeleton } from '@/components/ui/skeleton';
 
-interface Project {
+interface ProjectInvitation {
   id: number;
-  title: string;
+  projectId: number;
+  projectTitle: string;
+  projectDescription: string;
   clientName: string;
-  budget: number;
-  description: string;
-  status: string;
-  deadline: string;
+  clientCompany: string;
   location: string;
-  createdAt: string;
-  updatedAt: string;
+  editDate: string;
+  budget: string;
+  projectType: string;
+  status: 'pending' | 'accepted' | 'declined' | 'completed';
+  invitedAt: string;
+  responseDeadline: string;
 }
 
-export default function EditorProjects() {
-  const { user } = useAuth();
-  const [searchTerm, setSearchTerm] = useState("");
-  const [statusFilter, setStatusFilter] = useState<string>("all");
-  const [sortBy, setSortBy] = useState<string>("newest");
-
-  // Fetch projects for this editor
-  const { data: projects = [], isLoading, error } = useQuery({
-    queryKey: ["/api/editor/projects"],
-    enabled: !!user && user.role === "editor",
+const EditorProjectsPage = () => {
+  const { data: editor } = useQuery({
+    queryKey: ['/api/editor/profile/current'],
   });
 
-  // Filter and sort projects
-  const filteredProjects = projects
-    .filter((project: Project) => {
-      const matchesSearch = project.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          project.clientName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          project.description.toLowerCase().includes(searchTerm.toLowerCase());
-      const matchesStatus = statusFilter === "all" || project.status === statusFilter;
-      return matchesSearch && matchesStatus;
-    })
-    .sort((a: Project, b: Project) => {
-      switch (sortBy) {
-        case "newest":
-          return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
-        case "oldest":
-          return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
-        case "deadline":
-          return new Date(a.deadline).getTime() - new Date(b.deadline).getTime();
-        case "budget-high":
-          return b.budget - a.budget;
-        case "budget-low":
-          return a.budget - b.budget;
-        default:
-          return 0;
-      }
-    });
+  const { data: projectInvitations = [], isLoading } = useQuery({
+    queryKey: [`/api/editors/${editor?.id}/project-invitations`],
+    enabled: !!editor?.id
+  });
 
-  // Get status color
+  const { data: recentProjects = [] } = useQuery({
+    queryKey: [`/api/editors/${editor?.id}/projects/recent`],
+    enabled: !!editor?.id
+  });
+
   const getStatusColor = (status: string) => {
-    switch (status.toLowerCase()) {
-      case "draft":
-        return "bg-gray-100 text-gray-800";
-      case "active":
-      case "in_progress":
-        return "bg-blue-100 text-blue-800";
-      case "completed":
-        return "bg-green-100 text-green-800";
-      case "cancelled":
-      case "rejected":
-        return "bg-red-100 text-red-800";
-      case "pending":
-        return "bg-yellow-100 text-yellow-800";
-      default:
-        return "bg-gray-100 text-gray-800";
+    switch (status) {
+      case 'pending': return 'bg-yellow-100 text-yellow-800';
+      case 'accepted': return 'bg-green-100 text-green-800';
+      case 'declined': return 'bg-red-100 text-red-800';
+      case 'completed': return 'bg-blue-100 text-blue-800';
+      default: return 'bg-gray-100 text-gray-800';
     }
   };
 
-  // Format budget display
-  const formatBudget = (budget: number) => {
-    if (budget >= 1000000) {
-      return `$${(budget / 1000000).toFixed(1)}M`;
-    } else if (budget >= 1000) {
-      return `$${(budget / 1000).toFixed(0)}K`;
-    } else {
-      return `$${budget}`;
+  const handleResponseToInvitation = async (invitationId: number, response: 'accept' | 'decline') => {
+    try {
+      const result = await fetch(`/api/editors/project-invitations/${invitationId}/response`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ response })
+      });
+
+      if (result.ok) {
+        // Refresh project invitations
+        window.location.reload();
+      }
+    } catch (error) {
+      console.error('Failed to respond to invitation:', error);
     }
   };
 
-  if (!user || user.role !== "editor") {
+  if (isLoading) {
     return (
-      <div className="flex items-center justify-center h-64">
-        <p className="text-muted-foreground">Access denied. Editor role required.</p>
-      </div>
+      <EditorLayout>
+        <div className="space-y-6">
+          <div>
+            <h1 className="text-3xl font-bold tracking-tight">My Projects</h1>
+            <p className="text-muted-foreground">Manage your project invitations and track completed work</p>
+          </div>
+          
+          <div className="grid gap-6">
+            <Skeleton className="h-32" />
+            <Skeleton className="h-32" />
+            <Skeleton className="h-32" />
+          </div>
+        </div>
+      </EditorLayout>
     );
   }
 
   return (
-    <div className="container mx-auto p-6 space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center space-x-3">
-          <Briefcase className="h-8 w-8 text-primary" />
-          <div>
-            <h1 className="text-3xl font-bold">My Projects</h1>
-            <p className="text-muted-foreground">
-              View and manage your editing projects
-            </p>
-          </div>
+    <EditorLayout>
+      <div className="space-y-6">
+        {/* Header */}
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight">My Projects</h1>
+          <p className="text-muted-foreground">
+            Manage your project invitations and track completed work
+          </p>
         </div>
-      </div>
 
-      {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Projects</CardTitle>
-            <FolderOpen className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{projects.length}</div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Active Projects</CardTitle>
-            <Clock className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">
-              {projects.filter((p: Project) => 
-                p.status === "active" || p.status === "in_progress"
-              ).length}
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Completed</CardTitle>
-            <Badge className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">
-              {projects.filter((p: Project) => p.status === "completed").length}
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Value</CardTitle>
-            <DollarSign className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">
-              {formatBudget(
-                projects.reduce((total: number, p: Project) => total + (p.budget || 0), 0)
-              )}
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Filters */}
-      <Card>
-        <CardContent className="pt-6">
-          <div className="flex flex-col sm:flex-row gap-4">
-            <div className="flex-1">
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
-                <Input
-                  placeholder="Search projects, clients, or descriptions..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10"
-                />
-              </div>
-            </div>
-            
-            <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger className="w-full sm:w-[200px]">
-                <Filter className="h-4 w-4 mr-2" />
-                <SelectValue placeholder="Filter by status" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Statuses</SelectItem>
-                <SelectItem value="draft">Draft</SelectItem>
-                <SelectItem value="active">Active</SelectItem>
-                <SelectItem value="in_progress">In Progress</SelectItem>
-                <SelectItem value="completed">Completed</SelectItem>
-                <SelectItem value="cancelled">Cancelled</SelectItem>
-                <SelectItem value="pending">Pending</SelectItem>
-              </SelectContent>
-            </Select>
-
-            <Select value={sortBy} onValueChange={setSortBy}>
-              <SelectTrigger className="w-full sm:w-[200px]">
-                <SelectValue placeholder="Sort by" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="newest">Newest First</SelectItem>
-                <SelectItem value="oldest">Oldest First</SelectItem>
-                <SelectItem value="deadline">Deadline</SelectItem>
-                <SelectItem value="budget-high">Budget (High to Low)</SelectItem>
-                <SelectItem value="budget-low">Budget (Low to High)</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Projects List */}
-      <div className="space-y-4">
-        {isLoading ? (
-          <div className="flex items-center justify-center py-12">
-            <div className="text-muted-foreground">Loading projects...</div>
-          </div>
-        ) : error ? (
-          <div className="flex items-center justify-center py-12">
-            <div className="text-destructive">Error loading projects</div>
-          </div>
-        ) : filteredProjects.length === 0 ? (
+        {/* Project Statistics */}
+        <div className="grid gap-4 md:grid-cols-4">
           <Card>
-            <CardContent className="text-center py-12">
-              <FolderOpen className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-              <h3 className="text-lg font-medium mb-2">
-                {searchTerm || statusFilter !== "all" ? "No projects found" : "No projects yet"}
-              </h3>
-              <p className="text-muted-foreground mb-4">
-                {searchTerm || statusFilter !== "all" 
-                  ? "Try adjusting your search or filter criteria."
-                  : "You haven't been assigned to any projects yet. Check back later!"
-                }
-              </p>
-              {(searchTerm || statusFilter !== "all") && (
-                <Button 
-                  variant="outline" 
-                  onClick={() => {
-                    setSearchTerm("");
-                    setStatusFilter("all");
-                  }}
-                >
-                  Clear Filters
-                </Button>
-              )}
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Active Invitations</CardTitle>
+              <Clock className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">
+                {projectInvitations.filter((inv: any) => inv.status === 'pending').length}
+              </div>
             </CardContent>
           </Card>
-        ) : (
-          filteredProjects.map((project: Project) => (
-            <Card key={project.id} className="hover:shadow-md transition-shadow">
-              <CardContent className="pt-6">
-                <div className="flex items-start justify-between">
-                  <div className="flex-1 space-y-3">
-                    <div className="flex items-start justify-between">
-                      <div>
-                        <h3 className="text-lg font-semibold">{project.title}</h3>
-                        <p className="text-muted-foreground">by {project.clientName}</p>
+          
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Accepted Projects</CardTitle>
+              <Calendar className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">
+                {projectInvitations.filter((inv: any) => inv.status === 'accepted').length}
+              </div>
+            </CardContent>
+          </Card>
+          
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Completed</CardTitle>
+              <DollarSign className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">
+                {recentProjects.filter((proj: any) => proj.status === 'completed').length}
+              </div>
+            </CardContent>
+          </Card>
+          
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">This Month</CardTitle>
+              <MapPin className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">
+                {projectInvitations.filter((inv: any) => {
+                  const inviteDate = new Date(inv.invitedAt);
+                  const now = new Date();
+                  return inviteDate.getMonth() === now.getMonth() && inviteDate.getFullYear() === now.getFullYear();
+                }).length}
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Active Project Invitations */}
+        {projectInvitations.length > 0 && (
+          <Card>
+            <CardHeader>
+              <CardTitle>Project Invitations</CardTitle>
+              <CardDescription>
+                Respond to project invitations from clients
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                {projectInvitations.map((invitation: ProjectInvitation) => (
+                  <div key={invitation.id} className="border rounded-lg p-4 space-y-3">
+                    <div className="flex justify-between items-start">
+                      <div className="space-y-1">
+                        <h3 className="font-semibold">{invitation.projectTitle}</h3>
+                        <p className="text-sm text-muted-foreground">{invitation.projectDescription}</p>
                       </div>
-                      <Badge className={getStatusColor(project.status)}>
-                        {project.status.replace('_', ' ')}
+                      <Badge className={getStatusColor(invitation.status)}>
+                        {invitation.status}
                       </Badge>
                     </div>
-
-                    <p className="text-sm text-muted-foreground line-clamp-2">
-                      {project.description}
-                    </p>
-
-                    <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
-                      <div className="flex items-center">
-                        <DollarSign className="h-4 w-4 mr-1" />
-                        {formatBudget(project.budget)}
+                    
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+                      <div className="flex items-center gap-2">
+                        <User className="h-4 w-4" />
+                        <span>{invitation.clientName}</span>
                       </div>
-                      
-                      {project.deadline && (
-                        <div className="flex items-center">
-                          <Calendar className="h-4 w-4 mr-1" />
-                          {format(parseISO(project.deadline), "MMM dd, yyyy")}
-                        </div>
-                      )}
-                      
-                      {project.location && (
-                        <div className="flex items-center">
-                          <MapPin className="h-4 w-4 mr-1" />
-                          {project.location}
-                        </div>
-                      )}
-                      
-                      <div className="flex items-center">
-                        <Clock className="h-4 w-4 mr-1" />
-                        Created {format(parseISO(project.createdAt), "MMM dd, yyyy")}
+                      <div className="flex items-center gap-2">
+                        <Building2 className="h-4 w-4" />
+                        <span>{invitation.clientCompany}</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <MapPin className="h-4 w-4" />
+                        <span>{invitation.location}</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <DollarSign className="h-4 w-4" />
+                        <span>{invitation.budget}</span>
+                      </div>
+                    </div>
+                    
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                      <div className="flex items-center gap-2">
+                        <Calendar className="h-4 w-4" />
+                        <span>Edit Date: {new Date(invitation.editDate).toLocaleDateString()}</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Clock className="h-4 w-4" />
+                        <span>Respond by: {new Date(invitation.responseDeadline).toLocaleDateString()}</span>
+                      </div>
+                    </div>
+                    
+                    {invitation.status === 'pending' && (
+                      <div className="flex gap-2 pt-2">
+                        <Button 
+                          size="sm" 
+                          onClick={() => handleResponseToInvitation(invitation.id, 'accept')}
+                          className="bg-green-600 hover:bg-green-700"
+                        >
+                          Accept
+                        </Button>
+                        <Button 
+                          size="sm" 
+                          variant="outline"
+                          onClick={() => handleResponseToInvitation(invitation.id, 'decline')}
+                        >
+                          Decline
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Recent Projects */}
+        {recentProjects.length > 0 && (
+          <Card>
+            <CardHeader>
+              <CardTitle>Recent Projects</CardTitle>
+              <CardDescription>
+                Your recently completed editing projects
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                {recentProjects.map((project: any) => (
+                  <div key={project.id} className="border rounded-lg p-4">
+                    <div className="flex justify-between items-start mb-2">
+                      <h3 className="font-semibold">{project.title}</h3>
+                      <Badge className={getStatusColor(project.status)}>
+                        {project.status}
+                      </Badge>
+                    </div>
+                    <p className="text-sm text-muted-foreground mb-3">{project.description}</p>
+                    <div className="grid grid-cols-2 md:grid-cols-3 gap-4 text-sm">
+                      <div className="flex items-center gap-2">
+                        <User className="h-4 w-4" />
+                        <span>{project.clientName}</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <MapPin className="h-4 w-4" />
+                        <span>{project.location}</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Calendar className="h-4 w-4" />
+                        <span>{new Date(project.completedAt).toLocaleDateString()}</span>
                       </div>
                     </div>
                   </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        )}
 
-                  <div className="ml-6 flex flex-col space-y-2">
-                    <Link href={`/project/${project.id}`}>
-                      <Button size="sm" className="w-full">
-                        <Eye className="h-4 w-4 mr-2" />
-                        View Project
-                      </Button>
-                    </Link>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          ))
+        {/* Empty States */}
+        {projectInvitations.length === 0 && recentProjects.length === 0 && (
+          <Card>
+            <CardContent className="text-center py-12">
+              <Calendar className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
+              <h3 className="text-lg font-semibold mb-2">No projects yet</h3>
+              <p className="text-muted-foreground">
+                Project invitations will appear here when clients invite you to edit their projects.
+              </p>
+            </CardContent>
+          </Card>
         )}
       </div>
-    </div>
+    </EditorLayout>
   );
-}
+};
+
+export default EditorProjectsPage;
