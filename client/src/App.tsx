@@ -58,6 +58,7 @@ const EditorPortfolioEdit = React.lazy(() => import("@/pages/editor/portfolio-ed
 const EditorTagsPage = React.lazy(() => import("@/pages/editor/tags"));
 const EditorProjectsPage = React.lazy(() => import("@/pages/editor/projects"));
 const EditorAvailability = React.lazy(() => import("@/pages/editor/availability"));
+const EditorSkills = React.lazy(() => import("@/pages/editor/skills"));
 const EditorOnboarding = React.lazy(() => import("@/pages/editor/onboarding"));
 const EditorProfileEditRedirect = React.lazy(() => import("@/components/editor/EditorProfileEditRedirect"));
 const DirectorShowcase = React.lazy(() => import("@/pages/director-showcase"));
@@ -362,6 +363,7 @@ function Router() {
       <ProtectedRoute path="/editor/portfolio" component={EditorPortfolio} editorOnly={true} />
       <ProtectedRoute path="/editor/projects" component={EditorProjectsPage} editorOnly={true} />
       <ProtectedRoute path="/editor/availability" component={EditorAvailability} editorOnly={true} />
+      <ProtectedRoute path="/editor/skills" component={EditorSkills} editorOnly={true} />
       <ProtectedRoute path="/editor/tags" component={EditorTagsPage} editorOnly={true} />
       <ProtectedRoute path="/editor/dashboard" component={EditorDashboard} editorOnly={true} />
       <ProtectedRoute path="/editor" component={EditorDashboard} editorOnly={true} />
