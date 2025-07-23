@@ -227,6 +227,11 @@ router.post('/send', requireAuth, async (req, res) => {
       });
     }
 
+    // Continue processing with userIds if emails weren't provided
+    if (!userIds || !Array.isArray(userIds) || userIds.length === 0) {
+      return res.status(400).json({ error: 'userIds array is required when not using emails' });
+    }
+
     if (!title || !message) {
       return res.status(400).json({ error: 'title and message are required' });
     }
