@@ -255,6 +255,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
     }
   });
+
+
   
   // SEO routes commented out - sitemap controller needs to be implemented
   // app.get("/sitemap.xml", sitemapController.generateSitemap);

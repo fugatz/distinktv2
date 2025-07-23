@@ -133,14 +133,98 @@ router.post('/test', async (req, res) => {
 });
 
 /**
- * Send notification to specific user(s)
+ * Send notification to specific user(s) or email addresses
  */
 router.post('/send', requireAuth, async (req, res) => {
   try {
-    const { userIds, title, message, url, data, buttons } = req.body;
+    const { userIds, emails, title, message, url, data, buttons } = req.body;
 
-    if (!userIds || !Array.isArray(userIds) || userIds.length === 0) {
-      return res.status(400).json({ error: 'userIds array is required' });
+    // Support either userIds or emails
+    if ((!userIds || !Array.isArray(userIds) || userIds.length === 0) && 
+        (!emails || !Array.isArray(emails) || emails.length === 0)) {
+      return res.status(400).json({ error: 'Either userIds array or emails array is required' });
+    }
+
+    // If emails are provided, send directly to email addresses
+    if (emails && emails.length > 0) {
+      console.log(`📧 Sending notifications directly to ${emails.length} email addresses`);
+      
+      const results = [];
+      for (const email of emails) {
+        try {
+          const directPayload = {
+            app_id: process.env.ONESIGNAL_APP_ID,
+            headings: { "en": title || "Notification from Distinkt.co" },
+            contents: { "en": message || "You have a new notification" },
+            include_email_tokens: [email],
+            url: url || 'https://distinkt.co',
+            data: data || {},
+            // Enable email delivery
+            email_subject: title || "Notification from Distinkt.co",
+            email_body: `
+              <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
+                <h2 style="color: #6A8D8D;">Notification from Distinkt.co</h2>
+                <p style="font-size: 16px; line-height: 1.5;">${message || "You have a new notification"}</p>
+                ${url ? `
+                <div style="margin: 30px 0;">
+                  <a href="${url}" style="background: #6A8D8D; color: white; padding: 12px 24px; text-decoration: none; border-radius: 4px; display: inline-block;">View Details</a>
+                </div>
+                ` : ''}
+                <hr style="border: none; border-top: 1px solid #eee; margin: 20px 0;">
+                <p style="color: #666; font-size: 14px;">This notification was sent from your talent management platform.</p>
+                <p style="color: #666; font-size: 14px;">Sent to: ${email}</p>
+                <p style="color: #666; font-size: 14px;">Time: ${new Date().toLocaleString()}</p>
+              </div>
+            `,
+            email_from_name: "Distinkt Projects",
+            email_from_address: "noreply@distinkt.co"
+          };
+
+          const directResult = await fetch('https://onesignal.com/api/v1/notifications', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Basic ${process.env.ONESIGNAL_REST_API_KEY}`
+            },
+            body: JSON.stringify(directPayload)
+          });
+
+          if (directResult.ok) {
+            const result = await directResult.json();
+            results.push({
+              email,
+              success: true,
+              notificationId: result.id,
+              recipients: result.recipients || 1
+            });
+            console.log(`✅ Email sent to ${email}: ${result.id}`);
+          } else {
+            const errorText = await directResult.text();
+            console.error(`❌ Email failed for ${email}:`, errorText);
+            results.push({
+              email,
+              success: false,
+              error: errorText
+            });
+          }
+        } catch (emailError) {
+          console.error(`❌ Email error for ${email}:`, emailError);
+          results.push({
+            email,
+            success: false,
+            error: emailError instanceof Error ? emailError.message : 'Unknown error'
+          });
+        }
+      }
+
+      const successCount = results.filter(r => r.success).length;
+      return res.json({
+        success: successCount > 0,
+        message: `Sent ${successCount} of ${emails.length} email notifications`,
+        results,
+        totalSent: successCount,
+        totalFailed: emails.length - successCount
+      });
     }
 
     if (!title || !message) {
