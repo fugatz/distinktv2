@@ -1,8 +1,8 @@
 import { Router } from 'express';
 import { db } from '../db';
-import { photographerProfiles, photographerPortfolioItems, photographerTags, users } from '@shared/schema';
+import { photographerProfiles, photographerPortfolioItems, photographerTags, users, photographerUnavailableDates } from '@shared/schema';
 import { eq, and, ilike, gte, lte, count, desc, sql } from 'drizzle-orm';
-import { requireAuth, requireAdmin } from '../controllers/auth';
+import { requireAuth, requireAdmin, requirePhotographer } from '../controllers/auth';
 
 // Helper function for role-based access control
 function requireRole(roles: string[]) {
@@ -69,6 +69,33 @@ router.get('/profile/:userId', async (req, res) => {
     res.json(profile[0]);
   } catch (error) {
     console.error('Error fetching photographer profile:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// Get current photographer profile for authenticated user
+router.get('/profile/current', requireAuth, async (req, res) => {
+  try {
+    const userId = req.user!.id;
+
+    if (req.user!.role !== 'photographer' && req.user!.role !== 'admin') {
+      return res.status(403).json({ error: 'Access denied - photographer role required' });
+    }
+
+    const profile = await db
+      .select()
+      .from(photographerProfiles)
+      .innerJoin(users, eq(photographerProfiles.userId, users.id))
+      .where(eq(photographerProfiles.userId, userId))
+      .limit(1);
+
+    if (!profile[0]) {
+      return res.status(404).json({ error: 'Photographer profile not found' });
+    }
+
+    res.json(profile[0].photographer_profiles);
+  } catch (error) {
+    console.error('Error fetching current photographer profile:', error);
     res.status(500).json({ error: 'Internal server error' });
   }
 });
@@ -528,6 +555,126 @@ router.post('/tags/:photographerId', requireAuth, requireRole(['photographer', '
     res.json({ success: true });
   } catch (error) {
     console.error('Error updating photographer tags:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// Photographer Unavailable Dates endpoints
+// Get unavailable dates for a photographer
+router.get('/:photographerId/unavailable-dates', async (req, res) => {
+  try {
+    const photographerId = parseInt(req.params.photographerId);
+    if (isNaN(photographerId)) {
+      return res.status(400).json({ error: 'Invalid photographer ID' });
+    }
+
+    const unavailableDates = await db
+      .select()
+      .from(photographerUnavailableDates)
+      .where(eq(photographerUnavailableDates.photographerId, photographerId))
+      .orderBy(desc(photographerUnavailableDates.startDate));
+
+    res.json(unavailableDates);
+  } catch (error) {
+    console.error('Error fetching photographer unavailable dates:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// Add unavailable date for a photographer
+router.post('/:photographerId/unavailable-dates', requireAuth, requireRole(['photographer', 'admin']), async (req, res) => {
+  try {
+    const photographerId = parseInt(req.params.photographerId);
+    const { startDate, endDate, reason } = req.body;
+    const userId = req.user!.id;
+
+    if (isNaN(photographerId)) {
+      return res.status(400).json({ error: 'Invalid photographer ID' });
+    }
+
+    // Verify ownership unless admin
+    if (req.user!.role !== 'admin') {
+      const profile = await db
+        .select({ userId: photographerProfiles.userId })
+        .from(photographerProfiles)
+        .where(eq(photographerProfiles.id, photographerId))
+        .limit(1);
+
+      if (!profile[0]) {
+        return res.status(404).json({ error: 'Photographer not found' });
+      }
+
+      if (profile[0].userId !== userId) {
+        return res.status(403).json({ error: 'Unauthorized' });
+      }
+    }
+
+    const [unavailableDate] = await db
+      .insert(photographerUnavailableDates)
+      .values({
+        photographerId,
+        startDate,
+        endDate,
+        reason,
+      })
+      .returning();
+
+    res.status(201).json(unavailableDate);
+  } catch (error) {
+    console.error('Error adding photographer unavailable date:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// Delete unavailable date for a photographer
+router.delete('/:photographerId/unavailable-dates/:dateId', requireAuth, requireRole(['photographer', 'admin']), async (req, res) => {
+  try {
+    const photographerId = parseInt(req.params.photographerId);
+    const dateId = parseInt(req.params.dateId);
+    const userId = req.user!.id;
+
+    if (isNaN(photographerId) || isNaN(dateId)) {
+      return res.status(400).json({ error: 'Invalid ID' });
+    }
+
+    // Verify ownership unless admin
+    if (req.user!.role !== 'admin') {
+      const unavailableDate = await db
+        .select({
+          photographerId: photographerUnavailableDates.photographerId,
+          userId: photographerProfiles.userId,
+        })
+        .from(photographerUnavailableDates)
+        .innerJoin(photographerProfiles, eq(photographerUnavailableDates.photographerId, photographerProfiles.id))
+        .where(
+          and(
+            eq(photographerUnavailableDates.id, dateId),
+            eq(photographerUnavailableDates.photographerId, photographerId)
+          )
+        )
+        .limit(1);
+
+      if (!unavailableDate[0]) {
+        return res.status(404).json({ error: 'Unavailable date not found' });
+      }
+
+      if (unavailableDate[0].userId !== userId) {
+        return res.status(403).json({ error: 'Unauthorized' });
+      }
+    }
+
+    await db
+      .delete(photographerUnavailableDates)
+      .where(
+        and(
+          eq(photographerUnavailableDates.id, dateId),
+          eq(photographerUnavailableDates.photographerId, photographerId)
+        )
+      );
+
+    res.status(204).send();
+  } catch (error) {
+    console.error('Error deleting photographer unavailable date:', error);
     res.status(500).json({ error: 'Internal server error' });
   }
 });

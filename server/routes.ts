@@ -20,6 +20,7 @@ import * as signaturesController from "./controllers/signatures.js";
 import talentMatchingRoutes from './routes/talent-matching.js';
 import notificationRoutes from './routes/notifications.js';
 import availabilityWorkflowRoutes from './routes/availability-workflow.js';
+import photographerRoutes from './routes/photographers.js';
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Use the existing storage instance instead of creating a new one
@@ -4511,6 +4512,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   // Availability Workflow routes
   app.use('/api/availability', availabilityWorkflowRoutes);
+  
+  // Photographer routes
+  app.use('/api/photographers', photographerRoutes);
 
   return httpServer;
 }

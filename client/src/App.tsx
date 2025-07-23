@@ -50,6 +50,7 @@ const PhotographerPortfolio = React.lazy(() => import("@/pages/photographer/port
 const PhotographerPortfolioEdit = React.lazy(() => import("@/pages/photographer/portfolio-edit"));
 const PhotographerTagsPage = React.lazy(() => import("@/pages/photographer/tags"));
 const PhotographerProjectsPage = React.lazy(() => import("@/pages/photographer/projects"));
+const PhotographerAvailability = React.lazy(() => import("@/pages/photographer/availability"));
 const EditorDashboard = React.lazy(() => import("@/pages/editor/dashboard"));
 const EditorProfileEdit = React.lazy(() => import("@/pages/editor/profile-edit"));
 const EditorPortfolio = React.lazy(() => import("@/pages/editor/portfolio"));
@@ -346,6 +347,7 @@ function Router() {
       <ProtectedRoute path="/photographer/portfolio/edit/:id" component={PhotographerPortfolioEdit} photographerOnly={true} />
       <ProtectedRoute path="/photographer/portfolio" component={PhotographerPortfolio} photographerOnly={true} />
       <ProtectedRoute path="/photographer/projects" component={PhotographerProjectsPage} photographerOnly={true} />
+      <ProtectedRoute path="/photographer/availability" component={PhotographerAvailability} photographerOnly={true} />
       <ProtectedRoute path="/photographer/tags" component={PhotographerTagsPage} photographerOnly={true} />
       <ProtectedRoute path="/photographer/dashboard" component={PhotographerDashboard} photographerOnly={true} />
       <ProtectedRoute path="/photographer" component={PhotographerDashboard} photographerOnly={true} />
