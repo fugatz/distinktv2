@@ -454,6 +454,38 @@ export async function requireAdmin(req: Request, res: Response, next: NextFuncti
   }
 }
 
+// Middleware to require photographer role
+export async function requirePhotographer(req: Request, res: Response, next: NextFunction) {
+  try {
+    // Use the user already attached by requireAuth middleware
+    const user = req.user;
+    
+    if (!user) {
+      return res.status(401).json({ message: "Authentication required" });
+    }
+    
+    // Check if user is archived
+    if (user.status === "archived") {
+      return res.status(403).json({ 
+        message: "This account has been archived. Please contact support for assistance.",
+        archived: true
+      });
+    }
+    
+    // Set req.user for compatibility with other middleware
+    req.user = user;
+    
+    if (user.role !== "photographer") {
+      return res.status(403).json({ message: "Photographer access required" });
+    }
+    
+    next();
+  } catch (error) {
+    console.error("Error in requirePhotographer middleware:", error);
+    return res.status(500).json({ message: "Server error" });
+  }
+}
+
 // Creator registration handler
 export async function registerCreator(req: Request, res: Response) {
   try {

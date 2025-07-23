@@ -4413,6 +4413,51 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Photographer projects endpoints
+  app.get('/api/photographer/profile/current', authController.requireAuth, authController.requirePhotographer, async (req, res) => {
+    try {
+      const profile = await storage.getPhotographerProfileByUserId(req.user.id);
+      if (!profile) {
+        return sendError(res, 404, "Photographer profile not found");
+      }
+      res.json(profile);
+    } catch (error) {
+      console.error('Error fetching photographer profile:', error);
+      sendError(res, 500, "Failed to fetch photographer profile");
+    }
+  });
+
+  app.get('/api/photographers/:id/project-invitations', authController.requireAuth, async (req, res) => {
+    try {
+      // For now, return empty array since we haven't implemented the invitation system yet
+      res.json([]);
+    } catch (error) {
+      console.error('Error fetching project invitations:', error);
+      sendError(res, 500, "Failed to fetch project invitations");
+    }
+  });
+
+  app.get('/api/photographers/:id/projects/recent', authController.requireAuth, async (req, res) => {
+    try {
+      // For now, return empty array since we haven't implemented the project history system yet
+      res.json([]);
+    } catch (error) {
+      console.error('Error fetching recent projects:', error);
+      sendError(res, 500, "Failed to fetch recent projects");
+    }
+  });
+
+  app.patch('/api/photographers/project-invitations/:id/response', authController.requireAuth, async (req, res) => {
+    try {
+      const { response } = req.body;
+      // For now, just return success since we haven't implemented the invitation system yet
+      res.json({ success: true, message: `Invitation ${response}d successfully` });
+    } catch (error) {
+      console.error('Error responding to project invitation:', error);
+      sendError(res, 500, "Failed to respond to invitation");
+    }
+  });
+
   // Test route to verify API is working
   app.get('/api/test/basic', (req, res) => {
     console.log("🔍 Basic test endpoint called");
