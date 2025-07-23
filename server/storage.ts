@@ -48,7 +48,9 @@ import {
   oneSignalPlayers,
   directorProjectMatches,
   photographerProjectMatches,
-  editorProjectMatches
+  editorProjectMatches,
+  editorUnavailableDates,
+  photographerUnavailableDates
 } from '../shared/schema';
 
 import type {
@@ -101,7 +103,11 @@ import type {
   NotificationHistory,
   InsertNotificationHistory,
   OneSignalPlayer,
-  InsertOneSignalPlayer
+  InsertOneSignalPlayer,
+  InsertEditorUnavailableDate,
+  EditorUnavailableDate,
+  InsertPhotographerUnavailableDate,
+  PhotographerUnavailableDate
 } from '../shared/schema';
 
 // Temporary interface definitions for missing workflow tables
@@ -3486,20 +3492,6 @@ export class DBStorage {
     return result[0] || null;
   }
 
-  async getCreatorWithUserForMatching(creatorId: number) {
-    const result = await db
-      .select({
-        creator_profiles: creatorProfiles,
-        users: users,
-      })
-      .from(creatorProfiles)
-      .innerJoin(users, eq(creatorProfiles.userId, users.id))
-      .where(eq(creatorProfiles.id, creatorId))
-      .limit(1);
-    
-    return result[0] || null;
-  }
-
   async getPhotographersForMatching(filters?: any): Promise<any[]> {
     try {
       let query = db.select().from(photographerProfiles).where(eq(photographerProfiles.availableForWork, true));
@@ -3555,6 +3547,64 @@ export class DBStorage {
       console.error("Error getting creators for matching:", error);
       return [];
     }
+  }
+
+  // === EDITOR UNAVAILABLE DATES METHODS ===
+
+  async getEditorUnavailableDates(editorId: number): Promise<EditorUnavailableDate[]> {
+    return await db
+      .select()
+      .from(editorUnavailableDates)
+      .where(eq(editorUnavailableDates.editorId, editorId))
+      .orderBy(desc(editorUnavailableDates.startDate));
+  }
+
+  async createEditorUnavailableDate(data: InsertEditorUnavailableDate): Promise<EditorUnavailableDate> {
+    const result = await db
+      .insert(editorUnavailableDates)
+      .values(data)
+      .returning();
+    return result[0];
+  }
+
+  async deleteEditorUnavailableDate(editorId: number, dateId: number): Promise<void> {
+    await db
+      .delete(editorUnavailableDates)
+      .where(
+        and(
+          eq(editorUnavailableDates.id, dateId),
+          eq(editorUnavailableDates.editorId, editorId)
+        )
+      );
+  }
+
+  // === PHOTOGRAPHER UNAVAILABLE DATES METHODS ===
+
+  async getPhotographerUnavailableDates(photographerId: number): Promise<PhotographerUnavailableDate[]> {
+    return await db
+      .select()
+      .from(photographerUnavailableDates)
+      .where(eq(photographerUnavailableDates.photographerId, photographerId))
+      .orderBy(desc(photographerUnavailableDates.startDate));
+  }
+
+  async createPhotographerUnavailableDate(data: InsertPhotographerUnavailableDate): Promise<PhotographerUnavailableDate> {
+    const result = await db
+      .insert(photographerUnavailableDates)
+      .values(data)
+      .returning();
+    return result[0];
+  }
+
+  async deletePhotographerUnavailableDate(photographerId: number, dateId: number): Promise<void> {
+    await db
+      .delete(photographerUnavailableDates)
+      .where(
+        and(
+          eq(photographerUnavailableDates.id, dateId),
+          eq(photographerUnavailableDates.photographerId, photographerId)
+        )
+      );
   }
 }
 

@@ -1,110 +1,116 @@
-import express from "express";
-import { db } from "../db";
-import {
-  editorProfiles,
-  editorPortfolioItems,
-} from "../../shared/schema";
-import { eq, and } from "drizzle-orm";
-import { requireAuth, requireRole } from "../middleware/auth";
+import { Router } from "express";
+import { storage } from "../storage";
+import { requireAuth, requireAdmin } from "../controllers/auth.js";
+import { insertEditorUnavailableDateSchema } from "../../shared/schema";
 
-const router = express.Router();
+// Utility functions
+const sendError = (res: any, status: number, message: string) => {
+  res.status(status).json({ error: message });
+};
 
-// Reorder portfolio items
-router.post('/:editorId/portfolio/reorder', requireAuth, requireRole(['editor', 'admin']), async (req, res) => {
+const sendSuccess = (res: any, data: any) => {
+  res.json(data);
+};
+
+const router = Router();
+
+// Editor unavailable dates routes
+router.get("/:id/unavailable-dates", requireAuth, async (req, res) => {
   try {
-    const editorId = parseInt(req.params.editorId);
-    const { items } = req.body;
-    const userId = req.user!.id;
-
+    const editorId = parseInt(req.params.id);
     if (isNaN(editorId)) {
-      return res.status(400).json({ error: 'Invalid editor ID' });
+      return sendError(res, 400, "Invalid editor ID");
     }
 
-    // Verify ownership
-    const profile = await db
-      .select({ userId: editorProfiles.userId })
-      .from(editorProfiles)
-      .where(eq(editorProfiles.id, editorId))
-      .limit(1);
-
-    if (!profile[0]) {
-      return res.status(404).json({ error: 'Editor not found' });
-    }
-
-    if (profile[0].userId !== userId && req.user!.role !== 'admin') {
-      return res.status(403).json({ error: 'Unauthorized' });
-    }
-
-    // Update display order for each item
-    await db.transaction(async (tx) => {
-      for (const item of items) {
-        await tx
-          .update(editorPortfolioItems)
-          .set({ displayOrder: item.displayOrder })
-          .where(
-            and(
-              eq(editorPortfolioItems.id, item.id),
-              eq(editorPortfolioItems.editorId, editorId)
-            )
-          );
-      }
-    });
-
-    res.json({ success: true });
+    const unavailableDates = await storage.getEditorUnavailableDates(editorId);
+    res.json(unavailableDates);
   } catch (error) {
-    console.error('Error reordering portfolio items:', error);
-    res.status(500).json({ error: 'Internal server error' });
+    console.error('Error fetching editor unavailable dates:', error);
+    sendError(res, 500, "Failed to fetch unavailable dates");
   }
 });
 
-// Update portfolio item featured status
-router.patch('/:editorId/portfolio/:itemId/featured', requireAuth, requireRole(['editor', 'admin']), async (req, res) => {
+router.post("/:id/unavailable-dates", requireAuth, async (req, res) => {
   try {
-    const editorId = parseInt(req.params.editorId);
-    const itemId = parseInt(req.params.itemId);
-    const { featured } = req.body;
-    const userId = req.user!.id;
-
-    if (isNaN(editorId) || isNaN(itemId)) {
-      return res.status(400).json({ error: 'Invalid ID' });
+    const editorId = parseInt(req.params.id);
+    if (isNaN(editorId)) {
+      return sendError(res, 400, "Invalid editor ID");
     }
 
-    // Verify ownership
-    const profile = await db
-      .select({ userId: editorProfiles.userId })
-      .from(editorProfiles)
-      .where(eq(editorProfiles.id, editorId))
-      .limit(1);
+    // Validate request body
+    const validatedData = insertEditorUnavailableDateSchema.parse({
+      ...req.body,
+      editorId
+    });
 
-    if (!profile[0]) {
-      return res.status(404).json({ error: 'Editor not found' });
-    }
-
-    if (profile[0].userId !== userId && req.user!.role !== 'admin') {
-      return res.status(403).json({ error: 'Unauthorized' });
-    }
-
-    // Update featured status
-    const result = await db
-      .update(editorPortfolioItems)
-      .set({ featured })
-      .where(
-        and(
-          eq(editorPortfolioItems.id, itemId),
-          eq(editorPortfolioItems.editorId, editorId)
-        )
-      )
-      .returning();
-
-    if (result.length === 0) {
-      return res.status(404).json({ error: 'Portfolio item not found' });
-    }
-
-    res.json({ success: true, item: result[0] });
+    const unavailableDate = await storage.createEditorUnavailableDate(validatedData);
+    res.status(201).json(unavailableDate);
   } catch (error) {
-    console.error('Error updating featured status:', error);
-    res.status(500).json({ error: 'Internal server error' });
+    console.error('Error creating editor unavailable date:', error);
+    if (error.name === 'ZodError') {
+      return sendError(res, 400, "Invalid request data");
+    }
+    sendError(res, 500, "Failed to create unavailable date");
   }
+});
+
+router.delete("/:id/unavailable-dates/:dateId", requireAuth, async (req, res) => {
+  try {
+    const editorId = parseInt(req.params.id);
+    const dateId = parseInt(req.params.dateId);
+    
+    if (isNaN(editorId) || isNaN(dateId)) {
+      return sendError(res, 400, "Invalid editor ID or date ID");
+    }
+
+    await storage.deleteEditorUnavailableDate(editorId, dateId);
+    res.json({ success: true });
+  } catch (error) {
+    console.error('Error deleting editor unavailable date:', error);
+    sendError(res, 500, "Failed to delete unavailable date");
+  }
+});
+
+// Editor recent projects endpoint
+router.get("/:id/projects/recent", requireAuth, async (req, res) => {
+  try {
+    // For now, return empty array since we don't have project assignment system yet
+    res.json([]);
+  } catch (error) {
+    console.error("Error fetching editor recent projects:", error);
+    sendError(res, 500, "Failed to fetch recent projects");
+  }
+});
+
+// Editor job opportunities endpoint
+router.get("/:id/opportunities", requireAuth, async (req, res) => {
+  try {
+    // For now, return empty array since we don't have matching system integration yet
+    res.json([]);
+  } catch (error) {
+    console.error("Error fetching editor opportunities:", error);
+    sendError(res, 500, "Failed to fetch opportunities");
+  }
+});
+
+// Editor logout route
+router.post("/logout", requireAuth, (req, res) => {
+  req.logout((err) => {
+    if (err) {
+      console.error('Editor logout error:', err);
+      return sendError(res, 500, "Logout failed");
+    }
+    
+    req.session.destroy((err) => {
+      if (err) {
+        console.error('Session destroy error:', err);
+        return sendError(res, 500, "Session cleanup failed");
+      }
+      
+      res.clearCookie('connect.sid');
+      sendSuccess(res, { message: "Logged out successfully" });
+    });
+  });
 });
 
 export default router;

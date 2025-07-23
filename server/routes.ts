@@ -4515,6 +4515,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   // Photographer routes
   app.use('/api/photographers', photographerRoutes);
+  
+  // Editor routes
+  const editorRoutes = await import('./routes/editors.js');
+  app.use('/api/editors', editorRoutes.default);
 
   return httpServer;
 }
