@@ -1651,6 +1651,94 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // OneSignal Email Authentication Endpoints
+  app.post('/api/onesignal/email-auth-token', authController.requireAuth, async (req, res) => {
+    try {
+      const user = req.session?.userId ? await storage.getUser(req.session.userId) : null;
+      if (!user) {
+        return sendError(res, 401, 'Authentication required');
+      }
+
+      const { email } = req.body;
+      if (!email || !email.includes('@')) {
+        return sendError(res, 400, 'Valid email address required');
+      }
+
+      const { emailAuthService } = await import('./services/email-auth-service');
+      const token = emailAuthService.generateEmailAuthToken(email, user.id);
+
+      res.json({
+        success: true,
+        token,
+        expiresIn: '15 minutes'
+      });
+    } catch (error) {
+      console.error('Email auth token generation failed:', error);
+      sendError(res, 500, 'Failed to generate authentication token');
+    }
+  });
+
+  app.post('/api/onesignal/email-subscription', authController.requireAuth, async (req, res) => {
+    try {
+      const user = req.session?.userId ? await storage.getUser(req.session.userId) : null;
+      if (!user) {
+        return sendError(res, 401, 'Authentication required');
+      }
+
+      const { email, authToken } = req.body;
+      if (!email || !authToken) {
+        return sendError(res, 400, 'Email and authentication token required');
+      }
+
+      const { emailAuthService } = await import('./services/email-auth-service');
+      const result = await emailAuthService.createSecureEmailSubscription(
+        email,
+        user.id,
+        authToken,
+        user.name
+      );
+
+      if (result.success) {
+        res.json({ success: true, message: 'Email subscription created successfully' });
+      } else {
+        sendError(res, 400, result.error);
+      }
+    } catch (error) {
+      console.error('Secure email subscription failed:', error);
+      sendError(res, 500, 'Failed to create email subscription');
+    }
+  });
+
+  app.delete('/api/onesignal/email-subscription', authController.requireAuth, async (req, res) => {
+    try {
+      const user = req.session?.userId ? await storage.getUser(req.session.userId) : null;
+      if (!user) {
+        return sendError(res, 401, 'Authentication required');
+      }
+
+      const { email, authToken } = req.body;
+      if (!email || !authToken) {
+        return sendError(res, 400, 'Email and authentication token required');
+      }
+
+      const { emailAuthService } = await import('./services/email-auth-service');
+      const result = await emailAuthService.removeSecureEmailSubscription(
+        email,
+        user.id,
+        authToken
+      );
+
+      if (result.success) {
+        res.json({ success: true, message: 'Email subscription removed successfully' });
+      } else {
+        sendError(res, 400, result.error);
+      }
+    } catch (error) {
+      console.error('Secure email removal failed:', error);
+      sendError(res, 500, 'Failed to remove email subscription');
+    }
+  });
+
   // Public API endpoints (no authentication required)
   app.get("/api/public/directors/:id", async (req, res) => {
     try {

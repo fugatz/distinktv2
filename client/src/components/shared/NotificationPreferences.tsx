@@ -5,8 +5,10 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
+import { EmailSubscriptionManager } from "@/components/notifications/EmailSubscriptionManager";
 import { 
   Bell, 
   Mail, 
@@ -213,8 +215,22 @@ export default function NotificationPreferences({ userId, role }: NotificationPr
 
   return (
     <div className="space-y-6">
-      {/* Channel Preferences */}
-      <Card>
+      {/* Enhanced Notification Management with OneSignal Integration */}
+      <Tabs defaultValue="preferences" className="space-y-4">
+        <TabsList className="grid w-full grid-cols-2">
+          <TabsTrigger value="preferences" className="flex items-center gap-2">
+            <Bell className="h-4 w-4" />
+            Preferences
+          </TabsTrigger>
+          <TabsTrigger value="email-management" className="flex items-center gap-2">
+            <Mail className="h-4 w-4" />
+            Email Management
+          </TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="preferences" className="space-y-6">
+          {/* Channel Preferences */}
+          <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Bell className="h-5 w-5" />
@@ -468,26 +484,33 @@ export default function NotificationPreferences({ userId, role }: NotificationPr
         </CardContent>
       </Card>
 
-      {/* Save Button */}
-      <div className="flex justify-end">
-        <Button 
-          onClick={savePreferences}
-          disabled={isSaving}
-          className="flex items-center gap-2"
-        >
-          {isSaving ? (
-            <>
-              <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
-              Saving...
-            </>
-          ) : (
-            <>
-              <CheckCircle className="h-4 w-4" />
-              Save Preferences
-            </>
-          )}
-        </Button>
-      </div>
+          {/* Save Button */}
+          <div className="flex justify-end">
+            <Button 
+              onClick={savePreferences}
+              disabled={isSaving}
+              className="flex items-center gap-2"
+            >
+              {isSaving ? (
+                <>
+                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+                  Saving...
+                </>
+              ) : (
+                <>
+                  <CheckCircle className="h-4 w-4" />
+                  Save Preferences
+                </>
+              )}
+            </Button>
+          </div>
+        </TabsContent>
+
+        <TabsContent value="email-management" className="space-y-6">
+          {/* OneSignal Email Subscription Management */}
+          <EmailSubscriptionManager />
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }
