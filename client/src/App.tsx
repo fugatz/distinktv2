@@ -86,6 +86,7 @@ import BulkUploadDemo from "@/pages/bulk-upload-demo";
 const NotificationTest = React.lazy(() => import("@/pages/NotificationTest"));
 const OneSignalTest = React.lazy(() => import("@/pages/test/onesignal-test"));
 import TalentMatchingDemo from "@/pages/talent-matching-demo";
+import TikTokLogo from "@/pages/TikTokLogo";
 import AdminBulkUpload from "@/pages/admin/bulk-upload";
 import { AuthProvider } from "@/lib/auth";
 import ProjectsPage from "@/pages/projects";
@@ -312,6 +313,12 @@ function Router() {
       <Route path="/demo/agreement">
         <PublicLayout>
           <AgreementDemo />
+        </PublicLayout>
+      </Route>
+
+      <Route path="/tiktok-logo">
+        <PublicLayout>
+          <TikTokLogo />
         </PublicLayout>
       </Route>
       
