@@ -41,6 +41,10 @@ export function CreatorAgreementBanner({ creatorId }: CreatorAgreementBannerProp
       queryClient.invalidateQueries({
         queryKey: [`/api/creators/${creatorId}/agreement-status`],
       });
+      // Also invalidate dashboard cache to update the Profile Status section
+      queryClient.invalidateQueries({
+        queryKey: ['/api/creators/dashboard'],
+      });
     }
   }, [showDialog, creatorId, queryClient]);
   

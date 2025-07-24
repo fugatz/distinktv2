@@ -4462,6 +4462,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           hasBasicInfo: !!(profile.displayName && profile.bio),
           hasPortfolio: portfolioItems.length > 0,
           hasPackages: false, // Would need to implement content packages
+          agreementAccepted: profile.agreementAccepted || false, // Add agreement status for dashboard display
         },
         metrics: {
           totalFollowers: profile.totalFollowers || 0,
