@@ -39,8 +39,13 @@ class OneSignalClientService {
         return false;
       }
 
+      // Wait for OneSignal SDK to be available (loaded via script tag)
+      await this.waitForOneSignal();
+
       // Check if OneSignal is loaded
       if (typeof window !== 'undefined' && (window as any).OneSignal) {
+        console.log('Initializing OneSignal with App ID:', this.appId);
+        
         await (window as any).OneSignal.init({
           appId: this.appId,
           serviceWorkerParam: { scope: '/push/onesignal/' },
@@ -59,13 +64,68 @@ class OneSignalClientService {
 
         return true;
       } else {
-        console.error('OneSignal SDK not loaded');
+        console.error('OneSignal SDK not loaded after waiting');
         return false;
       }
     } catch (error) {
       console.error('OneSignal initialization failed:', error);
       return false;
     }
+  }
+
+  /**
+   * Load OneSignal SDK script dynamically
+   */
+  private async loadOneSignalScript(): Promise<void> {
+    return new Promise((resolve, reject) => {
+      // Check if script is already loaded
+      const existingScript = document.querySelector('script[src*="OneSignalSDK.page.js"]');
+      if (existingScript) {
+        console.log('OneSignal script already exists in DOM');
+        // Give it some time to execute
+        setTimeout(() => resolve(), 1000);
+        return;
+      }
+
+      console.log('Creating OneSignal script element...');
+      const script = document.createElement('script');
+      script.src = 'https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js';
+      script.async = false; // Load synchronously to ensure proper timing
+      script.type = 'text/javascript';
+      
+      script.onload = () => {
+        console.log('OneSignal script onload event fired');
+        // Give SDK time to initialize
+        setTimeout(() => {
+          console.log('OneSignal available after script load:', !!(window as any).OneSignal);
+          resolve();
+        }, 500);
+      };
+      
+      script.onerror = (error) => {
+        console.error('Failed to load OneSignal script:', error);
+        reject(new Error('Failed to load OneSignal script'));
+      };
+
+      console.log('Appending OneSignal script to head...');
+      document.head.appendChild(script);
+      console.log('Script appended, src:', script.src);
+    });
+  }
+
+  /**
+   * Wait for OneSignal SDK to be available
+   */
+  private async waitForOneSignal(maxAttempts = 10): Promise<void> {
+    for (let i = 0; i < maxAttempts; i++) {
+      if (typeof window !== 'undefined' && (window as any).OneSignal) {
+        console.log('OneSignal SDK is now available');
+        return;
+      }
+      console.log(`Waiting for OneSignal SDK... attempt ${i + 1}/${maxAttempts}`);
+      await new Promise(resolve => setTimeout(resolve, 500));
+    }
+    throw new Error('OneSignal SDK failed to become available after waiting');
   }
 
   /**
