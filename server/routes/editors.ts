@@ -2,6 +2,7 @@ import { Router } from "express";
 import { storage } from "../storage";
 import { requireAuth, requireAdmin } from "../controllers/auth.js";
 import { insertEditorUnavailableDateSchema } from "../../shared/schema";
+import { z } from "zod";
 
 // Utility functions
 const sendError = (res: any, status: number, message: string) => {
@@ -13,6 +14,94 @@ const sendSuccess = (res: any, data: any) => {
 };
 
 const router = Router();
+
+// Editor profile update schema
+const editorUpdateSchema = z.object({
+  name: z.string().min(1).optional(),
+  email: z.string().email().optional(),
+  bio: z.string().optional(),
+  location: z.string().optional(),
+  specialties: z.array(z.string()).optional(),
+  experienceLevel: z.string().optional(),
+  website: z.string().url().optional().or(z.literal("")),
+  dayRate: z.number().optional(),
+  availableForWork: z.boolean().optional(),
+  editingStyle: z.string().optional(),
+  softwareProficiency: z.object({}).optional(),
+  colorGradingCapable: z.boolean().optional(),
+  motionGraphicsCapable: z.boolean().optional(),
+  soundDesignCapable: z.boolean().optional(),
+  hardwareSetup: z.string().optional(),
+  remoteCapable: z.boolean().optional(),
+  // Location preference fields
+  locationStrategy: z.enum(["anywhere", "inclusive", "exclusive", "home_base_only"]).optional(),
+  preferredCountries: z.array(z.string()).optional(),
+  excludedCountries: z.array(z.string()).optional(),
+  homeBaseCountry: z.string().optional(),
+  homeBaseCity: z.string().optional(),
+  homeBaseLat: z.number().optional(),
+  homeBaseLng: z.number().optional(),
+  maxTravelDistance: z.number().optional(),
+  remoteWorkAvailable: z.boolean().optional(),
+  locationNotes: z.string().optional(),
+});
+
+// Editor profile update endpoint
+router.patch("/:id", requireAuth, async (req, res) => {
+  try {
+    const editorId = parseInt(req.params.id);
+    if (isNaN(editorId)) {
+      return sendError(res, 400, "Invalid editor ID");
+    }
+
+    // Validate request body
+    const validatedData = editorUpdateSchema.parse(req.body);
+    console.log('🔍 Editor profile update data:', validatedData);
+
+    // Get current editor profile to verify ownership
+    const currentEditor = await storage.getEditorById(editorId);
+    if (!currentEditor) {
+      return sendError(res, 404, "Editor profile not found");
+    }
+
+    // Verify user can update this profile (owns it or is admin)
+    if (req.user!.id !== currentEditor.userId && req.user!.role !== 'admin') {
+      return sendError(res, 403, "Not authorized to update this profile");
+    }
+
+    // Update both user and editor profile data
+    if (validatedData.name || validatedData.email) {
+      await storage.updateUser(currentEditor.userId, {
+        name: validatedData.name,
+        email: validatedData.email
+      });
+    }
+
+    // Update editor profile with all location preference fields
+    const editorUpdateData = { ...validatedData };
+    delete editorUpdateData.name;
+    delete editorUpdateData.email;
+
+    const updatedEditor = await storage.updateEditorProfile(editorId, editorUpdateData);
+    
+    if (!updatedEditor) {
+      return sendError(res, 500, "Failed to update editor profile");
+    }
+
+    console.log('✅ Editor profile updated successfully:', editorId);
+    sendSuccess(res, { 
+      success: true, 
+      message: "Profile updated successfully",
+      profile: updatedEditor 
+    });
+  } catch (error) {
+    console.error('Error updating editor profile:', error);
+    if (error.name === 'ZodError') {
+      return sendError(res, 400, "Invalid request data");
+    }
+    sendError(res, 500, "Failed to update editor profile");
+  }
+});
 
 // Editor unavailable dates routes
 router.get("/:id/unavailable-dates", requireAuth, async (req, res) => {

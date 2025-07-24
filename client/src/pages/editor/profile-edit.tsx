@@ -154,10 +154,10 @@ export default function EditorProfileEdit() {
         soundDesignCapable: editorProfile.soundDesignCapable || false,
         hardwareSetup: editorProfile.hardwareSetup || "",
         remoteCapable: editorProfile.remoteCapable ?? true,
-        // Location preference fields
+        // Location preference fields with proper null handling
         locationStrategy: editorProfile.locationStrategy || "anywhere",
-        preferredCountries: editorProfile.preferredCountries || [],
-        excludedCountries: editorProfile.excludedCountries || [],
+        preferredCountries: Array.isArray(editorProfile.preferredCountries) ? editorProfile.preferredCountries : [],
+        excludedCountries: Array.isArray(editorProfile.excludedCountries) ? editorProfile.excludedCountries : [],
         homeBaseCountry: editorProfile.homeBaseCountry || "",
         homeBaseCity: editorProfile.homeBaseCity || "",
         homeBaseLat: editorProfile.homeBaseLat || undefined,
@@ -182,7 +182,10 @@ export default function EditorProfileEdit() {
         title: "Success",
         description: "Profile updated successfully",
       });
+      // Invalidate all related queries
       queryClient.invalidateQueries({ queryKey: [`/api/editors/${editorId}`] });
+      queryClient.invalidateQueries({ queryKey: [`/api/editors/user/${user?.id}`] });
+      queryClient.invalidateQueries({ queryKey: ['/api/me'] });
       navigate(`/editor/dashboard`);
     },
     onError: (error: Error) => {
