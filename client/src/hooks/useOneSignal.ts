@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { oneSignalClient } from '@/services/onesignal-client';
 import { useAuth } from '@/lib/auth';
 
@@ -35,12 +35,17 @@ export function useOneSignal(): UseOneSignalReturn {
     loading: false,
     error: null
   });
+  
+  // Use ref to track initialization status and prevent loops
+  const initializationRef = useRef({ attempted: false, inProgress: false });
 
   /**
    * Initialize OneSignal and login user
    */
   const initializeOneSignal = useCallback(async (): Promise<boolean> => {
-    if (state.loading || state.initialized) return state.initialized;
+    if (initializationRef.current.inProgress || state.initialized) return state.initialized;
+    
+    initializationRef.current.inProgress = true;
 
     setState(prev => ({ ...prev, loading: true, error: null }));
 
@@ -88,6 +93,8 @@ export function useOneSignal(): UseOneSignalReturn {
             loading: false
           }));
           
+          initializationRef.current.inProgress = false;
+          
         } catch (error) {
           console.error('OneSignal post-init setup failed:', error);
           setState(prev => ({
@@ -96,6 +103,8 @@ export function useOneSignal(): UseOneSignalReturn {
             loading: false,
             error: error instanceof Error ? error.message : 'Post-initialization setup failed'
           }));
+          
+          initializationRef.current.inProgress = false;
         }
       };
 
@@ -106,6 +115,8 @@ export function useOneSignal(): UseOneSignalReturn {
           loading: false,
           error: errorMessage
         }));
+        
+        initializationRef.current.inProgress = false;
       };
 
       // Set up event listeners
@@ -127,6 +138,7 @@ export function useOneSignal(): UseOneSignalReturn {
             loading: false,
             error: 'OneSignal initialization timeout'
           }));
+          initializationRef.current.inProgress = false;
           cleanup();
         }
       }, 20000);
@@ -139,6 +151,7 @@ export function useOneSignal(): UseOneSignalReturn {
         loading: false,
         error: errorMessage
       }));
+      initializationRef.current.inProgress = false;
       return false;
     }
   }, [user?.id]); // Only depend on user ID to prevent infinite loops
@@ -282,16 +295,17 @@ export function useOneSignal(): UseOneSignalReturn {
     return () => {
       window.removeEventListener('onesignal-user-changed', handleUserStateChange as EventListener);
     };
-  }, [refreshUserState]);
+  }, []); // Remove refreshUserState dependency to prevent loops
 
   /**
    * Auto-initialize when component mounts
    */
   useEffect(() => {
-    if (!state.initialized && !state.loading) {
+    if (!initializationRef.current.attempted && !state.initialized) {
+      initializationRef.current.attempted = true;
       initializeOneSignal();
     }
-  }, [state.initialized, state.loading, initializeOneSignal]);
+  }, []); // Empty dependency array - only run once on mount
 
   return {
     ...state,
