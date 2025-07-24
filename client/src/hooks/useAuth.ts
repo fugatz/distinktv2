@@ -30,10 +30,26 @@ export function useAuth(): UseAuthReturn {
   };
 
   /**
-   * Initiate logout process by redirecting to Replit Auth
+   * Initiate logout process using proper API call
    */
-  const logout = () => {
-    window.location.href = "/api/logout";
+  const logout = async () => {
+    try {
+      const response = await fetch('/api/auth/logout', {
+        method: 'POST',
+        credentials: 'include',
+      });
+      
+      if (!response.ok) {
+        throw new Error('Logout failed');
+      }
+      
+      // Navigate to home page
+      window.location.href = '/';
+    } catch (error) {
+      console.error('Logout error:', error);
+      // Fallback: force redirect to clear session
+      window.location.href = '/api/auth/logout';
+    }
   };
 
   return {

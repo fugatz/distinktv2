@@ -30,7 +30,7 @@ import {
 } from 'lucide-react';
 import { apiRequest } from '@/lib/queryClient';
 import { formatNumber, formatPrice, formatDate } from '@/lib/utils';
-import { useAuth } from '@/hooks/useAuth';
+import { useAuth } from '@/lib/auth';
 import { useQuery } from '@tanstack/react-query';
 import CreatorLayout from '@/components/creator/layout';
 import { CreatorAgreementBanner } from '@/components/creator/creator-agreement-banner';
