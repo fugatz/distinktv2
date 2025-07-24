@@ -25,7 +25,7 @@ class OneSignalClientService {
   }
 
   /**
-   * Initialize OneSignal SDK using proper OneSignal.push pattern
+   * Initialize OneSignal SDK using OneSignalDeferred pattern
    */
   async initialize(): Promise<boolean> {
     try {
@@ -39,45 +39,40 @@ class OneSignalClientService {
         return false;
       }
 
-      console.log('Initializing OneSignal using proper push pattern...');
+      console.log('Initializing OneSignal using OneSignalDeferred pattern...');
       console.log('App ID configured:', this.appId ? 'Yes' : 'No');
 
       if (typeof window !== 'undefined') {
-        // Use OneSignal.push pattern for proper initialization
-        (window as any).OneSignal = (window as any).OneSignal || [];
+        // Ensure OneSignalDeferred exists
+        (window as any).OneSignalDeferred = (window as any).OneSignalDeferred || [];
         
-        (window as any).OneSignal.push(() => {
-          console.log('OneSignal.push callback executing with App ID:', this.appId);
+        // Use OneSignalDeferred.push pattern as per documentation
+        (window as any).OneSignalDeferred.push(async (OneSignal: any) => {
+          console.log('OneSignalDeferred callback executing with App ID:', this.appId);
           
-          (window as any).OneSignal.init({
+          await OneSignal.init({
             appId: this.appId,
             serviceWorkerParam: { scope: '/push/onesignal/' },
             serviceWorkerPath: 'OneSignalSDKWorker.js',
             allowLocalhostAsSecureOrigin: true,
-          }).then(() => {
-            console.log('OneSignal initialization successful via push pattern');
-            this.initialized = true;
-            
-            // Setup user state listener
-            this.setupUserStateListener();
-            
-            // Trigger custom event to notify components
-            window.dispatchEvent(new CustomEvent('onesignal-initialized', { 
-              detail: { initialized: true, service: this }
-            }));
-            
-          }).catch((error: any) => {
-            console.error('OneSignal init failed in push callback:', error);
-            window.dispatchEvent(new CustomEvent('onesignal-failed', { 
-              detail: { error: error }
-            }));
           });
+          
+          console.log('OneSignal initialization successful via OneSignalDeferred');
+          this.initialized = true;
+          
+          // Store OneSignal reference globally
+          (window as any).OneSignal = OneSignal;
+          
+          // Setup user state listener
+          this.setupUserStateListener();
+          
+          // Trigger custom event to notify components
+          window.dispatchEvent(new CustomEvent('onesignal-initialized', { 
+            detail: { initialized: true, service: this }
+          }));
         });
 
-        // Also monitor for fallback initialization
-        this.monitorOneSignalAvailability();
-
-        console.log('OneSignal.push initialization queued');
+        console.log('OneSignalDeferred initialization queued');
         return true;
       }
 
