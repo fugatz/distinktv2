@@ -368,7 +368,7 @@ export default function EditorProfileEdit() {
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel>Experience Level</FormLabel>
-                          <Select onValueChange={field.onChange} defaultValue={field.value}>
+                          <Select onValueChange={field.onChange} value={field.value}>
                             <FormControl>
                               <SelectTrigger className="border-gray-300">
                                 <SelectValue placeholder="Select experience level" />
@@ -393,7 +393,7 @@ export default function EditorProfileEdit() {
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel>Editing Style</FormLabel>
-                          <Select onValueChange={field.onChange} defaultValue={field.value}>
+                          <Select onValueChange={field.onChange} value={field.value}>
                             <FormControl>
                               <SelectTrigger className="border-gray-300">
                                 <SelectValue placeholder="Select editing style" />
