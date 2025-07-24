@@ -43,11 +43,20 @@ export function useOneSignal(): UseOneSignalReturn {
    * Initialize OneSignal and login user
    */
   const initializeOneSignal = useCallback(async (): Promise<boolean> => {
-    if (initializationRef.current.inProgress || state.initialized) return state.initialized;
-    
-    initializationRef.current.inProgress = true;
+    // Use functional state updates to avoid stale closure issues
+    let shouldContinue = true;
+    setState(prev => {
+      if (initializationRef.current.inProgress || prev.initialized) {
+        shouldContinue = false;
+        return prev;
+      }
+      initializationRef.current.inProgress = true;
+      return { ...prev, loading: true, error: null };
+    });
 
-    setState(prev => ({ ...prev, loading: true, error: null }));
+    if (!shouldContinue) {
+      return initializationRef.current.attempted; // Return previous attempt result
+    }
 
     try {
       // Start OneSignal initialization (this queues the deferred function)
@@ -298,14 +307,21 @@ export function useOneSignal(): UseOneSignalReturn {
   }, []); // Remove refreshUserState dependency to prevent loops
 
   /**
-   * Auto-initialize when component mounts
+   * Auto-initialize when component mounts - disabled for admin to prevent loops
    */
   useEffect(() => {
-    if (!initializationRef.current.attempted && !state.initialized) {
+    // Temporarily disable for admin users to prevent infinite loops
+    if (user?.role === 'admin') {
+      console.log('OneSignal initialization disabled for admin users');
+      return;
+    }
+    
+    // Use only ref-based checks to avoid stale closures
+    if (!initializationRef.current.attempted) {
       initializationRef.current.attempted = true;
       initializeOneSignal();
     }
-  }, []); // Empty dependency array - only run once on mount
+  }, []); // Empty dependency array to prevent re-creation loops
 
   return {
     ...state,
