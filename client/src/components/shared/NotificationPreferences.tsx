@@ -149,16 +149,9 @@ export default function NotificationPreferences({ userId, role }: NotificationPr
   const loadPreferences = async () => {
     try {
       setIsLoading(true);
-      const response = await apiRequest('GET', '/api/notifications/preferences');
-      if (response.ok) {
-        const data = await response.json();
-        console.log('Load preferences success:', data);
-        setPreferences({ ...defaultPreferences, ...data });
-      } else {
-        const errorData = await response.json();
-        console.error('Load preferences failed with status:', response.status, errorData);
-        throw new Error(errorData.error || 'Failed to load preferences');
-      }
+      const data = await apiRequest('GET', '/api/notifications/preferences');
+      console.log('Load preferences success:', data);
+      setPreferences({ ...defaultPreferences, ...data });
     } catch (error) {
       console.error('Failed to load notification preferences:', error);
       toast({
@@ -174,20 +167,12 @@ export default function NotificationPreferences({ userId, role }: NotificationPr
   const savePreferences = async () => {
     try {
       setIsSaving(true);
-      const response = await apiRequest('PUT', '/api/notifications/preferences', preferences);
-      
-      if (response.ok) {
-        const result = await response.json();
-        console.log('Save preferences success:', result);
-        toast({
-          title: "Settings Saved",
-          description: "Your notification preferences have been updated",
-        });
-      } else {
-        const errorData = await response.json();
-        console.error('Save preferences failed with status:', response.status, errorData);
-        throw new Error(errorData.error || 'Failed to save preferences');
-      }
+      const result = await apiRequest('PUT', '/api/notifications/preferences', preferences);
+      console.log('Save preferences success:', result);
+      toast({
+        title: "Settings Saved",
+        description: "Your notification preferences have been updated",
+      });
     } catch (error) {
       console.error('Failed to save notification preferences:', error);
       toast({
