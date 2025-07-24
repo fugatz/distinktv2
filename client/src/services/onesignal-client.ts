@@ -21,7 +21,7 @@ class OneSignalClientService {
   private appId: string;
 
   constructor() {
-    this.appId = import.meta.env.VITE_ONESIGNAL_APP_ID || '';
+    this.appId = (import.meta as any).env?.VITE_ONESIGNAL_APP_ID || '';
   }
 
   /**
@@ -116,15 +116,16 @@ class OneSignalClientService {
   /**
    * Wait for OneSignal SDK to be available
    */
-  private async waitForOneSignal(maxAttempts = 10): Promise<void> {
+  private async waitForOneSignal(maxAttempts = 5): Promise<void> {
     for (let i = 0; i < maxAttempts; i++) {
       if (typeof window !== 'undefined' && (window as any).OneSignal) {
         console.log('OneSignal SDK is now available');
         return;
       }
       console.log(`Waiting for OneSignal SDK... attempt ${i + 1}/${maxAttempts}`);
-      await new Promise(resolve => setTimeout(resolve, 500));
+      await new Promise(resolve => setTimeout(resolve, 1000));
     }
+    console.warn('OneSignal SDK not available after waiting - continuing without OneSignal');
     throw new Error('OneSignal SDK failed to become available after waiting');
   }
 
