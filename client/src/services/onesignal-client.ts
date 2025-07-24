@@ -25,60 +25,48 @@ class OneSignalClientService {
   }
 
   /**
-   * Initialize OneSignal SDK using OneSignalDeferred pattern
+   * Initialize OneSignal service - listens for HTML-based initialization
    */
   async initialize(): Promise<boolean> {
     try {
       if (this.initialized) {
-        console.log('OneSignal already initialized');
+        console.log('OneSignal service already initialized');
         return true;
       }
 
-      if (!this.appId) {
-        console.warn('OneSignal App ID not configured');
-        return false;
-      }
-
-      console.log('Initializing OneSignal using OneSignalDeferred pattern...');
-      console.log('App ID configured:', this.appId ? 'Yes' : 'No');
+      console.log('OneSignal service waiting for HTML initialization...');
 
       if (typeof window !== 'undefined') {
-        // Ensure OneSignalDeferred exists
-        (window as any).OneSignalDeferred = (window as any).OneSignalDeferred || [];
-        
-        // Use OneSignalDeferred.push pattern as per documentation
-        (window as any).OneSignalDeferred.push(async (OneSignal: any) => {
-          console.log('OneSignalDeferred callback executing with App ID:', this.appId);
-          
-          await OneSignal.init({
-            appId: this.appId,
-            serviceWorkerParam: { scope: '/push/onesignal/' },
-            serviceWorkerPath: 'OneSignalSDKWorker.js',
-            allowLocalhostAsSecureOrigin: true,
-          });
-          
-          console.log('OneSignal initialization successful via OneSignalDeferred');
+        // Listen for initialization event from HTML
+        window.addEventListener('onesignal-initialized', () => {
+          console.log('OneSignal service received initialization event');
           this.initialized = true;
-          
-          // Store OneSignal reference globally
-          (window as any).OneSignal = OneSignal;
           
           // Setup user state listener
           this.setupUserStateListener();
           
-          // Trigger custom event to notify components
-          window.dispatchEvent(new CustomEvent('onesignal-initialized', { 
+          // Trigger service ready event
+          window.dispatchEvent(new CustomEvent('onesignal-service-ready', { 
             detail: { initialized: true, service: this }
           }));
         });
 
-        console.log('OneSignalDeferred initialization queued');
+        // Check if already initialized
+        if ((window as any).OneSignal && typeof (window as any).OneSignal.init === 'function') {
+          console.log('OneSignal already available');
+          this.initialized = true;
+          this.setupUserStateListener();
+          window.dispatchEvent(new CustomEvent('onesignal-service-ready', { 
+            detail: { initialized: true, service: this }
+          }));
+        }
+
         return true;
       }
 
       return false;
     } catch (error) {
-      console.error('OneSignal initialization failed:', error);
+      console.error('OneSignal service initialization failed:', error);
       return false;
     }
   }

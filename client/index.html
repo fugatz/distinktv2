@@ -33,15 +33,25 @@
     <!-- For dynamic metadata through react-helmet -->
     
     <!-- OneSignal Web SDK -->
+    <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
     <script>
       window.OneSignalDeferred = window.OneSignalDeferred || [];
+      OneSignalDeferred.push(async function(OneSignal) {
+        await OneSignal.init({
+          appId: "9e6bce55-5337-4de9-a65a-681c76630154",
+          serviceWorkerParam: { scope: '/push/onesignal/' },
+          serviceWorkerPath: 'OneSignalSDKWorker.js',
+          allowLocalhostAsSecureOrigin: true,
+        });
+        console.log('OneSignal initialized successfully via OneSignalDeferred');
+        window.dispatchEvent(new CustomEvent('onesignal-initialized'));
+      });
     </script>
   </head>
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
-    <!-- OneSignal script loaded with defer attribute -->
-    <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+
     <!-- This is a replit script which adds a banner on the top of the page when opened in development mode outside the replit environment -->
     <script type="text/javascript" src="https://replit.com/public/js/replit-dev-banner.js"></script>
   </body>
