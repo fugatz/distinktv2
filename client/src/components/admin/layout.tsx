@@ -19,6 +19,7 @@ import {
   Scissors,
   Sparkles,
   AlertCircle,
+  Mail,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useQuery } from "@tanstack/react-query";
@@ -188,6 +189,11 @@ export default function AdminLayout({ children, title }: AdminLayoutProps) {
           title: "Notifications",
           href: "/admin/notifications",
           icon: <Bell className="h-5 w-5" />,
+        },
+        {
+          title: "Email Management",
+          href: "/admin/email-management",
+          icon: <Mail className="h-5 w-5" />,
         },
       ]
     },
