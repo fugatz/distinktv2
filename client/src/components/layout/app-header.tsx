@@ -81,10 +81,10 @@ const DirectorProfileLink: React.FC<{ userId: number }> = ({ userId }) => {
 };
 
 export const AppHeader: React.FC = () => {
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
 
-  const handleLogout = () => {
-    window.location.href = '/api/logout';
+  const handleLogout = async () => {
+    await logout();
   };
 
   return (
