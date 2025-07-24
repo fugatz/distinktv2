@@ -15,7 +15,7 @@ router.post('/test', async (req, res) => {
   // Allow unauthenticated for testing purposes
   console.log('🧪 Test notification endpoint called');
   try {
-    const userId = req.session.user?.id;
+    const userId = req.session?.userId;
     if (!userId) {
       return res.status(401).json({
         error: 'User not authenticated'
@@ -281,7 +281,7 @@ router.post('/send', requireAuth, async (req, res) => {
  */
 router.post('/player', requireAuth, async (req, res) => {
   try {
-    const userId = req.session.user!.id;
+    const userId = req.session?.userId!
     const { playerId } = req.body;
 
     if (!playerId) {
@@ -309,7 +309,7 @@ router.post('/player', requireAuth, async (req, res) => {
  */
 router.delete('/player/:playerId', requireAuth, async (req, res) => {
   try {
-    const userId = req.session.user!.id;
+    const userId = req.session?.userId!
     const { playerId } = req.params;
 
     await oneSignalService.removeUserPlayerId(userId, playerId);
@@ -333,7 +333,7 @@ router.delete('/player/:playerId', requireAuth, async (req, res) => {
  */
 router.post('/external-id', requireAuth, async (req, res) => {
   try {
-    const userId = req.session.user!.id;
+    const userId = req.session?.userId!
     const { externalId } = req.body;
 
     if (!externalId) {
@@ -361,7 +361,7 @@ router.post('/external-id', requireAuth, async (req, res) => {
  */
 router.get('/preferences', requireAuth, async (req, res) => {
   try {
-    const userId = req.session.user!.id;
+    const userId = req.session?.userId!
 
     const [preferences] = await db
       .select()
@@ -406,7 +406,7 @@ router.get('/preferences', requireAuth, async (req, res) => {
  */
 router.put('/preferences', requireAuth, async (req, res) => {
   try {
-    const userId = req.session.user!.id;
+    const userId = req.session?.userId!
     const preferences = req.body;
 
     // Check if preferences exist
@@ -453,15 +453,15 @@ router.put('/preferences', requireAuth, async (req, res) => {
  */
 router.get('/status', requireAuth, async (req, res) => {
   try {
-    const userId = req.session.user!.id;
+    const userId = req.session?.userId!;
 
     const [user] = await db
       .select({
-        onesignalPlayerIds: users.onesignal_player_ids,
-        onesignalExternalId: users.onesignal_external_id,
-        pushOptInStatus: users.push_opt_in_status,
-        pushOptInDate: users.push_opt_in_date,
-        lastNotificationSentAt: users.last_notification_sent_at
+        onesignalPlayerIds: users.onesignalPlayerIds,
+        onesignalExternalId: users.onesignalExternalId,
+        pushOptInStatus: users.pushOptInStatus,
+        pushOptInDate: users.pushOptInDate,
+        lastNotificationSentAt: users.lastNotificationSentAt
       })
       .from(users)
       .where(eq(users.id, userId));

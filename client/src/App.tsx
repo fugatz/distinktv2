@@ -334,6 +334,7 @@ function Router() {
       </Route>
       <ProtectedRoute path={ROUTES.CLIENT_DASHBOARD} component={ClientDashboard} />
       <ProtectedRoute path="/client" component={ClientDashboard} />
+      <ProtectedRoute path="/client/settings" component={ClientSettings} clientOnly={true} />
       <ProtectedRoute path={ROUTES.DIRECTOR_DASHBOARD} component={DirectorDashboardMain} />
       <ProtectedRoute path="/director/dashboard" component={DirectorDashboardMain} />
       <ProtectedRoute path="/director/projects" component={DirectorProjects} directorOnly={true} />
