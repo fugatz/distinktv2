@@ -35,6 +35,7 @@ const CreatorPortfolioEdit = React.lazy(() => import("@/pages/creator/portfolio-
 const CreatorDiscovery = React.lazy(() => import("@/pages/projects/CreatorDiscovery"));
 const ClientDashboard = React.lazy(() => import("@/pages/client/dashboard"));
 const ClientProfile = React.lazy(() => import("@/pages/client/profile"));
+const ClientSettings = React.lazy(() => import("@/pages/client/settings"));
 const DirectorDiscovery = React.lazy(() => import("@/pages/director/discovery"));
 const DirectorProfile = React.lazy(() => import("@/pages/director/profile"));
 const DirectorAvailability = React.lazy(() => import("@/pages/director/availability"));
@@ -447,6 +448,7 @@ function Router() {
       {/* Client profile */}
       <ProtectedRoute path={ROUTES.CLIENT_PROFILE_CREATE} component={ClientProfileCreate} />
       <ProtectedRoute path={ROUTES.CLIENT_PROFILE} component={ClientProfile} />
+      <ProtectedRoute path="/client/settings" component={ClientSettings} />
       
       {/* Projects management */}
       <ProtectedRoute path="/projects" component={ProjectsPage} requiresClientProfile={true} />
