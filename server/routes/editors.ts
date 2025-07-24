@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { storage } from "../storage";
 import { requireAuth, requireAdmin } from "../controllers/auth.js";
-import { insertEditorUnavailableDateSchema } from "../../shared/schema";
+import { insertEditorUnavailableDateSchema, insertEditorPortfolioItemSchema } from "../../shared/schema";
 import { z } from "zod";
 
 // Utility functions
@@ -233,6 +233,225 @@ router.get("/:id/opportunities", requireAuth, async (req, res) => {
   } catch (error) {
     console.error("Error fetching editor opportunities:", error);
     sendError(res, 500, "Failed to fetch opportunities");
+  }
+});
+
+// ========================================
+// PORTFOLIO ENDPOINTS
+// ========================================
+
+// Get editor portfolio items
+router.get("/:id/portfolio", requireAuth, async (req, res) => {
+  try {
+    const editorId = parseInt(req.params.id);
+    if (isNaN(editorId)) {
+      return sendError(res, 400, "Invalid editor ID");
+    }
+
+    const portfolioItems = await storage.getEditorPortfolioItems(editorId);
+    sendSuccess(res, portfolioItems || []);
+  } catch (error) {
+    console.error('Error fetching editor portfolio:', error);
+    sendError(res, 500, "Failed to fetch portfolio");
+  }
+});
+
+// Add editor portfolio item
+router.post("/:id/portfolio", requireAuth, async (req, res) => {
+  try {
+    const editorId = parseInt(req.params.id);
+    if (isNaN(editorId)) {
+      return sendError(res, 400, "Invalid editor ID");
+    }
+
+    // Verify editor ownership
+    const editor = await storage.getEditorById(editorId);
+    if (!editor) {
+      return sendError(res, 404, "Editor not found");
+    }
+
+    if (req.user!.id !== editor.userId && req.user!.role !== 'admin') {
+      return sendError(res, 403, "Not authorized to add portfolio items");
+    }
+
+    // Validate portfolio item data
+    const portfolioData = insertEditorPortfolioItemSchema.parse({
+      ...req.body,
+      editorId
+    });
+
+    const portfolioItem = await storage.createEditorPortfolioItem(portfolioData);
+    sendSuccess(res, portfolioItem);
+  } catch (error) {
+    console.error('Error creating editor portfolio item:', error);
+    if (error instanceof z.ZodError) {
+      return sendError(res, 400, `Validation error: ${error.errors.map(e => e.message).join(', ')}`);
+    }
+    sendError(res, 500, "Failed to create portfolio item");
+  }
+});
+
+// Get single editor portfolio item
+router.get("/:id/portfolio/:itemId", requireAuth, async (req, res) => {
+  try {
+    const editorId = parseInt(req.params.id);
+    const itemId = parseInt(req.params.itemId);
+    
+    if (isNaN(editorId) || isNaN(itemId)) {
+      return sendError(res, 400, "Invalid ID");
+    }
+
+    const portfolioItem = await storage.getEditorPortfolioItem(itemId);
+    if (!portfolioItem) {
+      return sendError(res, 404, "Portfolio item not found");
+    }
+
+    // Verify ownership
+    if (portfolioItem.editorId !== editorId) {
+      return sendError(res, 403, "Portfolio item doesn't belong to this editor");
+    }
+
+    sendSuccess(res, portfolioItem);
+  } catch (error) {
+    console.error('Error fetching editor portfolio item:', error);
+    sendError(res, 500, "Failed to fetch portfolio item");
+  }
+});
+
+// Update editor portfolio item
+router.put("/:id/portfolio/:itemId", requireAuth, async (req, res) => {
+  try {
+    const editorId = parseInt(req.params.id);
+    const itemId = parseInt(req.params.itemId);
+    
+    if (isNaN(editorId) || isNaN(itemId)) {
+      return sendError(res, 400, "Invalid ID");
+    }
+
+    // Verify editor ownership
+    const editor = await storage.getEditorById(editorId);
+    if (!editor) {
+      return sendError(res, 404, "Editor not found");
+    }
+
+    if (req.user!.id !== editor.userId && req.user!.role !== 'admin') {
+      return sendError(res, 403, "Not authorized to update portfolio items");
+    }
+
+    const portfolioItem = await storage.getEditorPortfolioItem(itemId);
+    if (!portfolioItem || portfolioItem.editorId !== editorId) {
+      return sendError(res, 404, "Portfolio item not found");
+    }
+
+    // Validate update data
+    const updateData = insertEditorPortfolioItemSchema.partial().parse(req.body);
+    
+    const updatedItem = await storage.updateEditorPortfolioItem(itemId, updateData);
+    sendSuccess(res, updatedItem);
+  } catch (error) {
+    console.error('Error updating editor portfolio item:', error);
+    if (error instanceof z.ZodError) {
+      return sendError(res, 400, `Validation error: ${error.errors.map(e => e.message).join(', ')}`);
+    }
+    sendError(res, 500, "Failed to update portfolio item");
+  }
+});
+
+// Delete editor portfolio item
+router.delete("/:id/portfolio/:itemId", requireAuth, async (req, res) => {
+  try {
+    const editorId = parseInt(req.params.id);
+    const itemId = parseInt(req.params.itemId);
+    
+    if (isNaN(editorId) || isNaN(itemId)) {
+      return sendError(res, 400, "Invalid ID");
+    }
+
+    // Verify editor ownership
+    const editor = await storage.getEditorById(editorId);
+    if (!editor) {
+      return sendError(res, 404, "Editor not found");
+    }
+
+    if (req.user!.id !== editor.userId && req.user!.role !== 'admin') {
+      return sendError(res, 403, "Not authorized to delete portfolio items");
+    }
+
+    const portfolioItem = await storage.getEditorPortfolioItem(itemId);
+    if (!portfolioItem || portfolioItem.editorId !== editorId) {
+      return sendError(res, 404, "Portfolio item not found");
+    }
+
+    await storage.deleteEditorPortfolioItem(itemId);
+    res.status(204).send();
+  } catch (error) {
+    console.error('Error deleting editor portfolio item:', error);
+    sendError(res, 500, "Failed to delete portfolio item");
+  }
+});
+
+// Reorder portfolio items
+router.post("/:id/portfolio/reorder", requireAuth, async (req, res) => {
+  try {
+    const editorId = parseInt(req.params.id);
+    if (isNaN(editorId)) {
+      return sendError(res, 400, "Invalid editor ID");
+    }
+
+    // Verify editor ownership
+    const editor = await storage.getEditorById(editorId);
+    if (!editor) {
+      return sendError(res, 404, "Editor not found");
+    }
+
+    if (req.user!.id !== editor.userId && req.user!.role !== 'admin') {
+      return sendError(res, 403, "Not authorized to reorder portfolio items");
+    }
+
+    const { items } = req.body;
+    if (!Array.isArray(items)) {
+      return sendError(res, 400, "Items must be an array");
+    }
+
+    await storage.reorderEditorPortfolioItems(editorId, items);
+    sendSuccess(res, { message: "Portfolio items reordered successfully" });
+  } catch (error) {
+    console.error('Error reordering editor portfolio items:', error);
+    sendError(res, 500, "Failed to reorder portfolio items");
+  }
+});
+
+// Toggle featured status
+router.patch("/:id/portfolio/:itemId/featured", requireAuth, async (req, res) => {
+  try {
+    const editorId = parseInt(req.params.id);
+    const itemId = parseInt(req.params.itemId);
+    
+    if (isNaN(editorId) || isNaN(itemId)) {
+      return sendError(res, 400, "Invalid ID");
+    }
+
+    // Verify editor ownership
+    const editor = await storage.getEditorById(editorId);
+    if (!editor) {
+      return sendError(res, 404, "Editor not found");
+    }
+
+    if (req.user!.id !== editor.userId && req.user!.role !== 'admin') {
+      return sendError(res, 403, "Not authorized to update portfolio items");
+    }
+
+    const portfolioItem = await storage.getEditorPortfolioItem(itemId);
+    if (!portfolioItem || portfolioItem.editorId !== editorId) {
+      return sendError(res, 404, "Portfolio item not found");
+    }
+
+    const { featured } = req.body;
+    const updatedItem = await storage.updateEditorPortfolioItem(itemId, { featured });
+    sendSuccess(res, updatedItem);
+  } catch (error) {
+    console.error('Error toggling editor portfolio item featured status:', error);
+    sendError(res, 500, "Failed to update featured status");
   }
 });
 

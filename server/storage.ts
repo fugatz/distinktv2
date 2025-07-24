@@ -86,7 +86,9 @@ import type {
   CompanyMember,
   InsertCompany,
   PhotographerPortfolioItem,
+  InsertPhotographerPortfolioItem,
   EditorPortfolioItem,
+  InsertEditorPortfolioItem,
   AvailabilityCheck,
   InsertAvailabilityCheck,
   InsertCompanyMember,
@@ -3605,6 +3607,93 @@ export class DBStorage {
           eq(photographerUnavailableDates.photographerId, photographerId)
         )
       );
+  }
+
+  // === EDITOR PORTFOLIO METHODS ===
+
+  async getEditorPortfolioItems(editorId: number): Promise<EditorPortfolioItem[]> {
+    try {
+      return await db.select().from(editorPortfolioItems)
+        .where(eq(editorPortfolioItems.editorId, editorId))
+        .orderBy(desc(editorPortfolioItems.displayOrder), desc(editorPortfolioItems.featured));
+    } catch (error) {
+      console.error('Error getting editor portfolio items:', error);
+      return [];
+    }
+  }
+
+  async getEditorPortfolioItem(itemId: number): Promise<EditorPortfolioItem | null> {
+    try {
+      const [item] = await db
+        .select()
+        .from(editorPortfolioItems)
+        .where(eq(editorPortfolioItems.id, itemId))
+        .limit(1);
+      
+      return item || null;
+    } catch (error) {
+      console.error('Error getting editor portfolio item:', error);
+      return null;
+    }
+  }
+
+  async createEditorPortfolioItem(data: InsertEditorPortfolioItem): Promise<EditorPortfolioItem> {
+    try {
+      const [item] = await db
+        .insert(editorPortfolioItems)
+        .values(data)
+        .returning();
+      
+      return item;
+    } catch (error) {
+      console.error('Error creating editor portfolio item:', error);
+      throw error;
+    }
+  }
+
+  async updateEditorPortfolioItem(itemId: number, data: Partial<InsertEditorPortfolioItem>): Promise<EditorPortfolioItem | null> {
+    try {
+      const [item] = await db
+        .update(editorPortfolioItems)
+        .set(data)
+        .where(eq(editorPortfolioItems.id, itemId))
+        .returning();
+      
+      return item || null;
+    } catch (error) {
+      console.error('Error updating editor portfolio item:', error);
+      throw error;
+    }
+  }
+
+  async deleteEditorPortfolioItem(itemId: number): Promise<void> {
+    try {
+      await db
+        .delete(editorPortfolioItems)
+        .where(eq(editorPortfolioItems.id, itemId));
+    } catch (error) {
+      console.error('Error deleting editor portfolio item:', error);
+      throw error;
+    }
+  }
+
+  async reorderEditorPortfolioItems(editorId: number, items: Array<{ id: number; displayOrder: number }>): Promise<void> {
+    try {
+      for (const item of items) {
+        await db
+          .update(editorPortfolioItems)
+          .set({ displayOrder: item.displayOrder })
+          .where(
+            and(
+              eq(editorPortfolioItems.id, item.id),
+              eq(editorPortfolioItems.editorId, editorId)
+            )
+          );
+      }
+    } catch (error) {
+      console.error('Error reordering editor portfolio items:', error);
+      throw error;
+    }
   }
 }
 

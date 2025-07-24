@@ -21,6 +21,7 @@ import talentMatchingRoutes from './routes/talent-matching.js';
 import notificationRoutes from './routes/notifications.js';
 import availabilityWorkflowRoutes from './routes/availability-workflow.js';
 import photographerRoutes from './routes/photographers.js';
+import editorRoutes from './routes/editors.js';
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Use the existing storage instance instead of creating a new one
@@ -4586,8 +4587,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.use('/api/photographers', photographerRoutes);
   
   // Editor routes
-  const editorRoutes = await import('./routes/editors.js');
-  app.use('/api/editors', editorRoutes.default);
+  app.use('/api/editors', editorRoutes);
 
   return httpServer;
 }
