@@ -25,7 +25,7 @@ class OneSignalClientService {
   }
 
   /**
-   * Initialize OneSignal SDK using deferred pattern with loading detection
+   * Initialize OneSignal SDK using proper OneSignal.push pattern
    */
   async initialize(): Promise<boolean> {
     try {
@@ -39,31 +39,24 @@ class OneSignalClientService {
         return false;
       }
 
-      console.log('Initializing OneSignal with loading detection...');
+      console.log('Initializing OneSignal using proper push pattern...');
       console.log('App ID configured:', this.appId ? 'Yes' : 'No');
-      console.log('Window object available:', typeof window !== 'undefined');
 
       if (typeof window !== 'undefined') {
-        // Ensure deferred array exists
-        (window as any).OneSignalDeferred = (window as any).OneSignalDeferred || [];
+        // Use OneSignal.push pattern for proper initialization
+        (window as any).OneSignal = (window as any).OneSignal || [];
         
-        // Add our initialization function to the queue
-        (window as any).OneSignalDeferred.push(async (OneSignal: any) => {
-          try {
-            console.log('OneSignal SDK loaded via deferred queue, initializing with App ID:', this.appId);
-            
-            await OneSignal.init({
-              appId: this.appId,
-              serviceWorkerParam: { scope: '/push/onesignal/' },
-              serviceWorkerPath: 'OneSignalSDKWorker.js',
-              allowLocalhostAsSecureOrigin: true,
-            });
-            
-            console.log('OneSignal initialization successful');
+        (window as any).OneSignal.push(() => {
+          console.log('OneSignal.push callback executing with App ID:', this.appId);
+          
+          (window as any).OneSignal.init({
+            appId: this.appId,
+            serviceWorkerParam: { scope: '/push/onesignal/' },
+            serviceWorkerPath: 'OneSignalSDKWorker.js',
+            allowLocalhostAsSecureOrigin: true,
+          }).then(() => {
+            console.log('OneSignal initialization successful via push pattern');
             this.initialized = true;
-            
-            // Store OneSignal reference globally
-            (window as any).OneSignal = OneSignal;
             
             // Setup user state listener
             this.setupUserStateListener();
@@ -73,18 +66,18 @@ class OneSignalClientService {
               detail: { initialized: true, service: this }
             }));
             
-          } catch (error) {
-            console.error('OneSignal init failed:', error);
+          }).catch((error: any) => {
+            console.error('OneSignal init failed in push callback:', error);
             window.dispatchEvent(new CustomEvent('onesignal-failed', { 
               detail: { error: error }
             }));
-          }
+          });
         });
 
-        // Also monitor for direct OneSignal availability as fallback
+        // Also monitor for fallback initialization
         this.monitorOneSignalAvailability();
 
-        console.log('OneSignal deferred initialization queued, monitoring for script load...');
+        console.log('OneSignal.push initialization queued');
         return true;
       }
 
@@ -117,15 +110,10 @@ class OneSignalClientService {
         return;
       }
       
-      // Debug script loading
+      // Debug script loading  
       if (typeof window !== 'undefined') {
         const scripts = document.querySelectorAll('script[src*="OneSignalSDK"]');
         console.log('OneSignal scripts found:', scripts.length);
-        if (scripts.length > 0) {
-          const script = scripts[0] as HTMLScriptElement;
-          console.log('Script src:', script.src);
-          console.log('Script loaded:', script.complete || script.readyState === 'complete');
-        }
       }
       
       // Check if script seems to have loaded but deferred queue not processed
@@ -158,37 +146,46 @@ class OneSignalClientService {
   }
 
   /**
-   * Direct initialization when OneSignal is available
+   * Direct initialization when OneSignal is available using proper push pattern
    */
-  private async initializeDirectly(OneSignal: any): Promise<void> {
+  private initializeDirectly(OneSignal: any): void {
     try {
       if (this.initialized) return;
       
-      console.log('Direct OneSignal initialization with App ID:', this.appId);
+      console.log('Direct OneSignal initialization using push pattern with App ID:', this.appId);
       
-      await OneSignal.init({
-        appId: this.appId,
-        serviceWorkerParam: { scope: '/push/onesignal/' },
-        serviceWorkerPath: 'OneSignalSDKWorker.js',
-        allowLocalhostAsSecureOrigin: true,
+      // Use OneSignal.push pattern for proper initialization
+      OneSignal.push(() => {
+        OneSignal.init({
+          appId: this.appId,
+          serviceWorkerParam: { scope: '/push/onesignal/' },
+          serviceWorkerPath: 'OneSignalSDKWorker.js',
+          allowLocalhostAsSecureOrigin: true,
+        }).then(() => {
+          console.log('Direct OneSignal initialization successful');
+          this.initialized = true;
+          
+          // Store OneSignal reference globally
+          (window as any).OneSignal = OneSignal;
+          
+          // Setup user state listener
+          this.setupUserStateListener();
+          
+          // Trigger custom event to notify components
+          window.dispatchEvent(new CustomEvent('onesignal-initialized', { 
+            detail: { initialized: true, service: this }
+          }));
+          
+        }).catch((error: any) => {
+          console.error('Direct OneSignal init failed:', error);
+          window.dispatchEvent(new CustomEvent('onesignal-failed', { 
+            detail: { error: error }
+          }));
+        });
       });
       
-      console.log('Direct OneSignal initialization successful');
-      this.initialized = true;
-      
-      // Store OneSignal reference globally
-      (window as any).OneSignal = OneSignal;
-      
-      // Setup user state listener
-      this.setupUserStateListener();
-      
-      // Trigger custom event to notify components
-      window.dispatchEvent(new CustomEvent('onesignal-initialized', { 
-        detail: { initialized: true, service: this }
-      }));
-      
     } catch (error) {
-      console.error('Direct OneSignal init failed:', error);
+      console.error('Direct OneSignal initialization error:', error);
       window.dispatchEvent(new CustomEvent('onesignal-failed', { 
         detail: { error: error }
       }));
