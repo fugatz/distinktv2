@@ -4,14 +4,14 @@ export const securityHeaders = (req: Request, res: Response, next: NextFunction)
   // Content Security Policy
   const cspDirectives = [
     "default-src 'self'",
-    "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://player.vimeo.com https://www.youtube.com https://s.ytimg.com https://player.vimeo.com/api/player.js",
+    "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://player.vimeo.com https://www.youtube.com https://s.ytimg.com https://player.vimeo.com/api/player.js https://cdn.onesignal.com https://onesignal.com",
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src 'self' https://fonts.gstatic.com",
     "img-src 'self' data: https: http: blob:",
     "media-src 'self' https://player.vimeo.com https://www.youtube.com blob:",
     "frame-src 'self' https://player.vimeo.com https://www.youtube.com https://www.youtube-nocookie.com https://app.boldsign.com https://*.boldsign.com https://*.boldsign.net",
     "child-src 'self' https://player.vimeo.com https://www.youtube.com https://www.youtube-nocookie.com https://app.boldsign.com https://*.boldsign.com https://*.boldsign.net",
-    "connect-src 'self' https://vimeo.com https://player.vimeo.com https://f.vimeocdn.com https://www.youtube.com https://s.ytimg.com https://app.boldsign.com https://*.boldsign.com https://*.boldsign.net wss: ws:",
+    "connect-src 'self' https://vimeo.com https://player.vimeo.com https://f.vimeocdn.com https://www.youtube.com https://s.ytimg.com https://app.boldsign.com https://*.boldsign.com https://*.boldsign.net https://api.onesignal.com https://onesignal.com https://*.onesignal.com wss: ws:",
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
