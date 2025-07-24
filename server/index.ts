@@ -19,11 +19,28 @@ const app = express();
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 
+// Add middleware for proper MIME types (must be before static file serving)
+app.use((req, res, next) => {
+  if (req.path.endsWith('.svg')) {
+    res.setHeader('Content-Type', 'image/svg+xml');
+  } else if (req.path.endsWith('.json')) {
+    res.setHeader('Content-Type', 'application/json');
+  } else if (req.path.endsWith('.geojson')) {
+    res.setHeader('Content-Type', 'application/geo+json');
+  } else if (req.path.endsWith('.webp')) {
+    res.setHeader('Content-Type', 'image/webp');
+  } else if (req.path.endsWith('.ico')) {
+    res.setHeader('Content-Type', 'image/x-icon');
+  }
+  next();
+});
+
 // Serve uploaded files
 app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 
-// Serve static files from public directory (for GeoJSON data)
+// Serve static files from public directory (for GeoJSON data and SVG files)
 app.use('/data', express.static(path.join(__dirname, '../public/data')));
+app.use(express.static(path.join(__dirname, '../public')));
 
 // Setup authentication - enabled for login functionality
 setupAuth(app);
