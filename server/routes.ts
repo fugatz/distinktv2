@@ -330,6 +330,48 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/auth/change-password", authController.requireAuth, authController.changePassword);
   app.get("/api/auth/me", authController.getCurrentUser);
   app.get("/api/me", authController.getCurrentUser); // Add unified /api/me endpoint
+  
+  // Update user account information
+  app.patch("/api/users/me", authController.requireAuth, async (req, res) => {
+    try {
+      const { name, email, phoneNumber } = req.body;
+      const userId = req.user.id;
+      
+      // Validate required fields
+      if (!name || !email) {
+        return sendError(res, 400, "Name and email are required");
+      }
+      
+      // Update user in database
+      const updatedUser = await storage.updateUser(userId, { name, email });
+      
+      if (!updatedUser) {
+        return sendError(res, 404, "User not found");
+      }
+      
+      // If phoneNumber provided, also update client profile
+      if (phoneNumber && req.user.role === 'client') {
+        const clientProfile = await storage.getClientProfileByUserId(userId);
+        if (clientProfile) {
+          await storage.updateClientProfile(clientProfile.id, { phoneNumber });
+        }
+      }
+      
+      res.json({
+        success: true,
+        message: "Account updated successfully",
+        user: {
+          id: updatedUser.id,
+          name: updatedUser.name,
+          email: updatedUser.email,
+          role: updatedUser.role
+        }
+      });
+    } catch (error) {
+      console.error('Error updating user account:', error);
+      sendError(res, 500, "Internal server error");
+    }
+  });
   app.get("/api/auth/users", authController.requireAuth, authController.getUsers);
   
   // Test route in same location as auth routes
@@ -534,6 +576,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(clientProfile);
     } catch (error) {
       console.error('Error fetching client profile:', error);
+      sendError(res, 500, "Internal server error");
+    }
+  });
+
+  // Update client profile endpoint
+  app.patch("/api/client-profile", authController.requireAuth, async (req, res) => {
+    try {
+      if (!req.user || req.user.role !== 'client') {
+        return sendError(res, 403, "Access denied");
+      }
+
+      const clientProfile = await storage.getClientProfileByUserId(req.user.id);
+      
+      if (!clientProfile) {
+        return res.status(404).json({ message: "Client profile not found" });
+      }
+
+      // Update client profile with provided data
+      const updatedProfile = await storage.updateClientProfile(clientProfile.id, req.body);
+      
+      res.json({
+        success: true,
+        message: "Profile updated successfully",
+        profile: updatedProfile
+      });
+    } catch (error) {
+      console.error('Error updating client profile:', error);
       sendError(res, 500, "Internal server error");
     }
   });

@@ -2073,6 +2073,13 @@ export const clientProfiles = pgTable("client_profiles", {
   // Contact fields
   cellPhone: text("cell_phone"),
   businessPhone: text("business_phone"),
+  phoneNumber: text("phone_number"), // For settings page phone number
+  // Notification preferences
+  emailNotifications: boolean("email_notifications").default(true),
+  pushNotifications: boolean("push_notifications").default(true),
+  smsNotifications: boolean("sms_notifications").default(false),
+  projectUpdates: boolean("project_updates").default(true),
+  marketingEmails: boolean("marketing_emails").default(false),
   // Agreement fields
   agreementAccepted: boolean("agreement_accepted").default(false),
   agreementAcceptedDate: timestamp("agreement_accepted_date"),
@@ -2092,7 +2099,12 @@ export const insertClientProfileSchema = createInsertSchema(clientProfiles)
     website: true,
     companySize: true,
     useCompanyResources: true,
-    // Contact fields
+    phoneNumber: true,
+    emailNotifications: true,
+    pushNotifications: true,
+    smsNotifications: true,
+    projectUpdates: true,
+    marketingEmails: true,
     cellPhone: true,
     businessPhone: true,
     // Agreement fields
