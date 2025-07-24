@@ -273,46 +273,66 @@ const EditorDashboard: React.FC = () => {
                     Profile Overview
                   </CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm font-medium text-[#6A8D8D]">Profile Completion</span>
-                    <Badge variant={profileCompletion > 80 ? "default" : "secondary"}>
-                      {profileCompletion}%
-                    </Badge>
-                  </div>
-                  <div className="w-full bg-gray-200 rounded-full h-2">
-                    <div 
-                      className="bg-[#6A8D8D] h-2 rounded-full transition-all duration-300"
-                      style={{ width: `${profileCompletion}%` }}
-                    ></div>
+                <CardContent className="space-y-5">
+                  {/* Profile Completion */}
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm font-medium text-[#6A8D8D]">Profile Completion</span>
+                      <Badge variant={profileCompletion > 80 ? "default" : "secondary"}>
+                        {profileCompletion}%
+                      </Badge>
+                    </div>
+                    <div className="w-full bg-gray-200 rounded-full h-2">
+                      <div 
+                        className="bg-[#6A8D8D] h-2 rounded-full transition-all duration-300"
+                        style={{ width: `${profileCompletion}%` }}
+                      ></div>
+                    </div>
                   </div>
                   
                   <Separator />
                   
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm text-gray-600">Specialization</span>
-                      <span className="text-sm font-medium">
-                        {editorProfile?.specialties && editorProfile.specialties.length > 0 
-                          ? editorProfile.specialties.join(', ') 
-                          : 'Not specified'}
-                      </span>
+                  {/* Profile Details */}
+                  <div className="space-y-4">
+                    {/* Specialization - Full width for better readability */}
+                    <div className="space-y-1">
+                      <span className="text-sm font-medium text-gray-700">Specialties</span>
+                      <div className="text-sm text-[#6A8D8D] leading-relaxed">
+                        {editorProfile?.specialties && editorProfile.specialties.length > 0 ? (
+                          <div className="flex flex-wrap gap-1">
+                            {editorProfile.specialties.map((specialty, index) => (
+                              <span 
+                                key={index}
+                                className="inline-block bg-[#E8F4F8] text-[#2C5530] px-2 py-1 rounded-full text-xs font-medium"
+                              >
+                                {specialty.replace('-', ' ')}
+                              </span>
+                            ))}
+                          </div>
+                        ) : (
+                          <span className="text-gray-500 italic">Not specified</span>
+                        )}
+                      </div>
                     </div>
+                    
+                    {/* Experience Level */}
                     <div className="flex items-center justify-between">
-                      <span className="text-sm text-gray-600">Experience</span>
-                      <span className="text-sm font-medium">
+                      <span className="text-sm font-medium text-gray-700">Experience</span>
+                      <span className="text-sm text-[#6A8D8D] font-medium capitalize">
                         {editorProfile?.experienceLevel || 'Not specified'}
                       </span>
                     </div>
+                    
+                    {/* Location */}
                     <div className="flex items-center justify-between">
-                      <span className="text-sm text-gray-600">Location</span>
-                      <span className="text-sm font-medium">
+                      <span className="text-sm font-medium text-gray-700">Location</span>
+                      <span className="text-sm text-[#6A8D8D] font-medium">
                         {editorProfile?.location || 'Not specified'}
                       </span>
                     </div>
                   </div>
 
-                  <Button asChild variant="outline" className="w-full">
+                  <Button asChild variant="outline" className="w-full mt-4">
                     <Link href={`/editor/profile/${editorProfile?.id}/edit`}>
                       <Settings className="w-4 h-4 mr-2" />
                       Edit Profile
