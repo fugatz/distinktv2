@@ -91,6 +91,7 @@ export const getQueryFn: <T>(options: {
 }) => QueryFunction<T> =
   ({ on401: unauthorizedBehavior }) =>
   async ({ queryKey }) => {
+    
     // Create headers object for Safari workaround
     const headers: Record<string, string> = {};
     
@@ -121,9 +122,11 @@ export const queryClient = new QueryClient({
       queryFn: getQueryFn({ on401: "throw" }),
       refetchInterval: false,
       refetchOnWindowFocus: false,
-      staleTime: 30000, // 30 seconds to match session cache
+      refetchOnMount: false, // Prevent refetch on component mount if cache exists
+      refetchOnReconnect: false, // Prevent refetch on network reconnect
+      staleTime: 1000 * 60 * 10, // 10 minutes - much longer stale time
       retry: false,
-      gcTime: 1000 * 60 * 5, // Keep data in cache for 5 minutes
+      gcTime: 1000 * 60 * 10, // Keep data in cache for 10 minutes
       networkMode: 'always',
     },
     mutations: {

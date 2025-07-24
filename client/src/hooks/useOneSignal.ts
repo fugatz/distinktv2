@@ -129,9 +129,9 @@ export function useOneSignal(): UseOneSignalReturn {
         window.removeEventListener('onesignal-failed', handleFailed as EventListener);
       };
 
-      // Set timeout for initialization
+      // Set timeout for initialization using ref to avoid stale closure
       setTimeout(() => {
-        if (state.loading) {
+        if (initializationRef.current.inProgress) {
           console.warn('OneSignal initialization timeout');
           setState(prev => ({
             ...prev,
