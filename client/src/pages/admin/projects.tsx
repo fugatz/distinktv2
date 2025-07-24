@@ -51,6 +51,7 @@ import {
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { ROUTES, ADMIN_API_ROUTES } from "@/lib/constants";
 import { useAuth } from "@/lib/auth";
+import { usePendingProjectsCount } from "@/hooks/usePendingProjectsCount";
 
 // Gets status badge variant based on project status
 const getStatusBadge = (status: string): "default" | "destructive" | "secondary" | "outline" | "blue" | "amber" | "emerald" | "indigo" | "gray" | "red" | null | undefined => {
@@ -117,12 +118,8 @@ export default function AdminProjects() {
     }
   });
   
-  // Fetch pending projects count
-  const { data: pendingCountData } = useQuery<{ count: number }>({
-    queryKey: [ADMIN_API_ROUTES.PENDING_PROJECTS_COUNT],
-    staleTime: 1000 * 60 * 5, // 5 minutes
-    enabled: !!user && user.role === 'admin',
-  });
+  // Use shared hook to prevent infinite loops
+  const { data: pendingCountData } = usePendingProjectsCount();
 
   // Filter projects based on search query and status filter
   const filteredProjects = React.useMemo(() => {

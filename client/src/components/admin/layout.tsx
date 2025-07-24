@@ -25,6 +25,7 @@ import { Badge } from "@/components/ui/badge";
 import { useQuery } from "@tanstack/react-query";
 import { ADMIN_API_ROUTES } from "@/lib/constants";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { usePendingProjectsCount } from "@/hooks/usePendingProjectsCount";
 
 
 interface AdminLayoutProps {
@@ -43,18 +44,12 @@ interface ApiError {
 }
 
 export default function AdminLayout({ children, title }: AdminLayoutProps) {
-  // Fetch pending projects count for badge with proper error handling
+  // Use shared hook to prevent infinite loops
   const { 
     data: pendingCountData, 
     isLoading: pendingCountLoading,
     error: pendingCountError 
-  } = useQuery<PendingCountResponse, ApiError>({
-    queryKey: [ADMIN_API_ROUTES.PENDING_PROJECTS_COUNT],
-    staleTime: 1000 * 60 * 5, // 5 minutes - longer stale time to prevent frequent calls
-    retry: 2,
-    refetchOnWindowFocus: false,
-    refetchInterval: false, // Explicitly disable polling
-  });
+  } = usePendingProjectsCount();
   
   // Memoized badge component for better performance
   const PendingBadge = useMemo(() => {

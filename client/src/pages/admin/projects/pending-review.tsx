@@ -5,16 +5,11 @@ import { Loader2 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { ADMIN_API_ROUTES } from "@/lib/constants";
 import { Badge } from "@/components/ui/badge";
+import { usePendingProjectsCount } from "@/hooks/usePendingProjectsCount";
 
 export default function AdminPendingProjects() {
-  // Query to fetch pending projects count
-  const { data: countData, isLoading: isCountLoading } = useQuery<{ count: number }>({
-    queryKey: [ADMIN_API_ROUTES.PENDING_PROJECTS_COUNT],
-    staleTime: 1000 * 60 * 5, // 5 minutes - longer stale time to prevent frequent calls
-    refetchOnWindowFocus: false,
-    refetchInterval: false, // Explicitly disable polling
-    retry: 2,
-  });
+  // Use shared hook to prevent infinite loops
+  const { data: countData, isLoading: isCountLoading } = usePendingProjectsCount();
 
   const pendingCount = countData?.count || 0;
 

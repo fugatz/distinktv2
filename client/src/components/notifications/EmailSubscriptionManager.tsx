@@ -57,16 +57,20 @@ export function EmailSubscriptionManager({ className }: EmailSubscriptionManager
     return () => { mounted = false; };
   }, []); // Remove user.email dependency to prevent loops
 
-  // Separate effect to handle user email changes
+  // Separate effect to handle user email changes with functional updates to prevent loops
   useEffect(() => {
-    if (user?.email && !subscribedEmails.includes(user.email)) {
+    if (user?.email) {
       setSubscribedEmails(prev => {
-        const updated = [...prev, user.email];
-        localStorage.setItem("subscribedEmails", JSON.stringify(updated));
-        return updated;
+        // Check if email already exists using functional state update
+        if (!prev.includes(user.email)) {
+          const updated = [...prev, user.email];
+          localStorage.setItem("subscribedEmails", JSON.stringify(updated));
+          return updated;
+        }
+        return prev; // No change needed
       });
     }
-  }, [user?.email, subscribedEmails.length]); // Only depend on email and length
+  }, [user?.email]); // Only depend on user email, not subscribedEmails to prevent loops
 
   /**
    * Add new email subscription using real OneSignal API

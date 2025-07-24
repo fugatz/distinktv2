@@ -321,7 +321,7 @@ export function useOneSignal(): UseOneSignalReturn {
       initializationRef.current.attempted = true;
       initializeOneSignal();
     }
-  }, []); // Empty dependency array to prevent re-creation loops
+  }, [user?.role]); // Include user role dependency but no callback dependencies
 
   return {
     ...state,
