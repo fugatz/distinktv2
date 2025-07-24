@@ -404,13 +404,7 @@ const EditorDashboard: React.FC = () => {
                     <div className="text-center py-8">
                       <Scissors className="w-12 h-12 text-gray-400 mx-auto mb-4" />
                       <h3 className="text-lg font-medium text-gray-900 mb-2">No portfolio items yet</h3>
-                      <p className="text-gray-600 mb-4">Start building your portfolio to attract clients</p>
-                      <Button asChild>
-                        <Link href={`/editor/portfolio/${user?.id}/add`}>
-                          <PlusCircle className="w-4 h-4 mr-2" />
-                          Add Your First Work
-                        </Link>
-                      </Button>
+                      <p className="text-gray-600">Start building your portfolio to attract clients</p>
                     </div>
                   )}
                 </CardContent>
