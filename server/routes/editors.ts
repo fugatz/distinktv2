@@ -82,6 +82,49 @@ router.patch("/:id", requireAuth, async (req, res) => {
     delete editorUpdateData.name;
     delete editorUpdateData.email;
 
+    // Auto-update the general location field based on home base city and country
+    if (editorUpdateData.homeBaseCity && editorUpdateData.homeBaseCountry) {
+      const countryNames = {
+        'US': 'USA',
+        'GB': 'UK', 
+        'FR': 'France',
+        'DE': 'Germany',
+        'ES': 'Spain',
+        'IT': 'Italy',
+        'CA': 'Canada',
+        'AU': 'Australia',
+        'JP': 'Japan',
+        'CN': 'China',
+        'IN': 'India',
+        'BR': 'Brazil',
+        'MX': 'Mexico',
+        'AR': 'Argentina',
+        'CL': 'Chile',
+        'NL': 'Netherlands',
+        'BE': 'Belgium',
+        'CH': 'Switzerland',
+        'AT': 'Austria',
+        'SE': 'Sweden',
+        'NO': 'Norway',
+        'DK': 'Denmark',
+        'FI': 'Finland',
+        'PL': 'Poland',
+        'CZ': 'Czech Republic',
+        'SK': 'Slovakia',
+        'HU': 'Hungary',
+        'RO': 'Romania',
+        'BG': 'Bulgaria',
+        'GR': 'Greece',
+        'PT': 'Portugal',
+        'IE': 'Ireland',
+        'IS': 'Iceland',
+        'LU': 'Luxembourg'
+      };
+      
+      const countryName = countryNames[editorUpdateData.homeBaseCountry] || editorUpdateData.homeBaseCountry;
+      editorUpdateData.location = `${editorUpdateData.homeBaseCity}, ${countryName}`;
+    }
+
     const updatedEditor = await storage.updateEditorProfile(editorId, editorUpdateData);
     
     if (!updatedEditor) {
