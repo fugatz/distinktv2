@@ -25,7 +25,7 @@ class OneSignalClientService {
   }
 
   /**
-   * Initialize OneSignal SDK (Step 3 from checklist)
+   * Initialize OneSignal SDK using deferred pattern
    */
   async initialize(): Promise<boolean> {
     try {
@@ -39,34 +39,51 @@ class OneSignalClientService {
         return false;
       }
 
-      // Wait for OneSignal SDK to be available (loaded via script tag)
-      await this.waitForOneSignal();
+      console.log('Initializing OneSignal using deferred pattern...');
 
-      // Check if OneSignal is loaded
-      if (typeof window !== 'undefined' && (window as any).OneSignal) {
-        console.log('Initializing OneSignal with App ID:', this.appId);
+      // Use OneSignal's deferred initialization pattern
+      if (typeof window !== 'undefined') {
+        (window as any).OneSignalDeferred = (window as any).OneSignalDeferred || [];
         
-        await (window as any).OneSignal.init({
-          appId: this.appId,
-          serviceWorkerParam: { scope: '/push/onesignal/' },
-          serviceWorkerPath: 'OneSignalSDKWorker.js',
-          allowLocalhostAsSecureOrigin: true,
+        // Push initialization function to deferred queue
+        (window as any).OneSignalDeferred.push(async (OneSignal: any) => {
+          try {
+            console.log('OneSignal SDK loaded, initializing with App ID:', this.appId);
+            
+            await OneSignal.init({
+              appId: this.appId,
+              serviceWorkerParam: { scope: '/push/onesignal/' },
+              serviceWorkerPath: 'OneSignalSDKWorker.js',
+              allowLocalhostAsSecureOrigin: true,
+            });
+            
+            console.log('OneSignal initialization successful');
+            this.initialized = true;
+            
+            // Store OneSignal reference globally
+            (window as any).OneSignal = OneSignal;
+            
+            // Setup user state listener
+            this.setupUserStateListener();
+            
+            // Trigger custom event to notify components
+            window.dispatchEvent(new CustomEvent('onesignal-initialized', { 
+              detail: { initialized: true, service: this }
+            }));
+            
+          } catch (error) {
+            console.error('OneSignal init failed:', error);
+            window.dispatchEvent(new CustomEvent('onesignal-failed', { 
+              detail: { error: error }
+            }));
+          }
         });
 
-        // Enable debug logging (Debug Checklist item)
-        await (window as any).OneSignal.Debug.setLogLevel(6);
-
-        this.initialized = true;
-        console.log('OneSignal initialized successfully');
-
-        // Add user state observer (Step 7 from checklist)
-        this.setupUserStateListener();
-
+        console.log('OneSignal deferred initialization queued');
         return true;
-      } else {
-        console.error('OneSignal SDK not loaded after waiting');
-        return false;
       }
+
+      return false;
     } catch (error) {
       console.error('OneSignal initialization failed:', error);
       return false;
@@ -114,35 +131,42 @@ class OneSignalClientService {
   }
 
   /**
-   * Wait for OneSignal SDK to be available
+   * Wait for OneSignal SDK to be initialized
    */
-  private async waitForOneSignal(maxAttempts = 10): Promise<void> {
-    // First check if OneSignal is already available
-    if (typeof window !== 'undefined' && (window as any).OneSignal) {
-      console.log('OneSignal SDK already available');
-      return;
-    }
-
-    // Wait for OneSignalDeferred to be processed
-    for (let i = 0; i < maxAttempts; i++) {
-      if (typeof window !== 'undefined' && (window as any).OneSignalDeferred) {
-        console.log(`OneSignalDeferred found, waiting for initialization... attempt ${i + 1}/${maxAttempts}`);
+  private async waitForOneSignal(maxAttempts = 20): Promise<void> {
+    return new Promise((resolve, reject) => {
+      let attempts = 0;
+      
+      const checkInitialization = () => {
+        attempts++;
         
-        // Try to access OneSignal after deferred processing
-        await new Promise(resolve => setTimeout(resolve, 500));
-        
-        if ((window as any).OneSignal) {
-          console.log('OneSignal SDK is now available');
+        // Check if OneSignal is available and initialized
+        if (typeof window !== 'undefined' && (window as any).OneSignal && this.initialized) {
+          console.log('OneSignal SDK fully initialized');
+          resolve();
           return;
         }
-      }
+        
+        if (attempts >= maxAttempts) {
+          console.error('OneSignal SDK initialization timeout');
+          reject(new Error('OneSignal SDK initialization timeout'));
+          return;
+        }
+        
+        console.log(`Waiting for OneSignal initialization... attempt ${attempts}/${maxAttempts}`);
+        setTimeout(checkInitialization, 500);
+      };
       
-      console.log(`Waiting for OneSignal SDK... attempt ${i + 1}/${maxAttempts}`);
-      await new Promise(resolve => setTimeout(resolve, 1000));
-    }
-    
-    console.error('OneSignal SDK failed to become available after waiting');
-    throw new Error('OneSignal SDK failed to become available');
+      // Also listen for custom event
+      const handleInit = () => {
+        console.log('OneSignal initialization event received');
+        window.removeEventListener('onesignal-initialized', handleInit);
+        resolve();
+      };
+      
+      window.addEventListener('onesignal-initialized', handleInit);
+      checkInitialization();
+    });
   }
 
   /**

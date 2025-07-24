@@ -40,48 +40,96 @@ export function useOneSignal(): UseOneSignalReturn {
    * Initialize OneSignal and login user
    */
   const initializeOneSignal = useCallback(async (): Promise<boolean> => {
-    if (state.loading) return false;
+    if (state.loading || state.initialized) return state.initialized;
 
     setState(prev => ({ ...prev, loading: true, error: null }));
 
     try {
-      // Initialize OneSignal SDK
-      const initialized = await oneSignalClient.initialize();
+      // Start OneSignal initialization (this queues the deferred function)
+      const initStarted = await oneSignalClient.initialize();
       
-      if (!initialized) {
-        throw new Error('OneSignal initialization failed');
+      if (!initStarted) {
+        throw new Error('OneSignal initialization failed to start');
       }
 
-      // Login user if authenticated
-      if (user?.id) {
-        const loginSuccess = await oneSignalClient.loginUser(`user_${user.id}`);
-        if (!loginSuccess) {
-          console.warn('OneSignal user login failed, continuing without login');
+      // Listen for initialization completion
+      const handleInitialized = async (event: CustomEvent) => {
+        console.log('OneSignal initialization completed');
+        
+        try {
+          // Login user if authenticated
+          if (user?.id) {
+            const loginSuccess = await oneSignalClient.loginUser(`user_${user.id}`);
+            if (!loginSuccess) {
+              console.warn('OneSignal user login failed, continuing without login');
+            }
+
+            // Set user tags for segmentation
+            const userTags: Record<string, string> = {
+              user_id: user.id.toString(),
+              user_role: user.role || 'user',
+              user_email: user.email || ''
+            };
+
+            if (user.name) {
+              userTags.user_name = user.name;
+            }
+
+            await oneSignalClient.setUserTags(userTags);
+          }
+
+          // Get initial user state
+          const userState = await oneSignalClient.getUserState();
+
+          setState(prev => ({
+            ...prev,
+            initialized: true,
+            userState,
+            loading: false
+          }));
+          
+        } catch (error) {
+          console.error('OneSignal post-init setup failed:', error);
+          setState(prev => ({
+            ...prev,
+            initialized: true, // Still consider initialized even if user setup failed
+            loading: false,
+            error: error instanceof Error ? error.message : 'Post-initialization setup failed'
+          }));
         }
+      };
 
-        // Set user tags for segmentation
-        const userTags: Record<string, string> = {
-          user_id: user.id.toString(),
-          user_role: user.role || 'user',
-          user_email: user.email || ''
-        };
+      const handleFailed = (event: CustomEvent) => {
+        const errorMessage = event.detail?.error?.message || 'OneSignal initialization failed';
+        setState(prev => ({
+          ...prev,
+          loading: false,
+          error: errorMessage
+        }));
+      };
 
-        if (user.name) {
-          userTags.user_name = user.name;
+      // Set up event listeners
+      window.addEventListener('onesignal-initialized', handleInitialized as EventListener);
+      window.addEventListener('onesignal-failed', handleFailed as EventListener);
+
+      // Cleanup function for timeout
+      const cleanup = () => {
+        window.removeEventListener('onesignal-initialized', handleInitialized as EventListener);
+        window.removeEventListener('onesignal-failed', handleFailed as EventListener);
+      };
+
+      // Set timeout for initialization
+      setTimeout(() => {
+        if (state.loading) {
+          console.warn('OneSignal initialization timeout');
+          setState(prev => ({
+            ...prev,
+            loading: false,
+            error: 'OneSignal initialization timeout'
+          }));
+          cleanup();
         }
-
-        await oneSignalClient.setUserTags(userTags);
-      }
-
-      // Get initial user state
-      const userState = await oneSignalClient.getUserState();
-
-      setState(prev => ({
-        ...prev,
-        initialized: true,
-        userState,
-        loading: false
-      }));
+      }, 20000);
 
       return true;
     } catch (error) {
@@ -93,7 +141,7 @@ export function useOneSignal(): UseOneSignalReturn {
       }));
       return false;
     }
-  }, [user, state.loading]);
+  }, [user, state.loading, state.initialized]);
 
   /**
    * Add email subscription
@@ -237,13 +285,13 @@ export function useOneSignal(): UseOneSignalReturn {
   }, [refreshUserState]);
 
   /**
-   * Auto-initialize when user is available
+   * Auto-initialize when component mounts
    */
   useEffect(() => {
-    if (user && !state.initialized && !state.loading) {
+    if (!state.initialized && !state.loading) {
       initializeOneSignal();
     }
-  }, [user, state.initialized, state.loading, initializeOneSignal]);
+  }, [state.initialized, state.loading, initializeOneSignal]);
 
   return {
     ...state,
