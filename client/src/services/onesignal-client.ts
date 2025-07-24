@@ -25,7 +25,7 @@ class OneSignalClientService {
   }
 
   /**
-   * Initialize OneSignal SDK using deferred pattern
+   * Initialize OneSignal SDK using deferred pattern with loading detection
    */
   async initialize(): Promise<boolean> {
     try {
@@ -39,16 +39,18 @@ class OneSignalClientService {
         return false;
       }
 
-      console.log('Initializing OneSignal using deferred pattern...');
+      console.log('Initializing OneSignal with loading detection...');
+      console.log('App ID configured:', this.appId ? 'Yes' : 'No');
+      console.log('Window object available:', typeof window !== 'undefined');
 
-      // Use OneSignal's deferred initialization pattern
       if (typeof window !== 'undefined') {
+        // Ensure deferred array exists
         (window as any).OneSignalDeferred = (window as any).OneSignalDeferred || [];
         
-        // Push initialization function to deferred queue
+        // Add our initialization function to the queue
         (window as any).OneSignalDeferred.push(async (OneSignal: any) => {
           try {
-            console.log('OneSignal SDK loaded, initializing with App ID:', this.appId);
+            console.log('OneSignal SDK loaded via deferred queue, initializing with App ID:', this.appId);
             
             await OneSignal.init({
               appId: this.appId,
@@ -79,7 +81,10 @@ class OneSignalClientService {
           }
         });
 
-        console.log('OneSignal deferred initialization queued');
+        // Also monitor for direct OneSignal availability as fallback
+        this.monitorOneSignalAvailability();
+
+        console.log('OneSignal deferred initialization queued, monitoring for script load...');
         return true;
       }
 
@@ -87,6 +92,106 @@ class OneSignalClientService {
     } catch (error) {
       console.error('OneSignal initialization failed:', error);
       return false;
+    }
+  }
+
+  /**
+   * Monitor for OneSignal script loading as fallback
+   */
+  private monitorOneSignalAvailability(): void {
+    let attempts = 0;
+    const maxAttempts = 30;
+    
+    const checkAvailability = () => {
+      attempts++;
+      
+      console.log(`OneSignal monitoring attempt ${attempts}/${maxAttempts}`);
+      console.log('OneSignal available:', typeof (window as any).OneSignal !== 'undefined');
+      console.log('Deferred queue length:', Array.isArray((window as any).OneSignalDeferred) ? (window as any).OneSignalDeferred.length : 'N/A');
+      console.log('Already initialized:', this.initialized);
+      
+      // Check if OneSignal is directly available (fallback)
+      if (typeof window !== 'undefined' && (window as any).OneSignal && !this.initialized) {
+        console.log('OneSignal detected directly, initializing as fallback...');
+        this.initializeDirectly((window as any).OneSignal);
+        return;
+      }
+      
+      // Debug script loading
+      if (typeof window !== 'undefined') {
+        const scripts = document.querySelectorAll('script[src*="OneSignalSDK"]');
+        console.log('OneSignal scripts found:', scripts.length);
+        if (scripts.length > 0) {
+          const script = scripts[0] as HTMLScriptElement;
+          console.log('Script src:', script.src);
+          console.log('Script loaded:', script.complete || script.readyState === 'complete');
+        }
+      }
+      
+      // Check if script seems to have loaded but deferred queue not processed
+      if (attempts > 10 && typeof window !== 'undefined') {
+        const scripts = document.querySelectorAll('script[src*="OneSignalSDK"]');
+        if (scripts.length > 0 && Array.isArray((window as any).OneSignalDeferred) && (window as any).OneSignalDeferred.length > 0) {
+          console.log('OneSignal script loaded but deferred queue not processed, attempting direct initialization...');
+          // Try to trigger the deferred queue manually
+          setTimeout(() => {
+            if (typeof window !== 'undefined' && (window as any).OneSignal && !this.initialized) {
+              this.initializeDirectly((window as any).OneSignal);
+            }
+          }, 1000);
+        }
+      }
+      
+      if (attempts < maxAttempts && !this.initialized) {
+        setTimeout(checkAvailability, 500);
+      } else if (attempts >= maxAttempts && !this.initialized) {
+        console.error('OneSignal monitoring timeout - script may not have loaded');
+        window.dispatchEvent(new CustomEvent('onesignal-failed', { 
+          detail: { error: new Error('OneSignal script loading timeout') }
+        }));
+      }
+    };
+    
+    // Start monitoring immediately to see what's happening
+    console.log('Starting OneSignal monitoring...');
+    checkAvailability();
+  }
+
+  /**
+   * Direct initialization when OneSignal is available
+   */
+  private async initializeDirectly(OneSignal: any): Promise<void> {
+    try {
+      if (this.initialized) return;
+      
+      console.log('Direct OneSignal initialization with App ID:', this.appId);
+      
+      await OneSignal.init({
+        appId: this.appId,
+        serviceWorkerParam: { scope: '/push/onesignal/' },
+        serviceWorkerPath: 'OneSignalSDKWorker.js',
+        allowLocalhostAsSecureOrigin: true,
+      });
+      
+      console.log('Direct OneSignal initialization successful');
+      this.initialized = true;
+      
+      // Store OneSignal reference globally
+      (window as any).OneSignal = OneSignal;
+      
+      // Setup user state listener
+      this.setupUserStateListener();
+      
+      // Trigger custom event to notify components
+      window.dispatchEvent(new CustomEvent('onesignal-initialized', { 
+        detail: { initialized: true, service: this }
+      }));
+      
+    } catch (error) {
+      console.error('Direct OneSignal init failed:', error);
+      window.dispatchEvent(new CustomEvent('onesignal-failed', { 
+        detail: { error: error }
+      }));
     }
   }
 
