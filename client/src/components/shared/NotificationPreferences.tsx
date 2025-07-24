@@ -152,13 +152,18 @@ export default function NotificationPreferences({ userId, role }: NotificationPr
       const response = await apiRequest('GET', '/api/notifications/preferences');
       if (response.ok) {
         const data = await response.json();
+        console.log('Load preferences success:', data);
         setPreferences({ ...defaultPreferences, ...data });
+      } else {
+        const errorData = await response.json();
+        console.error('Load preferences failed with status:', response.status, errorData);
+        throw new Error(errorData.error || 'Failed to load preferences');
       }
     } catch (error) {
       console.error('Failed to load notification preferences:', error);
       toast({
         title: "Error",
-        description: "Failed to load notification preferences",
+        description: error instanceof Error ? error.message : "Failed to load notification preferences",
         variant: "destructive"
       });
     } finally {
@@ -172,18 +177,22 @@ export default function NotificationPreferences({ userId, role }: NotificationPr
       const response = await apiRequest('PUT', '/api/notifications/preferences', preferences);
       
       if (response.ok) {
+        const result = await response.json();
+        console.log('Save preferences success:', result);
         toast({
           title: "Settings Saved",
           description: "Your notification preferences have been updated",
         });
       } else {
-        throw new Error('Failed to save preferences');
+        const errorData = await response.json();
+        console.error('Save preferences failed with status:', response.status, errorData);
+        throw new Error(errorData.error || 'Failed to save preferences');
       }
     } catch (error) {
       console.error('Failed to save notification preferences:', error);
       toast({
         title: "Error",
-        description: "Failed to save notification preferences",
+        description: error instanceof Error ? error.message : "Failed to save notification preferences",
         variant: "destructive"
       });
     } finally {
