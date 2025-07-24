@@ -248,7 +248,7 @@ const EditorDashboard: React.FC = () => {
             </div>
             <div className="flex items-center space-x-4">
               <Button asChild className="bg-[#6A8D8D] hover:bg-[#5A7D7D] text-white">
-                <Link href={`/editor/profile/${user?.id}`}>
+                <Link href={`/editor/profile/${editorProfile?.id}`}>
                   <User className="w-4 h-4 mr-2" />
                   View Profile
                 </Link>
@@ -293,7 +293,9 @@ const EditorDashboard: React.FC = () => {
                     <div className="flex items-center justify-between">
                       <span className="text-sm text-gray-600">Specialization</span>
                       <span className="text-sm font-medium">
-                        {editorProfile?.specialization || 'Not specified'}
+                        {editorProfile?.specialties && editorProfile.specialties.length > 0 
+                          ? editorProfile.specialties.join(', ') 
+                          : 'Not specified'}
                       </span>
                     </div>
                     <div className="flex items-center justify-between">
@@ -311,7 +313,7 @@ const EditorDashboard: React.FC = () => {
                   </div>
 
                   <Button asChild variant="outline" className="w-full">
-                    <Link href={`/editor/profile/${user?.id}/edit`}>
+                    <Link href={`/editor/profile/${editorProfile?.id}/edit`}>
                       <Settings className="w-4 h-4 mr-2" />
                       Edit Profile
                     </Link>
