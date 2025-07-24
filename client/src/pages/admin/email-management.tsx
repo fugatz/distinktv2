@@ -6,6 +6,7 @@ import { EmailSubscriptionManager } from "@/components/notifications/EmailSubscr
 import { useOneSignal } from "@/hooks/useOneSignal";
 import { Mail, Send, Users, BarChart3, Settings } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 
 export default function AdminEmailManagement() {
   const { initialized: isInitialized, userState } = useOneSignal();

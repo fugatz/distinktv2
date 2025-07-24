@@ -141,7 +141,7 @@ export function useOneSignal(): UseOneSignalReturn {
       }));
       return false;
     }
-  }, [user, state.loading, state.initialized]);
+  }, [user?.id]); // Only depend on user ID to prevent infinite loops
 
   /**
    * Add email subscription
