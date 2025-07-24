@@ -34,18 +34,23 @@ export function EmailSubscriptionManager({ className }: EmailSubscriptionManager
   } = useOneSignal();
 
   const [newEmail, setNewEmail] = useState('');
-  const [emailList, setEmailList] = useState<string[]>([]);
+  const [subscribedEmails, setSubscribedEmails] = useState<string[]>([]);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
 
-  // Load user's current email from auth
+  // Load subscribed emails from localStorage (in real app, fetch from backend)
   useEffect(() => {
-    if (user?.email && !emailList.includes(user.email)) {
-      setEmailList([user.email]);
+    const savedEmails = localStorage.getItem("subscribedEmails");
+    if (savedEmails) {
+      setSubscribedEmails(JSON.parse(savedEmails));
+    } else if (user?.email) {
+      // Initialize with user's email if no saved emails
+      setSubscribedEmails([user.email]);
+      localStorage.setItem("subscribedEmails", JSON.stringify([user.email]));
     }
-  }, [user?.email, emailList]);
+  }, [user?.email]);
 
   /**
-   * Add new email subscription
+   * Add new email subscription using real OneSignal API
    */
   const handleAddEmail = async () => {
     if (!newEmail || !newEmail.includes('@')) {
@@ -57,7 +62,7 @@ export function EmailSubscriptionManager({ className }: EmailSubscriptionManager
       return;
     }
 
-    if (emailList.includes(newEmail)) {
+    if (subscribedEmails.includes(newEmail)) {
       toast({
         title: 'Email Already Added',
         description: 'This email is already in your subscription list',
@@ -69,17 +74,22 @@ export function EmailSubscriptionManager({ className }: EmailSubscriptionManager
     setActionLoading('add');
     
     try {
-      const success = await addEmailSubscription(newEmail);
-      
-      if (success) {
-        setEmailList(prev => [...prev, newEmail]);
+      // Use real OneSignal API instead of mock
+      if (window.OneSignal && initialized) {
+        await window.OneSignal.User.addEmail(newEmail);
+        
+        // Update local state and localStorage
+        const updatedEmails = [...subscribedEmails, newEmail];
+        setSubscribedEmails(updatedEmails);
+        localStorage.setItem("subscribedEmails", JSON.stringify(updatedEmails));
+        
         setNewEmail('');
         toast({
           title: 'Email Added',
           description: `${newEmail} has been added to your notification preferences`,
         });
       } else {
-        throw new Error('Failed to add email subscription');
+        throw new Error('OneSignal not initialized');
       }
     } catch (error) {
       toast({
@@ -93,22 +103,27 @@ export function EmailSubscriptionManager({ className }: EmailSubscriptionManager
   };
 
   /**
-   * Remove email subscription
+   * Remove email subscription using real OneSignal API
    */
   const handleRemoveEmail = async (email: string) => {
     setActionLoading(email);
     
     try {
-      const success = await removeEmailSubscription(email);
-      
-      if (success) {
-        setEmailList(prev => prev.filter(e => e !== email));
+      // Use real OneSignal API instead of mock
+      if (window.OneSignal && initialized) {
+        await window.OneSignal.User.removeEmail(email);
+        
+        // Update local state and localStorage
+        const updatedEmails = subscribedEmails.filter(e => e !== email);
+        setSubscribedEmails(updatedEmails);
+        localStorage.setItem("subscribedEmails", JSON.stringify(updatedEmails));
+        
         toast({
           title: 'Email Removed',
           description: `${email} has been removed from your notification preferences`,
         });
       } else {
-        throw new Error('Failed to remove email subscription');
+        throw new Error('OneSignal not initialized');
       }
     } catch (error) {
       toast({
@@ -228,12 +243,12 @@ export function EmailSubscriptionManager({ className }: EmailSubscriptionManager
           </div>
         </div>
 
-        {/* Current Email Subscriptions */}
+        {/* Subscribed Emails List */}
         <div className="space-y-3">
-          <Label className="text-sm font-medium">Email Addresses</Label>
-          {emailList.length > 0 ? (
+          <Label className="text-sm font-medium">Email Addresses ({subscribedEmails.length})</Label>
+          {subscribedEmails.length > 0 ? (
             <div className="space-y-2">
-              {emailList.map(email => (
+              {subscribedEmails.map(email => (
                 <div key={email} className="flex items-center justify-between p-3 border rounded-lg">
                   <div className="flex items-center gap-2">
                     <Mail className="h-4 w-4 text-muted-foreground" />
@@ -261,7 +276,7 @@ export function EmailSubscriptionManager({ className }: EmailSubscriptionManager
             </div>
           ) : (
             <div className="text-center py-4 text-muted-foreground">
-              No email addresses configured
+              No email subscriptions yet.
             </div>
           )}
         </div>

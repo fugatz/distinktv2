@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import AdminLayout from "@/components/admin/layout";
@@ -9,8 +9,48 @@ import { Badge } from "@/components/ui/badge";
 
 export default function AdminEmailManagement() {
   const { initialized: isInitialized, userState } = useOneSignal();
-  const isSubscribed = userState?.emailSubscription || false;
-  const playerIds: string[] = [];
+  
+  const [oneSignalState, setOneSignalState] = useState({
+    initialized: false,
+    pushSubscriptionId: null,
+    pushToken: null,
+    optedIn: false,
+    externalUserId: null
+  });
+
+  // Get real OneSignal state instead of hardcoded values
+  useEffect(() => {
+    const checkOneSignalState = async () => {
+      try {
+        if (window.OneSignal && isInitialized) {
+          // Get real subscription data from OneSignal
+          const pushSubscriptionId = await OneSignal.User.pushSubscription.getIdAsync();
+          const optedIn = await OneSignal.User.pushSubscription.getOptedInAsync();
+          const pushToken = await OneSignal.User.pushSubscription.getTokenAsync();
+          
+          const state = {
+            initialized: true,
+            pushSubscriptionId,
+            pushToken,
+            optedIn,
+            externalUserId: userState?.externalUserId || null
+          };
+          
+          setOneSignalState(state);
+        }
+      } catch (error) {
+        console.error("Error checking OneSignal state:", error);
+      }
+    };
+
+    if (isInitialized) {
+      checkOneSignalState();
+    }
+  }, [isInitialized, userState]);
+
+  // Get actual player IDs instead of empty array
+  const playerIds = oneSignalState.pushSubscriptionId ? [oneSignalState.pushSubscriptionId] : [];
+  const isSubscribed = oneSignalState.optedIn;
 
   return (
     <AdminLayout title="Email Management">
@@ -88,33 +128,36 @@ export default function AdminEmailManagement() {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div className="flex items-center justify-between p-4 border rounded-lg">
                     <span className="font-medium">SDK Status</span>
-                    <Badge variant={isInitialized ? "default" : "destructive"}>
-                      {isInitialized ? "Initialized" : "Not Initialized"}
+                    <Badge variant={oneSignalState.initialized ? "default" : "destructive"}>
+                      {oneSignalState.initialized ? "Initialized" : "Not Initialized"}
                     </Badge>
                   </div>
                   <div className="flex items-center justify-between p-4 border rounded-lg">
                     <span className="font-medium">Push Subscription</span>
-                    <Badge variant={isSubscribed ? "default" : "secondary"}>
-                      {isSubscribed ? "Subscribed" : "Not Subscribed"}
+                    <Badge variant={oneSignalState.optedIn ? "default" : "secondary"}>
+                      {oneSignalState.optedIn ? "Opted In" : "Not Opted In"}
                     </Badge>
                   </div>
                   <div className="flex items-center justify-between p-4 border rounded-lg">
-                    <span className="font-medium">Active Devices</span>
+                    <span className="font-medium">External User ID</span>
                     <Badge variant="outline">
-                      {playerIds ? playerIds.length : 0}
+                      {oneSignalState.externalUserId || "Not Set"}
                     </Badge>
                   </div>
                 </div>
 
-                {playerIds && playerIds.length > 0 && (
+                {oneSignalState.pushSubscriptionId && (
                   <div className="space-y-2">
-                    <h4 className="font-medium">Player IDs:</h4>
+                    <h4 className="font-medium">Subscription Details:</h4>
                     <div className="space-y-1">
-                      {playerIds.map((playerId, index) => (
-                        <code key={index} className="block text-xs bg-muted p-2 rounded">
-                          {playerId}
-                        </code>
-                      ))}
+                      <div className="text-xs bg-muted p-2 rounded">
+                        <strong>Subscription ID:</strong> {oneSignalState.pushSubscriptionId}
+                      </div>
+                      {oneSignalState.pushToken && (
+                        <div className="text-xs bg-muted p-2 rounded">
+                          <strong>Push Token:</strong> {oneSignalState.pushToken.substring(0, 20)}...
+                        </div>
+                      )}
                     </div>
                   </div>
                 )}
