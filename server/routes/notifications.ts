@@ -409,6 +409,24 @@ router.put('/preferences', requireAuth, async (req, res) => {
     const userId = req.session?.userId!
     const preferences = req.body;
 
+    // Define allowed fields to prevent timestamp/field mismatch issues
+    const allowedFields = [
+      'pushEnabled', 'emailEnabled', 'smsEnabled', 'inAppEnabled',
+      'projectInvitationsEnabled', 'availabilityRequestsEnabled', 'projectAwardsEnabled',
+      'agreementSignaturesEnabled', 'newMessagesEnabled', 'portfolioUpdatesEnabled',
+      'systemMaintenanceEnabled', 'welcomeMessagesEnabled',
+      'quietHoursEnabled', 'quietHoursStart', 'quietHoursEnd', 'quietHoursTimezone',
+      'minPriorityLevel', 'digestEmailEnabled', 'digestFrequency'
+    ];
+
+    // Filter preferences to only include allowed fields
+    const filteredPreferences = {};
+    allowedFields.forEach(field => {
+      if (preferences[field] !== undefined) {
+        filteredPreferences[field] = preferences[field];
+      }
+    });
+
     // Check if preferences exist
     const [existing] = await db
       .select()
@@ -420,7 +438,7 @@ router.put('/preferences', requireAuth, async (req, res) => {
       await db
         .update(notificationPreferences)
         .set({
-          ...preferences,
+          ...filteredPreferences,
           updatedAt: new Date()
         })
         .where(eq(notificationPreferences.userId, userId));
@@ -430,7 +448,9 @@ router.put('/preferences', requireAuth, async (req, res) => {
         .insert(notificationPreferences)
         .values({
           userId,
-          ...preferences
+          ...filteredPreferences,
+          createdAt: new Date(),
+          updatedAt: new Date()
         });
     }
 
