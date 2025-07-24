@@ -33,7 +33,7 @@
     <!-- For dynamic metadata through react-helmet -->
     
     <!-- OneSignal Web SDK -->
-    <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+    <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.es6.js" defer onload="console.log('OneSignal SDK loaded successfully')" onerror="console.error('OneSignal SDK failed to load')"></script>
     <script>
       console.log('OneSignal HTML script executing...');
       window.OneSignalDeferred = window.OneSignalDeferred || [];
