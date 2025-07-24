@@ -2,6 +2,7 @@ import React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useQuery } from "@tanstack/react-query";
+import { ADMIN_API_ROUTES } from "@/lib/constants";
 import { 
   TrendingUp, 
   TrendingDown, 
@@ -55,7 +56,7 @@ export function DashboardStats({ isLoading = false }: DashboardStatsProps) {
     data: pendingData, 
     isLoading: pendingLoading 
   } = useQuery<{ count: number }>({
-    queryKey: ['/api/admin/projects/pending/count'],
+    queryKey: [ADMIN_API_ROUTES.PENDING_PROJECTS_COUNT],
     staleTime: 1000 * 60 * 5, // 5 minutes - longer stale time to prevent frequent calls
     refetchOnWindowFocus: false,
     refetchInterval: false, // Explicitly disable polling
