@@ -8,9 +8,8 @@ import { Mail, Send, Users, BarChart3, Settings } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
 export default function AdminEmailManagement() {
-  // Temporarily disable OneSignal dependency while fixing SDK loading
-  const isInitialized = false;
-  const isSubscribed = false;
+  const { initialized: isInitialized, userState } = useOneSignal();
+  const isSubscribed = userState?.emailSubscription || false;
   const playerIds: string[] = [];
 
   return (

@@ -116,17 +116,33 @@ class OneSignalClientService {
   /**
    * Wait for OneSignal SDK to be available
    */
-  private async waitForOneSignal(maxAttempts = 5): Promise<void> {
+  private async waitForOneSignal(maxAttempts = 10): Promise<void> {
+    // First check if OneSignal is already available
+    if (typeof window !== 'undefined' && (window as any).OneSignal) {
+      console.log('OneSignal SDK already available');
+      return;
+    }
+
+    // Wait for OneSignalDeferred to be processed
     for (let i = 0; i < maxAttempts; i++) {
-      if (typeof window !== 'undefined' && (window as any).OneSignal) {
-        console.log('OneSignal SDK is now available');
-        return;
+      if (typeof window !== 'undefined' && (window as any).OneSignalDeferred) {
+        console.log(`OneSignalDeferred found, waiting for initialization... attempt ${i + 1}/${maxAttempts}`);
+        
+        // Try to access OneSignal after deferred processing
+        await new Promise(resolve => setTimeout(resolve, 500));
+        
+        if ((window as any).OneSignal) {
+          console.log('OneSignal SDK is now available');
+          return;
+        }
       }
+      
       console.log(`Waiting for OneSignal SDK... attempt ${i + 1}/${maxAttempts}`);
       await new Promise(resolve => setTimeout(resolve, 1000));
     }
-    console.warn('OneSignal SDK not available after waiting - continuing without OneSignal');
-    throw new Error('OneSignal SDK failed to become available after waiting');
+    
+    console.error('OneSignal SDK failed to become available after waiting');
+    throw new Error('OneSignal SDK failed to become available');
   }
 
   /**
