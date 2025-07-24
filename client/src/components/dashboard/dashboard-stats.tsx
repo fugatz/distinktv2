@@ -56,7 +56,10 @@ export function DashboardStats({ isLoading = false }: DashboardStatsProps) {
     isLoading: pendingLoading 
   } = useQuery<{ count: number }>({
     queryKey: ['/api/admin/projects/pending/count'],
-    staleTime: 1000 * 60, // 1 minute
+    staleTime: 1000 * 60 * 5, // 5 minutes - longer stale time to prevent frequent calls
+    refetchOnWindowFocus: false,
+    refetchInterval: false, // Explicitly disable polling
+    retry: 2,
   });
 
   const isDataLoading = isLoading || statsLoading || pendingLoading;

@@ -50,9 +50,10 @@ export default function AdminLayout({ children, title }: AdminLayoutProps) {
     error: pendingCountError 
   } = useQuery<PendingCountResponse, ApiError>({
     queryKey: [ADMIN_API_ROUTES.PENDING_PROJECTS_COUNT],
-    staleTime: 1000 * 60, // 1 minute
+    staleTime: 1000 * 60 * 5, // 5 minutes - longer stale time to prevent frequent calls
     retry: 2,
     refetchOnWindowFocus: false,
+    refetchInterval: false, // Explicitly disable polling
   });
   
   // Memoized badge component for better performance

@@ -10,6 +10,10 @@ export default function AdminPendingProjects() {
   // Query to fetch pending projects count
   const { data: countData, isLoading: isCountLoading } = useQuery<{ count: number }>({
     queryKey: [ADMIN_API_ROUTES.PENDING_PROJECTS_COUNT],
+    staleTime: 1000 * 60 * 5, // 5 minutes - longer stale time to prevent frequent calls
+    refetchOnWindowFocus: false,
+    refetchInterval: false, // Explicitly disable polling
+    retry: 2,
   });
 
   const pendingCount = countData?.count || 0;
