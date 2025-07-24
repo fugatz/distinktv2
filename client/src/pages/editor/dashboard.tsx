@@ -213,7 +213,7 @@ const EditorDashboard: React.FC = () => {
                   label="Portfolio Ready" 
                   complete={portfolioComplete}
                   description={portfolioComplete ? `${safePortfolio.length} items` : "Need at least 3 portfolio items"}
-                  actionHref="/editor/portfolio/add"
+                  actionHref="/editor/portfolio"
                   actionText="Add Work"
                 />
                 <StatusCheck 
@@ -373,7 +373,7 @@ const EditorDashboard: React.FC = () => {
                     </CardDescription>
                   </div>
                   <Button asChild>
-                    <Link href={`/editor/portfolio/${user?.id}/add`}>
+                    <Link href="/editor/portfolio">
                       <PlusCircle className="w-4 h-4 mr-2" />
                       Add Work
                     </Link>
