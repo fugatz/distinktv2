@@ -1,382 +1,136 @@
-import React, { useState } from 'react';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
-import DirectorLayout from '@/components/director/layout';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Label } from '@/components/ui/label';
-import { Switch } from '@/components/ui/switch';
-import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import { useToast } from '@/hooks/use-toast';
-import { API_ROUTES } from '@/lib/constants';
-import { useAuth } from '@/components/auth-provider';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { apiRequest } from '@/lib/queryClient';
-import { Loader2, Save } from 'lucide-react';
-
-// Create a schema for form validation
-const accountFormSchema = z.object({
-  email: z.string().email(),
-  name: z.string().min(2, {
-    message: "Name must be at least 2 characters.",
-  }),
-  currentPassword: z.string().optional(),
-  newPassword: z.string().optional(),
-  confirmPassword: z.string().optional(),
-})
-.refine(data => !data.newPassword || data.newPassword === data.confirmPassword, {
-  message: "Passwords do not match",
-  path: ["confirmPassword"],
-})
-.refine(data => !data.newPassword || data.currentPassword, {
-  message: "Current password is required to set a new password",
-  path: ["currentPassword"],
-});
-
-type AccountFormValues = z.infer<typeof accountFormSchema>;
-
-// Create schema for notification settings
-const notificationFormSchema = z.object({
-  emailNotifications: z.boolean().default(true),
-  projectUpdates: z.boolean().default(true),
-  messageNotifications: z.boolean().default(true),
-  systemAnnouncements: z.boolean().default(true),
-});
-
-type NotificationFormValues = z.infer<typeof notificationFormSchema>;
+import React from "react";
+import DirectorLayout from "@/components/director/layout";
+import NotificationPreferences from "@/components/shared/NotificationPreferences";
+import { useAuth } from "@/lib/auth";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { 
+  Settings, 
+  Bell, 
+  User, 
+  Shield,
+  Key
+} from "lucide-react";
 
 export default function DirectorSettings() {
-  const [activeTab, setActiveTab] = useState("account");
-  const { toast } = useToast();
   const { user } = useAuth();
-  const queryClient = useQueryClient();
-
-  // Account form setup
-  const accountForm = useForm<AccountFormValues>({
-    resolver: zodResolver(accountFormSchema),
-    defaultValues: {
-      email: user?.email || '',
-      name: user?.name || '',
-      currentPassword: '',
-      newPassword: '',
-      confirmPassword: '',
-    },
-  });
-
-  // Notification form setup
-  const notificationForm = useForm<NotificationFormValues>({
-    resolver: zodResolver(notificationFormSchema),
-    defaultValues: {
-      emailNotifications: true,
-      projectUpdates: true,
-      messageNotifications: true,
-      systemAnnouncements: true,
-    },
-  });
-
-  // Query to fetch user settings
-  const { data: userSettings, isLoading: isLoadingSettings } = useQuery({
-    queryKey: ['/api/user/settings'],
-    enabled: !!user,
-  });
-
-  // Update account settings mutation
-  const updateAccountMutation = useMutation({
-    mutationFn: async (data: AccountFormValues) => {
-      return apiRequest('PATCH', '/api/user/account', data);
-    },
-    onSuccess: (updatedUser) => {
-      toast({
-        title: "Profile saved",
-        description: "Your account information has been updated.",
-      });
-      // Update the current user cache with the new data
-      queryClient.setQueryData([API_ROUTES.CURRENT_USER], updatedUser);
-      queryClient.invalidateQueries({ queryKey: [API_ROUTES.CURRENT_USER] });
-      queryClient.invalidateQueries({ queryKey: ['/api/user'] });
-    },
-    onError: (error) => {
-      toast({
-        title: "Error",
-        description: "Failed to update account. Please try again.",
-        variant: "destructive",
-      });
-    },
-  });
-
-  // Update notification settings mutation
-  const updateNotificationsMutation = useMutation({
-    mutationFn: async (data: NotificationFormValues) => {
-      return apiRequest('PATCH', '/api/user/notifications', data);
-    },
-    onSuccess: () => {
-      toast({
-        title: "Notifications updated",
-        description: "Your notification preferences have been updated.",
-      });
-      queryClient.invalidateQueries({ queryKey: ['/api/user/settings'] });
-    },
-    onError: (error) => {
-      toast({
-        title: "Error",
-        description: "Failed to update notification settings. Please try again.",
-        variant: "destructive",
-      });
-    },
-  });
-
-  // Handle account form submission
-  function onAccountSubmit(data: AccountFormValues) {
-    updateAccountMutation.mutate(data);
-  }
-
-  // Handle notification form submission
-  function onNotificationSubmit(data: NotificationFormValues) {
-    updateNotificationsMutation.mutate(data);
-  }
 
   return (
-    <DirectorLayout title="Settings">
-      <div className="space-y-6">
+    <DirectorLayout title="Account Settings">
+      <div className="container mx-auto p-6 max-w-4xl">
+        <div className="mb-8">
+          <div className="flex items-center gap-3 mb-2">
+            <Settings className="h-6 w-6 text-primary" />
+            <h1 className="text-3xl font-bold">Account Settings</h1>
+          </div>
+          <p className="text-muted-foreground">
+            Manage your account preferences and notification settings
+          </p>
+        </div>
 
-        <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="mb-6">
-            <TabsTrigger value="account">Account</TabsTrigger>
-            <TabsTrigger value="notifications">Notifications</TabsTrigger>
+        <Tabs defaultValue="notifications" className="space-y-6">
+          <TabsList className="grid w-full grid-cols-4">
+            <TabsTrigger value="notifications" className="flex items-center gap-2">
+              <Bell className="h-4 w-4" />
+              Notifications
+            </TabsTrigger>
+            <TabsTrigger value="profile" className="flex items-center gap-2">
+              <User className="h-4 w-4" />
+              Profile
+            </TabsTrigger>
+            <TabsTrigger value="privacy" className="flex items-center gap-2">
+              <Shield className="h-4 w-4" />
+              Privacy
+            </TabsTrigger>
+            <TabsTrigger value="security" className="flex items-center gap-2">
+              <Key className="h-4 w-4" />
+              Security
+            </TabsTrigger>
           </TabsList>
-          
-          {/* Account Settings Tab */}
-          <TabsContent value="account">
-            <Form {...accountForm}>
-              <form onSubmit={accountForm.handleSubmit(onAccountSubmit)} className="space-y-6">
-                <Card>
-                  <CardHeader>
-                    <CardTitle>Account Information</CardTitle>
-                    <CardDescription>
-                      Update your account details and password.
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    <FormField
-                      control={accountForm.control}
-                      name="name"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Name</FormLabel>
-                          <FormControl>
-                            <Input {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    
-                    <FormField
-                      control={accountForm.control}
-                      name="email"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Email</FormLabel>
-                          <FormControl>
-                            <Input {...field} type="email" />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    
-                    <div className="space-y-4">
-                      <h3 className="text-lg font-medium">Change Password</h3>
-                      
-                      <FormField
-                        control={accountForm.control}
-                        name="currentPassword"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Current Password</FormLabel>
-                            <FormControl>
-                              <Input {...field} type="password" />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      
-                      <FormField
-                        control={accountForm.control}
-                        name="newPassword"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>New Password</FormLabel>
-                            <FormControl>
-                              <Input {...field} type="password" />
-                            </FormControl>
-                            <FormDescription>
-                              Leave blank to keep your current password.
-                            </FormDescription>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      
-                      <FormField
-                        control={accountForm.control}
-                        name="confirmPassword"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Confirm New Password</FormLabel>
-                            <FormControl>
-                              <Input {...field} type="password" />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                    </div>
-                  </CardContent>
-                  <CardFooter>
-                    <Button 
-                      type="submit" 
-                      disabled={updateAccountMutation.isPending}
-                    >
-                      {updateAccountMutation.isPending ? (
-                        <>
-                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                          Saving...
-                        </>
-                      ) : (
-                        <>
-                          <Save className="mr-2 h-4 w-4" />
-                          Save Changes
-                        </>
-                      )}
-                    </Button>
-                  </CardFooter>
-                </Card>
-              </form>
-            </Form>
+
+          <TabsContent value="notifications" className="space-y-6">
+            <NotificationPreferences 
+              userId={user?.id} 
+              role="director"
+            />
           </TabsContent>
-          
-          {/* Notifications Settings Tab */}
-          <TabsContent value="notifications">
-            <Form {...notificationForm}>
-              <form onSubmit={notificationForm.handleSubmit(onNotificationSubmit)} className="space-y-6">
-                <Card>
-                  <CardHeader>
-                    <CardTitle>Notification Preferences</CardTitle>
-                    <CardDescription>
-                      Choose how you want to receive notifications.
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    <FormField
-                      control={notificationForm.control}
-                      name="emailNotifications"
-                      render={({ field }) => (
-                        <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
-                          <div className="space-y-0.5">
-                            <FormLabel className="text-base">Email Notifications</FormLabel>
-                            <FormDescription>
-                              Receive notifications via email.
-                            </FormDescription>
-                          </div>
-                          <FormControl>
-                            <Switch
-                              checked={field.value}
-                              onCheckedChange={field.onChange}
-                            />
-                          </FormControl>
-                        </FormItem>
-                      )}
-                    />
-                    
-                    <FormField
-                      control={notificationForm.control}
-                      name="projectUpdates"
-                      render={({ field }) => (
-                        <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
-                          <div className="space-y-0.5">
-                            <FormLabel className="text-base">Project Updates</FormLabel>
-                            <FormDescription>
-                              Get notified about changes to your projects.
-                            </FormDescription>
-                          </div>
-                          <FormControl>
-                            <Switch
-                              checked={field.value}
-                              onCheckedChange={field.onChange}
-                            />
-                          </FormControl>
-                        </FormItem>
-                      )}
-                    />
-                    
-                    <FormField
-                      control={notificationForm.control}
-                      name="messageNotifications"
-                      render={({ field }) => (
-                        <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
-                          <div className="space-y-0.5">
-                            <FormLabel className="text-base">Message Notifications</FormLabel>
-                            <FormDescription>
-                              Receive notifications when you get new messages.
-                            </FormDescription>
-                          </div>
-                          <FormControl>
-                            <Switch
-                              checked={field.value}
-                              onCheckedChange={field.onChange}
-                            />
-                          </FormControl>
-                        </FormItem>
-                      )}
-                    />
-                    
-                    <FormField
-                      control={notificationForm.control}
-                      name="systemAnnouncements"
-                      render={({ field }) => (
-                        <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
-                          <div className="space-y-0.5">
-                            <FormLabel className="text-base">System Announcements</FormLabel>
-                            <FormDescription>
-                              Receive important system-wide announcements.
-                            </FormDescription>
-                          </div>
-                          <FormControl>
-                            <Switch
-                              checked={field.value}
-                              onCheckedChange={field.onChange}
-                            />
-                          </FormControl>
-                        </FormItem>
-                      )}
-                    />
-                  </CardContent>
-                  <CardFooter>
-                    <Button 
-                      type="submit" 
-                      disabled={updateNotificationsMutation.isPending}
-                    >
-                      {updateNotificationsMutation.isPending ? (
-                        <>
-                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                          Saving...
-                        </>
-                      ) : (
-                        <>
-                          <Save className="mr-2 h-4 w-4" />
-                          Save Changes
-                        </>
-                      )}
-                    </Button>
-                  </CardFooter>
-                </Card>
-              </form>
-            </Form>
+
+          <TabsContent value="profile" className="space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle>Profile Information</CardTitle>
+                <CardDescription>
+                  Basic account information and display preferences
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <strong>Name:</strong> {user?.name || 'Not set'}
+                    </div>
+                    <div>
+                      <strong>Email:</strong> {user?.email}
+                    </div>
+                    <div>
+                      <strong>Role:</strong> Director
+                    </div>
+                    <div>
+                      <strong>Status:</strong> {user?.status || 'Active'}
+                    </div>
+                  </div>
+                  <p className="text-sm text-muted-foreground mt-4">
+                    To update your professional profile information, visit your 
+                    <a href="/director/profile" className="text-primary hover:underline ml-1">
+                      Director Profile
+                    </a> page.
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="privacy" className="space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle>Privacy Settings</CardTitle>
+                <CardDescription>
+                  Control your privacy and visibility preferences
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  <p className="text-sm text-muted-foreground">
+                    Privacy settings are managed through your director profile and portfolio settings.
+                    Visit your profile page to control portfolio visibility and contact preferences.
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="security" className="space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle>Security Settings</CardTitle>
+                <CardDescription>
+                  Manage your account security and authentication
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  <div>
+                    <strong>Account Status:</strong> {user?.verified ? 'Verified' : 'Unverified'}
+                  </div>
+                  <div>
+                    <strong>Last Login:</strong> Current session
+                  </div>
+                  <p className="text-sm text-muted-foreground mt-4">
+                    For password changes and advanced security settings, please contact support.
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
           </TabsContent>
         </Tabs>
       </div>

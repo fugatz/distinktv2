@@ -30,6 +30,7 @@ import { CreatorPackages } from "@/pages/creator/Packages";
 import { CreatorAnalytics } from "@/pages/creator/Analytics";
 import { CreatorOnboarding } from "@/components/creator/CreatorOnboarding";
 // Lazy load profile edit pages to avoid loading LocationPreferenceSelector at startup
+const CreatorSettings = React.lazy(() => import("@/pages/creator/settings"));
 const CreatorProfileEdit = React.lazy(() => import("@/pages/creator/profile-edit"));
 const CreatorPortfolioEdit = React.lazy(() => import("@/pages/creator/portfolio-edit"));
 const CreatorDiscovery = React.lazy(() => import("@/pages/projects/CreatorDiscovery"));
@@ -45,6 +46,7 @@ const ProfileWizardPage = React.lazy(() => import("@/pages/director/profile-wiza
 const DirectorSettings = React.lazy(() => import("@/pages/director/settings"));
 const DirectorTagsPage = React.lazy(() => import("@/pages/director/tags"));
 const PhotographerDashboard = React.lazy(() => import("@/pages/photographer/dashboard"));
+const PhotographerSettings = React.lazy(() => import("@/pages/photographer/settings"));
 const PhotographerProfileEdit = React.lazy(() => import("@/pages/photographer/profile-edit"));
 const PhotographerPortfolioAdd = React.lazy(() => import("@/pages/photographer/portfolio-add"));
 const PhotographerPortfolio = React.lazy(() => import("@/pages/photographer/portfolio"));
@@ -53,6 +55,7 @@ const PhotographerTagsPage = React.lazy(() => import("@/pages/photographer/tags"
 const PhotographerProjectsPage = React.lazy(() => import("@/pages/photographer/projects"));
 const PhotographerAvailability = React.lazy(() => import("@/pages/photographer/availability"));
 const EditorDashboard = React.lazy(() => import("@/pages/editor/dashboard"));
+const EditorSettings = React.lazy(() => import("@/pages/editor/settings"));
 const EditorProfileEdit = React.lazy(() => import("@/pages/editor/profile-edit"));
 const EditorPortfolio = React.lazy(() => import("@/pages/editor/portfolio"));
 const EditorPortfolioEdit = React.lazy(() => import("@/pages/editor/portfolio-edit"));
@@ -344,6 +347,9 @@ function Router() {
       <ProtectedRoute path="/directors/:id/wizard" component={ProfileWizardPage} />
       <ProtectedRoute path="/directors/wizard" component={ProfileWizardPage} />
       <ProtectedRoute path="/director/settings" component={DirectorSettings} directorOnly={true} />
+      <ProtectedRoute path="/photographer/settings" component={PhotographerSettings} photographerOnly={true} />
+      <ProtectedRoute path="/editor/settings" component={EditorSettings} editorOnly={true} />
+      <ProtectedRoute path="/creator/settings" component={CreatorSettings} creatorOnly={true} />
       
       {/* Photographer Routes - protected and photographer only */}
       <ProtectedRoute path="/photographer/profile-edit" component={PhotographerProfileEdit} photographerOnly={true} />
