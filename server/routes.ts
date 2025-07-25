@@ -22,6 +22,8 @@ import notificationRoutes from './routes/notifications.js';
 import availabilityWorkflowRoutes from './routes/availability-workflow.js';
 import photographerRoutes from './routes/photographers.js';
 import editorRoutes from './routes/editors.js';
+import { photoUpload } from './services/uploads.js';
+import { uploadDirectorPhoto } from './controllers/uploads.js';
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Use the existing storage instance instead of creating a new one
@@ -625,6 +627,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/directors/:id/portfolio/reorder", authController.requireAuth, directorsController.reorderPortfolioItems);
   app.patch("/api/directors/:id/portfolio/:itemId/visibility", authController.requireAuth, directorsController.togglePortfolioItemVisibility);
   app.patch("/api/directors/:id/portfolio/:itemId/featured", authController.requireAuth, directorsController.togglePortfolioItemFeatured);
+  
+  // Director photo upload route
+  app.post("/api/directors/:id/photo", authController.requireAuth, photoUpload.single('photo'), uploadDirectorPhoto);
+  app.patch("/api/directors/:id/photo", authController.requireAuth, directorsController.updateDirectorPhoto);
   
   // Director signature status route
   app.get("/api/directors/:id/signature-status", authController.requireAuth, signaturesController.getDirectorSignatureStatus);
