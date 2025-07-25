@@ -1,6 +1,6 @@
 import React from "react";
 import AdminLayout from "@/components/admin/layout";
-import { ProjectTabs } from "@/components/dashboard/project-tabs";
+import { DashboardStats } from "@/components/dashboard/dashboard-stats";
 
 export default function AdminDashboard() {
   return (
@@ -12,7 +12,7 @@ export default function AdminDashboard() {
             Platform overview and statistics
           </p>
         </div>
-        <ProjectTabs />
+        <DashboardStats />
       </div>
     </AdminLayout>
   );
