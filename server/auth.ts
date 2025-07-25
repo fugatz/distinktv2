@@ -86,18 +86,20 @@ export function setupAuth(app: Express) {
   
   const sessionSettings: session.SessionOptions = {
     secret: process.env.SESSION_SECRET || randomBytes(32).toString('hex'),
-    resave: false,
-    saveUninitialized: false,
+    resave: true, // Changed to true for live site persistence
+    saveUninitialized: true, // Changed to true for live site session creation
     store: new MemStore({
       checkPeriod: 86400000 // prune expired entries every 24h
     }),
     cookie: {
       maxAge: 1000 * 60 * 60 * 24, // 24 hours
       secure: false, // Set to false to allow HTTP connections on live site
-      httpOnly: false, // Keep false for browser compatibility
+      httpOnly: false, // Keep false for browser compatibility  
       sameSite: 'lax', // Use 'lax' for better compatibility across environments
-      domain: undefined // Let browser handle domain automatically
-    }
+      domain: undefined, // Let browser handle domain automatically
+      path: '/' // Explicitly set path for all routes
+    },
+    rolling: true // Extend session on each request
   };
 
   app.set("trust proxy", 1);
@@ -122,6 +124,32 @@ export function setupAuth(app: Express) {
   });
   
   app.use(session(sessionSettings));
+  
+  // Force session creation middleware for live site
+  app.use((req, res, next) => {
+    if (!req.session) {
+      console.error("🚨 CRITICAL: Session not created by express-session middleware");
+      return res.status(500).json({ error: "Session initialization failed" });
+    }
+    
+    if (!req.sessionID) {
+      console.error("🚨 CRITICAL: SessionID not generated");
+      return res.status(500).json({ error: "SessionID generation failed" });
+    }
+    
+    // Force session save to ensure persistence
+    if (req.path.includes('/api/login') && req.method === 'POST') {
+      req.session.save((err) => {
+        if (err) {
+          console.error("🚨 Session save error before login:", err);
+        }
+        next();
+      });
+    } else {
+      next();
+    }
+  });
+  
   app.use(passport.initialize());
   app.use(passport.session());
 
@@ -344,50 +372,41 @@ export function setupAuth(app: Express) {
         // Explicitly set the session userId to ensure it's persisted
         req.session.userId = user.id;
         
-        // Force session regeneration for live site compatibility
-        req.session.regenerate((regenErr) => {
-          if (regenErr) {
-            console.error("🔑 Session regeneration error:", regenErr);
-            // Continue without regeneration if it fails
+        // SIMPLIFIED: Skip regeneration that may be causing issues on live site
+        req.session.save((saveErr) => {
+          if (saveErr) {
+            console.error("🔑 Error saving session:", saveErr);
+            return next(saveErr);
           }
+          console.log("🔑 Session saved successfully, session ID:", req.sessionID);
+          console.log("🔑 Session data:", {
+            userId: req.session.userId,
+            sessionID: req.sessionID,
+            passport: req.session.passport
+          });
+          console.log("🔑 Cookie settings:", {
+            secure: req.session.cookie.secure,
+            httpOnly: req.session.cookie.httpOnly,
+            sameSite: req.session.cookie.sameSite,
+            domain: req.session.cookie.domain,
+            maxAge: req.session.cookie.maxAge,
+            path: req.session.cookie.path
+          });
           
-          // Re-set user data after regeneration
-          req.session.userId = user.id;
-          
-          req.session.save((saveErr) => {
-            if (saveErr) {
-              console.error("🔑 Error saving session:", saveErr);
-              return next(saveErr);
-            }
-            console.log("🔑 Session saved successfully, session ID:", req.sessionID);
-            console.log("🔑 Session data:", {
+          // Enhanced response for live site debugging
+          return res.json({ 
+            message: "Login successful",
+            user: {
+              id: user.id,
+              email: user.email,
+              name: user.name,
+              role: user.role
+            },
+            session: {
+              id: req.sessionID,
               userId: req.session.userId,
-              sessionID: req.sessionID,
-              passport: req.session.passport
-            });
-            console.log("🔑 Cookie settings:", {
-              secure: req.session.cookie.secure,
-              httpOnly: req.session.cookie.httpOnly,
-              sameSite: req.session.cookie.sameSite,
-              domain: req.session.cookie.domain,
-              maxAge: req.session.cookie.maxAge
-            });
-            
-            // Enhanced response for live site debugging
-            return res.json({ 
-              message: "Login successful",
-              user: {
-                id: user.id,
-                email: user.email,
-                name: user.name,
-                role: user.role
-              },
-              session: {
-                id: req.sessionID,
-                userId: req.session.userId,
-                established: true
-              }
-            });
+              established: true
+            }
           });
         });
       });
