@@ -91,13 +91,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       
       return response.json();
     },
-    onSuccess: (user) => {
-      // Set user data directly instead of invalidating to prevent refetch
+    onSuccess: (data) => {
+      console.log("Login successful, response data:", data);
+      
+      // The server returns { message, user, session } format
+      const user = data.user || data;
+      
+      // Set user data directly in cache
       queryClient.setQueryData(["/api/me"], { user });
+      
+      // Force a refetch after a short delay to ensure session is established
+      setTimeout(() => {
+        queryClient.invalidateQueries({ queryKey: ["/api/me"] });
+      }, 200);
       
       toast({
         title: "Login successful",
-        description: `Welcome back, ${user.name}!`,
+        description: `Welcome back${user?.name ? `, ${user.name}` : ""}!`,
       });
     },
     onError: (error) => {

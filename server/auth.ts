@@ -153,6 +153,29 @@ export function setupAuth(app: Express) {
   app.use(passport.initialize());
   app.use(passport.session());
 
+  // Passport serialization - CRITICAL for session persistence
+  passport.serializeUser((user, done) => {
+    console.log("🔑 Serializing user:", user.id);
+    done(null, user.id);
+  });
+
+  passport.deserializeUser(async (id: number, done) => {
+    console.log("🔑 Deserializing user ID:", id);
+    try {
+      const user = await storage.getUserById(id);
+      if (user) {
+        console.log("🔑 Deserialized user:", user.email);
+        done(null, user);
+      } else {
+        console.log("🔑 User not found during deserialization:", id);
+        done(null, false);
+      }
+    } catch (error) {
+      console.error("🔑 Error deserializing user:", error);
+      done(error, false);
+    }
+  });
+
   passport.use(
     new LocalStrategy({
       usernameField: 'email',
@@ -190,55 +213,7 @@ export function setupAuth(app: Express) {
     }),
   );
 
-  // Add a simple in-memory cache to prevent concurrent deserializations
-  const userCache = new Map<string, { user: any; timestamp: number }>();
-  const CACHE_DURATION = 30000; // 30 seconds
 
-  passport.serializeUser((user: any, done) => {
-    console.log("🔒 Serializing user:", user);
-    // Handle both traditional users and provider-based users
-    if (user.provider) {
-      // For Google/Apple users, serialize the full user object with provider info
-      done(null, { id: user.id, provider: user.provider, email: user.email, name: user.name, role: user.role, profileImageUrl: user.profileImageUrl });
-    } else {
-      // For traditional users, just serialize the ID
-      done(null, user.id);
-    }
-  });
-  
-  passport.deserializeUser(async (data: any, done) => {
-    try {
-      const cacheKey = typeof data === 'object' ? `${data.provider}_${data.id}` : `traditional_${data}`;
-      const now = Date.now();
-      
-      // Check cache first
-      const cached = userCache.get(cacheKey);
-      if (cached && (now - cached.timestamp) < CACHE_DURATION) {
-        console.log("⚡ Returning cached user:", cached.user);
-        return done(null, cached.user);
-      }
-      
-      console.log("🔓 Deserializing user data:", data);
-      
-      let user;
-      if (typeof data === 'object' && data.provider) {
-        // This is a provider-based user, return the stored data
-        console.log("✅ Returning provider user:", data);
-        user = data;
-      } else {
-        // This is a traditional user ID, fetch from storage
-        user = await storage.getUser(data);
-        console.log("✅ Returning traditional user:", user);
-      }
-      
-      // Cache the result
-      userCache.set(cacheKey, { user, timestamp: now });
-      done(null, user);
-    } catch (error) {
-      console.error("❌ Error deserializing user:", error);
-      done(error);
-    }
-  });
 
   // Enhanced admin setup with security improvements
   let adminSetupComplete = false;
@@ -439,14 +414,51 @@ export function setupAuth(app: Express) {
   });
 
   app.get("/api/user", (req, res) => {
+    console.log("🔍 /api/user called - sessionID:", req.sessionID, "userId:", req.session?.userId, "authenticated:", req.isAuthenticated());
     if (!req.isAuthenticated()) {
       return res.status(401).json({ message: "Authentication required" });
     }
     res.json(req.user);
   });
   
+  // Primary endpoint used by client
+  app.get("/api/me", (req, res) => {
+    console.log("🔍 /api/me called - sessionID:", req.sessionID, "userId:", req.session?.userId, "authenticated:", req.isAuthenticated());
+    console.log("🔍 Session data:", req.session);
+    console.log("🔍 Passport user:", req.session?.passport);
+    
+    if (!req.isAuthenticated() && !req.session?.userId) {
+      console.log("🔍 No authentication found, returning 401");
+      return res.status(401).json({ user: null });
+    }
+    
+    // If we have a session userId but req.isAuthenticated() is false, try to get user manually
+    if (req.session?.userId && !req.isAuthenticated()) {
+      console.log("🔍 Found session userId but not authenticated, fetching user manually");
+      storage.getUserById(req.session.userId).then(user => {
+        if (user) {
+          console.log("🔍 Found user via session userId:", user.email);
+          return res.json({ user });
+        } else {
+          console.log("🔍 No user found for session userId");
+          return res.status(401).json({ user: null });
+        }
+      }).catch(err => {
+        console.error("🔍 Error fetching user by session userId:", err);
+        return res.status(401).json({ user: null });
+      });
+    } else if (req.user) {
+      console.log("🔍 Returning authenticated user:", req.user.email);
+      return res.json({ user: req.user });
+    } else {
+      console.log("🔍 No user data available");
+      return res.status(401).json({ user: null });
+    }
+  });
+  
   // Add a duplicate endpoint for client-side consistency
   app.get("/api/auth/me", (req, res) => {
+    console.log("🔍 /api/auth/me called - sessionID:", req.sessionID, "userId:", req.session?.userId, "authenticated:", req.isAuthenticated());
     if (!req.isAuthenticated()) {
       return res.status(401).json({ message: "Authentication required" });
     }

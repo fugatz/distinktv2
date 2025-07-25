@@ -7,12 +7,17 @@ import { Loader2 } from "lucide-react";
 export default function LoginSuccess() {
   const { user, isLoading } = useAuth();
 
-  // Handle authentication state and redirect immediately
+  // Handle authentication state and redirect with retry logic
   useEffect(() => {
     if (!isLoading) {
       if (!user) {
-        // If no user after loading, redirect to login immediately
-        window.location.href = ROUTES.LOGIN;
+        // Wait a bit more for session to establish, then redirect
+        const timer = setTimeout(() => {
+          console.log("No user found after login, redirecting to login page");
+          window.location.href = ROUTES.LOGIN;
+        }, 2000); // Give more time for session establishment
+        
+        return () => clearTimeout(timer);
       }
     }
   }, [isLoading, user]);
