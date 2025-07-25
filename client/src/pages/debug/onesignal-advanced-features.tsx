@@ -95,18 +95,27 @@ export default function OneSignalAdvancedFeatures() {
 
     try {
       await addTags({ [newTagKey]: newTagValue });
+      
+      // Show success toast with longer duration and success styling
       toast({
-        title: "Tag added",
-        description: `Tag ${newTagKey}=${newTagValue} added successfully`,
+        title: "✅ Tag Added Successfully",
+        description: `Tag "${newTagKey}" = "${newTagValue}" has been added to OneSignal`,
+        duration: 4000, // Show longer for better visibility
       });
+      
       setNewTagKey('');
       setNewTagValue('');
-      loadTags();
+      
+      // Reload tags after a brief delay to show the new tag
+      setTimeout(() => {
+        loadTags();
+      }, 500);
     } catch (error: any) {
       toast({
         title: "Failed to add tag",
         description: error.message,
         variant: "destructive",
+        duration: 5000,
       });
     }
   };
@@ -114,11 +123,18 @@ export default function OneSignalAdvancedFeatures() {
   const handleRemoveTag = async (tagKey: string) => {
     try {
       await removeTags([tagKey]);
+      
+      // Show success toast with clear visual feedback
       toast({
-        title: "Tag removed",
-        description: `Tag ${tagKey} removed successfully`,
+        title: "🗑️ Tag Removed Successfully",
+        description: `Tag "${tagKey}" has been removed from OneSignal`,
+        duration: 3000,
       });
-      loadTags();
+      
+      // Reload tags after a brief delay
+      setTimeout(() => {
+        loadTags();
+      }, 500);
     } catch (error: any) {
       toast({
         title: "Failed to remove tag",
