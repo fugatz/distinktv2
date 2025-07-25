@@ -131,7 +131,19 @@ export async function getDirectorQuestionnaire(req: Request, res: Response) {
 
     console.log(`Found director profile ID ${directorProfile.id} for user ID ${directorUserId}`);
     const questionnaire = await storage.getCompleteQuestionnaireData(directorUserId);
-    return res.status(200).json(questionnaire);
+    
+    // Include the director profile ID in the response for frontend navigation
+    const responseData = {
+      ...questionnaire,
+      questionnaire: questionnaire.questionnaire ? {
+        ...questionnaire.questionnaire,
+        directorId: directorProfile.id
+      } : {
+        directorId: directorProfile.id
+      }
+    };
+    
+    return res.status(200).json(responseData);
   } catch (error) {
     console.error("Error fetching director questionnaire:", error);
     return res.status(500).json({ message: "Failed to fetch questionnaire data" });
