@@ -225,15 +225,52 @@ class OneSignalService {
 
   async promptForPushPermission(): Promise<void> {
     try {
-      if (!this.initialized) {
-        console.warn('OneSignal not initialized, skipping push prompt');
+      // Check if OneSignal SDK is available
+      if (typeof OneSignal === 'undefined') {
+        console.warn('OneSignal SDK not available, skipping push prompt');
         return;
       }
 
-      await OneSignal.Slidedown.promptPush();
-      console.log('✅ Push permission prompt displayed');
+      // Try to initialize if not already done
+      if (!this.initialized) {
+        console.log('🔧 OneSignal not initialized, attempting initialization...');
+        try {
+          await this.init({
+            appId: (import.meta as any).env.VITE_ONESIGNAL_APP_ID,
+          });
+        } catch (initError) {
+          console.warn('⚠️ OneSignal initialization failed, trying prompt anyway:', initError);
+        }
+      }
+
+      console.log('🔔 Attempting to show push permission prompt...');
+      
+      // Try multiple approaches for push prompt
+      try {
+        if (OneSignal.Slidedown && OneSignal.Slidedown.promptPush) {
+          await OneSignal.Slidedown.promptPush();
+          console.log('✅ Push permission prompt displayed via Slidedown');
+        } else if (OneSignal.showSlidedownPrompt) {
+          await OneSignal.showSlidedownPrompt();
+          console.log('✅ Push permission prompt displayed via showSlidedownPrompt');
+        } else if (OneSignal.requestPermission) {
+          await OneSignal.requestPermission();
+          console.log('✅ Push permission requested via requestPermission');
+        } else {
+          console.warn('⚠️ No push prompt method available');
+        }
+      } catch (promptError) {
+        console.error('❌ Push permission prompt failed:', promptError);
+        
+        // Fallback: try browser native permission API
+        if ('Notification' in window && Notification.permission === 'default') {
+          console.log('🔧 Trying browser native permission request...');
+          const permission = await Notification.requestPermission();
+          console.log('✅ Browser permission result:', permission);
+        }
+      }
     } catch (error) {
-      console.error('❌ Push permission prompt failed:', error);
+      console.error('❌ Push permission prompt completely failed:', error);
     }
   }
 

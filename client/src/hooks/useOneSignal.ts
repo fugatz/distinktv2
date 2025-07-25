@@ -123,14 +123,23 @@ export function useOneSignal(autoInit: boolean = true): UseOneSignalReturn {
   }, [isInitialized]);
 
   const promptPushPermission = useCallback(async () => {
-    if (!isInitialized) {
-      throw new Error('OneSignal not initialized');
+    try {
+      setError(null); // Clear any previous errors
+      console.log('🔔 Starting push permission prompt from hook...');
+      
+      await oneSignalService.promptForPushPermission();
+      
+      // Refresh subscription status after prompt
+      console.log('🔄 Refreshing subscription status after prompt...');
+      const status = await oneSignalService.getSubscriptionStatus();
+      setSubscriptionStatus(status);
+      
+      console.log('✅ Push permission prompt completed');
+    } catch (error) {
+      console.error('❌ Failed to prompt for push permission:', error);
+      setError(error instanceof Error ? error.message : 'Push permission prompt failed');
     }
-    await oneSignalService.promptForPushPermission();
-    // Refresh subscription status after prompting
-    const status = await oneSignalService.getSubscriptionStatus();
-    setSubscriptionStatus(status);
-  }, [isInitialized]);
+  }, []);
 
   const refreshSubscriptionStatus = useCallback(async () => {
     if (!isInitialized) return;
