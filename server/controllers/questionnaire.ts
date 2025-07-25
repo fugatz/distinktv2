@@ -783,62 +783,88 @@ export async function saveBasicInfo(req: Request, res: Response) {
     const { userId } = req.params;
     const data = req.body;
 
+    console.log("🔍 Basic info save request:", {
+      userId,
+      data: JSON.stringify(data, null, 2)
+    });
+
     // Get user role to determine which profile to update
     const user = await storage.getUserById(parseInt(userId));
     if (!user) {
       return res.status(404).json({ error: "User not found" });
     }
 
-    // Update the appropriate profile based on user role
+    // Save to the appropriate basic_info table based on user role
     if (user.role === "director") {
       const directorProfile = await storage.getDirectorProfileByUserId(parseInt(userId));
-      if (directorProfile) {
-        // Prepare update data with only defined values and correct field mapping
-        const updateData: any = {};
-        
-        console.log("Raw form data received:", JSON.stringify(data, null, 2));
-        
-        // Map form fields to database fields correctly
-        if (data.bio !== undefined && data.bio !== null) updateData.bio = data.bio;
-        if (data.location !== undefined && data.location !== null) updateData.location = data.location;
-        if (data.experienceLevel !== undefined && data.experienceLevel !== null) updateData.experienceLevel = data.experienceLevel;
-        if (data.yearsExperience !== undefined && data.yearsExperience !== null) updateData.experienceLevel = data.yearsExperience; // Map yearsExperience to experienceLevel
-        if (data.availableForWork !== undefined && data.availableForWork !== null) updateData.availableForWork = data.availableForWork;
-        if (data.phoneNumber !== undefined && data.phoneNumber !== null) updateData.phoneNumber = data.phoneNumber;
-        if (data.phone !== undefined && data.phone !== null) updateData.phoneNumber = data.phone; // Map phone to phoneNumber
-        
-        // Handle city/country by combining into location field if needed
-        if (data.city || data.country) {
-          const locationParts = [];
-          if (data.city) locationParts.push(data.city);
-          if (data.country) locationParts.push(data.country);
-          if (locationParts.length > 0) {
-            updateData.location = locationParts.join(', ');
-          }
-        }
-        
-        // Handle work authorization fields - these don't exist in director schema, so we'll skip them for now
-        // if (data.eligibleToWorkInUS !== undefined && data.eligibleToWorkInUS !== null) updateData.eligibleToWorkInUS = data.eligibleToWorkInUS;
-        // if (data.currentlyRepresented !== undefined && data.currentlyRepresented !== null) updateData.currentlyRepresented = data.currentlyRepresented;
-        
-        // Handle unionAffiliations - this field doesn't exist in director schema, but we can use workRestrictions
-        if (data.unionAffiliations !== undefined && data.unionAffiliations !== null && data.unionAffiliations !== '') {
-          updateData.workRestrictions = `Union affiliations: ${data.unionAffiliations}`;
-        }
+      if (!directorProfile) {
+        return res.status(404).json({ error: "Director profile not found" });
+      }
 
-        console.log("Prepared update data:", JSON.stringify(updateData, null, 2));
-        console.log("Director profile ID:", directorProfile.id);
+      // Prepare basic info data for director_basic_info table
+      const basicInfoData = {
+        director_id: directorProfile.id,
+        full_name: data.fullName || data.name,
+        email: data.email,
+        phone: data.phone || data.phoneNumber,
+        city: data.city,
+        country: data.country,
+        eligible_us: data.eligibleToWorkInUS || data.eligibleUS,
+        eligibility_details: data.eligibilityDetails,
+        years_experience: data.yearsExperience,
+        currently_represented: data.currentlyRepresented,
+        representation_details: data.representationDetails,
+        union_affiliations: data.unionAffiliations,
+        updated_at: new Date()
+      };
 
-        // Only update if we have data to update
-        if (Object.keys(updateData).length > 0) {
-          await storage.updateDirectorProfile(directorProfile.id, updateData);
-        }
+      console.log("📝 Saving to director_basic_info:", basicInfoData);
+
+      // Check if basic info already exists
+      const existingBasicInfo = await storage.db.execute(`
+        SELECT id FROM director_basic_info WHERE director_id = $1
+      `, [directorProfile.id]);
+
+      if (existingBasicInfo.rows.length > 0) {
+        // Update existing record
+        await storage.db.execute(`
+          UPDATE director_basic_info SET
+            full_name = $2, email = $3, phone = $4, city = $5, country = $6,
+            eligible_us = $7, eligibility_details = $8, years_experience = $9,
+            currently_represented = $10, representation_details = $11,
+            union_affiliations = $12, updated_at = NOW()
+          WHERE director_id = $1
+        `, [
+          directorProfile.id, basicInfoData.full_name, basicInfoData.email,
+          basicInfoData.phone, basicInfoData.city, basicInfoData.country,
+          basicInfoData.eligible_us, basicInfoData.eligibility_details,
+          basicInfoData.years_experience, basicInfoData.currently_represented,
+          basicInfoData.representation_details, basicInfoData.union_affiliations
+        ]);
+        console.log("✅ Updated existing director basic info");
+      } else {
+        // Insert new record
+        await storage.db.execute(`
+          INSERT INTO director_basic_info 
+          (director_id, full_name, email, phone, city, country, eligible_us, eligibility_details, 
+           years_experience, currently_represented, representation_details, union_affiliations, 
+           created_at, updated_at)
+          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, NOW(), NOW())
+        `, [
+          directorProfile.id, basicInfoData.full_name, basicInfoData.email,
+          basicInfoData.phone, basicInfoData.city, basicInfoData.country,
+          basicInfoData.eligible_us, basicInfoData.eligibility_details,
+          basicInfoData.years_experience, basicInfoData.currently_represented,
+          basicInfoData.representation_details, basicInfoData.union_affiliations
+        ]);
+        console.log("✅ Created new director basic info");
       }
     }
+    // TODO: Add support for other roles (creator, editor, photographer) when needed
 
     res.json({ success: true, message: "Basic info saved successfully" });
   } catch (error) {
-    console.error("Error saving basic info:", error);
+    console.error("❌ Error saving basic info:", error);
     res.status(500).json({ error: "Failed to save basic info" });
   }
 }
