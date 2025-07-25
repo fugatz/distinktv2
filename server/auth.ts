@@ -93,14 +93,34 @@ export function setupAuth(app: Express) {
     }),
     cookie: {
       maxAge: 1000 * 60 * 60 * 24, // 24 hours
-      secure: process.env.NODE_ENV === 'production',
-      httpOnly: false, // Safari sometimes blocks httpOnly cookies in development
-      sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
-      domain: process.env.NODE_ENV === 'production' ? '.replit.app' : undefined
+      secure: false, // Set to false to allow HTTP connections on live site
+      httpOnly: false, // Keep false for browser compatibility
+      sameSite: 'lax', // Use 'lax' for better compatibility across environments
+      domain: undefined // Let browser handle domain automatically
     }
   };
 
   app.set("trust proxy", 1);
+  
+  // Add session debugging middleware for live site issues
+  app.use((req, res, next) => {
+    // Only log authentication-related requests to reduce noise
+    if (req.path.includes('/api/auth') || req.path.includes('/api/me') || req.path.includes('/login')) {
+      console.log(`🔍 Session Debug [${req.method} ${req.path}]:`, {
+        sessionId: req.sessionID?.substring(0, 20) + '...',
+        hasSession: !!req.session,
+        sessionUserId: req.session?.userId,
+        passportUser: req.session?.passport?.user,
+        cookies: Object.keys(req.cookies || {}).join(', ') || 'none',
+        userAgent: req.get('User-Agent')?.includes('Chrome') ? 'Chrome' : req.get('User-Agent')?.includes('Safari') ? 'Safari' : 'Other',
+        host: req.get('host'),
+        origin: req.get('origin'),
+        referer: req.get('referer')
+      });
+    }
+    next();
+  });
+  
   app.use(session(sessionSettings));
   app.use(passport.initialize());
   app.use(passport.session());
@@ -323,32 +343,52 @@ export function setupAuth(app: Express) {
         console.log("🔑 req.login successful, setting session userId:", user.id);
         // Explicitly set the session userId to ensure it's persisted
         req.session.userId = user.id;
-        req.session.save((saveErr) => {
-          if (saveErr) {
-            console.error("🔑 Error saving session:", saveErr);
-            return next(saveErr);
+        
+        // Force session regeneration for live site compatibility
+        req.session.regenerate((regenErr) => {
+          if (regenErr) {
+            console.error("🔑 Session regeneration error:", regenErr);
+            // Continue without regeneration if it fails
           }
-          console.log("🔑 Session saved successfully, session ID:", req.sessionID);
-          console.log("🔑 Session data:", req.session);
-          console.log("🔑 Cookie settings:", {
-            secure: req.session.cookie.secure,
-            httpOnly: req.session.cookie.httpOnly,
-            sameSite: req.session.cookie.sameSite,
-            domain: req.session.cookie.domain
+          
+          // Re-set user data after regeneration
+          req.session.userId = user.id;
+          
+          req.session.save((saveErr) => {
+            if (saveErr) {
+              console.error("🔑 Error saving session:", saveErr);
+              return next(saveErr);
+            }
+            console.log("🔑 Session saved successfully, session ID:", req.sessionID);
+            console.log("🔑 Session data:", {
+              userId: req.session.userId,
+              sessionID: req.sessionID,
+              passport: req.session.passport
+            });
+            console.log("🔑 Cookie settings:", {
+              secure: req.session.cookie.secure,
+              httpOnly: req.session.cookie.httpOnly,
+              sameSite: req.session.cookie.sameSite,
+              domain: req.session.cookie.domain,
+              maxAge: req.session.cookie.maxAge
+            });
+            
+            // Enhanced response for live site debugging
+            return res.json({ 
+              message: "Login successful",
+              user: {
+                id: user.id,
+                email: user.email,
+                name: user.name,
+                role: user.role
+              },
+              session: {
+                id: req.sessionID,
+                userId: req.session.userId,
+                established: true
+              }
+            });
           });
-          console.log("🔑 User-Agent:", req.headers['user-agent']);
-          
-          // Safari workaround: store session mapping for Replit environments
-          global.safariSessionStore[req.sessionID] = user.id;
-          console.log("🔑 Safari session stored:", req.sessionID, "->", user.id);
-          
-          // Safari workaround: include session token in response for Replit environments
-          const responseData = {
-            ...user,
-            sessionToken: req.sessionID // Include session ID for Safari fallback
-          };
-          
-          return res.status(200).json(responseData);
         });
       });
     })(req, res, next);
