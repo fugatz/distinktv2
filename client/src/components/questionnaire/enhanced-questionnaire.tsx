@@ -137,28 +137,68 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
         
         switch (section.id) {
           case 'basic-info':
-            isCompleted = !!(questionnaireData.basicInfo || questionnaireData.bio);
+            // Check for any basic info data structure
+            isCompleted = !!(
+              questionnaireData.basicInfo || 
+              questionnaireData.bio ||
+              questionnaireData.user?.email ||
+              questionnaireData.profile?.bio
+            );
             break;
           case 'professional-links':
-            isCompleted = !!(questionnaireData.professionalLinks || questionnaireData.website);
+            // Check for professional links data
+            isCompleted = !!(
+              questionnaireData.professionalLinks || 
+              questionnaireData.website ||
+              questionnaireData.profile?.website
+            );
             break;
           case 'creative-style':
-            isCompleted = !!(questionnaireData.creativeStyle || questionnaireData.creativestyle);
+            // Check for creative style data
+            isCompleted = !!(
+              questionnaireData.creativeStyle || 
+              questionnaireData.creativestyle ||
+              questionnaireData.creativeStyleId
+            );
             break;
           case 'project-preferences':
-            isCompleted = !!(questionnaireData.projectPreferences || questionnaireData.projectpreferences);
+            // Check for project preferences data
+            isCompleted = !!(
+              questionnaireData.projectPreferences || 
+              questionnaireData.projectpreferences ||
+              questionnaireData.projectPreferenceId
+            );
             break;
           case 'working-style':
-            isCompleted = !!(questionnaireData.workingStyle || questionnaireData.workingstyle);
+            // Check for working style data
+            isCompleted = !!(
+              questionnaireData.workingStyle || 
+              questionnaireData.workingstyle ||
+              questionnaireData.workingStyleId
+            );
             break;
           case 'availability':
-            isCompleted = !!(questionnaireData.availability);
+            // Check for availability data
+            isCompleted = !!(
+              questionnaireData.availability ||
+              questionnaireData.availabilityId
+            );
             break;
           case 'career-development':
-            isCompleted = !!(questionnaireData.careerDevelopment || questionnaireData.careerdevelopment);
+            // Check for career development data (optional section)
+            isCompleted = !!(
+              questionnaireData.careerDevelopment || 
+              questionnaireData.careerdevelopment ||
+              questionnaireData.careerFocusId
+            );
             break;
           case 'open-ended':
-            isCompleted = !!(questionnaireData.openEnded || questionnaireData.openended);
+            // Check for open-ended responses
+            isCompleted = !!(
+              questionnaireData.openEnded || 
+              questionnaireData.openended ||
+              questionnaireData.openEndedResponseId
+            );
             break;
           case 'integrations':
             isCompleted = !!(questionnaireData.integrations && role === QuestionnaireUserRole.CREATOR);
@@ -186,10 +226,31 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
       const newCompleted = [...completedSections, sectionId];
       setCompletedSections(newCompleted);
       
+      // Calculate if all required sections are now complete
+      const requiredCompleted = newCompleted.filter(id => requiredSections.includes(id));
+      const newProgress = requiredSections.length > 0 
+        ? Math.round((requiredCompleted.length / requiredSections.length) * 100)
+        : 0;
+      setProgress(newProgress);
+      
       // Auto-advance to next section
       const currentIndex = sections.findIndex(s => s.id === sectionId);
       if (currentIndex < sections.length - 1) {
         setActiveTab(sections[currentIndex + 1].id);
+      }
+      
+      // Check if questionnaire is complete and auto-redirect
+      if (newProgress === 100 && !questionnaireData?.completedAt) {
+        // Wait a moment for the user to see the completion, then auto-complete
+        setTimeout(() => {
+          toast({
+            title: "Profile Complete!",
+            description: "Redirecting to your dashboard...",
+          });
+          
+          // Auto-complete and redirect
+          completeMutation.mutate();
+        }, 1500);
       }
       
       // Refresh questionnaire data

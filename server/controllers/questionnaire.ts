@@ -10,6 +10,7 @@ import {
   insertDirectorQuestionnaireSchema,
   insertDirectorProfileSchema,
   directorBasicInfo,
+  directorQuestionnaires,
 } from "../../shared/schema";
 import { z } from "zod";
 
@@ -868,6 +869,53 @@ export async function saveBasicInfo(req: Request, res: Response) {
             unionAffiliations: basicInfoData.union_affiliations
           });
         console.log("✅ Created new director basic info");
+      }
+
+      // Ensure the main questionnaire record exists and link the basic info
+      try {
+        const existingQuestionnaire = await storage.db
+          .select()
+          .from(directorQuestionnaires)
+          .where(eq(directorQuestionnaires.directorId, directorProfile.id))
+          .limit(1);
+
+        if (existingQuestionnaire.length === 0) {
+          // Create the main questionnaire record
+          const basicInfoRecord = await storage.db
+            .select()
+            .from(directorBasicInfo)
+            .where(eq(directorBasicInfo.directorId, directorProfile.id))
+            .limit(1);
+
+          await storage.db
+            .insert(directorQuestionnaires)
+            .values({
+              directorId: directorProfile.id,
+              basicInfoId: basicInfoRecord[0]?.id || null,
+              completionPercentage: 15
+            });
+          console.log("✅ Created main questionnaire record");
+        } else {
+          // Update existing questionnaire to link basic info
+          const basicInfoRecord = await storage.db
+            .select()
+            .from(directorBasicInfo)
+            .where(eq(directorBasicInfo.directorId, directorProfile.id))
+            .limit(1);
+
+          await storage.db
+            .update(directorQuestionnaires)
+            .set({
+              basicInfoId: basicInfoRecord[0]?.id || null,
+              completionPercentage: 15,
+              updatedAt: new Date()
+            })
+            .where(eq(directorQuestionnaires.directorId, directorProfile.id));
+          console.log("✅ Updated main questionnaire record with basic info");
+        }
+      } catch (questError) {
+        console.error("⚠️ Error managing questionnaire record:", questError);
+        // Don't fail the request - basic info was saved successfully
       }
     }
     // TODO: Add support for other roles (creator, editor, photographer) when needed
