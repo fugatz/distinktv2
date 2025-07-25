@@ -17,6 +17,7 @@ import * as authController from './controllers/auth.js';
 import { extractBrief } from "./controllers/briefExtractionController.js";
 import * as messagingController from "./controllers/messaging.js";
 import * as signaturesController from "./controllers/signatures.js";
+import * as questionnaireController from "./controllers/questionnaire.js";
 import talentMatchingRoutes from './routes/talent-matching.js';
 import notificationRoutes from './routes/notifications.js';
 import availabilityWorkflowRoutes from './routes/availability-workflow.js';
@@ -1465,6 +1466,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error('Error completing questionnaire:', error);
       sendError(res, 500, "Failed to complete questionnaire");
+    }
+  });
+
+  // Questionnaire basic info save endpoint
+  app.post('/api/users/:userId/questionnaire/basic-info', authController.requireAuth, questionnaireController.saveBasicInfo);
+
+  // Questionnaire skip endpoint
+  app.post('/api/users/:userId/questionnaire/skip', authController.requireAuth, async (req, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      
+      if (userId !== req.user.id) {
+        return sendError(res, 403, "Access denied");
+      }
+      
+      // Just return success for skip - no data needs to be saved
+      res.json({ 
+        success: true, 
+        message: "Questionnaire skipped successfully" 
+      });
+    } catch (error) {
+      console.error('Error skipping questionnaire:', error);
+      sendError(res, 500, "Failed to skip questionnaire");
     }
   });
 
