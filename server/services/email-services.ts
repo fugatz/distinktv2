@@ -623,7 +623,7 @@ export class EmailService {
     }
   }
 
-  getEmailLogs(filter?: { status?: string; to?: string; from?: Date; to?: Date }): EmailLog[] {
+  getEmailLogs(filter?: { status?: string; to?: string; from?: Date; until?: Date }): EmailLog[] {
     let logs = [...this.emailLogs];
     
     if (filter) {
@@ -636,8 +636,8 @@ export class EmailService {
       if (filter.from) {
         logs = logs.filter(log => log.sentAt && log.sentAt >= filter.from!);
       }
-      if (filter.to) {
-        logs = logs.filter(log => log.sentAt && log.sentAt <= filter.to!);
+      if (filter.until) {
+        logs = logs.filter(log => log.sentAt && log.sentAt <= filter.until!);
       }
     }
     
@@ -803,7 +803,12 @@ export class EmailService {
     const template = this.templates.get(templateName);
     if (!template) return null;
     
-    return this.processTemplate(template, variables);
+    const processed = this.processTemplate(template, variables);
+    return {
+      subject: processed.subject,
+      html: processed.html,
+      text: processed.text || this.stripHtml(processed.html)
+    };
   }
 
   // Utility methods
