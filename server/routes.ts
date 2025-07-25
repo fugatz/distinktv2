@@ -1472,6 +1472,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Questionnaire basic info save endpoint
   app.post('/api/users/:userId/questionnaire/basic-info', authController.requireAuth, questionnaireController.saveBasicInfo);
 
+  // Questionnaire creative style save endpoint
+  app.post('/api/users/:userId/questionnaire/creative-style', authController.requireAuth, questionnaireController.saveCreativeStyle);
+
+  // Questionnaire other sections
+  app.post('/api/users/:userId/questionnaire/project-preferences', authController.requireAuth, questionnaireController.saveProjectPreferences);
+  app.post('/api/users/:userId/questionnaire/working-style', authController.requireAuth, questionnaireController.saveWorkingStyle);
+  app.post('/api/users/:userId/questionnaire/availability', authController.requireAuth, questionnaireController.saveAvailability);
+  app.post('/api/users/:userId/questionnaire/career-development', authController.requireAuth, questionnaireController.saveCareerDevelopment);
+  app.post('/api/users/:userId/questionnaire/integrations', authController.requireAuth, questionnaireController.saveIntegrations);
+
   // Questionnaire skip endpoint
   app.post('/api/users/:userId/questionnaire/skip', authController.requireAuth, async (req, res) => {
     try {

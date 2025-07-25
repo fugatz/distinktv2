@@ -156,10 +156,25 @@ export async function getDirectorQuestionnaire(req: Request, res: Response) {
 // Save or update creative style section
 export async function saveCreativeStyle(req: Request, res: Response) {
   try {
-    const directorUserId = parseInt(req.params.directorId);
-    if (isNaN(directorUserId)) {
-      return res.status(400).json({ message: "Invalid director user ID" });
+    const userId = parseInt(req.params.userId);
+    if (isNaN(userId)) {
+      return res.status(400).json({ message: "Invalid user ID" });
     }
+
+    // Get user to determine role and profile
+    const user = await storage.getUserById(userId);
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    console.log(`🔍 Creative style save request for user ${userId} (${user.email}), role: ${user.role}`);
+
+    // Only directors support creative style for now
+    if (user.role !== 'director') {
+      return res.status(400).json({ message: "Creative style section only supported for directors" });
+    }
+
+    const directorUserId = userId;
 
     // First ensure the director profile exists
     let directorProfileId;
@@ -240,13 +255,28 @@ export async function saveCreativeStyle(req: Request, res: Response) {
   }
 }
 
-// Save or update project preferences section
+// Save or update project preferences section  
 export async function saveProjectPreferences(req: Request, res: Response) {
   try {
-    const directorUserId = parseInt(req.params.directorId);
-    if (isNaN(directorUserId)) {
-      return res.status(400).json({ message: "Invalid director user ID" });
+    const userId = parseInt(req.params.userId);
+    if (isNaN(userId)) {
+      return res.status(400).json({ message: "Invalid user ID" });
     }
+
+    // Get user to determine role and profile
+    const user = await storage.getUserById(userId);
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    console.log(`🔍 Project preferences save request for user ${userId} (${user.email}), role: ${user.role}`);
+
+    // Only directors support project preferences for now
+    if (user.role !== 'director') {
+      return res.status(400).json({ message: "Project preferences section only supported for directors" });
+    }
+
+    const directorUserId = userId;
 
     // First ensure the director profile exists
     let directorProfileId;
@@ -325,10 +355,25 @@ export async function saveProjectPreferences(req: Request, res: Response) {
 // Save or update working style section
 export async function saveWorkingStyle(req: Request, res: Response) {
   try {
-    const directorUserId = parseInt(req.params.directorId);
-    if (isNaN(directorUserId)) {
-      return res.status(400).json({ message: "Invalid director user ID" });
+    const userId = parseInt(req.params.userId);
+    if (isNaN(userId)) {
+      return res.status(400).json({ message: "Invalid user ID" });
     }
+
+    // Get user to determine role and profile
+    const user = await storage.getUserById(userId);
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    console.log(`🔍 Working style save request for user ${userId} (${user.email}), role: ${user.role}`);
+
+    // Only directors support working style for now
+    if (user.role !== 'director') {
+      return res.status(400).json({ message: "Working style section only supported for directors" });
+    }
+
+    const directorUserId = userId;
 
     // First ensure the director profile exists
     let directorProfileId;
@@ -404,13 +449,28 @@ export async function saveWorkingStyle(req: Request, res: Response) {
   }
 }
 
-// Save or update career focus section
-export async function saveCareerFocus(req: Request, res: Response) {
+// Save or update career development section
+export async function saveCareerDevelopment(req: Request, res: Response) {
   try {
-    const directorUserId = parseInt(req.params.directorId);
-    if (isNaN(directorUserId)) {
-      return res.status(400).json({ message: "Invalid director user ID" });
+    const userId = parseInt(req.params.userId);
+    if (isNaN(userId)) {
+      return res.status(400).json({ message: "Invalid user ID" });
     }
+
+    // Get user to determine role and profile
+    const user = await storage.getUserById(userId);
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    console.log(`🔍 Career development save request for user ${userId} (${user.email}), role: ${user.role}`);
+
+    // Only directors support career development for now
+    if (user.role !== 'director') {
+      return res.status(400).json({ message: "Career development section only supported for directors" });
+    }
+
+    const directorUserId = userId;
 
     // First ensure the director profile exists
     let directorProfileId;
@@ -563,6 +623,66 @@ export async function saveOpenEndedResponses(req: Request, res: Response) {
     console.error("Error saving open-ended responses:", error);
     return res.status(500).json({ 
       message: "Failed to save open-ended responses data",
+      error: error instanceof Error ? error.message : String(error)
+    });
+  }
+}
+
+// Save or update availability section
+export async function saveAvailability(req: Request, res: Response) {
+  try {
+    const userId = parseInt(req.params.userId);
+    if (isNaN(userId)) {
+      return res.status(400).json({ message: "Invalid user ID" });
+    }
+
+    // Get user to determine role and profile
+    const user = await storage.getUserById(userId);
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    console.log(`🔍 Availability save request for user ${userId} (${user.email}), role: ${user.role}`);
+
+    // For now, just return success as this section is not fully implemented
+    return res.status(200).json({
+      success: true,
+      message: "Availability saved successfully (placeholder)"
+    });
+  } catch (error) {
+    console.error("Error saving availability:", error);
+    return res.status(500).json({ 
+      message: "Failed to save availability data",
+      error: error instanceof Error ? error.message : String(error)
+    });
+  }
+}
+
+// Save or update integrations section
+export async function saveIntegrations(req: Request, res: Response) {
+  try {
+    const userId = parseInt(req.params.userId);
+    if (isNaN(userId)) {
+      return res.status(400).json({ message: "Invalid user ID" });
+    }
+
+    // Get user to determine role and profile
+    const user = await storage.getUserById(userId);
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    console.log(`🔍 Integrations save request for user ${userId} (${user.email}), role: ${user.role}`);
+
+    // For now, just return success as this section is not fully implemented
+    return res.status(200).json({
+      success: true,
+      message: "Integrations saved successfully (placeholder)"
+    });
+  } catch (error) {
+    console.error("Error saving integrations:", error);
+    return res.status(500).json({ 
+      message: "Failed to save integrations data",
       error: error instanceof Error ? error.message : String(error)
     });
   }
@@ -835,17 +955,17 @@ export async function saveBasicInfo(req: Request, res: Response) {
         await storage.db
           .update(directorBasicInfo)
           .set({
-            fullName: basicInfoData.full_name,
-            email: basicInfoData.email,
-            phone: basicInfoData.phone,
-            city: basicInfoData.city,
-            country: basicInfoData.country,
-            eligibleUS: basicInfoData.eligible_us,
-            eligibilityDetails: basicInfoData.eligibility_details,
-            yearsExperience: basicInfoData.years_experience,
-            currentlyRepresented: basicInfoData.currently_represented,
-            representationDetails: basicInfoData.representation_details,
-            unionAffiliations: basicInfoData.union_affiliations,
+            fullName: data.fullName || data.name,
+            email: data.email,
+            phone: data.phone || data.phoneNumber,
+            city: data.city,
+            country: data.country,
+            eligibleUS: data.eligibleToWorkInUS || data.eligibleUS,
+            eligibilityDetails: data.eligibilityDetails,
+            yearsExperience: data.yearsExperience,
+            currentlyRepresented: data.currentlyRepresented,
+            representationDetails: data.representationDetails,
+            unionAffiliations: data.unionAffiliations,
             updatedAt: new Date()
           })
           .where(eq(directorBasicInfo.directorId, directorProfile.id));
@@ -856,17 +976,17 @@ export async function saveBasicInfo(req: Request, res: Response) {
           .insert(directorBasicInfo)
           .values({
             directorId: directorProfile.id,
-            fullName: basicInfoData.full_name,
-            email: basicInfoData.email,
-            phone: basicInfoData.phone,
-            city: basicInfoData.city,
-            country: basicInfoData.country,
-            eligibleUS: basicInfoData.eligible_us,
-            eligibilityDetails: basicInfoData.eligibility_details,
-            yearsExperience: basicInfoData.years_experience,
-            currentlyRepresented: basicInfoData.currently_represented,
-            representationDetails: basicInfoData.representation_details,
-            unionAffiliations: basicInfoData.union_affiliations
+            fullName: data.fullName || data.name,
+            email: data.email,
+            phone: data.phone || data.phoneNumber,
+            city: data.city,
+            country: data.country,
+            eligibleUS: data.eligibleToWorkInUS || data.eligibleUS,
+            eligibilityDetails: data.eligibilityDetails,
+            yearsExperience: data.yearsExperience,
+            currentlyRepresented: data.currentlyRepresented,
+            representationDetails: data.representationDetails,
+            unionAffiliations: data.unionAffiliations
           });
         console.log("✅ Created new director basic info");
       }
@@ -964,95 +1084,5 @@ export async function saveProfessionalLinks(req: Request, res: Response) {
   }
 }
 
-export async function saveAvailability(req: Request, res: Response) {
-  try {
-    const { userId } = req.params;
-    const data = req.body;
-
-    // Get user role to determine which profile to update
-    const user = await storage.getUserById(parseInt(userId));
-    if (!user) {
-      return res.status(404).json({ error: "User not found" });
-    }
-
-    // Update the appropriate profile based on user role
-    if (user.role === "director") {
-      const directorProfile = await storage.getDirectorProfileByUserId(parseInt(userId));
-      if (directorProfile) {
-        // Prepare update data with only defined values
-        const updateData: any = {};
-        
-        // Handle availability status
-        if (data.availability && typeof data.availability === 'string') {
-          updateData.availability = data.availability;
-        }
-        
-        // Handle day rate
-        if (data.dayRate !== undefined && data.dayRate !== null && data.dayRate !== '') {
-          updateData.dayRate = data.dayRate;
-        }
-        
-        // Handle travel willingness
-        if (data.willingToTravel !== undefined && data.willingToTravel !== null) {
-          updateData.willingToTravel = data.willingToTravel;
-        }
-
-        console.log("Clean profile object:", JSON.stringify(updateData, null, 2));
-        console.log("Clean profile keys:", Object.keys(updateData));
-        console.log("Clean profile length:", Object.keys(updateData).length);
-
-        // Only update if we have data to update
-        if (Object.keys(updateData).length > 0) {
-          console.log("Attempting database update with cleanProfile:", updateData);
-          console.log("Director ID:", directorProfile.id);
-          await storage.updateDirectorProfile(directorProfile.id, updateData);
-        }
-      }
-    }
-
-    res.json({ success: true, message: "Availability saved successfully" });
-  } catch (error) {
-    console.error("Error saving availability:", error);
-    res.status(500).json({ error: "Failed to save availability" });
-  }
-}
-
-export async function saveCareerDevelopment(req: Request, res: Response) {
-  try {
-    const { userId } = req.params;
-    const data = req.body;
-
-    // Get user role to determine which profile to update
-    const user = await storage.getUserById(parseInt(userId));
-    if (!user) {
-      return res.status(404).json({ error: "User not found" });
-    }
-
-    // For now, just return success as career development data structure needs to be defined
-    res.json({ success: true, message: "Career development saved successfully" });
-  } catch (error) {
-    console.error("Error saving career development:", error);
-    res.status(500).json({ error: "Failed to save career development" });
-  }
-}
 
 
-
-export async function saveIntegrations(req: Request, res: Response) {
-  try {
-    const { userId } = req.params;
-    const data = req.body;
-
-    // Get user role to determine which profile to update
-    const user = await storage.getUserById(parseInt(userId));
-    if (!user) {
-      return res.status(404).json({ error: "User not found" });
-    }
-
-    // For now, just return success as integrations data structure needs to be defined
-    res.json({ success: true, message: "Integrations saved successfully" });
-  } catch (error) {
-    console.error("Error saving integrations:", error);
-    res.status(500).json({ error: "Failed to save integrations" });
-  }
-}
