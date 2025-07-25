@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ADMIN_API_ROUTES } from '@/lib/constants';
 
 /**
@@ -6,6 +6,26 @@ import { ADMIN_API_ROUTES } from '@/lib/constants';
  * Single source of truth for all components needing this data
  */
 export function usePendingProjectsCount() {
+  const queryClient = useQueryClient();
+  
+  // Debug logging for cache inspection (can be removed in production)
+  if (process.env.NODE_ENV === 'development') {
+    const allQueries = queryClient.getQueryCache().getAll();
+    const pendingCountQueries = allQueries.filter(query => 
+      query.queryKey[0] === ADMIN_API_ROUTES.PENDING_PROJECTS_COUNT
+    );
+    
+    if (pendingCountQueries.length > 1) {
+      console.warn(`⚠️ Multiple pending count queries detected: ${pendingCountQueries.length}`);
+      console.log('Active pending count queries:', pendingCountQueries.map(q => ({
+        key: q.queryKey,
+        state: q.state.status,
+        dataUpdatedAt: q.state.dataUpdatedAt,
+        observers: q.getObserversCount()
+      })));
+    }
+  }
+
   return useQuery<{ count: number }>({
     queryKey: [ADMIN_API_ROUTES.PENDING_PROJECTS_COUNT],
     staleTime: 1000 * 60 * 10, // 10 minutes - very long caching to prevent loops
