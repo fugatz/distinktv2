@@ -3808,10 +3808,34 @@ export const photographerCreativeStyles = pgTable("photographer_creative_styles"
 export type PhotographerCreativeStyle = typeof photographerCreativeStyles.$inferSelect;
 export type InsertPhotographerCreativeStyle = typeof photographerCreativeStyles.$inferInsert;
 
+// Director Basic Info Table (matching other roles)
+export const directorBasicInfo = pgTable("director_basic_info", {
+  id: serial("id").primaryKey(),
+  directorId: integer("director_id").notNull().references(() => directorProfiles.id),
+  fullName: text("full_name"),
+  email: text("email"),
+  phone: text("phone"),
+  city: text("city"),
+  country: text("country"),
+  profilePhoto: text("profile_photo"),
+  eligibleUS: text("eligible_us"),
+  eligibilityDetails: text("eligibility_details"),
+  yearsExperience: text("years_experience"),
+  currentlyRepresented: text("currently_represented"),
+  representationDetails: text("representation_details"),
+  unionAffiliations: text("union_affiliations"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export type DirectorBasicInfo = typeof directorBasicInfo.$inferSelect;
+export type InsertDirectorBasicInfo = typeof directorBasicInfo.$inferInsert;
+
 // Main questionnaire table linking all responses
 export const directorQuestionnaires = pgTable("director_questionnaires", {
   id: serial("id").primaryKey(),
   directorId: integer("director_id").notNull().references(() => directorProfiles.id),
+  basicInfoId: integer("basic_info_id").references(() => directorBasicInfo.id),
   creativeStyleId: integer("creative_style_id").references(() => directorCreativeStyles.id),
   projectPreferenceId: integer("project_preference_id").references(() => directorProjectPreferences.id),
   workingStyleId: integer("working_style_id").references(() => directorWorkingStyles.id),
