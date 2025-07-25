@@ -6,47 +6,50 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import AdminLayout from "@/components/admin/layout";
-import { Mail, Send, Users, BarChart3, Settings, AlertCircle, CheckCircle2 } from "lucide-react";
+import { Mail, Send, Users, BarChart3, Settings, AlertCircle, CheckCircle2, Loader2, Wifi } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useToast } from "@/hooks/use-toast";
+import useOneSignal from "@/hooks/useOneSignal";
 
 export default function AdminEmailManagement() {
   const { toast } = useToast();
+  const {
+    isInitialized,
+    isLoading: oneSignalLoading,
+    error: oneSignalError,
+    subscriptionStatus,
+    sendEmail,
+  } = useOneSignal();
+
   const [emailForm, setEmailForm] = useState({
     recipient: 'gibbin@gmail.com',
-    subject: 'Test Email from Distinkt.co Admin',
-    message: 'This is a test email to verify our notification system is working correctly.'
+    subject: 'Test Email from Distinkt.co Admin (React Package)',
+    message: 'This is a test email using the modern OneSignal React integration to verify our notification system is working correctly.'
   });
   const [isLoading, setIsLoading] = useState(false);
 
   const sendTestEmail = async () => {
+    if (!isInitialized) {
+      toast({
+        title: "OneSignal not ready",
+        description: "Please wait for OneSignal to initialize",
+        variant: "destructive",
+      });
+      return;
+    }
+
     setIsLoading(true);
     try {
-      const response = await fetch('/api/notifications/send', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify({
-          emails: [emailForm.recipient],
-          title: emailForm.subject,
-          message: emailForm.message
-        })
+      const result = await sendEmail([emailForm.recipient], emailForm.subject, emailForm.message);
+      
+      toast({
+        title: "Email sent successfully",
+        description: `Test email delivered to ${emailForm.recipient} using React OneSignal`,
       });
 
-      if (response.ok) {
-        const result = await response.json();
-        toast({
-          title: "Email sent successfully",
-          description: `Test email delivered to ${emailForm.recipient}`,
-        });
-      } else {
-        const error = await response.text();
-        toast({
-          title: "Email failed",
-          description: error,
-          variant: "destructive",
-        });
+      if (result.results && result.results.length > 0) {
+        console.log('Email ID:', result.results[0].id);
       }
     } catch (error: any) {
       toast({
@@ -72,9 +75,38 @@ export default function AdminEmailManagement() {
           </div>
           <div className="flex items-center gap-4">
             <Badge variant="default">Fast Loading</Badge>
-            <Badge variant="outline">OneSignal Ready</Badge>
+            <Badge variant={isInitialized ? "default" : "secondary"} className="flex items-center gap-1">
+              {oneSignalLoading ? (
+                <Loader2 className="h-3 w-3 animate-spin" />
+              ) : isInitialized ? (
+                <Wifi className="h-3 w-3" />
+              ) : (
+                <AlertCircle className="h-3 w-3" />
+              )}
+              {oneSignalLoading ? 'Initializing...' : isInitialized ? 'React Package Ready' : 'Not Connected'}
+            </Badge>
           </div>
         </div>
+
+        {/* OneSignal Status Alert */}
+        {oneSignalError && (
+          <Alert variant="destructive">
+            <AlertCircle className="h-4 w-4" />
+            <AlertDescription>
+              OneSignal React package error: {oneSignalError}
+            </AlertDescription>
+          </Alert>
+        )}
+
+        {subscriptionStatus && (
+          <Alert>
+            <CheckCircle2 className="h-4 w-4" />
+            <AlertDescription>
+              OneSignal subscription status: {subscriptionStatus.isSubscribed ? 'Subscribed' : 'Not subscribed'}
+              {subscriptionStatus.playerId && ` (Player ID: ${subscriptionStatus.playerId.slice(0, 8)}...)`}
+            </AlertDescription>
+          </Alert>
+        )}
 
         {/* Main Content */}
         <Tabs defaultValue="email-testing" className="space-y-6">
@@ -103,10 +135,10 @@ export default function AdminEmailManagement() {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <Send className="h-5 w-5" />
-                  Quick Email Test
+                  Quick Email Test (React Package)
                 </CardTitle>
                 <CardDescription>
-                  Send test emails to verify OneSignal email delivery system
+                  Send test emails using the modern OneSignal React integration
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
@@ -141,10 +173,20 @@ export default function AdminEmailManagement() {
                   </div>
                   <Button 
                     onClick={sendTestEmail}
-                    disabled={isLoading}
+                    disabled={isLoading || !isInitialized}
                     className="w-full"
                   >
-                    {isLoading ? "Sending..." : "Send Test Email"}
+                    {isLoading ? (
+                      <>
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        Sending via React Package...
+                      </>
+                    ) : (
+                      <>
+                        <Send className="mr-2 h-4 w-4" />
+                        Send Test Email (React Package)
+                      </>
+                    )}
                   </Button>
                 </div>
               </CardContent>
