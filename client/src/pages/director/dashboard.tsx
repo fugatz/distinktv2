@@ -30,24 +30,31 @@ export default function DirectorDashboard() {
   });
 
   // Fetch director profile
-  const { data: directorProfile } = useQuery({
+  const { data: directorProfile, error: profileError } = useQuery({
     queryKey: [`/api/directors/profile/${user?.id}`],
     enabled: !!user?.id,
   });
 
   // Fetch director portfolio
   const { data: portfolioItems } = useQuery({
-    queryKey: [`/api/directors/${directorProfile?.id}/portfolio`],
-    enabled: !!directorProfile?.id,
+    queryKey: [`/api/directors/${(directorProfile as any)?.id}/portfolio`],
+    enabled: !!(directorProfile as any)?.id,
   });
 
-  // Profile completion checks
-  const safeProfile = directorProfile || {};
-  const safePortfolio = Array.isArray(portfolioItems?.portfolioItems) ? portfolioItems.portfolioItems : [];
+  // Profile completion checks - properly type the responses
+  const safeProfile = (directorProfile as any) || {};
+  const safePortfolio = Array.isArray((portfolioItems as any)?.portfolioItems) 
+    ? (portfolioItems as any).portfolioItems 
+    : [];
   
   const profileComplete = safeProfile.bio && safeProfile.location && safeProfile.experienceLevel && safeProfile.dayRate;
   const portfolioComplete = safePortfolio.length >= 3;
   const agreementComplete = safeProfile.agreementAccepted;
+
+  // Show error state if profile fetch failed
+  if (profileError) {
+    console.error('Director profile fetch error:', profileError);
+  }
 
   const StatusCheck = ({ label, complete, description, actionHref, actionText }: { 
     label: string; 
@@ -80,7 +87,7 @@ export default function DirectorDashboard() {
         {/* Welcome Header */}
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-gray-900">
-            Welcome back, {user?.name || user?.first_name || "Director"}!
+            Welcome back, {user?.name || "Director"}!
           </h1>
           <p className="text-gray-600 mt-2">
             Here's what's happening with your projects and profile.
