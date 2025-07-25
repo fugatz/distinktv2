@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { oneSignalService } from '@/lib/onesignal';
+import { isGlobalOneSignalInitialized } from '@/lib/oneSignalGlobal';
 
 interface UseOneSignalReturn {
   isInitialized: boolean;
@@ -47,6 +48,19 @@ export function useOneSignal(autoInit: boolean = true): UseOneSignalReturn {
     const initOneSignal = async () => {
       try {
         if (!isMounted) return;
+        
+        // Check if already initialized globally
+        if (isGlobalOneSignalInitialized()) {
+          console.log('🔄 OneSignal already initialized globally, using existing instance');
+          setIsInitialized(true);
+          setIsLoading(false);
+          // Get initial subscription status
+          const status = await oneSignalService.getSubscriptionStatus();
+          if (isMounted) {
+            setSubscriptionStatus(status);
+          }
+          return;
+        }
         
         setError(null);
         setIsLoading(true);

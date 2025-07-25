@@ -1,4 +1,10 @@
 import OneSignal from 'react-onesignal';
+import { 
+  isGlobalOneSignalInitialized, 
+  setGlobalOneSignalInitialized, 
+  getGlobalOneSignalPromise, 
+  setGlobalOneSignalPromise 
+} from './oneSignalGlobal';
 
 interface OneSignalConfig {
   appId: string;
@@ -48,22 +54,32 @@ class OneSignalService {
   private isInitializing = false;
 
   async init(config: OneSignalConfig): Promise<void> {
-    if (this.initialized) {
-      console.log('🔄 OneSignal already initialized, skipping...');
+    // Check global state first
+    if (isGlobalOneSignalInitialized()) {
+      console.log('🔄 OneSignal already initialized globally, skipping...');
+      this.initialized = true;
       return;
     }
 
-    if (this.isInitializing || this.initPromise) {
-      console.log('🔄 OneSignal initialization already in progress, waiting...');
-      return this.initPromise || Promise.resolve();
+    // Check if initialization is in progress globally
+    const existingPromise = getGlobalOneSignalPromise();
+    if (existingPromise) {
+      console.log('🔄 OneSignal initialization already in progress globally, waiting...');
+      await existingPromise;
+      this.initialized = true;
+      return;
     }
 
+    // Start initialization
     this.isInitializing = true;
     try {
       this.initPromise = this.performInit(config);
+      setGlobalOneSignalPromise(this.initPromise);
       await this.initPromise;
+      setGlobalOneSignalInitialized(true);
     } finally {
       this.isInitializing = false;
+      setGlobalOneSignalPromise(null);
     }
   }
 
@@ -335,34 +351,7 @@ class OneSignalService {
     }
   }
 
-  setupEventListeners(): void {
-    if (!this.initialized) {
-      console.warn('OneSignal not initialized, skipping event listeners');
-      return;
-    }
 
-    try {
-      // Notification click events
-      OneSignal.Notifications.addEventListener('click', (event) => {
-        console.log('🔔 Notification clicked:', event);
-        // Custom click handling can be added here
-      });
-
-      // Permission change events
-      OneSignal.Notifications.addEventListener('permissionChange', (update) => {
-        console.log('🔐 Notification permission changed:', update);
-      });
-
-      // Subscription change events  
-      OneSignal.User.PushSubscription.addEventListener('change', (subscription) => {
-        console.log('📱 Push subscription changed:', subscription);
-      });
-
-      console.log('✅ OneSignal event listeners set up');
-    } catch (error) {
-      console.error('❌ Failed to set up OneSignal event listeners:', error);
-    }
-  }
 
   async isPushNotificationsSupported(): Promise<boolean> {
     try {
