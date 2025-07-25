@@ -27,8 +27,8 @@ export default function EditorLayout({ children, title }: EditorLayoutProps) {
   
   // Fetch editor profile data
   const { data: editorData } = useQuery({
-    queryKey: [`/api/editors/user/${user?.id}`],
-    enabled: !!user?.id && user.role === "editor",
+    queryKey: ["/api/editor/profile/current"],
+    enabled: !!user && user.role === "editor",
   });
   
   const editorId = editorData?.id || '';

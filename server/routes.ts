@@ -1641,6 +1641,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Client profile current endpoint for profile edit form
+  app.get('/api/client/profile/current', authController.requireAuth, async (req, res) => {
+    try {
+      if (req.user.role !== 'client') {
+        return sendError(res, 403, "Client access required");
+      }
+
+      // Get client profile for current user
+      const profile = await storage.getClientProfileByUserId(req.user.id);
+      if (!profile) {
+        return sendError(res, 404, "Client profile not found");
+      }
+
+      res.json(profile);
+    } catch (error) {
+      console.error('Error fetching current client profile:', error);
+      sendError(res, 500, "Failed to fetch creator profile");
+    }
+  });
+
   // Companies endpoint
   app.get("/api/companies", authController.requireAuth, async (req, res) => {
     try {

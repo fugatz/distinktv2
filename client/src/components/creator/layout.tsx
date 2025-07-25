@@ -29,11 +29,11 @@ export default function CreatorLayout({ children, title }: CreatorLayoutProps) {
   
   // Fetch creator profile data
   const { data: creatorData } = useQuery({
-    queryKey: [`/api/creators/user/${user?.id}`],
-    enabled: !!user?.id && user.role === "creator",
+    queryKey: ["/api/creator/profile/current"],
+    enabled: !!user && user.role === "creator",
   });
   
-  const creatorId = creatorData?.profile?.id || '';
+  const creatorId = creatorData?.id || '';
 
   // Define navigation groups for creators
   const navGroups: NavGroup[] = [
