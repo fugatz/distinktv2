@@ -30,7 +30,7 @@ const directorRegisterSchema = z.object({
   email: z.string().email("Please enter a valid email address"),
   password: z.string().min(8, "Password must be at least 8 characters"),
   confirmPassword: z.string(),
-  bio: z.string().min(10, "Bio must be at least 10 characters").max(500, "Bio cannot exceed 500 characters"),
+  bio: z.string().min(10, "Bio must be at least 10 characters").max(1000, "Bio cannot exceed 1000 characters"),
   location: z.string().min(2, "Location must be at least 2 characters"),
   experienceLevel: z.string().min(1, "Please select your experience level"),
   website: z.string().url("Please enter a valid URL").or(z.string().length(0)),
