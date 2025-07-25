@@ -26,7 +26,7 @@ export default function PhotographerLayout({ children, title }: PhotographerLayo
   
   // Fetch photographer profile data
   const { data: photographerData } = useQuery({
-    queryKey: ["/api/photographer/profile"],
+    queryKey: ["/api/photographer/profile/current"],
     enabled: !!user && user.role === "photographer",
   });
   
