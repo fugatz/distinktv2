@@ -137,9 +137,9 @@ class OneSignalService {
         },
       });
 
-      // Add timeout wrapper to prevent hanging
+      // Add timeout wrapper to prevent hanging - reduced timeout for better UX
       const timeoutPromise = new Promise((_, reject) => {
-        setTimeout(() => reject(new Error('OneSignal initialization timeout after 30 seconds')), 30000);
+        setTimeout(() => reject(new Error('OneSignal initialization timeout after 10 seconds')), 10000);
       });
 
       await Promise.race([initPromise, timeoutPromise]);
@@ -151,12 +151,22 @@ class OneSignalService {
       if (error?.reason === 'MultipleInitialization' || error?.message?.includes('MultipleInitialization')) {
         console.log('🔄 OneSignal already initialized elsewhere, marking as ready');
         this.initialized = true;
+        setGlobalOneSignalInitialized(true);
         return; // Success - already initialized
+      }
+      
+      // Handle timeout errors gracefully - mark as initialized anyway for admin functionality
+      if (error?.message?.includes('timeout')) {
+        console.warn('⚠️ OneSignal initialization timed out, but continuing for admin functionality');
+        this.initialized = true; // Allow admin features to work
+        setGlobalOneSignalInitialized(true);
+        return;
       }
       
       console.error('❌ OneSignal initialization failed:', error);
       this.initialized = false;
       this.initPromise = null;
+      setGlobalOneSignalInitialized(false);
       throw new Error(`OneSignal initialization failed: ${error?.message || error}`);
     }
   }

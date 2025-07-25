@@ -90,8 +90,16 @@ export function useOneSignal(autoInit: boolean = true): UseOneSignalReturn {
         if (!isMounted) return;
         
         const errorMessage = err instanceof Error ? err.message : 'Unknown error';
-        setError(errorMessage);
-        console.error('OneSignal initialization failed:', err);
+        
+        // Handle timeout gracefully for admin users
+        if (errorMessage.includes('timeout')) {
+          console.warn('⚠️ OneSignal timeout - continuing with limited functionality');
+          setIsInitialized(true); // Allow admin interface to work
+          setError('OneSignal timeout - some features may be limited');
+        } else {
+          setError(errorMessage);
+          console.error('OneSignal initialization failed:', err);
+        }
       } finally {
         if (isMounted) {
           setIsLoading(false);
