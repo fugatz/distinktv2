@@ -1,5 +1,6 @@
 import { Request, Response } from "express";
 import { storage } from "../storage";
+import { eq } from "drizzle-orm";
 import {
   insertDirectorCreativeStyleSchema,
   insertDirectorProjectPreferenceSchema,
@@ -8,6 +9,7 @@ import {
   insertDirectorOpenEndedResponseSchema,
   insertDirectorQuestionnaireSchema,
   insertDirectorProfileSchema,
+  directorBasicInfo,
 } from "../../shared/schema";
 import { z } from "zod";
 
@@ -820,43 +822,51 @@ export async function saveBasicInfo(req: Request, res: Response) {
 
       console.log("📝 Saving to director_basic_info:", basicInfoData);
 
-      // Check if basic info already exists
-      const existingBasicInfo = await storage.db.execute(`
-        SELECT id FROM director_basic_info WHERE director_id = $1
-      `, [directorProfile.id]);
+      // Check if basic info already exists using Drizzle ORM
+      const existingBasicInfo = await storage.db
+        .select()
+        .from(directorBasicInfo)
+        .where(eq(directorBasicInfo.directorId, directorProfile.id))
+        .limit(1);
 
-      if (existingBasicInfo.rows.length > 0) {
-        // Update existing record
-        await storage.db.execute(`
-          UPDATE director_basic_info SET
-            full_name = $2, email = $3, phone = $4, city = $5, country = $6,
-            eligible_us = $7, eligibility_details = $8, years_experience = $9,
-            currently_represented = $10, representation_details = $11,
-            union_affiliations = $12, updated_at = NOW()
-          WHERE director_id = $1
-        `, [
-          directorProfile.id, basicInfoData.full_name, basicInfoData.email,
-          basicInfoData.phone, basicInfoData.city, basicInfoData.country,
-          basicInfoData.eligible_us, basicInfoData.eligibility_details,
-          basicInfoData.years_experience, basicInfoData.currently_represented,
-          basicInfoData.representation_details, basicInfoData.union_affiliations
-        ]);
+      if (existingBasicInfo.length > 0) {
+        // Update existing record using Drizzle ORM
+        await storage.db
+          .update(directorBasicInfo)
+          .set({
+            fullName: basicInfoData.full_name,
+            email: basicInfoData.email,
+            phone: basicInfoData.phone,
+            city: basicInfoData.city,
+            country: basicInfoData.country,
+            eligibleUS: basicInfoData.eligible_us,
+            eligibilityDetails: basicInfoData.eligibility_details,
+            yearsExperience: basicInfoData.years_experience,
+            currentlyRepresented: basicInfoData.currently_represented,
+            representationDetails: basicInfoData.representation_details,
+            unionAffiliations: basicInfoData.union_affiliations,
+            updatedAt: new Date()
+          })
+          .where(eq(directorBasicInfo.directorId, directorProfile.id));
         console.log("✅ Updated existing director basic info");
       } else {
-        // Insert new record
-        await storage.db.execute(`
-          INSERT INTO director_basic_info 
-          (director_id, full_name, email, phone, city, country, eligible_us, eligibility_details, 
-           years_experience, currently_represented, representation_details, union_affiliations, 
-           created_at, updated_at)
-          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, NOW(), NOW())
-        `, [
-          directorProfile.id, basicInfoData.full_name, basicInfoData.email,
-          basicInfoData.phone, basicInfoData.city, basicInfoData.country,
-          basicInfoData.eligible_us, basicInfoData.eligibility_details,
-          basicInfoData.years_experience, basicInfoData.currently_represented,
-          basicInfoData.representation_details, basicInfoData.union_affiliations
-        ]);
+        // Insert new record using Drizzle ORM
+        await storage.db
+          .insert(directorBasicInfo)
+          .values({
+            directorId: directorProfile.id,
+            fullName: basicInfoData.full_name,
+            email: basicInfoData.email,
+            phone: basicInfoData.phone,
+            city: basicInfoData.city,
+            country: basicInfoData.country,
+            eligibleUS: basicInfoData.eligible_us,
+            eligibilityDetails: basicInfoData.eligibility_details,
+            yearsExperience: basicInfoData.years_experience,
+            currentlyRepresented: basicInfoData.currently_represented,
+            representationDetails: basicInfoData.representation_details,
+            unionAffiliations: basicInfoData.union_affiliations
+          });
         console.log("✅ Created new director basic info");
       }
     }
