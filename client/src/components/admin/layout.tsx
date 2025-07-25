@@ -186,7 +186,7 @@ export default function AdminLayout({ children, title }: AdminLayoutProps) {
         },
         {
           title: "Email Management",
-          href: "/admin/email-management",
+          href: "/debug/onesignal-advanced",
           icon: <Mail className="h-5 w-5" />,
         },
       ]
