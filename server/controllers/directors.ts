@@ -509,9 +509,37 @@ export async function getDirectorProfileByUserId(req: Request, res: Response) {
       return res.status(400).json({ message: 'User is not a director' });
     }
 
-    const directorProfile = await storage.getDirectorProfileByUserId(userId);
+    let directorProfile = await storage.getDirectorProfileByUserId(userId);
+    
+    // If no profile exists, create a minimal one automatically
     if (!directorProfile) {
-      return res.status(404).json({ message: 'Director profile not found' });
+      console.log(`No director profile found for user ${userId}, creating automatically...`);
+      try {
+        directorProfile = await storage.createDirectorProfile({
+          userId: userId,
+          bio: "",
+          location: "",
+          experienceLevel: "junior", // Default value
+          availableForWork: true,
+          // Add other required fields with defaults
+          dayRate: null,
+          website: null,
+          reelUrl: null,
+          instagramUrl: null,
+          phoneNumber: null,
+          travelWillingness: null,
+          clients: [],
+          awards: [],
+          agreementAccepted: false,
+          agreementAcceptedDate: null,
+          musicPreferences: [],
+          visualReferences: []
+        });
+        console.log(`Auto-created director profile with ID: ${directorProfile.id}`);
+      } catch (createError) {
+        console.error('Error auto-creating director profile:', createError);
+        return res.status(500).json({ message: 'Failed to create director profile' });
+      }
     }
 
     // Combine director profile with user data
