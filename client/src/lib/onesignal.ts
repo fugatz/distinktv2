@@ -4,7 +4,42 @@ interface OneSignalConfig {
   appId: string;
   allowLocalhostAsSecureOrigin?: boolean;
   autoResubscribe?: boolean;
+  autoRegister?: boolean;
   serviceWorkerPath?: string;
+  serviceWorkerUpdaterPath?: string;
+  subdomainName?: string;
+  requiresUserPrivacyConsent?: boolean;
+  persistNotification?: boolean;
+  notificationClickHandlerMatch?: 'exact' | 'origin';
+  notificationClickHandlerAction?: 'focus' | 'navigate' | 'none';
+  welcomeNotification?: {
+    disable?: boolean;
+    title?: string;
+    message?: string;
+    url?: string;
+  };
+  promptOptions?: {
+    slidedown?: {
+      enabled?: boolean;
+      autoPrompt?: boolean;
+      timeDelay?: number;
+      pageViews?: number;
+    };
+    customlink?: {
+      enabled?: boolean;
+      style?: string;
+      size?: string;
+      color?: {
+        button?: string;
+        text?: string;
+      };
+      text?: {
+        subscribe?: string;
+        unsubscribe?: string;
+        explanation?: string;
+      };
+    };
+  };
 }
 
 class OneSignalService {
@@ -26,12 +61,46 @@ class OneSignalService {
       
       await OneSignal.init({
         appId: config.appId,
-        allowLocalhostAsSecureOrigin: config.allowLocalhostAsSecureOrigin || true,
-        autoResubscribe: config.autoResubscribe || false,
+        allowLocalhostAsSecureOrigin: config.allowLocalhostAsSecureOrigin ?? true,
+        autoResubscribe: config.autoResubscribe ?? true,
+        autoRegister: config.autoRegister ?? false,
         serviceWorkerPath: config.serviceWorkerPath || '/OneSignalSDKWorker.js',
-        // Additional configuration for better performance
-        requiresUserPrivacyConsent: false,
-        persistNotification: false,
+        serviceWorkerUpdaterPath: config.serviceWorkerUpdaterPath || '/OneSignalSDKUpdaterWorker.js',
+        subdomainName: config.subdomainName,
+        requiresUserPrivacyConsent: config.requiresUserPrivacyConsent ?? false,
+        persistNotification: config.persistNotification ?? true,
+        notificationClickHandlerMatch: config.notificationClickHandlerMatch || 'exact',
+        notificationClickHandlerAction: config.notificationClickHandlerAction || 'focus',
+        welcomeNotification: {
+          disable: false,
+          title: 'Welcome to Distinkt.co!',
+          message: 'Stay updated with new project opportunities and platform updates.',
+          ...config.welcomeNotification,
+        },
+        promptOptions: {
+          slidedown: {
+            enabled: true,
+            autoPrompt: false, // We'll control when to prompt
+            timeDelay: 20,
+            pageViews: 1,
+            ...config.promptOptions?.slidedown,
+          },
+          customlink: {
+            enabled: true,
+            style: 'button',
+            size: 'large',
+            color: {
+              button: '#6A8D8D', // Brand color
+              text: '#FFFFFF',
+            },
+            text: {
+              subscribe: 'Subscribe to Notifications',
+              unsubscribe: 'Unsubscribe',
+              explanation: 'Get notified about new projects and opportunities',
+            },
+            ...config.promptOptions?.customlink,
+          },
+        },
       });
 
       this.initialized = true;
@@ -136,6 +205,126 @@ class OneSignalService {
       console.log('✅ OneSignal user logged out');
     } catch (error) {
       console.error('❌ OneSignal logout failed:', error);
+    }
+  }
+
+  // Advanced Features
+
+  async addTags(tags: Record<string, string>): Promise<void> {
+    try {
+      if (!this.initialized) {
+        throw new Error('OneSignal not initialized');
+      }
+
+      await OneSignal.User.addTags(tags);
+      console.log('✅ OneSignal tags added:', tags);
+    } catch (error) {
+      console.error('❌ Failed to add OneSignal tags:', error);
+      throw error;
+    }
+  }
+
+  async removeTags(tagKeys: string[]): Promise<void> {
+    try {
+      if (!this.initialized) {
+        throw new Error('OneSignal not initialized');
+      }
+
+      await OneSignal.User.removeTags(tagKeys);
+      console.log('✅ OneSignal tags removed:', tagKeys);
+    } catch (error) {
+      console.error('❌ Failed to remove OneSignal tags:', error);
+      throw error;
+    }
+  }
+
+  async getTags(): Promise<Record<string, string>> {
+    try {
+      if (!this.initialized) {
+        throw new Error('OneSignal not initialized');
+      }
+
+      const tags = await OneSignal.User.getTags();
+      return tags || {};
+    } catch (error) {
+      console.error('❌ Failed to get OneSignal tags:', error);
+      return {};
+    }
+  }
+
+  async setConsentRequired(required: boolean): Promise<void> {
+    try {
+      if (!this.initialized) {
+        throw new Error('OneSignal not initialized');
+      }
+
+      OneSignal.setConsentRequired(required);
+      console.log(`✅ OneSignal consent required set to: ${required}`);
+    } catch (error) {
+      console.error('❌ Failed to set consent required:', error);
+      throw error;
+    }
+  }
+
+  async setConsentGiven(given: boolean): Promise<void> {
+    try {
+      if (!this.initialized) {
+        throw new Error('OneSignal not initialized');
+      }
+
+      OneSignal.setConsentGiven(given);
+      console.log(`✅ OneSignal consent given set to: ${given}`);
+    } catch (error) {
+      console.error('❌ Failed to set consent given:', error);
+      throw error;
+    }
+  }
+
+  setupEventListeners(): void {
+    if (!this.initialized) {
+      console.warn('OneSignal not initialized, skipping event listeners');
+      return;
+    }
+
+    try {
+      // Notification click events
+      OneSignal.Notifications.addEventListener('click', (event) => {
+        console.log('🔔 Notification clicked:', event);
+        // Custom click handling can be added here
+      });
+
+      // Permission change events
+      OneSignal.Notifications.addEventListener('permissionChange', (update) => {
+        console.log('🔐 Notification permission changed:', update);
+      });
+
+      // Subscription change events  
+      OneSignal.User.PushSubscription.addEventListener('change', (subscription) => {
+        console.log('📱 Push subscription changed:', subscription);
+      });
+
+      console.log('✅ OneSignal event listeners set up');
+    } catch (error) {
+      console.error('❌ Failed to set up OneSignal event listeners:', error);
+    }
+  }
+
+  async isPushNotificationsSupported(): Promise<boolean> {
+    try {
+      return await OneSignal.Notifications.isPushSupported();
+    } catch (error) {
+      console.error('❌ Failed to check push support:', error);
+      return false;
+    }
+  }
+
+  async isPushNotificationsEnabled(): Promise<boolean> {
+    try {
+      const permission = await OneSignal.Notifications.permission;
+      return permission === true;
+    } catch (error) {
+      console.error('❌ Failed to check push enabled:', error);
+      return false;
     }
   }
 

@@ -501,6 +501,7 @@ function Router() {
       {/* Admin-only OneSignal testing routes */}
       <ProtectedRoute path="/test/onesignal" component={OneSignalTest} adminOnly={true} />
       <ProtectedRoute path="/debug/email-test" component={EmailDebugTest} adminOnly={true} />
+      <ProtectedRoute path="/debug/onesignal-advanced" component={React.lazy(() => import('@/pages/debug/onesignal-advanced-features'))} adminOnly={true} />
       <Route path="/demo/agreement">
         <PublicLayout>
           <React.Suspense fallback={<div>Loading...</div>}>
