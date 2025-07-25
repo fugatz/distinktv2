@@ -25,107 +25,21 @@ class OneSignalClientService {
   }
 
   /**
-   * Initialize OneSignal service - listens for HTML-based initialization
+   * Initialize OneSignal service - DEPRECATED
+   * This service is deprecated in favor of the React package implementation
    */
   async initialize(): Promise<boolean> {
-    try {
-      if (this.initialized) {
-        console.log('OneSignal service already initialized');
-        return true;
-      }
-
-      console.log('OneSignal service waiting for HTML initialization...');
-
-      if (typeof window !== 'undefined') {
-        // Listen for initialization event from HTML
-        window.addEventListener('onesignal-initialized', () => {
-          console.log('OneSignal service received initialization event');
-          this.initialized = true;
-          
-          // Setup user state listener
-          this.setupUserStateListener();
-          
-          // Trigger service ready event
-          window.dispatchEvent(new CustomEvent('onesignal-service-ready', { 
-            detail: { initialized: true, service: this }
-          }));
-        });
-
-        // Check if already initialized
-        if ((window as any).OneSignal && typeof (window as any).OneSignal.init === 'function') {
-          console.log('OneSignal already available');
-          this.initialized = true;
-          this.setupUserStateListener();
-          window.dispatchEvent(new CustomEvent('onesignal-service-ready', { 
-            detail: { initialized: true, service: this }
-          }));
-        }
-
-        return true;
-      }
-
-      return false;
-    } catch (error) {
-      console.error('OneSignal service initialization failed:', error);
-      return false;
-    }
+    console.log('⚠️ OneSignal Client Service is DEPRECATED - skipping to prevent conflicts');
+    console.log('🔄 Using React package implementation in @/lib/onesignal.ts instead');
+    return false; // Return false to indicate this service should not be used
   }
 
   /**
-   * Monitor for OneSignal script loading as fallback
+   * Monitor for OneSignal script loading - DISABLED
    */
   private monitorOneSignalAvailability(): void {
-    let attempts = 0;
-    const maxAttempts = 30;
-    
-    const checkAvailability = () => {
-      attempts++;
-      
-      console.log(`OneSignal monitoring attempt ${attempts}/${maxAttempts}`);
-      console.log('OneSignal available:', typeof (window as any).OneSignal !== 'undefined');
-      console.log('Deferred queue length:', Array.isArray((window as any).OneSignalDeferred) ? (window as any).OneSignalDeferred.length : 'N/A');
-      console.log('Already initialized:', this.initialized);
-      
-      // Check if OneSignal is directly available (fallback)
-      if (typeof window !== 'undefined' && (window as any).OneSignal && !this.initialized) {
-        console.log('OneSignal detected directly, initializing as fallback...');
-        this.initializeDirectly((window as any).OneSignal);
-        return;
-      }
-      
-      // Debug script loading  
-      if (typeof window !== 'undefined') {
-        const scripts = document.querySelectorAll('script[src*="OneSignalSDK"]');
-        console.log('OneSignal scripts found:', scripts.length);
-      }
-      
-      // Check if script seems to have loaded but deferred queue not processed
-      if (attempts > 10 && typeof window !== 'undefined') {
-        const scripts = document.querySelectorAll('script[src*="OneSignalSDK"]');
-        if (scripts.length > 0 && Array.isArray((window as any).OneSignalDeferred) && (window as any).OneSignalDeferred.length > 0) {
-          console.log('OneSignal script loaded but deferred queue not processed, attempting direct initialization...');
-          // Try to trigger the deferred queue manually
-          setTimeout(() => {
-            if (typeof window !== 'undefined' && (window as any).OneSignal && !this.initialized) {
-              this.initializeDirectly((window as any).OneSignal);
-            }
-          }, 1000);
-        }
-      }
-      
-      if (attempts < maxAttempts && !this.initialized) {
-        setTimeout(checkAvailability, 500);
-      } else if (attempts >= maxAttempts && !this.initialized) {
-        console.error('OneSignal monitoring timeout - script may not have loaded');
-        window.dispatchEvent(new CustomEvent('onesignal-failed', { 
-          detail: { error: new Error('OneSignal script loading timeout') }
-        }));
-      }
-    };
-    
-    // Start monitoring immediately to see what's happening
-    console.log('Starting OneSignal monitoring...');
-    checkAvailability();
+    console.log('⚠️ OneSignal monitoring DISABLED - React package handles initialization');
+    // Monitoring disabled to prevent conflicts with React package
   }
 
   /**
@@ -176,43 +90,11 @@ class OneSignalClientService {
   }
 
   /**
-   * Load OneSignal SDK script dynamically
+   * Load OneSignal SDK script dynamically - DEPRECATED
    */
   private async loadOneSignalScript(): Promise<void> {
-    return new Promise((resolve, reject) => {
-      // Check if script is already loaded
-      const existingScript = document.querySelector('script[src*="OneSignalSDK.page.js"]');
-      if (existingScript) {
-        console.log('OneSignal script already exists in DOM');
-        // Give it some time to execute
-        setTimeout(() => resolve(), 1000);
-        return;
-      }
-
-      console.log('Creating OneSignal script element...');
-      const script = document.createElement('script');
-      script.src = 'https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js';
-      script.async = false; // Load synchronously to ensure proper timing
-      script.type = 'text/javascript';
-      
-      script.onload = () => {
-        console.log('OneSignal script onload event fired');
-        // Give SDK time to initialize
-        setTimeout(() => {
-          console.log('OneSignal available after script load:', !!(window as any).OneSignal);
-          resolve();
-        }, 500);
-      };
-      
-      script.onerror = (error) => {
-        console.error('Failed to load OneSignal script:', error);
-        reject(new Error('Failed to load OneSignal script'));
-      };
-
-      console.log('Appending OneSignal script to head...');
-      document.head.appendChild(script);
-      console.log('Script appended, src:', script.src);
-    });
+    console.log('⚠️ OneSignal script loading DISABLED - React package handles initialization');
+    return Promise.resolve(); // Don't load scripts, React package handles this
   }
 
   /**

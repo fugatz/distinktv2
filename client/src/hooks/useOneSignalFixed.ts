@@ -321,14 +321,13 @@ function useOneSignalFixed(): UseOneSignalReturn {
   }, []); // Empty dependency array - completely stable
 
   /**
-   * Auto-initialize when component mounts (for non-admin users only)
+   * Auto-initialize DISABLED - using new React package implementation instead
    */
   useEffect(() => {
-    if (user?.role !== 'admin' && !initializationRef.current.attempted) {
-      initializationRef.current.attempted = true;
-      initializeOneSignal();
-    }
-  }, [user?.role, initializeOneSignal]);
+    console.log('⚠️ useOneSignalFixed is DEPRECATED - auto-initialization disabled');
+    console.log('🔄 Use @/hooks/useOneSignal.ts instead for React package implementation');
+    // Auto-initialization disabled to prevent conflicts with new implementation
+  }, []);
 
   return {
     ...state,
