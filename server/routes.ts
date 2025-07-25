@@ -616,6 +616,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/directors/:id", directorsController.getDirectorById);
   app.patch("/api/directors/:id", authController.requireAuth, directorsController.updateDirector);
   app.get("/api/director/profile/current", authController.requireAuth, directorsController.getCurrentUserDirectorProfile);
+  app.get("/api/directors/profile/:userId", authController.requireAuth, directorsController.getDirectorProfileByUserId);
   
   // Director portfolio routes
   app.get("/api/directors/:id/portfolio", directorsController.getPortfolioItems);
