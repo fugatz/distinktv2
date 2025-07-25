@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Separator } from "@/components/ui/separator";
+import AdminLayout from '@/components/admin/layout';
 import { 
   Mail, 
   AlertCircle, 
@@ -142,7 +143,8 @@ function SimpleEmailSubscriptionManager() {
   const componentAge = Date.now() - performanceMetrics.componentMount;
 
   return (
-    <div className="max-w-4xl mx-auto p-6 space-y-6">
+    <AdminLayout title="Email Debug Test">
+      <div className="max-w-4xl mx-auto p-6 space-y-6">
       <div>
         <h1 className="text-3xl font-bold">Email Management Debug Test</h1>
         <p className="text-muted-foreground">
@@ -265,7 +267,8 @@ function SimpleEmailSubscriptionManager() {
           </div>
         </CardContent>
       </Card>
-    </div>
+      </div>
+    </AdminLayout>
   );
 }
 

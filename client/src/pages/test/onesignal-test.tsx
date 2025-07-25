@@ -7,6 +7,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
+import AdminLayout from '@/components/admin/layout';
 
 const OneSignalTestPage = () => {
   const [isLoading, setIsLoading] = useState(false);
@@ -194,7 +195,8 @@ const OneSignalTestPage = () => {
   };
 
   return (
-    <div className="container mx-auto p-6 max-w-4xl">
+    <AdminLayout title="OneSignal Test">
+      <div className="container mx-auto p-6 max-w-4xl">
       <div className="mb-8">
         <h1 className="text-3xl font-bold">OneSignal Implementation Test</h1>
         <p className="text-muted-foreground mt-2">
@@ -334,7 +336,8 @@ const OneSignalTestPage = () => {
           )}
         </CardContent>
       </Card>
-    </div>
+      </div>
+    </AdminLayout>
   );
 };
 

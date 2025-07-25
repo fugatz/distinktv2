@@ -498,20 +498,9 @@ function Router() {
           </React.Suspense>
         </PublicLayout>
       </Route>
-      <Route path="/test/onesignal">
-        <PublicLayout>
-          <React.Suspense fallback={<div>Loading...</div>}>
-            <OneSignalTest />
-          </React.Suspense>
-        </PublicLayout>
-      </Route>
-      <Route path="/debug/email-test">
-        <PublicLayout>
-          <React.Suspense fallback={<div>Loading...</div>}>
-            <EmailDebugTest />
-          </React.Suspense>
-        </PublicLayout>
-      </Route>
+      {/* Admin-only OneSignal testing routes */}
+      <ProtectedRoute path="/test/onesignal" component={OneSignalTest} adminOnly={true} />
+      <ProtectedRoute path="/debug/email-test" component={EmailDebugTest} adminOnly={true} />
       <Route path="/demo/agreement">
         <PublicLayout>
           <React.Suspense fallback={<div>Loading...</div>}>
