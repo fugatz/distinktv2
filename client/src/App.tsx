@@ -120,6 +120,7 @@ import AdminMatchingProjectsPage from "@/pages/admin/projects/matching";
 import AdminMessagesPage from "@/pages/admin/messages";
 import AdminSimpleMessagesPage from "@/pages/admin/simple-messages";
 import AdminEmailManagementPage from "@/pages/admin/email-management";
+import AdminChangePasswordPage from "@/pages/admin/change-password";
 import AdminPhotographersPage from "@/pages/admin/photographers";
 import AdminPhotographerDetail from "@/pages/admin/photographers/[id]";
 import AdminPhotographerEdit from "@/pages/admin/photographers/[id]/edit";
@@ -405,6 +406,7 @@ function Router() {
       <ProtectedRoute path={ROUTES.ADMIN_USERS} component={AdminUsersPage} adminOnly={true} />
       <ProtectedRoute path={ROUTES.ADMIN_TAGS} component={AdminTagsPage} adminOnly={true} />
       <ProtectedRoute path={ROUTES.ADMIN_SETTINGS} component={AdminSettingsPage} adminOnly={true} />
+      <ProtectedRoute path="/admin/change-password" component={AdminChangePasswordPage} adminOnly={true} />
       <ProtectedRoute path="/admin/bulk-upload" component={AdminBulkUpload} adminOnly={true} />
       <ProtectedRoute path="/admin/music-analysis" component={AdminMusicAnalysis} adminOnly={true} />
       <ProtectedRoute path="/admin/music-personality" component={AdminMusicPersonality} adminOnly={true} />
