@@ -269,10 +269,18 @@ class OneSignalService {
         return;
       }
 
+      // Try OneSignal.login for user identification
       await OneSignal.login(userId);
       console.log(`✅ External user ID set: ${userId}`);
+      
+      // Also try setting external user ID directly if login doesn't work
+      if (OneSignal.User && OneSignal.User.setExternalUserId) {
+        await OneSignal.User.setExternalUserId(userId);
+        console.log(`✅ Alternative external user ID set: ${userId}`);
+      }
     } catch (error) {
       console.error('❌ Failed to set external user ID:', error);
+      // Don't throw error, continue with tag operations
     }
   }
 
