@@ -33,24 +33,21 @@ export const PreviewStep: React.FC<WizardStepProps> = ({
   
   return (
     <div className="space-y-6">
-      {/* Profile Completion */}
+      {/* Profile Section Completion Status - Keep green checkmarks only */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Profile Completion: {completionPercentage}%</CardTitle>
+          <CardTitle className="text-base">Profile Sections</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="w-full bg-muted rounded-full h-2.5">
-            <div
-              className="bg-primary h-2.5 rounded-full"
-              style={{ width: `${completionPercentage}%` }}
-            />
-          </div>
-          
-          <div className="grid grid-cols-2 gap-3 mt-4">
+          <div className="grid grid-cols-2 gap-3">
             {completionChecklist.map((item, i) => (
               <div key={i} className="flex items-center">
-                <div className={`w-4 h-4 rounded-full mr-2 ${item.isComplete ? 'bg-green-500' : 'bg-muted-foreground/40'}`} />
-                <span className={item.isComplete ? 'text-sm' : 'text-sm text-muted-foreground'}>
+                <div className={`w-5 h-5 rounded-full mr-3 flex items-center justify-center ${
+                  item.isComplete ? 'bg-green-500 text-white' : 'bg-muted-foreground/20 text-muted-foreground'
+                }`}>
+                  {item.isComplete ? '✓' : '○'}
+                </div>
+                <span className={item.isComplete ? 'text-sm font-medium' : 'text-sm text-muted-foreground'}>
                   {item.name}
                 </span>
               </div>
@@ -58,17 +55,6 @@ export const PreviewStep: React.FC<WizardStepProps> = ({
           </div>
         </CardContent>
       </Card>
-      
-      {/* Missing Items Alert */}
-      {completionPercentage < 100 && (
-        <Alert>
-          <AlertCircle className="h-4 w-4" />
-          <AlertTitle>Missing Information</AlertTitle>
-          <AlertDescription>
-            Your profile is incomplete. Please go back to previous steps to complete all required information.
-          </AlertDescription>
-        </Alert>
-      )}
       
       {/* Profile Header */}
       <div className="flex flex-col md:flex-row gap-6">

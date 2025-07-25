@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useParams } from 'wouter';
+import { useParams, useLocation } from 'wouter';
 import { useAuth } from '@/lib/auth';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { queryClient } from '@/lib/queryClient';
@@ -51,6 +51,7 @@ const WIZARD_STEPS = [
 
 export default function ProfileWizardComponent() {
   const { id } = useParams();
+  const [, setLocation] = useLocation();
   const { user } = useAuth();
   const { toast } = useToast();
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
@@ -401,7 +402,23 @@ export default function ProfileWizardComponent() {
           behavior: 'smooth' 
         });
       }, 100);
+    } else {
+      // We're on the last step, completing the wizard
+      handleWizardComplete();
     }
+  };
+
+  const handleWizardComplete = () => {
+    toast({
+      title: "Profile Complete!",
+      description: "Your director profile has been successfully completed. Redirecting to dashboard...",
+      duration: 3000,
+    });
+    
+    // Navigate to director dashboard after a short delay
+    setTimeout(() => {
+      setLocation('/director-dashboard');
+    }, 1500);
   };
   
   const handlePrevious = () => {

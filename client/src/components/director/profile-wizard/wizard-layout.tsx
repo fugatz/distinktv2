@@ -187,7 +187,7 @@ export const WizardLayout: React.FC<WizardLayoutProps> = ({
                     <ArrowRight className="ml-2 h-4 w-4" />
                   </Button>
                 ) : (
-                  <Button onClick={onSave} disabled={isSaving} variant="default">
+                  <Button onClick={onNext} disabled={isSaving} variant="default">
                     <Save className="mr-2 h-4 w-4" />
                     {isSaving ? 'Finishing...' : 'Finish Wizard'}
                   </Button>
