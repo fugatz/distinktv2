@@ -24,7 +24,6 @@ export function usePendingProjectsCount() {
         state: q.state.status,
         dataUpdatedAt: q.state.dataUpdatedAt,
         observers: q.getObserversCount(),
-        isFetching: q.state.isFetching,
         fetchStatus: q.state.fetchStatus
       }))
     });
@@ -40,7 +39,7 @@ export function usePendingProjectsCount() {
     gcTime: 1000 * 60 * 15, // Keep in cache for 15 minutes
     refetchOnWindowFocus: false,
     refetchInterval: false, // Explicitly disable polling
-    refetchOnMount: 'always', // Always fetch on mount but only once per cache period
+    refetchOnMount: false, // FIXED: Prevent multiple components from triggering refetch
     refetchOnReconnect: false, // Prevent refetch on reconnect
     retry: 1, // Limited retries to prevent loops
     enabled: true,
