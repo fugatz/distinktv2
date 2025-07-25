@@ -3941,7 +3941,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/admin/projects/pending/count', authController.requireAuth, authController.requireAdmin, async (req, res) => {
     try {
       console.log("🔍 Admin pending projects count endpoint called");
-      const projects = await storage.getProjectsByStatus("draft");
+      const projects = await storage.getProjectsByStatus("pending_review");
       
       if (!projects || !Array.isArray(projects)) {
         console.log("⚠️ No projects found or invalid data");
@@ -3964,8 +3964,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log("📋 Request headers:", req.headers);
       console.log("📋 User info:", req.user ? `ID: ${req.user.id}, Role: ${req.user.role}` : "No user");
       
-      const projects = await storage.getProjectsByStatus("draft");
-      console.log(`📊 Found ${projects?.length || 0} projects with draft status`);
+      const projects = await storage.getProjectsByStatus("pending_review");
+      console.log(`📊 Found ${projects?.length || 0} projects with pending_review status`);
       
       if (!projects || !Array.isArray(projects)) {
         console.log("⚠️ No projects found or invalid data");
