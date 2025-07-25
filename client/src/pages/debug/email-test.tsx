@@ -4,29 +4,47 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Separator } from "@/components/ui/separator";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import AdminLayout from '@/components/admin/layout';
+import useOneSignal from '@/hooks/useOneSignal';
 import { 
   Mail, 
   AlertCircle, 
   CheckCircle2, 
   Clock,
   Wifi,
-  WifiOff
+  WifiOff,
+  Send,
+  User,
+  Loader2
 } from "lucide-react";
 
-// Simple standalone EmailSubscriptionManager without complex dependencies
-function SimpleEmailSubscriptionManager() {
+// Modern OneSignal React integration with comprehensive testing
+function ModernEmailDebugTest() {
+  const {
+    isInitialized,
+    isLoading,
+    error,
+    subscriptionStatus,
+    sendEmail,
+    refreshSubscriptionStatus,
+    promptPushPermission,
+  } = useOneSignal();
+
   const [debugLogs, setDebugLogs] = useState<string[]>([]);
-  const [oneSignalStatus, setOneSignalStatus] = useState<'loading' | 'connected' | 'error' | 'disabled'>('loading');
-  const [subscriptionCount, setSubscriptionCount] = useState<number | null>(null);
+  const [testEmail, setTestEmail] = useState('gibbin@gmail.com');
+  const [testSubject, setTestSubject] = useState('OneSignal React Test');
+  const [testMessage, setTestMessage] = useState('Testing modern OneSignal React integration');
+  const [isSending, setIsSending] = useState(false);
   const [performanceMetrics, setPerformanceMetrics] = useState<{
     componentMount: number;
-    oneSignalInit: number | null;
-    apiCall: number | null;
+    initializationTime: number | null;
+    emailSendTime: number | null;
   }>({
     componentMount: Date.now(),
-    oneSignalInit: null,
-    apiCall: null
+    initializationTime: null,
+    emailSendTime: null,
   });
 
   const addDebugLog = (message: string) => {

@@ -1,335 +1,122 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
-import { oneSignalClient } from '@/services/onesignal-client';
-import { useAuth } from '@/lib/auth';
+import { useState, useEffect, useCallback } from 'react';
+import { oneSignalService } from '@/lib/onesignal';
 
-interface OneSignalState {
-  initialized: boolean;
-  userState: {
-    onesignalId?: string;
-    externalUserId?: string;
-    emailSubscription?: boolean;
-    pushSubscription?: boolean;
-  } | null;
-  loading: boolean;
+interface UseOneSignalReturn {
+  isInitialized: boolean;
+  isLoading: boolean;
   error: string | null;
+  subscriptionStatus: {
+    isSubscribed: boolean;
+    playerId?: string;
+    pushToken?: string;
+  } | null;
+  sendEmail: (emails: string[], subject: string, message: string) => Promise<any>;
+  promptPushPermission: () => Promise<void>;
+  refreshSubscriptionStatus: () => Promise<void>;
+  setExternalUserId: (userId: string) => Promise<void>;
+  logout: () => Promise<void>;
 }
 
-interface UseOneSignalReturn extends OneSignalState {
-  initializeOneSignal: () => Promise<boolean>;
-  addEmailSubscription: (email: string) => Promise<boolean>;
-  removeEmailSubscription: (email: string) => Promise<boolean>;
-  requestPushPermission: () => Promise<boolean>;
-  setUserTags: (tags: Record<string, string>) => Promise<boolean>;
-  refreshUserState: () => Promise<void>;
-}
+export function useOneSignal(autoInit: boolean = true): UseOneSignalReturn {
+  const [isInitialized, setIsInitialized] = useState(false);
+  const [isLoading, setIsLoading] = useState(autoInit);
+  const [error, setError] = useState<string | null>(null);
+  const [subscriptionStatus, setSubscriptionStatus] = useState<{
+    isSubscribed: boolean;
+    playerId?: string;
+    pushToken?: string;
+  } | null>(null);
 
-/**
- * React hook for OneSignal integration
- * Implements checklist items: user state management, email subscription, error handling
- */
-export function useOneSignal(): UseOneSignalReturn {
-  const { user } = useAuth();
-  const [state, setState] = useState<OneSignalState>({
-    initialized: false,
-    userState: null,
-    loading: false,
-    error: null
-  });
-  
-  // Use ref to track initialization status and prevent loops
-  const initializationRef = useRef({ attempted: false, inProgress: false });
-
-  /**
-   * Initialize OneSignal and login user
-   */
-  const initializeOneSignal = useCallback(async (): Promise<boolean> => {
-    // Use functional state updates to avoid stale closure issues
-    let shouldContinue = true;
-    setState(prev => {
-      if (initializationRef.current.inProgress || prev.initialized) {
-        shouldContinue = false;
-        return prev;
-      }
-      initializationRef.current.inProgress = true;
-      return { ...prev, loading: true, error: null };
-    });
-
-    if (!shouldContinue) {
-      return initializationRef.current.attempted; // Return previous attempt result
-    }
-
-    try {
-      // Start OneSignal initialization (this queues the deferred function)
-      const initStarted = await oneSignalClient.initialize();
-      
-      if (!initStarted) {
-        throw new Error('OneSignal initialization failed to start');
-      }
-
-      // Listen for initialization completion
-      const handleInitialized = async (event: CustomEvent) => {
-        console.log('OneSignal initialization completed');
-        
-        try {
-          // Login user if authenticated
-          if (user?.id) {
-            const loginSuccess = await oneSignalClient.loginUser(`user_${user.id}`);
-            if (!loginSuccess) {
-              console.warn('OneSignal user login failed, continuing without login');
-            }
-
-            // Set user tags for segmentation
-            const userTags: Record<string, string> = {
-              user_id: user.id.toString(),
-              user_role: user.role || 'user',
-              user_email: user.email || ''
-            };
-
-            if (user.name) {
-              userTags.user_name = user.name;
-            }
-
-            await oneSignalClient.setUserTags(userTags);
-          }
-
-          // Get initial user state
-          const userState = await oneSignalClient.getUserState();
-
-          setState(prev => ({
-            ...prev,
-            initialized: true,
-            userState,
-            loading: false
-          }));
-          
-          initializationRef.current.inProgress = false;
-          
-        } catch (error) {
-          console.error('OneSignal post-init setup failed:', error);
-          setState(prev => ({
-            ...prev,
-            initialized: true, // Still consider initialized even if user setup failed
-            loading: false,
-            error: error instanceof Error ? error.message : 'Post-initialization setup failed'
-          }));
-          
-          initializationRef.current.inProgress = false;
-        }
-      };
-
-      const handleFailed = (event: CustomEvent) => {
-        const errorMessage = event.detail?.error?.message || 'OneSignal initialization failed';
-        setState(prev => ({
-          ...prev,
-          loading: false,
-          error: errorMessage
-        }));
-        
-        initializationRef.current.inProgress = false;
-      };
-
-      // Set up event listeners
-      window.addEventListener('onesignal-initialized', handleInitialized as EventListener);
-      window.addEventListener('onesignal-failed', handleFailed as EventListener);
-
-      // Cleanup function for timeout
-      const cleanup = () => {
-        window.removeEventListener('onesignal-initialized', handleInitialized as EventListener);
-        window.removeEventListener('onesignal-failed', handleFailed as EventListener);
-      };
-
-      // Set timeout for initialization using ref to avoid stale closure
-      setTimeout(() => {
-        if (initializationRef.current.inProgress) {
-          console.warn('OneSignal initialization timeout');
-          setState(prev => ({
-            ...prev,
-            loading: false,
-            error: 'OneSignal initialization timeout'
-          }));
-          initializationRef.current.inProgress = false;
-          cleanup();
-        }
-      }, 20000);
-
-      return true;
-    } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : 'OneSignal initialization failed';
-      setState(prev => ({
-        ...prev,
-        loading: false,
-        error: errorMessage
-      }));
-      initializationRef.current.inProgress = false;
-      return false;
-    }
-  }, [user?.id]); // Only depend on user ID to prevent infinite loops
-
-  /**
-   * Add email subscription
-   */
-  const addEmailSubscription = useCallback(async (email: string): Promise<boolean> => {
-    setState(prev => ({ ...prev, loading: true, error: null }));
-
-    try {
-      const success = await oneSignalClient.addEmail({
-        email,
-        externalUserId: user?.id ? `user_${user.id}` : undefined,
-        name: user?.name || undefined
-      });
-
-      if (success) {
-        // Refresh user state to reflect changes
-        const userState = await oneSignalClient.getUserState();
-        setState(prev => ({
-          ...prev,
-          userState,
-          loading: false
-        }));
-      } else {
-        throw new Error('Failed to add email subscription');
-      }
-
-      return success;
-    } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : 'Failed to add email subscription';
-      setState(prev => ({
-        ...prev,
-        loading: false,
-        error: errorMessage
-      }));
-      return false;
-    }
-  }, [user]);
-
-  /**
-   * Remove email subscription
-   */
-  const removeEmailSubscription = useCallback(async (email: string): Promise<boolean> => {
-    setState(prev => ({ ...prev, loading: true, error: null }));
-
-    try {
-      const success = await oneSignalClient.removeEmail(email);
-
-      if (success) {
-        // Refresh user state to reflect changes
-        const userState = await oneSignalClient.getUserState();
-        setState(prev => ({
-          ...prev,
-          userState,
-          loading: false
-        }));
-      } else {
-        throw new Error('Failed to remove email subscription');
-      }
-
-      return success;
-    } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : 'Failed to remove email subscription';
-      setState(prev => ({
-        ...prev,
-        loading: false,
-        error: errorMessage
-      }));
-      return false;
-    }
-  }, []);
-
-  /**
-   * Request push notification permission
-   */
-  const requestPushPermission = useCallback(async (): Promise<boolean> => {
-    setState(prev => ({ ...prev, loading: true, error: null }));
-
-    try {
-      const success = await oneSignalClient.requestPushPermission();
-
-      if (success) {
-        // Refresh user state to reflect changes
-        const userState = await oneSignalClient.getUserState();
-        setState(prev => ({
-          ...prev,
-          userState,
-          loading: false
-        }));
-      }
-
-      return success;
-    } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : 'Failed to request push permission';
-      setState(prev => ({
-        ...prev,
-        loading: false,
-        error: errorMessage
-      }));
-      return false;
-    }
-  }, []);
-
-  /**
-   * Set user tags for segmentation
-   */
-  const setUserTags = useCallback(async (tags: Record<string, string>): Promise<boolean> => {
-    try {
-      return await oneSignalClient.setUserTags(tags);
-    } catch (error) {
-      console.error('Failed to set user tags:', error);
-      return false;
-    }
-  }, []);
-
-  /**
-   * Refresh user state from OneSignal
-   */
-  const refreshUserState = useCallback(async (): Promise<void> => {
-    try {
-      const userState = await oneSignalClient.getUserState();
-      setState(prev => ({ ...prev, userState }));
-    } catch (error) {
-      console.error('Failed to refresh user state:', error);
-    }
-  }, []);
-
-  /**
-   * Setup user state change listener
-   */
+  // Initialize OneSignal on hook mount
   useEffect(() => {
-    const handleUserStateChange = (event: CustomEvent) => {
-      console.log('OneSignal user state changed:', event.detail);
-      refreshUserState();
+    if (!autoInit) return;
+
+    const initOneSignal = async () => {
+      try {
+        setError(null);
+        setIsLoading(true);
+
+        const appId = (import.meta as any).env?.VITE_ONESIGNAL_APP_ID;
+        if (!appId) {
+          throw new Error('OneSignal App ID not configured');
+        }
+
+        await oneSignalService.init({
+          appId,
+          allowLocalhostAsSecureOrigin: true,
+          autoResubscribe: false,
+        });
+
+        setIsInitialized(true);
+        
+        // Get initial subscription status
+        const status = await oneSignalService.getSubscriptionStatus();
+        setSubscriptionStatus(status);
+      } catch (err) {
+        const errorMessage = err instanceof Error ? err.message : 'Unknown error';
+        setError(errorMessage);
+        console.error('OneSignal initialization failed:', err);
+      } finally {
+        setIsLoading(false);
+      }
     };
 
-    window.addEventListener('onesignal-user-changed', handleUserStateChange as EventListener);
+    initOneSignal();
+  }, [autoInit]);
 
-    return () => {
-      window.removeEventListener('onesignal-user-changed', handleUserStateChange as EventListener);
-    };
-  }, []); // Remove refreshUserState dependency to prevent loops
-
-  /**
-   * Auto-initialize when component mounts - disabled for admin to prevent loops
-   */
-  useEffect(() => {
-    // Temporarily disable for admin users to prevent infinite loops
-    if (user?.role === 'admin') {
-      console.log('OneSignal initialization disabled for admin users');
-      return;
+  const sendEmail = useCallback(async (emails: string[], subject: string, message: string) => {
+    if (!isInitialized) {
+      throw new Error('OneSignal not initialized');
     }
+    return await oneSignalService.sendEmailNotification(emails, subject, message);
+  }, [isInitialized]);
+
+  const promptPushPermission = useCallback(async () => {
+    if (!isInitialized) {
+      throw new Error('OneSignal not initialized');
+    }
+    await oneSignalService.promptForPushPermission();
+    // Refresh subscription status after prompting
+    const status = await oneSignalService.getSubscriptionStatus();
+    setSubscriptionStatus(status);
+  }, [isInitialized]);
+
+  const refreshSubscriptionStatus = useCallback(async () => {
+    if (!isInitialized) return;
     
-    // Use only ref-based checks to avoid stale closures
-    if (!initializationRef.current.attempted) {
-      initializationRef.current.attempted = true;
-      initializeOneSignal();
+    try {
+      const status = await oneSignalService.getSubscriptionStatus();
+      setSubscriptionStatus(status);
+    } catch (err) {
+      console.error('Failed to refresh subscription status:', err);
     }
-  }, [user?.role]); // Include user role dependency but no callback dependencies
+  }, [isInitialized]);
+
+  const setExternalUserId = useCallback(async (userId: string) => {
+    if (!isInitialized) {
+      throw new Error('OneSignal not initialized');
+    }
+    await oneSignalService.setExternalUserId(userId);
+  }, [isInitialized]);
+
+  const logout = useCallback(async () => {
+    if (!isInitialized) return;
+    
+    await oneSignalService.logout();
+    setSubscriptionStatus({ isSubscribed: false });
+  }, [isInitialized]);
 
   return {
-    ...state,
-    initializeOneSignal,
-    addEmailSubscription,
-    removeEmailSubscription,
-    requestPushPermission,
-    setUserTags,
-    refreshUserState
+    isInitialized,
+    isLoading,
+    error,
+    subscriptionStatus,
+    sendEmail,
+    promptPushPermission,
+    refreshSubscriptionStatus,
+    setExternalUserId,
+    logout,
   };
 }
+
+export default useOneSignal;
