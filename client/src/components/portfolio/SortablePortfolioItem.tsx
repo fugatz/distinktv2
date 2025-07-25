@@ -15,7 +15,7 @@ import {
   Film
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import VideoPlayer from '@/components/ui/video-player';
+import { VideoPlayer } from '@/components/portfolio/VideoPlayer';
 
 interface BasePortfolioItem {
   id: number;
