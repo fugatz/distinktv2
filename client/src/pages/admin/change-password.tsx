@@ -16,10 +16,7 @@ const changePasswordSchema = z.object({
   currentPassword: z.string().min(1, 'Current password is required'),
   newPassword: z.string()
     .min(8, 'Password must be at least 8 characters')
-    .regex(/[A-Z]/, 'Password must contain at least one uppercase letter')
-    .regex(/[a-z]/, 'Password must contain at least one lowercase letter')
-    .regex(/[0-9]/, 'Password must contain at least one number')
-    .regex(/[^A-Za-z0-9]/, 'Password must contain at least one special character'),
+    .max(128, 'Password must be less than 128 characters'),
   confirmPassword: z.string().min(1, 'Please confirm your password'),
 }).refine((data) => data.newPassword === data.confirmPassword, {
   message: "Passwords don't match",
@@ -89,8 +86,8 @@ export default function ChangeAdminPasswordPage() {
             <Alert className="mb-6">
               <AlertCircle className="h-4 w-4" />
               <AlertDescription>
-                <strong>Security Requirements:</strong> Your new password must be at least 8 characters long 
-                and include uppercase letters, lowercase letters, numbers, and special characters.
+                <strong>Password Requirements:</strong> Your new password must be at least 8 characters long. 
+                We recommend using a password manager like 1Password to generate a strong, unique password.
               </AlertDescription>
             </Alert>
 
@@ -180,7 +177,8 @@ export default function ChangeAdminPasswordPage() {
             <CardContent>
               <ul className="space-y-2 text-sm text-gray-600">
                 <li>• Use a unique password that you don't use anywhere else</li>
-                <li>• Consider using a password manager to generate and store strong passwords</li>
+                <li>• <strong>Recommended:</strong> Use 1Password or another password manager to generate strong passwords</li>
+                <li>• Generated passwords from password managers are fully supported</li>
                 <li>• Change your password regularly (every 3-6 months)</li>
                 <li>• Never share your admin credentials with anyone</li>
                 <li>• Log out of admin sessions when not in use</li>
