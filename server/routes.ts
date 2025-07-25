@@ -406,8 +406,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Add client details to each project
       const projectsWithDetails = await Promise.all(projects.map(async (project) => {
         try {
-          // Get client details
-          const client = project.clientId ? await storage.getUser(project.clientId) : null;
+          // Get client profile first, then user details
+          const clientProfile = project.clientId ? await storage.getClientProfile(project.clientId) : null;
+          const client = clientProfile ? await storage.getUser(clientProfile.userId) : null;
           
           return {
             ...project,
@@ -3974,8 +3975,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Add client details to each project
       const projectsWithDetails = await Promise.all(projects.map(async (project) => {
         try {
-          // Get client details
-          const client = project.clientId ? await storage.getUser(project.clientId) : null;
+          // Get client profile first, then user details
+          const clientProfile = project.clientId ? await storage.getClientProfile(project.clientId) : null;
+          const client = clientProfile ? await storage.getUser(clientProfile.userId) : null;
           
           return {
             ...project,
@@ -4017,8 +4019,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Add client details and metrics to each project
       const projectsWithDetails = await Promise.all(projects.map(async (project) => {
         try {
-          // Get client details
-          const client = project.clientId ? await storage.getUser(project.clientId) : null;
+          // Get client profile first, then user details
+          const clientProfile = project.clientId ? await storage.getClientProfile(project.clientId) : null;
+          const client = clientProfile ? await storage.getUser(clientProfile.userId) : null;
           
           // Get project tags (optional - may not exist)
           let tags = [];
