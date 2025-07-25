@@ -1695,6 +1695,18 @@ export class DBStorage {
     }
   }
 
+  async deleteProjectDocument(id: number): Promise<void> {
+    await db
+      .delete(projectDocuments)
+      .where(eq(projectDocuments.id, id));
+  }
+
+  async getProjectDocument(id: number): Promise<any | undefined> {
+    const [document] = await db.select().from(projectDocuments)
+      .where(eq(projectDocuments.id, id));
+    return document;
+  }
+
   async removeProjectTags(projectId: number): Promise<void> {
     try {
       await db
