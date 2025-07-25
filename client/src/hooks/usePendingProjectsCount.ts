@@ -8,21 +8,29 @@ import { ADMIN_API_ROUTES } from '@/lib/constants';
 export function usePendingProjectsCount() {
   const queryClient = useQueryClient();
   
-  // Debug logging for cache inspection (can be removed in production)
+  // Enhanced debug logging for cache inspection
   if (process.env.NODE_ENV === 'development') {
     const allQueries = queryClient.getQueryCache().getAll();
     const pendingCountQueries = allQueries.filter(query => 
       query.queryKey[0] === ADMIN_API_ROUTES.PENDING_PROJECTS_COUNT
     );
     
-    if (pendingCountQueries.length > 1) {
-      console.warn(`⚠️ Multiple pending count queries detected: ${pendingCountQueries.length}`);
-      console.log('Active pending count queries:', pendingCountQueries.map(q => ({
+    console.log('🔍 React Query Cache Debug:', {
+      totalQueries: allQueries.length,
+      pendingCountQueries: pendingCountQueries.length,
+      allQueryKeys: allQueries.map(q => q.queryKey),
+      pendingCountDetails: pendingCountQueries.map(q => ({
         key: q.queryKey,
         state: q.state.status,
         dataUpdatedAt: q.state.dataUpdatedAt,
-        observers: q.getObserversCount()
-      })));
+        observers: q.getObserversCount(),
+        isFetching: q.state.isFetching,
+        fetchStatus: q.state.fetchStatus
+      }))
+    });
+    
+    if (pendingCountQueries.length > 1) {
+      console.warn(`⚠️ Multiple pending count queries detected: ${pendingCountQueries.length}`);
     }
   }
 

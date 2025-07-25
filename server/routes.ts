@@ -3936,6 +3936,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
 
 
+  // Admin Pending Projects Count - CRITICAL: Must be BEFORE pending projects route to avoid conflicts
+  app.get('/api/admin/projects/pending/count', authController.requireAuth, authController.requireAdmin, async (req, res) => {
+    try {
+      console.log("🔍 Admin pending projects count endpoint called");
+      const projects = await storage.getProjectsByStatus("draft");
+      
+      if (!projects || !Array.isArray(projects)) {
+        console.log("⚠️ No projects found or invalid data");
+        return res.json({ count: 0 });
+      }
+      
+      console.log(`📊 Found ${projects.length} projects with draft status`);
+      res.setHeader('Content-Type', 'application/json');
+      res.json({ count: projects.length });
+    } catch (error) {
+      console.error("❌ Error getting pending projects count:", error);
+      sendError(res, 500, "Internal server error");
+    }
+  });
+
   // Admin Pending Projects - Direct Implementation
   app.get('/api/admin/projects/pending', authController.requireAuth, authController.requireAdmin, async (req, res) => {
     try {
