@@ -76,7 +76,7 @@ export async function changePassword(req: Request, res: Response) {
     
     // For traditional auth users, verify current password
     if (user.password) {
-      const passwordMatch = compareSync(currentPassword, user.password);
+      const passwordMatch = bcrypt.compareSync(currentPassword, user.password);
       if (!passwordMatch) {
         return res.status(400).json({ message: "Current password is incorrect" });
       }
@@ -106,7 +106,7 @@ export async function register(req: Request, res: Response) {
     const userData = insertUserSchema.parse(req.body);
     
     // Check if user already exists (including archived users)
-    const existingUser = await storage.getUserByEmail(userData.email, true);
+    const existingUser = await storage.getUserByEmail(userData.email);
     
     if (existingUser) {
       // Check if this is an archived user trying to re-register
@@ -117,6 +117,12 @@ export async function register(req: Request, res: Response) {
           password: bcrypt.hashSync(userData.password, 10), // Update password
           name: userData.name, // Update name if it changed
           role: userData.role as UserRole, // Update role if it changed
+          profileImageUrl: existingUser.profileImageUrl,
+          onesignalPlayerIds: existingUser.onesignalPlayerIds,
+          onesignalExternalId: existingUser.onesignalExternalId,
+          pushOptInStatus: existingUser.pushOptInStatus,
+          pushOptInDate: existingUser.pushOptInDate,
+          lastNotificationSentAt: existingUser.lastNotificationSentAt,
         });
         
         // Set user session
@@ -161,8 +167,18 @@ export async function register(req: Request, res: Response) {
     
     // Create user with hashed password
     const user = await storage.createUser({
-      ...userData,
+      name: userData.name,
+      email: userData.email,
       password: hashedPassword,
+      role: userData.role as UserRole,
+      verified: false,
+      status: "active",
+      profileImageUrl: null,
+      onesignalPlayerIds: null,
+      onesignalExternalId: null,
+      pushOptInStatus: false,
+      pushOptInDate: null,
+      lastNotificationSentAt: null,
     });
     
     // Set user session
@@ -209,9 +225,9 @@ export async function login(req: Request, res: Response) {
     // Validate request data
     const { email, password } = loginSchema.parse(req.body);
     
-    // Find user by email - we pass true to getUserByEmail to include archived users
+    // Find user by email
     console.log("🔍 Looking up user with email:", email);
-    const user = await storage.getUserByEmail(email, true);
+    const user = await storage.getUserByEmail(email);
     console.log("🔍 User lookup result:", user ? `Found user ID ${user.id}` : "User not found");
     
     if (!user) {
@@ -505,10 +521,16 @@ export async function registerCreator(req: Request, res: Response) {
     const userData = {
       name,
       email,
-      password,
+      password: bcrypt.hashSync(password, 10),
       role: "creator" as UserRole,
       verified: false,
-      status: "active" as const
+      status: "active" as const,
+      profileImageUrl: null,
+      onesignalPlayerIds: null,
+      onesignalExternalId: null,
+      pushOptInStatus: false,
+      pushOptInDate: null,
+      lastNotificationSentAt: null,
     };
     
     const user = await storage.createUser(userData);
