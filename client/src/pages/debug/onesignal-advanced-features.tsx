@@ -37,6 +37,7 @@ export default function OneSignalAdvancedFeatures() {
     isPushNotificationsSupported,
     isPushNotificationsEnabled,
     promptPushPermission,
+    setExternalUserId,
   } = useOneSignal();
 
   const [currentTags, setCurrentTags] = useState<Record<string, string>>({});
@@ -57,9 +58,19 @@ export default function OneSignalAdvancedFeatures() {
   const loadTags = async () => {
     setIsTagsLoading(true);
     try {
+      console.log('🔄 Loading tags for UI...');
       const tags = await getTags();
+      console.log('📋 Tags loaded for UI:', tags);
       setCurrentTags(tags);
+      
+      // Show a toast if no tags are found to help with debugging
+      if (Object.keys(tags).length === 0) {
+        console.log('ℹ️ No tags found for current user');
+      } else {
+        console.log(`✅ Found ${Object.keys(tags).length} tags for current user`);
+      }
     } catch (error: any) {
+      console.error('❌ Error loading tags:', error);
       toast({
         title: "Failed to load tags",
         description: error.message,
@@ -94,6 +105,11 @@ export default function OneSignalAdvancedFeatures() {
     }
 
     try {
+      // First ensure user is identified by setting external user ID
+      console.log('🔧 Setting external user ID before adding tag...');
+      await setExternalUserId('test-user-id');
+      
+      console.log(`🏷️ Adding tag: ${newTagKey} = ${newTagValue}`);
       await addTags({ [newTagKey]: newTagValue });
       
       // Show success toast with longer duration and success styling
@@ -106,11 +122,13 @@ export default function OneSignalAdvancedFeatures() {
       setNewTagKey('');
       setNewTagValue('');
       
-      // Reload tags after a brief delay to show the new tag
+      // Reload tags after a longer delay to ensure OneSignal processes the update
       setTimeout(() => {
+        console.log('⏰ Refreshing tags after 1 second delay...');
         loadTags();
-      }, 500);
+      }, 1000);
     } catch (error: any) {
+      console.error('❌ Tag addition failed:', error);
       toast({
         title: "Failed to add tag",
         description: error.message,
@@ -305,7 +323,21 @@ export default function OneSignalAdvancedFeatures() {
 
                 {/* Current Tags */}
                 <div className="space-y-2">
-                  <Label>Current Tags</Label>
+                  <div className="flex items-center justify-between">
+                    <Label>Current Tags</Label>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={loadTags}
+                      disabled={isTagsLoading}
+                    >
+                      {isTagsLoading ? (
+                        <Loader2 className="h-4 w-4 animate-spin mr-1" />
+                      ) : (
+                        "🔄 Refresh"
+                      )}
+                    </Button>
+                  </div>
                   {isTagsLoading ? (
                     <div className="flex items-center justify-center p-4">
                       <Loader2 className="h-4 w-4 animate-spin mr-2" />

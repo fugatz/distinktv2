@@ -325,10 +325,13 @@ class OneSignalService {
         throw new Error('OneSignal not initialized');
       }
 
+      console.log('🔍 Attempting to get OneSignal tags...');
       const tags = await OneSignal.User.getTags();
+      console.log('✅ OneSignal tags retrieved:', tags);
       return tags || {};
     } catch (error) {
       console.error('❌ Failed to get OneSignal tags:', error);
+      // Return empty object but don't throw to prevent UI issues
       return {};
     }
   }
