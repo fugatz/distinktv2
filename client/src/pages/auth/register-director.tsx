@@ -161,17 +161,42 @@ export default function DirectorRegistration() {
     // Validate the current step's fields
     if (step === 1) {
       form.trigger(['name', 'email', 'password', 'confirmPassword']).then(isValid => {
-        if (isValid) setStep(prev => prev + 1);
+        if (isValid) {
+          setStep(prev => prev + 1);
+          // Scroll to top of the form after step change
+          setTimeout(() => {
+            window.scrollTo({ 
+              top: 0, 
+              behavior: 'smooth' 
+            });
+          }, 100);
+        }
       });
     } else if (step === 2) {
       form.trigger(['bio', 'location', 'experienceLevel']).then(isValid => {
-        if (isValid) setStep(prev => prev + 1);
+        if (isValid) {
+          setStep(prev => prev + 1);
+          // Scroll to top of the form after step change
+          setTimeout(() => {
+            window.scrollTo({ 
+              top: 0, 
+              behavior: 'smooth' 
+            });
+          }, 100);
+        }
       });
     }
   };
 
   const goToPreviousStep = () => {
     setStep(prev => Math.max(prev - 1, 1));
+    // Scroll to top of the form after step change
+    setTimeout(() => {
+      window.scrollTo({ 
+        top: 0, 
+        behavior: 'smooth' 
+      });
+    }, 100);
   };
 
   const onSubmit = async (data: DirectorRegisterFormValues) => {

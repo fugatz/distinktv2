@@ -393,6 +393,14 @@ export default function ProfileWizardComponent() {
     
     if (currentStepIndex < WIZARD_STEPS.length - 1) {
       setCurrentStepIndex(currentStepIndex + 1);
+      
+      // Scroll to top of the form after step change
+      setTimeout(() => {
+        window.scrollTo({ 
+          top: 0, 
+          behavior: 'smooth' 
+        });
+      }, 100);
     }
   };
   
@@ -408,6 +416,14 @@ export default function ProfileWizardComponent() {
     
     if (currentStepIndex > 0) {
       setCurrentStepIndex(currentStepIndex - 1);
+      
+      // Scroll to top of the form after step change
+      setTimeout(() => {
+        window.scrollTo({ 
+          top: 0, 
+          behavior: 'smooth' 
+        });
+      }, 100);
     }
   };
   
