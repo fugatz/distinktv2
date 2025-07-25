@@ -42,14 +42,19 @@ export function useOneSignal(autoInit: boolean = true): UseOneSignalReturn {
   useEffect(() => {
     if (!autoInit) return;
 
+    let isMounted = true; // Prevent state updates if component unmounts
+
     const initOneSignal = async () => {
       try {
+        if (!isMounted) return;
+        
         setError(null);
         setIsLoading(true);
 
-        const appId = (import.meta as any).env?.VITE_ONESIGNAL_APP_ID;
+        const appId = (import.meta as any).env.VITE_ONESIGNAL_APP_ID;
+        console.log('🔍 OneSignal App ID check:', appId ? 'Found' : 'Missing');
         if (!appId) {
-          throw new Error('OneSignal App ID not configured');
+          throw new Error('OneSignal App ID not configured in environment variables');
         }
 
         await oneSignalService.init({
@@ -58,21 +63,34 @@ export function useOneSignal(autoInit: boolean = true): UseOneSignalReturn {
           autoResubscribe: false,
         });
 
+        if (!isMounted) return;
+        
         setIsInitialized(true);
         
         // Get initial subscription status
         const status = await oneSignalService.getSubscriptionStatus();
-        setSubscriptionStatus(status);
+        if (isMounted) {
+          setSubscriptionStatus(status);
+        }
       } catch (err) {
+        if (!isMounted) return;
+        
         const errorMessage = err instanceof Error ? err.message : 'Unknown error';
         setError(errorMessage);
         console.error('OneSignal initialization failed:', err);
       } finally {
-        setIsLoading(false);
+        if (isMounted) {
+          setIsLoading(false);
+        }
       }
     };
 
     initOneSignal();
+
+    // Cleanup function to prevent state updates after unmount
+    return () => {
+      isMounted = false;
+    };
   }, [autoInit]);
 
   const sendEmail = useCallback(async (emails: string[], subject: string, message: string) => {

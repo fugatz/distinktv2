@@ -45,21 +45,35 @@ interface OneSignalConfig {
 class OneSignalService {
   private initialized = false;
   private initPromise: Promise<void> | null = null;
+  private isInitializing = false;
 
   async init(config: OneSignalConfig): Promise<void> {
-    if (this.initPromise) {
-      return this.initPromise;
+    if (this.initialized) {
+      console.log('🔄 OneSignal already initialized, skipping...');
+      return;
     }
 
-    this.initPromise = this.performInit(config);
-    return this.initPromise;
+    if (this.isInitializing || this.initPromise) {
+      console.log('🔄 OneSignal initialization already in progress, waiting...');
+      return this.initPromise || Promise.resolve();
+    }
+
+    this.isInitializing = true;
+    try {
+      this.initPromise = this.performInit(config);
+      await this.initPromise;
+    } finally {
+      this.isInitializing = false;
+    }
   }
 
   private async performInit(config: OneSignalConfig): Promise<void> {
     try {
       console.log('🔄 Initializing OneSignal with React package...');
+      console.log('🔍 OneSignal config:', { appId: config.appId?.substring(0, 8) + '...' });
       
-      await OneSignal.init({
+      // Add timeout to prevent hanging
+      const initPromise = OneSignal.init({
         appId: config.appId,
         allowLocalhostAsSecureOrigin: config.allowLocalhostAsSecureOrigin ?? true,
         autoResubscribe: config.autoResubscribe ?? true,
@@ -79,11 +93,15 @@ class OneSignalService {
         },
         promptOptions: {
           slidedown: {
-            enabled: true,
-            autoPrompt: false, // We'll control when to prompt
-            timeDelay: 20,
-            pageViews: 1,
-            ...config.promptOptions?.slidedown,
+            prompts: [{
+              type: "push" as const,
+              autoPrompt: config.promptOptions?.slidedown?.autoPrompt ?? false,
+              delay: {
+                timeDelay: config.promptOptions?.slidedown?.timeDelay ?? 20,
+                pageViews: config.promptOptions?.slidedown?.pageViews ?? 1,
+              },
+              categories: []
+            }]
           },
           customlink: {
             enabled: true,
@@ -103,11 +121,48 @@ class OneSignalService {
         },
       });
 
+      // Add timeout wrapper to prevent hanging
+      const timeoutPromise = new Promise((_, reject) => {
+        setTimeout(() => reject(new Error('OneSignal initialization timeout after 30 seconds')), 30000);
+      });
+
+      await Promise.race([initPromise, timeoutPromise]);
+
       this.initialized = true;
       console.log('✅ OneSignal initialized successfully with React package');
-    } catch (error) {
+    } catch (error: any) {
+      // Handle MultipleInitialization error gracefully
+      if (error?.reason === 'MultipleInitialization' || error?.message?.includes('MultipleInitialization')) {
+        console.log('🔄 OneSignal already initialized elsewhere, marking as ready');
+        this.initialized = true;
+        return; // Success - already initialized
+      }
+      
       console.error('❌ OneSignal initialization failed:', error);
-      throw new Error(`OneSignal initialization failed: ${error.message}`);
+      this.initialized = false;
+      this.initPromise = null;
+      throw new Error(`OneSignal initialization failed: ${error?.message || error}`);
+    }
+  }
+
+  private setupEventListeners(): void {
+    try {
+      // Notification click events
+      OneSignal.Notifications.addEventListener('click', (event) => {
+        console.log('🔔 Notification clicked:', event);
+      });
+
+      // Permission change events
+      OneSignal.Notifications.addEventListener('permissionChange', (update) => {
+        console.log('🔐 Notification permission changed:', update);
+      });
+
+      // Subscription change events  
+      OneSignal.User.PushSubscription.addEventListener('change', (subscription) => {
+        console.log('📱 Push subscription changed:', subscription);
+      });
+    } catch (error) {
+      console.warn('⚠️ Could not set up event listeners:', error);
     }
   }
 
