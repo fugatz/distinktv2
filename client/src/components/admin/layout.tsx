@@ -51,38 +51,36 @@ export default function AdminLayout({ children, title }: AdminLayoutProps) {
     error: pendingCountError 
   } = usePendingProjectsCount();
   
-  // Memoized badge component for better performance
-  const PendingBadge = useMemo(() => {
-    return () => {
-      if (pendingCountLoading) {
-        return (
-          <Badge variant="outline" className="ml-auto">
-            ...
-          </Badge>
-        );
-      }
-      
-      if (pendingCountError) {
-        return (
-          <Badge variant="destructive" className="ml-auto">
-            !
-          </Badge>
-        );
-      }
-      
-      if (pendingCountData && pendingCountData.count > 0) {
-        return (
-          <Badge variant="secondary" className="ml-auto">
-            {pendingCountData.count}
-          </Badge>
-        );
-      }
-      return null;
-    };
-  }, [pendingCountData, pendingCountLoading, pendingCountError]);
+  // Simple badge component without complex memoization
+  const PendingBadge = () => {
+    if (pendingCountLoading) {
+      return (
+        <Badge variant="outline" className="ml-auto">
+          ...
+        </Badge>
+      );
+    }
+    
+    if (pendingCountError) {
+      return (
+        <Badge variant="destructive" className="ml-auto">
+          !
+        </Badge>
+      );
+    }
+    
+    if (pendingCountData && pendingCountData.count > 0) {
+      return (
+        <Badge variant="secondary" className="ml-auto">
+          {pendingCountData.count}
+        </Badge>
+      );
+    }
+    return null;
+  };
 
-  // Memoized navigation groups for better performance
-  const navGroups: NavGroup[] = useMemo(() => [
+  // Simple navigation groups
+  const navGroups: NavGroup[] = [
     {
       name: "Overview",
       items: [
@@ -213,10 +211,10 @@ export default function AdminLayout({ children, title }: AdminLayoutProps) {
         },
       ]
     }
-  ], [PendingBadge]); // Dependencies for memoization
+  ];
 
   // Error display for critical errors
-  if (pendingCountError && pendingCountError.status && pendingCountError.status >= 500) {
+  if (pendingCountError) {
     return (
       <div className="p-6">
         <Alert variant="destructive">
