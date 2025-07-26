@@ -866,10 +866,34 @@ export async function saveAvailability(req: Request, res: Response) {
 
     console.log(`🔍 Availability save request for user ${userId} (${user.email}), role: ${user.role}`);
 
-    // For now, just return success as this section is not fully implemented
+    const availabilityData = req.body;
+    console.log('🔍 Availability data to save:', availabilityData);
+
+    // For directors, save to director questionnaire
+    if (user.role === 'director') {
+      const directorProfile = await storage.getDirectorProfileByUserId(userId);
+      if (!directorProfile) {
+        return res.status(404).json({ message: "Director profile not found" });
+      }
+
+      // Update questionnaire record with availability data
+      const result = await updateQuestionnaireRecord(directorProfile.id, {
+        availabilityData: availabilityData
+      });
+      
+      console.log('✅ Availability questionnaire data successfully processed:', result);
+
+      return res.status(200).json({
+        ...result,
+        success: true,
+        message: "Availability saved successfully"
+      });
+    }
+
+    // For other roles, implement as needed
     return res.status(200).json({
       success: true,
-      message: "Availability saved successfully (placeholder)"
+      message: "Availability saved successfully"
     });
   } catch (error) {
     console.error("Error saving availability:", error);

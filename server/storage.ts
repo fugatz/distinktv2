@@ -640,6 +640,19 @@ export class DBStorage {
         };
       }
 
+      // Format availability data for AvailabilityForm
+      let availabilityData = null;
+      if (result.availabilityData) {
+        availabilityData = {
+          currentAvailability: result.availabilityData.currentAvailability || undefined,
+          preferredProjectLength: result.availabilityData.preferredProjectLength || undefined,
+          willingToTravel: result.availabilityData.willingToTravel || false,
+          travelRadius: result.availabilityData.travelRadius || "",
+          dayRate: result.availabilityData.dayRate || "",
+          availabilityNotes: result.availabilityData.availabilityNotes || "",
+        };
+      }
+
       // Enhanced response with all questionnaire sections
       const response = {
         ...result,
@@ -650,6 +663,7 @@ export class DBStorage {
         workingStyle: workingStyle,
         careerFocus: careerFocus,
         careerDevelopment: careerDevelopmentData, // Add formatted career development data
+        availability: availabilityData, // Add availability data to response
         openEndedResponses: openEndedResponses
       };
       

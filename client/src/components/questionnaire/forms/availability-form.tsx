@@ -29,6 +29,8 @@ export default function AvailabilityForm({ role, userId, initialData, onComplete
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  console.log('🔍 AvailabilityForm - initialData received:', initialData);
+
   const form = useForm<AvailabilityFormData>({
     resolver: zodResolver(availabilitySchema),
     defaultValues: {
