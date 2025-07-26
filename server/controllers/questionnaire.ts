@@ -553,6 +553,43 @@ export async function saveDirectorWorkingStyle(req: Request, res: Response) {
 
 
 
+// Legacy handler for career-development endpoint (redirects to career focus)
+export async function saveCareerDevelopment(req: Request, res: Response) {
+  try {
+    const directorId = parseInt(req.params.directorId);
+    if (isNaN(directorId)) {
+      return res.status(400).json({ message: "Invalid director ID" });
+    }
+
+    console.log(`🔄 Legacy career-development endpoint called, redirecting to career focus for director ${directorId}`);
+    
+    // Map career development data to career focus format
+    const careerFocusData = {
+      developmentAreas: req.body.developmentAreas || [],
+      projectScalePreference: req.body.projectScalePreference || ""
+    };
+
+    // Save to director_questionnaires JSONB field
+    const result = await storage.updateDirectorQuestionnaire(directorId, {
+      careerFocusData: careerFocusData
+    });
+
+    console.log(`✅ Career focus data saved via legacy endpoint for director ${directorId}`);
+
+    return res.status(200).json({
+      success: true,
+      message: "Career focus saved successfully",
+      data: careerFocusData
+    });
+  } catch (error) {
+    console.error("Error saving career development:", error);
+    return res.status(500).json({ 
+      message: "Failed to save career focus data",
+      error: error instanceof Error ? error.message : String(error)
+    });
+  }
+}
+
 // Save director career focus (modern JSONB schema)
 export async function saveDirectorCareerFocus(req: Request, res: Response) {
   try {
