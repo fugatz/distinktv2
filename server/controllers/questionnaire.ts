@@ -298,6 +298,9 @@ export async function saveCreativeStyle(req: Request, res: Response) {
 
     // Update the questionnaire record to link to this section
     await updateQuestionnaireRecord(directorProfileId, { creativeStyleId: result.id });
+    
+    // Automatically update completion percentage
+    await updateCompletionStatus(directorProfileId);
 
     return res.status(200).json({
       ...result,
@@ -536,6 +539,9 @@ export async function saveDirectorWorkingStyle(req: Request, res: Response) {
     });
 
     console.log(`✅ Working style data saved for director ${directorId}`);
+    
+    // Automatically update completion percentage
+    await updateCompletionStatus(directorId);
 
     return res.status(200).json({
       success: true,
@@ -623,6 +629,9 @@ export async function saveDirectorCareerFocus(req: Request, res: Response) {
     });
 
     console.log(`✅ Career focus data saved for director ${directorId}`);
+    
+    // Automatically update completion percentage
+    await updateCompletionStatus(directorId);
 
     return res.status(200).json({
       success: true,
@@ -666,6 +675,10 @@ export async function saveOpenEndedResponses(req: Request, res: Response) {
     });
 
     console.log('✅ Open-ended questionnaire data saved successfully');
+    
+    // Automatically update completion percentage
+    await updateCompletionStatus(directorId);
+    
     return res.status(200).json({
       ...result,
       success: true,
@@ -752,6 +765,10 @@ export async function saveDirectorProfessionalLinks(req: Request, res: Response)
     console.log('✅ Professional links questionnaire data successfully processed:', result);
 
     console.log('✅ Professional links questionnaire data saved successfully');
+    
+    // Automatically update completion percentage
+    await updateCompletionStatus(directorId);
+    
     return res.status(200).json({
       ...result,
       success: true,
@@ -796,6 +813,10 @@ export async function saveDirectorProjectPreferences(req: Request, res: Response
     console.log('✅ Project preferences questionnaire data successfully processed:', result);
 
     console.log('✅ Project preferences questionnaire data saved successfully');
+    
+    // Automatically update completion percentage
+    await updateCompletionStatus(directorId);
+    
     return res.status(200).json({
       ...result,
       success: true,
@@ -842,6 +863,9 @@ export async function saveAvailability(req: Request, res: Response) {
       });
       
       console.log('✅ Availability questionnaire data successfully processed:', result);
+      
+      // Automatically update completion percentage
+      await updateCompletionStatus(directorProfile.id);
 
       return res.status(200).json({
         ...result,
@@ -1025,6 +1049,55 @@ export async function calculateCompletionPercentage(req: Request, res: Response)
   } catch (error) {
     console.error("Error calculating completion percentage:", error);
     return res.status(500).json({ message: "Failed to calculate completion percentage" });
+  }
+}
+
+// Helper function to automatically calculate and update completion percentage
+async function updateCompletionStatus(directorId: number) {
+  try {
+    console.log(`🔍 Auto-calculating completion for director ${directorId}`);
+    
+    // Get the full questionnaire data
+    const questionnaireData = await storage.getCompleteQuestionnaireData(directorId);
+    
+    if (!questionnaireData) {
+      console.log(`⚠️ No questionnaire data found for director ${directorId}`);
+      return;
+    }
+    
+    // Calculate percentage based on completed sections
+    let completedSections = 0;
+    const totalSections = 7; // Seven sections: basic info, creative style, project prefs, working style, career focus, availability, open-ended
+    
+    if (questionnaireData.basicInfo) completedSections++;
+    if (questionnaireData.creativeStyle) completedSections++;
+    if (questionnaireData.projectPreference || questionnaireData.projectPreferences) completedSections++;
+    if (questionnaireData.workingStyle) completedSections++;
+    if (questionnaireData.careerFocus) completedSections++;
+    if (questionnaireData.availability) completedSections++;
+    // Check for new JSONB openEndedData field OR legacy openEndedResponses
+    if (questionnaireData.openended || questionnaireData.openEndedResponses) completedSections++;
+    
+    const completionPercentage = Math.round((completedSections / totalSections) * 100);
+    const isComplete = completionPercentage === 100;
+    
+    console.log(`🔍 Completion calculation: ${completedSections}/${totalSections} = ${completionPercentage}%`);
+    
+    // Update the questionnaire record with the new percentage and completion status
+    if (questionnaireData.questionnaire || questionnaireData.id) {
+      const questId = questionnaireData.questionnaire?.id || questionnaireData.id;
+      await storage.updateDirectorQuestionnaire(questId, { 
+        completionPercentage,
+        completedAt: isComplete ? new Date() : null,
+        updatedAt: new Date()
+      });
+      console.log(`✅ Updated questionnaire ${questId} completion: ${completionPercentage}%${isComplete ? ' (COMPLETE)' : ''}`);
+    }
+    
+    return { completionPercentage, isComplete };
+  } catch (error) {
+    console.error("Error auto-calculating completion status:", error);
+    // Don't throw - this is a background operation
   }
 }
 
@@ -1250,6 +1323,11 @@ export async function saveBasicInfo(req: Request, res: Response) {
       }
     }
     // TODO: Add support for other roles (creator, editor, photographer) when needed
+    
+    // Automatically update completion percentage for directors
+    if (user.role === 'director' && directorProfile) {
+      await updateCompletionStatus(directorProfile.id);
+    }
 
     res.json({ success: true, message: "Basic info saved successfully" });
   } catch (error) {
