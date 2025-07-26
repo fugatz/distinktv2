@@ -109,6 +109,9 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
       console.log('🔍 Frontend questionnaire endpoint called:', endpoint);
       console.log('🔍 Frontend questionnaire data received:', JSON.stringify(data, null, 2));
       console.log('🔍 Frontend basicInfo check:', data.basicInfo);
+      console.log('🔍 Frontend careerDevelopment check:', data.careerDevelopment);
+      console.log('🔍 Frontend careerFocus check:', data.careerFocus);
+      console.log('🔍 Frontend careerFocusData check:', data.careerFocusData);
       
       return data;
     },
@@ -466,7 +469,7 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
             role={role}
             userId={userId}
             directorId={directorId}
-            initialData={questionnaireData?.careerDevelopment || questionnaireData?.careerFocus}
+            initialData={questionnaireData?.careerDevelopment || questionnaireData?.careerFocus || questionnaireData?.careerFocusData}
             onComplete={() => handleSectionComplete('career-development')}
           />
         </TabsContent>
