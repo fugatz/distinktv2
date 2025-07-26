@@ -624,6 +624,22 @@ export class DBStorage {
       // Extract professional links data from questionnaire record
       const professionalLinksData = result.professionalLinksData || null;
       
+      // Format career development data for CareerDevelopmentForm
+      let careerDevelopmentData = null;
+      if (result.careerFocusData) {
+        // If the data includes career development fields, use them
+        careerDevelopmentData = {
+          careerGoals: result.careerFocusData.careerGoals || "",
+          skillsToImprove: result.careerFocusData.skillsToImprove || "",
+          dreamProjects: result.careerFocusData.dreamProjects || "",
+          networkingInterests: result.careerFocusData.networkingInterests || undefined,
+          mentorshipInterests: result.careerFocusData.mentorshipInterests || undefined,
+          // Also include standard career focus fields
+          developmentAreas: result.careerFocusData.developmentAreas || [],
+          projectScalePreference: result.careerFocusData.projectScalePreference || ""
+        };
+      }
+
       // Enhanced response with all questionnaire sections
       const response = {
         ...result,
@@ -633,6 +649,7 @@ export class DBStorage {
         projectPreferences: projectPreferences,
         workingStyle: workingStyle,
         careerFocus: careerFocus,
+        careerDevelopment: careerDevelopmentData, // Add formatted career development data
         openEndedResponses: openEndedResponses
       };
       

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -36,6 +36,19 @@ export default function CareerDevelopmentForm({ role, userId, directorId, initia
       mentorshipInterests: initialData?.mentorshipInterests || undefined,
     },
   });
+
+  // Reset form when initialData changes (for form repopulation)
+  useEffect(() => {
+    if (initialData) {
+      form.reset({
+        careerGoals: initialData.careerGoals || "",
+        skillsToImprove: initialData.skillsToImprove || "",
+        dreamProjects: initialData.dreamProjects || "",
+        networkingInterests: initialData.networkingInterests || undefined,
+        mentorshipInterests: initialData.mentorshipInterests || undefined,
+      });
+    }
+  }, [initialData, form]);
 
   const saveMutation = useMutation({
     mutationFn: async (data: CareerDevelopmentFormData) => {

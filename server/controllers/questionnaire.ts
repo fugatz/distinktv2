@@ -562,9 +562,19 @@ export async function saveCareerDevelopment(req: Request, res: Response) {
     }
 
     console.log(`🔄 Legacy career-development endpoint called, redirecting to career focus for director ${directorId}`);
+    console.log(`📝 Received career development data:`, req.body);
     
     // Map career development data to career focus format
+    // CareerDevelopmentForm sends: careerGoals, skillsToImprove, dreamProjects, networkingInterests, mentorshipInterests
+    // CareerFocusForm expects: developmentAreas, projectScalePreference
     const careerFocusData = {
+      // Map the text fields to development areas and project scale
+      careerGoals: req.body.careerGoals || "",
+      skillsToImprove: req.body.skillsToImprove || "",
+      dreamProjects: req.body.dreamProjects || "",
+      networkingInterests: req.body.networkingInterests || "",
+      mentorshipInterests: req.body.mentorshipInterests || "",
+      // Also include the expected career focus fields if they exist
       developmentAreas: req.body.developmentAreas || [],
       projectScalePreference: req.body.projectScalePreference || ""
     };
