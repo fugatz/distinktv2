@@ -14,6 +14,8 @@ import { useToast } from "@/hooks/use-toast";
 
 const creativeStyleSchema = z.object({
   visualStyles: z.array(z.string()).min(1, "Select at least one visual style"),
+  influencingDirectors: z.array(z.string()).min(6, "Please select 6 influencing directors"),
+  influenceAspects: z.array(z.string()).min(6, "Please select 6 influence aspects"),
   specialties: z.array(z.string()).optional(),
   softwareProficiency: z.array(z.string()).optional(),
   styleDescription: z.string().min(10, "Please provide a brief description"),
@@ -30,6 +32,8 @@ export default function CreativeStyleForm({ role, userId, directorId, initialDat
     resolver: zodResolver(creativeStyleSchema),
     defaultValues: {
       visualStyles: initialData?.visualStyles || [],
+      influencingDirectors: initialData?.influencingDirectors || [],
+      influenceAspects: initialData?.influenceAspects || [],
       specialties: initialData?.specialties || [],
       softwareProficiency: initialData?.softwareProficiency || [],
       styleDescription: initialData?.styleDescription || "",
@@ -177,6 +181,89 @@ export default function CreativeStyleForm({ role, userId, directorId, initialDat
                 )}
               />
             )}
+
+            {/* Influencing Directors */}
+            <FormField
+              control={form.control}
+              name="influencingDirectors"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Influencing Directors * (Select 6)</FormLabel>
+                  <FormDescription>
+                    Select 6 directors who have influenced your creative style
+                  </FormDescription>
+                  <FormControl>
+                    <div className="space-y-2">
+                      {Array.from({ length: 6 }, (_, index) => (
+                        <input
+                          key={index}
+                          type="text"
+                          placeholder={`Director ${index + 1}`}
+                          className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          value={field.value[index] || ''}
+                          onChange={(e) => {
+                            const newDirectors = [...field.value];
+                            newDirectors[index] = e.target.value;
+                            field.onChange(newDirectors);
+                          }}
+                        />
+                      ))}
+                    </div>
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            {/* Influence Aspects */}
+            <FormField
+              control={form.control}
+              name="influenceAspects"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Influence Aspects * (Select 6)</FormLabel>
+                  <FormDescription>
+                    Select 6 aspects that you draw inspiration from in other directors' work
+                  </FormDescription>
+                  <FormControl>
+                    <div className="grid grid-cols-2 gap-2">
+                      {[
+                        "Visual composition",
+                        "Storytelling approach", 
+                        "Working with actors",
+                        "Editing style",
+                        "Use of music/sound",
+                        "Production design",
+                        "Technical innovation",
+                        "Conceptual thinking"
+                      ].map((aspect) => (
+                        <div key={aspect} className="flex items-center space-x-2">
+                          <input
+                            type="checkbox"
+                            id={aspect}
+                            checked={field.value.includes(aspect)}
+                            onChange={(e) => {
+                              if (e.target.checked) {
+                                if (field.value.length < 6) {
+                                  field.onChange([...field.value, aspect]);
+                                }
+                              } else {
+                                field.onChange(field.value.filter(v => v !== aspect));
+                              }
+                            }}
+                            className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                          />
+                          <label htmlFor={aspect} className="text-sm font-medium">
+                            {aspect}
+                          </label>
+                        </div>
+                      ))}
+                    </div>
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
             <FormField
               control={form.control}
