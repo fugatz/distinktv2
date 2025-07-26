@@ -89,11 +89,7 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
         
         if (role === QuestionnaireUserRole.DIRECTOR && profileData.profile) {
           currentDirectorId = profileData.profile.id;
-          // Only set directorId if it's different to prevent unnecessary re-renders
-          if (currentDirectorId !== directorId) {
-            setDirectorId(currentDirectorId);
-          }
-          console.log('🔍 Frontend set directorId to:', currentDirectorId);
+          console.log('🔍 Frontend using directorId:', currentDirectorId);
         } else {
           console.log('🔍 Frontend profile init - no director profile found:', profileData);
         }
