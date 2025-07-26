@@ -41,6 +41,12 @@ export default function CreativeStyleForm({ role, userId, directorId, initialDat
     },
   });
 
+  // Debug the initial data being passed to the form
+  console.log('🔍 Creative Style Form - initialData received:', JSON.stringify(initialData, null, 2));
+  console.log('🔍 Creative Style Form - visualStyles from initialData:', initialData?.visualStyles);
+  console.log('🔍 Creative Style Form - styleDescription from initialData:', initialData?.styleDescription);
+  console.log('🔍 Creative Style Form - influences from initialData:', initialData?.influences);
+
   const saveMutation = useMutation({
     mutationFn: async (data: CreativeStyleFormData) => {
       const endpoint = role === QuestionnaireUserRole.DIRECTOR && directorId
@@ -69,6 +75,10 @@ export default function CreativeStyleForm({ role, userId, directorId, initialDat
 
   const onSubmit = async (data: CreativeStyleFormData) => {
     setIsSubmitting(true);
+    console.log('🔍 Creative Style Form - Form data being submitted:', JSON.stringify(data, null, 2));
+    console.log('🔍 Creative Style Form - styleDescription value:', data.styleDescription);
+    console.log('🔍 Creative Style Form - influences value:', data.influences);
+    console.log('🔍 Creative Style Form - visualStyles value:', data.visualStyles);
     try {
       await saveMutation.mutateAsync(data);
     } finally {

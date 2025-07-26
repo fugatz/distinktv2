@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useParams, useLocation, useRoute } from "wouter";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -64,8 +64,8 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
     return baseSections;
   };
 
-  const sections = getSectionsForRole(role);
-  const requiredSections = sections.filter(s => s.required).map(s => s.id);
+  const sections = useMemo(() => getSectionsForRole(role), [role]);
+  const requiredSections = useMemo(() => sections.filter(s => s.required).map(s => s.id), [sections]);
   
   // Initialize profile mutation
   const { mutateAsync: initProfile, isPending: isInitializing } = useMutation({

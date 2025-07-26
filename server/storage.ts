@@ -2814,23 +2814,23 @@ export class DBStorage {
     }
   }
 
-  async updateDirectorCreativeStyle(directorId: number, data: any): Promise<boolean> {
+  async updateDirectorCreativeStyle(recordId: number, data: any): Promise<any> {
     try {
-      const existing = await db
-        .select()
-        .from(directorCreativeStyles)
-        .where(eq(directorCreativeStyles.directorId, directorId))
-        .limit(1);
+      console.log('🔍 updateDirectorCreativeStyle - recordId:', recordId, 'data:', JSON.stringify(data, null, 2));
       
-      if (existing.length > 0) {
-        await db
-          .update(directorCreativeStyles)
-          .set({ ...data, updatedAt: new Date() })
-          .where(eq(directorCreativeStyles.directorId, directorId));
-      } else {
-        await db.insert(directorCreativeStyles).values({ ...data, directorId });
+      const result = await db
+        .update(directorCreativeStyles)
+        .set({ ...data, updatedAt: new Date() })
+        .where(eq(directorCreativeStyles.id, recordId))
+        .returning();
+      
+      console.log('🔍 updateDirectorCreativeStyle - update result:', JSON.stringify(result, null, 2));
+      
+      if (!result[0]) {
+        throw new Error(`DirectorCreativeStyle with id ${recordId} not found`);
       }
-      return true;
+      
+      return result[0];
     } catch (error) {
       console.error("Error updating director creative style:", error);
       throw error;
