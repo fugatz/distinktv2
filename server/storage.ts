@@ -453,21 +453,37 @@ export class DBStorage {
 
   async addDirectorPortfolioItem(directorId: number, item: InsertPortfolioItem): Promise<PortfolioItem> {
     try {
+      console.log("🔍 Portfolio Debug - Received item data:", JSON.stringify(item, null, 2));
+      console.log("🔍 Portfolio Debug - Director ID:", directorId);
+      
       // Make sure we don't try to manually set timestamps, let the database handle that
       const { createdAt, updatedAt, ...cleanedItem } = (item as any);
 
+      console.log("🔍 Portfolio Debug - Cleaned item data:", JSON.stringify(cleanedItem, null, 2));
+
+      const dataToInsert = {
+        ...cleanedItem,
+        directorId,
+        // Category is required, set a default if not provided
+        category: cleanedItem.category || 'commercials'
+      };
+
+      console.log("🔍 Portfolio Debug - Final data to insert:", JSON.stringify(dataToInsert, null, 2));
+
       const [newItem] = await db.insert(portfolioItems)
-        .values({
-          ...cleanedItem,
-          directorId,
-          // Category is required, set a default if not provided
-          category: cleanedItem.category || 'commercials'
-        })
+        .values(dataToInsert)
         .returning();
 
+      console.log("🔍 Portfolio Debug - Successfully inserted item:", JSON.stringify(newItem, null, 2));
       return newItem;
     } catch (error) {
-      console.error("Error adding portfolio item:", error);
+      console.error("🔴 Portfolio Error - Failed to add portfolio item:", error);
+      console.error("🔴 Portfolio Error - Error details:", {
+        message: error.message,
+        code: error.code,
+        detail: error.detail,
+        constraint: error.constraint
+      });
       throw error;
     }
   }

@@ -1976,37 +1976,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Authenticated director portfolio endpoint
-  app.get("/api/directors/:id/portfolio", authController.requireAuth, async (req, res) => {
-    try {
-      const directorId = parseInt(req.params.id);
-      
-      // Get director profile and user data
-      const director = await storage.getDirectorProfile(directorId);
-      if (!director) {
-        return sendError(res, 404, "Director not found");
-      }
-      
-      const user = await storage.getUser(director.userId);
-      const portfolioItems = await storage.getDirectorPortfolioItems(directorId);
-      
-      res.json({
-        id: director.id,
-        name: user?.name || 'Unknown Director',
-        talentType: 'director',
-        bio: director.bio,
-        extendedBio: director.extendedBio,
-        pressContent: director.pressContent,
-        contactInfo: director.contactInfo,
-        website: director.website,
-        photoUrl: director.photoUrl,
-        portfolioItems: portfolioItems || []
-      });
-    } catch (error) {
-      console.error('Error fetching director portfolio:', error);
-      sendError(res, 500, "Failed to fetch director portfolio");
-    }
-  });
+
 
   // Editor profile by user ID endpoint
   app.get("/api/editors/user/:userId", authController.requireAuth, async (req, res) => {
