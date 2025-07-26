@@ -115,6 +115,7 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
       }
       
       console.log('🔍 Frontend questionnaire data received:', JSON.stringify(data, null, 2));
+      console.log('🔍 Frontend basicInfo check:', data.basicInfo);
       
       return data;
     },

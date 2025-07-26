@@ -590,10 +590,28 @@ export class DBStorage {
       // Structure the response to match frontend expectations
       const result = questionnaire[0] || { directorId: directorId };
       
+      // Map database fields to frontend camelCase format
+      let mappedBasicInfo = null;
+      if (basicInfo[0]) {
+        mappedBasicInfo = {
+          fullName: basicInfo[0].fullName,
+          email: basicInfo[0].email,
+          phone: basicInfo[0].phone,
+          city: basicInfo[0].city,
+          country: basicInfo[0].country,
+          yearsExperience: basicInfo[0].yearsExperience,
+          eligibleUS: basicInfo[0].eligibleUs,
+          eligibilityDetails: basicInfo[0].eligibilityDetails,
+          currentlyRepresented: basicInfo[0].currentlyRepresented,
+          representationDetails: basicInfo[0].representationDetails,
+          unionAffiliations: basicInfo[0].unionAffiliations,
+        };
+      }
+      
       // Add basic info at the top level where frontend expects it
       const response = {
         ...result,
-        basicInfo: basicInfo[0] || null
+        basicInfo: mappedBasicInfo
       };
       
       return response;

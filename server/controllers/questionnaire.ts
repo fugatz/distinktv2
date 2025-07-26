@@ -112,11 +112,11 @@ export async function getDirectorQuestionnaire(req: Request, res: Response) {
       return res.status(400).json({ message: "Invalid director user ID" });
     }
 
-    // Set cache-control headers to prevent browser caching - TEMPORARILY DISABLED FOR DEBUGGING
-    // res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
-    // res.setHeader('Pragma', 'no-cache');
-    // res.setHeader('Expires', '0');
-    // res.setHeader('Surrogate-Control', 'no-store');
+    // Set cache-control headers to prevent browser caching
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
+    res.setHeader('Surrogate-Control', 'no-store');
 
     // Get director profile ID from user ID
     const directorProfile = await storage.getDirectorProfileByUserId(directorUserId);

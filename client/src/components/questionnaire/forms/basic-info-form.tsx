@@ -41,6 +41,10 @@ export default function BasicInfoForm({ role, userId, directorId, initialData, o
   // Get current form state, prioritizing context data over initial data
   const contextData = getFormData('basicInfo');
   const mergedData = { ...initialData, ...contextData };
+  
+  console.log('🔍 BasicInfoForm - initialData:', initialData);
+  console.log('🔍 BasicInfoForm - contextData:', contextData);
+  console.log('🔍 BasicInfoForm - mergedData:', mergedData);
 
   const form = useForm<BasicInfoFormData>({
     resolver: zodResolver(basicInfoSchema),
