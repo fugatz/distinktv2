@@ -2302,6 +2302,74 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Current user's creator portfolio endpoint (without ID)
+  app.get("/api/creators/portfolio", authController.requireAuth, async (req, res) => {
+    try {
+      const userId = req.user!.id;
+      
+      // Get creator profile for current user
+      const creator = await storage.getCreatorProfileByUserId(userId);
+      if (!creator) {
+        return sendError(res, 404, "Creator profile not found");
+      }
+      
+      const portfolioItems = await storage.getCreatorPortfolioItems(creator.id);
+      
+      res.json({
+        items: portfolioItems || []
+      });
+    } catch (error) {
+      console.error('Error fetching creator portfolio:', error);
+      sendError(res, 500, "Failed to fetch creator portfolio");
+    }
+  });
+
+  // Current user's creator portfolio stats endpoint
+  app.get("/api/creators/portfolio/stats", authController.requireAuth, async (req, res) => {
+    try {
+      const userId = req.user!.id;
+      
+      // Get creator profile for current user
+      const creator = await storage.getCreatorProfileByUserId(userId);
+      if (!creator) {
+        return sendError(res, 404, "Creator profile not found");
+      }
+      
+      const portfolioItems = await storage.getCreatorPortfolioItems(creator.id);
+      const items = portfolioItems || [];
+      
+      // Calculate stats from portfolio items
+      const totalItems = items.length;
+      const totalViews = items.reduce((sum, item) => sum + (item.views || 0), 0);
+      const totalEngagement = items.reduce((sum, item) => sum + (item.likes || 0) + (item.comments || 0) + (item.shares || 0), 0);
+      const avgEngagementRate = totalItems > 0 ? 
+        items.reduce((sum, item) => sum + (parseFloat(item.engagementRate) || 0), 0) / totalItems : 0;
+      const featuredItems = items.filter(item => item.featured).length;
+      const sponsoredContent = items.filter(item => item.sponsored).length;
+      
+      // Find top performing platform
+      const platformCounts = items.reduce((acc, item) => {
+        acc[item.platform] = (acc[item.platform] || 0) + 1;
+        return acc;
+      }, {} as Record<string, number>);
+      const topPerformingPlatform = Object.keys(platformCounts).length > 0 ? 
+        Object.keys(platformCounts).reduce((a, b) => platformCounts[a] > platformCounts[b] ? a : b) : 'N/A';
+      
+      res.json({
+        totalItems,
+        totalViews,
+        totalEngagement,
+        avgEngagementRate,
+        featuredItems,
+        sponsoredContent,
+        topPerformingPlatform
+      });
+    } catch (error) {
+      console.error('Error fetching creator portfolio stats:', error);
+      sendError(res, 500, "Failed to fetch creator portfolio stats");
+    }
+  });
+
   // PUT endpoint for updating creator portfolio items
   app.put("/api/creators/:id/portfolio/:itemId", authController.requireAuth, async (req, res) => {
     try {
