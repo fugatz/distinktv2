@@ -101,12 +101,10 @@ export default function DirectorDashboard() {
   
   // Define questionnaire data interface
   interface QuestionnaireData {
-    questionnaire: {
-      id: number;
-      directorId: number;
-      completedAt: string | null;
-      completionPercentage: number | null;
-    };
+    id: number;
+    directorId: number;
+    completedAt: string | null;
+    completionPercentage: number | null;
   }
 
   // Fetch director questionnaire completion status
@@ -115,56 +113,12 @@ export default function DirectorDashboard() {
     isLoading: questionnaireLoading,
     refetch: refetchQuestionnaire
   } = useQuery<QuestionnaireData>({
-    queryKey: [`/api/users/${user?.id}/questionnaire`],
-    enabled: !!user && user.role === "director",
+    queryKey: [`/api/directors/${directorProfile?.id}/questionnaire`],
+    enabled: !!directorProfile?.id && !!user && user.role === "director",
   });
   
-  // Auto-complete questionnaire when all sections are done but not marked complete
-  const autoCompleteMutation = useMutation({
-    mutationFn: async () => {
-      const response = await fetch(`/api/users/${user?.id}/questionnaire/complete`, {
-        method: 'POST',
-        credentials: 'include'
-      });
-      if (!response.ok) {
-        throw new Error('Failed to complete questionnaire');
-      }
-      return response.json();
-    },
-    onSuccess: () => {
-      console.log('Questionnaire auto-completed successfully');
-      refetchQuestionnaire();
-    },
-    onError: (error) => {
-      console.error('Failed to auto-complete questionnaire:', error);
-    }
-  });
-
-  // Check questionnaire completion and auto-complete if needed
-  useEffect(() => {
-    if (questionnaireData && user && user.role === 'director') {
-      const questionnaire = questionnaireData.questionnaire;
-      
-      // Check if all sections are complete but questionnaire is not marked as complete
-      const allSectionsComplete = questionnaire && 
-        questionnaire.creativeStyleId &&
-        questionnaire.projectPreferenceId &&
-        questionnaire.workingStyleId &&
-        questionnaire.careerFocusId &&
-        questionnaire.openEndedResponseId &&
-        questionnaire.basicInfoId &&
-        questionnaire.professionalLinksId &&
-        questionnaire.availabilityId;
-      
-      const isNotMarkedComplete = !questionnaire?.completedAt && 
-        (!questionnaire?.completionPercentage || questionnaire?.completionPercentage < 100);
-      
-      if (allSectionsComplete && isNotMarkedComplete) {
-        console.log('All sections complete, auto-completing questionnaire...');
-        autoCompleteMutation.mutate();
-      }
-    }
-  }, [questionnaireData, user, autoCompleteMutation]);
+  // Auto-complete functionality temporarily disabled to prevent infinite loops
+  // TODO: Re-implement with proper completion detection logic
   
   useEffect(() => {
     if (user && user.role !== "director") {
@@ -261,7 +215,7 @@ export default function DirectorDashboard() {
           </Card>
         )}
 
-        {(!questionnaireData?.questionnaire?.completedAt && (!questionnaireData?.questionnaire?.completionPercentage || questionnaireData?.questionnaire?.completionPercentage < 100)) && (
+        {(!questionnaireData?.completedAt && (!questionnaireData?.completionPercentage || questionnaireData?.completionPercentage < 100)) && (
           <Card className="bg-muted/50 border-dashed">
             <CardContent className="pt-6">
               <div className="flex items-center gap-4">
@@ -286,7 +240,7 @@ export default function DirectorDashboard() {
           </Card>
         )}
         
-        {(questionnaireData?.questionnaire?.completedAt || questionnaireData?.questionnaire?.completionPercentage === 100) && (
+        {(questionnaireData?.completedAt || questionnaireData?.completionPercentage === 100) && (
           <Card className="bg-green-50 border-green-200">
             <CardContent className="pt-6">
               <div className="flex items-center gap-4">
