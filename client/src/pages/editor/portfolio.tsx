@@ -76,7 +76,12 @@ const EditorPortfolio: React.FC = () => {
   });
 
   // Get portfolio items for current editor
-  const { data: portfolioResponse, isLoading: portfolioLoading, error: portfolioError } = useQuery({
+  const { data: portfolioResponse, isLoading: portfolioLoading, error: portfolioError } = useQuery<{
+    id: number;
+    name: string;
+    talentType: string;
+    portfolioItems: PortfolioItem[];
+  }>({
     queryKey: [`/api/editors/${editorProfile?.id}/portfolio`],
     enabled: !!editorProfile?.id,
   });
@@ -389,7 +394,7 @@ const EditorPortfolio: React.FC = () => {
                     item={item}
                     onToggleFeatured={handleToggleFeatured}
                     onDelete={handleDelete}
-                    talentType="editor"
+                    talentType="director"
                   />
                 ))}
               </div>
@@ -402,7 +407,7 @@ const EditorPortfolio: React.FC = () => {
           isOpen={isAddModalOpen}
           onClose={() => setIsAddModalOpen(false)}
           talentId={editorProfile.id}
-          talentType="editor"
+          talentType="director"
           onSuccess={handleItemAdded}
         />
       </div>
