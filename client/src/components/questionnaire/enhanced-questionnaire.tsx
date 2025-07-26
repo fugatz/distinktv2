@@ -108,10 +108,6 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
       
       console.log('🔍 Frontend questionnaire endpoint called:', endpoint);
       console.log('🔍 Frontend questionnaire data received:', JSON.stringify(data, null, 2));
-      console.log('🔍 Frontend basicInfo check:', data.basicInfo);
-      console.log('🔍 Frontend careerDevelopment check:', data.careerDevelopment);
-      console.log('🔍 Frontend careerFocus check:', data.careerFocus);
-      console.log('🔍 Frontend careerFocusData check:', data.careerFocusData);
       
       return data;
     },
