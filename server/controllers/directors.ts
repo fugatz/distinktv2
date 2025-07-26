@@ -325,31 +325,45 @@ export async function getPortfolioItems(req: Request, res: Response) {
 }
 
 export async function addPortfolioItem(req: Request, res: Response) {
+  console.log('🔍 Server - Portfolio submission received:', {
+    directorId: req.params.id,
+    body: req.body,
+    userId: req.user?.id,
+    userRole: req.user?.role
+  });
+  
   try {
     const directorId = parseInt(req.params.id);
     
     if (isNaN(directorId)) {
+      console.log('🔴 Server - Invalid director ID:', req.params.id);
       return res.status(400).json({ message: 'Invalid director ID' });
     }
     
     // Get the director profile to check ownership
     const director = await storage.getDirectorProfile(directorId);
+    console.log('🔍 Server - Director profile found:', director ? `ID ${director.id}, userId ${director.userId}` : 'null');
     
     if (!director) {
+      console.log('🔴 Server - Director not found for ID:', directorId);
       return res.status(404).json({ message: 'Director not found' });
     }
     
     // Check if the current user is the owner of this profile or an admin
     if (director.userId !== req.user!.id && req.user!.role !== 'admin') {
+      console.log('🔴 Server - Access denied. Director userId:', director.userId, 'Current user ID:', req.user!.id, 'Role:', req.user!.role);
       return res.status(403).json({ message: 'Unauthorized' });
     }
     
+    console.log('🔍 Server - About to create portfolio item with data:', req.body);
+    
     // Add the portfolio item
     const portfolioItem = await storage.addDirectorPortfolioItem(directorId, req.body);
+    console.log('🟢 Server - Portfolio item created successfully:', portfolioItem);
     
     return res.status(201).json(portfolioItem);
   } catch (error) {
-    console.error('Error adding portfolio item:', error);
+    console.error('🔴 Server - Error adding portfolio item:', error);
     return res.status(500).json({ message: 'An error occurred while adding portfolio item' });
   }
 }
