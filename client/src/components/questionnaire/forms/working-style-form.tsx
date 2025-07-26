@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -38,6 +38,8 @@ export default function WorkingStyleForm({ role, userId, directorId, initialData
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  console.log('🔍 WorkingStyleForm - initialData received:', initialData);
+
   const form = useForm<WorkingStyleFormData>({
     resolver: zodResolver(workingStyleSchema),
     defaultValues: {
@@ -51,6 +53,23 @@ export default function WorkingStyleForm({ role, userId, directorId, initialData
       additionalNotes: initialData?.additionalNotes || "",
     },
   });
+
+  // Reset form when initialData changes (for form repopulation)
+  useEffect(() => {
+    if (initialData) {
+      console.log('🔍 WorkingStyleForm - Resetting form with data:', initialData);
+      form.reset({
+        communicationStyle: initialData.communicationStyle || undefined,
+        feedbackPreference: initialData.feedbackPreference || undefined,
+        teamCollaboration: initialData.teamCollaboration || [],
+        workingHours: initialData.workingHours || "",
+        timeZone: initialData.timeZone || "",
+        remoteWork: initialData.remoteWork || false,
+        creativeFreedom: initialData.creativeFreedom || undefined,
+        additionalNotes: initialData.additionalNotes || "",
+      });
+    }
+  }, [initialData, form]);
 
   const saveMutation = useMutation({
     mutationFn: async (data: WorkingStyleFormData) => {
