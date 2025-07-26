@@ -26,6 +26,8 @@ export default function CareerDevelopmentForm({ role, userId, directorId, initia
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  console.log('🔍 CareerDevelopmentForm - initialData received:', initialData);
+
   const form = useForm<CareerDevelopmentFormData>({
     resolver: zodResolver(careerDevelopmentSchema),
     defaultValues: {
