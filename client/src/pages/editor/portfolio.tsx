@@ -76,10 +76,12 @@ const EditorPortfolio: React.FC = () => {
   });
 
   // Get portfolio items for current editor
-  const { data: portfolioItems = [], isLoading: portfolioLoading, error: portfolioError } = useQuery<PortfolioItem[]>({
+  const { data: portfolioResponse, isLoading: portfolioLoading, error: portfolioError } = useQuery({
     queryKey: [`/api/editors/${editorProfile?.id}/portfolio`],
     enabled: !!editorProfile?.id,
   });
+
+  const portfolioItems = portfolioResponse?.portfolioItems || [];
 
   console.log('Editor profile:', editorProfile);
   console.log('Portfolio items:', portfolioItems);
