@@ -18,7 +18,6 @@ import WorkingStyleForm from "./working-style-form";
 import CareerFocusForm from "./career-focus-form";
 import OpenEndedForm, { OpenEndedFormRef } from "./open-ended-form";
 import { SpotifyOAuthForm } from "./spotify-oauth-form";
-import { PortfolioQuestionnaireForm, type PortfolioQuestionnaireFormRef } from "./portfolio-questionnaire-form";
 
 export default function DirectorQuestionnaire() {
   const { user } = useAuth();
@@ -39,7 +38,6 @@ export default function DirectorQuestionnaire() {
   // Form refs for programmatic submission
   const creativeStyleFormRef = useRef<CreativeStyleFormRef>(null);
   const projectPreferencesFormRef = useRef<ProjectPreferencesFormRef>(null);
-  const portfolioFormRef = useRef<PortfolioQuestionnaireFormRef>(null);
   const openEndedFormRef = useRef<OpenEndedFormRef>(null);
 
   

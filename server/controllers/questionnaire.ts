@@ -686,6 +686,48 @@ export async function saveOpenEndedResponses(req: Request, res: Response) {
   }
 }
 
+// Save or update director portfolio questionnaire section
+export async function saveDirectorPortfolio(req: Request, res: Response) {
+  try {
+    const directorId = parseInt(req.params.directorId);
+    if (isNaN(directorId)) {
+      return res.status(400).json({ message: "Invalid director ID" });
+    }
+
+    const portfolioData = req.body;
+    console.log(`🔍 Portfolio questionnaire save request for director ${directorId}:`, portfolioData);
+
+    // Validate that we have portfolio data
+    if (!portfolioData || typeof portfolioData !== 'object') {
+      return res.status(400).json({ message: "Portfolio data is required" });
+    }
+
+    // Get director profile to ensure it exists
+    const directorProfile = await storage.getDirectorProfile(directorId);
+    if (!directorProfile) {
+      return res.status(404).json({ message: "Director profile not found" });
+    }
+
+    // Update questionnaire record with portfolio data
+    const result = await updateQuestionnaireRecord(directorId, {
+      portfolioData: portfolioData
+    });
+
+    console.log('✅ Portfolio questionnaire data saved successfully');
+    return res.status(200).json({
+      ...result,
+      success: true,
+      message: "Portfolio saved successfully"
+    });
+  } catch (error) {
+    console.error("Error saving portfolio questionnaire:", error);
+    return res.status(500).json({ 
+      message: "Failed to save portfolio data",
+      error: error instanceof Error ? error.message : String(error)
+    });
+  }
+}
+
 // Save or update availability section
 export async function saveAvailability(req: Request, res: Response) {
   try {
