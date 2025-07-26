@@ -772,6 +772,50 @@ export async function saveDirectorProfessionalLinks(req: Request, res: Response)
   }
 }
 
+// Save or update director project preferences questionnaire section
+export async function saveDirectorProjectPreferences(req: Request, res: Response) {
+  try {
+    const directorId = parseInt(req.params.directorId);
+    if (isNaN(directorId)) {
+      return res.status(400).json({ message: "Invalid director ID" });
+    }
+
+    const projectPreferencesData = req.body;
+    console.log(`🔍 Project preferences questionnaire save request for director ${directorId}:`, projectPreferencesData);
+
+    // Validate that we have project preferences data
+    if (!projectPreferencesData || typeof projectPreferencesData !== 'object') {
+      return res.status(400).json({ message: "Project preferences data is required" });
+    }
+
+    // Get director profile to ensure it exists
+    const directorProfile = await storage.getDirectorProfile(directorId);
+    if (!directorProfile) {
+      return res.status(404).json({ message: "Director profile not found" });
+    }
+
+    // Update questionnaire record with project preferences data
+    const result = await updateQuestionnaireRecord(directorId, {
+      projectPreferencesData: projectPreferencesData
+    });
+    
+    console.log('✅ Project preferences questionnaire data successfully processed:', result);
+
+    console.log('✅ Project preferences questionnaire data saved successfully');
+    return res.status(200).json({
+      ...result,
+      success: true,
+      message: "Project preferences saved successfully"
+    });
+  } catch (error) {
+    console.error("Error saving project preferences questionnaire:", error);
+    return res.status(500).json({ 
+      message: "Failed to save project preferences data",
+      error: error instanceof Error ? error.message : String(error)
+    });
+  }
+}
+
 // Save or update availability section
 export async function saveAvailability(req: Request, res: Response) {
   try {

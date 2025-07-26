@@ -3846,6 +3846,7 @@ export const directorQuestionnaires = pgTable("director_questionnaires", {
   careerFocusId: integer("career_focus_id").references(() => directorCareerFocus.id),
   openEndedResponseId: integer("open_ended_response_id").references(() => directorOpenEndedResponses.id),
   professionalLinksData: jsonb("professional_links_data"), // Store professional links data
+  projectPreferencesData: jsonb("project_preferences_data"), // Store project preferences data
   completedAt: timestamp("completed_at"),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
   completionPercentage: integer("completion_percentage").default(0),
@@ -3860,6 +3861,7 @@ export const insertDirectorQuestionnaireSchema = createInsertSchema(directorQues
   careerFocusId: true,
   openEndedResponseId: true,
   professionalLinksData: true,
+  projectPreferencesData: true,
   completedAt: true,
   completionPercentage: true,
   embeddings: true,
