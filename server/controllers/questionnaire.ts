@@ -1057,8 +1057,15 @@ async function updateCompletionStatus(directorId: number) {
   try {
     console.log(`🔍 Auto-calculating completion for director ${directorId}`);
     
-    // Get the full questionnaire data
-    const questionnaireData = await storage.getCompleteQuestionnaireData(directorId);
+    // First get the user ID for this director profile
+    const directorProfile = await storage.getDirectorProfile(directorId);
+    if (!directorProfile) {
+      console.log(`⚠️ Director profile not found for director ${directorId}`);
+      return;
+    }
+    
+    // Get the full questionnaire data using user ID, not director ID
+    const questionnaireData = await storage.getCompleteQuestionnaireData(directorProfile.userId);
     
     if (!questionnaireData) {
       console.log(`⚠️ No questionnaire data found for director ${directorId}`);
