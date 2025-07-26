@@ -74,12 +74,8 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
         ? `/api/directors/${directorId}/profile/init`
         : `/api/users/${userId}/profile/init`;
       
-      const res = await apiRequest("POST", endpoint, { role });
-      if (!res.ok) {
-        const data = await res.json();
-        throw new Error(data.message || "Failed to initialize profile");
-      }
-      return await res.json();
+      const data = await apiRequest("POST", endpoint, { role });
+      return data;
     },
   });
 
@@ -92,9 +88,14 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
       // Initialize profile first and get directorId for directors
       try {
         const profileData = await initProfile();
-        if (role === QuestionnaireUserRole.DIRECTOR && profileData.directorProfile) {
-          currentDirectorId = profileData.directorProfile.id;
+        console.log('🔍 Frontend profile init response:', JSON.stringify(profileData, null, 2));
+        
+        if (role === QuestionnaireUserRole.DIRECTOR && profileData.profile) {
+          currentDirectorId = profileData.profile.id;
           setDirectorId(currentDirectorId);
+          console.log('🔍 Frontend set directorId to:', currentDirectorId);
+        } else {
+          console.log('🔍 Frontend profile init - no director profile found:', profileData);
         }
       } catch (error) {
         console.error("Profile init error:", error);
@@ -105,15 +106,16 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
         ? `/api/directors/${currentDirectorId}/questionnaire`
         : `/api/users/${userId}/questionnaire?role=${role}`;
       
-      const res = await apiRequest("GET", endpoint);
-      if (!res.ok) throw new Error("Failed to load questionnaire");
-      const data = await res.json();
+      console.log('🔍 Frontend about to call endpoint:', endpoint, 'with directorId:', currentDirectorId);
+      
+      const data = await apiRequest("GET", endpoint);
       
       // Set directorId if present in data
       if (role === QuestionnaireUserRole.DIRECTOR && data.directorId && !currentDirectorId) {
         setDirectorId(data.directorId);
       }
       
+      console.log('🔍 Frontend questionnaire endpoint called:', endpoint);
       console.log('🔍 Frontend questionnaire data received:', JSON.stringify(data, null, 2));
       console.log('🔍 Frontend basicInfo check:', data.basicInfo);
       
