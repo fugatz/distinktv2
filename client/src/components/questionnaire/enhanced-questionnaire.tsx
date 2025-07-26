@@ -70,10 +70,7 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
   // Initialize profile mutation
   const { mutateAsync: initProfile, isPending: isInitializing } = useMutation({
     mutationFn: async () => {
-      const endpoint = role === QuestionnaireUserRole.DIRECTOR && directorId
-        ? `/api/directors/${directorId}/profile/init`
-        : `/api/users/${userId}/profile/init`;
-      
+      const endpoint = `/api/users/${userId}/profile/init`;
       const data = await apiRequest("POST", endpoint, { role });
       return data;
     },
@@ -81,7 +78,7 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
 
   // Get questionnaire data
   const { data: questionnaireData, isLoading, error } = useQuery({
-    queryKey: [`/api/questionnaire`, userId, role, directorId, Math.random()], // Force fresh
+    queryKey: [`/api/questionnaire`, userId, role, directorId],
     queryFn: async () => {
       let currentDirectorId = directorId;
       

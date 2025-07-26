@@ -1307,6 +1307,11 @@ export class DBStorage {
     return profile;
   }
 
+  // Alias for getDirectorProfile to match controller expectations
+  async getDirectorProfileById(directorId: number): Promise<DirectorProfile | undefined> {
+    return this.getDirectorProfile(directorId);
+  }
+
   async getTag(tagId: number): Promise<Tag | undefined> {
     const [tag] = await db.select().from(tags).where(eq(tags.id, tagId));
     return tag;
