@@ -990,13 +990,16 @@ export async function calculateCompletionPercentage(req: Request, res: Response)
     
     // Calculate percentage based on completed sections
     let completedSections = 0;
-    const totalSections = 5; // Five sections in total
+    const totalSections = 7; // Seven sections: basic info, creative style, project prefs, working style, career focus, availability, open-ended
     
+    if (questionnaireData.basicInfo) completedSections++;
     if (questionnaireData.creativeStyle) completedSections++;
     if (questionnaireData.projectPreference || questionnaireData.projectPreferences) completedSections++;
     if (questionnaireData.workingStyle) completedSections++;
     if (questionnaireData.careerFocus) completedSections++;
-    if (questionnaireData.openEndedResponses) completedSections++;
+    if (questionnaireData.availability) completedSections++;
+    // Check for new JSONB openEndedData field OR legacy openEndedResponses
+    if (questionnaireData.openended || questionnaireData.openEndedResponses) completedSections++;
     
     const completionPercentage = Math.round((completedSections / totalSections) * 100);
     
@@ -1010,11 +1013,13 @@ export async function calculateCompletionPercentage(req: Request, res: Response)
     return res.status(200).json({ 
       completionPercentage,
       completedSections: {
+        basicInfo: !!questionnaireData.basicInfo,
         creativeStyle: !!questionnaireData.creativeStyle,
         projectPreferences: !!(questionnaireData.projectPreference || questionnaireData.projectPreferences),
         workingStyle: !!questionnaireData.workingStyle,
         careerFocus: !!questionnaireData.careerFocus,
-        openEnded: !!questionnaireData.openEndedResponses
+        availability: !!questionnaireData.availability,
+        openEnded: !!(questionnaireData.openended || questionnaireData.openEndedResponses)
       }
     });
   } catch (error) {
