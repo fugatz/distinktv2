@@ -154,7 +154,8 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
           case 'professional-links':
             // Check for professional links data
             isCompleted = !!(
-              questionnaireData.professionalLinks || 
+              questionnaireData.professionalLinks ||
+              questionnaireData.professionalLinksData ||
               questionnaireData.website ||
               questionnaireData.profile?.website
             );

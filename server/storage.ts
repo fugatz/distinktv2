@@ -619,10 +619,14 @@ export class DBStorage {
         console.log('🔍 Backend - Mapped basic info:', mappedBasicInfo);
       }
       
+      // Extract professional links data from questionnaire record
+      const professionalLinksData = result.professionalLinksData || null;
+      
       // Enhanced response with all questionnaire sections
       const response = {
         ...result,
         basicInfo: mappedBasicInfo,
+        professionalLinks: professionalLinksData, // Add professional links to response
         creativeStyle: creativeStyle,
         projectPreferences: projectPreferences,
         workingStyle: workingStyle,
