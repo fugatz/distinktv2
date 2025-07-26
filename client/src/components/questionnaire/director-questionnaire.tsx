@@ -10,6 +10,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { AlertCircle, AlertTriangle, CheckCircle, CheckCircle2, ArrowRight, Loader2 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useToast } from "@/hooks/use-toast";
+import { QuestionnaireUserRole } from "@/types/questionnaire";
 
 // Import all questionnaire forms
 import CreativeStyleForm, { CreativeStyleFormRef } from "./creative-style-form";
@@ -18,6 +19,7 @@ import WorkingStyleForm from "./working-style-form";
 import CareerFocusForm from "./career-focus-form";
 import OpenEndedForm, { OpenEndedFormRef } from "./open-ended-form";
 import { SpotifyOAuthForm } from "./spotify-oauth-form";
+import ProfessionalLinksForm from "./forms/professional-links-form";
 
 export default function DirectorQuestionnaire() {
   const { user } = useAuth();
@@ -464,9 +466,11 @@ export default function DirectorQuestionnaire() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <PortfolioQuestionnaireForm
+              <ProfessionalLinksForm
+                role={QuestionnaireUserRole.DIRECTOR}
+                userId={user?.id}
                 directorId={directorId}
-                initialData={questionnaireData?.portfolio || null}
+                initialData={questionnaireData?.professionalLinks || null}
                 onComplete={() => handleSectionComplete("portfolio")}
               />
             </CardContent>

@@ -711,13 +711,18 @@ export class DBStorage {
 
   async updateDirectorQuestionnaire(directorId: number, data: any): Promise<any> {
     try {
+      console.log(`🔍 updateDirectorQuestionnaire called with directorId: ${directorId}, data:`, data);
+      
       const existing = await db.select()
         .from(directorQuestionnaires)
         .where(eq(directorQuestionnaires.directorId, directorId))
         .limit(1);
 
+      console.log(`🔍 Found existing questionnaire records:`, existing);
+
       if (existing.length > 0) {
         // Update existing questionnaire
+        console.log(`🔍 Updating existing questionnaire for directorId: ${directorId}`);
         const [updated] = await db.update(directorQuestionnaires)
           .set({
             ...data,

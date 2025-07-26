@@ -728,6 +728,50 @@ export async function saveDirectorPortfolio(req: Request, res: Response) {
   }
 }
 
+// Save or update director professional links questionnaire section
+export async function saveDirectorProfessionalLinks(req: Request, res: Response) {
+  try {
+    const directorId = parseInt(req.params.directorId);
+    if (isNaN(directorId)) {
+      return res.status(400).json({ message: "Invalid director ID" });
+    }
+
+    const professionalLinksData = req.body;
+    console.log(`🔍 Professional links questionnaire save request for director ${directorId}:`, professionalLinksData);
+
+    // Validate that we have professional links data
+    if (!professionalLinksData || typeof professionalLinksData !== 'object') {
+      return res.status(400).json({ message: "Professional links data is required" });
+    }
+
+    // Get director profile to ensure it exists
+    const directorProfile = await storage.getDirectorProfile(directorId);
+    if (!directorProfile) {
+      return res.status(404).json({ message: "Director profile not found" });
+    }
+
+    // Update questionnaire record with professional links data
+    const result = await updateQuestionnaireRecord(directorId, {
+      professionalLinksData: professionalLinksData
+    });
+    
+    console.log('✅ Professional links questionnaire data successfully processed:', result);
+
+    console.log('✅ Professional links questionnaire data saved successfully');
+    return res.status(200).json({
+      ...result,
+      success: true,
+      message: "Professional links saved successfully"
+    });
+  } catch (error) {
+    console.error("Error saving professional links questionnaire:", error);
+    return res.status(500).json({ 
+      message: "Failed to save professional links data",
+      error: error instanceof Error ? error.message : String(error)
+    });
+  }
+}
+
 // Save or update availability section
 export async function saveAvailability(req: Request, res: Response) {
   try {
@@ -981,7 +1025,7 @@ async function updateQuestionnaireRecord(directorId: number, data: any) {
     
     if (existingQuestionnaire) {
       // Update existing record
-      return await storage.updateDirectorQuestionnaire(existingQuestionnaire.id, {
+      return await storage.updateDirectorQuestionnaire(directorId, {
         ...data,
         updatedAt: new Date()
       });
