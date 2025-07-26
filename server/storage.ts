@@ -575,17 +575,24 @@ export class DBStorage {
       
       const directorId = directorProfile[0].id;
       
-      // Get questionnaire data by director profile ID
-      const questionnaire = await db.select()
-        .from(directorQuestionnaires)
-        .where(eq(directorQuestionnaires.directorId, directorId))
-        .limit(1);
-      
-      // Get basic info data from director_basic_info table
-      const basicInfo = await db.select()
-        .from(directorBasicInfo)
-        .where(eq(directorBasicInfo.directorId, directorId))
-        .limit(1);
+      // Get all questionnaire section data in parallel
+      const [
+        questionnaire,
+        basicInfo,
+        creativeStyle,
+        projectPreferences,
+        workingStyle,
+        careerFocus,
+        openEndedResponses
+      ] = await Promise.all([
+        db.select().from(directorQuestionnaires).where(eq(directorQuestionnaires.directorId, directorId)).limit(1),
+        db.select().from(directorBasicInfo).where(eq(directorBasicInfo.directorId, directorId)).limit(1),
+        this.getDirectorCreativeStyle(directorId).then(result => result || null),
+        this.getDirectorProjectPreference(directorId).then(result => result || null),
+        this.getDirectorWorkingStyle(directorId).then(result => result || null),
+        this.getDirectorCareerFocus(directorId).then(result => result || null),
+        this.getDirectorOpenEndedResponses(directorId).then(result => result || null)
+      ]);
       
       console.log('🔍 Backend - Director ID:', directorId);
       console.log('🔍 Backend - Raw basic info query result:', basicInfo);
@@ -610,50 +617,66 @@ export class DBStorage {
           unionAffiliations: basicInfo[0].unionAffiliations,
         };
         console.log('🔍 Backend - Mapped basic info:', mappedBasicInfo);
-      } else {
-        console.log('🔍 Backend - No basic info found for director ID:', directorId);
       }
       
-      // Add basic info at the top level where frontend expects it
+      // Enhanced response with all questionnaire sections
       const response = {
         ...result,
-        basicInfo: mappedBasicInfo
+        basicInfo: mappedBasicInfo,
+        creativeStyle: creativeStyle,
+        projectPreferences: projectPreferences,
+        workingStyle: workingStyle,
+        careerFocus: careerFocus,
+        openEndedResponses: openEndedResponses
       };
       
-      console.log('🔍 Backend - Final response structure:', JSON.stringify(response, null, 2));
+      console.log('🔍 Backend - Final complete response structure:', JSON.stringify(response, null, 2));
       return response;
     } catch (error) {
-      console.error("Error getting questionnaire data:", error);
+      console.error("Error getting complete questionnaire data:", error);
       return null;
     }
   }
 
-  async getDirectorCreativeStyle(userId: number): Promise<any> {
+  // Fixed: Use director profile ID instead of user ID to avoid circular dependency
+  async getDirectorCreativeStyle(directorId: number): Promise<any> {
     try {
-      const questionnaire = await this.getCompleteQuestionnaireData(userId);
-      return questionnaire?.creativeStyle || null;
+      const result = await db
+        .select()
+        .from(directorCreativeStyles)
+        .where(eq(directorCreativeStyles.directorId, directorId))
+        .limit(1);
+      return result[0] || null;
     } catch (error) {
       console.error("Error getting director creative style:", error);
       return null;
     }
   }
 
-  async getDirectorProjectPreference(userId: number): Promise<any> {
+  async getDirectorProjectPreference(directorId: number): Promise<any> {
     try {
-      const questionnaire = await this.getCompleteQuestionnaireData(userId);
-      return questionnaire?.projectPreferences || null;
+      const result = await db
+        .select()
+        .from(directorProjectPreferences)
+        .where(eq(directorProjectPreferences.directorId, directorId))
+        .limit(1);
+      return result[0] || null;
     } catch (error) {
       console.error("Error getting director project preferences:", error);
       return null;
     }
   }
 
-  async getDirectorOpenEndedResponses(userId: number): Promise<any> {
+  async getDirectorOpenEndedResponses(directorId: number): Promise<any> {
     try {
-      const questionnaire = await this.getCompleteQuestionnaireData(userId);
-      return questionnaire?.openEndedResponses || null;
+      const result = await db
+        .select()
+        .from(directorOpenEndedResponses)
+        .where(eq(directorOpenEndedResponses.directorId, directorId))
+        .limit(1);
+      return result[0] || null;
     } catch (error) {
-      console.error("Error getting director open-ended responses:", error);
+      console.error("Error getting director open ended responses:", error);
       return null;
     }
   }
