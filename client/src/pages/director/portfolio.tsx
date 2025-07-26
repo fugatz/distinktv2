@@ -42,7 +42,7 @@ import {
 } from '@dnd-kit/sortable';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { AddPortfolioItemModal } from '@/components/director/AddPortfolioItemModal';
+import { AddPortfolioItemModal } from '@/components/portfolio/AddPortfolioItemModal';
 import { EditPortfolioItemModal } from '@/components/director/EditPortfolioItemModal';
 import DirectorLayout from "@/components/director/layout";
 
@@ -457,7 +457,12 @@ export default function DirectorPortfolio() {
         <AddPortfolioItemModal
           isOpen={isAddModalOpen}
           onClose={() => setIsAddModalOpen(false)}
-          directorId={directorProfile.id}
+          talentId={directorProfile.id}
+          talentType="director"
+          onSuccess={() => {
+            // Refresh the portfolio data
+            window.location.reload();
+          }}
         />
       )}
     </DirectorLayout>

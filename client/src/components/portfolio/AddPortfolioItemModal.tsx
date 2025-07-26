@@ -225,6 +225,10 @@ export default function AddPortfolioItemModal({
   }, [videoUrl]);
 
   const onSubmit = async (data: any) => {
+    console.log('🔍 Portfolio Form - Submitting data:', data);
+    console.log('🔍 Portfolio Form - Talent ID:', effectiveTalentId);
+    console.log('🔍 Portfolio Form - Talent Type:', effectiveTalentType);
+    
     setIsLoading(true);
     try {
       const endpoint = effectiveTalentType === 'director' 
@@ -233,7 +237,11 @@ export default function AddPortfolioItemModal({
         ? `/api/photographers/${effectiveTalentId}/portfolio`
         : `/api/creators/${effectiveTalentId}/portfolio`;
 
-      await apiRequest('POST', endpoint, data);
+      console.log('🔍 Portfolio Form - Endpoint:', endpoint);
+      console.log('⏱️ Started measuring: Portfolio Form Submission');
+      const response = await apiRequest('POST', endpoint, data);
+      console.log('🟢 Measurement: Portfolio Form Submission completed');
+      console.log('🔍 Portfolio Form - Success response:', response);
 
       toast({
         title: 'Success',
@@ -252,9 +260,16 @@ export default function AddPortfolioItemModal({
       
       onClose();
     } catch (error) {
+      console.error('🔴 Portfolio Form - Error:', error);
+      console.error('🔴 Portfolio Form - Error details:', {
+        message: error?.message,
+        status: error?.status,
+        response: error?.response
+      });
+      
       toast({
         title: 'Error',
-        description: 'Failed to add portfolio item',
+        description: `Failed to add portfolio item: ${error?.message || 'Unknown error'}`,
         variant: 'destructive',
       });
     } finally {
