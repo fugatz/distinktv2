@@ -50,7 +50,8 @@ import {
   photographerProjectMatches,
   editorProjectMatches,
   editorUnavailableDates,
-  photographerUnavailableDates
+  photographerUnavailableDates,
+  directorBasicInfo
 } from '../shared/schema';
 
 import type {
@@ -572,13 +573,27 @@ export class DBStorage {
         return null; // No director profile found
       }
       
-      // Now get questionnaire data by director profile ID
+      const directorId = directorProfile[0].id;
+      
+      // Get questionnaire data by director profile ID
       const questionnaire = await db.select()
         .from(directorQuestionnaires)
-        .where(eq(directorQuestionnaires.directorId, directorProfile[0].id))
+        .where(eq(directorQuestionnaires.directorId, directorId))
         .limit(1);
       
-      return questionnaire[0] || null;
+      // Get basic info data from director_basic_info table
+      const basicInfo = await db.select()
+        .from(directorBasicInfo)
+        .where(eq(directorBasicInfo.directorId, directorId))
+        .limit(1);
+      
+      // Return questionnaire with basic info included
+      const result = questionnaire[0] || null;
+      if (result && basicInfo[0]) {
+        result.basicInfo = basicInfo[0];
+      }
+      
+      return result;
     } catch (error) {
       console.error("Error getting questionnaire data:", error);
       return null;
