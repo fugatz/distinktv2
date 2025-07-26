@@ -587,13 +587,16 @@ export class DBStorage {
         .where(eq(directorBasicInfo.directorId, directorId))
         .limit(1);
       
-      // Return questionnaire with basic info included
-      const result = questionnaire[0] || null;
-      if (result && basicInfo[0]) {
-        result.basicInfo = basicInfo[0];
-      }
+      // Structure the response to match frontend expectations
+      const result = questionnaire[0] || { directorId: directorId };
       
-      return result;
+      // Add basic info at the top level where frontend expects it
+      const response = {
+        ...result,
+        basicInfo: basicInfo[0] || null
+      };
+      
+      return response;
     } catch (error) {
       console.error("Error getting questionnaire data:", error);
       return null;

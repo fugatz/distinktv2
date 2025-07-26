@@ -114,6 +114,8 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
         setDirectorId(data.directorId);
       }
       
+      console.log('🔍 Frontend questionnaire data received:', JSON.stringify(data, null, 2));
+      
       return data;
     },
     enabled: !!userId,
