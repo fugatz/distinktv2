@@ -3849,6 +3849,7 @@ export const directorQuestionnaires = pgTable("director_questionnaires", {
   projectPreferencesData: jsonb("project_preferences_data"), // Store project preferences data
   workingStyleData: jsonb("working_style_data"), // Store working style data
   careerFocusData: jsonb("career_focus_data"), // Store career focus data
+  availabilityData: jsonb("availability_data"), // Store availability data
   completedAt: timestamp("completed_at"),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
   completionPercentage: integer("completion_percentage").default(0),
