@@ -123,7 +123,7 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
       setDirectorId(questionnaireData.directorId);
       console.log('🔍 Frontend updating directorId from questionnaire data:', questionnaireData.directorId);
     }
-  }, [questionnaireData?.directorId]);
+  }, [questionnaireData?.directorId, directorId]);
 
   // Calculate progress
   useEffect(() => {
