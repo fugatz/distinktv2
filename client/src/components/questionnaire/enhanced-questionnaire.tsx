@@ -76,9 +76,9 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
     },
   });
 
-  // Get questionnaire data
+  // Get questionnaire data with stabilized query
   const { data: questionnaireData, isLoading, error } = useQuery({
-    queryKey: [`/api/questionnaire`, userId, role, directorId],
+    queryKey: [`/api/questionnaire`, userId, role],
     queryFn: async () => {
       let currentDirectorId = directorId;
       
@@ -89,7 +89,10 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
         
         if (role === QuestionnaireUserRole.DIRECTOR && profileData.profile) {
           currentDirectorId = profileData.profile.id;
-          setDirectorId(currentDirectorId);
+          // Only set directorId if it's different to prevent unnecessary re-renders
+          if (currentDirectorId !== directorId) {
+            setDirectorId(currentDirectorId);
+          }
           console.log('🔍 Frontend set directorId to:', currentDirectorId);
         } else {
           console.log('🔍 Frontend profile init - no director profile found:', profileData);
@@ -106,11 +109,6 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
       console.log('🔍 Frontend about to call endpoint:', endpoint, 'with directorId:', currentDirectorId);
       
       const data = await apiRequest("GET", endpoint);
-      
-      // Set directorId if present in data
-      if (role === QuestionnaireUserRole.DIRECTOR && data.directorId && !currentDirectorId) {
-        setDirectorId(data.directorId);
-      }
       
       console.log('🔍 Frontend questionnaire endpoint called:', endpoint);
       console.log('🔍 Frontend questionnaire data received:', JSON.stringify(data, null, 2));
