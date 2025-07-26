@@ -659,12 +659,24 @@ export class DBStorage {
 
   async getDirectorProjectPreference(directorId: number): Promise<any> {
     try {
+      // Get project preferences from JSONB field in director_questionnaires table
       const result = await db
+        .select({ projectPreferencesData: directorQuestionnaires.projectPreferencesData })
+        .from(directorQuestionnaires)
+        .where(eq(directorQuestionnaires.directorId, directorId))
+        .limit(1);
+      
+      if (result[0]?.projectPreferencesData) {
+        return result[0].projectPreferencesData;
+      }
+      
+      // Fallback to the normalized table if JSONB data doesn't exist
+      const fallbackResult = await db
         .select()
         .from(directorProjectPreferences)
         .where(eq(directorProjectPreferences.directorId, directorId))
         .limit(1);
-      return result[0] || null;
+      return fallbackResult[0] || null;
     } catch (error) {
       console.error("Error getting director project preferences:", error);
       return null;
