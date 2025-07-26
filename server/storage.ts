@@ -603,7 +603,7 @@ export class DBStorage {
           city: basicInfo[0].city,
           country: basicInfo[0].country,
           yearsExperience: basicInfo[0].yearsExperience,
-          eligibleUS: basicInfo[0].eligibleUs,
+          eligibleUS: basicInfo[0].eligibleUS,  // Fixed: use correct camelCase field name
           eligibilityDetails: basicInfo[0].eligibilityDetails,
           currentlyRepresented: basicInfo[0].currentlyRepresented,
           representationDetails: basicInfo[0].representationDetails,
