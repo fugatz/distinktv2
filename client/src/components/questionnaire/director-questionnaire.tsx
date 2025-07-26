@@ -18,6 +18,7 @@ import WorkingStyleForm from "./working-style-form";
 import CareerFocusForm from "./career-focus-form";
 import OpenEndedForm, { OpenEndedFormRef } from "./open-ended-form";
 import { SpotifyOAuthForm } from "./spotify-oauth-form";
+import { PortfolioQuestionnaireForm, type PortfolioQuestionnaireFormRef } from "./portfolio-questionnaire-form";
 
 export default function DirectorQuestionnaire() {
   const { user } = useAuth();
@@ -38,6 +39,7 @@ export default function DirectorQuestionnaire() {
   // Form refs for programmatic submission
   const creativeStyleFormRef = useRef<CreativeStyleFormRef>(null);
   const projectPreferencesFormRef = useRef<ProjectPreferencesFormRef>(null);
+  const portfolioFormRef = useRef<PortfolioQuestionnaireFormRef>(null);
   const openEndedFormRef = useRef<OpenEndedFormRef>(null);
 
   
@@ -329,7 +331,7 @@ export default function DirectorQuestionnaire() {
       
       {/* Questionnaire tabs */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="grid grid-cols-6 mb-8">
+        <TabsList className="grid grid-cols-7 mb-8">
           <TabsTrigger value="creative-style" className="relative">
             Creative Style
             {completedSections.includes("creative-style") && (
@@ -351,6 +353,12 @@ export default function DirectorQuestionnaire() {
           <TabsTrigger value="career-focus" className="relative">
             Career Focus
             {completedSections.includes("career-focus") && (
+              <CheckCircle2 className="h-4 w-4 text-green-600 absolute -top-1 -right-1" />
+            )}
+          </TabsTrigger>
+          <TabsTrigger value="portfolio" className="relative">
+            Portfolio
+            {completedSections.includes("portfolio") && (
               <CheckCircle2 className="h-4 w-4 text-green-600 absolute -top-1 -right-1" />
             )}
           </TabsTrigger>
@@ -444,6 +452,24 @@ export default function DirectorQuestionnaire() {
                 directorId={directorId}
                 initialData={questionnaireData?.careerFocus || null}
                 onComplete={() => handleSectionComplete("career-focus")}
+              />
+            </CardContent>
+          </Card>
+        </TabsContent>
+        
+        <TabsContent value="portfolio">
+          <Card>
+            <CardHeader>
+              <CardTitle>Portfolio & Work Samples</CardTitle>
+              <CardDescription>
+                Showcase your best work to help us match you with the right projects
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <PortfolioQuestionnaireForm
+                directorId={directorId}
+                initialData={questionnaireData?.portfolio || null}
+                onComplete={() => handleSectionComplete("portfolio")}
               />
             </CardContent>
           </Card>

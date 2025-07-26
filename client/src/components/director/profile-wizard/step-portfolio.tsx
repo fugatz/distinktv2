@@ -99,15 +99,19 @@ export function PortfolioStep({ defaultValues, onSaveData }: PortfolioStepProps)
 
   // Add or update item
   const onItemSubmit = (data: PortfolioItem) => {
+    console.log('🔍 Portfolio Form - Item submission received:', data);
+    
     let updatedItems: PortfolioItem[];
     
     if (currentItemIndex !== null) {
       // Update existing item
       updatedItems = [...items];
       updatedItems[currentItemIndex] = data;
+      console.log('🔍 Portfolio Form - Updated existing item at index:', currentItemIndex);
     } else {
       // Add new item
       updatedItems = [...items, data];
+      console.log('🔍 Portfolio Form - Added new item, total items now:', updatedItems.length);
     }
     
     setItems(updatedItems);
@@ -116,10 +120,12 @@ export function PortfolioStep({ defaultValues, onSaveData }: PortfolioStepProps)
     itemForm.reset();
     
     // Update parent component with new data
-    onSaveData({
+    const portfolioData = {
       reelUrl,
       items: updatedItems
-    });
+    };
+    console.log('🔍 Portfolio Form - Sending data to parent:', portfolioData);
+    onSaveData(portfolioData);
   };
 
   // Update reel URL
