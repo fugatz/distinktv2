@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -49,6 +49,17 @@ export default function CareerFocusForm({
       projectScalePreference: initialData?.projectScalePreference || "",
     },
   });
+
+  // Reset form when initialData changes (for form repopulation)
+  useEffect(() => {
+    if (initialData) {
+      form.reset({
+        directorId,
+        developmentAreas: initialData.developmentAreas || [],
+        projectScalePreference: initialData.projectScalePreference || "",
+      });
+    }
+  }, [initialData, form, directorId]);
 
   // Submit mutation
   const mutation = useMutation({

@@ -2984,14 +2984,27 @@ export class DBStorage {
 
   async getDirectorCareerFocus(directorId: number): Promise<any> {
     try {
+      // Use modern JSONB approach like working style
+      const [questionnaire] = await db
+        .select()
+        .from(directorQuestionnaires)
+        .where(eq(directorQuestionnaires.directorId, directorId))
+        .limit(1);
+      
+      if (questionnaire?.careerFocusData) {
+        return questionnaire.careerFocusData;
+      }
+      
+      // Fallback to old normalized table approach
       const result = await db
         .select()
         .from(directorCareerFocus)
         .where(eq(directorCareerFocus.directorId, directorId))
         .limit(1);
+      
       return result[0] || null;
     } catch (error) {
-      console.error("Error getting director career focus:", error);
+      console.error("Error getting director career focus:", error);;
       throw error;
     }
   }

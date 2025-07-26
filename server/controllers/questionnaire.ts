@@ -613,34 +613,67 @@ export async function saveCareerDevelopment(req: Request, res: Response) {
     // Update the directorId in the request body to use the profile ID, not user ID
     req.body.directorId = directorProfileId;
 
-    // Validate request body against schema
-    const validationResult = insertDirectorCareerFocusSchema.safeParse(req.body);
-    if (!validationResult.success) {
-      return res.status(400).json({ errors: validationResult.error.format() });
-    }
+    // Store career focus data in JSONB field like other sections
+    const careerFocusData = {
+      developmentAreas: req.body.developmentAreas,
+      projectScalePreference: req.body.projectScalePreference
+    };
 
-    // Check if entry already exists
-    const existingFocus = await storage.getDirectorCareerFocus(directorProfileId);
-    
-    let result;
-    if (existingFocus) {
-      // Update existing record
-      result = await storage.updateDirectorCareerFocus(existingFocus.id, validationResult.data);
-    } else {
-      // Create new record
-      result = await storage.createDirectorCareerFocus(validationResult.data);
-    }
+    console.log(`🔍 Career focus save request for director ${directorId}`);
+    console.log(`📝 Request body:`, req.body);
 
-    // Update the questionnaire record to link to this section
-    await updateQuestionnaireRecord(directorProfileId, { careerFocusId: result.id });
+    // Save to director_questionnaires JSONB field
+    const result = await storage.updateDirectorQuestionnaire(directorId, {
+      careerFocusData: careerFocusData
+    });
+
+    console.log(`✅ Career focus data saved for director ${directorId}`);
 
     return res.status(200).json({
-      ...result,
       success: true,
-      message: "Career focus saved successfully"
+      message: "Career focus saved successfully",
+      data: careerFocusData
     });
   } catch (error) {
     console.error("Error saving career focus:", error);
+    return res.status(500).json({ 
+      message: "Failed to save career focus data",
+      error: error instanceof Error ? error.message : String(error)
+    });
+  }
+}
+
+// Save director career focus (modern JSONB schema)
+export async function saveDirectorCareerFocus(req: Request, res: Response) {
+  try {
+    const directorId = parseInt(req.params.directorId);
+    if (isNaN(directorId)) {
+      return res.status(400).json({ message: "Invalid director ID" });
+    }
+
+    console.log(`🔍 Director career focus save request for director ${directorId}`);
+    console.log(`📝 Request body:`, req.body);
+
+    // Store career focus data in JSONB field like other sections
+    const careerFocusData = {
+      developmentAreas: req.body.developmentAreas || [],
+      projectScalePreference: req.body.projectScalePreference || ""
+    };
+
+    // Save to director_questionnaires JSONB field
+    const result = await storage.updateDirectorQuestionnaire(directorId, {
+      careerFocusData: careerFocusData
+    });
+
+    console.log(`✅ Career focus data saved for director ${directorId}`);
+
+    return res.status(200).json({
+      success: true,
+      message: "Career focus saved successfully",
+      data: careerFocusData
+    });
+  } catch (error) {
+    console.error("Error saving director career focus:", error);
     return res.status(500).json({ 
       message: "Failed to save career focus data",
       error: error instanceof Error ? error.message : String(error)
