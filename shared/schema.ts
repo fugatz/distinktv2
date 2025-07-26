@@ -3269,6 +3269,8 @@ export const directorCreativeStyles = pgTable("director_creative_styles", {
   visualStyles: jsonb("visual_styles").$type<VisualStyleOption[]>().notNull(),
   influencingDirectors: jsonb("influencing_directors").$type<string[]>().notNull(),
   influenceAspects: jsonb("influence_aspects").$type<InfluenceAspect[]>().notNull(),
+  styleDescription: text("style_description").notNull(),
+  influences: text("influences"),
 });
 
 export const insertDirectorCreativeStyleSchema = createInsertSchema(directorCreativeStyles).pick({
@@ -3276,6 +3278,8 @@ export const insertDirectorCreativeStyleSchema = createInsertSchema(directorCrea
   visualStyles: true,
   influencingDirectors: true,
   influenceAspects: true,
+  styleDescription: true,
+  influences: true,
 });
 
 export type InsertDirectorCreativeStyle = z.infer<typeof insertDirectorCreativeStyleSchema>;
