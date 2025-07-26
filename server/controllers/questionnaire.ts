@@ -155,6 +155,63 @@ export async function getDirectorQuestionnaire(req: Request, res: Response) {
 }
 
 // Save or update creative style section
+// Save director creative style using director ID parameter  
+export async function saveDirectorCreativeStyle(req: Request, res: Response) {
+  try {
+    const directorId = parseInt(req.params.directorId);
+    if (isNaN(directorId)) {
+      return res.status(400).json({ message: "Invalid director ID" });
+    }
+
+    console.log(`🔍 Director Creative style save request for directorId ${directorId}`);
+    console.log("🔍 Request body:", JSON.stringify(req.body, null, 2));
+    
+    // Validate request body against schema
+    const validationResult = insertDirectorCreativeStyleSchema.safeParse({
+      ...req.body,
+      directorId
+    });
+    
+    if (!validationResult.success) {
+      console.error("🔍 Validation error:", validationResult.error.format());
+      return res.status(400).json({ errors: validationResult.error.format() });
+    }
+    
+    console.log("🔍 Validated data:", JSON.stringify(validationResult.data, null, 2));
+
+    // Check if entry already exists
+    const existingStyle = await storage.getDirectorCreativeStyle(directorId);
+    
+    let result;
+    if (existingStyle) {
+      console.log(`🔍 Updating existing creative style record ID: ${existingStyle.id}`);
+      // Update existing record
+      result = await storage.updateDirectorCreativeStyle(existingStyle.id, validationResult.data);
+    } else {
+      console.log(`🔍 Creating new creative style record for director ${directorId}`);
+      // Create new record
+      result = await storage.createDirectorCreativeStyle(validationResult.data);
+    }
+
+    console.log("🔍 Final storage result:", JSON.stringify(result, null, 2));
+
+    // Update the questionnaire record to link to this section
+    await updateQuestionnaireRecord(directorId, { creativeStyleId: result.id });
+
+    return res.status(200).json({
+      ...result,
+      success: true,
+      message: "Creative style saved successfully"
+    });
+  } catch (error) {
+    console.error("🔍 Error saving director creative style:", error);
+    return res.status(500).json({ 
+      message: "Failed to save creative style", 
+      error: error instanceof Error ? error.message : String(error)
+    });
+  }
+}
+
 export async function saveCreativeStyle(req: Request, res: Response) {
   try {
     const userId = parseInt(req.params.userId);
