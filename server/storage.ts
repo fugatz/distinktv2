@@ -586,7 +586,26 @@ export class DBStorage {
         openEndedResponses,
         professionalLinks
       ] = await Promise.all([
-        db.select().from(directorQuestionnaires).where(eq(directorQuestionnaires.directorId, directorId)).limit(1),
+        db.select({
+          id: directorQuestionnaires.id,
+          directorId: directorQuestionnaires.directorId,
+          basicInfoId: directorQuestionnaires.basicInfoId,
+          creativeStyleId: directorQuestionnaires.creativeStyleId,
+          projectPreferenceId: directorQuestionnaires.projectPreferenceId,
+          workingStyleId: directorQuestionnaires.workingStyleId,
+          careerFocusId: directorQuestionnaires.careerFocusId,
+          openEndedResponseId: directorQuestionnaires.openEndedResponseId,
+          professionalLinksData: directorQuestionnaires.professionalLinksData,
+          projectPreferencesData: directorQuestionnaires.projectPreferencesData,
+          workingStyleData: directorQuestionnaires.workingStyleData,
+          careerFocusData: directorQuestionnaires.careerFocusData,
+          availabilityData: directorQuestionnaires.availabilityData,
+          openEndedData: directorQuestionnaires.openEndedData, // Explicitly select this field
+          completedAt: directorQuestionnaires.completedAt,
+          updatedAt: directorQuestionnaires.updatedAt,
+          completionPercentage: directorQuestionnaires.completionPercentage,
+          embeddings: directorQuestionnaires.embeddings
+        }).from(directorQuestionnaires).where(eq(directorQuestionnaires.directorId, directorId)).limit(1),
         db.select().from(directorBasicInfo).where(eq(directorBasicInfo.directorId, directorId)).limit(1),
         this.getDirectorCreativeStyle(directorId).then(result => result || null),
         this.getDirectorProjectPreference(directorId).then(result => result || null),

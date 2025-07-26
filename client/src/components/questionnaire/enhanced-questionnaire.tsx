@@ -476,7 +476,15 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
             role={role}
             userId={userId}
             directorId={directorId}
-            initialData={questionnaireData?.openended || questionnaireData?.openEnded || questionnaireData?.openEndedResponse}
+            initialData={(() => {
+              console.log("🔍 OpenEndedForm initialData sources:", {
+                openended: questionnaireData?.openended,
+                openEnded: questionnaireData?.openEnded,
+                openEndedResponse: questionnaireData?.openEndedResponse,
+                openEndedData: questionnaireData?.openEndedData
+              });
+              return questionnaireData?.openended || questionnaireData?.openEnded || questionnaireData?.openEndedResponse || questionnaireData?.openEndedData;
+            })()}
             onComplete={() => handleSectionComplete('open-ended')}
           />
         </TabsContent>
