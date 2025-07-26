@@ -709,11 +709,11 @@ export class DBStorage {
     }
   }
 
-  async updateDirectorQuestionnaire(userId: number, data: any): Promise<any> {
+  async updateDirectorQuestionnaire(directorId: number, data: any): Promise<any> {
     try {
       const existing = await db.select()
         .from(directorQuestionnaires)
-        .where(eq(directorQuestionnaires.userId, userId))
+        .where(eq(directorQuestionnaires.directorId, directorId))
         .limit(1);
 
       if (existing.length > 0) {
@@ -723,16 +723,15 @@ export class DBStorage {
             ...data,
             updatedAt: new Date()
           })
-          .where(eq(directorQuestionnaires.userId, userId))
+          .where(eq(directorQuestionnaires.directorId, directorId))
           .returning();
         return updated;
       } else {
         // Create new questionnaire
         const [created] = await db.insert(directorQuestionnaires)
           .values({
-            userId,
+            directorId,
             ...data,
-            createdAt: new Date(),
             updatedAt: new Date()
           })
           .returning();
