@@ -1355,6 +1355,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Director-specific questionnaire endpoint with enhanced data
+  app.get('/api/directors/:directorId/questionnaire', authController.requireAuth, questionnaireController.getDirectorQuestionnaire);
+
   // Enhanced questionnaire endpoint for multi-role support
   app.get('/api/users/:id/questionnaire', authController.requireAuth, async (req, res) => {
     try {

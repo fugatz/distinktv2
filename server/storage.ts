@@ -587,6 +587,9 @@ export class DBStorage {
         .where(eq(directorBasicInfo.directorId, directorId))
         .limit(1);
       
+      console.log('🔍 Backend - Director ID:', directorId);
+      console.log('🔍 Backend - Raw basic info query result:', basicInfo);
+      
       // Structure the response to match frontend expectations
       const result = questionnaire[0] || { directorId: directorId };
       
@@ -606,6 +609,9 @@ export class DBStorage {
           representationDetails: basicInfo[0].representationDetails,
           unionAffiliations: basicInfo[0].unionAffiliations,
         };
+        console.log('🔍 Backend - Mapped basic info:', mappedBasicInfo);
+      } else {
+        console.log('🔍 Backend - No basic info found for director ID:', directorId);
       }
       
       // Add basic info at the top level where frontend expects it
@@ -614,6 +620,7 @@ export class DBStorage {
         basicInfo: mappedBasicInfo
       };
       
+      console.log('🔍 Backend - Final response structure:', JSON.stringify(response, null, 2));
       return response;
     } catch (error) {
       console.error("Error getting questionnaire data:", error);

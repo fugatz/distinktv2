@@ -107,10 +107,12 @@ export async function initDirectorProfile(req: Request, res: Response) {
 // Get a director's full questionnaire
 export async function getDirectorQuestionnaire(req: Request, res: Response) {
   try {
-    const directorUserId = parseInt(req.params.directorId);
-    if (isNaN(directorUserId)) {
-      return res.status(400).json({ message: "Invalid director user ID" });
+    const directorProfileId = parseInt(req.params.directorId);
+    if (isNaN(directorProfileId)) {
+      return res.status(400).json({ message: "Invalid director profile ID" });
     }
+
+    console.log(`🔍 Director questionnaire requested for profile ID: ${directorProfileId}`);
 
     // Set cache-control headers to prevent browser caching
     res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
@@ -118,10 +120,10 @@ export async function getDirectorQuestionnaire(req: Request, res: Response) {
     res.setHeader('Expires', '0');
     res.setHeader('Surrogate-Control', 'no-store');
 
-    // Get director profile ID from user ID
-    const directorProfile = await storage.getDirectorProfileByUserId(directorUserId);
+    // Get director profile by ID to get the user ID
+    const directorProfile = await storage.getDirectorProfileById(directorProfileId);
     if (!directorProfile) {
-      console.log(`No director profile found for user ID ${directorUserId}`);
+      console.log(`No director profile found for profile ID ${directorProfileId}`);
       return res.status(200).json({
         questionnaire: null,
         creativeStyle: null,
@@ -132,20 +134,15 @@ export async function getDirectorQuestionnaire(req: Request, res: Response) {
       });
     }
 
-    console.log(`Found director profile ID ${directorProfile.id} for user ID ${directorUserId}`);
-    const questionnaire = await storage.getCompleteQuestionnaireData(directorUserId);
+    console.log(`Found director profile, user ID: ${directorProfile.userId} for profile ID ${directorProfileId}`);
+    const questionnaire = await storage.getCompleteQuestionnaireData(directorProfile.userId);
     
     console.log('🔍 Raw questionnaire data from storage:', JSON.stringify(questionnaire, null, 2));
     
     // Include the director profile ID in the response for frontend navigation
     const responseData = {
       ...questionnaire,
-      questionnaire: questionnaire.questionnaire ? {
-        ...questionnaire.questionnaire,
-        directorId: directorProfile.id
-      } : {
-        directorId: directorProfile.id
-      }
+      directorId: directorProfile.id
     };
     
     console.log('🔍 Final response data structure:', JSON.stringify(responseData, null, 2));

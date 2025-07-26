@@ -85,7 +85,7 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
 
   // Get questionnaire data
   const { data: questionnaireData, isLoading, error } = useQuery({
-    queryKey: [`/api/questionnaire`, userId, role, directorId],
+    queryKey: [`/api/questionnaire`, userId, role, directorId, Date.now()], // Force fresh
     queryFn: async () => {
       let currentDirectorId = directorId;
       
