@@ -583,7 +583,8 @@ export class DBStorage {
         projectPreferences,
         workingStyle,
         careerFocus,
-        openEndedResponses
+        openEndedResponses,
+        professionalLinks
       ] = await Promise.all([
         db.select().from(directorQuestionnaires).where(eq(directorQuestionnaires.directorId, directorId)).limit(1),
         db.select().from(directorBasicInfo).where(eq(directorBasicInfo.directorId, directorId)).limit(1),
@@ -591,7 +592,8 @@ export class DBStorage {
         this.getDirectorProjectPreference(directorId).then(result => result || null),
         this.getDirectorWorkingStyle(directorId).then(result => result || null),
         this.getDirectorCareerFocus(directorId).then(result => result || null),
-        this.getDirectorOpenEndedResponses(directorId).then(result => result || null)
+        this.getDirectorOpenEndedResponses(directorId).then(result => result || null),
+        this.getDirectorProfessionalLinks(directorId).then(result => result || null)
       ]);
       
       console.log('🔍 Backend - Director ID:', directorId);
@@ -638,6 +640,26 @@ export class DBStorage {
       return response;
     } catch (error) {
       console.error("Error getting complete questionnaire data:", error);
+      return null;
+    }
+  }
+
+  async getDirectorProfessionalLinks(directorId: number): Promise<any> {
+    try {
+      // Get professional links from JSONB field in director_questionnaires table
+      const result = await db
+        .select({ professionalLinksData: directorQuestionnaires.professionalLinksData })
+        .from(directorQuestionnaires)
+        .where(eq(directorQuestionnaires.directorId, directorId))
+        .limit(1);
+      
+      if (result[0]?.professionalLinksData) {
+        return result[0].professionalLinksData;
+      }
+      
+      return null;
+    } catch (error) {
+      console.error("Error getting director professional links:", error);
       return null;
     }
   }
