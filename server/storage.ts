@@ -653,6 +653,17 @@ export class DBStorage {
         };
       }
 
+      // Format open-ended data for OpenEndedForm
+      let openEndedData = null;
+      if (result.openEndedData) {
+        openEndedData = {
+          personalStory: result.openEndedData.personalStory || "",
+          uniqueQualities: result.openEndedData.uniqueQualities || "",
+          passionProjects: result.openEndedData.passionProjects || "",
+          additionalInfo: result.openEndedData.additionalInfo || "",
+        };
+      }
+
       // Enhanced response with all questionnaire sections
       const response = {
         ...result,
@@ -664,7 +675,8 @@ export class DBStorage {
         careerFocus: careerFocus,
         careerDevelopment: careerDevelopmentData, // Add formatted career development data
         availability: availabilityData, // Add availability data to response
-        openEndedResponses: openEndedResponses
+        openended: openEndedData, // Add open-ended data from JSONB field
+        openEndedResponses: openEndedResponses // Keep legacy support
       };
       
       console.log('🔍 Backend - Final complete response structure:', JSON.stringify(response, null, 2));

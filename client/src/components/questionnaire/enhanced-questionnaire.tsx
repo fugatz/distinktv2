@@ -476,7 +476,7 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
             role={role}
             userId={userId}
             directorId={directorId}
-            initialData={questionnaireData?.openEnded || questionnaireData?.openEndedResponse}
+            initialData={questionnaireData?.openended || questionnaireData?.openEnded || questionnaireData?.openEndedResponse}
             onComplete={() => handleSectionComplete('open-ended')}
           />
         </TabsContent>

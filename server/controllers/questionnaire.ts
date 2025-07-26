@@ -641,78 +641,38 @@ export async function saveDirectorCareerFocus(req: Request, res: Response) {
 // Save or update open-ended responses section
 export async function saveOpenEndedResponses(req: Request, res: Response) {
   try {
-    const directorUserId = parseInt(req.params.directorId);
-    if (isNaN(directorUserId)) {
-      return res.status(400).json({ message: "Invalid director user ID" });
+    const directorId = parseInt(req.params.directorId);
+    if (isNaN(directorId)) {
+      return res.status(400).json({ message: "Invalid director ID" });
     }
 
-    // First ensure the director profile exists
-    let directorProfileId;
-    try {
-      const profileReq = { params: { directorId: directorUserId.toString() } } as unknown as Request;
-      const profileRes = {
-        status: () => ({ 
-          json: (data: any) => {
-            // Capture the director profile ID from the response
-            if (data && data.profile && data.profile.id) {
-              directorProfileId = data.profile.id;
-            } else if (data && data.directorId) {
-              directorProfileId = data.directorId;
-            }
-          } 
-        })
-      } as unknown as Response;
-      
-      await initDirectorProfile(profileReq, profileRes);
-      
-      // If no profile was found or created, get it directly
-      if (!directorProfileId) {
-        const profile = await storage.getDirectorProfileByUserId(directorUserId);
-        if (profile) {
-          directorProfileId = profile.id;
-        } else {
-          throw new Error("Failed to get director profile ID");
-        }
-      }
-    } catch (profileError) {
-      console.error("Profile init error:", profileError);
-      return res.status(500).json({ 
-        message: "Failed to initialize or retrieve director profile", 
-        error: profileError instanceof Error ? profileError.message : String(profileError)
-      });
+    const openEndedData = req.body;
+    console.log(`🔍 Open-ended questionnaire save request for director ${directorId}:`, openEndedData);
+
+    // Validate that we have open-ended data
+    if (!openEndedData || typeof openEndedData !== 'object') {
+      return res.status(400).json({ message: "Open-ended data is required" });
     }
 
-    // Update the directorId in the request body to use the profile ID, not user ID
-    req.body.directorId = directorProfileId;
-
-    // Validate request body against schema
-    const validationResult = insertDirectorOpenEndedResponseSchema.safeParse(req.body);
-    if (!validationResult.success) {
-      return res.status(400).json({ errors: validationResult.error.format() });
+    // Get director profile to ensure it exists
+    const directorProfile = await storage.getDirectorProfile(directorId);
+    if (!directorProfile) {
+      return res.status(404).json({ message: "Director profile not found" });
     }
 
-    // Check if entry already exists
-    const existingResponses = await storage.getDirectorOpenEndedResponses(directorProfileId);
-    
-    let result;
-    if (existingResponses) {
-      // Update existing record
-      result = await storage.updateDirectorOpenEndedResponses(existingResponses.id, validationResult.data);
-    } else {
-      // Create new record
-      result = await storage.createDirectorOpenEndedResponses(validationResult.data);
-    }
+    // Update questionnaire record with open-ended data using JSONB storage
+    const result = await updateQuestionnaireRecord(directorId, {
+      openEndedData: openEndedData
+    });
 
-    // Update the questionnaire record to link to this section
-    await updateQuestionnaireRecord(directorProfileId, { openEndedResponseId: result.id });
-
+    console.log('✅ Open-ended questionnaire data saved successfully');
     return res.status(200).json({
       ...result,
       success: true,
       message: "Open-ended responses saved successfully"
     });
   } catch (error) {
-    console.error("Error saving open-ended responses:", error);
+    console.error("Error saving open-ended questionnaire:", error);
     return res.status(500).json({ 
       message: "Failed to save open-ended responses data",
       error: error instanceof Error ? error.message : String(error)

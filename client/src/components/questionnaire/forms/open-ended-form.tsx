@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -33,6 +33,19 @@ export default function OpenEndedForm({ role, userId, directorId, initialData, o
       additionalInfo: initialData?.additionalInfo || "",
     },
   });
+
+  // Reset form when initialData changes - critical for tab repopulation
+  useEffect(() => {
+    if (initialData) {
+      console.log("🔍 OpenEndedForm - Resetting form with initialData:", initialData);
+      form.reset({
+        personalStory: initialData.personalStory || "",
+        uniqueQualities: initialData.uniqueQualities || "",
+        passionProjects: initialData.passionProjects || "",
+        additionalInfo: initialData.additionalInfo || "",
+      });
+    }
+  }, [initialData, form]);
 
   const saveMutation = useMutation({
     mutationFn: async (data: OpenEndedFormData) => {
