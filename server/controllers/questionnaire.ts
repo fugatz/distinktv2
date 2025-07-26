@@ -507,6 +507,50 @@ export async function saveWorkingStyle(req: Request, res: Response) {
   }
 }
 
+// Save director working style (modern schema)
+export async function saveDirectorWorkingStyle(req: Request, res: Response) {
+  try {
+    const directorId = parseInt(req.params.directorId);
+    if (isNaN(directorId)) {
+      return res.status(400).json({ message: "Invalid director ID" });
+    }
+
+    console.log(`🔍 Director working style save request for director ${directorId}`);
+    console.log(`📝 Request body:`, req.body);
+
+    // Store working style data in JSONB field like other sections
+    const workingStyleData = {
+      communicationStyle: req.body.communicationStyle,
+      feedbackPreference: req.body.feedbackPreference,
+      teamCollaboration: req.body.teamCollaboration || [],
+      workingHours: req.body.workingHours,
+      timeZone: req.body.timeZone,
+      remoteWork: req.body.remoteWork,
+      creativeFreedom: req.body.creativeFreedom,
+      additionalNotes: req.body.additionalNotes
+    };
+
+    // Save to director_questionnaires JSONB field
+    const result = await storage.updateDirectorQuestionnaire(directorId, {
+      workingStyleData: workingStyleData
+    });
+
+    console.log(`✅ Working style data saved for director ${directorId}`);
+
+    return res.status(200).json({
+      success: true,
+      message: "Working style saved successfully",
+      data: workingStyleData
+    });
+  } catch (error) {
+    console.error("Error saving director working style:", error);
+    return res.status(500).json({ 
+      message: "Failed to save working style data",
+      error: error instanceof Error ? error.message : String(error)
+    });
+  }
+}
+
 // Save or update career development section
 export async function saveCareerDevelopment(req: Request, res: Response) {
   try {
