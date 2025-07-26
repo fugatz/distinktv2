@@ -364,8 +364,9 @@ export default function WorkingStyleForm({ role, userId, directorId, initialData
               <Button 
                 type="submit" 
                 disabled={isSubmitting || saveMutation.isPending}
+                variant="outline"
               >
-                {isSubmitting || saveMutation.isPending ? "Saving..." : "Save & Continue"}
+                {isSubmitting || saveMutation.isPending ? "Saving..." : "Save"}
               </Button>
             </div>
           </form>

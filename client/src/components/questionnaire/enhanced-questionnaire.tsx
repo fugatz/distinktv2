@@ -517,18 +517,17 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
         </Button>
 
         <div className="flex gap-2">
-          {/* If questionnaire is already complete, show "Go to Dashboard" button */}
-          {(questionnaireData?.completedAt || progress === 100) && (
+          {/* Show single action button based on completion state */}
+          {questionnaireData?.completedAt ? (
+            // If questionnaire is already complete, show "Go to Dashboard" button
             <Button
               onClick={() => setLocation(`/${role}-dashboard`)}
               className="bg-green-600 hover:bg-green-700"
             >
               Go to Dashboard <CheckCircle2 className="ml-2 h-4 w-4" />
             </Button>
-          )}
-          
-          {/* If on last section and progress is 100% but not yet marked complete, show Complete button */}
-          {!questionnaireData?.completedAt && activeTab === sections[sections.length - 1].id && progress === 100 && (
+          ) : activeTab === sections[sections.length - 1].id && progress === 100 ? (
+            // If on last section and progress is 100% but not yet marked complete, show Complete button
             <Button
               onClick={() => completeMutation.mutate()}
               disabled={completeMutation.isPending}
@@ -539,10 +538,8 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
                 <>Complete Profile <CheckCircle2 className="ml-2 h-4 w-4" /></>
               )}
             </Button>
-          )}
-          
-          {/* Regular Next button for navigation */}
-          {!questionnaireData?.completedAt && progress < 100 && (
+          ) : activeTab !== sections[sections.length - 1].id ? (
+            // Regular Next button for navigation (only show if not on last tab)
             <Button
               onClick={() => {
                 const currentIndex = sections.findIndex(s => s.id === activeTab);
@@ -550,11 +547,10 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
                   setActiveTab(sections[currentIndex + 1].id);
                 }
               }}
-              disabled={activeTab === sections[sections.length - 1].id}
             >
               Next <ArrowRight className="ml-2 h-4 w-4" />
             </Button>
-          )}
+          ) : null}
         </div>
       </div>
       </div>
