@@ -2924,8 +2924,6 @@ export class DBStorage {
 
   async getDirectorWorkingStyle(directorId: number): Promise<any> {
     try {
-      console.log('🔍 Getting working style for director:', directorId);
-      
       // First try modern JSONB approach
       const questionnaire = await db
         .select({ workingStyleData: directorQuestionnaires.workingStyleData })
@@ -2933,14 +2931,9 @@ export class DBStorage {
         .where(eq(directorQuestionnaires.directorId, directorId))
         .limit(1);
       
-      console.log('🔍 Working style query result:', questionnaire);
-      
       if (questionnaire[0]?.workingStyleData) {
-        console.log('🔍 Found working style data in JSONB:', questionnaire[0].workingStyleData);
         return questionnaire[0].workingStyleData;
       }
-      
-      console.log('🔍 No working style data found in JSONB, trying fallback');
       
       // Fallback to old normalized table approach
       const result = await db
@@ -2949,7 +2942,6 @@ export class DBStorage {
         .where(eq(directorWorkingStyles.directorId, directorId))
         .limit(1);
       
-      console.log('🔍 Working style fallback result:', result);
       return result[0] || null;
     } catch (error) {
       console.error("Error getting director working style:", error);

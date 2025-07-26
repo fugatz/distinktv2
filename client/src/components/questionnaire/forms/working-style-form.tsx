@@ -38,8 +38,6 @@ export default function WorkingStyleForm({ role, userId, directorId, initialData
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  console.log('🔍 WorkingStyleForm - initialData received:', initialData);
-
   const form = useForm<WorkingStyleFormData>({
     resolver: zodResolver(workingStyleSchema),
     defaultValues: {
@@ -57,7 +55,6 @@ export default function WorkingStyleForm({ role, userId, directorId, initialData
   // Reset form when initialData changes (for form repopulation)
   useEffect(() => {
     if (initialData) {
-      console.log('🔍 WorkingStyleForm - Resetting form with data:', initialData);
       form.reset({
         communicationStyle: initialData.communicationStyle || undefined,
         feedbackPreference: initialData.feedbackPreference || undefined,
