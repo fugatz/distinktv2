@@ -215,8 +215,8 @@ export async function saveCreativeStyle(req: Request, res: Response) {
 
     // Update the directorId in the request body to use the profile ID, not user ID
     req.body.directorId = directorProfileId;
-
-    // Validate request body against schema
+    
+    console.log(`🔍 Using director profile ID: ${directorProfileId} for user ${userId}`);
     console.log("Creative style submission body:", JSON.stringify(req.body, null, 2));
     
     const validationResult = insertDirectorCreativeStyleSchema.safeParse(req.body);

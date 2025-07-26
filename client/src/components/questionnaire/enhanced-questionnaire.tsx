@@ -113,7 +113,17 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
       return data;
     },
     enabled: !!userId,
+    staleTime: 10000,  // Keep data fresh for 10 seconds
+    refetchOnWindowFocus: false,  // Prevent unnecessary refetches
   });
+
+  // Update directorId from questionnaire data
+  useEffect(() => {
+    if (questionnaireData?.directorId && questionnaireData.directorId !== directorId) {
+      setDirectorId(questionnaireData.directorId);
+      console.log('🔍 Frontend updating directorId from questionnaire data:', questionnaireData.directorId);
+    }
+  }, [questionnaireData?.directorId]);
 
   // Calculate progress
   useEffect(() => {
