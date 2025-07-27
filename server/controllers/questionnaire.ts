@@ -1201,14 +1201,18 @@ export async function saveDirectorBasicInfo(req: Request, res: Response) {
 
     console.log(`🔍 Director basic info save request for director ${directorId}`);
 
+    // Add directorId to the request body before validation
+    const dataWithDirectorId = { ...req.body, directorId };
+
     // Validate the data
-    const validationResult = insertDirectorBasicInfoSchema.safeParse(req.body);
+    const validationResult = insertDirectorBasicInfoSchema.safeParse(dataWithDirectorId);
     if (!validationResult.success) {
+      console.log("🔍 Validation error:", validationResult.error.format());
       return res.status(400).json({ errors: validationResult.error.format() });
     }
 
     // Save the basic info
-    const basicInfoData = { ...validationResult.data, directorId };
+    const basicInfoData = validationResult.data;
     
     // Check if entry already exists
     const existingBasicInfo = await storage.getDirectorBasicInfo(directorId);
