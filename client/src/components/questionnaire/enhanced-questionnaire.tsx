@@ -192,9 +192,10 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
             );
             break;
           case 'career-development':
-            // Check for career development data (optional section)
+            // Check for career development data in both JSONB and legacy formats
             isCompleted = !!(
               questionnaireData.careerDevelopment || 
+              questionnaireData.careerFocus ||
               questionnaireData.careerdevelopment ||
               questionnaireData.careerFocusId
             );

@@ -1021,7 +1021,8 @@ export async function calculateCompletionPercentage(req: Request, res: Response)
     if (questionnaireData.creativeStyle) completedSections++;
     if (questionnaireData.projectPreference || questionnaireData.projectPreferences) completedSections++;
     if (questionnaireData.workingStyle) completedSections++;
-    if (questionnaireData.careerFocus) completedSections++;
+    // Check for career development data in both JSONB and legacy formats
+    if (questionnaireData.careerFocus || questionnaireData.careerDevelopment) completedSections++;
     if (questionnaireData.availability) completedSections++;
     // Check for new JSONB openEndedData field OR legacy openEndedResponses
     if (questionnaireData.openended || questionnaireData.openEndedResponses) completedSections++;
@@ -1042,7 +1043,7 @@ export async function calculateCompletionPercentage(req: Request, res: Response)
         creativeStyle: !!questionnaireData.creativeStyle,
         projectPreferences: !!(questionnaireData.projectPreference || questionnaireData.projectPreferences),
         workingStyle: !!questionnaireData.workingStyle,
-        careerFocus: !!questionnaireData.careerFocus,
+        careerFocus: !!(questionnaireData.careerFocus || questionnaireData.careerDevelopment),
         availability: !!questionnaireData.availability,
         openEnded: !!(questionnaireData.openended || questionnaireData.openEndedResponses)
       }
@@ -1081,7 +1082,8 @@ async function updateCompletionStatus(directorId: number) {
     if (questionnaireData.creativeStyle) completedSections++;
     if (questionnaireData.projectPreference || questionnaireData.projectPreferences) completedSections++;
     if (questionnaireData.workingStyle) completedSections++;
-    if (questionnaireData.careerFocus) completedSections++;
+    // Check for career development data in both JSONB and legacy formats
+    if (questionnaireData.careerFocus || questionnaireData.careerDevelopment) completedSections++;
     if (questionnaireData.availability) completedSections++;
     // Check for new JSONB openEndedData field OR legacy openEndedResponses
     if (questionnaireData.openended || questionnaireData.openEndedResponses) completedSections++;
