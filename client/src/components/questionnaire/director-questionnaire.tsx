@@ -13,7 +13,7 @@ import { useToast } from "@/hooks/use-toast";
 import { QuestionnaireUserRole } from "@/types/questionnaire";
 
 // Import all questionnaire forms
-import CreativeStyleForm, { CreativeStyleFormRef } from "./creative-style-form";
+import CreativeStyleForm from "./forms/creative-style-form";
 import ProjectPreferencesForm, { ProjectPreferencesFormRef } from "./project-preferences-form";
 import WorkingStyleForm from "./working-style-form";
 import CareerFocusForm from "./career-focus-form";
@@ -38,7 +38,6 @@ export default function DirectorQuestionnaire() {
   const [progress, setProgress] = useState(0);
   
   // Form refs for programmatic submission
-  const creativeStyleFormRef = useRef<CreativeStyleFormRef>(null);
   const projectPreferencesFormRef = useRef<ProjectPreferencesFormRef>(null);
   const openEndedFormRef = useRef<OpenEndedFormRef>(null);
 
@@ -391,7 +390,8 @@ export default function DirectorQuestionnaire() {
             </CardHeader>
             <CardContent>
               <CreativeStyleForm
-                ref={creativeStyleFormRef}
+                role={QuestionnaireUserRole.DIRECTOR}
+                userId={user?.id}
                 directorId={directorId}
                 initialData={questionnaireData?.creativeStyle || null}
                 onComplete={() => handleSectionComplete("creative-style")}
