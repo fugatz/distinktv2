@@ -14,8 +14,8 @@ import { useToast } from "@/hooks/use-toast";
 
 const creativeStyleSchema = z.object({
   visualStyles: z.array(z.string()).min(1, "Select at least one visual style"),
-  influencingDirectors: z.array(z.string()).min(6, "Please select 6 influencing directors"),
-  influenceAspects: z.array(z.string()).min(6, "Please select 6 influence aspects"),
+  influencingDirectors: z.array(z.string()).min(3, "Please select at least 3 influencing directors"),
+  influenceAspects: z.array(z.string()).min(3, "Please select at least 3 influence aspects"),
   specialties: z.array(z.string()).optional(),
   softwareProficiency: z.array(z.string()).optional(),
   styleDescription: z.string().min(10, "Please provide a brief description"),
@@ -198,13 +198,13 @@ export default function CreativeStyleForm({ role, userId, directorId, initialDat
               name="influencingDirectors"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Influencing Directors * (Select 6)</FormLabel>
+                  <FormLabel>Influencing Directors * (Select 3)</FormLabel>
                   <FormDescription>
-                    Select 6 directors who have influenced your creative style
+                    Select 3 directors who have influenced your creative style
                   </FormDescription>
                   <FormControl>
                     <div className="space-y-2">
-                      {Array.from({ length: 6 }, (_, index) => (
+                      {Array.from({ length: 3 }, (_, index) => (
                         <input
                           key={index}
                           type="text"
@@ -231,9 +231,9 @@ export default function CreativeStyleForm({ role, userId, directorId, initialDat
               name="influenceAspects"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Influence Aspects * (Select 6)</FormLabel>
+                  <FormLabel>Influence Aspects * (Select 3)</FormLabel>
                   <FormDescription>
-                    Select 6 aspects that you draw inspiration from in other directors' work
+                    Select 3 aspects that you draw inspiration from in other directors' work
                   </FormDescription>
                   <FormControl>
                     <div className="grid grid-cols-2 gap-2">
@@ -254,9 +254,7 @@ export default function CreativeStyleForm({ role, userId, directorId, initialDat
                             checked={field.value.includes(aspect)}
                             onChange={(e) => {
                               if (e.target.checked) {
-                                if (field.value.length < 6) {
-                                  field.onChange([...field.value, aspect]);
-                                }
+                                field.onChange([...field.value, aspect]);
                               } else {
                                 field.onChange(field.value.filter(v => v !== aspect));
                               }
