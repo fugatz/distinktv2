@@ -27,15 +27,8 @@ export default function DirectorQuestionnaire() {
   const [, setLocation] = useLocation();
   const params = useParams();
   
-  // Get director profile first to get correct director ID
-  const { data: directorProfile } = useQuery({
-    queryKey: ["/api/directors/profile/current"],
-    enabled: !!user?.id,
-    retry: false
-  });
-  
-  // Extract director ID from params or from the director profile
-  const directorId = params?.id ? parseInt(params.id as string) : directorProfile?.id;
+  // Extract director ID from params or from the user object
+  const directorId = params?.id ? parseInt(params.id as string) : user?.id;
   
   // State for active tab
   const [activeTab, setActiveTab] = useState("creative-style");
