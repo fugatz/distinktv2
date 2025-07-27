@@ -917,10 +917,11 @@ export class DBStorage {
         // Keep all values except undefined ones
         if (value === undefined) return false;
         
-        // Temporarily exclude all array fields to identify which one is causing the issue
+        // Handle array fields properly - re-enable after testing
         if (['portfolioUrls', 'territories', 'availableRegions', 'passports', 'preferredCountries', 'excludedCountries', 'visaDetails'].includes(key)) {
-          console.log(`Excluding array field ${key} with value:`, value);
-          return false;
+          console.log(`Processing array field ${key} with value:`, value);
+          // Keep array fields but ensure they're properly formatted
+          return true;
         }
         
         // For empty strings in non-required fields, skip them to avoid database constraints
