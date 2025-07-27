@@ -350,16 +350,11 @@ export default function DirectorProfileEdit() {
         throw new Error("Director profile not found. Please refresh and try again.");
       }
       
-      const res = await apiRequest(
+      return await apiRequest(
         "PATCH",
         API_ROUTES.DIRECTOR_PHOTO(typedDirectorProfile.id),
         { photoUrl }
       );
-      if (!res.ok) {
-        const errorData = await res.json();
-        throw new Error(errorData.message || "Failed to update profile photo");
-      }
-      return await res.json();
     },
     onSuccess: () => {
       toast({
