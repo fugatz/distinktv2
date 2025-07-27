@@ -123,6 +123,29 @@
 -- but replace "_unique" with "_key" in the constraint creation commands.
 
 -- ===================================
+-- ===================================
+-- IMPORTANT: OPEN-ENDED RESPONSES DATA PRESERVED
+-- ===================================
+-- DISCOVERY: Open-ended questionnaire responses exist and were NOT affected by cleanup
+-- Location: director_questionnaires.open_ended_data (JSONB format)
+-- Current Data: 2 directors with rich personal stories and creative backgrounds
+
+-- Sample open-ended data structure:
+-- {
+--   "role": "director",
+--   "personalStory": "I started out with a camera in the middle of the punk explosion...",
+--   "additionalInfo": "Additional creative context...", 
+--   "passionProjects": "Personal creative projects...",
+--   "uniqueQualities": "What makes them unique..."
+-- }
+
+-- The separate director_open_ended_responses table exists but is empty (legacy structure)
+-- All current open-ended data is safely stored in JSONB format and was not affected by schema cleanup
+
+-- Query to check open-ended responses:
+-- SELECT director_id, open_ended_data FROM director_questionnaires WHERE open_ended_data IS NOT NULL;
+
+-- ===================================
 -- VERIFICATION QUERIES
 -- ===================================
 -- Use these to check current schema state:
