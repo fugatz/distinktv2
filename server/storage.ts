@@ -851,171 +851,38 @@ export class DBStorage {
   }
 
   async updateDirectorProfile(id: number, profile: Partial<DirectorProfile>): Promise<DirectorProfile | undefined> {
-    // Clean the profile data to handle array and JSON fields properly with validation
-    const cleanProfile: Partial<DirectorProfile> = {};
+    console.log("updateDirectorProfile called with id:", id, "profile:", JSON.stringify(profile, null, 2));
     
-    // Handle each field explicitly to avoid type conversion issues and prevent data loss
-    Object.keys(profile).forEach(key => {
-      const value = profile[key as keyof DirectorProfile];
+    try {
+      // Direct Drizzle update with the profile data as received
+      const [updatedProfile] = await db.update(directorProfiles)
+        .set(profile)
+        .where(eq(directorProfiles.id, id))
+        .returning();
       
-      if (key === 'portfolioUrls' || key === 'territories' || key === 'availableRegions' || key === 'passports' || key === 'preferredCountries' || key === 'excludedCountries') {
-        // Handle JSONB array fields with proper validation and null handling
-        if (Array.isArray(value)) {
-          // Filter out invalid entries and keep valid strings
-          const validArray = value.filter(item => typeof item === 'string' && item.length > 0);
-          cleanProfile[key] = validArray.length > 0 ? validArray : [];
-        } else if (typeof value === 'string' && value.length > 0) {
-          cleanProfile[key] = [value];
-        } else if (value === null || value === undefined) {
-          // Explicitly handle null/undefined as empty array for JSONB fields
-          cleanProfile[key] = [];
-        } else {
-          console.warn(`Unexpected array field data type for director ${id} field ${key}:`, typeof value, value);
-          cleanProfile[key] = [];
-        }
-      } else if (key === 'visaDetails') {
-        // Handle complex JSON array fields with validation
-        if (Array.isArray(value)) {
-          const validVisaDetails = value.filter(item => 
-            typeof item === 'object' && item !== null && 
-            'country' in item && 'type' in item && 'expiration' in item
-          ) as {country: string, type: string, expiration: string}[];
-          cleanProfile[key] = validVisaDetails;
-        } else if (value === null || value === undefined) {
-          cleanProfile[key] = [];
-        } else {
-          console.warn(`Unexpected visaDetails data type for director ${id}:`, typeof value, value);
-          cleanProfile[key] = [];
-        }
-      } else {
-        // For all other fields, use as-is (no data loss)
-        cleanProfile[key] = value;
-      }
-    });
-
-    console.log("Clean profile object:", JSON.stringify(cleanProfile, null, 2));
-    console.log("Clean profile keys:", Object.keys(cleanProfile));
-    console.log("Clean profile length:", Object.keys(cleanProfile).length);
-
-    // Only update if we have data to update
-    if (Object.keys(cleanProfile).length === 0) {
-      console.log("No data to update, returning existing profile");
-      // Return the existing profile if no updates needed
+      console.log("✅ Director profile updated successfully, location fields:", {
+        locationStrategy: updatedProfile.locationStrategy,
+        preferredCountries: updatedProfile.preferredCountries,
+        excludedCountries: updatedProfile.excludedCountries,
+        homeBaseCountry: updatedProfile.homeBaseCountry,
+        homeBaseCity: updatedProfile.homeBaseCity,
+        homeBaseLat: updatedProfile.homeBaseLat,
+        homeBaseLng: updatedProfile.homeBaseLng,
+        maxTravelDistance: updatedProfile.maxTravelDistance,
+        remoteWorkAvailable: updatedProfile.remoteWorkAvailable,
+        locationNotes: updatedProfile.locationNotes
+      });
+      
+      return updatedProfile;
+    } catch (error) {
+      console.error("❌ Direct update failed:", error);
+      
+      // Fallback: fetch existing profile
       const [existingProfile] = await db.select()
         .from(directorProfiles)
         .where(eq(directorProfiles.id, id))
         .limit(1);
       return existingProfile;
-    }
-
-    console.log("Attempting database update with cleanProfile:", cleanProfile);
-    console.log("Director ID:", id);
-
-    // Process fields and handle arrays properly
-    const finalProfile: any = {};
-    
-    for (const [key, value] of Object.entries(cleanProfile)) {
-      // Skip undefined values
-      if (value === undefined) continue;
-      
-      // Handle JSONB array fields specially for director profiles
-      if (['territories', 'preferredCountries', 'excludedCountries', 'portfolioUrls', 'availableRegions', 'passports'].includes(key)) {
-        console.log(`Processing JSONB array field ${key} with value:`, value);
-        // For JSONB columns, ensure we pass proper JavaScript arrays
-        if (Array.isArray(value)) {
-          // Only include non-empty arrays to avoid PostgreSQL issues
-          finalProfile[key] = value.length > 0 ? value : [];
-        } else if (value === null || value === '' || value === undefined) {
-          finalProfile[key] = [];
-        } else if (typeof value === 'string') {
-          // If it's a string, try to parse it as JSON, fallback to split by comma
-          try {
-            const parsed = JSON.parse(value);
-            finalProfile[key] = Array.isArray(parsed) ? parsed : [value];
-          } catch {
-            // Split comma-separated values
-            finalProfile[key] = value.split(',').map(v => v.trim()).filter(Boolean);
-          }
-        } else {
-          finalProfile[key] = [];
-        }
-        continue;
-      }
-      
-      // For empty strings in non-required fields, skip them to avoid database constraints
-      if (typeof value === 'string' && value === '' && 
-          ['experienceLevel', 'reelUrl', 'nationality', 'instagramUrl', 'snapchatUrl', 
-           'homeBaseCountry', 'homeBaseCity', 'locationNotes', 'spotifyUsername',
-           'reelVisualStyle', 'reelTheme', 'reelMood', 'reelPacing', 'reelColorPalette',
-           'reelLighting', 'reelCamerawork', 'reelNarrativeElements', 'reelSoundDesign'].includes(key)) {
-        continue;
-      }
-      
-      // Add all other valid fields
-      finalProfile[key] = value;
-    }
-
-    console.log("Final profile for database:", finalProfile);
-    console.log("Final profile keys:", Object.keys(finalProfile));
-
-    // Simplify: try updating all fields at once with proper array handling
-    console.log("Attempting direct Drizzle update with all fields...");
-    
-    try {
-      const [updatedProfile] = await db.update(directorProfiles)
-        .set(finalProfile as Partial<DirectorProfile>)
-        .where(eq(directorProfiles.id, id))
-        .returning();
-      return updatedProfile;
-    } catch (error) {
-      console.error("Direct update failed, falling back to field-by-field update:", error);
-      
-      // If direct update fails, try updating non-array fields first, then array fields separately
-      const arrayFields = ['territories', 'preferredCountries', 'excludedCountries'];
-      const nonArrayFields: any = {};
-      
-      for (const [key, value] of Object.entries(finalProfile)) {
-        if (!arrayFields.includes(key)) {
-          nonArrayFields[key] = value;
-        }
-      }
-      
-      // Update non-array fields first
-      let updatedProfile;
-      if (Object.keys(nonArrayFields).length > 0) {
-        [updatedProfile] = await db.update(directorProfiles)
-          .set(nonArrayFields)
-          .where(eq(directorProfiles.id, id))
-          .returning();
-      }
-      
-      // Update array fields one by one if they exist
-      for (const fieldName of arrayFields) {
-        if (finalProfile[fieldName] !== undefined) {
-          const updateData: any = {};
-          updateData[fieldName] = finalProfile[fieldName];
-          
-          try {
-            [updatedProfile] = await db.update(directorProfiles)
-              .set(updateData)
-              .where(eq(directorProfiles.id, id))
-              .returning();
-            console.log(`Successfully updated ${fieldName}`);
-          } catch (fieldError) {
-            console.error(`Failed to update ${fieldName}:`, fieldError);
-          }
-        }
-      }
-      
-      // If still no update, fetch current profile
-      if (!updatedProfile) {
-        [updatedProfile] = await db.select()
-          .from(directorProfiles)
-          .where(eq(directorProfiles.id, id))
-          .limit(1);
-      }
-      
-      return updatedProfile;
     }
   }
 
