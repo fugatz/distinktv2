@@ -958,64 +958,65 @@ export class DBStorage {
     console.log("Final profile for database:", finalProfile);
     console.log("Final profile keys:", Object.keys(finalProfile));
 
-    // Separate JSONB array fields from regular fields to handle them differently
-    const arrayFields = ['territories', 'preferredCountries', 'excludedCountries', 'portfolioUrls', 'availableRegions', 'passports'];
-    const regularFields: any = {};
-    const jsonbFields: any = {};
+    // Simplify: try updating all fields at once with proper array handling
+    console.log("Attempting direct Drizzle update with all fields...");
     
-    for (const [key, value] of Object.entries(finalProfile)) {
-      if (arrayFields.includes(key)) {
-        jsonbFields[key] = value;
-      } else {
-        regularFields[key] = value;
-      }
-    }
-    
-    console.log("Regular fields:", regularFields);
-    console.log("JSONB fields:", jsonbFields);
-    
-    // Update regular fields first if there are any
-    let updatedProfile;
-    if (Object.keys(regularFields).length > 0) {
-      [updatedProfile] = await db.update(directorProfiles)
-        .set(regularFields)
+    try {
+      const [updatedProfile] = await db.update(directorProfiles)
+        .set(finalProfile as Partial<DirectorProfile>)
         .where(eq(directorProfiles.id, id))
         .returning();
-    }
-    
-    // Update JSONB fields using raw SQL to ensure proper array handling
-    if (Object.keys(jsonbFields).length > 0) {
-      const setClauses = [];
-      const values = [id];
-      let paramIndex = 2;
+      return updatedProfile;
+    } catch (error) {
+      console.error("Direct update failed, falling back to field-by-field update:", error);
       
-      for (const [key, value] of Object.entries(jsonbFields)) {
-        // Convert camelCase to snake_case for database column names
-        const dbColumnName = key.replace(/([A-Z])/g, '_$1').toLowerCase();
-        setClauses.push(`${dbColumnName} = $${paramIndex}::jsonb`);
-        values.push(JSON.stringify(value));
-        paramIndex++;
+      // If direct update fails, try updating non-array fields first, then array fields separately
+      const arrayFields = ['territories', 'preferredCountries', 'excludedCountries'];
+      const nonArrayFields: any = {};
+      
+      for (const [key, value] of Object.entries(finalProfile)) {
+        if (!arrayFields.includes(key)) {
+          nonArrayFields[key] = value;
+        }
       }
       
-      const query = `UPDATE director_profiles SET ${setClauses.join(', ')} WHERE id = $1 RETURNING *`;
-      console.log("Raw SQL query:", query);
-      console.log("Query values:", values);
-      
-      const result = await db.execute(sql.raw(query, values));
-      if (result[0]) {
-        updatedProfile = result[0];
+      // Update non-array fields first
+      let updatedProfile;
+      if (Object.keys(nonArrayFields).length > 0) {
+        [updatedProfile] = await db.update(directorProfiles)
+          .set(nonArrayFields)
+          .where(eq(directorProfiles.id, id))
+          .returning();
       }
+      
+      // Update array fields one by one if they exist
+      for (const fieldName of arrayFields) {
+        if (finalProfile[fieldName] !== undefined) {
+          const updateData: any = {};
+          updateData[fieldName] = finalProfile[fieldName];
+          
+          try {
+            [updatedProfile] = await db.update(directorProfiles)
+              .set(updateData)
+              .where(eq(directorProfiles.id, id))
+              .returning();
+            console.log(`Successfully updated ${fieldName}`);
+          } catch (fieldError) {
+            console.error(`Failed to update ${fieldName}:`, fieldError);
+          }
+        }
+      }
+      
+      // If still no update, fetch current profile
+      if (!updatedProfile) {
+        [updatedProfile] = await db.select()
+          .from(directorProfiles)
+          .where(eq(directorProfiles.id, id))
+          .limit(1);
+      }
+      
+      return updatedProfile;
     }
-    
-    // If no updates were made, fetch the current profile
-    if (!updatedProfile) {
-      [updatedProfile] = await db.select()
-        .from(directorProfiles)
-        .where(eq(directorProfiles.id, id))
-        .limit(1);
-    }
-    
-    return updatedProfile;
   }
 
   // Client profiles
