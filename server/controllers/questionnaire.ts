@@ -1091,15 +1091,13 @@ async function updateCompletionStatus(directorId: number) {
     console.log(`🔍 Completion calculation: ${completedSections}/${totalSections} = ${completionPercentage}%`);
     
     // Update the questionnaire record with the new percentage and completion status
-    if (questionnaireData.questionnaire || questionnaireData.id) {
-      const questId = questionnaireData.questionnaire?.id || questionnaireData.id;
-      await storage.updateDirectorQuestionnaire(questId, { 
-        completionPercentage,
-        completedAt: isComplete ? new Date() : null,
-        updatedAt: new Date()
-      });
-      console.log(`✅ Updated questionnaire ${questId} completion: ${completionPercentage}%${isComplete ? ' (COMPLETE)' : ''}`);
-    }
+    // Use director ID, not questionnaire ID for the update function
+    await storage.updateDirectorQuestionnaire(directorId, { 
+      completionPercentage,
+      completedAt: isComplete ? new Date() : null,
+      updatedAt: new Date()
+    });
+    console.log(`✅ Updated questionnaire for director ${directorId} completion: ${completionPercentage}%${isComplete ? ' (COMPLETE)' : ''}`);
     
     return { completionPercentage, isComplete };
   } catch (error) {
