@@ -859,23 +859,33 @@ export class DBStorage {
       const value = profile[key as keyof DirectorProfile];
       
       if (key === 'portfolioUrls' || key === 'territories' || key === 'availableRegions' || key === 'passports' || key === 'preferredCountries' || key === 'excludedCountries') {
-        // Handle array fields with proper validation
+        // Handle JSONB array fields with proper validation and null handling
         if (Array.isArray(value)) {
-          cleanProfile[key] = value.filter(item => typeof item === 'string');
-        } else if (typeof value === 'string') {
+          // Filter out invalid entries and keep valid strings
+          const validArray = value.filter(item => typeof item === 'string' && item.length > 0);
+          cleanProfile[key] = validArray.length > 0 ? validArray : [];
+        } else if (typeof value === 'string' && value.length > 0) {
           cleanProfile[key] = [value];
-        } else if (value !== undefined && value !== null) {
+        } else if (value === null || value === undefined) {
+          // Explicitly handle null/undefined as empty array for JSONB fields
+          cleanProfile[key] = [];
+        } else {
           console.warn(`Unexpected array field data type for director ${id} field ${key}:`, typeof value, value);
+          cleanProfile[key] = [];
         }
       } else if (key === 'visaDetails') {
         // Handle complex JSON array fields with validation
         if (Array.isArray(value)) {
-          cleanProfile[key] = value.filter(item => 
+          const validVisaDetails = value.filter(item => 
             typeof item === 'object' && item !== null && 
             'country' in item && 'type' in item && 'expiration' in item
           ) as {country: string, type: string, expiration: string}[];
-        } else if (value !== undefined && value !== null) {
+          cleanProfile[key] = validVisaDetails;
+        } else if (value === null || value === undefined) {
+          cleanProfile[key] = [];
+        } else {
           console.warn(`Unexpected visaDetails data type for director ${id}:`, typeof value, value);
+          cleanProfile[key] = [];
         }
       } else {
         // For all other fields, use as-is (no data loss)
