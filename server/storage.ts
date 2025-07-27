@@ -911,8 +911,36 @@ export class DBStorage {
     console.log("Attempting database update with cleanProfile:", cleanProfile);
     console.log("Director ID:", id);
 
+    // Remove problematic fields temporarily to isolate the issue
+    const finalProfile = Object.fromEntries(
+      Object.entries(cleanProfile).filter(([key, value]) => {
+        // Keep all values except undefined ones
+        if (value === undefined) return false;
+        
+        // Temporarily exclude all array fields to identify which one is causing the issue
+        if (['portfolioUrls', 'territories', 'availableRegions', 'passports', 'preferredCountries', 'excludedCountries', 'visaDetails'].includes(key)) {
+          console.log(`Excluding array field ${key} with value:`, value);
+          return false;
+        }
+        
+        // For empty strings in non-required fields, skip them to avoid database constraints
+        if (typeof value === 'string' && value === '' && 
+            ['experienceLevel', 'reelUrl', 'nationality', 'instagramUrl', 'snapchatUrl', 
+             'homeBaseCountry', 'homeBaseCity', 'locationNotes', 'spotifyUsername',
+             'reelVisualStyle', 'reelTheme', 'reelMood', 'reelPacing', 'reelColorPalette',
+             'reelLighting', 'reelCamerawork', 'reelNarrativeElements', 'reelSoundDesign'].includes(key)) {
+          return false;
+        }
+        
+        return true;
+      })
+    );
+
+    console.log("Final profile for database:", finalProfile);
+    console.log("Final profile keys:", Object.keys(finalProfile));
+
     const [updatedProfile] = await db.update(directorProfiles)
-      .set(cleanProfile)
+      .set(finalProfile as Partial<DirectorProfile>)
       .where(eq(directorProfiles.id, id))
       .returning();
     return updatedProfile;
