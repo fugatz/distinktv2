@@ -921,19 +921,20 @@ export class DBStorage {
       // Handle JSONB array fields specially for director profiles
       if (['territories', 'preferredCountries', 'excludedCountries', 'portfolioUrls', 'availableRegions', 'passports'].includes(key)) {
         console.log(`Processing JSONB array field ${key} with value:`, value);
-        // For JSONB columns, we need to pass the data as-is (not stringified)
-        // Drizzle will handle the JSON serialization for JSONB columns
+        // For JSONB columns, ensure we pass proper JavaScript arrays
         if (Array.isArray(value)) {
-          finalProfile[key] = value;
+          // Only include non-empty arrays to avoid PostgreSQL issues
+          finalProfile[key] = value.length > 0 ? value : [];
         } else if (value === null || value === '' || value === undefined) {
           finalProfile[key] = [];
         } else if (typeof value === 'string') {
-          // If it's a string, try to parse it as JSON, fallback to empty array
+          // If it's a string, try to parse it as JSON, fallback to split by comma
           try {
             const parsed = JSON.parse(value);
             finalProfile[key] = Array.isArray(parsed) ? parsed : [value];
           } catch {
-            finalProfile[key] = [value];
+            // Split comma-separated values
+            finalProfile[key] = value.split(',').map(v => v.trim()).filter(Boolean);
           }
         } else {
           finalProfile[key] = [];
@@ -957,10 +958,63 @@ export class DBStorage {
     console.log("Final profile for database:", finalProfile);
     console.log("Final profile keys:", Object.keys(finalProfile));
 
-    const [updatedProfile] = await db.update(directorProfiles)
-      .set(finalProfile as Partial<DirectorProfile>)
-      .where(eq(directorProfiles.id, id))
-      .returning();
+    // Separate JSONB array fields from regular fields to handle them differently
+    const arrayFields = ['territories', 'preferredCountries', 'excludedCountries', 'portfolioUrls', 'availableRegions', 'passports'];
+    const regularFields: any = {};
+    const jsonbFields: any = {};
+    
+    for (const [key, value] of Object.entries(finalProfile)) {
+      if (arrayFields.includes(key)) {
+        jsonbFields[key] = value;
+      } else {
+        regularFields[key] = value;
+      }
+    }
+    
+    console.log("Regular fields:", regularFields);
+    console.log("JSONB fields:", jsonbFields);
+    
+    // Update regular fields first if there are any
+    let updatedProfile;
+    if (Object.keys(regularFields).length > 0) {
+      [updatedProfile] = await db.update(directorProfiles)
+        .set(regularFields)
+        .where(eq(directorProfiles.id, id))
+        .returning();
+    }
+    
+    // Update JSONB fields using raw SQL to ensure proper array handling
+    if (Object.keys(jsonbFields).length > 0) {
+      const setClauses = [];
+      const values = [id];
+      let paramIndex = 2;
+      
+      for (const [key, value] of Object.entries(jsonbFields)) {
+        // Convert camelCase to snake_case for database column names
+        const dbColumnName = key.replace(/([A-Z])/g, '_$1').toLowerCase();
+        setClauses.push(`${dbColumnName} = $${paramIndex}::jsonb`);
+        values.push(JSON.stringify(value));
+        paramIndex++;
+      }
+      
+      const query = `UPDATE director_profiles SET ${setClauses.join(', ')} WHERE id = $1 RETURNING *`;
+      console.log("Raw SQL query:", query);
+      console.log("Query values:", values);
+      
+      const result = await db.execute(sql.raw(query, values));
+      if (result[0]) {
+        updatedProfile = result[0];
+      }
+    }
+    
+    // If no updates were made, fetch the current profile
+    if (!updatedProfile) {
+      [updatedProfile] = await db.select()
+        .from(directorProfiles)
+        .where(eq(directorProfiles.id, id))
+        .limit(1);
+    }
+    
     return updatedProfile;
   }
 
