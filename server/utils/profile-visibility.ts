@@ -161,6 +161,17 @@ export function filterDirectorProfileForViewer(
         case 'contactInfo': filteredProfile.contactInfo = directorProfile.contactInfo; break;
         case 'visaDetails': filteredProfile.visaDetails = directorProfile.visaDetails; break;
         case 'workRestrictions': filteredProfile.workRestrictions = directorProfile.workRestrictions; break;
+        // Location preference fields
+        case 'locationStrategy': filteredProfile.locationStrategy = directorProfile.locationStrategy; break;
+        case 'preferredCountries': filteredProfile.preferredCountries = directorProfile.preferredCountries; break;
+        case 'excludedCountries': filteredProfile.excludedCountries = directorProfile.excludedCountries; break;
+        case 'homeBaseCountry': filteredProfile.homeBaseCountry = directorProfile.homeBaseCountry; break;
+        case 'homeBaseCity': filteredProfile.homeBaseCity = directorProfile.homeBaseCity; break;
+        case 'homeBaseLat': filteredProfile.homeBaseLat = directorProfile.homeBaseLat; break;
+        case 'homeBaseLng': filteredProfile.homeBaseLng = directorProfile.homeBaseLng; break;
+        case 'maxTravelDistance': filteredProfile.maxTravelDistance = directorProfile.maxTravelDistance; break;
+        case 'remoteWorkAvailable': filteredProfile.remoteWorkAvailable = directorProfile.remoteWorkAvailable; break;
+        case 'locationNotes': filteredProfile.locationNotes = directorProfile.locationNotes; break;
       }
     }
   }
