@@ -52,7 +52,18 @@ const PRIVATE_FIELDS = [
   'allowPlaylistAnalysis',
   'contactInfo',
   'visaDetails',
-  'workRestrictions'
+  'workRestrictions',
+  // Location preference fields
+  'locationStrategy',
+  'preferredCountries',
+  'excludedCountries',
+  'homeBaseCountry',
+  'homeBaseCity',
+  'homeBaseLat',
+  'homeBaseLng',
+  'maxTravelDistance',
+  'remoteWorkAvailable',
+  'locationNotes'
 ];
 
 // All fields
