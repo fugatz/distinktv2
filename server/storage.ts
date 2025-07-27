@@ -919,13 +919,22 @@ export class DBStorage {
       if (value === undefined) continue;
       
       // Handle JSONB array fields specially for director profiles
-      if (['territories', 'preferredCountries', 'excludedCountries', 'portfolioUrls'].includes(key)) {
+      if (['territories', 'preferredCountries', 'excludedCountries', 'portfolioUrls', 'availableRegions', 'passports'].includes(key)) {
         console.log(`Processing JSONB array field ${key} with value:`, value);
-        // Ensure arrays are properly formatted as arrays, not stringified
+        // For JSONB columns, we need to pass the data as-is (not stringified)
+        // Drizzle will handle the JSON serialization for JSONB columns
         if (Array.isArray(value)) {
           finalProfile[key] = value;
-        } else if (value === null || value === '') {
+        } else if (value === null || value === '' || value === undefined) {
           finalProfile[key] = [];
+        } else if (typeof value === 'string') {
+          // If it's a string, try to parse it as JSON, fallback to empty array
+          try {
+            const parsed = JSON.parse(value);
+            finalProfile[key] = Array.isArray(parsed) ? parsed : [value];
+          } catch {
+            finalProfile[key] = [value];
+          }
         } else {
           finalProfile[key] = [];
         }
@@ -948,10 +957,33 @@ export class DBStorage {
     console.log("Final profile for database:", finalProfile);
     console.log("Final profile keys:", Object.keys(finalProfile));
 
+    // Temporarily remove array fields to isolate the issue
+    const { territories, preferredCountries, excludedCountries, portfolioUrls, availableRegions, passports, ...profileWithoutArrays } = finalProfile;
+    
+    console.log("Profile without arrays for testing:", profileWithoutArrays);
+    
     const [updatedProfile] = await db.update(directorProfiles)
-      .set(finalProfile as Partial<DirectorProfile>)
+      .set(profileWithoutArrays as Partial<DirectorProfile>)
       .where(eq(directorProfiles.id, id))
       .returning();
+
+    // After successful non-array update, update arrays separately if they exist
+    if (territories !== undefined || preferredCountries !== undefined || excludedCountries !== undefined) {
+      console.log("Updating arrays separately...");
+      const arrayUpdates: any = {};
+      if (territories !== undefined) arrayUpdates.territories = territories;
+      if (preferredCountries !== undefined) arrayUpdates.preferredCountries = preferredCountries;  
+      if (excludedCountries !== undefined) arrayUpdates.excludedCountries = excludedCountries;
+      
+      console.log("Array updates:", arrayUpdates);
+      
+      const [finalUpdatedProfile] = await db.update(directorProfiles)
+        .set(arrayUpdates)
+        .where(eq(directorProfiles.id, id))
+        .returning();
+      return finalUpdatedProfile;
+    }
+    
     return updatedProfile;
   }
 
