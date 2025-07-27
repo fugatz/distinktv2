@@ -957,33 +957,10 @@ export class DBStorage {
     console.log("Final profile for database:", finalProfile);
     console.log("Final profile keys:", Object.keys(finalProfile));
 
-    // Temporarily remove array fields to isolate the issue
-    const { territories, preferredCountries, excludedCountries, portfolioUrls, availableRegions, passports, ...profileWithoutArrays } = finalProfile;
-    
-    console.log("Profile without arrays for testing:", profileWithoutArrays);
-    
     const [updatedProfile] = await db.update(directorProfiles)
-      .set(profileWithoutArrays as Partial<DirectorProfile>)
+      .set(finalProfile as Partial<DirectorProfile>)
       .where(eq(directorProfiles.id, id))
       .returning();
-
-    // After successful non-array update, update arrays separately if they exist
-    if (territories !== undefined || preferredCountries !== undefined || excludedCountries !== undefined) {
-      console.log("Updating arrays separately...");
-      const arrayUpdates: any = {};
-      if (territories !== undefined) arrayUpdates.territories = territories;
-      if (preferredCountries !== undefined) arrayUpdates.preferredCountries = preferredCountries;  
-      if (excludedCountries !== undefined) arrayUpdates.excludedCountries = excludedCountries;
-      
-      console.log("Array updates:", arrayUpdates);
-      
-      const [finalUpdatedProfile] = await db.update(directorProfiles)
-        .set(arrayUpdates)
-        .where(eq(directorProfiles.id, id))
-        .returning();
-      return finalUpdatedProfile;
-    }
-    
     return updatedProfile;
   }
 

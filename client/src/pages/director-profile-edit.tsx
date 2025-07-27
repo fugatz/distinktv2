@@ -75,7 +75,7 @@ const directProfileSchema = z.object({
   reelUrl: customUrlValidation("Please enter a valid URL for your reel"),
   gender: z.string().optional(),
   nationality: z.string().optional(),
-  territories: z.string().optional(),
+  territories: z.array(z.string()).optional(),
   dayRate: z.coerce.number().optional(),
   instagramUrl: customUrlValidation("Please enter a valid Instagram URL"),
   snapchatUrl: customUrlValidation("Please enter a valid Snapchat URL"),
@@ -163,7 +163,7 @@ type DirectorProfileType = {
   photoUrl?: string;
   gender?: string;
   nationality?: string;
-  territories?: string;
+  territories?: string[];
   dayRate?: number;
   instagramUrl?: string;
   snapchatUrl?: string;
@@ -301,7 +301,7 @@ export default function DirectorProfileEdit() {
       reelUrl: "",
       gender: "",
       nationality: "",
-      territories: "",
+      territories: [],
       dayRate: undefined,
       instagramUrl: "",
       snapchatUrl: "",
@@ -448,7 +448,7 @@ export default function DirectorProfileEdit() {
         reelUrl: typedDirectorProfile.reelUrl || "",
         gender: typedDirectorProfile.gender || "",
         nationality: typedDirectorProfile.nationality || "",
-        territories: typedDirectorProfile.territories || "",
+        territories: typedDirectorProfile.territories || [],
         dayRate: typedDirectorProfile.dayRate || undefined,
         instagramUrl: typedDirectorProfile.instagramUrl || "",
         snapchatUrl: typedDirectorProfile.snapchatUrl || "",
@@ -1211,10 +1211,18 @@ export default function DirectorProfileEdit() {
                       <FormItem>
                         <FormLabel>Territories</FormLabel>
                         <FormControl>
-                          <Input placeholder="e.g. North America, Europe" {...field} />
+                          <Input 
+                            placeholder="e.g. North America, Europe" 
+                            value={Array.isArray(field.value) ? field.value.join(', ') : field.value || ''}
+                            onChange={(e) => {
+                              const value = e.target.value;
+                              const territories = value.split(',').map(t => t.trim()).filter(Boolean);
+                              field.onChange(territories);
+                            }}
+                          />
                         </FormControl>
                         <FormDescription>
-                          The territories you're able to work in.
+                          The territories you're able to work in (comma-separated).
                         </FormDescription>
                         <FormMessage />
                       </FormItem>
