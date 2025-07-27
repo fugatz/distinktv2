@@ -1,3 +1,7 @@
+// DEPRECATED: This component is deprecated in favor of enhanced-questionnaire.tsx
+// All directors should use DirectorQuestionnaireEnhanced which wraps EnhancedQuestionnaire
+// This file is kept for reference only and should not be used in production
+
 import { useState, useEffect, useRef } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useParams, useLocation, Link } from "wouter";

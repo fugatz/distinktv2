@@ -1,4 +1,4 @@
-import DirectorQuestionnaire from "@/components/questionnaire/director-questionnaire";
+import DirectorQuestionnaireEnhanced from "@/components/questionnaire/director-questionnaire-enhanced";
 import { useAuth } from "@/lib/auth";
 import { Redirect } from "wouter";
 
@@ -17,7 +17,7 @@ export default function DirectorQuestionnaireAdminPage() {
 
   return (
     <div className="container py-10">
-      <DirectorQuestionnaire />
+      <DirectorQuestionnaireEnhanced />
     </div>
   );
 }
