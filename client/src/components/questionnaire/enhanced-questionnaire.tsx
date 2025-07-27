@@ -52,7 +52,7 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
       { id: 'project-preferences', label: 'Projects', required: true },
       { id: 'working-style', label: 'Working Style', required: true },
       { id: 'availability', label: 'Availability', required: true },
-      { id: 'career-development', label: 'Career', required: false },
+      { id: 'career-development', label: 'Career', required: true },
       { id: 'open-ended', label: 'About You', required: true }
     ];
 
@@ -197,7 +197,8 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
               questionnaireData.careerDevelopment || 
               questionnaireData.careerFocus ||
               questionnaireData.careerdevelopment ||
-              questionnaireData.careerFocusId
+              questionnaireData.careerFocusId ||
+              questionnaireData.careerFocusData
             );
             break;
           case 'open-ended':
