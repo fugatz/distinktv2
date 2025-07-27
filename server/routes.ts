@@ -4829,6 +4829,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   // Editor routes
   app.use('/api/editors', editorRoutes);
+  
+  // Spotify OAuth routes for music-based matching
+  app.get('/api/spotify/connection/status', authController.requireAuth, async (req, res) => {
+    try {
+      const { checkSpotifyConnectionStatus } = await import('./controllers/spotify-oauth-controller.js');
+      return checkSpotifyConnectionStatus(req, res);
+    } catch (error) {
+      console.error('Error loading Spotify controller:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+  
+  app.get('/api/spotify/auth/initiate', authController.requireAuth, async (req, res) => {
+    try {
+      const { initiateSpotifyAuth } = await import('./controllers/spotify-oauth-controller.js');
+      return initiateSpotifyAuth(req, res);
+    } catch (error) {
+      console.error('Error loading Spotify controller:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+  
+  app.delete('/api/spotify/connection', authController.requireAuth, async (req, res) => {
+    try {
+      const { disconnectSpotify } = await import('./controllers/spotify-oauth-controller.js');
+      return disconnectSpotify(req, res);
+    } catch (error) {
+      console.error('Error loading Spotify controller:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
 
   return httpServer;
 }
