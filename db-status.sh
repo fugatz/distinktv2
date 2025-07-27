@@ -7,12 +7,12 @@ echo "🏥 QUICK DRIZZLE STATUS CHECK"
 echo "============================="
 
 echo ""
-echo "📊 Database Tables & Columns:"
-npx drizzle-kit pull --config=drizzle.config.ts 2>/dev/null | grep -E "\[✓\].*fetched"
+echo "📊 Database Connection Test:"
+timeout 10s npx drizzle-kit pull --config=drizzle.config.ts 2>/dev/null | tail -10
 
 echo ""
-echo "🔄 Schema Alignment Status:"
-timeout 5s npx drizzle-kit push --config=drizzle.config.ts 2>/dev/null || echo "⚠️  Schema drift detected - interactive prompt waiting"
+echo "🔄 Schema Status:"
+timeout 5s npx drizzle-kit generate --config=drizzle.config.ts 2>/dev/null | head -5 || echo "⚠️  Schema drift detected - requires user input"
 
 echo ""
 echo "📋 Available Commands:"
