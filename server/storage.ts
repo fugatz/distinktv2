@@ -853,10 +853,45 @@ export class DBStorage {
   async updateDirectorProfile(id: number, profile: Partial<DirectorProfile>): Promise<DirectorProfile | undefined> {
     console.log("updateDirectorProfile called with id:", id, "profile:", JSON.stringify(profile, null, 2));
     
+    // Clean the profile data to handle array and JSON fields properly with validation (same pattern as other profiles)
+    const cleanProfile: Partial<DirectorProfile> = {};
+    
+    // Handle each field explicitly to avoid type conversion issues and prevent data loss
+    Object.keys(profile).forEach(key => {
+      const value = profile[key as keyof DirectorProfile];
+      
+      if (key === 'portfolioUrls' || key === 'territories' || key === 'availableRegions' || 
+          key === 'preferredCountries' || key === 'excludedCountries' || key === 'passports') {
+        // Handle JSONB array fields with proper validation
+        if (Array.isArray(value)) {
+          cleanProfile[key] = value.filter(item => typeof item === 'string');
+        } else if (typeof value === 'string') {
+          cleanProfile[key] = [value];
+        } else if (value !== undefined && value !== null) {
+          console.warn(`Unexpected array field data type for director ${id} field ${key}:`, typeof value, value);
+        }
+      } else if (key === 'visaDetails') {
+        // Handle complex JSON array fields with validation
+        if (Array.isArray(value)) {
+          cleanProfile[key] = value.filter(item => 
+            typeof item === 'object' && item !== null && 
+            'country' in item && 'type' in item && 'expiration' in item
+          ) as {country: string, type: string, expiration: string}[];
+        } else if (value !== undefined && value !== null) {
+          console.warn(`Unexpected visaDetails data type for director ${id}:`, typeof value, value);
+        }
+      } else {
+        // For all other fields, use as-is (no data loss)
+        cleanProfile[key] = value;
+      }
+    });
+
+    console.log("🧹 Clean profile object:", JSON.stringify(cleanProfile, null, 2));
+    
     try {
-      // Direct Drizzle update with the profile data as received
+      // Update with cleaned profile data
       const [updatedProfile] = await db.update(directorProfiles)
-        .set(profile)
+        .set(cleanProfile)
         .where(eq(directorProfiles.id, id))
         .returning();
       
@@ -875,7 +910,7 @@ export class DBStorage {
       
       return updatedProfile;
     } catch (error) {
-      console.error("❌ Direct update failed:", error);
+      console.error("❌ Director profile update failed:", error);
       
       // Fallback: fetch existing profile
       const [existingProfile] = await db.select()
