@@ -4652,6 +4652,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post('/api/admin/change-password', authController.requireAuth, authController.requireAdmin, adminPasswordController.changeAdminPassword);
   app.patch('/api/admin/profile', authController.requireAuth, authController.requireAdmin, adminPasswordController.updateAdminUser);
 
+  // Admin user management routes
+  const adminController = await import('./controllers/admin.js');
+  app.put('/api/admin/users/:id', authController.requireAuth, authController.requireAdmin, adminController.updateUser);
+  app.patch('/api/admin/users/:id', authController.requireAuth, authController.requireAdmin, adminController.updateUser);
+  app.post('/api/admin/users', authController.requireAuth, authController.requireAdmin, adminController.createUser);
+  app.get('/api/admin/users/:id', authController.requireAuth, authController.requireAdmin, adminController.getUserById);
+  app.patch('/api/admin/users/:id/status', authController.requireAuth, authController.requireAdmin, adminController.updateUserStatus);
+
   // Admin messaging routes
   app.get('/api/admin/conversations', authController.requireAuth, authController.requireAdmin, messagingController.getAllConversations);
   app.post('/api/admin/messages', authController.requireAuth, authController.requireAdmin, messagingController.sendAdminMessage);
