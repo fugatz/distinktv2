@@ -866,7 +866,7 @@ export const replitUsers = pgTable("replit_users", {
 	updatedAt: timestamp("updated_at", { mode: 'string' }).defaultNow(),
 }, (table) => {
 	return {
-		replitUsersEmailKey: unique("replit_users_email_key").on(table.email),
+		replitUsersEmailUnique: unique("replit_users_email_unique").on(table.email),
 	}
 });
 
