@@ -110,7 +110,9 @@ import type {
   InsertEditorUnavailableDate,
   EditorUnavailableDate,
   InsertPhotographerUnavailableDate,
-  PhotographerUnavailableDate
+  PhotographerUnavailableDate,
+  DirectorBasicInfo,
+  InsertDirectorBasicInfo
 } from '../shared/schema';
 
 // Temporary interface definitions for missing workflow tables
@@ -3133,6 +3135,43 @@ export class DBStorage {
       return result[0];
     } catch (error) {
       console.error("Error creating director open ended responses:", error);
+      throw error;
+    }
+  }
+
+  // Director Basic Info methods
+  async getDirectorBasicInfo(directorId: number): Promise<DirectorBasicInfo | undefined> {
+    try {
+      const result = await db.select()
+        .from(directorBasicInfo)
+        .where(eq(directorBasicInfo.directorId, directorId))
+        .limit(1);
+      return result[0];
+    } catch (error) {
+      console.error("Error getting director basic info:", error);
+      throw error;
+    }
+  }
+
+  async createDirectorBasicInfo(data: InsertDirectorBasicInfo): Promise<DirectorBasicInfo> {
+    try {
+      const result = await db.insert(directorBasicInfo).values(data).returning();
+      return result[0];
+    } catch (error) {
+      console.error("Error creating director basic info:", error);
+      throw error;
+    }
+  }
+
+  async updateDirectorBasicInfo(id: number, data: Partial<InsertDirectorBasicInfo>): Promise<DirectorBasicInfo> {
+    try {
+      const result = await db.update(directorBasicInfo)
+        .set(data)
+        .where(eq(directorBasicInfo.id, id))
+        .returning();
+      return result[0];
+    } catch (error) {
+      console.error("Error updating director basic info:", error);
       throw error;
     }
   }

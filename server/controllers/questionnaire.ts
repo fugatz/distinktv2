@@ -9,6 +9,7 @@ import {
   insertDirectorOpenEndedResponseSchema,
   insertDirectorQuestionnaireSchema,
   insertDirectorProfileSchema,
+  insertDirectorBasicInfoSchema,
   directorBasicInfo,
   directorQuestionnaires,
 } from "../../shared/schema";
@@ -1190,6 +1191,57 @@ async function updateQuestionnaireRecord(directorId: number, data: any) {
 }
 
 // Enhanced questionnaire controller methods for multi-role support
+// Director-specific basic info save endpoint  
+export async function saveDirectorBasicInfo(req: Request, res: Response) {
+  try {
+    const directorId = parseInt(req.params.directorId);
+    if (isNaN(directorId)) {
+      return res.status(400).json({ message: "Invalid director ID" });
+    }
+
+    console.log(`🔍 Director basic info save request for director ${directorId}`);
+
+    // Validate the data
+    const validationResult = insertDirectorBasicInfoSchema.safeParse(req.body);
+    if (!validationResult.success) {
+      return res.status(400).json({ errors: validationResult.error.format() });
+    }
+
+    // Save the basic info
+    const basicInfoData = { ...validationResult.data, directorId };
+    
+    // Check if entry already exists
+    const existingBasicInfo = await storage.getDirectorBasicInfo(directorId);
+    
+    let result;
+    if (existingBasicInfo) {
+      // Update existing record
+      result = await storage.updateDirectorBasicInfo(existingBasicInfo.id, basicInfoData);
+    } else {
+      // Create new record
+      result = await storage.createDirectorBasicInfo(basicInfoData);
+    }
+
+    // Update the questionnaire record to link to this basic info
+    await updateQuestionnaireRecord(directorId, { basicInfoId: result.id });
+
+    // Auto-calculate completion percentage
+    await updateCompletionStatus(directorId);
+
+    return res.status(200).json({
+      ...result,
+      success: true,
+      message: "Basic info saved successfully"
+    });
+  } catch (error) {
+    console.error("Error saving director basic info:", error);
+    return res.status(500).json({ 
+      message: "Failed to save basic info data",
+      error: error instanceof Error ? error.message : String(error)
+    });
+  }
+}
+
 export async function saveBasicInfo(req: Request, res: Response) {
   try {
     const { userId } = req.params;

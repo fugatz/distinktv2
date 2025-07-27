@@ -3835,6 +3835,12 @@ export const directorBasicInfo = pgTable("director_basic_info", {
 export type DirectorBasicInfo = typeof directorBasicInfo.$inferSelect;
 export type InsertDirectorBasicInfo = typeof directorBasicInfo.$inferInsert;
 
+export const insertDirectorBasicInfoSchema = createInsertSchema(directorBasicInfo).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
 // Main questionnaire table linking all responses
 export const directorQuestionnaires = pgTable("director_questionnaires", {
   id: serial("id").primaryKey(),
