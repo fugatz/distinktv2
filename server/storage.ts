@@ -911,31 +911,39 @@ export class DBStorage {
     console.log("Attempting database update with cleanProfile:", cleanProfile);
     console.log("Director ID:", id);
 
-    // Remove problematic fields temporarily to isolate the issue
-    const finalProfile = Object.fromEntries(
-      Object.entries(cleanProfile).filter(([key, value]) => {
-        // Keep all values except undefined ones
-        if (value === undefined) return false;
-        
-        // Handle array fields properly - re-enable after testing
-        if (['portfolioUrls', 'territories', 'availableRegions', 'passports', 'preferredCountries', 'excludedCountries', 'visaDetails'].includes(key)) {
-          console.log(`Processing array field ${key} with value:`, value);
-          // Keep array fields but ensure they're properly formatted
-          return true;
+    // Process fields and handle arrays properly
+    const finalProfile: any = {};
+    
+    for (const [key, value] of Object.entries(cleanProfile)) {
+      // Skip undefined values
+      if (value === undefined) continue;
+      
+      // Handle JSONB array fields specially for director profiles
+      if (['territories', 'preferredCountries', 'excludedCountries', 'portfolioUrls'].includes(key)) {
+        console.log(`Processing JSONB array field ${key} with value:`, value);
+        // Ensure arrays are properly formatted as arrays, not stringified
+        if (Array.isArray(value)) {
+          finalProfile[key] = value;
+        } else if (value === null || value === '') {
+          finalProfile[key] = [];
+        } else {
+          finalProfile[key] = [];
         }
-        
-        // For empty strings in non-required fields, skip them to avoid database constraints
-        if (typeof value === 'string' && value === '' && 
-            ['experienceLevel', 'reelUrl', 'nationality', 'instagramUrl', 'snapchatUrl', 
-             'homeBaseCountry', 'homeBaseCity', 'locationNotes', 'spotifyUsername',
-             'reelVisualStyle', 'reelTheme', 'reelMood', 'reelPacing', 'reelColorPalette',
-             'reelLighting', 'reelCamerawork', 'reelNarrativeElements', 'reelSoundDesign'].includes(key)) {
-          return false;
-        }
-        
-        return true;
-      })
-    );
+        continue;
+      }
+      
+      // For empty strings in non-required fields, skip them to avoid database constraints
+      if (typeof value === 'string' && value === '' && 
+          ['experienceLevel', 'reelUrl', 'nationality', 'instagramUrl', 'snapchatUrl', 
+           'homeBaseCountry', 'homeBaseCity', 'locationNotes', 'spotifyUsername',
+           'reelVisualStyle', 'reelTheme', 'reelMood', 'reelPacing', 'reelColorPalette',
+           'reelLighting', 'reelCamerawork', 'reelNarrativeElements', 'reelSoundDesign'].includes(key)) {
+        continue;
+      }
+      
+      // Add all other valid fields
+      finalProfile[key] = value;
+    }
 
     console.log("Final profile for database:", finalProfile);
     console.log("Final profile keys:", Object.keys(finalProfile));
