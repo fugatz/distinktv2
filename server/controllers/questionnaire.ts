@@ -1200,7 +1200,6 @@ export async function saveDirectorBasicInfo(req: Request, res: Response) {
     }
 
     console.log(`🔍 Director basic info save request for director ${directorId}`);
-    console.log(`🔍 Received data:`, JSON.stringify(req.body, null, 2));
 
     // Add directorId to the request body before validation
     const dataWithDirectorId = { ...req.body, directorId };
@@ -1214,7 +1213,6 @@ export async function saveDirectorBasicInfo(req: Request, res: Response) {
 
     // Save the basic info
     const basicInfoData = validationResult.data;
-    console.log(`🔍 Validated data:`, JSON.stringify(basicInfoData, null, 2));
     
     // Check if entry already exists
     const existingBasicInfo = await storage.getDirectorBasicInfo(directorId);
