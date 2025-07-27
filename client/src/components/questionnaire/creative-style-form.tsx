@@ -1,4 +1,4 @@
-import { useState, forwardRef, useImperativeHandle } from "react";
+import { useState, useEffect, forwardRef, useImperativeHandle } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -73,6 +73,22 @@ const CreativeStyleForm = forwardRef<CreativeStyleFormRef, CreativeStyleFormProp
         influenceAspects: initialData?.influenceAspects || [],
       },
     });
+
+    // Reset form when initialData changes to ensure proper repopulation
+    useEffect(() => {
+      if (initialData) {
+        form.reset({
+          directorId,
+          visualStyles: initialData?.visualStyles || [],
+          visualInfluences: initialData?.visualInfluences || [],
+          narrativeApproaches: initialData?.narrativeApproaches || [],
+          colorPalettes: initialData?.colorPalettes || [],
+          referenceLinks: initialData?.referenceLinks || "",
+          influencingDirectors: initialData?.influencingDirectors || [],
+          influenceAspects: initialData?.influenceAspects || [],
+        });
+      }
+    }, [initialData, form, directorId]);
 
     // Submit mutation
     const mutation = useMutation({
