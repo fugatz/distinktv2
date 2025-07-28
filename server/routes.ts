@@ -226,8 +226,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
       
-      // Import OneSignal service for email delivery
-      const { oneSignalService } = await import('./services/onesignal-fixed.js');
+      // Import email service (same as contact form)
+      const { EmailService } = await import('./services/email-services.js');
       
       // Create professional email content
       const emailSubject = subject || `Portfolio Inquiry for ${talentName}`;
@@ -270,45 +270,43 @@ export async function registerRoutes(app: Express): Promise<Server> {
         </div>
       `;
       
-      // Send email to enquiries@distinkt.co
-      const emailPayload = {
-        title: emailSubject,
-        message: `New portfolio inquiry from ${name} for ${talentName}`,
-        url: sourceUrl,
-        data: {
-          emailHtml,
-          inquiryType: 'portfolio_contact',
+      // Create email service instance with Gmail provider
+      const emailService = new EmailService({ provider: 'gmail' });
+      
+      // Send email using Gmail (same as contact form)
+      const emailOptions = {
+        to: process.env.CONTACT_EMAIL || 'enquiries@distinkt.co',
+        subject: emailSubject,
+        html: emailHtml,
+        metadata: {
+          type: 'portfolio_inquiry',
           talentId,
           talentType,
+          talentName,
           clientName: name,
           clientEmail: email,
-          clientPhone: phone
+          sourceUrl
         }
       };
       
-      // Send notification to enquiries@distinkt.co
-      const result = await oneSignalService.sendEmailNotification(
-        'enquiries@distinkt.co',
-        emailPayload,
-        `portfolio_inquiry_${Date.now()}`
-      );
+      console.log(`📧 Sending portfolio inquiry email via Gmail to:`, emailOptions.to);
       
-      console.log(`📧 Portfolio contact email result:`, result);
+      const emailSent = await emailService.sendEmail(emailOptions);
       
-      if (result) {
+      if (emailSent) {
+        console.log(`✅ Portfolio inquiry email sent successfully for ${talentName}`);
         return res.json({
           success: true,
           message: `Your inquiry has been sent successfully! We'll be in touch soon.`,
           result: {
-            notificationId: result.id,
-            recipients: result.recipients,
+            recipient: emailOptions.to,
             talentName,
             clientName: name,
-            service: 'OneSignal'
+            service: 'Gmail'
           }
         });
       } else {
-        throw new Error('Failed to send email notification');
+        throw new Error('Failed to send email via Gmail service');
       }
       
     } catch (error) {
