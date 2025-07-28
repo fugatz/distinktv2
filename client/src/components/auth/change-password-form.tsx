@@ -50,7 +50,11 @@ export function ChangePasswordForm() {
 
   const onSubmit = async (data: ChangePasswordFormData) => {
     try {
-      await changePassword(data);
+      await changePassword({
+        currentPassword: data.currentPassword,
+        newPassword: data.newPassword,
+        confirmPassword: data.confirmPassword
+      });
       form.reset();
     } catch (error) {
       // Error handling is done in the mutation
