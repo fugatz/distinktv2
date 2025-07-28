@@ -20,7 +20,7 @@ export default function Services() {
                   <span className="text-[#6A8D8D]">services</span> for your project
                 </h1>
                 <p className="text-lg text-gray-600 max-w-2xl mt-6">
-                  Distinkt.co connects commercial directors with clients through AI-powered matching based on your project requirements and director capabilities.
+                  Distinkt.co connects commercial talent with clients through AI-powered matching based on your project requirements and creative capabilities.
                 </p>
               </div>
               
@@ -62,10 +62,10 @@ export default function Services() {
         <h3 className="text-3xl font-bold mb-6">A better way to find talent</h3>
         <div className="text-gray-600 space-y-4">
           <p>
-            Our streamlined process eliminates the traditional headaches of director discovery for both sides of the equation. For clients, we solve the frustration of being presented with talent who are unavailable, outside your budget range, or uninterested in your project type. For directors, we end the endless cycle of unsuitable project inquiries.
+            Our streamlined process eliminates the traditional headaches of talent discovery for both sides of the equation. For clients, we solve the frustration of being presented with talent who are unavailable, outside your budget range, or uninterested in your project type. For creative professionals, we end the endless cycle of unsuitable project inquiries.
           </p>
           <p>
-            Submit your brief, and our platform instantly identifies directors who meet your specific requirements—budget, timeline, location, style, and experience level—while filtering out those who aren't a viable match. Review our expertly curated shortlist containing only available, interested directors within your budget parameters, select your favorites, and receive custom treatments tailored to your project vision.
+            Submit your brief, and our platform instantly identifies talent who meet your specific requirements—budget, timeline, location, style, and experience level—while filtering out those who aren't a viable match. Review our expertly curated shortlist containing only available, interested creative professionals within your budget parameters, select your favorites, and receive custom treatments tailored to your project vision.
           </p>
         </div>
       </div>
@@ -79,7 +79,7 @@ export default function Services() {
             </div>
             <h3 className="text-xl font-bold text-gray-900 mb-3">AI-Powered Matching</h3>
             <p className="text-gray-600">
-              Our intelligent algorithms match your project requirements with director capabilities for optimal results.
+              Our intelligent algorithms match your project requirements with talent capabilities for optimal results.
             </p>
           </div>
 
@@ -90,7 +90,7 @@ export default function Services() {
             </div>
             <h3 className="text-xl font-bold text-gray-900 mb-3">Global Talent Pool</h3>
             <p className="text-gray-600">
-              Access a curated network of directors from around the world, spanning various styles, experiences, and expertise levels.
+              Access a curated network of creative professionals from around the world, spanning various styles, experiences, and expertise levels.
             </p>
           </div>
 
@@ -112,7 +112,7 @@ export default function Services() {
             </div>
             <h3 className="text-xl font-bold text-gray-900 mb-3">Customized Treatments</h3>
             <p className="text-gray-600">
-              Receive tailored creative treatments from your shortlisted directors to evaluate their unique vision for your project.
+              Receive tailored creative treatments from your shortlisted talent to evaluate their unique vision for your project.
             </p>
           </div>
         </div>
@@ -135,7 +135,7 @@ export default function Services() {
             <div className="rounded-full h-12 w-12 flex items-center justify-center bg-[#6A8D8D] text-white text-xl font-bold mb-5">2</div>
             <h4 className="text-xl font-bold text-gray-900 mb-3">AI Matching</h4>
             <p className="text-gray-600">
-              Our algorithm analyzes your requirements and identifies the most suitable directors from our curated network.
+              Our algorithm analyzes your requirements and identifies the most suitable talent from our curated network.
             </p>
           </div>
 
@@ -143,7 +143,7 @@ export default function Services() {
             <div className="rounded-full h-12 w-12 flex items-center justify-center bg-[#6A8D8D] text-white text-xl font-bold mb-5">3</div>
             <h4 className="text-xl font-bold text-gray-900 mb-3">Expert Curation</h4>
             <p className="text-gray-600">
-              Our industry experts review the AI matches and curate a refined shortlist based on project nuances and director availability.
+              Our industry experts review the AI matches and curate a refined shortlist based on project nuances and talent availability.
             </p>
           </div>
           
@@ -151,7 +151,7 @@ export default function Services() {
             <div className="rounded-full h-12 w-12 flex items-center justify-center bg-[#6A8D8D] text-white text-xl font-bold mb-5">4</div>
             <h4 className="text-xl font-bold text-gray-900 mb-3">Get Connected</h4>
             <p className="text-gray-600">
-              Review our expertly curated shortlist, select your favorites, and connect directly with the perfect directors for your project.
+              Review our expertly curated shortlist, select your favorites, and connect directly with the perfect talent for your project.
             </p>
           </div>
         </div>
@@ -161,7 +161,7 @@ export default function Services() {
         <div className="bg-primary rounded-lg py-12 px-8 md:px-16 flex flex-col md:flex-row items-center justify-between">
           <div className="md:w-2/3 text-white mb-8 md:mb-0">
             <h2 className="text-3xl font-bold mb-4">Ready to Transform Your Creative Process?</h2>
-            <p className="text-lg opacity-90">Join Distinkt.co today and connect with extraordinary directors worldwide.</p>
+            <p className="text-lg opacity-90">Join Distinkt.co today and connect with extraordinary talent worldwide.</p>
           </div>
           <div className="md:w-1/3 flex justify-center md:justify-end">
             <Button 
