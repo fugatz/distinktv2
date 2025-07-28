@@ -348,7 +348,7 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
             </span>
           </div>
           <h1 className="text-3xl font-bold">
-            {questionnaireData?.completedAt ? "Update Your Profile" : "Complete Your Profile"}
+            {questionnaireData?.completedAt ? "Update Your Questionnaire" : "Complete Your Questionnaire"}
           </h1>
           <p className="text-muted-foreground mt-1">
             Help us understand your skills and preferences to match you with the right opportunities
