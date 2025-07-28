@@ -4861,5 +4861,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Spotify OAuth callback route (no auth required for OAuth callback)
+  app.get('/api/spotify/callback', async (req, res) => {
+    try {
+      const { handleSpotifyCallback } = await import('./controllers/spotify-oauth-controller.js');
+      return handleSpotifyCallback(req, res);
+    } catch (error) {
+      console.error('Error loading Spotify callback controller:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
   return httpServer;
 }

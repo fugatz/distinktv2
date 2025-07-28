@@ -121,7 +121,7 @@ export async function handleSpotifyCallback(req: Request, res: Response) {
 /**
  * Check Spotify connection status
  */
-export async function checkSpotifyConnection(req: Request, res: Response) {
+export async function checkSpotifyConnectionStatus(req: Request, res: Response) {
   try {
     if (!req.user) {
       return res.status(401).json({ message: "Authentication required" });

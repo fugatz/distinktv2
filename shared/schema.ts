@@ -313,6 +313,10 @@ export const insertDirectorProfileSchema = createInsertSchema(directorProfiles).
   // Spotify fields
   spotifyUsername: true,
   allowPlaylistAnalysis: true,
+  spotifyConnected: true,
+  spotifyAccessToken: true,
+  spotifyRefreshToken: true,
+  spotifyTokenExpiry: true,
   // Enhanced profile fields
   pressContent: true,
   extendedBio: true,
