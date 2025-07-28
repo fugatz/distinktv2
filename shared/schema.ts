@@ -187,6 +187,7 @@ export const users = pgTable("users", {
   password: text("password").notNull(),
   role: text("role").$type<UserRole>().notNull().default("client"),
   name: text("name").notNull(),
+  urlSlug: text("url_slug").unique(), // Unique URL slug for portfolio pages like "Stuart_Douglas"
   createdAt: timestamp("created_at").defaultNow().notNull(),
   profileImageUrl: text("profile_image_url"),
   verified: boolean("verified").default(false),

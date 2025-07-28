@@ -3067,6 +3067,111 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // ========================================
+  // SLUG-BASED PORTFOLIO ROUTES
+  // ========================================
+  
+  // Public portfolio endpoint using URL slug (e.g., /api/portfolio/stuart_douglas)
+  app.get("/api/portfolio/:slug", async (req, res) => {
+    try {
+      const { slug } = req.params;
+      
+      // Find user by URL slug
+      const user = await storage.getUserByUrlSlug(slug);
+      if (!user) {
+        return sendError(res, 404, "Portfolio not found");
+      }
+      
+      const userData = user;
+      let portfolioData = null;
+      
+      // Get profile and portfolio based on user role
+      switch (userData.role) {
+        case 'director':
+          const director = await storage.getDirectorProfileByUserId(userData.id);
+          if (director) {
+            const portfolioItems = await storage.getDirectorPortfolioItems(director.id);
+            portfolioData = {
+              id: director.id,
+              name: userData.name,
+              urlSlug: userData.urlSlug,
+              talentType: 'director',
+              bio: director.bio,
+              website: director.website,
+              location: director.location,
+              photoUrl: director.photoUrl,
+              reelUrl: director.reelUrl,
+              portfolioItems: portfolioItems || []
+            };
+          }
+          break;
+          
+        case 'photographer':
+          const photographer = await storage.getPhotographerProfileByUserId(userData.id);
+          if (photographer) {
+            const portfolioItems = await storage.getPhotographerPortfolioItems(photographer.id);
+            portfolioData = {
+              id: photographer.id,
+              name: userData.name,
+              urlSlug: userData.urlSlug,
+              talentType: 'photographer',
+              bio: photographer.bio,
+              website: photographer.website,
+              location: photographer.location,
+              photoUrl: photographer.photoUrl,
+              portfolioItems: portfolioItems || []
+            };
+          }
+          break;
+          
+        case 'editor':
+          const editor = await storage.getEditorProfileByUserId(userData.id);
+          if (editor) {
+            const portfolioItems = await storage.getEditorPortfolioItems(editor.id);
+            portfolioData = {
+              id: editor.id,
+              name: userData.name,
+              urlSlug: userData.urlSlug,
+              talentType: 'editor',
+              bio: editor.bio,
+              website: editor.website,
+              location: editor.location,
+              portfolioItems: portfolioItems || []
+            };
+          }
+          break;
+          
+        case 'creator':
+          const creator = await storage.getCreatorProfileByUserId(userData.id);
+          if (creator) {
+            const portfolioItems = await storage.getCreatorPortfolioItems(creator.id);
+            portfolioData = {
+              id: creator.id,
+              name: userData.name,
+              urlSlug: userData.urlSlug,
+              talentType: 'creator',
+              bio: creator.bio,
+              website: creator.website,
+              portfolioItems: portfolioItems || []
+            };
+          }
+          break;
+          
+        default:
+          return sendError(res, 404, "Portfolio not available for this user type");
+      }
+      
+      if (!portfolioData) {
+        return sendError(res, 404, "Portfolio not found");
+      }
+      
+      res.json(portfolioData);
+    } catch (error) {
+      console.error('Error fetching portfolio by slug:', error);
+      sendError(res, 500, "Failed to fetch portfolio");
+    }
+  });
+
   // Admin Editors Management API endpoints
   app.get('/api/admin/editors/stats', authController.requireAuth, authController.requireAdmin, async (req, res) => {
     try {

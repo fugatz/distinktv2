@@ -275,6 +275,22 @@ export class DBStorage {
     }
   }
 
+  async getUserByUrlSlug(urlSlug: string): Promise<User | undefined> {
+    try {
+      const [user] = await db.select().from(users).where(eq(users.urlSlug, urlSlug));
+      return user;
+    } catch (error: any) {
+      // Handle connection termination gracefully  
+      if (error.code === '57P01') {
+        console.log('🔄 Database connection terminated, retrying getUserByUrlSlug...');
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        const [user] = await db.select().from(users).where(eq(users.urlSlug, urlSlug));
+        return user;
+      }
+      throw error;
+    }
+  }
+
   async updateUser(id: number, user: Partial<User>): Promise<User | undefined> {
     const [updatedUser] = await db.update(users).set(user).where(eq(users.id, id)).returning();
     return updatedUser;
