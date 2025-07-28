@@ -512,7 +512,6 @@ export default function TermsPage() {
             <p>Distinkt.co</p>
             <p>Los Angeles, CA, USA</p>
             <p>info@distinkt.co</p>
-            <p>(310) 555-1234</p>
           </div>
           
           <p className="font-semibold mt-8 mb-4">
