@@ -11,11 +11,14 @@ import {
   FileVideo,
   Tags,
   PenTool,
-  Scissors
+  Scissors,
+  Edit,
+  ClipboardList
 } from "lucide-react";
 import SidebarLayout, { NavGroup } from "@/components/layout/sidebar-layout";
 import { useAuth } from "@/lib/auth";
 import { useQuery } from "@tanstack/react-query";
+import { ROUTES } from "@/lib/constants";
 
 interface EditorLayoutProps {
   children: React.ReactNode;
@@ -31,7 +34,7 @@ export default function EditorLayout({ children, title }: EditorLayoutProps) {
     enabled: !!user && user.role === "editor",
   });
   
-  const editorId = editorData?.id || '';
+  const editorId = (editorData as any)?.id || '';
 
   // Define navigation groups for editors
   const navGroups: NavGroup[] = [
@@ -48,6 +51,18 @@ export default function EditorLayout({ children, title }: EditorLayoutProps) {
           href: '/editor/portfolio',
           icon: <Film className="h-5 w-5" />,
           description: "Manage your editing portfolio"
+        },
+        {
+          title: "Edit Profile",
+          href: ROUTES.EDITOR_PROFILE_EDIT,
+          icon: <Edit className="h-5 w-5" />,
+          description: "Edit your profile information and settings"
+        },
+        {
+          title: "Edit Questionnaire",
+          href: ROUTES.EDITOR_QUESTIONNAIRE,
+          icon: <ClipboardList className="h-5 w-5" />,
+          description: "Complete your professional questionnaire"
         },
       ]
     },

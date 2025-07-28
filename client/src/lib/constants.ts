@@ -41,9 +41,18 @@ export const ROUTES = {
   
   // Photographer routes
   PHOTOGRAPHER_DASHBOARD: '/photographer/dashboard',
+  PHOTOGRAPHER_PROFILE_EDIT: '/photographer-profile-edit',
+  PHOTOGRAPHER_QUESTIONNAIRE: '/photographer-questionnaire',
   
   // Editor routes
   EDITOR_DASHBOARD: '/editor/dashboard',
+  EDITOR_PROFILE_EDIT: '/editor-profile-edit',
+  EDITOR_QUESTIONNAIRE: '/editor-questionnaire',
+  
+  // Creator routes
+  CREATOR_DASHBOARD: '/creator/dashboard',
+  CREATOR_PROFILE_EDIT: '/creator-profile-edit',
+  CREATOR_QUESTIONNAIRE: '/creator-questionnaire',
   
   // Admin routes
   ADMIN: '/admin',

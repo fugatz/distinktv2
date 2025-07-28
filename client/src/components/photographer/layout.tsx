@@ -10,11 +10,14 @@ import {
   Users,
   Image,
   Tags,
-  PenTool
+  PenTool,
+  Edit,
+  ClipboardList
 } from "lucide-react";
 import SidebarLayout, { NavGroup } from "@/components/layout/sidebar-layout";
 import { useAuth } from "@/lib/auth";
 import { useQuery } from "@tanstack/react-query";
+import { ROUTES } from "@/lib/constants";
 
 interface PhotographerLayoutProps {
   children: React.ReactNode;
@@ -30,7 +33,7 @@ export default function PhotographerLayout({ children, title }: PhotographerLayo
     enabled: !!user && user.role === "photographer",
   });
   
-  const photographerId = photographerData?.id || '';
+  const photographerId = (photographerData as any)?.id || '';
 
   // Define navigation groups for photographers
   const navGroups: NavGroup[] = [
@@ -47,6 +50,18 @@ export default function PhotographerLayout({ children, title }: PhotographerLayo
           href: '/photographer/portfolio',
           icon: <Camera className="h-5 w-5" />,
           description: "Manage your photography portfolio"
+        },
+        {
+          title: "Edit Profile",
+          href: ROUTES.PHOTOGRAPHER_PROFILE_EDIT,
+          icon: <Edit className="h-5 w-5" />,
+          description: "Edit your profile information and settings"
+        },
+        {
+          title: "Edit Questionnaire",
+          href: ROUTES.PHOTOGRAPHER_QUESTIONNAIRE,
+          icon: <ClipboardList className="h-5 w-5" />,
+          description: "Complete your professional questionnaire"
         },
       ]
     },

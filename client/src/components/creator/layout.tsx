@@ -13,11 +13,14 @@ import {
   PenTool,
   TrendingUp,
   Package,
-  DollarSign
+  DollarSign,
+  Edit,
+  ClipboardList
 } from "lucide-react";
 import SidebarLayout, { NavGroup } from "@/components/layout/sidebar-layout";
 import { useAuth } from "@/lib/auth";
 import { useQuery } from "@tanstack/react-query";
+import { ROUTES } from "@/lib/constants";
 
 interface CreatorLayoutProps {
   children: React.ReactNode;
@@ -33,7 +36,7 @@ export default function CreatorLayout({ children, title }: CreatorLayoutProps) {
     enabled: !!user && user.role === "creator",
   });
   
-  const creatorId = creatorData?.id || '';
+  const creatorId = (creatorData as any)?.id || '';
 
   // Define navigation groups for creators
   const navGroups: NavGroup[] = [
@@ -56,6 +59,18 @@ export default function CreatorLayout({ children, title }: CreatorLayoutProps) {
           href: '/creator/portfolio',
           icon: <Video className="h-5 w-5" />,
           description: "Manage your content portfolio"
+        },
+        {
+          title: "Edit Profile",
+          href: ROUTES.CREATOR_PROFILE_EDIT,
+          icon: <Edit className="h-5 w-5" />,
+          description: "Edit your profile information and settings"
+        },
+        {
+          title: "Edit Questionnaire",
+          href: ROUTES.CREATOR_QUESTIONNAIRE,
+          icon: <ClipboardList className="h-5 w-5" />,
+          description: "Complete your professional questionnaire"
         },
       ]
     },
