@@ -443,15 +443,22 @@ export class EmailService {
     let subject = template.subject;
     let text = template.text || '';
 
+    console.log('🔧 Template processing variables:', variables);
+
     // Handle conditional blocks first (simple implementation)
     const conditionalRegex = /{{#if\s+(\w+)}}([\s\S]*?){{\/if}}/g;
     html = html.replace(conditionalRegex, (match, condition, content) => {
       const conditionValue = variables[condition];
+      console.log(`🔧 Conditional check: ${condition} = "${conditionValue}" (type: ${typeof conditionValue})`);
+      
       // Show content if condition is truthy and not empty string
       if (conditionValue && conditionValue !== '') {
+        console.log(`✅ Showing conditional content for ${condition}`);
         return content;
+      } else {
+        console.log(`❌ Hiding conditional content for ${condition}`);
+        return '';
       }
-      return '';
     });
 
     // Replace variables in template
@@ -463,6 +470,7 @@ export class EmailService {
       text = text.replace(regex, sanitizedValue);
     });
 
+    console.log('🔧 Template processing complete');
     return { ...template, html, subject, text };
   }
 
@@ -668,7 +676,9 @@ export class EmailService {
       return false;
     }
 
+    console.log(`🔧 Processing template "${templateName}" with variables:`, variables);
     const processedTemplate = this.processTemplate(template, variables);
+    console.log(`🔧 Template "${templateName}" processed successfully`);
     
     return this.sendEmail({
       to,

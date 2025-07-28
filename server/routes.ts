@@ -244,6 +244,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         company: '',
         phoneNumber: phone || '',
         preferredContactMethod: 'email',
+        // Explicitly set project fields to empty to hide conditional section
+        projectType: '',
+        budget: '',
+        timeline: '',
         metadata: {
           type: 'portfolio_inquiry',
           talentId,
