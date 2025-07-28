@@ -40,6 +40,40 @@ export default function DirectorDashboard() {
   const [isSubmittingTreatment, setIsSubmittingTreatment] = useState(false);
   const { toast } = useToast();
   const [_, setLocation] = useLocation();
+
+  // Handle Spotify OAuth success/error messages
+  useEffect(() => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const spotifySuccess = urlParams.get('spotify_success');
+    const spotifyError = urlParams.get('spotify_error');
+    
+    if (spotifySuccess === 'true') {
+      toast({
+        title: "Spotify Connected Successfully",
+        description: "Your Spotify account has been linked for music-based matching.",
+        variant: "default",
+      });
+      // Clean URL
+      window.history.replaceState({}, document.title, window.location.pathname);
+    } else if (spotifyError) {
+      const errorMessages: Record<string, string> = {
+        access_denied: "Spotify authorization was denied.",
+        missing_params: "Missing authorization parameters from Spotify.",
+        invalid_state: "Invalid authorization state. Please try again.",
+        token_exchange_failed: "Failed to exchange Spotify authorization code.",
+        callback_failed: "Spotify authorization callback failed."
+      };
+      
+      const message = errorMessages[spotifyError] || "Failed to connect to Spotify. Please try again.";
+      toast({
+        title: "Spotify Connection Failed",
+        description: message,
+        variant: "destructive",
+      });
+      // Clean URL
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }
+  }, [toast]);
   
   // Define director profile interface
   interface DirectorProfile {

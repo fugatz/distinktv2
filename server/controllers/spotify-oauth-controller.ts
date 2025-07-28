@@ -50,11 +50,11 @@ export async function handleSpotifyCallback(req: Request, res: Response) {
     
     if (error) {
       console.error('Spotify OAuth error:', error);
-      return res.redirect('/director-questionnaire?spotify_error=access_denied');
+      return res.redirect('/director/dashboard?spotify_error=access_denied');
     }
 
     if (!code || !state) {
-      return res.redirect('/director-questionnaire?spotify_error=missing_params');
+      return res.redirect('/director/dashboard?spotify_error=missing_params');
     }
 
     // Parse state to get director ID
@@ -62,7 +62,7 @@ export async function handleSpotifyCallback(req: Request, res: Response) {
     const userId = parseInt(directorId);
 
     if (!userId || isNaN(userId)) {
-      return res.redirect('/director-questionnaire?spotify_error=invalid_state');
+      return res.redirect('/director/dashboard?spotify_error=invalid_state');
     }
 
     try {
@@ -95,16 +95,16 @@ export async function handleSpotifyCallback(req: Request, res: Response) {
           .where(eq(directorProfiles.userId, userId));
       }
 
-      // Redirect back to questionnaire with success
-      return res.redirect('/director-questionnaire?spotify_success=true');
+      // Redirect back to dashboard with success
+      return res.redirect('/director/dashboard?spotify_success=true');
       
     } catch (tokenError) {
       console.error('Token exchange error:', tokenError);
-      return res.redirect('/director-questionnaire?spotify_error=token_exchange_failed');
+      return res.redirect('/director/dashboard?spotify_error=token_exchange_failed');
     }
   } catch (error) {
     console.error('Spotify callback error:', error);
-    return res.redirect('/director-questionnaire?spotify_error=callback_failed');
+    return res.redirect('/director/dashboard?spotify_error=callback_failed');
   }
 }
 
