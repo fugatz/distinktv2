@@ -348,7 +348,7 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
             </span>
           </div>
           <h1 className="text-3xl font-bold">
-            {questionnaireData?.completedAt ? 'Update Your Profile' : 'Complete Your Profile'}
+            {questionnaireData?.completedAt ? "Update Your Profile" : "Complete Your Profile"}
           </h1>
           <p className="text-muted-foreground mt-1">
             Help us understand your skills and preferences to match you with the right opportunities
@@ -478,15 +478,7 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
             role={role}
             userId={userId}
             directorId={directorId}
-            initialData={(() => {
-              console.log("🔍 OpenEndedForm initialData sources:", {
-                openended: questionnaireData?.openended,
-                openEnded: questionnaireData?.openEnded,
-                openEndedResponse: questionnaireData?.openEndedResponse,
-                openEndedData: questionnaireData?.openEndedData
-              });
-              return questionnaireData?.openended || questionnaireData?.openEnded || questionnaireData?.openEndedResponse || questionnaireData?.openEndedData;
-            })()}
+            initialData={questionnaireData?.openended || questionnaireData?.openEnded || questionnaireData?.openEndedResponse || questionnaireData?.openEndedData}
             onComplete={() => handleSectionComplete('open-ended')}
           />
         </TabsContent>
