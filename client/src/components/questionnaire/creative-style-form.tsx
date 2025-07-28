@@ -35,7 +35,7 @@ const formSchema = z.object({
   colorPalettes: z.array(z.string()).min(1, "Please select at least one color palette preference"),
   referenceLinks: z.string().optional(),
   // Required fields from database schema
-  influencingDirectors: z.array(z.string()).min(1, "Please enter at least one influencing director"),
+  influencingDirectors: z.array(z.string()).min(1, "Please enter at least one creative influence"),
   influenceAspects: z.array(z.string()).min(1, "Please select at least one influence aspect"),
 });
 

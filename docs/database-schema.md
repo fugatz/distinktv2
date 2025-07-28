@@ -351,7 +351,7 @@ Comprehensive questionnaire for understanding director styles and preferences.
 | id                   | serial   | Primary key                                  |
 | directorId           | integer  | Foreign key to director_profiles.id         |
 | visualStyles         | jsonb    | Array of visual style preferences            |
-| influencingDirectors | jsonb    | Array of directors who influenced them       |
+| influencingDirectors | jsonb    | Array of creative influences who influenced them |
 | influenceAspects     | jsonb    | Aspects of influences they admire            |
 | otherInfluences      | text     | Other creative influences                    |
 | projectTypeRankings  | jsonb    | Rankings of project types                    |
