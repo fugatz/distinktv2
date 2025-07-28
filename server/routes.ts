@@ -1579,6 +1579,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post('/api/directors/:directorId/questionnaire/portfolio', authController.requireAuth, questionnaireController.saveDirectorPortfolio);
   
   // Professional links questionnaire endpoint
+  app.post('/api/users/:userId/questionnaire/professional-links', authController.requireAuth, questionnaireController.saveProfessionalLinks);
   app.post('/api/directors/:directorId/questionnaire/professional-links', authController.requireAuth, questionnaireController.saveDirectorProfessionalLinks);
   
   // Open-ended responses questionnaire endpoint

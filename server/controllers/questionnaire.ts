@@ -1403,14 +1403,17 @@ export async function saveProfessionalLinks(req: Request, res: Response) {
   try {
     const { userId } = req.params;
     const data = req.body;
+    const { role } = data; // Get role from request body
 
-    // Get user role to determine which profile to update
+    console.log(`🔍 Professional links save request for user ${userId}, role: ${role}`);
+
+    // Get user to verify identity
     const user = await storage.getUserById(parseInt(userId));
     if (!user) {
       return res.status(404).json({ error: "User not found" });
     }
 
-    // Update the appropriate profile based on user role
+    // Handle each role type with proper questionnaire integration
     if (user.role === "director") {
       const directorProfile = await storage.getDirectorProfileByUserId(parseInt(userId));
       if (directorProfile) {
@@ -1427,6 +1430,76 @@ export async function saveProfessionalLinks(req: Request, res: Response) {
           await storage.updateDirectorProfile(directorProfile.id, updateData);
         }
       }
+    } else if (user.role === "editor") {
+      // Handle editor professional links through questionnaire system
+      const editorProfile = await storage.getEditorProfileByUserId(parseInt(userId));
+      if (!editorProfile) {
+        return res.status(404).json({ error: "Editor profile not found" });
+      }
+
+      // Save professional links data to editor questionnaire system
+      const professionalLinksData = {
+        website: data.website || "",
+        instagram: data.instagram || "",
+        tiktok: data.tiktok || "",
+        youtube: data.youtube || "",
+        linkedin: data.linkedin || "",
+        notableBrands: data.notableBrands || "",
+        awardsRecognition: data.awardsRecognition || ""
+      };
+
+      // Update questionnaire with professional links data (creates if doesn't exist)
+      await storage.updateEditorQuestionnaire(editorProfile.id, {
+        professionalLinksData: professionalLinksData
+      });
+
+      console.log(`✅ Editor professional links saved for user ${userId}`);
+    } else if (user.role === "photographer") {
+      // Handle photographer professional links
+      const photographerProfile = await storage.getPhotographerProfileByUserId(parseInt(userId));
+      if (!photographerProfile) {
+        return res.status(404).json({ error: "Photographer profile not found" });
+      }
+
+      const professionalLinksData = {
+        website: data.website || "",
+        instagram: data.instagram || "",
+        tiktok: data.tiktok || "",
+        youtube: data.youtube || "",
+        linkedin: data.linkedin || "",
+        notableBrands: data.notableBrands || "",
+        awardsRecognition: data.awardsRecognition || ""
+      };
+
+      // Update questionnaire with professional links data (creates if doesn't exist)
+      await storage.updatePhotographerQuestionnaire(photographerProfile.id, {
+        professionalLinksData: professionalLinksData
+      });
+
+      console.log(`✅ Photographer professional links saved for user ${userId}`);
+    } else if (user.role === "creator") {
+      // Handle creator professional links
+      const creatorProfile = await storage.getCreatorProfileByUserId(parseInt(userId));
+      if (!creatorProfile) {
+        return res.status(404).json({ error: "Creator profile not found" });
+      }
+
+      const professionalLinksData = {
+        website: data.website || "",
+        instagram: data.instagram || "",
+        tiktok: data.tiktok || "",
+        youtube: data.youtube || "",
+        linkedin: data.linkedin || "",
+        notableBrands: data.notableBrands || "",
+        awardsRecognition: data.awardsRecognition || ""
+      };
+
+      // Update questionnaire with professional links data (creates if doesn't exist)
+      await storage.updateCreatorQuestionnaire(creatorProfile.id, {
+        professionalLinksData: professionalLinksData
+      });
+
+      console.log(`✅ Creator professional links saved for user ${userId}`);
     }
 
     res.json({ success: true, message: "Professional links saved successfully" });
