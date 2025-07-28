@@ -348,19 +348,19 @@ const CreativeStyleForm = forwardRef<CreativeStyleFormRef, CreativeStyleFormProp
               )}
             />
             
-            {/* Influencing Directors */}
+            {/* Creative Influences */}
             <FormField
               control={form.control}
               name="influencingDirectors"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Influencing Directors</FormLabel>
+                  <FormLabel>Creative Influences</FormLabel>
                   <FormDescription>
-                    List directors whose work has influenced your style. Separate names with commas.
+                    List creative professionals whose work has influenced your style. These can include directors, artists, performers, designers, writers, or any creative talent. Separate names with commas.
                   </FormDescription>
                   <FormControl>
                     <Textarea
-                      placeholder="Stanley Kubrick, Wes Anderson, Spike Jonze"
+                      placeholder="Stanley Kubrick, Wes Anderson, Vivian Maier, David Carson, Maya Angelou"
                       value={field.value.join(", ")}
                       onChange={(e) => {
                         // Store the raw text value directly to allow typing with spaces
@@ -392,7 +392,7 @@ const CreativeStyleForm = forwardRef<CreativeStyleFormRef, CreativeStyleFormProp
                   <div className="mb-4">
                     <FormLabel className="text-base">Influence Aspects</FormLabel>
                     <FormDescription>
-                      Which aspects of other directors' work has most influenced you? (select all that apply)
+                      Which aspects of other creative professionals' work has most influenced you? (select all that apply)
                     </FormDescription>
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

@@ -192,15 +192,15 @@ export default function CreativeStyleForm({ role, userId, directorId, initialDat
               />
             )}
 
-            {/* Influencing Directors */}
+            {/* Creative Influences */}
             <FormField
               control={form.control}
               name="influencingDirectors"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Influencing Directors * (Select 3)</FormLabel>
+                  <FormLabel>Creative Influences * (Select up to 3)</FormLabel>
                   <FormDescription>
-                    Select 3 directors who have influenced your creative style
+                    Select up to 3 individuals who have influenced your creative style. These can include directors, artists, performers, designers, writers, or any creative talent whose work inspires you.
                   </FormDescription>
                   <FormControl>
                     <div className="space-y-2">
@@ -208,7 +208,7 @@ export default function CreativeStyleForm({ role, userId, directorId, initialDat
                         <input
                           key={index}
                           type="text"
-                          placeholder={`Director ${index + 1}`}
+                          placeholder={`Influence ${index + 1}`}
                           className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                           value={field.value[index] || ''}
                           onChange={(e) => {
@@ -233,7 +233,7 @@ export default function CreativeStyleForm({ role, userId, directorId, initialDat
                 <FormItem>
                   <FormLabel>Influence Aspects * (Select 3)</FormLabel>
                   <FormDescription>
-                    Select 3 aspects that you draw inspiration from in other directors' work
+                    Select 3 aspects that you draw inspiration from in other creative professionals' work
                   </FormDescription>
                   <FormControl>
                     <div className="grid grid-cols-2 gap-2">
