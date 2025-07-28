@@ -265,8 +265,8 @@ export const directorProfiles = pgTable("director_profiles", {
   
   // New optimized location fields
   locationStrategy: text("location_strategy").$type<"anywhere" | "inclusive" | "exclusive" | "home_base_only">().default("anywhere"),
-  preferredCountries: jsonb("preferred_countries").$type<string[]>().default([]), // Only for 'inclusive' strategy
-  excludedCountries: jsonb("excluded_countries").$type<string[]>().default([]),   // Only for 'exclusive' strategy
+  preferredCountries: text("preferred_countries").array().default([]), // Only for 'inclusive' strategy
+  excludedCountries: text("excluded_countries").array().default([]),   // Only for 'exclusive' strategy
   homeBaseCountry: text("home_base_country"), // Always required - for contracts & distance calc
   homeBaseCity: text("home_base_city"),       // Always required - for contracts & distance calc  
   homeBaseLat: real("home_base_lat"),         // For distance calculations
