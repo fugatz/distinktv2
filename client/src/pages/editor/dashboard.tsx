@@ -246,14 +246,7 @@ const EditorDashboard: React.FC = () => {
                 Your creative editing dashboard
               </p>
             </div>
-            <div className="flex items-center space-x-4">
-              <Button asChild className="bg-[#6A8D8D] hover:bg-[#5A7D7D] text-white">
-                <Link href={`/editor/profile/${editorProfile?.id}`}>
-                  <User className="w-4 h-4 mr-2" />
-                  View Profile
-                </Link>
-              </Button>
-            </div>
+
           </div>
         </motion.div>
 
