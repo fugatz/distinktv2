@@ -211,6 +211,116 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Portfolio Contact Form endpoint
+  app.post('/api/portfolio-contact', async (req, res) => {
+    try {
+      const { name, email, phone, message, talentName, talentId, talentType, sourceUrl, subject } = req.body;
+      
+      console.log(`📧 Portfolio contact form submission for ${talentName}`);
+      
+      // Validate required fields
+      if (!name || !email || !message || !talentName) {
+        return res.status(400).json({
+          success: false,
+          message: 'Missing required fields: name, email, message, or talent information'
+        });
+      }
+      
+      // Import OneSignal service for email delivery
+      const { oneSignalService } = await import('./services/onesignal-fixed.js');
+      
+      // Create professional email content
+      const emailSubject = subject || `Portfolio Inquiry for ${talentName}`;
+      const emailHtml = `
+        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; color: #333;">
+          <div style="background: linear-gradient(135deg, #6A8D8D, #4A6B6B); color: white; padding: 30px; text-align: center;">
+            <h1 style="margin: 0; font-size: 24px;">🎬 New Portfolio Inquiry</h1>
+            <p style="margin: 10px 0 0 0; opacity: 0.9;">Distinkt.co Talent Platform</p>
+          </div>
+          
+          <div style="padding: 30px; background: white; border: 1px solid #e5e5e5;">
+            <h2 style="color: #6A8D8D; margin-top: 0;">Client Inquiry for ${talentName}</h2>
+            
+            <div style="background: #f9f9f9; padding: 20px; border-radius: 8px; margin: 20px 0;">
+              <h3 style="margin-top: 0; color: #333;">Contact Information</h3>
+              <p><strong>Name:</strong> ${name}</p>
+              <p><strong>Email:</strong> <a href="mailto:${email}" style="color: #6A8D8D;">${email}</a></p>
+              ${phone ? `<p><strong>Phone:</strong> ${phone}</p>` : ''}
+              <p><strong>Portfolio Source:</strong> <a href="${sourceUrl}" style="color: #6A8D8D;">View ${talentName}'s Portfolio</a></p>
+            </div>
+            
+            <div style="background: #f0f8f8; padding: 20px; border-radius: 8px; margin: 20px 0;">
+              <h3 style="margin-top: 0; color: #333;">Project Inquiry</h3>
+              <p style="white-space: pre-wrap; line-height: 1.6;">${message}</p>
+            </div>
+            
+            <div style="text-align: center; margin: 30px 0;">
+              <a href="mailto:${email}?subject=Re: Portfolio Inquiry for ${talentName}" 
+                 style="background: #6A8D8D; color: white; padding: 15px 30px; 
+                        text-decoration: none; border-radius: 6px; font-weight: bold; display: inline-block;">
+                Reply to Client
+              </a>
+            </div>
+          </div>
+          
+          <div style="background: #f5f5f5; padding: 20px; text-align: center; font-size: 12px; color: #666;">
+            <p>This inquiry was submitted through the ${talentName} portfolio page on Distinkt.co</p>
+            <p>© 2025 Distinkt.co - Connecting Creative Talent with Commercial Opportunities</p>
+          </div>
+        </div>
+      `;
+      
+      // Send email to enquiries@distinkt.co
+      const emailPayload = {
+        title: emailSubject,
+        message: `New portfolio inquiry from ${name} for ${talentName}`,
+        url: sourceUrl,
+        data: {
+          emailHtml,
+          inquiryType: 'portfolio_contact',
+          talentId,
+          talentType,
+          clientName: name,
+          clientEmail: email,
+          clientPhone: phone
+        }
+      };
+      
+      // Send notification to enquiries@distinkt.co
+      const result = await oneSignalService.sendEmailNotification(
+        'enquiries@distinkt.co',
+        emailPayload,
+        `portfolio_inquiry_${Date.now()}`
+      );
+      
+      console.log(`📧 Portfolio contact email result:`, result);
+      
+      if (result) {
+        return res.json({
+          success: true,
+          message: `Your inquiry has been sent successfully! We'll be in touch soon.`,
+          result: {
+            notificationId: result.id,
+            recipients: result.recipients,
+            talentName,
+            clientName: name,
+            service: 'OneSignal'
+          }
+        });
+      } else {
+        throw new Error('Failed to send email notification');
+      }
+      
+    } catch (error) {
+      console.error('📧 Portfolio contact form error:', error);
+      return res.status(500).json({
+        success: false,
+        message: 'There was an error sending your inquiry. Please try again.',
+        error: error.message
+      });
+    }
+  });
+
   // Test push notification endpoint
   app.post('/api/notifications/test-push', async (req, res) => {
     try {

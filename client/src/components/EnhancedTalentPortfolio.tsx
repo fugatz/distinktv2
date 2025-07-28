@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import TalentContactForm from './TalentContactForm';
+import ContactForm from './portfolio/ContactForm';
 
 // Type definitions
 interface EnhancedDirectorPortfolioItem {
@@ -507,7 +507,7 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
                   </svg>
                 </button>
               </div>
-              <TalentContactForm
+              <ContactForm
                 talentId={talentId}
                 talentName={talentData.name}
                 talentType={talentType}
