@@ -4872,5 +4872,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Feature flags route
+  app.get('/api/feature-flags/:flag', async (req, res) => {
+    try {
+      const { getFeatureFlag } = await import('./controllers/feature-flags-controller.js');
+      return await getFeatureFlag(req, res);
+    } catch (error) {
+      console.error('Error loading feature flags controller:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
   return httpServer;
 }

@@ -131,7 +131,8 @@ export class SpotifyOAuthService {
       .update(directorProfiles)
       .set({
         spotifyAccessToken: tokenData.access_token,
-        spotifyTokenExpiry: new Date(Date.now() + tokenData.expires_in * 1000)
+        spotifyTokenExpiry: new Date(Date.now() + tokenData.expires_in * 1000),
+        spotifyConnected: true
       })
       .where(eq(directorProfiles.userId, directorId));
 
