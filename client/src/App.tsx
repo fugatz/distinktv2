@@ -79,7 +79,7 @@ import Terms from "./pages/terms";
 import PrivacyPolicy from "./pages/privacy-policy";
 import AboutPage from "./pages/about";
 import DirectorAgreement from "./pages/director-agreement";
-import Pricing from "./pages/pricing";
+
 import FaqPage from "./pages/faq";
 import { TagsDemo } from "@/pages/tags-demo";
 import BulkUploadDemo from "@/pages/bulk-upload-demo";
@@ -281,11 +281,7 @@ function Router() {
           <FaqPage />
         </PublicLayout>
       </Route>
-      <Route path={ROUTES.PRICING}>
-        <PublicLayout>
-          <Pricing />
-        </PublicLayout>
-      </Route>
+
       <Route path={ROUTES.TERMS}>
         <PublicLayout>
           <Terms />

@@ -37,13 +37,7 @@ export const Footer: React.FC = () => {
                     </div>
                   </Link>
                 </li>
-                <li>
-                  <Link href="/pricing" onClick={() => window.scrollTo(0, 0)}>
-                    <div className="text-muted-foreground hover:text-[#FFA500] transition-colors cursor-pointer">
-                      Pricing
-                    </div>
-                  </Link>
-                </li>
+
               </ul>
             </div>
             
