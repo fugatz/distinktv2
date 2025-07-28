@@ -371,7 +371,8 @@ export function EnhancedDirectorPortfolio() {
   };
 
   const handleItemAdded = (newItem: any) => {
-    setPortfolioItems(items => [...items, newItem]);
+    // Refresh from server to ensure data persistence after restart
+    fetchPortfolioItems();
     setIsAddModalOpen(false);
     toast({
       title: "Success",
@@ -471,6 +472,7 @@ export function EnhancedDirectorPortfolio() {
           isOpen={isAddModalOpen}
           onClose={() => setIsAddModalOpen(false)}
           onItemAdded={handleItemAdded}
+          directorId={directorProfile?.id}
         />
 
         {editingItem && (

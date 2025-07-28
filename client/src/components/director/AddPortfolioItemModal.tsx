@@ -40,12 +40,14 @@ interface AddPortfolioItemModalProps {
   isOpen: boolean;
   onClose: () => void;
   onItemAdded: (newItem: any) => void;
+  directorId?: number;
 }
 
 export function AddPortfolioItemModal({
   isOpen,
   onClose,
   onItemAdded,
+  directorId,
 }: AddPortfolioItemModalProps) {
   const { toast } = useToast();
   const [isLoading, setIsLoading] = React.useState(false);
@@ -78,11 +80,16 @@ export function AddPortfolioItemModal({
   const onSubmit = async (data: PortfolioItemFormData) => {
     setIsLoading(true);
     try {
-      const response = await fetch('/api/directors/portfolio', {
+      if (!directorId) {
+        throw new Error('Director ID is required');
+      }
+      
+      const response = await fetch(`/api/directors/${directorId}/portfolio`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
+        credentials: 'include',
         body: JSON.stringify(data),
       });
 
