@@ -29,18 +29,17 @@ interface DirectorLayoutProps {
 export default function DirectorLayout({ children, title }: DirectorLayoutProps) {
   const { user } = useAuth();
   
-  // Fetch the director profile ID using the questionnaire endpoint
-  const { data: directorData } = useQuery({
-    queryKey: [API_ROUTES.DIRECTOR_QUESTIONNAIRE(user?.id || 0)],
+  // Fetch the director profile ID using the current director profile endpoint
+  const { data: directorProfile } = useQuery({
+    queryKey: ['/api/director/profile/current'],
     queryFn: async () => {
       if (!user || user.role !== "director") {
         return null;
       }
       
-      const res = await fetch(
-        API_ROUTES.DIRECTOR_QUESTIONNAIRE(user.id), 
-        { credentials: "include" }
-      );
+      const res = await fetch('/api/director/profile/current', { 
+        credentials: "include" 
+      });
       
       if (!res.ok) {
         return null;
@@ -52,8 +51,8 @@ export default function DirectorLayout({ children, title }: DirectorLayoutProps)
     staleTime: 5 * 60 * 1000, // Cache for 5 minutes to prevent repeated calls
   });
   
-  // Extract the director profile ID from the questionnaire data
-  const directorId = directorData?.questionnaire?.directorId || '';
+  // Extract the director profile ID from the profile data
+  const directorId = directorProfile?.id || '';
 
   // Define navigation groups for directors
   const navGroups: NavGroup[] = [
@@ -96,7 +95,7 @@ export default function DirectorLayout({ children, title }: DirectorLayoutProps)
       items: [
         {
           title: "Public Portfolio",
-          href: directorId ? `/portfolio/director/${directorId}` : '/portfolio/director/52',
+          href: directorId ? `/portfolio/director/${directorId}` : '#',
           icon: <VideoIcon className="h-5 w-5" />,
           description: "View my public-facing portfolio as others see it"
         },
