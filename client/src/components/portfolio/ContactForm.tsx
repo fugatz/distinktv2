@@ -62,10 +62,7 @@ export const ContactForm: React.FC<ContactFormProps> = ({
         subject: `Portfolio Inquiry for ${talentName}`
       };
 
-      await apiRequest('/api/portfolio-contact', {
-        method: 'POST',
-        body: JSON.stringify(payload)
-      });
+      await apiRequest('POST', '/api/portfolio-contact', payload);
 
       toast({
         title: 'Message sent successfully!',
