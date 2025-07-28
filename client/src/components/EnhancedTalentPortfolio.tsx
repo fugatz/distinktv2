@@ -281,12 +281,12 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
                     key={item.id || index}
                     className="group cursor-pointer"
                     onClick={() => {
-                      const imageUrl = item.imageUrl || item.mediaUrls?.primary || item.mediaUrls?.thumbnail;
+                      const imageUrl = item.imageUrl || item.thumbnailUrl || item.mediaUrls?.primary || item.mediaUrls?.thumbnail;
                       if (item.videoUrl) {
                         setSelectedVideo(item);
                       } else if (imageUrl) {
                         const itemsWithImages = filteredItems.filter((p: any) => 
-                          p.imageUrl || p.mediaUrls?.primary || p.mediaUrls?.thumbnail
+                          p.imageUrl || p.thumbnailUrl || p.mediaUrls?.primary || p.mediaUrls?.thumbnail
                         );
                         console.log('Image clicked:', item);
                         console.log('Items with images:', itemsWithImages);
@@ -298,7 +298,7 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
                     <div className="aspect-[16/9] bg-gray-100 mb-4 overflow-hidden relative">
                       {(() => {
                         // Handle different data structures for different talent types
-                        const imageUrl = item.imageUrl || item.mediaUrls?.primary || item.mediaUrls?.thumbnail;
+                        const imageUrl = item.imageUrl || item.thumbnailUrl || item.mediaUrls?.primary || item.mediaUrls?.thumbnail;
                         const hasVideo = item.videoUrl || item.mediaType === 'video';
                         
                         if (hasVideo) {
