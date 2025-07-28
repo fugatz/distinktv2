@@ -228,85 +228,137 @@ export async function saveCreativeStyle(req: Request, res: Response) {
 
     console.log(`🔍 Creative style save request for user ${userId} (${user.email}), role: ${user.role}`);
 
-    // Only directors support creative style for now
-    if (user.role !== 'director') {
-      return res.status(400).json({ message: "Creative style section only supported for directors" });
+    // Support creative style for all talent types
+    if (!['director', 'editor', 'photographer', 'creator'].includes(user.role)) {
+      return res.status(400).json({ message: "Creative style section not supported for this role" });
     }
 
-    const directorUserId = userId;
+    const creativeStyleData = req.body;
+    console.log('🔍 Creative style data to save:', creativeStyleData);
 
-    // First ensure the director profile exists
-    let directorProfileId;
-    try {
-      const profileReq = { params: { directorId: directorUserId.toString() } } as unknown as Request;
-      const profileRes = {
-        status: () => ({ 
-          json: (data: any) => {
-            // Capture the director profile ID from the response
-            if (data && data.profile && data.profile.id) {
-              directorProfileId = data.profile.id;
-            } else if (data && data.directorId) {
-              directorProfileId = data.directorId;
-            }
-          } 
-        })
-      } as unknown as Response;
-      
-      await initDirectorProfile(profileReq, profileRes);
-      
-      // If no profile was found or created, get it directly
-      if (!directorProfileId) {
-        const profile = await storage.getDirectorProfileByUserId(directorUserId);
-        if (profile) {
-          directorProfileId = profile.id;
-        } else {
-          throw new Error("Failed to get director profile ID");
+    // Handle different roles with their respective questionnaire systems
+    if (user.role === 'director') {
+      const directorUserId = userId;
+
+      // First ensure the director profile exists
+      let directorProfileId;
+      try {
+        const profileReq = { params: { directorId: directorUserId.toString() } } as unknown as Request;
+        const profileRes = {
+          status: () => ({ 
+            json: (data: any) => {
+              // Capture the director profile ID from the response
+              if (data && data.profile && data.profile.id) {
+                directorProfileId = data.profile.id;
+              } else if (data && data.directorId) {
+                directorProfileId = data.directorId;
+              }
+            } 
+          })
+        } as unknown as Response;
+        
+        await initDirectorProfile(profileReq, profileRes);
+        
+        // If no profile was found or created, get it directly
+        if (!directorProfileId) {
+          const profile = await storage.getDirectorProfileByUserId(directorUserId);
+          if (profile) {
+            directorProfileId = profile.id;
+          } else {
+            throw new Error("Failed to get director profile ID");
+          }
         }
+      } catch (profileError) {
+        console.error("Profile init error:", profileError);
+        return res.status(500).json({ 
+          message: "Failed to initialize or retrieve director profile", 
+          error: profileError instanceof Error ? profileError.message : String(profileError)
+        });
       }
-    } catch (profileError) {
-      console.error("Profile init error:", profileError);
-      return res.status(500).json({ 
-        message: "Failed to initialize or retrieve director profile", 
-        error: profileError instanceof Error ? profileError.message : String(profileError)
+
+      // Update the directorId in the request body to use the profile ID, not user ID
+      req.body.directorId = directorProfileId;
+      
+      console.log(`🔍 Using director profile ID: ${directorProfileId} for user ${userId}`);
+      console.log("Creative style submission body:", JSON.stringify(req.body, null, 2));
+      
+      const validationResult = insertDirectorCreativeStyleSchema.safeParse(req.body);
+      if (!validationResult.success) {
+        console.error("Creative style validation error:", validationResult.error.format());
+        return res.status(400).json({ errors: validationResult.error.format() });
+      }
+      
+      console.log("Validated creative style data:", JSON.stringify(validationResult.data, null, 2));
+
+      // Check if entry already exists
+      const existingStyle = await storage.getDirectorCreativeStyle(directorProfileId);
+      
+      let result;
+      if (existingStyle) {
+        // Update existing record
+        result = await storage.updateDirectorCreativeStyle(existingStyle.id, validationResult.data);
+      } else {
+        // Create new record
+        result = await storage.createDirectorCreativeStyle(validationResult.data);
+      }
+
+      // Update the questionnaire record to link to this section
+      await updateQuestionnaireRecord(directorProfileId, { creativeStyleId: result.id });
+      
+      // Automatically update completion percentage
+      await updateCompletionStatus(directorProfileId);
+      
+      return res.status(200).json({
+        ...result,
+        success: true,
+        message: "Creative style saved successfully"
       });
     }
 
-    // Update the directorId in the request body to use the profile ID, not user ID
-    req.body.directorId = directorProfileId;
-    
-    console.log(`🔍 Using director profile ID: ${directorProfileId} for user ${userId}`);
-    console.log("Creative style submission body:", JSON.stringify(req.body, null, 2));
-    
-    const validationResult = insertDirectorCreativeStyleSchema.safeParse(req.body);
-    if (!validationResult.success) {
-      console.error("Creative style validation error:", validationResult.error.format());
-      return res.status(400).json({ errors: validationResult.error.format() });
-    }
-    
-    console.log("Validated creative style data:", JSON.stringify(validationResult.data, null, 2));
-
-    // Check if entry already exists
-    const existingStyle = await storage.getDirectorCreativeStyle(directorProfileId);
-    
-    let result;
-    if (existingStyle) {
-      // Update existing record
-      result = await storage.updateDirectorCreativeStyle(existingStyle.id, validationResult.data);
-    } else {
-      // Create new record
-      result = await storage.createDirectorCreativeStyle(validationResult.data);
+    // For editors, photographers, creators - save to their respective questionnaire systems
+    if (user.role === 'editor') {
+      const result = await storage.updateEditorQuestionnaire(userId, {
+        creativeStyleData: creativeStyleData
+      });
+      
+      console.log('✅ Editor creative style saved for user', userId);
+      return res.status(200).json({
+        ...result,
+        success: true,
+        message: "Creative style saved successfully"
+      });
     }
 
-    // Update the questionnaire record to link to this section
-    await updateQuestionnaireRecord(directorProfileId, { creativeStyleId: result.id });
-    
-    // Automatically update completion percentage
-    await updateCompletionStatus(directorProfileId);
+    if (user.role === 'photographer') {
+      const result = await storage.updatePhotographerQuestionnaire(userId, {
+        creativeStyleData: creativeStyleData
+      });
+      
+      console.log('✅ Photographer creative style saved for user', userId);
+      return res.status(200).json({
+        ...result,
+        success: true,
+        message: "Creative style saved successfully"
+      });
+    }
 
-    return res.status(200).json({
-      ...result,
-      success: true,
-      message: "Creative style saved successfully"
+    if (user.role === 'creator') {
+      const result = await storage.updateCreatorQuestionnaire(userId, {
+        creativeStyleData: creativeStyleData
+      });
+      
+      console.log('✅ Creator creative style saved for user', userId);
+      return res.status(200).json({
+        ...result,
+        success: true,
+        message: "Creative style saved successfully"
+      });
+    }
+
+    // If we get here, something went wrong
+    return res.status(500).json({
+      success: false,
+      message: "Unknown error processing creative style"
     });
   } catch (error) {
     console.error("Error saving creative style:", error);
