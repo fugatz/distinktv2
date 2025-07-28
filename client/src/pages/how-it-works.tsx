@@ -261,7 +261,7 @@ export default function HowItWorks() {
                         <h4 className="font-semibold text-white mb-3">5. Grow Your Career</h4>
                         <h5 className="text-[#6a8d8d] font-medium mb-2">Beyond Just Another Gig</h5>
                         <ul className="text-white/80 space-y-1 text-sm">
-                          <li>• Access to premium clients and interesting projects</li>
+                          <li>• Exposure to premium clients and interesting projects</li>
                           <li>• Build a reputation within a quality network</li>
                           <li>• Get discovered for your actual talent, not SEO skills</li>
                           <li>• Expand your portfolio with diverse, well-funded projects</li>
