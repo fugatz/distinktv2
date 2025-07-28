@@ -12,8 +12,19 @@ export class SpotifyOAuthService {
     this.clientId = process.env.SPOTIFY_CLIENT_ID!;
     this.clientSecret = process.env.SPOTIFY_CLIENT_SECRET!;
     
-    // Always use custom domain for production OAuth
-    this.redirectUri = 'https://distinkt.co/api/spotify/callback';
+    // Dynamic redirect URI based on environment
+    if (process.env.NODE_ENV === 'production') {
+      this.redirectUri = 'https://distinkt.co/api/spotify/callback';
+    } else {
+      // For development, use the current Replit domain from REPLIT_DOMAINS
+      const replitDomains = process.env.REPLIT_DOMAINS;
+      if (replitDomains) {
+        const firstDomain = replitDomains.split(',')[0];
+        this.redirectUri = `https://${firstDomain}/api/spotify/callback`;
+      } else {
+        this.redirectUri = 'http://localhost:5000/api/spotify/callback';
+      }
+    }
     
     console.log('Spotify OAuth redirect URI:', this.redirectUri);
     
