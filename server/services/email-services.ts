@@ -443,6 +443,17 @@ export class EmailService {
     let subject = template.subject;
     let text = template.text || '';
 
+    // Handle conditional blocks first (simple implementation)
+    const conditionalRegex = /{{#if\s+(\w+)}}([\s\S]*?){{\/if}}/g;
+    html = html.replace(conditionalRegex, (match, condition, content) => {
+      const conditionValue = variables[condition];
+      // Show content if condition is truthy and not empty string
+      if (conditionValue && conditionValue !== '') {
+        return content;
+      }
+      return '';
+    });
+
     // Replace variables in template
     Object.entries(variables).forEach(([key, value]) => {
       const regex = new RegExp(`{{${key}}}`, 'g');
