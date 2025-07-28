@@ -333,8 +333,7 @@ export function TermsOfServiceDialog({
             <div className="bg-gray-50 p-4 rounded mb-4">
               <p><strong>Distinkt.co</strong><br />
               Los Angeles, CA, USA<br />
-              Email: legal@distinkt.co<br />
-              Phone: (310) 555-1234</p>
+              Email: legal@distinkt.co</p>
               <p className="mt-2">For support issues: support@distinkt.co</p>
               <p>For notices regarding profile removal or data correction: privacy@distinkt.co</p>
             </div>
