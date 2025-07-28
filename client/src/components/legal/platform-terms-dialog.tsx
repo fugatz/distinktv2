@@ -67,7 +67,7 @@ export function PlatformTermsDialog({ open, onOpenChange }: PlatformTermsDialogP
           <div id="platform-terms-content" className="space-y-6 text-sm">
             <section>
               <p className="text-muted-foreground mb-4">
-                <em>Effective Date: [Date]</em>
+                <em>Effective Date: July 28, 2025</em>
               </p>
               
               <p className="mb-4">
@@ -308,16 +308,12 @@ export function PlatformTermsDialog({ open, onOpenChange }: PlatformTermsDialogP
               <p className="mb-2">For questions about these Terms or our platform:</p>
               <ul className="list-disc pl-6 mb-4 space-y-1">
                 <li>Email: support@distinkt.co</li>
-                <li>Address: Distinkt.co, Los Angeles, CA, USA</li>
               </ul>
             </section>
 
             <section className="border-t pt-4">
               <p className="font-semibold mb-2">
                 By creating an account and using the Distinkt.co platform, you acknowledge that you have read and understood these Terms of Service and agree to operate within them. These Terms are effective immediately upon account creation.
-              </p>
-              <p className="text-muted-foreground">
-                <em>Last Updated: [Date]</em>
               </p>
             </section>
           </div>
