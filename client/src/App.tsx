@@ -363,6 +363,7 @@ function Router() {
       
       {/* Photographer Routes - protected and photographer only */}
       <ProtectedRoute path={ROUTES.PHOTOGRAPHER_QUESTIONNAIRE} component={PhotographerQuestionnairePage} photographerOnly={true} />
+      <ProtectedRoute path={ROUTES.PHOTOGRAPHER_PROFILE_EDIT} component={PhotographerProfileEdit} photographerOnly={true} />
       <ProtectedRoute path="/photographer/profile-edit" component={PhotographerProfileEdit} photographerOnly={true} />
       <ProtectedRoute path="/photographer/portfolio/add" component={PhotographerPortfolioAdd} photographerOnly={true} />
       <ProtectedRoute path="/photographer/portfolio/:id/add" component={PhotographerPortfolioAdd} photographerOnly={true} />
@@ -377,6 +378,7 @@ function Router() {
       {/* Editor Routes - protected and editor only */}
       <ProtectedRoute path={ROUTES.EDITOR_QUESTIONNAIRE} component={EditorQuestionnairePage} editorOnly={true} />
       <ProtectedRoute path="/editor/onboarding" component={EditorOnboarding} editorOnly={true} />
+      <ProtectedRoute path={ROUTES.EDITOR_PROFILE_EDIT} component={EditorProfileEditRedirect} editorOnly={true} />
       <ProtectedRoute path="/editor/profile-edit" component={EditorProfileEditRedirect} editorOnly={true} />
       <ProtectedRoute path="/editor/profile/:id" component={EditorProfileRedirect} editorOnly={true} />
       <ProtectedRoute path="/editor/profile/:id/edit" component={EditorProfileEdit} editorOnly={true} />
@@ -391,6 +393,7 @@ function Router() {
       
       {/* Creator Routes - protected and creator only */}
       <ProtectedRoute path={ROUTES.CREATOR_QUESTIONNAIRE} component={CreatorQuestionnairePage} creatorOnly={true} />
+      <ProtectedRoute path={ROUTES.CREATOR_PROFILE_EDIT} component={CreatorProfileEdit} creatorOnly={true} />
       <ProtectedRoute path="/creator/profile/:id/edit" component={CreatorProfileEdit} creatorOnly={true} />
       <ProtectedRoute path="/creator/dashboard" component={() => <CreatorDashboard />} creatorOnly={true} />
       <ProtectedRoute path="/creator/portfolio/edit/:id" component={CreatorPortfolioEdit} creatorOnly={true} />
