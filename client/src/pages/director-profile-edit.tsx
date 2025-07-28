@@ -609,9 +609,77 @@ export default function DirectorProfileEdit() {
   const handleRemoveTag = (tagId: number) => {
     removeTagMutation.mutate(tagId);
   };
-  
 
-  // Fetch thumbnail from Vimeo
+  // Helper function to group tags by category
+  const groupTagsByCategory = (tags: Tag[]) => {
+    return tags.reduce((acc, tag) => {
+      if (!acc[tag.category]) {
+        acc[tag.category] = [];
+      }
+      acc[tag.category].push(tag);
+      return acc;
+    }, {} as Record<string, Tag[]>);
+  };
+
+  // Group tags by category for display
+  const groupedSelectedTags = groupTagsByCategory(selectedTags);
+  const groupedAvailableTags = groupTagsByCategory(availableTags);
+
+  // Define isLoading before using it
+  const isLoading = userProfileLoading || directorTagsLoading;
+
+  if (isLoading || !user) {
+    return (
+      <DirectorLayout>
+        <div className="flex justify-center py-12">
+          <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+        </div>
+      </DirectorLayout>
+    );
+  }
+
+  return (
+    <DirectorLayout>
+      <div className="container mx-auto px-4 py-8 max-w-4xl">
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold">Edit Profile</h1>
+          <p className="text-muted-foreground mt-2">
+            Update your profile information, location preferences, and account settings.
+          </p>
+        </div>
+
+        <Tabs value={activeTab} onValueChange={setActiveTab}>
+          <TabsList className="mb-6">
+            <TabsTrigger value="basic">Basic Information</TabsTrigger>
+            <TabsTrigger value="location">Location Preferences</TabsTrigger>
+            <TabsTrigger value="tags">Tags & Categories</TabsTrigger>
+            <TabsTrigger value="spotify">Spotify</TabsTrigger>
+            <TabsTrigger value="security">Security</TabsTrigger>
+          </TabsList>
+
+          <Form {...form}>
+            <TabsContent value="basic">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Basic Information</CardTitle>
+                  <CardDescription>
+                    Update your basic profile information.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  {/* Profile Photo Upload */}
+                  <div className="mb-6">
+                    <h3 className="text-lg font-medium mb-4">Profile Photo</h3>
+                    <div className="flex items-center space-x-6">
+                      <div className="flex-shrink-0">
+                        {profilePhotoUrl ? (
+                          <div className="relative">
+                            <img 
+                              src={profilePhotoUrl} 
+                              alt="Profile photo" 
+                              className="w-24 h-24 rounded-full object-cover"
+                            />
+                            <Button
                               variant="outline" 
                               size="sm"
                               onClick={() => {
@@ -623,8 +691,32 @@ export default function DirectorProfileEdit() {
                               <Trash2 className="w-4 h-4 mr-2" />
                               Remove
                             </Button>
+                          </div>
+                        ) : (
+                          <div className="w-24 h-24 bg-gray-200 rounded-full flex items-center justify-center">
+                            <User className="h-8 w-8 text-gray-400" />
+                          </div>
+                        )}
+                      </div>
+                      <div className="flex-1">
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={handleProfilePhotoUpload}
+                          className="hidden"
+                          id="photo-upload"
+                        />
+                        <label
+                          htmlFor="photo-upload"
+                          className={`cursor-pointer inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 ${uploading ? 'opacity-50 cursor-not-allowed' : ''}`}
+                        >
+                          {uploading ? (
+                            <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                          ) : (
+                            <Upload className="w-4 h-4 mr-2" />
                           )}
-                        </div>
+                          {uploading ? 'Uploading...' : 'Upload Photo'}
+                        </label>
                       </div>
                     </div>
                   </div>
