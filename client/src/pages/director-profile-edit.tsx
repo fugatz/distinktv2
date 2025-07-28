@@ -626,7 +626,7 @@ export default function DirectorProfileEdit() {
   const groupedAvailableTags = groupTagsByCategory(availableTags);
 
   // Define isLoading before using it
-  const isLoading = userProfileLoading || directorTagsLoading;
+  const isLoading = userProfileLoading;
 
   if (isLoading || !user) {
     return (
