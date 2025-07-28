@@ -48,9 +48,11 @@ export function TagsStep({ defaultValues, onSaveData }: TagsStepProps) {
   // Filter tags based on search and category
   const getFilteredTags = () => {
     return allTags.filter((tag) => {
+      // Hide Experience and Years of Experience category tags from talent users (duplicative of profile experience level)
+      const isExperienceTag = tag.category === 'Experience' || tag.category === 'Years of Experience';
       const matchesSearch = tag.name.toLowerCase().includes(searchQuery.toLowerCase());
       const matchesCategory = activeCategory === "all" || tag.category === activeCategory;
-      return matchesSearch && matchesCategory;
+      return !isExperienceTag && matchesSearch && matchesCategory;
     });
   };
 
@@ -87,10 +89,13 @@ export function TagsStep({ defaultValues, onSaveData }: TagsStepProps) {
       counts[category] = 0;
     });
     
-    // Count tags by category
+    // Count tags by category (excluding Experience tags)
     allTags.forEach((tag) => {
-      counts.all++;
-      counts[tag.category] = (counts[tag.category] || 0) + 1;
+      // Skip Experience and Years of Experience category tags for talent users
+      if (tag.category !== 'Experience' && tag.category !== 'Years of Experience') {
+        counts.all++;
+        counts[tag.category] = (counts[tag.category] || 0) + 1;
+      }
     });
     
     return counts;

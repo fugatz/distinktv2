@@ -55,7 +55,13 @@ export default function EditorTagsPage() {
   // Update available tags when all tags are loaded
   useEffect(() => {
     if (allTags) {
-      setAvailableTags(allTags);
+      // Filter out Experience and Years of Experience category tags for talent users
+      // These tags are duplicative since talent already provides experience level in profile
+      // but clients need them for filtering, so only hide from talent
+      const filteredTags = allTags.filter(tag => 
+        tag.category !== 'Experience' && tag.category !== 'Years of Experience'
+      );
+      setAvailableTags(filteredTags);
     }
   }, [allTags]);
 
