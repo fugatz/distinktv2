@@ -227,57 +227,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       // Import email service (same as contact form)
-      const { EmailService } = await import('./services/email-services.js');
+      const { emailService } = await import('./services/email-services.js');
       
-      // Create professional email content
-      const emailSubject = subject || `Portfolio Inquiry for ${talentName}`;
-      const emailHtml = `
-        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; color: #333;">
-          <div style="background: linear-gradient(135deg, #6A8D8D, #4A6B6B); color: white; padding: 30px; text-align: center;">
-            <h1 style="margin: 0; font-size: 24px;">🎬 New Portfolio Inquiry</h1>
-            <p style="margin: 10px 0 0 0; opacity: 0.9;">Distinkt.co Talent Platform</p>
-          </div>
-          
-          <div style="padding: 30px; background: white; border: 1px solid #e5e5e5;">
-            <h2 style="color: #6A8D8D; margin-top: 0;">Client Inquiry for ${talentName}</h2>
-            
-            <div style="background: #f9f9f9; padding: 20px; border-radius: 8px; margin: 20px 0;">
-              <h3 style="margin-top: 0; color: #333;">Contact Information</h3>
-              <p><strong>Name:</strong> ${name}</p>
-              <p><strong>Email:</strong> <a href="mailto:${email}" style="color: #6A8D8D;">${email}</a></p>
-              ${phone ? `<p><strong>Phone:</strong> ${phone}</p>` : ''}
-              <p><strong>Portfolio Source:</strong> <a href="${sourceUrl}" style="color: #6A8D8D;">View ${talentName}'s Portfolio</a></p>
-            </div>
-            
-            <div style="background: #f0f8f8; padding: 20px; border-radius: 8px; margin: 20px 0;">
-              <h3 style="margin-top: 0; color: #333;">Project Inquiry</h3>
-              <p style="white-space: pre-wrap; line-height: 1.6;">${message}</p>
-            </div>
-            
-            <div style="text-align: center; margin: 30px 0;">
-              <a href="mailto:${email}?subject=Re: Portfolio Inquiry for ${talentName}" 
-                 style="background: #6A8D8D; color: white; padding: 15px 30px; 
-                        text-decoration: none; border-radius: 6px; font-weight: bold; display: inline-block;">
-                Reply to Client
-              </a>
-            </div>
-          </div>
-          
-          <div style="background: #f5f5f5; padding: 20px; text-align: center; font-size: 12px; color: #666;">
-            <p>This inquiry was submitted through the ${talentName} portfolio page on Distinkt.co</p>
-            <p>© 2025 Distinkt.co - Connecting Creative Talent with Commercial Opportunities</p>
-          </div>
-        </div>
-      `;
+      // Debug: Log all form data received
+      console.log(`📧 Portfolio inquiry form data:`, {
+        name, email, phone, message, talentName, talentId, talentType, sourceUrl, subject
+      });
       
-      // Create email service instance with Gmail provider
-      const emailService = new EmailService({ provider: 'gmail' });
-      
-      // Send email using Gmail (same as contact form)
-      const emailOptions = {
-        to: process.env.CONTACT_EMAIL || 'enquiries@distinkt.co',
-        subject: emailSubject,
-        html: emailHtml,
+      // Create portfolio inquiry email using contact form approach
+      const portfolioInquiryData = {
+        name,
+        email,
+        inquiryType: `Portfolio Inquiry - ${talentType}`,
+        subject: subject || `Portfolio Inquiry for ${talentName}`,
+        message: `Portfolio Inquiry for ${talentName}\n\nContact Information:\nName: ${name}\nEmail: ${email}\nPhone: ${phone || 'Not provided'}\nPortfolio Source: ${sourceUrl}\n\nProject Inquiry:\n${message}`,
+        company: '',
+        phoneNumber: phone || '',
+        preferredContactMethod: 'email',
         metadata: {
           type: 'portfolio_inquiry',
           talentId,
@@ -289,9 +255,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       };
       
-      console.log(`📧 Sending portfolio inquiry email via Gmail to:`, emailOptions.to);
+      console.log(`📧 Sending portfolio inquiry via contact form template:`, {
+        to: process.env.CONTACT_EMAIL || 'enquiries@distinkt.co',
+        subject: portfolioInquiryData.subject,
+        inquiryType: portfolioInquiryData.inquiryType,
+        messagePreview: portfolioInquiryData.message.substring(0, 100) + '...',
+        fullMessage: portfolioInquiryData.message
+      });
       
-      const emailSent = await emailService.sendEmail(emailOptions);
+      const emailSent = await emailService.sendContactFormEmail(portfolioInquiryData);
       
       if (emailSent) {
         console.log(`✅ Portfolio inquiry email sent successfully for ${talentName}`);
@@ -299,7 +271,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           success: true,
           message: `Your inquiry has been sent successfully! We'll be in touch soon.`,
           result: {
-            recipient: emailOptions.to,
+            recipient: process.env.CONTACT_EMAIL || 'enquiries@distinkt.co',
             talentName,
             clientName: name,
             service: 'Gmail'
