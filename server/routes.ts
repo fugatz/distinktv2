@@ -23,6 +23,7 @@ import notificationRoutes from './routes/notifications.js';
 import availabilityWorkflowRoutes from './routes/availability-workflow.js';
 import photographerRoutes from './routes/photographers.js';
 import editorRoutes from './routes/editors.js';
+import creatorRoutes from './routes/creators.js';
 import { photoUpload } from './services/uploads.js';
 import { uploadDirectorPhoto } from './controllers/uploads.js';
 
@@ -5018,6 +5019,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   // Editor routes
   app.use('/api/editors', editorRoutes);
+  
+  // Creator routes
+  app.use('/api/creators', creatorRoutes);
   
   // Spotify OAuth routes for music-based matching
   app.get('/api/spotify/connection/status', authController.requireAuth, async (req, res) => {

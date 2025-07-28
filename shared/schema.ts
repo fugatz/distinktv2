@@ -3580,15 +3580,18 @@ export type InsertUserIntegrations = typeof userIntegrations.$inferInsert;
 export const creatorQuestionnaires = pgTable("creator_questionnaires", {
   id: serial("id").primaryKey(),
   creatorId: integer("creator_id").notNull().references(() => creatorProfiles.id),
-  basicInfoId: integer("basic_info_id"),
-  professionalLinksId: integer("professional_links_id"),
-  creativeStyleId: integer("creative_style_id"),
-  projectPreferenceId: integer("project_preference_id"),
-  workingStyleId: integer("working_style_id"),
-  availabilityId: integer("availability_id"),
-  careerFocusId: integer("career_focus_id"),
-  openEndedResponseId: integer("open_ended_response_id"),
-  integrationsId: integer("integrations_id"),
+  basicInfoId: integer("basic_info_id").references(() => creatorBasicInfo.id),
+  creativeStyleId: integer("creative_style_id").references(() => creatorCreativeStyles.id),
+  projectPreferenceId: integer("project_preference_id").references(() => creatorProjectPreferences.id),
+  workingStyleId: integer("working_style_id").references(() => creatorWorkingStyles.id),
+  careerFocusId: integer("career_focus_id").references(() => creatorCareerFocus.id),
+  openEndedResponseId: integer("open_ended_response_id").references(() => creatorOpenEndedResponses.id),
+  professionalLinksData: jsonb("professional_links_data"),
+  projectPreferencesData: jsonb("project_preferences_data"),
+  workingStyleData: jsonb("working_style_data"),
+  careerFocusData: jsonb("career_focus_data"),
+  availabilityData: jsonb("availability_data"),
+  openEndedData: jsonb("open_ended_data"),
   completedAt: timestamp("completed_at"),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
   completionPercentage: integer("completion_percentage").default(0),
@@ -3715,107 +3718,7 @@ export const creatorOpenEndedResponses = pgTable("creator_open_ended_responses",
 export type CreatorOpenEndedResponse = typeof creatorOpenEndedResponses.$inferSelect;
 export type InsertCreatorOpenEndedResponse = typeof creatorOpenEndedResponses.$inferInsert;
 
-// EDITOR TABLES
-export const editorQuestionnaires = pgTable("editor_questionnaires", {
-  id: serial("id").primaryKey(),
-  editorId: integer("editor_id").notNull().references(() => editorProfiles.id),
-  basicInfoId: integer("basic_info_id"),
-  professionalLinksId: integer("professional_links_id"),
-  creativeStyleId: integer("creative_style_id"),
-  projectPreferenceId: integer("project_preference_id"),
-  workingStyleId: integer("working_style_id"),
-  availabilityId: integer("availability_id"),
-  careerFocusId: integer("career_focus_id"),
-  openEndedResponseId: integer("open_ended_response_id"),
-  completedAt: timestamp("completed_at"),
-  updatedAt: timestamp("updated_at").defaultNow().notNull(),
-  completionPercentage: integer("completion_percentage").default(0),
-  embeddings: jsonb("embeddings"),
-});
 
-export type EditorQuestionnaire = typeof editorQuestionnaires.$inferSelect;
-export type InsertEditorQuestionnaire = typeof editorQuestionnaires.$inferInsert;
-
-export const editorBasicInfo = pgTable("editor_basic_info", {
-  id: serial("id").primaryKey(),
-  editorId: integer("editor_id").notNull().references(() => editorProfiles.id),
-  fullName: text("full_name"),
-  email: text("email"),
-  phone: text("phone"),
-  city: text("city"),
-  country: text("country"),
-  profilePhoto: text("profile_photo"),
-  eligibleUS: text("eligible_us"),
-  eligibilityDetails: text("eligibility_details"),
-  yearsExperience: text("years_experience"),
-  currentlyRepresented: text("currently_represented"),
-  representationDetails: text("representation_details"),
-  unionAffiliations: text("union_affiliations"),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-  updatedAt: timestamp("updated_at").defaultNow().notNull(),
-});
-
-export type EditorBasicInfo = typeof editorBasicInfo.$inferSelect;
-export type InsertEditorBasicInfo = typeof editorBasicInfo.$inferInsert;
-
-export const editorCreativeStyles = pgTable("editor_creative_styles", {
-  id: serial("id").primaryKey(),
-  editorId: integer("editor_id").notNull().references(() => editorProfiles.id),
-  visualStyles: jsonb("visual_styles").$type<string[]>().default([]),
-  editingSpecialties: jsonb("editing_specialties").$type<string[]>().default([]),
-  softwareProficiency: jsonb("software_proficiency").$type<string[]>().default([]),
-  editingPace: jsonb("editing_pace").$type<string[]>().default([]),
-  colorPalettes: jsonb("color_palettes").$type<string[]>().default([]),
-  visualInfluences: jsonb("visual_influences").$type<string[]>().default([]),
-  influencingEditors: jsonb("influencing_editors").$type<string[]>().default([]),
-  referenceLinks: text("reference_links"),
-  styleDescription: text("style_description"),
-  turnaroundSpeed: text("turnaround_speed"),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-  updatedAt: timestamp("updated_at").defaultNow().notNull(),
-});
-
-export type EditorCreativeStyle = typeof editorCreativeStyles.$inferSelect;
-export type InsertEditorCreativeStyle = typeof editorCreativeStyles.$inferInsert;
-
-// PHOTOGRAPHER TABLES
-export const photographerQuestionnaires = pgTable("photographer_questionnaires", {
-  id: serial("id").primaryKey(),
-  photographerId: integer("photographer_id").notNull().references(() => photographerProfiles.id),
-  basicInfoId: integer("basic_info_id"),
-  professionalLinksId: integer("professional_links_id"),
-  creativeStyleId: integer("creative_style_id"),
-  projectPreferenceId: integer("project_preference_id"),
-  workingStyleId: integer("working_style_id"),
-  availabilityId: integer("availability_id"),
-  careerFocusId: integer("career_focus_id"),
-  openEndedResponseId: integer("open_ended_response_id"),
-  completedAt: timestamp("completed_at"),
-  updatedAt: timestamp("updated_at").defaultNow().notNull(),
-  completionPercentage: integer("completion_percentage").default(0),
-  embeddings: jsonb("embeddings"),
-});
-
-export type PhotographerQuestionnaire = typeof photographerQuestionnaires.$inferSelect;
-export type InsertPhotographerQuestionnaire = typeof photographerQuestionnaires.$inferInsert;
-
-export const photographerCreativeStyles = pgTable("photographer_creative_styles", {
-  id: serial("id").primaryKey(),
-  photographerId: integer("photographer_id").notNull().references(() => photographerProfiles.id),
-  visualStyles: jsonb("visual_styles").$type<string[]>().default([]),
-  photographySpecialties: jsonb("photography_specialties").$type<string[]>().default([]),
-  technicalSkills: jsonb("technical_skills").$type<string[]>().default([]),
-  colorPalettes: jsonb("color_palettes").$type<string[]>().default([]),
-  visualInfluences: jsonb("visual_influences").$type<string[]>().default([]),
-  influencingPhotographers: jsonb("influencing_photographers").$type<string[]>().default([]),
-  referenceLinks: text("reference_links"),
-  styleDescription: text("style_description"),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-  updatedAt: timestamp("updated_at").defaultNow().notNull(),
-});
-
-export type PhotographerCreativeStyle = typeof photographerCreativeStyles.$inferSelect;
-export type InsertPhotographerCreativeStyle = typeof photographerCreativeStyles.$inferInsert;
 
 // Director Basic Info Table (matching other roles)
 export const directorBasicInfo = pgTable("director_basic_info", {
@@ -4580,5 +4483,371 @@ export const insertAiMatchingConfigurationSchema = createInsertSchema(aiMatching
 
 export type InsertAiMatchingConfiguration = z.infer<typeof insertAiMatchingConfigurationSchema>;
 export type AiMatchingConfiguration = typeof aiMatchingConfigurations.$inferSelect;
+
+// =================================================================================
+// PHOTOGRAPHER QUESTIONNAIRE SYSTEM (Copy of Director System)
+// =================================================================================
+
+// Photographer Basic Info
+export const photographerBasicInfo = pgTable("photographer_basic_info", {
+  id: serial("id").primaryKey(),
+  photographerId: integer("photographer_id").notNull().references(() => photographerProfiles.id),
+  fullName: text("full_name"),
+  email: text("email"),
+  phone: text("phone"),
+  city: text("city"),
+  country: text("country"),
+  profilePhoto: text("profile_photo"),
+  eligibleUS: text("eligible_us"),
+  eligibilityDetails: text("eligibility_details"),
+  yearsExperience: text("years_experience"),
+  currentlyRepresented: text("currently_represented"),
+  representationDetails: text("representation_details"),
+  unionAffiliations: text("union_affiliations"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export type PhotographerBasicInfo = typeof photographerBasicInfo.$inferSelect;
+export type InsertPhotographerBasicInfo = typeof photographerBasicInfo.$inferInsert;
+
+export const insertPhotographerBasicInfoSchema = createInsertSchema(photographerBasicInfo).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+// Photographer Creative Styles
+export const photographerCreativeStyles = pgTable("photographer_creative_styles", {
+  id: serial("id").primaryKey(),
+  photographerId: integer("photographer_id").notNull().references(() => photographerProfiles.id),
+  visualStyles: jsonb("visual_styles").$type<VisualStyleOption[]>().notNull(),
+  influencingDirectors: jsonb("influencing_directors").$type<string[]>().notNull(),
+  influenceAspects: jsonb("influence_aspects").$type<InfluenceAspect[]>().notNull(),
+  styleDescription: text("style_description").notNull(),
+  influences: text("influences"),
+});
+
+export const insertPhotographerCreativeStyleSchema = createInsertSchema(photographerCreativeStyles).pick({
+  photographerId: true,
+  visualStyles: true,
+  influencingDirectors: true,
+  influenceAspects: true,
+  styleDescription: true,
+  influences: true,
+});
+
+export type InsertPhotographerCreativeStyle = z.infer<typeof insertPhotographerCreativeStyleSchema>;
+export type PhotographerCreativeStyle = typeof photographerCreativeStyles.$inferSelect;
+
+// Photographer Project Preferences
+export const photographerProjectPreferences = pgTable("photographer_project_preferences", {
+  id: serial("id").primaryKey(),
+  photographerId: integer("photographer_id").notNull().references(() => photographerProfiles.id),
+  projectTypeRankings: jsonb("project_type_rankings").$type<Record<ProjectType, number>>().notNull(),
+  projectTypesAvoid: jsonb("project_types_avoid").$type<ProjectAvoidance[]>().notNull(),
+  productionScenarios: jsonb("production_scenarios").$type<ProductionScenario[]>().notNull(),
+});
+
+export const insertPhotographerProjectPreferenceSchema = createInsertSchema(photographerProjectPreferences).pick({
+  photographerId: true,
+  projectTypeRankings: true,
+  projectTypesAvoid: true,
+  productionScenarios: true,
+});
+
+export type InsertPhotographerProjectPreference = z.infer<typeof insertPhotographerProjectPreferenceSchema>;
+export type PhotographerProjectPreference = typeof photographerProjectPreferences.$inferSelect;
+
+// Photographer Working Styles
+export const photographerWorkingStyles = pgTable("photographer_working_styles", {
+  id: serial("id").primaryKey(),
+  photographerId: integer("photographer_id").notNull().references(() => photographerProfiles.id),
+  directingStyle: text("directing_style").notNull(),
+  talentApproach: text("talent_approach").notNull(),
+  clientCollaboration: text("client_collaboration").notNull(),
+});
+
+export const insertPhotographerWorkingStyleSchema = createInsertSchema(photographerWorkingStyles).pick({
+  photographerId: true,
+  directingStyle: true,
+  talentApproach: true,
+  clientCollaboration: true,
+});
+
+export type InsertPhotographerWorkingStyle = z.infer<typeof insertPhotographerWorkingStyleSchema>;
+export type PhotographerWorkingStyle = typeof photographerWorkingStyles.$inferSelect;
+
+// Photographer Career Focus
+export const photographerCareerFocus = pgTable("photographer_career_focus", {
+  id: serial("id").primaryKey(),
+  photographerId: integer("photographer_id").notNull().references(() => photographerProfiles.id),
+  primaryGoals: jsonb("primary_goals").notNull(),
+  brandCategories: jsonb("brand_categories").notNull(),
+  collaborationInterests: jsonb("collaboration_interests").notNull(),
+  skillDevelopmentAreas: jsonb("skill_development_areas").notNull(),
+  fiveYearVision: text("five_year_vision").notNull(),
+});
+
+export const insertPhotographerCareerFocusSchema = createInsertSchema(photographerCareerFocus).pick({
+  photographerId: true,
+  primaryGoals: true,
+  brandCategories: true,
+  collaborationInterests: true,
+  skillDevelopmentAreas: true,
+  fiveYearVision: true,
+});
+
+export type InsertPhotographerCareerFocus = z.infer<typeof insertPhotographerCareerFocusSchema>;
+export type PhotographerCareerFocus = typeof photographerCareerFocus.$inferSelect;
+
+// Photographer Open Ended Responses
+export const photographerOpenEndedResponses = pgTable("photographer_open_ended_responses", {
+  id: serial("id").primaryKey(),
+  photographerId: integer("photographer_id").notNull().references(() => photographerProfiles.id),
+  creativeProcessQuestion: text("creative_process_question").notNull(),
+  creativeProcessAnswer: text("creative_process_answer").notNull(),
+  inspirationQuestion: text("inspiration_question").notNull(),
+  inspirationAnswer: text("inspiration_answer").notNull(),
+  visionQuestion: text("vision_question").notNull(),
+  visionAnswer: text("vision_answer").notNull(),
+});
+
+export const insertPhotographerOpenEndedResponseSchema = createInsertSchema(photographerOpenEndedResponses).pick({
+  photographerId: true,
+  creativeProcessQuestion: true,
+  creativeProcessAnswer: true,
+  inspirationQuestion: true,
+  inspirationAnswer: true,
+  visionQuestion: true,
+  visionAnswer: true,
+});
+
+export type InsertPhotographerOpenEndedResponse = z.infer<typeof insertPhotographerOpenEndedResponseSchema>;
+export type PhotographerOpenEndedResponse = typeof photographerOpenEndedResponses.$inferSelect;
+
+// Photographer Main Questionnaire Table
+export const photographerQuestionnaires = pgTable("photographer_questionnaires", {
+  id: serial("id").primaryKey(),
+  photographerId: integer("photographer_id").notNull().references(() => photographerProfiles.id),
+  basicInfoId: integer("basic_info_id").references(() => photographerBasicInfo.id),
+  creativeStyleId: integer("creative_style_id").references(() => photographerCreativeStyles.id),
+  projectPreferenceId: integer("project_preference_id").references(() => photographerProjectPreferences.id),
+  workingStyleId: integer("working_style_id").references(() => photographerWorkingStyles.id),
+  careerFocusId: integer("career_focus_id").references(() => photographerCareerFocus.id),
+  openEndedResponseId: integer("open_ended_response_id").references(() => photographerOpenEndedResponses.id),
+  professionalLinksData: jsonb("professional_links_data"),
+  projectPreferencesData: jsonb("project_preferences_data"),
+  workingStyleData: jsonb("working_style_data"),
+  careerFocusData: jsonb("career_focus_data"),
+  availabilityData: jsonb("availability_data"),
+  openEndedData: jsonb("open_ended_data"),
+  completedAt: timestamp("completed_at"),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  completionPercentage: integer("completion_percentage").default(0),
+  embeddings: jsonb("embeddings"),
+});
+
+export const insertPhotographerQuestionnaireSchema = createInsertSchema(photographerQuestionnaires).pick({
+  photographerId: true,
+  creativeStyleId: true,
+  projectPreferenceId: true,
+  workingStyleId: true,
+  careerFocusId: true,
+  openEndedResponseId: true,
+  professionalLinksData: true,
+  projectPreferencesData: true,
+  workingStyleData: true,
+  completedAt: true,
+  completionPercentage: true,
+  embeddings: true,
+});
+
+export type InsertPhotographerQuestionnaire = z.infer<typeof insertPhotographerQuestionnaireSchema>;
+export type PhotographerQuestionnaire = typeof photographerQuestionnaires.$inferSelect;
+
+// =================================================================================
+// EDITOR QUESTIONNAIRE SYSTEM (Copy of Director System)
+// =================================================================================
+
+// Editor Basic Info
+export const editorBasicInfo = pgTable("editor_basic_info", {
+  id: serial("id").primaryKey(),
+  editorId: integer("editor_id").notNull().references(() => editorProfiles.id),
+  fullName: text("full_name"),
+  email: text("email"),
+  phone: text("phone"),
+  city: text("city"),
+  country: text("country"),
+  profilePhoto: text("profile_photo"),
+  eligibleUS: text("eligible_us"),
+  eligibilityDetails: text("eligibility_details"),
+  yearsExperience: text("years_experience"),
+  currentlyRepresented: text("currently_represented"),
+  representationDetails: text("representation_details"),
+  unionAffiliations: text("union_affiliations"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export type EditorBasicInfo = typeof editorBasicInfo.$inferSelect;
+export type InsertEditorBasicInfo = typeof editorBasicInfo.$inferInsert;
+
+export const insertEditorBasicInfoSchema = createInsertSchema(editorBasicInfo).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+// Editor Creative Styles
+export const editorCreativeStyles = pgTable("editor_creative_styles", {
+  id: serial("id").primaryKey(),
+  editorId: integer("editor_id").notNull().references(() => editorProfiles.id),
+  visualStyles: jsonb("visual_styles").$type<VisualStyleOption[]>().notNull(),
+  influencingDirectors: jsonb("influencing_directors").$type<string[]>().notNull(),
+  influenceAspects: jsonb("influence_aspects").$type<InfluenceAspect[]>().notNull(),
+  styleDescription: text("style_description").notNull(),
+  influences: text("influences"),
+});
+
+export const insertEditorCreativeStyleSchema = createInsertSchema(editorCreativeStyles).pick({
+  editorId: true,
+  visualStyles: true,
+  influencingDirectors: true,
+  influenceAspects: true,
+  styleDescription: true,
+  influences: true,
+});
+
+export type InsertEditorCreativeStyle = z.infer<typeof insertEditorCreativeStyleSchema>;
+export type EditorCreativeStyle = typeof editorCreativeStyles.$inferSelect;
+
+// Editor Project Preferences
+export const editorProjectPreferences = pgTable("editor_project_preferences", {
+  id: serial("id").primaryKey(),
+  editorId: integer("editor_id").notNull().references(() => editorProfiles.id),
+  projectTypeRankings: jsonb("project_type_rankings").$type<Record<ProjectType, number>>().notNull(),
+  projectTypesAvoid: jsonb("project_types_avoid").$type<ProjectAvoidance[]>().notNull(),
+  productionScenarios: jsonb("production_scenarios").$type<ProductionScenario[]>().notNull(),
+});
+
+export const insertEditorProjectPreferenceSchema = createInsertSchema(editorProjectPreferences).pick({
+  editorId: true,
+  projectTypeRankings: true,
+  projectTypesAvoid: true,
+  productionScenarios: true,
+});
+
+export type InsertEditorProjectPreference = z.infer<typeof insertEditorProjectPreferenceSchema>;
+export type EditorProjectPreference = typeof editorProjectPreferences.$inferSelect;
+
+// Editor Working Styles
+export const editorWorkingStyles = pgTable("editor_working_styles", {
+  id: serial("id").primaryKey(),
+  editorId: integer("editor_id").notNull().references(() => editorProfiles.id),
+  directingStyle: text("directing_style").notNull(),
+  talentApproach: text("talent_approach").notNull(),
+  clientCollaboration: text("client_collaboration").notNull(),
+});
+
+export const insertEditorWorkingStyleSchema = createInsertSchema(editorWorkingStyles).pick({
+  editorId: true,
+  directingStyle: true,
+  talentApproach: true,
+  clientCollaboration: true,
+});
+
+export type InsertEditorWorkingStyle = z.infer<typeof insertEditorWorkingStyleSchema>;
+export type EditorWorkingStyle = typeof editorWorkingStyles.$inferSelect;
+
+// Editor Career Focus
+export const editorCareerFocus = pgTable("editor_career_focus", {
+  id: serial("id").primaryKey(),
+  editorId: integer("editor_id").notNull().references(() => editorProfiles.id),
+  primaryGoals: jsonb("primary_goals").notNull(),
+  brandCategories: jsonb("brand_categories").notNull(),
+  collaborationInterests: jsonb("collaboration_interests").notNull(),
+  skillDevelopmentAreas: jsonb("skill_development_areas").notNull(),
+  fiveYearVision: text("five_year_vision").notNull(),
+});
+
+export const insertEditorCareerFocusSchema = createInsertSchema(editorCareerFocus).pick({
+  editorId: true,
+  primaryGoals: true,
+  brandCategories: true,
+  collaborationInterests: true,
+  skillDevelopmentAreas: true,
+  fiveYearVision: true,
+});
+
+export type InsertEditorCareerFocus = z.infer<typeof insertEditorCareerFocusSchema>;
+export type EditorCareerFocus = typeof editorCareerFocus.$inferSelect;
+
+// Editor Open Ended Responses
+export const editorOpenEndedResponses = pgTable("editor_open_ended_responses", {
+  id: serial("id").primaryKey(),
+  editorId: integer("editor_id").notNull().references(() => editorProfiles.id),
+  creativeProcessQuestion: text("creative_process_question").notNull(),
+  creativeProcessAnswer: text("creative_process_answer").notNull(),
+  inspirationQuestion: text("inspiration_question").notNull(),
+  inspirationAnswer: text("inspiration_answer").notNull(),
+  visionQuestion: text("vision_question").notNull(),
+  visionAnswer: text("vision_answer").notNull(),
+});
+
+export const insertEditorOpenEndedResponseSchema = createInsertSchema(editorOpenEndedResponses).pick({
+  editorId: true,
+  creativeProcessQuestion: true,
+  creativeProcessAnswer: true,
+  inspirationQuestion: true,
+  inspirationAnswer: true,
+  visionQuestion: true,
+  visionAnswer: true,
+});
+
+export type InsertEditorOpenEndedResponse = z.infer<typeof insertEditorOpenEndedResponseSchema>;
+export type EditorOpenEndedResponse = typeof editorOpenEndedResponses.$inferSelect;
+
+// Editor Main Questionnaire Table
+export const editorQuestionnaires = pgTable("editor_questionnaires", {
+  id: serial("id").primaryKey(),
+  editorId: integer("editor_id").notNull().references(() => editorProfiles.id),
+  basicInfoId: integer("basic_info_id").references(() => editorBasicInfo.id),
+  creativeStyleId: integer("creative_style_id").references(() => editorCreativeStyles.id),
+  projectPreferenceId: integer("project_preference_id").references(() => editorProjectPreferences.id),
+  workingStyleId: integer("working_style_id").references(() => editorWorkingStyles.id),
+  careerFocusId: integer("career_focus_id").references(() => editorCareerFocus.id),
+  openEndedResponseId: integer("open_ended_response_id").references(() => editorOpenEndedResponses.id),
+  professionalLinksData: jsonb("professional_links_data"),
+  projectPreferencesData: jsonb("project_preferences_data"),
+  workingStyleData: jsonb("working_style_data"),
+  careerFocusData: jsonb("career_focus_data"),
+  availabilityData: jsonb("availability_data"),
+  openEndedData: jsonb("open_ended_data"),
+  completedAt: timestamp("completed_at"),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  completionPercentage: integer("completion_percentage").default(0),
+  embeddings: jsonb("embeddings"),
+});
+
+export const insertEditorQuestionnaireSchema = createInsertSchema(editorQuestionnaires).pick({
+  editorId: true,
+  creativeStyleId: true,
+  projectPreferenceId: true,
+  workingStyleId: true,
+  careerFocusId: true,
+  openEndedResponseId: true,
+  professionalLinksData: true,
+  projectPreferencesData: true,
+  workingStyleData: true,
+  completedAt: true,
+  completionPercentage: true,
+  embeddings: true,
+});
+
+export type InsertEditorQuestionnaire = z.infer<typeof insertEditorQuestionnaireSchema>;
+export type EditorQuestionnaire = typeof editorQuestionnaires.$inferSelect;
+
+
 
 

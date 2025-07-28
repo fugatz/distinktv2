@@ -475,4 +475,84 @@ router.post("/logout", requireAuth, (req, res) => {
   });
 });
 
+// === EDITOR QUESTIONNAIRE ROUTES ===
+
+// Get complete questionnaire data for editor
+router.get('/:editorId/questionnaire', requireAuth, async (req, res) => {
+  try {
+    const editorId = parseInt(req.params.editorId);
+    if (isNaN(editorId)) {
+      return sendError(res, 400, 'Invalid editor ID');
+    }
+
+    const questionnaire = await storage.getCompleteEditorQuestionnaireData(req.user!.id);
+    sendSuccess(res, questionnaire);
+  } catch (error) {
+    console.error('Error fetching editor questionnaire:', error);
+    sendError(res, 500, 'Internal server error');
+  }
+});
+
+// Save basic info
+router.post('/:editorId/questionnaire/basic-info', requireAuth, async (req, res) => {
+  try {
+    const editorId = parseInt(req.params.editorId);
+    if (isNaN(editorId)) {
+      return sendError(res, 400, 'Invalid editor ID');
+    }
+
+    const existingBasicInfo = await storage.getEditorBasicInfo(editorId);
+    
+    if (existingBasicInfo) {
+      const updated = await storage.updateEditorBasicInfo(existingBasicInfo.id, req.body);
+      sendSuccess(res, updated);
+    } else {
+      const created = await storage.createEditorBasicInfo({ ...req.body, editorId });
+      sendSuccess(res, created);
+    }
+  } catch (error) {
+    console.error('Error saving editor basic info:', error);
+    sendError(res, 500, 'Internal server error');
+  }
+});
+
+// Save creative style
+router.post('/:editorId/questionnaire/creative-style', requireAuth, async (req, res) => {
+  try {
+    const editorId = parseInt(req.params.editorId);
+    if (isNaN(editorId)) {
+      return sendError(res, 400, 'Invalid editor ID');
+    }
+
+    const existingStyle = await storage.getEditorCreativeStyle(editorId);
+    
+    if (existingStyle) {
+      const updated = await storage.updateEditorCreativeStyle(existingStyle.id, req.body);
+      sendSuccess(res, updated);
+    } else {
+      const created = await storage.createEditorCreativeStyle({ ...req.body, editorId });
+      sendSuccess(res, created);
+    }
+  } catch (error) {
+    console.error('Error saving editor creative style:', error);
+    sendError(res, 500, 'Internal server error');
+  }
+});
+
+// Update questionnaire with JSONB data
+router.put('/:editorId/questionnaire', requireAuth, async (req, res) => {
+  try {
+    const editorId = parseInt(req.params.editorId);
+    if (isNaN(editorId)) {
+      return sendError(res, 400, 'Invalid editor ID');
+    }
+
+    const updated = await storage.updateEditorQuestionnaire(editorId, req.body);
+    sendSuccess(res, updated);
+  } catch (error) {
+    console.error('Error updating editor questionnaire:', error);
+    sendError(res, 500, 'Internal server error');
+  }
+});
+
 export default router;

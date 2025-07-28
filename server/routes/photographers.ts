@@ -3,6 +3,7 @@ import { db } from '../db';
 import { photographerProfiles, photographerPortfolioItems, photographerTags, users, photographerUnavailableDates } from '@shared/schema';
 import { eq, and, ilike, gte, lte, count, desc, sql } from 'drizzle-orm';
 import { requireAuth, requireAdmin, requirePhotographer } from '../controllers/auth';
+import { storage } from '../storage';
 
 // Helper function for role-based access control
 function requireRole(roles: string[]) {
@@ -675,6 +676,86 @@ router.delete('/:photographerId/unavailable-dates/:dateId', requireAuth, require
     res.status(204).send();
   } catch (error) {
     console.error('Error deleting photographer unavailable date:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// === PHOTOGRAPHER QUESTIONNAIRE ROUTES ===
+
+// Get complete questionnaire data for photographer
+router.get('/:photographerId/questionnaire', requireAuth, async (req, res) => {
+  try {
+    const photographerId = parseInt(req.params.photographerId);
+    if (isNaN(photographerId)) {
+      return res.status(400).json({ error: 'Invalid photographer ID' });
+    }
+
+    const questionnaire = await storage.getCompletePhotographerQuestionnaireData(req.user!.id);
+    res.json(questionnaire);
+  } catch (error) {
+    console.error('Error fetching photographer questionnaire:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// Save basic info
+router.post('/:photographerId/questionnaire/basic-info', requireAuth, async (req, res) => {
+  try {
+    const photographerId = parseInt(req.params.photographerId);
+    if (isNaN(photographerId)) {
+      return res.status(400).json({ error: 'Invalid photographer ID' });
+    }
+
+    const existingBasicInfo = await storage.getPhotographerBasicInfo(photographerId);
+    
+    if (existingBasicInfo) {
+      const updated = await storage.updatePhotographerBasicInfo(existingBasicInfo.id, req.body);
+      res.json(updated);
+    } else {
+      const created = await storage.createPhotographerBasicInfo({ ...req.body, photographerId });
+      res.json(created);
+    }
+  } catch (error) {
+    console.error('Error saving photographer basic info:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// Save creative style
+router.post('/:photographerId/questionnaire/creative-style', requireAuth, async (req, res) => {
+  try {
+    const photographerId = parseInt(req.params.photographerId);
+    if (isNaN(photographerId)) {
+      return res.status(400).json({ error: 'Invalid photographer ID' });
+    }
+
+    const existingStyle = await storage.getPhotographerCreativeStyle(photographerId);
+    
+    if (existingStyle) {
+      const updated = await storage.updatePhotographerCreativeStyle(existingStyle.id, req.body);
+      res.json(updated);
+    } else {
+      const created = await storage.createPhotographerCreativeStyle({ ...req.body, photographerId });
+      res.json(created);
+    }
+  } catch (error) {
+    console.error('Error saving photographer creative style:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// Update questionnaire with JSONB data
+router.put('/:photographerId/questionnaire', requireAuth, async (req, res) => {
+  try {
+    const photographerId = parseInt(req.params.photographerId);
+    if (isNaN(photographerId)) {
+      return res.status(400).json({ error: 'Invalid photographer ID' });
+    }
+
+    const updated = await storage.updatePhotographerQuestionnaire(photographerId, req.body);
+    res.json(updated);
+  } catch (error) {
+    console.error('Error updating photographer questionnaire:', error);
     res.status(500).json({ error: 'Internal server error' });
   }
 });

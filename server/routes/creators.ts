@@ -6,6 +6,7 @@ import {
 } from "../../shared/schema";
 import { eq, and } from "drizzle-orm";
 import { requireAuth, requireRole } from "../middleware/auth";
+import { storage } from "../storage";
 
 const router = express.Router();
 
@@ -103,6 +104,63 @@ router.patch('/:creatorId/portfolio/:itemId/featured', requireAuth, requireRole(
     res.json({ success: true, item: result[0] });
   } catch (error) {
     console.error('Error updating featured status:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// === CREATOR QUESTIONNAIRE ROUTES ===
+
+// Get complete questionnaire data for creator
+router.get('/:creatorId/questionnaire', requireAuth, async (req, res) => {
+  try {
+    const creatorId = parseInt(req.params.creatorId);
+    if (isNaN(creatorId)) {
+      return res.status(400).json({ error: 'Invalid creator ID' });
+    }
+
+    const questionnaire = await storage.getCompleteCreatorQuestionnaireData(req.user!.id);
+    res.json(questionnaire);
+  } catch (error) {
+    console.error('Error fetching creator questionnaire:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// Save basic info
+router.post('/:creatorId/questionnaire/basic-info', requireAuth, async (req, res) => {
+  try {
+    const creatorId = parseInt(req.params.creatorId);
+    if (isNaN(creatorId)) {
+      return res.status(400).json({ error: 'Invalid creator ID' });
+    }
+
+    const existingBasicInfo = await storage.getCreatorBasicInfo(creatorId);
+    
+    if (existingBasicInfo) {
+      const updated = await storage.updateCreatorBasicInfo(existingBasicInfo.id, req.body);
+      res.json(updated);
+    } else {
+      const created = await storage.createCreatorBasicInfo({ ...req.body, creatorId });
+      res.json(created);
+    }
+  } catch (error) {
+    console.error('Error saving creator basic info:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// Update questionnaire with JSONB data
+router.put('/:creatorId/questionnaire', requireAuth, async (req, res) => {
+  try {
+    const creatorId = parseInt(req.params.creatorId);
+    if (isNaN(creatorId)) {
+      return res.status(400).json({ error: 'Invalid creator ID' });
+    }
+
+    const updated = await storage.updateCreatorQuestionnaire(creatorId, req.body);
+    res.json(updated);
+  } catch (error) {
+    console.error('Error updating creator questionnaire:', error);
     res.status(500).json({ error: 'Internal server error' });
   }
 });

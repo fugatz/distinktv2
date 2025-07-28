@@ -51,7 +51,26 @@ import {
   editorProjectMatches,
   editorUnavailableDates,
   photographerUnavailableDates,
-  directorBasicInfo
+  directorBasicInfo,
+  // Photographer questionnaire tables
+  photographerQuestionnaires,
+  photographerBasicInfo,
+  photographerCreativeStyles,
+  photographerProjectPreferences,
+  photographerWorkingStyles,
+  photographerCareerFocus,
+  photographerOpenEndedResponses,
+  // Editor questionnaire tables
+  editorQuestionnaires,
+  editorBasicInfo,
+  editorCreativeStyles,
+  editorProjectPreferences,
+  editorWorkingStyles,
+  editorCareerFocus,
+  editorOpenEndedResponses,
+  // Creator questionnaire tables
+  creatorQuestionnaires,
+  creatorBasicInfo
 } from '../shared/schema';
 
 import type {
@@ -97,8 +116,6 @@ import type {
   InsertTeamMember,
   ProjectDocument,
   InsertProjectDocument,
-  NotificationPreferences,
-  InsertNotificationPreferences,
   NotificationTemplate,
   InsertNotificationTemplate,
   NotificationQueue,
@@ -112,7 +129,26 @@ import type {
   InsertPhotographerUnavailableDate,
   PhotographerUnavailableDate,
   DirectorBasicInfo,
-  InsertDirectorBasicInfo
+  InsertDirectorBasicInfo,
+  // Photographer questionnaire types
+  PhotographerQuestionnaire,
+  InsertPhotographerQuestionnaire,
+  PhotographerBasicInfo,
+  InsertPhotographerBasicInfo,
+  PhotographerCreativeStyle,
+  InsertPhotographerCreativeStyle,
+  // Editor questionnaire types
+  EditorQuestionnaire,
+  InsertEditorQuestionnaire,
+  EditorBasicInfo,
+  InsertEditorBasicInfo,
+  EditorCreativeStyle,
+  InsertEditorCreativeStyle,
+  // Creator questionnaire types
+  CreatorQuestionnaire,
+  InsertCreatorQuestionnaire,
+  CreatorBasicInfo,
+  InsertCreatorBasicInfo
 } from '../shared/schema';
 
 // Temporary interface definitions for missing workflow tables
@@ -3201,6 +3237,474 @@ export class DBStorage {
       return result[0];
     } catch (error) {
       console.error("Error updating director basic info:", error);
+      throw error;
+    }
+  }
+
+  // === PHOTOGRAPHER QUESTIONNAIRE METHODS ===
+
+  async getCompletePhotographerQuestionnaireData(userId: number): Promise<any> {
+    try {
+      const photographerProfile = await this.getPhotographerByUserId(userId);
+      if (!photographerProfile) {
+        throw new Error("Photographer not found");
+      }
+      
+      const photographerId = photographerProfile.id;
+      console.log(`🔍 Backend - Getting questionnaire data for photographer ${photographerId}`);
+
+      const [questionnaire, basicInfo, creativeStyle] = await Promise.all([
+        db.select({
+          id: photographerQuestionnaires.id,
+          photographerId: photographerQuestionnaires.photographerId,
+          basicInfoId: photographerQuestionnaires.basicInfoId,
+          creativeStyleId: photographerQuestionnaires.creativeStyleId,
+          projectPreferenceId: photographerQuestionnaires.projectPreferenceId,
+          workingStyleId: photographerQuestionnaires.workingStyleId,
+          careerFocusId: photographerQuestionnaires.careerFocusId,
+          openEndedResponseId: photographerQuestionnaires.openEndedResponseId,
+          professionalLinksData: photographerQuestionnaires.professionalLinksData,
+          projectPreferencesData: photographerQuestionnaires.projectPreferencesData,
+          workingStyleData: photographerQuestionnaires.workingStyleData,
+          careerFocusData: photographerQuestionnaires.careerFocusData,
+          availabilityData: photographerQuestionnaires.availabilityData,
+          openEndedData: photographerQuestionnaires.openEndedData,
+          completedAt: photographerQuestionnaires.completedAt,
+          updatedAt: photographerQuestionnaires.updatedAt,
+          completionPercentage: photographerQuestionnaires.completionPercentage,
+          embeddings: photographerQuestionnaires.embeddings
+        }).from(photographerQuestionnaires).where(eq(photographerQuestionnaires.photographerId, photographerId)).limit(1),
+        db.select().from(photographerBasicInfo).where(eq(photographerBasicInfo.photographerId, photographerId)).limit(1),
+        this.getPhotographerCreativeStyle(photographerId).then(result => result || null),
+      ]);
+
+      let mappedBasicInfo = null;
+      if (basicInfo.length > 0) {
+        mappedBasicInfo = {
+          fullName: basicInfo[0].fullName,
+          email: basicInfo[0].email,
+          phone: basicInfo[0].phone,
+          city: basicInfo[0].city,
+          country: basicInfo[0].country,
+          profilePhoto: basicInfo[0].profilePhoto,
+          eligibleUS: basicInfo[0].eligibleUS,
+          eligibilityDetails: basicInfo[0].eligibilityDetails,
+          yearsExperience: basicInfo[0].yearsExperience,
+          currentlyRepresented: basicInfo[0].currentlyRepresented,
+          representationDetails: basicInfo[0].representationDetails,
+          unionAffiliations: basicInfo[0].unionAffiliations
+        };
+      }
+
+      return {
+        questionnaire: questionnaire.length > 0 ? questionnaire[0] : { photographerId },
+        basicInfo: mappedBasicInfo,
+        creativeStyle,
+      };
+    } catch (error) {
+      console.error("Error getting complete photographer questionnaire data:", error);
+      throw error;
+    }
+  }
+
+  async getPhotographerCreativeStyle(photographerId: number): Promise<any> {
+    try {
+      const result = await db.select()
+        .from(photographerCreativeStyles)
+        .where(eq(photographerCreativeStyles.photographerId, photographerId))
+        .limit(1);
+      return result.length > 0 ? result[0] : null;
+    } catch (error) {
+      console.error("Error getting photographer creative style:", error);
+      throw error;
+    }
+  }
+
+  async updatePhotographerQuestionnaire(photographerId: number, data: any): Promise<any> {
+    try {
+      const existing = await db.select()
+        .from(photographerQuestionnaires)
+        .where(eq(photographerQuestionnaires.photographerId, photographerId))
+        .limit(1);
+      
+      if (existing.length > 0) {
+        const [updated] = await db.update(photographerQuestionnaires)
+          .set({ 
+            ...data, 
+            updatedAt: new Date(),
+            completionPercentage: data.completionPercentage || existing[0].completionPercentage
+          })
+          .where(eq(photographerQuestionnaires.photographerId, photographerId))
+          .returning();
+        return updated;
+      } else {
+        const [created] = await db.insert(photographerQuestionnaires)
+          .values({ ...data, photographerId })
+          .returning();
+        return created;
+      }
+    } catch (error) {
+      console.error("Error updating photographer questionnaire:", error);
+      throw error;
+    }
+  }
+
+  async getPhotographerBasicInfo(photographerId: number): Promise<PhotographerBasicInfo | undefined> {
+    try {
+      const result = await db.select()
+        .from(photographerBasicInfo)
+        .where(eq(photographerBasicInfo.photographerId, photographerId))
+        .limit(1);
+      return result[0];
+    } catch (error) {
+      console.error("Error getting photographer basic info:", error);
+      throw error;
+    }
+  }
+
+  async createPhotographerBasicInfo(data: InsertPhotographerBasicInfo): Promise<PhotographerBasicInfo> {
+    try {
+      const result = await db.insert(photographerBasicInfo).values(data).returning();
+      return result[0];
+    } catch (error) {
+      console.error("Error creating photographer basic info:", error);
+      throw error;
+    }
+  }
+
+  async updatePhotographerBasicInfo(id: number, data: Partial<InsertPhotographerBasicInfo>): Promise<PhotographerBasicInfo> {
+    try {
+      const result = await db.update(photographerBasicInfo)
+        .set(data)
+        .where(eq(photographerBasicInfo.id, id))
+        .returning();
+      return result[0];
+    } catch (error) {
+      console.error("Error updating photographer basic info:", error);
+      throw error;
+    }
+  }
+
+  async updatePhotographerCreativeStyle(recordId: number, data: any): Promise<any> {
+    try {
+      const result = await db
+        .update(photographerCreativeStyles)
+        .set(data)
+        .where(eq(photographerCreativeStyles.id, recordId))
+        .returning();
+
+      if (!result.length) {
+        throw new Error(`PhotographerCreativeStyle with id ${recordId} not found`);
+      }
+      return result[0];
+    } catch (error) {
+      console.error("Error updating photographer creative style:", error);
+      throw error;
+    }
+  }
+
+  async createPhotographerCreativeStyle(data: any): Promise<any> {
+    try {
+      const result = await db.insert(photographerCreativeStyles).values(data).returning();
+      return result[0];
+    } catch (error) {
+      console.error("Error creating photographer creative style:", error);
+      throw error;
+    }
+  }
+
+  // === EDITOR QUESTIONNAIRE METHODS ===
+
+  async getCompleteEditorQuestionnaireData(userId: number): Promise<any> {
+    try {
+      const editorProfile = await this.getEditorByUserId(userId);
+      if (!editorProfile) {
+        throw new Error("Editor not found");
+      }
+      
+      const editorId = editorProfile.id;
+      console.log(`🔍 Backend - Getting questionnaire data for editor ${editorId}`);
+
+      const [questionnaire, basicInfo, creativeStyle] = await Promise.all([
+        db.select({
+          id: editorQuestionnaires.id,
+          editorId: editorQuestionnaires.editorId,
+          basicInfoId: editorQuestionnaires.basicInfoId,
+          creativeStyleId: editorQuestionnaires.creativeStyleId,
+          projectPreferenceId: editorQuestionnaires.projectPreferenceId,
+          workingStyleId: editorQuestionnaires.workingStyleId,
+          careerFocusId: editorQuestionnaires.careerFocusId,
+          openEndedResponseId: editorQuestionnaires.openEndedResponseId,
+          professionalLinksData: editorQuestionnaires.professionalLinksData,
+          projectPreferencesData: editorQuestionnaires.projectPreferencesData,
+          workingStyleData: editorQuestionnaires.workingStyleData,
+          careerFocusData: editorQuestionnaires.careerFocusData,
+          availabilityData: editorQuestionnaires.availabilityData,
+          openEndedData: editorQuestionnaires.openEndedData,
+          completedAt: editorQuestionnaires.completedAt,
+          updatedAt: editorQuestionnaires.updatedAt,
+          completionPercentage: editorQuestionnaires.completionPercentage,
+          embeddings: editorQuestionnaires.embeddings
+        }).from(editorQuestionnaires).where(eq(editorQuestionnaires.editorId, editorId)).limit(1),
+        db.select().from(editorBasicInfo).where(eq(editorBasicInfo.editorId, editorId)).limit(1),
+        this.getEditorCreativeStyle(editorId).then(result => result || null),
+      ]);
+
+      let mappedBasicInfo = null;
+      if (basicInfo.length > 0) {
+        mappedBasicInfo = {
+          fullName: basicInfo[0].fullName,
+          email: basicInfo[0].email,
+          phone: basicInfo[0].phone,
+          city: basicInfo[0].city,
+          country: basicInfo[0].country,
+          profilePhoto: basicInfo[0].profilePhoto,
+          eligibleUS: basicInfo[0].eligibleUS,
+          eligibilityDetails: basicInfo[0].eligibilityDetails,
+          yearsExperience: basicInfo[0].yearsExperience,
+          currentlyRepresented: basicInfo[0].currentlyRepresented,
+          representationDetails: basicInfo[0].representationDetails,
+          unionAffiliations: basicInfo[0].unionAffiliations
+        };
+      }
+
+      return {
+        questionnaire: questionnaire.length > 0 ? questionnaire[0] : { editorId },
+        basicInfo: mappedBasicInfo,
+        creativeStyle,
+      };
+    } catch (error) {
+      console.error("Error getting complete editor questionnaire data:", error);
+      throw error;
+    }
+  }
+
+  async getEditorCreativeStyle(editorId: number): Promise<any> {
+    try {
+      const result = await db.select()
+        .from(editorCreativeStyles)
+        .where(eq(editorCreativeStyles.editorId, editorId))
+        .limit(1);
+      return result.length > 0 ? result[0] : null;
+    } catch (error) {
+      console.error("Error getting editor creative style:", error);
+      throw error;
+    }
+  }
+
+  async updateEditorQuestionnaire(editorId: number, data: any): Promise<any> {
+    try {
+      const existing = await db.select()
+        .from(editorQuestionnaires)
+        .where(eq(editorQuestionnaires.editorId, editorId))
+        .limit(1);
+      
+      if (existing.length > 0) {
+        const [updated] = await db.update(editorQuestionnaires)
+          .set({ 
+            ...data, 
+            updatedAt: new Date(),
+            completionPercentage: data.completionPercentage || existing[0].completionPercentage
+          })
+          .where(eq(editorQuestionnaires.editorId, editorId))
+          .returning();
+        return updated;
+      } else {
+        const [created] = await db.insert(editorQuestionnaires)
+          .values({ ...data, editorId })
+          .returning();
+        return created;
+      }
+    } catch (error) {
+      console.error("Error updating editor questionnaire:", error);
+      throw error;
+    }
+  }
+
+  async getEditorBasicInfo(editorId: number): Promise<EditorBasicInfo | undefined> {
+    try {
+      const result = await db.select()
+        .from(editorBasicInfo)
+        .where(eq(editorBasicInfo.editorId, editorId))
+        .limit(1);
+      return result[0];
+    } catch (error) {
+      console.error("Error getting editor basic info:", error);
+      throw error;
+    }
+  }
+
+  async createEditorBasicInfo(data: InsertEditorBasicInfo): Promise<EditorBasicInfo> {
+    try {
+      const result = await db.insert(editorBasicInfo).values(data).returning();
+      return result[0];
+    } catch (error) {
+      console.error("Error creating editor basic info:", error);
+      throw error;
+    }
+  }
+
+  async updateEditorBasicInfo(id: number, data: Partial<InsertEditorBasicInfo>): Promise<EditorBasicInfo> {
+    try {
+      const result = await db.update(editorBasicInfo)
+        .set(data)
+        .where(eq(editorBasicInfo.id, id))
+        .returning();
+      return result[0];
+    } catch (error) {
+      console.error("Error updating editor basic info:", error);
+      throw error;
+    }
+  }
+
+  async updateEditorCreativeStyle(recordId: number, data: any): Promise<any> {
+    try {
+      const result = await db
+        .update(editorCreativeStyles)
+        .set(data)
+        .where(eq(editorCreativeStyles.id, recordId))
+        .returning();
+
+      if (!result.length) {
+        throw new Error(`EditorCreativeStyle with id ${recordId} not found`);
+      }
+      return result[0];
+    } catch (error) {
+      console.error("Error updating editor creative style:", error);
+      throw error;
+    }
+  }
+
+  async createEditorCreativeStyle(data: any): Promise<any> {
+    try {
+      const result = await db.insert(editorCreativeStyles).values(data).returning();
+      return result[0];
+    } catch (error) {
+      console.error("Error creating editor creative style:", error);
+      throw error;
+    }
+  }
+
+  // === CREATOR QUESTIONNAIRE METHODS ===
+
+  async getCompleteCreatorQuestionnaireData(userId: number): Promise<any> {
+    try {
+      const creatorProfile = await this.getCreatorByUserId(userId);
+      if (!creatorProfile) {
+        throw new Error("Creator not found");
+      }
+      
+      const creatorId = creatorProfile.id;
+      console.log(`🔍 Backend - Getting questionnaire data for creator ${creatorId}`);
+
+      const [questionnaire, basicInfo] = await Promise.all([
+        db.select({
+          id: creatorQuestionnaires.id,
+          creatorId: creatorQuestionnaires.creatorId,
+          basicInfoId: creatorQuestionnaires.basicInfoId,
+          professionalLinksData: creatorQuestionnaires.professionalLinksData,
+          projectPreferencesData: creatorQuestionnaires.projectPreferencesData,
+          workingStyleData: creatorQuestionnaires.workingStyleData,
+          careerFocusData: creatorQuestionnaires.careerFocusData,
+          availabilityData: creatorQuestionnaires.availabilityData,
+          openEndedData: creatorQuestionnaires.openEndedData,
+          completedAt: creatorQuestionnaires.completedAt,
+          updatedAt: creatorQuestionnaires.updatedAt,
+          completionPercentage: creatorQuestionnaires.completionPercentage,
+          embeddings: creatorQuestionnaires.embeddings
+        }).from(creatorQuestionnaires).where(eq(creatorQuestionnaires.creatorId, creatorId)).limit(1),
+        db.select().from(creatorBasicInfo).where(eq(creatorBasicInfo.creatorId, creatorId)).limit(1),
+      ]);
+
+      let mappedBasicInfo = null;
+      if (basicInfo.length > 0) {
+        mappedBasicInfo = {
+          fullName: basicInfo[0].fullName,
+          email: basicInfo[0].email,
+          phone: basicInfo[0].phone,
+          city: basicInfo[0].city,
+          country: basicInfo[0].country,
+          profilePhoto: basicInfo[0].profilePhoto,
+          eligibleUS: basicInfo[0].eligibleUS,
+          eligibilityDetails: basicInfo[0].eligibilityDetails,
+          yearsExperience: basicInfo[0].yearsExperience,
+          currentlyRepresented: basicInfo[0].currentlyRepresented,
+          representationDetails: basicInfo[0].representationDetails,
+          unionAffiliations: basicInfo[0].unionAffiliations
+        };
+      }
+
+      return {
+        questionnaire: questionnaire.length > 0 ? questionnaire[0] : { creatorId },
+        basicInfo: mappedBasicInfo,
+      };
+    } catch (error) {
+      console.error("Error getting complete creator questionnaire data:", error);
+      throw error;
+    }
+  }
+
+  async updateCreatorQuestionnaire(creatorId: number, data: any): Promise<any> {
+    try {
+      const existing = await db.select()
+        .from(creatorQuestionnaires)
+        .where(eq(creatorQuestionnaires.creatorId, creatorId))
+        .limit(1);
+      
+      if (existing.length > 0) {
+        const [updated] = await db.update(creatorQuestionnaires)
+          .set({ 
+            ...data, 
+            updatedAt: new Date(),
+            completionPercentage: data.completionPercentage || existing[0].completionPercentage
+          })
+          .where(eq(creatorQuestionnaires.creatorId, creatorId))
+          .returning();
+        return updated;
+      } else {
+        const [created] = await db.insert(creatorQuestionnaires)
+          .values({ ...data, creatorId })
+          .returning();
+        return created;
+      }
+    } catch (error) {
+      console.error("Error updating creator questionnaire:", error);
+      throw error;
+    }
+  }
+
+  async getCreatorBasicInfo(creatorId: number): Promise<CreatorBasicInfo | undefined> {
+    try {
+      const result = await db.select()
+        .from(creatorBasicInfo)
+        .where(eq(creatorBasicInfo.creatorId, creatorId))
+        .limit(1);
+      return result[0];
+    } catch (error) {
+      console.error("Error getting creator basic info:", error);
+      throw error;
+    }
+  }
+
+  async createCreatorBasicInfo(data: InsertCreatorBasicInfo): Promise<CreatorBasicInfo> {
+    try {
+      const result = await db.insert(creatorBasicInfo).values(data).returning();
+      return result[0];
+    } catch (error) {
+      console.error("Error creating creator basic info:", error);
+      throw error;
+    }
+  }
+
+  async updateCreatorBasicInfo(id: number, data: Partial<InsertCreatorBasicInfo>): Promise<CreatorBasicInfo> {
+    try {
+      const result = await db.update(creatorBasicInfo)
+        .set(data)
+        .where(eq(creatorBasicInfo.id, id))
+        .returning();
+      return result[0];
+    } catch (error) {
+      console.error("Error updating creator basic info:", error);
       throw error;
     }
   }
