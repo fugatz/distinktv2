@@ -25,7 +25,27 @@ import {
   Wand2
 } from 'lucide-react';
 
-import { API_ROUTES } from '@/lib/constants';
+import { API_ROUTES, ROUTES } from '@/lib/constants';
+
+// Helper function to get the correct profile route based on user role
+const getProfileRouteForRole = (role: string): string => {
+  switch (role) {
+    case 'director':
+      return ROUTES.DIRECTOR_PROFILE_EDIT;
+    case 'photographer':
+      return ROUTES.PHOTOGRAPHER_PROFILE_EDIT;
+    case 'editor':
+      return ROUTES.EDITOR_PROFILE_EDIT;
+    case 'creator':
+      return ROUTES.CREATOR_PROFILE_EDIT;
+    case 'client':
+      return ROUTES.CLIENT_PROFILE;
+    case 'admin':
+      return ROUTES.ADMIN_SETTINGS;
+    default:
+      return '/profile'; // fallback
+  }
+};
 
 
 
@@ -239,7 +259,7 @@ export const AppHeader: React.FC = () => {
                 <DropdownMenuSeparator />
                 
                 <DropdownMenuItem asChild>
-                  <Link href="/profile">
+                  <Link href={getProfileRouteForRole(user.role)}>
                     <div className="flex w-full cursor-pointer items-center">
                       <User className="mr-2 h-4 w-4" />
                       <span>Profile</span>
