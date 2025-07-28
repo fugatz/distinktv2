@@ -2,7 +2,7 @@ import React from "react";
 import SidebarLayout, { NavGroup } from "@/components/layout/sidebar-layout";
 import { useAuth } from "@/lib/auth";
 import { useQuery } from "@tanstack/react-query";
-import { API_ROUTES } from "@/lib/constants";
+import { API_ROUTES, ROUTES } from "@/lib/constants";
 import {
   BarChart3,
   FileText,
@@ -17,6 +17,8 @@ import {
   Users,
   Pencil,
   Tags,
+  Edit,
+  ClipboardList,
 } from "lucide-react";
 
 interface DirectorLayoutProps {
@@ -68,6 +70,18 @@ export default function DirectorLayout({ children, title }: DirectorLayoutProps)
           href: '/director/portfolio',
           icon: <Pencil className="h-5 w-5" />,
           description: "Edit my portfolio and professional information"
+        },
+        {
+          title: "Edit Profile",
+          href: ROUTES.DIRECTOR_PROFILE_EDIT,
+          icon: <Edit className="h-5 w-5" />,
+          description: "Edit your profile information and settings"
+        },
+        {
+          title: "Edit Questionnaire",
+          href: ROUTES.DIRECTOR_QUESTIONNAIRE,
+          icon: <ClipboardList className="h-5 w-5" />,
+          description: "Complete your professional questionnaire"
         },
       ]
     },
