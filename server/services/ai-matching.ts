@@ -315,6 +315,18 @@ export async function getMultipleDirectorMatchingData(
           passports: profile.passports || [],
           workRestrictions: profile.workRestrictions || ''
         },
+        locationPreferences: {
+          locationStrategy: profile.locationStrategy as "anywhere" | "inclusive" | "exclusive" | "home_base_only" || "anywhere",
+          preferredCountries: profile.preferredCountries || [],
+          excludedCountries: profile.excludedCountries || [],
+          homeBaseCity: profile.homeBaseCity || '',
+          homeBaseCountry: profile.homeBaseCountry || '',
+          homeLat: profile.homeBaseLat || undefined,
+          homeLng: profile.homeBaseLng || undefined,
+          maxTravelDistance: profile.maxTravelDistance || undefined,
+          remoteWorkAvailable: profile.remoteWorkAvailable || false,
+          locationNotes: profile.locationNotes || ''
+        },
         workingStyle: workingStyle ? {
           directingStyle: workingStyle.directingStyle || '',
           talentApproach: workingStyle.talentApproach || '',
