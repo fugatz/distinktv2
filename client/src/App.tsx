@@ -71,6 +71,9 @@ const DirectorDashboardMain = React.lazy(() => import("@/pages/director-dashboar
 const DirectorProjects = React.lazy(() => import("@/pages/director/projects"));
 const DirectorQuestionnairePage = React.lazy(() => import("@/pages/director-questionnaire-page"));
 const DirectorProfileEdit = React.lazy(() => import("@/pages/director-profile-edit"));
+const EditorQuestionnairePage = React.lazy(() => import("@/pages/editor-questionnaire-page"));
+const PhotographerQuestionnairePage = React.lazy(() => import("@/pages/photographer-questionnaire-page"));
+const CreatorQuestionnairePage = React.lazy(() => import("@/pages/creator-questionnaire-page"));
 import Home from "@/pages/home";
 import HowItWorks from "@/pages/how-it-works";
 import Services from "./pages/services";
@@ -359,6 +362,7 @@ function Router() {
       <ProtectedRoute path="/creator/settings" component={CreatorSettings} creatorOnly={true} />
       
       {/* Photographer Routes - protected and photographer only */}
+      <ProtectedRoute path={ROUTES.PHOTOGRAPHER_QUESTIONNAIRE} component={PhotographerQuestionnairePage} photographerOnly={true} />
       <ProtectedRoute path="/photographer/profile-edit" component={PhotographerProfileEdit} photographerOnly={true} />
       <ProtectedRoute path="/photographer/portfolio/add" component={PhotographerPortfolioAdd} photographerOnly={true} />
       <ProtectedRoute path="/photographer/portfolio/:id/add" component={PhotographerPortfolioAdd} photographerOnly={true} />
@@ -371,6 +375,7 @@ function Router() {
       <ProtectedRoute path="/photographer" component={PhotographerDashboard} photographerOnly={true} />
       
       {/* Editor Routes - protected and editor only */}
+      <ProtectedRoute path={ROUTES.EDITOR_QUESTIONNAIRE} component={EditorQuestionnairePage} editorOnly={true} />
       <ProtectedRoute path="/editor/onboarding" component={EditorOnboarding} editorOnly={true} />
       <ProtectedRoute path="/editor/profile-edit" component={EditorProfileEditRedirect} editorOnly={true} />
       <ProtectedRoute path="/editor/profile/:id" component={EditorProfileRedirect} editorOnly={true} />
@@ -385,6 +390,7 @@ function Router() {
       <ProtectedRoute path="/editor" component={EditorDashboard} editorOnly={true} />
       
       {/* Creator Routes - protected and creator only */}
+      <ProtectedRoute path={ROUTES.CREATOR_QUESTIONNAIRE} component={CreatorQuestionnairePage} creatorOnly={true} />
       <ProtectedRoute path="/creator/profile/:id/edit" component={CreatorProfileEdit} creatorOnly={true} />
       <ProtectedRoute path="/creator/dashboard" component={() => <CreatorDashboard />} creatorOnly={true} />
       <ProtectedRoute path="/creator/portfolio/edit/:id" component={CreatorPortfolioEdit} creatorOnly={true} />
