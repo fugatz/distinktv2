@@ -518,7 +518,14 @@ export default function DirectorProfileEdit() {
           </p>
         </div>
 
-        <Tabs value={activeTab} onValueChange={setActiveTab}>
+        <Tabs value={activeTab} onValueChange={(value) => {
+          // Seamlessly redirect to dedicated tag management page
+          if (value === "tags") {
+            setLocation(ROUTES.DIRECTOR_TAGS);
+            return;
+          }
+          setActiveTab(value);
+        }}>
           <TabsList className="mb-6">
             <TabsTrigger value="basic">Basic Information</TabsTrigger>
             <TabsTrigger value="location">Location Preferences</TabsTrigger>
@@ -805,30 +812,7 @@ export default function DirectorProfileEdit() {
               </Card>
             </TabsContent>
 
-            <TabsContent value="tags">
-              <Card>
-                <CardHeader>
-                  <CardTitle>Tags & Categories</CardTitle>
-                  <CardDescription>
-                    Manage your profile tags to improve client matching and discovery.
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-6">
-                  <div className="text-center py-8">
-                    <p className="text-muted-foreground mb-4">
-                      Tag management has been moved to a dedicated page for a better experience.
-                    </p>
-                    <Button 
-                      onClick={() => setLocation(ROUTES.DIRECTOR_TAGS)}
-                      className="inline-flex items-center gap-2"
-                    >
-                      <Edit className="h-4 w-4" />
-                      Manage Tags
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            </TabsContent>
+
 
             <TabsContent value="spotify">
               <Card>
