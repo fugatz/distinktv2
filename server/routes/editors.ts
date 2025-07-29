@@ -27,16 +27,21 @@ const editorUpdateSchema = z.object({
   dayRate: z.number().optional(),
   availableForWork: z.boolean().optional(),
   editingStyle: z.string().optional(),
-  softwareProficiency: z.record(z.string(), z.number().transform((num) => {
-    // Convert proficiency numbers to descriptive strings
-    const proficiencyMap: { [key: number]: string } = {
-      1: 'beginner',
-      2: 'novice', 
-      3: 'intermediate',
-      4: 'advanced',
-      5: 'expert'
-    };
-    return proficiencyMap[num] || 'intermediate';
+  softwareProficiency: z.record(z.string(), z.union([z.number(), z.string()]).transform((value) => {
+    // Handle both numbers (new entries) and strings (existing entries)
+    if (typeof value === 'number') {
+      // Convert proficiency numbers to descriptive strings
+      const proficiencyMap: { [key: number]: string } = {
+        1: 'beginner',
+        2: 'novice', 
+        3: 'intermediate',
+        4: 'advanced',
+        5: 'expert'
+      };
+      return proficiencyMap[value] || 'intermediate';
+    }
+    // Return existing string values as-is
+    return value;
   })).optional(),
   colorGradingCapable: z.boolean().optional(),
   motionGraphicsCapable: z.boolean().optional(),
@@ -64,9 +69,12 @@ router.patch("/:id", requireAuth, async (req, res) => {
       return sendError(res, 400, "Invalid editor ID");
     }
 
+    // Log incoming request body for debugging
+    console.log('🔍 Raw request body:', JSON.stringify(req.body, null, 2));
+    
     // Validate request body
     const validatedData = editorUpdateSchema.parse(req.body);
-    console.log('🔍 Editor profile update data:', validatedData);
+    console.log('🔍 Validated editor profile update data:', validatedData);
 
     // Get current editor profile to verify ownership
     const currentEditor = await storage.getEditorById(editorId);
