@@ -3225,6 +3225,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         talentType: 'editor',
         bio: editor.bio,
         website: editor.website,
+        photoUrl: editor.photoUrl,
         portfolioItems: portfolioItems || []
       });
     } catch (error) {
@@ -3253,6 +3254,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         talentType: 'creator',
         bio: creator.bio,
         website: creator.website,
+        photoUrl: creator.photoUrl,
         portfolioItems: portfolioItems || []
       });
     } catch (error) {
