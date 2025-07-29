@@ -144,11 +144,98 @@ const EditorDashboard: React.FC = () => {
     );
   }
 
-  const profileCompletion = editorProfile ? 
-    Math.round(
-      (Object.values(editorProfile).filter(val => val !== null && val !== '').length / 
-       Object.keys(editorProfile).length) * 100
-    ) : 0;
+  // Calculate completion based on fields actually shown in the UI
+  const calculateEditorProfileCompletion = (profile: any) => {
+    if (!profile) return 0;
+    
+    // Core required fields that are displayed in the UI
+    const coreFields = [
+      'bio',
+      'location', 
+      'experienceLevel',
+      'specialties', // Array field
+      'editingStyle',
+      'availableForWork' // Boolean, should always be set
+    ];
+    
+    // Optional but important fields shown in UI
+    const optionalFields = [
+      'website',
+      'dayRate',
+      'softwareProficiency', // Object/JSON field
+      'colorGradingCapable', // Boolean
+      'motionGraphicsCapable', // Boolean  
+      'soundDesignCapable', // Boolean
+      'hardwareSetup',
+      'remoteCapable' // Boolean
+    ];
+    
+    let completedCount = 0;
+    let totalCount = coreFields.length + optionalFields.length;
+    
+    // Check core fields (more weight)
+    coreFields.forEach(field => {
+      const value = profile[field];
+      if (field === 'specialties') {
+        // Array field - check if it has items
+        if (Array.isArray(value) && value.length > 0) completedCount++;
+      } else if (field === 'availableForWork') {
+        // Boolean field - should always be set (true or false)
+        if (typeof value === 'boolean') completedCount++;
+      } else {
+        // String fields - check for non-empty values
+        if (value && value.toString().trim() !== '') completedCount++;
+      }
+    });
+    
+    // Check optional fields  
+    optionalFields.forEach(field => {
+      const value = profile[field];
+      if (field === 'softwareProficiency') {
+        // Object field - check if it has any keys
+        if (value && typeof value === 'object' && Object.keys(value).length > 0) {
+          completedCount++;
+        }
+      } else if (['colorGradingCapable', 'motionGraphicsCapable', 'soundDesignCapable', 'remoteCapable'].includes(field)) {
+        // Boolean fields - always count as complete since they have default values
+        if (typeof value === 'boolean') completedCount++;
+      } else if (field === 'dayRate') {
+        // Numeric field
+        if (value && (typeof value === 'number' || !isNaN(parseInt(value)))) {
+          completedCount++;
+        }
+      } else {
+        // String fields
+        if (value && value.toString().trim() !== '') completedCount++;
+      }
+    });
+    
+    return Math.round((completedCount / totalCount) * 100);
+  };
+
+  const profileCompletion = editorProfile ? calculateEditorProfileCompletion(editorProfile) : 0;
+  
+  // Debug the completion calculation
+  console.log('🔍 Editor Profile Completion Debug:', {
+    profile: editorProfile,
+    completion: profileCompletion,
+    fields: editorProfile ? {
+      bio: !!editorProfile.bio,
+      location: !!editorProfile.location,
+      experienceLevel: !!editorProfile.experienceLevel,
+      specialties: Array.isArray(editorProfile.specialties) ? editorProfile.specialties.length : 'not array',
+      editingStyle: !!editorProfile.editingStyle,
+      availableForWork: typeof editorProfile.availableForWork,
+      website: !!editorProfile.website,
+      dayRate: !!editorProfile.dayRate,
+      softwareProficiency: editorProfile.softwareProficiency ? Object.keys(editorProfile.softwareProficiency).length : 'null',
+      colorGradingCapable: typeof editorProfile.colorGradingCapable,
+      motionGraphicsCapable: typeof editorProfile.motionGraphicsCapable,
+      soundDesignCapable: typeof editorProfile.soundDesignCapable,
+      hardwareSetup: !!editorProfile.hardwareSetup,
+      remoteCapable: typeof editorProfile.remoteCapable,
+    } : null
+  });
 
   // Profile completion checks
   const safeProfile = editorProfile || {};
