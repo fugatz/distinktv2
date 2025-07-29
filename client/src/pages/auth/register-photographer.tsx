@@ -197,6 +197,20 @@ export default function PhotographerRegistration() {
               <p className="text-gray-600">Set up your photographer profile on Distinkt</p>
             </div>
 
+            {/* Google Authentication - moved to top */}
+            <div className="mb-6">
+              <AuthProviderButtons />
+              
+              <div className="relative my-4">
+                <div className="absolute inset-0 flex items-center">
+                  <Separator />
+                </div>
+                <div className="relative flex justify-center text-xs uppercase">
+                  <span className="bg-background px-2 text-muted-foreground">Or continue with email</span>
+                </div>
+              </div>
+            </div>
+
             <FormField
               control={form.control}
               name="name"
@@ -516,21 +530,6 @@ export default function PhotographerRegistration() {
             </Card>
           </form>
         </Form>
-
-        {/* Social Registration */}
-        <div className="mt-6">
-          <div className="relative">
-            <div className="absolute inset-0 flex items-center">
-              <Separator />
-            </div>
-            <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-background px-2 text-muted-foreground">Or continue with</span>
-            </div>
-          </div>
-          <div className="mt-6">
-            <AuthProviderButtons />
-          </div>
-        </div>
 
         {/* Sign In Link */}
         <div className="text-center mt-6">
