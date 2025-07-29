@@ -62,7 +62,21 @@ export default function EditorLayout({ children, title }: EditorLayoutProps) {
           title: "Edit Questionnaire",
           href: ROUTES.EDITOR_QUESTIONNAIRE,
           icon: <ClipboardList className="h-5 w-5" />,
-          description: "Complete your professional questionnaire"
+          description: "Complete your professional questionnaire",
+          subItems: [
+            {
+              title: "Tags & Specialties",
+              href: "/editor/tags",
+              icon: <Tags className="h-5 w-5" />,
+              description: "Manage your editing specialties"
+            },
+            {
+              title: "Software & Skills",
+              href: "/editor/skills",
+              icon: <Scissors className="h-5 w-5" />,
+              description: "Update your software proficiencies"
+            },
+          ]
         },
       ]
     },
@@ -75,18 +89,7 @@ export default function EditorLayout({ children, title }: EditorLayoutProps) {
           icon: <FileVideo className="h-5 w-5" />,
           description: "View your public portfolio"
         },
-        {
-          title: "Tags & Specialties",
-          href: "/editor/tags",
-          icon: <Tags className="h-5 w-5" />,
-          description: "Manage your editing specialties"
-        },
-        {
-          title: "Software & Skills",
-          href: "/editor/skills",
-          icon: <Scissors className="h-5 w-5" />,
-          description: "Update your software proficiencies"
-        },
+
         {
           title: "Projects",
           href: "/editor/projects",
