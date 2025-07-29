@@ -195,8 +195,7 @@ export default function DirectorTagsPage() {
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold">Tags & Specialties</h1>
-            <p className="text-gray-600 mt-2">
+            <p className="text-gray-600">
               Manage your professional tags to improve AI matching with relevant projects
             </p>
           </div>
@@ -222,9 +221,9 @@ export default function DirectorTagsPage() {
                   <div key={category}>
                     <h4 className="font-medium text-sm text-gray-700 mb-2">{category}</h4>
                     <div className="flex flex-wrap gap-2">
-                      {tags.map((tag) => (
+                      {tags.map((tag, index) => (
                         <Badge
-                          key={tag.id}
+                          key={`${tag.id}-${index}`}
                           variant="default"
                           className="flex items-center gap-1 px-3 py-1"
                         >
@@ -281,9 +280,9 @@ export default function DirectorTagsPage() {
                   <div key={category}>
                     <h4 className="font-medium text-sm text-gray-700 mb-2">{category}</h4>
                     <div className="flex flex-wrap gap-2">
-                      {tags.map((tag) => (
+                      {tags.map((tag, index) => (
                         <Button
-                          key={tag.id}
+                          key={`available-${tag.id}-${index}`}
                           variant="outline"
                           size="sm"
                           onClick={() => handleAddTag(tag)}
