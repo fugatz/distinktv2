@@ -151,13 +151,6 @@ export default function DirectorProfileEdit() {
     isDirector: user?.role === "director"
   });
 
-  // Force cache invalidation on mount to ensure fresh data
-  useEffect(() => {
-    if (userDirectorProfile?.id) {
-      queryClient.invalidateQueries({ queryKey: [API_ROUTES.DIRECTOR(userDirectorProfile.id)] });
-    }
-  }, [userDirectorProfile?.id]);
-
   // Fetch the current user's director profile using the proper endpoint
   const {
     data: userDirectorProfile,
@@ -216,6 +209,13 @@ export default function DirectorProfileEdit() {
     queryKey: [API_ROUTES.TAGS],
     enabled: !!user && user.role === "director",
   });
+
+  // Force cache invalidation on mount to ensure fresh data
+  useEffect(() => {
+    if (userDirectorProfile?.id) {
+      queryClient.invalidateQueries({ queryKey: [API_ROUTES.DIRECTOR(userDirectorProfile.id)] });
+    }
+  }, [userDirectorProfile?.id]);
 
 
 
