@@ -11,6 +11,8 @@ import { Link } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import CreatorAgreementFlow from "@/components/CreatorAgreementFlow";
+import { AuthProviderButtons } from "@/components/auth-provider-buttons";
+import { Separator } from "@/components/ui/separator";
 
 const PLATFORMS = [
   { value: "instagram", label: "Instagram", icon: Instagram },
@@ -282,6 +284,21 @@ export default function RegisterCreator() {
             </CardDescription>
           </CardHeader>
           <CardContent>
+            {/* Third-party authentication options */}
+            <div className="mb-6">
+              <h3 className="text-sm font-medium mb-2">Quick registration:</h3>
+              <AuthProviderButtons />
+              
+              <div className="relative my-4">
+                <div className="absolute inset-0 flex items-center">
+                  <span className="w-full border-t border-gray-300" />
+                </div>
+                <div className="relative flex justify-center text-xs uppercase">
+                  <span className="bg-card px-2 text-muted-foreground">Or register with email</span>
+                </div>
+              </div>
+            </div>
+
             <form onSubmit={handleSubmit} className="space-y-6">
               {/* Personal Information */}
               <div className="space-y-4">
