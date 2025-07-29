@@ -317,7 +317,7 @@ export async function saveCreativeStyle(req: Request, res: Response) {
 
     // For editors, photographers, creators - save to their respective questionnaire systems
     if (user.role === 'editor') {
-      const editorProfile = await storage.getEditorProfileByUserId(parseInt(userId));
+      const editorProfile = await storage.getEditorProfileByUserId(parseInt(userId, 10));
       if (!editorProfile) {
         return res.status(404).json({ error: "Editor profile not found" });
       }
@@ -335,7 +335,7 @@ export async function saveCreativeStyle(req: Request, res: Response) {
     }
 
     if (user.role === 'photographer') {
-      const photographerProfile = await storage.getPhotographerProfileByUserId(parseInt(userId));
+      const photographerProfile = await storage.getPhotographerProfileByUserId(parseInt(userId, 10));
       if (!photographerProfile) {
         return res.status(404).json({ error: "Photographer profile not found" });
       }
@@ -353,7 +353,7 @@ export async function saveCreativeStyle(req: Request, res: Response) {
     }
 
     if (user.role === 'creator') {
-      const creatorProfile = await storage.getCreatorProfileByUserId(parseInt(userId));
+      const creatorProfile = await storage.getCreatorProfileByUserId(parseInt(userId, 10));
       if (!creatorProfile) {
         return res.status(404).json({ error: "Creator profile not found" });
       }
@@ -1338,21 +1338,21 @@ export async function saveBasicInfo(req: Request, res: Response) {
         return res.status(404).json({ error: "Director profile not found" });
       }
 
-      // Prepare basic info data for director_basic_info table
+      // Prepare basic info data for director_basic_info table using Drizzle camelCase field names
       const basicInfoData = {
-        director_id: directorProfile.id,
-        full_name: data.fullName || data.name,
+        directorId: directorProfile.id,
+        fullName: data.fullName || data.name,
         email: data.email,
         phone: data.phone || data.phoneNumber,
         city: data.city,
         country: data.country,
-        eligible_us: data.eligibleToWorkInUS || data.eligibleUS,
-        eligibility_details: data.eligibilityDetails,
-        years_experience: data.yearsExperience,
-        currently_represented: data.currentlyRepresented,
-        representation_details: data.representationDetails,
-        union_affiliations: data.unionAffiliations,
-        updated_at: new Date()
+        eligibleUS: data.eligibleToWorkInUS || data.eligibleUS,
+        eligibilityDetails: data.eligibilityDetails,
+        yearsExperience: data.yearsExperience,
+        currentlyRepresented: data.currentlyRepresented,
+        representationDetails: data.representationDetails,
+        unionAffiliations: data.unionAffiliations,
+        updatedAt: new Date()
       };
 
       console.log("📝 Saving to director_basic_info:", basicInfoData);
@@ -1365,7 +1365,7 @@ export async function saveBasicInfo(req: Request, res: Response) {
         .limit(1);
 
       if (existingBasicInfo.length > 0) {
-        // Update existing record using Drizzle ORM
+        // Update existing record using Drizzle ORM with correct field names
         await storage.db
           .update(directorBasicInfo)
           .set({
@@ -1385,7 +1385,7 @@ export async function saveBasicInfo(req: Request, res: Response) {
           .where(eq(directorBasicInfo.directorId, directorProfile.id));
         console.log("✅ Updated existing director basic info");
       } else {
-        // Insert new record using Drizzle ORM
+        // Insert new record using Drizzle ORM with correct field names
         await storage.db
           .insert(directorBasicInfo)
           .values({
@@ -1501,8 +1501,11 @@ export async function saveBasicInfo(req: Request, res: Response) {
     // TODO: Add support for other roles (photographer, creator) when needed
     
     // Automatically update completion percentage for directors
-    if (user.role === 'director' && directorProfile) {
-      await updateCompletionStatus(directorProfile.id);
+    if (user.role === 'director') {
+      const directorProfile = await storage.getDirectorProfileByUserId(parseInt(userId, 10));
+      if (directorProfile) {
+        await updateCompletionStatus(directorProfile.id);
+      }
     }
 
     res.json({ success: true, message: "Basic info saved successfully" });
