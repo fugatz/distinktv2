@@ -1569,6 +1569,9 @@ export async function saveProfessionalLinks(req: Request, res: Response) {
         professionalLinksData: professionalLinksData
       });
 
+      // Auto-update completion status after saving professional links
+      await updateEditorCompletionStatus(editorProfile.id);
+
       console.log(`✅ Editor professional links saved for user ${userId}`);
     } else if (user.role === "photographer") {
       // Handle photographer professional links
@@ -1592,6 +1595,9 @@ export async function saveProfessionalLinks(req: Request, res: Response) {
         professionalLinksData: professionalLinksData
       });
 
+      // Auto-update completion status after saving professional links
+      await updatePhotographerCompletionStatus(photographerProfile.id);
+
       console.log(`✅ Photographer professional links saved for user ${userId}`);
     } else if (user.role === "creator") {
       // Handle creator professional links
@@ -1614,6 +1620,9 @@ export async function saveProfessionalLinks(req: Request, res: Response) {
       await storage.updateCreatorQuestionnaire(creatorProfile.id, {
         professionalLinksData: professionalLinksData
       });
+
+      // Auto-update completion status after saving professional links
+      await updateCreatorCompletionStatus(creatorProfile.id);
 
       console.log(`✅ Creator professional links saved for user ${userId}`);
     }
@@ -2097,6 +2106,116 @@ async function updateEditorCompletionStatus(editorId: number) {
     return { completionPercentage, isComplete };
   } catch (error) {
     console.error("Error auto-calculating editor completion status:", error);
+    // Don't throw - this is a background operation
+  }
+}
+
+// Helper function to automatically calculate and update photographer completion percentage
+async function updatePhotographerCompletionStatus(photographerId: number) {
+  try {
+    console.log(`🔍 Auto-calculating completion for photographer ${photographerId}`);
+    
+    // First get the user ID for this photographer profile
+    const photographerProfile = await storage.getPhotographerProfileById(photographerId);
+    if (!photographerProfile) {
+      console.log(`⚠️ Photographer profile not found for photographer ${photographerId}`);
+      return;
+    }
+    
+    // Get the full questionnaire data using user ID, not photographer ID
+    const questionnaireData = await storage.getCompletePhotographerQuestionnaireData(photographerProfile.userId);
+    
+    if (!questionnaireData) {
+      console.log(`⚠️ No questionnaire data found for photographer ${photographerId}`);
+      return;
+    }
+    
+    // Calculate percentage based on completed sections
+    let completedSections = 0;
+    const totalSections = 7; // Seven sections: basic info, creative style, project prefs, working style, career focus, availability, open-ended
+    
+    if (questionnaireData.basicInfo) completedSections++;
+    if (questionnaireData.creativeStyle) completedSections++;
+    if (questionnaireData.projectPreference || questionnaireData.projectPreferences) completedSections++;
+    if (questionnaireData.workingStyle) completedSections++;
+    // Check for career development data in both JSONB and legacy formats
+    if (questionnaireData.careerFocus || questionnaireData.careerDevelopment) completedSections++;
+    if (questionnaireData.availability) completedSections++;
+    // Check for new JSONB openEndedData field OR legacy openEndedResponses
+    if (questionnaireData.openended || questionnaireData.openEndedResponses) completedSections++;
+    
+    const completionPercentage = Math.round((completedSections / totalSections) * 100);
+    const isComplete = completionPercentage === 100;
+    
+    console.log(`🔍 Photographer completion calculation: ${completedSections}/${totalSections} = ${completionPercentage}%`);
+    
+    // Update the questionnaire record with the new percentage and completion status
+    // Use photographer ID, not questionnaire ID for the update function
+    await storage.updatePhotographerQuestionnaire(photographerId, { 
+      completionPercentage,
+      completedAt: isComplete ? new Date() : null,
+      updatedAt: new Date()
+    });
+    console.log(`✅ Updated questionnaire for photographer ${photographerId} completion: ${completionPercentage}%${isComplete ? ' (COMPLETE)' : ''}`);
+    
+    return { completionPercentage, isComplete };
+  } catch (error) {
+    console.error("Error auto-calculating photographer completion status:", error);
+    // Don't throw - this is a background operation
+  }
+}
+
+// Helper function to automatically calculate and update creator completion percentage
+async function updateCreatorCompletionStatus(creatorId: number) {
+  try {
+    console.log(`🔍 Auto-calculating completion for creator ${creatorId}`);
+    
+    // First get the user ID for this creator profile
+    const creatorProfile = await storage.getCreatorProfileById(creatorId);
+    if (!creatorProfile) {
+      console.log(`⚠️ Creator profile not found for creator ${creatorId}`);
+      return;
+    }
+    
+    // Get the full questionnaire data using user ID, not creator ID
+    const questionnaireData = await storage.getCompleteCreatorQuestionnaireData(creatorProfile.userId);
+    
+    if (!questionnaireData) {
+      console.log(`⚠️ No questionnaire data found for creator ${creatorId}`);
+      return;
+    }
+    
+    // Calculate percentage based on completed sections
+    let completedSections = 0;
+    const totalSections = 7; // Seven sections: basic info, creative style, project prefs, working style, career focus, availability, open-ended
+    
+    if (questionnaireData.basicInfo) completedSections++;
+    if (questionnaireData.creativeStyle) completedSections++;
+    if (questionnaireData.projectPreference || questionnaireData.projectPreferences) completedSections++;
+    if (questionnaireData.workingStyle) completedSections++;
+    // Check for career development data in both JSONB and legacy formats
+    if (questionnaireData.careerFocus || questionnaireData.careerDevelopment) completedSections++;
+    if (questionnaireData.availability) completedSections++;
+    // Check for new JSONB openEndedData field OR legacy openEndedResponses
+    if (questionnaireData.openended || questionnaireData.openEndedResponses) completedSections++;
+    
+    const completionPercentage = Math.round((completedSections / totalSections) * 100);
+    const isComplete = completionPercentage === 100;
+    
+    console.log(`🔍 Creator completion calculation: ${completedSections}/${totalSections} = ${completionPercentage}%`);
+    
+    // Update the questionnaire record with the new percentage and completion status
+    // Use creator ID, not questionnaire ID for the update function
+    await storage.updateCreatorQuestionnaire(creatorId, { 
+      completionPercentage,
+      completedAt: isComplete ? new Date() : null,
+      updatedAt: new Date()
+    });
+    console.log(`✅ Updated questionnaire for creator ${creatorId} completion: ${completionPercentage}%${isComplete ? ' (COMPLETE)' : ''}`);
+    
+    return { completionPercentage, isComplete };
+  } catch (error) {
+    console.error("Error auto-calculating creator completion status:", error);
     // Don't throw - this is a background operation
   }
 }
