@@ -3417,7 +3417,7 @@ export class DBStorage {
 
   async getCompleteEditorQuestionnaireData(userId: number): Promise<any> {
     try {
-      const editorProfile = await this.getEditorByUserId(userId);
+      const editorProfile = await this.getEditorProfileByUserId(userId);
       if (!editorProfile) {
         throw new Error("Editor not found");
       }
