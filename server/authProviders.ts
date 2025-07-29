@@ -135,12 +135,19 @@ export function setupSocialProviders(app: Express) {
             if (user.role) {
               console.log("➡️ User has role, redirecting to dashboard");
               // Redirect to appropriate dashboard based on role
-              if (user.role === "director") {
-                return res.redirect("/director/dashboard");
-              } else if (user.role === "client") {
-                return res.redirect("/client/dashboard");
-              } else {
-                return res.redirect("/");
+              switch (user.role) {
+                case "director":
+                  return res.redirect("/director/dashboard");
+                case "client":
+                  return res.redirect("/client/dashboard");
+                case "photographer":
+                  return res.redirect("/photographer/dashboard");
+                case "editor":
+                  return res.redirect("/editor/dashboard");
+                case "creator":
+                  return res.redirect("/creator/dashboard");
+                default:
+                  return res.redirect("/");
               }
             } else {
               console.log("➡️ User has no role, redirecting to role selection");
@@ -218,12 +225,24 @@ export function setupSocialProviders(app: Express) {
         const user = req.user as any;
         if (user && user.role) {
           // Redirect to appropriate dashboard based on role
-          if (user.role === "director") {
-            res.redirect("/director/dashboard");
-          } else if (user.role === "client") {
-            res.redirect("/client/dashboard");
-          } else {
-            res.redirect("/");
+          switch (user.role) {
+            case "director":
+              res.redirect("/director/dashboard");
+              break;
+            case "client":
+              res.redirect("/client/dashboard");
+              break;
+            case "photographer":
+              res.redirect("/photographer/dashboard");
+              break;
+            case "editor":
+              res.redirect("/editor/dashboard");
+              break;
+            case "creator":
+              res.redirect("/creator/dashboard");
+              break;
+            default:
+              res.redirect("/");
           }
         } else {
           // Redirect to role selection page
@@ -253,7 +272,7 @@ export function setupSocialProviders(app: Express) {
       const { role } = req.body;
       console.log("🎭 Requested role:", role);
       
-      if (!role || !["director", "client"].includes(role)) {
+      if (!role || !["director", "client", "photographer", "editor", "creator"].includes(role)) {
         console.log("❌ Invalid role provided:", role);
         return res.status(400).json({ message: "Invalid role" });
       }
@@ -267,9 +286,29 @@ export function setupSocialProviders(app: Express) {
       // Update the session with the new role
       user.role = role;
       
+      // Determine redirect URL based on role
+      let redirectTo = "/";
+      switch (role) {
+        case "director":
+          redirectTo = "/director/dashboard";
+          break;
+        case "client":
+          redirectTo = "/client/dashboard";
+          break;
+        case "photographer":
+          redirectTo = "/photographer/dashboard";
+          break;
+        case "editor":
+          redirectTo = "/editor/dashboard";
+          break;
+        case "creator":
+          redirectTo = "/creator/dashboard";
+          break;
+      }
+      
       return res.status(200).json({ 
         success: true, 
-        redirectTo: role === "director" ? "/director/dashboard" : "/client/dashboard"
+        redirectTo
       });
     } catch (error) {
       console.error("Error setting provider user role:", error);
