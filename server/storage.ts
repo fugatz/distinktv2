@@ -1375,9 +1375,17 @@ export class DBStorage {
 
   // Creator portfolio items
   async getCreatorPortfolioItems(creatorId: number): Promise<CreatorPortfolioItem[]> {
-    return await db.select().from(creatorPortfolioItems)
+    const items = await db.select().from(creatorPortfolioItems)
       .where(eq(creatorPortfolioItems.creatorId, creatorId))
       .orderBy(desc(creatorPortfolioItems.updatedAt));
+    
+    // Apply thumbnail URL transformation for consistent display
+    return items.map(item => ({
+      ...item,
+      // Prioritize thumbnailUrl over imageUrl for video content
+      imageUrl: item.thumbnailUrl || item.imageUrl,
+      thumbnailUrl: item.thumbnailUrl || item.imageUrl
+    }));
   }
 
   async getCreatorPortfolioItem(itemId: number): Promise<CreatorPortfolioItem | null> {
@@ -2595,9 +2603,17 @@ export class DBStorage {
 
   async getEditorPortfolioItems(editorId: number): Promise<EditorPortfolioItem[]> {
     try {
-      return await db.select().from(editorPortfolioItems)
+      const items = await db.select().from(editorPortfolioItems)
         .where(eq(editorPortfolioItems.editorId, editorId))
         .orderBy(desc(editorPortfolioItems.displayOrder), desc(editorPortfolioItems.featured));
+      
+      // Apply thumbnail URL transformation for consistent display
+      return items.map(item => ({
+        ...item,
+        // Prioritize thumbnailUrl over imageUrl for video content
+        imageUrl: item.thumbnailUrl || item.imageUrl,
+        thumbnailUrl: item.thumbnailUrl || item.imageUrl
+      }));
     } catch (error) {
       console.error('Error getting editor portfolio items:', error);
       return [];
@@ -2688,9 +2704,17 @@ export class DBStorage {
 
   async getPhotographerPortfolioItems(photographerId: number): Promise<PhotographerPortfolioItem[]> {
     try {
-      return await db.select().from(photographerPortfolioItems)
+      const items = await db.select().from(photographerPortfolioItems)
         .where(eq(photographerPortfolioItems.photographerId, photographerId))
         .orderBy(desc(photographerPortfolioItems.displayOrder), desc(photographerPortfolioItems.featured));
+      
+      // Apply thumbnail URL transformation for consistent display
+      return items.map(item => ({
+        ...item,
+        // Prioritize thumbnailUrl over imageUrl for video content
+        imageUrl: item.thumbnailUrl || item.imageUrl,
+        thumbnailUrl: item.thumbnailUrl || item.imageUrl
+      }));
     } catch (error) {
       console.error('Error getting photographer portfolio items:', error);
       return [];
@@ -4457,9 +4481,17 @@ export class DBStorage {
 
   async getEditorPortfolioItems(editorId: number): Promise<EditorPortfolioItem[]> {
     try {
-      return await db.select().from(editorPortfolioItems)
+      const items = await db.select().from(editorPortfolioItems)
         .where(eq(editorPortfolioItems.editorId, editorId))
         .orderBy(desc(editorPortfolioItems.displayOrder), desc(editorPortfolioItems.featured));
+      
+      // Apply thumbnail URL transformation for consistent display
+      return items.map(item => ({
+        ...item,
+        // Prioritize thumbnailUrl over imageUrl for video content
+        imageUrl: item.thumbnailUrl || item.imageUrl,
+        thumbnailUrl: item.thumbnailUrl || item.imageUrl
+      }));
     } catch (error) {
       console.error('Error getting editor portfolio items:', error);
       return [];
