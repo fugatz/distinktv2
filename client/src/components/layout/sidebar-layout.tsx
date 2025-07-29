@@ -69,17 +69,30 @@ export default function SidebarLayout({
       return true;
     }
     
-    // Special handling for profile edit routes
-    if (path === '/editor-profile-edit' && currentPath.includes('/editor/profile/') && currentPath.includes('/edit')) {
+    // Special handling for profile edit routes and their sub-items
+    if (path === '/editor-profile-edit' && (
+      currentPath.includes('/editor/profile/') && currentPath.includes('/edit') ||
+      currentPath === '/editor/tags' ||
+      currentPath === '/editor/skills'
+    )) {
       return true;
     }
-    if (path === '/director-profile-edit' && currentPath.includes('/director/profile/') && currentPath.includes('/edit')) {
+    if (path === '/director-profile-edit' && (
+      currentPath.includes('/director/profile/') && currentPath.includes('/edit') ||
+      currentPath === '/director/tags'
+    )) {
       return true;
     }
-    if (path === '/photographer-profile-edit' && currentPath.includes('/photographer/profile/') && currentPath.includes('/edit')) {
+    if (path === '/photographer-profile-edit' && (
+      currentPath.includes('/photographer/profile/') && currentPath.includes('/edit') ||
+      currentPath === '/photographer/tags'
+    )) {
       return true;
     }
-    if (path === '/creator-profile-edit' && currentPath.includes('/creator/profile/') && currentPath.includes('/edit')) {
+    if (path === '/creator-profile-edit' && (
+      currentPath.includes('/creator/profile/') && currentPath.includes('/edit') ||
+      currentPath === '/creator/tags'
+    )) {
       return true;
     }
     
