@@ -1674,6 +1674,76 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
     }
   });
+
+  // Unavailable dates endpoints
+  app.get('/api/directors/:id/unavailable-dates', authController.requireAuth, async (req, res) => {
+    try {
+      const directorId = parseInt(req.params.id);
+      if (isNaN(directorId)) {
+        return res.status(400).json({ message: "Invalid director ID" });
+      }
+
+      // Get unavailable dates for this director
+      const unavailableDates = await storage.getDirectorUnavailableDates(directorId);
+      
+      return res.json(unavailableDates || []);
+    } catch (error) {
+      console.error("Error getting director unavailable dates:", error);
+      return res.status(500).json({ 
+        message: "Failed to get unavailable dates",
+        error: error instanceof Error ? error.message : String(error)
+      });
+    }
+  });
+
+  app.post('/api/directors/:id/unavailable-dates', authController.requireAuth, async (req, res) => {
+    try {
+      const directorId = parseInt(req.params.id);
+      if (isNaN(directorId)) {
+        return res.status(400).json({ message: "Invalid director ID" });
+      }
+
+      const { startDate, endDate, reason } = req.body;
+      
+      // Create unavailable date entry
+      const newUnavailableDate = await storage.createDirectorUnavailableDate({
+        directorId,
+        startDate,
+        endDate,
+        reason: reason || null
+      });
+      
+      return res.json(newUnavailableDate);
+    } catch (error) {
+      console.error("Error creating director unavailable date:", error);
+      return res.status(500).json({ 
+        message: "Failed to create unavailable date",
+        error: error instanceof Error ? error.message : String(error)
+      });
+    }
+  });
+
+  app.delete('/api/directors/:id/unavailable-dates/:dateId', authController.requireAuth, async (req, res) => {
+    try {
+      const directorId = parseInt(req.params.id);
+      const dateId = parseInt(req.params.dateId);
+      
+      if (isNaN(directorId) || isNaN(dateId)) {
+        return res.status(400).json({ message: "Invalid director ID or date ID" });
+      }
+
+      // Delete unavailable date entry
+      await storage.deleteDirectorUnavailableDate(dateId);
+      
+      return res.json({ success: true, message: "Unavailable date deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting director unavailable date:", error);
+      return res.status(500).json({ 
+        message: "Failed to delete unavailable date",
+        error: error instanceof Error ? error.message : String(error)
+      });
+    }
+  });
   
   // Portfolio questionnaire endpoint
   app.post('/api/directors/:directorId/questionnaire/portfolio', authController.requireAuth, questionnaireController.saveDirectorPortfolio);

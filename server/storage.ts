@@ -52,6 +52,7 @@ import {
   editorUnavailableDates,
   photographerUnavailableDates,
   directorBasicInfo,
+  directorUnavailableDates,
   // Photographer questionnaire tables
   photographerQuestionnaires,
   photographerBasicInfo,
@@ -4515,6 +4516,59 @@ export class DBStorage {
       }
     } catch (error) {
       console.error('Error reordering editor portfolio items:', error);
+      throw error;
+    }
+  }
+
+  // Director unavailable dates methods
+  async getDirectorUnavailableDates(directorId: number) {
+    try {
+      const dates = await db
+        .select()
+        .from(directorUnavailableDates)
+        .where(eq(directorUnavailableDates.directorId, directorId))
+        .orderBy(asc(directorUnavailableDates.startDate));
+      
+      return dates;
+    } catch (error) {
+      console.error('Error fetching director unavailable dates:', error);
+      throw error;
+    }
+  }
+
+  async createDirectorUnavailableDate(data: {
+    directorId: number;
+    startDate: string;
+    endDate: string;
+    reason: string | null;
+  }) {
+    try {
+      const [newDate] = await db
+        .insert(directorUnavailableDates)
+        .values({
+          directorId: data.directorId,
+          startDate: data.startDate,
+          endDate: data.endDate,
+          reason: data.reason,
+        })
+        .returning();
+      
+      return newDate;
+    } catch (error) {
+      console.error('Error creating director unavailable date:', error);
+      throw error;
+    }
+  }
+
+  async deleteDirectorUnavailableDate(dateId: number) {
+    try {
+      await db
+        .delete(directorUnavailableDates)
+        .where(eq(directorUnavailableDates.id, dateId));
+      
+      return true;
+    } catch (error) {
+      console.error('Error deleting director unavailable date:', error);
       throw error;
     }
   }

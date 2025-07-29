@@ -227,6 +227,17 @@ const formatDateString = (dateString: string): string => {
   }
 };
 
+const getDaysBetween = (startDate: Date, endDate: Date): number => {
+  const timeDiff = endDate.getTime() - startDate.getTime();
+  return Math.ceil(timeDiff / (1000 * 3600 * 24)) + 1; // +1 to include both start and end dates
+};
+
+const formatDateRange = (dateRange: DateRange): string => {
+  if (!dateRange.from) return '';
+  if (!dateRange.to) return format(dateRange.from, DATE_FORMAT);
+  return `${format(dateRange.from, DATE_FORMAT)} to ${format(dateRange.to, DATE_FORMAT)}`;
+};
+
 const validateDateRange = (
   dateRange: DateRange | undefined,
   existingDates: UnavailableDate[],
@@ -725,7 +736,7 @@ export default function DirectorAvailability() {
                     modifiers={{
                       [CALENDAR_MODIFIERS.unavailable]: unavailableDateObjects,
                     }}
-                    modifiersStyles={CALENDAR_STYLES}
+                    modifiersStyles={CALENDAR_MODIFIERS_STYLES}
                     disabled={{ before: new Date() }}
                   />
 
