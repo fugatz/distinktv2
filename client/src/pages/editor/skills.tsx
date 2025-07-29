@@ -58,7 +58,7 @@ interface EditorProfile {
   website?: string;
   specialties: string[];
   experienceLevel: string;
-  softwareProficiency: { [key: string]: number };
+  softwareProficiency: { [key: string]: string | number };
   hardwareSetup?: string;
   colorGradingCapable: boolean;
   motionGraphicsCapable: boolean;
@@ -131,6 +131,15 @@ interface SkillsHeaderProps {
 }
 
 function SkillsHeader({ editorProfile, totalSkills, averageProficiency }: SkillsHeaderProps) {
+  // Convert numeric average back to descriptive level for display
+  const getAverageDescription = (avg: number): string => {
+    if (avg >= 4.5) return "Expert";
+    if (avg >= 3.5) return "Advanced";
+    if (avg >= 2.5) return "Intermediate";
+    if (avg >= 1.5) return "Novice";
+    return "Beginner";
+  };
+
   return (
     <div className="space-y-4">
       <div>
@@ -158,8 +167,8 @@ function SkillsHeader({ editorProfile, totalSkills, averageProficiency }: Skills
             <Star className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{averageProficiency.toFixed(1)}/5</div>
-            <p className="text-xs text-muted-foreground">average proficiency</p>
+            <div className="text-2xl font-bold">{getAverageDescription(averageProficiency)}</div>
+            <p className="text-xs text-muted-foreground">{averageProficiency.toFixed(1)}/5 average</p>
           </CardContent>
         </Card>
         
@@ -527,6 +536,21 @@ export default function EditorSkillsPage() {
     },
   });
 
+  // Convert descriptive proficiency levels back to numbers for calculation
+  const convertProficiencyToNumber = (proficiency: string | number): number => {
+    if (typeof proficiency === 'number') return proficiency;
+    
+    const proficiencyMap: { [key: string]: number } = {
+      'beginner': 1,
+      'novice': 2,
+      'intermediate': 3,
+      'advanced': 4,
+      'expert': 5
+    };
+    
+    return proficiencyMap[proficiency.toLowerCase()] || 3; // Default to intermediate
+  };
+
   const skills = useMemo(() => {
     if (!editorProfile?.softwareProficiency) return [];
     
@@ -534,7 +558,7 @@ export default function EditorSkillsPage() {
       const softwareData = SOFTWARE_OPTIONS.find(s => s.name === software);
       return {
         software,
-        proficiency: typeof proficiency === 'number' ? proficiency : parseInt(proficiency.toString()),
+        proficiency: convertProficiencyToNumber(proficiency as string | number),
         category: softwareData?.category || "Other",
         icon: softwareData?.icon || "⚙️"
       };
