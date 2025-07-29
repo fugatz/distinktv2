@@ -1437,7 +1437,53 @@ export async function saveBasicInfo(req: Request, res: Response) {
         // Don't fail the request - basic info was saved successfully
       }
     }
-    // TODO: Add support for other roles (creator, editor, photographer) when needed
+    // Handle editor basic info
+    if (user.role === 'editor') {
+      const editorProfile = await storage.getEditorProfileByUserId(parseInt(userId));
+      if (!editorProfile) {
+        return res.status(404).json({ error: "Editor profile not found" });
+      }
+
+      const basicInfoData = {
+        editorId: editorProfile.id,
+        fullName: data.fullName || data.name,
+        email: data.email,
+        phone: data.phone || data.phoneNumber,
+        city: data.city,
+        country: data.country,
+        eligibleUS: data.eligibleToWorkInUS || data.eligibleUS,
+        eligibilityDetails: data.eligibilityDetails,
+        yearsExperience: data.yearsExperience,
+        currentlyRepresented: data.currentlyRepresented,
+        representationDetails: data.representationDetails,
+        unionAffiliations: data.unionAffiliations
+      };
+
+      console.log("📝 Saving to editor_basic_info:", basicInfoData);
+
+      // Check if basic info already exists
+      const existingBasicInfo = await storage.getEditorBasicInfo(editorProfile.id);
+      
+      if (existingBasicInfo) {
+        // Update existing record
+        await storage.updateEditorBasicInfo(existingBasicInfo.id, basicInfoData);
+        console.log("✅ Updated existing editor basic info");
+      } else {
+        // Create new record
+        await storage.createEditorBasicInfo(basicInfoData);
+        console.log("✅ Created new editor basic info");
+      }
+
+      // Ensure the main questionnaire record exists
+      await storage.updateEditorQuestionnaire(editorProfile.id, {
+        completionPercentage: 15,
+        updatedAt: new Date()
+      });
+
+      console.log(`✅ Editor basic info saved for user ${userId}`);
+    }
+    
+    // TODO: Add support for other roles (photographer, creator) when needed
     
     // Automatically update completion percentage for directors
     if (user.role === 'director' && directorProfile) {
