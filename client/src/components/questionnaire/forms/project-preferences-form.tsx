@@ -131,6 +131,7 @@ export default function ProjectPreferencesForm({ role, userId, directorId, initi
     { id: "healthcare", label: "Healthcare" },
     { id: "finance", label: "Finance" },
     { id: "entertainment", label: "Entertainment" },
+    { id: "gaming", label: "Gaming" },
     { id: "sports", label: "Sports & Fitness" },
     { id: "travel", label: "Travel & Tourism" },
     { id: "retail", label: "Retail" },
