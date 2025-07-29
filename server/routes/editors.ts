@@ -27,7 +27,17 @@ const editorUpdateSchema = z.object({
   dayRate: z.number().optional(),
   availableForWork: z.boolean().optional(),
   editingStyle: z.string().optional(),
-  softwareProficiency: z.object({}).optional(),
+  softwareProficiency: z.record(z.string(), z.number().transform((num) => {
+    // Convert proficiency numbers to descriptive strings
+    const proficiencyMap: { [key: number]: string } = {
+      1: 'beginner',
+      2: 'novice', 
+      3: 'intermediate',
+      4: 'advanced',
+      5: 'expert'
+    };
+    return proficiencyMap[num] || 'intermediate';
+  })).optional(),
   colorGradingCapable: z.boolean().optional(),
   motionGraphicsCapable: z.boolean().optional(),
   soundDesignCapable: z.boolean().optional(),
