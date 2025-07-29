@@ -298,8 +298,10 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
                     <div className="aspect-[16/9] bg-gray-100 mb-4 overflow-hidden relative">
                       {(() => {
                         // Handle different data structures for different talent types
-                        const imageUrl = item.imageUrl || item.thumbnailUrl || item.mediaUrls?.primary || item.mediaUrls?.thumbnail;
+                        const imageUrl = item.thumbnailUrl || item.imageUrl || item.mediaUrls?.primary || item.mediaUrls?.thumbnail;
                         const hasVideo = item.videoUrl || item.mediaType === 'video';
+                        
+                        // Images are loading successfully from Vimeo CDN
                         
                         if (hasVideo) {
                           return (
@@ -310,6 +312,7 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
                                   src={imageUrl}
                                   alt={item.title}
                                   className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                                  loading="lazy"
                                 />
                               ) : (
                                 <div className="w-full h-full bg-gradient-to-br from-gray-800 to-gray-900 flex items-center justify-center">
