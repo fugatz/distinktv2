@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Calendar } from "@/components/ui/calendar";
+import { SchoolBarCalendar } from "@/components/ui/school-bar-calendar";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -422,22 +423,11 @@ export default function PhotographerAvailability() {
                   <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                     <div>
                       <Label className="text-base font-medium">Select Date Range</Label>
-                      <Calendar
-                        mode="range"
-                        selected={selectedDateRange}
-                        onSelect={setSelectedDateRange}
-                        disabled={(date) => date < new Date()}
-                        modifiers={{
-                          unavailable: unavailableDateObjects,
-                        }}
-                        modifiersStyles={{
-                          unavailable: {
-                            backgroundColor: "#fee2e2",
-                            color: "#991b1b",
-                            fontWeight: "600",
-                          },
-                        }}
-                        className="rounded-md border"
+                      <SchoolBarCalendar
+                        unavailableDates={unavailableDates}
+                        selectedRange={selectedDateRange}
+                        onRangeSelect={setSelectedDateRange}
+                        className="w-full"
                       />
                     </div>
 
@@ -509,20 +499,11 @@ export default function PhotographerAvailability() {
               <CardTitle>Calendar View</CardTitle>
             </CardHeader>
             <CardContent>
-              <Calendar
-                mode="multiple"
-                selected={unavailableDateObjects}
-                modifiers={{
-                  unavailable: unavailableDateObjects,
-                }}
-                modifiersStyles={{
-                  unavailable: {
-                    backgroundColor: "#fee2e2",
-                    color: "#991b1b",
-                    fontWeight: "600",
-                  },
-                }}
-                className="rounded-md border w-full"
+              <SchoolBarCalendar
+                unavailableDates={unavailableDates}
+                selectedRange={undefined}
+                onRangeSelect={() => {}}
+                className="w-full"
               />
               <p className="text-sm text-muted-foreground mt-4">
                 Red dates are marked as unavailable

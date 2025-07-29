@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Calendar } from "@/components/ui/calendar";
+import { SchoolBarCalendar } from "@/components/ui/school-bar-calendar";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -364,20 +365,11 @@ function AddUnavailableDateDialog({ editorId, existingDates, onSuccess }: AddUna
         <div className="space-y-4">
           <div className="space-y-2">
             <Label>Select Date Range</Label>
-            <Calendar
-              mode="range"
-              selected={selectedRange}
-              onSelect={setSelectedRange}
-              disabled={(date) => {
-                // Disable past dates and already unavailable dates
-                const today = startOfDay(new Date());
-                if (date < today) return true;
-                return disabledDates.some(disabledDate => 
-                  isSameDay(date, disabledDate)
-                );
-              }}
-              numberOfMonths={1}
-              className="rounded-md border"
+            <SchoolBarCalendar
+              unavailableDates={existingDates}
+              selectedRange={selectedRange}
+              onRangeSelect={setSelectedRange}
+              className="w-full"
             />
           </div>
           

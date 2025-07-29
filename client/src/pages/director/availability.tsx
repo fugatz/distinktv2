@@ -4,6 +4,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { format, parseISO, isAfter, startOfDay, endOfDay } from "date-fns";
 import { type DateRange } from "react-day-picker";
 import { Calendar } from "@/components/ui/calendar";
+import { SchoolBarCalendar } from "@/components/ui/school-bar-calendar";
 import {
   Card,
   CardContent,
@@ -728,16 +729,11 @@ export default function DirectorAvailability() {
 
               <div className="space-y-4 py-4">
                 <div className="flex flex-col items-center justify-center border rounded-lg p-4">
-                  <Calendar
-                    mode="range"
-                    selected={selectedDateRange}
-                    onSelect={setSelectedDateRange}
-                    className="rounded-md border"
-                    modifiers={{
-                      [CALENDAR_MODIFIERS.unavailable]: unavailableDateObjects,
-                    }}
-                    modifiersStyles={CALENDAR_MODIFIERS_STYLES}
-                    disabled={{ before: new Date() }}
+                  <SchoolBarCalendar
+                    unavailableDates={unavailableDates}
+                    selectedRange={selectedDateRange}
+                    onRangeSelect={setSelectedDateRange}
+                    className="w-full"
                   />
 
                   <div className="flex justify-center mt-4 space-x-2">
