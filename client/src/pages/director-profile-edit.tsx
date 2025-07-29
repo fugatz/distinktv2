@@ -26,7 +26,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Separator } from "@/components/ui/separator";
-import { Loader2, Save, ArrowLeft, Tag as TagIcon, PlusCircle, X, Edit, Trash2, FileVideo, Image as ImageIcon, Download, Music, Upload, User } from "lucide-react";
+import { Loader2, Save, ArrowLeft, PlusCircle, X, Edit, Trash2, FileVideo, Image as ImageIcon, Download, Music, Upload, User } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogTrigger } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { ChangePasswordForm } from "@/components/auth/change-password-form";
@@ -133,8 +133,7 @@ type DirectorProfileType = {
 
 export default function DirectorProfileEdit() {
   const { user, isLoading: authLoading } = useAuth();
-  const [selectedTags, setSelectedTags] = useState<Tag[]>([]);
-  const [availableTags, setAvailableTags] = useState<Tag[]>([]);
+
   const [activeTab, setActiveTab] = useState("basic");
   const [_location, setLocation] = useLocation();
   const { toast } = useToast();
@@ -191,24 +190,7 @@ export default function DirectorProfileEdit() {
   // Create a typed version of directorProfile to satisfy TypeScript
   const typedDirectorProfile = directorProfile as DirectorProfileType | undefined;
 
-  // Fetch tags data
-  const {
-    data: tagsData,
-    isLoading: tagsLoading,
-    error: tagsError,
-  } = useQuery({
-    queryKey: [API_ROUTES.DIRECTOR_TAGS(userDirectorProfile?.id || 0)],
-    enabled: !!userDirectorProfile?.id,
-  });
 
-  // Fetch all available tags for selection
-  const {
-    data: allTags,
-    isLoading: allTagsLoading,
-  } = useQuery({
-    queryKey: [API_ROUTES.TAGS],
-    enabled: !!user && user.role === "director",
-  });
 
   // Force cache invalidation on mount to ensure fresh data
   useEffect(() => {
@@ -421,41 +403,7 @@ export default function DirectorProfileEdit() {
 
 
 
-  // Initialize selected tags when tags data is loaded
-  useEffect(() => {
-    if (tagsData) {
-      // Ensure tagsData is an array
-      const directorTags = Array.isArray(tagsData) ? tagsData as Tag[] : [];
-      setSelectedTags(directorTags);
-    }
-  }, [tagsData]);
 
-  // Update available tags when all tags are loaded
-  useEffect(() => {
-    if (allTags && Array.isArray(allTags) && tagsData) {
-      // Filter out tags that are already selected
-      // Ensure tagsData is an array before using map
-      const directorTags = Array.isArray(tagsData) ? tagsData as Tag[] : [];
-      const selectedTagIds = directorTags.map(tag => tag.id);
-      
-      // Filter available tags:
-      // 1. Remove tags that are already selected
-      // 2. For directors (non-admins), also remove curator tags
-      const available = allTags.filter(tag => {
-        const isNotSelected = !selectedTagIds.includes(tag.id);
-        
-        // If user is an admin, show all unselected tags
-        if (user?.role === "admin") {
-          return isNotSelected;
-        }
-        
-        // For directors, only show 'self' type tags that aren't already selected
-        return isNotSelected && tag.type?.toLowerCase() === "self";
-      }) as Tag[];
-      
-      setAvailableTags(available);
-    }
-  }, [allTags, tagsData, user?.role]);
 
   // Update profile mutation
   const updateProfileMutation = useMutation({
@@ -525,64 +473,7 @@ export default function DirectorProfileEdit() {
     },
   });
 
-  // Add tag mutation
-  const addTagMutation = useMutation({
-    mutationFn: async (tagId: number) => {
-      // Make sure we have a valid directorProfile with ID
-      if (!typedDirectorProfile || !typedDirectorProfile.id) {
-        throw new Error("Director profile not found. Please refresh and try again.");
-      }
-      
-      return await apiRequest(
-        "POST",
-        API_ROUTES.DIRECTOR_TAGS(typedDirectorProfile.id),
-        { tagId }
-      );
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [API_ROUTES.DIRECTOR_TAGS(userDirectorProfile?.id || 0)] });
-      toast({
-        title: "Tag Added",
-        description: "The tag has been added to your profile.",
-      });
-    },
-    onError: (error: Error) => {
-      toast({
-        title: "Error",
-        description: error.message,
-        variant: "destructive",
-      });
-    },
-  });
 
-  // Remove tag mutation
-  const removeTagMutation = useMutation({
-    mutationFn: async (tagId: number) => {
-      // Make sure we have a valid directorProfile with ID
-      if (!typedDirectorProfile || !typedDirectorProfile.id) {
-        throw new Error("Director profile not found. Please refresh and try again.");
-      }
-      
-      return await apiRequest(
-        "DELETE",
-        API_ROUTES.DIRECTOR_TAG(typedDirectorProfile.id, tagId)
-      );
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [API_ROUTES.DIRECTOR_TAGS(userDirectorProfile?.id || 0)] });
-      toast({
-        title: "Tag Removed",
-        description: "The tag has been removed from your profile.",
-      });
-    },
-    onError: (error: Error) => {
-      toast({
-        title: "Error",
-        description: error.message,
-        variant: "destructive",
-      });
-    },
-  });
 
   // Handle form submission
   const onSubmit = (data: DirectorProfileFormValues) => {
@@ -602,30 +493,7 @@ export default function DirectorProfileEdit() {
     updateProfileMutation.mutate(data);
   };
 
-  // Handle adding a tag
-  const handleAddTag = (tagId: number) => {
-    addTagMutation.mutate(tagId);
-  };
 
-  // Handle removing a tag
-  const handleRemoveTag = (tagId: number) => {
-    removeTagMutation.mutate(tagId);
-  };
-
-  // Helper function to group tags by category
-  const groupTagsByCategory = (tags: Tag[]) => {
-    return tags.reduce((acc, tag) => {
-      if (!acc[tag.category]) {
-        acc[tag.category] = [];
-      }
-      acc[tag.category].push(tag);
-      return acc;
-    }, {} as Record<string, Tag[]>);
-  };
-
-  // Group tags by category for display
-  const groupedSelectedTags = groupTagsByCategory(selectedTags);
-  const groupedAvailableTags = groupTagsByCategory(availableTags);
 
   // Define isLoading before using it
   const isLoading = userProfileLoading;
@@ -937,125 +805,29 @@ export default function DirectorProfileEdit() {
               </Card>
             </TabsContent>
 
-
             <TabsContent value="tags">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <Card>
-                  <CardHeader>
-                    <CardTitle>Your Tags</CardTitle>
-                    <CardDescription>
-                      These tags help clients find your profile and match you with relevant projects.
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent className="space-y-6">
-                    {tagsLoading ? (
-                      <div className="flex justify-center py-8">
-                        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-                      </div>
-                    ) : selectedTags.length === 0 ? (
-                      <div className="text-center py-8 text-muted-foreground">
-                        <TagIcon className="h-12 w-12 mx-auto mb-2 opacity-20" />
-                        <p>You haven't added any tags yet.</p>
-                        <p className="text-sm">Tags help clients discover your profile.</p>
-                      </div>
-                    ) : (
-                      Object.entries(groupedSelectedTags).map(([category, tags]) => (
-                        <div key={category} className="space-y-2">
-                          <h3 className="text-sm font-medium text-muted-foreground capitalize">{category}</h3>
-                          <div className="flex flex-wrap gap-2">
-                            {tags.map((tag) => (
-                              <Badge 
-                                key={tag.id} 
-                                variant="outline"
-                                className="flex items-center gap-1 group"
-                              >
-                                {tag.name}
-                                <Button
-                                  type="button"
-                                  variant="ghost"
-                                  size="icon"
-                                  className="h-4 w-4 rounded-full opacity-50 group-hover:opacity-100"
-                                  onClick={() => handleRemoveTag(tag.id)}
-                                >
-                                  <span className="sr-only">Remove</span>
-                                  <svg
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    fill="none"
-                                    viewBox="0 0 24 24"
-                                    strokeWidth={1.5}
-                                    stroke="currentColor"
-                                    className="h-3 w-3"
-                                  >
-                                    <path
-                                      strokeLinecap="round"
-                                      strokeLinejoin="round"
-                                      d="M6 18L18 6M6 6l12 12"
-                                    />
-                                  </svg>
-                                </Button>
-                              </Badge>
-                            ))}
-                          </div>
-                        </div>
-                      ))
-                    )}
-                  </CardContent>
-                </Card>
-
-                <Card>
-                  <CardHeader>
-                    <CardTitle>Available Tags</CardTitle>
-                    <CardDescription>
-                      Add relevant tags to your profile to improve your matching.
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent className="space-y-6">
-                    {allTagsLoading ? (
-                      <div className="flex justify-center py-8">
-                        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-                      </div>
-                    ) : availableTags.length === 0 ? (
-                      <div className="text-center py-8 text-muted-foreground">
-                        <TagIcon className="h-12 w-12 mx-auto mb-2 opacity-20" />
-                        <p>No more tags available.</p>
-                        <p className="text-sm">You've added all available tags.</p>
-                      </div>
-                    ) : (
-                      Object.entries(groupedAvailableTags).map(([category, tags]) => (
-                        <div key={category} className="space-y-2">
-                          <h3 className="text-sm font-medium text-muted-foreground capitalize">{category}</h3>
-                          <div className="flex flex-wrap gap-2">
-                            {tags.map((tag) => (
-                              <Badge 
-                                key={tag.id} 
-                                variant="secondary"
-                                className="cursor-pointer hover:bg-secondary/80"
-                                onClick={() => handleAddTag(tag.id)}
-                              >
-                                {tag.name}
-                              </Badge>
-                            ))}
-                          </div>
-                        </div>
-                      ))
-                    )}
-                  </CardContent>
-                </Card>
-              </div>
-              <div className="flex justify-end mt-6">
-                <Button
-                  type="submit"
-                  onClick={form.handleSubmit(onSubmit)}
-                  disabled={updateProfileMutation.isPending}
-                >
-                  {updateProfileMutation.isPending ? (
-                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                  ) : (
-                    <Save className="h-4 w-4 mr-2" />
-                  )}
-                  Save Changes
-                </Button>
-              </div>
+              <Card>
+                <CardHeader>
+                  <CardTitle>Tags & Categories</CardTitle>
+                  <CardDescription>
+                    Manage your profile tags to improve client matching and discovery.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  <div className="text-center py-8">
+                    <p className="text-muted-foreground mb-4">
+                      Tag management has been moved to a dedicated page for a better experience.
+                    </p>
+                    <Button 
+                      onClick={() => setLocation(ROUTES.DIRECTOR_TAGS)}
+                      className="inline-flex items-center gap-2"
+                    >
+                      <Edit className="h-4 w-4" />
+                      Manage Tags
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
             </TabsContent>
 
             <TabsContent value="spotify">
