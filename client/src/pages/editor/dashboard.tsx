@@ -32,7 +32,7 @@ const EditorDashboard: React.FC = () => {
   const { user } = useAuth();
 
   // Fetch editor profile
-  const { data: editorProfile, isLoading, error, refetch: refetchProfile } = useQuery({
+  const { data: editorProfile, isLoading, error, refetch: refetchProfile } = useQuery<any>({
     queryKey: [`/api/editors/user/${user?.id}`],
     enabled: !!user?.id,
     retry: false
@@ -94,13 +94,13 @@ const EditorDashboard: React.FC = () => {
   });
 
   // Fetch portfolio items
-  const { data: portfolioItems } = useQuery({
+  const { data: portfolioItems } = useQuery<any>({
     queryKey: [`/api/editors/${editorProfile?.id}/portfolio/stats`],
     enabled: !!user?.id && !!editorProfile?.id,
   });
 
   // Fetch recent projects/opportunities
-  const { data: recentProjects } = useQuery({
+  const { data: recentProjects } = useQuery<any>({
     queryKey: ['/api/projects', { role: 'editor' }],
     enabled: !!user?.id,
   });
