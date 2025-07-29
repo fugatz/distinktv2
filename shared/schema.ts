@@ -4703,20 +4703,32 @@ export const insertEditorBasicInfoSchema = createInsertSchema(editorBasicInfo).o
 export const editorCreativeStyles = pgTable("editor_creative_styles", {
   id: serial("id").primaryKey(),
   editorId: integer("editor_id").notNull().references(() => editorProfiles.id),
-  visualStyles: jsonb("visual_styles").$type<VisualStyleOption[]>().notNull(),
-  influencingDirectors: jsonb("influencing_directors").$type<string[]>().notNull(),
-  influenceAspects: jsonb("influence_aspects").$type<InfluenceAspect[]>().notNull(),
-  styleDescription: text("style_description").notNull(),
-  influences: text("influences"),
+  visualStyles: jsonb("visual_styles").$type<string[]>().default([]),
+  editingSpecialties: jsonb("editing_specialties").$type<string[]>().default([]),
+  softwareProficiency: jsonb("software_proficiency").$type<string[]>().default([]),
+  editingPace: jsonb("editing_pace").$type<string[]>().default([]),
+  colorPalettes: jsonb("color_palettes").$type<string[]>().default([]),
+  visualInfluences: jsonb("visual_influences").$type<string[]>().default([]),
+  influencingEditors: jsonb("influencing_editors").$type<string[]>().default([]),
+  referenceLinks: text("reference_links"),
+  styleDescription: text("style_description"),
+  turnaroundSpeed: text("turnaround_speed"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
 export const insertEditorCreativeStyleSchema = createInsertSchema(editorCreativeStyles).pick({
   editorId: true,
   visualStyles: true,
-  influencingDirectors: true,
-  influenceAspects: true,
+  editingSpecialties: true,
+  softwareProficiency: true,
+  editingPace: true,
+  colorPalettes: true,
+  visualInfluences: true,
+  influencingEditors: true,
+  referenceLinks: true,
   styleDescription: true,
-  influences: true,
+  turnaroundSpeed: true,
 });
 
 export type InsertEditorCreativeStyle = z.infer<typeof insertEditorCreativeStyleSchema>;
