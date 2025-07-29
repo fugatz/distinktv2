@@ -1599,6 +1599,82 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post('/api/users/:userId/questionnaire/availability', authController.requireAuth, questionnaireController.saveAvailability);
   app.post('/api/users/:userId/questionnaire/integrations', authController.requireAuth, questionnaireController.saveIntegrations);
   
+  // Director availability endpoints (questionnaire-based)
+  app.get('/api/directors/:id/availability', authController.requireAuth, async (req, res) => {
+    try {
+      const directorId = parseInt(req.params.id);
+      if (isNaN(directorId)) {
+        return res.status(400).json({ message: "Invalid director ID" });
+      }
+
+      // Verify user has access to this director profile
+      const directorProfile = await storage.getDirectorProfile(directorId);
+      if (!directorProfile) {
+        return res.status(404).json({ message: "Director profile not found" });
+      }
+
+      // Check if user owns this director profile or is admin
+      if (req.user.id !== directorProfile.userId && req.user.role !== 'admin') {
+        return res.status(403).json({ message: "Access denied" });
+      }
+
+      // Get director's questionnaire data including availability
+      const questionnaireData = await storage.getCompleteQuestionnaireData(directorId);
+      
+      return res.json({
+        success: true,
+        availability: questionnaireData?.availability || questionnaireData?.availabilityData || {}
+      });
+    } catch (error) {
+      console.error("Error getting director availability:", error);
+      return res.status(500).json({ 
+        message: "Failed to get availability data",
+        error: error instanceof Error ? error.message : String(error)
+      });
+    }
+  });
+  app.put('/api/directors/:id/availability', authController.requireAuth, async (req, res) => {
+    try {
+      const directorId = parseInt(req.params.id);
+      if (isNaN(directorId)) {
+        return res.status(400).json({ message: "Invalid director ID" });
+      }
+
+      // Verify user has access to this director profile
+      const directorProfile = await storage.getDirectorProfile(directorId);
+      if (!directorProfile) {
+        return res.status(404).json({ message: "Director profile not found" });
+      }
+
+      // Check if user owns this director profile or is admin
+      if (req.user.id !== directorProfile.userId && req.user.role !== 'admin') {
+        return res.status(403).json({ message: "Access denied" });
+      }
+
+      const availabilityData = req.body;
+      console.log(`🔍 Director ${directorId} availability update:`, availabilityData);
+
+      // Update questionnaire record with availability data
+      const result = await storage.updateDirectorQuestionnaire(directorId, {
+        availabilityData: availabilityData
+      });
+      
+      console.log('✅ Director availability updated successfully');
+      
+      return res.json({
+        success: true,  
+        message: "Availability updated successfully",
+        data: result
+      });
+    } catch (error) {
+      console.error("Error updating director availability:", error);
+      return res.status(500).json({ 
+        message: "Failed to update availability data",
+        error: error instanceof Error ? error.message : String(error)
+      });
+    }
+  });
+  
   // Portfolio questionnaire endpoint
   app.post('/api/directors/:directorId/questionnaire/portfolio', authController.requireAuth, questionnaireController.saveDirectorPortfolio);
   
