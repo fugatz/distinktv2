@@ -1467,6 +1467,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
         if (profile) {
           questionnaireData = await storage.getDirectorQuestionnaire(profile.id);
         }
+      } else if (role === 'editor' || user.role === 'editor') {
+        // Get editor questionnaire data
+        try {
+          questionnaireData = await storage.getCompleteEditorQuestionnaireData(userId);
+        } catch (error) {
+          console.log('Editor questionnaire not found, will be null:', error.message);
+          questionnaireData = null;
+        }
+      } else if (role === 'photographer' || user.role === 'photographer') {
+        // Get photographer questionnaire data
+        try {
+          questionnaireData = await storage.getCompletePhotographerQuestionnaireData(userId);
+        } catch (error) {
+          console.log('Photographer questionnaire not found, will be null:', error.message);
+          questionnaireData = null;
+        }
+      } else if (role === 'creator' || user.role === 'creator') {
+        // Get creator questionnaire data
+        try {
+          questionnaireData = await storage.getCompleteCreatorQuestionnaireData(userId);
+        } catch (error) {
+          console.log('Creator questionnaire not found, will be null:', error.message);
+          questionnaireData = null;
+        }
       }
       
       res.json({
