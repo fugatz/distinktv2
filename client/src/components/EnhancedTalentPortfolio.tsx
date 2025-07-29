@@ -373,7 +373,13 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
             <div className="text-center mb-12">
               <h2 className="text-3xl font-light text-gray-900 mb-8">About</h2>
               
-              {/* Profile Photo Display */}
+              {talentData.bio && (
+                <p className="text-lg text-gray-700 leading-relaxed mb-8">
+                  {talentData.bio}
+                </p>
+              )}
+              
+              {/* Profile Photo Display - moved below bio text */}
               {talentData.photoUrl && (
                 <div className="flex justify-center mb-8">
                   <div className="w-48 h-48 rounded-full overflow-hidden shadow-lg">
@@ -386,11 +392,6 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
                 </div>
               )}
               
-              {talentData.bio && (
-                <p className="text-lg text-gray-700 leading-relaxed mb-8">
-                  {talentData.bio}
-                </p>
-              )}
               {talentData.extendedBio && (
                 <div className="prose prose-lg mx-auto text-gray-600">
                   <p>{talentData.extendedBio}</p>
