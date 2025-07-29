@@ -327,7 +327,16 @@ function AddEditSkillDialog({
   const handleSubmit = () => {
     const softwareName = isCustom ? customSoftware.trim() : selectedSoftware;
     
+    console.log('🔍 Form submission debug:', {
+      isCustom,
+      customSoftware,
+      selectedSoftware,
+      softwareName,
+      proficiency
+    });
+    
     if (!softwareName) {
+      console.log('❌ Validation failed: No software name');
       toast({
         variant: "destructive",
         title: "Error",
@@ -481,22 +490,22 @@ export default function EditorSkillsPage() {
   const [editingSkill, setEditingSkill] = useState<{ software: string; proficiency: number } | null>(null);
 
   // Get editor profile data first
-  const { data: editorData } = useQuery({
+  const { data: editorData } = useQuery<any>({
     queryKey: [`/api/editors/user/${user?.id}`],
     enabled: !!user?.id && user.role === "editor",
   });
 
-  const editorId = (editorData as any)?.id;
+  const editorId = editorData?.id;
   
   // Get detailed editor profile
-  const { data: editorProfile, isLoading, error } = useQuery({
+  const { data: editorProfile, isLoading, error } = useQuery<any>({
     queryKey: [`/api/editors/${editorId}`],
     enabled: !!editorId,
   });
 
   const deleteSkillMutation = useMutation({
     mutationFn: async (softwareToDelete: string) => {
-      const updatedSkills = { ...editorProfile.softwareProficiency };
+      const updatedSkills = { ...(editorProfile?.softwareProficiency || {}) };
       delete updatedSkills[softwareToDelete];
       return apiRequest('PATCH', `/api/editors/${editorId}`, {
         softwareProficiency: updatedSkills
@@ -606,7 +615,7 @@ export default function EditorSkillsPage() {
     <EditorLayout>
       <div className="space-y-6">
         <SkillsHeader 
-          editorProfile={editorProfile} 
+          editorProfile={editorProfile || {} as EditorProfile} 
           totalSkills={totalSkills}
           averageProficiency={averageProficiency}
         />
@@ -696,7 +705,7 @@ export default function EditorSkillsPage() {
             editorId={editorId}
             onSuccess={() => {}}
             onClose={() => setShowAddDialog(false)}
-            existingSkills={editorProfile.softwareProficiency}
+            existingSkills={editorProfile?.softwareProficiency || {}}
           />
         )}
         
@@ -707,7 +716,7 @@ export default function EditorSkillsPage() {
             editingProficiency={editingSkill.proficiency}
             onSuccess={() => {}}
             onClose={() => setEditingSkill(null)}
-            existingSkills={editorProfile.softwareProficiency}
+            existingSkills={editorProfile?.softwareProficiency || {}}
           />
         )}
       </div>
