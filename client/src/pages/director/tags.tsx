@@ -160,7 +160,7 @@ export default function DirectorTagsPage() {
     tag.name.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  // Group tags by category
+  // Group tags by category and sort alphabetically within each category
   const groupedTags = filteredTags.reduce((acc, tag) => {
     const category = tag.category || 'General';
     if (!acc[category]) {
@@ -169,8 +169,13 @@ export default function DirectorTagsPage() {
     acc[category].push(tag);
     return acc;
   }, {} as Record<string, Tag[]>);
+  
+  // Sort tags alphabetically within each category
+  Object.keys(groupedTags).forEach(category => {
+    groupedTags[category].sort((a, b) => a.name.localeCompare(b.name));
+  });
 
-  // Group selected tags by category
+  // Group selected tags by category and sort alphabetically within each category
   const groupedSelectedTags = selectedTags.reduce((acc, tag) => {
     const category = tag.category || 'General';
     if (!acc[category]) {
@@ -179,6 +184,11 @@ export default function DirectorTagsPage() {
     acc[category].push(tag);
     return acc;
   }, {} as Record<string, Tag[]>);
+  
+  // Sort selected tags alphabetically within each category
+  Object.keys(groupedSelectedTags).forEach(category => {
+    groupedSelectedTags[category].sort((a, b) => a.name.localeCompare(b.name));
+  });
 
   if (loadingTags || loadingAllTags) {
     return (
