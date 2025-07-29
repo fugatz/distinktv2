@@ -62,32 +62,23 @@ export function setupSocialProviders(app: Express) {
                   email: email
                 });
               }
-              console.log("✅ User exists but no password - proceeding");
+              console.log("✅ User exists but no password - allowing Google login");
+              // User exists but no password means it was created via Google before
+              return done(null, existingUser);
             }
             
-            // Check if we already have this Google user
-            console.log("🔍 Checking for existing Google provider user...");
-            let user = await storage.getProviderUser("google", profile.id);
-            console.log("🔍 Google provider user lookup result:", user ? "FOUND" : "NOT FOUND");
-            
-            if (!user) {
-              console.log("✨ Creating new Google provider user...");
-              // First time login with Google - create a new user record
-              user = await storage.upsertProviderUser({
-                provider: "google",
-                providerId: profile.id,
-                email: email,
-                firstName: profile.name?.givenName || null,
-                lastName: profile.name?.familyName || null,
-                profileImageUrl: profile.photos?.[0]?.value || null,
-                createdAt: new Date(),
-                updatedAt: new Date(),
-                role: null, // Will be set during role selection flow
-              });
-              console.log("✅ Created new user:", user);
-            } else {
-              console.log("✅ Using existing Google user:", user);
-            }
+            // No existing user found - create new Google user
+            console.log("✨ Creating new user for Google account...");
+            const user = await storage.createUser({
+              email: email,
+              name: profile.displayName || "Unknown",
+              password: "", // Google users don't have passwords but field is required
+              role: "client", // Default role, can be changed later
+              profileImageUrl: profile.photos?.[0]?.value || null,
+              verified: true, // Google accounts are pre-verified
+              status: 'active'
+            });
+            console.log("✅ Created new user:", user);
             
             console.log("🎉 Google auth successful - returning user");
             return done(null, user);
@@ -180,21 +171,24 @@ export function setupSocialProviders(app: Express) {
         },
         async (accessToken, refreshToken, profile, done) => {
           try {
-            // Check if we already have this Apple user
-            let user = await storage.getProviderUser("apple", profile.id);
+            const email = profile.email;
+            if (!email) {
+              return done(new Error("No email provided from Apple account"), false);
+            }
+            
+            // Check if we already have a user with this email
+            let user = await storage.getUserByEmail(email);
             
             if (!user) {
               // First time login with Apple - create a new user record
-              user = await storage.upsertProviderUser({
-                provider: "apple",
-                providerId: profile.id,
-                email: profile.email || null,
-                firstName: profile.name?.firstName || null,
-                lastName: profile.name?.lastName || null,
+              user = await storage.createUser({
+                email: email,
+                name: profile.name ? `${profile.name.firstName || ''} ${profile.name.lastName || ''}`.trim() : "Unknown",
+                password: "", // Apple users don't have passwords but field is required
+                role: "client", // Default role, can be changed later
                 profileImageUrl: null, // Apple doesn't provide profile images
-                createdAt: new Date(),
-                updatedAt: new Date(),
-                role: null, // Will be set during role selection flow
+                verified: true, // Apple accounts are pre-verified
+                status: 'active'
               });
             }
             
@@ -267,20 +261,16 @@ export function setupSocialProviders(app: Express) {
       const user = req.user as any;
       console.log("👤 Current user:", user);
       
-      // Update the user's role based on the provider type
-      if (user.provider === "google" || user.provider === "apple") {
-        await storage.updateProviderUserRole(user.id, role);
-        
-        // Update the session with the new role
-        user.role = role;
-        
-        return res.status(200).json({ 
-          success: true, 
-          redirectTo: role === "director" ? "/director/dashboard" : "/client/dashboard"
-        });
-      } else {
-        return res.status(400).json({ message: "Invalid provider" });
-      }
+      // Update the user's role using standard storage methods
+      await storage.updateUser(user.id, { role });
+      
+      // Update the session with the new role
+      user.role = role;
+      
+      return res.status(200).json({ 
+        success: true, 
+        redirectTo: role === "director" ? "/director/dashboard" : "/client/dashboard"
+      });
     } catch (error) {
       console.error("Error setting provider user role:", error);
       return res.status(500).json({ message: "Server error" });
