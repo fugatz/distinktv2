@@ -19,6 +19,7 @@ import {
   Tags,
   ExternalLink
 } from 'lucide-react';
+import PhotographerLayout from '@/components/photographer/layout';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -184,32 +185,34 @@ export default function PhotographerProfileEdit() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-[#E8F4F8] to-[#D1E7DD] flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-[#6A8D8D] mx-auto"></div>
-          <p className="mt-4 text-[#6A8D8D] font-medium">Loading profile...</p>
+      <PhotographerLayout title="Edit Profile">
+        <div className="flex items-center justify-center">
+          <div className="text-center">
+            <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-gray-900 mx-auto"></div>
+            <p className="mt-4 text-gray-600 font-medium">Loading profile...</p>
+          </div>
         </div>
-      </div>
+      </PhotographerLayout>
     );
   }
 
   if (!photographerProfile) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-[#E8F4F8] to-[#D1E7DD] flex items-center justify-center">
+      <PhotographerLayout title="Edit Profile">
         <div className="text-center">
-          <h2 className="text-2xl font-bold mb-2 text-[#2C5530]">Profile Not Found</h2>
-          <p className="text-[#6A8D8D] mb-4">The profile you're trying to edit doesn't exist.</p>
+          <h2 className="text-2xl font-bold mb-2 text-gray-900">Profile Not Found</h2>
+          <p className="text-gray-600 mb-4">The profile you're trying to edit doesn't exist.</p>
           <Button onClick={() => navigate("/photographer/dashboard")}>
             Back to Dashboard
           </Button>
         </div>
-      </div>
+      </PhotographerLayout>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#E8F4F8] to-[#D1E7DD]">
-      <div className="container mx-auto px-4 py-8 max-w-4xl">
+    <PhotographerLayout title="Edit Profile">
+      <div className="space-y-6">
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -218,17 +221,16 @@ export default function PhotographerProfileEdit() {
         >
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-3xl font-bold text-[#2C5530] mb-2">
+              <h1 className="text-3xl font-bold text-gray-900 mb-2">
                 Edit Profile
               </h1>
-              <p className="text-[#6A8D8D] text-lg">
+              <p className="text-gray-600 text-lg">
                 Update your photography profile information
               </p>
             </div>
             <Button 
               variant="outline"
               onClick={() => navigate("/photographer/dashboard")}
-              className="border-[#6A8D8D] text-[#6A8D8D] hover:bg-[#6A8D8D] hover:text-white"
             >
               <ArrowLeft className="h-4 w-4 mr-2" />
               Back to Dashboard
@@ -571,6 +573,6 @@ export default function PhotographerProfileEdit() {
           </Card>
         </motion.div>
       </div>
-    </div>
+    </PhotographerLayout>
   );
 }

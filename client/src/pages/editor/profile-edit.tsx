@@ -17,6 +17,7 @@ import {
   Monitor,
   Briefcase
 } from 'lucide-react';
+import EditorLayout from '@/components/editor/layout';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -94,6 +95,20 @@ export default function EditorProfileEdit() {
   const [, navigate] = useLocation();
   const { toast } = useToast();
   const editorId = params?.id || "";
+  
+  if (!editorId) {
+    return (
+      <EditorLayout title="Edit Profile">
+        <div className="text-center">
+          <h2 className="text-2xl font-bold mb-2 text-gray-900">Profile Not Found</h2>
+          <p className="text-gray-600 mb-4">No editor ID provided.</p>
+          <Button onClick={() => navigate("/editor/dashboard")}>
+            Back to Dashboard
+          </Button>
+        </div>
+      </EditorLayout>
+    );
+  }
 
   // Fetch editor profile
   const { data: editorProfile, isLoading } = useQuery<any>({
@@ -229,8 +244,8 @@ export default function EditorProfileEdit() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#E8F4F8] to-[#D1E7DD]">
-      <div className="container mx-auto px-4 py-8 max-w-4xl">
+    <EditorLayout title="Edit Profile">
+      <div className="space-y-6">
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -239,17 +254,16 @@ export default function EditorProfileEdit() {
         >
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-3xl font-bold text-[#2C5530] mb-2">
+              <h1 className="text-3xl font-bold text-gray-900 mb-2">
                 Edit Profile
               </h1>
-              <p className="text-[#6A8D8D] text-lg">
+              <p className="text-gray-600 text-lg">
                 Update your editor profile information
               </p>
             </div>
             <Button 
               variant="outline"
               onClick={() => navigate("/editor/dashboard")}
-              className="border-[#6A8D8D] text-[#6A8D8D] hover:bg-[#6A8D8D] hover:text-white"
             >
               <ArrowLeft className="h-4 w-4 mr-2" />
               Back to Dashboard
@@ -657,6 +671,6 @@ export default function EditorProfileEdit() {
           </Card>
         </motion.div>
       </div>
-    </div>
+    </EditorLayout>
   );
 }

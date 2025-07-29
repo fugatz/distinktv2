@@ -30,6 +30,7 @@ import { queryClient } from "@/lib/queryClient";
 import { LocationPreferenceSelector } from "@/components/location/LocationPreferenceSelector";
 import MultiSelectFormField from "@/components/ui/multi-select-field";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import CreatorLayout from '@/components/creator/layout';
 import type { CreatorProfile } from "@shared/schema";
 
 const creatorProfileSchema = z.object({
@@ -216,21 +217,38 @@ export default function CreatorProfileEdit() {
   };
 
   if (isLoading) {
-    return <div className="container mx-auto p-6">Loading...</div>;
+    return (
+      <CreatorLayout title="Edit Profile">
+        <div className="flex items-center justify-center">
+          <div className="text-center">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900 mx-auto mb-4"></div>
+            <p>Loading profile...</p>
+          </div>
+        </div>
+      </CreatorLayout>
+    );
   }
 
   if (!profile) {
-    return <div className="container mx-auto p-6">Creator profile not found</div>;
+    return (
+      <CreatorLayout title="Edit Profile">
+        <div className="text-center">
+          <h2 className="text-2xl font-bold mb-2">Creator profile not found</h2>
+          <Button onClick={() => navigate("/creator/dashboard")}>Back to Dashboard</Button>
+        </div>
+      </CreatorLayout>
+    );
   }
 
   return (
-    <div className="container mx-auto p-6 max-w-4xl">
-      <div className="mb-6">
-        <h1 className="text-3xl font-bold">Edit Creator Profile</h1>
-        <p className="text-muted-foreground">
-          Update your profile information and preferences
-        </p>
-      </div>
+    <CreatorLayout title="Edit Profile">
+      <div className="space-y-6">
+        <div className="mb-6">
+          <h1 className="text-3xl font-bold">Edit Creator Profile</h1>
+          <p className="text-muted-foreground">
+            Update your profile information and preferences
+          </p>
+        </div>
 
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
@@ -780,6 +798,7 @@ export default function CreatorProfileEdit() {
           </div>
         </form>
       </Form>
-    </div>
+      </div>
+    </CreatorLayout>
   );
 }
