@@ -37,40 +37,26 @@ export function EmailSubscriptionManager({ className }: EmailSubscriptionManager
   const [subscribedEmails, setSubscribedEmails] = useState<string[]>([]);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
 
-  // Load subscribed emails from localStorage with safety checks
+  // Load subscribed emails from localStorage with safety checks - SIMPLIFIED to prevent loops
   useEffect(() => {
-    let mounted = true;
-    
     try {
       const savedEmails = localStorage.getItem("subscribedEmails");
-      if (savedEmails && mounted) {
+      if (savedEmails) {
         setSubscribedEmails(JSON.parse(savedEmails));
-      } else if (user?.email && mounted) {
+      } else if (user?.email) {
         // Initialize with user's email if no saved emails
-        setSubscribedEmails([user.email]);
-        localStorage.setItem("subscribedEmails", JSON.stringify([user.email]));
+        const initialEmails = [user.email];
+        setSubscribedEmails(initialEmails);
+        localStorage.setItem("subscribedEmails", JSON.stringify(initialEmails));
       }
     } catch (error) {
       console.error("Error loading subscribed emails:", error);
+      // Fallback to user email if localStorage fails
+      if (user?.email) {
+        setSubscribedEmails([user.email]);
+      }
     }
-    
-    return () => { mounted = false; };
-  }, []); // Remove user.email dependency to prevent loops
-
-  // Separate effect to handle user email changes with functional updates to prevent loops
-  useEffect(() => {
-    if (user?.email) {
-      setSubscribedEmails(prev => {
-        // Check if email already exists using functional state update
-        if (!prev.includes(user.email)) {
-          const updated = [...prev, user.email];
-          localStorage.setItem("subscribedEmails", JSON.stringify(updated));
-          return updated;
-        }
-        return prev; // No change needed
-      });
-    }
-  }, [user?.email]); // Only depend on user email, not subscribedEmails to prevent loops
+  }, [user?.email]); // Single dependency - only run when user email changes
 
   /**
    * Add new email subscription using real OneSignal API

@@ -507,8 +507,26 @@ export default function NotificationPreferences({ userId, role }: NotificationPr
         </TabsContent>
 
         <TabsContent value="email-management" className="space-y-6">
-          {/* OneSignal Email Subscription Management */}
-          <EmailSubscriptionManager />
+          {/* Temporarily disabled to prevent hanging - investigating OneSignal integration */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Mail className="h-5 w-5" />
+                Email Management
+              </CardTitle>
+              <CardDescription>
+                Email subscription management temporarily unavailable while we resolve integration issues.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="text-center py-8 text-muted-foreground">
+                <Mail className="h-12 w-12 mx-auto mb-4 opacity-50" />
+                <p>Email management features are temporarily disabled.</p>
+                <p className="text-sm mt-2">Please use the notification preferences above to manage your settings.</p>
+              </div>
+            </CardContent>
+          </Card>
+          {/* <EmailSubscriptionManager /> */}
         </TabsContent>
       </Tabs>
     </div>
