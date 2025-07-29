@@ -1207,6 +1207,12 @@ export class DBStorage {
     return profile;
   }
 
+  async getEditorProfileById(id: number): Promise<EditorProfile | undefined> {
+    const [profile] = await db.select().from(editorProfiles)
+      .where(eq(editorProfiles.id, id));
+    return profile;
+  }
+
   async getAllEditorProfiles(): Promise<EditorProfile[]> {
     try {
       return await db.select().from(editorProfiles);
@@ -3488,6 +3494,32 @@ export class DBStorage {
       return result.length > 0 ? result[0] : null;
     } catch (error) {
       console.error("Error getting editor creative style:", error);
+      throw error;
+    }
+  }
+
+  // Missing editor questionnaire methods
+  async getEditorQuestionnaire(editorId: number): Promise<any> {
+    try {
+      const result = await db.select()
+        .from(editorQuestionnaires)
+        .where(eq(editorQuestionnaires.editorId, editorId))
+        .limit(1);
+      return result.length > 0 ? result[0] : null;
+    } catch (error) {
+      console.error("Error getting editor questionnaire:", error);
+      throw error;
+    }
+  }
+
+  async createEditorQuestionnaire(data: any): Promise<any> {
+    try {
+      const [created] = await db.insert(editorQuestionnaires)
+        .values(data)
+        .returning();
+      return created;
+    } catch (error) {
+      console.error("Error creating editor questionnaire:", error);
       throw error;
     }
   }

@@ -42,6 +42,7 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
   const [completedSections, setCompletedSections] = useState<string[]>([]);
   const [progress, setProgress] = useState(0);
   const [directorId, setDirectorId] = useState<number | null>(null);
+  const [editorId, setEditorId] = useState<number | null>(null);
   
   // Define sections based on role
   const getSectionsForRole = (role: QuestionnaireUserRole) => {
@@ -81,8 +82,9 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
     queryKey: [`/api/questionnaire`, userId, role],
     queryFn: async () => {
       let currentDirectorId = directorId;
+      let currentEditorId = editorId;
       
-      // Initialize profile first and get directorId for directors
+      // Initialize profile first and get profile ID for role-specific profiles
       try {
         const profileData = await initProfile();
         console.log('🔍 Frontend profile init response:', JSON.stringify(profileData, null, 2));
@@ -90,19 +92,27 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
         if (role === QuestionnaireUserRole.DIRECTOR && profileData.profile) {
           currentDirectorId = profileData.profile.id;
           console.log('🔍 Frontend using directorId:', currentDirectorId);
+        } else if (role === QuestionnaireUserRole.EDITOR && profileData.profile) {
+          currentEditorId = profileData.profile.id;
+          console.log('🔍 Frontend using editorId:', currentEditorId);
         } else {
-          console.log('🔍 Frontend profile init - no director profile found:', profileData);
+          console.log('🔍 Frontend profile init - no specific profile found:', profileData);
         }
       } catch (error) {
         console.error("Profile init error:", error);
       }
       
-      // Use director-specific endpoint for directors, user endpoint for others
-      const endpoint = role === QuestionnaireUserRole.DIRECTOR && currentDirectorId
-        ? `/api/directors/${currentDirectorId}/questionnaire`
-        : `/api/users/${userId}/questionnaire?role=${role}`;
+      // Use role-specific endpoint for directors and editors, user endpoint for others
+      let endpoint;
+      if (role === QuestionnaireUserRole.DIRECTOR && currentDirectorId) {
+        endpoint = `/api/directors/${currentDirectorId}/questionnaire`;
+      } else if (role === QuestionnaireUserRole.EDITOR && currentEditorId) {
+        endpoint = `/api/editors/${currentEditorId}/questionnaire`;
+      } else {
+        endpoint = `/api/users/${userId}/questionnaire?role=${role}`;
+      }
       
-      console.log('🔍 Frontend about to call endpoint:', endpoint, 'with directorId:', currentDirectorId);
+      console.log('🔍 Frontend about to call endpoint:', endpoint, 'with profileId:', currentDirectorId || currentEditorId);
       
       const data = await apiRequest("GET", endpoint);
       
@@ -117,13 +127,17 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
     refetchOnWindowFocus: false,  // Prevent unnecessary refetches
   });
 
-  // Update directorId from questionnaire data
+  // Update profile IDs from questionnaire data
   useEffect(() => {
     if (questionnaireData?.directorId && questionnaireData.directorId !== directorId) {
       setDirectorId(questionnaireData.directorId);
       console.log('🔍 Frontend updating directorId from questionnaire data:', questionnaireData.directorId);
     }
-  }, [questionnaireData?.directorId, directorId]);
+    if (questionnaireData?.editorId && questionnaireData.editorId !== editorId) {
+      setEditorId(questionnaireData.editorId);
+      console.log('🔍 Frontend updating editorId from questionnaire data:', questionnaireData.editorId);
+    }
+  }, [questionnaireData?.directorId, questionnaireData?.editorId, directorId, editorId]);
 
   // Calculate progress
   useEffect(() => {
@@ -277,9 +291,14 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
   // Complete questionnaire mutation
   const completeMutation = useMutation({
     mutationFn: async () => {
-      const endpoint = role === QuestionnaireUserRole.DIRECTOR && directorId
-        ? `/api/directors/${directorId}/questionnaire/complete`
-        : `/api/users/${userId}/questionnaire/complete`;
+      let endpoint;
+      if (role === QuestionnaireUserRole.DIRECTOR && directorId) {
+        endpoint = `/api/directors/${directorId}/questionnaire/complete`;
+      } else if (role === QuestionnaireUserRole.EDITOR && editorId) {
+        endpoint = `/api/editors/${editorId}/questionnaire/complete`;
+      } else {
+        endpoint = `/api/users/${userId}/questionnaire/complete`;
+      }
         
       const res = await apiRequest("POST", endpoint, { role });
       if (!res.ok) throw new Error("Failed to complete questionnaire");
@@ -297,9 +316,14 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
   // Skip questionnaire mutation
   const skipMutation = useMutation({
     mutationFn: async () => {
-      const endpoint = role === QuestionnaireUserRole.DIRECTOR && directorId
-        ? `/api/directors/${directorId}/questionnaire/skip`
-        : `/api/users/${userId}/questionnaire/skip`;
+      let endpoint;
+      if (role === QuestionnaireUserRole.DIRECTOR && directorId) {
+        endpoint = `/api/directors/${directorId}/questionnaire/skip`;
+      } else if (role === QuestionnaireUserRole.EDITOR && editorId) {
+        endpoint = `/api/editors/${editorId}/questionnaire/skip`;
+      } else {
+        endpoint = `/api/users/${userId}/questionnaire/skip`;
+      }
         
       const res = await apiRequest("POST", endpoint, { role });
       if (!res.ok) throw new Error("Failed to skip");
@@ -409,6 +433,7 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
             role={role}
             userId={userId}
             directorId={directorId}
+            editorId={editorId}
             initialData={questionnaireData?.basicInfo}
             onComplete={() => handleSectionComplete('basic-info')}
           />
@@ -419,6 +444,7 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
             role={role}
             userId={userId}
             directorId={directorId}
+            editorId={editorId}
             initialData={questionnaireData?.professionalLinks}
             onComplete={() => handleSectionComplete('professional-links')}
           />
@@ -429,6 +455,7 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
             role={role}
             userId={userId}
             directorId={directorId}
+            editorId={editorId}
             initialData={questionnaireData?.creativeStyle}
             onComplete={() => handleSectionComplete('creative-style')}
           />
@@ -439,6 +466,7 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
             role={role}
             userId={userId}
             directorId={directorId}
+            editorId={editorId}
             initialData={questionnaireData?.projectPreferences || questionnaireData?.projectPreference}
             onComplete={() => handleSectionComplete('project-preferences')}
           />
@@ -449,6 +477,7 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
             role={role}
             userId={userId}
             directorId={directorId}
+            editorId={editorId}
             initialData={questionnaireData?.workingStyle}
             onComplete={() => handleSectionComplete('working-style')}
           />
@@ -458,6 +487,7 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
           <AvailabilityForm
             role={role}
             userId={userId}
+            editorId={editorId}
             initialData={questionnaireData?.availability}
             onComplete={() => handleSectionComplete('availability')}
           />
@@ -468,6 +498,7 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
             role={role}
             userId={userId}
             directorId={directorId}
+            editorId={editorId}
             initialData={questionnaireData?.careerDevelopment || questionnaireData?.careerFocus || questionnaireData?.careerFocusData}
             onComplete={() => handleSectionComplete('career-development')}
           />
@@ -478,6 +509,7 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
             role={role}
             userId={userId}
             directorId={directorId}
+            editorId={editorId}
             initialData={questionnaireData?.openended || questionnaireData?.openEnded || questionnaireData?.openEndedResponse || questionnaireData?.openEndedData}
             onComplete={() => handleSectionComplete('open-ended')}
           />

@@ -1622,5 +1622,481 @@ export async function saveProfessionalLinks(req: Request, res: Response) {
   }
 }
 
+// =============================================================================
+// EDITOR QUESTIONNAIRE SPECIFIC CONTROLLERS (matching director pattern)
+// =============================================================================
+
+// Get complete editor questionnaire data
+export async function getEditorQuestionnaire(req: Request, res: Response) {
+  try {
+    const editorProfileId = parseInt(req.params.editorId);
+    if (isNaN(editorProfileId)) {
+      return res.status(400).json({ message: "Invalid editor profile ID" });
+    }
+
+    console.log(`🔍 Editor questionnaire requested for profile ID: ${editorProfileId}`);
+
+    // Set cache-control headers to prevent browser caching
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
+    res.setHeader('Surrogate-Control', 'no-store');
+
+    // Get editor profile by ID to get the user ID
+    const editorProfile = await storage.getEditorProfileById(editorProfileId);
+    if (!editorProfile) {
+      console.log(`No editor profile found for profile ID ${editorProfileId}`);
+      return res.status(200).json({
+        questionnaire: null,
+        creativeStyle: null,
+        projectPreference: null,
+        workingStyle: null,
+        careerFocus: null,
+        openEndedResponses: null
+      });
+    }
+
+    console.log(`Found editor profile, user ID: ${editorProfile.userId} for profile ID ${editorProfileId}`);
+    const questionnaire = await storage.getCompleteEditorQuestionnaireData(editorProfile.userId);
+    
+    console.log('🔍 Raw editor questionnaire data from storage:', JSON.stringify(questionnaire, null, 2));
+    
+    // Include the editor profile ID in the response for frontend navigation
+    const responseData = {
+      ...questionnaire,
+      editorId: editorProfile.id
+    };
+    
+    console.log('🔍 Final editor response data structure:', JSON.stringify(responseData, null, 2));
+    
+    return res.status(200).json(responseData);
+  } catch (error) {
+    console.error("Error fetching editor questionnaire:", error);
+    return res.status(500).json({ message: "Failed to fetch questionnaire data" });
+  }
+}
+
+// Save editor basic info using editor ID parameter
+export async function saveEditorBasicInfo(req: Request, res: Response) {
+  try {
+    const editorId = parseInt(req.params.editorId);
+    if (isNaN(editorId)) {
+      return res.status(400).json({ message: "Invalid editor ID" });
+    }
+
+    console.log(`🔍 Editor basic info save request for editor ${editorId}`);
+
+    // Add editorId to the request body before validation
+    const dataWithEditorId = { ...req.body, editorId };
+
+    // Save the basic info
+    const basicInfoData = dataWithEditorId;
+    
+    // Check if entry already exists
+    const existingBasicInfo = await storage.getEditorBasicInfo(editorId);
+    
+    let result;
+    if (existingBasicInfo) {
+      // Update existing record
+      result = await storage.updateEditorBasicInfo(existingBasicInfo.id, basicInfoData);
+    } else {
+      // Create new record
+      result = await storage.createEditorBasicInfo(basicInfoData);
+    }
+
+    // Update the questionnaire record to link to this basic info
+    await updateEditorQuestionnaireRecord(editorId, { basicInfoId: result.id });
+
+    // Auto-calculate completion percentage
+    await updateEditorCompletionStatus(editorId);
+
+    return res.status(200).json({
+      ...result,
+      success: true,
+      message: "Basic info saved successfully"
+    });
+  } catch (error) {
+    console.error("Error saving editor basic info:", error);
+    return res.status(500).json({ 
+      message: "Failed to save basic info data",
+      error: error instanceof Error ? error.message : String(error)
+    });
+  }
+}
+
+// Save editor creative style using editor ID parameter  
+export async function saveEditorCreativeStyle(req: Request, res: Response) {
+  try {
+    const editorId = parseInt(req.params.editorId);
+    if (isNaN(editorId)) {
+      return res.status(400).json({ message: "Invalid editor ID" });
+    }
+
+    console.log(`🔍 Editor Creative style save request for editorId ${editorId}`);
+    console.log("🔍 Request body:", JSON.stringify(req.body, null, 2));
+    
+    // Store creative style data in JSONB field like other sections
+    const creativeStyleData = {
+      styleDescription: req.body.styleDescription,
+      influences: req.body.influences,
+      visualStyles: req.body.visualStyles || [],
+      editingStyles: req.body.editingStyles || [],
+      specialties: req.body.specialties || []
+    };
+
+    // Save to editor_questionnaires JSONB field
+    const result = await storage.updateEditorQuestionnaire(editorId, {
+      creativeStyleData: creativeStyleData
+    });
+
+    console.log(`✅ Creative style data saved for editor ${editorId}`);
+    
+    // Automatically update completion percentage
+    await updateEditorCompletionStatus(editorId);
+
+    return res.status(200).json({
+      success: true,
+      message: "Creative style saved successfully",
+      data: creativeStyleData
+    });
+  } catch (error) {
+    console.error("🔍 Error saving editor creative style:", error);
+    return res.status(500).json({ 
+      message: "Failed to save creative style", 
+      error: error instanceof Error ? error.message : String(error)
+    });
+  }
+}
+
+// Save editor project preferences using editor ID parameter
+export async function saveEditorProjectPreferences(req: Request, res: Response) {
+  try {
+    const editorId = parseInt(req.params.editorId);
+    if (isNaN(editorId)) {
+      return res.status(400).json({ message: "Invalid editor ID" });
+    }
+
+    console.log(`🔍 Editor project preferences save request for editor ${editorId}`);
+
+    // Store project preferences data in JSONB field
+    const projectPreferencesData = req.body;
+
+    // Save to editor_questionnaires JSONB field
+    const result = await storage.updateEditorQuestionnaire(editorId, {
+      projectPreferencesData: projectPreferencesData
+    });
+
+    console.log(`✅ Project preferences data saved for editor ${editorId}`);
+    
+    // Automatically update completion percentage
+    await updateEditorCompletionStatus(editorId);
+
+    return res.status(200).json({
+      success: true,
+      message: "Project preferences saved successfully",
+      data: projectPreferencesData
+    });
+  } catch (error) {
+    console.error("Error saving editor project preferences:", error);
+    return res.status(500).json({ 
+      message: "Failed to save project preferences data",
+      error: error instanceof Error ? error.message : String(error)
+    });
+  }
+}
+
+// Save editor working style using editor ID parameter
+export async function saveEditorWorkingStyle(req: Request, res: Response) {
+  try {
+    const editorId = parseInt(req.params.editorId);
+    if (isNaN(editorId)) {
+      return res.status(400).json({ message: "Invalid editor ID" });
+    }
+
+    console.log(`🔍 Editor working style save request for editor ${editorId}`);
+    console.log(`📝 Request body:`, req.body);
+
+    // Store working style data in JSONB field like other sections
+    const workingStyleData = {
+      communicationStyle: req.body.communicationStyle,
+      feedbackPreference: req.body.feedbackPreference,
+      teamCollaboration: req.body.teamCollaboration || [],
+      workingHours: req.body.workingHours,
+      timeZone: req.body.timeZone,
+      remoteWork: req.body.remoteWork,
+      creativeFreedom: req.body.creativeFreedom,
+      additionalNotes: req.body.additionalNotes
+    };
+
+    // Save to editor_questionnaires JSONB field
+    const result = await storage.updateEditorQuestionnaire(editorId, {
+      workingStyleData: workingStyleData
+    });
+
+    console.log(`✅ Working style data saved for editor ${editorId}`);
+    
+    // Automatically update completion percentage
+    await updateEditorCompletionStatus(editorId);
+
+    return res.status(200).json({
+      success: true,
+      message: "Working style saved successfully",
+      data: workingStyleData
+    });
+  } catch (error) {
+    console.error("Error saving editor working style:", error);
+    return res.status(500).json({ 
+      message: "Failed to save working style data",
+      error: error instanceof Error ? error.message : String(error)
+    });
+  }
+}
+
+// Save editor availability using editor ID parameter
+export async function saveEditorAvailability(req: Request, res: Response) {
+  try {
+    const editorId = parseInt(req.params.editorId);
+    if (isNaN(editorId)) {
+      return res.status(400).json({ message: "Invalid editor ID" });
+    }
+
+    console.log(`🔍 Editor availability save request for editor ${editorId}`);
+
+    // Store availability data in JSONB field
+    const availabilityData = req.body;
+
+    // Save to editor_questionnaires JSONB field
+    const result = await storage.updateEditorQuestionnaire(editorId, {
+      availabilityData: availabilityData
+    });
+
+    console.log(`✅ Availability data saved for editor ${editorId}`);
+    
+    // Automatically update completion percentage
+    await updateEditorCompletionStatus(editorId);
+
+    return res.status(200).json({
+      success: true,
+      message: "Availability saved successfully",
+      data: availabilityData
+    });
+  } catch (error) {
+    console.error("Error saving editor availability:", error);
+    return res.status(500).json({ 
+      message: "Failed to save availability data",
+      error: error instanceof Error ? error.message : String(error)
+    });
+  }
+}
+
+// Save editor career development using editor ID parameter
+export async function saveEditorCareerDevelopment(req: Request, res: Response) {
+  try {
+    const editorId = parseInt(req.params.editorId);
+    if (isNaN(editorId)) {
+      return res.status(400).json({ message: "Invalid editor ID" });
+    }
+
+    console.log(`🔍 Editor career development save request for editor ${editorId}`);
+
+    // Store career development data in JSONB field
+    const careerDevelopmentData = req.body;
+
+    // Save to editor_questionnaires JSONB field
+    const result = await storage.updateEditorQuestionnaire(editorId, {
+      careerFocusData: careerDevelopmentData
+    });
+
+    console.log(`✅ Career development data saved for editor ${editorId}`);
+    
+    // Automatically update completion percentage
+    await updateEditorCompletionStatus(editorId);
+
+    return res.status(200).json({
+      success: true,
+      message: "Career development saved successfully",
+      data: careerDevelopmentData
+    });
+  } catch (error) {
+    console.error("Error saving editor career development:", error);
+    return res.status(500).json({ 
+      message: "Failed to save career development data",
+      error: error instanceof Error ? error.message : String(error)
+    });
+  }
+}
+
+// Save editor open-ended responses using editor ID parameter
+export async function saveEditorOpenEndedResponses(req: Request, res: Response) {
+  try {
+    const editorId = parseInt(req.params.editorId);
+    if (isNaN(editorId)) {
+      return res.status(400).json({ message: "Invalid editor ID" });
+    }
+
+    console.log(`🔍 Editor open-ended responses save request for editor ${editorId}`);
+
+    // Store open-ended responses data in JSONB field
+    const openEndedData = req.body;
+
+    // Save to editor_questionnaires JSONB field
+    const result = await storage.updateEditorQuestionnaire(editorId, {
+      openEndedData: openEndedData
+    });
+
+    console.log(`✅ Open-ended responses data saved for editor ${editorId}`);
+    
+    // Automatically update completion percentage
+    await updateEditorCompletionStatus(editorId);
+
+    return res.status(200).json({
+      success: true,
+      message: "Open-ended responses saved successfully",
+      data: openEndedData
+    });
+  } catch (error) {
+    console.error("Error saving editor open-ended responses:", error);
+    return res.status(500).json({ 
+      message: "Failed to save open-ended responses data",
+      error: error instanceof Error ? error.message : String(error)
+    });
+  }
+}
+
+// Save editor professional links using editor ID parameter
+export async function saveEditorProfessionalLinks(req: Request, res: Response) {
+  try {
+    const editorId = parseInt(req.params.editorId);
+    if (isNaN(editorId)) {
+      return res.status(400).json({ message: "Invalid editor ID" });
+    }
+
+    console.log(`🔍 Editor professional links save request for editor ${editorId}`);
+
+    // Store professional links data in JSONB field
+    const professionalLinksData = {
+      website: req.body.website || "",
+      instagram: req.body.instagram || "",
+      linkedin: req.body.linkedin || "",
+      notableBrands: req.body.notableBrands || "",
+      awardsRecognition: req.body.awardsRecognition || ""
+    };
+
+    // Save to editor_questionnaires JSONB field
+    const result = await storage.updateEditorQuestionnaire(editorId, {
+      professionalLinksData: professionalLinksData
+    });
+
+    console.log(`✅ Professional links data saved for editor ${editorId}`);
+    
+    // Automatically update completion percentage
+    await updateEditorCompletionStatus(editorId);
+
+    return res.status(200).json({
+      success: true,
+      message: "Professional links saved successfully",
+      data: professionalLinksData
+    });
+  } catch (error) {
+    console.error("Error saving editor professional links:", error);
+    return res.status(500).json({ 
+      message: "Failed to save professional links data",
+      error: error instanceof Error ? error.message : String(error)
+    });
+  }
+}
+
+// Helper function to update editor questionnaire record (like updateQuestionnaireRecord for directors)
+async function updateEditorQuestionnaireRecord(editorId: number, data: any) {
+  try {
+    console.log(`Updating editor questionnaire record for editor ID ${editorId} with data:`, JSON.stringify(data, null, 2));
+    
+    // First ensure the editor profile exists
+    const editorProfile = await storage.getEditorProfile(editorId);
+    
+    if (!editorProfile) {
+      console.log(`No editor profile found for ID ${editorId}`);
+      throw new Error(`Could not find editor profile for ID ${editorId}`);
+    }
+  
+    // Check if a questionnaire record already exists
+    const existingQuestionnaire = await storage.getEditorQuestionnaire(editorId);
+    
+    if (existingQuestionnaire) {
+      // Update existing record
+      return await storage.updateEditorQuestionnaire(editorId, {
+        ...data,
+        updatedAt: new Date()
+      });
+    } else {
+      // Create new record
+      return await storage.createEditorQuestionnaire({
+        editorId,
+        ...data,
+        updatedAt: new Date(),
+        completionPercentage: 0
+      });
+    }
+  } catch (error) {
+    console.error("Error updating editor questionnaire record:", error);
+    throw error;
+  }
+}
+
+// Helper function to automatically calculate and update editor completion percentage
+async function updateEditorCompletionStatus(editorId: number) {
+  try {
+    console.log(`🔍 Auto-calculating completion for editor ${editorId}`);
+    
+    // First get the user ID for this editor profile
+    const editorProfile = await storage.getEditorProfile(editorId);
+    if (!editorProfile) {
+      console.log(`⚠️ Editor profile not found for editor ${editorId}`);
+      return;
+    }
+    
+    // Get the full questionnaire data using user ID, not editor ID
+    const questionnaireData = await storage.getCompleteEditorQuestionnaireData(editorProfile.userId);
+    
+    if (!questionnaireData) {
+      console.log(`⚠️ No questionnaire data found for editor ${editorId}`);
+      return;
+    }
+    
+    // Calculate percentage based on completed sections
+    let completedSections = 0;
+    const totalSections = 7; // Seven sections: basic info, creative style, project prefs, working style, career focus, availability, open-ended
+    
+    if (questionnaireData.basicInfo) completedSections++;
+    if (questionnaireData.creativeStyle) completedSections++;
+    if (questionnaireData.projectPreference || questionnaireData.projectPreferences) completedSections++;
+    if (questionnaireData.workingStyle) completedSections++;
+    // Check for career development data in both JSONB and legacy formats
+    if (questionnaireData.careerFocus || questionnaireData.careerDevelopment) completedSections++;
+    if (questionnaireData.availability) completedSections++;
+    // Check for new JSONB openEndedData field OR legacy openEndedResponses
+    if (questionnaireData.openended || questionnaireData.openEndedResponses) completedSections++;
+    
+    const completionPercentage = Math.round((completedSections / totalSections) * 100);
+    const isComplete = completionPercentage === 100;
+    
+    console.log(`🔍 Editor completion calculation: ${completedSections}/${totalSections} = ${completionPercentage}%`);
+    
+    // Update the questionnaire record with the new percentage and completion status
+    // Use editor ID, not questionnaire ID for the update function
+    await storage.updateEditorQuestionnaire(editorId, { 
+      completionPercentage,
+      completedAt: isComplete ? new Date() : null,
+      updatedAt: new Date()
+    });
+    console.log(`✅ Updated questionnaire for editor ${editorId} completion: ${completionPercentage}%${isComplete ? ' (COMPLETE)' : ''}`);
+    
+    return { completionPercentage, isComplete };
+  } catch (error) {
+    console.error("Error auto-calculating editor completion status:", error);
+    // Don't throw - this is a background operation
+  }
+}
+
 
 

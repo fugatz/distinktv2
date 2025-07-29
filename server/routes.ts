@@ -1609,6 +1609,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Open-ended responses questionnaire endpoint
   app.post('/api/directors/:directorId/questionnaire/open-ended', authController.requireAuth, questionnaireController.saveOpenEndedResponses);
 
+  // Editor-specific questionnaire endpoints (matching director pattern)
+  app.get('/api/editors/:editorId/questionnaire', authController.requireAuth, questionnaireController.getEditorQuestionnaire);
+  app.post('/api/editors/:editorId/questionnaire/basic-info', authController.requireAuth, questionnaireController.saveEditorBasicInfo);
+  app.post('/api/editors/:editorId/questionnaire/creative-style', authController.requireAuth, questionnaireController.saveEditorCreativeStyle);
+  app.post('/api/editors/:editorId/questionnaire/project-preferences', authController.requireAuth, questionnaireController.saveEditorProjectPreferences);
+  app.post('/api/editors/:editorId/questionnaire/working-style', authController.requireAuth, questionnaireController.saveEditorWorkingStyle);
+  app.post('/api/editors/:editorId/questionnaire/availability', authController.requireAuth, questionnaireController.saveEditorAvailability);
+  app.post('/api/editors/:editorId/questionnaire/career-development', authController.requireAuth, questionnaireController.saveEditorCareerDevelopment);
+  app.post('/api/editors/:editorId/questionnaire/open-ended', authController.requireAuth, questionnaireController.saveEditorOpenEndedResponses);
+  app.post('/api/editors/:editorId/questionnaire/professional-links', authController.requireAuth, questionnaireController.saveEditorProfessionalLinks);
+
   // Questionnaire skip endpoint
   app.post('/api/users/:userId/questionnaire/skip', authController.requireAuth, async (req, res) => {
     try {
