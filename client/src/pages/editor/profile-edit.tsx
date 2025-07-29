@@ -93,10 +93,10 @@ export default function EditorProfileEdit() {
   const [, params] = useRoute("/editor/profile/:id/edit");
   const [, navigate] = useLocation();
   const { toast } = useToast();
-  const editorId = params?.id;
+  const editorId = params?.id || "";
 
   // Fetch editor profile
-  const { data: editorProfile, isLoading } = useQuery({
+  const { data: editorProfile, isLoading } = useQuery<any>({
     queryKey: [`/api/editors/${editorId}`],
     enabled: !!editorId,
   });

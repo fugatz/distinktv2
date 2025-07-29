@@ -82,7 +82,7 @@ export default function PhotographerProfileEdit() {
   const { toast } = useToast();
 
   // Fetch current photographer profile (like directors do)
-  const { data: photographerProfile, isLoading } = useQuery({
+  const { data: photographerProfile, isLoading } = useQuery<any>({
     queryKey: [`/api/photographer/profile/current`],
     enabled: !!user && user.role === 'photographer',
   });
@@ -123,7 +123,7 @@ export default function PhotographerProfileEdit() {
         email: user.email || "",
         bio: photographerProfile.bio || "",
         location: photographerProfile.location || "",
-        specialty: Array.isArray(photographerProfile.specialty) ? (photographerProfile.specialty.length > 0 ? photographerProfile.specialty[0] : "") : photographerProfile.specialty || "",
+        specialty: Array.isArray(photographerProfile.specialty) ? (photographerProfile.specialty.length > 0 ? photographerProfile.specialty[0] : "") : (photographerProfile.specialty || ""),
         experienceLevel: photographerProfile.experienceLevel || "",
         website: photographerProfile.website || "",
         portfolioWebsite: photographerProfile.portfolioWebsite || "",
@@ -350,7 +350,7 @@ export default function PhotographerProfileEdit() {
                             <Star className="w-4 h-4 mr-2" />
                             Specialty
                           </FormLabel>
-                          <Select onValueChange={field.onChange} value={field.value}>
+                          <Select onValueChange={field.onChange} value={field.value || ""}>
                             <FormControl>
                               <SelectTrigger className="border-gray-300 focus:border-[#6A8D8D]">
                                 <SelectValue placeholder="Select your specialty" />
