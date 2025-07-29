@@ -92,15 +92,16 @@ export async function setupAuth(app: Express) {
     verified: passport.AuthenticateCallback
   ) => {
     try {
-      // Create the user object with claims and session info
-      const user: any = {};
-      updateUserSession(user, tokens);
-      
-      // Persist user data in database
+      // Persist user data in database and get the database user record
       const dbUser = await upsertUser(tokens.claims());
       
-      // Pass the authenticated user to Passport
-      verified(null, user);
+      // Create the user object with claims and session info for temporary use
+      const sessionUser: any = {};
+      updateUserSession(sessionUser, tokens);
+      
+      // Pass the DATABASE user to Passport (not the session user)
+      // This ensures proper serialization uses the database user ID
+      verified(null, dbUser);
     } catch (error) {
       console.error("Error during authentication verification:", error);
       verified(error as Error);
@@ -123,9 +124,8 @@ export async function setupAuth(app: Express) {
     }
   }
 
-  // Serialize and deserialize the user for session management
-  passport.serializeUser((user: Express.User, cb) => cb(null, user));
-  passport.deserializeUser((user: Express.User, cb) => cb(null, user));
+  // Note: User serialization/deserialization is handled in server/auth.ts
+  // This avoids conflicts with the proper database-lookup serialization
 
   // Login route - redirects to Replit for authentication
   app.get("/api/login", (req, res, next) => {

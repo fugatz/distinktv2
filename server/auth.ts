@@ -155,23 +155,20 @@ export function setupAuth(app: Express) {
 
   // Passport serialization - CRITICAL for session persistence
   passport.serializeUser((user, done) => {
-    console.log("🔑 Serializing user:", user.id);
+    // Reduced logging to prevent runaway console output
     done(null, user.id);
   });
 
   passport.deserializeUser(async (id: number, done) => {
-    console.log("🔑 Deserializing user ID:", id);
     try {
       const user = await storage.getUserById(id);
       if (user) {
-        console.log("🔑 Deserialized user:", user.email);
         done(null, user);
       } else {
-        console.log("🔑 User not found during deserialization:", id);
         done(null, false);
       }
     } catch (error) {
-      console.error("🔑 Error deserializing user:", error);
+      console.error("Error deserializing user:", error);
       done(error, false);
     }
   });
