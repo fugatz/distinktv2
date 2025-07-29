@@ -102,12 +102,19 @@ export function setupSocialProviders(app: Express) {
     // Google Auth Routes
     app.get(
       "/auth/google",
+      (req, res, next) => {
+        console.log("🔗 Google Auth route hit! Host:", req.get('host'));
+        console.log("🔗 Full URL:", req.url);
+        next();
+      },
       passport.authenticate("google", { scope: ["profile", "email"] })
     );
     
     app.get(
       "/auth/google/callback",
       (req, res, next) => {
+        console.log("🔗 Google Auth callback route hit!");
+        console.log("🔗 Query params:", req.query);
         passport.authenticate("google", (err, user, info) => {
           if (err) {
             return res.redirect("/auth/login?error=google_auth_failed");

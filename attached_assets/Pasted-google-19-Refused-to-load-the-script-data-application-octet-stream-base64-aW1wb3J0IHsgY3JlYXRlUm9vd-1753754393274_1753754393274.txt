@@ -1,0 +1,21 @@
+google:19 Refused to load the script 'data:application/octet-stream;base64,aW1wb3J0IHsgY3JlYXRlUm9vdCB9IGZyb20gInJlYWN0LWRvbS9jbGllbnQiOwppbXBvcnQgQXBwIGZyb20gIi4vQXBwIjsKaW1wb3J0ICIuL2luZGV4LmNzcyI7CgpjcmVhdGVSb290KGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCJyb290IikhKS5yZW5kZXIoPEFwcCAvPik7Cg==' because it violates the following Content Security Policy directive: "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://player.vimeo.com https://www.youtube.com https://s.ytimg.com https://player.vimeo.com/api/player.js https://cdn.onesignal.com https://onesignal.com". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+Understand this error
+google:19 Refused to load the script 'data:application/octet-stream;base64,aW1wb3J0IHsgY3JlYXRlUm9vdCB9IGZyb20gInJlYWN0LWRvbS9jbGllbnQiOwppbXBvcnQgQXBwIGZyb20gIi4vQXBwIjsKaW1wb3J0ICIuL2luZGV4LmNzcyI7CgpjcmVhdGVSb290KGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCJyb290IikhKS5yZW5kZXIoPEFwcCAvPik7Cg==' because it violates the following Content Security Policy directive: "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://replit.com https://player.vimeo.com https://www.youtube.com https://s.ytimg.com https://cdn.onesignal.com". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+Understand this error
+google:1 Refused to load the script 'https://replit.com/public/js/replit-dev-banner.js' because it violates the following Content Security Policy directive: "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://player.vimeo.com https://www.youtube.com https://s.ytimg.com https://player.vimeo.com/api/player.js https://cdn.onesignal.com https://onesignal.com". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+Understand this error
+index-BE5YTjNl.js:49 ⏱️ Started measuring: App Initialization
+index-BE5YTjNl.js:49 🟢 Measurement: App Initialization took 2.20ms
+index-BE5YTjNl.js:49 📊 Page Load Performance
+index-BE5YTjNl.js:49 🟢 DNS Lookup: 0.00ms
+index-BE5YTjNl.js:49 🟢 Connection: 0.00ms
+index-BE5YTjNl.js:49 🟢 Request: 72.90ms
+index-BE5YTjNl.js:49 🟢 Response: 0.70ms
+index-BE5YTjNl.js:49 🟢 DOM Processing: 129.80ms
+index-BE5YTjNl.js:49 🟢 Resource Loading: -209.70ms
+index-BE5YTjNl.js:49 🟢 Total Load Time: NaNms
+/api/me:1  Failed to load resource: the server responded with a status of 401 ()Understand this error
+google:1 The resource https://distinkt.co/assets/dashboard-D4_N7zjJ.tsx was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.Understand this warning
+google:1 The resource https://distinkt.co/assets/App-D6CyS1b2.tsx was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.Understand this warning
+google:1 The resource https://distinkt.co/assets/dashboard-D4_N7zjJ.tsx was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.Understand this warning
+google:1 The resource https://distinkt.co/assets/App-D6CyS1b2.tsx was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.
