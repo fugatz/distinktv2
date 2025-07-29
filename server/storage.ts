@@ -2518,22 +2518,12 @@ export class DBStorage {
         .where(eq(portfolioItems.directorId, directorId))
         .orderBy(desc(portfolioItems.displayOrder), desc(portfolioItems.featured));
       
-      // Transform snake_case fields to camelCase for frontend compatibility
+      // Drizzle already returns camelCase field names, but ensure proper field mapping
       return items.map(item => ({
         ...item,
-        imageUrl: item.imageUrl || item.image_url,
-        thumbnailUrl: item.thumbnailUrl || item.thumbnail_url,
-        videoUrl: item.videoUrl || item.video_url,
-        clientName: item.clientName || item.client_name,
-        sortOrder: item.sortOrder || item.sort_order,
-        displayOrder: item.displayOrder || item.display_order,
-        isPublic: item.isPublic !== undefined ? item.isPublic : item.is_public,
-        creativeIntent: item.creativeIntent || item.creative_intent,
-        technicalApproach: item.technicalApproach || item.technical_approach,
-        clientContext: item.clientContext || item.client_context,
-        directorRole: item.directorRole || item.director_role,
-        budgetTier: item.budgetTier || item.budget_tier,
-        productionChallenges: item.productionChallenges || item.production_challenges
+        // Ensure thumbnail and image URLs are properly mapped
+        thumbnailUrl: item.thumbnailUrl || item.imageUrl || null,
+        imageUrl: item.imageUrl || item.thumbnailUrl || null
       }));
     } catch (error) {
       console.error('Error getting director portfolio items:', error);
