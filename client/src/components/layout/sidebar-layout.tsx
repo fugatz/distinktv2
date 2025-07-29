@@ -69,6 +69,20 @@ export default function SidebarLayout({
       return true;
     }
     
+    // Special handling for profile edit routes
+    if (path === '/editor-profile-edit' && currentPath.includes('/editor/profile/') && currentPath.includes('/edit')) {
+      return true;
+    }
+    if (path === '/director-profile-edit' && currentPath.includes('/director/profile/') && currentPath.includes('/edit')) {
+      return true;
+    }
+    if (path === '/photographer-profile-edit' && currentPath.includes('/photographer/profile/') && currentPath.includes('/edit')) {
+      return true;
+    }
+    if (path === '/creator-profile-edit' && currentPath.includes('/creator/profile/') && currentPath.includes('/edit')) {
+      return true;
+    }
+    
     return false;
   };
 
