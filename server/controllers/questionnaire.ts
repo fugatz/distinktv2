@@ -2012,7 +2012,7 @@ async function updateEditorQuestionnaireRecord(editorId: number, data: any) {
     console.log(`Updating editor questionnaire record for editor ID ${editorId} with data:`, JSON.stringify(data, null, 2));
     
     // First ensure the editor profile exists
-    const editorProfile = await storage.getEditorProfile(editorId);
+    const editorProfile = await storage.getEditorProfileById(editorId);
     
     if (!editorProfile) {
       console.log(`No editor profile found for ID ${editorId}`);
@@ -2049,7 +2049,7 @@ async function updateEditorCompletionStatus(editorId: number) {
     console.log(`🔍 Auto-calculating completion for editor ${editorId}`);
     
     // First get the user ID for this editor profile
-    const editorProfile = await storage.getEditorProfile(editorId);
+    const editorProfile = await storage.getEditorProfileById(editorId);
     if (!editorProfile) {
       console.log(`⚠️ Editor profile not found for editor ${editorId}`);
       return;

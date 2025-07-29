@@ -1113,6 +1113,12 @@ export class DBStorage {
     return profile;
   }
 
+  async getPhotographerProfileById(id: number): Promise<PhotographerProfile | undefined> {
+    const [profile] = await db.select().from(photographerProfiles)
+      .where(eq(photographerProfiles.id, id));
+    return profile;
+  }
+
   async getPhotographerProfileByUserId(userId: number): Promise<PhotographerProfile | undefined> {
     try {
       const [profile] = await db.select().from(photographerProfiles)
