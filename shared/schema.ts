@@ -3099,7 +3099,26 @@ export const insertEditorUnavailableDateSchema = createInsertSchema(editorUnavai
 export type InsertEditorUnavailableDate = z.infer<typeof insertEditorUnavailableDateSchema>;
 export type EditorUnavailableDate = typeof editorUnavailableDates.$inferSelect;
 
+// Creator Unavailable Dates table - for general availability calendar
+export const creatorUnavailableDates = pgTable("creator_unavailable_dates", {
+  id: serial("id").primaryKey(),
+  creatorId: integer("creator_id").notNull().references(() => creatorProfiles.id),
+  startDate: date("start_date").notNull(),
+  endDate: date("end_date").notNull(),
+  reason: text("reason"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
 
+export const insertCreatorUnavailableDateSchema = createInsertSchema(creatorUnavailableDates).pick({
+  creatorId: true,
+  startDate: true,
+  endDate: true,
+  reason: true,
+});
+
+export type InsertCreatorUnavailableDate = z.infer<typeof insertCreatorUnavailableDateSchema>;
+export type CreatorUnavailableDate = typeof creatorUnavailableDates.$inferSelect;
 
 // Treatment submission table
 export const treatments = pgTable("treatments", {

@@ -184,7 +184,7 @@ export default function PhotographerAvailability() {
     enabled: !!user && user.role === "photographer",
   });
 
-  const photographerId = photographerProfile?.profile?.photographer_profiles?.id;
+  const photographerId = (photographerProfile as any)?.profile?.photographer_profiles?.id;
 
   // State management
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);

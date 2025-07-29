@@ -3,8 +3,10 @@ import { db } from "../db";
 import {
   creatorProfiles,
   creatorPortfolioItems,
+  creatorUnavailableDates,
+  insertCreatorUnavailableDateSchema,
 } from "../../shared/schema";
-import { eq, and } from "drizzle-orm";
+import { eq, and, desc } from "drizzle-orm";
 import { requireAuth, requireRole } from "../middleware/auth";
 import { storage } from "../storage";
 
@@ -162,6 +164,90 @@ router.put('/:creatorId/questionnaire', requireAuth, async (req, res) => {
   } catch (error) {
     console.error('Error updating creator questionnaire:', error);
     res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// === CREATOR UNAVAILABLE DATES ROUTES ===
+
+// Get unavailable dates for a creator
+router.get("/:id/unavailable-dates", async (req, res) => {
+  try {
+    const creatorId = parseInt(req.params.id);
+    
+    if (isNaN(creatorId)) {
+      return res.status(400).json({ error: "Invalid creator ID" });
+    }
+
+    const unavailableDates = await storage.getCreatorUnavailableDates(creatorId);
+    res.json(unavailableDates);
+  } catch (error) {
+    console.error('Error fetching creator unavailable dates:', error);
+    res.status(500).json({ error: "Failed to fetch unavailable dates" });
+  }
+});
+
+// Create unavailable date for a creator
+router.post("/:id/unavailable-dates", requireAuth, async (req, res) => {
+  try {
+    const creatorId = parseInt(req.params.id);
+    
+    if (isNaN(creatorId)) {
+      return res.status(400).json({ error: "Invalid creator ID" });
+    }
+
+    // Validate request data
+    const validatedData = insertCreatorUnavailableDateSchema.parse({
+      ...req.body,
+      creatorId,
+    });
+
+    const unavailableDate = await storage.createCreatorUnavailableDate(validatedData);
+    res.status(201).json(unavailableDate);
+  } catch (error) {
+    console.error('Error creating creator unavailable date:', error);
+    if (error.name === 'ZodError') {
+      return res.status(400).json({ error: "Invalid request data" });
+    }
+    res.status(500).json({ error: "Failed to create unavailable date" });
+  }
+});
+
+router.delete("/:id/unavailable-dates/:dateId", requireAuth, async (req, res) => {
+  try {
+    const creatorId = parseInt(req.params.id);
+    const dateId = parseInt(req.params.dateId);
+    
+    if (isNaN(creatorId) || isNaN(dateId)) {
+      return res.status(400).json({ error: "Invalid creator ID or date ID" });
+    }
+
+    await storage.deleteCreatorUnavailableDate(creatorId, dateId);
+    res.json({ success: true });
+  } catch (error) {
+    console.error('Error deleting creator unavailable date:', error);
+    res.status(500).json({ error: "Failed to delete unavailable date" });
+  }
+});
+
+// Creator recent projects endpoint
+router.get("/:id/projects/recent", requireAuth, async (req, res) => {
+  try {
+    // For now, return empty array since we don't have project assignment system yet
+    res.json([]);
+  } catch (error) {
+    console.error("Error fetching creator recent projects:", error);
+    res.status(500).json({ error: "Failed to fetch recent projects" });
+  }
+});
+
+// Creator opportunities endpoint
+router.get("/:id/opportunities", requireAuth, async (req, res) => {
+  try {
+    // For now, return empty array since we don't have opportunities system yet
+    res.json([]);
+  } catch (error) {
+    console.error("Error fetching creator opportunities:", error);
+    res.status(500).json({ error: "Failed to fetch opportunities" });
   }
 });
 

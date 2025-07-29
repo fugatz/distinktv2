@@ -53,6 +53,7 @@ import {
   photographerUnavailableDates,
   directorBasicInfo,
   directorUnavailableDates,
+  creatorUnavailableDates,
   // Photographer questionnaire tables
   photographerQuestionnaires,
   photographerBasicInfo,
@@ -4429,6 +4430,35 @@ export class DBStorage {
         and(
           eq(photographerUnavailableDates.id, dateId),
           eq(photographerUnavailableDates.photographerId, photographerId)
+        )
+      );
+  }
+
+  // === CREATOR UNAVAILABLE DATES METHODS ===
+
+  async getCreatorUnavailableDates(creatorId: number): Promise<CreatorUnavailableDate[]> {
+    return await db
+      .select()
+      .from(creatorUnavailableDates)
+      .where(eq(creatorUnavailableDates.creatorId, creatorId))
+      .orderBy(desc(creatorUnavailableDates.startDate));
+  }
+
+  async createCreatorUnavailableDate(data: InsertCreatorUnavailableDate): Promise<CreatorUnavailableDate> {
+    const result = await db
+      .insert(creatorUnavailableDates)
+      .values(data)
+      .returning();
+    return result[0];
+  }
+
+  async deleteCreatorUnavailableDate(creatorId: number, dateId: number): Promise<void> {
+    await db
+      .delete(creatorUnavailableDates)
+      .where(
+        and(
+          eq(creatorUnavailableDates.id, dateId),
+          eq(creatorUnavailableDates.creatorId, creatorId)
         )
       );
   }
