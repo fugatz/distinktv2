@@ -56,13 +56,7 @@ export default function EditorLayout({ children, title }: EditorLayoutProps) {
           title: "Edit Profile",
           href: ROUTES.EDITOR_PROFILE_EDIT,
           icon: <Edit className="h-5 w-5" />,
-          description: "Edit your profile information and settings"
-        },
-        {
-          title: "Edit Questionnaire",
-          href: ROUTES.EDITOR_QUESTIONNAIRE,
-          icon: <ClipboardList className="h-5 w-5" />,
-          description: "Complete your professional questionnaire",
+          description: "Edit your profile information and settings",
           subItems: [
             {
               title: "Tags & Specialties",
@@ -77,6 +71,12 @@ export default function EditorLayout({ children, title }: EditorLayoutProps) {
               description: "Update your software proficiencies"
             },
           ]
+        },
+        {
+          title: "Edit Questionnaire",
+          href: ROUTES.EDITOR_QUESTIONNAIRE,
+          icon: <ClipboardList className="h-5 w-5" />,
+          description: "Complete your professional questionnaire"
         },
       ]
     },
