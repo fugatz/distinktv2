@@ -319,18 +319,12 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
                                   <div className="text-white text-lg font-light">Video</div>
                                 </div>
                               )}
-                              {/* Play Button Overlay */}
+                              {/* Play Button Overlay - Smaller and more subtle */}
                               <div className="absolute inset-0 flex items-center justify-center">
-                                <div className="bg-black bg-opacity-60 rounded-full p-4 transition-all duration-300 group-hover:bg-opacity-80 group-hover:scale-110">
-                                  <svg className="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                <div className="bg-black bg-opacity-50 rounded-full p-2 transition-all duration-300 group-hover:bg-opacity-70 group-hover:scale-105">
+                                  <svg className="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
                                     <path d="M8 5v10l8-5-8-5z"/>
                                   </svg>
-                                </div>
-                              </div>
-                              {/* Video Badge */}
-                              <div className="absolute top-2 right-2">
-                                <div className="bg-black bg-opacity-75 text-white text-xs px-2 py-1 rounded">
-                                  VIDEO
                                 </div>
                               </div>
                             </>
