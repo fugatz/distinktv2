@@ -424,7 +424,30 @@ router.get('/preferences', requireAuth, async (req, res) => {
       });
     }
 
-    res.json(preferences);
+    // Map database field names to frontend camelCase field names
+    const mappedPreferences = {
+      pushEnabled: preferences.pushEnabled,
+      emailEnabled: preferences.emailEnabled,
+      smsEnabled: preferences.smsEnabled,
+      inAppEnabled: preferences.inAppEnabled || preferences.in_app_enabled, // Handle both cases
+      projectInvitationsEnabled: preferences.projectInvitationsEnabled,
+      availabilityRequestsEnabled: preferences.availabilityRequestsEnabled,
+      projectAwardsEnabled: preferences.projectAwardsEnabled,
+      agreementSignaturesEnabled: preferences.agreementSignaturesEnabled,
+      newMessagesEnabled: preferences.newMessagesEnabled,
+      portfolioUpdatesEnabled: preferences.portfolioUpdatesEnabled,
+      systemMaintenanceEnabled: preferences.systemMaintenanceEnabled,
+      welcomeMessagesEnabled: preferences.welcomeMessagesEnabled,
+      quietHoursEnabled: preferences.quietHoursEnabled,
+      quietHoursStart: preferences.quietHoursStart,
+      quietHoursEnd: preferences.quietHoursEnd,
+      quietHoursTimezone: preferences.quietHoursTimezone,
+      minPriorityLevel: preferences.minPriorityLevel,
+      digestEmailEnabled: preferences.digestEmailEnabled,
+      digestFrequency: preferences.digestFrequency
+    };
+
+    res.json(mappedPreferences);
 
   } catch (error) {
     console.error('Get preferences failed:', error);
