@@ -26,6 +26,7 @@ import editorRoutes from './routes/editors.js';
 import creatorRoutes from './routes/creators.js';
 import { photoUpload } from './services/uploads.js';
 import { uploadDirectorPhoto } from './controllers/uploads.js';
+import { profileImageUpload, uploadProfileImage, removeProfileImage } from './controllers/profileImageController.js';
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Use the existing storage instance instead of creating a new one
@@ -717,6 +718,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Director photo upload route
   app.post("/api/directors/:id/photo", authController.requireAuth, photoUpload.single('photo'), uploadDirectorPhoto);
   app.patch("/api/directors/:id/photo", authController.requireAuth, directorsController.updateDirectorPhoto);
+  
+  // Profile image upload routes for all talent types
+  app.post("/api/directors/:id/profile-image", authController.requireAuth, profileImageUpload.single('profileImage'), uploadProfileImage);
+  app.delete("/api/directors/:id/profile-image", authController.requireAuth, removeProfileImage);
+  app.post("/api/photographers/:id/profile-image", authController.requireAuth, profileImageUpload.single('profileImage'), uploadProfileImage);
+  app.delete("/api/photographers/:id/profile-image", authController.requireAuth, removeProfileImage);
+  app.post("/api/editors/:id/profile-image", authController.requireAuth, profileImageUpload.single('profileImage'), uploadProfileImage);
+  app.delete("/api/editors/:id/profile-image", authController.requireAuth, removeProfileImage);
+  app.post("/api/creators/:id/profile-image", authController.requireAuth, profileImageUpload.single('profileImage'), uploadProfileImage);
+  app.delete("/api/creators/:id/profile-image", authController.requireAuth, removeProfileImage);
   
   // Director signature status route
   app.get("/api/directors/:id/signature-status", authController.requireAuth, signaturesController.getDirectorSignatureStatus);

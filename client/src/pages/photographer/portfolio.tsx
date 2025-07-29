@@ -10,6 +10,7 @@ import { useAuth } from '@/lib/auth';
 import { useToast } from '@/hooks/use-toast';
 import PhotographerLayout from '@/components/photographer/layout';
 import AddPortfolioItemModal from '@/components/portfolio/AddPortfolioItemModal';
+import { ProfileImageUpload } from '@/components/profile/ProfileImageUpload';
 import { Plus, Camera, Eye, Edit2, Trash2, GripVertical, Star } from 'lucide-react';
 import { apiRequest, queryClient } from '@/lib/queryClient';
 import {
@@ -36,6 +37,7 @@ interface PhotographerProfile {
   bio?: string;
   specialty?: string[];
   experience?: string;
+  photoUrl?: string;
 }
 
 interface PortfolioItem {
@@ -179,6 +181,7 @@ export default function PhotographerPortfolio() {
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [sortedItems, setSortedItems] = useState<PortfolioItem[]>([]);
+  const [profilePhotoUrl, setProfilePhotoUrl] = useState<string | null>(null);
   const { toast } = useToast();
 
   const sensors = useSensors(
@@ -215,6 +218,13 @@ export default function PhotographerPortfolio() {
       setSortedItems([...portfolioItems].sort((a, b) => a.displayOrder - b.displayOrder));
     }
   }, [portfolioItems]);
+
+  // Update local state when profile data loads
+  React.useEffect(() => {
+    if (photographerProfile?.photoUrl) {
+      setProfilePhotoUrl(photographerProfile.photoUrl);
+    }
+  }, [photographerProfile?.photoUrl]);
 
   // Reorder mutation - MOVED TO TOP BEFORE ANY EARLY RETURNS
   const reorderMutation = useMutation({
@@ -408,6 +418,31 @@ export default function PhotographerPortfolio() {
             </Button>
           </div>
         </div>
+
+        {/* Profile Image Upload Section */}
+        <Card>
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between mb-4">
+              <div>
+                <h2 className="text-xl font-semibold">Profile Photo</h2>
+                <p className="text-sm text-muted-foreground">
+                  Add a professional photo to your profile to help clients connect with your work
+                </p>
+              </div>
+            </div>
+            
+            {photographerProfile && (
+              <ProfileImageUpload
+                talentType="photographer"
+                talentId={photographerProfile.id}
+                currentImageUrl={profilePhotoUrl}
+                onImageChange={(newUrl) => {
+                  setProfilePhotoUrl(newUrl);
+                }}
+              />
+            )}
+          </CardContent>
+        </Card>
 
         {/* Category Tabs */}
         {allCategories.length > 1 && (

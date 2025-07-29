@@ -20,6 +20,7 @@ import { queryClient } from '@/lib/queryClient';
 import { apiRequest } from '@/lib/queryClient';
 import CreatorLayout from '@/components/creator/layout';
 import AddPortfolioItemModal from '@/components/portfolio/AddPortfolioItemModal';
+import { ProfileImageUpload } from '@/components/profile/ProfileImageUpload';
 import {
   DndContext,
   closestCenter,
@@ -193,6 +194,7 @@ export default function CreatorPortfolio() {
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [selectedPlatform, setSelectedPlatform] = useState<string>('all');
   const [sortedItems, setSortedItems] = useState<CreatorPortfolioItem[]>([]);
+  const [profilePhotoUrl, setProfilePhotoUrl] = useState<string | null>(null);
 
   const sensors = useSensors(
     useSensor(PointerSensor),
@@ -208,6 +210,13 @@ export default function CreatorPortfolio() {
   });
 
   const creatorProfile = creatorData?.profile;
+
+  // Update local state when profile data loads
+  React.useEffect(() => {
+    if (creatorProfile?.photoUrl) {
+      setProfilePhotoUrl(creatorProfile.photoUrl);
+    }
+  }, [creatorProfile?.photoUrl]);
 
   // Fetch portfolio items
   const { 
@@ -355,6 +364,31 @@ export default function CreatorPortfolio() {
             </Button>
           </div>
         </div>
+
+        {/* Profile Image Upload Section */}
+        <Card>
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between mb-4">
+              <div>
+                <h2 className="text-xl font-semibold">Profile Photo</h2>
+                <p className="text-sm text-muted-foreground">
+                  Add a professional photo to your profile to help clients connect with your work
+                </p>
+              </div>
+            </div>
+            
+            {creatorProfile && (
+              <ProfileImageUpload
+                talentType="creator"
+                talentId={creatorProfile.id}
+                currentImageUrl={profilePhotoUrl}
+                onImageChange={(newUrl) => {
+                  setProfilePhotoUrl(newUrl);
+                }}
+              />
+            )}
+          </CardContent>
+        </Card>
 
         {/* Platform Filter Tabs */}
         {allPlatforms.length > 1 && (

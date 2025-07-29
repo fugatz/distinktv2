@@ -43,6 +43,7 @@ import {
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { AddPortfolioItemModal } from '@/components/portfolio/AddPortfolioItemModal';
+import { ProfileImageUpload } from '@/components/profile/ProfileImageUpload';
 import { EditPortfolioItemModal } from '@/components/director/EditPortfolioItemModal';
 import DirectorLayout from "@/components/director/layout";
 
@@ -66,6 +67,7 @@ interface DirectorProfile {
   dayRate?: number;
   availableForWork: boolean;
   experienceLevel?: string;
+  photoUrl?: string;
   user: {
     id: number;
     name: string;
@@ -95,12 +97,20 @@ export default function DirectorPortfolio() {
   const [, navigate] = useLocation();
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [profilePhotoUrl, setProfilePhotoUrl] = useState<string | null>(null);
 
   // Get current user's director profile
   const { data: directorProfile, isLoading: profileLoading } = useQuery<DirectorProfile>({
     queryKey: ["/api/director/profile"],
     enabled: !!user && user.role === 'director',
   });
+
+  // Update local state when profile data loads
+  React.useEffect(() => {
+    if (directorProfile?.photoUrl) {
+      setProfilePhotoUrl(directorProfile.photoUrl);
+    }
+  }, [directorProfile?.photoUrl]);
 
   // Get portfolio items for current director
   const { data: portfolioItems = [], isLoading: portfolioLoading, error: portfolioError } = useQuery<PortfolioItem[]>({
@@ -206,6 +216,31 @@ export default function DirectorPortfolio() {
             </Button>
           </div>
         </div>
+
+        {/* Profile Image Upload Section */}
+        <Card>
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between mb-4">
+              <div>
+                <h2 className="text-xl font-semibold">Profile Photo</h2>
+                <p className="text-sm text-muted-foreground">
+                  Add a professional photo to your profile to help clients connect with your work
+                </p>
+              </div>
+            </div>
+            
+            {directorProfile && (
+              <ProfileImageUpload
+                talentType="director"
+                talentId={directorProfile.id}
+                currentImageUrl={profilePhotoUrl}
+                onImageChange={(newUrl) => {
+                  setProfilePhotoUrl(newUrl);
+                }}
+              />
+            )}
+          </CardContent>
+        </Card>
 
         {portfolioItems.length === 0 ? (
           <Card className="text-center py-16">

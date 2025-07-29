@@ -19,6 +19,7 @@ import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import EditorLayout from '@/components/editor/layout';
 import AddPortfolioItemModal from '@/components/portfolio/AddPortfolioItemModal';
+import { ProfileImageUpload } from '@/components/profile/ProfileImageUpload';
 import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors, DragEndEvent } from '@dnd-kit/core';
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { SortablePortfolioItem } from '@/components/portfolio/SortablePortfolioItem';
@@ -31,6 +32,7 @@ interface EditorProfile {
   location: string;
   website: string;
   experienceLevel: string;
+  photoUrl?: string;
 }
 
 interface PortfolioItem {
@@ -59,6 +61,7 @@ const EditorPortfolio: React.FC = () => {
   const [, navigate] = useLocation();
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [profilePhotoUrl, setProfilePhotoUrl] = useState<string | null>(null);
   const queryClient = useQueryClient();
   const { toast } = useToast();
 
@@ -87,6 +90,13 @@ const EditorPortfolio: React.FC = () => {
   });
 
   const portfolioItems = portfolioResponse?.portfolioItems || [];
+
+  // Update local state when profile data loads
+  React.useEffect(() => {
+    if (editorProfile?.photoUrl) {
+      setProfilePhotoUrl(editorProfile.photoUrl);
+    }
+  }, [editorProfile?.photoUrl]);
 
   console.log('Editor profile:', editorProfile);
   console.log('Portfolio items:', portfolioItems);
@@ -291,6 +301,31 @@ const EditorPortfolio: React.FC = () => {
             </Button>
           </div>
         </div>
+
+        {/* Profile Image Upload Section */}
+        <Card>
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between mb-4">
+              <div>
+                <h2 className="text-xl font-semibold">Profile Photo</h2>
+                <p className="text-sm text-muted-foreground">
+                  Add a professional photo to your profile to help clients connect with your work
+                </p>
+              </div>
+            </div>
+            
+            {editorProfile && (
+              <ProfileImageUpload
+                talentType="editor"
+                talentId={editorProfile.id}
+                currentImageUrl={profilePhotoUrl}
+                onImageChange={(newUrl) => {
+                  setProfilePhotoUrl(newUrl);
+                }}
+              />
+            )}
+          </CardContent>
+        </Card>
 
         {/* Stats */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
