@@ -2,6 +2,7 @@ import express, { type Request, type Response, type NextFunction } from "express
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 import { setupAuth } from "./auth";
+import { setupSocialProviders } from "./authProviders";
 import { securityHeaders } from "./middleware/security";
 import { startupManager } from "./startup";
 import path from "path";
@@ -44,6 +45,9 @@ app.use(express.static(path.join(__dirname, '../public')));
 
 // Setup authentication - enabled for login functionality
 setupAuth(app);
+
+// Setup social authentication providers (Google, Apple)
+setupSocialProviders(app);
 
 // Apply security headers middleware (includes enhanced CSP for video support)
 app.use(securityHeaders);
