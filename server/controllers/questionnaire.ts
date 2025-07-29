@@ -317,11 +317,16 @@ export async function saveCreativeStyle(req: Request, res: Response) {
 
     // For editors, photographers, creators - save to their respective questionnaire systems
     if (user.role === 'editor') {
-      const result = await storage.updateEditorQuestionnaire(userId, {
+      const editorProfile = await storage.getEditorProfileByUserId(parseInt(userId));
+      if (!editorProfile) {
+        return res.status(404).json({ error: "Editor profile not found" });
+      }
+      
+      const result = await storage.updateEditorQuestionnaire(editorProfile.id, {
         creativeStyleData: creativeStyleData
       });
       
-      console.log('✅ Editor creative style saved for user', userId);
+      console.log('✅ Editor creative style saved for editor profile', editorProfile.id, 'user', userId);
       return res.status(200).json({
         ...result,
         success: true,
@@ -330,11 +335,16 @@ export async function saveCreativeStyle(req: Request, res: Response) {
     }
 
     if (user.role === 'photographer') {
-      const result = await storage.updatePhotographerQuestionnaire(userId, {
+      const photographerProfile = await storage.getPhotographerProfileByUserId(parseInt(userId));
+      if (!photographerProfile) {
+        return res.status(404).json({ error: "Photographer profile not found" });
+      }
+      
+      const result = await storage.updatePhotographerQuestionnaire(photographerProfile.id, {
         creativeStyleData: creativeStyleData
       });
       
-      console.log('✅ Photographer creative style saved for user', userId);
+      console.log('✅ Photographer creative style saved for photographer profile', photographerProfile.id, 'user', userId);
       return res.status(200).json({
         ...result,
         success: true,
@@ -343,11 +353,16 @@ export async function saveCreativeStyle(req: Request, res: Response) {
     }
 
     if (user.role === 'creator') {
-      const result = await storage.updateCreatorQuestionnaire(userId, {
+      const creatorProfile = await storage.getCreatorProfileByUserId(parseInt(userId));
+      if (!creatorProfile) {
+        return res.status(404).json({ error: "Creator profile not found" });
+      }
+      
+      const result = await storage.updateCreatorQuestionnaire(creatorProfile.id, {
         creativeStyleData: creativeStyleData
       });
       
-      console.log('✅ Creator creative style saved for user', userId);
+      console.log('✅ Creator creative style saved for creator profile', creatorProfile.id, 'user', userId);
       return res.status(200).json({
         ...result,
         success: true,
