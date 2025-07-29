@@ -1127,7 +1127,7 @@ async function updateCompletionStatus(directorId: number) {
     console.log(`🔍 Auto-calculating completion for director ${directorId}`);
     
     // First get the user ID for this director profile
-    const directorProfile = await storage.getDirectorProfile(directorId);
+    const directorProfile = await storage.getDirectorProfileById(directorId);
     if (!directorProfile) {
       console.log(`⚠️ Director profile not found for director ${directorId}`);
       return;
@@ -1182,7 +1182,7 @@ async function updateQuestionnaireRecord(directorId: number, data: any) {
     console.log(`Updating questionnaire record for director ID ${directorId} with data:`, JSON.stringify(data, null, 2));
     
     // First ensure the director profile exists
-    const directorProfile = await storage.getDirectorProfile(directorId);
+    const directorProfile = await storage.getDirectorProfileById(directorId);
     
     if (!directorProfile) {
       console.log(`No director profile found for ID ${directorId}, creating one...`);
