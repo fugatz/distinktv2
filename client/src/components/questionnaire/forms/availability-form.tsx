@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -25,8 +25,18 @@ const availabilitySchema = z.object({
 
 type AvailabilityFormData = z.infer<typeof availabilitySchema>;
 
-export default function AvailabilityForm({ role, userId, initialData, onComplete }: FormSectionProps) {
+export default function AvailabilityForm({ 
+  role, 
+  userId, 
+  directorId, 
+  editorId, 
+  photographerId, 
+  creatorId, 
+  initialData, 
+  onComplete 
+}: FormSectionProps) {
   const { toast } = useToast();
+  const queryClient = useQueryClient();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   console.log('🔍 AvailabilityForm - initialData received:', initialData);
@@ -43,14 +53,45 @@ export default function AvailabilityForm({ role, userId, initialData, onComplete
     },
   });
 
+  // Reset form when initialData changes
+  useEffect(() => {
+    if (initialData) {
+      form.reset({
+        currentAvailability: initialData.currentAvailability || undefined,
+        preferredProjectLength: initialData.preferredProjectLength || undefined,
+        willingToTravel: initialData.willingToTravel || false,
+        travelRadius: initialData.travelRadius || "",
+        dayRate: initialData.dayRate || "",
+        availabilityNotes: initialData.availabilityNotes || "",
+      });
+    }
+  }, [initialData, form]);
+
   const saveMutation = useMutation({
     mutationFn: async (data: AvailabilityFormData) => {
-      const endpoint = `/api/users/${userId}/questionnaire/availability`;
+      // Use role-specific endpoint
+      let endpoint;
+      if (role === QuestionnaireUserRole.DIRECTOR && directorId) {
+        endpoint = `/api/directors/${directorId}/questionnaire/availability`;
+      } else if (role === QuestionnaireUserRole.EDITOR && editorId) {
+        endpoint = `/api/editors/${editorId}/questionnaire/availability`;
+      } else if (role === QuestionnaireUserRole.PHOTOGRAPHER && photographerId) {
+        endpoint = `/api/photographers/${photographerId}/questionnaire/availability`;
+      } else if (role === QuestionnaireUserRole.CREATOR && creatorId) {
+        endpoint = `/api/creators/${creatorId}/questionnaire/availability`;
+      } else {
+        // Fallback to generic endpoint
+        endpoint = `/api/users/${userId}/questionnaire/availability`;
+      }
+      
       // apiRequest already handles the response parsing and error throwing
-      const result = await apiRequest("POST", endpoint, { ...data, role });
+      const result = await apiRequest("POST", endpoint, { ...data });
       return result;
     },
     onSuccess: () => {
+      // Invalidate questionnaire cache to refresh data
+      queryClient.invalidateQueries({ queryKey: [`/api/questionnaire`] });
+      
       toast({
         title: "Availability saved",
         description: "Your availability preferences have been updated",
