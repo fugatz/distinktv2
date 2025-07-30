@@ -192,24 +192,30 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
             );
             break;
           case 'project-preferences':
-            // Check for project preferences data
+            // Check for project preferences data - prioritize JSONB data
             isCompleted = !!(
+              questionnaireData.questionnaire?.projectPreferencesData ||
+              questionnaireData.projectPreferencesData ||
               questionnaireData.projectPreferences || 
               questionnaireData.projectpreferences ||
               questionnaireData.projectPreferenceId
             );
             break;
           case 'working-style':
-            // Check for working style data
+            // Check for working style data - prioritize JSONB data
             isCompleted = !!(
+              questionnaireData.questionnaire?.workingStyleData ||
+              questionnaireData.workingStyleData ||
               questionnaireData.workingStyle || 
               questionnaireData.workingstyle ||
               questionnaireData.workingStyleId
             );
             break;
           case 'availability':
-            // Check for availability data
+            // Check for availability data - prioritize JSONB data
             isCompleted = !!(
+              questionnaireData.questionnaire?.availabilityData ||
+              questionnaireData.availabilityData ||
               questionnaireData.availability ||
               questionnaireData.availabilityId
             );
@@ -217,16 +223,19 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
           case 'career-development':
             // Check for career development data in both JSONB and legacy formats
             isCompleted = !!(
+              questionnaireData.questionnaire?.careerFocusData ||
+              questionnaireData.careerFocusData ||
               questionnaireData.careerDevelopment || 
               questionnaireData.careerFocus ||
               questionnaireData.careerdevelopment ||
-              questionnaireData.careerFocusId ||
-              questionnaireData.careerFocusData
+              questionnaireData.careerFocusId
             );
             break;
           case 'open-ended':
-            // Check for open-ended responses
+            // Check for open-ended responses - prioritize JSONB data
             isCompleted = !!(
+              questionnaireData.questionnaire?.openEndedData ||
+              questionnaireData.openEndedData ||
               questionnaireData.openEnded || 
               questionnaireData.openended ||
               questionnaireData.openEndedResponseId
