@@ -73,7 +73,7 @@ interface AddPortfolioItemModalProps {
   isOpen: boolean;
   onClose: () => void;
   talentId: number;
-  talentType: 'director' | 'photographer' | 'creator';
+  talentType: 'director' | 'photographer' | 'creator' | 'editor';
   onSuccess?: () => void;
   directorId?: number; // For backward compatibility
   onItemAdded?: (data: any) => void; // For backward compatibility
@@ -105,11 +105,13 @@ export default function AddPortfolioItemModal({
     ? directorPortfolioSchema 
     : effectiveTalentType === 'photographer' 
     ? photographerPortfolioSchema 
+    : effectiveTalentType === 'editor'
+    ? directorPortfolioSchema  // Use director schema for editors (same video-based structure)
     : creatorPortfolioSchema;
 
   const form = useForm({
     resolver: zodResolver(schema),
-    defaultValues: effectiveTalentType === 'director' ? {
+    defaultValues: (effectiveTalentType === 'director' || effectiveTalentType === 'editor') ? {
       title: '',
       description: '',
       videoUrl: '',
@@ -215,8 +217,8 @@ export default function AddPortfolioItemModal({
     setValue('imageUrl', '');
   };
 
-  // Watch video URL for director preview
-  const videoUrl = effectiveTalentType === 'director' ? watch('videoUrl') : '';
+  // Watch video URL for director/editor preview
+  const videoUrl = (effectiveTalentType === 'director' || effectiveTalentType === 'editor') ? watch('videoUrl') : '';
 
   React.useEffect(() => {
     if (videoUrl && (videoUrl.includes('vimeo.com') || videoUrl.includes('youtube.com'))) {
@@ -233,6 +235,8 @@ export default function AddPortfolioItemModal({
         ? `/api/directors/${effectiveTalentId}/portfolio`
         : effectiveTalentType === 'photographer' 
         ? `/api/photographers/${effectiveTalentId}/portfolio`
+        : effectiveTalentType === 'editor'
+        ? `/api/editors/${effectiveTalentId}/portfolio`
         : `/api/creators/${effectiveTalentId}/portfolio`;
 
       const response = await apiRequest('POST', endpoint, data);
@@ -272,7 +276,7 @@ export default function AddPortfolioItemModal({
         <DialogHeader>
           <DialogTitle>Add Portfolio Item</DialogTitle>
           <DialogDescription>
-            {effectiveTalentType === 'director' && 'Add a new video to your portfolio'}
+            {(effectiveTalentType === 'director' || effectiveTalentType === 'editor') && 'Add a new video to your portfolio'}
             {effectiveTalentType === 'photographer' && 'Add a new photo to your portfolio'}
             {effectiveTalentType === 'creator' && 'Add your content to your portfolio'}
           </DialogDescription>
@@ -291,8 +295,8 @@ export default function AddPortfolioItemModal({
             )}
           </div>
 
-          {/* Director-specific fields */}
-          {effectiveTalentType === 'director' && (
+          {/* Director/Editor-specific fields */}
+          {(effectiveTalentType === 'director' || effectiveTalentType === 'editor') && (
             <>
               <div>
                 <Label htmlFor="videoUrl">Video URL *</Label>

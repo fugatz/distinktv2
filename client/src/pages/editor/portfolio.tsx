@@ -318,7 +318,7 @@ const EditorPortfolio: React.FC = () => {
               <ProfileImageUpload
                 talentType="editor"
                 talentId={editorProfile.id}
-                talentName={editorProfile.name || "Editor"}
+                talentName="Editor"
                 currentImageUrl={profilePhotoUrl}
                 onImageUpdated={(newUrl) => {
                   setProfilePhotoUrl(newUrl);
@@ -430,7 +430,7 @@ const EditorPortfolio: React.FC = () => {
                     item={item}
                     onToggleFeatured={handleToggleFeatured}
                     onDelete={handleDelete}
-                    talentType="director"
+                    talentType="editor"
                   />
                 ))}
               </div>
@@ -443,7 +443,7 @@ const EditorPortfolio: React.FC = () => {
           isOpen={isAddModalOpen}
           onClose={() => setIsAddModalOpen(false)}
           talentId={editorProfile.id}
-          talentType="director"
+          talentType="editor"
           onSuccess={handleItemAdded}
         />
       </div>
