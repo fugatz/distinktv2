@@ -34,7 +34,7 @@ export default function DirectorTagsPage() {
   const [availableTags, setAvailableTags] = useState<Tag[]>([]);
 
   // Fetch director profile to get the director ID
-  const { data: directorProfile } = useQuery({
+  const { data: directorProfile } = useQuery<any>({
     queryKey: ['/api/director/profile/current'],
     enabled: !!user?.id,
   });

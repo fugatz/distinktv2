@@ -15,7 +15,7 @@ export const ROUTES = {
   DIRECTOR_DASHBOARD: '/director-dashboard',
   DIRECTOR_PROFILE_EDIT: '/director-profile-edit',
   DIRECTOR_QUESTIONNAIRE: '/director-questionnaire',
-  DIRECTOR_TAGS: '/director-tags',
+  DIRECTOR_TAGS: '/director/tags',
   DIRECTORS: '/directors',
   DIRECTOR_PROFILE: (id: string | number) => `/directors/${id}`,
   DIRECTOR_PROFILE_EDIT_PAGE: (id: string | number) => `/directors/${id}/edit`,
