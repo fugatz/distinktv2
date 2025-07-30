@@ -2229,7 +2229,7 @@ async function updatePhotographerCompletionStatus(photographerId: number) {
     
     if (questionnaireData.basicInfo) completedSections++;
     if (questionnaireData.creativeStyle) completedSections++;
-    if (questionnaireData.projectPreference || questionnaireData.projectPreferences) completedSections++;
+    if (questionnaireData.projectPreference || questionnaireData.projectPreferences || questionnaireData.questionnaire?.projectPreferencesData) completedSections++;
     if (questionnaireData.workingStyle) completedSections++;
     // Check for career development data in both JSONB and legacy formats
     if (questionnaireData.careerFocus || questionnaireData.careerDevelopment) completedSections++;
@@ -2284,7 +2284,7 @@ async function updateCreatorCompletionStatus(creatorId: number) {
     
     if (questionnaireData.basicInfo) completedSections++;
     if (questionnaireData.creativeStyle) completedSections++;
-    if (questionnaireData.projectPreference || questionnaireData.projectPreferences) completedSections++;
+    if (questionnaireData.projectPreference || questionnaireData.projectPreferences || questionnaireData.questionnaire?.projectPreferencesData) completedSections++;
     if (questionnaireData.workingStyle) completedSections++;
     // Check for career development data in both JSONB and legacy formats
     if (questionnaireData.careerFocus || questionnaireData.careerDevelopment) completedSections++;
