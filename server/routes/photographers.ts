@@ -777,7 +777,7 @@ router.post('/:photographerId/questionnaire/professional-links', requireAuth, as
   }
 });
 
-// Save creative style
+// Save creative style (UPDATED TO USE JSONB)
 router.post('/:photographerId/questionnaire/creative-style', requireAuth, async (req, res) => {
   try {
     const photographerId = parseInt(req.params.photographerId);
@@ -785,17 +785,78 @@ router.post('/:photographerId/questionnaire/creative-style', requireAuth, async 
       return res.status(400).json({ error: 'Invalid photographer ID' });
     }
 
-    const existingStyle = await storage.getPhotographerCreativeStyle(photographerId);
-    
-    if (existingStyle) {
-      const updated = await storage.updatePhotographerCreativeStyle(existingStyle.id, req.body);
-      res.json(updated);
-    } else {
-      const created = await storage.createPhotographerCreativeStyle({ ...req.body, photographerId });
-      res.json(created);
-    }
+    console.log(`🔍 Saving photographer creative style for ID ${photographerId}:`, req.body);
+
+    // Update questionnaire with JSONB data
+    const updatedQuestionnaire = await storage.updatePhotographerQuestionnaire(photographerId, {
+      creativeStyleData: req.body
+    });
+
+    console.log('✅ Creative style saved successfully:', updatedQuestionnaire);
+
+    res.json({
+      success: true,
+      message: 'Creative style saved successfully',
+      data: req.body
+    });
   } catch (error) {
     console.error('Error saving photographer creative style:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// Save project preferences
+router.post('/:photographerId/questionnaire/project-preferences', requireAuth, async (req, res) => {
+  try {
+    const photographerId = parseInt(req.params.photographerId);
+    if (isNaN(photographerId)) {
+      return res.status(400).json({ error: 'Invalid photographer ID' });
+    }
+
+    console.log(`🔍 Saving photographer project preferences for ID ${photographerId}:`, req.body);
+
+    // Update questionnaire with JSONB data
+    const updatedQuestionnaire = await storage.updatePhotographerQuestionnaire(photographerId, {
+      projectPreferencesData: req.body
+    });
+
+    console.log('✅ Project preferences saved successfully:', updatedQuestionnaire);
+
+    res.json({
+      success: true,
+      message: 'Project preferences saved successfully',
+      data: req.body
+    });
+  } catch (error) {
+    console.error('Error saving photographer project preferences:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// Save working style
+router.post('/:photographerId/questionnaire/working-style', requireAuth, async (req, res) => {
+  try {
+    const photographerId = parseInt(req.params.photographerId);
+    if (isNaN(photographerId)) {
+      return res.status(400).json({ error: 'Invalid photographer ID' });
+    }
+
+    console.log(`🔍 Saving photographer working style for ID ${photographerId}:`, req.body);
+
+    // Update questionnaire with JSONB data
+    const updatedQuestionnaire = await storage.updatePhotographerQuestionnaire(photographerId, {
+      workingStyleData: req.body
+    });
+
+    console.log('✅ Working style saved successfully:', updatedQuestionnaire);
+
+    res.json({
+      success: true,
+      message: 'Working style saved successfully',
+      data: req.body
+    });
+  } catch (error) {
+    console.error('Error saving photographer working style:', error);
     res.status(500).json({ error: 'Internal server error' });
   }
 });

@@ -307,4 +307,78 @@ router.get("/:id/opportunities", requireAuth, async (req, res) => {
   }
 });
 
+// === CREATOR QUESTIONNAIRE ROUTES ===
+
+// Get complete questionnaire data for creator
+router.get('/:creatorId/questionnaire', requireAuth, async (req, res) => {
+  try {
+    const creatorId = parseInt(req.params.creatorId);
+    if (isNaN(creatorId)) {
+      return res.status(400).json({ error: 'Invalid creator ID' });
+    }
+
+    const questionnaire = await storage.getCompleteCreatorQuestionnaireData(req.user!.id);
+    res.json(questionnaire);
+  } catch (error) {
+    console.error('Error fetching creator questionnaire:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// Save project preferences
+router.post('/:creatorId/questionnaire/project-preferences', requireAuth, async (req, res) => {
+  try {
+    const creatorId = parseInt(req.params.creatorId);
+    if (isNaN(creatorId)) {
+      return res.status(400).json({ error: 'Invalid creator ID' });
+    }
+
+    console.log(`🔍 Saving creator project preferences for ID ${creatorId}:`, req.body);
+
+    // Update questionnaire with JSONB data
+    const updatedQuestionnaire = await storage.updateCreatorQuestionnaire(creatorId, {
+      projectPreferencesData: req.body
+    });
+
+    console.log('✅ Project preferences saved successfully:', updatedQuestionnaire);
+
+    res.json({
+      success: true,
+      message: 'Project preferences saved successfully',
+      data: req.body
+    });
+  } catch (error) {
+    console.error('Error saving creator project preferences:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// Save working style
+router.post('/:creatorId/questionnaire/working-style', requireAuth, async (req, res) => {
+  try {
+    const creatorId = parseInt(req.params.creatorId);
+    if (isNaN(creatorId)) {
+      return res.status(400).json({ error: 'Invalid creator ID' });
+    }
+
+    console.log(`🔍 Saving creator working style for ID ${creatorId}:`, req.body);
+
+    // Update questionnaire with JSONB data
+    const updatedQuestionnaire = await storage.updateCreatorQuestionnaire(creatorId, {
+      workingStyleData: req.body
+    });
+
+    console.log('✅ Working style saved successfully:', updatedQuestionnaire);
+
+    res.json({
+      success: true,
+      message: 'Working style saved successfully',
+      data: req.body
+    });
+  } catch (error) {
+    console.error('Error saving creator working style:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
 export default router;
