@@ -2350,9 +2350,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       const portfolioData = {
         editorId,
-        ...req.body,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString()
+        ...req.body
       };
       
       const newItem = await storage.addEditorPortfolioItem(portfolioData);
@@ -2381,8 +2379,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       const updateData = {
-        ...req.body,
-        updatedAt: new Date().toISOString()
+        ...req.body
       };
       
       const updatedItem = await storage.updateEditorPortfolioItem(itemId, updateData);
@@ -2568,9 +2565,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       const portfolioData = {
         creatorId,
-        ...req.body,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString()
+        ...req.body
       };
       
       const newItem = await storage.addCreatorPortfolioItem(portfolioData);
