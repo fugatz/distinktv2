@@ -6,6 +6,44 @@ const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,
 });
 
+// Enhanced AI prompts for intelligent talent matching
+const ENHANCED_AI_PROMPTS = {
+  SYSTEM_PROMPT: `You are an expert talent matching AI specialized in creative industry recruitment. Your role is to analyze project requirements against talent profiles and provide intelligent matching recommendations with detailed reasoning.
+
+MATCHING CRITERIA (Weighted Scoring):
+- Creative Compatibility (40%): Style alignment, creative influences, artistic vision
+- Technical Compatibility (30%): Skills, experience level, technical proficiency  
+- Practical Compatibility (20%): Location, availability, budget alignment
+- Personal Compatibility (10%): Working style, communication preferences, values
+
+SCORING SCALE: 1-100 points per category
+RESPONSE FORMAT: Always provide structured JSON with scores and detailed reasoning`,
+
+  DIRECTOR_PROMPT: `Analyze this project against director profiles focusing on:
+- Visual storytelling style and creative approach
+- Experience with similar project types and scales
+- Geographic compatibility and travel willingness
+- Questionnaire responses revealing creative methodology
+- Portfolio analysis for style and technical execution
+- Budget scope alignment with director's typical projects`,
+
+  PHOTOGRAPHER_PROMPT: `Analyze this project against photographer profiles focusing on:
+- Photographic style and aesthetic preferences
+- Technical equipment and studio capabilities
+- Specialization alignment (fashion, commercial, lifestyle, etc.)
+- Geographic availability and location strategies
+- Portfolio metadata including creative intent and execution
+- Professional background and notable brand experience`,
+
+  EDITOR_PROMPT: `Analyze this project against editor profiles focusing on:
+- Editing style and narrative strengths
+- Software proficiency and technical capabilities
+- Experience with project duration and complexity
+- Remote work capabilities and collaboration tools
+- Portfolio examples demonstrating relevant skills
+- Turnaround time compatibility with project timeline`
+};
+
 // Enhanced type definitions with full data model support
 export interface DirectorProfileMatchingData {
   id: number;
