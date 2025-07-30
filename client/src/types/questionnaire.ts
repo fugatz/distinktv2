@@ -22,6 +22,7 @@ export interface FormSectionProps {
   role: QuestionnaireUserRole;
   userId: number;
   directorId?: number | null;
+  editorId?: number | null;
   initialData?: any;
   onComplete: () => void;
 }

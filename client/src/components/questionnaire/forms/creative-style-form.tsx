@@ -24,7 +24,7 @@ const creativeStyleSchema = z.object({
 
 type CreativeStyleFormData = z.infer<typeof creativeStyleSchema>;
 
-export default function CreativeStyleForm({ role, userId, directorId, initialData, onComplete }: FormSectionProps) {
+export default function CreativeStyleForm({ role, userId, directorId, editorId, initialData, onComplete }: FormSectionProps) {
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -49,9 +49,14 @@ export default function CreativeStyleForm({ role, userId, directorId, initialDat
 
   const saveMutation = useMutation({
     mutationFn: async (data: CreativeStyleFormData) => {
-      const endpoint = role === QuestionnaireUserRole.DIRECTOR && directorId
-        ? `/api/directors/${directorId}/questionnaire/creative-style`
-        : `/api/users/${userId}/questionnaire/creative-style`;
+      let endpoint;
+      if (role === QuestionnaireUserRole.DIRECTOR && directorId) {
+        endpoint = `/api/directors/${directorId}/questionnaire/creative-style`;
+      } else if (role === QuestionnaireUserRole.EDITOR && editorId) {
+        endpoint = `/api/editors/${editorId}/questionnaire/creative-style`;
+      } else {
+        endpoint = `/api/users/${userId}/questionnaire/creative-style`;
+      }
         
       // apiRequest already handles the response parsing and error throwing
       const result = await apiRequest("POST", endpoint, { ...data, role });

@@ -473,6 +473,7 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
           <AvailabilityForm
             role={role}
             userId={userId}
+            directorId={directorId}
             editorId={editorId}
             initialData={questionnaireData?.availability}
             onComplete={() => handleSectionComplete('availability')}

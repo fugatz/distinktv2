@@ -34,7 +34,7 @@ const COLLABORATION_STYLES = [
   { id: "producer-mediated", label: "Producer-mediated workflows", description: "I prefer having a producer manage client relationships" },
 ];
 
-export default function WorkingStyleForm({ role, userId, directorId, initialData, onComplete }: FormSectionProps) {
+export default function WorkingStyleForm({ role, userId, directorId, editorId, initialData, onComplete }: FormSectionProps) {
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -70,9 +70,14 @@ export default function WorkingStyleForm({ role, userId, directorId, initialData
 
   const saveMutation = useMutation({
     mutationFn: async (data: WorkingStyleFormData) => {
-      const endpoint = role === QuestionnaireUserRole.DIRECTOR && directorId
-        ? `/api/directors/${directorId}/questionnaire/working-style`
-        : `/api/users/${userId}/questionnaire/working-style`;
+      let endpoint;
+      if (role === QuestionnaireUserRole.DIRECTOR && directorId) {
+        endpoint = `/api/directors/${directorId}/questionnaire/working-style`;
+      } else if (role === QuestionnaireUserRole.EDITOR && editorId) {
+        endpoint = `/api/editors/${editorId}/questionnaire/working-style`;
+      } else {
+        endpoint = `/api/users/${userId}/questionnaire/working-style`;
+      }
         
       // apiRequest already handles the response parsing and error throwing
       const result = await apiRequest("POST", endpoint, { ...data, role });

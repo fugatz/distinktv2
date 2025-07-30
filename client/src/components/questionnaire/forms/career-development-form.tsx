@@ -52,9 +52,14 @@ export default function CareerDevelopmentForm({ role, userId, directorId, initia
 
   const saveMutation = useMutation({
     mutationFn: async (data: CareerDevelopmentFormData) => {
-      const endpoint = role === QuestionnaireUserRole.DIRECTOR && directorId
-        ? `/api/directors/${directorId}/questionnaire/career-development`
-        : `/api/users/${userId}/questionnaire/career-development`;
+      let endpoint;
+      if (role === QuestionnaireUserRole.DIRECTOR && directorId) {
+        endpoint = `/api/directors/${directorId}/questionnaire/career-development`;
+      } else if (role === QuestionnaireUserRole.EDITOR && editorId) {
+        endpoint = `/api/editors/${editorId}/questionnaire/career-development`;
+      } else {
+        endpoint = `/api/users/${userId}/questionnaire/career-development`;
+      }
         
       // apiRequest already handles the response parsing and error throwing
       const result = await apiRequest("POST", endpoint, { ...data, role });

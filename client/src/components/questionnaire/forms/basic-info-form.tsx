@@ -33,7 +33,7 @@ const basicInfoSchema = z.object({
 
 type BasicInfoFormData = z.infer<typeof basicInfoSchema>;
 
-export default function BasicInfoForm({ role, userId, directorId, initialData, onComplete }: FormSectionProps) {
+export default function BasicInfoForm({ role, userId, directorId, editorId, initialData, onComplete }: FormSectionProps) {
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { getFormData, updateFormData } = useFormState();

@@ -49,9 +49,14 @@ export default function OpenEndedForm({ role, userId, directorId, initialData, o
 
   const saveMutation = useMutation({
     mutationFn: async (data: OpenEndedFormData) => {
-      const endpoint = role === QuestionnaireUserRole.DIRECTOR && directorId
-        ? `/api/directors/${directorId}/questionnaire/open-ended`
-        : `/api/users/${userId}/questionnaire/open-ended`;
+      let endpoint;
+      if (role === QuestionnaireUserRole.DIRECTOR && directorId) {
+        endpoint = `/api/directors/${directorId}/questionnaire/open-ended`;
+      } else if (role === QuestionnaireUserRole.EDITOR && editorId) {
+        endpoint = `/api/editors/${editorId}/questionnaire/open-ended`;
+      } else {
+        endpoint = `/api/users/${userId}/questionnaire/open-ended`;
+      }
         
       // apiRequest already handles the response parsing and error throwing
       const result = await apiRequest("POST", endpoint, { ...data, role });
