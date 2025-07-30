@@ -480,7 +480,9 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
             userId={userId}
             directorId={directorId}
             editorId={editorId}
-            initialData={questionnaireData?.projectPreferences || questionnaireData?.projectPreference}
+            photographerId={photographerId}
+            creatorId={creatorId}
+            initialData={questionnaireData?.projectPreferences || questionnaireData?.projectPreference || questionnaireData?.questionnaire?.projectPreferencesData}
             onComplete={() => handleSectionComplete('project-preferences')}
           />
         </TabsContent>
@@ -491,7 +493,9 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
             userId={userId}
             directorId={directorId}
             editorId={editorId}
-            initialData={questionnaireData?.workingStyle}
+            photographerId={photographerId}
+            creatorId={creatorId}
+            initialData={questionnaireData?.workingStyle || questionnaireData?.questionnaire?.workingStyleData}
             onComplete={() => handleSectionComplete('working-style')}
           />
         </TabsContent>

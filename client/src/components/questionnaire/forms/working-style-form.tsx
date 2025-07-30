@@ -34,7 +34,7 @@ const COLLABORATION_STYLES = [
   { id: "producer-mediated", label: "Producer-mediated workflows", description: "I prefer having a producer manage client relationships" },
 ];
 
-export default function WorkingStyleForm({ role, userId, directorId, editorId, initialData, onComplete }: FormSectionProps) {
+export default function WorkingStyleForm({ role, userId, directorId, editorId, photographerId, creatorId, initialData, onComplete }: FormSectionProps) {
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -75,6 +75,10 @@ export default function WorkingStyleForm({ role, userId, directorId, editorId, i
         endpoint = `/api/directors/${directorId}/questionnaire/working-style`;
       } else if (role === QuestionnaireUserRole.EDITOR && editorId) {
         endpoint = `/api/editors/${editorId}/questionnaire/working-style`;
+      } else if (role === QuestionnaireUserRole.PHOTOGRAPHER && photographerId) {
+        endpoint = `/api/photographers/${photographerId}/questionnaire/working-style`;
+      } else if (role === QuestionnaireUserRole.CREATOR && creatorId) {
+        endpoint = `/api/creators/${creatorId}/questionnaire/working-style`;
       } else {
         endpoint = `/api/users/${userId}/questionnaire/working-style`;
       }

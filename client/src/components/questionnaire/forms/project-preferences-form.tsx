@@ -23,7 +23,7 @@ const projectPreferencesSchema = z.object({
 
 type ProjectPreferencesFormData = z.infer<typeof projectPreferencesSchema>;
 
-export default function ProjectPreferencesForm({ role, userId, directorId, initialData, onComplete }: FormSectionProps) {
+export default function ProjectPreferencesForm({ role, userId, directorId, editorId, photographerId, creatorId, initialData, onComplete }: FormSectionProps) {
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -41,9 +41,18 @@ export default function ProjectPreferencesForm({ role, userId, directorId, initi
 
   const saveMutation = useMutation({
     mutationFn: async (data: ProjectPreferencesFormData) => {
-      const endpoint = role === QuestionnaireUserRole.DIRECTOR && directorId
-        ? `/api/directors/${directorId}/questionnaire/project-preferences`
-        : `/api/users/${userId}/questionnaire/project-preferences`;
+      let endpoint;
+      if (role === QuestionnaireUserRole.DIRECTOR && directorId) {
+        endpoint = `/api/directors/${directorId}/questionnaire/project-preferences`;
+      } else if (role === QuestionnaireUserRole.EDITOR && editorId) {
+        endpoint = `/api/editors/${editorId}/questionnaire/project-preferences`;
+      } else if (role === QuestionnaireUserRole.PHOTOGRAPHER && photographerId) {
+        endpoint = `/api/photographers/${photographerId}/questionnaire/project-preferences`;
+      } else if (role === QuestionnaireUserRole.CREATOR && creatorId) {
+        endpoint = `/api/creators/${creatorId}/questionnaire/project-preferences`;
+      } else {
+        endpoint = `/api/users/${userId}/questionnaire/project-preferences`;
+      }
         
       // apiRequest already handles the response parsing and error throwing
       const result = await apiRequest("POST", endpoint, { ...data, role });
