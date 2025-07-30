@@ -23,6 +23,8 @@ export interface FormSectionProps {
   userId: number;
   directorId?: number | null;
   editorId?: number | null;
+  photographerId?: number | null;
+  creatorId?: number | null;
   initialData?: any;
   onComplete: () => void;
 }

@@ -179,6 +179,34 @@ router.post('/:creatorId/questionnaire/creative-style', requireAuth, async (req,
   }
 });
 
+// Save professional links
+router.post('/:creatorId/questionnaire/professional-links', requireAuth, async (req, res) => {
+  try {
+    const creatorId = parseInt(req.params.creatorId);
+    if (isNaN(creatorId)) {
+      return res.status(400).json({ error: 'Invalid creator ID' });
+    }
+
+    console.log(`🔍 Saving creator professional links for ID ${creatorId}:`, req.body);
+
+    // Update questionnaire with JSONB data
+    const updatedQuestionnaire = await storage.updateCreatorQuestionnaire(creatorId, {
+      professionalLinksData: req.body
+    });
+
+    console.log('✅ Professional links saved successfully:', updatedQuestionnaire);
+
+    res.json({
+      success: true,
+      message: 'Professional links saved successfully',
+      data: req.body
+    });
+  } catch (error) {
+    console.error('Error saving creator professional links:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
 // Update questionnaire with JSONB data
 router.put('/:creatorId/questionnaire', requireAuth, async (req, res) => {
   try {

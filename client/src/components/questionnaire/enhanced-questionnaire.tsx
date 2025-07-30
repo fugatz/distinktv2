@@ -43,6 +43,8 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
   const [progress, setProgress] = useState(0);
   const [directorId, setDirectorId] = useState<number | null>(null);
   const [editorId, setEditorId] = useState<number | null>(null);
+  const [photographerId, setPhotographerId] = useState<number | null>(null);
+  const [creatorId, setCreatorId] = useState<number | null>(null);
   
   // Define sections based on role
   const getSectionsForRole = (role: QuestionnaireUserRole) => {
@@ -83,6 +85,8 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
     queryFn: async () => {
       let currentDirectorId = directorId;
       let currentEditorId = editorId;
+      let currentPhotographerId = photographerId;
+      let currentCreatorId = creatorId;
       
       // Initialize profile first and get profile ID for role-specific profiles
       try {
@@ -91,17 +95,25 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
           currentDirectorId = profileData.profile.id;
         } else if (role === QuestionnaireUserRole.EDITOR && profileData.profile) {
           currentEditorId = profileData.profile.id;
+        } else if (role === QuestionnaireUserRole.PHOTOGRAPHER && profileData.profile) {
+          currentPhotographerId = profileData.profile.id;
+        } else if (role === QuestionnaireUserRole.CREATOR && profileData.profile) {
+          currentCreatorId = profileData.profile.id;
         }
       } catch (error) {
         console.error("Profile init error:", error);
       }
       
-      // Use role-specific endpoint for directors and editors, user endpoint for others
+      // Use role-specific endpoint for all roles
       let endpoint;
       if (role === QuestionnaireUserRole.DIRECTOR && currentDirectorId) {
         endpoint = `/api/directors/${currentDirectorId}/questionnaire`;
       } else if (role === QuestionnaireUserRole.EDITOR && currentEditorId) {
         endpoint = `/api/editors/${currentEditorId}/questionnaire`;
+      } else if (role === QuestionnaireUserRole.PHOTOGRAPHER && currentPhotographerId) {
+        endpoint = `/api/photographers/${currentPhotographerId}/questionnaire`;
+      } else if (role === QuestionnaireUserRole.CREATOR && currentCreatorId) {
+        endpoint = `/api/creators/${currentCreatorId}/questionnaire`;
       } else {
         endpoint = `/api/users/${userId}/questionnaire?role=${role}`;
       }
@@ -123,7 +135,15 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
     if (questionnaireData?.editorId && questionnaireData.editorId !== editorId) {
       setEditorId(questionnaireData.editorId);
     }
-  }, [questionnaireData?.directorId, questionnaireData?.editorId, directorId, editorId]);
+    if (questionnaireData?.photographerId && questionnaireData.photographerId !== photographerId) {
+      setPhotographerId(questionnaireData.photographerId);
+    }
+    if (questionnaireData?.creatorId && questionnaireData.creatorId !== creatorId) {
+      setCreatorId(questionnaireData.creatorId);
+    }
+  }, [questionnaireData?.directorId, questionnaireData?.editorId, 
+      questionnaireData?.photographerId, questionnaireData?.creatorId, 
+      directorId, editorId, photographerId, creatorId]);
 
   // Calculate progress
   useEffect(() => {
@@ -434,6 +454,8 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
             userId={userId}
             directorId={directorId}
             editorId={editorId}
+            photographerId={photographerId}
+            creatorId={creatorId}
             initialData={questionnaireData?.professionalLinks || questionnaireData?.questionnaire?.professionalLinksData}
             onComplete={() => handleSectionComplete('professional-links')}
           />
@@ -445,6 +467,8 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
             userId={userId}
             directorId={directorId}
             editorId={editorId}
+            photographerId={photographerId}
+            creatorId={creatorId}
             initialData={questionnaireData?.questionnaire?.creativeStyleData || questionnaireData?.creativeStyleData || questionnaireData?.creativeStyle}
             onComplete={() => handleSectionComplete('creative-style')}
           />

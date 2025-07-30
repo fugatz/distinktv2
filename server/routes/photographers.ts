@@ -749,6 +749,34 @@ router.post('/:photographerId/questionnaire/creative-style', requireAuth, async 
   }
 });
 
+// Save professional links
+router.post('/:photographerId/questionnaire/professional-links', requireAuth, async (req, res) => {
+  try {
+    const photographerId = parseInt(req.params.photographerId);
+    if (isNaN(photographerId)) {
+      return res.status(400).json({ error: 'Invalid photographer ID' });
+    }
+
+    console.log(`🔍 Saving photographer professional links for ID ${photographerId}:`, req.body);
+
+    // Update questionnaire with JSONB data
+    const updatedQuestionnaire = await storage.updatePhotographerQuestionnaire(photographerId, {
+      professionalLinksData: req.body
+    });
+
+    console.log('✅ Professional links saved successfully:', updatedQuestionnaire);
+
+    res.json({
+      success: true,
+      message: 'Professional links saved successfully',
+      data: req.body
+    });
+  } catch (error) {
+    console.error('Error saving photographer professional links:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
 // Save creative style
 router.post('/:photographerId/questionnaire/creative-style', requireAuth, async (req, res) => {
   try {

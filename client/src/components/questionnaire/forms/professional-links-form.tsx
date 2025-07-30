@@ -24,7 +24,7 @@ const professionalLinksSchema = z.object({
 
 type ProfessionalLinksFormData = z.infer<typeof professionalLinksSchema>;
 
-export default function ProfessionalLinksForm({ role, userId, directorId, editorId, initialData, onComplete }: FormSectionProps) {
+export default function ProfessionalLinksForm({ role, userId, directorId, editorId, photographerId, creatorId, initialData, onComplete }: FormSectionProps) {
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -48,6 +48,10 @@ export default function ProfessionalLinksForm({ role, userId, directorId, editor
         endpoint = `/api/directors/${directorId}/questionnaire/professional-links`;
       } else if (role === QuestionnaireUserRole.EDITOR && editorId) {
         endpoint = `/api/editors/${editorId}/questionnaire/professional-links`;
+      } else if (role === QuestionnaireUserRole.PHOTOGRAPHER && photographerId) {
+        endpoint = `/api/photographers/${photographerId}/questionnaire/professional-links`;
+      } else if (role === QuestionnaireUserRole.CREATOR && creatorId) {
+        endpoint = `/api/creators/${creatorId}/questionnaire/professional-links`;
       } else {
         endpoint = `/api/users/${userId}/questionnaire/professional-links`;
       }
