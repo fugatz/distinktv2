@@ -48,10 +48,7 @@ export default function DirectorTagsPage() {
     enabled: !!directorId,
   });
 
-  // Debug logging
-  console.log('🎬 Director profile data:', directorProfile);
-  console.log('🎬 Director ID extracted:', directorId);
-  console.log('🎬 Director tags data:', directorTags);
+
 
   // Fetch all available tags
   const { data: allTags, isLoading: loadingAllTags } = useQuery<Tag[]>({

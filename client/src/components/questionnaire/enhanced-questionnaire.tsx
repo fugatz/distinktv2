@@ -87,16 +87,10 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
       // Initialize profile first and get profile ID for role-specific profiles
       try {
         const profileData = await initProfile();
-        console.log('🔍 Frontend profile init response:', JSON.stringify(profileData, null, 2));
-        
         if (role === QuestionnaireUserRole.DIRECTOR && profileData.profile) {
           currentDirectorId = profileData.profile.id;
-          console.log('🔍 Frontend using directorId:', currentDirectorId);
         } else if (role === QuestionnaireUserRole.EDITOR && profileData.profile) {
           currentEditorId = profileData.profile.id;
-          console.log('🔍 Frontend using editorId:', currentEditorId);
-        } else {
-          console.log('🔍 Frontend profile init - no specific profile found:', profileData);
         }
       } catch (error) {
         console.error("Profile init error:", error);
@@ -112,13 +106,7 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
         endpoint = `/api/users/${userId}/questionnaire?role=${role}`;
       }
       
-      console.log('🔍 Frontend about to call endpoint:', endpoint, 'with profileId:', currentDirectorId || currentEditorId);
-      
       const data = await apiRequest("GET", endpoint);
-      
-      console.log('🔍 Frontend questionnaire endpoint called:', endpoint);
-      console.log('🔍 Frontend questionnaire data received:', JSON.stringify(data, null, 2));
-      console.log('🔍 Frontend availability check:', data.availability);
       
       return data;
     },
@@ -131,11 +119,9 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
   useEffect(() => {
     if (questionnaireData?.directorId && questionnaireData.directorId !== directorId) {
       setDirectorId(questionnaireData.directorId);
-      console.log('🔍 Frontend updating directorId from questionnaire data:', questionnaireData.directorId);
     }
     if (questionnaireData?.editorId && questionnaireData.editorId !== editorId) {
       setEditorId(questionnaireData.editorId);
-      console.log('🔍 Frontend updating editorId from questionnaire data:', questionnaireData.editorId);
     }
   }, [questionnaireData?.directorId, questionnaireData?.editorId, directorId, editorId]);
 

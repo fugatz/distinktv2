@@ -113,7 +113,7 @@ export async function getDirectorQuestionnaire(req: Request, res: Response) {
       return res.status(400).json({ message: "Invalid director profile ID" });
     }
 
-    console.log(`🔍 Director questionnaire requested for profile ID: ${directorProfileId}`);
+
 
     // Set cache-control headers to prevent browser caching
     res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
@@ -124,7 +124,7 @@ export async function getDirectorQuestionnaire(req: Request, res: Response) {
     // Get director profile by ID to get the user ID
     const directorProfile = await storage.getDirectorProfileById(directorProfileId);
     if (!directorProfile) {
-      console.log(`No director profile found for profile ID ${directorProfileId}`);
+
       return res.status(200).json({
         questionnaire: null,
         creativeStyle: null,
@@ -135,18 +135,13 @@ export async function getDirectorQuestionnaire(req: Request, res: Response) {
       });
     }
 
-    console.log(`Found director profile, user ID: ${directorProfile.userId} for profile ID ${directorProfileId}`);
     const questionnaire = await storage.getCompleteQuestionnaireData(directorProfile.userId);
-    
-    console.log('🔍 Raw questionnaire data from storage:', JSON.stringify(questionnaire, null, 2));
     
     // Include the director profile ID in the response for frontend navigation
     const responseData = {
       ...questionnaire,
       directorId: directorProfile.id
     };
-    
-    console.log('🔍 Final response data structure:', JSON.stringify(responseData, null, 2));
     
     return res.status(200).json(responseData);
   } catch (error) {
@@ -164,8 +159,7 @@ export async function saveDirectorCreativeStyle(req: Request, res: Response) {
       return res.status(400).json({ message: "Invalid director ID" });
     }
 
-    console.log(`🔍 Director Creative style save request for directorId ${directorId}`);
-    console.log("🔍 Request body:", JSON.stringify(req.body, null, 2));
+
     
     // Validate request body against schema
     const validationResult = insertDirectorCreativeStyleSchema.safeParse({
@@ -174,11 +168,11 @@ export async function saveDirectorCreativeStyle(req: Request, res: Response) {
     });
     
     if (!validationResult.success) {
-      console.error("🔍 Validation error:", validationResult.error.format());
+
       return res.status(400).json({ errors: validationResult.error.format() });
     }
     
-    console.log("🔍 Validated data:", JSON.stringify(validationResult.data, null, 2));
+
 
     // Check if entry already exists
     const existingStyle = await storage.getDirectorCreativeStyle(directorId);
@@ -1402,7 +1396,7 @@ export async function saveBasicInfo(req: Request, res: Response) {
             representationDetails: data.representationDetails,
             unionAffiliations: data.unionAffiliations
           });
-        console.log("✅ Created new director basic info");
+
       }
 
       // Ensure the main questionnaire record exists and link the basic info
@@ -1428,7 +1422,7 @@ export async function saveBasicInfo(req: Request, res: Response) {
               basicInfoId: basicInfoRecord[0]?.id || null,
               completionPercentage: 15
             });
-          console.log("✅ Created main questionnaire record");
+
         } else {
           // Update existing questionnaire to link basic info
           const basicInfoRecord = await storage.db

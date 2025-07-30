@@ -4,7 +4,7 @@ export class PerformanceMonitor {
 
   static startMeasurement(name: string): void {
     this.measurements.set(name, performance.now());
-    console.log(`⏱️ Started measuring: ${name}`);
+
   }
 
   static endMeasurement(name: string): number {
@@ -17,8 +17,7 @@ export class PerformanceMonitor {
     const duration = performance.now() - startTime;
     this.measurements.delete(name);
     
-    const color = duration > 2000 ? '🔴' : duration > 1000 ? '🟡' : '🟢';
-    console.log(`${color} Measurement: ${name} took ${duration.toFixed(2)}ms`);
+
     
     return duration;
   }
@@ -38,29 +37,7 @@ export class PerformanceMonitor {
   }
 
   static measurePageLoad(): void {
-    // Measure page load performance
-    window.addEventListener('load', () => {
-      const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming;
-      
-      if (navigation) {
-        const metrics = {
-          'DNS Lookup': navigation.domainLookupEnd - navigation.domainLookupStart,
-          'Connection': navigation.connectEnd - navigation.connectStart,
-          'Request': navigation.responseStart - navigation.requestStart,
-          'Response': navigation.responseEnd - navigation.responseStart,
-          'DOM Processing': navigation.domContentLoadedEventEnd - navigation.responseEnd,
-          'Resource Loading': navigation.loadEventEnd - navigation.domContentLoadedEventEnd,
-          'Total Load Time': navigation.loadEventEnd - navigation.navigationStart
-        };
-
-        console.group('📊 Page Load Performance');
-        Object.entries(metrics).forEach(([name, time]) => {
-          const color = time > 1000 ? '🔴' : time > 500 ? '🟡' : '🟢';
-          console.log(`${color} ${name}: ${time.toFixed(2)}ms`);
-        });
-        console.groupEnd();
-      }
-    });
+    // Performance monitoring disabled to reduce console noise
   }
 
   static measureAPICall<T>(url: string, fn: () => Promise<T>): Promise<T> {
@@ -80,8 +57,7 @@ export function usePerformanceMonitor(componentName: string) {
   return {
     endMeasurement: () => {
       const duration = performance.now() - startTime;
-      const color = duration > 100 ? '🔴' : duration > 50 ? '🟡' : '🟢';
-      console.log(`${color} Component: ${componentName} rendered in ${duration.toFixed(2)}ms`);
+
     }
   };
 }
