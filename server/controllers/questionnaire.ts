@@ -394,60 +394,159 @@ export async function saveProjectPreferences(req: Request, res: Response) {
 
     console.log(`🔍 Project preferences save request for user ${userId} (${user.email}), role: ${user.role}`);
 
-    // Only directors support project preferences for now
-    if (user.role !== 'director') {
-      return res.status(400).json({ message: "Project preferences section only supported for directors" });
+    // Support project preferences for all talent types
+    if (!['director', 'photographer', 'editor', 'creator'].includes(user.role)) {
+      return res.status(400).json({ message: "Project preferences not supported for this user role" });
     }
 
-    const directorUserId = userId;
+    // Handle different talent types
+    let profileId;
+    let updateQuestionnaireMethod;
 
-    // First ensure the director profile exists
-    let directorProfileId;
-    try {
-      const profileReq = { params: { directorId: directorUserId.toString() } } as unknown as Request;
-      const profileRes = {
-        status: () => ({ 
-          json: (data: any) => {
-            // Capture the director profile ID from the response
-            if (data && data.profile && data.profile.id) {
-              directorProfileId = data.profile.id;
-            } else if (data && data.directorId) {
-              directorProfileId = data.directorId;
-            }
-          } 
-        })
-      } as unknown as Response;
+    if (user.role === 'director') {
+      const directorUserId = userId;
       
-      await initDirectorProfile(profileReq, profileRes);
-      
-      // If no profile was found or created, get it directly
-      if (!directorProfileId) {
-        const profile = await storage.getDirectorProfileByUserId(directorUserId);
-        if (profile) {
-          directorProfileId = profile.id;
-        } else {
-          throw new Error("Failed to get director profile ID");
+      // First ensure the director profile exists
+      try {
+        const profileReq = { params: { directorId: directorUserId.toString() } } as unknown as Request;
+        const profileRes = {
+          status: () => ({ 
+            json: (data: any) => {
+              if (data && data.profile && data.profile.id) {
+                profileId = data.profile.id;
+              } else if (data && data.directorId) {
+                profileId = data.directorId;
+              }
+            } 
+          })
+        } as unknown as Response;
+        
+        await initDirectorProfile(profileReq, profileRes);
+        
+        if (!profileId) {
+          const profile = await storage.getDirectorProfileByUserId(directorUserId);
+          if (profile) {
+            profileId = profile.id;
+          } else {
+            throw new Error("Failed to get director profile ID");
+          }
         }
+      } catch (profileError) {
+        console.error("Director profile init error:", profileError);
+        return res.status(500).json({ 
+          message: "Failed to initialize or retrieve director profile", 
+          error: profileError instanceof Error ? profileError.message : String(profileError)
+        });
       }
-    } catch (profileError) {
-      console.error("Profile init error:", profileError);
-      return res.status(500).json({ 
-        message: "Failed to initialize or retrieve director profile", 
-        error: profileError instanceof Error ? profileError.message : String(profileError)
+      
+      req.body.directorId = profileId;
+      updateQuestionnaireMethod = updateQuestionnaireRecord;
+      
+    } else if (user.role === 'editor') {
+      // Get editor profile
+      const profile = await storage.getEditorProfileByUserId(userId);
+      if (!profile) {
+        return res.status(404).json({ message: "Editor profile not found" });
+      }
+      profileId = profile.id;
+      
+      // For editors, save to questionnaire JSONB data instead
+      const projectPreferencesData = {
+        projectTypes: req.body.projectTypes || [],
+        preferredGenres: req.body.preferredGenres || [],
+        industries: req.body.industries || [],
+        budgetRange: req.body.budgetRange || {},
+        projectDuration: req.body.projectDuration || '',
+        workingSchedule: req.body.workingSchedule || '',
+        clientTypes: req.body.clientTypes || [],
+        additionalNotes: req.body.additionalNotes || ''
+      };
+      
+      // Update editor questionnaire with project preferences
+      await storage.updateEditorQuestionnaire(profileId, {
+        projectPreferencesData: projectPreferencesData
+      });
+      
+      return res.status(200).json({
+        success: true,
+        message: "Editor project preferences saved successfully",
+        data: projectPreferencesData
+      });
+      
+    } else if (user.role === 'photographer') {
+      // Get photographer profile
+      const profile = await storage.getPhotographerProfileByUserId(userId);
+      if (!profile) {
+        return res.status(404).json({ message: "Photographer profile not found" });
+      }
+      profileId = profile.id;
+      
+      // For photographers, save to questionnaire JSONB data
+      const projectPreferencesData = {
+        projectTypes: req.body.projectTypes || [],
+        preferredGenres: req.body.preferredGenres || [],
+        industries: req.body.industries || [],
+        budgetRange: req.body.budgetRange || {},
+        projectDuration: req.body.projectDuration || '',
+        workingSchedule: req.body.workingSchedule || '',
+        clientTypes: req.body.clientTypes || [],
+        additionalNotes: req.body.additionalNotes || ''
+      };
+      
+      await storage.updatePhotographerQuestionnaire(profileId, {
+        projectPreferencesData: projectPreferencesData
+      });
+      
+      return res.status(200).json({
+        success: true,
+        message: "Photographer project preferences saved successfully",
+        data: projectPreferencesData
+      });
+      
+    } else if (user.role === 'creator') {
+      // Get creator profile
+      const profile = await storage.getCreatorProfileByUserId(userId);
+      if (!profile) {
+        return res.status(404).json({ message: "Creator profile not found" });
+      }
+      profileId = profile.id;
+      
+      // For creators, save to questionnaire JSONB data
+      const projectPreferencesData = {
+        projectTypes: req.body.projectTypes || [],
+        preferredGenres: req.body.preferredGenres || [],
+        industries: req.body.industries || [],
+        budgetRange: req.body.budgetRange || {},
+        projectDuration: req.body.projectDuration || '',
+        workingSchedule: req.body.workingSchedule || '',
+        clientTypes: req.body.clientTypes || [],
+        additionalNotes: req.body.additionalNotes || ''
+      };
+      
+      await storage.updateCreatorQuestionnaire(profileId, {
+        projectPreferencesData: projectPreferencesData
+      });
+      
+      return res.status(200).json({
+        success: true,
+        message: "Creator project preferences saved successfully", 
+        data: projectPreferencesData
       });
     }
 
-    // Update the directorId in the request body to use the profile ID, not user ID
-    req.body.directorId = directorProfileId;
+    // Only continue with director-specific logic if it's a director
+    if (user.role !== 'director') {
+      return res.status(500).json({ message: "Unexpected role handling error" });
+    }
 
-    // Validate request body against schema
+    // Validate request body against schema for directors
     const validationResult = insertDirectorProjectPreferenceSchema.safeParse(req.body);
     if (!validationResult.success) {
       return res.status(400).json({ errors: validationResult.error.format() });
     }
 
-    // Check if entry already exists
-    const existingPrefs = await storage.getDirectorProjectPreference(directorProfileId);
+    // Check if entry already exists for directors
+    const existingPrefs = await storage.getDirectorProjectPreference(profileId);
     
     let result;
     if (existingPrefs) {
@@ -459,7 +558,7 @@ export async function saveProjectPreferences(req: Request, res: Response) {
     }
 
     // Update the questionnaire record to link to this section
-    await updateQuestionnaireRecord(directorProfileId, { projectPreferenceId: result.id });
+    await updateQuestionnaireRecord(profileId, { projectPreferenceId: result.id });
 
     return res.status(200).json({
       ...result,
@@ -2075,7 +2174,7 @@ async function updateEditorCompletionStatus(editorId: number) {
     
     if (questionnaireData.basicInfo) completedSections++;
     if (questionnaireData.creativeStyle) completedSections++;
-    if (questionnaireData.projectPreference || questionnaireData.projectPreferences) completedSections++;
+    if (questionnaireData.projectPreference || questionnaireData.projectPreferences || questionnaireData.questionnaire?.projectPreferencesData) completedSections++;
     if (questionnaireData.workingStyle) completedSections++;
     // Check for career development data in both JSONB and legacy formats
     if (questionnaireData.careerFocus || questionnaireData.careerDevelopment) completedSections++;
