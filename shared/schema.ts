@@ -4850,6 +4850,7 @@ export const editorQuestionnaires = pgTable("editor_questionnaires", {
   careerFocusId: integer("career_focus_id").references(() => editorCareerFocus.id),
   openEndedResponseId: integer("open_ended_response_id").references(() => editorOpenEndedResponses.id),
   professionalLinksData: jsonb("professional_links_data"),
+  creativeStyleData: jsonb("creative_style_data"),
   projectPreferencesData: jsonb("project_preferences_data"),
   workingStyleData: jsonb("working_style_data"),
   careerFocusData: jsonb("career_focus_data"),

@@ -162,8 +162,10 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
             );
             break;
           case 'creative-style':
-            // Check for creative style data
+            // Check for creative style data - prioritize JSONB data over legacy structure
             isCompleted = !!(
+              questionnaireData.questionnaire?.creativeStyleData ||
+              questionnaireData.creativeStyleData ||
               questionnaireData.creativeStyle || 
               questionnaireData.creativestyle ||
               questionnaireData.creativeStyleId
@@ -443,7 +445,7 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
             userId={userId}
             directorId={directorId}
             editorId={editorId}
-            initialData={questionnaireData?.creativeStyle}
+            initialData={questionnaireData?.questionnaire?.creativeStyleData || questionnaireData?.creativeStyleData || questionnaireData?.creativeStyle}
             onComplete={() => handleSectionComplete('creative-style')}
           />
         </TabsContent>

@@ -3464,6 +3464,7 @@ export class DBStorage {
           careerFocusId: editorQuestionnaires.careerFocusId,
           openEndedResponseId: editorQuestionnaires.openEndedResponseId,
           professionalLinksData: editorQuestionnaires.professionalLinksData,
+          creativeStyleData: editorQuestionnaires.creativeStyleData,
           projectPreferencesData: editorQuestionnaires.projectPreferencesData,
           workingStyleData: editorQuestionnaires.workingStyleData,
           careerFocusData: editorQuestionnaires.careerFocusData,
@@ -3496,10 +3497,32 @@ export class DBStorage {
         };
       }
 
-      return {
-        questionnaire: questionnaire.length > 0 ? questionnaire[0] : { editorId },
+      const questionnaireData = questionnaire.length > 0 ? questionnaire[0] : { editorId };
+      
+      // Map creative style data from JSONB field if available
+      let creativeStyleFromData = null;
+      if (questionnaireData.creativeStyleData) {
+        creativeStyleFromData = questionnaireData.creativeStyleData;
+      }
+
+      console.log('🔍 Raw editor questionnaire data from storage:', JSON.stringify({ 
+        questionnaire: questionnaireData, 
+        basicInfo: mappedBasicInfo, 
+        creativeStyle 
+      }, null, 2));
+
+      console.log('🔍 Final editor response data structure:', JSON.stringify({
+        questionnaire: questionnaireData,
         basicInfo: mappedBasicInfo,
-        creativeStyle,
+        creativeStyle: creativeStyleFromData || creativeStyle,
+        editorId
+      }, null, 2));
+
+      return {
+        questionnaire: questionnaireData,
+        basicInfo: mappedBasicInfo,
+        creativeStyle: creativeStyleFromData || creativeStyle,
+        editorId
       };
     } catch (error) {
       console.error("Error getting complete editor questionnaire data:", error);
