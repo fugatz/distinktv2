@@ -287,7 +287,12 @@ export default function DirectorProfileEdit() {
   
   // Handle profile photo upload
   const handleProfilePhotoUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
+    if (!event.target.files || event.target.files.length === 0) {
+      console.warn("No files selected for upload");
+      return;
+    }
+    
+    const file = event.target.files[0];
     if (!file) return;
     
     // Validate file is an image
