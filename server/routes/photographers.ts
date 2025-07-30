@@ -877,4 +877,144 @@ router.put('/:photographerId/questionnaire', requireAuth, async (req, res) => {
   }
 });
 
+// Save project preferences
+router.post('/:photographerId/questionnaire/project-preferences', requireAuth, async (req, res) => {
+  try {
+    const photographerId = parseInt(req.params.photographerId);
+    if (isNaN(photographerId)) {
+      return res.status(400).json({ error: 'Invalid photographer ID' });
+    }
+
+    console.log(`🔍 Saving photographer project preferences for ID ${photographerId}:`, req.body);
+
+    // Update questionnaire with JSONB data
+    const updatedQuestionnaire = await storage.updatePhotographerQuestionnaire(photographerId, {
+      projectPreferencesData: req.body
+    });
+
+    console.log('✅ Project preferences saved successfully:', updatedQuestionnaire);
+
+    res.json({
+      success: true,
+      message: 'Project preferences saved successfully',
+      data: req.body
+    });
+  } catch (error) {
+    console.error('Error saving photographer project preferences:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// Save working style
+router.post('/:photographerId/questionnaire/working-style', requireAuth, async (req, res) => {
+  try {
+    const photographerId = parseInt(req.params.photographerId);
+    if (isNaN(photographerId)) {
+      return res.status(400).json({ error: 'Invalid photographer ID' });
+    }
+
+    console.log(`🔍 Saving photographer working style for ID ${photographerId}:`, req.body);
+
+    // Update questionnaire with JSONB data
+    const updatedQuestionnaire = await storage.updatePhotographerQuestionnaire(photographerId, {
+      workingStyleData: req.body
+    });
+
+    console.log('✅ Working style saved successfully:', updatedQuestionnaire);
+
+    res.json({
+      success: true,
+      message: 'Working style saved successfully',
+      data: req.body
+    });
+  } catch (error) {
+    console.error('Error saving photographer working style:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// Save availability
+router.post('/:photographerId/questionnaire/availability', requireAuth, async (req, res) => {
+  try {
+    const photographerId = parseInt(req.params.photographerId);
+    if (isNaN(photographerId)) {
+      return res.status(400).json({ error: 'Invalid photographer ID' });
+    }
+
+    console.log(`🔍 Saving photographer availability for ID ${photographerId}:`, req.body);
+
+    // Update questionnaire with JSONB data
+    const updatedQuestionnaire = await storage.updatePhotographerQuestionnaire(photographerId, {
+      availabilityData: req.body
+    });
+
+    console.log('✅ Availability saved successfully:', updatedQuestionnaire);
+
+    res.json({
+      success: true,
+      message: 'Availability saved successfully',
+      data: req.body
+    });
+  } catch (error) {
+    console.error('Error saving photographer availability:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// Save career development
+router.post('/:photographerId/questionnaire/career-development', requireAuth, async (req, res) => {
+  try {
+    const photographerId = parseInt(req.params.photographerId);
+    if (isNaN(photographerId)) {
+      return res.status(400).json({ error: 'Invalid photographer ID' });
+    }
+
+    console.log(`🔍 Saving photographer career development for ID ${photographerId}:`, req.body);
+
+    // Update questionnaire with JSONB data
+    const updatedQuestionnaire = await storage.updatePhotographerQuestionnaire(photographerId, {
+      careerFocusData: req.body
+    });
+
+    console.log('✅ Career development saved successfully:', updatedQuestionnaire);
+
+    res.json({
+      success: true,
+      message: 'Career development saved successfully',
+      data: req.body
+    });
+  } catch (error) {
+    console.error('Error saving photographer career development:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// Save open-ended responses
+router.post('/:photographerId/questionnaire/open-ended', requireAuth, async (req, res) => {
+  try {
+    const photographerId = parseInt(req.params.photographerId);
+    if (isNaN(photographerId)) {
+      return res.status(400).json({ error: 'Invalid photographer ID' });
+    }
+
+    console.log(`🔍 Saving photographer open-ended responses for ID ${photographerId}:`, req.body);
+
+    // Update questionnaire with JSONB data
+    const updatedQuestionnaire = await storage.updatePhotographerQuestionnaire(photographerId, {
+      openEndedData: req.body
+    });
+
+    console.log('✅ Open-ended responses saved successfully:', updatedQuestionnaire);
+
+    res.json({
+      success: true,
+      message: 'Open-ended responses saved successfully',
+      data: req.body
+    });
+  } catch (error) {
+    console.error('Error saving photographer open-ended responses:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
 export default router;

@@ -207,6 +207,146 @@ router.post('/:creatorId/questionnaire/professional-links', requireAuth, async (
   }
 });
 
+// Save project preferences
+router.post('/:creatorId/questionnaire/project-preferences', requireAuth, async (req, res) => {
+  try {
+    const creatorId = parseInt(req.params.creatorId);
+    if (isNaN(creatorId)) {
+      return res.status(400).json({ error: 'Invalid creator ID' });
+    }
+
+    console.log(`🔍 Saving creator project preferences for ID ${creatorId}:`, req.body);
+
+    // Update questionnaire with JSONB data
+    const updatedQuestionnaire = await storage.updateCreatorQuestionnaire(creatorId, {
+      projectPreferencesData: req.body
+    });
+
+    console.log('✅ Project preferences saved successfully:', updatedQuestionnaire);
+
+    res.json({
+      success: true,
+      message: 'Project preferences saved successfully',
+      data: req.body
+    });
+  } catch (error) {
+    console.error('Error saving creator project preferences:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// Save working style
+router.post('/:creatorId/questionnaire/working-style', requireAuth, async (req, res) => {
+  try {
+    const creatorId = parseInt(req.params.creatorId);
+    if (isNaN(creatorId)) {
+      return res.status(400).json({ error: 'Invalid creator ID' });
+    }
+
+    console.log(`🔍 Saving creator working style for ID ${creatorId}:`, req.body);
+
+    // Update questionnaire with JSONB data
+    const updatedQuestionnaire = await storage.updateCreatorQuestionnaire(creatorId, {
+      workingStyleData: req.body
+    });
+
+    console.log('✅ Working style saved successfully:', updatedQuestionnaire);
+
+    res.json({
+      success: true,
+      message: 'Working style saved successfully',
+      data: req.body
+    });
+  } catch (error) {
+    console.error('Error saving creator working style:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// Save career development
+router.post('/:creatorId/questionnaire/career-development', requireAuth, async (req, res) => {
+  try {
+    const creatorId = parseInt(req.params.creatorId);
+    if (isNaN(creatorId)) {
+      return res.status(400).json({ error: 'Invalid creator ID' });
+    }
+
+    console.log(`🔍 Saving creator career development for ID ${creatorId}:`, req.body);
+
+    // Update questionnaire with JSONB data
+    const updatedQuestionnaire = await storage.updateCreatorQuestionnaire(creatorId, {
+      careerFocusData: req.body
+    });
+
+    console.log('✅ Career development saved successfully:', updatedQuestionnaire);
+
+    res.json({
+      success: true,
+      message: 'Career development saved successfully',
+      data: req.body
+    });
+  } catch (error) {
+    console.error('Error saving creator career development:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// Save availability
+router.post('/:creatorId/questionnaire/availability', requireAuth, async (req, res) => {
+  try {
+    const creatorId = parseInt(req.params.creatorId);
+    if (isNaN(creatorId)) {
+      return res.status(400).json({ error: 'Invalid creator ID' });
+    }
+
+    console.log(`🔍 Saving creator availability for ID ${creatorId}:`, req.body);
+
+    // Update questionnaire with JSONB data
+    const updatedQuestionnaire = await storage.updateCreatorQuestionnaire(creatorId, {
+      availabilityData: req.body
+    });
+
+    console.log('✅ Availability saved successfully:', updatedQuestionnaire);
+
+    res.json({
+      success: true,
+      message: 'Availability saved successfully',
+      data: req.body
+    });
+  } catch (error) {
+    console.error('Error saving creator availability:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// Save open-ended responses
+router.post('/:creatorId/questionnaire/open-ended', requireAuth, async (req, res) => {
+  try {
+    const creatorId = parseInt(req.params.creatorId);
+    if (isNaN(creatorId)) {
+      return res.status(400).json({ error: 'Invalid creator ID' });
+    }
+
+    console.log(`🔍 Saving creator open-ended responses for ID ${creatorId}:`, req.body);
+
+    // Update questionnaire with JSONB data
+    const updatedQuestionnaire = await storage.updateCreatorQuestionnaire(creatorId, {
+      openEndedData: req.body
+    });
+
+    console.log('✅ Open-ended responses saved successfully:', updatedQuestionnaire);
+
+    res.json({
+      success: true,
+      message: 'Open-ended responses saved successfully',
+      data: req.body
+    });
+  } catch (error) {
+    console.error('Error saving creator open-ended responses:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
 // Update questionnaire with JSONB data
 router.put('/:creatorId/questionnaire', requireAuth, async (req, res) => {
   try {
