@@ -3,6 +3,7 @@ import { useLocation } from "wouter";
 import { ROUTES } from "@/lib/constants";
 import { ArrowDown, Play, Users, Target, Zap, Award } from "lucide-react";
 import { useEffect, useState } from "react";
+import { trackEvent } from "@/lib/analytics";
 
 export default function Home() {
   const [, navigate] = useLocation();
@@ -141,6 +142,8 @@ export default function Home() {
             </p>
             <Button
               onClick={() => {
+                // Track CTA click event
+                trackEvent('cta_click', 'conversion', 'home_get_started');
                 setTimeout(() => {
                   navigate(ROUTES.REGISTER);
                   window.scrollTo(0, 0);

@@ -1,4 +1,6 @@
 import React, { useEffect } from "react";
+import { initGA } from "./lib/analytics";
+import { useAnalytics } from "./hooks/use-analytics";
 import { Switch, Route } from "wouter";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -164,6 +166,9 @@ import PublicEditorPortfolio from "./pages/PublicEditorPortfolio";
 import PublicPhotographerPortfolio from "./pages/PublicPhotographerPortfolio";
 
 function Router() {
+  // Track page views when routes change
+  useAnalytics();
+  
   useEffect(() => {
     PerformanceMonitor.startMeasurement("App Initialization");
     
@@ -581,6 +586,16 @@ function Router() {
 }
 
 function App() {
+  // Initialize Google Analytics when app loads
+  useEffect(() => {
+    // Verify required environment variable is present
+    if (!import.meta.env.VITE_GA_MEASUREMENT_ID) {
+      console.warn('Missing required Google Analytics key: VITE_GA_MEASUREMENT_ID');
+    } else {
+      initGA();
+    }
+  }, []);
+
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>

@@ -15,6 +15,7 @@ import { DistinktWordmark } from "@/components/ui/logo";
 import { AuthProviderButtons } from "@/components/auth-provider-buttons";
 import { Separator } from "@/components/ui/separator";
 import { queryClient } from "@/lib/queryClient";
+import { trackEvent } from "@/lib/analytics";
 
 const loginSchema = z.object({
   email: z.string().email("Please enter a valid email address"),
@@ -67,6 +68,9 @@ export default function Login() {
         email: data.email,
         password: data.password
       });
+      
+      // Track successful login event
+      trackEvent('login', 'user', 'email_login');
       
       // Check if we're now logged in
       const userResponse = await fetch('/api/user', { credentials: 'include' });
