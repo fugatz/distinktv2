@@ -156,6 +156,7 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
             isCompleted = !!(
               questionnaireData.professionalLinks ||
               questionnaireData.professionalLinksData ||
+              questionnaireData.questionnaire?.professionalLinksData ||
               questionnaireData.website ||
               questionnaireData.profile?.website
             );
@@ -431,7 +432,7 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
             userId={userId}
             directorId={directorId}
             editorId={editorId}
-            initialData={questionnaireData?.professionalLinks}
+            initialData={questionnaireData?.professionalLinks || questionnaireData?.questionnaire?.professionalLinksData}
             onComplete={() => handleSectionComplete('professional-links')}
           />
         </TabsContent>

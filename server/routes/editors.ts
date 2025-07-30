@@ -3,6 +3,15 @@ import { storage } from "../storage";
 import { requireAuth, requireAdmin } from "../controllers/auth.js";
 import { insertEditorUnavailableDateSchema, insertEditorPortfolioItemSchema } from "../../shared/schema";
 import { z } from "zod";
+import { 
+  saveEditorBasicInfo, 
+  saveEditorCreativeStyle, 
+  saveEditorProjectPreferences, 
+  saveEditorWorkingStyle, 
+  saveEditorAvailability, 
+  saveEditorOpenEndedResponses,
+  saveEditorProfessionalLinks
+} from "../controllers/questionnaire.js";
 
 // Utility functions
 const sendError = (res: any, status: number, message: string) => {
@@ -556,6 +565,9 @@ router.post('/:editorId/questionnaire/creative-style', requireAuth, async (req, 
     sendError(res, 500, 'Internal server error');
   }
 });
+
+// Professional links route
+router.post('/:editorId/questionnaire/professional-links', requireAuth, saveEditorProfessionalLinks);
 
 // Update questionnaire with JSONB data
 router.put('/:editorId/questionnaire', requireAuth, async (req, res) => {

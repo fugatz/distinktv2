@@ -1957,6 +1957,51 @@ export async function saveEditorWorkingStyle(req: Request, res: Response) {
   }
 }
 
+// Save editor professional links using editor ID parameter
+export async function saveEditorProfessionalLinks(req: Request, res: Response) {
+  try {
+    const editorId = parseInt(req.params.editorId);
+    if (isNaN(editorId)) {
+      return res.status(400).json({ message: "Invalid editor ID" });
+    }
+
+    console.log(`🔍 Editor professional links save request for editor ${editorId}`);
+
+    // Store professional links data in JSONB field
+    const professionalLinksData = {
+      website: req.body.website || "",
+      instagram: req.body.instagram || "",
+      tiktok: req.body.tiktok || "",
+      youtube: req.body.youtube || "",
+      linkedin: req.body.linkedin || "",
+      notableBrands: req.body.notableBrands || "",
+      awardsRecognition: req.body.awardsRecognition || ""
+    };
+
+    // Save to editor_questionnaires JSONB field
+    const result = await storage.updateEditorQuestionnaire(editorId, {
+      professionalLinksData: professionalLinksData
+    });
+
+    console.log(`✅ Professional links data saved for editor ${editorId}`);
+    
+    // Automatically update completion percentage
+    await updateEditorCompletionStatus(editorId);
+
+    return res.status(200).json({
+      success: true,
+      message: "Professional links saved successfully",
+      data: professionalLinksData
+    });
+  } catch (error) {
+    console.error("Error saving editor professional links:", error);
+    return res.status(500).json({ 
+      message: "Failed to save professional links data",
+      error: error instanceof Error ? error.message : String(error)
+    });
+  }
+}
+
 // Save editor availability using editor ID parameter
 export async function saveEditorAvailability(req: Request, res: Response) {
   try {
@@ -2063,49 +2108,6 @@ export async function saveEditorOpenEndedResponses(req: Request, res: Response) 
     console.error("Error saving editor open-ended responses:", error);
     return res.status(500).json({ 
       message: "Failed to save open-ended responses data",
-      error: error instanceof Error ? error.message : String(error)
-    });
-  }
-}
-
-// Save editor professional links using editor ID parameter
-export async function saveEditorProfessionalLinks(req: Request, res: Response) {
-  try {
-    const editorId = parseInt(req.params.editorId);
-    if (isNaN(editorId)) {
-      return res.status(400).json({ message: "Invalid editor ID" });
-    }
-
-    console.log(`🔍 Editor professional links save request for editor ${editorId}`);
-
-    // Store professional links data in JSONB field
-    const professionalLinksData = {
-      website: req.body.website || "",
-      instagram: req.body.instagram || "",
-      linkedin: req.body.linkedin || "",
-      notableBrands: req.body.notableBrands || "",
-      awardsRecognition: req.body.awardsRecognition || ""
-    };
-
-    // Save to editor_questionnaires JSONB field
-    const result = await storage.updateEditorQuestionnaire(editorId, {
-      professionalLinksData: professionalLinksData
-    });
-
-    console.log(`✅ Professional links data saved for editor ${editorId}`);
-    
-    // Automatically update completion percentage
-    await updateEditorCompletionStatus(editorId);
-
-    return res.status(200).json({
-      success: true,
-      message: "Professional links saved successfully",
-      data: professionalLinksData
-    });
-  } catch (error) {
-    console.error("Error saving editor professional links:", error);
-    return res.status(500).json({ 
-      message: "Failed to save professional links data",
       error: error instanceof Error ? error.message : String(error)
     });
   }

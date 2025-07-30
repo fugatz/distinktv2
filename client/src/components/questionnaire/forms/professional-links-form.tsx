@@ -43,9 +43,14 @@ export default function ProfessionalLinksForm({ role, userId, directorId, editor
 
   const saveMutation = useMutation({
     mutationFn: async (data: ProfessionalLinksFormData) => {
-      const endpoint = role === QuestionnaireUserRole.DIRECTOR && directorId
-        ? `/api/directors/${directorId}/questionnaire/professional-links`
-        : `/api/users/${userId}/questionnaire/professional-links`;
+      let endpoint;
+      if (role === QuestionnaireUserRole.DIRECTOR && directorId) {
+        endpoint = `/api/directors/${directorId}/questionnaire/professional-links`;
+      } else if (role === QuestionnaireUserRole.EDITOR && editorId) {
+        endpoint = `/api/editors/${editorId}/questionnaire/professional-links`;
+      } else {
+        endpoint = `/api/users/${userId}/questionnaire/professional-links`;
+      }
         
       // apiRequest already handles the response parsing and error throwing
       const result = await apiRequest("POST", endpoint, { ...data, role });
