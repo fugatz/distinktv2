@@ -3273,7 +3273,7 @@ export class DBStorage {
 
   async getCompletePhotographerQuestionnaireData(userId: number): Promise<any> {
     try {
-      const photographerProfile = await this.getPhotographerByUserId(userId);
+      const photographerProfile = await this.getPhotographerProfileByUserId(userId);
       if (!photographerProfile) {
         throw new Error("Photographer not found");
       }
@@ -3676,7 +3676,7 @@ export class DBStorage {
 
   async getCompleteCreatorQuestionnaireData(userId: number): Promise<any> {
     try {
-      const creatorProfile = await this.getCreatorByUserId(userId);
+      const creatorProfile = await this.getCreatorProfileByUserId(userId);
       if (!creatorProfile) {
         throw new Error("Creator not found");
       }
