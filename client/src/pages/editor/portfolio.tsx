@@ -318,8 +318,9 @@ const EditorPortfolio: React.FC = () => {
               <ProfileImageUpload
                 talentType="editor"
                 talentId={editorProfile.id}
+                talentName={editorProfile.name || "Editor"}
                 currentImageUrl={profilePhotoUrl}
-                onImageChange={(newUrl) => {
+                onImageUpdated={(newUrl) => {
                   setProfilePhotoUrl(newUrl);
                 }}
               />
