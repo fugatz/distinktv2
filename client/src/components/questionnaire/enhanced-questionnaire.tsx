@@ -452,6 +452,8 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
             userId={userId}
             directorId={directorId}
             editorId={editorId}
+            photographerId={photographerId}
+            creatorId={creatorId}
             initialData={questionnaireData?.basicInfo}
             onComplete={() => handleSectionComplete('basic-info')}
           />
@@ -515,6 +517,8 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
             userId={userId}
             directorId={directorId}
             editorId={editorId}
+            photographerId={photographerId}
+            creatorId={creatorId}
             initialData={questionnaireData?.availability}
             onComplete={() => handleSectionComplete('availability')}
           />
@@ -526,6 +530,8 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
             userId={userId}
             directorId={directorId}
             editorId={editorId}
+            photographerId={photographerId}
+            creatorId={creatorId}
             initialData={questionnaireData?.careerDevelopment || questionnaireData?.careerFocus || questionnaireData?.careerFocusData}
             onComplete={() => handleSectionComplete('career-development')}
           />
@@ -537,6 +543,8 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
             userId={userId}
             directorId={directorId}
             editorId={editorId}
+            photographerId={photographerId}
+            creatorId={creatorId}
             initialData={questionnaireData?.openended || questionnaireData?.openEnded || questionnaireData?.openEndedResponse || questionnaireData?.openEndedData}
             onComplete={() => handleSectionComplete('open-ended')}
           />
@@ -547,6 +555,7 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
             <IntegrationsForm
               role={role}
               userId={userId}
+              creatorId={creatorId}
               initialData={questionnaireData?.integrations}
               onComplete={() => handleSectionComplete('integrations')}
             />

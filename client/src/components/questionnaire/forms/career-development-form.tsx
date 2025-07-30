@@ -22,7 +22,7 @@ const careerDevelopmentSchema = z.object({
 
 type CareerDevelopmentFormData = z.infer<typeof careerDevelopmentSchema>;
 
-export default function CareerDevelopmentForm({ role, userId, directorId, initialData, onComplete }: FormSectionProps) {
+export default function CareerDevelopmentForm({ role, userId, directorId, editorId, photographerId, creatorId, initialData, onComplete }: FormSectionProps) {
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -57,6 +57,10 @@ export default function CareerDevelopmentForm({ role, userId, directorId, initia
         endpoint = `/api/directors/${directorId}/questionnaire/career-development`;
       } else if (role === QuestionnaireUserRole.EDITOR && editorId) {
         endpoint = `/api/editors/${editorId}/questionnaire/career-development`;
+      } else if (role === QuestionnaireUserRole.PHOTOGRAPHER && photographerId) {
+        endpoint = `/api/photographers/${photographerId}/questionnaire/career-development`;
+      } else if (role === QuestionnaireUserRole.CREATOR && creatorId) {
+        endpoint = `/api/creators/${creatorId}/questionnaire/career-development`;
       } else {
         endpoint = `/api/users/${userId}/questionnaire/career-development`;
       }
