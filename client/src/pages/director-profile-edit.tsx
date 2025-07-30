@@ -523,18 +523,10 @@ export default function DirectorProfileEdit() {
           </p>
         </div>
 
-        <Tabs value={activeTab} onValueChange={(value) => {
-          // Seamlessly redirect to dedicated tag management page
-          if (value === "tags") {
-            setLocation(ROUTES.DIRECTOR_TAGS);
-            return;
-          }
-          setActiveTab(value);
-        }}>
+        <Tabs value={activeTab} onValueChange={setActiveTab}>
           <TabsList className="mb-6">
             <TabsTrigger value="basic">Basic Information</TabsTrigger>
             <TabsTrigger value="location">Location Preferences</TabsTrigger>
-            <TabsTrigger value="tags">Tags & Categories</TabsTrigger>
             <TabsTrigger value="spotify">Spotify</TabsTrigger>
             <TabsTrigger value="security">Security</TabsTrigger>
           </TabsList>
