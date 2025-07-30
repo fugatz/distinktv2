@@ -3292,6 +3292,7 @@ export class DBStorage {
           careerFocusId: photographerQuestionnaires.careerFocusId,
           openEndedResponseId: photographerQuestionnaires.openEndedResponseId,
           professionalLinksData: photographerQuestionnaires.professionalLinksData,
+          creativeStyleData: photographerQuestionnaires.creativeStyleData,
           projectPreferencesData: photographerQuestionnaires.projectPreferencesData,
           workingStyleData: photographerQuestionnaires.workingStyleData,
           careerFocusData: photographerQuestionnaires.careerFocusData,
@@ -3324,10 +3325,19 @@ export class DBStorage {
         };
       }
 
+      const questionnaireData = questionnaire.length > 0 ? questionnaire[0] : { photographerId };
+      
+      // Map creative style data from JSONB field if available
+      let creativeStyleFromData = null;
+      if (questionnaireData.creativeStyleData) {
+        creativeStyleFromData = questionnaireData.creativeStyleData;
+      }
+
       return {
-        questionnaire: questionnaire.length > 0 ? questionnaire[0] : { photographerId },
+        questionnaire: questionnaireData,
         basicInfo: mappedBasicInfo,
-        creativeStyle,
+        creativeStyle: creativeStyleFromData || creativeStyle,
+        photographerId
       };
     } catch (error) {
       console.error("Error getting complete photographer questionnaire data:", error);
@@ -3680,6 +3690,7 @@ export class DBStorage {
           creatorId: creatorQuestionnaires.creatorId,
           basicInfoId: creatorQuestionnaires.basicInfoId,
           professionalLinksData: creatorQuestionnaires.professionalLinksData,
+          creativeStyleData: creatorQuestionnaires.creativeStyleData,
           projectPreferencesData: creatorQuestionnaires.projectPreferencesData,
           workingStyleData: creatorQuestionnaires.workingStyleData,
           careerFocusData: creatorQuestionnaires.careerFocusData,
@@ -3711,9 +3722,19 @@ export class DBStorage {
         };
       }
 
+      const questionnaireData = questionnaire.length > 0 ? questionnaire[0] : { creatorId };
+      
+      // Map creative style data from JSONB field if available
+      let creativeStyleFromData = null;
+      if (questionnaireData.creativeStyleData) {
+        creativeStyleFromData = questionnaireData.creativeStyleData;
+      }
+
       return {
-        questionnaire: questionnaire.length > 0 ? questionnaire[0] : { creatorId },
+        questionnaire: questionnaireData,
         basicInfo: mappedBasicInfo,
+        creativeStyle: creativeStyleFromData,
+        creatorId
       };
     } catch (error) {
       console.error("Error getting complete creator questionnaire data:", error);

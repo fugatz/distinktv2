@@ -729,6 +729,34 @@ router.post('/:photographerId/questionnaire/creative-style', requireAuth, async 
       return res.status(400).json({ error: 'Invalid photographer ID' });
     }
 
+    console.log(`🔍 Saving photographer creative style for ID ${photographerId}:`, req.body);
+
+    // Update questionnaire with JSONB data
+    const updatedQuestionnaire = await storage.updatePhotographerQuestionnaire(photographerId, {
+      creativeStyleData: req.body
+    });
+
+    console.log('✅ Creative style saved successfully:', updatedQuestionnaire);
+
+    res.json({
+      success: true,
+      message: 'Creative style saved successfully',
+      data: req.body
+    });
+  } catch (error) {
+    console.error('Error saving photographer creative style:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// Save creative style
+router.post('/:photographerId/questionnaire/creative-style', requireAuth, async (req, res) => {
+  try {
+    const photographerId = parseInt(req.params.photographerId);
+    if (isNaN(photographerId)) {
+      return res.status(400).json({ error: 'Invalid photographer ID' });
+    }
+
     const existingStyle = await storage.getPhotographerCreativeStyle(photographerId);
     
     if (existingStyle) {

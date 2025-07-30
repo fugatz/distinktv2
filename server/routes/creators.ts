@@ -151,6 +151,34 @@ router.post('/:creatorId/questionnaire/basic-info', requireAuth, async (req, res
   }
 });
 
+// Save creative style
+router.post('/:creatorId/questionnaire/creative-style', requireAuth, async (req, res) => {
+  try {
+    const creatorId = parseInt(req.params.creatorId);
+    if (isNaN(creatorId)) {
+      return res.status(400).json({ error: 'Invalid creator ID' });
+    }
+
+    console.log(`🔍 Saving creator creative style for ID ${creatorId}:`, req.body);
+
+    // Update questionnaire with JSONB data
+    const updatedQuestionnaire = await storage.updateCreatorQuestionnaire(creatorId, {
+      creativeStyleData: req.body
+    });
+
+    console.log('✅ Creative style saved successfully:', updatedQuestionnaire);
+
+    res.json({
+      success: true,
+      message: 'Creative style saved successfully',
+      data: req.body
+    });
+  } catch (error) {
+    console.error('Error saving creator creative style:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
 // Update questionnaire with JSONB data
 router.put('/:creatorId/questionnaire', requireAuth, async (req, res) => {
   try {
