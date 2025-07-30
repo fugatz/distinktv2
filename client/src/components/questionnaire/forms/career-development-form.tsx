@@ -40,6 +40,7 @@ export default function CareerDevelopmentForm({ role, userId, directorId, editor
   // Reset form when initialData changes (for form repopulation)
   useEffect(() => {
     if (initialData) {
+      console.log("🔍 CareerDevelopmentForm - Resetting form with initialData:", initialData);
       form.reset({
         careerGoals: initialData.careerGoals || "",
         skillsToImprove: initialData.skillsToImprove || "",

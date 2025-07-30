@@ -519,7 +519,7 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
             editorId={editorId}
             photographerId={photographerId}
             creatorId={creatorId}
-            initialData={questionnaireData?.availability}
+            initialData={questionnaireData?.availability || questionnaireData?.questionnaire?.availabilityData}
             onComplete={() => handleSectionComplete('availability')}
           />
         </TabsContent>
@@ -532,7 +532,7 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
             editorId={editorId}
             photographerId={photographerId}
             creatorId={creatorId}
-            initialData={questionnaireData?.careerDevelopment || questionnaireData?.careerFocus || questionnaireData?.careerFocusData}
+            initialData={questionnaireData?.careerDevelopment || questionnaireData?.careerFocus || questionnaireData?.questionnaire?.careerFocusData}
             onComplete={() => handleSectionComplete('career-development')}
           />
         </TabsContent>
@@ -545,7 +545,7 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
             editorId={editorId}
             photographerId={photographerId}
             creatorId={creatorId}
-            initialData={questionnaireData?.openended || questionnaireData?.openEnded || questionnaireData?.openEndedResponse || questionnaireData?.openEndedData}
+            initialData={questionnaireData?.openended || questionnaireData?.openEnded || questionnaireData?.openEndedResponse || questionnaireData?.questionnaire?.openEndedData}
             onComplete={() => handleSectionComplete('open-ended')}
           />
         </TabsContent>

@@ -20,7 +20,7 @@ const openEndedSchema = z.object({
 
 type OpenEndedFormData = z.infer<typeof openEndedSchema>;
 
-export default function OpenEndedForm({ role, userId, directorId, initialData, onComplete }: FormSectionProps) {
+export default function OpenEndedForm({ role, userId, directorId, editorId, photographerId, creatorId, initialData, onComplete }: FormSectionProps) {
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -44,6 +44,8 @@ export default function OpenEndedForm({ role, userId, directorId, initialData, o
         passionProjects: initialData.passionProjects || "",
         additionalInfo: initialData.additionalInfo || "",
       });
+    } else {
+      console.log("🔍 OpenEndedForm - No initialData received");
     }
   }, [initialData, form]);
 
@@ -54,6 +56,10 @@ export default function OpenEndedForm({ role, userId, directorId, initialData, o
         endpoint = `/api/directors/${directorId}/questionnaire/open-ended`;
       } else if (role === QuestionnaireUserRole.EDITOR && editorId) {
         endpoint = `/api/editors/${editorId}/questionnaire/open-ended`;
+      } else if (role === QuestionnaireUserRole.PHOTOGRAPHER && photographerId) {
+        endpoint = `/api/photographers/${photographerId}/questionnaire/open-ended`;
+      } else if (role === QuestionnaireUserRole.CREATOR && creatorId) {
+        endpoint = `/api/creators/${creatorId}/questionnaire/open-ended`;
       } else {
         endpoint = `/api/users/${userId}/questionnaire/open-ended`;
       }
