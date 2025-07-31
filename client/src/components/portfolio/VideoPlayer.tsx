@@ -23,6 +23,7 @@ export function VideoPlayer({
   const [embedUrl, setEmbedUrl] = React.useState<string>('');
   const [provider, setProvider] = React.useState<'vimeo' | 'youtube' | 'tiktok' | 'direct'>('direct');
   const [tiktokEmbed, setTiktokEmbed] = React.useState<string>('');
+  const tiktokRef = React.useRef<HTMLDivElement>(null);
 
   React.useEffect(() => {
     console.log('VideoPlayer props:', { url, embedCode: embedCode ? embedCode.substring(0, 100) + '...' : null });
@@ -85,21 +86,46 @@ export function VideoPlayer({
     }
   }, [url, autoplay, muted, controls]);
 
-  // Load TikTok embed script if not already loaded (must be outside conditional to maintain hooks order)
+  // Load TikTok embed script and process embeds (must be outside conditional to maintain hooks order)
   React.useEffect(() => {
-    if (provider === 'tiktok' && tiktokEmbed && !document.querySelector('script[src*="tiktok.com/embed.js"]')) {
-      console.log('Loading TikTok embed script...');
-      const script = document.createElement('script');
-      script.async = true;
-      script.src = 'https://www.tiktok.com/embed.js';
-      script.onerror = () => {
-        console.log('TikTok script failed, loading fallback...');
-        // Fallback script as shown in the reference embed
-        const fallback = document.createElement('script');
-        fallback.src = 'https://iframely.net/files/tiktok-embed.js';
-        document.body.appendChild(fallback);
-      };
-      document.body.appendChild(script);
+    if (provider === 'tiktok' && tiktokEmbed) {
+      // Load script if not already loaded
+      if (!document.querySelector('script[src*="tiktok.com/embed.js"]')) {
+        console.log('Loading TikTok embed script...');
+        const script = document.createElement('script');
+        script.async = true;
+        script.src = 'https://www.tiktok.com/embed.js';
+        script.onerror = () => {
+          console.log('TikTok script failed, loading fallback...');
+          const fallback = document.createElement('script');
+          fallback.src = 'https://iframely.net/files/tiktok-embed.js';
+          document.body.appendChild(fallback);
+        };
+        document.body.appendChild(script);
+      }
+      
+      // Force TikTok to re-process embeds after HTML insertion
+      if (tiktokRef.current) {
+        const processEmbed = () => {
+          // Check if TikTok embed library is available
+          if ((window as any).tiktokEmbed && typeof (window as any).tiktokEmbed.lib === 'object') {
+            (window as any).tiktokEmbed.lib.render(tiktokRef.current);
+          } else {
+            // Fallback: reload script to trigger embed processing
+            const existingScript = document.querySelector('script[src*="tiktok.com/embed.js"]');
+            if (existingScript) {
+              existingScript.remove();
+            }
+            const script = document.createElement('script');
+            script.async = true;
+            script.src = 'https://www.tiktok.com/embed.js';
+            document.body.appendChild(script);
+          }
+        };
+        
+        // Wait a bit for DOM to be ready, then process
+        setTimeout(processEmbed, 100);
+      }
     }
   }, [provider, tiktokEmbed]);
 
@@ -110,6 +136,7 @@ export function VideoPlayer({
       <div className={cn("w-full h-full", className)}>
         {tiktokEmbed ? (
           <div 
+            ref={tiktokRef}
             dangerouslySetInnerHTML={{ __html: tiktokEmbed }}
             className="w-full h-full flex items-center justify-center"
           />
