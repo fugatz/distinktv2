@@ -131,15 +131,35 @@ export function VideoPlayer({
 
   if (provider === 'tiktok') {
     console.log('TikTok provider rendering, tiktokEmbed length:', tiktokEmbed ? tiktokEmbed.length : 0);
+    console.log('TikTok embedCode preview:', tiktokEmbed ? tiktokEmbed.substring(0, 200) : 'None');
+    
+    // Extract video ID from URL for direct embedding
+    const videoId = url.match(/\/video\/(\d+)/)?.[1];
     
     return (
       <div className={cn("w-full h-full", className)}>
-        {tiktokEmbed ? (
-          <div 
-            ref={tiktokRef}
-            dangerouslySetInnerHTML={{ __html: tiktokEmbed }}
-            className="w-full h-full flex items-center justify-center"
-          />
+        {videoId ? (
+          <div className="w-full h-full flex items-center justify-center bg-black rounded-lg overflow-hidden">
+            {/* Try direct TikTok embed iframe first */}
+            <iframe
+              src={`https://www.tiktok.com/embed/${videoId}`}
+              className="w-full h-full border-0"
+              frameBorder="0"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowFullScreen
+              title={title}
+              referrerPolicy="strict-origin-when-cross-origin"
+            />
+          </div>
+        ) : tiktokEmbed ? (
+          <div className="w-full h-full">
+            {/* Fallback to embed HTML with script processing */}
+            <div 
+              ref={tiktokRef}
+              dangerouslySetInnerHTML={{ __html: tiktokEmbed }}
+              className="w-full h-full flex items-center justify-center"
+            />
+          </div>
         ) : (
           <div className="w-full h-full flex items-center justify-center text-gray-500">
             Loading TikTok video...
