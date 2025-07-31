@@ -19,14 +19,18 @@ export default function TermsPage() {
           </button>
         </div>
         <div className="prose prose-zinc dark:prose-invert max-w-none print:prose-sm">
-          <h1 className="text-4xl font-bold mb-6">TERMS OF SERVICE</h1>
+          <h1 className="text-4xl font-bold mb-6">DISTINKT.CO PLATFORM TERMS AND CONDITIONS</h1>
           
-          <h2 className="text-2xl font-bold mt-8 mb-4">DISTINKT.CO PLATFORM TERMS AND CONDITIONS</h2>
+          <p className="text-gray-500 dark:text-gray-400 mb-6"><strong>Last Updated: January 29, 2025</strong></p>
           
-          <p className="text-gray-500 dark:text-gray-400 mb-6">Last Updated: May 17, 2025</p>
+          <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-6">
+            <p className="font-bold text-yellow-800">
+              IMPORTANT NOTICE FOR INTERNATIONAL USERS: This Platform is operated from the United States and governed by US law. By using this Platform from outside the US, you accept US jurisdiction and waive claims under your local laws. See Section 12.7 for details.
+            </p>
+          </div>
           
           <p className="mb-6">
-            Welcome to Distinkt.co ("we," "us," "our," "Distinkt.co"), an AI-powered platform that connects commercial directors ("Directors") with clients ("Clients") such as agencies, brands, and production companies. These Terms of Service ("Terms") govern your access to and use of Distinkt.co's website, applications, and services (collectively, the "Platform").
+            Welcome to Distinkt.co ("we," "us," "our," "Distinkt.co"), an AI-powered platform that connects creative professionals ("Talent") including directors, photographers, editors, and other creative professionals with clients ("Clients") such as agencies, brands, and production companies. These Terms of Service ("Terms") govern your access to and use of Distinkt.co's website, applications, and services (collectively, the "Platform").
           </p>
           
           <p className="font-bold mb-6">
@@ -45,34 +49,136 @@ export default function TermsPage() {
             You must be at least 18 years old and able to form legally binding contracts to use the Platform. By using the Platform, you represent and warrant that you meet these requirements.
           </p>
           
+          <p className="mb-4"><strong>Additional Restrictions:</strong></p>
+          <ul className="list-disc pl-6 mb-4">
+            <li>You must not be located in a US-embargoed country or be on any US prohibited parties list</li>
+            <li>You must not be accessing the Platform from jurisdictions where such access is illegal</li>
+            <li>You must have the legal right to share any content you upload under both US law and your local law</li>
+            <li>Corporate users must be validly formed entities in good standing</li>
+          </ul>
+          
           <h3 className="text-xl font-semibold mt-6 mb-3">1.3 Account Security</h3>
           <p className="mb-4">
             You are responsible for maintaining the confidentiality of your account credentials and for all activities that occur under your account. You agree to notify us immediately of any unauthorized use of your account.
           </p>
           
-          <h3 className="text-xl font-semibold mt-6 mb-3">1.4 Application and Approval Process</h3>
+          <h3 className="text-xl font-semibold mt-6 mb-3">1.4 Account Authorization Required</h3>
           <p className="mb-4">
-            All account registrations are subject to a formal application and approval process. Distinkt.co maintains sole discretion to approve or deny access to the Platform.
+            <strong>Creating an account does not guarantee access to Platform services.</strong> All accounts must be authorized by Distinkt.co before accessing Platform features beyond basic browsing. We maintain sole discretion to:
+          </p>
+          <ul className="list-disc pl-6 mb-4">
+            <li>Approve or deny account authorization</li>
+            <li>Set different authorization levels for different users</li>
+            <li>Revoke authorization at any time</li>
+            <li>Require additional verification or information before granting authorization</li>
+          </ul>
+          
+          <p className="mb-4">You acknowledge that:</p>
+          <ul className="list-disc pl-6 mb-4">
+            <li>Account registration is only the first step</li>
+            <li>Full Platform access requires our explicit authorization</li>
+            <li>We may maintain a waitlist or selective approval process</li>
+            <li>Authorization decisions are final and at our sole discretion</li>
+          </ul>
+          
+          <h3 className="text-xl font-semibold mt-6 mb-3">1.5 Application and Approval Process</h3>
+          <p className="mb-4">
+            Certain Platform features require application and approval. Distinkt.co maintains sole discretion to approve or deny access to these features.
           </p>
           
-          <h4 className="text-lg font-semibold mt-4 mb-2">1.4.1 Director Application Process</h4>
+          <h4 className="text-lg font-semibold mt-4 mb-2">1.5.1 Talent Application Process</h4>
           <p className="mb-4">
-            Directors must submit:
+            Creative professionals seeking to offer services must submit:
           </p>
           <ul className="list-disc pl-6 mb-4">
             <li>A complete professional profile</li>
-            <li>A comprehensive portfolio and/or director's reel</li>
+            <li>A comprehensive portfolio demonstrating their expertise</li>
             <li>Relevant professional credentials and experience</li>
           </ul>
+          
           <p className="mb-4">
-            All Director applications undergo a quality assessment review by Distinkt.co. We evaluate directing skills, production quality, creative vision, and professional experience to ensure our platform maintains the highest standards of creative excellence. Only Directors meeting our quality criteria will be approved to join the Platform.
+            All Talent applications undergo quality assessment. We evaluate creative skills, production quality, professional experience, and alignment with our platform standards.
           </p>
           
-          <h4 className="text-lg font-semibold mt-4 mb-2">1.4.2 Client Application Process</h4>
+          <h4 className="text-lg font-semibold mt-4 mb-2">1.5.2 Client Application Process</h4>
           <p className="mb-4">
-            Clients must provide:
+            Clients seeking to post projects must provide:
           </p>
           <ul className="list-disc pl-6 mb-4">
+            <li>Valid business information</li>
+            <li>Proof of legitimate commercial operations</li>
+            <li>Industry references or credentials as requested</li>
+          </ul>
+          
+          <p className="mb-4">
+            All Client applications are subject to verification to confirm they represent legitimate businesses seeking creative services.
+          </p>
+          
+          <h3 className="text-xl font-semibold mt-6 mb-3">1.6 Approval Discretion</h3>
+          <p className="mb-4">
+            Distinkt.co maintains absolute discretion regarding all approval decisions. Approval decisions are final, though rejected applicants may reapply after addressing any identified concerns.
+          </p>
+
+          <h2 className="text-2xl font-bold mt-8 mb-4">2. PLATFORM SERVICES</h2>
+          
+          <p className="mb-4">
+            <strong>Note:</strong> All Platform services beyond basic browsing require account authorization from Distinkt.co. Account creation alone does not grant access to these features.
+          </p>
+          
+          <h3 className="text-xl font-semibold mt-6 mb-3">2.1 For Talent</h3>
+          <p className="mb-4">Approved Talent may access features including:</p>
+          <ul className="list-disc pl-6 mb-4">
+            <li>Professional profile creation and maintenance</li>
+            <li>Portfolio showcase capabilities</li>
+            <li>Project matching and recommendations</li>
+            <li>Communication tools with potential Clients</li>
+            <li>Proposal and treatment submission systems</li>
+          </ul>
+          
+          <p className="mb-4">
+            <strong>Important:</strong> Talent must sign a separate Talent Agency Agreement to participate in project opportunities and receive Platform benefits.
+          </p>
+          
+          <h3 className="text-xl font-semibold mt-6 mb-3">2.2 For Clients</h3>
+          <p className="mb-4">Approved Clients may access features including:</p>
+          <ul className="list-disc pl-6 mb-4">
+            <li>Project brief creation and posting</li>
+            <li>Talent search and discovery tools</li>
+            <li>AI-powered Talent recommendations</li>
+            <li>Portfolio and proposal review systems</li>
+            <li>Communication tools with Talent</li>
+          </ul>
+          
+          <p className="mb-4">
+            <strong>Important:</strong> Clients must sign a separate Client Agreement to post projects and engage Talent through the Platform.
+          </p>
+          
+          <h3 className="text-xl font-semibold mt-6 mb-3">2.3 General Platform Features</h3>
+          <p className="mb-4">All users may:</p>
+          <ul className="list-disc pl-6 mb-4">
+            <li>Browse public profiles and portfolios (subject to approval status)</li>
+            <li>Access educational resources and industry insights</li>
+            <li>Use basic search functionality</li>
+            <li>Contact support for assistance</li>
+          </ul>
+          
+          <h3 className="text-xl font-semibold mt-6 mb-3">2.4 Separate Agreements Required</h3>
+          <p className="mb-4">
+            These Terms govern general Platform access. To engage in commercial activities (hiring Talent or being hired as Talent), users must execute applicable agreements:
+          </p>
+          <ul className="list-disc pl-6 mb-4">
+            <li><strong>Talent Agency Agreement:</strong> Required for Talent to receive project opportunities</li>
+            <li><strong>Client Agreement:</strong> Required for Clients to post projects and hire Talent</li>
+          </ul>
+          
+          <p className="mb-4">
+            These separate agreements contain specific terms regarding payments, commissions, intellectual property, and project-specific obligations.
+          </p>
+          
+          <h3 className="text-xl font-semibold mt-6 mb-3">2.5 Platform Role</h3>
+          <p className="mb-4">
+            Distinkt.co facilitates connections between Talent and Clients. We are not a party to any agreement between Talent and Clients, nor are we an employer, joint venturer, or partner of any user.
+          </p>
             <li>Valid business information</li>
             <li>Proof of legitimate commercial operations</li>
             <li>Industry references or credentials</li>
