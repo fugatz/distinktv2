@@ -2609,6 +2609,39 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // POST endpoint for adding creator portfolio items (without ID - uses current user)
+  app.post("/api/creators/portfolio", authController.requireAuth, async (req, res) => {
+    try {
+      const userId = req.user!.id;
+      
+      console.log('POST /api/creators/portfolio (no ID) called with:');
+      console.log('  userId:', userId);  
+      console.log('  req.body:', req.body);
+      
+      // Get creator profile for current user
+      const creator = await storage.getCreatorProfileByUserId(userId);
+      if (!creator) {
+        console.log('  ERROR: Creator profile not found for userId:', userId);
+        return sendError(res, 404, "Creator profile not found");
+      }
+      
+      console.log('  Found creator profile:', creator.id, creator.displayName);
+      
+      const portfolioData = {
+        creatorId: creator.id,
+        ...req.body
+      };
+      
+      console.log('  portfolioData to insert:', portfolioData);
+      const newItem = await storage.addCreatorPortfolioItem(portfolioData);
+      console.log('  Successfully created item:', newItem);
+      res.status(201).json(newItem);
+    } catch (error) {
+      console.error('Error adding creator portfolio item (no ID endpoint):', error);
+      sendError(res, 500, "Failed to add portfolio item");
+    }
+  });
+
   // Current user's creator portfolio stats endpoint
   app.get("/api/creators/portfolio/stats", authController.requireAuth, async (req, res) => {
     try {
