@@ -30,7 +30,7 @@ export default function TermsPage() {
           </div>
           
           <p className="mb-6">
-            Welcome to Distinkt.co ("we," "us," "our," "Distinkt.co"), an AI-powered platform that connects creative professionals ("Talent") including directors, photographers, editors, and other creative professionals with clients ("Clients") such as agencies, brands, and production companies. These Terms of Service ("Terms") govern your access to and use of Distinkt.co's website, applications, and services (collectively, the "Platform").
+            Welcome to Distinkt.co ("we," "us," "our," "Distinkt.co"), an AI-powered platform that connects creative professionals ("Talent") including creators, photographers, directors, editors, and other creative professionals with clients ("Clients") such as agencies, brands, and production companies. These Terms of Service ("Terms") govern your access to and use of Distinkt.co's website, applications, and services (collectively, the "Platform").
           </p>
           
           <p className="font-bold mb-6">
