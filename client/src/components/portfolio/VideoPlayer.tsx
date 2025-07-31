@@ -85,11 +85,14 @@ export function VideoPlayer({
   if (provider === 'tiktok') {
     // Load TikTok embed script if not already loaded
     React.useEffect(() => {
+      console.log('TikTok VideoPlayer - tiktokEmbed:', tiktokEmbed);
       if (tiktokEmbed && !document.querySelector('script[src*="tiktok.com/embed.js"]')) {
+        console.log('Loading TikTok embed script...');
         const script = document.createElement('script');
         script.async = true;
         script.src = 'https://www.tiktok.com/embed.js';
         script.onerror = () => {
+          console.log('TikTok script failed, loading fallback...');
           // Fallback script as shown in the reference embed
           const fallback = document.createElement('script');
           fallback.src = 'https://iframely.net/files/tiktok-embed.js';
@@ -101,10 +104,16 @@ export function VideoPlayer({
 
     return (
       <div className={cn("w-full h-full", className)}>
-        <div 
-          dangerouslySetInnerHTML={{ __html: tiktokEmbed }}
-          className="w-full h-full flex items-center justify-center"
-        />
+        {tiktokEmbed ? (
+          <div 
+            dangerouslySetInnerHTML={{ __html: tiktokEmbed }}
+            className="w-full h-full flex items-center justify-center"
+          />
+        ) : (
+          <div className="w-full h-full flex items-center justify-center text-gray-500">
+            Loading TikTok video...
+          </div>
+        )}
       </div>
     );
   }

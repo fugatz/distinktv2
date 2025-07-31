@@ -88,6 +88,19 @@ export function PortfolioItemModal({
 }: PortfolioItemModalProps) {
   if (!item) return null;
 
+  // Debug: Log the item data structure
+  React.useEffect(() => {
+    if (item && item.platform === 'tiktok') {
+      console.log('TikTok Portfolio Item Data:', {
+        id: item.id,
+        platform: item.platform,
+        contentUrl: item.contentUrl,
+        embedCode: item.embedCode ? 'Present (' + item.embedCode.length + ' chars)' : 'Missing',
+        thumbnailUrl: item.thumbnailUrl ? 'Present' : 'Missing'
+      });
+    }
+  }, [item]);
+
   const formatNumber = (num: number): string => {
     if (num >= 1000000) return `${(num / 1000000).toFixed(1)}M`;
     if (num >= 1000) return `${(num / 1000).toFixed(1)}K`;
@@ -148,7 +161,14 @@ export function PortfolioItemModal({
           {/* Content Preview */}
           <div className="space-y-4">
             {/* Media Preview */}
-            <div className="relative aspect-square bg-gray-100 rounded-lg overflow-hidden">
+            <div className="relative aspect-[9/16] bg-gray-100 rounded-lg overflow-hidden">
+              {/* Debug TikTok data */}
+              {item.platform === 'tiktok' && (
+                <div className="absolute top-0 left-0 bg-red-500 text-white text-xs p-1 z-50">
+                  Platform: {item.platform}, HasEmbed: {!!item.embedCode}, HasUrl: {!!item.contentUrl}
+                </div>
+              )}
+              
               {/* Show embedded video if available (for TikTok, etc.) */}
               {item.platform === 'tiktok' && (item.embedCode || item.contentUrl) ? (
                 <div className="w-full h-full">

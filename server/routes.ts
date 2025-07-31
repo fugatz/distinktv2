@@ -2535,6 +2535,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const user = await storage.getUser(creator.userId);
       const portfolioItems = await storage.getCreatorPortfolioItems(creatorId);
       
+      // Debug: Log portfolio items to see if embedCode is included
+      if (portfolioItems && portfolioItems.length > 0) {
+        console.log('Creator portfolio items debug:', portfolioItems.map(item => ({
+          id: item.id,
+          platform: item.platform,
+          hasEmbedCode: !!item.embedCode,
+          embedCodeLength: item.embedCode ? item.embedCode.length : 0
+        })));
+      }
+      
       res.json({
         id: creator.id,
         name: user?.name || 'Unknown Creator',
@@ -2601,6 +2611,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       const portfolioItems = await storage.getCreatorPortfolioItems(creator.id);
+      
+      // Debug: Log portfolio items to see if embedCode is included
+      if (portfolioItems && portfolioItems.length > 0) {
+        console.log('Current user creator portfolio items debug:', portfolioItems.map(item => ({
+          id: item.id,
+          platform: item.platform,
+          hasEmbedCode: !!item.embedCode,
+          embedCodeLength: item.embedCode ? item.embedCode.length : 0
+        })));
+      }
       
       res.json({
         items: portfolioItems || []
