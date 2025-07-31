@@ -7,6 +7,7 @@ import { insertUserSchema, UserRole } from "../../shared/schema";
 import { z, ZodError } from "zod";
 import { fromZodError } from "zod-validation-error";
 import { initDirectorProfile } from "./questionnaire";
+import { oneSignalUserManagement } from "../services/onesignal-user-management";
 
 const scryptAsync = promisify(scrypt);
 
@@ -183,6 +184,27 @@ export async function register(req: Request, res: Response) {
     
     // Set user session
     req.session.userId = user.id;
+    
+    // Add user to OneSignal lists and send welcome email
+    try {
+      const dashboardUrl = `${process.env.FRONTEND_URL}/${user.role === 'client' ? 'dashboard' : user.role}/dashboard`;
+      
+      // Add to OneSignal lists
+      await oneSignalUserManagement.addUserToLists(user.id, user.email, user.role);
+      
+      // Send welcome email
+      await oneSignalUserManagement.sendWelcomeEmail(user.email, {
+        userName: user.name,
+        userRole: user.role,
+        dashboardUrl: dashboardUrl,
+        supportEmail: 'support@distinkt.co'
+      });
+      
+      console.log(`✅ OneSignal setup complete for new user: ${user.email} (${user.role})`);
+    } catch (onesignalError) {
+      console.error(`OneSignal setup failed for user ${user.id}:`, onesignalError);
+      // Don't fail registration if OneSignal fails
+    }
     
     // If the user is a director, create a director profile
     if (user.role === "director") {

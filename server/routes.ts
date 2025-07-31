@@ -21,6 +21,8 @@ import * as questionnaireController from "./controllers/questionnaire.js";
 import talentMatchingRoutes from './routes/talent-matching.js';
 import notificationRoutes from './routes/notifications.js';
 import availabilityWorkflowRoutes from './routes/availability-workflow.js';
+import availabilityResponseRoutes from './routes/availability-responses.js';
+import oneSignalManagementRoutes from './routes/onesignal-management.js';
 import photographerRoutes from './routes/photographers.js';
 import editorRoutes from './routes/editors.js';
 import creatorRoutes from './routes/creators.js';
@@ -5203,6 +5205,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   // Availability Workflow routes
   app.use('/api/availability', availabilityWorkflowRoutes);
+  
+  // Availability Response routes (for email button clicks)
+  app.use('/api/availability', availabilityResponseRoutes);
+  
+  // OneSignal Management routes
+  app.use('/api/onesignal', oneSignalManagementRoutes);
   
   // Photographer routes
   app.use('/api/photographers', photographerRoutes);
