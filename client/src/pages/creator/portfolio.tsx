@@ -204,7 +204,7 @@ export default function CreatorPortfolio() {
   );
 
   // Fetch creator profile
-  const { data: creatorData } = useQuery({
+  const { data: creatorData } = useQuery<{ profile: any }>({
     queryKey: [`/api/creators/user/${user?.id}`],
     enabled: !!user?.id && user.role === 'creator',
   });
@@ -223,20 +223,20 @@ export default function CreatorPortfolio() {
     data: portfolioItems = [], 
     isLoading, 
     refetch 
-  } = useQuery({
+  } = useQuery<CreatorPortfolioItem[]>({
     queryKey: [`/api/creators/${creatorProfile?.id}/portfolio`],
     enabled: !!creatorProfile?.id,
   });
 
   // Update sortedItems when portfolioItems changes
   useEffect(() => {
-    if (portfolioItems && portfolioItems.length > 0) {
+    if (Array.isArray(portfolioItems) && portfolioItems.length > 0) {
       setSortedItems([...portfolioItems].sort((a, b) => a.displayOrder - b.displayOrder));
     }
   }, [portfolioItems]);
 
   // Get unique platforms for filtering
-  const platforms = Array.from(new Set(portfolioItems.map((item: CreatorPortfolioItem) => item.platform)));
+  const platforms = Array.isArray(portfolioItems) ? Array.from(new Set(portfolioItems.map((item: CreatorPortfolioItem) => item.platform))) : [];
   const allPlatforms = platforms.length > 1 ? ['all', ...platforms] : platforms;
 
   // Filter sorted items based on selected platform
@@ -356,7 +356,7 @@ export default function CreatorPortfolio() {
               </Button>
             </Link>
             <Badge variant="outline" className="text-sm">
-              {selectedPlatform === 'all' ? portfolioItems.length : filteredPortfolioItems.length} Item{(selectedPlatform === 'all' ? portfolioItems.length : filteredPortfolioItems.length) !== 1 ? 's' : ''}
+              {selectedPlatform === 'all' ? (Array.isArray(portfolioItems) ? portfolioItems.length : 0) : filteredPortfolioItems.length} Item{(selectedPlatform === 'all' ? (Array.isArray(portfolioItems) ? portfolioItems.length : 0) : filteredPortfolioItems.length) !== 1 ? 's' : ''}
             </Badge>
             <Button onClick={() => setIsAddModalOpen(true)}>
               <Plus className="h-4 w-4 mr-2" />
@@ -381,8 +381,9 @@ export default function CreatorPortfolio() {
               <ProfileImageUpload
                 talentType="creator"
                 talentId={creatorProfile.id}
+                talentName="Creator"
                 currentImageUrl={profilePhotoUrl}
-                onImageChange={(newUrl) => {
+                onImageUpdated={(newUrl) => {
                   setProfilePhotoUrl(newUrl);
                 }}
               />
@@ -414,7 +415,7 @@ export default function CreatorPortfolio() {
               </Card>
             ))}
           </div>
-        ) : portfolioItems.length === 0 ? (
+        ) : !Array.isArray(portfolioItems) || portfolioItems.length === 0 ? (
           <Card className="p-12 text-center">
             <CardContent>
               <h2 className="text-2xl font-semibold mb-2">No content yet</h2>
