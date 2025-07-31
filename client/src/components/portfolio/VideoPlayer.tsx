@@ -1,6 +1,22 @@
 import React from 'react';
 import { cn } from '@/lib/utils';
 
+// TikTok global object declarations
+declare global {
+  interface Window {
+    TikTok?: {
+      Embed?: {
+        render(): void;
+      };
+    };
+    tiktok?: {
+      embed?: {
+        process(): void;
+      };
+    };
+  }
+}
+
 interface VideoPlayerProps {
   url: string;
   title?: string;
@@ -23,7 +39,10 @@ export function VideoPlayer({
   const [embedUrl, setEmbedUrl] = React.useState<string>('');
   const [provider, setProvider] = React.useState<'vimeo' | 'youtube' | 'tiktok' | 'direct'>('direct');
   const [tiktokEmbed, setTiktokEmbed] = React.useState<string>('');
+  const [isLoading, setIsLoading] = React.useState(false);
+  const [error, setError] = React.useState<string>('');
   const tiktokRef = React.useRef<HTMLDivElement>(null);
+  const scriptLoadedRef = React.useRef<boolean>(false);
 
   React.useEffect(() => {
     console.log('VideoPlayer props:', { url, embedCode: embedCode ? embedCode.substring(0, 100) + '...' : null });
@@ -86,90 +105,167 @@ export function VideoPlayer({
     }
   }, [url, autoplay, muted, controls]);
 
-  // Enhanced TikTok embed script loading with better error handling
+  // Enhanced TikTok embed with proper timing and API usage
   React.useEffect(() => {
     if (provider === 'tiktok' && tiktokEmbed && tiktokRef.current) {
-      console.log('Loading TikTok embed script with enhanced CSP support...');
+      console.log('Loading TikTok embed with proper timing...');
+      setIsLoading(true);
+      setError('');
       
-      // Function to load and process TikTok embeds
-      const loadTikTokScript = () => {
-        // Check if script is already loaded
-        if (document.querySelector('script[src*="tiktok.com/embed.js"]')) {
-          console.log('TikTok script already loaded, processing embeds...');
-          setTimeout(() => {
-            if ((window as any).tiktok && (window as any).tiktok.embed) {
-              (window as any).tiktok.embed.process();
-            }
-          }, 100);
-          return;
-        }
+      // Function to create fallback embed if oEmbed is not available
+      const createFallbackEmbed = (videoUrl: string): string => {
+        const videoIdMatch = videoUrl.match(/\/video\/(\d+)/);
+        const videoId = videoIdMatch ? videoIdMatch[1] : '';
+        const usernameMatch = videoUrl.match(/@([^/]+)/);
+        const username = usernameMatch ? usernameMatch[1] : 'tiktok';
         
-        // Create and load the TikTok embed script
-        const script = document.createElement('script');
-        script.async = true;
-        script.crossOrigin = 'anonymous';
-        script.src = 'https://www.tiktok.com/embed.js';
-        
-        script.onload = () => {
-          console.log('✅ TikTok embed script loaded successfully');
-          setTimeout(() => {
-            try {
-              // Try multiple processing methods
-              if ((window as any).tiktok && (window as any).tiktok.embed) {
-                console.log('Processing TikTok embeds...');
-                (window as any).tiktok.embed.process();
-              }
-              // Alternative processing method
-              if ((window as any).TikTokEmbed) {
-                (window as any).TikTokEmbed.render();
-              }
-            } catch (error) {
-              console.error('Error processing TikTok embeds:', error);
-            }
-          }, 300);
-        };
-        
-        script.onerror = (error) => {
-          console.error('❌ Failed to load TikTok embed script:', error);
-          console.log('Script src was:', script.src);
-        };
-        
-        // Append to head instead of body for better CSP compatibility
-        document.head.appendChild(script);
-        console.log('TikTok script element added to DOM');
+        return `
+          <blockquote class="tiktok-embed" cite="${videoUrl}" data-video-id="${videoId}" style="max-width: 605px; min-width: 325px;">
+            <section>
+              <a target="_blank" title="@${username}" href="https://www.tiktok.com/@${username}">@${username}</a>
+              <p>Watch this video on TikTok</p>
+              <a target="_blank" title="♬ original sound" href="${videoUrl}">♬ original sound</a>
+            </section>
+          </blockquote>
+        `;
       };
       
-      // Load script after a delay to ensure DOM is ready
-      setTimeout(loadTikTokScript, 100);
+      // Set the embed HTML first
+      const currentRef = tiktokRef.current;
+      if (currentRef) {
+        // Use provided embed or create fallback
+        const embedHtml = tiktokEmbed || createFallbackEmbed(url);
+        currentRef.innerHTML = embedHtml;
+        
+        // Function to load and process TikTok script
+        const loadTikTokScript = () => {
+          if (scriptLoadedRef.current) {
+            console.log('TikTok script already loaded, processing embeds...');
+            processTikTokEmbeds();
+            return;
+          }
+          
+          // Check if script is already in DOM
+          const existingScript = document.querySelector('script[src*="tiktok.com/embed.js"]');
+          if (existingScript) {
+            scriptLoadedRef.current = true;
+            processTikTokEmbeds();
+            return;
+          }
+          
+          // Create and load the TikTok embed script
+          const script = document.createElement('script');
+          script.async = true;
+          script.crossOrigin = 'anonymous';
+          script.src = 'https://www.tiktok.com/embed.js';
+          
+          script.onload = () => {
+            console.log('✅ TikTok embed script loaded successfully');
+            scriptLoadedRef.current = true;
+            setTimeout(processTikTokEmbeds, 500); // Give script time to initialize
+          };
+          
+          script.onerror = (error) => {
+            console.error('❌ Failed to load TikTok embed script:', error);
+            setError('Failed to load TikTok player');
+            setIsLoading(false);
+          };
+          
+          // Append to body (TikTok's preferred location)
+          document.body.appendChild(script);
+          console.log('TikTok script element added to body');
+        };
+        
+        // Function to process TikTok embeds using correct API
+        const processTikTokEmbeds = () => {
+          try {
+            console.log('Processing TikTok embeds with multiple methods...');
+            
+            // Method 1: Use window.TikTok.Embed.render()
+            if (window.TikTok && window.TikTok.Embed && window.TikTok.Embed.render) {
+              console.log('Using TikTok.Embed.render()');
+              window.TikTok.Embed.render();
+              setIsLoading(false);
+              return;
+            }
+            
+            // Method 2: Use window.tiktok.embed.process()
+            if (window.tiktok && window.tiktok.embed && window.tiktok.embed.process) {
+              console.log('Using tiktok.embed.process()');
+              window.tiktok.embed.process();
+              setIsLoading(false);
+              return;
+            }
+            
+            // Method 3: Dispatch DOMContentLoaded event
+            console.log('Fallback: Dispatching DOMContentLoaded event');
+            const event = new Event('DOMContentLoaded', { bubbles: true, cancelable: true });
+            document.dispatchEvent(event);
+            
+            setTimeout(() => setIsLoading(false), 2000);
+            
+          } catch (error) {
+            console.error('Error processing TikTok embeds:', error);
+            setError('Error loading TikTok video');
+            setIsLoading(false);
+          }
+        };
+        
+        // Load script after DOM is ready
+        setTimeout(loadTikTokScript, 200);
+      }
+      
+      // Cleanup function
+      return () => {
+        if (currentRef) {
+          currentRef.innerHTML = '';
+        }
+      };
     }
-  }, [provider, tiktokEmbed]);
+  }, [provider, tiktokEmbed, url]);
 
   if (provider === 'tiktok') {
     console.log('TikTok provider rendering, tiktokEmbed length:', tiktokEmbed ? tiktokEmbed.length : 0);
-    console.log('Attempting to render TikTok embed with enhanced script loading...');
     
     return (
       <div className={cn("w-full h-full", className)}>
-        {tiktokEmbed ? (
-          <div className="w-full h-full flex items-center justify-center">
-            {/* Render the TikTok embed HTML directly */}
-            <div 
-              ref={tiktokRef}
-              dangerouslySetInnerHTML={{ __html: tiktokEmbed }}
-              className="w-full max-w-md"
-              style={{ 
-                minHeight: '500px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center'
-              }}
-            />
-          </div>
-        ) : (
-          <div className="w-full h-full flex items-center justify-center text-gray-500">
-            Loading TikTok video...
-          </div>
-        )}
+        <div className="w-full h-full flex items-center justify-center">
+          {error ? (
+            <div className="text-center p-6">
+              <div className="text-red-500 mb-2">⚠️ {error}</div>
+              <a 
+                href={url} 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="text-blue-600 hover:text-blue-800 underline"
+              >
+                View on TikTok
+              </a>
+            </div>
+          ) : (
+            <div className="w-full max-w-md relative">
+              {isLoading && (
+                <div className="absolute inset-0 flex items-center justify-center bg-white bg-opacity-75 z-10">
+                  <div className="flex items-center gap-2">
+                    <div className="w-4 h-4 border-2 border-pink-500 border-t-transparent rounded-full animate-spin"></div>
+                    Loading TikTok video...
+                  </div>
+                </div>
+              )}
+              {/* TikTok embed container */}
+              <div 
+                ref={tiktokRef}
+                className="w-full"
+                style={{ 
+                  minHeight: '600px', // TikTok videos are tall
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center'
+                }}
+              />
+            </div>
+          )}
+        </div>
       </div>
     );
   }
