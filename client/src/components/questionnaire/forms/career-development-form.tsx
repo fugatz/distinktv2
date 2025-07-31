@@ -54,14 +54,24 @@ export default function CareerDevelopmentForm({ role, userId, directorId, editor
   const saveMutation = useMutation({
     mutationFn: async (data: CareerDevelopmentFormData) => {
       let endpoint;
-      if (role === QuestionnaireUserRole.DIRECTOR && directorId) {
-        endpoint = `/api/directors/${directorId}/questionnaire/career-development`;
-      } else if (role === QuestionnaireUserRole.EDITOR && editorId) {
-        endpoint = `/api/editors/${editorId}/questionnaire/career-development`;
-      } else if (role === QuestionnaireUserRole.PHOTOGRAPHER && photographerId) {
-        endpoint = `/api/photographers/${photographerId}/questionnaire/career-development`;
-      } else if (role === QuestionnaireUserRole.CREATOR && creatorId) {
-        endpoint = `/api/creators/${creatorId}/questionnaire/career-development`;
+      
+      // Use role-specific endpoints with fallback to current user endpoints
+      if (role === QuestionnaireUserRole.DIRECTOR) {
+        endpoint = directorId 
+          ? `/api/directors/${directorId}/questionnaire/career-development`
+          : `/api/directors/questionnaire/career-development`;
+      } else if (role === QuestionnaireUserRole.EDITOR) {
+        endpoint = editorId 
+          ? `/api/editors/${editorId}/questionnaire/career-development`
+          : `/api/editors/questionnaire/career-development`;
+      } else if (role === QuestionnaireUserRole.PHOTOGRAPHER) {
+        endpoint = photographerId 
+          ? `/api/photographers/${photographerId}/questionnaire/career-development`
+          : `/api/photographers/questionnaire/career-development`;
+      } else if (role === QuestionnaireUserRole.CREATOR) {
+        endpoint = creatorId 
+          ? `/api/creators/${creatorId}/questionnaire/career-development`
+          : `/api/creators/questionnaire/career-development`;
       } else {
         endpoint = `/api/users/${userId}/questionnaire/career-development`;
       }

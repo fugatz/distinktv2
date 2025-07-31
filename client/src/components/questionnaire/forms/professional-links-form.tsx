@@ -44,14 +44,24 @@ export default function ProfessionalLinksForm({ role, userId, directorId, editor
   const saveMutation = useMutation({
     mutationFn: async (data: ProfessionalLinksFormData) => {
       let endpoint;
-      if (role === QuestionnaireUserRole.DIRECTOR && directorId) {
-        endpoint = `/api/directors/${directorId}/questionnaire/professional-links`;
-      } else if (role === QuestionnaireUserRole.EDITOR && editorId) {
-        endpoint = `/api/editors/${editorId}/questionnaire/professional-links`;
-      } else if (role === QuestionnaireUserRole.PHOTOGRAPHER && photographerId) {
-        endpoint = `/api/photographers/${photographerId}/questionnaire/professional-links`;
-      } else if (role === QuestionnaireUserRole.CREATOR && creatorId) {
-        endpoint = `/api/creators/${creatorId}/questionnaire/professional-links`;
+      
+      // Use role-specific endpoints with fallback to current user endpoints
+      if (role === QuestionnaireUserRole.DIRECTOR) {
+        endpoint = directorId 
+          ? `/api/directors/${directorId}/questionnaire/professional-links`
+          : `/api/directors/questionnaire/professional-links`;
+      } else if (role === QuestionnaireUserRole.EDITOR) {
+        endpoint = editorId 
+          ? `/api/editors/${editorId}/questionnaire/professional-links`
+          : `/api/editors/questionnaire/professional-links`;
+      } else if (role === QuestionnaireUserRole.PHOTOGRAPHER) {
+        endpoint = photographerId 
+          ? `/api/photographers/${photographerId}/questionnaire/professional-links`
+          : `/api/photographers/questionnaire/professional-links`;
+      } else if (role === QuestionnaireUserRole.CREATOR) {
+        endpoint = creatorId 
+          ? `/api/creators/${creatorId}/questionnaire/professional-links`
+          : `/api/creators/questionnaire/professional-links`;
       } else {
         endpoint = `/api/users/${userId}/questionnaire/professional-links`;
       }
