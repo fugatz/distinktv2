@@ -721,13 +721,29 @@ router.post('/questionnaire/basic-info', requireAuth, async (req, res) => {
     }
     
     const photographerId = photographerProfile.id;
+    
+    // Transform unionAffiliations string to array
+    const processedData = { ...req.body };
+    if (processedData.unionAffiliations) {
+      if (typeof processedData.unionAffiliations === 'string') {
+        // Split by comma and trim whitespace, filter out empty strings
+        processedData.unionAffiliations = processedData.unionAffiliations
+          .split(',')
+          .map(item => item.trim())
+          .filter(item => item.length > 0);
+      }
+    } else {
+      // Set empty array if field is empty
+      processedData.unionAffiliations = [];
+    }
+    
     const existingBasicInfo = await storage.getPhotographerBasicInfo(photographerId);
     
     if (existingBasicInfo) {
-      const updated = await storage.updatePhotographerBasicInfo(existingBasicInfo.id, req.body);
+      const updated = await storage.updatePhotographerBasicInfo(existingBasicInfo.id, processedData);
       res.json(updated);
     } else {
-      const created = await storage.createPhotographerBasicInfo({ ...req.body, photographerId });
+      const created = await storage.createPhotographerBasicInfo({ ...processedData, photographerId });
       res.json(created);
     }
   } catch (error) {
@@ -744,13 +760,28 @@ router.post('/:photographerId/questionnaire/basic-info', requireAuth, async (req
       return res.status(400).json({ error: 'Invalid photographer ID' });
     }
 
+    // Transform unionAffiliations string to array
+    const processedData = { ...req.body };
+    if (processedData.unionAffiliations) {
+      if (typeof processedData.unionAffiliations === 'string') {
+        // Split by comma and trim whitespace, filter out empty strings
+        processedData.unionAffiliations = processedData.unionAffiliations
+          .split(',')
+          .map(item => item.trim())
+          .filter(item => item.length > 0);
+      }
+    } else {
+      // Set empty array if field is empty
+      processedData.unionAffiliations = [];
+    }
+
     const existingBasicInfo = await storage.getPhotographerBasicInfo(photographerId);
     
     if (existingBasicInfo) {
-      const updated = await storage.updatePhotographerBasicInfo(existingBasicInfo.id, req.body);
+      const updated = await storage.updatePhotographerBasicInfo(existingBasicInfo.id, processedData);
       res.json(updated);
     } else {
-      const created = await storage.createPhotographerBasicInfo({ ...req.body, photographerId });
+      const created = await storage.createPhotographerBasicInfo({ ...processedData, photographerId });
       res.json(created);
     }
   } catch (error) {
