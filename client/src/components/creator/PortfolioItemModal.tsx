@@ -90,15 +90,20 @@ export function PortfolioItemModal({
 
   // TikTok portfolio item with embedded video player
 
-  const formatNumber = (num: number): string => {
+  const formatNumber = (num: number | null | undefined): string => {
+    if (!num || num === 0) return "0";
     if (num >= 1000000) return `${(num / 1000000).toFixed(1)}M`;
     if (num >= 1000) return `${(num / 1000).toFixed(1)}K`;
     return num.toString();
   };
 
   const getEngagementRate = (): number => {
-    const totalEngagement = item.likes + item.comments + item.shares;
-    return item.views > 0 ? (totalEngagement / item.views) * 100 : 0;
+    // Use stored engagement rate if available, otherwise calculate
+    if (item.engagementRate && item.engagementRate > 0) {
+      return parseFloat(item.engagementRate.toString());
+    }
+    const totalEngagement = (item.likes || 0) + (item.comments || 0) + (item.shares || 0);
+    return item.views && item.views > 0 ? (totalEngagement / item.views) * 100 : 0;
   };
 
   const formatDate = (dateString: string): string => {

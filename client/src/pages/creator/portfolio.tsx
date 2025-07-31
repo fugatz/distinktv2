@@ -319,12 +319,14 @@ export default function CreatorPortfolio() {
 
   const handleDeleteItem = async (itemId: number) => {
     try {
-      await apiRequest('DELETE', `/api/creators/${creatorProfile.id}/portfolio/${itemId}`);
+      await apiRequest('DELETE', `/api/creators/portfolio/${itemId}`);
       toast({
         title: 'Success',
         description: 'Portfolio item deleted successfully',
       });
       refetch();
+      // Also refresh stats
+      queryClient.invalidateQueries({ queryKey: ['/api/creators/portfolio/stats'] });
     } catch (error) {
       toast({
         title: 'Error',
