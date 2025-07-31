@@ -4541,20 +4541,28 @@ export const insertPhotographerBasicInfoSchema = createInsertSchema(photographer
 export const photographerCreativeStyles = pgTable("photographer_creative_styles", {
   id: serial("id").primaryKey(),
   photographerId: integer("photographer_id").notNull().references(() => photographerProfiles.id),
-  visualStyles: jsonb("visual_styles").$type<VisualStyleOption[]>().notNull(),
-  influencingDirectors: jsonb("influencing_directors").$type<string[]>().notNull(),
-  influenceAspects: jsonb("influence_aspects").$type<InfluenceAspect[]>().notNull(),
-  styleDescription: text("style_description").notNull(),
-  influences: text("influences"),
+  visualStyles: jsonb("visual_styles").$type<string[]>().default([]),
+  photographySpecialties: jsonb("photography_specialties").$type<string[]>().default([]),
+  technicalSkills: jsonb("technical_skills").$type<string[]>().default([]),
+  colorPalettes: jsonb("color_palettes").$type<string[]>().default([]),
+  visualInfluences: jsonb("visual_influences").$type<string[]>().default([]),
+  influencingPhotographers: jsonb("influencing_photographers").$type<string[]>().default([]),
+  referenceLinks: text("reference_links"),
+  styleDescription: text("style_description"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
 export const insertPhotographerCreativeStyleSchema = createInsertSchema(photographerCreativeStyles).pick({
   photographerId: true,
   visualStyles: true,
-  influencingDirectors: true,
-  influenceAspects: true,
+  photographySpecialties: true,
+  technicalSkills: true,
+  colorPalettes: true,
+  visualInfluences: true,
+  influencingPhotographers: true,
+  referenceLinks: true,
   styleDescription: true,
-  influences: true,
 });
 
 export type InsertPhotographerCreativeStyle = z.infer<typeof insertPhotographerCreativeStyleSchema>;
