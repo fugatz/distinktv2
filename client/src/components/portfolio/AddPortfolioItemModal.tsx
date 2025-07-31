@@ -160,9 +160,15 @@ export default function AddPortfolioItemModal({
     formData.append('file', file);
 
     try {
-      const response = await fetch('/api/upload', {
+      // Use talent-specific upload endpoint
+      const uploadEndpoint = talentType === 'photographer' 
+        ? `/api/photographers/${effectiveTalentId}/portfolio/upload`
+        : '/api/upload'; // fallback for other talent types
+        
+      const response = await fetch(uploadEndpoint, {
         method: 'POST',
         body: formData,
+        credentials: 'include',
       });
 
       if (!response.ok) throw new Error('Upload failed');

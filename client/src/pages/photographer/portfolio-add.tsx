@@ -65,7 +65,7 @@ const PhotographerPortfolioAdd: React.FC = () => {
   const photographerId = urlPhotographerId && !isNaN(parseInt(urlPhotographerId)) ? urlPhotographerId : null;
 
   // Fetch photographer profile - either by ID or current user
-  const { data: photographerData, isLoading } = useQuery({
+  const { data: photographerData, isLoading } = useQuery<{ id: number; name: string; [key: string]: any }>({
     queryKey: photographerId ? [`/api/photographers/${photographerId}`] : [`/api/photographers/profile/${user?.id}`],
     enabled: !!user?.id,
   });
@@ -86,7 +86,7 @@ const PhotographerPortfolioAdd: React.FC = () => {
       const formData = new FormData();
       formData.append('file', file);
       
-      const response = await fetch('/api/upload', {
+      const response = await fetch(`/api/photographers/${photographerData.id}/portfolio/upload`, {
         method: 'POST',
         body: formData,
         credentials: 'include',

@@ -26,7 +26,7 @@ import oneSignalManagementRoutes from './routes/onesignal-management.js';
 import photographerRoutes from './routes/photographers.js';
 import editorRoutes from './routes/editors.js';
 import creatorRoutes from './routes/creators.js';
-import { photoUpload } from './services/uploads.js';
+import { photoUpload, portfolioImageUpload } from './services/uploads.js';
 import { uploadDirectorPhoto } from './controllers/uploads.js';
 import { profileImageUpload, uploadProfileImage, removeProfileImage } from './controllers/profileImageController.js';
 
@@ -2248,6 +2248,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching photographer opportunities:", error);
       sendError(res, 500, "Failed to fetch opportunities");
+    }
+  });
+
+  // Photographer portfolio image upload endpoint  
+  app.post("/api/photographers/:id/portfolio/upload", authController.requireAuth, portfolioImageUpload.single('file'), async (req, res) => {
+    try {
+      const photographerId = parseInt(req.params.id);
+      const userId = req.user!.id;
+      
+      // Verify the photographer profile belongs to the user
+      const photographer = await storage.getPhotographerProfile(photographerId);
+      if (!photographer) {
+        return sendError(res, 404, "Photographer profile not found");
+      }
+      
+      if (photographer.userId !== userId && req.user!.role !== 'admin') {
+        return sendError(res, 403, "Unauthorized");
+      }
+      
+      if (!req.file) {
+        return sendError(res, 400, "No image file provided");
+      }
+      
+      const imageUrl = `/uploads/portfolio/${req.file.filename}`;
+      
+      res.json({
+        success: true,
+        url: imageUrl
+      });
+    } catch (error) {
+      console.error('Error uploading photographer portfolio image:', error);
+      sendError(res, 500, "Failed to upload image");
     }
   });
 

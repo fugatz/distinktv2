@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, useLocation } from 'wouter';
+import { useLocation } from 'wouter';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -34,7 +34,10 @@ type PortfolioItemFormData = z.infer<typeof portfolioItemSchema>;
 
 export default function PhotographerPortfolioEdit() {
   const { user } = useAuth();
-  const { id } = useParams();
+  // Get the portfolio item ID from the URL path
+  const [location] = useLocation();
+  const pathSegments = location.split('/');
+  const id = pathSegments[pathSegments.length - 1]; // Get the last segment as ID
   const [, navigate] = useLocation();
   const { toast } = useToast();
   const [uploadedFile, setUploadedFile] = useState<File | null>(null);
@@ -43,7 +46,7 @@ export default function PhotographerPortfolioEdit() {
   const [imagePreview, setImagePreview] = useState<string>('');
 
   // Get photographer profile
-  const { data: photographerData } = useQuery({
+  const { data: photographerData } = useQuery<{ profile: { id: number; [key: string]: any } }>({
     queryKey: [`/api/photographers/user/${user?.id}`],
     enabled: !!user?.id && user.role === 'photographer',
   });
@@ -51,7 +54,7 @@ export default function PhotographerPortfolioEdit() {
   const photographerProfile = photographerData?.profile;
 
   // Get portfolio item
-  const { data: portfolioResponse, isLoading } = useQuery({
+  const { data: portfolioResponse, isLoading } = useQuery<{ portfolioItem?: any; [key: string]: any }>({
     queryKey: [`/api/photographers/${photographerProfile?.id}/portfolio/${id}`],
     enabled: !!photographerProfile?.id && !!id,
   });
@@ -113,9 +116,10 @@ export default function PhotographerPortfolioEdit() {
     formData.append('file', file);
 
     try {
-      const response = await fetch('/api/upload', {
+      const response = await fetch(`/api/photographers/${photographerProfile.id}/portfolio/upload`, {
         method: 'POST',
         body: formData,
+        credentials: 'include',
       });
 
       if (!response.ok) throw new Error('Upload failed');
