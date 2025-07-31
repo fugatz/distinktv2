@@ -2555,13 +2555,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const creatorId = parseInt(req.params.id);
       const userId = req.user!.id;
       
+      console.log('POST /api/creators/:id/portfolio called with:');
+      console.log('  creatorId:', creatorId);
+      console.log('  userId:', userId);  
+      console.log('  req.body:', req.body);
+      
       // Verify the creator profile belongs to the user
       const creator = await storage.getCreatorProfile(creatorId);
       if (!creator) {
+        console.log('  ERROR: Creator profile not found for ID:', creatorId);
         return sendError(res, 404, "Creator profile not found");
       }
       
       if (creator.userId !== userId && req.user!.role !== 'admin') {
+        console.log('  ERROR: Unauthorized - creator.userId:', creator.userId, 'userId:', userId);
         return sendError(res, 403, "Unauthorized");
       }
       
@@ -2570,7 +2577,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         ...req.body
       };
       
+      console.log('  portfolioData to insert:', portfolioData);
       const newItem = await storage.addCreatorPortfolioItem(portfolioData);
+      console.log('  Successfully created item:', newItem);
       res.status(201).json(newItem);
     } catch (error) {
       console.error('Error adding creator portfolio item:', error);

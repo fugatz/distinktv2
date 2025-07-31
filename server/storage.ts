@@ -1405,14 +1405,17 @@ export class DBStorage {
 
   async addCreatorPortfolioItem(data: any): Promise<CreatorPortfolioItem> {
     try {
+      console.log('Storage.addCreatorPortfolioItem called with data:', data);
       const [item] = await db
         .insert(creatorPortfolioItems)
         .values(data)
         .returning();
       
+      console.log('Storage.addCreatorPortfolioItem successfully inserted:', item);
       return item;
     } catch (error) {
       console.error('Error adding creator portfolio item:', error);
+      console.error('Failed data:', data);
       throw error;
     }
   }
