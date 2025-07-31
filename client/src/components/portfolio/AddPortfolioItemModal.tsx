@@ -60,8 +60,8 @@ const creatorPortfolioSchema = z.object({
   comments: z.number().optional(),
   shares: z.number().optional(),
   publishedAt: z.string(),
-  featured: z.boolean(),
-  sponsored: z.boolean(),
+  isFeature: z.boolean().optional(),
+  isSponsored: z.boolean().optional(),
   brandPartner: z.string().optional(),
 });
 
@@ -143,8 +143,8 @@ export default function AddPortfolioItemModal({
       comments: 0,
       shares: 0,
       publishedAt: new Date().toISOString().split('T')[0],
-      featured: false,
-      sponsored: false,
+      isFeature: false,
+      isSponsored: false,
       brandPartner: '',
     },
   });
@@ -587,13 +587,13 @@ export default function AddPortfolioItemModal({
 
               <div className="flex items-center space-x-2">
                 <Switch
-                  id="sponsored"
-                  {...register('sponsored')}
+                  id="isSponsored"
+                  {...register('isSponsored')}
                 />
-                <Label htmlFor="sponsored">Sponsored Content</Label>
+                <Label htmlFor="isSponsored">Sponsored Content</Label>
               </div>
 
-              {watch('sponsored') && (
+              {watch('isSponsored') && (
                 <div>
                   <Label htmlFor="brandPartner">Brand Partner</Label>
                   <Input
@@ -609,10 +609,10 @@ export default function AddPortfolioItemModal({
           {/* Featured switch */}
           <div className="flex items-center space-x-2">
             <Switch
-              id="featured"
-              {...register('featured')}
+              id="isFeature"
+              {...register('isFeature')}
             />
-            <Label htmlFor="featured">Feature this item</Label>
+            <Label htmlFor="isFeature">Feature this item</Label>
           </div>
 
           {/* Public switch for directors */}
