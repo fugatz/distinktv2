@@ -160,7 +160,7 @@ export function PortfolioItemModal({
               {item.platform === 'tiktok' && (item.embedCode || item.contentUrl) ? (
                 <div className="w-full h-full">
                   <VideoPlayer 
-                    url={item.contentUrl} 
+                    url={item.contentUrl || ''} 
                     embedCode={item.embedCode}
                     className="w-full h-full"
                   />

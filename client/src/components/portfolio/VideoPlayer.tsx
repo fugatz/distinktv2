@@ -25,10 +25,13 @@ export function VideoPlayer({
   const [tiktokEmbed, setTiktokEmbed] = React.useState<string>('');
 
   React.useEffect(() => {
+    console.log('VideoPlayer props:', { url, embedCode: embedCode ? embedCode.substring(0, 100) + '...' : null });
+    
     // Parse video URL and generate proper embed URL
     if (url.includes('tiktok.com')) {
       // Use pre-fetched embed code if available, otherwise fetch it
       if (embedCode) {
+        console.log('Using pre-fetched embedCode for TikTok');
         setTiktokEmbed(embedCode);
         setProvider('tiktok');
       } else {
@@ -101,7 +104,8 @@ export function VideoPlayer({
   }, [provider, tiktokEmbed]);
 
   if (provider === 'tiktok') {
-
+    console.log('TikTok provider rendering, tiktokEmbed length:', tiktokEmbed ? tiktokEmbed.length : 0);
+    
     return (
       <div className={cn("w-full h-full", className)}>
         {tiktokEmbed ? (

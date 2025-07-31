@@ -1383,8 +1383,10 @@ export class DBStorage {
     return items.map(item => ({
       ...item,
       // Prioritize thumbnailUrl over imageUrl for video content
-      imageUrl: item.thumbnailUrl || item.imageUrl,
-      thumbnailUrl: item.thumbnailUrl || item.imageUrl
+      imageUrl: item.thumbnailUrl,
+      thumbnailUrl: item.thumbnailUrl,
+      // Explicitly preserve embedCode for TikTok videos
+      embedCode: item.embedCode
     }));
   }
 
