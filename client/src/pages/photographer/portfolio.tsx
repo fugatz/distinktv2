@@ -11,7 +11,8 @@ import { useToast } from '@/hooks/use-toast';
 import PhotographerLayout from '@/components/photographer/layout';
 import AddPortfolioItemModal from '@/components/portfolio/AddPortfolioItemModal';
 import { ProfileImageUpload } from '@/components/profile/ProfileImageUpload';
-import { Plus, Camera, Eye, Edit2, Trash2, GripVertical, Star } from 'lucide-react';
+import { Plus, Camera, Eye, Edit2, Trash2, GripVertical, Star, Upload, X } from 'lucide-react';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { apiRequest, queryClient } from '@/lib/queryClient';
 import {
   DndContext,
@@ -419,27 +420,100 @@ export default function PhotographerPortfolio() {
           </div>
         </div>
 
-        {/* Profile Image Upload Section */}
-        <Card>
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between mb-4">
-              <div>
-                <h2 className="text-xl font-semibold">Profile Photo</h2>
-                <p className="text-sm text-muted-foreground">
-                  Add a professional photo to your profile to help clients connect with your work
-                </p>
+        {/* Profile Image Upload Section - Compact */}
+        <Card className="border-l-4 border-l-blue-500">
+          <CardContent className="p-3">
+            <div className="flex items-center justify-between mb-2">
+              <div className="flex items-center gap-2">
+                <h3 className="font-medium text-sm">Profile Photo</h3>
+                <Badge variant="outline" className="text-xs">Optional</Badge>
               </div>
             </div>
             
             {photographerProfile && (
-              <ProfileImageUpload
-                talentType="photographer"
-                talentId={photographerProfile.id}
-                currentImageUrl={profilePhotoUrl}
-                onImageChange={(newUrl) => {
-                  setProfilePhotoUrl(newUrl);
-                }}
-              />
+              <div className="flex items-center gap-3">
+                <Avatar className="h-12 w-12">
+                  <AvatarImage src={profilePhotoUrl} alt="Profile Photo" />
+                  <AvatarFallback className="text-xs">
+                    {user?.name?.split(' ').map(n => n[0]).join('').toUpperCase() || 'PH'}
+                  </AvatarFallback>
+                </Avatar>
+                <div className="flex gap-2">
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    id="compact-profile-upload"
+                    onChange={async (e) => {
+                      const file = e.target.files?.[0];
+                      if (!file) return;
+                      
+                      const formData = new FormData();
+                      formData.append('profileImage', file);
+                      
+                      try {
+                        const response = await fetch(`/api/photographers/${photographerProfile.id}/profile-image`, {
+                          method: 'POST',
+                          body: formData,
+                          credentials: 'include',
+                        });
+                        const result = await response.json();
+                        if (result.photoUrl) {
+                          setProfilePhotoUrl(result.photoUrl);
+                          toast({
+                            title: "Profile image updated",
+                            description: "Your profile image has been uploaded.",
+                          });
+                        }
+                      } catch (error) {
+                        toast({
+                          title: "Upload failed",
+                          description: "Please try again.",
+                          variant: "destructive",
+                        });
+                      }
+                    }}
+                  />
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="text-xs h-7"
+                    onClick={() => document.getElementById('compact-profile-upload')?.click()}
+                  >
+                    <Upload className="h-3 w-3 mr-1" />
+                    Upload
+                  </Button>
+                  {profilePhotoUrl && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="text-xs h-7 text-red-600 hover:text-red-700"
+                      onClick={async () => {
+                        try {
+                          await fetch(`/api/photographers/${photographerProfile.id}/profile-image`, {
+                            method: 'DELETE',
+                            credentials: 'include',
+                          });
+                          setProfilePhotoUrl(null);
+                          toast({
+                            title: "Profile image removed",
+                            description: "Your profile image has been removed.",
+                          });
+                        } catch (error) {
+                          toast({
+                            title: "Removal failed",
+                            description: "Please try again.",
+                            variant: "destructive",
+                          });
+                        }
+                      }}
+                    >
+                      <X className="h-3 w-3 mr-1" />
+                      Remove
+                    </Button>
+                  )}
+                </div>
+              </div>
             )}
           </CardContent>
         </Card>
