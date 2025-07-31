@@ -227,7 +227,9 @@ export default function AddPortfolioItemModal({
   }, [videoUrl]);
 
   const onSubmit = async (data: any) => {
-
+    console.log('AddPortfolioItemModal onSubmit called with data:', data);
+    console.log('Effective talent type:', effectiveTalentType);
+    console.log('Effective talent ID:', effectiveTalentId);
     
     setIsLoading(true);
     try {
@@ -239,7 +241,9 @@ export default function AddPortfolioItemModal({
         ? `/api/editors/${effectiveTalentId}/portfolio`
         : `/api/creators/${effectiveTalentId}/portfolio`;
 
+      console.log('Posting to endpoint:', endpoint);
       const response = await apiRequest('POST', endpoint, data);
+      console.log('Portfolio item submission response:', response);
 
       toast({
         title: 'Success',
@@ -259,6 +263,11 @@ export default function AddPortfolioItemModal({
       onClose();
     } catch (error) {
       console.error('Portfolio form submission error:', error);
+      console.error('Error details:', {
+        message: error?.message,
+        status: error?.status,
+        response: error?.response
+      });
       
       toast({
         title: 'Error',
