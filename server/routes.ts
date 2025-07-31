@@ -2574,7 +2574,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       const portfolioData = {
         creatorId,
-        ...req.body
+        ...req.body,
+        // Convert publishedAt string to Date object if provided
+        publishedAt: req.body.publishedAt ? new Date(req.body.publishedAt) : null
       };
       
       console.log('  portfolioData to insert:', portfolioData);
@@ -2629,7 +2631,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       const portfolioData = {
         creatorId: creator.id,
-        ...req.body
+        ...req.body,
+        // Convert publishedAt string to Date object if provided
+        publishedAt: req.body.publishedAt ? new Date(req.body.publishedAt) : null
       };
       
       console.log('  portfolioData to insert:', portfolioData);
