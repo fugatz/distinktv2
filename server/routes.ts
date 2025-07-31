@@ -2629,8 +2629,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const totalEngagement = items.reduce((sum, item) => sum + (item.likes || 0) + (item.comments || 0) + (item.shares || 0), 0);
       const avgEngagementRate = totalItems > 0 ? 
         items.reduce((sum, item) => sum + (parseFloat(item.engagementRate) || 0), 0) / totalItems : 0;
-      const featuredItems = items.filter(item => item.featured).length;
-      const sponsoredContent = items.filter(item => item.sponsored).length;
+      const featuredItems = items.filter(item => item.isFeature).length;
+      const sponsoredContent = items.filter(item => item.isSponsored).length;
       
       // Find top performing platform
       const platformCounts = items.reduce((acc, item) => {
