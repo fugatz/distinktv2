@@ -1,7 +1,7 @@
 # OneSignal Email Opt-in and Opt-out Process Documentation
 ## Distinkt.co Platform Implementation
 
-**Document Created:** July 31, 2025  
+**Document Created:** January 29, 2025  
 **Platform:** Distinkt.co Creative Talent Matching Platform  
 **Email Service Provider:** OneSignal  
 
@@ -49,14 +49,14 @@
 **Step 2: Consent Processing**
 - If checkbox is checked: User automatically added to appropriate OneSignal lists
 - Consent timestamp and IP address recorded for compliance
-- Welcome email sent immediately upon registration
+- Welcome email sent immediately upon registration (transactional)
 - User directed to role-specific dashboard
 
 **Step 3: Welcome Email Delivery**
-- Automated welcome email sent via OneSignal
+- Automated welcome email sent via OneSignal (transactional - sent to all users)
 - Email contains role-specific dashboard link
-- Includes preference management link
-- Clear unsubscribe option provided
+- Includes preference management link for those who opted in
+- Clear unsubscribe option provided for marketing recipients
 
 ### 2. Newsletter Subscription Process
 
@@ -68,7 +68,7 @@
 - OneSignal sends confirmation email immediately
 - Subject: "Please confirm your newsletter subscription"
 - Contains unique confirmation link
-- Link expires after 24 hours
+- Link expires after 24 hours for security
 
 **Step 3: Subscription Confirmation**
 - User clicks confirmation link
@@ -94,7 +94,7 @@ Enter Email → Confirmation Email → Click Link → Subscription Active
 **Available Options:**
 - Communication frequency (Weekly, Bi-weekly, Monthly)
 - Content types (Opportunities, Platform News, Industry Insights)
-- Pause emails temporarily
+- Pause emails temporarily (30-day increments)
 - Complete unsubscribe
 
 **Visual Preference Center:**
@@ -224,13 +224,21 @@ app.get('/unsubscribe/:token', async (req, res) => {
 
 ### OneSignal List Management
 
-**Automated List Categories:**
-- `sitewide` - All users who consented
-- `role-directors` - Director-specific communications
-- `role-photographers` - Photographer opportunities
-- `role-editors` - Editor-focused content
-- `role-creators` - Creator community updates
-- `new-users` - Onboarding sequence
+**Marketing Email Lists:**
+- `sitewide` - All users who consented to marketing
+- `role-talent` - Talent-specific opportunities
+- `role-client` - Client-focused updates
+- `newsletter` - Newsletter subscribers
+- `new-users` - Marketing onboarding sequence (opted-in users only)
+
+**Transactional Email Categories (No opt-in required):**
+- Account verification
+- Password resets
+- Payment confirmations
+- Security alerts
+- Service updates
+
+**Note:** The platform supports granular role-based segmentation (creators, photographers, directors, editors) for more targeted communications within the Talent category.
 
 ---
 
@@ -266,7 +274,7 @@ app.get('/unsubscribe/:token', async (req, res) => {
 **2. Easy Unsubscribe**
 - Prominent unsubscribe link
 - One-click removal process
-- 10-day processing maximum
+- 10-day processing maximum (we process immediately)
 - No fees for unsubscribing
 
 ### CASL Compliance (Canada)
