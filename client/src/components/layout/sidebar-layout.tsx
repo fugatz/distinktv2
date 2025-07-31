@@ -21,6 +21,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useProfileImage } from '@/hooks/use-profile-image';
 
 export interface NavGroup {
   name: string;
@@ -53,6 +54,9 @@ export default function SidebarLayout({
   const { user, logout } = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [currentPath, setCurrentPath] = useState(location);
+  
+  // Get profile image using custom hook
+  const { profileImageUrl } = useProfileImage(user || { role: '', id: 0 });
   
   // Update current path when location changes
   useEffect(() => {
@@ -171,7 +175,7 @@ export default function SidebarLayout({
                   <Button variant="ghost" className="h-10 w-10 rounded-full p-0">
                     <Avatar className="h-8 w-8">
                       <AvatarImage 
-                        src={user.profileImageUrl || ""} 
+                        src={profileImageUrl || ""} 
                         alt={user.name || "User"} 
                       />
                       <AvatarFallback>
