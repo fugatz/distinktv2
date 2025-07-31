@@ -9,7 +9,7 @@ interface VideoPlayerProps {
   muted?: boolean;
   controls?: boolean;
   embedCode?: string;
-  embedType?: 'native' | 'iframely'; // Specify embed type
+  iframelyKey?: string; // Optional Iframely API key
 }
 
 export function VideoPlayer({ 
@@ -20,62 +20,28 @@ export function VideoPlayer({
   muted = true,
   controls = true,
   embedCode,
-  embedType = 'native'
+  iframelyKey = '3a195bbc8b08dac9e0b84b70e7ff5632' // Default key from your example
 }: VideoPlayerProps) {
   const [embedUrl, setEmbedUrl] = React.useState<string>('');
-  const [provider, setProvider] = React.useState<'vimeo' | 'youtube' | 'tiktok' | 'iframely' | 'direct'>('direct');
+  const [provider, setProvider] = React.useState<'vimeo' | 'youtube' | 'tiktok-iframely' | 'tiktok-native' | 'direct'>('direct');
   const [processedEmbed, setProcessedEmbed] = React.useState<string>('');
-  const [error, setError] = React.useState<string | null>(null);
   const embedContainerRef = React.useRef<HTMLDivElement>(null);
-  const scriptRef = React.useRef<HTMLScriptElement | null>(null);
 
   React.useEffect(() => {
-    console.log('VideoPlayer props:', { 
-      url, 
-      embedCode: embedCode ? 'provided' : 'not provided',
-      embedType 
-    });
+    console.log('VideoPlayer processing URL:', url);
     
     if (url.includes('tiktok.com')) {
-      // Check if we have Iframely embed code
+      // If embed code is provided and contains iframe.ly, use it directly
       if (embedCode && embedCode.includes('iframe.ly')) {
-        setProvider('iframely');
+        console.log('Using provided Iframely embed code');
+        setProvider('tiktok-iframely');
         setProcessedEmbed(embedCode);
       } else {
-        setProvider('tiktok');
-        
-        if (embedCode) {
-          // Extract blockquote if present
-          const blockquoteMatch = embedCode.match(/<blockquote[^>]*>[\s\S]*?<\/blockquote>/);
-          if (blockquoteMatch) {
-            setProcessedEmbed(blockquoteMatch[0]);
-          } else {
-            setProcessedEmbed(embedCode);
-          }
-        } else {
-          // Create minimal TikTok embed
-          const videoIdMatch = url.match(/video\/(\d+)/);
-          const videoId = videoIdMatch ? videoIdMatch[1] : null;
-          
-          if (videoId) {
-            if (embedType === 'iframely') {
-              // Generate Iframely iframe URL
-              const iframelyUrl = `https://cdn.iframe.ly/api/iframe?app=1&url=${encodeURIComponent(url)}&key=3a195bbc8b08dac9e0b84b70e7ff5632`;
-              setEmbedUrl(iframelyUrl);
-              setProvider('iframely');
-            } else {
-              // Native TikTok embed
-              const fallbackEmbed = `<blockquote class="tiktok-embed" cite="${url}" data-video-id="${videoId}" data-embed-from="oembed" style="max-width:605px; min-width:325px;">
-                <section>
-                  <a target="_blank" title="TikTok Video" href="${url}">View on TikTok</a>
-                </section>
-              </blockquote>`;
-              setProcessedEmbed(fallbackEmbed);
-            }
-          } else {
-            setError('Invalid TikTok URL');
-          }
-        }
+        // Generate Iframely iframe URL for TikTok
+        console.log('Generating Iframely URL for TikTok');
+        const iframelyUrl = `https://cdn.iframe.ly/api/iframe?app=1&url=${encodeURIComponent(url)}&key=${iframelyKey}`;
+        setEmbedUrl(iframelyUrl);
+        setProvider('tiktok-iframely');
       }
     } else if (url.includes('vimeo.com')) {
       const vimeoId = url.match(/vimeo\.com\/(\d+)/)?.[1];
@@ -108,89 +74,51 @@ export function VideoPlayer({
       setEmbedUrl(url);
       setProvider('direct');
     }
-  }, [url, autoplay, muted, controls, embedCode, embedType]);
+  }, [url, embedCode, iframelyKey, autoplay, muted, controls]);
 
-  // Load scripts for embeds
+  // Handle embed code injection
   React.useEffect(() => {
-    if (!embedContainerRef.current) return;
-
-    // Clean up any existing scripts
-    if (scriptRef.current) {
-      scriptRef.current.remove();
-      scriptRef.current = null;
-    }
-
-    if (provider === 'tiktok' && processedEmbed) {
-      console.log('Processing native TikTok embed');
-      
-      // Set the blockquote HTML
+    if (provider === 'tiktok-iframely' && processedEmbed && embedContainerRef.current) {
+      console.log('Injecting Iframely embed HTML');
       embedContainerRef.current.innerHTML = processedEmbed;
-
-      // Create TikTok script with Iframely fallback
-      const script = document.createElement('script');
-      script.async = true;
-      script.src = 'https://www.tiktok.com/embed.js';
       
-      script.onerror = () => {
-        console.log('TikTok script failed, loading Iframely fallback');
-        const fallbackScript = document.createElement('script');
-        fallbackScript.src = 'https://iframely.net/files/tiktok-embed.js';
-        document.body.appendChild(fallbackScript);
-      };
-
-      scriptRef.current = script;
-      
-      if (embedContainerRef.current.parentNode) {
-        embedContainerRef.current.parentNode.insertBefore(script, embedContainerRef.current.nextSibling);
-      } else {
-        document.body.appendChild(script);
-      }
-    } else if (provider === 'iframely' && processedEmbed) {
-      console.log('Processing Iframely embed');
-      
-      // Set the Iframely HTML
-      embedContainerRef.current.innerHTML = processedEmbed;
-
-      // Check if we need to load Iframely script
+      // Load Iframely script if not already loaded
       if (!document.querySelector('script[src*="iframe.ly/embed.js"]')) {
         const script = document.createElement('script');
         script.async = true;
         script.src = 'https://cdn.iframe.ly/embed.js';
         script.charset = 'utf-8';
-        
-        scriptRef.current = script;
         document.body.appendChild(script);
       }
     }
-
-    // Cleanup function
-    return () => {
-      if (scriptRef.current) {
-        scriptRef.current.remove();
-        scriptRef.current = null;
-      }
-    };
   }, [provider, processedEmbed]);
 
-  if (error) {
-    return (
-      <div className={cn("w-full h-full flex items-center justify-center", className)}>
-        <div className="text-red-500">{error}</div>
-      </div>
-    );
-  }
-
-  // Iframely iframe (when no embed code provided but using iframely type)
-  if (provider === 'iframely' && !processedEmbed && embedUrl) {
+  // Render Iframely iframe directly (when generating URL)
+  if (provider === 'tiktok-iframely' && !processedEmbed && embedUrl) {
     return (
       <div className={cn("w-full h-full", className)}>
-        <div style={{ maxWidth: '605px', margin: '0 auto' }}>
-          <div style={{ left: 0, width: '100%', height: 0, position: 'relative', paddingBottom: '105%', paddingTop: '120px' }}>
+        <div style={{ maxWidth: '605px', width: '100%', margin: '0 auto' }}>
+          <div style={{ 
+            left: 0, 
+            width: '100%', 
+            height: 0, 
+            position: 'relative', 
+            paddingBottom: '105%', 
+            paddingTop: '120px' 
+          }}>
             <iframe 
               src={embedUrl}
-              style={{ top: 0, left: 0, width: '100%', height: '100%', position: 'absolute', border: 0 }}
+              style={{ 
+                top: 0, 
+                left: 0, 
+                width: '100%', 
+                height: '100%', 
+                position: 'absolute', 
+                border: 0 
+              }}
               allowFullScreen
               title={title}
+              loading="lazy"
             />
           </div>
         </div>
@@ -198,25 +126,19 @@ export function VideoPlayer({
     );
   }
 
-  // Native TikTok or Iframely with provided embed code
-  if ((provider === 'tiktok' || provider === 'iframely') && processedEmbed) {
+  // Render injected embed code
+  if (provider === 'tiktok-iframely' && processedEmbed) {
     return (
-      <div className={cn("w-full h-full overflow-hidden", className)}>
-        <div className="w-full h-full flex items-center justify-center">
-          <div 
-            ref={embedContainerRef}
-            className="embed-container"
-            style={{ 
-              width: '100%',
-              maxWidth: '605px',
-              minHeight: provider === 'tiktok' ? '700px' : 'auto'
-            }}
-          />
-        </div>
+      <div className={cn("w-full h-full", className)}>
+        <div 
+          ref={embedContainerRef}
+          className="w-full h-full flex items-center justify-center"
+        />
       </div>
     );
   }
 
+  // Direct video files
   if (provider === 'direct') {
     return (
       <video
