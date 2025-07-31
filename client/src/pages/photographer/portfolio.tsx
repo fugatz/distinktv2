@@ -420,8 +420,82 @@ export default function PhotographerPortfolio() {
           </div>
         </div>
 
-        {/* Profile Image Upload Section - Compact */}
-        <Card className="border-l-4 border-l-blue-500">
+
+
+        {/* Category Tabs */}
+        {allCategories.length > 1 && (
+          <Tabs value={selectedCategory} onValueChange={setSelectedCategory}>
+            <TabsList>
+              {allCategories.map((category) => (
+                <TabsTrigger key={category} value={category}>
+                  {formatCategoryName(category)}
+                  {category !== 'all' && (
+                    <Badge variant="secondary" className="ml-2">
+                      {portfolioByCategory[category].length}
+                    </Badge>
+                  )}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </Tabs>
+        )}
+
+        {/* Portfolio Grid */}
+        {filteredPortfolioItems.length === 0 ? (
+          <Card>
+            <CardContent className="py-16 text-center">
+              <Camera className="h-12 w-12 mx-auto mb-4 text-gray-400" />
+              <h3 className="text-lg font-semibold mb-2">No portfolio items yet</h3>
+              <p className="text-gray-600 mb-4">
+                Start showcasing your photography work by adding your first photo.
+              </p>
+              <Button onClick={() => setIsAddModalOpen(true)}>
+                <Plus className="h-4 w-4 mr-2" />
+                Add Your First Photo
+              </Button>
+            </CardContent>
+          </Card>
+        ) : (
+          <DndContext
+            sensors={sensors}
+            collisionDetection={closestCenter}
+            onDragEnd={handleDragEnd}
+          >
+            <SortableContext
+              items={filteredPortfolioItems.map(item => item.id)}
+              strategy={rectSortingStrategy}
+            >
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {filteredPortfolioItems.map((item) => (
+                  <SortablePortfolioItem
+                    key={item.id}
+                    item={item}
+                    photographerId={photographerProfile.id}
+                    onDelete={handleDeleteItem}
+                    onToggleFeatured={handleToggleFeatured}
+                  />
+                ))}
+              </div>
+            </SortableContext>
+          </DndContext>
+        )}
+
+        {/* Add Portfolio Item Modal */}
+        {photographerProfile && (
+          <AddPortfolioItemModal
+            isOpen={isAddModalOpen}
+            onClose={() => setIsAddModalOpen(false)}
+            talentId={photographerProfile.id}
+            talentType="photographer"
+            onSuccess={() => {
+              refetch();
+              setIsAddModalOpen(false);
+            }}
+          />
+        )}
+
+        {/* Profile Image Upload Section - Moved to Bottom */}
+        <Card className="border-l-4 border-l-blue-500 mt-8">
           <CardContent className="p-3">
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-2">
@@ -517,78 +591,6 @@ export default function PhotographerPortfolio() {
             )}
           </CardContent>
         </Card>
-
-        {/* Category Tabs */}
-        {allCategories.length > 1 && (
-          <Tabs value={selectedCategory} onValueChange={setSelectedCategory}>
-            <TabsList>
-              {allCategories.map((category) => (
-                <TabsTrigger key={category} value={category}>
-                  {formatCategoryName(category)}
-                  {category !== 'all' && (
-                    <Badge variant="secondary" className="ml-2">
-                      {portfolioByCategory[category].length}
-                    </Badge>
-                  )}
-                </TabsTrigger>
-              ))}
-            </TabsList>
-          </Tabs>
-        )}
-
-        {/* Portfolio Grid */}
-        {filteredPortfolioItems.length === 0 ? (
-          <Card>
-            <CardContent className="py-16 text-center">
-              <Camera className="h-12 w-12 mx-auto mb-4 text-gray-400" />
-              <h3 className="text-lg font-semibold mb-2">No portfolio items yet</h3>
-              <p className="text-gray-600 mb-4">
-                Start showcasing your photography work by adding your first photo.
-              </p>
-              <Button onClick={() => setIsAddModalOpen(true)}>
-                <Plus className="h-4 w-4 mr-2" />
-                Add Your First Photo
-              </Button>
-            </CardContent>
-          </Card>
-        ) : (
-          <DndContext
-            sensors={sensors}
-            collisionDetection={closestCenter}
-            onDragEnd={handleDragEnd}
-          >
-            <SortableContext
-              items={filteredPortfolioItems.map(item => item.id)}
-              strategy={rectSortingStrategy}
-            >
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {filteredPortfolioItems.map((item) => (
-                  <SortablePortfolioItem
-                    key={item.id}
-                    item={item}
-                    photographerId={photographerProfile.id}
-                    onDelete={handleDeleteItem}
-                    onToggleFeatured={handleToggleFeatured}
-                  />
-                ))}
-              </div>
-            </SortableContext>
-          </DndContext>
-        )}
-
-        {/* Add Portfolio Item Modal */}
-        {photographerProfile && (
-          <AddPortfolioItemModal
-            isOpen={isAddModalOpen}
-            onClose={() => setIsAddModalOpen(false)}
-            talentId={photographerProfile.id}
-            talentType="photographer"
-            onSuccess={() => {
-              refetch();
-              setIsAddModalOpen(false);
-            }}
-          />
-        )}
       </div>
     </PhotographerLayout>
   );
