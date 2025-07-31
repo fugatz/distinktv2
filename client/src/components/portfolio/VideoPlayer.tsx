@@ -19,11 +19,28 @@ export function VideoPlayer({
   controls = true 
 }: VideoPlayerProps) {
   const [embedUrl, setEmbedUrl] = React.useState<string>('');
-  const [provider, setProvider] = React.useState<'vimeo' | 'youtube' | 'direct'>('direct');
+  const [provider, setProvider] = React.useState<'vimeo' | 'youtube' | 'tiktok' | 'direct'>('direct');
+  const [tiktokEmbed, setTiktokEmbed] = React.useState<string>('');
 
   React.useEffect(() => {
     // Parse video URL and generate proper embed URL
-    if (url.includes('vimeo.com')) {
+    if (url.includes('tiktok.com')) {
+      // Handle TikTok URLs by fetching oEmbed data
+      const fetchTiktokEmbed = async () => {
+        try {
+          const response = await fetch(`https://www.tiktok.com/oembed?url=${encodeURIComponent(url)}`);
+          const data = await response.json();
+          setTiktokEmbed(data.html);
+          setProvider('tiktok');
+        } catch (error) {
+          console.error('Failed to fetch TikTok embed:', error);
+          // Fallback to direct embed attempt
+          setEmbedUrl(url);
+          setProvider('direct');
+        }
+      };
+      fetchTiktokEmbed();
+    } else if (url.includes('vimeo.com')) {
       const vimeoId = url.match(/vimeo\.com\/(\d+)/)?.[1];
       if (vimeoId) {
         const params = new URLSearchParams({
@@ -56,6 +73,17 @@ export function VideoPlayer({
       setProvider('direct');
     }
   }, [url, autoplay, muted, controls]);
+
+  if (provider === 'tiktok') {
+    return (
+      <div className={cn("w-full h-full", className)}>
+        <div 
+          dangerouslySetInnerHTML={{ __html: tiktokEmbed }}
+          className="w-full h-full flex items-center justify-center"
+        />
+      </div>
+    );
+  }
 
   if (provider === 'direct') {
     return (

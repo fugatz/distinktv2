@@ -219,12 +219,33 @@ export default function AddPortfolioItemModal({
 
   // Watch video URL for director/editor preview
   const videoUrl = (effectiveTalentType === 'director' || effectiveTalentType === 'editor') ? watch('videoUrl') : '';
+  // Watch content URL for creator preview and thumbnail fetching
+  const contentUrl = effectiveTalentType === 'creator' ? watch('contentUrl') : '';
 
   React.useEffect(() => {
     if (videoUrl && (videoUrl.includes('vimeo.com') || videoUrl.includes('youtube.com'))) {
       setVideoPreview(videoUrl);
     }
   }, [videoUrl]);
+
+  // Auto-fetch thumbnail for TikTok URLs
+  React.useEffect(() => {
+    if (contentUrl && contentUrl.includes('tiktok.com')) {
+      const fetchTiktokThumbnail = async () => {
+        try {
+          const response = await fetch(`https://www.tiktok.com/oembed?url=${encodeURIComponent(contentUrl)}`);
+          const data = await response.json();
+          if (data.thumbnail_url) {
+            setValue('thumbnailUrl', data.thumbnail_url);
+            console.log('Auto-fetched TikTok thumbnail:', data.thumbnail_url);
+          }
+        } catch (error) {
+          console.error('Failed to fetch TikTok thumbnail:', error);
+        }
+      };
+      fetchTiktokThumbnail();
+    }
+  }, [contentUrl, setValue]);
 
   const onSubmit = async (data: any) => {
     console.log('AddPortfolioItemModal onSubmit called with data:', data);
