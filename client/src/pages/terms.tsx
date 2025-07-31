@@ -36,7 +36,7 @@ export default function TermsPage() {
           <p className="font-bold mb-6">
             PLEASE READ THESE TERMS CAREFULLY BEFORE USING THE PLATFORM. BY ACCESSING OR USING THE PLATFORM, YOU ACKNOWLEDGE THAT YOU HAVE READ, UNDERSTOOD, AND AGREE TO BE BOUND BY THESE TERMS. IF YOU DO NOT AGREE TO THESE TERMS, YOU MAY NOT ACCESS OR USE THE PLATFORM.
           </p>
-          
+
           <h2 className="text-2xl font-bold mt-8 mb-4">1. ACCOUNT REGISTRATION AND ELIGIBILITY</h2>
           
           <h3 className="text-xl font-semibold mt-6 mb-3">1.1 Account Creation</h3>
@@ -179,448 +179,432 @@ export default function TermsPage() {
           <p className="mb-4">
             Distinkt.co facilitates connections between Talent and Clients. We are not a party to any agreement between Talent and Clients, nor are we an employer, joint venturer, or partner of any user.
           </p>
-            <li>Valid business information</li>
-            <li>Proof of legitimate commercial operations</li>
-            <li>Industry references or credentials</li>
+
+          <h2 className="text-2xl font-bold mt-8 mb-4">3. ACCEPTABLE USE POLICY</h2>
+          
+          <h3 className="text-xl font-semibold mt-6 mb-3">3.1 Prohibited Conduct</h3>
+          <p className="mb-4">You agree not to:</p>
+          <ul className="list-disc pl-6 mb-4">
+            <li>Violate any applicable laws or regulations</li>
+            <li>Infringe on others' intellectual property rights</li>
+            <li>Submit false or misleading information</li>
+            <li>Harass, abuse, or harm other users</li>
+            <li>Attempt to circumvent Platform fees or processes</li>
+            <li>Use automated systems to access the Platform without permission</li>
+            <li>Interfere with Platform security or functionality</li>
           </ul>
+          
+          <h3 className="text-xl font-semibold mt-6 mb-3">3.2 Content Standards</h3>
+          <p className="mb-4">All content submitted must:</p>
+          <ul className="list-disc pl-6 mb-4">
+            <li>Be accurate and not misleading</li>
+            <li>Be appropriate for a professional environment</li>
+            <li>Not contain harmful or malicious code</li>
+            <li>Respect others' privacy and confidentiality</li>
+          </ul>
+          
+          <h3 className="text-xl font-semibold mt-6 mb-3">3.3 International Compliance</h3>
+          <p className="mb-4">If you access the Platform from outside the United States, you:</p>
+          <ul className="list-disc pl-6 mb-4">
+            <li>Are solely responsible for compliance with local laws</li>
+            <li>Will not hold us liable for any local law violations</li>
+            <li>Indemnify us for any claims arising from your local law violations</li>
+            <li>Will not use the Platform for any purpose illegal in your jurisdiction</li>
+            <li>Acknowledge we have not reviewed or approved the Platform for use in your location</li>
+          </ul>
+
+          <h2 className="text-2xl font-bold mt-8 mb-4">4. INTELLECTUAL PROPERTY AND CONTENT LICENSING</h2>
+          
+          <h3 className="text-xl font-semibold mt-6 mb-3">4.1 Platform Content</h3>
           <p className="mb-4">
-            All Client applications are subject to verification to confirm they represent legitimate brands, production companies, or commercial producers. Distinkt.co reserves the right to request additional documentation or information to verify Client legitimacy before granting access to the Platform.
+            The Platform's design, features, functionality, and content (excluding user-submitted content) are owned by Distinkt.co and protected by intellectual property laws.
           </p>
           
-          <h3 className="text-xl font-semibold mt-6 mb-3">1.5 Approval Discretion</h3>
+          <h3 className="text-xl font-semibold mt-6 mb-3">4.2 Your Content License to Distinkt.co</h3>
           <p className="mb-4">
-            Distinkt.co maintains absolute discretion regarding all approval decisions. We are under no obligation to provide specific reasons for application denials, though we may provide feedback at our discretion. Approval decisions are final, though rejected applicants may reapply after addressing any identified deficiencies.
-          </p>
-          
-          <h2 className="text-2xl font-bold mt-8 mb-4">2. PLATFORM SERVICES</h2>
-          
-          <h3 className="text-xl font-semibold mt-6 mb-3">2.1 Director Services</h3>
-          <p className="mb-4">
-            If you register as a Director, you may:
+            By submitting content to the Platform, you retain ownership but grant Distinkt.co a non-exclusive, worldwide, royalty-free license to:
           </p>
           <ul className="list-disc pl-6 mb-4">
-            <li>Create and maintain a professional profile</li>
-            <li>Upload and showcase your portfolio and credentials</li>
-            <li>Apply tags to describe your work and expertise</li>
-            <li>Receive invitations to pitch for Client projects</li>
-            <li>Submit treatments and proposals for Client consideration</li>
-            <li>Communicate with Clients through the Platform</li>
+            <li>Display and distribute your content on the Platform</li>
+            <li>Share relevant content with other users as part of Platform services</li>
+            <li>Process content through AI systems for matching and recommendations</li>
+            <li>Create anonymized data for Platform improvements</li>
+            <li>Store and technically process content as needed for operations</li>
           </ul>
+          
           <p className="mb-4">
-            Directors must sign a separate Director Agreement that will govern their specific relationship with Distinkt.co and outline additional terms regarding project participation, compensation, and representation.
+            This license is limited to Platform-related purposes and employment facilitation. See applicable Talent or Client agreements for specific terms.
           </p>
           
-          <h3 className="text-xl font-semibold mt-6 mb-3">2.2 Client Services</h3>
+          <h3 className="text-xl font-semibold mt-6 mb-3">4.3 Representations</h3>
           <p className="mb-4">
-            If you register as a Client, you may:
+            You represent that you have the right to grant the above license and that your content doesn't infringe on others' rights.
           </p>
+
+          <h2 className="text-2xl font-bold mt-8 mb-4">5. PRIVACY AND DATA USAGE</h2>
+          
+          <h3 className="text-xl font-semibold mt-6 mb-3">5.1 Privacy Policy</h3>
+          <p className="mb-4">
+            Our Privacy Policy, available at <a href="/privacy-policy" className="text-primary hover:underline">https://distinkt.co/privacy</a>, is incorporated into these Terms by reference.
+          </p>
+          
+          <h3 className="text-xl font-semibold mt-6 mb-3">5.2 AI Processing</h3>
+          <p className="mb-4">You acknowledge that Platform content may be processed by AI systems to:</p>
           <ul className="list-disc pl-6 mb-4">
-            <li>Create and submit project briefs</li>
-            <li>Review Director profiles and portfolios</li>
-            <li>Receive AI-matched and curated Director recommendations</li>
-            <li>Create shortlists of potential Directors</li>
-            <li>Review Director treatments and proposals</li>
-            <li>Select Directors for your projects</li>
-            <li>Communicate with Directors through the Platform</li>
+            <li>Improve Talent-Client matching</li>
+            <li>Enhance search and recommendation features</li>
+            <li>Optimize Platform functionality</li>
+            <li>Generate anonymized insights for service improvement</li>
           </ul>
+          
+          <h3 className="text-xl font-semibold mt-6 mb-3">5.3 Data Use Limitations</h3>
           <p className="mb-4">
-            Clients must sign a separate Client Agreement that will govern their specific relationship with Distinkt.co and outline additional terms regarding project postings, director selection, and payment obligations.
+            We use your data only for Platform operations, service improvement, and facilitating connections between users. We do not sell personal data to third parties.
           </p>
           
-          <h3 className="text-xl font-semibold mt-6 mb-3">2.3 Separate Agreements Required</h3>
-          <p className="mb-4">
-            You acknowledge and understand that these Terms of Service constitute the general terms for Platform access and usage. However, to actively participate in the Platform's core services (posting projects as a Client or being considered for projects as a Director), you must review and sign the separate agreements applicable to your user type. These separate agreements contain specific provisions related to:
-          </p>
+          <h3 className="text-xl font-semibold mt-6 mb-3">5.4 International Data Protection</h3>
+          <p className="mb-4"><strong>For users subject to GDPR or other non-US data protection laws:</strong></p>
           <ul className="list-disc pl-6 mb-4">
-            <li>Project engagement terms</li>
-            <li>Payment and commission structures</li>
-            <li>Intellectual property rights for produced content</li>
-            <li>Confidentiality requirements for specific projects</li>
-            <li>Service level expectations</li>
-            <li>Dispute resolution for project-specific issues</li>
+            <li>You explicitly consent to data transfer to the United States</li>
+            <li>You acknowledge the US may not provide equivalent data protection</li>
+            <li>You waive any claims under GDPR or local data protection laws beyond what US law provides</li>
+            <li>Our Privacy Policy provides information about data rights, but enforcement is limited to US law</li>
+            <li>By using the Platform, you agree that any data protection claims must be brought in US courts</li>
           </ul>
           
-          <h3 className="text-xl font-semibold mt-6 mb-3">2.4 Agency</h3>
-          <p className="mb-4">
-            You acknowledge and agree that Distinkt.co acts solely as an intermediary between Directors and Clients. We do not guarantee the quality, safety, or legality of any Director's work or any Client's project. Distinkt.co is not a party to any agreement between Directors and Clients, nor are we an agent, representative, or employer of either party.
-          </p>
+          <h3 className="text-xl font-semibold mt-6 mb-3">5.5 Electronic Communications and Email Consent</h3>
           
-          <h3 className="text-xl font-semibold mt-6 mb-3">2.5 Curated Platform</h3>
-          <p className="mb-4">
-            Distinkt.co operates as a curated platform with selective membership. Our vetting processes ensure that:
-          </p>
+          <h4 className="text-lg font-semibold mt-4 mb-2">5.5.1 Consent to Electronic Communications</h4>
+          <p className="mb-4">By creating an account or using our Platform, you:</p>
           <ul className="list-disc pl-6 mb-4">
-            <li>Directors represent exceptional creative talent with demonstrated professional capabilities</li>
-            <li>Clients are verified commercial entities with legitimate project needs</li>
-            <li>All Platform participants maintain professional standards that align with our quality requirements</li>
+            <li>Consent to receive electronic communications from us at the email address you provide</li>
+            <li>Agree that all agreements, notices, disclosures, and other communications we provide electronically satisfy any legal requirement for written communications</li>
+            <li>Are responsible for maintaining a valid email address and updating it promptly if it changes</li>
           </ul>
-          <p className="mb-4">
-            This selective approach enables us to maintain a high-quality experience for all approved users and to facilitate meaningful professional connections between vetted Directors and legitimate Clients.
-          </p>
           
-          <h2 className="text-2xl font-bold mt-8 mb-4">3. DATA USAGE AND AI PROCESSING</h2>
+          <h4 className="text-lg font-semibold mt-4 mb-2">5.5.2 Types of Email Communications</h4>
+          <p className="mb-4">You understand and agree that we may send you:</p>
           
-          <h3 className="text-xl font-semibold mt-6 mb-3">3.1 Data Collection and Processing</h3>
-          <p className="mb-4">
-            By using the Platform, you acknowledge and agree that:
-          </p>
+          <p className="mb-2"><strong>Service Emails (Required):</strong></p>
           <ul className="list-disc pl-6 mb-4">
-            <li>We collect and process personal and professional information you provide, including but not limited to your identity, contact information, portfolio materials, project briefs, and communications</li>
-            <li>Information you share on the Platform may be processed by artificial intelligence systems specifically for the purpose of matching Directors with Client projects and improving our employment facilitation services</li>
-            <li>The data you provide will be used for AI training purposes exclusively to enhance our matching algorithms and Platform functionality related to job placement</li>
-            <li>Your information may be analyzed to generate insights about Director-Client compatibility and project matching optimization</li>
+            <li>Account verification and security notices</li>
+            <li>Legal notices and Terms updates</li>
+            <li>Payment confirmations and invoices</li>
+            <li>Critical Platform updates affecting your account</li>
+            <li>Responses to your support requests</li>
           </ul>
           
-          <h3 className="text-xl font-semibold mt-6 mb-3">3.2 Limited AI Training Purposes</h3>
-          <p className="mb-4">
-            You expressly grant Distinkt.co permission to:
-          </p>
+          <p className="mb-4">These emails are essential for Platform operation and cannot be opted out of while maintaining an account.</p>
+          
+          <p className="mb-2"><strong>Marketing Emails (Optional):</strong></p>
           <ul className="list-disc pl-6 mb-4">
-            <li>Use your content for training AI systems specifically related to employment facilitation</li>
-            <li>Analyze your usage patterns to improve job-matching functionality</li>
-            <li>Develop and enhance the accuracy of our Director-Client matching algorithms</li>
-            <li>Generate anonymized data sets for improving employment-related recommendations</li>
+            <li>Platform feature announcements</li>
+            <li>Opportunity notifications matching your profile</li>
+            <li>Industry insights and newsletters</li>
+            <li>Educational content and tips</li>
+            <li>Promotional offers</li>
           </ul>
           
-          <h2 className="text-2xl font-bold mt-8 mb-4">4. CONTENT RIGHTS ASSIGNMENT FOR EMPLOYMENT FACILITATION</h2>
+          <p className="mb-4">Marketing emails require your explicit opt-in consent and can be unsubscribed from at any time.</p>
           
-          <h3 className="text-xl font-semibold mt-6 mb-3">4.1 Limited Purpose Assignment by Directors</h3>
-          
-          <h4 className="text-lg font-semibold mt-4 mb-2">4.1.1 Scope of Assignment</h4>
-          <p className="mb-4">
-            In consideration for access to job opportunities and employment facilitation services, each Director hereby assigns to Distinkt.co limited rights to their submitted content <strong>exclusively for the following purposes</strong>:
-          </p>
-          
-          <p className="font-semibold mb-2">A. Employment Facilitation:</p>
+          <h4 className="text-lg font-semibold mt-4 mb-2">5.5.3 Email Consent and Management</h4>
           <ul className="list-disc pl-6 mb-4">
-            <li>Displaying Director profiles to potential Clients</li>
-            <li>Matching Directors with suitable projects and opportunities</li>
-            <li>Facilitating communication between Directors and Clients</li>
-            <li>Showcasing Director work to prospective employers</li>
-            <li>Creating curated recommendations for specific projects</li>
+            <li><strong>Opt-in Process:</strong> Marketing emails require explicit consent through an unchecked box or active subscription</li>
+            <li><strong>Double Opt-in:</strong> Newsletter subscriptions require email verification</li>
+            <li><strong>Unsubscribe Rights:</strong> You can unsubscribe from marketing emails at any time through:
+              <ul className="list-disc pl-6 mt-2">
+                <li>The unsubscribe link in any marketing email</li>
+                <li>Your account preferences</li>
+                <li>Contacting privacy@distinkt.co</li>
+              </ul>
+            </li>
+            <li><strong>Processing Time:</strong> Unsubscribe requests are processed immediately for automated systems and within 48 hours for manual requests</li>
           </ul>
           
-          <p className="font-semibold mb-2">B. AI Training and System Improvement:</p>
+          <h4 className="text-lg font-semibold mt-4 mb-2">5.5.4 Email Service Provider</h4>
+          <p className="mb-4">We use OneSignal as our email service provider. By consenting to receive emails, you acknowledge that:</p>
           <ul className="list-disc pl-6 mb-4">
-            <li>Training machine learning algorithms for improved director-client matching</li>
-            <li>Developing automated recommendation systems</li>
-            <li>Creating style recognition and categorization models</li>
-            <li>Analyzing content patterns to enhance matching accuracy</li>
-            <li>Building predictive analytics for project compatibility</li>
+            <li>Your email address and engagement data will be processed by OneSignal</li>
+            <li>OneSignal will process data according to our instructions and their privacy policy</li>
+            <li>Email delivery is subject to technical factors beyond our control</li>
           </ul>
           
-          <h4 className="text-lg font-semibold mt-4 mb-2">4.1.2 Content Covered by Assignment</h4>
-          <p className="mb-4">
-            The assignment specifically covers:
-          </p>
+          <h4 className="text-lg font-semibold mt-4 mb-2">5.5.5 International Email Delivery</h4>
+          <p className="mb-4">For users outside the United States:</p>
           <ul className="list-disc pl-6 mb-4">
-            <li><strong>Portfolio Materials</strong>: Videos, images, reels, and work samples submitted for job-matching purposes</li>
-            <li><strong>Professional Information</strong>: Skills, experience, and specializations relevant to employment</li>
-            <li><strong>Profile Content</strong>: Professional bio and career-related information</li>
-            <li><strong>Project Proposals</strong>: Treatments and pitches submitted for specific opportunities</li>
-            <li><strong>Communication Data</strong>: Messages between Directors and Clients for matching optimization</li>
+            <li>Emails are sent from US servers</li>
+            <li>You are responsible for any data charges or restrictions in your country</li>
+            <li>We are not responsible for email blocking by local ISPs or governments</li>
+            <li>Email times are based on US time zones unless otherwise specified</li>
           </ul>
           
-          <h4 className="text-lg font-semibold mt-4 mb-2">4.1.3 Assigned Rights for Permitted Purposes</h4>
-          <p className="mb-4">
-            Within the limited scope above, Director assigns:
-          </p>
+          <h4 className="text-lg font-semibold mt-4 mb-2">5.5.6 Email Address Requirements</h4>
+          <p className="mb-4">You agree to:</p>
           <ul className="list-disc pl-6 mb-4">
-            <li>Rights to display content to Clients seeking Directors</li>
-            <li>Rights to process content through AI matching systems</li>
-            <li>Rights to analyze content patterns for improved recommendations</li>
-            <li>Rights to share relevant portfolio pieces with prospective Clients</li>
-            <li>Rights to use content for training AI systems that facilitate employment</li>
+            <li>Provide a valid, working email address</li>
+            <li>Not use temporary or disposable email services</li>
+            <li>Update your email address promptly if it changes</li>
+            <li>Check your spam folder for important communications</li>
+            <li>Add our email domains to your safe sender list</li>
           </ul>
           
-          <h4 className="text-lg font-semibold mt-4 mb-2">4.1.4 Explicit Exclusions</h4>
-          <p className="mb-4">
-            This assignment does <strong>NOT</strong> include rights for:
-          </p>
+          <h4 className="text-lg font-semibold mt-4 mb-2">5.5.7 Consequences of Invalid Email</h4>
+          <p className="mb-4">If your email address becomes invalid or bounces repeatedly:</p>
           <ul className="list-disc pl-6 mb-4">
-            <li>General marketing or advertising unrelated to job-matching</li>
-            <li>Commercial licensing of content to third parties</li>
-            <li>Use in contexts unrelated to Director employment</li>
-            <li>Selling or sublicensing content for non-employment purposes</li>
-            <li>Public display beyond what's necessary for job-matching</li>
+            <li>We may suspend your account until a valid email is provided</li>
+            <li>You may miss critical Platform notices</li>
+            <li>We are not responsible for any consequences of missed communications</li>
+            <li>Your account may be subject to termination after extended communication failures</li>
           </ul>
+
+          <h2 className="text-2xl font-bold mt-8 mb-4">6. FEES AND PAYMENTS</h2>
           
-          <h3 className="text-xl font-semibold mt-6 mb-3">4.2 Purpose-Limited AI Training</h3>
-          
-          <h4 className="text-lg font-semibold mt-4 mb-2">4.2.1 Specific AI Training Uses</h4>
+          <h3 className="text-xl font-semibold mt-6 mb-3">6.1 Platform Access</h3>
           <p className="mb-4">
-            Content may be used to train AI systems specifically for:
+            Basic Platform access may be free, but certain features may require payment or be subject to commission structures.
           </p>
+          
+          <h3 className="text-xl font-semibold mt-6 mb-3">6.2 Commission Structure</h3>
+          <p className="mb-4">
+            Talent and Clients engaging in commercial transactions through the Platform are subject to commission terms outlined in their respective agreements (Talent Agency Agreement or Client Agreement).
+          </p>
+          
+          <h3 className="text-xl font-semibold mt-6 mb-3">6.3 Payment Processing</h3>
+          <p className="mb-4">
+            We may use third-party payment processors. You agree to their terms when making payments through the Platform.
+          </p>
+          
+          <h3 className="text-xl font-semibold mt-6 mb-3">6.4 Currency and International Payments</h3>
           <ul className="list-disc pl-6 mb-4">
-            <li>Director-Client compatibility assessment</li>
-            <li>Automated project matching algorithms</li>
-            <li>Style and genre recognition for better job fits</li>
-            <li>Workload and availability prediction</li>
-            <li>Success rate optimization for Director-Client pairings</li>
+            <li>All transactions are in US Dollars unless explicitly stated otherwise</li>
+            <li>You are responsible for any currency conversion fees</li>
+            <li>You are responsible for any international transaction fees</li>
+            <li>We are not responsible for exchange rate fluctuations</li>
+            <li>International users must ensure payments comply with their local laws</li>
+            <li>We may restrict payment methods based on your location</li>
           </ul>
+
+          <h2 className="text-2xl font-bold mt-8 mb-4">7. ACCOUNT SUSPENSION AND TERMINATION</h2>
           
-          <h4 className="text-lg font-semibold mt-4 mb-2">4.2.2 AI Training Limitations</h4>
+          <h3 className="text-xl font-semibold mt-6 mb-3">7.1 Voluntary Account Closure</h3>
           <p className="mb-4">
-            AI training is limited to:
+            You may close your account at any time through account settings or by contacting support.
           </p>
+          
+          <h3 className="text-xl font-semibold mt-6 mb-3">7.2 Authorization Revocation</h3>
+          <p className="mb-4">
+            We may revoke account authorization at any time, which will limit your access to basic browsing only. This is separate from account termination and may occur for various business reasons at our discretion.
+          </p>
+          
+          <h3 className="text-xl font-semibold mt-6 mb-3">7.3 Suspension or Termination by Distinkt.co</h3>
+          <p className="mb-4">We may suspend or terminate accounts that:</p>
           <ul className="list-disc pl-6 mb-4">
-            <li>Employment-related pattern recognition</li>
-            <li>Job-matching algorithm improvement</li>
-            <li>Director portfolio optimization suggestions</li>
-            <li>Client preference learning for better matches</li>
-            <li><strong>NOT for general AI development unrelated to employment</strong></li>
+            <li>Violate these Terms or other Platform policies</li>
+            <li>Engage in fraudulent or harmful activity</li>
+            <li>Remain inactive for extended periods</li>
+            <li>As required by law or legal process</li>
           </ul>
           
-          <h3 className="text-xl font-semibold mt-6 mb-3">4.3 Client Project Brief Assignment</h3>
-          
-          <h4 className="text-lg font-semibold mt-4 mb-2">4.3.1 Limited Rights for Matching</h4>
-          <p className="mb-4">
-            Clients assign limited rights to project briefs exclusively for:
-          </p>
+          <h3 className="text-xl font-semibold mt-6 mb-3">7.4 Effect of Account Termination</h3>
           <ul className="list-disc pl-6 mb-4">
-            <li>Matching appropriate Directors to projects</li>
-            <li>Training AI to understand project requirements</li>
-            <li>Improving automatic Director recommendations</li>
-            <li>Analyzing project patterns for better future matches</li>
+            <li>We will use commercially reasonable efforts to remove your public profile within a reasonable timeframe</li>
+            <li>You'll lose access to Platform features</li>
+            <li>Obligations under separate agreements (Talent Agency Agreement, Client Agreement) remain in effect</li>
+            <li>We may retain certain data as required by law or legitimate business purposes</li>
           </ul>
           
-          <h4 className="text-lg font-semibold mt-4 mb-2">4.3.2 Client Brief Protection</h4>
-          <p className="mb-4">
-            Client content cannot be:
-          </p>
+          <h3 className="text-xl font-semibold mt-6 mb-3">7.5 Cure Period for Profile Removal</h3>
+          <p className="mb-4">If you notify us that your profile or data remains visible after account termination:</p>
           <ul className="list-disc pl-6 mb-4">
-            <li>Shared beyond matched Directors</li>
-            <li>Used for competitor analysis</li>
-            <li>Employed for general marketing</li>
-            <li>Developed into separate commercial products</li>
+            <li>We will have thirty (30) days from receipt of written notice to address the issue ("Cure Period")</li>
+            <li>During the Cure Period, we will use commercially reasonable efforts to remove or correct the identified content</li>
+            <li>You agree that the Cure Period is a reasonable time for us to address such issues</li>
+            <li>Our sole obligation is to use commercially reasonable efforts during the Cure Period</li>
+            <li>You waive any claims related to content that is removed within the Cure Period</li>
           </ul>
+
+          <h2 className="text-2xl font-bold mt-8 mb-4">8. DISCLAIMERS</h2>
           
-          <h3 className="text-xl font-semibold mt-6 mb-3">4.4 Value Exchange and Consideration</h3>
-          
-          <h4 className="text-lg font-semibold mt-4 mb-2">4.4.1 Specific Benefits Provided</h4>
+          <h3 className="text-xl font-semibold mt-6 mb-3">8.1 Platform Availability</h3>
           <p className="mb-4">
-            In exchange for these limited rights, Distinkt.co provides:
+            We strive for continuous availability but don't guarantee uninterrupted access. The Platform is provided "as is" and "as available."
           </p>
+          
+          <h3 className="text-xl font-semibold mt-6 mb-3">8.2 User Interactions</h3>
+          <p className="mb-4">
+            We don't guarantee the quality, safety, or legality of user interactions or project outcomes. Users are responsible for evaluating other users and opportunities.
+          </p>
+          
+          <h3 className="text-xl font-semibold mt-6 mb-3">8.3 Third-Party Services</h3>
+          <p className="mb-4">
+            The Platform may integrate with third-party services. We're not responsible for their content or practices.
+          </p>
+          
+          <h3 className="text-xl font-semibold mt-6 mb-3">8.4 Commercially Reasonable Efforts</h3>
+          <p className="mb-4">
+            Where these Terms reference "commercially reasonable efforts," this means efforts consistent with industry standards for similar platforms, taking into account factors such as technical feasibility, cost, and business priorities. This standard does not require us to take every possible action or incur unreasonable expense.
+          </p>
+
+          <h2 className="text-2xl font-bold mt-8 mb-4">9. LIMITATION OF LIABILITY</h2>
+          
+          <p className="mb-4">To the maximum extent permitted by law:</p>
           <ul className="list-disc pl-6 mb-4">
-            <li>Access to exclusive commercial directing opportunities</li>
-            <li>AI-powered job matching tailored to Director skills</li>
-            <li>Direct connection with potential Clients</li>
-            <li>Professional profile hosting for employment purposes</li>
-            <li>Enhanced visibility to relevant industry contacts</li>
+            <li>We're not liable for indirect, incidental, special, or consequential damages</li>
+            <li>Our total liability is limited to the greater of $100 or amounts paid by you to us in the past 12 months</li>
+            <li>These limitations apply regardless of legal theory</li>
           </ul>
           
-          <h3 className="text-xl font-semibold mt-6 mb-3">4.5 Use Limitations and Safeguards</h3>
+          <p className="mb-4">Some jurisdictions don't allow certain limitations, so these may not apply to you.</p>
+
+          <h2 className="text-2xl font-bold mt-8 mb-4">10. INDEMNIFICATION</h2>
           
-          <h4 className="text-lg font-semibold mt-4 mb-2">4.5.1 Purpose Binding</h4>
-          <p className="mb-4">
-            Distinkt.co is legally bound to use assigned content only for:
-          </p>
+          <p className="mb-4">You agree to indemnify and hold harmless Distinkt.co from claims arising from:</p>
           <ul className="list-disc pl-6 mb-4">
-            <li>Employment facilitation between Directors and Clients</li>
-            <li>AI improvement specifically related to job-matching</li>
-            <li>Communication and interaction facilitation for work opportunities</li>
+            <li>Your use of the Platform</li>
+            <li>Your violation of these Terms</li>
+            <li>Your violation of others' rights</li>
+            <li>Content you submit to the Platform</li>
           </ul>
+
+          <h2 className="text-2xl font-bold mt-8 mb-4">11. DISPUTE RESOLUTION</h2>
           
-          <h4 className="text-lg font-semibold mt-4 mb-2">4.5.2 Prohibition on Other Uses</h4>
+          <h3 className="text-xl font-semibold mt-6 mb-3">11.1 Informal Resolution</h3>
           <p className="mb-4">
-            Distinkt.co explicitly cannot use assigned content for:
+            We encourage users to contact us first to resolve disputes informally.
           </p>
+          
+          <h3 className="text-xl font-semibold mt-6 mb-3">11.2 Mandatory Arbitration</h3>
+          <p className="mb-4"><strong>All disputes must be resolved through binding arbitration in Los Angeles, California, USA:</strong></p>
           <ul className="list-disc pl-6 mb-4">
-            <li>Creating competing commercial products</li>
-            <li>General marketing unrelated to job-matching</li>
-            <li>Training AI for non-employment purposes</li>
-            <li>Licensing to third parties for their commercial use</li>
-            <li>Any purpose not directly related to facilitating Director employment</li>
+            <li>Arbitration will be conducted by JAMS under its Comprehensive Arbitration Rules</li>
+            <li>Arbitration will be in English</li>
+            <li>US law applies regardless of conflict of law principles</li>
+            <li>The arbitrator cannot award relief beyond what these Terms allow</li>
           </ul>
           
-          <h3 className="text-xl font-semibold mt-6 mb-3">4.6 Employment-Focused Representations</h3>
-          
-          <h4 className="text-lg font-semibold mt-4 mb-2">4.6.1 Director Warranties</h4>
+          <h3 className="text-xl font-semibold mt-6 mb-3">11.3 Class Action Waiver</h3>
           <p className="mb-4">
-            Director warrants that submitted content:
+            You waive the right to participate in class actions against us, except where prohibited by law.
           </p>
+          
+          <h3 className="text-xl font-semibold mt-6 mb-3">11.4 International Arbitration</h3>
+          <p className="mb-4"><strong>For users outside the United States:</strong></p>
           <ul className="list-disc pl-6 mb-4">
-            <li>Accurately represents their professional capabilities</li>
-            <li>Is owned by them or properly licensed for job-seeking use</li>
-            <li>Does not misrepresent their skills or experience</li>
-            <li>Is appropriate for professional employment contexts</li>
+            <li>You waive any right to bring claims in your home country</li>
+            <li>You consent to online/remote arbitration proceedings</li>
+            <li>You agree to pay your own costs for participating in US arbitration</li>
+            <li>Any arbitration award is final and binding worldwide</li>
           </ul>
           
-          <h4 className="text-lg font-semibold mt-4 mb-2">4.6.2 Client Warranties</h4>
+          <h3 className="text-xl font-semibold mt-6 mb-3">11.5 Limited Time to Bring Claims</h3>
           <p className="mb-4">
-            Client warrants that project briefs:
+            Any claim must be brought within one (1) year of when it arose, or it is permanently barred.
           </p>
+          
+          <h3 className="text-xl font-semibold mt-6 mb-3">11.6 No Foreign Enforcement</h3>
+          <p className="mb-4">
+            You agree not to seek enforcement of any judgment or arbitration award outside the United States.
+          </p>
+
+          <h2 className="text-2xl font-bold mt-8 mb-4">12. GENERAL TERMS</h2>
+          
+          <h3 className="text-xl font-semibold mt-6 mb-3">12.1 Modifications</h3>
+          <p className="mb-4">
+            We may update these Terms with notice through the Platform or via email. <strong>Email notice will be sent to the address associated with your account, and you are responsible for ensuring this email remains valid and checked regularly.</strong> Continued use after updates indicates acceptance. We will provide at least 30 days notice for material changes unless required sooner by law or urgent circumstances.
+          </p>
+          
+          <h3 className="text-xl font-semibold mt-6 mb-3">12.2 Governing Law</h3>
+          <p className="mb-4">
+            These Terms are governed by California law, excluding conflict of law principles.
+          </p>
+          
+          <h3 className="text-xl font-semibold mt-6 mb-3">12.3 Severability</h3>
+          <p className="mb-4">
+            If any provision is invalid, the remainder of these Terms remain in effect.
+          </p>
+          
+          <h3 className="text-xl font-semibold mt-6 mb-3">12.4 Entire Agreement</h3>
+          <p className="mb-4">
+            These Terms, along with the Privacy Policy and any applicable separate agreements, constitute the entire agreement for Platform use.
+          </p>
+          
+          <h3 className="text-xl font-semibold mt-6 mb-3">12.5 Assignment</h3>
+          <p className="mb-4">
+            You can't assign your rights under these Terms. We may assign our rights without restriction.
+          </p>
+          
+          <h3 className="text-xl font-semibold mt-6 mb-3">12.6 International Use</h3>
+          <p className="mb-4">
+            The Platform is operated from the United States. Users accessing from other locations do so at their own risk and are responsible for compliance with local laws.
+          </p>
+          
+          <h3 className="text-xl font-semibold mt-6 mb-3">12.7 Jurisdiction and International Users</h3>
+          <p className="mb-4"><strong>By using the Platform from outside the United States, you:</strong></p>
           <ul className="list-disc pl-6 mb-4">
-            <li>Accurately describe legitimate employment opportunities</li>
-            <li>Do not contain confidential information beyond what's necessary for Director selection</li>
-            <li>Represent actual available projects or positions</li>
+            <li>Consent to exclusive jurisdiction of courts in Los Angeles, California, USA</li>
+            <li>Waive any claims under your local consumer protection, data protection, or other laws</li>
+            <li>Acknowledge that your use is governed solely by US law</li>
+            <li>Accept that we make no representations that the Platform is appropriate or legal in your jurisdiction</li>
+            <li>Agree not to use the Platform if doing so violates your local laws</li>
           </ul>
           
-          <h3 className="text-xl font-semibold mt-6 mb-3">4.7 International Compliance for Employment Data</h3>
-          
-          <h4 className="text-lg font-semibold mt-4 mb-2">4.7.1 GDPR Compliance</h4>
-          <p className="mb-4">
-            Under GDPR, this limited assignment operates under:
-          </p>
+          <p className="mb-4"><strong>We expressly disclaim:</strong></p>
           <ul className="list-disc pl-6 mb-4">
-            <li>Legal basis: Legitimate interest for employment facilitation</li>
-            <li>Purpose limitation: Use only for job-matching and related AI training</li>
-            <li>Data minimization: Only employment-relevant content is processed</li>
-            <li>Right to rectification for employment-related information</li>
+            <li>Any obligation to comply with foreign laws or regulations</li>
+            <li>Liability for your violation of local laws</li>
+            <li>Any duty to respond to foreign legal process</li>
+            <li>Responsibility for taxes or duties in your jurisdiction</li>
           </ul>
           
-          <h4 className="text-lg font-semibold mt-4 mb-2">4.7.2 Employment Law Compliance</h4>
-          <p className="mb-4">
-            This agreement respects:
-          </p>
+          <h3 className="text-xl font-semibold mt-6 mb-3">12.8 Service Restrictions</h3>
+          <p className="mb-4">We reserve the right to:</p>
           <ul className="list-disc pl-6 mb-4">
-            <li>Local employment law restrictions on worker classification</li>
-            <li>Jurisdictional requirements for job placement services</li>
-            <li>Anti-discrimination laws in Director-Client matching</li>
-            <li>Privacy requirements for employment-related data</li>
+            <li>Restrict or terminate service to any country or region</li>
+            <li>Implement geo-blocking at our discretion</li>
+            <li>Refuse service based on user location</li>
+            <li>Require additional terms for users from specific jurisdictions</li>
           </ul>
           
-          <h3 className="text-xl font-semibold mt-6 mb-3">4.8 Termination and Employment Data</h3>
+          <h3 className="text-xl font-semibold mt-6 mb-3">12.9 Language</h3>
           <p className="mb-4">
-            Upon account termination:
+            These Terms are written in English. Any translations are for convenience only. In case of conflicts, the English version controls. All communications with us must be in English.
           </p>
+          
+          <h3 className="text-xl font-semibold mt-6 mb-3">12.10 No Local Presence</h3>
+          <p className="mb-4">We have no offices, assets, or representatives outside the United States. You acknowledge that:</p>
           <ul className="list-disc pl-6 mb-4">
-            <li>Profile information will be retained only as required for compliance with employment regulations</li>
-            <li>Active projects and communications will be maintained until project completion</li>
-            <li>Usage data may be retained in anonymized form for employment matching improvements</li>
-            <li>Users may request deletion of job-seeking data subject to legal employment records requirements</li>
+            <li>We cannot be sued in foreign courts for lack of presence</li>
+            <li>Foreign judgments may not be enforceable against us</li>
+            <li>You must bring any claims in Los Angeles, California</li>
           </ul>
           
-          <h2 className="text-2xl font-bold mt-8 mb-4">5. PRIVACY POLICY</h2>
+          <h3 className="text-xl font-semibold mt-6 mb-3">12.11 Export Controls</h3>
           <p className="mb-4">
-            Our Privacy Policy, available at <a href="/privacy" className="text-primary hover:text-primary/80">https://distinkt.co/privacy</a>, is incorporated into these Terms by reference. By using the Platform, you agree to the collection, use, and sharing of your information as set forth in the Privacy Policy.
+            You agree not to use the Platform in violation of US export laws and regulations. You represent that you are not on any US government restricted parties list.
           </p>
+
+          <h2 className="text-2xl font-bold mt-8 mb-4">13. CONTACT INFORMATION</h2>
           
-          <h2 className="text-2xl font-bold mt-8 mb-4">6. INTELLECTUAL PROPERTY</h2>
-          
-          <h3 className="text-xl font-semibold mt-6 mb-3">6.1 Platform Content</h3>
-          <p className="mb-4">
-            The Platform and all content, features, and functionality thereof, including but not limited to all information, software, text, displays, images, video, audio, design, selection, arrangement, and look and feel (collectively, "Platform Content"), are owned by Distinkt.co, its licensors, or other providers and are protected by copyright, trademark, patent, trade secret, and other intellectual property or proprietary rights laws.
-          </p>
-          
-          <h3 className="text-xl font-semibold mt-6 mb-3">6.2 User Content</h3>
-          <p className="mb-4">
-            By submitting, posting, or displaying content on or through the Platform ("User Content"), you grant Distinkt.co the rights specified in Section 4 (Content Rights Assignment for Employment Facilitation) subject to the limitations outlined therein.
-          </p>
+          <p className="mb-4">For questions about these Terms:</p>
           
           <p className="mb-4">
-            You represent and warrant that you own or have the necessary rights, licenses, consents, and permissions to grant the rights specified in these Terms with respect to your User Content.
+            <strong>Distinkt.co</strong><br />
+            Los Angeles, CA, USA<br />
+            Email: legal@distinkt.co
           </p>
           
-          <h2 className="text-2xl font-bold mt-8 mb-4">7. TERM AND TERMINATION</h2>
+          <p className="mb-4">For support issues: support@distinkt.co</p>
           
-          <h3 className="text-xl font-semibold mt-6 mb-3">7.1 Term</h3>
-          <p className="mb-4">
-            These Terms shall remain in full force and effect while you use the Platform or maintain an account.
-          </p>
+          <p className="mb-4">For notices regarding profile removal or data correction: privacy@distinkt.co</p>
           
-          <h3 className="text-xl font-semibold mt-6 mb-3">7.2 Termination by You</h3>
-          <p className="mb-4">
-            You may terminate your account at any time by following the instructions on the Platform or by contacting us. Upon termination of your account, your profile will no longer be accessible to other users, subject to the provisions of Section 4.8 (Termination and Employment Data).
-          </p>
+          <p className="mb-4">For email and privacy-related inquiries: privacy@distinkt.co<br />
+          To update email preferences: Use your account settings or contact privacy@distinkt.co</p>
           
-          <h3 className="text-xl font-semibold mt-6 mb-3">7.3 Termination by Distinkt.co</h3>
-          <p className="mb-4">
-            Distinkt.co may terminate or suspend your account and access to the Platform at any time, without prior notice or liability, for any reason, including, without limitation, if you breach these Terms.
-          </p>
+          <p className="mb-4">All formal notices must be sent via email with clear subject lines indicating the nature of the request.</p>
           
-          <h3 className="text-xl font-semibold mt-6 mb-3">7.4 Effect of Termination</h3>
-          <p className="mb-4">
-            Upon termination, your right to use the Platform will immediately cease. All provisions of these Terms which by their nature should survive termination shall survive, including, without limitation, ownership provisions, warranty disclaimers, indemnity, and limitations of liability.
-          </p>
+          <hr className="my-8" />
           
-          <h2 className="text-2xl font-bold mt-8 mb-4">8. DISCLAIMERS AND LIMITATIONS OF LIABILITY</h2>
-          
-          <h3 className="text-xl font-semibold mt-6 mb-3">8.1 Disclaimer of Warranties</h3>
-          <p className="mb-4">
-            THE PLATFORM AND ALL CONTENT THEREON ARE PROVIDED ON AN "AS IS" AND "AS AVAILABLE" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED. DISTINKT.CO EXPRESSLY DISCLAIMS ALL WARRANTIES, EXPRESS OR IMPLIED, INCLUDING IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT.
-          </p>
-          
-          <h3 className="text-xl font-semibold mt-6 mb-3">8.2 Limitation of Liability</h3>
-          <p className="mb-4">
-            TO THE MAXIMUM EXTENT PERMITTED BY LAW, DISTINKT.CO SHALL NOT BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES, INCLUDING WITHOUT LIMITATION, LOSS OF PROFITS, DATA, USE, GOODWILL, OR OTHER INTANGIBLE LOSSES, RESULTING FROM YOUR ACCESS TO OR USE OF OR INABILITY TO ACCESS OR USE THE PLATFORM.
-          </p>
-          
-          <h3 className="text-xl font-semibold mt-6 mb-3">8.3 Exclusions</h3>
-          <p className="mb-4">
-            SOME JURISDICTIONS DO NOT ALLOW THE EXCLUSION OF CERTAIN WARRANTIES OR THE LIMITATION OR EXCLUSION OF LIABILITY FOR INCIDENTAL OR CONSEQUENTIAL DAMAGES. ACCORDINGLY, SOME OF THE ABOVE LIMITATIONS MAY NOT APPLY TO YOU.
-          </p>
-          
-          <h2 className="text-2xl font-bold mt-8 mb-4">9. INDEMNIFICATION</h2>
-          <p className="mb-4">
-            You agree to indemnify, defend, and hold harmless Distinkt.co, its affiliates, officers, directors, employees, agents, and licensors from and against all losses, expenses, damages, and costs, including reasonable attorneys' fees, resulting from any violation of these Terms by you or any activity related to your account (including negligent or wrongful conduct).
-          </p>
-          
-          <h2 className="text-2xl font-bold mt-8 mb-4">10. DISPUTE RESOLUTION</h2>
-          
-          <h3 className="text-xl font-semibold mt-6 mb-3">10.1 Governing Law</h3>
-          <p className="mb-4">
-            These Terms and your use of the Platform shall be governed by and construed in accordance with the laws of the State of California, without giving effect to any principles of conflicts of law.
-          </p>
-          
-          <h3 className="text-xl font-semibold mt-6 mb-3">10.2 Arbitration</h3>
-          <p className="mb-4">
-            Any dispute arising from or relating to these Terms or your use of the Platform shall be resolved by final and binding arbitration in Los Angeles, California, under the rules of the American Arbitration Association. The arbitration shall be conducted by a single arbitrator, and judgment on the award may be entered in any court having jurisdiction thereof.
-          </p>
-          
-          <h3 className="text-xl font-semibold mt-6 mb-3">10.3 Exceptions</h3>
-          <p className="mb-4">
-            Nothing in this section shall prevent Distinkt.co from seeking injunctive relief in any court of competent jurisdiction to protect its intellectual property rights.
-          </p>
-          
-          <h3 className="text-xl font-semibold mt-6 mb-3">10.4 Class Action Waiver</h3>
-          <p className="mb-4">
-            ANY ARBITRATION SHALL PROCEED ON AN INDIVIDUAL BASIS ONLY. YOU AND DISTINKT.CO AGREE TO WAIVE THE RIGHT TO A TRIAL BY JURY AND THE RIGHT TO PARTICIPATE IN A CLASS ACTION OR REPRESENTATIVE ACTION.
-          </p>
-          
-          <h2 className="text-2xl font-bold mt-8 mb-4">11. CHANGES TO TERMS</h2>
-          <p className="mb-4">
-            Distinkt.co reserves the right to modify or update these Terms at any time. We will notify you of any material changes by posting the updated Terms on the Platform, sending you an email, or displaying a notice on the Platform. Your continued use of the Platform after such modifications will constitute your acknowledgment and agreement to the modified Terms. If you do not agree to the modified Terms, you must stop using the Platform.
-          </p>
-          
-          <h2 className="text-2xl font-bold mt-8 mb-4">12. GENERAL REPORTING</h2>
-          <p className="mb-4">
-            If you encounter any content or users that violate these Terms, please report them to us at support@distinkt.co.
-          </p>
-          
-          <h2 className="text-2xl font-bold mt-8 mb-4">13. MISCELLANEOUS</h2>
-          
-          <h3 className="text-xl font-semibold mt-6 mb-3">13.1 Entire Agreement</h3>
-          <p className="mb-4">
-            These Terms, together with the Privacy Policy and any other agreements expressly incorporated by reference herein, constitute the entire agreement between you and Distinkt.co concerning your use of the Platform.
-          </p>
-          
-          <h3 className="text-xl font-semibold mt-6 mb-3">13.2 Severability</h3>
-          <p className="mb-4">
-            If any provision of these Terms is found to be unenforceable or invalid, that provision shall be limited or eliminated to the minimum extent necessary so that these Terms shall otherwise remain in full force and effect and enforceable.
-          </p>
-          
-          <h3 className="text-xl font-semibold mt-6 mb-3">13.3 No Waiver</h3>
-          <p className="mb-4">
-            No waiver of any term of these Terms shall be deemed a further or continuing waiver of such term or any other term, and Distinkt.co's failure to assert any right or provision under these Terms shall not constitute a waiver of such right or provision.
-          </p>
-          
-          <h3 className="text-xl font-semibold mt-6 mb-3">13.4 Assignment</h3>
-          <p className="mb-4">
-            You may not assign or transfer these Terms or your rights under these Terms, in whole or in part, by operation of law or otherwise, without our prior written consent. We may assign these Terms at any time without notice or consent.
-          </p>
-          
-          <h3 className="text-xl font-semibold mt-6 mb-3">13.5 Contact Information</h3>
-          <p className="mb-4">
-            If you have any questions about these Terms, please contact us at:
-          </p>
-          <div className="mb-4 pl-4 border-l-4 border-slate-200 dark:border-slate-700">
-            <p>Distinkt.co</p>
-            <p>Los Angeles, CA, USA</p>
-            <p>info@distinkt.co</p>
-          </div>
-          
-          <p className="font-semibold mt-8 mb-4">
+          <p className="font-bold">
             By using the Distinkt.co Platform, you acknowledge that you have read, understood, and agree to be bound by these Terms of Service.
           </p>
         </div>
