@@ -82,25 +82,25 @@ export function VideoPlayer({
     }
   }, [url, autoplay, muted, controls]);
 
+  // Load TikTok embed script if not already loaded (must be outside conditional to maintain hooks order)
+  React.useEffect(() => {
+    if (provider === 'tiktok' && tiktokEmbed && !document.querySelector('script[src*="tiktok.com/embed.js"]')) {
+      console.log('Loading TikTok embed script...');
+      const script = document.createElement('script');
+      script.async = true;
+      script.src = 'https://www.tiktok.com/embed.js';
+      script.onerror = () => {
+        console.log('TikTok script failed, loading fallback...');
+        // Fallback script as shown in the reference embed
+        const fallback = document.createElement('script');
+        fallback.src = 'https://iframely.net/files/tiktok-embed.js';
+        document.body.appendChild(fallback);
+      };
+      document.body.appendChild(script);
+    }
+  }, [provider, tiktokEmbed]);
+
   if (provider === 'tiktok') {
-    // Load TikTok embed script if not already loaded
-    React.useEffect(() => {
-      console.log('TikTok VideoPlayer - tiktokEmbed:', tiktokEmbed);
-      if (tiktokEmbed && !document.querySelector('script[src*="tiktok.com/embed.js"]')) {
-        console.log('Loading TikTok embed script...');
-        const script = document.createElement('script');
-        script.async = true;
-        script.src = 'https://www.tiktok.com/embed.js';
-        script.onerror = () => {
-          console.log('TikTok script failed, loading fallback...');
-          // Fallback script as shown in the reference embed
-          const fallback = document.createElement('script');
-          fallback.src = 'https://iframely.net/files/tiktok-embed.js';
-          document.body.appendChild(fallback);
-        };
-        document.body.appendChild(script);
-      }
-    }, [tiktokEmbed]);
 
     return (
       <div className={cn("w-full h-full", className)}>
