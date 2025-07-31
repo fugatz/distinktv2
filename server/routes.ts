@@ -5107,6 +5107,50 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Creator profile endpoint for current user - needed for portfolio edit page
+  app.get('/api/creators/user/:userId', authController.requireAuth, async (req, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      
+      // Ensure user can only access their own profile data
+      if (req.user.id !== userId && req.user.role !== 'admin') {
+        return sendError(res, 403, "Unauthorized access");
+      }
+      
+      if (req.user.role !== 'creator' && req.user.role !== 'admin') {
+        return sendError(res, 403, "Creator role required");
+      }
+
+      const profile = await storage.getCreatorProfileByUserId(userId);
+      if (!profile) {
+        return sendError(res, 404, "Creator profile not found");
+      }
+      
+      res.json({ profile });
+    } catch (error) {
+      console.error('Error fetching creator profile by user ID:', error);
+      sendError(res, 500, "Failed to fetch creator profile");
+    }
+  });
+
+  // Creator profile endpoint for current user
+  app.get('/api/creator/profile/current', authController.requireAuth, async (req, res) => {
+    try {
+      if (req.user.role !== 'creator') {
+        return sendError(res, 403, "Creator role required");
+      }
+      
+      const profile = await storage.getCreatorProfileByUserId(req.user.id);
+      if (!profile) {
+        return sendError(res, 404, "Creator profile not found");
+      }
+      res.json(profile);
+    } catch (error) {
+      console.error('Error fetching creator profile:', error);
+      sendError(res, 500, "Failed to fetch creator profile");
+    }
+  });
+
   // Photographer projects endpoints
   app.get('/api/photographer/profile/current', authController.requireAuth, authController.requirePhotographer, async (req, res) => {
     try {
