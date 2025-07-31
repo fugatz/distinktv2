@@ -33,7 +33,7 @@ const basicInfoSchema = z.object({
 
 type BasicInfoFormData = z.infer<typeof basicInfoSchema>;
 
-export default function BasicInfoForm({ role, userId, directorId, editorId, initialData, onComplete }: FormSectionProps) {
+export default function BasicInfoForm({ role, userId, directorId, editorId, photographerId, creatorId, initialData, onComplete }: FormSectionProps) {
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { getFormData, updateFormData } = useFormState();
@@ -71,9 +71,28 @@ export default function BasicInfoForm({ role, userId, directorId, editorId, init
 
   const saveMutation = useMutation({
     mutationFn: async (data: BasicInfoFormData) => {
-      const endpoint = role === QuestionnaireUserRole.DIRECTOR && directorId
-        ? `/api/directors/${directorId}/questionnaire/basic-info`
-        : `/api/users/${userId}/questionnaire/basic-info`;
+      let endpoint;
+      
+      // Use role-specific endpoints with fallback to current user endpoints
+      if (role === QuestionnaireUserRole.DIRECTOR) {
+        endpoint = directorId 
+          ? `/api/directors/${directorId}/questionnaire/basic-info`
+          : `/api/directors/questionnaire/basic-info`;
+      } else if (role === QuestionnaireUserRole.EDITOR) {
+        endpoint = editorId 
+          ? `/api/editors/${editorId}/questionnaire/basic-info`
+          : `/api/editors/questionnaire/basic-info`;
+      } else if (role === QuestionnaireUserRole.PHOTOGRAPHER) {
+        endpoint = photographerId 
+          ? `/api/photographers/${photographerId}/questionnaire/basic-info`
+          : `/api/photographers/questionnaire/basic-info`;
+      } else if (role === QuestionnaireUserRole.CREATOR) {
+        endpoint = creatorId 
+          ? `/api/creators/${creatorId}/questionnaire/basic-info`
+          : `/api/creators/questionnaire/basic-info`;
+      } else {
+        endpoint = `/api/users/${userId}/questionnaire/basic-info`;
+      }
         
       // apiRequest already handles the response parsing and error throwing
       const result = await apiRequest("POST", endpoint, { ...data, role });

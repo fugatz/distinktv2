@@ -50,14 +50,24 @@ export default function CreativeStyleForm({ role, userId, directorId, editorId, 
   const saveMutation = useMutation({
     mutationFn: async (data: CreativeStyleFormData) => {
       let endpoint;
-      if (role === QuestionnaireUserRole.DIRECTOR && directorId) {
-        endpoint = `/api/directors/${directorId}/questionnaire/creative-style`;
-      } else if (role === QuestionnaireUserRole.EDITOR && editorId) {
-        endpoint = `/api/editors/${editorId}/questionnaire/creative-style`;
-      } else if (role === QuestionnaireUserRole.PHOTOGRAPHER && photographerId) {
-        endpoint = `/api/photographers/${photographerId}/questionnaire/creative-style`;
-      } else if (role === QuestionnaireUserRole.CREATOR && creatorId) {
-        endpoint = `/api/creators/${creatorId}/questionnaire/creative-style`;
+      
+      // Use role-specific endpoints with fallback to current user endpoints
+      if (role === QuestionnaireUserRole.DIRECTOR) {
+        endpoint = directorId 
+          ? `/api/directors/${directorId}/questionnaire/creative-style`
+          : `/api/directors/questionnaire/creative-style`;
+      } else if (role === QuestionnaireUserRole.EDITOR) {
+        endpoint = editorId 
+          ? `/api/editors/${editorId}/questionnaire/creative-style`
+          : `/api/editors/questionnaire/creative-style`;
+      } else if (role === QuestionnaireUserRole.PHOTOGRAPHER) {
+        endpoint = photographerId 
+          ? `/api/photographers/${photographerId}/questionnaire/creative-style`
+          : `/api/photographers/questionnaire/creative-style`;
+      } else if (role === QuestionnaireUserRole.CREATOR) {
+        endpoint = creatorId 
+          ? `/api/creators/${creatorId}/questionnaire/creative-style`
+          : `/api/creators/questionnaire/creative-style`;
       } else {
         endpoint = `/api/users/${userId}/questionnaire/creative-style`;
       }

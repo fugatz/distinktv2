@@ -104,16 +104,16 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
         console.error("Profile init error:", error);
       }
       
-      // Use role-specific endpoint for all roles
+      // Use role-specific endpoint for all roles - prefer simpler current user endpoints
       let endpoint;
-      if (role === QuestionnaireUserRole.DIRECTOR && currentDirectorId) {
-        endpoint = `/api/directors/${currentDirectorId}/questionnaire`;
-      } else if (role === QuestionnaireUserRole.EDITOR && currentEditorId) {
-        endpoint = `/api/editors/${currentEditorId}/questionnaire`;
-      } else if (role === QuestionnaireUserRole.PHOTOGRAPHER && currentPhotographerId) {
-        endpoint = `/api/photographers/${currentPhotographerId}/questionnaire`;
-      } else if (role === QuestionnaireUserRole.CREATOR && currentCreatorId) {
-        endpoint = `/api/creators/${currentCreatorId}/questionnaire`;
+      if (role === QuestionnaireUserRole.DIRECTOR) {
+        endpoint = currentDirectorId ? `/api/directors/${currentDirectorId}/questionnaire` : `/api/directors/questionnaire/current`;
+      } else if (role === QuestionnaireUserRole.EDITOR) {
+        endpoint = currentEditorId ? `/api/editors/${currentEditorId}/questionnaire` : `/api/editors/questionnaire/current`;
+      } else if (role === QuestionnaireUserRole.PHOTOGRAPHER) {
+        endpoint = currentPhotographerId ? `/api/photographers/${currentPhotographerId}/questionnaire` : `/api/photographers/questionnaire/current`;
+      } else if (role === QuestionnaireUserRole.CREATOR) {
+        endpoint = currentCreatorId ? `/api/creators/${currentCreatorId}/questionnaire` : `/api/creators/questionnaire/current`;
       } else {
         endpoint = `/api/users/${userId}/questionnaire?role=${role}`;
       }

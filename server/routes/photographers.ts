@@ -682,6 +682,17 @@ router.delete('/:photographerId/unavailable-dates/:dateId', requireAuth, require
 
 // === PHOTOGRAPHER QUESTIONNAIRE ROUTES ===
 
+// Get complete questionnaire data for current photographer (by user ID)
+router.get('/questionnaire/current', requireAuth, async (req, res) => {
+  try {
+    const questionnaire = await storage.getCompletePhotographerQuestionnaireData(req.user!.id);
+    res.json(questionnaire);
+  } catch (error) {
+    console.error('Error fetching photographer questionnaire:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
 // Get complete questionnaire data for photographer
 router.get('/:photographerId/questionnaire', requireAuth, async (req, res) => {
   try {
@@ -694,6 +705,33 @@ router.get('/:photographerId/questionnaire', requireAuth, async (req, res) => {
     res.json(questionnaire);
   } catch (error) {
     console.error('Error fetching photographer questionnaire:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// Save basic info for current photographer
+router.post('/questionnaire/basic-info', requireAuth, async (req, res) => {
+  try {
+    const userId = req.user!.id;
+    
+    // Get photographer profile by user ID
+    const photographerProfile = await storage.getPhotographerProfileByUserId(userId);
+    if (!photographerProfile) {
+      return res.status(404).json({ error: 'Photographer profile not found' });
+    }
+    
+    const photographerId = photographerProfile.id;
+    const existingBasicInfo = await storage.getPhotographerBasicInfo(photographerId);
+    
+    if (existingBasicInfo) {
+      const updated = await storage.updatePhotographerBasicInfo(existingBasicInfo.id, req.body);
+      res.json(updated);
+    } else {
+      const created = await storage.createPhotographerBasicInfo({ ...req.body, photographerId });
+      res.json(created);
+    }
+  } catch (error) {
+    console.error('Error saving photographer basic info:', error);
     res.status(500).json({ error: 'Internal server error' });
   }
 });
@@ -717,6 +755,38 @@ router.post('/:photographerId/questionnaire/basic-info', requireAuth, async (req
     }
   } catch (error) {
     console.error('Error saving photographer basic info:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// Save creative style for current photographer
+router.post('/questionnaire/creative-style', requireAuth, async (req, res) => {
+  try {
+    const userId = req.user!.id;
+    
+    // Get photographer profile by user ID
+    const photographerProfile = await storage.getPhotographerProfileByUserId(userId);
+    if (!photographerProfile) {
+      return res.status(404).json({ error: 'Photographer profile not found' });
+    }
+    
+    const photographerId = photographerProfile.id;
+    console.log(`🔍 Saving photographer creative style for ID ${photographerId}:`, req.body);
+
+    // Update questionnaire with JSONB data
+    const updatedQuestionnaire = await storage.updatePhotographerQuestionnaire(photographerId, {
+      creativeStyleData: req.body
+    });
+
+    console.log('✅ Creative style saved successfully:', updatedQuestionnaire);
+
+    res.json({
+      success: true,
+      message: 'Creative style saved successfully',
+      data: req.body
+    });
+  } catch (error) {
+    console.error('Error saving photographer creative style:', error);
     res.status(500).json({ error: 'Internal server error' });
   }
 });
@@ -745,6 +815,198 @@ router.post('/:photographerId/questionnaire/creative-style', requireAuth, async 
     });
   } catch (error) {
     console.error('Error saving photographer creative style:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// Save professional links for current photographer
+router.post('/questionnaire/professional-links', requireAuth, async (req, res) => {
+  try {
+    const userId = req.user!.id;
+    
+    // Get photographer profile by user ID
+    const photographerProfile = await storage.getPhotographerProfileByUserId(userId);
+    if (!photographerProfile) {
+      return res.status(404).json({ error: 'Photographer profile not found' });
+    }
+    
+    const photographerId = photographerProfile.id;
+    console.log(`🔍 Saving photographer professional links for ID ${photographerId}:`, req.body);
+
+    // Update questionnaire with JSONB data
+    const updatedQuestionnaire = await storage.updatePhotographerQuestionnaire(photographerId, {
+      professionalLinksData: req.body
+    });
+
+    console.log('✅ Professional links saved successfully:', updatedQuestionnaire);
+
+    res.json({
+      success: true,
+      message: 'Professional links saved successfully',
+      data: req.body
+    });
+  } catch (error) {
+    console.error('Error saving photographer professional links:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// Save availability for current photographer
+router.post('/questionnaire/availability', requireAuth, async (req, res) => {
+  try {
+    const userId = req.user!.id;
+    
+    // Get photographer profile by user ID
+    const photographerProfile = await storage.getPhotographerProfileByUserId(userId);
+    if (!photographerProfile) {
+      return res.status(404).json({ error: 'Photographer profile not found' });
+    }
+    
+    const photographerId = photographerProfile.id;
+    console.log(`🔍 Saving photographer availability for ID ${photographerId}:`, req.body);
+
+    // Update questionnaire with JSONB data
+    const updatedQuestionnaire = await storage.updatePhotographerQuestionnaire(photographerId, {
+      availabilityData: req.body
+    });
+
+    console.log('✅ Availability saved successfully:', updatedQuestionnaire);
+
+    res.json({
+      success: true,
+      message: 'Availability saved successfully',
+      data: req.body
+    });
+  } catch (error) {
+    console.error('Error saving photographer availability:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// Save career development for current photographer
+router.post('/questionnaire/career-development', requireAuth, async (req, res) => {
+  try {
+    const userId = req.user!.id;
+    
+    // Get photographer profile by user ID
+    const photographerProfile = await storage.getPhotographerProfileByUserId(userId);
+    if (!photographerProfile) {
+      return res.status(404).json({ error: 'Photographer profile not found' });
+    }
+    
+    const photographerId = photographerProfile.id;
+    console.log(`🔍 Saving photographer career development for ID ${photographerId}:`, req.body);
+
+    // Update questionnaire with JSONB data
+    const updatedQuestionnaire = await storage.updatePhotographerQuestionnaire(photographerId, {
+      careerFocusData: req.body
+    });
+
+    console.log('✅ Career development saved successfully:', updatedQuestionnaire);
+
+    res.json({
+      success: true,
+      message: 'Career development saved successfully',
+      data: req.body
+    });
+  } catch (error) {
+    console.error('Error saving photographer career development:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// Save open-ended responses for current photographer
+router.post('/questionnaire/open-ended', requireAuth, async (req, res) => {
+  try {
+    const userId = req.user!.id;
+    
+    // Get photographer profile by user ID
+    const photographerProfile = await storage.getPhotographerProfileByUserId(userId);
+    if (!photographerProfile) {
+      return res.status(404).json({ error: 'Photographer profile not found' });
+    }
+    
+    const photographerId = photographerProfile.id;
+    console.log(`🔍 Saving photographer open-ended responses for ID ${photographerId}:`, req.body);
+
+    // Update questionnaire with JSONB data
+    const updatedQuestionnaire = await storage.updatePhotographerQuestionnaire(photographerId, {
+      openEndedData: req.body
+    });
+
+    console.log('✅ Open-ended responses saved successfully:', updatedQuestionnaire);
+
+    res.json({
+      success: true,
+      message: 'Open-ended responses saved successfully',
+      data: req.body
+    });
+  } catch (error) {
+    console.error('Error saving photographer open-ended responses:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// Save project preferences for current photographer
+router.post('/questionnaire/project-preferences', requireAuth, async (req, res) => {
+  try {
+    const userId = req.user!.id;
+    
+    // Get photographer profile by user ID
+    const photographerProfile = await storage.getPhotographerProfileByUserId(userId);
+    if (!photographerProfile) {
+      return res.status(404).json({ error: 'Photographer profile not found' });
+    }
+    
+    const photographerId = photographerProfile.id;
+    console.log(`🔍 Saving photographer project preferences for ID ${photographerId}:`, req.body);
+
+    // Update questionnaire with JSONB data
+    const updatedQuestionnaire = await storage.updatePhotographerQuestionnaire(photographerId, {
+      projectPreferencesData: req.body
+    });
+
+    console.log('✅ Project preferences saved successfully:', updatedQuestionnaire);
+
+    res.json({
+      success: true,
+      message: 'Project preferences saved successfully',
+      data: req.body
+    });
+  } catch (error) {
+    console.error('Error saving photographer project preferences:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// Save working style for current photographer
+router.post('/questionnaire/working-style', requireAuth, async (req, res) => {
+  try {
+    const userId = req.user!.id;
+    
+    // Get photographer profile by user ID
+    const photographerProfile = await storage.getPhotographerProfileByUserId(userId);
+    if (!photographerProfile) {
+      return res.status(404).json({ error: 'Photographer profile not found' });
+    }
+    
+    const photographerId = photographerProfile.id;
+    console.log(`🔍 Saving photographer working style for ID ${photographerId}:`, req.body);
+
+    // Update questionnaire with JSONB data
+    const updatedQuestionnaire = await storage.updatePhotographerQuestionnaire(photographerId, {
+      workingStyleData: req.body
+    });
+
+    console.log('✅ Working style saved successfully:', updatedQuestionnaire);
+
+    res.json({
+      success: true,
+      message: 'Working style saved successfully',  
+      data: req.body
+    });
+  } catch (error) {
+    console.error('Error saving photographer working style:', error);
     res.status(500).json({ error: 'Internal server error' });
   }
 });
