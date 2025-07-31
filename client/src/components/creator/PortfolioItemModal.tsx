@@ -23,6 +23,7 @@ import {
   Play,
   BarChart3
 } from 'lucide-react';
+import { VideoPlayer } from '@/components/portfolio/VideoPlayer';
 
 interface PortfolioItem {
   id: number;
@@ -30,6 +31,7 @@ interface PortfolioItem {
   description?: string;
   contentUrl: string;
   thumbnailUrl?: string;
+  embedCode?: string;
   platform: string;
   contentType: string;
   format: string;
@@ -147,7 +149,16 @@ export function PortfolioItemModal({
           <div className="space-y-4">
             {/* Media Preview */}
             <div className="relative aspect-square bg-gray-100 rounded-lg overflow-hidden">
-              {item.thumbnailUrl ? (
+              {/* Show embedded video if available (for TikTok, etc.) */}
+              {item.platform === 'tiktok' && (item.embedCode || item.contentUrl) ? (
+                <div className="w-full h-full">
+                  <VideoPlayer 
+                    url={item.contentUrl} 
+                    embedCode={item.embedCode}
+                    className="w-full h-full"
+                  />
+                </div>
+              ) : item.thumbnailUrl ? (
                 <img
                   src={item.thumbnailUrl}
                   alt={item.title}

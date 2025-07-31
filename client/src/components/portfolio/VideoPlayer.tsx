@@ -8,6 +8,7 @@ interface VideoPlayerProps {
   autoplay?: boolean;
   muted?: boolean;
   controls?: boolean;
+  embedCode?: string; // Pre-fetched embed HTML for platforms like TikTok
 }
 
 export function VideoPlayer({ 
@@ -16,7 +17,8 @@ export function VideoPlayer({
   className,
   autoplay = false,
   muted = true,
-  controls = true 
+  controls = true,
+  embedCode
 }: VideoPlayerProps) {
   const [embedUrl, setEmbedUrl] = React.useState<string>('');
   const [provider, setProvider] = React.useState<'vimeo' | 'youtube' | 'tiktok' | 'direct'>('direct');
@@ -25,21 +27,27 @@ export function VideoPlayer({
   React.useEffect(() => {
     // Parse video URL and generate proper embed URL
     if (url.includes('tiktok.com')) {
-      // Handle TikTok URLs by fetching oEmbed data
-      const fetchTiktokEmbed = async () => {
-        try {
-          const response = await fetch(`https://www.tiktok.com/oembed?url=${encodeURIComponent(url)}`);
-          const data = await response.json();
-          setTiktokEmbed(data.html);
-          setProvider('tiktok');
-        } catch (error) {
-          console.error('Failed to fetch TikTok embed:', error);
-          // Fallback to direct embed attempt
-          setEmbedUrl(url);
-          setProvider('direct');
-        }
-      };
-      fetchTiktokEmbed();
+      // Use pre-fetched embed code if available, otherwise fetch it
+      if (embedCode) {
+        setTiktokEmbed(embedCode);
+        setProvider('tiktok');
+      } else {
+        // Handle TikTok URLs by fetching oEmbed data
+        const fetchTiktokEmbed = async () => {
+          try {
+            const response = await fetch(`https://www.tiktok.com/oembed?url=${encodeURIComponent(url)}`);
+            const data = await response.json();
+            setTiktokEmbed(data.html);
+            setProvider('tiktok');
+          } catch (error) {
+            console.error('Failed to fetch TikTok embed:', error);
+            // Fallback to direct embed attempt
+            setEmbedUrl(url);
+            setProvider('direct');
+          }
+        };
+        fetchTiktokEmbed();
+      }
     } else if (url.includes('vimeo.com')) {
       const vimeoId = url.match(/vimeo\.com\/(\d+)/)?.[1];
       if (vimeoId) {
@@ -75,6 +83,22 @@ export function VideoPlayer({
   }, [url, autoplay, muted, controls]);
 
   if (provider === 'tiktok') {
+    // Load TikTok embed script if not already loaded
+    React.useEffect(() => {
+      if (tiktokEmbed && !document.querySelector('script[src*="tiktok.com/embed.js"]')) {
+        const script = document.createElement('script');
+        script.async = true;
+        script.src = 'https://www.tiktok.com/embed.js';
+        script.onerror = () => {
+          // Fallback script as shown in the reference embed
+          const fallback = document.createElement('script');
+          fallback.src = 'https://iframely.net/files/tiktok-embed.js';
+          document.body.appendChild(fallback);
+        };
+        document.body.appendChild(script);
+      }
+    }, [tiktokEmbed]);
+
     return (
       <div className={cn("w-full h-full", className)}>
         <div 

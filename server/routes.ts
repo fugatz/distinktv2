@@ -2635,6 +2635,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Convert publishedAt string to Date object if provided
         publishedAt: req.body.publishedAt ? new Date(req.body.publishedAt) : null
       };
+
+      // If it's a TikTok URL, fetch the embed HTML automatically
+      if (req.body.contentUrl && req.body.contentUrl.includes('tiktok.com')) {
+        try {
+          console.log('  Fetching TikTok embed for URL:', req.body.contentUrl);
+          const response = await fetch(`https://www.tiktok.com/oembed?url=${encodeURIComponent(req.body.contentUrl)}`);
+          const oembedData = await response.json();
+          if (oembedData.html) {
+            portfolioData.embedCode = oembedData.html;
+            console.log('  Successfully fetched TikTok embed HTML');
+          }
+          if (oembedData.thumbnail_url && !req.body.thumbnailUrl) {
+            portfolioData.thumbnailUrl = oembedData.thumbnail_url;
+            console.log('  Successfully fetched TikTok thumbnail:', oembedData.thumbnail_url);
+          }
+        } catch (error) {
+          console.error('  Failed to fetch TikTok embed data:', error);
+          // Continue without embed - not a critical failure
+        }
+      }
       
       console.log('  portfolioData to insert:', portfolioData);
       const newItem = await storage.addCreatorPortfolioItem(portfolioData);

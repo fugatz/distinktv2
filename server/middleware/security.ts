@@ -4,7 +4,7 @@ export const securityHeaders = (req: Request, res: Response, next: NextFunction)
   // Content Security Policy
   const cspDirectives = [
     "default-src 'self'",
-    "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://replit.com https://player.vimeo.com https://www.youtube.com https://s.ytimg.com https://player.vimeo.com/api/player.js https://cdn.onesignal.com https://onesignal.com https://www.tiktok.com https://sf16-website-login.neutral.ttwstatic.com",
+    "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://replit.com https://player.vimeo.com https://www.youtube.com https://s.ytimg.com https://player.vimeo.com/api/player.js https://cdn.onesignal.com https://onesignal.com https://www.tiktok.com https://sf16-website-login.neutral.ttwstatic.com https://iframely.net",
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src 'self' https://fonts.gstatic.com",
     "img-src 'self' data: https: http: blob:",
