@@ -86,62 +86,83 @@ export function VideoPlayer({
     }
   }, [url, autoplay, muted, controls]);
 
-  // Load TikTok embed script and process embeds (must be outside conditional to maintain hooks order)
+  // Enhanced TikTok embed script loading with better error handling
   React.useEffect(() => {
     if (provider === 'tiktok' && tiktokEmbed && tiktokRef.current) {
-      console.log('Processing TikTok embed with DOM element');
+      console.log('Loading TikTok embed script with enhanced CSP support...');
       
-      // Function to process TikTok embeds
-      const processEmbed = () => {
-        try {
-          // Remove existing scripts to ensure fresh load
-          const existingScripts = document.querySelectorAll('script[src*="tiktok.com"], script[src*="iframely.net"]');
-          existingScripts.forEach(script => script.remove());
-          
-          // Load TikTok embed script
-          const script = document.createElement('script');
-          script.async = true;
-          script.src = 'https://www.tiktok.com/embed.js';
-          script.onload = () => {
-            console.log('TikTok script loaded successfully');
-            // Try to trigger embed processing
+      // Function to load and process TikTok embeds
+      const loadTikTokScript = () => {
+        // Check if script is already loaded
+        if (document.querySelector('script[src*="tiktok.com/embed.js"]')) {
+          console.log('TikTok script already loaded, processing embeds...');
+          setTimeout(() => {
             if ((window as any).tiktok && (window as any).tiktok.embed) {
               (window as any).tiktok.embed.process();
             }
-          };
-          script.onerror = () => {
-            console.log('TikTok script failed, trying alternative approach...');
-            // Try to manually trigger embed processing
-            setTimeout(() => {
-              const event = new Event('DOMContentLoaded');
-              document.dispatchEvent(event);
-            }, 500);
-          };
-          document.head.appendChild(script);
-        } catch (error) {
-          console.error('Error processing TikTok embed:', error);
+          }, 100);
+          return;
         }
+        
+        // Create and load the TikTok embed script
+        const script = document.createElement('script');
+        script.async = true;
+        script.crossOrigin = 'anonymous';
+        script.src = 'https://www.tiktok.com/embed.js';
+        
+        script.onload = () => {
+          console.log('✅ TikTok embed script loaded successfully');
+          setTimeout(() => {
+            try {
+              // Try multiple processing methods
+              if ((window as any).tiktok && (window as any).tiktok.embed) {
+                console.log('Processing TikTok embeds...');
+                (window as any).tiktok.embed.process();
+              }
+              // Alternative processing method
+              if ((window as any).TikTokEmbed) {
+                (window as any).TikTokEmbed.render();
+              }
+            } catch (error) {
+              console.error('Error processing TikTok embeds:', error);
+            }
+          }, 300);
+        };
+        
+        script.onerror = (error) => {
+          console.error('❌ Failed to load TikTok embed script:', error);
+          console.log('Script src was:', script.src);
+        };
+        
+        // Append to head instead of body for better CSP compatibility
+        document.head.appendChild(script);
+        console.log('TikTok script element added to DOM');
       };
       
-      // Process embed after a short delay to ensure DOM is ready
-      setTimeout(processEmbed, 200);
+      // Load script after a delay to ensure DOM is ready
+      setTimeout(loadTikTokScript, 100);
     }
   }, [provider, tiktokEmbed]);
 
   if (provider === 'tiktok') {
     console.log('TikTok provider rendering, tiktokEmbed length:', tiktokEmbed ? tiktokEmbed.length : 0);
-    console.log('TikTok embedCode preview:', tiktokEmbed ? tiktokEmbed.substring(0, 200) : 'None');
+    console.log('Attempting to render TikTok embed with enhanced script loading...');
     
     return (
       <div className={cn("w-full h-full", className)}>
         {tiktokEmbed ? (
-          <div className="w-full h-full">
-            {/* Use the embed HTML with proper script processing */}
+          <div className="w-full h-full flex items-center justify-center">
+            {/* Render the TikTok embed HTML directly */}
             <div 
               ref={tiktokRef}
               dangerouslySetInnerHTML={{ __html: tiktokEmbed }}
-              className="w-full h-full flex items-center justify-center"
-              style={{ minHeight: '400px' }}
+              className="w-full max-w-md"
+              style={{ 
+                minHeight: '500px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center'
+              }}
             />
           </div>
         ) : (
