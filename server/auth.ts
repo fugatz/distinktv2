@@ -102,7 +102,7 @@ export function setupAuth(app: Express) {
     rolling: true // Extend session on each request
   };
 
-  app.set("trust proxy", 1);
+  app.set("trust proxy", 1); // Required for secure cookies behind proxy/CDN
   
   // Add session debugging middleware for live site issues
   app.use((req, res, next) => {
